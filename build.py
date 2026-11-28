@@ -8613,7 +8613,7 @@ def main():
          + act_row("salaries/explorer/", "Open the salary explorer", note="Filter by role, place, skill and level, free.")
          + nums([(f"{money(sal_q(.25))}–{money(sal_q(.75))}", "the middle half of postings"), (money(sal_q(.9)), "or more in the top tenth of postings"),
                  (f"{len(sal_t)}", "job titles ranked below"), (f"{len(g_comp):,}", "employers that state pay")])
-         + ('<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job title' + (f", for example {e(rlow(common_t[0][2]))}" if common_t else "") + '" aria-label="Find a job title"></p>'      # the example is a title the table has today
+         + ('<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job title' + (f", for example {e(rlow(next((r_[2] for r_ in common_t if not re.search(r' and |&|/', r_[2])), common_t[0][2])))}" if common_t else "") + '" aria-label="Find a job title"></p>'      # the example is a title the table has today, and a plain one: not a whole field such as "Healthcare and clinical" (28 Nov 2026)
             f'<p class="lead" id="dirnone" hidden>No job title with these words has 20 postings that state pay today. The <a href="{P}/salaries/explorer/">salary explorer</a> counts by skill, place and field too.</p>'
             + section(f"Salary by job title: [[{len(sal_t)} jobs]], highest first", '<div class="tablewrap"><table class="dirt"><tr><th>#</th><th>Job title</th><th>Median advertised salary</th><th>Postings with pay</th></tr>'
                       + sal_rows + "</table></div>" + sal_all, sid="titles", label="By job title",
