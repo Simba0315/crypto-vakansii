@@ -1238,31 +1238,32 @@
   /* ---------- categories page: type a few letters, keep the kinds of work that contain them ---------- */
   var dirfilter = $('dirfilter');
   if (dirfilter) dirfilter.addEventListener('input', function () {
-    var q = dirfilter.value.trim().toLowerCase(), shown = 0;
+    var q = dirfilter.value.trim().toLowerCase(), shown = 0, qw = q.split(/\s+/);
+    function has(t) { t = t || ''; for (var k = 0; k < qw.length; k++) if (t.indexOf(qw[k]) < 0) return false; return true; }      // every typed word must be in the name, in any order: "engineer data" finds "Data engineer"
     document.querySelectorAll('#dir .dirb').forEach(function (b) {
-      var any = 0, head = (b.querySelector('h2,h3') || b).textContent.toLowerCase(), whole = !q || head.indexOf(q) >= 0;
+      var any = 0, head = (b.querySelector('h2,h3') || b).textContent.toLowerCase(), whole = !q || has(head);
       b.querySelectorAll('li').forEach(function (li) {
-        var n = li.getAttribute('data-n'), hit = whole || (n != null && n.indexOf(q) >= 0);
+        var n = li.getAttribute('data-n'), hit = whole || (n != null && has(n));
         li.hidden = !hit; if (hit) any++;
       });
       b.hidden = !any; if (any) shown++;
     });
     document.querySelectorAll('dl#dir > div').forEach(function (row) {      // the glossary index: one row per term
-      var hit = !q || row.textContent.toLowerCase().indexOf(q) >= 0;
+      var hit = !q || has(row.textContent.toLowerCase());
       row.hidden = !hit; if (hit) shown++;
     });
     document.querySelectorAll('#rolelist > li').forEach(function (li) {    // the A-to-Z list of roles: one tile per role
-      var hit = !q || (li.getAttribute('data-n') || '').indexOf(q) >= 0;
+      var hit = !q || has(li.getAttribute('data-n') || '');
       li.hidden = !hit; if (hit) shown++;
     });
     document.querySelectorAll('table.dirt tr[data-n]').forEach(function (tr) {    // a table with a row per name (salaries by job title)
-      var hit = !q || tr.getAttribute('data-n').indexOf(q) >= 0;
+      var hit = !q || has(tr.getAttribute('data-n'));
       tr.hidden = !hit; if (hit) shown++;
     });
     document.querySelectorAll('[data-dirg]').forEach(function (g) {      // groups of named items (skills, tools, resume words): a group left empty steps aside
       var any = 0;
       g.querySelectorAll('[data-n]').forEach(function (el) {
-        var hit = !q || el.getAttribute('data-n').indexOf(q) >= 0;
+        var hit = !q || has(el.getAttribute('data-n'));
         el.hidden = !hit; if (hit) any++;
       });
       g.hidden = !!q && !any; if (any) shown++;
