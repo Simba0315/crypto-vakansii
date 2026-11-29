@@ -6342,7 +6342,10 @@ def main():
               f'<a href="{P}/promise/">what we never do</a></p>'
               '<div class="rbar"><p class="note" id="count">Loading…</p><div class="rtools">'
               '<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="rel">Best match</option><option value="sal">Highest salary</option></select>'
-              '<button class="btn ghost sm" id="save-search" type="button">Save this search</button></div></div>'
+              '<button class="btn ghost sm" id="save-search" type="button">Save this search</button>'
+              # the alert form stands under the list, which can be screens long: one link takes a visitor to it (the form reads the current search)
+              + ('<a class="btn ghost sm" id="alert-jump" href="#alert-search-h">Email me new jobs</a>' if CFG["api_url"] else '')
+              + '</div></div>'
               # aria-busy in the page: the list keeps the place of its rows from the first paint (style.css draws quiet rows), until
               # app.js shows the first ones; without scripts it is hidden (the noscript list below stands in)
               '<ul class="jobs" id="results" aria-busy="true"></ul><p><button class="btn" id="more" type="button" hidden>Show more</button></p>'
