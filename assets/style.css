@@ -5863,3 +5863,11 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
   .rbc-jd summary,details.scan summary,details.embed summary{display:flex;align-items:center;min-height:44px}
   .rbc-jd{margin-top:0}
 }
+/* 29 Nov 2026: on a phone the opening panel of /resume/ (and every page built the same way) put the long "In plain words" paragraph
+   between the lead and the one action, so "Start your resume" began at 705 px, under the fold of a 664 px phone screen. The explanation
+   stays, now right under the action; nothing is removed or shortened. */
+@media(max-width:700px){
+  .khero-t:has(>.plain+.lact){display:flex;flex-direction:column;align-items:stretch}
+  .khero-t:has(>.plain+.lact)>.lact{order:1;margin:6px 0 18px}
+  .khero-t:has(>.plain+.lact)>.plain{order:2;margin-top:0}
+}
