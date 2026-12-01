@@ -1755,24 +1755,29 @@ def fetch_jazzhr(src, reuse=None):
     return name, out
 
 
-def detail_board(src, reuse, ats, items, read):
+AGAIN = 300
+
+
+def detail_board(src, reuse, ats, items, read, again=lambda rec: False):
     """A board whose list names its postings and whose text costs one request a posting (Breezy, BambooHR), read as fetch_jazzhr
     reads JazzHR: an unchanged posting keeps its record, at most DETAILS others are read (those the record has never held first),
-    and the rest wait for the next read. items: [(id, what the list says of it)]; read(id, raw) gives the record, or None."""
+    and the rest wait for the next read. items: [(id, what the list says of it)]; read(id, raw) gives the record, or None.
+    again(record): True for a record to read again although the list says its posting has not changed; these come last, up to AGAIN
+    pages a read in all."""
     name, out, wait = src["name"], [], []
     src["not_english"] = 0
     for jid, raw in items:
         full_id = f"{ats}-{slugify(name)}-{jid}"
-        if reuse and (rec := reuse(full_id, fingerprint(raw))) is not None:
+        if reuse and (rec := reuse(full_id, fingerprint(raw))) is not None and not again(rec):
             out.append(rec); continue
         old, rh = (reuse(full_id) if reuse else None), raw_hash(raw)
-        if old is not None and old.get("rh", rh) == rh and not REREAD:
+        if old is not None and old.get("rh", rh) == rh and not REREAD and not again(old):
             old["rh"] = rh; out.append(old); continue
-        wait.append((old is not None, jid, raw, rh, full_id))
+        wait.append((2 if old is not None and again(old) else old is not None, jid, raw, rh, full_id))
     asked = 0
-    for _, jid, raw, rh, full_id in sorted(wait, key=lambda w: w[0]):
+    for rank, jid, raw, rh, full_id in sorted(wait, key=lambda w: w[0]):
         rec = None
-        if asked < DETAILS and full_id not in _jazz_skip:
+        if (asked < DETAILS or rank == 2 and asked < AGAIN) and full_id not in _jazz_skip:
             asked += 1
             polite(ats)
             rec = read(jid, raw)
@@ -2133,6 +2138,120 @@ def icims_place(d):
     return "; ".join(dict.fromkeys(x for x in out if x))
 
 
+# Some iCIMS sites write "UNAVAILABLE" for a field they leave out of the data they publish for search engines. On 2 Dec 2026, 11,810 open
+# jobs named it as their place (CommonSpirit Health 5,199, MCI 855, Devereux 348) and 284 as their title (University of Utah Health 266),
+# in the page's title, in its JobPosting data and in the search. The posting's page often still says both, in its header: "AR-LITTLE ROCK",
+# "US-OK-Oklahoma City", "Hanover, MD", or City, State/Province and Country in fields of their own (icims_header). Where the page names
+# no more than a state or a country, nor do we: the word goes (known_place, which build.py asks too, for records read before).
+NO_DATA = "UNAVAILABLE"
+ICIMS_HEAD = re.compile(r'field-label">([^<]{1,60})</span>\s*<span[^>]*>([^<]{1,300})</span>')
+ICIMS_FIELD = re.compile(r'<dt class="iCIMS_JobHeaderField">(.{1,400}?)</dt>\s*<dd class="iCIMS_JobHeaderData">(.{1,600}?)</dd>', re.S)
+ICIMS_H1 = re.compile(r'<h1 class="iCIMS_Header">([^<]{1,300})</h1>')
+# The first three digits of a ZIP code name its state (US Postal Service). A two-letter code in a header is read as a state only when the
+# posting's ZIP code agrees: AR, CA, CO, DE, IN and others are countries too.
+ZIP3 = [(st, int(a), int(b or a)) for st, a, b in re.findall(r"([A-Z]{2})(\d{3})(?:-(\d{3}))?", (
+    "AL350-369 AK995-999 AZ850-865 AR716-729 CA900-961 CO800-816 CT060-069 DE197-199 DC200 DC202-205 FL320-339 FL341-349 GA300-319 "
+    "GA398-399 HI967-968 ID832-838 IL600-629 IN460-479 IA500-528 KS660-679 KY400-427 LA700-714 ME039-049 MD206-219 MA010-027 MI480-499 "
+    "MN550-567 MS386-397 MO630-658 MT590-599 NE680-693 NV889-898 NH030-038 NJ070-089 NM870-884 NY100-149 NC270-289 ND580-588 OH430-459 "
+    "OK730-732 OK734-749 OR970-979 PA150-196 RI028-029 SC290-299 SD570-577 TN370-385 TX733 TX750-799 TX885 UT840-847 VT050-059 VA201 "
+    "VA220-246 WA980-994 WV247-268 WI530-549 WY820-831"))]
+US_STATE_NAMES = dict(re.findall(r"([A-Z]{2}) ([^;]+)", (
+    "AL Alabama;AK Alaska;AZ Arizona;AR Arkansas;CA California;CO Colorado;CT Connecticut;DE Delaware;DC Washington, DC;FL Florida;GA Georgia;"
+    "HI Hawaii;ID Idaho;IL Illinois;IN Indiana;IA Iowa;KS Kansas;KY Kentucky;LA Louisiana;ME Maine;MD Maryland;MA Massachusetts;MI Michigan;"
+    "MN Minnesota;MS Mississippi;MO Missouri;MT Montana;NE Nebraska;NV Nevada;NH New Hampshire;NJ New Jersey;NM New Mexico;NY New York State;"
+    "NC North Carolina;ND North Dakota;OH Ohio;OK Oklahoma;OR Oregon;PA Pennsylvania;RI Rhode Island;SC South Carolina;SD South Dakota;"
+    "TN Tennessee;TX Texas;UT Utah;VT Vermont;VA Virginia;WA Washington State;WV West Virginia;WI Wisconsin;WY Wyoming")))
+CA_PROVINCE_NAMES = {"ON": "Ontario", "BC": "British Columbia", "QC": "Quebec", "AB": "Alberta", "MB": "Manitoba", "SK": "Saskatchewan",
+                     "NS": "Nova Scotia", "NB": "New Brunswick", "NL": "Newfoundland and Labrador", "PE": "Prince Edward Island"}
+COUNTRY_CODES = {"US": "United States", "CA": "Canada", "UK": "United Kingdom", "GB": "United Kingdom", "IE": "Ireland", "DE": "Germany",
+                 "FR": "France", "ES": "Spain", "IT": "Italy", "NL": "Netherlands", "BE": "Belgium", "CH": "Switzerland", "AT": "Austria",
+                 "PL": "Poland", "PT": "Portugal", "SE": "Sweden", "NO": "Norway", "DK": "Denmark", "FI": "Finland", "CZ": "Czechia",
+                 "RO": "Romania", "HU": "Hungary", "GR": "Greece", "TR": "Turkey", "IL": "Israel", "AE": "United Arab Emirates",
+                 "SA": "Saudi Arabia", "QA": "Qatar", "EG": "Egypt", "ZA": "South Africa", "NG": "Nigeria", "KE": "Kenya", "NE": "Niger",
+                 "MA": "Morocco", "IN": "India", "CN": "China", "HK": "Hong Kong", "TW": "Taiwan", "JP": "Japan", "KR": "South Korea",
+                 "SG": "Singapore", "MY": "Malaysia", "TH": "Thailand", "VN": "Vietnam", "PH": "Philippines", "ID": "Indonesia",
+                 "AU": "Australia", "NZ": "New Zealand", "MX": "Mexico", "BR": "Brazil", "AR": "Argentina", "CL": "Chile", "CO": "Colombia",
+                 "PE": "Peru", "CR": "Costa Rica", "PA": "Panama", "PR": "Puerto Rico", "MD": "Moldova", "UA": "Ukraine", "REM": "Remote"}
+
+
+def zip_state(z):
+    """The US state (or DC) of a ZIP code ("72205", "68124-2307"), else ""."""
+    m = re.fullmatch(r"(\d{3})\d\d(?:-?\d{4})?", str(z or "").strip())
+    return next((st for st, lo, hi in ZIP3 if lo <= int(m.group(1)) <= hi), "") if m else ""
+
+
+def icims_city(c):
+    """A city as a reader writes it: "LITTLE ROCK" is Little Rock, "MCALLEN" McAllen; a name not all in capitals stays as it is."""
+    c = re.sub(r"\s+", " ", c).strip(" -,")
+    if len(c) < 4 or not c.isupper(): return c
+    return re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), re.sub(r"'S\b", "'s", c.title()))
+
+
+def icims_header(page, d):
+    """The places the header of an iCIMS page names, as icims_place() writes them ("Little Rock, AR, US"), or "" when it names no city."""
+    locs = d.get("jobLocation") if isinstance(d.get("jobLocation"), list) else [d.get("jobLocation")]
+    addr = [l["address"] for l in locs if isinstance(l, dict) and isinstance(l.get("address"), dict)]
+    states = {zip_state(a.get("postalCode")) for a in addr} - {""}
+    ccs = {str(a.get("addressCountry") or "").strip().upper() for a in addr} - {"", NO_DATA}
+    in_us, abroad = bool(ccs & {"US", "USA", "UNITED STATES"}), ccs - {"US", "USA", "UNITED STATES"}
+    clean = lambda t: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", " ", t))).strip()
+    fields = {clean(k).lower(): clean(v) for k, v in ICIMS_FIELD.findall(page or "")}
+    part = lambda rx: next((v for k, v in fields.items() if re.fullmatch(r"(?:job )?locations? ?: ?" + rx, k) and v.upper() != NO_DATA), "")
+    city, region, cc = part("city"), part(r"state(?:/province)?"), part("country")
+    if city and (region or cc): return ", ".join(dict.fromkeys(x for x in (icims_city(city), region, cc) if x))
+    lines = [clean(v) for k, v in ICIMS_HEAD.findall(page or "") if re.fullmatch(r"(?i)(?:job |work )?locations?(?:\(s\))?", clean(k))]
+    lines += [v for k, v in fields.items() if re.fullmatch(r"(?:job |work |job advertisement )?locations?(?: ?: ?locations?)?", k)]
+    for line in lines[:3]:
+        out = []
+        for x in re.split(r"\s*[|;]\s*", line)[:4]:
+            if (m := re.fullmatch(r"([A-Z]{2})-([A-Za-z]{2,12})-(\S.*)", x)) and (m[1] == "US" and m[2] in US_STATE_NAMES or m[1] in abroad):
+                out.append(", ".join(dict.fromkeys((icims_city(m[3]), m[2], m[1]))))                   # "US-OK-Oklahoma City", "UK-England-London"
+            elif not abroad and (m := re.fullmatch(r"([A-Z]{2})-([^\W\d_].*)", x)) and m[1] in states:
+                out.append(f"{icims_city(m[2])}, {m[1]}, US")                                          # "AR-LITTLE ROCK", and its ZIP code is in Arkansas
+            elif not abroad and (m := re.fullmatch(r"([^\W\d_][^,\d]{2,40}), ([A-Z]{2})", x)) and (m[2] in states or in_us and m[2] in US_STATE_NAMES):
+                out.append(f"{icims_city(m[1])}, {m[2]}, US")                                          # "Hanover, MD"
+        if out: return "; ".join(dict.fromkeys(out))
+    return ""
+
+
+def known_place(loc):
+    """A place from icims_place() without the fields it does not name: "Dublin-Dublin, UNAVAILABLE, IE" is "Dublin-Dublin, IE". Its parts
+    are a city, a region and a country. With no city, a region of the United States or Canada is written out ("UNAVAILABLE, CA, US" is
+    California, not Canada), and a code alone is the country: "UNAVAILABLE, IN" (SYSTRA, Mumbai) was on the Indiana page. A country alone
+    is left out beside a place in it. "" when nothing is named."""
+    if NO_DATA not in (loc or "").upper(): return loc
+    out, bare = [], []                                        # out: (place, its country)
+    for piece in loc.split(";"):
+        parts = [x.strip() for x in piece.split(",") if x.strip()]
+        rest = [x for x in parts if x.upper() != NO_DATA]
+        if not rest: continue
+        land = COUNTRY_CODES.get(rest[-1], rest[-1])
+        names = {"US": US_STATE_NAMES, "CA": CA_PROVINCE_NAMES}.get(rest[-1], {}) if len(rest) == 2 else {}
+        if rest[0] in names: out.append((f"{names[rest[0]]}, {land}", land))
+        elif len(rest) == len(parts) or parts[0].upper() != NO_DATA: out.append((", ".join(rest), land))                  # its city is named
+        elif len(rest) == 2 and not re.fullmatch(r"[A-Z0-9]{1,4}", rest[0]): out.append((", ".join(rest), land))
+        else: bare.append(land)                               # "RIZ, PH": a region's code says little to a reader, its country does
+    return "; ".join(dict.fromkeys([x for x, _ in out] + [c for c in bare if c not in {land for _, land in out}]))
+
+
+for _l, _w in (("Dublin-Dublin, UNAVAILABLE, IE", "Dublin-Dublin, IE"), ("UNAVAILABLE, CA, US", "California, United States"), ("UNAVAILABLE", ""),
+               ("UNAVAILABLE, IN", "India"), ("UNAVAILABLE, AB, CA", "Alberta, Canada"), ("UNAVAILABLE, RIZ, PH", "Philippines"),
+               ("Radford, VA, US; UNAVAILABLE, US", "Radford, VA, US"), ("UNAVAILABLE; Sedona, AZ, US", "Sedona, AZ, US"),
+               ("UNAVAILABLE, IN, US; OH, US", "Indiana, United States; Ohio, United States"), ("UNAVAILABLE, DC, US", "Washington, DC, United States"),
+               ("UNAVAILABLE, UK; Dublin, IE", "Dublin, IE; United Kingdom"), ("UNAVAILABLE, US; UNAVAILABLE, CA", "United States; Canada"),
+               ("Austin, TX, US", "Austin, TX, US"), ("", "")):
+    assert known_place(_l) == _w, (_l, known_place(_l))
+_head = lambda text, z="UNAVAILABLE", cc="UNAVAILABLE", tag='<dt class="iCIMS_JobHeaderField">Location</dt>\n<dd class="iCIMS_JobHeaderData"><span >': \
+    icims_header(f"{tag}\n{text}</span></dd>", {"jobLocation": [{"address": {"postalCode": z, "addressCountry": cc}}]})
+assert _head("AR-LITTLE ROCK", "72205") == "Little Rock, AR, US" and _head("KY-LEXINGTON", "40504-1234") == "Lexington, KY, US"
+assert _head("AR-LITTLE ROCK") == _head("AR-BUENOS AIRES", "1425", "AR") == _head("US-MA", "02139", "US") == _head("MX-SON-", cc="MX") == _head("Remote") == ""
+assert _head("US-OK-Oklahoma City", "73142", tag='<span class="sr-only field-label">Job Locations</span>\n<span >') == "Oklahoma City, OK, US"
+assert _head("US-NC-Winston-Salem | US-TX-MCALLEN") == "Winston-Salem, NC, US; McAllen, TX, US" and _head("Hanover, MD", "21076") == "Hanover, MD, US"
+_dt = '<dt class="iCIMS_JobHeaderField"><span class="glyphicons" aria-hidden="true"></span>\n<span class="sr-only field-label">Location : %s</span>\n</dt>\n<dd class="iCIMS_JobHeaderData"><span >\n%s</span>\n</dd>\n'
+assert icims_header(_dt % ("City", "Mount Kisco") + _dt % ("State/Province", "NY") + _dt % ("Country", "US"), {}) == "Mount Kisco, NY, US"
+assert zip_state("10549") == "NY" and zip_state("80112-3401") == "CO" and zip_state("1425") == zip_state("UNAVAILABLE") == ""
+
+
 def fetch_icims(src, reuse=None):
     name, tok = src["name"], src["token"]
     polite("icims")
@@ -2141,9 +2260,13 @@ def fetch_icims(src, reuse=None):
     items = [(jid, {"url": url, "mod": mod or ""}) for url, jid, mod in ICIMS_JOB.findall(xml)]
 
     def read(jid, raw):
-        d = jazz_page(_net.get_text(raw["url"] + "?in_iframe=1", 40, accept="text/html", compressed=True))
+        page = _net.get_text(raw["url"] + "?in_iframe=1", 40, accept="text/html", compressed=True) or ""
+        d = jazz_page(page)
         desc, title = str(d.get("description") or ""), str(d.get("title") or "").strip()
         if not desc or not title: return None
+        if title.upper() == NO_DATA and (h1 := ICIMS_H1.search(page)): title = re.sub(r"\s+", " ", html.unescape(h1.group(1))).strip() or title
+        place = icims_place(d)
+        if NO_DATA in place.upper(): place = icims_header(page, d) or known_place(place)
         text = strip_html(desc)
         if not english(f"{title}\n{text}"): return "not english"
         et = d.get("employmentType")
@@ -2151,13 +2274,20 @@ def fetch_icims(src, reuse=None):
         remote = str(d.get("jobLocationType") or "").upper() == "TELECOMMUTE"
         posted = str(d.get("datePosted") or "")
         if icims_placeholder(posted, d.get("validThrough")):
-            rec = parse(name, "icims", jid, title, raw["url"], icims_place(d), remote, "", raw["mod"][:10], text, jazz_pay(d),
+            rec = parse(name, "icims", jid, title, raw["url"], place, remote, "", raw["mod"][:10], text, jazz_pay(d),
                         ICIMS_TYPE.get(str(et).upper(), ""), desc, False)
             if rec and raw["mod"]: rec["posted_from"] = "lastmod"
-            return rec
-        return parse(name, "icims", jid, title, raw["url"], icims_place(d), remote, "", posted[:10], text, jazz_pay(d),
+        else:
+            rec = parse(name, "icims", jid, title, raw["url"], place, remote, "", posted[:10], text, jazz_pay(d),
                      ICIMS_TYPE.get(str(et).upper(), ""), desc, False, posted_at=posted or None)
-    name, out = detail_board(src, reuse, "icims", items, read)
+        if rec and title.upper() == NO_DATA: rec["no_title"] = True        # the page gives no title either: not asked again
+        return rec
+
+    # A record made before 2 Dec 2026 may have "UNAVAILABLE" for its whole place or its title: its posting is read again, after the ones
+    # never read. The place read() gives never says it; one that names a state or a country is mended by known_place() in the build,
+    # since the page says no more either (34 employers' pages read on 2 Dec 2026).
+    again = lambda rec: rec.get("location") and not known_place(rec["location"]) or (rec.get("title") or "").upper() == NO_DATA and not rec.get("no_title")
+    name, out = detail_board(src, reuse, "icims", items, read, again)
     # records read before this check kept the placeholder date: they take the day the posting last changed, from the same sitemap
     mods = {f"icims-{slugify(name)}-{jid}": raw["mod"] for jid, raw in items if raw["mod"]}
     for rec in out or ():

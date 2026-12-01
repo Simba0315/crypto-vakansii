@@ -1207,6 +1207,17 @@ for _place, _want in {"Main Campus - Pavilion A - 777 Bannock Street, Denver, CO
     assert (_got and (_got.get("streetAddress"), _got["addressLocality"], _got["addressRegion"], _got["postalCode"])) == _want or (_got is None and _want is None), (_place, _got)
 
 
+def brief_place(loc, n=40):
+    """A place in a short line on the home page: the city of a full address ("Denver, CO", which was "Main Campus - Pavilion A - 777 Bannock
+    Street, D" until 2 Dec 2026), and a longer place cut between two words."""
+    if (a := us_street_addr(loc)): return f'{a["addressLocality"]}, {a["addressRegion"]}'
+    return loc if len(loc) <= n else loc[:n].rsplit(" ", 1)[0].rstrip(" ,;-–") + "…"
+
+
+assert brief_place("Main Campus - Pavilion A - 777 Bannock Street, Denver, CO 80204") == "Denver, CO" and brief_place("Oakland, CA, US") == "Oakland, CA, US"
+assert brief_place("Oakland, CA, US; Portland, Oregon, United States") == "Oakland, CA, US; Portland, Oregon…"
+
+
 def postal(part, here):
     """The PostalAddress of one place of a posting. In the United States and Canada: locality, state or province, and country, read from
     "City, ST", "City, State, Country", "US - City" and from a known city named alone ("San Francisco"); a place that is only a country
@@ -3237,25 +3248,35 @@ SANDBOX_CO = re.compile(r"(?i)[\[(]\s*sandbox\s*[\])]|\bats sandbox$|hr sandbox$
 # A title the hiring system did not give ("Unavailable": 135 open iCIMS jobs on 27 Nov 2026, 120 of them at S&B Engineers and Constructors);
 # iCIMS writes the real one in the posting's address (/jobs/14717/project-expeditor/job), which is read instead. The record's slug stays.
 LOST_TITLE = re.compile(r"(?i)^\W*(?:unavailable|untitled|no title|n/?a|null|none)\W*$")
-ICIMS_TITLE = re.compile(r"\.icims\.com/jobs/\d+/([a-z0-9]+(?:-[a-z0-9]+)*)/job\b")
+ICIMS_TITLE = re.compile(r"\.icims\.com/jobs/\d+/([^/?#]+)/job\b")
 SMALL_WORDS = {"and", "or", "of", "the", "a", "an", "in", "on", "at", "for", "to", "with", "by", "per"}
 UPPER_WORDS = {"ii", "iii", "iv", "vi", "vii", "viii", "rn", "lpn", "lvn", "cna", "hvac", "it", "hr", "qa", "ai", "ui", "ux", "md", "np", "pa",
                "cdl", "ceo", "cfo", "cto", "vp", "usa", "uk", "ems", "emt", "er", "icu", "pt", "ot", "slp", "bcba", "rbt", "ma", "erp", "crm", "seo"}
 
 
 def lost_title(j):
-    """The title in an iCIMS posting's address, for a record whose title the hiring system did not give ("Unavailable"), else ""."""
+    """The title in an iCIMS posting's address, for a record whose title the hiring system did not give ("Unavailable"), else "". The
+    address may hold signs: "nurse-i%2c-mental-health" is Nurse I, Mental Health, and "---" was " - " (2 Dec 2026: 266 jobs of University
+    of Utah Health were still called "Unavailable"). The collector takes the title from the page itself when it reads a posting again."""
     if not LOST_TITLE.match(j.get("title") or ""): return ""
     m = ICIMS_TITLE.search(j.get("url") or "")
     if not m: return ""
-    ws = m.group(1).split("-")
-    words = [w.upper() if w in UPPER_WORDS else w if (w in SMALL_WORDS and i) else w.capitalize() for i, w in enumerate(ws)]
-    return " ".join(words) if len(" ".join(words)) >= 3 else ""
+    ws = re.sub(r"--+", " - ", unquote(m.group(1))).replace("-", " ").replace("   ", " - ").split()
+    def word(i, w):
+        bare = re.sub(r"[^a-z]", "", w)
+        if bare in UPPER_WORDS or re.fullmatch(r"\([a-z]{3}\),?", w): return w.upper()
+        return w if bare in SMALL_WORDS and i else re.sub(r"[a-z]", lambda c: c.group().upper(), w, count=1)
+    title = " ".join(word(i, w) for i, w in enumerate(ws))
+    return title if len(title) >= 3 else ""
 
 
 assert lost_title({"title": "Unavailable", "url": "https://careers-sbec.icims.com/jobs/14717/project-expeditor/job"}) == "Project Expeditor"
 assert lost_title({"title": "Unavailable", "url": "https://careers-ameritfleet.icims.com/jobs/24071/generator-technician-d/job"}) == "Generator Technician D"
 assert lost_title({"title": "Unavailable", "url": "https://careers-x.icims.com/jobs/1/senior-claim-examiner-ii/job?hub=7"}) == "Senior Claim Examiner II"
+for _u, _w in (("nurse-i%2c-mental-health", "Nurse I, Mental Health"), ("hvac---service-technician", "HVAC - Service Technician"),
+               ("health-care-assistant-%28cna%29%2c-huntsman-cancer-hospital", "Health Care Assistant (CNA), Huntsman Cancer Hospital"),
+               ("medical-assistant-ii--greenwood-urgent-care--full-time", "Medical Assistant II - Greenwood Urgent Care - Full Time")):
+    assert lost_title({"title": "Unavailable", "url": f"https://careers-uuhc.icims.com/jobs/1/{_u}/job"}) == _w, (_w, lost_title({"title": "Unavailable", "url": f"https://careers-uuhc.icims.com/jobs/1/{_u}/job"}))
 assert lost_title({"title": "Project Expeditor", "url": "https://careers-sbec.icims.com/jobs/14717/project-expeditor/job"}) == lost_title({"title": "Unavailable", "url": "https://x.com/1"}) == ""
 
 
@@ -5596,8 +5617,9 @@ def main():
         j["bump"] = bump_stamp(j.get("bumped") or (bought.get("bump") or {}).get("at", "")) if j["active"] else 0
         j["cover"] = (j.get("cover") or (bought.get("premium") or {}).get("cover", "")) if j["premium"] else ""
         if j["location"].lower() in {"n/a", "na", "none", "tbd", "-", "null", "not specified"}: j["location"] = ""
-        # "Remote- USA", "Dublin-Dublin, UNAVAILABLE, IE": a dash glued to the word before it and a hiring system's placeholder (24 Nov 2026)
-        j["location"] = tidy_location(re.sub(r",\s*UNAVAILABLE\b", "", re.sub(r"(?<=[A-Za-z])- (?=\w)", " - ", j["location"])))
+        # "Remote- USA", "Dublin-Dublin, UNAVAILABLE, IE": a dash glued to the word before it and a hiring system's placeholder (24 Nov 2026),
+        # which was the whole place of thousands of jobs, or stood first in it (collect.known_place, 2 Dec 2026)
+        j["location"] = tidy_location(re.sub(r"(?<=[A-Za-z])- (?=\w)", " - ", collect.known_place(j["location"])))
         j["title"] = tidy_job_title(calm_title(j["title"]))
         # "Associate RVP, Provider Sales" was a junior role in the lists and on its page (24 Nov 2026): collect.level() knows
         # "Associate VP" and "Associate Director" but not the regional and managing variants. Mended here, not in collect.py, whose
@@ -6014,7 +6036,7 @@ def main():
         note_li = lambda i: f'<li><i>{i + 1}</i><span><b>{notes_a[i][0]}</b> {notes_a[i][1]}</span></li>'
         anatomy = section("What [[every listing]] tells you",
                    '<div class="anat"><ol class="anat-n">' + "".join(note_li(i) for i in range(3)) + "</ol>"
-                   f'<a class="anat-card" href="{P}/job/{aj["slug"]}/"><span class="ac-h">{ava(aj["company"])}<span><b>{e(aj["title"])}</b><span>{e(aj["company"])} · {e(aj["location"][:40])}</span></span></span>'
+                   f'<a class="anat-card" href="{P}/job/{aj["slug"]}/"><span class="ac-h">{ava(aj["company"])}<span><b>{e(aj["title"])}</b><span>{e(aj["company"])} · {e(brief_place(aj["location"]))}</span></span></span>'
                    '<span class="ac-rows">' + "".join(f'<span class="ac-r"><i>{i + 1}</i><span class="k">{k}</span><span class="v">{v}</span></span>' for i, (k, v) in enumerate(rows_a)) + "</span>"
                    '<span class="ac-b">Apply on company site</span></a>'
                    '<ol class="anat-n" start="4">' + "".join(note_li(i) for i in range(3, 6)) + "</ol></div>",
@@ -6101,7 +6123,7 @@ def main():
              f'<span>{new_today_h:,} posted today</span><span>{closed_today_h:,} closed by employers (their pages stay, marked closed)</span><a href="{P}/status/">Data status</a></p>')
     board_rows = "".join(
         f'<a href="{P}/job/{j["slug"]}/"><time class="ba" {when(j)}>{age(j["posted"])[0]}</time><span><span class="bt">{e(j["title"])}</span>'
-        f'<span class="bc">{e(j["company"])}{" · " + e(j["location"][:40]) if j["location"] else ""}</span></span>'
+        f'<span class="bc">{e(j["company"])}{" · " + e(brief_place(j["location"])) if j["location"] else ""}</span></span>'
         f'<span class="bp">{e(pay_shown(j["salary"])[:20]) if j["salary"] else ""}</span></a>' for j in diverse(order(specific), 6, 1))
     lap('The hero shows the product instead of describing it: the sea')
     # The hero shows the product instead of describing it: the search, four numbers, then a framed window with today's jobs and
@@ -6210,7 +6232,7 @@ def main():
     pay_max = max((u[1] for _, u in top_paid), default=1) or 1
     paid_board = '<ol class="payrank">' + "".join(
         f'<li><a href="{P}/job/{j["slug"]}/"><span class="pr-n">{i}</span>{ava(j["company"])}'
-        f'<span class="pr-t"><b>{e(j["title"])}</b><span>{e(j["company"])}{" · " + loc_flags(j["location"]) + e(j["location"][:48]) if j["location"] else ""}</span></span>'
+        f'<span class="pr-t"><b>{e(j["title"])}</b><span>{e(j["company"])}{" · " + loc_flags(j["location"]) + e(brief_place(j["location"], 48)) if j["location"] else ""}</span></span>'
         f'<span class="pr-p"><b>{e(money(u[0]))}–{e(money(u[1]))}</b><span class="pr-b" aria-hidden="true"><i style="left:{100 * u[0] / pay_max:.1f}%;width:{max(2, 100 * (u[1] - u[0]) / pay_max):.1f}%"></i></span></span></a></li>'
         for i, (j, u) in enumerate(top_paid, 1)) + "</ol>"
     lap('From the future: what this site does that no job site does y')
