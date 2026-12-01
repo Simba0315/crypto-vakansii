@@ -5918,3 +5918,8 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
   .khero-t:has(>.plain+.lact)>.plain{order:2;margin-top:0}
 }
 #alert-search-h{scroll-margin-top:84px}
+
+/* 1 Dec 2026: on a phone the employer's name under a job's title (19 px high), "Your address" by the alert form (15 px) and the "Work it out for your state" line (16 px) were thin lines to hit with a thumb. Inline links keep their place and look; the area that answers a tap now reaches 12 px above and below. */
+@media(max-width:700px){
+  .jhead .js a,.alert1-n a,.pb-th a{padding:12px 0}
+}
