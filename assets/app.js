@@ -60,6 +60,8 @@
   try { first = JSON.parse(($('srch-first') || {}).textContent || 'null'); } catch (e) {}
   var PAGE = 50, DEEPEST = first && first.deepest > 0 ? Number(first.deepest) : 10000;      // rows in one answer; the deepest row the engine lists
   if (first && first.jobs) { first.more = first.jobs.length >= 50; first.without = {}; } else first = null;
+  // the employers of that first page with their certified H-1B filings or 0 (build.py), so its cards are drawn with "H-1B sponsor" at once
+  if (first && first.h1b && H.h1bSeed) H.h1bSeed(first.h1b);
   var found = [], extra = new Map(), total = 0, got = 0, asked = 0, ctl = null, slow;
   var query = function () {
     var p = new URLSearchParams();

@@ -25,10 +25,11 @@ class Clock extends Date { constructor(...a) { if (a.length) super(...a); else s
 const doc = { querySelectorAll: (sel) => (sel === 'time[data-t]' ? page : []) };
 const S = new Function('document', 'Date', 'P', "var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];" +
   'var flagsOk = true; var mySkills = [], cvText = "", cvSkillsLine = {}, haveMemo = {}, knowsSkills = false;' +
-  'var ROWS = null, fitMemo = null;' +             // card()'s fit marks (27 Nov 2026): no visitor profile here
-
-  ['esc', 'slugOf', 'hue', 'avatar', 'expand', 'ageOf', 'ago', 'freshen', 'flag', 'flags', 'have', 'skillFit', 'tagPills', 'card'].map(cut).join('\n') +
-  '\nreturn { ago: ago, freshen: freshen, expand: expand, card: card };')(doc, Clock, '');
+  'var ROWS = null, fitMemo = false;' +            // card()'s fit marks (27 Nov 2026): no visitor profile here
+  // "New today" and "H-1B sponsor" for every visitor (1 Dec 2026): the employers' list stands in, and asking for it is counted
+  'var H1BS = {}, h1bAll = false, h1bAsked = 0; function fitMine() { return null; } function h1bLoad() { h1bAsked++; }' +
+  ['esc', 'slugOf', 'hue', 'avatar', 'expand', 'ageOf', 'ago', 'freshen', 'flag', 'flags', 'have', 'skillFit', 'tagPills', 'h1bOf', 'h1bSeed', 'fitNew', 'fitBadges', 'fitPill', 'payShown', 'card'].map(cut).join('\n') +
+  '\nreturn { ago: ago, freshen: freshen, expand: expand, card: card, h1bSeed: h1bSeed, h1bAll: function () { h1bAll = true; }, asked: function () { return h1bAsked; } };')(doc, Clock, '');
 const now = () => Math.floor(clock / 1000);
 
 /* ago(): the words */
@@ -101,6 +102,29 @@ S.freshen({ querySelectorAll: (sel) => (sel === 'time[data-ck]' ? [ck, ckOld] : 
 eq('checked: 12 minutes ago, not marked new', [ck.textContent, ck.cls.new], ['12 minutes ago', undefined]);
 eq('checked: over a day keeps the date', ckOld.textContent, 'Nov 25, 02:00 UTC');
 
+/* "New today" and "H-1B sponsor" for a visitor without answers (1 Dec 2026): card() draws them from the row, as the build does in its cards */
+const ymd = (ms) => { const d = new Date(ms); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+const seenRow = (hoursAgo) => S.expand(idx([base.slice(0, 9).concat([ymd(clock)], base.slice(10), [0, Math.floor((clock - hoursAgo * 3600000) / 60000)])]))[0];
+const fresh3 = S.card(seenRow(3));
+eq('card: first seen 3 hours ago and dated that day -> New today', /class="pill fitb nw"[^>]*>New today<span class="fx"> · apply early<\/span>/.test(fresh3), true);
+eq('card: an employer the page has not said about waits for the H-1B list, which is asked for', [/data-fw="1"/.test(fresh3), /H-1B/.test(fresh3), S.asked() > 0], [true, false, true]);
+eq('card: first seen 30 hours ago -> no New today', /New today/.test(S.card(seenRow(30))), false);
+S.h1bSeed({ Acme: [120, 2026] });
+const h1 = S.card(seenRow(3));
+eq('card: H-1B sponsor from the list, after New today, with its source', /fitb nw.*<span class="pill fitb h1b" title="120 certified H-1B filings, fiscal year 2026, US Department of Labor">H-1B sponsor<\/span>/.test(h1), true);
+eq('card: drawn whole, nothing waits', [/data-fb="1"/.test(h1), /data-fw/.test(h1)], [true, false]);
+const other = S.expand({ c: ['Other'], k: ['engineering'], l: [''], t: [], p: [], x: [], e: [''], g: [0], r: [base] })[0];
+S.h1bAll();
+eq('card: an employer not on the whole list has no H-1B mark and does not wait', [/H-1B|data-fw/.test(S.card(other)), /data-fb="1"/.test(S.card(other))], [false, true]);
+/* the build's hidden "New today" (build.py new_mark) is shown by the visitor's clock */
+const nw = Object.assign(el({ 'data-seen': now() - 5 * 3600 }, 'New today'), { hidden: true, title: '' }), nwOnly = { querySelectorAll: (sel) => (sel === '.fitb.nw[data-seen]' ? [nw] : []) };
+S.freshen(nwOnly);
+eq('New today: shown under 24 hours by the visitor\'s clock, the hours in its tip', [nw.hidden, /5 hours ago/.test(nw.title)], [false, true]);
+clock += 20 * 3600000; S.freshen(nwOnly);
+eq('New today: hidden once 24 hours have passed', nw.hidden, true);
+const behind = Object.assign(el({ 'data-seen': now() + 2 * 3600 }, 'New today'), { hidden: true, title: '' });
+S.freshen({ querySelectorAll: (sel) => (sel === '.fitb.nw[data-seen]' ? [behind] : []) });
+eq('New today: a clock two hours behind shows nothing', behind.hidden, true);
 
 /* skills on your resume / to grow: the resume made in the builder marks a job's skills */
 const R = new Function('esc', "var mySkills = ['SQL'], cvText = 'backend engineer\\nbuilt a payments api in python on aws\\ngo-to-market with c++ and node.js', cvSkillsLine = { python: 1, r: 1 }, haveMemo = {}, knowsSkills = true;" +

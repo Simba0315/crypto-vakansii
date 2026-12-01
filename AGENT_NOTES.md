@@ -337,6 +337,18 @@ skills; My jobs, the resume match checker and For you save them), `hrn_alert_on`
 up"). "New today" needs the time we first saw a job: `search_engine.seen_at()` (from `first_seen_at`), row field 18 of the API and field
 15 of `data/index.json` (only in a job's first week), `j[28]` in site.js. "H-1B sponsor" reads `data/h1b-co.json` ({company: [certified
 LCAs, fiscal year]}). Tests: the fit block at the end of `tools_test.js` cuts these functions out of site.js.
+Since 1 Dec 2026 "New today" and "H-1B sponsor" are for every visitor, not only one with answers: build.py `new_mark()` and `h1b_pill()`
+write them, by the same rules, into every built card (`card()`, two marks at most, first in the line of tags) and under a job's title (the
+H-1B one links to /perks/visa-sponsorship/). "New today" is written only for a job new at the build, hidden, with `data-seen` (seconds):
+the visitor's clock shows it while we first saw the job under 24 hours ago (`freshen()` in site.js on lists, once a minute; a one-line
+script right after the job page's marks, before the first paint) and hides it after, so a page read hours after its build never says
+"New today" wrongly and a page without scripts says nothing. Cards site.js draws itself get both from the row (`j[28]`) and the static
+`data/h1b-co.json` (read once, only when a card names an employer the page did not hand over; /jobs/ hands over its first page's in
+`#srch-first` "h1b", `h1bSeed()`); no call to the search API is added. With answers, `fitFlush()` replaces the built marks with the whole
+set (Fits you first). A card's line of tags that holds one of these two marks may take two lines (style.css: under the marks on a
+computer, by a `::after` line break and `order`; on a phone wrapped beside the age, or one row of its own under the pay), so Remote and
+Hybrid are not pushed out. `fresh_test.js` covers
+card() and freshen() for this.
 "Did you apply?" (27 Nov 2026): pressing Apply on a job page keeps the job in sessionStorage (`hrn_apply_ask`); back in the tab within 2
 hours, a small card in the corner asks once per job (`hrn_apply_asked`; `hrn_apply_never` stops it; rule `askApplied()`): Yes marks it
 Applied in `hrn_jobs` and offers a follow-up day 7 days on (`fu` in the job's record; `followDue()` puts a dot on the header's My jobs).

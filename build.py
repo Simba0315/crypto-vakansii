@@ -1849,7 +1849,16 @@ def finish_html(content):
         # "median 1 years", "asks for 1 years" (job description pages, 24 Nov 2026): twenty phrases put a count before "years"; one place
         # makes "1" singular instead of a condition in each of them
         content = ONE_PLURAL.sub(lambda m: "1 " + ONE_WORD[m.group(1)], content)
+    if 'fitb nw" data-seen=' in content:
+        # "New today" in a built list (new_mark) is shown by the visitor's clock as soon as its list is read, before the first paint: on a
+        # phone the mark may take the card's line of tags to a second line, and site.js (deferred) would move the list after it was drawn
+        content = JOB_LIST_RX.sub(lambda m: m.group(0) + NEW_LIST_JS if 'fitb nw" data-seen=' in m.group(0) else m.group(0), content)
     return cut_css(content)           # last: the stylesheet cut to the page's classes (26 Nov 2026)
+
+
+JOB_LIST_RX = re.compile(r'<ul class="jobs[ "][^>]*>.*?</ul>', re.S)       # a list of job cards (card() holds no list of its own)
+NEW_LIST_JS = ('<script>(function(u){[].forEach.call(u.querySelectorAll(".fitb.nw[data-seen]"),function(s){var a=Date.now()/1e3-s.getAttribute("data-seen");'
+               's.hidden=!(a<=86400&&a>=-3600)})})(document.currentScript.previousElementSibling)</script>')
 
 
 def write(path, content, sitemap=True):
@@ -2415,8 +2424,52 @@ def path_icon(path):
     return icon(m.group(1)) if m else ""
 
 
+# "New today" and "H-1B sponsor" for every visitor (1 Dec 2026, the owner's yes): until then site.js drew them only for a visitor with
+# For you answers, and only after asking our server for each card's row. Now the build writes them into the cards and the job page, by
+# the same rules as site.js fitNew() and fitBadges(); "Fits you" stays in site.js (it is the visitor's own answers). A card shows two
+# marks at most, at the start of its line of tags, as before.
+NEW_TIP = "We first saw it on the employer’s careers page in the last 24 hours. How many people applied is not known."
+
+
+def new_mark(j, full=False):
+    """"New today · apply early" (site.js fitNew, the same rule): we first saw the job on the employer's list in the last 24 hours, and the
+    employer dates it that day or the day before. A list page is read for hours after the build that wrote it, so the mark is written
+    hidden, with the time we first saw the job (data-seen, seconds since 1970), and the visitor's own clock shows it while that time is
+    under 24 hours old: site.js freshen() on a list, a line of script right after the marks on a job page. Without scripts, and for a
+    page read the day after, there is no mark rather than a wrong one. Only a job new at the build gets it: an older one never becomes new."""
+    fs = search_engine.seen_at(j) if j.get("active") else 0
+    d_ = str(j.get("posted") or j.get("first_seen") or "")[:10]
+    if not fs or not d_ or not -3600 <= NOW - fs <= 86400: return ""
+    try:
+        day = int(datetime.datetime.fromisoformat(d_).replace(tzinfo=datetime.timezone.utc).timestamp())
+    except ValueError:
+        return ""
+    if not (fs - day < 2 * 86400 and day - fs < 86400): return ""
+    txt = "New today · apply early" if full else 'New today<span class="fx"> · apply early</span>'      # a card's narrow line drops the tail (style.css)
+    id_ = ' id="jnew"' if full else ""
+    return f'<span class="pill fitb nw"{id_} data-seen="{fs}" title="{NEW_TIP}" hidden>{txt}</span>'
+
+
+@lru_cache(maxsize=None)
+def h1b_tip(company):
+    """The tip of the "H-1B sponsor" mark, or "" for an employer with no certified H-1B filings in data/h1b.json (the rule of
+    data/h1b-co.json, which site.js reads for the cards it draws itself)."""
+    ys = h1b_years(slugify(company))
+    if not ys: return ""
+    n_, fy_ = ys[0][1], ys[0][0]
+    return f"{n_:,} certified H-1B {'filing' if n_ == 1 else 'filings'}, fiscal year {fy_}, US Department of Labor"
+
+
+def h1b_pill(j, link=False):
+    """"H-1B sponsor" on an open job of an employer with certified H-1B filings; on the job page it leads to the visa sponsorship jobs."""
+    tip = h1b_tip(j["company"]) if j.get("active") else ""
+    if not tip: return ""
+    return (f'<a class="pill fitb h1b" href="{P}/perks/visa-sponsorship/" title="{e(tip)}">H-1B sponsor</a>' if link
+            else f'<span class="pill fitb h1b" title="{e(tip)}">H-1B sponsor</span>')
+
+
 def card(j, extra=0):
-    b = []
+    b = [x_ for x_ in (new_mark(j), h1b_pill(j)) if x_]       # the marks first, as site.js draws them (two at most)
     # where a job not read from the employer's own hiring system comes from (teardown, 26 Nov 2026: "only from employers' own pages")
     if j.get("tg"): b.append('<span class="pill" title="A post in a public Telegram job channel, not checked with the employer">Telegram post</span>')
     elif str(j.get("id") or "").startswith("usajobs-"): b.append('<span class="pill" title="A federal job, read from USAJOBS, the US government’s official job site">USAJOBS</span>')
@@ -4700,7 +4753,8 @@ def job_page(j, active_by_cat):
                                 f"{e(j['company'])}’s own posting, read from {SOURCE_NAME[ats]}, the hiring software it uses" if ats in SOURCE_NAME else "Posted here by the employer; the link was checked" if j.get("direct")
                                 else f"{e(j['company'])}’s own posting")))
     meta = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
-    pills = []
+    # "New today · apply early" and "H-1B sponsor" first, for every visitor (new_mark, h1b_pill; 1 Dec 2026)
+    pills = [x_ for x_ in (new_mark(j, full=True), h1b_pill(j, link=True)) if x_]
     # where the posting comes from, written into the page: site.js added this pill after load and the row below it jumped 28 px
     # (Lighthouse CLS 0.116 on a job page on a phone, 24 Nov 2026); site.js now finds it and adds nothing
     if j["active"]:
@@ -4895,6 +4949,9 @@ def job_page(j, active_by_cat):
     body = (f'<div class="khero jhero"><div class="khero-t">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], ""))
             + f'<div class="jhead">{ava(j["company"], "lg")}<div>{eyebrow}<h1>{e(j["title"])}</h1><span class="js"><a href="{comp_url}">{e(j["company"])}</a>{loc}</span>'
             + f'<div class="pills">{"".join(pills)}</div>'
+            # the visitor's clock shows "New today" before the first paint (new_mark), so the row of marks never moves after it
+            + ('<script>(function(s){if(s){var a=Date.now()/1e3-s.getAttribute("data-seen");s.hidden=!(a<=86400&&a>=-3600)}})(document.getElementById("jnew"))</script>'
+               if pills and 'id="jnew"' in pills[0] else "")
             + (f'<p class="note" id="match" data-tags="{e("|".join(j["tags"]))}" hidden></p>' if j["tags"] and j["active"] else "") + f"</div></div>{facts_row}</div>{banner}</div>"
             + (f'<p class="jcover"><img src="{e(j["cover"])}" alt="{e(j["company"])}" width="1200" height="400" style="height:auto"></p>' if j.get("cover") and j["active"] else "")
             # Apply first in its card (27 Nov 2026; design critic: it began at 849 px of a 900 px screen, under the pay and the tax): Apply,
@@ -6361,7 +6418,10 @@ def main():
               # the first screen comes with the page: the newest jobs, one row per role, in the rows the server answers searches with
               # (search_engine.row). Filters and words go to the server (/api/search?list=1); no list of every job is downloaded.
               # "deepest": the engine lists no further than this many rows, so app.js stops "Show more" there and says so (26 Nov 2026)
-              + '<script type="application/json" id="srch-first">' + json.dumps({"total": sum(1 for j in active if not stale(j)), "deepest": search_engine.DEEPEST, "jobs": first_rows}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + '</script>'
+              + '<script type="application/json" id="srch-first">' + json.dumps({"total": sum(1 for j in active if not stale(j)), "deepest": search_engine.DEEPEST, "jobs": first_rows,
+                                                                    # "H-1B sponsor" on these cards at once: each employer's filings or 0 (h1b_tip's rule, site.js h1bSeed)
+                                                                    "h1b": {r_[2]: ([ys_[0][1], ys_[0][0]] if (ys_ := h1b_years(slugify(r_[2]))) else 0) for r_ in first_rows}},
+                                                                   ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + '</script>'
               + f'<script src="{P}/app.js?v={V}" defer></script>')
     page("jobs/", f"All Jobs: {n:,} Open Roles, Filter by Title, Place and Pay | {SITE}",
          "Search jobs by title, skill or company. Filter by level, location, salary and remote, sort by pay, and save your searches.", search, cls="srch")

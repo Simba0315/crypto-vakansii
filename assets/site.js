@@ -261,6 +261,13 @@
         el.classList.add('new');
       } else if (el.hasAttribute('data-day')) { el.textContent = el.getAttribute('data-day'); el.removeAttribute('data-day'); }
     });
+    // "New today · apply early" as the build or a job page wrote it (build.py new_mark: hidden, with the time we first saw the job):
+    // shown while that time is under 24 hours old by this visitor's clock (fitNew's rule), with the hours in its tip; hidden after
+    Array.prototype.forEach.call((scope || document).querySelectorAll('.fitb.nw[data-seen]'), function (el) {
+      var a = now - Number(el.getAttribute('data-seen')), on = a <= 86400 && a >= -3600, hrs = Math.round(a / 3600);
+      if (el.hidden === on) el.hidden = !on;
+      if (on) el.title = 'We first saw it on the employer’s careers page ' + (hrs < 1 ? 'within the hour' : hrs === 1 ? 'an hour ago' : hrs + ' hours ago') + '. How many people applied is not known.';
+    });
   }
   /* ---------- flags: a country is never shown without one ---------- */
   // Chrome and Edge on Windows have no flag pictures and print the two letters instead; there the icon becomes a small badge with the code
@@ -329,7 +336,14 @@
     // where a job not read from the employer's own hiring system comes from (j[27], data/index.json flags 128 and 256)
     var src = j[27] === 'tg' ? '<span class="pill" title="A post in a public Telegram job channel, not checked with the employer">Telegram post</span>'
       : j[27] === 'usajobs' ? '<span class="pill" title="A federal job, read from USAJOBS, the US government’s official job site">USAJOBS</span>' : '';
-    var fb = !noFit && fitMemo && fitMemo.h1b && !j.lite ? fitBadges(j, fitMemo.A, fitMemo.h1b, Date.now(), 2) : null;     // drawn with the card: nothing grows later
+    var me = fitMine(), fb = null, fw = 0;
+    if (me) fb = !noFit && me.h1b && !j.lite ? fitBadges(j, me.A, me.h1b, Date.now(), 2) : null;     // drawn with the card: nothing grows later
+    else if (!noFit && !j.lite) {
+      // without answers (1 Dec 2026): "New today" and "H-1B sponsor" for every visitor, as the build writes them into its own cards.
+      // The employer's filings come from the static list (h1bOf); a card drawn before it is read gets its mark when it is (fitMark)
+      fb = fitBadges(j, null, H1BS, Date.now(), 2);
+      if (h1bOf(j[2]) === undefined) { fw = 1; h1bLoad(); }
+    }
     var pills = (fb ? fb.map(fitPill).join('') : '') + src + (badge ? '<span class="pill acc">' + esc(badge) + '</span>' : '') + skillFit(j) + (j[11] ? '<span class="pill acc">Featured</span>' : '') + (j[26] ? '<span class="pill urg">Urgently hiring</span>' : '') +
       (j[4] ? '<span class="pill ok">' + (j[20] ? 'Remote, anywhere' : 'Remote') + '</span>' : j[25] ? '<span class="pill">Hybrid</span>' : '') + (j[6] ? '<span class="pill">' + esc(j[6] === 'Lead' ? 'Lead and above' : j[6]) + '</span>' : '') +
       tagPills(j[7]);
@@ -337,7 +351,7 @@
     var ag = ageOf(j[16]);
     // the exact time only when it falls on the employer's day or the day next to it (build.exact says why)
     var tx = j[23] && (!j[16] || Math.abs(j[23] * 60000 - Date.UTC(Math.floor(j[16] / 10000), Math.floor(j[16] / 100) % 100 - 1, j[16] % 100)) < 2 * 864e5) ? j[23] : 0;
-    return '<li class="job' + (j[11] ? ' feat' : '') + '"><a href="' + P + '/job/' + j[0] + '/"' + (fb ? ' data-fb="1"' : '') + '>' + avatar(j[2], j[21], false) +
+    return '<li class="job' + (j[11] ? ' feat' : '') + '"><a href="' + P + '/job/' + j[0] + '/"' + (fw ? ' data-fw="1"' : fb ? ' data-fb="1"' : '') + '>' + avatar(j[2], j[21], false) +
       '<span><span class="jt">' + esc(j[1]) + '</span><span class="js">' + esc(j[2]) + (place ? ' · ' + flags(j[24]) + esc(place) : '') +
       (more ? ' · +' + more + ' more location' + (more > 1 ? 's' : '') : '') + '</span></span>' +
       '<span class="jr"><span class="jp' + (j[8] ? '' : ' none') + '">' + (j[8] ? esc(payShown(j[8]).slice(0, 28)) : '—') + '</span><span class="pills">' + pills + '</span><time' + (tx ? ' data-t="' + tx * 60 + '"' : '') + (ag[1] ? ' class="new"' : '') + '>' + esc(ag[0]) + '</time></span></a></li>';
@@ -595,10 +609,23 @@
     return l;
   }
 
-  /* ---------- "Fits you", "New today" and "H-1B sponsor" on the cards of every list, for a visitor with a profile (the pages are the same
-     for everyone; the marks are added here). A card this script drew has its row already (card() keeps it); for the cards a page was built
-     with, the rows are asked of our server, 60 to a request (rowsOf). Two marks at most, at the start of the card's line of tags. ---------- */
+  /* ---------- "Fits you", "New today" and "H-1B sponsor" on the cards of every list. Since 1 Dec 2026 the build writes "New today" and
+     "H-1B sponsor" into its own cards for every visitor (build.py new_mark, h1b_pill) and card() below draws them too; "Fits you" needs the
+     visitor's answers and stays here. For a visitor with answers a card this script drew has its row already (card() keeps it); for the
+     cards a page was built with, the rows are asked of our server, 60 to a request (rowsOf), and the build's marks give way to the whole
+     set. Two marks at most, at the start of the card's line of tags. ---------- */
   var ROWS = {}, fitMemo = null, fitWait = null, fitQ = [], fitT = 0;
+  // The employers with certified H-1B filings (data/h1b-co.json, {name: [filings, fiscal year]}): a static file the build writes, read
+  // once a page and only when a card this script draws names an employer the page did not say about (no call to our server's search).
+  // A page may hand over its own part first (h1bSeed: the first screen of /jobs/), each employer with its filings or 0.
+  var H1BS = {}, h1bAll = false, h1bWait = null;
+  function h1bOf(c) { return H1BS[c] !== undefined ? H1BS[c] : h1bAll ? 0 : undefined; }
+  function h1bSeed(m) { for (var k in m || {}) if (H1BS[k] === undefined) H1BS[k] = m[k]; }
+  function h1bLoad() {
+    if (!h1bWait) h1bWait = fetch(P + '/data/h1b-co.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      .then(function (m) { for (var k in m || {}) H1BS[k] = m[k]; h1bAll = true; return H1BS; });
+    return h1bWait;
+  }
   function fitMine() {             // {p: the answers, A, cv: the primary resume} or null when the visitor has given nothing
     if (fitMemo === null) {
       var p = get('hrn_profile', null) || {}, cv = cvPrimary(), A = fitAnswers(p, { extra: cv ? cv.skills : [] });
@@ -615,41 +642,44 @@
       var p = get('hrn_profile', {}); p.pl = [c[1] || '', c[4] || '', c[0] || '']; set('hrn_profile', p);
       me.p = p; me.A = fitAnswers(p, { extra: me.cv ? me.cv.skills : [] });
     }).catch(function () {}) : null;
-    var h1b = fetch(P + '/data/h1b-co.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
-    return (fitWait = Promise.all([h1b, place]).then(function (a) { me.h1b = a[0] || {}; return me; }));
+    return (fitWait = Promise.all([h1bLoad(), place]).then(function (a) { me.h1b = a[0] || {}; return me; }));
   }
   function fitPill(b) {            // one mark as a card shows it; "· apply early" gives way on a computer's narrow column of tags (style.css)
     return '<span class="pill ' + b[0] + '" title="' + esc(b[2]) + '">' + esc(b[1]).replace(' · apply early', '<span class="fx"> · apply early</span>') + '</span>';
   }
   function fitMark(scope) {
-    if (!fitMine()) return;
+    var me = fitMine();
     Array.prototype.forEach.call((scope || document).querySelectorAll('.job > a'), function (a) {
       if (a.getAttribute('data-fb') || (a.closest && a.closest('#fy-list,#closed'))) return;      // For you writes its own fit line
+      if (!me && !a.getAttribute('data-fw')) return;        // without answers: a built card has its marks; a drawn one may wait for the H-1B list
       var m = (a.getAttribute('href') || '').match(/\/job\/([^/?#]+)\/?$/);
       if (!m) return;
       a.setAttribute('data-fb', '1'); fitQ.push([a, decodeURIComponent(m[1])]);
     });
+    if (!fitQ.length) return;
     clearTimeout(fitT); fitT = setTimeout(fitFlush, 50);          // the rows that slide into a live list one at a time go in one request
   }
   function fitFlush() {
-    var q = fitQ.splice(0, fitQ.length);
+    var q = fitQ.splice(0, fitQ.length), mine = fitMine();
     if (!q.length) return;
-    fitReady().then(function (me) {
+    (mine ? fitReady() : h1bLoad().then(function (m) { return { A: null, h1b: m }; })).then(function (me) {
       if (!me) return;
       var need = [];
-      q.forEach(function (x) { if (!ROWS[x[1]] && need.indexOf(x[1]) < 0 && need.length < 180) need.push(x[1]); });
+      if (mine) q.forEach(function (x) { if (!ROWS[x[1]] && need.indexOf(x[1]) < 0 && need.length < 180) need.push(x[1]); });     // only "Fits you" needs a built card's row
       return (need.length ? rowsOf(need).then(function (rows) { rows.forEach(function (j) { ROWS[j[0]] = j; }); }, function () {}) : Promise.resolve()).then(function () {
         var now = Date.now();
         q.forEach(function (x) {
           var j = ROWS[x[1]], pills = x[0].querySelector('.pills');
           if (!j || !pills) return;
+          // the marks the build or card() wrote give way to the whole set, by the same rules; a card whose row did not come keeps them
+          Array.prototype.forEach.call(pills.querySelectorAll('.fitb'), function (el) { el.parentNode.removeChild(el); });
           pills.insertAdjacentHTML('afterbegin', fitBadges(j, me.A, me.h1b, now, 2).map(fitPill).join(''));
         });
       });
     });
   }
   if (fitMine()) fitReady();
-  window.HRN = { fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, fitMine: fitMine, fitReady: fitReady, cvList: cvList, cvPrimary: cvPrimary, cvSave: cvSave, cvSkillsOf: cvSkillsOf,
+  window.HRN = { fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, fitMine: fitMine, fitReady: fitReady, h1bSeed: h1bSeed, cvList: cvList, cvPrimary: cvPrimary, cvSave: cvSave, cvSkillsOf: cvSkillsOf,
     fitTest: fitTest, readPosting: readPosting, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, get: get, set: set, esc: esc, today: today, base: P };
 
   /* ---------- the search page, for a visitor without answers: one quiet line above the count (not on every card) ---------- */

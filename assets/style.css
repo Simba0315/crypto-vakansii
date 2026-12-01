@@ -5721,6 +5721,28 @@ main.about>.sec-label{margin-bottom:16px}
 .job .pill.fitb+.pill::before,.job .pill.fitb::before{content:none}
 .job .pills:has(.fitb){row-gap:4px}      /* a mark that wraps to a hidden second line must not show its top edge under the first */
 @media(max-width:720px){.job .pill.fitb{margin:0;font-size:12.5px}}
+/* the same marks under a job's title, for every visitor (1 Dec 2026, build.py new_mark and h1b_pill): the size of that row's other marks */
+.jhero .pill.fitb{padding:6px 13px;font-size:13px;line-height:1.35}
+.jhero a.pill.fitb{text-decoration:none}
+.jhero a.pill.fitb:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.jhero .pill.fitb{flex:none;padding:7px 13px;font-size:13.5px}}
+/* a card's line of tags that holds "New today" or "H-1B sponsor" (1 Dec 2026, the marks for every visitor). It was one line, so the
+   marks filled it and "Remote" or "Hybrid" fell out of sight. On a computer the marks keep the first line and the tags go to a second,
+   which the card's height already has room for (a tag that only wrapped there would begin with its dot); on a phone the tags may wrap
+   to a second line, and under the pay the marks and the tags take a row of their own. Every other card keeps its one line. Both are drawn before the
+   first paint: build.py writes the marks, and "New today" is shown by a line of script right after its list */
+@media(min-width:900px){
+  .job .pills:has(>.fitb.h1b),.job .pills:has(>.fitb.nw:not([hidden])){max-height:46px}
+  .job .pills:has(>.fitb.h1b)::after,.job .pills:has(>.fitb.nw:not([hidden]))::after{content:"";flex-basis:100%;height:0;order:1}
+  .job .pills:has(>.fitb.h1b)>.pill:not(.fitb),.job .pills:has(>.fitb.nw:not([hidden]))>.pill:not(.fitb){order:2}
+  .sgrid .job .pills:has(>.fitb.h1b)::after,.sgrid .job .pills:has(>.fitb.nw:not([hidden]))::after,.shot .job .pills:has(>.fitb.h1b)::after,.shot .job .pills:has(>.fitb.nw:not([hidden]))::after{content:none}
+}
+@media(max-width:720px){
+  .job .jr .pills:has(>.fitb.h1b),.job .jr .pills:has(>.fitb.nw:not([hidden])){max-height:48px}
+  /* beside the pay that line is about 100 px, one mark wide: there the marks and the tags take one row of their own under the pay */
+  .job .jr:has(>.jp:not(.none))>.pills:has(>.fitb.h1b),.job .jr:has(>.jp:not(.none))>.pills:has(>.fitb.nw:not([hidden])){order:3;flex-basis:100%;max-height:22px}
+  .shot .job .jr:has(>.jp:not(.none))>.pills:has(>.fitb.h1b),.shot .job .jr:has(>.jp:not(.none))>.pills:has(>.fitb.nw:not([hidden])){order:1;flex-basis:0}
+}
 /* the quiet line that asks for the five answers (the search page and a job page, for a visitor without them) */
 .fitask{margin:0 0 10px;font-size:14px}
 .fitask a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
