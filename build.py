@@ -3206,6 +3206,10 @@ CO_RENAME = {"United States 7  Zipcar": "Zipcar", "1US0 PerkinElmer U.S": "Perki
              # preposition ("Law Society of"). The employer is the one its own postings name (Paylocity's hiringOrganization and page title,
              # BambooHR's text, the board's own title), read on 26 Nov 2026. A placeholder board that repeats an employer's own board loses
              # its copies first (sift()); one whose employer could not be told ("DO NOT USE", "Test") is left out.
+             # 2 Dec 2026, read on each employer's own board: a Paylocity board named after its folder ("Closed Careers: 108 Open Jobs" was a
+             # page's title; "All" repeats Punch Bowl Social's own board), and four names cut at their slash
+             "Closed": "Ciel Senior Living", "All": "Punch Bowl Social", "Current Openings": "GCB Solar", "Career Page": "Indimade Brands",
+             "B": "B/SPOKE Studios", "X": "X/Celerant", "J": "J/PR", "H": "H/L Agency",
              "Z. Do Not Use": "Catholic Diocese of Orlando", "Select Where to Post - DO NOT USE": "In-Shape Fitness", "Default - DO NOT USE": "CompQsoft",
              "ALL JOBS - DO NOT USE": "MaxxSouth Broadband", "ALL JOB POSTINGS": "Louisiana Cat", "Default": "Freeman Jet Center",
              "DO NOT USE - ALL JOB POSTINGS": "DOXA Insurance", "All Job's Default Page": "RAFTRx", "All Jobs Default Page": "JDA Worldwide",
@@ -3222,7 +3226,8 @@ CO_RENAME = {"United States 7  Zipcar": "Zipcar", "1US0 PerkinElmer U.S": "Perki
 # Records that are not job openings, or not from an employer (teardown, 26 Nov 2026). A recruiter's cold email posted as a job ("TiffanyKnaul",
 # $650K-$900K, first in the home page's "Highest paid") and a recruiter's own list of candidates ("Elyse Murphy Candidates", "Scott Wilson's
 # Candidates") were shown as jobs with "✓ Employer's own posting"; a hiring system's folder stood in for the employer's name.
-PLACEHOLDER_CO = re.compile(r"(?i)\bdo not use\b|^default\b|\bdefault(?: page)?$|^test$|^select where to post\b|^all jobs?\b|^all job postings$|\bdefault career page\b")
+PLACEHOLDER_CO = re.compile(r"(?i)\bdo not use\b|^default\b|\bdefault(?: page)?$|^test$|^select where to post\b|^all jobs?\b|^all job postings$|\bdefault career page\b|"
+                            r"^(?:closed|all|current openings|career page)$")
 CANDIDATE_LIST = (re.compile(r"(?i)^[\w.-]+(?: [\w.-]+)?\s*['’]s candidates?$"),        # "Michelle’s candidates", "Scott Wilson's Candidates"
                   re.compile(r"^[A-Z][a-z]+ [A-Z][a-z]+ [Cc]andidates$"))               # "Elyse Murphy Candidates"
 COLD_EMAIL = (re.compile(r"(?i)\b(?:profile|background)\b[^.?!]{0,30}\bsimilar to yours\b"),
@@ -3414,7 +3419,7 @@ assert junk_reason({"company": "Business Contract Technologies", "title": "Tiffa
 assert [junk_reason({"company": "X", "title": t}) for t in ("Elyse Murphy Candidates", "Michelle’s candidates", "Rebecca's Candidate", "Scott Wilson's Candidates")] == ["candidates"] * 4
 assert not any(junk_reason({"company": "X", "title": t}) for t in ("Astronaut Candidate", "CPA Candidate", "Candidate Experience Coordinator", "General Laborer - Apprentice Candidate", "Senior Recruiter"))
 assert junk_reason({"company": "Z. Do Not Use", "title": "Groundskeeper"}) == "" and junk_reason({"company": "DO NOT USE", "title": "Lifeguard"}) == "placeholder" and junk_reason({"company": "Test", "title": "Electrician"}) == "placeholder"
-assert not any(PLACEHOLDER_CO.search(c) for c in ("Testa Produce", "Contest Freight", "Attest Group", "Allstate"))
+assert not any(PLACEHOLDER_CO.search(c) for c in ("Testa Produce", "Contest Freight", "Attest Group", "Allstate", "Enclosed", "Close", "All Seasons"))
 assert junk_reason({"company": "Acme", "title": "Account Executive", "excerpt": "Would you have time for a brief conversation? We sell to teams like yours."}) == ""
 # the test postings of 27 Nov 2026, and the jobs whose titles share their words
 assert all(junk_reason({"company": "X", "title": t}) == "test_posting" for t in (
@@ -5356,6 +5361,33 @@ FIELD_FIX = [
                       r"\bfacility (?:manager|coordinator)\b|\bfront office\b|\bdata entry\b|\bscheduling (?:coordinator|specialist)\b|\bschedulers?\b|\bincident manager\b|"
                       r"\boffice (?:coordinator|specialist|clerk|administrator)\b|\bcoordinator\b|\bsupervisor\b|\bteam (?:leader|lead|supervisor|manager)\b|\bmanager in training\b|"
                       r"\bgeneral application\b|\bhousehold manager\b|\bfamily assistant\b|\bfounder'?s associate\b|\bchief of staff\b|\boperations?\b"), None, (OTHER[0],)),
+    # 2 Dec 2026: 97,157 open jobs were in Other. In 9,000 of them taken at random these rules move 1,900, the commonest "Broista" (Dutch
+    # Bros' baristas: 471). They come last, so a title an earlier rule files stays where it was. Chaplains move only where the title names
+    # a hospice or a hospital: Marketplace Chaplains' work at companies.
+    ("healthcare", _r(r"\b(?:hospice|hospital|palliative|clinical|bereavement|spiritual care|prn|per diem)\b.*\bchaplains?\b|"
+                      r"\bchaplains?\b.*\b(?:hospice|hospital|palliative|bereavement|spiritual care|prn|per diem)\b"), None, (OTHER[0],)),
+    ("healthcare", _r(r"\b(?:cardiac|cardiovascular|cath(?:eterization)?(?: lab)?|mammo(?:graphy)?|cat scan|ct|mri|x-?ray|radiolog\w*|ultrasound|vascular|eeg|ekg|histolog\w*|"
+                      r"cytolog\w*|polysomnograph\w*|sleep|dialysis|hemodialysis|endoscop\w*|anesthesia|admixture|ophthalmic|neurodiagnostic)\b[^,(]{0,30}\b(?:techs?|technologists?)\b"),
+     _r(r"\b(?:sales|service|field|software|engineer\w*)\b"), (OTHER[0],)),
+    ("healthcare", _r(r"\bneurophysiologists?\b|\bchild life (?:specialist|assistant|coordinator)s?\b|\b(?:certified|family|recovery|youth) peer (?:specialist|support|recovery|advocate)s?\b|"
+                      r"\bpeer (?:recovery )?specialists?\b|\bhospice aides?\b|^(?:lna|pct|stna)s?\b|\bdietary (?:aide|assistant|worker)s?\b|"
+                      r"\bfoster care (?:worker|case ?worker|specialist)s?\b"), _r(r"\b(?:sales|recruit\w*)\b"), (OTHER[0],)),
+    ("retail", _r(r"\bbroistas?\b|\b(?:theatre|theater|cinema) (?:team members?|crew|attendants?)\b|\bbar ?backs?\b|\b(?:drink|food) runners?\b|\bfront of house\b|"
+                  r"\bpit ?masters?\b|\b(?:gift|fuel|pawn|aisles online) associates?\b|\bdonation attendants?\b"), None, (OTHER[0],)),
+    ("retail", _r(r"^co[- ]?managers?\b|^(?:crew|team) members?\b"),
+     _r(r"\b(?:production|manufactur\w*|assembly|warehouse|plant|maintenance|engineer\w*|nurs\w+|clinic\w*|care|finance|it|data)\b"), (OTHER[0],)),
+    ("sales-bd", _r(r"\binsurance agency owners?\b|\breal estate (?:associate |sales |referral )?(?:salesperson|agent)s?\b|\bassociate spine specialists?\b|"
+                    r"\b(?:strategic|key|national|enterprise) accounts? (?:manager|executive|director)s?\b|\bclient executives?\b|\bterritory managers?\b"),
+     _r(r"\b(?:paralegal|legal|finance|support)\b"), (OTHER[0],)),
+    ("finance", _r(r"\bauto damage (?:adjuster|appraiser|trainee)s?\b"), None, (OTHER[0],)),
+    ("manufacturing", _r(r"\btree trimmers?\b|\bgrounds?(?:worker|man|person)s?\b|\barborists?\b|\bpest control\b|\bequipment repairers?\b|\bgeneral foreperson\b|"
+                         r"\bmake[- ]ready (?:technician|tech|specialist)s?\b"), _r(r"\bsales\b"), (OTHER[0],)),
+    ("data-research", _r(r"\bbiostatisticians?\b|^(?:fsp |senior |sr\.? )*cras?\b(?=\s*(?:i{1,3}\b|\d|[-,(]|$))|\bpost[- ]?doc(?:toral)?\b(?! (?:program|office))|"
+                         r"\b(?:bio|geo)?chemists?\b|\b(?:micro)?biologists?\b|\bbiotechnologists?\b"), _r(r"\b(?:reinvestment|sales)\b"), (OTHER[0],)),
+    ("engineering", _r(r"\bscrum masters?\b|\btest automation\b|\bmajor incident manage"), _r(r"\bsales\b"), (OTHER[0],)),
+    ("security", _r(r"\bisso\b|\binformation systems? security officers?\b"), None, (OTHER[0],)),
+    ("education", _r(r"\bearly years\b|^room leaders?\b|\b(?:gymnastics|swim|dance|cheer|ninja)[a-z &]{0,20}\b(?:coach|instructor|teacher)(?:es|s)?\b|"
+                     r"\b(?:school )?bus (?:monitor|attendant|aide)s?\b"), None, (OTHER[0],)),
 ]
 FIELD_FIX = [(to, rx, no, frozenset(frm)) for to, rx, no, frm in FIELD_FIX]
 FIX_OF = {c_: [(to, rx, no) for to, rx, no, frm in FIELD_FIX if c_ in frm] for c_ in {c_ for *_, frm in FIELD_FIX for c_ in frm}}     # the rules for each field, in order
@@ -5389,6 +5421,15 @@ def _job_field(title, cat):
     return cat
 
 
+for _t, _want in (("Broista - Fort Worth, TX", "retail"), ("Co Manager", "retail"), ("Team Member", "retail"), ("Team Member - Production", "other"),
+                  ("Hospice Chaplain", "healthcare"), ("Chaplain - PRN", "healthcare"), ("Part Time Chaplain - Wisner LA", "other"), ("Dietary Aide", "healthcare"),
+                  ("Mammography Tech - Breast Imaging", "healthcare"), ("Cardiac Cath Technologist", "healthcare"), ("Ultrasound Field Service Tech", "other"),
+                  ("Insurance Agency Owner - Linda Clancey", "sales-bd"), ("Real Estate Associate Agent (1099) - Boise", "sales-bd"), ("Territory Manager", "sales-bd"),
+                  ("Auto Damage Trainee (Field)", "finance"), ("Tree Trimmer (Travel Crew)", "manufacturing"), ("Groundworker", "manufacturing"),
+                  ("CRA II", "data-research"), ("CRA Officer", "other"), ("Post-Doctoral Fellow - Lab of Dr. Tyagi", "data-research"), ("Analytical Chemist Intern", "data-research"),
+                  ("Senior Scrum Master", "engineering"), ("ISSO II", "security"), ("Room Leader (Babies)", "education"), ("Bus Monitor", "education"),
+                  ("Case Manager", "other"), ("Branch Manager", "other"), ("Director", "other")):
+    assert job_field(_t, "other") == _want, (_t, job_field(_t, "other"))
 for _t, _c, _want in (("Board Certified Behavior Analyst (BCBA)", "data-research", "healthcare"), ("BCBA - Clinic Supervisor", "other", "healthcare"),
                       ("Board Certified Assistant Behavior Analyst (BCaBA)", "data-research", "healthcare"), ("Behaviour Analyst", "data-research", "healthcare"),
                       ("Registered Behavior Technician (RBT)", "manufacturing", "healthcare"), ("Behavior Technician - Spanish speaking", "manufacturing", "healthcare"),
