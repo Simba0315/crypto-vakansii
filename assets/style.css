@@ -888,6 +888,10 @@ td code,dd code,.note code{font-size:12.5px;background:var(--bg2);padding:1px 5p
 .dirb li.more a{font-weight:600;font-size:14px;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .dirfind{margin:0 0 6px;max-width:520px}
 .dirfind input{border:1.5px solid var(--text)}
+.dirstat{margin:8px 0 0;font-size:14.5px;color:var(--muted,var(--faint))}
+.dirstat:empty{display:none}
+.dirstat button{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--text);text-decoration:underline;text-decoration-color:var(--ac,currentColor);text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
+main.hub .dirstat{max-width:620px;padding-left:20px}
 /* no logo, no picture: a letter on a coloured square told nobody anything */
 .ava:not(.has):not(.keep){visibility:hidden}
 .jhead .ava:not(.has),.tiles .ava:not(.has),.logorow .ava:not(.has),.chead .ava:not(.has),.anat .ava:not(.has),.board .ava:not(.has){display:none}

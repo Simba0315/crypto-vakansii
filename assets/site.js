@@ -1301,6 +1301,26 @@
       g.hidden = !!q && !any; if (any) shown++;
     });
     var none = $('dirnone'); if (none) none.hidden = shown > 0;
+    /* a line under the box says what the typing did, and where the matches are when they sit below the first screen */
+    var stat = $('dirstat'), box = dirfilter.closest('.dirfind') || dirfilter.parentNode;
+    if (!stat) {
+      stat = document.createElement('p'); stat.id = 'dirstat'; stat.className = 'dirstat'; stat.setAttribute('role', 'status');
+      box.parentNode.insertBefore(stat, box.nextSibling);
+    }
+    stat.textContent = '';
+    if (q && shown > 0) {
+      var firstHit = null, firstTop = 1e9;
+      document.querySelectorAll('#dir .dirb:not([hidden]), dl#dir > div:not([hidden]), #rolelist > li:not([hidden]), table.dirt tr[data-n]:not([hidden]), [data-dirg]:not([hidden])').forEach(function (el) {
+        var t = el.getBoundingClientRect().top + window.pageYOffset;
+        if (t < firstTop) { firstTop = t; firstHit = el; }
+      });
+      stat.appendChild(document.createTextNode(shown + (shown === 1 ? ' match' : ' matches') + ' for “' + dirfilter.value.trim() + '”'));
+      if (firstHit && firstHit.getBoundingClientRect().top > window.innerHeight - 120) {
+        var go = document.createElement('button'); go.type = 'button'; go.textContent = 'Show them';
+        go.addEventListener('click', function () { window.scrollTo({ top: Math.max(0, firstTop - 96), behavior: 'smooth' }); });
+        stat.appendChild(document.createTextNode(' · ')); stat.appendChild(go);
+      }
+    }
   });
 
   /* ---------- help page: type a word, keep the answers that contain it ---------- */
