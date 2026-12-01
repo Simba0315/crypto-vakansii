@@ -249,30 +249,16 @@ if (SITE / "sitemap.xml").is_file():
     # every job page the sitemaps list, not only the sample (27 Nov 2026): an open job, offered to search engines (no noindex), naming itself
     # as canonical. Closed jobs left the sitemaps that day; their pages stay. On a site built from records the record says it (open, a
     # Telegram post, a repeat of another page), read by SQLite without building 800,000 pages; on a site of files the page's own head.
-    # Since 1 Dec 2026 also a fresh opening (build.job_in_sitemap): never a talent pool, never a posting its employer dated more than 90 days
-    # before the build (build.stale, the rule that keeps "Hiring now" off its page); only a job page Search Console already shows
-    # (search_demand.json) may stay listed whatever its age. Its record says it (pool, posted, against the build's own day, so a check
-    # run after midnight judges by the same day); on a site of files the page's own line above its title, "Hiring now" for a fresh one.
     job_listed_ = [r_[4:].rstrip("/") for r_ in listed_ if r_.startswith("job/")]
     counts["sitemap job pages"] = len(job_listed_)
-    try: shown_ = set(json.loads((ROOT / "search_demand.json").read_text(encoding="utf-8"))["pages"])
-    except (OSError, ValueError, KeyError): shown_ = set()
     if STORE:
-        import datetime
         with STORE.reading() as con_:
-            facts_ = {sl_: (a_, t_, d_, p_, o_) for sl_, a_, t_, d_, p_, o_ in con_.execute(
-                "SELECT slug, active, json_extract(rec, '$.tg'), json_extract(rec, '$.dup_of'), json_extract(rec, '$.pool'), json_extract(rec, '$.posted') FROM jobs")}
-            day_ = (con_.execute("SELECT v FROM ctx WHERE k = 'today'").fetchone() or ['""'])[0]
-        day_ = json.loads(day_) or str(datetime.date.today())
-        old_day_ = (datetime.date.fromisoformat(day_[:10]) - datetime.timedelta(days=90)).isoformat()
+            facts_ = {sl_: (a_, t_, d_) for sl_, a_, t_, d_ in con_.execute("SELECT slug, active, json_extract(rec, '$.tg'), json_extract(rec, '$.dup_of') FROM jobs")}
         for sl_ in job_listed_:
-            a_, t_, d_, p_, o_ = facts_.get(sl_, (None, None, None, None, None))
+            a_, t_, d_ = facts_.get(sl_, (None, None, None))
             if a_ is None: fails["sitemaps"]["lists a job with no record"] += 1
             elif not a_: fails["sitemaps"]["lists a closed job"] += 1
             elif t_ or d_: fails["sitemaps"]["lists a noindex or canonicalised job page"] += 1
-            elif f"job/{sl_}/" in shown_: pass
-            elif p_: fails["sitemaps"]["lists a talent pool job"] += 1
-            elif o_ and str(o_)[:10] < old_day_: fails["sitemaps"]["lists a job its employer dated 90+ days ago"] += 1
     else:
         for sl_ in job_listed_:
             f_ = SITE / "job" / sl_ / "index.html"
@@ -281,14 +267,6 @@ if (SITE / "sitemap.xml").is_file():
             c_ = re.search(r'<link rel="canonical" href="([^"]*)"', h_)
             if re.search(r'<meta name="robots" content="[^"]*noindex', h_) or not c_ or c_.group(1) != f"{FULL}/job/{sl_}/": fails["sitemaps"]["lists a noindex or canonicalised job page"] += 1
             elif re.search(r"<title>[^<]*\(closed\)", h_): fails["sitemaps"]["lists a closed job"] += 1
-            elif f"job/{sl_}/" in shown_: pass
-            else:
-                if 'class="sec-label">' not in h_:
-                    with f_.open(encoding="utf-8", errors="replace") as fh_: h_ = fh_.read()
-                m_ = re.search(r'<p class="sec-label">([^<·]*)', h_)
-                if not m_: fails["sitemaps"]["lists a job page with no Hiring now line"] += 1
-                elif m_.group(1).strip() == "Talent pool": fails["sitemaps"]["lists a talent pool job"] += 1
-                elif m_.group(1).strip() != "Hiring now": fails["sitemaps"]["lists a job its employer dated 90+ days ago"] += 1
 # every script the pages load must parse (20 Nov 2026: a stray "//" in assets/site.js left every script of the live site dead)
 import shutil, subprocess                     # noqa: E402
 if shutil.which("node"):

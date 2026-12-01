@@ -4518,24 +4518,12 @@ def same_text_jobs(jobs):
     return n_
 
 
-def job_offered(j):
-    """Is the job's page offered to search engines as an open job (URLS)? Open jobs only (27 Nov 2026, the SEO teardown: one job page in
-    five in the sitemaps was a closed job). A closed job's page stays as it was, open to search engines and linked from its company page
-    and the archive: it shows "Closed" and open jobs like it, without the job markup; only the sitemaps, the list of what we ask search
-    engines to read, leave it out. A Telegram post and a word-for-word repeat of another job page (same_text_jobs) are left out as before.
-    The job sitemaps list the fresh ones of these (job_in_sitemap)."""
-    return bool(j.get("active")) and job_indexable(j) and not j.get("dup_of")
-
-
 def job_in_sitemap(j):
-    """Is the job's page listed in the job sitemaps (sitemaps/jobs-*.xml)? An open job page (job_offered) that is a fresh opening: not a
-    talent pool and not dated LONG_OPEN (90) or more days ago by its employer, the rule that keeps "Hiring now" off such a page (stale()).
-    1 Dec 2026, Search Console of 29 Nov: the sitemaps listed 854,990 addresses, 619,930 were "Discovered - currently not indexed" and
-    about 18,600 indexed, and the Ghost Jobs Index counts 26% of the open postings as up 90+ days. Google reads a new site a little at a
-    time, and what we list is what we ask it to read first. Such a page stays as it was: no noindex, its links, its lists and its company
-    page unchanged; only the job sitemaps leave it out. A job page Search Console already shows (search_demand.json, DEMAND) stays listed
-    whatever its age, as a list page stays offered whatever its count (115fbf5, 27 Nov 2026)."""
-    return job_offered(j) and (not stale(j) or f"job/{j['slug']}/" in DEMAND)
+    """Is the job's page listed in the sitemaps? Open jobs only (27 Nov 2026, the SEO teardown: one job page in five in the sitemaps was a
+    closed job). A closed job's page stays as it was, open to search engines and linked from its company page and the archive: it shows
+    "Closed" and open jobs like it, without the job markup; only the sitemaps, the list of what we ask search engines to read, leave it
+    out. A Telegram post and a word-for-word repeat of another job page (same_text_jobs) are left out as before."""
+    return bool(j.get("active")) and job_indexable(j) and not j.get("dup_of")
 
 
 def job_indexable(j):
@@ -4931,7 +4919,7 @@ def job_page(j, active_by_cat):
     ok_ = job_indexable(j)
     # a repeat of an earlier posting (same_text_jobs) stays for visitors and names the first one as canonical, out of the sitemap
     dup_ = j.get("dup_of") if ok_ and j.get("active") else None      # a job live.py saw close since the build is a closed page of its own
-    page(f"job/{j['slug']}/", title, desc, body, head + ("" if ok_ else '<meta name="robots" content="noindex">'), sitemap=job_offered(j), compact=True,
+    page(f"job/{j['slug']}/", title, desc, body, head + ("" if ok_ else '<meta name="robots" content="noindex">'), sitemap=job_in_sitemap(j), compact=True,
          canon=f"job/{dup_}/" if dup_ else None, desc_tail=False)
 
 
@@ -8436,7 +8424,7 @@ def main():
         size = records.save(ROOT / "data" / "jobs.db", jobs, sys.modules[__name__])
         print(f"job records: {len(jobs):,} in data/jobs.db, {size / 2**20:.0f} MiB")
     if rec_mode == "1":
-        URLS.extend(f"job/{j['slug']}/" for j in jobs if job_offered(j))        # the pages are not files, but they are offered all the same (open jobs only: not closed ones, Telegram posts or repeats; the job sitemaps take the fresh ones, job_in_sitemap)
+        URLS.extend(f"job/{j['slug']}/" for j in jobs if job_in_sitemap(j))        # the pages are not files, but they are in the sitemap all the same (open jobs only: not closed ones, Telegram posts or repeats)
     else:
         for j in jobs: job_page(j, by_cat)
     # Sections review, batch 5: the page was a heading, one line and a list. Under the line now stand the archive's own figures
@@ -16737,12 +16725,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
         big_ = sorted(EVERY_CUT, key=lambda x: -(x[1] + x[2]))[:5]
         print(f"every_list blocks: {len(EVERY_CUT):,}, {sum(x[2] for x in EVERY_CUT):,} links to lists under the line left out, {sum(x[1] for x in EVERY_CUT):,} kept; largest: "
               + "; ".join(f"{t_} {k_ + c_:,} -> {k_:,}" for t_, k_, c_ in big_))
-    # The job sitemaps list fresh openings only (job_in_sitemap, 1 Dec 2026): a talent pool or a posting its employer dated 90+ days ago
-    # stays in URLS, a page offered to search engines with its links, and leaves only the job sitemaps. By slug, the later job of a slug
-    # winning, as its page does (records.save).
-    by_slug_ = {j["slug"]: j for j in jobs if j.get("slug")}
-    offered_jobs_ = [u for u in URLS if u.startswith("job/")]
-    job_urls = [u for u in offered_jobs_ if u[4:-1] not in by_slug_ or job_in_sitemap(by_slug_[u[4:-1]])]
+    job_urls = [u for u in URLS if u.startswith("job/")]
     lap('the pages the site is built to rank with: the home page, one')
     # the pages the site is built to rank with: the home page, one-level hubs (jobs/, salaries/, remote/ ...), every category, every
     # country and part of the world, every role; listed first and in a file of their own, so they are the first thing to read
@@ -16767,17 +16750,10 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     print(f"closed jobs left out of the sitemaps (their pages stay, open to search engines): {n_closed_:,}")
     print(f"lists and company pages under the line by count but offered for their Search Console impressions (search_demand.json): {len(DEMAND_KEPT):,}"
           + (": " + ", ".join(f"/{k_} ({v_})" for k_, v_ in sorted(DEMAND_KEPT.items())) if DEMAND_KEPT else ""))
-    # the job sitemaps before and after the rule of 1 Dec 2026 (fresh openings only, job_in_sitemap)
-    listed_ = set(job_urls)
-    off_ = [by_slug_[u[4:-1]] for u in offered_jobs_ if u not in listed_]
-    kept_old_ = sum(1 for u in job_urls if u[4:-1] in by_slug_ and stale(by_slug_[u[4:-1]]))
-    print(f"job sitemaps, fresh openings only: {len(job_urls):,} job pages listed of {len(offered_jobs_):,} open job pages offered to search engines; "
-          f"left out {len(off_):,}: {sum(1 for j in off_ if j.get('pool')):,} talent pools, {sum(1 for j in off_ if not j.get('pool')):,} dated {LONG_OPEN}+ days ago "
-          f"by the employer (their pages stay, open to search engines and linked); kept whatever their age for Search Console impressions (search_demand.json): {kept_old_:,}")
-    # What the owner may decide next (27 Nov 2026: measured here, nothing of it applied): how many job pages of the sitemaps repeat a role
-    # of the same employer (search_engine.role_key) in the same area or anywhere, and how old the open postings are. The stale ones (talent
-    # pools, posted 90+ days ago) left the job sitemaps on 1 Dec 2026 (job_in_sitemap), so only those Search Console shows can be among them.
-    in_map_ = [by_slug_[u[4:-1]] for u in job_urls if u[4:-1] in by_slug_]
+    # What the owner may decide next (27 Nov 2026: measured here, nothing of it applied): how many job pages of the sitemaps are stale
+    # (talent pools, posted 90+ days ago), how many repeat a role of the same employer (search_engine.role_key) in the same area or
+    # anywhere, and how old the open postings are.
+    in_map_ = [j for j in jobs if job_in_sitemap(j)]
     city_ = {s_ for _, s_, r_ in PLACES if isinstance(r_, tuple) and s_ not in ("california", "texas", "florida")}
     def area_(j):
         pl_ = [x for x in (j.get("places") or []) if x in city_]
@@ -16792,7 +16768,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
         try: d_ = (datetime.date.fromisoformat(TODAY) - datetime.date.fromisoformat((j.get("posted") or j.get("first_seen") or "")[:10])).days
         except ValueError: d_ = None
         ages_[next((k_ for k_ in (7, 14, 30, 90) if d_ is not None and d_ <= k_), "older or no date")] += 1
-    print(f"proposal, not applied: of {len(in_map_):,} job pages in the sitemaps {len(in_map_) - len(fresh_):,} are stale (kept for Search Console impressions); "
+    print(f"proposal, not applied: of {len(in_map_):,} job pages in the sitemaps {len(in_map_) - len(fresh_):,} are stale (talent pools, posted 90+ days ago); "
           f"of the {len(fresh_):,} fresh ones {len(fresh_) - by_area_:,} repeat a role of the same employer in the same area and {len(fresh_) - by_role_:,} anywhere; "
           f"posted within 7 days {ages_[7]:,}, 8-14 {ages_[14]:,}, 15-30 {ages_[30]:,}, 31-90 {ages_[90]:,}, older or no date {ages_['older or no date']:,}; "
           f"lists and company pages under the line (noindex,follow since 26 Nov) {len(THIN):,}")
