@@ -3210,6 +3210,45 @@ CO_RENAME = {"United States 7  Zipcar": "Zipcar", "1US0 PerkinElmer U.S": "Perki
              # page's title; "All" repeats Punch Bowl Social's own board), and four names cut at their slash
              "Closed": "Ciel Senior Living", "All": "Punch Bowl Social", "Current Openings": "GCB Solar", "Career Page": "Indimade Brands",
              "B": "B/SPOKE Studios", "X": "X/Celerant", "J": "J/PR", "H": "H/L Agency",
+             # ... and 81 more named after the page ("Select Division Career Page", "SpaceX_Global", "SendCutSend Inc [175255]"). Two names stay
+             # as they are, because each board serves several employers under one roof: "Career Opportunities" and "Power Your Career Here"
+             "SpaceX_Global": "SpaceX", "Naked Farmer Careers": "Naked Farmer", "Pediatrics Plus Website": "Pediatrics Plus",
+             "Strategic HR Client Job Openings": "Strategic HR", "PhyNet Dermatology LLC (External)": "PhyNet Dermatology", "LA28 (Web)": "LA28",
+             "WellPower - All Jobs": "WellPower", "Private Job Board": "Envoy Mortgage", "Exadel Inc (Website)": "Exadel", "Raft Company Website": "Raft",
+             "Spin - Job Board External": "Spin", "CTC Lateral - Website & LinkedIn": "Chicago Trading Company",
+             "CTC Campus - External, Not Advertised": "Chicago Trading Company", "Veo - Operations Careers": "Veo", "Connected Careers Page": "Connected",
+             "Bluestaq US External": "Bluestaq", "BTI360 Website": "BTI360", "Accenture Federal Services Careers Marketplace": "Accenture Federal Services",
+             "Mr Apple Careers site": "Mr Apple", "Form3 - External": "Form3", "Voltai.careers": "Voltai", "Careers.azx.io": "AZX",
+             "Jack Jill External Ats": "Jack & Jill", "Select Division Career Page": "Lactalis USA", "Education Career Page": "Catholic Diocese of Rockford",
+             "New York State Office and RN Job Openings": "Venture Forthe", "Personal Care Aide Job Openings": "Venture Forthe",
+             "Colorado Job Openings": "Venture Forthe", "ALLY Psychiatry Career Page": "ALLY Psychiatry", "Hyper Solutions Inc Internal": "Hyper Solutions",
+             "NCMH External Candidates": "Newberry Health", "SendCutSend Inc [175255]": "SendCutSend",
+             "KIPP North Carolina Career Board": "KIPP North Carolina", "Therapy Smarts Inc Career Page": "Therapy Smarts",
+             "Career Opportunities at Atrium Management": "Atrium Management Company", "Join Us At PASE!": "Peoples Associates Structural Engineers",
+             "Living Resources Career Opportunties": "Living Resources", "GFF Career Page": "GFF",
+             "Project Hope Foundation Job Openings": "Project Hope Foundation",
+             "BOSM Management Service Company LLC Career Page": "BOSM Management Service Company", "KBKG Career Opportunities": "KBKG",
+             "Ray Graham Association Current Openings": "Ray Graham Association", "STG Family of Companies Career Opportunities": "STG Family of Companies",
+             "RRR Seasonal Career Center": "Roundup River Ranch", "Legal Aid of Western Missouri Career Page": "Legal Aid of Western Missouri",
+             "SIG All Jobs Page": "SIG", "Thomas Mechanical Career Page": "Thomas Mechanical & Fire Protection",
+             "United Way for Greater Austin Career Page": "United Way for Greater Austin", "West Texas Career Page": "West Texas Dumpsters",
+             "Somerset Pacific, LLC [161635]": "Somerset Pacific", "Brickstone Brewhouse Tavern Career Page": "Brickstone Brewhouse Tavern",
+             "Job Openings at IFEBP": "International Foundation of Employee Benefit Plans", "The Cottonwood School Career Page": "The Cottonwood School",
+             "The Partners Group - External": "The Partners Group", "VeroTouch Career Page": "VeroTouch Construction",
+             "Blend Air Mechanical Join Us!": "Blend Air Mechanical", "HUNT Real Estate Corporation - Current Openings": "HUNT Real Estate Corporation",
+             "HUNT Mortgage Corporation - Current Openings": "HUNT Mortgage Corporation", "KCH Career Page": "KCH",
+             "LP External Career Page": "Levin Papantonio", "Tactics Career Page": "Tactics",
+             "Vermont Law and Graduate School - Staff Openings": "Vermont Law and Graduate School", "Action Inc [166804]": "Action Inc",
+             "Anderson Air Career Page": "Anderson Air", "Blake's Beverage Co. Career Opportunities": "Blake's Beverage Company",
+             "Davidson's Career Page": "Davidson's", "Heritage Bank Career Page": "Heritage Bank",
+             "Newman Staff & Faculty Job Openings": "Newman University", "Apple Door Career Page": "Apple Door Systems",
+             "Cleveland Wheel and Brake Systems Career Page": "Cleveland Wheel and Brake Systems",
+             "DecisionPoint Technologies Career Page": "DecisionPoint Technologies", "Quail Hollow Club Career Page": "Quail Hollow Club",
+             "Regular Employee Career Page": "Auxiliary Services at SUNY Oswego",
+             "University Ministries Career Page": "University Baptist Church of Jacksonville", "Acumen & DCI Career Page": "Acumen & DCI",
+             "ECHO Companies Job Opportunities by Location": "ECHO Companies", "Town Of La Plata Career Page": "Town of La Plata",
+             "Wood & Huston Bank [164970]": "Wood & Huston Bank", "AWE Career Page": "AWE", "Naveo Credit Union - Join Us!": "Naveo Credit Union",
+             "SS Career page": "SingleStone & WayPath",
              "Z. Do Not Use": "Catholic Diocese of Orlando", "Select Where to Post - DO NOT USE": "In-Shape Fitness", "Default - DO NOT USE": "CompQsoft",
              "ALL JOBS - DO NOT USE": "MaxxSouth Broadband", "ALL JOB POSTINGS": "Louisiana Cat", "Default": "Freeman Jet Center",
              "DO NOT USE - ALL JOB POSTINGS": "DOXA Insurance", "All Job's Default Page": "RAFTRx", "All Jobs Default Page": "JDA Worldwide",
@@ -3300,11 +3339,17 @@ def sandbox(titles):
     return k >= SANDBOX_MIN and 3 * k >= len(titles)
 
 
+# A board for people who already work there, open to the web all the same (Greenhouse, read 2 Dec 2026): 28 of Home Chef's 78 postings on
+# it, 48 of Lush's 66 and 13 of Connected's 14 are on the employer's public board too; the rest are offered to employees alone.
+INTERNAL_CO = re.compile(r"(?i)\(internal employees\)$|\binternal job board$|\s-\sinternal$")
+
+
 def junk_reason(j):
     """Why a record is not a job to list (one of SIFTED's keys), or "" for a job. A cold email needs two of COLD_EMAIL's phrases: one alone
     can be an ordinary sentence. live.py asks the same of every job it finds, so a record left out here never comes back from the server."""
     co = j.get("company") or ""
     if PLACEHOLDER_CO.search(co) and co not in CO_RENAME: return "placeholder"
+    if INTERNAL_CO.search(co): return "internal"
     t = (j.get("title") or "").strip()
     if any(rx.search(t) for rx in CANDIDATE_LIST): return "candidates"
     if TEST_TITLE.search(t): return "test_posting"
@@ -3371,6 +3416,11 @@ def sift(jobs):
         why = junk_reason(j)
         if why:
             SIFTED[why] += 1; continue
+        # a board that takes the name of an employer with a board of its own ("Exadel Inc (Website)" beside "Exadel"): a posting the other
+        # board has open, with the same title and place, is its copy
+        if co in CO_RENAME and (got_ := keys.get((CO_RENAME[co], (j.get("title") or "").strip().lower(), (j.get("location") or "").strip().lower()))) and got_[1]:
+            if got_[0] != j["slug"]: MOVED_JOB[j["slug"]] = got_[0]
+            SIFTED["board_copy"] += 1; continue
         if COPY_OF.match(j.get("title") or ""):
             plain = COPY_OF.sub("", j["title"]).strip()
             if (got_ := keys.get((co, plain.lower(), (j.get("location") or "").strip().lower()))):
@@ -3419,6 +3469,8 @@ assert junk_reason({"company": "Business Contract Technologies", "title": "Tiffa
 assert [junk_reason({"company": "X", "title": t}) for t in ("Elyse Murphy Candidates", "Michelle’s candidates", "Rebecca's Candidate", "Scott Wilson's Candidates")] == ["candidates"] * 4
 assert not any(junk_reason({"company": "X", "title": t}) for t in ("Astronaut Candidate", "CPA Candidate", "Candidate Experience Coordinator", "General Laborer - Apprentice Candidate", "Senior Recruiter"))
 assert junk_reason({"company": "Z. Do Not Use", "title": "Groundskeeper"}) == "" and junk_reason({"company": "DO NOT USE", "title": "Lifeguard"}) == "placeholder" and junk_reason({"company": "Test", "title": "Electrician"}) == "placeholder"
+assert [junk_reason({"company": c, "title": "Chef"}) for c in ("Home Chef (Internal Employees)", "Internal Job Board", "Connected Internal Job Board", "Acorn Health - Internal",
+                                                                "Internal Medicine Associates", "Indiana Internal Medicine Consultants", "Home Chef")] == ["internal"] * 4 + [""] * 3
 assert not any(PLACEHOLDER_CO.search(c) for c in ("Testa Produce", "Contest Freight", "Attest Group", "Allstate", "Enclosed", "Close", "All Seasons"))
 assert junk_reason({"company": "Acme", "title": "Account Executive", "excerpt": "Would you have time for a brief conversation? We sell to teams like yours."}) == ""
 # the test postings of 27 Nov 2026, and the jobs whose titles share their words
