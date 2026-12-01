@@ -203,7 +203,7 @@
     paintCount();
     more.hidden = !d.more || got >= DEEPEST; cap.hidden = true;
     if (got >= DEEPEST && (d.more || total > got)) paintCap();          // the engine lists no further: say so instead of a dead end
-    H.decorate(list);
+    H.decorate(list); rowActs();
     if (append) return;
     if (pane && wide.matches) {                      // show the first result next to the list
       var firstRow = list.querySelector('.job > a');
@@ -402,6 +402,43 @@
       keepApply(); pane.scrollTop = 0; H.bindJob(pane); H.decorate(list);
     }).catch(function () { pane.innerHTML = '<p class="pane-empty">Could not load this job. <a href="' + href + '">Open it in a new page</a>.</p>'; });
   };
+  // Save a job, or leave it out of your searches, without opening it (2 Dec 2026, after Indeed's result rows): two buttons at the end of a
+  // row on hover and keyboard focus. Touch screens keep the rows as they were (style.css, .ract).
+  var ICON = { save: 'M7 4h10v16l-5-4-5 4z', hide: 'M6 6l12 12M18 6L6 18' };
+  var paintRow = function (li) {
+    var s = li.getAttribute('data-s'), st = H.jobState(s), t = li.querySelector('.jt').textContent, sv = li.querySelector('[data-act=save]'), hd = li.querySelector('.ract [data-act=hide]');
+    sv.setAttribute('aria-pressed', st.saved ? 'true' : 'false'); sv.disabled = st.kept;
+    sv.title = st.kept ? 'In My jobs' : st.saved ? 'Saved: click to remove' : 'Save job'; sv.setAttribute('aria-label', sv.title + ': ' + t);
+    hd.title = 'Not interested'; hd.setAttribute('aria-label', 'Not interested: ' + t);
+    var gone = li.querySelector('.rgone-t');
+    if (st.hidden && !gone) { gone = document.createElement('p'); gone.className = 'rgone-t'; gone.innerHTML = 'Hidden from your searches. <button class="linkbtn" type="button" data-act="hide">Undo</button>'; li.appendChild(gone); }
+    if (!st.hidden && gone) gone.remove();
+    li.classList.toggle('rgone', st.hidden);
+  };
+  var rowActs = function () {
+    Array.prototype.forEach.call(list.querySelectorAll('.job'), function (li) {
+      var a = li.querySelector('a'), m = a && !li.querySelector('.ract') && (a.getAttribute('href') || '').match(/\/job\/([^\/]+)\/$/);
+      if (!m || !li.querySelector('.jt') || !H.jobState) return;
+      li.setAttribute('data-s', decodeURIComponent(m[1]));
+      var box = document.createElement('span'); box.className = 'ract';
+      box.innerHTML = ['save', 'hide'].map(function (k) { return '<button type="button" data-act="' + k + '"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="' + ICON[k] + '"/></svg></button>'; }).join('');
+      li.appendChild(box); paintRow(li);
+    });
+  };
+  list.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-act]'), li = b && b.closest('.job'); if (!li) return;
+    var s = li.getAttribute('data-s');
+    if (b.getAttribute('data-act') === 'hide') {
+      H.hideJob(s); paintRow(li);
+      var to = li.classList.contains('rgone') ? li.querySelector('.rgone-t button') : li.querySelector('a'); if (to) to.focus({ preventScroll: true });
+    } else {
+      var j = found.filter(function (x) { return x[0] === s; })[0];
+      if (j) { H.saveJob({ s: s, t: j[1], c: j[2], l: j[21] ? 1 : 0 }); paintRow(li); }
+    }
+  });
+  if (pane) pane.addEventListener('click', function (ev) {         // the open job's own Save, Applied and Not interested change its row too
+    if (ev.target.closest('#save, #applied, #hide')) setTimeout(function () { Array.prototype.forEach.call(list.querySelectorAll('.job[data-s]'), paintRow); }, 0);
+  });
   list.addEventListener('click', function (ev) {
     var a = ev.target.closest('.job > a');
     if (!a || !wide.matches || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;

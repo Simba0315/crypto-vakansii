@@ -1080,7 +1080,7 @@
       }).join('') + '</div></div>';
       return p;
     };
-    var wideQ = window.matchMedia('(min-width: 1041px)'), cur = null, via = '', timer = 0, all = [];      // style.css: the drawer up to 1,040 px
+    var wideQ = window.matchMedia('(min-width: 1121px)'), cur = null, via = '', timer = 0, all = [];      // style.css: the drawer up to 1,120 px
     var later = function (f, ms) { clearTimeout(timer); timer = setTimeout(f, ms); };
     var close = function () {
       clearTimeout(timer);
@@ -1653,6 +1653,23 @@
   var bindJob0 = bindJob;
   bindJob = function (root) { bindJob0(root); jobExtras(root); };
   HRN.bindJob = bindJob;
+  /* The rows of the search list save and hide jobs too (app.js, 2 Dec 2026). My jobs and the hidden list are kept in memory here, so the rows
+     ask these functions and never write the two keys themselves: a second copy would erase the first. The open job's buttons follow. */
+  var syncJob = function (s) {
+    var sb = document.getElementById('save'), ab = document.getElementById('applied'), hb = document.getElementById('hide'), r = jobs[s];
+    if (!sb || sb.getAttribute('data-slug') !== s) return;
+    sb.textContent = r ? 'Saved ✓' : 'Save job'; sb.setAttribute('aria-pressed', r ? 'true' : 'false');
+    if (ab) { var d = r && r.st !== 'saved'; ab.textContent = d ? 'Applied ✓' : 'Mark as applied'; ab.setAttribute('aria-pressed', d ? 'true' : 'false'); }
+    if (hb) hb.textContent = hidden[s] ? 'Hidden from your searches · undo' : 'Not interested';
+  };
+  // kept: the record holds more than "saved" (a status, a note, a follow-up day), so a click on a row must not remove it
+  HRN.jobState = function (s) { var r = jobs[s]; return { saved: !!r, kept: !!(r && (r.st !== 'saved' || r.note || r.fu)), hidden: !!hidden[s] }; };
+  HRN.saveJob = function (j) {
+    if (HRN.jobState(j.s).kept) return;
+    if (jobs[j.s]) delete jobs[j.s]; else jobs[j.s] = { t: j.t, c: j.c, l: j.l, st: 'saved', at: Date.now(), note: '' };
+    store(); syncJob(j.s);
+  };
+  HRN.hideJob = function (s) { if (hidden[s]) delete hidden[s]; else hidden[s] = 1; set('hrn_hidden', hidden); syncJob(s); };
   bindJob(document);
   near();
 
