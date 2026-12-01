@@ -4368,6 +4368,21 @@ def pay_often_counts(js, what):
             "Others may allow it without saying so.")
 
 
+def pay_often_who(js, q, least, period, hours):
+    """Two more answers (Google's People also ask and the guides in the first results, 2 Dec 2026): the employers with the most such postings,
+    and how many of the postings that state an hourly rate start at `least` dollars `period` for `hours` hours."""
+    top = Counter(j["company"] for j in js).most_common(8)
+    rates = [h_ for j in js if (h_ := usd_hourly(j.get("salary")))]
+    need = least / hours
+    ok = sum(1 for lo_, _ in rates if lo_ >= need)
+    out = []
+    if len(top) >= 5: out.append((q, "By the number of open postings here that say so: " + ", ".join(f"{c_} ({n_:,})" for c_, n_ in top) + ". An employer may offer it in some jobs or places only, so check the posting."))
+    if len(rates) >= 20:
+        out.append((f"What jobs pay ${least} {period}?", f"${least} {period} before tax is ${need:,.2f} an hour for {hours} hours. Of the {len(rates):,} postings here that state an hourly rate, {ok:,} start at that or more. "
+                    "To search by pay for every kind of job, see our lists of jobs that pay $20, $25, $30 or more an hour."))
+    return tuple(out)
+
+
 def weekly_parts(js):
     """The weekly pay list. Facts: the BLS table of pay periods (February 2023) and the Labor Department's table of state paydays (1 January 2023), read on 2 Dec 2026."""
     k = len(js)
@@ -4375,7 +4390,7 @@ def weekly_parts(js):
     plain = "<strong>Weekly pay</strong> means a paycheck every week, often on the same day. These postings say so in their own words; a weekly amount (“average weekly pay of $1,650”) does not count."
     first = ("What jobs pay weekly?", f"{k:,} open postings here say they pay weekly as of {fdate(TODAY)}" + (". The fields that name it most often are " + ", ".join(
         f"{n_} ({p_:.1f}% of its postings)" for n_, _, p_ in rows[:3]) + "." if len(rows) >= 3 else "."))
-    return plain, table, first, (
+    return plain, table, first, pay_often_who(js, "Which companies pay weekly?", 600, "a week", 40) + (
         ("How many employers pay weekly?", "In February 2023, 27.0% of private establishments in the United States paid weekly and 43.0% every two weeks, the Bureau of Labor Statistics found. In construction, 65.4% paid weekly."),
         ("Do any states require weekly pay?", "Some do, for some workers. By the Labor Department’s table of state rules (dated January 1, 2023), most employers in Rhode Island must pay weekly. New York requires it for manual "
          "workers unless the employer has approval to pay twice a month. Connecticut requires it unless the labor commissioner approves a longer period. Massachusetts asks for weekly or biweekly pay for "
@@ -4402,7 +4417,7 @@ def daily_parts(js):
                         sid="pay-kinds", label="Kinds") + after
     first = ("What jobs pay daily?", f"{k:,} open postings here name daily pay, same-day or next-day pay, or early access to pay already earned, as of {fdate(TODAY)}."
              + (" By what they name: " + "; ".join(f"{n_[0].lower() + n_[1:] if n_[1].islower() and n_[0] != 'D' else n_}, {c_:,}" for n_, c_ in hows) + "." if len(hows) >= 2 else ""))
-    return plain, after, first, (
+    return plain, after, first, pay_often_who(js, "Which companies offer daily pay?", 100, "a day", 8) + (
         ("How does daily pay work?", "With an earned wage product, an app shows what you have earned since payday and sends part of it to you early. The amount, and any fee, comes out of your next paycheck. Among the firms the "
          "Consumer Financial Protection Bureau studied that work with employers, workers took $106 at a time on average, 27 times a year (data for 2021 and 2022, published in July 2024)."),
         ("Does daily pay cost anything?", "It can. In the same study, when employers did not cover the cost, about 90% of workers paid at least one fee. Workers paid $68.88 a year in fees on average. Before "

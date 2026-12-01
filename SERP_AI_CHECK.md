@@ -1733,8 +1733,18 @@ Why: 8,927 open jobs use words for weekly pay and 6,348 for daily pay or early a
 English): weekly pay jobs near me, hiring near me, part time, remote; jobs that pay weekly near me, part time, for 16 and 17 year olds; daily pay
 jobs near me, app; same day pay jobs near me, app; jobs that pay daily no experience, cash, or weekly, remote.
 
-Only the suggestions were read, not the results pages or the AI answers (Google had been read twice that night already). To do: Google's first
-page and AI Overview, Bing, and the assistants for "weekly pay jobs" and "daily pay jobs", then fill what is missing.
+- **Google, "weekly pay jobs"** (built-in browser, read as if in New York): an AI Overview that names delivery, retail, caregiving, hospitality and
+  hourly service work with example rates; then Indeed (three times), LinkedIn, ZipRecruiter (twice), SimplyHired and Snagajob. People also ask:
+  What jobs around me pay weekly? How can I make money weekly? What jobs pay $600 a week? How can I make $800 a week from home?
+- **Google, "daily pay jobs"**: an AI Overview that names retail, delivery, hospitality and driving, mixing same-day access to wages with a job
+  that has a $250 daily rate; then Indeed (twice), DailyPay's own vacancies (twice), Job Today, Craigslist, Indeed Flex and ZipRecruiter. People also ask: What
+  jobs pay $100 a day? What can I do to make cash daily? What job app pays daily? How can I make $200 a day working from home online?
+- **Bing, "jobs that pay weekly"**: Indeed twice (334,000 and 313,000 jobs), then three lists of jobs ("51 Best Jobs That Pay Weekly").
+- **Claude's web search**: lists of companies with early access to pay (Amazon, Target, Walmart), DailyPay, gig apps; fees mentioned without a
+  source. ChatGPT and Perplexity were not asked.
+
+Added after reading them (the same night): which companies pay weekly or offer daily pay, by our postings, and what $600 a week or $100 a day takes an
+hour. Unlike the Overview, the daily list leaves out jobs with a day rate. Not answered: making money from home, which is not about a job's payday.
 
 What the pages do: they list the postings that say it in their own words, explain that much "daily pay" is early access to earned pay, and take
 their outside facts from the BLS (pay periods, February 2023), the Labor Department (state paydays, January 2023) and the CFPB (July 2024),
