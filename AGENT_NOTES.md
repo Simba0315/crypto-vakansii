@@ -253,7 +253,14 @@ closed job's page stays as it was, open to search engines, linked from its compa
 like it. A page Search Console has shown is never under the line whatever its count: `search_demand.json` (from SERP_AI_CHECK.md; add
 pages, never remove), and the build prints which pages it kept that way. check.py reads every job address of the sitemaps (the record
 on a site built from records, the page's head otherwise): an open job, no noindex, its own canonical. The build also prints, as a
-proposal only, the stale job pages, the repeats of one role per employer and area, and the ages of the postings in the sitemaps.
+proposal only, the repeats of one role per employer and area and the ages of the postings in the sitemaps.
+Since 1 Dec 2026 (Search Console, 29 Nov: 854,990 addresses in the sitemaps, 619,930 "Discovered - currently not indexed", about
+18,600 indexed): the job sitemaps list fresh openings only, `job_in_sitemap()` = `job_offered()` (open, not Telegram, not a repeat)
+and not `stale()` (a talent pool, or a posting its employer dated 90+ days ago: the pages that say "Talent pool" or "Posted <month>"
+instead of "Hiring now"), unless the job page is in search_demand.json. Such a page stays as it was: in URLS, no noindex, its links
+and lists; only sitemaps/jobs-*.xml leave it out. The build prints the job pages listed, offered and left out (talent pools, 90+
+days). check.py fails when a job sitemap lists one (the record's pool and posted against the build's own day, ctx "today"; on a site
+of files the page's line above its title).
 
 ## The owner's taste (screenshots of 14 Nov 2026 — follow it in every new block)
 

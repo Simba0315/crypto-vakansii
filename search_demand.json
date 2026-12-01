@@ -1,5 +1,5 @@
 {
-  "about": "Pages Search Console showed in Google's results (impressions) in 19-25 Nov 2026, as read and noted in SERP_AI_CHECK.md (sections 'Pages Search Console shows', 'Search Console, 26 Nov 2026' and the second pass of 24 Nov). build.py never puts one of them under the line (THIN, noindex,follow), whatever its count of jobs: a page Google already shows keeps its place. Add a page here when Search Console shows it; the list only grows.",
+  "about": "Pages Search Console showed in Google's results (impressions) in 19-25 Nov 2026, as read and noted in SERP_AI_CHECK.md (sections 'Pages Search Console shows', 'Search Console, 26 Nov 2026' and the second pass of 24 Nov). build.py never puts one of them under the line (THIN, noindex,follow), whatever its count of jobs, and never leaves a job page of it (job/<slug>/) out of the job sitemaps, whatever its age (job_in_sitemap, 1 Dec 2026): a page Google already shows keeps its place. Add a page here when Search Console shows it; the list only grows.",
   "read": "2026-11-26",
   "pages": [
     "remote/",

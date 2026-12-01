@@ -52,12 +52,22 @@ jobs:
           GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
           # Google's daily quota; unset means its default, 200. Set the repository variable when Google grants more.
           HRN_INDEXING_DAILY: ${{ vars.HRN_INDEXING_DAILY }}
+        # The step's exit code is its last command's. Until 1 Dec 2026 that was `[ "$i" -lt 11 ] && sleep 1800`, whose test is false in
+        # round 11, so every run ended "Process completed with exit code 1" after sending all it should. The pause is an `if` now, so a
+        # normal end exits 0. A real failure still fails: bash -e stops at any other command that fails, and a run whose every round
+        # ended in an error of indexing.py (nothing could be sent all run) exits 1. One failed round alone does not: the next one tries again.
         run: |
+          failed=0
           for i in $(seq 1 11); do
             echo "== round $i, $(date -u +%H:%M) UTC"
-            python3 indexing.py --live || echo "round $i failed; the next round tries again"
-            [ "$i" -lt 11 ] && sleep 1800
+            if ! python3 indexing.py --live; then
+              failed=$((failed + 1))
+              echo "round $i failed; the next round tries again"
+            fi
+            if [ "$i" -lt 11 ]; then sleep 1800; fi
           done
+          if [ "$failed" -eq 11 ]; then echo "every round failed"; exit 1; fi
+          echo "done: $((11 - failed)) of 11 rounds ended without an error"
       - name: Keep what was sent
         if: always() && hashFiles('data/indexing_sent.json') != ''
         uses: actions/cache/save@v4
