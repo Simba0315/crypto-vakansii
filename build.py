@@ -264,14 +264,15 @@ KIND_N = {}
 KIND_REL = {
     "part-time/": ("part-time-jobs-near-me/", "weekend/", "night-shift/", "temporary/", "summer/", "no-experience-jobs/", "internships/", "prn-jobs/"),
     "weekend/": ("part-time/", "night-shift/", "temporary/", "summer/", "hiring-immediately/", "part-time-jobs-near-me/", "prn-jobs/"),
-    "prn-jobs/": ("part-time/", "weekend/", "night-shift/", "temporary/", "contract/", "jobs-near-me/"),
+    "prn-jobs/": ("part-time/", "weekend/", "night-shift/", "temporary/", "contract/", "jobs-near-me/", "sign-on-bonus-jobs/"),
+    "sign-on-bonus-jobs/": ("hiring-immediately/", "no-experience-jobs/", "night-shift/", "prn-jobs/", "jobs-near-me/", "full-time-jobs-near-me/"),
     "night-shift/": ("weekend/", "part-time/", "temporary/", "hiring-immediately/", "no-experience-jobs/", "jobs-near-me/", "prn-jobs/"),
     "temporary/": ("summer/", "contract/", "part-time/", "weekend/", "hiring-immediately/", "part-time-jobs-near-me/"),
     "summer/": ("internships/", "temporary/", "part-time/", "weekend/", "no-experience-jobs/", "part-time-jobs-near-me/"),
     "contract/": ("temporary/", "part-time/", "hybrid/", "work-from-anywhere/", "government-jobs/"),
     "internships/": ("summer/", "entry-level/", "no-experience-jobs/", "part-time/", "temporary/"),
     "no-experience-jobs/": ("entry-level/", "hiring-immediately/", "internships/", "part-time/", "fair-chance-jobs/", "jobs-near-me/"),
-    "hiring-immediately/": ("no-experience-jobs/", "temporary/", "part-time/", "night-shift/", "weekend/", "jobs-near-me/"),
+    "hiring-immediately/": ("no-experience-jobs/", "temporary/", "part-time/", "night-shift/", "weekend/", "jobs-near-me/", "sign-on-bonus-jobs/"),
     "fair-chance-jobs/": ("no-experience-jobs/", "hiring-immediately/", "government-jobs/", "nonprofit-jobs/"),
     "hybrid/": ("remote/", "work-from-anywhere/", "contract/", "full-time-jobs-near-me/"),
     "work-from-anywhere/": ("hybrid/", "contract/", "part-time/"),
@@ -2917,7 +2918,7 @@ RB_TPLS = _NUM_WORD.get(RB_N, "several")
 LIST_LABEL = {"jobs": "Field", "roles": "Kind of work", "skills": "Skill", "locations": "Place", "remote": "Remote work", "crypto": "Crypto and web3",
               "perks": "Perk", "salary": "Pay", "jobs-that-pay": "Hourly pay", "companies": "Company", "new": "New today", "entry-level": "First jobs",
               "internships": "Internships", "part-time": "Part-time", "contract": "Contract", "hybrid": "Hybrid", "tech": "Tech",
-              "senior-jobs": "Level", "lead-jobs": "Level", "executive-jobs": "Level", "night-shift": "Shifts", "weekend": "Shifts", "prn-jobs": "Shifts",
+              "senior-jobs": "Level", "lead-jobs": "Level", "executive-jobs": "Level", "night-shift": "Shifts", "weekend": "Shifts", "prn-jobs": "Shifts", "sign-on-bonus-jobs": "Pay",
               "summer": "Season", "temporary": "Season", "with-salary": "Pay stated", "work-from-anywhere": "Remote work",
               "hiring-immediately": "Hiring now", "no-experience-jobs": "First jobs", "fair-chance-jobs": "Fair chance", "categories": "Field"}
 
@@ -4168,7 +4169,141 @@ def prn_parts(js):
     return plain, after, first, tuple(qa)
 
 
-HOURS_PARTS = {"temporary/": temp_parts, "weekend/": weekend_parts, "summer/": summer_parts, "prn-jobs/": prn_parts}
+# Sign-on bonuses (2 Dec 2026): 16,024 open jobs name one, 3,852 of them in the title, and no list held them ("sign on bonus jobs near me",
+# "... remote", "... no experience", "... no degree" in Google's suggestions). A posting counts when it names an amount, names the bonus in
+# its title, or names it without "may" ("a sign-on bonus ... may be included in an employment offer" does not count, nor "no sign-on bonus"
+# or a "home office sign-on bonus of $250").
+SIGN_RX = re.compile(r"\bsign(?:ing)?[\s/-]*(?:on[\s/-]*)?bonus(?:es)?\b", re.I)
+SIGN_CASH = r"(?:\$\s?(?:\d{1,3}(?:,\d{3})+|\d{1,6})(?:\.\d{2})?\s?k?\b|\b\d{1,3}k\b)"
+SIGN_BEFORE = re.compile(rf"({SIGN_CASH}|(?<![\d$,.(-])(?:\d{{1,3}},\d{{3}}|\d{{3,6}})(?:\.\d{{2}})?(?=\s))(?:\s*(?:-|–|—|to)\s*({SIGN_CASH}))?[\s*]*"
+                         r"(?:(?:new[- ]hire|cash|guaranteed|one[- ]time|retention|hiring|total|gross|taxable|rn|lpn|cna|nurse|rbt|bcba|pta?|ot|cota|slp)\s+){0,2}$", re.I)
+SIGN_AFTER = re.compile(rf"^[\s*!:(–—-]{{0,4}}(?:(?:of|up to|is|worth|totaling|from|available|offered|offering|a|amount)[\s:–—-]+){{0,3}}({SIGN_CASH})(?:\s*(?:-|–|—|to)\s*({SIGN_CASH}))?(?!.{{0,25}}(?:\byear|annual|salar|/\s?yr|\bhour|/\s?hr|per diem))", re.I)
+SIGN_NO = re.compile(r"\b(?:no|not|without|isn[’']t|ineligible for)\b[^.!;]{0,40}$|\bhome office\s*$", re.I)
+SIGN_NOT_AFTER = re.compile(r"^[^.!;]{0,40}\b(?:not (?:available|offered|applicable|eligible)|n/a)\b", re.I)
+SIGN_MAY = re.compile(r"\b(?:may|might|could|possible|potential|if (?:applicable|eligible))\b", re.I)
+SIGN_WHEN = re.compile(r"\bpaid (?:out )?(?:in|at|after|over|upon|on|quarterly|monthly|across|once|within)\b|\b(?:after|at|upon) (?:your |the )?(?:first )?(?:\d+|thirty|sixty|ninety|six|one|two|three)[- ](?:days?|weeks?|months?|years?)\b|\binstal?lments?\b|\bpayouts?\b", re.I)
+SIGN_BACK = re.compile(r"\brepa(?:y|id|yment)\b|\bpay back\b|\bclaw ?back|\bpro[- ]?rated?\b|\bcommitment\b|\b(?:service|work|retention|employment|bonus) agreement\b|\bterms (?:and conditions )?apply\b|\bconditions apply\b", re.I)
+SIGN_FULL = re.compile(r"\bfull[- ]?time\b", re.I)
+
+
+# Kinds of work for the bonus table: trades, driving, schools, dental and animal care, then the healthcare kinds of the PRN page
+SIGN_KINDS = [(n_, re.compile(rx_, re.I)) for n_, rx_ in (
+    ("Dental hygienists", r"\bhygienist"), ("Dental assistants", r"\bdental assistant"), ("Dentists", r"\bdentist|\bendodont|\borthodont|\bperiodont"),
+    ("Veterinarians", r"\bveterinarian\b|\bdvm\b"), ("Veterinary technicians and assistants", r"\bvet(?:erinary)? (?:tech|assistant|nurse)"),
+    ("School bus drivers", r"\bbus driver"), ("Truck drivers", r"\btruck driver|\bcdl\b|\bclass a\b|\btractor[- ]trailer"),
+    ("HVAC technicians", r"\bhvac"), ("Electricians", r"\belectrician"), ("Plumbers", r"\bplumb"), ("Mechanics and auto technicians", r"\bmechanic\b|\b(?:diesel|auto(?:motive)?|collision|service) tech"),
+    ("Welders and machinists", r"\bwelder|\bmachinist"), ("Maintenance technicians", r"\bmaintenance (?:tech|mechanic|worker)"),
+    ("Behavior analysts and technicians", r"\bbcba|\brbt\b|\bbehavior (?:analyst|tech)"), ("Teachers and child care staff", r"\bteacher|\bearly childhood|\bchild ?care"),
+    ("Police and correctional officers", r"\bpolice|\bcorrection(?:al|s) officer|\bdeputy sheriff"), ("Software and IT engineers", r"\bsoftware|\bdevops|\bsystems? (?:engineer|administrator)|\bdata engineer"))] + [
+    ("Physicians" if n_ == "Physicians and dentists" else n_, rx_) for n_, rx_ in PRN_KINDS[:-1]]
+SIGN_GOT = {}             # filled in main(): a posting's id -> what sign_on() found in it
+
+
+def sign_kind(title): return next((n_ for n_, rx_ in SIGN_KINDS if rx_.search(title or "")), "")
+
+
+def sign_cash(x):
+    """"$7,500", "$2,000.00", "5K" or "$2.5k" as a number, else 0."""
+    m = re.search(r"(\d[\d,]*(?:\.\d+)?)\s?(k\b)?", x or "", re.I)
+    v = float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1) if m else 0
+    return v if 250 <= v <= 150000 else 0
+
+
+def sign_on(title, text):
+    """(does the posting offer a sign-on bonus, the amount it names or the top of its range or 0, the words around it)."""
+    offers, best, near = False, 0, ""
+    whole = title + " . " + text
+    for m in SIGN_RX.finditer(whole):
+        pre, post = whole[max(0, m.start() - 90):m.start()], whole[m.end():m.end() + 120]
+        if SIGN_NO.search(pre) or SIGN_NOT_AFTER.search(post): continue
+        hit = SIGN_BEFORE.search(pre) or SIGN_AFTER.search(post)
+        cash = max(sign_cash(hit.group(1)), sign_cash(hit.group(2))) if hit else 0
+        if cash or m.start() < len(title) or not SIGN_MAY.search(re.split(r"[.!;]", pre)[-1] + " " + re.split(r"[.!;]", post)[0]):
+            offers = True
+            if not near or (cash and not best): near = whole[max(0, m.start() - 160):m.end() + 260]
+            best = max(best, cash) if not best else best         # the first amount a posting names; a later one is often another job's
+    return offers, best, near
+
+
+for _t, _x, _w in (("DOE Certified School Bus Driver - $7,500 Sign-On Bonus", "", 7500), ("Pediatric Nurse Practitioner (5K Sign On Bonus)", "", 5000), ("Radiologist, $100k Signing Bonus", "", 100000),
+                   ("RN", "Earn up to $10,500 Sign on Bonus! Work Shift Day", 10500), ("RN", "Schedule: Full-Time Sign-on Bonus: $5,000 How YOU will benefit", 5000), ("RN", "Sign on bonus of $8,000!", 8000),
+                   ("MD", "Up to a $50K new hire signing bonus Relocation", 50000), ("MD", "OR Sign-On Bonus – Up to $50K Relocation", 50000), ("OTR", "15K SIGN-ON BONUS FOR ALL", 15000),
+                   ("CASAC", "*Sign-On Bonus $1,500-$2,500* CASAC-T Counselor: $47,500", 2500), ("Hydrovac Operator - Sign On Bonus $2,000.00", "", 2000), ("CNA", "a $5,000 sign on bonus* Are you", 5000),
+                   ("LPN, Sign On Bonus!!", "We are hiring a LPN. $37 an hour", 0), ("Driver", "Salary of $65,000 plus a sign-on bonus", 0), ("Dentist", "Sign-on bonus Base salary $180,000", 0),
+                   ("Sales", "Sign-On Bonus $75,000 - $90,000 a year", 0), ("Physical Therapist - 10,000 Sign-on Bonus", "", 10000), ("Appeals Specialist - 5000.00 Sign on Bonus", "", 5000),
+                   ("Behavior Technician - $500 RBT Sign-On Bonus!", "", 500), ("Agent (Flexible, 1099, Sign on bonus)", "", 0), ("FedEx Driver + 500 sign-on Bonus (L20)", "", 500)):
+    _got = sign_on(_t, _x)
+    assert _got[0] and _got[1] == _w, (_t, _x, _got)
+assert not any(sign_on(*x)[0] for x in (("Engineer", "A sign-on bonus and restricted stock units may be included in an employment offer."), ("RN", "You may be eligible for a sign-on bonus."),
+                                        ("Support", "plus a home office sign-on bonus of $250."), ("RN", "This position is not eligible for a sign on bonus."), ("RN", "No sign-on bonus."),
+                                        ("RN", "Sign-on bonus: N/A"), ("Nurse", "Bonus for night shifts."))) and sign_on("RN", "You may be eligible for a $5,000 sign-on bonus.")[1] == 5000
+
+
+def sign_parts(js):
+    """The sign-on bonus list: (opening sentence, sections after the list, first question, more questions). Asked by Google on 2 Dec 2026: "What
+    jobs have the best sign-on bonus?", "How does a $10,000 sign-on bonus work?", "Are jobs with sign-on bonus worth it?". The tax figures
+    are from IRS Publication 15 (2026), read that day; the rest is counted from the postings."""
+    k = len(js)
+    got = [(j, SIGN_GOT.get(j["id"]) or sign_on(j["title"], job_text(j)[len(j["title"]):])) for j in js]
+    paid = [(j, s_[1]) for j, s_ in got if s_[1]]
+    med = lambda v_: sorted(v_)[len(v_) // 2]
+    usd = lambda v_: f"${v_:,.0f}"
+    low = lambda n_: n_ if n_[1].isupper() else n_[0].lower() + n_[1:]
+    vals = [v_ for _, v_ in paid]
+    plain = ("<strong>A sign-on bonus</strong>, or signing bonus, is money an employer adds to your pay for taking a job."
+             + (f" {len(paid):,} of these postings name an amount or the top of a range, and the median is {usd(med(vals))}." if len(paid) >= 20 else ""))
+    by_f, by_t = defaultdict(list), defaultdict(list)
+    for j, v_ in paid:
+        if j["cat"] != OTHER[0]: by_f[j["cat"]].append(v_)
+        if (n_ := sign_kind(j["title"])): by_t[n_].append(v_)
+    f_rows = sorted(((CAT[c_], v_) for c_, v_ in by_f.items() if len(v_) >= 10), key=lambda x: -med(x[1]))
+    t_rows = sorted(sorted(((t_, v_) for t_, v_ in by_t.items() if len(v_) >= 10), key=lambda x: -len(x[1]))[:20], key=lambda x: -med(x[1]))
+    after = ""
+    head = "<th>Postings that name an amount</th><th>Median bonus</th><th>Middle half</th></tr>"
+    cells = lambda n_, v_: (f"<tr><td><strong>{e(n_)}</strong></td><td>{len(v_):,}</td><td>{usd(med(v_))}</td><td>{usd(sorted(v_)[len(v_) // 4])}&nbsp;to {usd(sorted(v_)[3 * len(v_) // 4])}</td></tr>")
+    if len(t_rows) >= 3:
+        after += section("Sign-on bonuses [[by kind of work]]", f'<div class="tablewrap"><table><tr><th>Kind of work</th>{head}' + "".join(cells(t_, v_) for t_, v_ in t_rows)
+                         + f'</table></div><p class="note">From the {len(paid):,} open postings that name an amount in US dollars: the amount, or the top of a range (“up to $10,000”). The kinds of work with the most such postings, '
+                           'ten or more each, highest median first. What you are offered can be lower.</p>', sid="bonus-kinds", label="By kind of work")
+    if len(f_rows) >= 3:
+        after += section("Sign-on bonuses [[by field]]", f'<div class="tablewrap"><table><tr><th>Field</th>{head}' + "".join(cells(n_, v_) for n_, v_ in f_rows)
+                         + '</table></div><p class="note">Fields with ten or more open postings that name an amount, highest median first. Fields mix very different jobs: compare kinds of work where you can.</p>',
+                         sid="bonus-fields", label="By field")
+    near = [s_[2] for _, s_ in got if s_[2]]
+    says = [(n_, c_) for n_, rx_ in (("When or how it is paid", SIGN_WHEN), ("A commitment, agreement, repayment or other terms", SIGN_BACK), ("Full-time work", SIGN_FULL))
+            if (c_ := sum(1 for x in near if rx_.search(x))) >= max(5, len(near) / 50)]
+    if len(says) >= 2:
+        after += section("What stands beside [[the bonus]]", '<div class="tablewrap"><table><tr><th>Named near the bonus</th><th>Postings</th><th>Share</th></tr>'
+                         + "".join(f"<tr><td>{e(n_)}</td><td>{c_:,}</td><td>{100 * c_ / len(near):.0f}%</td></tr>" for n_, c_ in says)
+                         + f'</table></div><p class="note">Counted by the words just before and after the bonus in {len(near):,} open postings, so some belong to another sentence. '
+                           'Terms are usually in the offer, not the posting: ask for them in writing.</p>', sid="bonus-terms", label="Terms")
+    fld = Counter(CAT[j["cat"]] for j in js if j["cat"] != OTHER[0]).most_common(4)
+    first = ("What jobs offer a sign-on bonus?", f"{k:,} open postings here offer one as of {fdate(TODAY)}" + (", most of them in " + ", ".join(f"{n_} ({c_:,})" for n_, c_ in fld) if len(fld) >= 3 else "")
+             + ". Each links to the employer’s own page, where the terms of the bonus are.")
+    said = dict(says)
+    pt, rem, nox = sum(1 for j in js if j.get("etype") == "Part-time"), sum(1 for j in js if j["remote"]), len(says_so(js, NO_EXPERIENCE_RX))
+    qa = []
+    if len(t_rows) >= 3:
+        qa.append(("What jobs have the best sign-on bonus?", "Among the kinds of work with the most postings that name an amount, the highest medians are for " + ", ".join(f"{low(t_)} ({usd(med(v_))})" for t_, v_ in t_rows[:4])
+                   + (". By field, " + " and ".join(f"{n_} ({usd(med(v_))})" for n_, v_ in f_rows[:2]) + " lead." if len(f_rows) >= 3 else ".")))
+    qa += [("How does a $10,000 sign-on bonus work?", "It is paid on top of your wages, at once or in parts, for example after 90 days and after a year; the offer says when. If the employer withholds federal "
+            "income tax at the flat rate for bonuses (22%), and Social Security (6.2%) and Medicare (1.45%) tax apply to all of it, $10,000 comes to $7,035 before any state tax. Your final income tax is worked out on your "
+            "yearly return, so some of it may come back or more may be due."
+            + (f" {said['When or how it is paid']:,} of the postings here say near the bonus when or how something is paid." if "When or how it is paid" in said else "")),
+           ("Do you have to pay back a sign-on bonus?", "It depends on what you sign and on state law. Some agreements ask for all or part of the bonus back if you leave before a set date. Before you sign, ask how long you must stay, "
+            "whether the amount falls with time, whether it is also owed if the employer ends the job, and whether you would repay the amount before or after tax."),
+           ("Are jobs with a sign-on bonus worth it?", "Compare the whole offer. A bonus is paid once, a higher wage every year: $5,000 is about $2.40 an hour over one year of full-time work (2,080 hours), and "
+            "$1.20 an hour over two. Some employers use bonuses to fill jobs that are hard to staff, so ask about hours, staffing and why people leave."),
+           ("Do part-time jobs offer sign-on bonuses?", (f"Yes: {pt:,} of the {k:,} postings here are part time. " if pt else "Few of the postings here are part time. ")
+            + "Some employers pay the bonus for full-time work only or less of it for part time, so ask which applies to your hours."),
+           ("Are there sign-on bonuses for remote jobs or with no experience?", (f"{rem:,} of the {k:,} postings here are marked remote" if rem else "None of the postings here is marked remote today")
+            + (f", and {nox:,} {'says' if nox == 1 else 'say'} that no experience is needed." if nox else ", and none says that no experience is needed.")),
+           ("Can you negotiate a sign-on bonus?", "You can ask, best after a written offer and before you accept. It can help to say what you would give up by leaving, such as a bonus already earned, or to ask for a bonus "
+            "where the wage is fixed by a pay scale. Get the amount, the dates and the terms in the offer.")]
+    return plain, after, first, tuple(qa)
+
+
+HOURS_PARTS = {"temporary/": temp_parts, "weekend/": weekend_parts, "summer/": summer_parts, "prn-jobs/": prn_parts, "sign-on-bonus-jobs/": sign_parts}
 # The line under the title in search results (25 Nov 2026): these lists began with a bare number ("13,500 open jobs whose posting names a fixed
 # term or a season"); now with the words searched, who hires most, and what the page answers (fit_desc drops the second sentence if too long).
 HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the postings.",
@@ -4176,6 +4311,7 @@ HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the posti
               "summer/": "Pay, lengths and federal hours rules for teens.",
               "night-shift/": "Night differentials and pay by title, from the postings.",
               "prn-jobs/": "Pay beside other jobs, shifts and benefits.",
+              "sign-on-bonus-jobs/": "Amounts by kind of work, terms and taxes.",
               # the three below began with a bare number and ended "straight from employers’ careers pages" like any list (25 Nov 2026)
               "no-experience-jobs/": "Pay by job title, who hires and how to start.",
               "hiring-immediately/": "Pay by job title and who hires, newest first, from the postings.",
@@ -6022,7 +6158,12 @@ def main():
     PRN_PEERS.clear()
     for j in active:
         if j["cat"] == "healthcare" and j["id"] not in prn_ids and (h_ := usd_hourly(j.get("salary"))) and (n_ := prn_kind(j["title"])): PRN_PEERS.setdefault(n_, []).append((h_[0] + h_[1]) / 2)
-    HOURS += [x for x in (("prn-jobs/", "PRN and per diem jobs", "PRN or per diem work", prn_jobs), ("hiring-immediately/", "Jobs hiring immediately", "an immediate start", imm_jobs), ("no-experience-jobs/", "No experience jobs", "“no experience required”", noexp_jobs),
+    SIGN_GOT.clear()
+    for j in active:
+        if SIGN_RX.search(" ".join((j["title"], j.get("excerpt") or "", j.get("desc") or ""))) and not RECRUITING_TITLE.search(j["title"]) \
+                and (s_ := sign_on(j["title"], job_text(j)[len(j["title"]):]))[0]: SIGN_GOT[j["id"]] = s_
+    sign_jobs = [j for j in active if j["id"] in SIGN_GOT]
+    HOURS += [x for x in (("prn-jobs/", "PRN and per diem jobs", "PRN or per diem work", prn_jobs), ("sign-on-bonus-jobs/", "Jobs with a sign-on bonus", "a sign-on bonus", sign_jobs), ("hiring-immediately/", "Jobs hiring immediately", "an immediate start", imm_jobs), ("no-experience-jobs/", "No experience jobs", "“no experience required”", noexp_jobs),
                                  ("fair-chance-jobs/", "Fair chance jobs", "a fair chance law or says it considers applicants with arrest or conviction records", fair_jobs)) if len(x[3]) >= 20]
     GOV_RX = re.compile(r"^(?:the )?(?:city|county|state|town|village|commonwealth|district|port|borough|township|parish) of\b|\b(?:county|city|state) government\b|"
                         r"\bdepartment of\b|\bpublic schools?\b|\bschool district\b|\bunified school\b|\b(?:transit|housing|port|water|airport) authority\b|\bcounty\s*$", re.I)
@@ -6033,7 +6174,7 @@ def main():
     np_cos = set(np_file.get("companies") or []) | {c for c in companies if NP_NAMES.search(c)} | {j["company"] for j in active if j.get("desc") and says_nonprofit(j["company"], j["desc"])}
     np_ = [j for j in active if j["company"] in np_cos]
     NP_PAGE = len(np_) >= 20
-    TYPE_NAMES = {"night-shift/": "Night shift jobs", "weekend/": "Weekend jobs", "prn-jobs/": "PRN jobs", "summer/": "Summer jobs", "temporary/": "Temporary jobs",
+    TYPE_NAMES = {"night-shift/": "Night shift jobs", "weekend/": "Weekend jobs", "prn-jobs/": "PRN jobs", "sign-on-bonus-jobs/": "Sign-on bonus jobs", "summer/": "Summer jobs", "temporary/": "Temporary jobs",
                   "hiring-immediately/": "Jobs hiring immediately", "no-experience-jobs/": "No experience jobs", "fair-chance-jobs/": "Fair chance jobs"}
     season_sets(active)                          # the season, class and software engineering internship pages this build makes (SEASON), known before any page is written
     TYPE_LINKS = ([("part-time/", "Part-time jobs"), ("contract/", "Contract jobs"), ("internships/", "Internships")] + ([("new-grad/", "New grad jobs")] if "new-grad/" in SEASON else [])
@@ -7511,7 +7652,9 @@ def main():
     # Lists by when the work is done. People search these by the hours, not by the profession: "night shift jobs", "weekend jobs", "summer jobs".
     for p_, h_, w_, js_ in HOURS:
         row_h, kw_h = list_parts(h_, js_)
-        if p_ != "night-shift/" and (ht_ := hourly_tbl(js_, h_.replace(" jobs and internships", "").replace(" jobs", "").replace("Jobs ", ""))):
+        ht_kw = {"prn-jobs/": {"what": "PRN and per diem postings"},
+                 "sign-on-bonus-jobs/": {"head": "Hourly pay in these jobs [[by job title]]", "what": "postings with a sign-on bonus"}}.get(p_, {})
+        if p_ != "night-shift/" and (ht_ := hourly_tbl(js_, h_.replace(" jobs and internships", "").replace(" jobs", "").replace("Jobs ", ""), **ht_kw)):
             kw_h = dict(kw_h); kw_h["after"] = ht_ + kw_h.get("after", "")
         fq_first, fq_extra, plain_h = None, (), ""
         if p_ in HOURS_PARTS:
@@ -7596,6 +7739,7 @@ def main():
                                         + ". Ask whether the hourly rate in the posting already includes the differential or comes on top of it."),)
         title_h = (f"Felon-Friendly Jobs ({len(js_):,} Fair Chance Jobs) | {SITE}" if p_ == "fair-chance-jobs/" else
                    f"PRN Jobs & Per Diem Jobs ({len(js_):,} open) | {SITE}" if p_ == "prn-jobs/" else
+                   f"Sign-On Bonus Jobs ({len(js_):,} open) | {SITE}" if p_ == "sign-on-bonus-jobs/" else
                    f"{tcase(h_)} ({len(js_):,} open) | {SITE}")      # title case as on /part-time/ (25 Nov 2026; "No experience jobs" and "Jobs hiring immediately" were the last two in lower case)
         listing(p_, h_, title_h, lead_desc(h_, js_, HOURS_DESC[p_]) if p_ in HOURS_DESC else f"{roles(len(js_), 'open job')} whose posting names {w_}, straight from employers’ careers pages. Updated several times a day.", js_,
                 (plain_h + " " if plain_h else "") + intro_for(js_, "", f" whose posting names {w_}", row=row_h), trail=(("All jobs", "jobs/"),), faq=h_ if h_[1].isupper() else h_[0].lower() + h_[1:],
@@ -14227,7 +14371,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         gl_rel_[t_] = out_[:6]
     for i, (term, d, tip, links) in enumerate(GT):
         # a link to a list that depends on today's jobs (a perk, a skill, a role, a place) is shown only when that list has a page today
-        links = [(u_, l_) for u_, l_ in links if not u_.startswith(("perks/", "skills/", "roles/", "salaries/", "locations/", "categories/", "remote/")) or u_ in built_]
+        links = [(u_, l_) for u_, l_ in links if not u_.startswith(("perks/", "skills/", "roles/", "salaries/", "locations/", "categories/", "remote/", "prn-jobs/", "sign-on-bonus-jobs/")) or u_ in built_]
         sl = gslug(term)
         fig = gfig.get(term, "")
         prev_, next_ = GT[i - 1], GT[(i + 1) % len(GT)]

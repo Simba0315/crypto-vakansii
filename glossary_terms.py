@@ -135,7 +135,7 @@ TERMS = [
     ("Severance", "Pay given when an employer ends your job, often tied to years of service.",
      "Read what you are asked to sign in return for severance before you sign it.", [("tools/severance-pay/", "Severance pay calculator"), ("tools/offer-check/", "Offer check")]),
     ("Sign-on bonus", "A one-time payment for joining, often to make up for a bonus you lose by leaving your old job.",
-     "Check whether you must repay it if you leave within a year.", [("tools/negotiation-email/", "Negotiation email")]),
+     "Check whether you must repay it if you leave within a year.", [("sign-on-bonus-jobs/", "Jobs with a sign-on bonus"), ("tools/negotiation-email/", "Negotiation email")]),
     ("Skill", "A tool or a language that a posting mentions, such as Python or Figma.",
      "List the skills you really have in the posting’s own words; the skills page explains each one in a line.", [("skills/", "Skills explained")]),
     ("STAR method", "A way to answer interview questions with a story: Situation, Task, Action, Result.",

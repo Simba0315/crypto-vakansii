@@ -1707,3 +1707,22 @@ What the page does with it: the first question is what PRN means in a posting; t
 shifts, benefits, experience, overtime, pay for being on call, and how many people work on call. The gap left by the pages read: none compares
 PRN pay with other postings for the same work, and the guides disagree on minimum shifts without counting any. The page does both from the
 postings, and says what it cannot compare. Not done: pages by place or by job ("prn jobs rn near me"): first see whether this page is found.
+
+## Sign-on bonus: "sign on bonus jobs", "jobs with sign on bonus" (2 Dec 2026)
+
+Why: 16,024 open jobs name one and no page held them. Google's suggestions (US, English): sign on bonus jobs near me, remote, meaning, hiring,
+no degree, no experience; jobs with sign on bonus near me, remote.
+
+- **Google, "sign on bonus jobs"** (built-in browser, read as if in New York): an AI Overview that names healthcare, trades, driving and
+  retail or warehouse work, says payouts are typically tied to 30, 90 or 180 days, and lists single postings with their amounts; then Indeed
+  (three times), Amazon's and Walgreens' own pages of jobs with a bonus, Job Today, ZipRecruiter and SimplyHired. People also ask: What jobs
+  have the best sign-on bonus? How does a $10,000 sign-on bonus work? Are jobs with sign-on bonus worth it? (and one about $4,000 a week,
+  not about bonuses).
+- **Claude's web search** (how bonuses are paid, taxed and paid back): mostly payroll blogs and tax forums; the flat 22% federal rate for
+  bonuses paid apart from wages, and different treatment when a bonus is paid back in a later year. No page it found names which jobs offer one.
+- Bing, ChatGPT and Perplexity were not asked (ChatGPT had not answered two other questions that night; Perplexity needs the owner's sign-in).
+
+What the page does with it: all three of Google's questions, the first with medians by kind of work and by field from the postings themselves,
+the second with the tax on $10,000 worked out from IRS Publication 15 (2026), the third with what $5,000 is worth an hour. Also: paying it
+back, part-time, remote and no-experience jobs, and asking for one. None of the results' titles or the answers read gave amounts by kind of
+work. Not done: pages by place or job, and how many postings ask for the bonus back, which few say near it.
