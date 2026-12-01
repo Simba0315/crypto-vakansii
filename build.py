@@ -255,24 +255,26 @@ PLACE_KIND = {slug: ("region" if rule == "region" else "country" if isinstance(r
 PLACE_TITLE = {slug: name.removeprefix("the ") for name, slug, _ in PLACES}
 REGION_FLAG = {"europe": "\U0001F1EA\U0001F1FA", "asia-pacific": "\U0001F30F", "latin-america": "\U0001F30E", "africa": "\U0001F30D"}
 PATH_PLACE = re.compile(r"^(?:locations|crypto/in)/([a-z0-9-]+)/")
-HOURLY_LISTS = {"part-time/", "prn-jobs/", "night-shift/", "weekend/", "temporary/", "summer/", "remote/part-time/"}      # lists whose pay is quoted by the hour
+HOURLY_LISTS = {"part-time/", "prn-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/", "night-shift/", "weekend/", "temporary/", "summer/", "remote/part-time/"}      # lists whose pay is quoted by the hour
 # The lists of a kind of work linked to one another in the page text, not only in the footer (owner, 25 Nov 2026: the hubs Google has
 # not indexed get links from related hubs). KIND_N is path -> (label, open jobs), filled in main() before the first list is written,
 # from the same filters the lists use; a list too small to have a page is not in it and is left out of every row. KIND_REL names, for
 # each list, the lists a reader of it most likely wants next (hours and season together, first jobs together, where the work is done).
 KIND_N = {}
 KIND_REL = {
-    "part-time/": ("part-time-jobs-near-me/", "weekend/", "night-shift/", "temporary/", "summer/", "no-experience-jobs/", "internships/", "prn-jobs/"),
+    "part-time/": ("part-time-jobs-near-me/", "weekend/", "night-shift/", "temporary/", "summer/", "no-experience-jobs/", "internships/", "prn-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/"),
     "weekend/": ("part-time/", "night-shift/", "temporary/", "summer/", "hiring-immediately/", "part-time-jobs-near-me/", "prn-jobs/"),
     "prn-jobs/": ("part-time/", "weekend/", "night-shift/", "temporary/", "contract/", "jobs-near-me/", "sign-on-bonus-jobs/"),
-    "sign-on-bonus-jobs/": ("hiring-immediately/", "no-experience-jobs/", "night-shift/", "prn-jobs/", "jobs-near-me/", "full-time-jobs-near-me/"),
+    "weekly-pay-jobs/": ("daily-pay-jobs/", "hiring-immediately/", "part-time/", "no-experience-jobs/", "sign-on-bonus-jobs/", "jobs-near-me/"),
+    "daily-pay-jobs/": ("weekly-pay-jobs/", "hiring-immediately/", "part-time/", "no-experience-jobs/", "temporary/", "jobs-near-me/"),
+    "sign-on-bonus-jobs/": ("weekly-pay-jobs/", "hiring-immediately/", "no-experience-jobs/", "night-shift/", "prn-jobs/", "jobs-near-me/", "full-time-jobs-near-me/"),
     "night-shift/": ("weekend/", "part-time/", "temporary/", "hiring-immediately/", "no-experience-jobs/", "jobs-near-me/", "prn-jobs/"),
     "temporary/": ("summer/", "contract/", "part-time/", "weekend/", "hiring-immediately/", "part-time-jobs-near-me/"),
     "summer/": ("internships/", "temporary/", "part-time/", "weekend/", "no-experience-jobs/", "part-time-jobs-near-me/"),
     "contract/": ("temporary/", "part-time/", "hybrid/", "work-from-anywhere/", "government-jobs/"),
     "internships/": ("summer/", "entry-level/", "no-experience-jobs/", "part-time/", "temporary/"),
     "no-experience-jobs/": ("entry-level/", "hiring-immediately/", "internships/", "part-time/", "fair-chance-jobs/", "jobs-near-me/"),
-    "hiring-immediately/": ("no-experience-jobs/", "temporary/", "part-time/", "night-shift/", "weekend/", "jobs-near-me/", "sign-on-bonus-jobs/"),
+    "hiring-immediately/": ("no-experience-jobs/", "temporary/", "part-time/", "night-shift/", "weekend/", "jobs-near-me/", "sign-on-bonus-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/"),
     "fair-chance-jobs/": ("no-experience-jobs/", "hiring-immediately/", "government-jobs/", "nonprofit-jobs/"),
     "hybrid/": ("remote/", "work-from-anywhere/", "contract/", "full-time-jobs-near-me/"),
     "work-from-anywhere/": ("hybrid/", "contract/", "part-time/"),
@@ -2918,7 +2920,7 @@ RB_TPLS = _NUM_WORD.get(RB_N, "several")
 LIST_LABEL = {"jobs": "Field", "roles": "Kind of work", "skills": "Skill", "locations": "Place", "remote": "Remote work", "crypto": "Crypto and web3",
               "perks": "Perk", "salary": "Pay", "jobs-that-pay": "Hourly pay", "companies": "Company", "new": "New today", "entry-level": "First jobs",
               "internships": "Internships", "part-time": "Part-time", "contract": "Contract", "hybrid": "Hybrid", "tech": "Tech",
-              "senior-jobs": "Level", "lead-jobs": "Level", "executive-jobs": "Level", "night-shift": "Shifts", "weekend": "Shifts", "prn-jobs": "Shifts", "sign-on-bonus-jobs": "Pay",
+              "senior-jobs": "Level", "lead-jobs": "Level", "executive-jobs": "Level", "night-shift": "Shifts", "weekend": "Shifts", "prn-jobs": "Shifts", "sign-on-bonus-jobs": "Pay", "weekly-pay-jobs": "Pay", "daily-pay-jobs": "Pay",
               "summer": "Season", "temporary": "Season", "with-salary": "Pay stated", "work-from-anywhere": "Remote work",
               "hiring-immediately": "Hiring now", "no-experience-jobs": "First jobs", "fair-chance-jobs": "Fair chance", "categories": "Field"}
 
@@ -4303,7 +4305,117 @@ def sign_parts(js):
     return plain, after, first, tuple(qa)
 
 
-HOURS_PARTS = {"temporary/": temp_parts, "weekend/": weekend_parts, "summer/": summer_parts, "prn-jobs/": prn_parts, "sign-on-bonus-jobs/": sign_parts}
+# Weekly and daily pay (2 Dec 2026): 8,927 open jobs use words for weekly pay and 6,348 for daily pay or early access to wages, and no list
+# held them ("weekly pay jobs near me", "jobs that pay weekly", "daily pay jobs near me", "same day pay jobs" in Google's suggestions). How
+# often a job pays, not how much: "average weekly pay of $1650", "bi-weekly pay", "daily pay: $240" and "tips paid daily" do not count.
+WEEKLY_RX = re.compile(r"\b(?:get |be |are |is |you[’']?re )?(?:paid|pays|paychecks?|payroll|payday) (?:is |are )?(?:weekly|every week|each week|every friday|each friday)\b|"
+                       r"\bweekly (?:pay ?checks?|pay ?days?|payroll|direct deposits?|pay)\b|\bpay weekly\b", re.I)
+WEEKLY_NOT = re.compile(r"(?:\b(?:bi|semi)[\s-]*|\b(?:average|avg\.?|base|guaranteed|minimum|competitive|gross|typical|estimated|target|top|maximum|current|total|regular)\s+)$", re.I)
+DAILY_HOW = [(n_, re.compile(rx_, re.I)) for n_, rx_ in (
+    ("DailyPay, Payactiv or another named app", r"\bdailypay\b|\bpay ?activ\b|\bzayzoon\b|\btapcheck\b|\bthrough rain\b|\brain app\b|\bimmediate app\b"),
+    ("Same-day or next-day pay", r"\b(?:same|next)[- ]day pay(?:ments?|outs?)?\b|\bget paid (?:the )?(?:same|next) day\b|\bwork today,? (?:and )?get paid (?:today|tomorrow)\b"),
+    ("On-demand pay or early access to earned pay", r"\bon[- ]demand pay\b|\bear(?:ly|ned)[- ]wage access\b|\baccess (?:to )?(?:your |their )?(?:earned )?(?:pay|wages) (?:before|ahead of) (?:your |the )?(?:regular )?pay ?(?:day|check)"),
+    ("“Daily pay” or “paid daily”, with no more detail", r"\bdaily pay\b|\bpaid daily\b|\bget paid every day\b"))]
+DAILY_NOT = re.compile(r"(?:\b(?:tips?|guaranteed|competitive|base|average|minimum|bonus(?:es)?|commissions?|gratuit\w+|current|total)\s+(?:are\s+|is\s+)?|\$\s?[\d,.]+\s*(?:per day\s*)?|[\d,.]+\s*[-–]\s*\$?[\d,.]+\s*)$", re.I)
+PAY_AMOUNT = re.compile(r"^\s*(?:rate|range|scale|of|is|starts? at|from|between|averag\w*|up to|for|[:=(–—-])*\s*(?:\$|(?!40[13]\b)\d)|^\s*(?:rate|range|scale)\b", re.I)
+PAY_PRODUCT = re.compile(r"\b(?:merchants?|fintech|payouts|on/off-ramps|payments platform|our product)\b", re.I)
+# companies that sell early access to wages: their postings name it as their product (Chime's "Earned Wage Access through MyPay" was the only
+# match in a build of older data), so daily pay is not read from them
+PAY_SELLERS = re.compile(r"(?:chime|earnin|daily\s?pay|rain(?: technologies)?|clair|payactiv|tapcheck|zayzoon|moneylion|dave|brigit)(?:,? inc\.?)?", re.I)
+PAY_TOTAL = Counter()     # filled in main(): a field -> its open jobs
+PAID_HOW = {}             # filled in main(): a posting's id -> how it pays daily (DAILY_HOW)
+
+
+def pays_weekly(text):
+    return any(not WEEKLY_NOT.search(text[max(0, m.start() - 30):m.start()]) and not PAY_AMOUNT.search(text[m.end():m.end() + 30]) for m in WEEKLY_RX.finditer(text))
+
+
+def pays_daily(text):
+    """How a posting says it pays daily: the first of DAILY_HOW that fits, or ""."""
+    for n_, rx_ in DAILY_HOW:
+        for m in rx_.finditer(text):
+            near = text[max(0, m.start() - 70):m.end() + 70]
+            if not DAILY_NOT.search(text[max(0, m.start() - 34):m.start()]) and not PAY_AMOUNT.search(text[m.end():m.end() + 30]) and not PAY_PRODUCT.search(near): return n_
+    return ""
+
+
+assert all(pays_weekly(t) for t in ("Weekly pay every Friday", "PAID WEEKLY direct deposit", "$13.50 per hour (paid weekly)", "Weekly Paychecks · Referral Bonus", "Care Partner with WEEKLY PAY We are hiring", "you get paid every Friday", "Weekly pay 401(k) with company match"))
+assert not any(pays_weekly(t) for t in ("Competitive Bi-Weekly Pay", "an average weekly pay of $1650+", "Guaranteed base weekly pay if help not needed", "Weekly pay: $1,700", "weekly pay range", "semi-weekly payroll", "weekly meetings"))
+assert [pays_daily(t) for t in ("DailyPay – Convenient Access to Your Pay", "Next day pay: Work today", "Same-day pay options", "On Demand Pay- access to your pay before payday", "Daily Pay — choose when you get paid",
+                                "Weekly pay, with a daily pay option.", "a difference in a client's life! Benefits: Same-day pay option")] == [DAILY_HOW[0][0], DAILY_HOW[1][0], DAILY_HOW[1][0], DAILY_HOW[2][0], DAILY_HOW[3][0], DAILY_HOW[3][0], DAILY_HOW[1][0]]
+assert not any(pays_daily(t) for t in ("Guaranteed daily pay of $1000–$1200", "Competitive daily pay: $240 per full day", "Compensation $150 – $180 daily pay plus Stop Bonus", "service and product commission, tips paid daily",
+                                       "Exposure to digital assets on/off-ramps, earned wage access or instant payouts.", "daily payroll reports"))
+
+
+assert all(PAY_SELLERS.fullmatch(c) for c in ("Chime", "EarnIn", "Dailypay", "DailyPay, Inc.", "Rain Technologies")) and not any(
+    PAY_SELLERS.fullmatch(c) for c in ("Black Rain Ordnance", "Township of Upper St Clair", "Dave & Buster's", "Rainbow Shops"))
+
+
+def pay_often_table(js, what):
+    """The fields whose postings name this pay most, as a share of all their open postings, or "" with fewer than three."""
+    rows = sorted(((CAT[c_], n_, 100 * n_ / PAY_TOTAL[c_]) for c_, n_ in Counter(j["cat"] for j in js if j["cat"] != OTHER[0]).items() if n_ >= 20 and PAY_TOTAL[c_]), key=lambda x: -x[2])[:12]
+    if len(rows) < 3: return "", rows
+    return section(f"Which fields name {what} [[most often]]", '<div class="tablewrap"><table><tr><th>Field</th><th>Open postings that name it</th><th>Share of the field’s open postings</th></tr>'
+                   + "".join(f"<tr><td><strong>{e(n_)}</strong></td><td>{k_:,}</td><td>{p_:.1f}%</td></tr>" for n_, k_, p_ in rows)
+                   + '</table></div><p class="note">Fields with twenty or more such postings, highest share first. Many employers do not say in the posting how often they pay, so the real shares are higher: ask.</p>',
+                   sid="pay-fields", label="By field"), rows
+
+
+def pay_often_counts(js, what):
+    k, pt, nox, rem = len(js), sum(1 for j in js if j.get("etype") == "Part-time"), len(says_so(js, NO_EXPERIENCE_RX)), sum(1 for j in js if j["remote"])
+    num = lambda n_: f"{n_:,}" if n_ else "none"
+    return (f"Are there part-time, remote or no-experience {what}?", f"Of the {k:,} postings here, {num(pt)} {'is' if pt < 2 else 'are'} marked part time and {num(rem)} remote; {num(nox)} {'says' if nox < 2 else 'say'} that no experience is needed. "
+            "Others may allow it without saying so.")
+
+
+def weekly_parts(js):
+    """The weekly pay list. Facts: the BLS table of pay periods (February 2023) and the Labor Department's table of state paydays (1 January 2023), read on 2 Dec 2026."""
+    k = len(js)
+    table, rows = pay_often_table(js, "weekly pay")
+    plain = "<strong>Weekly pay</strong> means a paycheck every week, often on the same day. These postings say so in their own words; a weekly amount (“average weekly pay of $1,650”) does not count."
+    first = ("What jobs pay weekly?", f"{k:,} open postings here say they pay weekly as of {fdate(TODAY)}" + (". The fields that name it most often are " + ", ".join(
+        f"{n_} ({p_:.1f}% of its postings)" for n_, _, p_ in rows[:3]) + "." if len(rows) >= 3 else "."))
+    return plain, table, first, (
+        ("How many employers pay weekly?", "In February 2023, 27.0% of private establishments in the United States paid weekly and 43.0% every two weeks, the Bureau of Labor Statistics found. In construction, 65.4% paid weekly."),
+        ("Do any states require weekly pay?", "Some do, for some workers. By the Labor Department’s table of state rules (dated January 1, 2023), most employers in Rhode Island must pay weekly. New York requires it for manual "
+         "workers unless the employer has approval to pay twice a month. Connecticut requires it unless the labor commissioner approves a longer period. Massachusetts asks for weekly or biweekly pay for "
+         "hourly workers, and New Hampshire for either unless the employer has permission. Other states differ, and rules change: check with your state’s labor office."),
+        ("Is weekly pay better than biweekly pay?", "The yearly pay is the same; the money comes sooner in smaller checks. At $20 an hour for 40 hours, weekly pay is $800 before tax every week, and biweekly pay is $1,600 every two "
+         "weeks. Ask when the first check comes: some employers pay a week or more after the work."),
+        ("What do weekly pay jobs pay?", pay_said(js, "weekly pay jobs") or "Few of these postings state pay today, so ask for the rate in the first call."),
+        pay_often_counts(js, "weekly pay jobs"))
+
+
+def daily_parts(js):
+    """The daily pay list. Facts: the CFPB's data spotlight on paycheck advances (18 July 2024), read on 2 Dec 2026."""
+    k = len(js)
+    how = Counter(PAID_HOW.get(j["id"]) or pays_daily(job_text(j)) for j in js)
+    table, rows = pay_often_table(js, "daily pay")
+    hows = [(n_, how[n_]) for n_, _ in DAILY_HOW if how[n_]]
+    plain = ("<strong>Daily pay</strong> in these postings often means that you can take some of the pay you have already earned before payday, usually through an app, and get the rest on payday. "
+             "Some pay the same or the next day. Check which it is.")
+    after = table
+    if len(hows) >= 2:
+        after = section("What “daily pay” [[means in the postings]]", '<div class="tablewrap"><table><tr><th>What the posting names</th><th>Postings</th><th>Share</th></tr>'
+                        + "".join(f"<tr><td>{e(n_)}</td><td>{c_:,}</td><td>{100 * c_ / k:.0f}%</td></tr>" for n_, c_ in hows)
+                        + f'</table></div><p class="note">Each of the {k:,} open postings is counted once, by the first row that fits. The words are the employer’s: ask how and when the money arrives, and what it costs.</p>',
+                        sid="pay-kinds", label="Kinds") + after
+    first = ("What jobs pay daily?", f"{k:,} open postings here name daily pay, same-day or next-day pay, or early access to pay already earned, as of {fdate(TODAY)}."
+             + (" By what they name: " + "; ".join(f"{n_[0].lower() + n_[1:] if n_[1].islower() and n_[0] != 'D' else n_}, {c_:,}" for n_, c_ in hows) + "." if len(hows) >= 2 else ""))
+    return plain, after, first, (
+        ("How does daily pay work?", "With an earned wage product, an app shows what you have earned since payday and sends part of it to you early. The amount, and any fee, comes out of your next paycheck. Among the firms the "
+         "Consumer Financial Protection Bureau studied that work with employers, workers took $106 at a time on average, 27 times a year (data for 2021 and 2022, published in July 2024)."),
+        ("Does daily pay cost anything?", "It can. In the same study, when employers did not cover the cost, about 90% of workers paid at least one fee. Workers paid $68.88 a year in fees on average. Before "
+         "you sign up, ask whether the employer pays the fee, and whether a slower transfer is free."),
+        ("Is daily pay the same as same-day pay?", "Not always. Same-day or next-day pay usually means the money for a shift arrives within a day. Daily pay is often a choice to take part of your earned pay early, while the rest comes "
+         "on the normal payday. Ask which one the employer offers, and from which day of work."),
+        ("Are same-day pay jobs safe?", "Many are real, but scams use the promise of fast money. A real employer does not ask you to pay for a job, or to deposit a check and send some of the money on. Our safety page lists the checks."),
+        ("What do daily pay jobs pay?", pay_said(js, "daily pay jobs") or "Few of these postings state pay today, so ask for the rate in the first call."),
+        pay_often_counts(js, "daily pay jobs"))
+
+
+HOURS_PARTS = {"temporary/": temp_parts, "weekend/": weekend_parts, "summer/": summer_parts, "prn-jobs/": prn_parts, "sign-on-bonus-jobs/": sign_parts,
+               "weekly-pay-jobs/": weekly_parts, "daily-pay-jobs/": daily_parts}
 # The line under the title in search results (25 Nov 2026): these lists began with a bare number ("13,500 open jobs whose posting names a fixed
 # term or a season"); now with the words searched, who hires most, and what the page answers (fit_desc drops the second sentence if too long).
 HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the postings.",
@@ -4312,6 +4424,8 @@ HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the posti
               "night-shift/": "Night differentials and pay by title, from the postings.",
               "prn-jobs/": "Pay beside other jobs, shifts and benefits.",
               "sign-on-bonus-jobs/": "Amounts by kind of work, terms and taxes.",
+              "weekly-pay-jobs/": "Pay, fields and which states require it.",
+              "daily-pay-jobs/": "What daily pay means, its fees and pay.",
               # the three below began with a bare number and ended "straight from employers’ careers pages" like any list (25 Nov 2026)
               "no-experience-jobs/": "Pay by job title, who hires and how to start.",
               "hiring-immediately/": "Pay by job title and who hires, newest first, from the postings.",
@@ -6163,7 +6277,20 @@ def main():
         if SIGN_RX.search(" ".join((j["title"], j.get("excerpt") or "", j.get("desc") or ""))) and not RECRUITING_TITLE.search(j["title"]) \
                 and (s_ := sign_on(j["title"], job_text(j)[len(j["title"]):]))[0]: SIGN_GOT[j["id"]] = s_
     sign_jobs = [j for j in active if j["id"] in SIGN_GOT]
-    HOURS += [x for x in (("prn-jobs/", "PRN and per diem jobs", "PRN or per diem work", prn_jobs), ("sign-on-bonus-jobs/", "Jobs with a sign-on bonus", "a sign-on bonus", sign_jobs), ("hiring-immediately/", "Jobs hiring immediately", "an immediate start", imm_jobs), ("no-experience-jobs/", "No experience jobs", "“no experience required”", noexp_jobs),
+    PAY_TOTAL.clear(); PAY_TOTAL.update(j["cat"] for j in active)
+    PAID_HOW.clear()
+    weekly_jobs = []
+    for j in active:
+        raw_ = " ".join((j["title"], j.get("excerpt") or "", j.get("desc") or ""))
+        low_ = raw_.lower()
+        wk_, dy_ = "week" in low_ or "friday" in low_, "pay" in low_ and ("daily" in low_ or "day pay" in low_ or "day-pay" in low_ or "demand" in low_ or "wage" in low_ or "activ" in low_ or "get paid" in low_)
+        if not (wk_ and WEEKLY_RX.search(raw_)) and not (dy_ and any(rx_.search(raw_) for _, rx_ in DAILY_HOW)) or RECRUITING_TITLE.search(j["title"]): continue
+        tx_ = job_text(j)
+        if wk_ and pays_weekly(tx_): weekly_jobs.append(j)
+        if dy_ and not PAY_SELLERS.fullmatch(j["company"]) and (how_ := pays_daily(tx_)): PAID_HOW[j["id"]] = how_
+    daily_jobs = [j for j in active if j["id"] in PAID_HOW]
+    HOURS += [x for x in (("weekly-pay-jobs/", "Weekly pay jobs", "weekly pay", weekly_jobs), ("daily-pay-jobs/", "Daily pay jobs", "daily pay or early access to earned pay", daily_jobs),
+                                 ("prn-jobs/", "PRN and per diem jobs", "PRN or per diem work", prn_jobs), ("sign-on-bonus-jobs/", "Jobs with a sign-on bonus", "a sign-on bonus", sign_jobs), ("hiring-immediately/", "Jobs hiring immediately", "an immediate start", imm_jobs), ("no-experience-jobs/", "No experience jobs", "“no experience required”", noexp_jobs),
                                  ("fair-chance-jobs/", "Fair chance jobs", "a fair chance law or says it considers applicants with arrest or conviction records", fair_jobs)) if len(x[3]) >= 20]
     GOV_RX = re.compile(r"^(?:the )?(?:city|county|state|town|village|commonwealth|district|port|borough|township|parish) of\b|\b(?:county|city|state) government\b|"
                         r"\bdepartment of\b|\bpublic schools?\b|\bschool district\b|\bunified school\b|\b(?:transit|housing|port|water|airport) authority\b|\bcounty\s*$", re.I)
@@ -6174,7 +6301,8 @@ def main():
     np_cos = set(np_file.get("companies") or []) | {c for c in companies if NP_NAMES.search(c)} | {j["company"] for j in active if j.get("desc") and says_nonprofit(j["company"], j["desc"])}
     np_ = [j for j in active if j["company"] in np_cos]
     NP_PAGE = len(np_) >= 20
-    TYPE_NAMES = {"night-shift/": "Night shift jobs", "weekend/": "Weekend jobs", "prn-jobs/": "PRN jobs", "sign-on-bonus-jobs/": "Sign-on bonus jobs", "summer/": "Summer jobs", "temporary/": "Temporary jobs",
+    TYPE_NAMES = {"night-shift/": "Night shift jobs", "weekend/": "Weekend jobs", "prn-jobs/": "PRN jobs", "sign-on-bonus-jobs/": "Sign-on bonus jobs",
+                  "weekly-pay-jobs/": "Weekly pay jobs", "daily-pay-jobs/": "Daily pay jobs", "summer/": "Summer jobs", "temporary/": "Temporary jobs",
                   "hiring-immediately/": "Jobs hiring immediately", "no-experience-jobs/": "No experience jobs", "fair-chance-jobs/": "Fair chance jobs"}
     season_sets(active)                          # the season, class and software engineering internship pages this build makes (SEASON), known before any page is written
     TYPE_LINKS = ([("part-time/", "Part-time jobs"), ("contract/", "Contract jobs"), ("internships/", "Internships")] + ([("new-grad/", "New grad jobs")] if "new-grad/" in SEASON else [])
@@ -7653,7 +7781,9 @@ def main():
     for p_, h_, w_, js_ in HOURS:
         row_h, kw_h = list_parts(h_, js_)
         ht_kw = {"prn-jobs/": {"what": "PRN and per diem postings"},
-                 "sign-on-bonus-jobs/": {"head": "Hourly pay in these jobs [[by job title]]", "what": "postings with a sign-on bonus"}}.get(p_, {})
+                 "sign-on-bonus-jobs/": {"head": "Hourly pay in these jobs [[by job title]]", "what": "postings with a sign-on bonus"},
+                 "weekly-pay-jobs/": {"head": "What weekly pay jobs pay [[by job title]]", "what": "weekly pay postings"},
+                 "daily-pay-jobs/": {"head": "What daily pay jobs pay [[by job title]]", "what": "daily pay postings"}}.get(p_, {})
         if p_ != "night-shift/" and (ht_ := hourly_tbl(js_, h_.replace(" jobs and internships", "").replace(" jobs", "").replace("Jobs ", ""), **ht_kw)):
             kw_h = dict(kw_h); kw_h["after"] = ht_ + kw_h.get("after", "")
         fq_first, fq_extra, plain_h = None, (), ""

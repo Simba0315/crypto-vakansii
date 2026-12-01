@@ -1726,3 +1726,16 @@ What the page does with it: all three of Google's questions, the first with medi
 the second with the tax on $10,000 worked out from IRS Publication 15 (2026), the third with what $5,000 is worth an hour. Also: paying it
 back, part-time, remote and no-experience jobs, and asking for one. None of the results' titles or the answers read gave amounts by kind of
 work. Not done: pages by place or job, and how many postings ask for the bonus back, which few say near it.
+
+## Weekly and daily pay: "weekly pay jobs", "jobs that pay weekly", "daily pay jobs", "same day pay jobs" (2 Dec 2026)
+
+Why: 8,927 open jobs use words for weekly pay and 6,348 for daily pay or early access to wages, and no page held them. Google's suggestions (US,
+English): weekly pay jobs near me, hiring near me, part time, remote; jobs that pay weekly near me, part time, for 16 and 17 year olds; daily pay
+jobs near me, app; same day pay jobs near me, app; jobs that pay daily no experience, cash, or weekly, remote.
+
+Only the suggestions were read, not the results pages or the AI answers (Google had been read twice that night already). To do: Google's first
+page and AI Overview, Bing, and the assistants for "weekly pay jobs" and "daily pay jobs", then fill what is missing.
+
+What the pages do: they list the postings that say it in their own words, explain that much "daily pay" is early access to earned pay, and take
+their outside facts from the BLS (pay periods, February 2023), the Labor Department (state paydays, January 2023) and the CFPB (July 2024),
+all read on 2 Dec. Not covered: cash pay, and jobs for a given age, which the postings seldom state.
