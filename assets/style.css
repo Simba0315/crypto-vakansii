@@ -4164,8 +4164,9 @@ main.srch #fwrap .fx-n{display:none}
 .fx.on{background-color:var(--hl);border-color:var(--ac);color:var(--hl-ink)}
 .fx-loc{padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23807b70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23807b70' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat,no-repeat;background-position:left 14px center,right 15px center;background-size:16px 16px,10px auto}
-.fx-pop{position:fixed;z-index:60;min-width:240px;max-width:min(360px,calc(100vw - 16px));max-height:min(420px,calc(100vh - 140px));overflow:auto;padding:6px;
-  background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px -18px rgba(16,24,40,.35),0 2px 6px rgba(16,24,40,.06)}
+.fx-pop{position:fixed;z-index:60;min-width:240px;max-width:min(360px,calc(100vw - 16px));max-height:min(520px,calc(100vh - 140px));overflow:auto;padding:6px;scrollbar-width:thin;
+  /* a long list (the salary steps go on to $300K+) shows a soft edge where it goes on: it looked like it ended at $100K+ */
+  background:linear-gradient(var(--card) 30%,transparent) top/100% 22px no-repeat local,linear-gradient(transparent,var(--card) 70%) bottom/100% 22px no-repeat local,linear-gradient(rgba(16,24,40,.16),transparent) top/100% 9px no-repeat scroll,linear-gradient(transparent,rgba(16,24,40,.16)) bottom/100% 9px no-repeat scroll,var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px -18px rgba(16,24,40,.35),0 2px 6px rgba(16,24,40,.06)}
 .fx-pop.fx-wide{width:320px}
 .fx-pop[hidden]{display:none}
 .fx-q{position:sticky;top:-6px;z-index:1;display:block;width:100%;height:42px;margin:-6px -6px 6px;width:calc(100% + 12px);padding:0 14px 0 38px;border:0;border-bottom:1px solid var(--line);border-radius:16px 16px 0 0;font-family:inherit;font-size:14.5px;font-weight:500;color:var(--text);
