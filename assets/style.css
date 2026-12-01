@@ -4496,12 +4496,10 @@ main.lp .sec-head.lst{margin-top:64px;margin-bottom:22px}
 @media (max-width:1100px){.jfrow>div{flex-basis:calc(33.34% - 1px)}}
 @media (max-width:860px){.jdec .jtwo{order:-1;margin-top:12px}.jdec .jtwo+.sideact{margin-top:8px}}
 @media (max-width:700px){
-  .jfrow{display:flex;flex-wrap:nowrap;gap:8px;margin:18px -20px 0;padding:0 20px 2px;border:0;border-radius:0;background:none;overflow-x:auto;scrollbar-width:none;
-    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-  .jfrow::-webkit-scrollbar{display:none}
-  .jfrow>div{flex:none;margin:0;padding:9px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .jfrow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;border:0;border-radius:0;background:none;overflow:visible}
+  .jfrow>div{flex:1 1 calc(33.3% - 6px);margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
   .jfrow dt{margin-bottom:2px;font-size:11.5px}
-  .jfrow dd{font-size:14.5px;white-space:nowrap}
+  .jfrow dd{font-size:14px;line-height:1.2;white-space:normal;overflow-wrap:normal}
 }
 
 /* ---- the search page: the trail, the label, the title and the box are one panel; the filter bar closes it ---- */
