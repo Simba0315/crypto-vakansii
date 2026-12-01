@@ -4431,8 +4431,9 @@ def says_so(jobs, rx):
 
 
 def pay_shown(pay):
-    """"$0 - $125 an hour" in a posting means up to $125 an hour."""
-    return re.sub(r"^[$]0 *[-–] *", "Up to ", pay)
+    """"$0 - $125 an hour" in a posting means up to $125 an hour; the same figure twice ("$23 - $23 an hour") is that one figure."""
+    pay = re.sub(r"^[$]0 *[-–] *", "Up to ", pay)
+    return re.sub(r"^((?:[^\d\s]{1,4} ?)?\d[\d,.]*K?) *[-–] *\1(?=\s|$)", r"\1", pay)      # "$23 - $23 an hour" is one rate: "$23 an hour"
 
 
 def intro_for(jobs, pre="", post="", hub=False, row=False):
@@ -4672,7 +4673,7 @@ def job_page(j, active_by_cat):
         ctx = ""            # the comparison with the category median is drawn as a bar above the Apply button
         if j.get("usd") and j["usd"][1] >= 2 * j["usd"][0]:
             ctx += f'<br><span class="note">A wide range: the top is {j["usd"][1] / j["usd"][0]:.1f} times the bottom. Ask early where this role sits in it.</span>'
-        rows.append(("Salary", e(j["salary"]) + ctx))
+        rows.append(("Salary", e(pay_shown(j["salary"])) + ctx))
     elif fam_est:
         rows.append(("Salary", f'Not listed<br><span class="note">{fam_est[2]:,} {e(fam_est[3])} postings in the United States that state pay advertise a median of '
                                f'{fam_said(fam_est)}. <a href="{P}/salaries/">Salary data</a></span>'))
@@ -4830,8 +4831,8 @@ def job_page(j, active_by_cat):
         pos_ = lambda v: max(0.0, min(100.0, 100 * (v - a_) / (b_ - a_)))
         mid_ = (lo_ + hi_) / 2
         verdict = "above" if mid_ > med_ * 1.05 else "below" if mid_ < med_ * 0.95 else "close to"
-        paybar = (f'<div class="paybar"><p class="pb-h"><b>{e(j["salary"])}</b><span>stated in the posting</span></p>'
-                  f'<div class="pb-t" aria-hidden="true"><i style="left:{pos_(lo_):.1f}%;width:{max(1.5, pos_(hi_) - pos_(lo_)):.1f}%" data-tip="Stated in the posting · {e(j["salary"])}"></i>'
+        paybar = (f'<div class="paybar"><p class="pb-h"><b>{e(pay_shown(j["salary"]))}</b><span>stated in the posting</span></p>'
+                  f'<div class="pb-t" aria-hidden="true"><i style="left:{pos_(lo_):.1f}%;width:{max(1.5, pos_(hi_) - pos_(lo_)):.1f}%" data-tip="Stated in the posting · {e(pay_shown(j["salary"]))}"></i>'
                   f'<u style="left:{pos_(med_):.1f}%" data-tip="Median for {e(of_)} · {money(med_)}"></u><em class="pb-m{pb_edge(pos_(med_))}" style="left:{pos_(med_):.1f}%">median</em></div>'
                   f'<p class="pb-s">The middle of this range is {verdict} the median for {e(of_)}, {money(med_)} (the mark on the line).</p></div>')
     # Pay stated by the hour (26 Nov 2026): the bar above only reads yearly ranges, so nursing, retail, warehouse and care postings,
@@ -4844,8 +4845,8 @@ def job_page(j, active_by_cat):
         mid_ = (lo_ + hi_) / 2
         verdict = "above" if mid_ > med_ * 1.05 else "below" if mid_ < med_ * 0.95 else "close to"
         year_ = f"${mid_ * 2080 / 1000:,.0f}K"
-        paybar = (f'<div class="paybar"><p class="pb-h"><b>{e(j["salary"])}</b><span>stated in the posting</span></p>'
-                  f'<div class="pb-t" aria-hidden="true"><i style="left:{pos_(lo_):.1f}%;width:{max(1.5, pos_(hi_) - pos_(lo_)):.1f}%" data-tip="Stated in the posting · {e(j["salary"])}"></i>'
+        paybar = (f'<div class="paybar"><p class="pb-h"><b>{e(pay_shown(j["salary"]))}</b><span>stated in the posting</span></p>'
+                  f'<div class="pb-t" aria-hidden="true"><i style="left:{pos_(lo_):.1f}%;width:{max(1.5, pos_(hi_) - pos_(lo_)):.1f}%" data-tip="Stated in the posting · {e(pay_shown(j["salary"]))}"></i>'
                   f'<u style="left:{pos_(med_):.1f}%" data-tip="Median hourly rate for {e(of_)} · ${med_:,.2f}"></u><em class="pb-m{pb_edge(pos_(med_))}" style="left:{pos_(med_):.1f}%">median</em></div>'
                   f'<p class="pb-s">The middle of this range is {verdict} the median hourly rate for {e(of_)}, ${med_:,.2f} (the mark on the line). '
                   f'At 40 hours a week all year, {"$%.2f" % mid_} an hour comes to about {year_} a year before tax.</p></div>')
@@ -6056,7 +6057,7 @@ def main():
     board_rows = "".join(
         f'<a href="{P}/job/{j["slug"]}/"><time class="ba" {when(j)}>{age(j["posted"])[0]}</time><span><span class="bt">{e(j["title"])}</span>'
         f'<span class="bc">{e(j["company"])}{" · " + e(j["location"][:40]) if j["location"] else ""}</span></span>'
-        f'<span class="bp">{e(j["salary"][:20]) if j["salary"] else ""}</span></a>' for j in diverse(order(specific), 6, 1))
+        f'<span class="bp">{e(pay_shown(j["salary"])[:20]) if j["salary"] else ""}</span></a>' for j in diverse(order(specific), 6, 1))
     lap('The hero shows the product instead of describing it: the sea')
     # The hero shows the product instead of describing it: the search, four numbers, then a framed window with today's jobs and
     # three doors beside it (the owner asked, many times, for the look of the sites he sends: light, large, the product on show).
@@ -8235,7 +8236,7 @@ def main():
             exs_ = exs_[:10] if len(exs_) <= 10 else exs_[:5] + exs_[-5:]       # the best and the least paid five when there are more
             overview += section(f"{c} salaries: [[pay in its own postings]]", sid="salaries", label="Salaries",
                                 inner='<div class="tablewrap"><table><tr><th>Job</th><th>Where</th><th>Advertised pay</th></tr>'
-                                + "".join(f'<tr><td><a href="{P}/job/{j["slug"]}/">{e(j["title"])}</a></td><td>{e((j["location"] if len(j["location"]) <= 48 else j["location"][:45].rstrip(" ,;") + "…") if j.get("location") else "—")}</td><td>{e(j["salary"])}</td></tr>' for j in exs_)
+                                + "".join(f'<tr><td><a href="{P}/job/{j["slug"]}/">{e(j["title"])}</a></td><td>{e((j["location"] if len(j["location"]) <= 48 else j["location"][:45].rstrip(" ,;") + "…") if j.get("location") else "—")}</td><td>{e(pay_shown(j["salary"]))}</td></tr>' for j in exs_)
                                 + f'</table></div><p class="note">{len(ex_pay):,} of {e(c)}’s {len(act):,} open postings state pay; shown: '
                                 + ("all of them, highest first." if len(ex_pay) <= 10 else "the five highest and the five lowest.") + " The range is the one the posting prints, usually base pay before equity and bonus.</p>")
         # Same role, different place (COMPETITOR_GAPS idea E, 26 Nov 2026): when one employer states pay for the same role (rkey) in two or

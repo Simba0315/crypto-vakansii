@@ -322,6 +322,8 @@
       return have(t) ? '<span class="pill have" title="On your resume">✓ ' + esc(t) + '</span>' : '<span class="pill grow" title="To grow: not on your resume yet">' + esc(t) + '</span>';
     }).join('');
   }
+  // the same figure twice ("$23 - $23 an hour") is one rate; "$0 - $125" means up to $125 (build.py pay_shown does the same)
+  function payShown(p) { return String(p).replace(/^\$0 *[-–] *(?=\S)/, 'Up to ').replace(/^((?:[^\d\s]{1,4} ?)?\d[\d,.]*K?) *[-–] *\1(?=\s|$)/, '$1'); }
   function card(j, more, badge, noFit) {
     if (ROWS && !j.lite) ROWS[j[0]] = j;             // its marks need no request (fitMark); a live row (j.lite) lacks the field and the pay
     // where a job not read from the employer's own hiring system comes from (j[27], data/index.json flags 128 and 256)
@@ -338,7 +340,7 @@
     return '<li class="job' + (j[11] ? ' feat' : '') + '"><a href="' + P + '/job/' + j[0] + '/"' + (fb ? ' data-fb="1"' : '') + '>' + avatar(j[2], j[21], false) +
       '<span><span class="jt">' + esc(j[1]) + '</span><span class="js">' + esc(j[2]) + (place ? ' · ' + flags(j[24]) + esc(place) : '') +
       (more ? ' · +' + more + ' more location' + (more > 1 ? 's' : '') : '') + '</span></span>' +
-      '<span class="jr"><span class="jp' + (j[8] ? '' : ' none') + '">' + (j[8] ? esc(j[8].slice(0, 28)) : '—') + '</span><span class="pills">' + pills + '</span><time' + (tx ? ' data-t="' + tx * 60 + '"' : '') + (ag[1] ? ' class="new"' : '') + '>' + esc(ag[0]) + '</time></span></a></li>';
+      '<span class="jr"><span class="jp' + (j[8] ? '' : ' none') + '">' + (j[8] ? esc(payShown(j[8]).slice(0, 28)) : '—') + '</span><span class="pills">' + pills + '</span><time' + (tx ? ' data-t="' + tx * 60 + '"' : '') + (ag[1] ? ' class="new"' : '') + '>' + esc(ag[0]) + '</time></span></a></li>';
   }
   // mark cards of jobs the visitor already saved, applied to or opened (works for static and script-built lists)
   function decorate(scope) {
@@ -2727,7 +2729,7 @@
     box.innerHTML = '<div class="swcard" id="swcard" tabindex="0">' +
       (f[1] ? '<p class="swfit"><b>' + f[0] + ' of ' + f[1] + '</b> of your answers fit</p>' : '') +
       '<h2><a href="' + P + '/job/' + j[0] + '/">' + esc(j[1]) + '</a></h2><p class="swco">' + esc(j[2]) + (j[3] ? ' · ' + esc(j[3]) : '') + '</p>' +
-      '<p class="swpay">' + (j[8] ? esc(j[8]) : 'Pay not stated') + '</p><p class="pills">' + pills + '</p>' +
+      '<p class="swpay">' + (j[8] ? esc(payShown(j[8])) : 'Pay not stated') + '</p><p class="pills">' + pills + '</p>' +
       (j[7].length ? '<p class="swtags">' + j[7].slice(0, 8).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</p>' : '') +
       '<p class="swact"><button class="btn ghost" type="button" data-sw="pass">← Pass</button><a class="btn ghost" href="' + P + '/job/' + j[0] + '/">Open</a><button class="btn primary" type="button" data-sw="save">Save →</button></p>' +
       '<p class="note">' + (queue.length - i - 1).toLocaleString('en-US') + ' more after this one.</p></div>';
