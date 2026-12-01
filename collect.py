@@ -1343,9 +1343,17 @@ def fetch_feed(src, reuse=None):
         """Workday and SmartRecruiters: the postings' text costs one request each. Unchanged postings keep last run's record, at most
         DETAILS others are read (the list is newest first), and a posting not read this time keeps its old record if it has one."""
         asked, wait = 0, []
+# >>> not rules
+        more_lands = [LANDS_AGAIN]
+# <<< not rules
         for p in posts:
             jid, raw = ident(p), raw_of(p)
             full_id = f"{ats}-{slugify(name)}-{jid}"
+# >>> not rules (see workday_place; live.py's reuse, which has "details", counts its calls and never asks for these)
+            if ats == "workday" and reuse and not hasattr(reuse, "details") and more_lands[0] > 0 and landless(reuse(full_id)):
+                more_lands[0] -= 1
+                wait.append((2, p, jid, raw, full_id, raw_hash(raw))); continue
+# <<< not rules
             if reuse and (rec := reuse(full_id, fingerprint(raw))) is not None:
                 out.append(rec); continue
             old, rh = (reuse(full_id) if reuse else None), raw_hash(raw)
@@ -1364,6 +1372,9 @@ def fetch_feed(src, reuse=None):
                 asked += 1
                 rec = read(p, jid)
                 if rec is not None: rec["h"], rec["rh"] = fingerprint(raw), rh
+# >>> not rules
+                if rec is not None and ats == "workday" and landless(rec): rec["land"] = 1      # Workday gives no country either: not asked again
+# <<< not rules
             if rec is None and reuse: rec = reuse(full_id)
             if rec is not None: out.append(rec)
 
@@ -1518,6 +1529,9 @@ def fetch_feed(src, reuse=None):
             if not en(info['title'], text): return None
             more = info.get("additionalLocations") if isinstance(info.get("additionalLocations"), list) else []
             loc = "; ".join([info.get("location") or p.get("locationsText") or ""] + [str(x) for x in more[:2]])
+# >>> not rules (2 Dec 2026: the country comes with the postings read from now on and those landless() asks for; no other is parsed again)
+            loc = workday_place(loc, info)
+# <<< not rules
             kind = str(info.get("remoteType") or "").lower()
             return parse(name, ats, jid, info["title"], info.get("externalUrl") or f"https://{host}.myworkdayjobs.com/{site}{p['externalPath']}", loc,
                         kind in ("remote", "fully remote", "virtual"), "", info.get("startDate") or wd_date(info.get("postedOn") or p.get("postedOn")), text, "",
@@ -2172,6 +2186,50 @@ COUNTRY_CODES = {"US": "United States", "CA": "Canada", "UK": "United Kingdom", 
                  "SG": "Singapore", "MY": "Malaysia", "TH": "Thailand", "VN": "Vietnam", "PH": "Philippines", "ID": "Indonesia",
                  "AU": "Australia", "NZ": "New Zealand", "MX": "Mexico", "BR": "Brazil", "AR": "Argentina", "CL": "Chile", "CO": "Colombia",
                  "PE": "Peru", "CR": "Costa Rica", "PA": "Panama", "PR": "Puerto Rico", "MD": "Moldova", "UA": "Ukraine", "REM": "Remote"}
+
+
+# Workday often names a hospital, a store or a town and nothing else ("Strong Memorial Hospital", "Charlotte", "117358 Alum Rock"). On
+# 2 Dec 2026, 830 of 9,000 open jobs taken at random had a place that is on no place page, most of them Workday's: no flag, no country
+# in their JobPosting data, left out of every search by place. The answer that brings a posting's text also names its country
+# (jobRequisitionLocation.country, else country: all six employers checked), so a place that does not say its country takes it from there.
+# Records made before are read again, LANDS_AGAIN of them per board and read, after the new and the changed postings, and once each:
+# one that still names no country is marked ("land").
+LANDS_AGAIN = 40
+LAND_NAME = {"United States of America": "United States", "Korea, Republic of": "South Korea", "Czech Republic": "Czechia", "Türkiye": "Turkey",
+             "Russian Federation": "Russia", "Viet Nam": "Vietnam", "Taiwan, Province of China": "Taiwan", "United Kingdom of Great Britain and Northern Ireland": "United Kingdom"}
+ST_CODES = "|".join(US_STATE_NAMES)
+IN_US = re.compile(rf"\bU\.?S\.?A?\b|\bUnited States\b|(?:, ?|\()(?:{ST_CODES})\b|^(?:{ST_CODES})-[A-Z][a-z]|[a-z)] (?:{ST_CODES})$|"
+                   + r"\b(?:" + "|".join(n for n in US_STATE_NAMES.values() if n != "Georgia").replace(" State", "") + r")\b")
+IN_LAND = {"United States": IN_US, "Canada": re.compile(r"\bCanada\b|, ?(?:" + "|".join(CA_PROVINCE_NAMES) + r")\b|\b(?:" + "|".join(CA_PROVINCE_NAMES.values()) + r")\b"),
+           "United Kingdom": re.compile(r"\bUK\b|\bUnited Kingdom\b|\bEngland\b|\bScotland\b|\bWales\b|\bNorthern Ireland\b")}
+
+
+def workday_place(loc, info):
+    """A Workday posting's place, with its country when the first place named does not say it: "Strong Memorial Hospital, United States"."""
+    req = info.get("jobRequisitionLocation") if isinstance(info.get("jobRequisitionLocation"), dict) else {}
+    land = next((c["descriptor"] for c in (req.get("country"), info.get("country")) if isinstance(c, dict) and isinstance(c.get("descriptor"), str) and c["descriptor"]), "")
+    land = LAND_NAME.get(land, land)
+    first, *rest = loc.split("; ")
+    if not land or not first.strip() or re.match(r"\d+ Locations?\b", first): return loc
+    if land.lower() in first.lower() or (land in IN_LAND and IN_LAND[land].search(first)): return loc
+    return "; ".join([f"{first.strip()}, {land}"] + rest)
+
+
+def landless(rec):
+    """True for a Workday record made before its country was read (no "land"), whose place may not say it: no comma, no country or state."""
+    loc = str((rec or {}).get("location") or "").split("; ")[0]
+    return bool(loc) and not rec.get("land") and "," not in loc and not any(rx.search(loc) for rx in IN_LAND.values())
+
+
+_us = {"jobRequisitionLocation": {"descriptor": "x", "country": {"descriptor": "United States of America", "alpha2Code": "US"}}}
+for _l, _w in (("Strong Memorial Hospital", "Strong Memorial Hospital, United States"), ("Charlotte; Naples", "Charlotte, United States; Naples"),
+               ("AZ - Tucson", "AZ - Tucson, United States"), ("Dallas, TX", "Dallas, TX"), ("Norfolk VA", "Norfolk VA"), ("OH-Dublin", "OH-Dublin"),
+               ("USA - Remote", "USA - Remote"), ("Remote", "Remote, United States"), ("2 Locations", "2 Locations"), ("", ""), ("Austin, Texas", "Austin, Texas")):
+    assert workday_place(_l, _us) == _w, (_l, workday_place(_l, _us))
+assert workday_place("Tiszaujvaros", {"country": {"descriptor": "Hungary"}}) == "Tiszaujvaros, Hungary" and workday_place("Toronto, ON", {"country": {"descriptor": "Canada"}}) == "Toronto, ON"
+assert workday_place("Tbilisi, Georgia", {"country": {"descriptor": "Georgia"}}) == "Tbilisi, Georgia" and workday_place("Evendale", {}) == workday_place("Evendale", {"country": None}) == "Evendale"
+assert landless({"location": "Evendale"}) and landless({"location": "IL - Schaumburg (60194); Remote"}) and not landless({"location": "Evendale", "land": 1})
+assert not any(landless(r) for r in ({"location": "Dallas, TX"}, {"location": "Norfolk VA"}, {"location": ""}, {"id": "x", "title": "-"}, None))
 
 
 def zip_state(z):

@@ -86,7 +86,7 @@ MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 COUNTRIES = [   # (ISO code, name, the country written out, well-known cities)
     # "43 New Scotland Avenue, Albany, NY" is a street in New York (data teardown, 26 Nov 2026: an Albany nurse stood on the UK pages)
     ("GB", "United Kingdom", r"united kingdom|\buk\b|\bu\.k\.|(?<!new )england|(?<!new )scotland|(?<!south )\bwales\b|great britain", r"\blondon\b(?!, on\b)|manchester|edinburgh|\bbristol\b|cambridge, uk|\bleeds\b|glasgow|belfast"),
-    ("CA", "Canada", r"\bcanada\b|\bontario\b|british columbia|\bquebec\b|\balberta\b", r"toronto|vancouver|montr[eé]al|ottawa|calgary|waterloo"),
+    ("CA", "Canada", r"\bcanada\b|\bontario\b|british columbia|\bquebec\b|\balberta\b|\bmanitoba\b|\bsaskatchewan\b|\bnova scotia\b", r"toronto|vancouver|montr[eé]al|ottawa|calgary|waterloo"),
     ("DE", "Germany", r"\bgermany\b|deutschland", r"\bberlin\b|munich|münchen|frankfurt|hamburg|cologne|stuttgart|düsseldorf"),
     ("FR", "France", r"\bfrance\b", r"\bparis\b|\blyon\b"), ("IE", "Ireland", r"(?<!northern )\bireland\b", r"\bdublin\b|\bcork\b"),
     ("NL", "Netherlands", r"netherlands|\bholland\b", r"amsterdam|rotterdam|utrecht|eindhoven"), ("ES", "Spain", r"\bspain\b|españa", r"barcelona|\bmadrid\b|valencia"),
@@ -144,7 +144,9 @@ def countries_of(loc):
         # "OH-Dublin-Cardinal Place", "Dublin OH": a state's two letters before a hyphen or after a space, with no comma. Cardinal Health
         # and Labcorp internships in Dublin, Ohio stood on the Dublin (Ireland) entry-level page under the Irish flag (24 Nov 2026), the
         # page that Google shows at 5th for "entry level jobs" in Ireland. Written as "Dublin, OH", the rules below read them.
-        m_st = re.match(r"\s*([A-Z]{2})-(?=[A-Z][a-z])", part)
+        # "AZ - Tucson", "VA - Richmond - Glen Allen" the same since 2 Dec 2026 (PNC, CVS Health, CarMax: 60 of 9,000 open jobs taken at random
+        # were on no place page for it), but for DE, which is also Germany's code and is on far more postings than Delaware
+        m_st = re.match(r"\s*([A-Z]{2})(?:-|(?<!DE) - )(?=[A-Z][a-z])", part)
         if m_st and US_ABBR.search(", " + m_st.group(1)): part = part[m_st.end():] + ", " + m_st.group(1)
         m_st = re.search(r"(?<=[a-z)]) ([A-Z]{2})\s*$", part)            # "Dublin OH", "IL049 - Elwood (Joliet) IL"
         if m_st and US_ABBR.search(", " + m_st.group(1)): part = part[:m_st.start()] + ", " + m_st.group(1)
@@ -160,6 +162,8 @@ def countries_of(loc):
         # fact check of the pages, 21 Nov 2026)
         if us and not abbr and not re.search(US_NAME, part, re.I) and re.search(r"\bgeorgia\b", part, re.I) and re.search(r"tbilisi|batumi|kutaisi", part, re.I):
             named, us = [x for x in named if x != ("US", "United States")] + [("GE", "Georgia (country)")], False
+        # "Erie PA, 16502, 232 West 25th St": a state's two letters and a ZIP code of that state ("Rostock, MV 18055" has neither)
+        us = us or not named and any(collect.zip_state(z_) == st_ for st_, z_ in re.findall(r"\b([A-Z]{2}),? (\d{5})\b", part))
         if us: named.append(("US", "United States"))
         if not named:                                           # nothing written out: fall back to cities everyone knows
             named = [(c, nm) for c, nm, _, city in COUNTRIES if city and re.search(city, part, re.I)]
@@ -178,7 +182,9 @@ assert countries_of("Tbilisi, Georgia") == [("GE", "Georgia (country)")] and cou
 for _l, _w in (("43 New Scotland Avenue Albany, NY 12208", ["US"]), ("Serbia; Georgia; Armenia", ["RS", "GE", "AM"]), ("Atlanta; Georgia", ["US"]),
                ("Aguadilla, Puerto Rico", ["PR"]), ("San Juan, PR", ["PR"]), ("Karachi 5, Sindh, Pakistan", ["PK"]), ("CR, Heredia, VIRTUAL", ["CR"]),
                ("IL049 - Elwood (Joliet) IL", ["US"]), ("Kernersville - 27284", ["US"]), ("Edinburgh, Scotland", ["GB"]), ("Dhaka, Bangladesh", ["BD"]),
-               ("San Juan Capistrano, CA", ["US"]), ("Cairo, GA", ["US"]), ("Georgia", ["US"]), ("Savannah, Georgia", ["US"])):
+               ("AZ - Tucson", ["US"]), ("VA - Richmond - Glen Allen", ["US"]), ("IL - Schaumburg (60194)", ["US"]), ("SA - Abha", []), ("DE - Siegen", []),
+               ("IN - Bangalore", ["IN"]), ("Natrona Heights PA, 15065, 1301 Carlisle Street", ["US"]), ("4842 Main St The Colony TX 75056", ["US"]),
+               ("Rostock, MV 18055", []), ("Winnipeg, Manitoba", ["CA"]), ("San Juan Capistrano, CA", ["US"]), ("Cairo, GA", ["US"]), ("Georgia", ["US"]), ("Savannah, Georgia", ["US"])):
     assert [c_ for c_, _ in countries_of(_l)] == _w, (_l, countries_of(_l))
 
 
@@ -5078,7 +5084,10 @@ def tidy_location(loc):
     """A place as a reader wants it (25 Nov 2026). Some hiring systems write "Cary,North Carolina,United States" with no space after the
     commas (about 3 postings in 1,000), a form field left unfilled ("BLANK,BLANK,Multiple Locations", "Malta, /", "Nicosia, /, Cyprus") or
     a stray comma or dash at an end ("Kansas City, Missouri,", "-REMOTE, USA-"). The words are not changed, only the spacing and the
-    empty parts; a place without such a flaw comes back as it was (the dashes in "US-GA-Atlanta" stay: they cannot be read safely)."""
+    empty parts; a place without such a flaw comes back as it was (the dashes in "US-GA-Atlanta" stay: they cannot be read safely). One form is put in
+    the usual order (2 Dec 2026): "AZ - Tucson" is "Tucson, AZ", "IL - Schaumburg (60194)" is "Schaumburg, IL 60194"."""
+    if (m := re.fullmatch(r"([A-Z]{2}) - ([A-Z][A-Za-z.' ]+?)(?: \((\d{5})\))?(, United States)?", loc or "")) and m[1] != "DE" and US_ABBR.search(", " + m[1]):
+        return f"{m[2]}, {m[1]}" + (f" {m[3]}" if m[3] and collect.zip_state(m[3]) == m[1] else "")
     if not loc or re.search(r"\d,\d", loc) or not re.search(r",\S|,\s*(?:,|$)|\s{2,}|^[\s,\-–]|[\s,\-–]$|(?:^|,)\s*(?:blank|/|\\)\s*(?:,|$)", loc, re.I): return loc
     t = re.sub(r"(?<=[^\W\d_)]),(?=[^\W\d_(])", ", ", loc)               # a comma between two words
     parts = [x.strip() for x in t.split(",")]
@@ -5089,6 +5098,8 @@ def tidy_location(loc):
 
 for _loc, _want in (("Cary,North Carolina,United States", "Cary, North Carolina, United States"), ("BLANK,BLANK,Multiple Locations", "Multiple Locations"), ("Nicosia, /, Cyprus", "Nicosia, Cyprus"),
                     ("Kansas City, Missouri,", "Kansas City, Missouri"), ("-REMOTE, USA-", "REMOTE, USA"), ("Austin,TX; Gloucester,MA", "Austin, TX; Gloucester, MA"),
+                    ("AZ - Tucson", "Tucson, AZ"), ("IL - Schaumburg (60194)", "Schaumburg, IL 60194"), ("CO - Pueblo, United States", "Pueblo, CO"),
+                    ("VA - Richmond - Glen Allen", "VA - Richmond - Glen Allen"), ("DE - Siegen", "DE - Siegen"), ("SA - Abha", "SA - Abha"),
                     ("New York, NY", "New York, NY"), ("US-GA-Atlanta", "US-GA-Atlanta"), ("1,000 employees", "1,000 employees"), ("Remote", "Remote"), ("", "")):
     assert tidy_location(_loc) == _want, (_loc, tidy_location(_loc))
 
