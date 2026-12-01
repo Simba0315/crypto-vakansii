@@ -255,16 +255,17 @@ PLACE_KIND = {slug: ("region" if rule == "region" else "country" if isinstance(r
 PLACE_TITLE = {slug: name.removeprefix("the ") for name, slug, _ in PLACES}
 REGION_FLAG = {"europe": "\U0001F1EA\U0001F1FA", "asia-pacific": "\U0001F30F", "latin-america": "\U0001F30E", "africa": "\U0001F30D"}
 PATH_PLACE = re.compile(r"^(?:locations|crypto/in)/([a-z0-9-]+)/")
-HOURLY_LISTS = {"part-time/", "night-shift/", "weekend/", "temporary/", "summer/", "remote/part-time/"}      # lists whose pay is quoted by the hour
+HOURLY_LISTS = {"part-time/", "prn-jobs/", "night-shift/", "weekend/", "temporary/", "summer/", "remote/part-time/"}      # lists whose pay is quoted by the hour
 # The lists of a kind of work linked to one another in the page text, not only in the footer (owner, 25 Nov 2026: the hubs Google has
 # not indexed get links from related hubs). KIND_N is path -> (label, open jobs), filled in main() before the first list is written,
 # from the same filters the lists use; a list too small to have a page is not in it and is left out of every row. KIND_REL names, for
 # each list, the lists a reader of it most likely wants next (hours and season together, first jobs together, where the work is done).
 KIND_N = {}
 KIND_REL = {
-    "part-time/": ("part-time-jobs-near-me/", "weekend/", "night-shift/", "temporary/", "summer/", "no-experience-jobs/", "internships/"),
-    "weekend/": ("part-time/", "night-shift/", "temporary/", "summer/", "hiring-immediately/", "part-time-jobs-near-me/"),
-    "night-shift/": ("weekend/", "part-time/", "temporary/", "hiring-immediately/", "no-experience-jobs/", "jobs-near-me/"),
+    "part-time/": ("part-time-jobs-near-me/", "weekend/", "night-shift/", "temporary/", "summer/", "no-experience-jobs/", "internships/", "prn-jobs/"),
+    "weekend/": ("part-time/", "night-shift/", "temporary/", "summer/", "hiring-immediately/", "part-time-jobs-near-me/", "prn-jobs/"),
+    "prn-jobs/": ("part-time/", "weekend/", "night-shift/", "temporary/", "contract/", "jobs-near-me/"),
+    "night-shift/": ("weekend/", "part-time/", "temporary/", "hiring-immediately/", "no-experience-jobs/", "jobs-near-me/", "prn-jobs/"),
     "temporary/": ("summer/", "contract/", "part-time/", "weekend/", "hiring-immediately/", "part-time-jobs-near-me/"),
     "summer/": ("internships/", "temporary/", "part-time/", "weekend/", "no-experience-jobs/", "part-time-jobs-near-me/"),
     "contract/": ("temporary/", "part-time/", "hybrid/", "work-from-anywhere/", "government-jobs/"),
@@ -2916,7 +2917,7 @@ RB_TPLS = _NUM_WORD.get(RB_N, "several")
 LIST_LABEL = {"jobs": "Field", "roles": "Kind of work", "skills": "Skill", "locations": "Place", "remote": "Remote work", "crypto": "Crypto and web3",
               "perks": "Perk", "salary": "Pay", "jobs-that-pay": "Hourly pay", "companies": "Company", "new": "New today", "entry-level": "First jobs",
               "internships": "Internships", "part-time": "Part-time", "contract": "Contract", "hybrid": "Hybrid", "tech": "Tech",
-              "senior-jobs": "Level", "lead-jobs": "Level", "executive-jobs": "Level", "night-shift": "Shifts", "weekend": "Shifts",
+              "senior-jobs": "Level", "lead-jobs": "Level", "executive-jobs": "Level", "night-shift": "Shifts", "weekend": "Shifts", "prn-jobs": "Shifts",
               "summer": "Season", "temporary": "Season", "with-salary": "Pay stated", "work-from-anywhere": "Remote work",
               "hiring-immediately": "Hiring now", "no-experience-jobs": "First jobs", "fair-chance-jobs": "Fair chance", "categories": "Field"}
 
@@ -3079,7 +3080,7 @@ def list_alert(h1, qs, jobs, compact=False):
     words = unquote(f.get("q") or f.get("skills") or "")
     # every word of an alert must be in the job's title, company or skills, so a long descriptive name of a role ("Sales leader and VP of sales") would catch nothing
     if len(words.split()) > 3 or " and " in f" {words.lower()} ": return ""
-    what = rlow(h1) if "q" in f else h1 if "skills" in f else h1[0].lower() + h1[1:]
+    what = rlow(h1) if "q" in f else h1 if "skills" in f or h1[1:2].isupper() else h1[0].lower() + h1[1:]
     return alert_form(what if what.startswith("new ") else "new " + what, cat=f.get("cat", ""), loc=f.get("loc", ""), q=words, remote=f.get("remote") == "1",
                       sal=int(f.get("sal") or 0), compact=compact, label="Email me new jobs from this list" if compact else "")
 
@@ -4030,13 +4031,151 @@ def summer_parts(js):
     return plain, after, first, tuple(qa)
 
 
-HOURS_PARTS = {"temporary/": temp_parts, "weekend/": weekend_parts, "summer/": summer_parts}
+# PRN and per diem work (2 Dec 2026): 15,810 open jobs say so in the title, 13,898 of them in the United States, and no list held them
+# ("prn jobs near me", "per diem jobs", "prn nursing jobs" in Google's suggestions). Only the title counts: a nursing posting's text also
+# names PRN medication and visits. "Per diem" is also a travel allowance ("Pay + per diem", "$20-22 per hour plus per diem") and a day's
+# rate ("$900 per diem"); those titles are left out.
+PRN_RX = re.compile(r"\bprn\b|\bper[- ]?diem\b", re.I)
+PRN_NOT = re.compile(r"\b(?:plus|with)\s+per[- ]?diem\b|\bw/\s*per[- ]?diem\b|(?:\bpay|\bhour|\bhr|\brate|\d)\s*\+\s*per[- ]?diem\b|\$\s?[\d,]+\+?\s*(?:/\s*day\s*)?per[- ]?diem\b", re.I)
+# A kind marked "mixed" holds work that is paid too differently for a comparison (a lab assistant and a technologist). Its count is shown, its pay
+# is not. Pharmacists and their technicians are apart for the same reason: together, PRN postings seemed to pay $34 an hour more, because
+# more of them were for pharmacists.
+PRN_KINDS = [(n_, re.compile(rx_, re.I)) for n_, rx_ in (
+    ("Nursing assistants and patient care techs", r"\bcnas?\b|\bnurs\w* (?:assistant|aide)|\bpatient care (?:tech|assistant|aide)|\bpct\b|\bhome health aide|\bhha\b|\bcaregiver"),
+    ("CRNAs", r"\bcrnas?\b|\bnurse anesthetist"),
+    ("Nurse practitioners and PAs", r"\bnurse practitioner|\b(?:pmh|f|ag|acn)?np(?:-?bc)?\b|\badvanced practice|\bphysician assistant|\bphysician associate|\bpa-c\b"),
+    ("Physicians and dentists", r"\bphysicians?\b|\bmd/do\b|\banesthesiolog|\bhospitalist|\bpsychiatrist|\bdentist"),
+    ("Licensed practical nurses", r"\blpns?\b|\blvns?\b|\blicensed (?:practical|vocational) nurse"),
+    ("Registered nurses", r"\brns?\b|\bregistered nurse|\bnurse\b"),
+    ("Physical therapist assistants", r"\bptas?\b|\bphysical therap\w* assist"),
+    ("Physical therapists", r"\bphysical therap"),
+    ("Occupational therapy assistants", r"\bcotas?\b|\bota\b|\boccupational therap\w* assist"),
+    ("Occupational therapists", r"\boccupational therap|\botr\b"),
+    ("Speech-language pathologists", r"\bspeech|\bslps?\b"),
+    ("Respiratory therapists", r"\brespiratory|\brrt\b"),
+    ("Imaging technologists", r"\bradiolog\w* tech|\bradiograph|\bct tech|\bmri\b|\bultrasound|\bsonograph|\bx-?ray|\bmammo|\bnuclear medicine"),
+    ("Phlebotomists", r"\bphlebotom"),
+    ("Laboratory staff", r"\blab(?:oratory)?\b|\bmedical technologist"),
+    ("Pharmacy technicians", r"\bpharm\w* tech"),
+    ("Pharmacists", r"\bpharmacist"),
+    ("Medical assistants", r"\bmedical assistant|\bcma\b"),
+    ("Surgical technologists", r"\b(?:surgical|scrub) tech"),
+    ("Emergency, monitor and sterile processing techs", r"\b(?:er|ed|ob|emergency (?:room|department)|telemetry|monitor|sterile processing|endoscopy|eeg|ekg|polysomno\w*)\s+tech|\bemts?\b|\bparamedic"),
+    ("Dietitians", r"\bdietitian|\bnutritionist"),
+    ("Social workers", r"\bsocial work|\bmsw\b|\blcsw\b|\bcaseworker"),
+    ("Counselors, therapists and chaplains", r"\bcounsel|\bchaplain|\b(?:group|primary|outpatient|mental health|crisis) (?:therapist|clinician|facilitator)"),
+    ("Direct support and behavioral health staff", r"\bdirect support|\bdsp\b|\bbehavioral health|\bmental health|\bresidential"),
+    ("Food, cleaning, office and transport staff", r"\bcooks?\b|\bfood service|\bdietary|\bhousekeep|\benvironmental services|\bevs\b|\bjanitor|\breceptionist|\bregistrar|\bclerk|\btransport|\bdriver"))]
+PRN_MIXED = {"Physicians and dentists", "Laboratory staff", "Emergency, monitor and sterile processing techs", "Counselors, therapists and chaplains",
+             "Direct support and behavioral health staff", "Food, cleaning, office and transport staff"}
+PRN_SPAN = r"\s*(?:per|a|each|every|in an?|/)\s*(?:[\w-]+\s+){0,2}(?:week|month|pay period|schedule|scheduling period|quarter|period)\b"
+PRN_SAYS = (("How many shifts, days or hours to work in a period", re.compile(
+                r"\b(?:one|two|three|four|five|six|seven|eight|\d{1,2})\s*(?:\(\d+\)\s*)?(?:-\s*)?(?:(?:\d+[- ]hour|weekend|weekday|day|night|evening|mixed|full|holiday|major|minor)\s+){0,2}shifts?" + PRN_SPAN +
+                r"|\bminimum (?:(?:commitment|requirement) )?(?:of )?(?:\w+|\d+)\s*(?:\(\d+\)\s*)?(?:hours?|days?|weekends?)" + PRN_SPAN, re.I)),
+            ("Weekends", re.compile(r"\bweekends?\b", re.I)),
+            ("Work on holidays", re.compile(r"\bweekends?,?\s*(?:and/or|and|&|or|/)\s*(?:some\s+|major\s+)?holidays?\b|\bwork(?:ing)?\s+(?:[\w,/&-]+\s+){0,4}holidays?\b|"
+                                            r"\bholiday (?:shifts?|rotations?|requirements?|commitments?|coverage)\b|\b(?:one|two|three|\d)\s+(?:major|minor|winter|summer)(?: winter and summer)? holidays?\b", re.I)),
+            ("No benefits, or extra pay in their place", re.compile(r"\bbenefits?[- ]eligible:?\s*no\b|\bnot (?:be )?(?:benefits?[- ]eligible|eligible for (?:\w+ ){0,2}benefits)\b|\bnon[- ]?benefit\w*|"
+                                                                     r"\b(?:no|without) benefits\b|\bin lieu of benefits\b|\b(?:prn|per diem) differential\b", re.I)))
+PRN_PEERS = {}            # filled in main(): a kind of work (PRN_KINDS) -> the hourly pay of its open postings that are not PRN
+
+
+def is_prn(title):
+    """Does a title offer PRN or per diem work, not a travel allowance or a day's rate?"""
+    return bool(PRN_RX.search(title or "")) and not PRN_NOT.search(title or "")
+
+
+def prn_kind(title): return next((n_ for n_, rx_ in PRN_KINDS if rx_.search(title or "")), "")
+
+
+for _t, _w in (("Registered Nurse (RN) - PRN", True), ("Per-Diem CNA", True), ("Mental Health Clinician (F/T & Per Diem)", True), ("RN Part Time + Per Diem", True), ("CRNA - Per Diem, $200/hr", True),
+               ("Structural Steel Welder (Contract) Pay+ per diem", False), ("Laborer 3: $20-22 per hour plus per diem", False), ("Full Time Podiatrist, $800+ per diem", False),
+               ("Part-Time Optometrist, $900 per diem", False), ("Registered Nurse", False)):
+    assert is_prn(_t) is _w, _t
+assert [prn_kind(t) for t in ("CNA - PRN", "Nurse Practitioner Per Diem", "CRNA (Certified Registered Nurse Anesthetist) - Per Diem", "LPN PRN", "Staff Nurse PRN", "Physical Therapist Assistant - PRN",
+                                 "Physical Therapist (PT) - PRN", "PRN COTA", "Pharmacy Technician PRN", "Pharmacist - Per Diem", "Cook - Per Diem", "Housekeeper PT PRN, PA")] == [
+    "Nursing assistants and patient care techs", "Nurse practitioners and PAs", "CRNAs", "Licensed practical nurses", "Registered nurses", "Physical therapist assistants",
+    "Physical therapists", "Occupational therapy assistants", "Pharmacy technicians", "Pharmacists", "Food, cleaning, office and transport staff", "Food, cleaning, office and transport staff"]
+for _t, _w in (("Minimum per diem requirement of 4 shifts in a 6-week period.", 0), ("PRN 2 - Must work 5 shifts per schedule.", 0), ("4 - mixed shifts per month", 0), ("minimum 2 shifts/month", 0),
+               ("2 weekend day shifts per month, 1 major holiday, 1 minor holiday", 0), ("a minimum of 1 hour per day to implement", None), ("during his/her shift in consultation", None),
+               ("Closed Sundays and holidays", None), ("vacation, sick time and holidays", None), ("rotating weekends and holidays", 1), ("able to work nights, weekends and some holidays", 1),
+               ("1 major winter and summer holiday", 2), ("Benefits Eligible: No Hours", 3), ("This position is not benefits eligible", 3), ("15% PRN differential", 3),
+               ("not eligible for remote work", None), ("We offer health benefits", None)):
+    assert next((i for i, (_, rx) in enumerate(PRN_SAYS) if rx.search(_t)), None) == _w, (_t, [i for i, (_, rx) in enumerate(PRN_SAYS) if rx.search(_t)])
+
+
+def prn_parts(js):
+    """The PRN and per diem list: (opening sentence, sections after the list, first question, more questions). Asked on 2 Dec 2026 by Google
+    ("What does PRN mean in jobs?", "Do PRN jobs get paid more?", "Can you work PRN with no experience?") and by the guides that rank; the
+    pay of PRN postings beside the other postings for the same work is this page's own. Rules: Labor Department fact sheets 54 and 22, the
+    IRS page on full-time employees and the BLS release on contingent work, read that day."""
+    k = len(js)
+    full = [j for j in js if j.get("desc")]
+    by_kind, pay = Counter(), defaultdict(list)
+    for j in js:
+        if (n_ := prn_kind(j["title"])):
+            by_kind[n_] += 1
+            if (h_ := usd_hourly(j.get("salary"))): pay[n_].append((h_[0] + h_[1]) / 2)
+    plain = ("<strong>A PRN job</strong> has no fixed weekly hours: you work when you are needed, on shifts you agree to. PRN is short for the Latin <i>pro re nata</i>, "
+             "“as the need arises”. Per diem, “by the day”, is used for the same kind of job.")
+    med = lambda v_: sorted(v_)[len(v_) // 2]
+    low = lambda n_: n_ if n_[1].isupper() else n_[0].lower() + n_[1:]
+    rows, after = [(n_, c_, [] if n_ in PRN_MIXED else pay[n_], [] if n_ in PRN_MIXED else PRN_PEERS.get(n_) or []) for n_, c_ in by_kind.most_common() if c_ >= 5], ""
+    both = [(n_, med(p_), med(o_)) for n_, _, p_, o_ in rows if len(p_) >= 10 and len(o_) >= 30]
+    if len(rows) >= 3:
+        cell = lambda v_, least: f"${med(v_):,.2f}" if len(v_) >= least else "—"
+        after += section("PRN pay beside [[other postings]] for the same work", '<div class="tablewrap"><table><tr><th>Kind of work</th><th>PRN and per diem postings</th><th>Median hourly pay, PRN</th>'
+                         '<th>Median hourly pay, other postings</th></tr>' + "".join(f"<tr><td><strong>{e(n_)}</strong></td><td>{c_:,}</td><td>{cell(p_, 10)}</td><td>{cell(o_, 30)}</td></tr>" for n_, c_, p_, o_ in rows)
+                         + f'</table></div><p class="note">From the {k:,} open PRN and per diem postings and the other open healthcare postings here. Pay is the middle of each posting’s hourly range in US dollars, '
+                           'shown where ten PRN postings or thirty others state one, and not for kinds that mix very different jobs. It compares postings, not the same job at the same employer: place, experience and benefits differ too.</p>', sid="prn-pay", label="Pay")
+    says = [(n_, c_) for n_, rx_ in PRN_SAYS if (c_ := sum(1 for j in full if rx_.search(job_text(j)))) >= 5] if len(full) >= 20 else []
+    if len(says) >= 2:
+        after += section("What PRN postings [[ask for]]", '<div class="tablewrap"><table><tr><th>What the posting names</th><th>Postings</th><th>Share</th></tr>'
+                         + "".join(f"<tr><td>{e(n_)}</td><td>{c_:,}</td><td>{100 * c_ / len(full):.0f}%</td></tr>" for n_, c_ in says)
+                         + f'</table></div><p class="note">Counted from the words of the {len(full):,} open PRN and per diem postings whose full text we hold; one posting can name several, and what is not '
+                           'written may still apply. Ask before you accept.</p>', sid="prn-terms", label="Terms")
+    said = dict(says)
+    first = ("What does PRN mean in a job posting?", "PRN is short for the Latin pro re nata, “as the need arises”. A PRN employee has no fixed weekly hours and works when the employer needs cover, on "
+             f"shifts the two agree on. {k:,} open postings here say PRN or per diem in the title as of {fdate(TODAY)}" + (", most often for " + ", ".join(
+                 f"{low(n_)} ({c_:,})" for n_, c_ in by_kind.most_common(3)) if len(by_kind) >= 3 else "") + ".")
+    more, less = [x for x in both if x[1] > x[2]], [x for x in both if x[1] < x[2]]
+    vs = lambda x_: f"{low(x_[0])} (${x_[1]:,.2f} against ${x_[2]:,.2f})"
+    cmp_ = (f"In {len(more)} of the {len(both)} kinds of work compared here, the median PRN posting pays more an hour than the other postings"
+            + (", such as " + " and ".join(vs(x) for x in more[:2]) if more else "") + (f"; it pays less for {vs(less[0])}" if less else "") + ". ") if len(both) >= 2 else ""
+    min_ = said.get(PRN_SAYS[0][0])
+    noexp = len(says_so(js, NO_EXPERIENCE_RX))
+    yrs = sum(1 for j in js if (j.get("years") or 0) >= 1)
+    none_ = said.get(PRN_SAYS[3][0])
+    qa = [("Do PRN jobs pay more?", "It depends on the work and the employer. " + (cmp_ or (pay_said(js, "PRN and per diem jobs") + " ").lstrip())
+           + (f"{none_:,} of the {len(full):,} postings whose full text we hold say that the job has no benefits, or pays extra in their place. " if none_ else "") + "Compare the whole offer, not only the rate: paid time off, health coverage and guaranteed hours are part of what a regular job pays."),
+          ("What is the difference between PRN and per diem?", "In most postings there is none: both mean work without fixed hours, and employers define them in their own words. Per diem is Latin for “by "
+           "the day”. It is also the word for a daily travel allowance, so a construction posting that offers “pay plus per diem” is not a per diem job; such titles are left out of this list."),
+          ("What is the difference between PRN and part time?", "A part-time employee usually has set weekly hours, while a PRN employee has none guaranteed. Some postings are both: part time on a PRN basis. "
+           "Ask how far ahead shifts are offered, and whether they can be cancelled."),
+          ("Do PRN jobs have a minimum number of shifts?", "It depends on the employer. " + (f"{min_:,} of the {len(full):,} open PRN and per diem postings here whose full text we hold name how many shifts, days or hours to work in a period. "
+            "Others may set a number without writing it. " if min_ else "Few of the postings here name a number, and an employer may set one without writing it. ")
+           + "Ask how many shifts, weekends and holidays are expected, and over what period."),
+          ("Do PRN employees get benefits?", "It depends on the employer." + benefits_said(js, "PRN and per diem jobs") + " Health coverage depends on hours, not on the name of the job: for the rules on large "
+           "employers, the IRS counts anyone who averages at least 30 hours a week, or 130 hours a month, as a full-time employee, and lets the employer measure those hours over a longer period."),
+          ("Can you work PRN with no experience?", (f"Sometimes. {noexp:,} of the {k:,} postings here {'says' if noexp == 1 else 'say'} that no experience is needed, and {yrs:,} {'asks' if yrs == 1 else 'ask'} for at least a year. " if noexp or yrs else "Sometimes. ")
+           + "PRN staff are often expected to work on their own after a short orientation. Licensed work, such as nursing or therapy, needs the license whatever the schedule."),
+          ("Do PRN workers get overtime?", "Yes, in non-exempt work. The usual rule of the Fair Labor Standards Act is at least time and a half for hours over 40 in a workweek. Hospitals and residential care "
+           "employers may agree with staff beforehand to use a fixed 14-day period instead: time and a half then starts after 8 hours in a day and 80 hours in the 14 days. State law can add to this."),
+          ("Are you paid for being on call?", "It depends on how free you are. The Labor Department asks whether you are engaged to wait, which is work time, or waiting to be engaged, which is not. Ask what the "
+           "employer pays for being on call, and what it pays once you are called in."),
+          ("How many people work on call?", "In July 2023 the Bureau of Labor Statistics counted 2.8 million on-call workers in the United States, people who report to work only when needed: 1.7% of "
+           "everyone employed. Among healthcare practitioners and technical workers it was 3.3%. Part-time workers were about twice as likely to work on call as full-time workers (3.2% against 1.4%).")]
+    return plain, after, first, tuple(qa)
+
+
+HOURS_PARTS = {"temporary/": temp_parts, "weekend/": weekend_parts, "summer/": summer_parts, "prn-jobs/": prn_parts}
 # The line under the title in search results (25 Nov 2026): these lists began with a bare number ("13,500 open jobs whose posting names a fixed
 # term or a season"); now with the words searched, who hires most, and what the page answers (fit_desc drops the second sentence if too long).
 HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the postings.",
               "weekend/": "Weekend schedules, differentials and pay by field, from the postings.",
               "summer/": "Pay, lengths and federal hours rules for teens.",
               "night-shift/": "Night differentials and pay by title, from the postings.",
+              "prn-jobs/": "Pay beside other jobs, shifts and benefits.",
               # the three below began with a bare number and ended "straight from employers’ careers pages" like any list (25 Nov 2026)
               "no-experience-jobs/": "Pay by job title, who hires and how to start.",
               "hiring-immediately/": "Pay by job title and who hires, newest first, from the postings.",
@@ -4604,7 +4743,7 @@ def list_parts(h1, js, skip="", proper=False, drop_tag=""):
     first sentence, see intro_for(row=)), two charts above the list on wide screens, a heading over the list, then who hires,
     where, and what each level pays. `proper`: the heading starts with a name ("Ethereum jobs", "Engineering jobs in ...")."""
     row = len(js) >= 20 and len({j["company"] for j in js}) >= 3
-    lab = h1 if proper else h1[0].lower() + h1[1:]
+    lab = h1 if proper or h1[1:2].isupper() else h1[0].lower() + h1[1:]        # "PRN jobs" keeps its capitals
     lab_r = ("roles" + lab[4:]) if lab.startswith("jobs ") else lab.replace(" jobs", " roles", 1)
     gl, tl = hub_sections(lab_r, js, skip, min_k=20, drop_tag=drop_tag)
     title = f"{h1}, newest first" if h1.startswith("New ") else f"Newest {lab}"
@@ -5878,7 +6017,12 @@ def main():
         ("summer/", "Summer jobs and internships", r"\bsummer\b", "the summer months"),
         ("temporary/", "Temporary and seasonal jobs", r"seasonal|temporary|\btemp\b|fixed[- ]term", "a fixed term or a season"))
         if len(js_ := [j for j in active if re.search(rx_, HOURS_NOT.get(p_, NO_WORDS).sub(" ", j["title"] + " " + (j["excerpt"] or "")), re.I)]) >= 20]
-    HOURS += [x for x in (("hiring-immediately/", "Jobs hiring immediately", "an immediate start", imm_jobs), ("no-experience-jobs/", "No experience jobs", "“no experience required”", noexp_jobs),
+    prn_jobs = [j for j in active if is_prn(j["title"])]
+    prn_ids = {j["id"] for j in prn_jobs}
+    PRN_PEERS.clear()
+    for j in active:
+        if j["cat"] == "healthcare" and j["id"] not in prn_ids and (h_ := usd_hourly(j.get("salary"))) and (n_ := prn_kind(j["title"])): PRN_PEERS.setdefault(n_, []).append((h_[0] + h_[1]) / 2)
+    HOURS += [x for x in (("prn-jobs/", "PRN and per diem jobs", "PRN or per diem work", prn_jobs), ("hiring-immediately/", "Jobs hiring immediately", "an immediate start", imm_jobs), ("no-experience-jobs/", "No experience jobs", "“no experience required”", noexp_jobs),
                                  ("fair-chance-jobs/", "Fair chance jobs", "a fair chance law or says it considers applicants with arrest or conviction records", fair_jobs)) if len(x[3]) >= 20]
     GOV_RX = re.compile(r"^(?:the )?(?:city|county|state|town|village|commonwealth|district|port|borough|township|parish) of\b|\b(?:county|city|state) government\b|"
                         r"\bdepartment of\b|\bpublic schools?\b|\bschool district\b|\bunified school\b|\b(?:transit|housing|port|water|airport) authority\b|\bcounty\s*$", re.I)
@@ -5889,7 +6033,7 @@ def main():
     np_cos = set(np_file.get("companies") or []) | {c for c in companies if NP_NAMES.search(c)} | {j["company"] for j in active if j.get("desc") and says_nonprofit(j["company"], j["desc"])}
     np_ = [j for j in active if j["company"] in np_cos]
     NP_PAGE = len(np_) >= 20
-    TYPE_NAMES = {"night-shift/": "Night shift jobs", "weekend/": "Weekend jobs", "summer/": "Summer jobs", "temporary/": "Temporary jobs",
+    TYPE_NAMES = {"night-shift/": "Night shift jobs", "weekend/": "Weekend jobs", "prn-jobs/": "PRN jobs", "summer/": "Summer jobs", "temporary/": "Temporary jobs",
                   "hiring-immediately/": "Jobs hiring immediately", "no-experience-jobs/": "No experience jobs", "fair-chance-jobs/": "Fair chance jobs"}
     season_sets(active)                          # the season, class and software engineering internship pages this build makes (SEASON), known before any page is written
     TYPE_LINKS = ([("part-time/", "Part-time jobs"), ("contract/", "Contract jobs"), ("internships/", "Internships")] + ([("new-grad/", "New grad jobs")] if "new-grad/" in SEASON else [])
@@ -7451,10 +7595,11 @@ def main():
                                         + f" and {dfl_[-1][0]} ({dfl_[-1][1]:,}) name one most often" + (f"; at the median of ${dmed_:,.2f} an hour, a 40-hour night week pays ${40 * dmed_:,.0f} more" if dmed_ else "")
                                         + ". Ask whether the hourly rate in the posting already includes the differential or comes on top of it."),)
         title_h = (f"Felon-Friendly Jobs ({len(js_):,} Fair Chance Jobs) | {SITE}" if p_ == "fair-chance-jobs/" else
+                   f"PRN Jobs & Per Diem Jobs ({len(js_):,} open) | {SITE}" if p_ == "prn-jobs/" else
                    f"{tcase(h_)} ({len(js_):,} open) | {SITE}")      # title case as on /part-time/ (25 Nov 2026; "No experience jobs" and "Jobs hiring immediately" were the last two in lower case)
         listing(p_, h_, title_h, lead_desc(h_, js_, HOURS_DESC[p_]) if p_ in HOURS_DESC else f"{roles(len(js_), 'open job')} whose posting names {w_}, straight from employers’ careers pages. Updated several times a day.", js_,
-                (plain_h + " " if plain_h else "") + intro_for(js_, "", f" whose posting names {w_}", row=row_h), trail=(("All jobs", "jobs/"),), faq=h_[0].lower() + h_[1:], faq_first=fq_first, faq_extra=fq_extra,
-                links=(("jobs/", "Search every job"),), **kw_h)
+                (plain_h + " " if plain_h else "") + intro_for(js_, "", f" whose posting names {w_}", row=row_h), trail=(("All jobs", "jobs/"),), faq=h_ if h_[1].isupper() else h_[0].lower() + h_[1:],
+                faq_first=fq_first, faq_extra=fq_extra, links=(("jobs/", "Search every job"),), **kw_h)
     lap('Hybrid: some days at home, some in the office (FlexJobs show')
     # Hybrid: some days at home, some in the office (FlexJobs shows it as its own kind of work; the search has the same filter)
     hyb_ = [j for j in active if j.get("hybrid")]

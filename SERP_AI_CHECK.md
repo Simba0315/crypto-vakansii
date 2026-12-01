@@ -1686,3 +1686,24 @@ exemption for salons). The gaps others leave are filled where they are true: the
 SafeSport, structuring and the federal bar on some past convictions for bank work, dialysis certification within 18 months.
 Not done: specialty variants (dermatology medical assistant, K-9 officer, head teller), a Word download, and named reviewers (we have none
 and do not invent them). Every text was read by a second, separate fact check; its 14 corrections are in.
+
+## PRN and per diem jobs: "prn jobs", "per diem jobs", "prn nursing jobs" (2 Dec 2026)
+
+Why: 15,810 open jobs say so in the title and no page held them. Google's suggestions (US, English): prn jobs near me, prn jobs rn, prn jobs
+meaning, prn jobs cna, prn jobs near me no degree; per diem jobs near me, per diem jobs no experience, per diem jobs construction (the
+travel allowance, another meaning); prn nursing jobs remote; per diem nurse jobs, per diem nurse salary.
+
+- **Google, "prn jobs"** (built-in browser, read as if in Dallas): an AI Overview that says what PRN is ("as-needed", no guaranteed hours) and lists
+  single postings with pay; then Indeed, ZipRecruiter, Indeed, Glassdoor, a hospital's own site (Parkland), ZipRecruiter, Medical Solutions and
+  PRN Health Services. People also ask: What does PRN mean in jobs? Do PRN jobs get paid more? Can you work PRN with no experience? (and one
+  about $4,000 a week, not about PRN).
+- **Bing, "prn jobs"**: Indeed ("88,000 PRN jobs") and Aya Healthcare are the first two named; most other results did not show their names to the reader.
+- **Claude's web search**: for the meaning, nurse.org, the American Nurses Association, allnursingschools, connectRN, nurse.com, AMN and Zippia
+  (PRN and per diem mean the same in most places, sources disagree on minimum shifts, rates are often higher and benefits fewer);
+  for where to look, Nursa, Vivian and AMN.
+- **ChatGPT** (temporary chat): no answer to either question within 40 seconds. Perplexity was not asked (it needs the owner's sign-in).
+
+What the page does with it: the first question is what PRN means in a posting; the others are PRN or per diem, PRN or part time, pay, minimum
+shifts, benefits, experience, overtime, pay for being on call, and how many people work on call. The gap left by the pages read: none compares
+PRN pay with other postings for the same work, and the guides disagree on minimum shifts without counting any. The page does both from the
+postings, and says what it cannot compare. Not done: pages by place or by job ("prn jobs rn near me"): first see whether this page is found.
