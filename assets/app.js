@@ -373,6 +373,17 @@
     document.head.appendChild(l);
     return allCss;
   };
+  // The description scrolls inside the pane, and the Apply button left the view with it (2 Dec 2026). The job page's own small Apply card
+  // (.jstick, left out of the pane until now) moves to the top of the pane and shows once that button has scrolled above it.
+  var keepApply = function () {
+    var card = pane.querySelector('.jstick'), bar = document.createElement('div');
+    if (!card || !pane.querySelector('#apply')) return;
+    bar.className = 'pbar'; card.classList.add('off'); bar.appendChild(card); pane.insertBefore(bar, pane.firstChild);
+  };
+  if (pane) pane.addEventListener('scroll', function () {
+    var card = pane.querySelector('.pbar .jstick'), own = pane.querySelector('#apply');
+    if (card && own) card.classList.toggle('off', own.getBoundingClientRect().bottom > pane.getBoundingClientRect().top);
+  }, { passive: true });
   var preview = function (a) {
     var href = a.getAttribute('href');
     if (!pane || !href || href === current) return;
@@ -388,7 +399,7 @@
         var h2 = main.ownerDocument.createElement('h2'); h2.className = 'pane-h'; h2.innerHTML = h.innerHTML; h.replaceWith(h2);
       });
       pane.innerHTML = '<p><a class="pane-open" href="' + href + '">Open full page ↗</a></p>' + main.innerHTML;
-      pane.scrollTop = 0; H.bindJob(pane); H.decorate(list);
+      keepApply(); pane.scrollTop = 0; H.bindJob(pane); H.decorate(list);
     }).catch(function () { pane.innerHTML = '<p class="pane-empty">Could not load this job. <a href="' + href + '">Open it in a new page</a>.</p>'; });
   };
   list.addEventListener('click', function (ev) {
@@ -516,8 +527,15 @@
     loc.addEventListener('change', function () { b.hidden = !!loc.value; });
     count.parentNode.insertBefore(b, count.nextSibling);
   }).catch(function () {});
-  var wh = new URLSearchParams(location.search).get('where');          // the "where" field of the home page search
+  var sp = new URLSearchParams(location.search), wh = sp.get('where');          // the "where" field of the home page search
   if (wh) q.value = (q.value + ' in ' + wh).trim();
+  // The place as other job sites write it in an address (location=, l=), or a loc= the menu does not have ("Austin, TX"): it was dropped
+  // without a word (2 Dec 2026). A place of the menu is chosen there; any other is searched as a city or state the visitor typed.
+  var said = (sp.get('location') || sp.get('l') || (f0.loc && !loc.value ? f0.loc.replace(/-/g, ' ') : '')).trim().slice(0, 60);
+  if (said && !wh && !loc.value && !city.value) {
+    var low = said.toLowerCase(), known = places.filter(function (p) { return p.names.some(function (nm) { return nm.toLowerCase() === low; }); })[0];
+    if (known) loc.value = known.v; else if (low === 'remote') fRemote.checked = true; else city.value = said;
+  }
   if (q.value) smart();              // a query typed on the home page arrives here as text: read the filters out of it
   run();
 })();

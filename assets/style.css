@@ -4450,6 +4450,9 @@ main.lp .sec-head.lst{margin-top:64px;margin-bottom:22px}
 .pane .jdec{order:-1}
 .pane .jpost{padding:0;border:0;border-radius:0}
 .pane .jstick{display:none}
+/* ...but once Apply has scrolled above the pane, the small card is there at its top (app.js, keepApply); the bar has no height, so nothing moves */
+.pane .pbar{position:sticky;top:0;z-index:3;height:0}
+.pane .pbar .jstick{position:absolute;top:-14px;left:-12px;right:-12px;display:flex;margin:0;padding:10px 10px 10px 18px}
 @media (max-width:860px){
   .cols:has(>.jside){grid-template-columns:minmax(0,1fr);gap:14px}
   .cols>aside.side.jside{display:contents}
