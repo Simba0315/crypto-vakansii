@@ -4347,6 +4347,8 @@ main.lp .sec-head h2.tw{font-size:clamp(26px,3vw,38px)}
 .sec-head>a{display:inline-flex;align-items:center;gap:10px;padding:6px 7px 6px 18px;font-size:14.5px}
 .sec-head>a::after{content:"\2192";display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--text);color:var(--bg);font-size:14px;line-height:1}
 .sec-head>a:hover{border-color:var(--text);background:var(--card);color:var(--text)}
+/* a 320-340 px phone: a long link beside a heading ("Job interview tips: prepare, wear, bring") passed the right edge of the page */
+@media(max-width:360px){.sec-head>a,.hsec>.sec-head>a,main.kp .hsec>.sec-head>a{max-width:100%;white-space:normal}}
 .guide h2.tw2{font-weight:400;letter-spacing:-.035em}
 .guide h2.tw2 b{font-weight:700}
 .sec-head.lst .sec-label{margin:0 0 12px}

@@ -14910,7 +14910,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     # ---- /post-a-job/
     steps = ('<ol class="steps"><li><b>Create an employer account.</b> With your work email<span data-if-google hidden>, or with Google</span>.</li>'
              "<li><b>Paste the job.</b> Title, link to apply, location, description. We open the link to check the job is really there.</li>"
-             "<li><b>A standard listing is free.</b> It goes live after the check, at the next hourly update. To keep it higher, add a boost and pay at the crypto checkout (USDT, BTC, ETH and other coins) or with credits.</li>"
+             "<li><b>A standard listing is free.</b> It goes live after the check, usually within minutes. To keep it higher, add a boost and pay at the crypto checkout (USDT, BTC, ETH and other coins) or with credits.</li>"
              "<li><b>A boost switches on by itself</b> once the network confirms the payment, at once when paid with credits. When its 30 days end, the job goes back to a standard listing: nothing renews and nothing more is charged.</li></ol>")
     if app_url:
         pay = ('<section class="sec hsec kpanel soft kcta" id="how"><div class="kcta-t"><p class="sec-label">Four steps</p><h2 class="tw">How to <b>post a job</b></h2>'
@@ -14950,7 +14950,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("Your account",), ("Views and clicks on Apply", False, "For the job", "Day by day"), ("A free re-run if under 10 clicks on Apply in 14 days", False, True, True),
         ("A receipt for every payment", "~Nothing to pay", True, True),
         ("Payment",), ("How you pay", "~Nothing to pay", "Once, in crypto or credits", "Once, in crypto or credits"),
-        ("Starts", "~After the check, at the next hourly update", "When the payment is confirmed", "When the payment is confirmed"), ("Renews by itself", "~Nothing to renew", "Never", "Never")])
+        ("Starts", "~After the check, usually within minutes", "When the payment is confirmed", "When the payment is confirmed"), ("Renews by itself", "~Nothing to renew", "Never", "Never")])
     pass_box = ('<div class="ppass">' + pcard("Hiring Pass", price_of("Hiring Pass"), "for 30 days", "Every job of one company, boosted for 30 days.", emp_btn(True, here=True, label="Open the employer account"), "One payment for one company. Nothing renews.")
                 + '<div class="pincl"><p class="pk-n">For 30 days, for one company</p>'
                 + tick(["Unlimited Standard boosts for its jobs during the 30 days; each boost runs its own 30 days","3 Premium boosts", "The company spotlight for the 30 days", "Views and clicks for every job",
@@ -16876,7 +16876,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     # and /tools/cover-letter/?job=, about 800,000 variants of three tool pages, and a search of /jobs/ (?loc=...&skills=...) is the search
     # page under its canonical /jobs/. The pages themselves (/resume/, /tools/..., /jobs/) stay open, no sitemap names an address with a
     # query (check.py), and the AI assistants' group below keeps "Allow: /" for every address.
-    write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /resume/?\nDisallow: /tools/*?job=\nDisallow: /jobs/?\n\n"
+    write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /resume/?\nDisallow: /resume?\nDisallow: /tools/*?job=\nDisallow: /jobs/?\nDisallow: /jobs?\n\n"
           "# AI assistants and AI search may read, quote and link to every page. A guide for them: "
           f"{FULL}/llms.txt\n" + "".join(f"User-agent: {b}\n" for b in ai_bots) + f"Allow: /\n\nSitemap: {FULL}/sitemap.xml\n", sitemap=False)
     lap('IndexNow: the key file, and the list of pages that changed f')
