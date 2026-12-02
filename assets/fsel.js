@@ -165,6 +165,10 @@
   // the on/off chips ("Remote open to <country>", Remote, Hybrid …) in one row under the bar: it wraps on a computer and scrolls sideways on a phone
   var chips = document.createElement('div'), rc = document.getElementById('f-rc-w'), work = wrap.querySelector(':scope > .f-work');
   chips.className = 'fx-chips';
+  // "Also show jobs that do not state pay" belongs to the Salary choice but is wider than its cell of the bar, so under a chosen salary it
+  // overflowed the cell and the card; as a chip at the start of this row (shown only while a salary is chosen) it fits and is seen on a phone
+  var nosal = document.getElementById('f-nosal'), nosalBox = nosal && nosal.closest('.filters');
+  if (nosalBox) { nosalBox.style.marginTop = '0'; chips.appendChild(nosalBox); }
   if (rc) chips.appendChild(rc);
   if (work) chips.appendChild(work);
   if (chips.children.length) wrap.insertBefore(chips, bar.nextSibling);
