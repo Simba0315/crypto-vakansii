@@ -8224,5 +8224,181 @@
   ],
   "entry_title": "Phlebotomist",
   "tech": false
+ },
+ "restaurant-server": {
+  "title": "Restaurant Server",
+  "plain": "table service, menu and wine knowledge, food allergy awareness, responsible alcohol service, cash and card handling",
+  "lines": [
+   "Served 5 to 6 tables at a time, about 40 guests a dinner shift, at a 180-seat full-service restaurant",
+   "Raised average check per guest by 12% by suggesting starters, wine by the glass and desserts",
+   "Kept order errors under 1% of tickets over 2 years by entering seat numbers on every order",
+   "Handled about 15 allergy orders a week with the chef and had no allergen incidents in 3 years"
+  ],
+  "entry": [
+   "Completed a 4-hour responsible alcohol service course and a food handler course in the first month",
+   "Bussed and ran food for 25 tables a night at a casual restaurant before moving up to server",
+   "Served plated meals to 150 guests at 3 charity dinners as a volunteer"
+  ],
+  "senior": [
+   "Led a floor team of 12 servers, bussers and runners as head server on weekend dinner shifts",
+   "Ran private dining and banquet service for about 6 events a month of up to 120 guests",
+   "Trained 15 new servers on the menu and steps of service; 13 passed the menu test on the first try"
+  ],
+  "entry_title": "Server Assistant",
+  "tech": false
+ },
+ "bartender": {
+  "title": "Bartender",
+  "plain": "classic and craft cocktails, beer and wine service, ID checks and responsible alcohol service, high-volume service, cash handling",
+  "lines": [
+   "Made about 300 drinks a night on weekends at a 120-seat restaurant bar while serving 20 bar seats",
+   "Cut liquor cost from 22% to 19% of bar sales by measuring every cocktail pour with a jigger",
+   "Checked IDs for about 400 guests a weekend and passed every underage compliance check in 4 years",
+   "Wrote a 10-drink seasonal cocktail menu; 3 of its drinks became the bar’s top sellers"
+  ],
+  "entry": [
+   "Finished a 40-hour bartending course and passed tests on 25 classic cocktail recipes",
+   "Barbacked 4 nights a week at a sports bar, restocking 3 wells and changing kegs during games",
+   "Poured beer and wine for about 300 guests at a charity festival as a volunteer"
+  ],
+  "senior": [
+   "Led a bar team of 6 bartenders and 3 barbacks at a 200-seat hotel restaurant and lounge",
+   "Owned ordering and weekly inventory for 250 products, keeping variance under 2% of bar sales",
+   "Trained 10 new bartenders on recipes, pours and ID checks; all passed their alcohol service exam first time"
+  ],
+  "entry_title": "Barback",
+  "tech": false
+ },
+ "licensed-practical-nurse": {
+  "title": "Licensed Practical Nurse",
+  "plain": "medication passes, wound care and dressing changes, focused assessments, diabetes and insulin care, change-of-condition reporting",
+  "lines": [
+   "Passed medications for 28 long-term care residents a shift with no reportable medication errors in 3 years",
+   "Cut new in-house pressure injuries on a 40-bed rehab unit from 6 to 2 a quarter with weekly skin checks",
+   "Reported early changes in condition by SBAR, helping lower hospital transfers on a 32-bed hall from 5 to 3 a month",
+   "Kept 2 years of controlled substance counts on a 30-resident hall with no unresolved discrepancies"
+  ],
+  "entry": [
+   "Finished a 12-month practical nursing certificate with clinical rotations in 4 settings, from long-term care to pediatrics",
+   "Passed medications for 10 residents under an instructor during a 6-week long-term care clinical rotation",
+   "Cared for 12 residents a shift as a nursing assistant on a memory care unit for 2 years during school"
+  ],
+  "senior": [
+   "Led 2 LPNs and 6 nursing assistants as night charge nurse on a 60-bed long-term care unit",
+   "Ran the resident vaccine program for 120 residents, raising flu vaccine coverage from 71% to 92% in one season",
+   "Oriented 14 new nurses and aides on medication passes and charting; 12 finished orientation on schedule"
+  ],
+  "entry_title": "Licensed Practical Nurse",
+  "tech": false
+ },
+ "speech-language-pathologist": {
+  "title": "Speech-Language Pathologist, CCC-SLP",
+  "plain": "speech and language evaluations, swallowing assessment and dysphagia care, IEP goals and progress reports, AAC, family coaching",
+  "lines": [
+   "Served a school caseload of 52 students across 2 elementary schools, finishing every IEP report on time for 3 years",
+   "Ran about 300 bedside swallow evaluations a year and joined 80 video swallow studies at a 250-bed hospital",
+   "Raised the share of students meeting IEP speech goals from 58% to 74% by moving to push-in classroom sessions",
+   "Set up AAC devices for 18 nonspeaking students and coached their families and teachers to use them daily"
+  ],
+  "entry": [
+   "Completed 400 supervised clinical hours in graduate school across a school, a clinic and a skilled nursing facility",
+   "Treated a caseload of 15 adults on a rehab unit during a 36-week clinical fellowship under a CCC-SLP mentor",
+   "Ran a weekly language group for 8 preschoolers as a graduate volunteer at a community literacy program"
+  ],
+  "senior": [
+   "Led 6 SLPs and 4 SLPAs as lead clinician for a district serving about 400 students with IEPs",
+   "Built a dysphagia program across 3 nursing homes, cutting aspiration pneumonia readmissions from 9 to 4 a year",
+   "Mentored 7 clinical fellows through the CCC-SLP; all 7 earned certification on their first application"
+  ],
+  "entry_title": "Speech-Language Pathologist, CF",
+  "tech": false
+ },
+ "radiologic-technologist": {
+  "title": "Registered Radiologic Technologist",
+  "plain": "patient positioning, trauma and portable imaging, operating room fluoroscopy, image quality review, radiation safety",
+  "lines": [
+   "Performed about 35 X-ray exams a shift in a busy emergency department, keeping the repeat rate under 4%",
+   "Ran C-arm fluoroscopy for 5 to 8 orthopedic and spine surgeries a week with no sterile field breaks in 2 years",
+   "Cut the department’s repeat rate from 7% to 4% by reviewing rejected images monthly and coaching on positioning",
+   "Earned the ARRT CT credential in 10 months while working full time, then covered CT on 2 night shifts a week"
+  ],
+  "entry": [
+   "Completed a 2-year associate degree in radiography and passed the ARRT radiography exam on the first attempt",
+   "Logged about 1,600 clinical hours in emergency, outpatient and surgical imaging during radiography school",
+   "Transported and prepared about 25 patients a shift as a part-time radiology aide during school"
+  ],
+  "senior": [
+   "Led 14 technologists across X-ray, CT and portable imaging on evening and night shifts at a 300-bed hospital",
+   "Ran the department’s dose reduction program, updating 60 exam protocols and lowering the repeat rate by a third",
+   "Precepted 20 radiography students from a partner program; 16 passed the ARRT exam on their first attempt"
+  ],
+  "entry_title": "Radiologic Technologist",
+  "tech": false
+ },
+ "veterinary-technician": {
+  "title": "Credentialed Veterinary Technician",
+  "plain": "anesthesia monitoring, safe animal restraint, dental cleanings, lab tests and X-rays, client education",
+  "lines": [
+   "Monitored anesthesia for about 8 surgery and dental patients a day, recording vital signs on every anesthetic record",
+   "Ran in-house blood, urine and fecal tests for about 25 patients a day, with most results to the veterinarian in 30 minutes",
+   "Took and processed about 15 radiographs a day, keeping retakes under 5%",
+   "Kept controlled drug counts free of discrepancies for 12 months by moving to a two-person count at each shift change"
+  ],
+  "entry": [
+   "Completed a 2-year AVMA-accredited veterinary technology program and passed the VTNE on the first attempt",
+   "Monitored anesthesia on about 40 spay and neuter surgeries during a 10-week shelter externship",
+   "Cared for up to 30 boarding and hospitalized pets 15 hours a week as a part-time kennel assistant during school"
+  ],
+  "senior": [
+   "Led 10 technicians and assistants as surgery lead, scheduling about 25 procedures a week across 3 surgery suites",
+   "Ran the hospital’s anesthesia safety program, adding a pre-anesthetic checklist for all 1,800 yearly anesthetic cases",
+   "Trained 15 new veterinary assistants in restraint and lab work; 6 later finished accredited technician programs"
+  ],
+  "entry_title": "Veterinary Technician",
+  "tech": false
+ },
+ "dental-hygienist": {
+  "title": "Registered Dental Hygienist",
+  "plain": "periodontal charting, scaling and root planing, dental X-rays, local anesthesia, patient education",
+  "lines": [
+   "Treated 8 to 9 patients a day in a 5-chair general practice, from children’s cleanings to periodontal maintenance",
+   "Raised scaling and root planing acceptance from 45% to 65% by reviewing pocket charts and X-rays with each patient",
+   "Kept the hygiene schedule about 95% full by filling openings from a list of 200 overdue recall patients",
+   "Cut X-ray retakes to under 3% of images by standardizing sensor placement for bitewings and full-mouth series"
+  ],
+  "entry": [
+   "Completed a 3-year dental hygiene program and passed the NBDHE and a clinical board exam on the first attempt",
+   "Treated about 60 patients in the college dental hygiene clinic, including 10 scaling and root planing cases",
+   "Applied fluoride varnish for about 150 children at 3 school screening days as a volunteer"
+  ],
+  "senior": [
+   "Led 6 hygienists across 2 offices, setting periodontal charting standards and recall schedule templates",
+   "Ran periodontal maintenance for about 1,800 active patients, from recall tracking to 3-month visit plans",
+   "Trained 5 newly licensed hygienists in office charting and X-ray routines; all ran full schedules within 6 weeks"
+  ],
+  "entry_title": "Dental Hygienist",
+  "tech": false
+ },
+ "security-officer": {
+  "title": "Security Officer",
+  "plain": "patrol and access control, camera and alarm monitoring, incident reports, de-escalation, emergency response",
+  "lines": [
+   "Patrolled a 12-floor office tower and its 400-space garage on overnight shifts, scanning 30 checkpoints each round",
+   "Checked in about 250 visitors a day at a hospital entrance, with no unbadged entries found in 4 quarterly audits",
+   "Cut false alarm callouts by 40% by logging each one and reporting faulty door sensors to the facilities team",
+   "Calmed about 20 heated disputes a year at the front desk without any use of force or injury"
+  ],
+  "entry": [
+   "Completed 40 hours of state guard training, including power to arrest and use of force, plus CPR and first aid",
+   "Covered 3 overnight shifts a week at a warehouse gate, checking about 60 trucks in and out per shift",
+   "Staffed entry gates at 12 high school football games as part-time event security"
+  ],
+  "senior": [
+   "Led 14 officers across 3 shifts at a hospital campus, setting patrol routes and post assignments",
+   "Ran security for a 6-building corporate campus, from writing post orders to monthly emergency drills",
+   "Trained 25 new officers in report writing and de-escalation; 22 passed their 90-day review on the first try"
+  ],
+  "entry_title": "Security Guard",
+  "tech": false
  }
 }

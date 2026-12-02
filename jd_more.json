@@ -779,6 +779,26 @@
    "Experience with cash handling or opening and closing a café"
   ]
  },
+ "bartender": {
+  "duties": [
+   "Prepare cocktails, beer and wine to house recipes with measured pours for bar guests and servers",
+   "Check identification and refuse service to minors and visibly intoxicated guests as state law and house rules require",
+   "Take orders, process cash and card payments and balance the drawer at the end of the shift",
+   "Cut garnishes, fill ice wells and stock spirits, beer, wine and glassware before service",
+   "Clean and sanitize bar tools, glassware and surfaces and follow food safety rules",
+   "Count inventory, record waste and spills and report low stock to the bar manager"
+  ],
+  "must": [
+   "Meets the state minimum age to serve and mix alcohol",
+   "Alcohol server training or permit where state or local law requires it",
+   "Availability for late evening, weekend and holiday shifts",
+   "Ability to stand for a full shift and lift cases of stock, with or without accommodation"
+  ],
+  "nice": [
+   "Knowledge of classic cocktails, spirits, wine and beer styles",
+   "Responsible alcohol service certification such as TIPS or ServSafe Alcohol"
+  ]
+ },
  "battery-engineer": {
   "duties": [
    "Design battery cells, modules and packs to meet energy, power, weight, cost and safety targets for each application",
@@ -2576,6 +2596,26 @@
   "nice": [
    "DANB certification such as the Certified Dental Assistant (CDA)",
    "Experience in orthodontics, oral surgery or pediatric dentistry"
+  ]
+ },
+ "dental-hygienist": {
+  "duties": [
+   "Review health histories, take blood pressure and screen patients before each hygiene visit",
+   "Chart pocket depths, bleeding points, recession and mobility in full periodontal exams",
+   "Remove calculus, plaque and stains with hand and ultrasonic instruments, including scaling and root planing",
+   "Take dental X-rays as prescribed by the dentist and record findings for the exam",
+   "Apply fluoride and sealants, and give local anesthesia where state law and permits allow",
+   "Teach patients brushing, flossing and diet habits that protect their teeth and gums"
+  ],
+  "must": [
+   "Degree from a dental hygiene program accredited by the Commission on Dental Accreditation",
+   "Active dental hygienist license in the state of practice",
+   "Current CPR or Basic Life Support (BLS) certification",
+   "Knowledge of infection control and the duties state law allows hygienists"
+  ],
+  "nice": [
+   "Local anesthesia or nitrous oxide permit where the state offers one",
+   "Fluency in a second language spoken by the practice’s patients"
   ]
  },
  "design-systems": {
@@ -5518,6 +5558,26 @@
    "Ability to speak a second language with borrowers, such as Spanish"
   ]
  },
+ "licensed-practical-nurse": {
+  "duties": [
+   "Give scheduled and as-needed medicines and treatments as ordered and as state law allows",
+   "Check vital signs, blood sugar, weight and pain, and report changes to the RN or provider",
+   "Change dressings and care for wounds, catheters, feeding tubes and ostomies following the plan of care",
+   "Collect focused data on each patient and record care, responses and changes in the health record",
+   "Assign and check the work of nursing assistants on the unit within state rules",
+   "Count controlled substances at shift change and follow infection control and safety policies"
+  ],
+  "must": [
+   "Graduation from a state-approved practical or vocational nursing program",
+   "Active LPN or LVN license in this state, or a multistate compact license",
+   "Current CPR or Basic Life Support (BLS) certification",
+   "Knowledge of the LPN scope of practice set by the state board of nursing"
+  ],
+  "nice": [
+   "IV therapy training, wound care or gerontology certification",
+   "Experience in long-term care, home health or the specialty of this unit"
+  ]
+ },
  "life-sciences": {
   "duties": [
    "Plan and run experiments that follow written protocols, adjusting methods as needed to answer research questions",
@@ -7798,6 +7858,26 @@
    "Published research or conference talks in quantum information science"
   ]
  },
+ "radiologic-technologist": {
+  "duties": [
+   "Verify orders and patient identity, and screen patients for pregnancy and other risks before each exam",
+   "Position patients and equipment and set exposure factors for routine, trauma and pediatric X-ray exams",
+   "Perform portable exams at the bedside and operate fluoroscopy units in surgery and procedure rooms",
+   "Check each image for positioning, anatomy and exposure before sending it to the radiologist",
+   "Keep doses as low as reasonably achievable and protect patients, staff and visitors from unneeded radiation",
+   "Record each exam accurately and keep imaging rooms clean, stocked and safe for patients"
+  ],
+  "must": [
+   "Associate degree or higher and completion of an ARRT-approved radiography program",
+   "ARRT certification and registration in radiography, or eligibility to earn it",
+   "State radiologic technologist license or certificate where the state requires one",
+   "Current Basic Life Support (BLS) certification"
+  ],
+  "nice": [
+   "ARRT credential in computed tomography, mammography or another added area",
+   "Experience with trauma, operating room or portable imaging in a hospital"
+  ]
+ },
  "react-developer": {
   "duties": [
    "Build reusable interface components and pages from design files, matching layouts, states and interactions",
@@ -8136,6 +8216,26 @@
   "nice": [
    "Specialty credential such as the RRT-NPS or RRT-ACCS",
    "Experience with adult, pediatric or newborn intensive care patients"
+  ]
+ },
+ "restaurant-server": {
+  "duties": [
+   "Greet guests, explain the menu and specials and answer questions about ingredients and allergens",
+   "Take food and drink orders and enter them accurately in the point-of-sale system",
+   "Serve food and drinks, check back during the meal and fix problems quickly",
+   "Check identification and follow state alcohol laws and house rules when serving alcohol",
+   "Present checks, process cash and card payments and balance sales and tips at checkout",
+   "Complete opening, running and closing side work, including stocking, cleaning and resetting tables"
+  ],
+  "must": [
+   "Food handler card and alcohol server permit where state or local law requires them",
+   "Meets the state minimum age to serve alcohol where the role includes alcohol service",
+   "Availability for evening, weekend and holiday shifts",
+   "Ability to stand for a full shift and carry loaded trays, with or without accommodation"
+  ],
+  "nice": [
+   "Experience in a full-service or fine dining restaurant",
+   "Wine, beer and cocktail knowledge for suggesting pairings with dishes"
   ]
  },
  "retail": {
@@ -8618,6 +8718,26 @@
    "Experience with compliance frameworks such as SOC 2, PCI DSS or NIST guidelines"
   ]
  },
+ "security-officer": {
+  "duties": [
+   "Patrol buildings, parking areas and grounds on a set schedule and report hazards or damage",
+   "Control entry by checking badges, signing in visitors and stopping unauthorized access",
+   "Monitor cameras, alarms and access control screens and respond to alerts",
+   "Write clear daily activity and incident reports with times, names and facts",
+   "Call police, fire or medical services in emergencies and guide people during evacuations",
+   "Follow post orders, state law and company policy, observing and reporting rather than confronting"
+  ],
+  "must": [
+   "High school diploma or equivalent",
+   "State security guard license or registration where required, or ability to obtain it",
+   "Ability to pass a background check and any required drug screening",
+   "Ability to stand, walk patrols and stay alert through long or overnight shifts"
+  ],
+  "nice": [
+   "Current CPR, first aid and AED certification",
+   "Armed guard license or firearm permit for armed posts"
+  ]
+ },
  "semiconductor-fab": {
   "duties": [
    "Monitor process tools and wafer lots using statistical process control charts to keep yields within target limits",
@@ -8956,6 +9076,26 @@
   "nice": [
    "Sourcing experience in technical, healthcare or another hard-to-fill field",
    "Professional sourcing or recruiting certification from a recognized industry group"
+  ]
+ },
+ "speech-language-pathologist": {
+  "duties": [
+   "Evaluate speech, language, voice, fluency, cognition and swallowing with standardized tests and observation",
+   "Write measurable treatment plans or IEP goals based on evaluation results",
+   "Provide individual and group therapy and teach families, teachers and caregivers to carry over strategies",
+   "Recommend diet textures and swallowing strategies and take part in instrumental swallow studies",
+   "Select augmentative and alternative communication systems and train clients and families to use them",
+   "Document every session, progress report and plan of care on time, supervising assistants where allowed"
+  ],
+  "must": [
+   "Master’s degree in speech-language pathology from a CAA-accredited program",
+   "State speech-language pathology license, or eligibility for the state’s clinical fellowship license",
+   "ASHA Certificate of Clinical Competence (CCC-SLP), or a clinical fellowship in progress",
+   "State education credential for school roles where the state requires one"
+  ],
+  "nice": [
+   "Fluency in a second language spoken by the clients served",
+   "Experience with FEES, video swallow studies or AAC device trials"
   ]
  },
  "spend-analyst": {
@@ -9976,6 +10116,26 @@
   "nice": [
    "MBA or background in management consulting, corporate finance or customer success",
    "Industry knowledge of the business processes and cost drivers our customers manage"
+  ]
+ },
+ "veterinary-technician": {
+  "duties": [
+   "Restrain animals safely for exams, treatments, blood draws and X-rays",
+   "Take histories, weights and vital signs and record them accurately in the medical record",
+   "Give medications, vaccines and treatments the veterinarian prescribes, as state law allows each role",
+   "Prepare patients and instruments for surgery and dental procedures and monitor anesthesia and recovery",
+   "Collect samples, run blood, urine and fecal tests and take X-rays safely",
+   "Clean and disinfect kennels, exam rooms and equipment and care for hospitalized animals"
+  ],
+  "must": [
+   "High school diploma for assistants; associate degree from an AVMA-accredited veterinary technology program for technicians",
+   "State veterinary technician credential (CVT, LVT or RVT) where required, or eligibility for the VTNE",
+   "Ability to lift and restrain animals and work evenings, weekends or holidays",
+   "Knowledge of the tasks state law allows technicians and assistants to perform"
+  ],
+  "nice": [
+   "NAVTA Approved Veterinary Assistant designation or a Veterinary Technician Specialist credential",
+   "Experience in emergency, surgery, dentistry or exotic animal care"
   ]
  },
  "video-editor": {

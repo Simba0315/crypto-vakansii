@@ -1393,6 +1393,40 @@
    }
   ]
  },
+ "bartender": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Bartenders take drink orders from guests at the bar and from servers, mix cocktails to the house recipe, pour beer and wine, check IDs and take payment. They watch how much guests are drinking, stop serving anyone who has had too much and keep the bar stocked and clean."
+   },
+   {
+    "label": "A typical day",
+    "text": "An opening shift means cutting garnishes, filling the ice wells, stocking beer, wine and spirits and counting the cash drawer. During service the work moves fast between guests at the bar and servers’ tickets at the service well. Closing means cleaning, restocking, an inventory count and cashing out."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Bartenders work with barbacks who bring ice, glassware and stock, with servers who send drink orders to the service well, and with a bar manager who sets recipes, prices and inventory. Managers and security staff step in when a guest must be cut off or asked to leave."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in full-service restaurants and bars. Others work in hotels, casinos, golf and entertainment venues, stadiums, private clubs and catered events. Late evenings, weekends and holidays are the busiest shifts, and part-time work is common."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Managers look at drink speed and consistency, measured pours that match the inventory, careful ID checks, calm handling of intoxicated guests, a balanced cash drawer and a clean, stocked bar at the end of the shift."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a bartender and a barback?",
+    "a": "A bartender takes orders, makes and serves drinks, checks IDs and takes payment. A barback supports the bartender by bringing ice, glassware, kegs and bottles, washing glasses and restocking. Many bartenders start as barbacks to learn the bar’s layout, recipes and pace before they mix and serve drinks themselves."
+   },
+   {
+    "q": "Do bartenders pay taxes on tips?",
+    "a": "Yes. Tips are taxable income, generally also subject to Social Security and Medicare taxes, and bartenders must keep a daily tip record. In any month their tips at one job reach $20, they must report them to their employer by the 10th of the next month. For 2025 through 2028, the IRS says workers in listed tipped occupations, which include bartenders, may deduct qualified tips on their federal income tax return, up to a yearly cap and within income limits."
+   }
+  ]
+ },
  "battery-engineer": {
   "day": [
    {
@@ -4620,6 +4654,40 @@
    {
     "q": "Can dental assistants take X-rays?",
     "a": "Yes, where the state allows it and after the training the state requires. Rules differ: some states ask for an approved course, some accept or require DANB’s Radiation Health and Safety exam, and some require a state registration or license. Check your state dental board’s rules before you take X-rays on patients."
+   }
+  ]
+ },
+ "dental-hygienist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Dental hygienists clean teeth, removing tartar, plaque and stains above and below the gumline. They check the gums and mouth for signs of disease, take X-rays, apply fluoride and sealants and teach patients how to brush and floss. Other tasks, such as giving nitrous oxide, and how closely a dentist must supervise them vary by state."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day is a run of booked patient visits: recall cleanings, new patients and gum disease care. For each one the hygienist reviews the health history, takes blood pressure, examines the mouth, measures gum pockets, cleans and polishes, charts the findings and briefs the dentist for the exam."
+   },
+   {
+    "label": "Where they work",
+    "text": "Nearly all work in dentists’ offices, from small practices to large dental groups. Many work part time, and some split the week between more than one office. A few work in outpatient clinics or travel with mobile programs to schools and nursing homes."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Hygienists use hand scalers and curettes, ultrasonic scalers, periodontal probes, polishers, X-ray machines and sensors, and sometimes lasers. They also handle fluoride varnish, sealant materials, local anesthetic syringes where the state allows, and the electronic dental chart."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Dentists look for thorough cleanings with no calculus left behind, accurate gum charts, clear X-rays with few retakes, a schedule that runs on time and patients who come back. Infection control and staying within the duties the state allows are required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a dental hygienist and a dental assistant?",
+    "a": "A dental hygienist is licensed by the state after an accredited degree program and written and clinical exams, and works at their own chair cleaning teeth, checking gums and teaching patients. A dental assistant works chairside with the dentist, sterilizes instruments and keeps records. Most states do not license entry-level assistants."
+   },
+   {
+    "q": "Do dental hygienists work part time?",
+    "a": "Many do. Dentists often hire a hygienist for only a few days a week, so some hygienists work for more than one office to fill their week. Full-time jobs exist too, and temporary placements cover leaves and open days."
    }
   ]
  },
@@ -10131,6 +10199,40 @@
    }
   ]
  },
+ "licensed-practical-nurse": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Licensed practical nurses check vital signs, give medicines and treatments as ordered where the state allows, change dressings, collect specimens and help patients bathe, dress, eat and move. They watch for changes in a patient’s condition, report them to the registered nurse or provider and record the care they give."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a nursing home the shift starts with report from the nurse going off duty and a count of controlled drugs. Then comes the medication pass for a hall of residents, blood sugar checks and insulin, wound treatments, calls to the provider about changes, new admissions and charting before the next count."
+   },
+   {
+    "label": "Who they work with",
+    "text": "LPNs work under the direction of registered nurses and doctors, and depending on the state also advanced practice nurses and physician assistants. Where state rules allow, they guide nursing assistants on their unit, and they work with pharmacists, therapists, dietitians and families every day."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work in nursing homes, rehab units and assisted living. Others work in hospitals, home health and hospice agencies, doctors’ offices, jails and prisons, and behavioral health programs. Care goes on around the clock, so nights, weekends, holidays and shifts longer than eight hours are common."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at medication passes done on time without errors, clear and complete charting, changes in condition caught and reported early, controlled drug counts that match, wound care done to the order and kind treatment of patients. Staying within the scope the state board sets is required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an LPN and an RN?",
+    "a": "An RN finishes a longer nursing degree or diploma, passes the NCLEX-RN and is responsible for the full assessment and the nursing care plan. An LPN finishes a program of about a year, passes the NCLEX-PN and works under RN or provider supervision, collecting data, giving care and reporting changes. Which tasks each may do varies by state."
+   },
+   {
+    "q": "What is the difference between an LPN and a CNA?",
+    "a": "A certified nursing assistant finishes a short state-approved course and a competency exam and helps patients with bathing, dressing, eating and moving. An LPN is a licensed nurse who finishes about a year of school and the NCLEX-PN, gives medicines and treatments where the state allows, and, where state rules allow, oversees nursing assistants on the unit."
+   }
+  ]
+ },
  "life-sciences": {
   "day": [
    {
@@ -14177,6 +14279,40 @@
    }
   ]
  },
+ "radiologic-technologist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Radiologic technologists take the X-rays and other images a physician orders. They check the order and the patient’s identity, explain the exam, position the patient and the equipment, set the exposure and check each image before it goes to the radiologist. Many also work in CT, mammography or interventional rooms."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift mixes scheduled outpatient exams with urgent orders from the emergency department. Technologists take portable X-rays at the bedside, run fluoroscopy in surgery, move patients who are in pain, and clean and restock rooms. Evening, night and weekend shifts are common because emergencies need imaging at any hour."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with radiologists, the physicians who read the images, and with emergency doctors, surgeons, nurses and other technologists in CT, MRI and ultrasound. They spend the whole day with patients, many of them hurt, scared or very ill, and with schedulers and front desk staff."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Technologists use fixed X-ray rooms with digital detectors, portable X-ray units, C-arm fluoroscopy in the operating room and, once cross-trained, CT scanners. Lead aprons, gloves, positioning sponges, immobilizers and a radiation badge that measures their own dose are part of every shift, along with the image archive and the health record."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Departments look at images that answer the doctor’s question on the first try, few repeats, the right patient and the right side every time, doses kept as low as reasonably achievable, safe patient moves and quick turnaround on urgent exams. A current state license is a must where the state requires one, and most employers require or prefer ARRT certification."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a radiologic technologist and a radiologist?",
+    "a": "A radiologist is a physician who finished medical school and a residency in radiology, reads the images and reports a diagnosis. A radiologic technologist usually trains in a two-year associate degree program, takes the images and checks their quality, but does not diagnose. The technologist hands the images to the radiologist."
+   },
+   {
+    "q": "Is radiation exposure dangerous for X-ray techs?",
+    "a": "Technologists work near radiation every day, so they follow the rule of keeping doses as low as reasonably achievable: time, distance and shielding. They stand behind a barrier or wear a lead apron, step back during portable exams, keep their hands out of the beam and wear a badge that measures their dose, and employers keep a record of each technologist’s lifetime dose."
+   }
+  ]
+ },
  "react-developer": {
   "day": [
    {
@@ -14752,6 +14888,40 @@
    {
     "q": "Do respiratory therapists work nights and weekends?",
     "a": "Many do. Hospitals need respiratory therapists around the clock, so shifts often include nights, weekends and holidays, and many hospital postings list twelve-hour shifts. Jobs in clinics, sleep and lung function labs and home care companies more often keep regular daytime hours."
+   }
+  ]
+ },
+ "restaurant-server": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Restaurant servers greet guests, explain the menu and specials, take food and drink orders and enter them into the point-of-sale system. They bring out food and drinks, check back during the meal, present the check, take payment and reset the table for the next guests."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with side work: filling condiments, rolling silverware, stocking the service station and a short pre-shift meeting on specials and dishes the kitchen has run out of. Then come waves of tables, and at the end closing side work and a checkout of sales and tips."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Servers work with hosts who seat their section, bussers and food runners who clear tables and carry plates, bartenders who make their drink orders, and the cooks and expediter in the kitchen. A shift manager handles comps, voids and complaints a server cannot settle alone."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in full-service restaurants. Others serve in hotels, banquet halls, casinos, stadiums, concert venues and private clubs. Part-time work is common, and shifts run through evenings, weekends and holidays, when restaurants are busiest."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Managers look at correct orders, how fast tables are greeted and served, check averages, guest feedback and safe handling of food allergies and alcohol. Accurate cash and card handling at checkout and finished side work count too."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a server, a busser and a food runner?",
+    "a": "The server looks after the guests in a section: takes orders, checks on them and handles the check. A food runner carries plates from the kitchen to the tables, and a busser clears and resets tables and refills water. In many restaurants runners and bussers share in the servers’ tips through a tip pool or tip-out."
+   },
+   {
+    "q": "Do restaurant servers pay taxes on tips?",
+    "a": "Yes. Tips are income, generally also subject to Social Security and Medicare taxes. Servers keep a daily tip record and, in any month their tips at one job reach $20, report them to the employer by the 10th of the next month. For 2025 through 2028, wait staff, a listed IRS tipped occupation, may deduct qualified tips on the federal income tax return, up to a yearly cap and within income limits. Mandatory service charges are not tips."
    }
   ]
  },
@@ -15571,6 +15741,40 @@
    }
   ]
  },
+ "security-officer": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Security officers protect people and property. They patrol buildings and grounds, control who comes in, watch cameras and alarms, check badges and visitors, and write reports on what happens on shift. In an emergency they call police, fire or medical help and guide people to safety."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with the pass-down log, keys and radio from the officer going off duty. Then come patrol rounds on a set schedule, desk or gate duty, camera watching, locking and unlocking doors, escorts, and short reports on anything unusual before handing over to the next shift."
+   },
+   {
+    "label": "Where they work",
+    "text": "Officers work in office towers, hospitals, schools, stores, factories, warehouses, apartment buildings, event venues and data centers. Some work for a contract security company that places them at client sites; others work in-house for one employer. Many sites are open around the clock, so nights and weekends are common."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Officers use radios and phones, camera and alarm screens, badge and access control systems, visitor logs, patrol checkpoint scanners, flashlights, keys and report forms. Armed officers carry a firearm, and some posts allow a baton or pepper spray where state rules and training permit."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at complete patrols, accurate and timely reports, staying alert on long shifts, calm handling of upset people, following post orders and calling the right help fast. Arriving on time matters because a post cannot be left empty."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a security officer and a TSA officer?",
+    "a": "A security officer guards a building, site or event, and most states require guards to hold a state license or registration. A TSA Transportation Security Officer is a federal job screening travelers and bags at airports. TSA hires through USAJOBS, with a computer-based test, an interview, a medical evaluation, drug screening and a background check."
+   },
+   {
+    "q": "Do security officers work nights and weekends?",
+    "a": "Often, yes. Many buildings are open around the clock, so posts are covered by rotating shifts of about eight hours, and night shifts are common. Part-time and weekend-only posts exist too, which suits students and people with a second job."
+   }
+  ]
+ },
  "semiconductor-fab": {
   "day": [
    {
@@ -16180,6 +16384,40 @@
    {
     "q": "What is the difference between a bilingual Spanish speaking job and a Spanish interpreter?",
     "a": "Bilingual staff do their own job in Spanish, like selling or scheduling. Interpreters carry meaning between two other people and follow a code of ethics on accuracy and confidentiality. Court interpreters must usually meet certification rules set by each state or the federal courts. Medical interpreter certification is voluntary nationally, but many hospitals require proof of training."
+   }
+  ]
+ },
+ "speech-language-pathologist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Speech-language pathologists assess and treat problems with speech sounds, language, voice, stuttering, social communication and swallowing in children and adults. They set goals, write treatment plans, run therapy sessions, teach families and staff, and choose alternative communication systems for people who cannot rely on speech."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a school the day is a schedule of small groups and one-on-one sessions, classroom visits, testing and IEP meetings. In a hospital or nursing home it is swallowing evaluations, therapy after strokes or brain injuries, diet texture advice for the team and a note for every visit."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with teachers and special education staff, doctors, nurses, occupational and physical therapists, audiologists, dietitians and radiology staff for swallow studies. They supervise assistants and clinical fellows where they have them, and they spend a lot of time coaching parents and caregivers."
+   },
+   {
+    "label": "Where they work",
+    "text": "Schools employ the largest group, followed by private therapy practices, hospitals and nursing homes. Others do home health, early intervention visits in family homes, or telepractice. School jobs follow the school year, while medical settings run all year and many offer PRN shifts."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Standardized tests, picture and word cards, toys and books for language work, mirrors and oral-motor tools, speech-generating devices and AAC apps, the IDDSI flow test for drink thickness, and video swallow studies or endoscopic exams of swallowing done with the medical team."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a school SLP and a medical SLP?",
+    "a": "A school SLP works mostly with children whose speech or language affects learning, under special education rules, with IEPs, groups and a school calendar that often includes summers off. A medical SLP works in hospitals, rehab, nursing homes or home health, with more swallowing, stroke and brain injury cases and a schedule that runs all year."
+   },
+   {
+    "q": "What does a speech-language pathology assistant do?",
+    "a": "An SLPA carries out therapy plans written by a speech-language pathologist and works under that SLP’s supervision. ASHA’s assistant certification calls for training such as an associate degree from an SLPA program or a bachelor’s in communication disorders, plus supervised fieldwork. SLPAs may not diagnose, write plans of care or do swallowing assessments. State rules differ, and some states do not allow SLPAs."
    }
   ]
  },
@@ -17948,6 +18186,40 @@
    {
     "q": "What is the difference between a value engineer and a sales engineer?",
     "a": "A sales engineer proves the product works technically, through demos, integrations and answering technical questions. A value engineer proves the product is worth buying, through financial models and business cases. Note that value engineering in construction and manufacturing is a different discipline focused on cutting project costs without losing function."
+   }
+  ]
+ },
+ "veterinary-technician": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Veterinary technicians work under a veterinarian. They take histories, give prescribed medicines and vaccines, give and monitor anesthesia, take X-rays and run lab tests. Veterinary assistants feed, bathe and walk animals, clean kennels and instruments, restrain patients and care for them after surgery. State law decides which tasks each may do."
+   },
+   {
+    "label": "A typical day",
+    "text": "Mornings start with surgery and dental patients dropped off for checks and pre-anesthetic bloodwork. Then come appointments to room, vaccines, nail trims, samples and X-rays, plus treatments for hospitalized animals. Emergency hospitals run day and night, so evening, weekend and holiday shifts are common."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in private clinics and animal hospitals, from general practices to emergency and specialty hospitals. Others work in research laboratories, colleges and universities and humane societies. Technicians and assistants work alongside veterinarians, receptionists and practice managers, and talk with pet owners all day."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Stethoscopes, thermometers and scales, anesthesia machines and patient monitors, digital and dental X-ray units, microscopes, blood and urine analyzers, IV fluid pumps, clippers and surgical packs, and muzzles, towels and other gear for safe restraint, plus the clinic’s records and controlled drug logs."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Clinics look at safe restraint with no injuries to people or animals, careful anesthesia monitoring, accurate lab results, doses and records, clear X-rays, clean kennels and complete controlled drug logs, and calm, clear talk with worried owners. Staying within the tasks the state allows each role is required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a veterinary technician and a veterinary assistant?",
+    "a": "A veterinary technician usually finishes a two-year associate degree in an AVMA-accredited program, passes the VTNE and holds a state credential such as CVT, LVT or RVT. A veterinary assistant usually has a high school diploma and learns on the job. In California, for example, only registered technicians and veterinarians may induce anesthesia, suture skin or extract teeth."
+   },
+   {
+    "q": "What is a veterinary nurse?",
+    "a": "Some US clinics use veterinary nurse as a job title for veterinary technicians. The technicians’ national association, NAVTA, supports the title alongside veterinary technician and says it should be reserved for credentialed technicians. State laws on titles differ, so check your state’s veterinary practice act before using it."
    }
   ]
  },

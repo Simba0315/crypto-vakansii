@@ -1780,3 +1780,27 @@ supervisors), ASWB, CSWE and the compact for social workers, DANB, CODA and stat
 respiratory therapists, and state pages (California, Michigan, Washington, Pennsylvania) only where read on the state's own site. Each
 text was written with its sources and then read by a separate fact check that corrected what it could not confirm.
 Not done: state-by-state tables (substitute permits, phlebotomy licences, dental X-ray rules), fees, and pay by state from BLS.
+
+## Eight more trades: LPN, SLP, X-ray tech, vet tech, dental hygienist, security guard, server, bartender (2 Dec 2026)
+
+Roles added: licensed practical nurse (LPN), speech-language pathologist (SLP), radiologic technologist (X-ray tech), veterinary technician
+and assistant, dental hygienist, security officer (security guard), restaurant server, bartender (`roles_info.py`; live search of 2 Dec:
+7,126 / 2,978 / 2,527 / 1,895 / 847 / 1,849 / 3,422 / 1,797 open postings). Before, they sat only in fields (nursing, healthcare,
+hospitality), on the wrong pages (speech-language pathologists on NLP engineers, bartenders on proposal managers, both fixed the same day)
+or nowhere (X-ray techs, servers).
+
+How it was read: Claude's web search for "<job> jobs", "<job> salary" and "how to become a <job>", at most two result pages opened each;
+nurse.com, vivian.com, Toast, 7shifts and webstaurantstore answered 403.
+
+- **Out of date or wrong on the first pages:** salary pages on BLS figures from 2019 to 2024 where May 2025 is out; a $531,503 "median"
+  for X-ray techs (salary.com, Boston); server and bartender pay given "without tips" although the BLS figures include tips; growth rates
+  from 2020-30 outlooks.
+- **Left out:** LPN pay by setting and the Authorization to Test step; the SLP clinical fellowship and SLP assistants; limited-scope X-ray
+  operators against ARRT technologists; vet tech against vet assistant pay; the real time to a hygiene degree with prerequisites and the
+  part-time pattern; state guard licence hours, fingerprints and armed permits; the federal tip credit and tip pool rules (DOL Fact Sheet
+  #15) and the 2025-2028 federal deduction for qualified tips.
+
+What the pages do with it: BLS May 2025 beside the advertised pay, with notes where needed (LPNs and LVNs counted together; vet assistants
+counted apart from technicians); how-to-become, role and hire texts give the steps and rules as the official sources state them (NCSBN,
+the Nurse Licensure Compact, ASHA, ARRT and JRCERT, AAVSB, CODA and JCNDE, state boards, DOL and IRS for tips), each text read by a
+separate fact check. Not done: state-by-state tables (guard licences, tipped wages, X-ray limited licences).

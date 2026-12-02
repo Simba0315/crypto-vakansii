@@ -58597,5 +58597,621 @@
     "I don’t label it from memory, even if I think I know whose it is, because a wrong label can put someone else’s result in a patient’s chart. I follow our policy, which means the tube is discarded, and I tell my supervisor and fill in an incident report. Then I arrange for the patient to be redrawn and explain why. It’s also a reminder to label every tube before I leave the patient."
    ]
   ]
+ },
+ "restaurant-server": {
+  "heading": "Restaurant server questions",
+  "qs": [
+   [
+    "Walk me through the steps of service from the moment a table is seated.",
+    "Whether you know the full order of table service.",
+    "A quick greeting, drinks, the order with an allergy question, a check-back after the first bites, clearing, dessert, the check and a thank-you.",
+    "I greet the table within a minute or two, even if only to say I’ll be right back, and start drinks. I take the order and ask about allergies, check back two bites in, clear plates as they finish and offer dessert and coffee. I drop the check when they’re ready, run payment quickly and thank them by name if I have it."
+   ],
+   [
+    "How do you take an order for a table of six so every plate lands in the right seat?",
+    "Your system for accurate orders on large tables.",
+    "Seat numbers from a fixed starting point, the order read back, and seat numbers entered so runners never have to ask.",
+    "I pick a fixed starting seat, usually the one nearest the kitchen door, and number clockwise. I write each order by seat, read back anything unusual, like a sauce on the side, and enter seat numbers in the system. That way a runner can set every plate without asking who had what."
+   ],
+   [
+    "A guest asks which wine goes with the salmon, and you are not sure. What do you say?",
+    "Your drink knowledge and honesty when you do not know.",
+    "A sensible suggestion from what you do know, said honestly, and a quick question to the bartender or manager rather than a guess.",
+    "I’d suggest a lighter white or a rosé from our list, since those usually work with salmon, and offer a small taste if we pour it by the glass. If the guest wants more detail, I tell them I’ll check, and ask our bartender or manager instead of making something up."
+   ],
+   [
+    "A table of eight asks for separate checks after they have ordered on one ticket. How do you handle it?",
+    "How you handle a common payment request without slowing your section.",
+    "Splitting by seat numbers, confirming shared items with the table, and telling them it will take a few minutes.",
+    "I say yes and ask which shared items, like appetizers or a bottle of wine, should be split and how. Because I entered seat numbers, I can split the check by seat in the system. I tell them it will take a few minutes, check my other tables, and bring each guest their own check with the shared items marked."
+   ],
+   [
+    "A guest says she has a severe sesame allergy. Walk me through what you do.",
+    "Whether you handle food allergies safely and never guess.",
+    "No guessing, checking dishes with the chef or manager, flagging the allergy on the ticket, and saying so plainly if the kitchen cannot be sure.",
+    "I never guess. I tell her I’ll check with the kitchen, then ask the chef or manager which dishes are safe, including sauces, oils, breads and anything fried in shared oil. I mark the allergy on the ticket and deliver the plate myself. If the kitchen can’t be sure a dish is free of sesame, I tell her plainly."
+   ],
+   [
+    "A guest who looks young orders a beer and says his ID is in the car. What do you do?",
+    "Whether you hold the line on ID checks.",
+    "No valid ID, no alcohol, said politely, a soft drink offered, and a manager called if the guest pushes or a friend tries to order for him.",
+    "I tell him politely that I can’t serve alcohol without a valid ID and he’s welcome to get it from the car. I offer a soft drink meanwhile. If he argues, or a friend tries to order the beer for him, I get my manager. Serving a minor can get me cited personally and puts the restaurant’s license at risk."
+   ],
+   [
+    "The kitchen is backed up and your table’s entrées are running 20 minutes late. What do you do?",
+    "How you keep guests informed when service slows.",
+    "Telling the table before they ask, getting a real time from the expediter, offering bread or a refill, and letting the manager know.",
+    "I ask the expediter for a real time, then go to the table before they ask and tell them honestly when the food will be out. I refill drinks and offer bread or something small if the manager approves. I tell my manager so they can stop by, and I keep an eye on the table until the plates land."
+   ],
+   [
+    "You realize you never entered a table’s appetizer and their entrées are almost ready. What do you do?",
+    "Whether you own a mistake and fix it fast.",
+    "Telling the guests it was your mistake, letting them choose, telling the kitchen and manager at once, and never hiding it.",
+    "I tell the guests right away that I missed their appetizer and ask whether they still want it now, alongside the entrées, or would rather skip it. I tell the expediter so the kitchen can adjust, and I let my manager know so the check is fixed. Then I make sure the rest of their meal goes perfectly."
+   ],
+   [
+    "A guest at your table is slurring and orders a fourth glass of wine. What do you do?",
+    "Whether you follow the rules on serving guests who are visibly drunk.",
+    "Not bringing the drink, telling the manager first, a calm private word, water and food offered, and help with a safe ride.",
+    "I don’t bring the wine. I tell my manager first so we handle it together, then quietly tell the guest I can’t serve more alcohol tonight and offer water, coffee or dessert. Serving someone who is visibly drunk can break state law and put the liquor license at risk. If the guest is driving, the manager helps arrange a ride."
+   ],
+   [
+    "A guest finishes most of a dish, then complains about it and asks for it to be taken off the bill. What do you do?",
+    "How you handle a complaint and a comp request within house rules.",
+    "Listening without arguing, apologizing, and bringing in the manager, who decides on comps, rather than refusing or agreeing alone.",
+    "I listen to what was wrong without arguing and apologize. I don’t promise anything myself; I tell the guest I’ll get my manager, and I explain the situation to the manager before they reach the table. The manager decides on any comp or discount. I tell the kitchen too, so they know about the problem with the dish."
+   ],
+   [
+    "How do tip pools and tip-outs work, and who is allowed to share in them?",
+    "Whether you understand how tips are shared and what federal law allows.",
+    "Pooled tips split by a set formula; tip-outs to bussers, runners and bartenders; employers, managers and supervisors may not keep any part of the tips.",
+    "In a pool, the shift’s tips go into one pot and are split by a set formula, often by hours worked. With a tip-out, I give a share of my tips to the busser, runner and bartender. Under federal law the employer, managers and supervisors may not keep any of our tips, and if the restaurant takes a tip credit, only tipped staff can be in the pool."
+   ],
+   [
+    "How do you keep track of and report your tips?",
+    "Whether you know your duty to record and report tips.",
+    "A daily record of cash and card tips and tip-outs, cash tips declared to the employer, and knowing tips are taxable income.",
+    "I keep a daily record of my cash and card tips and what I tip out, and I declare my cash tips in the system at checkout. Tips are taxable income, and once my tips at a job reach $20 in a month, the IRS requires me to report them to my employer by the 10th of the next month. Accurate reports also show my real income when I apply for an apartment or a loan."
+   ]
+  ]
+ },
+ "bartender": {
+  "heading": "Bartender questions",
+  "qs": [
+   [
+    "How do you set up your well before the doors open?",
+    "Your opening routine behind the bar.",
+    "Fresh ice, cut and dated garnishes, juices, tools, glassware, bottles in the house order, kegs checked and the bank counted.",
+    "I fill the ice wells with fresh ice, cut citrus and garnishes and date them, and squeeze juice if we use fresh. I line up the well bottles in the house order, set out jiggers, shakers, strainers and bar spoons, stock glassware and napkins, check the kegs and beer lines, and count my bank before the first guest sits down."
+   ],
+   [
+    "How do you build a Manhattan, and why is it stirred rather than shaken?",
+    "Your knowledge of classic recipes and technique.",
+    "Rye or bourbon, sweet vermouth and bitters, stirred and strained; drinks of only spirits are stirred, drinks with juice, cream or egg are shaken.",
+    "Rye or bourbon, sweet vermouth and a couple of dashes of bitters, stirred with ice until cold and strained into a chilled coupe with a cherry. It’s stirred because it is all spirits: stirring chills and dilutes it while keeping it clear and smooth. Drinks with juice, cream or egg get shaken to mix and aerate them."
+   ],
+   [
+    "Why do you measure your pours, and how do you stay accurate in a rush?",
+    "Your pour control and why it matters for cost and safety.",
+    "Same drink every time, liquor cost that matches inventory, and knowing how much alcohol a guest has had; jiggers or counts checked often.",
+    "Measured pours keep every drink the same, keep liquor cost in line with inventory and tell me how much alcohol a guest has had. I use a jigger for cocktails. Where the bar free pours, I count and check my count against a jigger at the start of every shift, and again if a drink tastes off."
+   ],
+   [
+    "Why should you never scoop ice with a glass?",
+    "Your food safety habits behind the bar.",
+    "Glass can chip or break unseen in the ice; use a scoop with the handle out of the ice, and empty and clean the bin if glass breaks near it.",
+    "A glass can chip or break in the bin, and you can’t see glass in ice. I always use a scoop and keep its handle out of the ice. If a glass ever breaks in or near the well, I stop, tell my manager, empty the whole bin, clean it and refill it before I serve from it again."
+   ],
+   [
+    "What do you check when a guest hands you an ID?",
+    "Whether you check IDs carefully enough.",
+    "A valid government photo ID, not expired, photo and description matched, age worked out from the birth date, signs of tampering, and no service when in doubt.",
+    "I take it in my hand, not just glance at it. I check that it’s a valid government ID and not expired, compare the photo, height and eye color with the person, and work out the age from the date of birth. I feel for raised edges or peeling lamination. If anything is off I ask questions, and if I’m still unsure I don’t serve."
+   ],
+   [
+    "What signs tell you a guest is becoming intoxicated?",
+    "Whether you can spot intoxication early.",
+    "Changes in behavior, such as louder talk, slurring, clumsiness or faster drinking, plus a count of drinks over time, acted on before it gets bad.",
+    "I watch behavior and keep a count. Louder talk, swearing, slurred speech, spilling drinks or fumbling with money, and ordering faster or asking for doubles are all signs. I note what they’ve had and over how long, and whether they’re eating. Then I slow service, offer water and food, and tell my manager before it gets to a cut-off."
+   ],
+   [
+    "A server’s ticket for six drinks prints while three guests are waiting at the bar. How do you handle it?",
+    "How you manage a rush from two directions at once.",
+    "Greeting bar guests right away, building drinks in batches, quick drinks first, and keeping service tickets moving so food is not waiting on drinks.",
+    "I greet the bar guests right away so they know I’ve seen them, and take their orders. Then I build drinks in batches: beers and wine first because they’re quick, then cocktails that share a method, shaken together and stirred together. I keep the service ticket in the mix so the server’s table isn’t waiting, and I call my barback if ice or glasses run low."
+   ],
+   [
+    "A guest says her cocktail tastes wrong. What do you do?",
+    "How you handle a drink complaint.",
+    "Asking what is off without arguing, remaking it or offering something else, and checking the recipe, ingredients and bottles.",
+    "I thank her for telling me and ask what tastes off: too sweet, too strong or just not what she expected. I remake it to the recipe or offer something else she might like more. Then I check my juice, syrup and the bottle I used, because a spoiled ingredient would ruin other drinks too."
+   ],
+   [
+    "How do you tell a guest you will not serve them any more alcohol?",
+    "Your cut-off technique.",
+    "Privately and calmly, without blame or arguing, with water or food offered, the manager told, and help getting home safely.",
+    "I tell them quietly, away from their friends if I can, that I can’t serve any more alcohol tonight, and I don’t argue or lecture. I offer water, coffee or food. I let my manager and the rest of the bar staff know so nobody else serves them, and if they came by car we help call a cab, a rideshare or a friend."
+   ],
+   [
+    "A guest you cut off asks his friend to order a drink and hand it to him. What do you do?",
+    "Whether you stop indirect service to an intoxicated guest.",
+    "Refusing the drink, telling the friend calmly why, warning the rest of the staff, involving the manager, and watching the group.",
+    "I don’t serve that drink. I tell the friend calmly that I can’t serve a drink that’s going to someone I’ve already cut off, and that I’m happy to get water or food for the group. I let my manager and the servers know, and I keep an eye on the group. If it keeps happening, the manager talks to them."
+   ],
+   [
+    "Your cash drawer is short at the end of the night. What do you do?",
+    "Your honesty and cash-handling routine.",
+    "A recount, a check of voids, open tabs, card receipts and tips paid out, the manager told at once, and never covering a shortage quietly.",
+    "I recount the drawer and then check open tabs, voids, card slips and any cash tips paid out from it, since a missed card charge or a wrong change amount is the usual cause. If it’s still short, I tell my manager right away and write down the amount. I never cover it from my own tips, because that hides a problem we need to find."
+   ],
+   [
+    "A guest who has had several drinks closes his tab, and you see him pick up car keys. What do you do?",
+    "Whether you act to stop a drunk guest from driving.",
+    "Telling the manager at once, offering a ride, a calm approach, and following house policy, including calling the police if he insists on driving.",
+    "I tell my manager right away. Together we offer to call him a cab or a rideshare, or a friend, and suggest he wait with water or coffee. We don’t try to stop him by force, but if he insists on driving while drunk, the manager follows our policy, which usually means calling the police. I note what happened in the incident log."
+   ]
+  ]
+ },
+ "licensed-practical-nurse": {
+  "heading": "Licensed practical nurse questions",
+  "qs": [
+   [
+    "What do you check before you give any medicine on your med pass?",
+    "Whether you follow a safe routine every time you give a medicine.",
+    "The rights of medication administration, two identifiers, allergies, the order against the label, and any vital sign or lab the drug needs first.",
+    "I compare the order with the label, confirm the resident with two identifiers and check allergies. I make sure it’s the right drug, dose, route and time. If the drug needs a check first, like a pulse, blood pressure or blood sugar, I take it and follow the hold limits in the order. I chart right after I give it, never before."
+   ],
+   [
+    "How is your assessment different from an RN’s assessment?",
+    "Whether you know where LPN scope ends.",
+    "LPNs collect data and do focused assessments and report changes; the RN does the comprehensive assessment and owns the care plan. Details vary by state.",
+    "I collect data and do focused assessments, such as lung sounds, swelling, pain or how a wound looks, and I report changes to the RN. The RN does the full assessment on admission and builds the care plan, and I help update it. The exact line differs by state, so I learn what my board allows wherever I work."
+   ],
+   [
+    "A resident’s fingerstick blood sugar is 58 and she is awake and shaky. What do you do?",
+    "How you treat low blood sugar safely and quickly.",
+    "Following facility protocol: fast sugar by mouth only if she can swallow, a recheck in 15 minutes and repeat if still low, then food, a report and an insulin review by the provider.",
+    "Below 70 is low, so I act at once under our protocol and the provider’s orders. She can swallow, so that usually means 15 grams of fast sugar, like juice, and a recheck in 15 minutes, repeating if she’s still under 70. Once she’s in range, she gets a snack with protein and carbs. I tell the RN and provider so they can review her insulin. If she couldn’t swallow, I’d call for help and follow our glucagon protocol."
+   ],
+   [
+    "How do you give medicines through a feeding tube?",
+    "Your technique and safety with medicines given by tube.",
+    "Head of bed raised, placement checked per policy, flushes before, between and after, each drug given on its own, and no crushing of pills that must stay whole.",
+    "I raise the head of the bed and check placement the way our policy says. I flush with water before, between each medicine and after, in the amounts our policy or the order sets. I give each drug separately, use liquids when they exist and never crush extended-release or enteric-coated pills. If I’m not sure a pill can be crushed, I ask the pharmacist before I give it."
+   ],
+   [
+    "Walk me through a dressing change on a resident’s heel wound.",
+    "Your wound care routine and what you watch for.",
+    "Checking the order, hand hygiene, clean technique, describing the wound, offloading the heel and reporting anything worse to the RN and provider.",
+    "I check the treatment order, gather supplies and explain it to the resident, giving pain medicine first if it’s ordered. I wash my hands, remove the old dressing, change gloves and clean the wound as ordered. I note size, drainage, odor and the skin around it, apply the new dressing, date it and float the heel. Anything worse goes to the RN and provider."
+   ],
+   [
+    "A resident refuses her morning medicines. What do you do?",
+    "Whether you respect the right to refuse and still follow up.",
+    "Asking why, explaining, offering again later, never hiding pills in food, then charting the refusal and telling the RN or provider.",
+    "I ask why. Sometimes a pill is hard to swallow or causes a side effect she hasn’t mentioned. I explain what each one is for and offer to come back later. If she still says no, I respect it and never hide a pill in her food. I chart the refusal and the reason and tell the RN and provider, quickly for drugs like insulin or seizure medicine."
+   ],
+   [
+    "The controlled substance count is off by one tablet at shift change. What do you do?",
+    "How you handle a discrepancy in the narcotic count.",
+    "Nobody signs or leaves, both nurses recount and check the records, and an unresolved count goes to the supervisor at once under policy.",
+    "Neither of us signs or leaves. We recount together and check the sign-out sheets and medication record for a dose given but not signed, a waste without a witness or a card in the wrong place. If we can’t find it, I report it to the supervisor right away and follow our policy, which usually means a review by pharmacy and the director of nursing."
+   ],
+   [
+    "A nursing assistant tells you a resident’s blood pressure is 86/50. What do you do?",
+    "How you act on a worrying reading reported by an aide.",
+    "Rechecking it yourself, looking for symptoms, checking blood pressure medicines and hold orders, and reporting quickly to the RN and provider.",
+    "I go and recheck it myself, manually if I can, and take a pulse. I look at how she is: dizzy, confused, pale, eating and drinking or not. I check whether she is due for a blood pressure medicine and hold it if the order says to. Then I call the RN and provider with what I found and follow their orders, and I thank the aide for telling me."
+   ],
+   [
+    "How do you report a change in condition to a provider by phone?",
+    "How clearly and completely you communicate a change.",
+    "A structured report such as SBAR, with vital signs, the chart and medicines at hand, a read-back of any order and a note of the call.",
+    "Before I call, I have fresh vital signs, the chart, the medication list and allergies in front of me. I use SBAR: the situation, the background like diagnosis and recent changes, what I found and what I’m asking for. I read back any order, chart the call, the time and the response, and if no one calls back I go up the chain of command."
+   ],
+   [
+    "You find a resident on the floor beside her bed. What do you do?",
+    "Your steps after a fall, in the right order.",
+    "Staying with her and checking for injury before moving her, vital signs, neuro checks per the fall protocol after a possible head strike or with blood thinners, then reports.",
+    "I stay with her, call for help and don’t move her until I check for pain, deformity, bleeding and a head strike. I take vital signs. If she may have hit her head or takes a blood thinner, I start neuro checks as our fall protocol says and call the provider right away. We get her up safely, with a lift if needed. Then I tell the RN and family, file the incident report and review her fall precautions."
+   ],
+   [
+    "You realize you gave a resident 10 units of insulin when the order said 4. What do you do?",
+    "Whether you own a medication error and protect the patient first.",
+    "Checking the resident and her blood sugar at once, telling the RN and provider, following new orders, charting the facts and filing an incident report.",
+    "I check the resident and her blood sugar right away and tell the RN and provider, because she could drop low over the next several hours. I follow their orders, which may mean more frequent sugar checks and extra food. I chart what was given and what I did, just the facts, and file the incident report. Then I look at how it happened so it doesn’t happen again."
+   ],
+   [
+    "You are asked to start an IV and push a medicine. How do you decide whether you can?",
+    "Whether you know that IV rules for LPNs differ by state.",
+    "Checking state board rules, facility policy and your own training, and handing off anything outside LPN scope to an RN.",
+    "I check three things: what my state board lets LPNs do, our facility policy and whether I’ve had the IV training the state requires. In Texas, for example, LVNs need an IV validation course first and may not insert or remove PICC lines. If any of the three says no, I tell my supervisor and ask an RN to do it, because working outside my scope puts the patient and my license at risk."
+   ]
+  ]
+ },
+ "speech-language-pathologist": {
+  "heading": "Speech-language pathologist questions",
+  "qs": [
+   [
+    "What is the difference between an articulation disorder and a phonological disorder?",
+    "Your grasp of the main kinds of speech sound disorders.",
+    "Articulation is trouble producing certain sounds; a phonological disorder is a pattern across sounds. The difference changes how therapy is planned.",
+    "An articulation disorder is a motor problem with certain sounds, like a lisp on s. A phonological disorder is a pattern, such as dropping final consonants or saying t for k in many words. For articulation I often work sound by sound. For patterns I use approaches like minimal pairs, which target the rule instead of one sound."
+   ],
+   [
+    "How do you tell a language difference from a language disorder in a bilingual child?",
+    "Whether you avoid labeling a second-language learner as disordered.",
+    "Looking at both languages, a family history, comparison with peers from the same background, and dynamic assessment, since a true disorder shows in both languages.",
+    "A true disorder shows up in both languages. I take a history from the family, look at skills in each language with an interpreter if I need one, and compare the child with peers from the same community. Dynamic assessment helps: a child with a difference learns quickly once taught, while a child with a disorder needs much more support."
+   ],
+   [
+    "What makes you refer an adult for an instrumental swallow study?",
+    "Whether you know what a bedside swallow exam cannot show.",
+    "Knowing silent aspiration can’t be ruled out at bedside, naming warning signs, and using a video swallow study or FEES when bedside findings leave real doubt.",
+    "A bedside exam can’t rule out silent aspiration. I refer for a video swallow study or FEES when I see coughing or a wet voice with eating, a recent pneumonia, a weak cough, or a stroke or head and neck history that leaves me unsure. The study shows the swallow and whether a strategy or texture change helps, so my diet advice does not rest on the bedside exam alone."
+   ],
+   [
+    "A patient on thickened liquids wants thin water because he hates the thick drinks. What do you do?",
+    "How you balance swallowing safety with a patient’s own choice.",
+    "Reviewing the findings, looking for safer options, explaining risks, respecting the informed choice of a patient with decision-making capacity, involving the physician and documenting it.",
+    "I talk with him about why thickened liquids were recommended and check whether a strategy, a free water protocol or a new study could make thin liquids safer. If he has decision-making capacity and still wants thin liquids once he understands the risks, that is his choice. I bring in the physician and team, document the talk and update the plan."
+   ],
+   [
+    "Write a measurable IEP goal for a student who has trouble following classroom directions.",
+    "Your ability to write goals anyone can measure.",
+    "A goal built on baseline data that names the condition, the behavior, the criterion and the time frame, tied to the classroom.",
+    "Say her baseline is following two-step directions about 4 times in 10. A goal could be: By the annual review, given a two-step classroom direction with one visual cue, she will follow it correctly in 8 of 10 chances across 3 sessions. It names the condition, the behavior, the criterion and the time, so anyone can measure it."
+   ],
+   [
+    "After a stroke, how do you tell aphasia from apraxia of speech and dysarthria?",
+    "Whether you can tell apart common speech and language problems after brain injury.",
+    "Aphasia affects language itself; apraxia is trouble planning speech movements with errors that vary; dysarthria is muscle weakness with steady, predictable distortion.",
+    "Aphasia is a language problem: finding words, understanding, reading and writing can all suffer. Apraxia of speech is trouble planning the movements, so errors change from try to try and the person gropes for sounds. Dysarthria comes from weak or poorly controlled speech muscles, so speech is slurred in a steady way. A patient can have more than one."
+   ],
+   [
+    "A parent worries that a speech device will stop her child from learning to talk. What do you tell her?",
+    "Your knowledge of AAC and how you counsel families.",
+    "That AAC does not hold back speech and early use can help it, with a plan to keep working on speech and to model the device at home.",
+    "I tell her ASHA’s guidance is that AAC doesn’t stop speech and early use can help speech and language grow. Her child gets a way to communicate now and hears the word each time the device says it. We keep working on speech at the same time, and I show her how to model on the device during snack and play so it becomes part of the day."
+   ],
+   [
+    "Walk me through your first session with an adult who stutters.",
+    "Your approach to assessing and treating stuttering.",
+    "A case history, speech samples in different tasks, the impact on the person’s life, and goals chosen with the client, such as fluency shaping or stuttering modification.",
+    "I start with the person’s story: when it began, what makes it worse and how it affects work and life. I record conversation and reading to count stuttering and note things like blocks or eye blinks. Then we set goals together: fluency shaping to change how they talk, stuttering modification to stutter more easily, or both, with attention to how they feel about talking."
+   ],
+   [
+    "A teacher refers a child whose voice has been hoarse for two months. What do you do?",
+    "Whether you know that voice problems need a medical exam.",
+    "A history and voice screening, plus a referral so a physician, often an ear, nose and throat doctor, examines the vocal folds.",
+    "I take a history, listen to her voice and look at how she uses it at school, like yelling at recess. I ask the parents to have her seen by a doctor, usually an ear, nose and throat specialist who can look at the vocal folds, because every voice disorder should be examined by a physician and some causes need medical care. Then I plan therapy with what they find."
+   ],
+   [
+    "Your manager asks you to keep treating a patient who has stopped making progress so the unit meets its minutes. What do you do?",
+    "Whether you hold to ethics under productivity pressure.",
+    "Basing care on clinical need and data, refusing to provide or bill services that won’t help, documenting, and raising it under ASHA’s Code of Ethics.",
+    "I show the data and my reasoning. If he no longer needs a therapist’s skills, even to keep his function, I discharge him with a program staff can carry out. ASHA’s Code of Ethics says to provide services only when benefit can reasonably be expected, and to bill accurately. I document my decision, and if the pressure continues I take it to compliance."
+   ],
+   [
+    "How do you supervise a speech-language pathology assistant?",
+    "Whether you know what an SLPA may and may not do.",
+    "Following state supervision rules, keeping evaluation, diagnosis, plans and discharge for the SLP, watching sessions and reviewing data often.",
+    "I follow my state’s supervision rules and ASHA’s SLPA scope. I do the evaluations, interpret results, write the plan and decide on discharge; the SLPA carries out the plan and collects data. I watch sessions directly, review notes and data every week and stay reachable while they treat. A medically fragile client gets my direct supervision the whole time."
+   ],
+   [
+    "A child in early intervention turns 3 soon. What changes, and what is your part?",
+    "Your knowledge of the move from Part C to Part B services.",
+    "From a family plan (IFSP) in natural settings to school district eligibility and an IEP, with a transition plan before the third birthday and the SLP’s reports shared.",
+    "Under IDEA Part C the child has an IFSP built around the family, with services in natural settings like home or daycare. At 3 the child moves to Part B, where the school district decides eligibility and writes an IEP. I share my reports, help with the transition plan well before the birthday, and join the first IEP meeting when I can."
+   ]
+  ]
+ },
+ "radiologic-technologist": {
+  "heading": "Radiologic technologist questions",
+  "qs": [
+   [
+    "What do you check before you take an X-ray?",
+    "Whether you have a safe, complete routine before every exposure.",
+    "The order and reason, two identifiers, the correct side, pregnancy screening as policy requires, metal removed and the patient told what will happen.",
+    "I read the order and the reason for the exam, then confirm two identifiers and the side or area. I screen for pregnancy as our policy requires, have the patient remove jewelry and anything metal from the area, and explain what I will do and how they need to hold still. Then I set up the room before I bring them in."
+   ],
+   [
+    "Walk me through a routine two-view chest X-ray on an outpatient who can stand.",
+    "Your basic positioning and technique for the most common exam.",
+    "A PA and a lateral standing, metal removed, shoulders rolled forward, full inspiration and tight collimation, with a check of each image.",
+    "I take a PA with the patient facing the detector, chin up, hands on hips and shoulders rolled forward to move the scapulae out of the lungs, and a left lateral unless the order or protocol says otherwise, arms raised. I collimate to the lungs, expose on a full held breath and check both images for rotation and full inspiration before the patient leaves."
+   ],
+   [
+    "How do you keep the dose as low as reasonably achievable on a routine exam?",
+    "Whether you apply ALARA in daily work, not only on a test.",
+    "Tight collimation, the right technique the first time, few repeats, the department’s shielding policy and time, distance and shielding for staff.",
+    "I collimate to the area of interest, use the department’s technique chart for the patient’s size and position carefully so I get it right the first time. I follow our shielding policy, stay behind the barrier during the exposure and never put my hands in the beam. A repeat is the biggest extra dose, so I avoid them."
+   ],
+   [
+    "A woman of childbearing age is scheduled for a lumbar spine series. How do you handle pregnancy screening?",
+    "Whether you know how to protect a possible pregnancy within policy.",
+    "Asking and documenting as policy requires, and stopping to tell the radiologist or ordering provider before exposing if pregnancy is possible.",
+    "I ask privately whether she is or could be pregnant and document the answer the way our policy says. If she says yes or is not sure, I hold the exam. I tell the radiologist or the ordering provider, who decides whether to do a pregnancy test, change the exam or go ahead, and I record that decision."
+   ],
+   [
+    "A patient arrives from the emergency department in a cervical collar for spine X-rays. What do you do?",
+    "How you image a trauma patient without causing harm.",
+    "Leaving the collar on, not moving the neck, a cross-table lateral per protocol, enough help to move the patient, and the collar removed only when a physician clears it.",
+    "I leave the collar on and do not ask the patient to move their head. I start with a cross-table lateral if our protocol calls for it, using enough staff to slide the patient as one unit if I must move them. The collar comes off only when a physician clears the spine. I make sure the radiologist sees the images quickly."
+   ],
+   [
+    "How do you take a portable chest X-ray in the intensive care unit and keep everyone safe?",
+    "Your bedside technique and how you protect staff and other patients.",
+    "Identification, care with lines and tubes, correct detector placement, warning people before the exposure, a lead apron and as much distance as possible.",
+    "I check two identifiers with the nurse and ask about lines, tubes and how far the patient can be moved. I place the detector carefully, raise the head of the bed if allowed and mark the position. Before I expose I call out X-ray so people step away, wear my lead apron and stand as far back as the cord allows."
+   ],
+   [
+    "The exposure indicator on a digital image is outside the department’s target range. What do you do?",
+    "Whether you understand exposure indicators and dose creep in digital imaging.",
+    "Checking whether the image is diagnostic, finding the cause, repeating only if needed, and knowing that software can hide overexposure.",
+    "I look at the image for noise, positioning and collimation, and I check what I set. Digital processing can make an overexposed image look fine, so a good-looking picture can still mean extra dose. If the image answers the order I do not repeat it, but I correct my technique next time and tell the lead if I see a pattern."
+   ],
+   [
+    "How do you work with a C-arm in the operating room?",
+    "Your fluoroscopy habits in a sterile setting.",
+    "Respect for the sterile field, a draped C-arm, exposing only when the surgeon asks, last-image hold, staff in lead and the fluoroscopy time recorded.",
+    "I bring the C-arm in without touching anything sterile, and the drape goes on before it comes near the field. I expose only when the surgeon asks, use the last-image hold so we do not repeat, and make sure everyone near the table wears lead. I record the fluoroscopy time and dose the way our policy requires."
+   ],
+   [
+    "How do you image a patient who cannot hold still, such as a small child or a confused older adult?",
+    "How you get a diagnostic image without extra dose to anyone.",
+    "Clear explanation, positioning aids and immobilizers, short exposure times, and when someone must hold, a family member who is not pregnant, in lead.",
+    "I explain each step simply and use sponges, sandbags or an immobilizer and the shortest exposure time I can. If someone must hold the patient, I ask a family member who is not pregnant and give them a lead apron and gloves, following our policy. Technologists do not hold patients during exposures as a routine."
+   ],
+   [
+    "You realize you have X-rayed the wrong side. What do you do?",
+    "Whether you report a mistake at once and follow policy.",
+    "Stopping, telling the supervisor and radiologist right away, correcting the record per policy, filing an incident report and imaging the correct side.",
+    "I stop and tell my supervisor and the radiologist right away; I never hide it or delete images on my own. We correct the record the way our policy says, I file an incident report, and with the order confirmed I image the correct side. Then I look at what went wrong in my check so it does not happen again."
+   ],
+   [
+    "A patient in CT develops hives and trouble breathing after a contrast injection. What do you do?",
+    "Whether you act fast within your scope during a contrast reaction.",
+    "Stopping the injection, staying with the patient, calling the radiologist or rapid response at once, bringing the emergency kit and helping as directed.",
+    "I stop the injection and stay with the patient. I call the radiologist and activate our rapid response or code team as the protocol says, bring the emergency cart and oxygen, and check vital signs. I give medicines only as a physician orders and my state allows. Afterward I document the reaction so it is flagged for future exams."
+   ],
+   [
+    "Where do you wear your radiation badge, and what do you do if a reading comes back high?",
+    "Your personal radiation monitoring habits.",
+    "Wearing it where the radiation safety officer says, never sharing it or leaving it in a room, and reporting a high reading to find the cause.",
+    "I wear it exactly where our radiation safety officer tells us, every shift, and I never lend it or leave it in an X-ray room where it could be exposed. If a reading comes back high, I talk to the safety officer, we look at my portable and fluoroscopy work to find the cause, and I change my habits, such as standing farther back."
+   ]
+  ]
+ },
+ "veterinary-technician": {
+  "heading": "Veterinary technician and assistant questions",
+  "qs": [
+   [
+    "How do you restrain a frightened cat for a blood draw?",
+    "Whether you can keep the cat, yourself and your coworkers safe.",
+    "Calm, minimal restraint in a quiet room, a towel and a helper, stopping when stress climbs and asking the veterinarian about sedation.",
+    "I work in a quiet room, move slowly and use as little restraint as will keep everyone safe, often a towel wrap with one leg out. I have a second person ready. If the cat keeps fighting, I stop before anyone is hurt and ask the veterinarian whether to sedate or try another day, and I note what worked in the record."
+   ],
+   [
+    "Walk me through a fecal flotation.",
+    "Your basic in-house lab technique.",
+    "Fresh sample, the right solution, a filled tube with a coverslip, the timing or centrifuge step the protocol sets and a systematic scan of the slide.",
+    "I use a fresh sample, mix a small amount with flotation solution, strain it into a tube and fill it until the top bulges. I add a coverslip and either centrifuge it or let it stand for the time our protocol sets. Then I move the coverslip to a slide and scan it on low power, row by row, and record what I find."
+   ],
+   [
+    "How do you position a dog for a lateral chest X-ray, and how do you protect yourself?",
+    "Your radiograph positioning and radiation safety habits.",
+    "Lateral recumbency, front legs pulled forward, neck extended, the whole chest in the field, exposure at full inspiration, lead gear and hands out of the beam.",
+    "I lay the dog on its side, pull the front legs forward and extend the neck, and center at the back edge of the shoulder blade so the whole chest is in the field. I expose at full inspiration. I wear a lead gown, thyroid shield and gloves, keep my hands out of the beam, use sandbags and foam instead of hands when I can and ask the veterinarian about sedation if needed."
+   ],
+   [
+    "What do you watch on a patient under general anesthesia, and when do you speak up?",
+    "Whether you can monitor anesthesia and act on changes.",
+    "Heart and breathing rates, oxygen level, carbon dioxide, blood pressure, temperature, gum color and reflexes, written down regularly, with changes reported at once.",
+    "I watch heart rate and rhythm, breathing, oxygen saturation, end-tidal carbon dioxide, blood pressure and temperature, plus gum color, jaw tone and eye position. I record them on the anesthesia sheet at the interval our clinic sets. If any value changes or trends the wrong way, I tell the veterinarian right away instead of waiting."
+   ],
+   [
+    "What may a credentialed technician do that an assistant may not, in the state where you work?",
+    "Whether you know your state’s practice act and stay within your role.",
+    "Specific tasks the state reserves for technicians and veterinarians, the supervision each needs, and the habit of checking the practice act when moving states.",
+    "I worked in California, where only registered veterinary technicians and veterinarians may induce anesthesia, extract teeth or suture skin, and an RVT does those only under direct supervision. Assistants can restrain, clean and give medicines the veterinarian orders under supervision, and need a board permit to give controlled drugs. When I move states, I read the new practice act first."
+   ],
+   [
+    "A puppy with no vaccine history comes in vomiting with bloody diarrhea. What do you do?",
+    "How you protect other patients from a contagious disease.",
+    "Suspecting parvovirus, isolating the puppy at once, protective gear, telling the veterinarian, testing as ordered and disinfecting with a product that kills parvovirus.",
+    "I suspect parvovirus, so I move the puppy straight to isolation and keep it out of the lobby. I put on a gown and gloves, tell the veterinarian and run a parvo test if ordered. I clean every surface the puppy touched with a disinfectant labeled to kill parvovirus, left on for its full contact time, and keep isolation gear in that room."
+   ],
+   [
+    "How do you log controlled drugs, and what do you do if the count is off?",
+    "Your handling of controlled substances and records.",
+    "Logging every dose and waste with a witness, keeping the running balance, and reporting a discrepancy to the veterinarian right away without changing the log.",
+    "Every time I draw up a controlled drug I log the date, patient, drug, amount, my name and the new balance, and waste is witnessed and logged as our policy requires. If the count is off, I recount with another person and tell the veterinarian who holds the DEA registration right away. I never rewrite or adjust the log myself."
+   ],
+   [
+    "Walk me through a dental cleaning from the technician’s side.",
+    "Your role in anesthetic dentistry and where it stops.",
+    "Anesthesia monitoring, scaling above and below the gumline, polishing, dental X-rays as ordered and charting, with diagnosis and extraction decisions left to the veterinarian.",
+    "After the veterinarian’s exam and pre-anesthetic checks, I monitor anesthesia, take dental X-rays as ordered, then scale above and below the gumline and polish. I chart pockets, mobility and anything I see for the veterinarian, who makes the diagnosis and decides on extractions. I do only the parts my state allows my role."
+   ],
+   [
+    "A client calls and asks if they can give their dog a human pain reliever. What do you say?",
+    "Whether you stay within scope and protect the patient.",
+    "No advice on dosing, a clear warning not to give it, and getting the veterinarian involved, or poison control or urgent care if it was already given.",
+    "I tell them not to give it, because common human pain relievers can be toxic to dogs and cats, and that I can’t advise on medicines myself. I get the veterinarian’s advice to them or book a visit. If they already gave it, I tell them to come in now or call an animal poison control line."
+   ],
+   [
+    "How do you prepare a patient and the room for surgery?",
+    "Your surgical prep and sterile technique.",
+    "Confirming the patient and procedure, clipping and scrubbing the site properly, checked sterile packs, a tested anesthesia machine and warming.",
+    "I confirm the patient, the procedure and the consent form, then clip the site widely and scrub from the incision site outward. I check that each pack’s sterility indicator changed, set up the table without touching anything sterile, test the anesthesia machine and have warming ready. I position the patient the way the veterinarian wants."
+   ],
+   [
+    "A dog bites your hand during restraint. What do you do?",
+    "Whether you know the steps after an animal bite.",
+    "Washing the wound well, telling the supervisor, checking the dog’s rabies vaccine status, seeing a doctor, and reporting as state and local law require.",
+    "I wash the bite right away with soap and water for 15 minutes, as CDC advises, and tell my supervisor. We check the dog’s rabies vaccine record, and the clinic reports the bite as state and local law require. I see a doctor the same day, since bites can spread germs even when they look minor, and I fill in an incident report. Then we look at how the restraint went wrong."
+   ],
+   [
+    "How do you support an owner and the patient during euthanasia?",
+    "Your compassion and the practical steps of a hard appointment.",
+    "A quiet room, consent and paperwork handled first, explaining what will happen, letting the owner choose to stay, and care for the body afterward.",
+    "I take the family to a quiet room and handle the consent form and payment first, so nothing interrupts later. I explain what will happen, including that the eyes may stay open, and let them decide whether to stay. I place the catheter if the veterinarian asks, stay calm and give them time. Afterward I handle the body with respect."
+   ]
+  ]
+ },
+ "dental-hygienist": {
+  "heading": "Dental hygienist questions",
+  "qs": [
+   [
+    "What do you record in a full periodontal chart?",
+    "Whether you know the complete periodontal exam.",
+    "Six probing depths per tooth, bleeding points, recession or attachment levels, mobility, furcations and plaque, recorded so the next visit can be compared.",
+    "I probe six sites on every tooth and record each depth, then mark bleeding on probing and any pus. I measure recession from the cementoenamel junction so attachment loss can be worked out, and note mobility, furcations, missing teeth and plaque. Comparing it with the last chart tells the dentist whether the disease is stable."
+   ],
+   [
+    "How do you work out clinical attachment loss, and why does it matter more than pocket depth alone?",
+    "Your grasp of how periodontal disease is measured.",
+    "Attachment measured from the cementoenamel junction, adding recession to probing depth, because swollen tissue can make pockets look deep without bone loss.",
+    "I measure from the cementoenamel junction. If the gum has receded, attachment loss is the probing depth plus the recession. If the gum margin sits above the junction, I subtract that distance. Pocket depth alone misleads: swollen gums can read deep with no attachment lost, and receded gums can read shallow with a lot lost."
+   ],
+   [
+    "Which Gracey curette do you use on the distal of a lower molar, and how do you find the working edge?",
+    "Whether you know area-specific instruments and how to adapt them.",
+    "The 13/14 for distal surfaces of posterior teeth, with the terminal shank parallel to the surface and the lower cutting edge against the root.",
+    "I use the Gracey 13/14, which is made for distal surfaces of back teeth. I keep the terminal shank parallel to the distal surface, which puts the lower cutting edge, the larger outer curve of the blade, against the root. I adapt the toe third of the blade and use short, overlapping strokes."
+   ],
+   [
+    "Walk me through placing a sealant so it stays on.",
+    "Your sealant technique and the steps that decide whether it lasts.",
+    "Cleaning, isolation, etching, rinsing and drying to a chalky look, a thin layer, curing, then checking retention and the bite. Saliva on etched enamel means etching again.",
+    "I clean the pits and fissures, isolate the tooth and etch for the time the maker gives. I rinse, dry until the enamel looks chalky and flow a thin layer into the grooves without bubbles. I cure it, check with an explorer that it won’t lift and check the bite. If saliva touches the etched enamel, I etch again."
+   ],
+   [
+    "How do you clean and check around dental implants?",
+    "Whether you know implant maintenance and the signs of trouble.",
+    "Gentle probing for bleeding or pus, implant-safe instruments or tips, X-rays as the dentist orders, and home care suited to implants.",
+    "I probe gently around each implant and note bleeding, pus, deeper readings or movement, and tell the dentist about any of them. I use instruments made for implants, such as plastic or titanium curettes or implant-safe ultrasonic tips, so I don’t scratch the surface. I show the patient interdental brushes or a water flosser for daily cleaning."
+   ],
+   [
+    "How do you decide when a patient needs new bitewings?",
+    "Whether you follow selection criteria rather than a fixed schedule.",
+    "X-rays prescribed for each patient after the history and exam, based on decay and gum disease risk, not on a calendar or insurance limits alone.",
+    "X-rays are prescribed for each patient, not on a set calendar. I review the history, the last images and what I see in the mouth, such as new decay or bleeding, and the dentist decides. A patient at high risk of decay may need bitewings sooner than a low-risk adult. Insurance frequency limits affect billing, not what the patient needs."
+   ],
+   [
+    "Which patients need antibiotics before a cleaning, and what do you do if one forgot to take them?",
+    "Whether you know premedication rules and stay inside your scope.",
+    "For the heart, only the highest-risk patients under AHA advice, generally not joint replacements, and no probing or scaling on a missed dose until the dentist decides.",
+    "The American Heart Association advises it only for the highest-risk heart patients, such as those with prosthetic valves, past infective endocarditis or certain congenital heart defects. For joint replacements the ADA says it is generally not needed, unless the surgeon advises it. If a patient who needs it missed the dose, I hold off and tell the dentist, who decides."
+   ],
+   [
+    "A patient asks whether they should stop their blood thinner before a deep cleaning. What do you say?",
+    "Whether you leave medication decisions to the prescriber.",
+    "No advice to stop: the patient keeps taking it as prescribed, and the dentist talks with the prescribing doctor if a change is ever considered.",
+    "I tell them not to stop or skip it on their own, because stopping a blood thinner can be dangerous. I note the medicine and dose in the chart and tell the dentist, who can talk with the prescribing doctor if needed. During scaling I work in sections, control bleeding with pressure and make sure it has stopped before they leave."
+   ],
+   [
+    "During the oral cancer screening you find a white patch on the side of the tongue. What do you do?",
+    "How you screen, document and hand off a suspicious finding.",
+    "Recording its size, color, texture and location, asking about history and habits, and showing the dentist rather than telling the patient what it is.",
+    "I check whether it wipes off and how long the patient has noticed it, and ask about tobacco and alcohol. I record its size, color, texture and exact location, take a photo if we can and show the dentist at the exam. I don’t guess at a diagnosis. The dentist decides on follow-up or referral, and I make sure the recheck gets booked."
+   ],
+   [
+    "Walk me through giving a local anesthetic injection safely.",
+    "Your anesthesia safety steps within what your license allows.",
+    "Only with the permit and supervision the state requires, a reviewed health history, a total dose within limits, aspiration before injecting, slow delivery and close watching.",
+    "I give it only where my license and state permit allow, with the supervision the state requires. I review the health history and medicines, choose the agent under the dentist’s protocol and keep the total dose within the limit for the patient’s weight. I aspirate before depositing, inject slowly, watch for any reaction and chart the agent, amount and site."
+   ],
+   [
+    "A patient with deep pockets and bleeding says they only want a regular cleaning. How do you handle it?",
+    "How you explain periodontal treatment and respect the patient’s choice.",
+    "Showing the chart and X-rays in plain words, explaining what untreated disease does, letting the dentist confirm, and documenting an informed refusal.",
+    "I show them their pocket readings, the bleeding points and, on the X-ray, where bone has been lost. I explain that a regular cleaning is meant for healthy gums and won’t treat the infection below the gumline. The dentist confirms the diagnosis and options. If they still decline, I document what we explained and their refusal, and we recheck next visit."
+   ],
+   [
+    "A patient says their chest feels tight halfway through scaling. What do you do?",
+    "Whether you can recognize and handle a medical emergency in the chair.",
+    "Stopping at once, getting the dentist, starting the office emergency plan and calling 911 without delay if a heart problem is possible, with oxygen and the AED ready.",
+    "I stop, take the instruments out, sit the patient upright and call the dentist and our emergency team. I check pulse and blood pressure and ask about heart history and medicines. If a heart problem is possible or the tightness doesn’t ease, we call 911 right away. I stay with them, keep oxygen and the AED ready and am prepared to start CPR."
+   ]
+  ]
+ },
+ "security-officer": {
+  "heading": "Security officer questions",
+  "qs": [
+   [
+    "What goes into an incident report, and how do you keep it useful?",
+    "Whether you can document an event so others can act on it.",
+    "Who, what, when, where and how in time order, facts instead of opinions, exact quotes, and what you did and who you notified.",
+    "I write it as soon as the scene is safe, in time order: date, exact times, location, who was involved with descriptions, what I saw and heard, what I did and who I called. I quote what people said and leave out guesses. If I didn’t see something myself, I say who told me. A good report lets someone who wasn’t there understand it."
+   ],
+   [
+    "What are post orders, and what do you do when they don’t cover a situation?",
+    "Whether you follow site instructions and know when to ask.",
+    "Written instructions for that site from the client and employer, and for anything not covered, keeping people safe, calling the supervisor and documenting it.",
+    "Post orders are the written instructions for a site: patrol times, who may enter, alarm responses, who to call. I read them at the start of every new post. If something comes up they don’t cover, I keep people safe first, call my supervisor for direction and write down what happened and what I was told."
+   ],
+   [
+    "What do you check when you take over a post at shift change?",
+    "Your handover routine and attention to open issues.",
+    "Reading the pass-down log, counting keys and equipment, testing the radio and cameras, and asking about open issues before the last officer leaves.",
+    "I read the pass-down log and ask the outgoing officer about anything still open, like a broken door or a person told to stay away. I count keys and access cards, test my radio and check that every camera shows a picture. I sign the log with the time, and only then does the other officer leave."
+   ],
+   [
+    "Someone without a badge tries to follow an employee through a secured door. What do you do?",
+    "How you control access politely and firmly.",
+    "Stopping the tailgating politely, checking ID and the reason for the visit, calling the host, and following the visitor policy without getting physical.",
+    "I step up, greet them and ask them to wait while I help them check in. I ask for ID and who they are visiting, call the host and follow our visitor policy: sign in, a visitor badge and an escort if needed. If they refuse and push past, I don’t grab them. I keep watching, tell my supervisor and call police if the post orders say to."
+   ],
+   [
+    "At 2 a.m. you see someone on camera trying car door handles in the lot. What do you do?",
+    "Whether you observe, report and bring in police instead of confronting alone.",
+    "Keeping the person on camera, calling police with a live description, not going out alone, then saving the footage and writing the report.",
+    "I keep them on camera and call police right away with a description, the location and which way they are moving. I tell my supervisor and don’t go out alone to confront them. I give officers updates when they arrive, note the exact times, save the video as our policy says and write an incident report."
+   ],
+   [
+    "On your night round you find a door that should be locked standing open. What do you do?",
+    "Your judgement about a possible break-in and your own safety.",
+    "Not going in alone if there are signs of forced entry, calling police and the supervisor, and securing and documenting it if it was simply left open.",
+    "I stop, look for signs of forced entry like pry marks or broken glass, and listen before going closer. If anything looks wrong I stay back, call police and my supervisor and watch the door. If it was simply left unlocked, I check the area as my post orders say, lock it, and note the time and the door in my report."
+   ],
+   [
+    "A shoplifter runs out the door with merchandise. Do you chase them?",
+    "Whether you follow policy and law rather than act on impulse.",
+    "No chase: observing and reporting under post orders, company policy and state law, getting a description and direction, calling police as policy says and writing the report.",
+    "No. My job is to observe and report, and I follow my post orders, company policy and state law, which may forbid chasing. A chase can hurt me, the suspect or a shopper. I get a description, which way they went and any license plate, call police as the store’s policy says and write it up with times so the store can pull the video."
+   ],
+   [
+    "How is your authority different from a police officer’s?",
+    "Whether you understand the legal limits of a security officer’s role.",
+    "Knowing a guard is not police, that any power to detain comes from state law and company policy, and that the safe default is to observe, report and call police.",
+    "I am not a police officer. Any power I have to stop or hold someone comes from state law and my company’s policy, and my company may not allow it at all. My job is to deter, observe and report. When a crime happens I call police, protect people and the scene, and write it up. I don’t search or hold anyone unless law, policy and post orders clearly allow it."
+   ],
+   [
+    "When may you use physical force on the job?",
+    "Whether you know force is limited by law, policy and post orders.",
+    "Knowing force is limited by state law, company policy and post orders, that the job is to observe, report and call police, and that any force is reported at once.",
+    "Only as my state’s law, my company’s use of force policy and my post orders allow, and I learn those before I start a post. My job is to observe and report, so I keep my distance, use a calm voice and call police and my supervisor instead of going hands-on. If force is ever used, I tell my supervisor at once and report exactly what happened."
+   ],
+   [
+    "A visitor is shouting at the front desk because they can’t get in. How do you calm them down?",
+    "Your de-escalation skills under pressure.",
+    "A calm voice, space, listening, explaining what you can do, offering options and calling for help if threats or violence start.",
+    "I keep my voice low and stand at an angle with space between us. I let them talk, repeat back what they want and explain what I can do, like calling the person they came to see. I offer a choice, such as waiting in the lobby. If they threaten anyone or get physical, I step back, call police and my supervisor, and keep others away."
+   ],
+   [
+    "The fire alarm goes off during your shift. Walk me through what you do.",
+    "Whether you know a building emergency routine.",
+    "Following the site emergency plan: checking the panel, making sure the fire department is called, helping people out, keeping them out and meeting firefighters.",
+    "I follow our emergency plan. I check the alarm panel for the zone, make sure the fire department has been called and radio my supervisor. I send people to the nearest safe exits, tell them not to use elevators and stop anyone going back in. I meet the firefighters with keys and the location, and I never reset the alarm unless they tell me to."
+   ],
+   [
+    "You find a person lying unresponsive in a stairwell. What do you do?",
+    "How fast and correctly you respond to a medical emergency.",
+    "Checking the scene is safe, calling 911, checking breathing, starting CPR and using an AED, giving naloxone if the site has it, and guiding paramedics in.",
+    "I make sure the scene is safe, try to wake them and call 911, or radio someone to call. If they are not breathing normally, I start CPR and send someone for the AED. If an overdose is possible and our site carries naloxone, I give it as trained. I stay until paramedics arrive, have someone meet them at the door and write the report after."
+   ]
+  ]
  }
 }

@@ -92,6 +92,15 @@ OCC = {
     "29-1126": ("Respiratory Therapists", 139790, 63660, 82280, 118050),
     "31-9091": ("Dental Assistants", 387790, 37130, 48070, 62250),
     "31-9097": ("Phlebotomists", 143540, 35780, 45230, 58780),
+    # read 2 Dec 2026 for the second eight roles (LPN uses 29-2061 above)
+    "29-1127": ("Speech-Language Pathologists", 183390, 62900, 97870, 134160),
+    "29-1292": ("Dental Hygienists", 222740, 74880, 98100, 126050),
+    "29-2034": ("Radiologic Technologists and Technicians", 230490, 55980, 80110, 118660),
+    "29-2056": ("Veterinary Technologists and Technicians", 129140, 35710, 47380, 63180),
+    "31-9096": ("Veterinary Assistants and Laboratory Animal Caretakers", 126580, 30120, 38150, 49150),
+    "33-9032": ("Security Guards", 1283470, 30210, 38020, 58840),
+    "35-3011": ("Bartenders", 756390, 20110, 34340, 73770),
+    "35-3031": ("Waiters and Waitresses", 2270910, 18100, 35230, 64720),
     "43-3071": ("Tellers", 329480, 34360, 43030, 49680),
 }
 
@@ -189,6 +198,8 @@ ROLE = {
     "patient-care-technician": "31-1131", "preschool-teacher": "25-2011", "hair-stylist": "39-5012", "sports-coach": "27-2022",
     "certified-nursing-assistant": "31-1131", "truck-driver": "53-3032", "substitute-teacher": "25-3031", "phlebotomist": "31-9097",
     "dental-assistant": "31-9091", "social-worker": "21-1022", "respiratory-therapist": "29-1126",
+    "licensed-practical-nurse": "29-2061", "speech-language-pathologist": "29-1127", "radiologic-technologist": "29-2034",
+    "veterinary-technician": "29-2056", "dental-hygienist": "29-1292", "security-officer": "33-9032", "restaurant-server": "35-3031", "bartender": "35-3011",
 }
 
 # what a reader must know about the match
@@ -211,6 +222,10 @@ NOTE = {
     "patient-care-technician": "The government has no category for patient care technicians; this is the nearest one, nursing assistants, who do the same bedside care without the blood draws and EKGs many technician postings add.",
     "preschool-teacher": "Special education preschool teachers are counted apart.",
     "hair-stylist": "The survey counts employees only: stylists who rent a booth or own their salon are not in it.",
+    "restaurant-server": "The survey’s pay includes tips (Bureau of Labor Statistics, survey technical notes); overtime is not included.",
+    "bartender": "The survey’s pay includes tips (Bureau of Labor Statistics, survey technical notes); overtime is not included.",
+    "licensed-practical-nurse": "The category counts licensed practical nurses and licensed vocational nurses (LVNs) together.",
+    "veterinary-technician": f"These figures are for veterinary technologists and technicians; veterinary assistants are counted apart (median ${OCC['31-9096'][3]:,}).",
     "substitute-teacher": "The survey reports this pay by the hour (median $20.03) and turns it into a year of full-time work, 2,080 hours. Most substitutes "
                           "work only on the school days they are called, so what one earns in a year is usually less.",
     "social-worker": f"The government counts social workers in three groups; these figures are for healthcare social workers. Mental health and substance abuse "

@@ -2153,6 +2153,22 @@ PLACE |= {
         "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years in long-term care and rehabilitation units. Strongest in {three}."},
     "phlebotomist": {"org": "Example Regional Hospital", "org2": "Example Outpatient Lab", "edu": "Phlebotomy Technician Certificate", "school": "Example Technical College",
         "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years of hospital and outpatient blood collection. Strongest in {three}."},
+    "restaurant-server": {"org": "Example Grill and Bar", "org2": "Example Hotel Restaurant", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in full-service restaurants and hotel dining rooms. Strongest in {three}."},
+    "bartender": {"org": "Example Restaurant and Bar", "org2": "Example Hotel Lounge", "edu": "Bartending Course Certificate", "school": "Example Bartending School",
+        "entry_dates": "2026", "dates": "2019", "summary": "{title} with five years behind restaurant and hotel bars. Strongest in {three}."},
+    "licensed-practical-nurse": {"org": "Example Health and Rehabilitation Center", "org2": "Example Home Health", "edu": "Practical Nursing Certificate", "school": "Example Technical College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in long-term care, rehab and home health. Strongest in {three}."},
+    "speech-language-pathologist": {"org": "Example Unified School District", "org2": "Example Regional Medical Center", "edu": "Master of Science in Speech-Language Pathology", "school": "Example University",
+        "entry_dates": "2024 – 2026", "dates": "2018 – 2020", "summary": "{title} with five years in school and hospital speech-language pathology. Strongest in {three}."},
+    "radiologic-technologist": {"org": "Example Medical Center", "org2": "Example Imaging Center", "edu": "Associate of Applied Science in Radiography", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in emergency, outpatient and operating room imaging. Strongest in {three}."},
+    "veterinary-technician": {"org": "Example Animal Hospital", "org2": "Example Veterinary Emergency Center", "edu": "Associate of Applied Science in Veterinary Technology", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in general practice and emergency animal hospitals. Strongest in {three}."},
+    "dental-hygienist": {"org": "Example Dental Group", "org2": "Example Periodontics", "edu": "Associate of Applied Science in Dental Hygiene", "school": "Example Community College",
+        "entry_dates": "2023 – 2026", "dates": "2017 – 2020", "summary": "{title} with five years in general and periodontal practices. Strongest in {three}."},
+    "security-officer": {"org": "Example Security Services", "org2": "Example Medical Center", "edu": "State Security Guard Training", "school": "Example Security Training Academy",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years on office, hospital and event posts. Strongest in {three}."},
 }
 
 

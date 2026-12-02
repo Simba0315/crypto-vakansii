@@ -484,6 +484,21 @@ for _t, _on, _off in (
         ("Assistant Professor of Social Work", (), ("social-worker",)), ("Social Media Manager", (), ("social-worker",)),
         ("Registered Respiratory Therapist (RRT)", ("respiratory-therapist",), ()), ("Resp Therapist I - Respiratory Care", ("respiratory-therapist",), ()),
         ("Adjunct Faculty - Respiratory Therapy", (), ("respiratory-therapist",)),
+        # the second eight of 2 Dec 2026
+        ("Licensed Practical Nurse (LPN) - Home Health - PRN", ("licensed-practical-nurse",), ()), ("LVN - Nights", ("licensed-practical-nurse",), ()),
+        ("Home Health Nurse - LPN/ RN", ("licensed-practical-nurse",), ()), ("LPN Program Instructor", (), ("licensed-practical-nurse",)), ("Instructor, LPN/RN Bridge", (), ("licensed-practical-nurse",)),
+        ("Speech Language Pathologist (SLP)", ("speech-language-pathologist",), ()), ("Speech & Language Pathologist", ("speech-language-pathologist",), ()),
+        ("Speech Therapist I, Pediatrics", ("speech-language-pathologist",), ()), ("Speech Language Pathologist Assistant (SLPA)", (), ("speech-language-pathologist",)),
+        ("Radiologic Technologist II Mammo", ("radiologic-technologist",), ()), ("X Ray Technician Limited Scope", ("radiologic-technologist",), ()),
+        ("Multimodality Radiology Technologist (X-Ray/CT/MRI/US)", ("radiologic-technologist",), ()), ("Diagnostic Medical Sonographer", (), ("radiologic-technologist",)),
+        ("Radiologic Technologist – Part-Time Instructor", (), ("radiologic-technologist",)), ("Customer Success Manager - Xray", (), ("radiologic-technologist",)),
+        ("Licensed Veterinary Technician", ("veterinary-technician",), ()), ("Emergency Veterinary Assistant (Relief)", ("veterinary-technician",), ()), ("Adjunct Instructor - Veterinary Technician", (), ("veterinary-technician",)),
+        ("Registered Dental Hygienist (RDH)", ("dental-hygienist",), ()), ("Industrial Hygienist", (), ("dental-hygienist",)), ("Dental Assistant", (), ("dental-hygienist",)),
+        ("Unarmed Security Officer", ("security-officer",), ()), ("Security Guard - PT Days", ("security-officer",), ()), ("Information System Security Officer (ISSO)", (), ("security-officer",)),
+        ("Chief Information Security Officer", (), ("security-officer",)), ("Social Security Specialist", (), ("security-officer",)), ("Personnel Security Specialist", (), ("security-officer",)),
+        ("Banquet Server", ("restaurant-server",), ()), ("North Miami #20 Server", ("restaurant-server",), ()), ("Server Assistant", ("restaurant-server",), ()),
+        ("Windows Server Admin", (), ("restaurant-server",)), ("SQL Server DBA", (), ("restaurant-server",)), ("Server Hardware Systems Engineer", (), ("restaurant-server",)),
+        ("Lead Field Server Technician", (), ("restaurant-server",)), ("Bartender/Server", ("bartender", "restaurant-server"), ()), ("Barback", ("bartender",), ()), ("Budtender Part Time", (), ("bartender",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)

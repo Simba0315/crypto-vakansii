@@ -825,3 +825,10 @@ respiratory-therapist, added the same way as the eight of 27 Nov (section above)
   respiratory care licence law of 2026 still being put in place, the social work compact not yet issuing multistate licences, and FMCSA's
   English and non-domiciled CDL rules. Re-read those five in 2027. Behavior technicians have no BLS occupation, so bls_wages.ROLE leaves
   them out.
+
+Second eight of 2 Dec 2026 (same way): licensed-practical-nurse, speech-language-pathologist, radiologic-technologist,
+veterinary-technician (technicians and assistants together; BLS counts assistants apart, see bls_wages.NOTE), dental-hygienist,
+security-officer, restaurant-server, bartender. Watch the "server" rule: it keeps out computer servers by a list of tech words
+before it; a new tech phrase with "server" in it needs adding there. Re-read in 2027: the Praxis for SLPs moves to PSI as the National
+Speech-Language Pathology Examination on 11 Jan 2027; the ASLP compact and the Nurse Licensure Compact keep adding states; the federal
+deduction for qualified tips runs 2025 through 2028.

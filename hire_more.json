@@ -1325,6 +1325,40 @@
    }
   ]
  },
+ "bartender": {
+  "look": [
+   {
+    "label": "Permits to verify",
+    "text": "Check any alcohol server permit your state or city requires and when it expires. Washington, for example, requires a MAST permit within 60 days of hire, and bartenders who mix drinks need a Class 12 permit, issued only to people 21 or older."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate make three classic cocktails from your menu, pour a draft beer with the right head and work a mock rush with servers’ tickets and guests at the bar at once. Watch speed, measured pours and clean habits."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong bartenders check every ID that needs checking, keep track of what each guest has had, cut someone off calmly, keep the bar clean while busy and remember regulars. They know classic recipes and explain spirits in plain words."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for heavy free pouring, bragging about giving away drinks, casual talk about serving guests who are already drunk, or skipping ID checks for people they know. Cash or inventory trouble at past jobs is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A guest’s ID looks altered. What do you do? A guest you cut off asks a friend to order for him. How do you handle it? How do you build a Manhattan? Strong answers are specific and follow the law."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a bartender?",
+    "a": "Look for speed with accuracy, solid knowledge of classic drinks, beer and wine, careful ID checks and the confidence to stop serving an intoxicated guest. Verify any alcohol server permit your state or city requires, and ask references about cash handling, reliability and how the person handled busy nights."
+   },
+   {
+    "q": "How do I test a bartender before hiring?",
+    "a": "Run a short paid working interview: ask for a few classic cocktails and a house drink to recipe, a draft beer poured correctly and a mock rush with servers’ tickets and bar guests at once. Add an ID check and a cut-off role play, and watch pours, cleanliness and how the candidate talks to guests."
+   }
+  ]
+ },
  "battery-engineer": {
   "look": [
    {
@@ -4382,6 +4416,40 @@
    {
     "q": "Can I hire a dental assistant with no experience?",
     "a": "Yes, in states that let entry-level assistants train on the job. Duties such as taking X-rays or coronal polishing may need a course, an exam or a state credential first, so check your state dental board’s rules and plan the training before the new hire takes on those tasks."
+   }
+  ]
+ },
+ "dental-hygienist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the hygienist’s license on your state board’s online lookup, any local anesthesia or nitrous oxide permit your state requires for those duties, and a current CPR or BLS card. Confirm which duties your state allows hygienists and how closely a dentist must supervise them."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Use a paid working interview: health history review, blood pressure, full periodontal charting, scaling with hand and ultrasonic instruments and a short talk on home care. Check any X-rays they take for placement and retakes. Treating a real patient requires a license in your state."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong hygienists chart pockets and bleeding points accurately, explain findings in plain words, stay on schedule without rushing and tell the dentist about anything unusual. They follow infection control steps without reminders."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for a skipped health history or blood pressure, careless instrument handling, rough technique that leaves patients sore, vague answers about premedication or medical emergencies, and telling patients they have decay before the dentist has examined them."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you work out clinical attachment loss? Which patients need antibiotics before a cleaning? A patient on a blood thinner asks if they should stop it before scaling. What do you say? Strong answers are specific and stay within state rules."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a dental hygienist?",
+    "a": "An active license in your state, any anesthesia or nitrous oxide permit your state requires, current CPR or BLS, and solid skills in periodontal charting, scaling and X-rays. Look for clear patient education, careful infection control and a steady pace, and ask references about accuracy and how patients respond."
+   },
+   {
+    "q": "How do I test a dental hygienist before hiring?",
+    "a": "Run a paid working interview. Watch the health history review, blood pressure, periodontal charting, hand and ultrasonic scaling, X-rays and home care advice, then check the chart for accuracy. If the candidate treats a real patient, they must already hold a license in your state."
    }
   ]
  },
@@ -9383,6 +9451,40 @@
    }
   ]
  },
+ "licensed-practical-nurse": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check that the LPN or LVN license is active and free of discipline on Nursys QuickConfirm or the state board’s site, and whether it is a multistate compact license. Ask for proof of any IV training your state requires and a current CPR or BLS card."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Watch a mock medication pass with two identifiers, allergy checks and hold limits. Ask for a dressing change on a training model, a fingerstick and insulin dose check, and a phone report to a provider about a change in condition."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates know exactly what their state lets LPNs do, report changes early and clearly, chart as they go and treat residents and aides with respect. They ask for help when a patient’s condition goes beyond their scope."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for vague answers about scope, signing for medicines before giving them, careless habits with controlled drug counts, hiding pills in food, or board action on the license that the candidate does not explain."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A resident’s blood sugar is 58 before breakfast. What do you do? The narcotic count is off by one tablet at shift change. What now? Which tasks does our state keep for RNs? Strong answers name each step and whom they call."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an LPN?",
+    "a": "Look for an active license with no unexplained discipline, solid medication pass habits, wound and diabetes care skills, and clear reporting of changes to the RN or provider. Check that the candidate knows what your state allows LPNs to do, including IV rules, and ask references about accuracy, attendance and how they treat patients."
+   },
+   {
+    "q": "Can an LPN licensed in another state work for us?",
+    "a": "Only if the license covers your state. An LPN with a multistate license from a Nurse Licensure Compact state can work in other compact states. Otherwise the nurse needs a license from your state’s board of nursing, usually by endorsement. Check the license on Nursys before the first shift."
+   }
+  ]
+ },
  "life-sciences": {
   "look": [
    {
@@ -13259,6 +13361,40 @@
    }
   ]
  },
+ "radiologic-technologist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check ARRT certification and registration in ARRT’s online directory, which ARRT calls the official source; it no longer issues paper cards. Confirm the state license or certificate where your state requires one, any CT or mammography credential the job needs, and a current BLS card."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate position a volunteer or a phantom for a chest, a hand and a knee, choose the technique and critique sample images for positioning, anatomy shown and exposure. For hospital jobs, ask them to talk through a portable chest X-ray and a C-arm case."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates check the order and two identifiers every time, screen for pregnancy as policy requires, explain each step to the patient and repeat an image only for a clear reason. They move trauma patients carefully and keep their own and others’ exposure low without reminders."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for casual talk about repeat images, holding patients in the beam, skipping patient identification or pregnancy screening, or not wearing a dosimeter. Rough handling of patients in pain and a lapsed ARRT registration or state license are serious concerns."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient in a cervical collar arrives for spine X-rays. What do you do first? How do you protect people nearby during a portable exam? The exposure indicator is outside the target range. What now? Strong answers name each step and follow protocol."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a radiologic technologist?",
+    "a": "Look for ARRT registration in radiography, a state license where your state requires one and a current BLS card. Test positioning and image critique, ask about trauma, portable and operating room work, and check references for repeat rates, patient care and radiation safety habits."
+   },
+   {
+    "q": "How do I verify a radiologic technologist’s credentials?",
+    "a": "Look the person up in ARRT’s online directory, which ARRT calls the official source for certification and registration status, and do not accept a paper card, since ARRT no longer issues them. Then check your state’s license lookup where the state licenses technologists, and confirm any CT, MRI or mammography credential the job needs."
+   }
+  ]
+ },
  "react-developer": {
   "look": [
    {
@@ -13834,6 +13970,40 @@
    {
     "q": "Should I hire a CRT or require the RRT?",
     "a": "It depends on your state and your units. Some states require the RRT for a license, California among them, and some employers require it before hire, for critical care or within a set time after hire. Hiring CRTs with a deadline to earn the RRT widens your pool where the state allows it."
+   }
+  ]
+ },
+ "restaurant-server": {
+  "look": [
+   {
+    "label": "Permits to verify",
+    "text": "Check any food handler card and alcohol server permit your state, county or city requires, and when each expires. In California, for example, alcohol servers and their managers must hold Responsible Beverage Service certification within 60 days of hire."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask the candidate to describe two dishes and suggest a drink with each, then take a mock order for a table of four with one allergy and one substitution and enter it correctly. Watch how they carry plates and a loaded tray."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong servers know the menu well, keep several tables on the right pace, talk easily with guests and stay calm when the kitchen falls behind. They help bussers and other servers without being asked and finish their side work."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for guessing about allergens instead of asking the kitchen, casual talk about serving guests who are already drunk, careless cash handling or anger about sharing tips. Many short stays with no reason given are worth asking about."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A guest says she has a sesame allergy. What do you do? A table of eight asks for separate checks after the meal. How do you handle it? A guest who looks young orders a beer. What do you say? Strong answers are calm and specific."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a restaurant server?",
+    "a": "Look for menu knowledge, a friendly and clear way of speaking, speed with accurate orders and steady attendance. Check any food handler and alcohol server permits your state or city requires, ask how the candidate handles allergies and intoxicated guests, and ask references about reliability and teamwork."
+   },
+   {
+    "q": "How do I test a restaurant server before hiring?",
+    "a": "Run a short paid working interview or a mock service: have the candidate greet a table, explain two dishes, take an order with an allergy and a change, enter it, carry a loaded tray and present the check. Watch accuracy, pace and how they talk with guests."
    }
   ]
  },
@@ -14653,6 +14823,40 @@
    }
   ]
  },
+ "security-officer": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the officer’s state license or registration on the state’s online lookup and, for armed posts, the firearm permit or armed license. Rules vary by state; in California, for example, guards must carry their registration card while on duty."
+   },
+   {
+    "label": "Background and screening",
+    "text": "States that license guards require a background check, and California and New York, for example, require fingerprints. Add your own screening only as federal, state and local law allows, and apply it the same way to every candidate at the same stage."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have candidates write a short incident report from a video or a staged event, walk a patrol route and point out hazards, and role-play a visitor without a badge or an upset person at the desk."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for eagerness to chase, grab or hold people, vague or sloppy reports, phone use on post, gaps in required training, or not knowing the limits of a guard’s authority. Officers who escalate arguments put people and your company at risk."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A door that should be locked is open on your night round. What do you do? What goes in an incident report? When do you call police instead of acting yourself? Strong answers stress observing, reporting and calling for help."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a security officer?",
+    "a": "A current state guard license or registration where your state requires one, an armed permit for armed posts, alertness and calm communication. Look for people who follow post orders, know the limits of their authority, call police early and write clear, factual reports."
+   },
+   {
+    "q": "How do I test a security officer before hiring?",
+    "a": "Give a short report-writing task based on a video or staged incident, a patrol walk where they spot hazards and unsecured doors, and role-plays such as a visitor without a badge or an angry tenant. Score accuracy, calm tone, knowledge of post orders and when they would call police."
+   }
+  ]
+ },
  "semiconductor-fab": {
   "look": [
    {
@@ -15228,6 +15432,40 @@
    {
     "q": "How do I test a sourcer before hiring?",
     "a": "Give a short, paid exercise: share a real job description and ask for search strings, a map of target companies, a short list of anonymized profiles and two outreach messages. Review how well the profiles fit, the quality of the messages and whether their criteria are job-related and fair."
+   }
+  ]
+ },
+ "speech-language-pathologist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the state SLP license with the licensing board and the CCC-SLP on ASHA’s free online verification. For school roles, check the education credential your state requires. A clinical fellow needs any intern or provisional license your state requires and a mentor who holds the CCC-SLP."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short case: a language sample from a child or a bedside swallow scenario for an adult. Ask the candidate to choose tests, write two measurable goals and explain the results in plain words to a parent or a nurse."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates write measurable goals, know when a bedside exam is not enough and an instrumental swallow study is needed, keep notes and reports on time, and explain plans clearly to families, teachers and nurses."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for diet changes based only on a bedside screen, vague goals, late reports, treating a bilingual child’s second-language patterns as a disorder, or letting an assistant do evaluations. Billing for therapy that no longer helps is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: When do you refer for a video swallow study or FEES? How do you tell a language difference from a disorder? Write a measurable goal for this student. How do you supervise an SLPA? Strong answers are specific and stay within ASHA’s ethics and your state’s rules."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a speech-language pathologist?",
+    "a": "Look for a state license or clear eligibility, the CCC-SLP or a clinical fellowship in progress with a certified mentor, and experience with your caseload, such as school IEPs or adult swallowing. Test goal writing and case reasoning, and ask references about timely documentation and teamwork with teachers or nurses."
+   },
+   {
+    "q": "Can an SLP licensed in another state work for us?",
+    "a": "Not on another state’s license alone, unless the interstate compact covers it. Most states have passed laws to join the Audiology and Speech-Language Pathology Interstate Compact, and registration for privileges to practice has opened in its first member states. Otherwise the SLP needs your state’s license. Practice counts where the client is, including by telehealth."
    }
   ]
  },
@@ -16962,6 +17200,40 @@
    {
     "q": "How do I test a value engineer and business value consultant before hiring?",
     "a": "Give them a short case with sample discovery notes and cost data. Ask them to build a simple ROI model, list their assumptions, and present a one-page summary. Then play a skeptical CFO and challenge the numbers. Judge how they defend, adjust and explain the model, not just the final figure."
+   }
+  ]
+ },
+ "veterinary-technician": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the technician credential (CVT, LVT or RVT, depending on the state) on the state board’s license lookup, and whether your state lets technicians and assistants do the tasks the job needs. In California, for example, an assistant who gives controlled drugs needs a separate board permit."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Watch the candidate restrain a calm dog and a cat, draw blood, run a fecal flotation or a blood smear, check an anesthesia machine for leaks and position for a lateral chest X-ray. Ask assistants to show safe restraint, kennel cleaning and instrument care."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates read an animal’s body language and ask for help or a muzzle before anyone is bitten, call out changes under anesthesia right away, double-check the drug, dose and patient, and explain home care clearly. They know what their state lets their role do."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for rough handling, hiding a medication mistake, careless controlled drug logs, guessing at doses or offering diagnoses to owners. An assistant who says they induced anesthesia or extracted teeth in a state that reserves those tasks for technicians or veterinarians is a concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: What do you watch on an anesthetized patient, and when do you tell the veterinarian? How do you restrain a frightened cat for a blood draw? A puppy with no vaccines has bloody diarrhea. What do you do? Strong answers name each step and stay within scope."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a veterinary technician?",
+    "a": "Look for a state credential where your state has one, usually after an AVMA-accredited program and the VTNE, and solid hands-on skills: restraint, blood draws, lab work, X-rays and anesthesia monitoring. Check how they talk with owners, their controlled drug habits and references from veterinarians."
+   },
+   {
+    "q": "Can a veterinary assistant do the same work as a veterinary technician?",
+    "a": "Not always. In states that credential technicians, some tasks are reserved for credentialed technicians and veterinarians. California, for example, lets only registered veterinary technicians and veterinarians induce anesthesia, extract teeth or suture skin, and an RVT does those only under direct supervision. Check your state’s practice act before you assign tasks."
    }
   ]
  },

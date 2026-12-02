@@ -1597,6 +1597,40 @@
    }
   ]
  },
+ "bartender": {
+  "factors": [
+   {
+    "label": "Tips and volume",
+    "text": "Tips are a large part of most bartenders’ pay, so busy bars, higher drink prices and fast, friendly service raise income. A bartender who serves more guests well during a rush usually earns more on that shift than one who falls behind."
+   },
+   {
+    "label": "Type of venue",
+    "text": "Hotel bars, upscale restaurants, cocktail bars, stadiums and private events can pay differently from neighborhood bars. Craft cocktail bars reward recipe skill and spirits knowledge, while high-volume venues reward speed."
+   },
+   {
+    "label": "State tipped wage rules",
+    "text": "Under federal law an employer may pay tipped workers a low cash wage and count tips toward the rest of the minimum wage. Many states require a higher cash wage, and some, such as California, require the full state minimum wage before tips."
+   },
+   {
+    "label": "Shifts and seasons",
+    "text": "Friday and Saturday nights, holidays, game days and tourist seasons bring the biggest crowds. Seniority and reliability often decide who works those shifts, so steady attendance and good sales can lead to better schedules."
+   },
+   {
+    "label": "Lead and manager roles",
+    "text": "Lead bartender, bar manager and beverage manager roles can pay more for ordering, inventory, menu writing and training staff. Deep knowledge of spirits, wine and beer and a clean record on ID checks help you get there."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do bartenders get paid minimum wage?",
+    "a": "Generally yes, but under federal law part of it may come from tips. An employer may pay a lower cash wage and take a tip credit for the rest, if it told the bartender first. When wages plus tips fall short in a workweek, the employer must make up the difference. Some states allow no tip credit at all."
+   },
+   {
+    "q": "Do servers tip out bartenders?",
+    "a": "Often, yes. In many restaurants servers give the service bartender a share of their tips for the drinks made for their tables, or the bartender is part of a tip pool. Federal law lets bartenders share in a pool with other tipped staff, but employers, managers and supervisors may not keep any part of the tips."
+   }
+  ]
+ },
  "bash": {
   "factors": [
    {
@@ -5126,6 +5160,40 @@
    {
     "q": "Are dental assistants paid hourly or salary?",
     "a": "Most are paid by the hour. Under federal wage law, hourly dental assistants are usually nonexempt, so a covered employer must pay them at least time and a half for hours over 40 in a workweek. Some offices add production or attendance bonuses, paid time off, uniforms or paid continuing education."
+   }
+  ]
+ },
+ "dental-hygienist": {
+  "factors": [
+   {
+    "label": "Location",
+    "text": "Pay follows local demand and the cost of living, so hygienists in large metro areas and high-wage states usually earn more than those in rural areas. Some offices that struggle to hire add sign-on bonuses, so compare local postings rather than national averages."
+   },
+   {
+    "label": "Permits and expanded duties",
+    "text": "Training or a permit to give local anesthesia, and nitrous oxide where the state allows it, lets a hygienist do more of each visit, and some offices that need those skills may pay more for them. Check what your state permits and what training it requires."
+   },
+   {
+    "label": "Work setting",
+    "text": "Private practices, large dental groups, community clinics and mobile programs for schools and nursing homes all set pay in their own way, and some groups add bonuses tied to production. Compare paid time off, health coverage and continuing education support as well as the hourly rate."
+   },
+   {
+    "label": "Days and schedule",
+    "text": "Many hygienists work part time or for more than one office, so weekly earnings depend on how many days you fill. Evening and Saturday hours, temporary shifts and covering for other offices can add income."
+   },
+   {
+    "label": "Experience and education",
+    "text": "Hygienists who run a full periodontal schedule, keep patients coming back and train new staff are worth more to an office. A bachelor’s or master’s degree opens teaching, public health and research jobs."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Are dental hygienists paid hourly or salary?",
+    "a": "Many dental hygienist jobs pay by the hour, and some offices add bonuses tied to production. Hourly hygienists who are not exempt under federal law must get at least time and a half for hours over 40 in a workweek. Ask how paid time off and canceled appointments are handled."
+   },
+   {
+    "q": "How can a dental hygienist earn more?",
+    "a": "Earn a local anesthesia or nitrous oxide permit where your state offers one, take on periodontal maintenance and more days a week, and look at large groups, temporary work or areas short of hygienists. A bachelor’s or master’s degree opens teaching, public health and management jobs over time."
    }
   ]
  },
@@ -11215,6 +11283,40 @@
    }
   ]
  },
+ "licensed-practical-nurse": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Pay varies by setting. Federal wage data show higher median pay for LPNs in government jobs and nursing homes than in doctors’ offices. Agency and per diem shifts often pay more per hour in exchange for fewer benefits and less certain hours."
+   },
+   {
+    "label": "Shifts and overtime",
+    "text": "Night, weekend and holiday shifts usually carry a differential, and LPNs are generally owed overtime under federal law. Working nights, taking weekend programs or picking up extra shifts is a common way LPNs raise their pay."
+   },
+   {
+    "label": "Added skills",
+    "text": "IV therapy training where the state allows it, wound care or gerontology certification, and experience with tracheostomies, ventilators and feeding tubes can open more jobs, such as pediatric home care and subacute units, and some employers pay more for them."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local demand and cost of living, so LPNs in large metro areas and high-wage states usually earn more than those in rural areas. Compare offers with local postings, and check whether a compact license lets you work across a nearby state line."
+   },
+   {
+    "label": "Charge roles and RN bridge",
+    "text": "Charge nurse and unit lead roles usually pay more than floor work. A larger step up is an LPN-to-RN bridge program, which leads to the NCLEX-RN and the wider range of jobs open to registered nurses."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an LPN earn more?",
+    "a": "Take night or weekend shifts with a differential, add IV therapy training where your state allows it, earn a wound care or gerontology certification, and move toward settings that pay more, such as government and long-term care jobs. Charge nurse roles help, and an LPN-to-RN bridge program can bring a larger raise over time."
+   },
+   {
+    "q": "Do LPNs get paid overtime?",
+    "a": "Yes. The U.S. Department of Labor says licensed practical nurses generally do not qualify for the professional exemption, so they are generally owed time and a half for overtime hours. Hospitals and residential care facilities such as nursing homes may instead count overtime by the day and over a fixed work period, but only if staff agree to it before the work is done."
+   }
+  ]
+ },
  "life-sciences": {
   "factors": [
    {
@@ -15907,6 +16009,40 @@
    }
   ]
  },
+ "radiologic-technologist": {
+  "factors": [
+   {
+    "label": "Added credentials",
+    "text": "An added ARRT credential in CT, MRI, mammography or interventional work opens more jobs, and federal pay data show MRI technologists earning more than radiologic technologists. Cross-trained staff who can cover two areas are often in demand. Each added credential takes structured education, documented clinical experience and another exam."
+   },
+   {
+    "label": "Work setting",
+    "text": "Federal pay data show outpatient care centers paying radiologic technologists more than hospitals, and hospitals paying more than physicians’ offices. Imaging centers, urgent care chains, mobile X-ray companies and travel agencies each set pay their own way, so compare the whole offer, not only the hourly rate."
+   },
+   {
+    "label": "Shifts and call",
+    "text": "Evening, night and weekend shifts often carry a differential, and many hospitals pay for on-call hours and call-backs. Per diem jobs often pay a higher hourly rate with fewer benefits and no set hours. Some hospitals offer sign-on bonuses for hard-to-fill jobs."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local demand and the cost of living, so large metro areas and high-wage states usually pay more than rural areas. Travel and staffing agency contracts often pay more for short assignments where hospitals are short of technologists. Compare offers with local postings."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Lead technologist, supervisor, clinical instructor and imaging manager roles usually pay more. Training students, running quality checks and learning several modalities prepare you for them, and a bachelor’s degree can help for management jobs."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a radiologic technologist earn more?",
+    "a": "Add an ARRT credential in CT, MRI or mammography, take evening, night or call shifts with a differential, and look at outpatient centers, travel contracts or per diem work. Over time, lead technologist, clinical instructor and manager roles can raise pay further."
+   },
+   {
+    "q": "Do radiologic technologists get paid overtime?",
+    "a": "Usually, yes. Technologists paid by the hour who are not exempt must get time and a half for hours over forty in a workweek under federal law. Hospitals may instead use a fixed fourteen-day period by prior agreement, paying overtime after eight hours in a day and eighty in the period."
+   }
+  ]
+ },
  "rag": {
   "factors": [
    {
@@ -16686,6 +16822,40 @@
    {
     "q": "Do respiratory therapists get paid overtime?",
     "a": "Usually, yes. Most are paid by the hour, and federal law requires covered, nonexempt workers to get at least time and a half for hours over 40 in a workweek. Under federal law, hospitals may instead use a fixed two-week work period agreed in advance with staff, paying overtime for hours over 8 in a day and over 80 in the two weeks."
+   }
+  ]
+ },
+ "restaurant-server": {
+  "factors": [
+   {
+    "label": "Tips and check size",
+    "text": "Tips are a large part of most servers’ pay, and tips follow the size of the check. Fine dining rooms and steakhouses usually bring larger checks than casual cafés. Knowing the menu well and suggesting drinks, starters and desserts raises the check and the tip."
+   },
+   {
+    "label": "State tipped wage rules",
+    "text": "States set very different cash wages for tipped workers. Federal law lets an employer pay a low cash wage and count tips toward the rest of the minimum wage, but some states, such as California, require the full state minimum wage before tips."
+   },
+   {
+    "label": "Shifts and sections",
+    "text": "Dinner, weekend and holiday shifts usually bring more guests and bigger tips than weekday lunches. Reliable servers often get the best shifts and larger sections, so steady attendance and good sales can raise pay over time."
+   },
+   {
+    "label": "Type of venue",
+    "text": "Hotels, resorts, casinos, private clubs and banquet work can pay differently from restaurants. Banquets often add a mandatory service charge, which under federal rules is not a tip, so ask how much of it reaches servers before you take the job."
+   },
+   {
+    "label": "Tip pools and tip-outs",
+    "text": "Many restaurants pool tips or ask servers to tip out bussers, runners and bartenders. Federal law bars employers, managers and supervisors from keeping any part of employees’ tips, so ask how the pool is split and what share you keep."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do restaurant servers get paid minimum wage?",
+    "a": "Generally yes, but under federal law part of it may come from tips. Employers may pay a lower cash wage and count tips toward the rest of the minimum wage, if they told the server about it first. When wages plus tips fall short in a workweek, the employer must make up the difference. Many states require a higher cash wage, and some allow no tip credit at all."
+   },
+   {
+    "q": "How can a restaurant server earn more?",
+    "a": "Learn the menu, wine and cocktails well enough to make confident suggestions, keep tables moving at a steady pace and build regulars who ask for your section. Moving to busier or higher-priced restaurants, picking up dinner and weekend shifts, or working banquets and private events can raise pay, and lead server or trainer roles add responsibility."
    }
   ]
  },
@@ -17709,6 +17879,40 @@
    }
   ]
  },
+ "security-officer": {
+  "factors": [
+   {
+    "label": "Armed or unarmed",
+    "text": "Some employers pay more for armed posts than unarmed ones, so compare postings near you. Armed work needs a state firearm permit or armed license, extra training and regular requalification, and some states set a higher minimum age for it."
+   },
+   {
+    "label": "Type of post",
+    "text": "Pay differs by industry. In BLS wage data, guards in healthcare and schools earn the most among the largest employers of guards, contract guard companies pay less and retail pays the least. Compare benefits and guaranteed hours as well as the hourly rate."
+   },
+   {
+    "label": "Shifts and overtime",
+    "text": "Some employers pay a differential for night, weekend or holiday shifts, and posts that must be covered around the clock can bring overtime. Federal law does not require extra pay for nights or weekends by themselves, so check each offer."
+   },
+   {
+    "label": "Federal contract posts",
+    "text": "Guard jobs on most federal service contracts are covered by the Service Contract Act, which requires at least the wage rates and fringe benefits found prevailing in the area for the job. Ask whether a post is on a federal contract."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Shift lead, site supervisor and account manager roles usually pay more. Clean reports, steady attendance and extra training such as CPR, first aid and de-escalation help you move up."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do security officers get paid overtime?",
+    "a": "Usually, yes. Security officers paid by the hour who are not exempt under federal law must get at least time and a half for hours over 40 in a workweek. Night or weekend work alone does not require extra pay under federal law, though some employers add a shift differential."
+   },
+   {
+    "q": "How can a security officer earn more?",
+    "a": "Earn an armed license where it is offered and you qualify, pick up night and weekend shifts that pay a differential, and look at hospitals, schools or federal contract posts. Moving into shift lead, site supervisor or account manager roles usually raises pay over time."
+   }
+  ]
+ },
  "semiconductor-fab": {
   "factors": [
    {
@@ -18420,6 +18624,40 @@
    {
     "q": "Are Spark developers paid hourly or salary?",
     "a": "Full-time Spark developers are usually salaried and often exempt from overtime under the federal computer employee rule, if pay meets the required level. Some states set higher thresholds or stricter rules. Contractors and consultants are commonly paid by the hour, and overtime then depends on their status and state law."
+   }
+  ]
+ },
+ "speech-language-pathologist": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Federal wage data show nursing homes and hospitals paying speech-language pathologists the highest median pay and schools the lowest. School jobs balance that with a shorter work year and long breaks, and districts often pay on a set salary schedule."
+   },
+   {
+    "label": "Pay model",
+    "text": "Home health, contract and PRN jobs are often paid per visit or per hour, which can pay more for those who keep a full schedule but usually comes with fewer benefits. Salaried jobs trade a lower hourly figure for steady pay and paid time off."
+   },
+   {
+    "label": "Credentials",
+    "text": "The CCC-SLP opens jobs that require it, and some employers pay extra for it. Board certification as a specialist in child language, fluency or swallowing can lead to specialist and lead clinician roles."
+   },
+   {
+    "label": "Specialty skills",
+    "text": "Swallowing and instrumental studies, AAC, early intervention and bilingual services are in steady demand. Bilingual SLPs who can assess and treat in a second language may earn a differential and usually have more job choices."
+   },
+   {
+    "label": "Location and incentives",
+    "text": "Pay follows local demand and cost of living. Rural areas and hard-to-staff districts or facilities sometimes add sign-on bonuses or loan repayment. Compare offers with local postings rather than national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a speech-language pathologist earn more?",
+    "a": "Earn the CCC-SLP, build skills in swallowing, instrumental studies, AAC or bilingual services, and look at settings with higher pay, such as nursing homes and hospitals. Per visit home health and PRN work can raise income for those who keep a full schedule, and lead, supervisor or specialist roles pay more over time."
+   },
+   {
+    "q": "Do school SLPs earn less than medical SLPs?",
+    "a": "Often, yes, on a yearly basis. Federal wage data show schools with the lowest median pay of the main settings and nursing homes with the highest. School jobs usually follow the school calendar with summer and winter breaks, and some school SLPs add PRN work in medical settings during the summer."
    }
   ]
  },
@@ -20494,6 +20732,40 @@
    {
     "q": "Do Verilog engineers get paid overtime?",
     "a": "Most full-time Verilog engineers are salaried and classified as exempt professionals under federal law, so they do not get overtime pay even during long tape-out pushes. Some contract or hourly workers do get overtime. Several states set stricter rules or higher salary tests for exemption, so check your state’s law and your offer letter."
+   }
+  ]
+ },
+ "veterinary-technician": {
+  "factors": [
+   {
+    "label": "State credential",
+    "text": "Federal pay data show veterinary technicians earning more than veterinary assistants. Passing the VTNE and getting the state credential (CVT, LVT or RVT, depending on the state) is the usual way to move from assistant to technician work, and many postings ask for a credential by name."
+   },
+   {
+    "label": "Work setting",
+    "text": "Federal pay data show technicians in educational services, such as colleges and universities, earning more than those in veterinary services, and veterinary services paying more than social advocacy organizations. Emergency and specialty hospitals may add pay for nights, weekends and holidays."
+   },
+   {
+    "label": "Specialty",
+    "text": "A Veterinary Technician Specialist (VTS) credential in an area such as anesthesia, emergency and critical care, dentistry or surgery can lead to specialty hospital, teaching or industry jobs, which may pay more. Each NAVTA-recognized academy sets its own path to the credential."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local demand and the cost of living, so large metro areas and high-wage states usually pay more than rural areas. Compare offers with local postings."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Lead technician, surgery or anesthesia lead, hospital supervisor and practice manager roles usually pay more. Training new staff, running the dental or anesthesia service and keeping inventory and drug logs prepare you for them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a veterinary technician earn more?",
+    "a": "Get your state credential, then build skills in anesthesia, dentistry or emergency care. Federal data show higher pay in educational services, such as universities. Emergency and specialty hospitals may pay more, and a VTS credential or a lead, supervisor or manager role can raise pay over time."
+   },
+   {
+    "q": "Do veterinary technicians get paid overtime?",
+    "a": "Technicians and assistants paid by the hour who are not exempt must get time and a half for hours over forty in a workweek under federal law. Weekend and holiday work alone does not require overtime under federal law, though some employers pay extra for it. Some states have their own overtime rules."
    }
   ]
  },

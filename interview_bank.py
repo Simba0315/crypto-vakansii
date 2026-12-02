@@ -652,7 +652,7 @@ SUBJECTS = [
          "What you saw, whom you told, what changed.",
          "A standard contract had lost its limit on liability in an edit. I checked the last six months of signed contracts, told the general counsel the same day, and we corrected the template and wrote to the four customers affected."),
     ]),
-    ("Retail and hospitality questions", dict(fams={"retail-hospitality"}, roles={"retail"}, tags=set(), not_roles={"hair-stylist"}), [
+    ("Retail and hospitality questions", dict(fams={"retail-hospitality"}, roles={"retail"}, tags=set(), not_roles={"hair-stylist", "security-officer"}), [
         ("Tell me about a time you gave a customer more than they expected.", "Service.",
          "A small real example and what came of it.",
          "A guest’s order was wrong at closing time. I remade it myself and added a drink; she came back the next week with three colleagues."),

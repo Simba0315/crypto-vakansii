@@ -1441,6 +1441,40 @@
    ]
   ]
  },
+ "bartender": {
+  "steps": [
+   [
+    "Minimum age",
+    "Each state sets the minimum age to serve and to mix alcohol, and it can be higher for bartenders than for servers. In California bartenders must be 21, while workers aged 18 to 20 may serve alcohol only as part of food service in a dining area."
+   ],
+   [
+    "Education",
+    "No degree is needed, and some employers prefer or require a high school diploma. Bartending schools and community college courses teach recipes and pouring, but most bartenders learn on the job."
+   ],
+   [
+    "Start as a barback",
+    "Many bartenders start as barbacks or servers, learning the bar’s layout, recipes and pace before they take a bartending shift. Training under an experienced bartender usually lasts a few weeks."
+   ],
+   [
+    "Alcohol server training",
+    "Many states and cities require a responsible alcohol service course. California and Washington require certification within 60 days of hire; in Texas it is voluntary under state law, but many employers require it. Courses such as TIPS and ServSafe Alcohol exist, but check that a course is approved where you work."
+   ],
+   [
+    "Food handler card",
+    "Bartenders handle ice, fruit and garnishes, so some states and cities also require a food handler card. Washington, for example, requires food service workers who handle unwrapped food to get a food worker card within 14 days of starting work."
+   ]
+  ],
+  "qa": [
+   [
+    "How old do you have to be to be a bartender?",
+    "It depends on the state. Most states let workers serve alcohol at 18, but some set a higher age for mixing or pouring drinks behind a bar. In California bartenders must be 21, and in Washington the permit bartenders need to mix drinks is issued only at 21 or older. Check your state’s alcohol agency."
+   ],
+   [
+    "Do you need to go to bartending school to become a bartender?",
+    "No. Most bartenders learn on the job, often after starting as a barback or server. A bartending school or community college course can teach recipes and speed, but it is optional, and most training still happens on the job. A responsible alcohol service course is a separate thing, and some states and cities require it."
+   ]
+  ]
+ },
  "battery-engineer": {
   "steps": [
    [
@@ -4774,6 +4808,44 @@
    [
     "How long does it take to become a dental assistant?",
     "Many dental assisting programs take about a year and end in a certificate or diploma, and some colleges offer a two-year associate degree. In states without education rules, you can start sooner and learn on the job. Courses or exams for X-rays and expanded duties can add more time."
+   ]
+  ]
+ },
+ "dental-hygienist": {
+  "steps": [
+   [
+    "High school and prerequisites",
+    "Take biology, chemistry and math in high school. Most dental hygiene programs also ask applicants to finish prerequisite courses before admission, often at the college level, so check each program’s list early."
+   ],
+   [
+    "Dental hygiene program",
+    "Most hygienists earn an associate degree in dental hygiene. Programs typically take about three years and mix classroom, lab and clinic work on real patients. Choose a program accredited by the Commission on Dental Accreditation (CODA), since state licensing usually requires one. Bachelor’s and master’s degrees exist too."
+   ],
+   [
+    "National Board exam",
+    "Pass the written National Board Dental Hygiene Examination (NBDHE), given by the Joint Commission on National Dental Examinations. It is meant to meet all or part of the written exam requirement for a license, and students can take it before graduating once their program director confirms they are eligible."
+   ],
+   [
+    "Clinical exam",
+    "Pass a clinical board exam your state accepts, such as the ADEX dental hygiene exam given by CDCA-WREB-CITA or the CRDTS exam. Depending on the exam and the state, you show scaling, probing and assessment skills on a patient or on a manikin."
+   ],
+   [
+    "State license",
+    "Every state licenses dental hygienists, and requirements vary. Some states add a law and ethics exam, fingerprints or extra courses. California, for example, requires approved courses in local anesthesia, nitrous oxide and soft tissue curettage, and New York requires training in infection control and child abuse reporting."
+   ],
+   [
+    "First job",
+    "Most new hygienists start in general dentists’ offices or large dental groups. Many work part time, and some fill their week in more than one office. Permits for local anesthesia or nitrous oxide, where your state offers them, add to what you can do."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become a dental hygienist?",
+    "Dental hygiene programs typically take about three years, and most ask for prerequisite courses, often college-level, before you start. After graduating you pass the written National Board exam and a clinical exam, then apply for your state license. A bachelor’s degree takes longer and opens teaching and public health jobs."
+   ],
+   [
+    "Do you need a license to be a dental hygienist?",
+    "Yes. Every state requires dental hygienists to be licensed, and the rules vary. Licensure usually means graduating from an accredited program and passing the written National Board Dental Hygiene Examination and a clinical exam. Some states add a law exam or extra courses, and giving local anesthesia may need its own training or permit."
    ]
   ]
  },
@@ -10163,6 +10235,44 @@
    ]
   ]
  },
+ "licensed-practical-nurse": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Biology, math and health classes help, since practical nurses work out medicine doses, read orders and learn how the body works. Some high schools offer practical nursing courses, and California licenses vocational nurses from age 17."
+   ],
+   [
+    "Practical nursing program",
+    "Complete a state-approved practical or vocational nursing program, usually about a year long, at a community college or technical school. Courses cover nursing basics, anatomy and physiology and pharmacology, with supervised clinical practice. Your state board of nursing lists the approved programs."
+   ],
+   [
+    "NCLEX-PN exam",
+    "After graduating, apply to your state board of nursing and register for the NCLEX-PN with Pearson VUE. Once the board makes you eligible, you get an Authorization to Test. The exam is computer adaptive, so how many questions you answer differs from person to person."
+   ],
+   [
+    "State license",
+    "The board issues the license after you pass the exam and clear its other checks, such as a criminal background check. California and Texas call it a licensed vocational nurse (LVN) license. Rules on IV therapy and other tasks vary by state, and some require extra training first."
+   ],
+   [
+    "Working in other states",
+    "If your home state is in the Nurse Licensure Compact and has fully put it into effect, you can apply for a multistate license if you meet its requirements. It lets you work in the other compact states. To work in a state outside the compact, you apply for that state’s own license."
+   ],
+   [
+    "First job and RN bridge",
+    "Many new LPNs start in nursing homes, rehab units, hospitals or clinics. The Texas board recommends that new LVNs spend twelve to eighteen months in structured settings first. Later, LPN-to-RN bridge programs lead to the NCLEX-RN and a registered nurse license."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become an LPN?",
+    "Usually about a year of school in a state-approved certificate or diploma program, then the time it takes to apply to the board, pass the NCLEX-PN and receive the license. Part-time programs take longer. Board processing and background checks vary by state, so apply as soon as your program allows."
+   ],
+   [
+    "Is an LVN the same as an LPN?",
+    "Yes, in practice. LVN means licensed vocational nurse, the title used in states such as California and Texas. LVNs complete a state-approved vocational nursing program and pass the same NCLEX-PN exam as LPNs. Each state’s board sets what these nurses may do, so duties differ more by state than by title."
+   ]
+  ]
+ },
  "life-sciences": {
   "steps": [
    [
@@ -14351,6 +14461,44 @@
    ]
   ]
  },
+ "radiologic-technologist": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Math, biology, anatomy and physics classes help, since technologists calculate exposures, learn anatomy for positioning and work with radiation every day."
+   ],
+   [
+    "Radiography program",
+    "An associate degree is the typical education for radiologic technologists, and most programs take about two years; some lead to a bachelor’s degree. Programs mix classes in anatomy, positioning, patient care and radiation safety with clinical rotations in hospitals. The JRCERT, recognized by the U.S. Department of Education, accredits radiography programs."
+   ],
+   [
+    "ARRT certification",
+    "To earn the R.T.(R) credential from the American Registry of Radiologic Technologists, you need an associate degree or higher in any subject from an accredited school, an ARRT-approved radiography program, ARRT’s ethics requirements and a passing score on the radiography exam. ARRT allows three attempts within three years."
+   ],
+   [
+    "State license",
+    "Most states require radiologic technologists to be licensed or certified, and many use the ARRT exam or credential to decide. Texas, for example, issues a medical radiologic technologist certificate through the Texas Medical Board. Earning an ARRT credential does not by itself mean you may work in a given state, so you apply to the state as well."
+   ],
+   [
+    "Limited-scope X-ray operators",
+    "Some states also license limited-scope X-ray operators, whose license covers fewer kinds of exams. ARRT developed and gives a Limited Scope of Practice in Radiography exam for state licensing, and the state, not ARRT, sets eligibility and issues the license. In Texas, with modules such as chest, extremities and spine, it leads to the limited medical radiologic technologist certificate."
+   ],
+   [
+    "Keeping credentials and growing",
+    "ARRT credentials are renewed every year, most technologists report 24 continuing education credits every two years, and those who earned credentials on or after January 1, 2011 also complete ARRT’s Continuing Qualifications Requirements every ten years. To move into CT or MRI, a registered radiographer adds a postprimary credential through structured education, documented clinical experience and another exam."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a radiologic technologist?",
+    "In most states, yes. Most states require radiologic technologists to be licensed or certified, and many base their decision on the ARRT exam or credential, but the rules differ. Some states also license limited-scope X-ray operators who are tested on only certain body areas. Check your state’s licensing agency before you apply."
+   ],
+   [
+    "How long does it take to become an X-ray tech?",
+    "Usually about two years. Most people finish an associate degree program in radiography, then pass the ARRT exam and apply for a state license where one is required. A bachelor’s degree takes about four years. Adding CT or MRI later takes more clinical work and another exam."
+   ]
+  ]
+ },
  "react-developer": {
   "steps": [
    [
@@ -14974,6 +15122,40 @@
    [
     "How long does it take to become a respiratory therapist?",
     "Usually about two to three years. An associate degree in respiratory therapy takes about two years after any prerequisites, then graduates pass the NBRC exams and apply for a state license. A bachelor’s degree takes about four years. Specialty credentials come after the RRT: the RRT-NPS for newborns and children needs the RRT, and the RRT-ACCS for adult critical care needs at least a year as an RRT."
+   ]
+  ]
+ },
+ "restaurant-server": {
+  "steps": [
+   [
+    "Education",
+    "No degree is needed, and some employers prefer or require a high school diploma. Basic math for checks and change, clear speaking and a friendly manner help from the first shift."
+   ],
+   [
+    "First restaurant job",
+    "Many servers start as a host, busser or food runner, which teaches table numbers, the menu and the pace of service. Many casual restaurants also hire servers with no experience and train them."
+   ],
+   [
+    "On-the-job training",
+    "New servers usually shadow an experienced server for several shifts and learn the menu, the point-of-sale system and the steps of service before taking their own section. Training is short, often a few days to a few weeks."
+   ],
+   [
+    "Food handler card",
+    "Some states, counties and cities require a food handler card, earned through a short course and test. Washington, for example, requires food service workers who handle unwrapped food to get a food worker card within 14 days of starting work."
+   ],
+   [
+    "Alcohol service rules",
+    "Each state sets the minimum age for serving alcohol, and a state, county or city may require training. Most states let workers serve alcohol at 18, and some set an older age. California and Washington require alcohol servers to be certified within 60 days of hire, while in Texas the course is voluntary under state law."
+   ]
+  ],
+  "qa": [
+   [
+    "Can you become a server with no experience?",
+    "Yes. Serving usually needs no formal education, and training happens on the job. Many casual and chain restaurants hire beginners, while fine dining rooms usually want serving experience and wine knowledge. Starting as a host, busser or food runner is a common way in, and some places promote from those jobs."
+   ],
+   [
+    "How old do you have to be to be a server?",
+    "It depends on the state and on whether the job includes alcohol. Most states let workers serve alcohol at 18, and some set an older age. In California, workers aged 18 to 20 may serve alcohol only as part of food service in a dining area, not behind a bar. Check your state’s alcohol agency."
    ]
   ]
  },
@@ -15857,6 +16039,44 @@
    ]
   ]
  },
+ "security-officer": {
+  "steps": [
+   [
+    "Basic requirements",
+    "Most states require security guards to be at least 18, and many employers ask for a high school diploma or equivalent. Employers may also require a drug test before hiring and at random during the job."
+   ],
+   [
+    "Background check",
+    "States that license guards run a background check before you can work, and California and New York, for example, require fingerprints. Rules on criminal records vary by state, and some convictions bar a license. New York, for example, requires that applicants have not been convicted of a serious criminal offense."
+   ],
+   [
+    "Training",
+    "Training rules vary by state. New York requires an 8-hour course before you apply, 16 hours of on-the-job training within 90 days and 8 hours every year. California requires power to arrest training before registration, 32 hours of guard skills training within six months and 8 hours a year."
+   ],
+   [
+    "State license or registration",
+    "Most states require security guards to be licensed or registered. You or your employer usually send the state an application, fingerprints and proof of training. In some states, such as California, you must carry the registration card while on duty."
+   ],
+   [
+    "Armed work",
+    "Armed posts need more. New York requires a pistol permit, a 47-hour firearms course and an 8-hour firearms course every year. California requires a separate firearms permit with training and exams, and applicants must be at least 21 and legally allowed to own a gun."
+   ],
+   [
+    "First job",
+    "Most guards learn the job in a few weeks, and many start with a contract security company that places them at client sites. With experience, guards move on to armed, supervisory or in-house jobs."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a security guard?",
+    "In most states, yes. Most states require security guards to be licensed or registered, which usually means a minimum age, a background check and state-set training. Rules vary: New York requires an 8-hour course before you apply, and California requires power to arrest training before it issues a registration. Armed work needs an extra permit."
+   ],
+   [
+    "Can you be a security guard with a criminal record?",
+    "It depends on the state and the offense. States run background checks, and some convictions bar a license; New York, for example, requires that applicants have not been convicted of a serious criminal offense. Armed work is stricter, since a firearm permit needs you to be legally allowed to own a gun. Ask your state’s licensing agency before paying for training."
+   ]
+  ]
+ },
  "semiconductor-fab": {
   "steps": [
    [
@@ -16476,6 +16696,44 @@
    [
     "Do you need a certification to be a sourcer?",
     "No. There is no license or required certification for sourcers in the US. Some people take sourcing courses to learn Boolean search and outreach, and some HR professionals earn SHRM-CP, but hiring managers mainly look at whether you can find qualified people and get them to reply."
+   ]
+  ]
+ },
+ "speech-language-pathologist": {
+  "steps": [
+   [
+    "Bachelor’s degree",
+    "Start with a bachelor’s degree, often in communication sciences and disorders. Graduate programs set their own prerequisite courses and often expect biology, social science or health-related classes, so students from other majors may need extra courses first."
+   ],
+   [
+    "Master’s degree",
+    "Earn a master’s degree in speech-language pathology from a program accredited by ASHA’s Council on Academic Accreditation (CAA), usually about two years. ASHA certification requires 400 hours of supervised clinical practice, including 375 hours of direct contact with clients."
+   ],
+   [
+    "Praxis exam",
+    "Pass the Praxis exam in speech-language pathology, which is used for ASHA certification and state licenses. From January 2027 the exam is given by PSI under a new name, the National Speech-Language Pathology Examination, with the same passing standard."
+   ],
+   [
+    "Clinical fellowship",
+    "After graduating, complete a clinical fellowship of at least 36 weeks and 1,260 hours, mostly in direct clinical work, under a mentor who holds the CCC-SLP. Some states require a license first; Texas, for example, requires an intern license before the fellowship starts."
+   ],
+   [
+    "License and CCC-SLP",
+    "Then apply for the full state license, which every state requires, and ASHA’s Certificate of Clinical Competence (CCC-SLP). Keeping the CCC-SLP takes 30 professional development hours every three years. School jobs may also need a state education credential, which varies by state."
+   ],
+   [
+    "Working in other states",
+    "Most states have passed laws to join the Audiology and Speech-Language Pathology Interstate Compact, which lets an SLP licensed in one member state get a privilege to practice in others. Registration for privileges has opened in its first states, so check the compact’s site for yours."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become a speech-language pathologist?",
+    "Usually about seven years after high school: a four-year bachelor’s degree, about two years of graduate school and a clinical fellowship of at least 36 weeks. People who need prerequisite courses first, or who do the fellowship part time, take longer."
+   ],
+   [
+    "Is the CCC-SLP the same as a state license?",
+    "No. The state license is the legal permission to practice, and every state requires one. The CCC-SLP is ASHA’s national certification. Both usually rest on the same steps, a CAA-accredited master’s, the Praxis exam and a supervised fellowship, so certification often covers much of what the state asks, and many employers want both."
    ]
   ]
  },
@@ -18346,6 +18604,44 @@
    [
     "How do you get into value engineering without experience?",
     "Most people enter from a related job rather than straight from school. Roles in consulting, financial analysis, sales engineering, solutions consulting or customer success build the right skills. Inside a software company, volunteering to build ROI models for sales deals is a common way to move into a value consultant role."
+   ]
+  ]
+ },
+ "veterinary-technician": {
+  "steps": [
+   [
+    "High school",
+    "Start with a high school diploma or GED. Biology, chemistry and math help, and time spent caring for animals at a shelter, kennel or clinic shows employers you can handle them safely."
+   ],
+   [
+    "Start as an assistant",
+    "Most veterinary assistants have a high school diploma and learn on the job, so you can start without a degree. Certification is optional; NAVTA’s Approved Veterinary Assistant (AVA) designation requires a NAVTA-approved program and an exam. Federal data count assistants and technicians as separate occupations."
+   ],
+   [
+    "Accredited technician program",
+    "Veterinary technicians usually finish a two-year associate degree in a program accredited by the AVMA Committee on Veterinary Technician Education and Activities (CVTEA). Veterinary technologists usually need a four-year bachelor’s degree and more often work in research-related jobs."
+   ],
+   [
+    "The VTNE",
+    "Most states require a passing score on the Veterinary Technician National Exam, which AAVSB owns and gives in set testing windows. Most require graduation from an AVMA-CVTEA or CVMA-accredited program first. Some accept on-the-job training or other routes, so check your state board before you apply."
+   ],
+   [
+    "State credential",
+    "The state, not AAVSB, issues the credential, and its name varies: certified (CVT), licensed (LVT) or registered (RVT) veterinary technician. California registers RVTs and also accepts an Alternate Route program certificate with a task list proving experience. In Minnesota, the board licenses veterinary technicians, and only licensed technicians may use the title veterinary technician or LVT."
+   ],
+   [
+    "First job and growth",
+    "Many start in general practice, emergency hospitals or shelters. With experience, technicians move into surgery, anesthesia, emergency or dentistry, lead roles, research labs or teaching, and some earn a Veterinary Technician Specialist (VTS) credential through a NAVTA-recognized academy."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a veterinary technician?",
+    "In most states, yes. Most states require a passing VTNE score for a technician to be credentialed, usually after an AVMA-accredited program, and the credential is called CVT, LVT or RVT depending on the state. Rules vary by state. Veterinary assistants usually need no state credential, though California requires a permit for assistants who give controlled drugs."
+   ],
+   [
+    "How long does it take to become a veterinary technician?",
+    "Usually about two years for an associate degree in an accredited program, then the VTNE, which is given in set testing windows, and the state credential. A bachelor’s degree for veterinary technologists takes about four years. Assistants can start sooner, since most learn on the job."
    ]
   ]
  },

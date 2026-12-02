@@ -1045,6 +1045,37 @@ MORE_ROLES = [
      r"\botr\b|over[- ]the[- ]road|line[- ]?haul|regional drivers?|flatbed|tanker (?:truck )?drivers?|dump truck|heavy truck|(?:local|regional|dedicated|"
      r"team|company) (?:truck |cdl )?drivers?\b.*\b(?:cdl|class)|(?:ready[- ]mix|mixer|roll[- ]off) (?:truck )?drivers?|garbage truck|refuse (?:truck )?drivers?)",
      "truck drivers", "drives a heavy truck or tractor-trailer with a commercial driver’s license, hauling freight locally, regionally or over the road", "nt"),
+    # 2 Dec 2026, second part: more trades with thousands of open postings and no page of their own (live search that day: LPN 7,126,
+    # restaurant servers 3,422, speech-language pathologists 2,978, radiologic technologists 2,527, veterinary technicians and assistants
+    # 1,895, security officers 1,849, bartenders 1,797, dental hygienists 847).
+    ("Licensed practical nurse (LPN)", "licensed-practical-nurse", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:lpn|lvn) to (?:rn|bsn)\b).*(?:\blicensed (?:practical|vocational) nurses?\b|\blpns?\b|\blvns?\b|\bpractical nurses?\b)",
+     "licensed practical nurses", "gives basic nursing care under registered nurses and doctors: checks vital signs, gives medicines where the state allows, changes dressings and reports changes in patients", "nt"),
+    ("Speech language pathologist (SLP)", "speech-language-pathologist", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:assistant|aide)\b(?!.*\bpatholog)).*(?:speech(?:\s*[-/&]?\s*(?:and\s+)?language)?[- ]?patholog\w*|speech(?:[- ]language)?[- ]?therapists?|"
+     r"\bslps?\b(?!-?a\b)|\bccc-slp\b)",
+     "speech-language pathologists", "assesses and treats problems with speech, language, voice, fluency and swallowing in children and adults", "nt"),
+    ("Radiologic technologist (X-ray tech)", "radiologic-technologist", NOT_CLINICIAN + NOT_TEACHING + r"^(?!(?=.*\b(?:radiologists?|ultrasound|sonograph\w*|mri|nuclear|radiation therap\w*|dosimetr\w*)\b)(?!.*\b(?:x[- ]?ray|radiograph\w*|"
+     r"radiolog\w* (?:technolog\w*|technician\w*|techs?))\b)).*(?:radiolog(?:ic|ical|y) (?:technologists?|technicians?|techs?)\b|"
+     r"\bx[- ]?ray (?:technologists?|technicians?|techs?)\b|\brad techs?\b|\bradiographers?\b|\btechnologists?\b.*\bradiolog)",
+     "radiologic technologists", "takes X-rays and other medical images: positions patients, sets the equipment and keeps radiation doses as low as possible", "nt"),
+    ("Veterinary technician and assistant", "veterinary-technician", NOT_CLINICIAN + NOT_TEACHING + r".*(?:veterinary (?:technicians?|technologists?|techs?|nurses?|assistants?)\b|\bvet (?:techs?|technicians?|assistants?|nurses?)\b|\b(?:cvt|lvt|"
+     r"rvt)s?\b)",
+     "veterinary technicians and assistants", "helps veterinarians care for animals: restrains and preps patients, takes samples and X-rays, assists in surgery and looks after animals in the clinic", "nt"),
+    ("Dental hygienist", "dental-hygienist", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\bindustrial hygien)(?!.*\b(?:sleep|food|hand|occupational) hygien).*(?:\bdental hygienists?\b|\bhygienists?\b(?=.*\b(?:dental|dentistry|"
+     r"ortho\w*|periodont\w*|dds|dmd)\b)|^hygienists?\b|\brdh\b)",
+     "dental hygienists", "cleans teeth, checks patients’ gums and mouths for disease, takes X-rays and teaches patients how to care for their teeth", "nt"),
+    ("Security guard and officer", "security-officer", r"^(?!.*\b(?:engineer|developer|analyst|architect|cyber|information (?:systems? )?security|it security|cloud|software|network|application|soc|recruiter|"
+     r"sales|chief|isso|issm|personnel security|industrial security|program security|security clearance|clearance|data|"
+     r"product)\b)(?!.*\bsocial security\b).*(?:\bsecurity (?:officers?|guards?|agents?|patrol|associates?|supervisors?|team members?)\b|\b(?:armed|"
+     r"unarmed) security specialists?\b|\b(?:armed|unarmed|mobile patrol|campus|hospital|event) security\b|\bsecurity\b.*\b(?:officers?|guards?)\b)",
+     "security guards and officers", "protects people and property: patrols, watches entrances and cameras, checks visitors and writes reports on what happens on shift", "nt"),
+    ("Restaurant server", "restaurant-server", r"^(?!.*\b(?:sql|windows|linux|web|application|virtual|cloud|database|mail|file|dns|exchange|unix|ibm|dell|hp|game|minecraft|"
+     r"discord)\s+servers?\b)(?!.*\bservers?[- ](?:side|administrator|admin|engineer|architect|support|technician|infrastructure|hardware|operations|build|"
+     r"rack|room|platform|automation|virtualization|systems?|specialist|analyst|storage)\b)(?!.*\b(?:process server|engineer|developer|devops|sysadmin|it\b|"
+     r"data cent(?:er|re)|network|technician|administrator|administration|storage|vmware|hardware|software|compute|manufacturing|"
+     r"program manager)\b).*(?:\bservers?\b|\bwait(?:er|ress|staff)\b)",
+     "restaurant servers", "takes orders, serves food and drinks, checks on guests and handles the bill at their tables", "nt"),
+    ("Bartender", "bartender", r"^(?!.*\bbudtender\b).*(?:\bbar ?tenders?\b|\bbartending\b|\bbarbacks?\b|\bmixologists?\b)",
+     "bartenders", "mixes and serves drinks, checks IDs, keeps the bar stocked and clean and takes payment from guests", "nt"),
     # hospitality and retail
     ("Barista", "barista", r"barista|coffee|café|\bcafe\b|espresso",
      "baristas", "makes coffee and drinks, serves customers and keeps the café clean and stocked"),
@@ -1219,14 +1250,16 @@ FAMILIES = [
       "rehab-therapist", "mental-health-counselor", "care-coordinator", "health-coach", "medical-coder", "healthcare-administrator", "medical-director", "medical-writer",
       "clinical-research-coordinator", "medical-science-liaison", "public-health", "clinical-informatics", "lab-technician", "bioinformatics", "chemist", "biologist",
       "process-development", "phd", "research-program-manager", "medical-assistant", "patient-care-technician", "home-health-aide",
-      "certified-nursing-assistant", "phlebotomist", "respiratory-therapist", "dental-assistant", "behavior-technician", "social-worker"]),
+      "certified-nursing-assistant", "phlebotomist", "respiratory-therapist", "dental-assistant", "behavior-technician", "social-worker",
+      "licensed-practical-nurse", "speech-language-pathologist", "radiologic-technologist", "veterinary-technician", "dental-hygienist"]),
     ("education-training", "Education and training", "teaching people, in classrooms, online or at work",
      ["education", "training", "ai-trainer",
       "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher"]),
     ("retail-hospitality", "Retail, food and facilities", "shops, kitchens, buildings and the people who run them",
      ["retail", "hospitality", "workplace", "physical-security", "technician",
       "brand-ambassador", "retail-sales-associate", "facilities-manager", "maintenance-technician", "janitor-cleaner", "property-manager", "pharmacy-technician", "barista",
-      "chef-cook", "food-service-worker", "hotel-guest-services", "casino", "store-manager", "grocery-associate", "visual-merchandiser", "hair-stylist"]),
+      "chef-cook", "food-service-worker", "hotel-guest-services", "casino", "store-manager", "grocery-associate", "visual-merchandiser", "hair-stylist",
+      "security-officer", "restaurant-server", "bartender"]),
     ("languages", "Jobs by language", "work that needs a second language besides English",
      ["bilingual", "german-speaking", "french-speaking", "spanish-speaking", "japanese-speaking", "portuguese-speaking", "chinese-speaking", "italian-speaking", "dutch-speaking", "korean-speaking", "localization",
       "arabic-speaking", "polish-speaking", "turkish-speaking", "russian-speaking", "hebrew-speaking", "thai-speaking", "vietnamese-speaking", "indonesian-speaking",
@@ -1389,7 +1422,7 @@ PERSON_WORDS = ("accountant actuary adjuster administrator advocate agent ambass
                 "nurse officer operator owner paralegal partner pharmacist physician pipefitter planner practitioner producer professional "
                 "programmer receptionist recruiter representative researcher scientist secretary sourcer speaker specialist statistician "
                 "superintendent supervisor technician tester therapist trader trainee trainer underwriter vp welder worker writer "
-                "aide coach stylist teacher teller phlebotomist").split()
+                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender").split()
 PERSON_NAME = re.compile(r"\b(?:" + "|".join(PERSON_WORDS) + r")$|^(?:Head|Chief|Director) |\bVP of\b|^speaker of ", re.I)
 
 
