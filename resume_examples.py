@@ -2217,6 +2217,22 @@ PLACE |= {
         "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years on hospital core lab and blood bank benches. Strongest in {three}."},
     "childcare-worker": {"org": "Example Child Care Center", "org2": "Example Nanny Agency", "edu": "Child Development Associate (CDA) Credential", "school": "Example Community College",
         "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in infant and toddler rooms and in-home nanny work. Strongest in {three}."},
+    "busser": {"org": "Example Steakhouse", "org2": "Example Resort Dining Room", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in busy steakhouse and resort dining rooms. Strongest in {three}."},
+    "pet-groomer": {"org": "Example Pet Salon", "org2": "Example Mobile Grooming", "edu": "Pet Grooming Certificate", "school": "Example Grooming Academy",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years of salon and mobile grooming for dogs and cats. Strongest in {three}."},
+    "personal-trainer": {"org": "Example Fitness Club", "org2": "Example Community Recreation Center", "edu": "Bachelor’s Degree in Exercise Science", "school": "Example State University",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years of one-on-one and group training in health clubs and community centers. Strongest in {three}."},
+    "athletic-trainer": {"org": "Example Sports Medicine Center", "org2": "Example High School", "edu": "Master of Science in Athletic Training", "school": "Example University",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years covering high school sports and an orthopedic clinic. Strongest in {three}."},
+    "interpreter": {"org": "Example Regional Medical Center", "org2": "Example Language Services", "edu": "Medical Interpreting Certificate", "school": "Example Community College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years of hospital and remote medical interpreting. Strongest in {three}."},
+    "painter": {"org": "Example Painting Contractors", "org2": "Example Property Management", "edu": "Painting and Decorating Certificate", "school": "Example Technical College",
+        "entry_dates": "2025 – 2026", "dates": "2018 – 2019", "summary": "{title} with five years of residential and commercial painting, from surface prep to spray finishes. Strongest in {three}."},
+    "direct-support-professional": {"org": "Example Community Living Services", "org2": "Example Day and Employment Services", "edu": "Direct Support Professional Certificate", "school": "Example Community College",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years in group homes and day programs for adults with intellectual and developmental disabilities. Strongest in {three}."},
+    "dietary-aide": {"org": "Example Senior Living and Rehabilitation", "org2": "Example Community Hospital", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in nursing home and hospital kitchens. Strongest in {three}."},
 }
 
 

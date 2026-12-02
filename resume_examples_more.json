@@ -8928,5 +8928,181 @@
   ],
   "entry_title": "Child Care Assistant",
   "tech": false
+ },
+ "busser": {
+  "title": "Busser and Food Runner",
+  "plain": "clearing and resetting tables, running food by seat number, water and bread service, allergy order handling, dining room safety",
+  "lines": [
+   "Cleared and reset tables in a 180-seat steakhouse, turning a four-top in under 3 minutes on Friday and Saturday nights",
+   "Ran about 250 plates a night from the kitchen pass to the right seat by seat number for a team of 6 servers",
+   "Carried every allergy-flagged plate on its own and confirmed it with the expediter, with no allergy complaints in 3 years",
+   "Restocked 3 service stations before each rush so servers never ran short of glassware, silverware or napkins"
+  ],
+  "entry": [
+   "Completed a 2-hour food handler course and test and earned a county food handler card before the first shift",
+   "Bused 20 to 25 tables a night as a part-time busser at a 90-seat family restaurant during high school",
+   "Cleared and reset tables for about 300 guests at 4 school and church fundraiser dinners as a volunteer"
+  ],
+  "senior": [
+   "Led a crew of 8 bussers and runners on weekend nights, assigning sections and side work in a 250-seat restaurant",
+   "Set up a seat-numbering and allergy-flag routine for runners in 2 dining rooms, halving plates sent to the wrong seat",
+   "Trained 15 new bussers and food runners in a year; 12 were covering full sections on their own within 2 weeks"
+  ],
+  "entry_title": "Busser",
+  "tech": false
+ },
+ "pet-groomer": {
+  "title": "Pet Groomer",
+  "plain": "dog and cat grooming, breed-pattern haircuts, dematting and coat care, safe handling and restraint, salon sanitation",
+  "lines": [
+   "Groomed 6 to 8 dogs a day, from bath-and-tidy visits to full breed-pattern cuts on poodles, schnauzers and doodles",
+   "Built a book of about 300 regular clients, with 70% booking their next groom before leaving the salon",
+   "Cut shave-downs for matting by about a third by teaching owners brushing routines and setting 6-week rebooking schedules",
+   "Finished about 6,000 grooms over 5 years with no table falls, dryer injuries or owner injury complaints"
+  ],
+  "entry": [
+   "Completed a 400-hour grooming school program, taking 60 supervised dogs from bath through finished haircut",
+   "Bathed and brushed out 10 to 12 dogs a day as a bather in a busy pet store salon",
+   "Washed and brushed about 150 shelter dogs as a weekend volunteer before their adoption events"
+  ],
+  "senior": [
+   "Led a salon team of 4 groomers and 3 bathers, setting the daily schedule for about 40 pets",
+   "Set up dryer checks, table rules and a bite log for 2 salons, with no serious pet injuries in 3 years",
+   "Trained 9 bathers into groomers over 4 years; 7 were doing full haircuts on their own within a year"
+  ],
+  "entry_title": "Pet Bather",
+  "tech": false
+ },
+ "personal-trainer": {
+  "title": "Certified Personal Trainer",
+  "plain": "client screening and fitness assessment, strength and conditioning programs, exercise coaching and form correction, group fitness classes, client retention",
+  "lines": [
+   "Coached about 25 one-on-one sessions a week, with 7 in 10 clients still training with me after 6 months",
+   "Ran 12-week strength programs for 30 clients over 60; 24 improved their 30-second chair stand score",
+   "Taught 5 indoor cycling classes a week and grew average attendance from 12 to 20 riders in 1 year",
+   "Renewed 80% of expiring training packages by reviewing progress tests with each client before the last session"
+  ],
+  "entry": [
+   "Passed an NCCA-accredited personal trainer exam on the first try after 3 months of study and an adult CPR/AED course",
+   "Shadowed 2 senior trainers for 60 hours, then coached 8 new members through their first 4 sessions on the gym floor",
+   "Led a free weekly walking and strength group for 15 older adults at a community center as a volunteer"
+  ],
+  "senior": [
+   "Led a team of 12 personal trainers as fitness manager, setting schedules, session goals and monthly form checks",
+   "Launched a small-group training program across 3 clubs that grew to 400 sessions a month within a year",
+   "Hired and mentored 15 new trainers; 12 reached 20 booked sessions a week within 6 months"
+  ],
+  "entry_title": "Personal Trainer",
+  "tech": false
+ },
+ "athletic-trainer": {
+  "title": "Certified Athletic Trainer",
+  "plain": "injury evaluation and emergency care, concussion management, rehabilitation and return to play, taping and bracing, emergency action planning",
+  "lines": [
+   "Covered 14 varsity sports at a high school of 1,600 students, evaluating about 350 injuries a year and charting each one the same day",
+   "Managed 45 concussions over 3 seasons with a stepwise return-to-sport plan; none returned to play with symptoms",
+   "Rehearsed emergency action plans with coaches and EMS at 5 venues each preseason, with the AED reachable within 3 minutes at every one",
+   "Saw 12 to 15 patients a day alongside 2 orthopedic physicians, taking histories, fitting braces and teaching home exercises"
+  ],
+  "entry": [
+   "Completed a CAATE-accredited master’s program with 4 clinical rotations and passed the BOC exam on the first attempt",
+   "Taped and treated about 20 athletes a day during an 8-week immersive clinical rotation with a college football team",
+   "Volunteered 80 hours as a student aide in a high school athletic training room, setting up treatments and game supplies"
+  ],
+  "senior": [
+   "Led a sports medicine team of 6 athletic trainers covering 4 high schools for a hospital outreach program",
+   "Built a heat safety program for 4 schools with WBGT-based practice rules and a cold tub at every football field",
+   "Precepted 10 athletic training students over 5 years; 9 passed the BOC exam on the first attempt"
+  ],
+  "entry_title": "Athletic Trainer",
+  "tech": false
+ },
+ "interpreter": {
+  "title": "Certified Medical Interpreter",
+  "plain": "consecutive and simultaneous interpreting, sight translation, medical terminology, remote phone and video interpreting, interpreter ethics and confidentiality",
+  "lines": [
+   "Interpreted about 25 Spanish and English encounters a day across emergency, oncology and labor and delivery units",
+   "Scored 98% or higher on every quarterly accuracy review of recorded video remote sessions over 3 years",
+   "Cut the average wait for an on-site interpreter in the emergency department from 20 to 8 minutes by reworking shift coverage",
+   "Built a 600-term Spanish glossary for cardiology and oncology visits, adopted by a 12-person interpreter team"
+  ],
+  "entry": [
+   "Completed a 40-hour medical interpreter course with 10 graded role plays in consecutive and sight translation",
+   "Interpreted about 60 supervised clinic visits during a 120-hour hospital interpreting internship",
+   "Interpreted at about 5 parent and teacher conferences a month as a volunteer for a community center"
+  ],
+  "senior": [
+   "Led a team of 14 staff interpreters covering 9 languages across 2 hospitals and their clinics",
+   "Ran a language access program of about 40,000 interpreted encounters a year, on site and by video",
+   "Trained and mentored 10 new interpreters; 8 earned national medical interpreter certification within 2 years"
+  ],
+  "entry_title": "Medical Interpreter I",
+  "tech": false
+ },
+ "painter": {
+  "title": "Journeyman Painter",
+  "plain": "surface preparation, brush and roller finishes, airless spraying, color matching, lead-safe work practices",
+  "lines": [
+   "Repainted about 40 occupied apartment units a year for a property manager, turning each unit around within 3 working days",
+   "Sprayed and back-rolled the exteriors of 25 homes a season, with no peeling or adhesion callbacks in 2 years",
+   "Cut paint waste by about 15% by measuring each job and mixing only what the day’s walls needed",
+   "Followed lead-safe practices on 30 pre-1978 homes, passing every cleaning verification on the first wipe"
+  ],
+  "entry": [
+   "Completed an 8-hour EPA lead-safe renovator course and set up containment in 2 practice rooms",
+   "Prepped and masked rooms and caulked trim on 15 homes in a first season as a painter apprentice",
+   "Repainted 6 classrooms as a weekend volunteer for a school improvement project"
+  ],
+  "senior": [
+   "Led a crew of 6 painters on a 120-unit apartment repaint, finishing 2 weeks ahead of schedule",
+   "Ran coatings upkeep for a 300,000-square-foot plant, planning repaints of floors, steel and walls over 3 years",
+   "Trained 8 apprentices in spraying, masking and lead-safe work; 7 finished their programs on time"
+  ],
+  "entry_title": "Painter Apprentice",
+  "tech": false
+ },
+ "direct-support-professional": {
+  "title": "Direct Support Professional",
+  "plain": "person-centered support, teaching daily living skills, medication administration, behavior support plans, incident reporting",
+  "lines": [
+   "Supported 4 adults with intellectual disabilities in a group home, covering personal care, meals, outings and daily notes",
+   "Passed medications for 4 residents for 3 years with no errors found in monthly nurse reviews of the medication records",
+   "Taught a resident to ride the city bus to his job alone over 5 months, cutting staff-driven rides from 5 a week to none",
+   "Cut one resident’s behavior incidents from about 6 a week to 1 in 4 months by following his support plan every shift"
+  ],
+  "entry": [
+   "Completed a 15-week direct support certificate course, including 60 hours of practice in a group home",
+   "Supported 3 adults at a day program on 2 shifts a week in a first part-time job, after 6 shadow shifts",
+   "Coached 8 athletes with disabilities 3 hours a week for a year as an adaptive sports league volunteer"
+  ],
+  "senior": [
+   "Led 7 DSPs as house lead in a 5-person group home, setting shift schedules and passing 2 state licensing reviews",
+   "Ran the medication program for 3 homes and 14 residents, cutting medication errors from 9 a year to 2",
+   "Trained 20 new DSPs on support plans and incident reports; 17 were still on staff after 6 months"
+  ],
+  "entry_title": "Direct Care Worker",
+  "tech": false
+ },
+ "dietary-aide": {
+  "title": "Dietary Aide",
+  "plain": "tray accuracy for therapeutic diets, food textures and thickened liquids, food safety and temperature logs, dish room and sanitation, resident service",
+  "lines": [
+   "Built about 120 trays a meal for a 140-bed nursing home, checking each against its diet, texture and allergy ticket",
+   "Logged tray line temperatures at every meal for 3 years with no food temperature citations on 3 state surveys",
+   "Cut late meal carts from about 4 a week to 1 by restocking the tray line before each meal instead of during it",
+   "Served 60 assisted living residents in a restaurant-style dining room, learning each person’s diet and seat"
+  ],
+  "entry": [
+   "Completed a 1-semester high school culinary class covering knife skills, sanitation and safe food temperatures",
+   "Set up and served about 40 breakfast trays a shift in a first part-time job at an assisted living home",
+   "Served lunch to about 50 older adults a week as a volunteer at a senior center meal program"
+  ],
+  "senior": [
+   "Led 5 dietary aides as evening lead, running a tray line for 3 units and closing the dish room each night",
+   "Ran the snack and supplement program for 3 units, delivering about 90 ordered nourishments a day on time",
+   "Trained 12 new dietary aides on diet tickets, textures and allergies; none sent a wrong-texture tray in 90 days"
+  ],
+  "entry_title": "Part-Time Dietary Aide",
+  "tech": false
  }
 }

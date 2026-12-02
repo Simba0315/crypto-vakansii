@@ -1155,6 +1155,40 @@
    }
   ]
  },
+ "athletic-trainer": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Pay varies by setting. High schools, colleges, professional teams, clinics, hospitals, the military and industrial workplaces all pay in different ways. Compare full-year pay with the hours, since school and team jobs bring long evenings, weekends and travel."
+   },
+   {
+    "label": "Credentials",
+    "text": "Passing the BOC exam and holding a state license or other credential are needed to practice in nearly every state, so they set the floor. Added credentials, such as a strength and conditioning certification or the BOC orthopedic specialty, can lead to roles that pay more."
+   },
+   {
+    "label": "Event coverage and travel",
+    "text": "Jobs that cover evening games, weekend tournaments and team travel may pay stipends or overtime, while PRN and per-event work is often paid by the hour. Ask how extra coverage is paid before you accept an offer."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Head athletic trainer, sports medicine coordinator and outreach program lead roles pay more. Running a large program, supervising other athletic trainers, managing a budget and owning the emergency plans prepare you for them."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows the local cost of living and demand, so athletic trainers in large metro areas or regions where many schools and clinics compete for staff may earn more. Compare offers with local postings, not national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an athletic trainer earn more?",
+    "a": "Move to a setting that pays more for your skills, such as clinical, industrial, military or professional sports work, take on head athletic trainer or program lead roles, and add credentials such as a strength and conditioning certification or a BOC specialty certification. Asking for stipends for extra event coverage also helps."
+   },
+   {
+    "q": "Do athletic trainers get paid overtime?",
+    "a": "It depends on how they are paid. Federal rules say certified athletic trainers generally meet the duties test for the learned professional exemption, so salaried athletic trainers paid at least the federal salary level are often not owed overtime. Hourly and PRN athletic trainers are generally owed overtime for hours over 40 in a workweek, and some states have stricter rules."
+   }
+  ]
+ },
  "audio": {
   "factors": [
    {
@@ -2376,6 +2410,40 @@
    {
     "q": "Is business systems work paid hourly or salary?",
     "a": "Most full-time in-house roles are salaried, and many are classified as exempt from overtime. Contract work is often billed hourly, either as a W-2 employee of a staffing firm or as an independent 1099 contractor. Contractors on 1099 are not employees and handle their own taxes and benefits. State rules on pay and overtime can differ."
+   }
+  ]
+ },
+ "busser": {
+  "factors": [
+   {
+    "label": "Tips and tip pools",
+    "text": "Most bussers and runners earn part of their pay from tips, through a tip-out from servers or a share of a tip pool. Busy, higher-priced restaurants usually have larger pools. Ask how the pool is split, since federal law bars employers, managers and supervisors from keeping any part of it."
+   },
+   {
+    "label": "State wage rules",
+    "text": "Federal law lets an employer pay tipped workers a lower cash wage and count tips toward the rest of the minimum wage, but states differ widely. Some require the full state minimum wage before tips, and many set a cash wage above the federal one."
+   },
+   {
+    "label": "Type of venue",
+    "text": "Hotels, resorts, private clubs, arenas and banquet halls can pay differently from restaurants, and some add a mandatory service charge to the bill. Under federal rules a service charge is not a tip, so ask how much of it, if any, reaches bus and runner staff."
+   },
+   {
+    "label": "Shifts and season",
+    "text": "Dinner, weekend, holiday and event shifts bring more guests and larger tip pools than slow weekday lunches. Seasonal resorts and venues can offer long hours in their busy months, so being available for busy shifts can raise pay."
+   },
+   {
+    "label": "Moving up",
+    "text": "Learning the menu, table numbers and the point-of-sale system while bussing can lead to server, bartender or host jobs, which can bring more tips. Lead runner and trainer roles add responsibility and are a common next step in larger restaurants."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do bussers get paid minimum wage?",
+    "a": "Yes, but under federal law part of it can come from tips. An employer that takes a tip credit must tell the busser first, and when cash wage plus tips fall short of the minimum wage in a workweek, the employer must make up the difference. Many states require a higher cash wage, and some allow no tip credit."
+   },
+   {
+    "q": "How do bussers get a share of the tips?",
+    "a": "Usually through a tip-out, where servers pass part of their tips to bussers, runners and bartenders, or through a tip pool the employer runs. Under federal rules, when the employer takes a tip credit, the pool may include only workers who customarily receive tips, such as bussers. An employer that collects a pool generally must pay the tips out by the regular payday."
    }
   ]
  },
@@ -5639,6 +5707,40 @@
    }
   ]
  },
+ "dietary-aide": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Hospitals, nursing homes and senior living communities each set their own pay scales, so the same work can pay differently across town. Union contracts at some hospitals set pay steps by years of service."
+   },
+   {
+    "label": "Shift and schedule",
+    "text": "Early morning, evening, weekend and holiday shifts may carry a differential. Per diem and casual staff may get a higher hourly rate without benefits, while full-time staff get benefits and steadier hours."
+   },
+   {
+    "label": "Certifications",
+    "text": "A food handler card, a food protection manager certificate or paid feeding assistant training can make you more useful to a kitchen and help at raise time. The Certified Dietary Manager credential leads to supervisor and manager jobs that pay more."
+   },
+   {
+    "label": "Cooking and lead duties",
+    "text": "Aides who can also cook, run the tray line or lead a shift move into dietary cook and lead aide roles that pay more. Knowing therapeutic diets and textures well makes you the person managers trust with the hardest trays."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local wages and the cost of living, and some states set minimum wages above the federal one. Compare offers with local postings rather than national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a dietary aide earn more?",
+    "a": "Learn to cook, run the tray line and handle therapeutic diets without mistakes, then ask for lead aide or dietary cook roles. Earning a food protection manager certificate or the Certified Dietary Manager credential opens supervisor jobs, and evening, weekend or holiday shifts may add a differential."
+   },
+   {
+    "q": "Do dietary aides get overtime pay?",
+    "a": "In most jobs, yes. Dietary aides are usually paid by the hour and are not exempt under federal law, so hours over 40 in a workweek earn time and a half. Hospitals and residential care homes such as nursing homes may instead agree with workers, before the work is done, to use a 14-day period. Then time and a half is due for hours over 8 in any workday and for hours over 80 in the 14 days."
+   }
+  ]
+ },
  "digital-marketing": {
   "factors": [
    {
@@ -5670,6 +5772,40 @@
    {
     "q": "Do Digital Marketing Specialists get paid overtime?",
     "a": "It depends. Many are salaried and treated as exempt from overtime under federal law, but only if their pay and their duties meet the legal tests. A role that mostly follows set instructions may be non-exempt and owed overtime. Some states have stricter rules or higher salary levels than federal law, so check your state’s labor department."
+   }
+  ]
+ },
+ "direct-support-professional": {
+  "factors": [
+   {
+    "label": "Shift and overnight work",
+    "text": "Evening, overnight, weekend and holiday shifts may pay a differential. Awake overnight shifts are paid for every hour. Under federal rules, sleep time counts as work on any shift shorter than 24 hours. On shifts of 24 hours or more, up to 8 hours of sleep may go unpaid only by agreement and with a proper place to sleep."
+   },
+   {
+    "label": "Training and credentials",
+    "text": "Medication administration certification, CPR and first aid, and crisis prevention training make a DSP able to work more shifts alone. Some agencies pay more once staff hold them, and some reward national NADSP certification with a bonus."
+   },
+   {
+    "label": "Level of support",
+    "text": "Homes for people with complex medical needs or intensive behavior support may pay more than day programs or companion work, because the work needs more training. Bilingual staff and those who know sign language may also be paid extra."
+   },
+   {
+    "label": "State funding",
+    "text": "Many DSP jobs are paid for by Medicaid at rates each state sets, so pay differs a lot between states and can rise when a state raises its rates. Union contracts at some agencies set pay steps by years of service."
+   },
+   {
+    "label": "Lead and supervisor roles",
+    "text": "Lead DSP, house manager, program coordinator and residential manager roles pay more. Training new staff, keeping clean records and earning a supervisor credential prepare you for them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a direct support professional earn more?",
+    "a": "Pick up shifts that pay a differential, such as overnights and weekends, earn medication, CPR and crisis training, and ask whether your agency raises pay for NADSP certification. Moving to a lead DSP or house manager role, or to homes with complex medical or behavior support needs, usually pays more over time."
+   },
+   {
+    "q": "Do direct support professionals get paid overtime?",
+    "a": "Usually, yes. Most DSPs are paid by the hour and are not exempt under federal law, so they get time and a half for hours over 40 in a workweek. Federal rules also count sleep time as work on shifts shorter than 24 hours. On shifts of 24 hours or more, up to 8 hours of sleep can be left unpaid only by agreement, and calls to work during sleep count as work. State law may add more."
    }
   ]
  },
@@ -10535,6 +10671,40 @@
    }
   ]
  },
+ "interpreter": {
+  "factors": [
+   {
+    "label": "Certification",
+    "text": "Certified interpreters usually earn more and get more work. A national medical credential such as the CMI or CHI, RID certification for sign language, or state or federal court certification can raise pay. Federal courts pay certified and professionally qualified interpreters at a higher rate than others."
+   },
+   {
+    "label": "Language demand",
+    "text": "Pay follows supply and demand for each language. Widely spoken languages have more jobs and more competition, while languages with few qualified interpreters can bring higher rates or steadier work. Check what local agencies and courts pay for your language pair."
+   },
+   {
+    "label": "Employer and setting",
+    "text": "In federal wage data, interpreters employed by government typically earn more than those in hospitals, schools or language service companies. Court, legal and specialty medical work usually asks for more skill and credentials than general community work."
+   },
+   {
+    "label": "Staff or contract work",
+    "text": "Staff interpreters get a steady wage and often benefits. Contractors are often paid per minute, per hour or per assignment and cover their own costs, so a full schedule can pay well while slow weeks pay little. Many interpreters mix both."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Experienced interpreters move into harder assignments such as court, legal, mental health or conference work, or into lead interpreter, trainer and language access coordinator jobs. Some build their own freelance business."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an interpreter earn more?",
+    "a": "Earn a national or court certification, build skill in sight translation and simultaneous interpreting, and take on harder settings such as court, legal or specialty medical work. Interpreters of languages with few qualified people are often in demand, and lead, trainer and coordinator roles pay more over time."
+   },
+   {
+    "q": "Do interpreters get paid overtime?",
+    "a": "Staff interpreters paid by the hour are generally owed overtime under federal law, at time and a half for hours over forty in a workweek, and some states add daily overtime. Freelance interpreters who work as independent contractors are paid per job and do not get overtime."
+   }
+  ]
+ },
  "inventory-specialist": {
   "factors": [
    {
@@ -13935,6 +14105,40 @@
    }
   ]
  },
+ "painter": {
+  "factors": [
+   {
+    "label": "Type of painting",
+    "text": "Specialty work often pays more than general repaint work. Industrial coatings, aerospace, marine and automotive refinishing need extra skill and safety training, and federal wage data show painters employed by government typically earning more than those at painting contractors."
+   },
+   {
+    "label": "Union and prevailing wage",
+    "text": "Union painters and painters on public works projects often earn more. Federally funded construction contracts covered by the Davis-Bacon Act must pay at least the local prevailing wages and fringe benefits, which raises pay on those jobs."
+   },
+   {
+    "label": "Certifications",
+    "text": "Credentials open better-paid work. Paid work that disturbs paint in pre-1978 homes needs a certified lead-safe renovator, painters at auto body shops covered by EPA’s spray coating rule need spray training certification, and ASE refinishing certification can raise pay in collision shops."
+   },
+   {
+    "label": "Shift and bonuses",
+    "text": "Factory and auto body jobs often add pay for second and third shifts, and many employers offer sign-on bonuses. Some collision shops pay painters by the flagged hour, so fast, clean work earns more, and overtime is common in busy seasons."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Crew leaders, foremen and estimators earn more than crew painters. Spraying skill, color matching and the ability to run a job and talk with customers prepare you for them, and some painters raise their income by starting their own business."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a painter earn more?",
+    "a": "Learn spray work and color matching, earn the EPA lead-safe renovator certificate, and move into industrial, auto refinishing or union commercial work, which often pay more. Leading a crew, estimating jobs or running your own licensed business are common ways to raise pay over time."
+   },
+   {
+    "q": "Do painters get paid overtime?",
+    "a": "Painters who are employees paid by the hour are generally owed time and a half for hours over forty in a workweek under federal law, and some states add daily overtime. Self-employed painters and independent contractors bid by the job and do not get overtime."
+   }
+  ]
+ },
  "pandas": {
   "factors": [
    {
@@ -14442,6 +14646,74 @@
    {
     "q": "Do Perl developers get paid overtime?",
     "a": "It depends on the role. Under federal law, many programmers fall under the computer employee exemption if their duties and pay meet set tests, so they get no overtime. Others, including some hourly or lower-paid roles, must be paid overtime. Some states, such as California, have stricter rules, so check your state."
+   }
+  ]
+ },
+ "personal-trainer": {
+  "factors": [
+   {
+    "label": "Certification and specialty",
+    "text": "Most gyms will not let you train clients without a current certification, so it sets the floor. Extra credentials and a specialty clients will pay for, such as strength and conditioning, older adults, Pilates or small-group training, can lead to higher session rates and better roles."
+   },
+   {
+    "label": "How you are paid",
+    "text": "Many gym trainers get an hourly rate for floor time and a higher rate for each session they teach, and some earn commission on the training packages they sell. Group instructors are usually paid per class. Self-employed trainers set their own prices but pay their own costs."
+   },
+   {
+    "label": "A full client book",
+    "text": "Pay follows booked sessions. Trainers who keep clients for months, earn referrals and fill the busy early morning and evening hours earn more than those who keep starting over with new clients. Tracking results and showing clients their progress helps keep the book full."
+   },
+   {
+    "label": "Work setting",
+    "text": "Big-box gyms, private clubs, boutique studios, college recreation and performance programs, and corporate wellness centers pay in different ways. A degree in exercise science or kinesiology opens college, clinic and management jobs that many gym trainers cannot apply for."
+   },
+   {
+    "label": "Location",
+    "text": "Session prices follow local incomes and demand, so trainers in large metro areas and well-off suburbs usually charge more than those in small towns. Compare offers with local postings, not national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a personal trainer earn more?",
+    "a": "Keep clients longer, fill your peak hours, and add a specialty people will pay for, such as strength training for older adults, small-group training or Pilates. Teaching group classes on the side, moving up to head trainer or fitness manager, or training clients on your own are common ways to raise income over time."
+   },
+   {
+    "q": "Are personal trainers paid hourly or per session?",
+    "a": "Both are common. Many gyms pay a base hourly rate for floor time and a separate rate for each session taught, sometimes with commission on packages sold. Group fitness instructors are usually paid per class, and self-employed trainers set their own session prices. Ask how unbooked hours are paid before you accept an offer."
+   }
+  ]
+ },
+ "pet-groomer": {
+  "factors": [
+   {
+    "label": "Commission or hourly",
+    "text": "Many grooming jobs pay a commission, a share of each groom’s price, sometimes on top of an hourly base. Commission pay rises with speed, skill and a full book, so ask how the share is set and whether there is a guaranteed base before you accept."
+   },
+   {
+    "label": "Skills and coat types",
+    "text": "Groomers who can do breed cuts, hand-stripping, cats and difficult or matted coats can take higher-priced appointments. Moving from bathing to full haircuts, learned under a senior groomer, is the usual step up."
+   },
+   {
+    "label": "Regular clients",
+    "text": "Owners who rebook every few weeks keep the schedule full, and many tip their groomer. A groomer known for calm handling and consistent cuts builds a list of clients who ask for them by name, which matters most when pay follows each groom."
+   },
+   {
+    "label": "Work setting",
+    "text": "Pet store salons, independent shops, veterinary clinics, day care centers and mobile vans pay in different ways. Groomers who run their own shop or van keep the whole fee but pay for supplies, insurance, the vehicle and their own taxes."
+   },
+   {
+    "label": "Location",
+    "text": "Grooming prices and pay follow local living costs and demand, so groomers in large metro areas often earn more than those in small towns. Compare offers with local postings, and read the terms of any sign-on bonus, which many grooming jobs advertise."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Are dog groomers paid hourly or by commission?",
+    "a": "Both are common, and many jobs mix them: an hourly base plus a commission on each groom. Under federal law, a commissioned groomer at a retail or service business may be exempt from overtime when more than half of their pay over a representative period of at least a month comes from commissions and their regular rate is more than one and a half times the federal minimum wage. That exemption covers overtime only."
+   },
+   {
+    "q": "Do dog groomers get tips?",
+    "a": "Often, yes. Many owners tip their groomer, and tips are taxable income that must be reported. Pet and show animal caretakers, who feed, groom and bathe pets, are on the IRS list of tipped occupations, so qualified tips may count toward the federal no tax on tips deduction in the years it applies, within its limits."
    }
   ]
  },

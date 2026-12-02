@@ -1019,6 +1019,40 @@
    }
   ]
  },
+ "athletic-trainer": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Athletic trainers are health care professionals who prevent, evaluate and treat injuries and illnesses in athletes and other active people. They give first aid and emergency care, tape and brace, evaluate injuries, run rehabilitation and return-to-play programs, and keep injury records, working under the direction of a physician."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a high school or college, the day starts with treatments and rehab, then taping and practice coverage in the afternoon and games at night or on weekends. In between, they check the emergency bag and AED, write injury notes and update coaches, parents and the team physician."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work in colleges, universities and high schools, some employed by a hospital or clinic that places them at a school. Others work in physician offices and physical therapy clinics, hospitals, professional sports, the military, law enforcement, performing arts, and workplaces where they prevent and treat job injuries."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Tape, wraps, braces and splints; an emergency bag with an AED; a cold-water immersion tub and rectal thermometer for heat stroke; concussion assessment tools; ice, heat and electrical stimulation units; rehab equipment such as bands, balance boards and weights; and an electronic injury record."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at fast, correct emergency care, sound injury evaluations and referrals, safe return-to-play decisions, complete notes, and emergency action plans that are written and rehearsed. Coaches and the team physician also judge how well the athletic trainer communicates and holds to protocol under pressure."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an athletic trainer and a personal trainer?",
+    "a": "An athletic trainer is a health care professional with a master’s degree and Board of Certification credential who evaluates and treats injuries, gives emergency care and runs rehab under a physician’s direction, and is regulated in nearly every state. A personal trainer is a fitness coach who plans workouts for healthy clients and does not diagnose or treat injuries."
+   },
+   {
+    "q": "Do athletic trainers only work with sports teams?",
+    "a": "No. Many work in schools and colleges, but others work in physician practices, physical therapy clinics and hospitals, with the military and law enforcement, with performing artists, and in workplaces where they prevent and treat job injuries. The core skills are the same everywhere: injury prevention, evaluation, emergency care and rehabilitation."
+   }
+  ]
+ },
  "audio": {
   "day": [
    {
@@ -2138,6 +2172,40 @@
    {
     "q": "Do you need a license or certification to work in business systems?",
     "a": "No state license is required. Most employers want experience with the specific platform they use, and many value vendor certifications for an administrator, developer or consultant role on that system. A degree in business, information systems or a related field helps but is not always required. Hands-on admin experience often counts the most."
+   }
+  ]
+ },
+ "busser": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Bussers clear plates, glasses and silverware as guests finish, wipe and reset tables, and keep water, bread and coffee coming. Food runners carry finished plates from the kitchen pass to the right seat and check each dish against the ticket. Many restaurants combine the two jobs, and some call them server assistants."
+   },
+   {
+    "label": "A typical shift",
+    "text": "Before doors open they polish glasses and silverware, fill ice and water pitchers and stock the service stations. During service they watch the floor for finished plates and empty glasses and reset each open table fast so the host can seat it. Closing means wiping chairs, sweeping and restocking."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Bussers and runners support the servers in their section, the host who needs clean tables, the expediter at the kitchen pass who calls out finished plates, and the dishwashers who take their bus tubs. A floor manager assigns sections and side work."
+   },
+   {
+    "label": "Where they work",
+    "text": "Full-service restaurants, steakhouses, hotel and resort dining rooms, banquet halls, concert venues, arenas and family entertainment centers all hire them. Part-time jobs are common, and shifts run through evenings, weekends and holidays, when dining rooms are busiest."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Managers watch how fast a table goes from dirty to set, whether water glasses stay full, whether each plate reaches the right seat hot and correct, how allergy orders are handled, and whether the floor stays clear of spills and broken glass."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a busser and a food runner?",
+    "a": "A busser clears, wipes and resets tables and keeps water and bread coming. A food runner carries plates from the kitchen to the table, sets each one at the right seat and checks that nothing is missing. In many restaurants one person does both, and both often share in tips through a tip-out or a tip pool."
+   },
+   {
+    "q": "Is being a busser a hard job?",
+    "a": "It is physical. Bussers and runners are on their feet all shift, carry trays and bus tubs and reach across tables, so back and shoulder strain, cuts from broken glass, burns from hot plates and slips on wet floors are the usual risks. Non-slip shoes and smaller loads help. No experience is needed to start."
    }
   ]
  },
@@ -5099,6 +5167,40 @@
    }
   ]
  },
+ "dietary-aide": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Dietary aides set up and serve meals in hospitals, nursing homes and senior living. They portion food, build trays that match each person’s diet order, food texture, liquid consistency and allergies, pass drinks and snacks, collect trays, wash dishes and keep the kitchen clean."
+   },
+   {
+    "label": "A typical shift",
+    "text": "A shift starts with setup: checking food and fridge temperatures, stocking the tray line and reading diet changes. Then come meal service, the dish room and cleaning, followed by snacks, supplements and setup for the next meal. Early and late shifts cover breakfast through dinner."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work under a dietary manager or food service director, beside cooks, and with a dietitian who reviews menus and diets. They talk with nurses and nursing assistants about diet changes, and with residents and patients about menu choices, likes and dislikes."
+   },
+   {
+    "label": "Rules they follow",
+    "text": "Nursing homes must serve food that fits each resident’s diet, allergies and preferences, and in hospitals every patient’s diet must be ordered by a practitioner or a qualified dietitian. Food handling follows state food codes, most based on the FDA Food Code, which adds stricter rules for hospitals and nursing homes."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Managers check that every tray matches its diet ticket, that food is served at safe temperatures and on time, and that the kitchen and dish room stay clean. Health inspectors and nursing home surveyors look at the same things, and so do residents."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a dietary aide and a dietitian?",
+    "a": "A dietitian has a degree in nutrition or dietetics, supervised practice and a state license or national registration, and assesses patients and plans their diets. A dietary aide is an entry-level food service worker who prepares and serves food following the diet orders, menus and recipes the dietitian and kitchen set."
+   },
+   {
+    "q": "Do dietary aides feed residents?",
+    "a": "Not unless they are trained for it. Federal rules let nursing homes use paid feeding assistants only after a state-approved course of at least 8 hours, where state law allows, and only for residents without complicated feeding problems such as trouble swallowing. Otherwise dietary aides deliver and set up trays, and nursing staff help residents eat."
+   }
+  ]
+ },
  "digital-marketing": {
   "day": [
    {
@@ -5130,6 +5232,40 @@
    {
     "q": "What is the difference between a digital marketing specialist and a social media manager?",
     "a": "A social media manager focuses mainly on social platforms: posting, community replies and social ads. A digital marketing specialist covers more channels, including search engine optimization, paid search, email, website content and analytics. In small companies one person often does both, while larger teams split these roles."
+   }
+  ]
+ },
+ "direct-support-professional": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Direct support professionals help people with intellectual and developmental disabilities live the life they choose at home, at work and in the community. They assist with personal care, meals, money, appointments and outings, and teach daily living skills step by step as each person’s plan sets out."
+   },
+   {
+    "label": "Where they work",
+    "text": "DSPs work in group homes, supported living apartments, family homes, day programs and job sites, and in intermediate care facilities for people with intellectual disabilities (ICF/IID). Medicaid pays for many of these services, often through home and community-based services waivers that fund day and residential habilitation."
+   },
+   {
+    "label": "A typical shift",
+    "text": "A morning shift may start with medicines passed by trained staff, breakfast, showers and rides to day programs or jobs. Later come shopping, cooking, chores, outings and skill teaching, with notes in each person’s record and a handoff to the next shift."
+   },
+   {
+    "label": "Rights and safety",
+    "text": "DSPs protect each person’s privacy, dignity and choices. They follow behavior support plans, report incidents and suspected abuse or neglect as state law requires, and never use restraint or withhold food as punishment."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Agencies look at whether each person is safe, healthy and moving toward the goals in their plan, whether notes and medication records are complete, whether incidents are reported on time and whether staff treat people with respect."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a DSP and a CNA?",
+    "a": "A certified nursing assistant passes a state-approved nurse aide competency evaluation, usually after a training program, and gives hands-on care under nurses, mostly in nursing homes and hospitals. A DSP supports people with intellectual and developmental disabilities in homes, day programs and jobs, teaching skills and helping them take part in community life. Each state sets its own DSP training rules."
+   },
+   {
+    "q": "Do direct support professionals give medications?",
+    "a": "Many do, but only after the training their state requires. In New York, for example, staff in programs overseen by the state’s developmental disabilities office must complete an approved medication course and practicums before passing medicines, with separate training for tasks such as tube feeding, and a registered nurse supervises this work."
    }
   ]
  },
@@ -9621,6 +9757,40 @@
    }
   ]
  },
+ "interpreter": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Interpreters turn what one person says or signs into another language so patients, witnesses, parents and staff understand each other. They interpret consecutively, after the speaker pauses, or simultaneously, while the speaker talks, and sight translate short documents aloud. Nothing may be added, left out or changed."
+   },
+   {
+    "label": "Where and how they work",
+    "text": "Interpreters work in hospitals, clinics, courts, schools and government offices, in person or by phone and video. On-site work means moving from room to room or sitting in a courtroom; remote work means one call after another from a quiet, private room. Much of the work is contract or freelance."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Interpreters work between two sides: a doctor and a patient, a judge, lawyer and witness, or a teacher and a family. Sign language interpreters work with Deaf and hard of hearing people and often team with a second interpreter or a Certified Deaf Interpreter."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Interpreters use headsets and dual-handset phones for phone work, video units or tablets for video remote interpreting, notepads for consecutive notes and glossaries of medical or legal terms. In court, simultaneous interpreting often runs through wireless transmitters and receivers."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Interpreters are judged on accuracy and completeness, keeping the tone and register of the speaker. Strict confidentiality, impartiality, giving no advice, correcting errors at once and keeping both sides talking to each other matter just as much."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an interpreter and a translator?",
+    "a": "An interpreter works with spoken or signed language in real time, in person, by phone or by video. A translator works with written text, such as forms, records or contracts, and usually has time to research and revise. Many people do both, but the skills and certifications are separate."
+   },
+   {
+    "q": "Can interpreters work from home?",
+    "a": "Yes, many do. Hospitals, clinics and courts use interpreters by phone and video, and remote interpreters often work from home as contractors or employees. The work needs a quiet, private room, a reliable connection and a good headset, and federal rules for health programs call for clear audio and video without lags."
+   }
+  ]
+ },
  "inventory-specialist": {
   "day": [
    {
@@ -12443,6 +12613,40 @@
    }
   ]
  },
+ "painter": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Painters prepare surfaces and apply paint, stain and protective coatings to walls, trim, buildings, steel structures, vehicles and equipment. Most of the job is preparation: cleaning, scraping, sanding, patching, caulking, masking and priming, so the finish coat goes on smooth and stays put."
+   },
+   {
+    "label": "A typical day",
+    "text": "A crew painter starts by covering floors and furniture, setting up ladders or scaffolds and checking the colors and products for the day. Then come prep, cutting in, rolling or spraying, and cleanup of brushes, rollers and spray gear. Outdoors, weather and drying times set the pace."
+   },
+   {
+    "label": "Kinds of painters",
+    "text": "Residential and commercial painters work on homes, offices and apartments. Industrial painters coat bridges, tanks, ships and plant equipment. Automotive painters refinish vehicles in spray booths, and production painters coat parts in factories, including powder coating. Many painters are self-employed."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Brushes, rollers and extension poles; airless, HVLP and electrostatic spray guns; scrapers, sanders, putty knives and caulk guns; ladders, scaffolds and lifts; and respirators, goggles and coveralls. Industrial and auto painters also use film thickness gauges, mixing scales and spray booths."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Clean straight lines, even color and sheen, no runs, sags or missed spots, and coatings applied at the thickness the job calls for. Protecting the customer’s property, working safely at heights and around lead and solvents, and finishing on schedule count just as much."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a house painter and an industrial painter?",
+    "a": "A house painter works on homes and small buildings, mostly with brushes, rollers and airless sprayers, and spends much of the day on prep and protecting the customer’s things. An industrial painter coats steel and concrete on bridges, tanks, ships and plants, often after abrasive blasting, using high-performance coatings applied to a set thickness."
+   },
+   {
+    "q": "Is painting hard on the body?",
+    "a": "It can be. Painters climb ladders and scaffolds, stand and reach overhead for hours and lift heavy buckets and equipment. Common hazards are falls, muscle strains and breathing dust or fumes, so ladder safety, respirators where needed and good ventilation matter for a long career."
+   }
+  ]
+ },
  "paralegal": {
   "day": [
    {
@@ -12848,6 +13052,74 @@
    {
     "q": "What is the difference between performance marketing and brand marketing?",
     "a": "Performance marketing pays for ads tied to a measurable action, such as a sale, signup or app install, and judges each campaign by its cost per result. Brand marketing builds awareness and trust over time, often measured by reach, recall or surveys. Many companies run both, since strong brand work can lower the cost of performance ads later."
+   }
+  ]
+ },
+ "personal-trainer": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Personal trainers and fitness instructors teach people to exercise safely. Trainers assess a client’s fitness and goals, build a program, show each exercise, check form and change the plan as the client gets stronger. Group fitness instructors lead classes such as strength, indoor cycling, Pilates or yoga."
+   },
+   {
+    "label": "A typical day",
+    "text": "Sessions bunch up early in the morning, at lunch and in the evening, when clients are free. In between, a gym trainer walks the floor, helps members, resets equipment, writes programs and follows up with new members. Instructors set up the room, check bikes or mats and teach one or more classes."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in gyms, health clubs and fitness studios. Others work at community and recreation centers, colleges, and wellness centers run by employers, or train clients in their homes. Many are self-employed, and many work part time or teach classes alongside another job."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Free weights, kettlebells, cable machines, cardio machines, bands, mats and boxes; Pilates reformers and indoor cycling bikes for instructors; heart rate monitors, a stopwatch and a tape measure; health history and screening forms; and an app or notebook for programs and session notes."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Gyms look at sessions taught, clients kept and packages sold, class attendance, and safe coaching with no preventable injuries. Staying in scope matters too: trainers coach exercise, refer pain and medical questions to a provider, and do not diagnose injuries or write meal plans."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a personal trainer and an athletic trainer?",
+    "a": "A personal trainer is a fitness coach who plans workouts for clients, usually after earning a fitness certification. An athletic trainer is a health care professional with a master’s degree and Board of Certification credential who evaluates and treats injuries under a physician’s direction and is regulated in nearly every state. Personal trainers do not diagnose or treat injuries; they refer clients to a provider."
+   },
+   {
+    "q": "Is being a personal trainer a full-time job?",
+    "a": "Often not at first. Many trainers and instructors work part time or have hours that change week to week, with early mornings, evenings and weekends when clients are free, and some teach classes alongside another job. Trainers who build a full book of regular clients, or move up to head trainer or fitness manager, can work full time."
+   }
+  ]
+ },
+ "pet-groomer": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Pet groomers bathe, brush, dry and trim dogs and cats, clip nails, clean ears and style coats to a breed pattern or the owner’s request. Bathers do the bath, drying and brush-out that come before the haircut. Groomers also point out skin, ear or lump problems an owner should show a veterinarian."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day runs on appointments. Each pet gets a quick check at drop-off for mats, skin problems and temper, then a bath, drying, brushing, nails and the cut. Between pets the groomer cleans and disinfects the table, tub and tools, and calls owners when their pets are ready."
+   },
+   {
+    "label": "Where they work",
+    "text": "Groomers work in pet store salons, independent grooming shops, veterinary clinics, boarding kennels and dog day care centers, and in mobile vans that groom at the owner’s home. Some run their own shop or van. Weekend and evening appointments are common."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Clippers and blades, straight and thinning shears, slicker brushes, combs, dematting tools, nail clippers and grinders, high-velocity and stand dryers, tubs, adjustable grooming tables, grooming loops, muzzles, shampoos, conditioners and ear cleaners."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Owners and salon managers look at an even cut that matches what was asked, no nicks, clipper burns or bleeding nails, calm and safe handling, pets ready on time and how many owners rebook. A clean, disinfected station counts too."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a pet bather and a groomer?",
+    "a": "A bather washes, dries and brushes out pets, cleans ears and often trims nails, getting the coat ready. A groomer does the haircut and styling with clippers and shears, from simple trims to breed patterns. Many groomers start as bathers and learn to cut under an experienced groomer."
+   },
+   {
+    "q": "Is being a dog groomer a hard job?",
+    "a": "It is physical. Groomers stand most of the day, lift and hold dogs, work with sharp tools and loud dryers and handle animals that may bite or scratch. Wet floors, flying hair and the same hand motions all day add strain. Many groomers say the reward is working with animals and seeing regular clients come back."
    }
   ]
  },

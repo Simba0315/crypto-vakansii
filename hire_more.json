@@ -951,6 +951,40 @@
    }
   ]
  },
+ "athletic-trainer": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check BOC certification in the BOC’s online registry and the state license or other credential with your state’s regulatory board; in nearly every state the athletic trainer must hold it before practicing. Ask for current emergency cardiac care certification, which the BOC requires."
+   },
+   {
+    "label": "Physician direction",
+    "text": "Athletic trainers work under the direction of, or in collaboration with, a physician, as state law sets out. Before the start date, line up the directing physician and written standing orders, and confirm what your state allows athletic trainers to do."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Run scenarios: a suspected concussion on the sideline, a confused football player collapsing in August heat, an athlete in cardiac arrest. Then watch the candidate evaluate an ankle or knee, tape an ankle and write the injury note."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for anyone who would return a concussed athlete the same day, has no plan for cooling heat stroke on site, cannot describe an emergency action plan, keeps thin notes, or gives in to a coach on return-to-play decisions."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you cool an athlete with suspected exertional heat stroke, and when do you stop? Walk me through your concussion return-to-sport steps. What goes into a venue’s emergency action plan? For industrial jobs, ask which care stays first aid under OSHA recordkeeping rules."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an athletic trainer?",
+    "a": "Look for BOC certification, the state license or other credential your state requires, current emergency cardiac care certification and experience in your setting. Strong candidates know concussion, heat illness and cardiac arrest protocols well, write clear notes, work closely with the team physician and hold firm on return-to-play decisions."
+   },
+   {
+    "q": "Do I need a physician to hire an athletic trainer?",
+    "a": "Usually, yes. Athletic trainers practice under the direction of, or in collaboration with, a physician, as each state’s law sets out, so a school, clinic or employer needs a physician lined up to direct or work with the athletic trainer. Check your state’s athletic training practice act for the exact requirement, including whether written protocols are needed."
+   }
+  ]
+ },
  "audio": {
   "look": [
    {
@@ -2036,6 +2070,40 @@
    {
     "q": "How do I test a business systems analyst before hiring?",
     "a": "Give a short, realistic exercise using fake data. Share a messy process description and ask them to write requirements, propose a configuration, list test cases and outline a rollout plan. You can add a small data cleanup task in a sample spreadsheet. Then have them walk you through their choices and tradeoffs."
+   }
+  ]
+ },
+ "busser": {
+  "look": [
+   {
+    "label": "What to check",
+    "text": "No license is needed. Ask about any food handler card your state, county or city requires; Washington, for example, gives food workers fourteen days from the start of work to get one. For workers under 18, follow federal and state child labor rules on hours and tasks."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate clear and reset a four-top next to seated guests, carry a loaded tray through a busy room and run a ticket to the right seats by seat number. Watch for quiet clearing, clean hands on clean items and checking each plate against the ticket."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong bussers and runners keep moving without being told, spot a dirty table or empty water glass before the server does, carry safely through a crowd and ask the kitchen when an allergy plate looks wrong. They help the dish station when bus tubs pile up."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for picking up broken glass by hand, scraping plates in front of guests, touching the rims of clean glasses, guessing which plate is the allergy order and grumbling about sharing work or tips. Repeated no-shows at past jobs matter in work built on shifts."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A wine glass breaks next to a table. What do you do? How do you know which seat gets which plate? A plate on your tray is flagged for a nut allergy. What do you check? Strong answers are concrete and put guest safety first."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a busser or food runner?",
+    "a": "Look for steady attendance, speed with care, safe carrying and clean food habits. Experience helps but is not required, since most training happens on the job. Check any food handler card your area requires, follow child labor rules for workers under 18, and ask references about reliability and teamwork with servers."
+   },
+   {
+    "q": "How do I test a busser or food runner before hiring?",
+    "a": "Run a short paid working interview during a moderate shift. Have the candidate clear and reset tables, refill water, run plates from the pass by seat number and help at the dish station. Watch pace, how quietly they work around guests, how they carry loaded trays and whether they ask when unsure."
    }
   ]
  },
@@ -4861,6 +4929,40 @@
    }
   ]
  },
+ "dietary-aide": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check for a food handler card where your state or county requires one. If the job includes feeding residents, confirm a state-approved paid feeding assistant course. Nursing homes must not employ anyone found guilty in court of abuse, neglect, exploitation, mistreatment or misuse of property, or with a nurse aide registry finding of these."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short tray test: three meal tickets with different diets, textures and allergies, and the food to build them from. Ask the candidate to take a food temperature with a probe thermometer and say what they would do if it read too low."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates read every ticket before plating, ask when a diet is unclear instead of guessing, wash hands and change gloves without reminders, and speak kindly to older adults and patients. Steady attendance matters, since meals cannot wait."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for guessing at diets, treating allergies as preferences, saying they would serve food that fell on the floor or came back from a room, or impatience with residents who are slow or confused. Careless answers about temperatures are a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A ticket says pureed but the cook sent a regular plate. What do you do? A resident with a peanut allergy asks for a cookie with no label. What next? Hot food reads below safe on the line. What then? Strong answers stop the tray and check."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a dietary aide?",
+    "a": "Look for accuracy, cleanliness and kindness: someone who reads every meal ticket, follows diet orders, textures and allergies exactly, keeps food at safe temperatures and is patient with residents. Check any food handler card your state requires, the abuse-related checks nursing homes must run, and references about attendance."
+   },
+   {
+    "q": "How do I test a dietary aide before hiring?",
+    "a": "Run a short paid working interview. Have the candidate build trays from sample tickets with different diets, textures and allergies, take and log food temperatures, and mix and test a sanitizer solution by the label. Watch whether they check each ticket, wash their hands and ask when unsure."
+   }
+  ]
+ },
  "digital-marketing": {
   "look": [
    {
@@ -4892,6 +4994,40 @@
    {
     "q": "How do I test a digital marketing specialist before hiring?",
     "a": "Give a short, paid task based on your business. For example, ask them to review your website and one ad or email, then list three improvements with reasons. Or share a sample analytics report and ask what they would change. Judge their reasoning, writing and focus on measurable results."
+   }
+  ]
+ },
+ "direct-support-professional": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the DSP training your state requires, medication administration certification if the job includes passing medicines, CPR and first aid cards, and a driver’s license if the job includes driving. Run every background and registry check your state requires before the person works alone with anyone."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have candidates read a short support plan and explain how they would follow it, write an incident note from a short scenario, and show how they would help someone through a task without taking it over."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates talk about people by name and preference, not by diagnosis, follow the plan even when it is slower, write clear factual notes and call the nurse or supervisor when something changes. They stay calm during behavior incidents."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for talk of controlling or punishing people, treating adults like children, careless handling of medicines, vague answers about reporting abuse, or the idea that a supervisor decides whether abuse gets reported."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A person refuses a medicine. What do you do? You find a bruise no one can explain. What next? A person wants to go out alone, but their family objects. How do you handle it? Strong answers name the plan, the nurse, the report and the person’s rights."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a direct support professional?",
+    "a": "Look for patience, respect for adults with disabilities and reliable attendance. Then check the training and medication certification your state requires, CPR and first aid, a driver’s license if the job drives, and clean results on the required background and registry checks. Ask past supervisors about notes and incident reporting."
+   },
+   {
+    "q": "What background checks does a DSP need?",
+    "a": "It depends on the state and the program. Federal rules bar ICF/IID facilities from hiring anyone with a conviction or work history of child or client abuse, neglect or mistreatment. States add their own checks: in New York, for example, providers under the Justice Center check its Staff Exclusion List, and certain providers also run a criminal background check."
    }
   ]
  },
@@ -8975,6 +9111,40 @@
    }
   ]
  },
+ "interpreter": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check medical credentials such as the CMI or CHI with NBCMI or CCHI, sign language certification such as the NIC or CDI with RID, and court certification on the state court roster. Rules for court, school and sign language interpreters vary by state."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Test both languages directly with a role play of a real visit or hearing: consecutive with long answers, a short sight translation and, for court roles, simultaneous. Score accuracy and completeness, not accent, and test language skill only, never national origin."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates explain their role at the start, speak in the first person, ask openly when they miss something, correct their own errors and keep both sides talking to each other. They know the terms of your field in both languages and protect confidentiality without reminders."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for summarizing instead of interpreting, adding explanations or advice, side talks with one party, guessing at terms or casual talk about past clients. Credentials that do not check out, or failing to disclose a conflict of interest, are serious concerns."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient asks your opinion on a treatment. What do you say? You realize you made an error a minute ago. What now? A provider says not to interpret a remark. How do you respond? Strong answers keep to the role and stay transparent."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an interpreter?",
+    "a": "Look for proven skill in both languages, interpreter training and a recognized credential where one exists for the language and setting, such as medical, court or RID certification. Check knowledge of terms in your field, ethics and confidentiality, and ask references whether the person was accurate, on time and stayed in role."
+   },
+   {
+    "q": "How do I test an interpreter before hiring?",
+    "a": "Use a scored role play based on your real work, such as a medical visit, a parent meeting or a hearing, with long consecutive passages, a short sight translation and, for court work, a simultaneous passage. Have a rater who knows both languages score accuracy, completeness and conduct."
+   }
+  ]
+ },
  "inventory-specialist": {
   "look": [
    {
@@ -11627,6 +11797,40 @@
    }
   ]
  },
+ "painter": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "For work on homes and child care facilities built before 1978, check the renovator’s EPA or state lead-safe course certificate and your firm’s certification. For auto refinishing, check spray training records under EPA rules and any ASE refinish certification. Contractor licensing for painting varies by state."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have candidates cut in a straight line at a ceiling, roll a wall without lap marks, mask a window and set up a sprayer on a test panel. For auto or industrial roles, check spray pattern, overlap and film thickness on a sample part."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong painters spend real time on prep, protect the space without being told, read product data sheets, keep a clean work area and know when the weather or surface is not ready for paint. They talk clearly with customers about colors and schedules."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for skipped prep, dry scraping or power sanding old paint without lead precautions, standing on the top step of a stepladder, careless masking and solvent-soaked rags left in piles. Not knowing the basics of the lead rule is serious on older homes."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you tell oil from latex paint? What causes lap marks? What must happen before you sand trim on a house built in the 1960s? How do you pick an airless tip and pressure? Strong answers are specific and put safety first."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a painter?",
+    "a": "Look for strong prep habits, clean cut lines and even rolling or spraying, safe work on ladders and scaffolds, and lead-safe certification if you work on homes built before 1978. Check references on quality and reliability, and for auto or industrial roles, spray training records and experience with your coatings."
+   },
+   {
+    "q": "How do I test a painter before hiring?",
+    "a": "Run a short paid working test: patch and sand a wall, cut in at a ceiling, roll a section and spray a test panel, or for auto roles, prep and spray a panel in your booth. Look at the finish, the masking, the cleanup and how safely the candidate works."
+   }
+  ]
+ },
  "paralegal": {
   "look": [
    {
@@ -11998,6 +12202,74 @@
    {
     "q": "How do I test a performance marketing manager before hiring?",
     "a": "Give a short, paid task using an anonymized export from one of your ad accounts. Ask them to find wasted spend, propose tests and explain how they would measure true impact. Review their reasoning, attention to tracking and whether their plan focuses on profit, not clicks."
+   }
+  ]
+ },
+ "personal-trainer": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Confirm a current personal trainer certification from an NCCA-accredited program, such as those from ACE, NASM, NSCA or ACSM, with the issuing body, and ask for a current adult CPR and AED card. Group instructors should hold a certification for the format they teach."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate take a staff volunteer through a health history, a short movement screen and a 20-minute session. Watch how they demonstrate, cue and correct form, make each exercise easier or harder, and explain why it is in the program. Instructors should teach a short sample class."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong trainers screen before they train, start new clients easier than the client expects, and keep notes on every session to adjust the program. They refer pain and medical questions to a provider, explain things simply and keep clients coming back without hard selling."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for trainers who diagnose injuries, write meal plans or push supplements, skip health screening, or work new clients to exhaustion in the first session. One program for everyone, vague form cues and no idea what to do in an emergency are also warning signs."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A new client gets chest tightness on stairs. What do you do? How do you scale a push-up for someone who cannot do one? A client’s knee hurts during lunges. What next? How do you keep a client who has stalled? Strong answers name steps and stay within scope."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a personal trainer?",
+    "a": "Look for a current certification from an NCCA-accredited program, a current CPR and AED card, and proof they can coach: clear demonstrations, sharp form cues and programs that change as the client improves. Check that they screen new clients, refer medical questions, and can keep clients and sell sessions without pressure."
+   },
+   {
+    "q": "How do I test a personal trainer before hiring?",
+    "a": "Run a short paid working interview. The candidate takes a staff volunteer through a health history and screening, then coaches a short session. Score how they explain each exercise, correct form, adjust difficulty and answer a question outside their scope, such as a request for a diet plan. Group instructors should teach a sample class."
+   }
+  ]
+ },
+ "pet-groomer": {
+  "look": [
+   {
+    "label": "Credentials to check",
+    "text": "There is no federal groomer license. Ask about grooming school or apprenticeship training and voluntary credentials, such as National Certified Master Groomer from the National Dog Groomers Association of America or AKC S.A.F.E. certification, and check any state or local license your area requires for the business."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate bathe, dry and finish a dog with a simple trim, including nails, ears and sanitary areas. Watch how they read a nervous dog, secure it on the table, protect eyes and skin from blades and clean the station afterward."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong groomers never leave a pet alone on the table or in a dryer, check blade heat often, spot skin and ear problems and tell the owner, and explain honestly when a matted coat has to come off short."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for a choke or slip collar used as a tether, heat left on in a cage dryer, rough handling of a scared dog, skipping tool cleaning between pets and promising owners length on a badly matted coat. Ask how they handled past injuries to pets."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A doodle arrives badly matted and the owner wants length left on. What do you do? How do you watch a dog in a cage dryer? You cut a nail into the quick. What next? Strong answers put the pet’s safety and comfort first."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a pet groomer?",
+    "a": "Look for safe handling, clean cuts and steady speed. Ask which breeds and coat types they handle, whether they groom cats, and how they deal with matting, bites and dryers. Training from a grooming school or an experienced groomer and voluntary certification are pluses, since there is no federal license."
+   },
+   {
+    "q": "How do I test a groomer before hiring?",
+    "a": "Run a short paid working interview: give the candidate a dog booked for a routine trim and watch the check-in, bath, drying, nails, ears and finish. Look at safety habits on the table and around dryers, how they calm a nervous dog, the finished cut and how they explain the work to the owner."
    }
   ]
  },

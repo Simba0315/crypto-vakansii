@@ -1880,3 +1880,28 @@ office housekeeping cleaners counted with hotel room attendants); how-to-become,
 sources state them (BLS, CAPTE, ACOTE, FSBPT, NBCOT, CMS and eCFR, CLIA, ASCP, NAACLS, ed.gov and eCFR, ETS, ACF and eCFR, CDA Council,
 NICHD, DOL, IRS, OSHA, EPA, state sites), each text read by a separate fact check. Our own feed also carried foreign postings and
 look-alike titles (a transit company called COTA, an "MLS/Librarian", a casino count room, dog daycare); the rules keep those out.
+
+## Eight more: DSP, busser, interpreter, pet groomer, painter, personal trainer, athletic trainer, dietary aide (2 Dec 2026)
+
+Roles added: direct support professional (DSP), busser and food runner, interpreter, pet groomer and bather, painter, personal trainer
+and fitness instructor, athletic trainer, dietary aide (`roles_info.py`; live search of 2 Dec: 3,228 / 1,390 / 1,153 / 561 / 538 / 855 /
+482 / 482 open postings). Before, DSPs, bussers, groomers, painters, trainers and dietary aides had no page of their own; interpreters
+sat only on the localization page.
+
+How it was read: Claude's web search, one query per role in the words people type ("direct support professional jobs near me", "busser
+jobs hiring", "interpreter jobs remote medical spanish", "dog groomer jobs near me", "painter jobs hiring commercial residential",
+"personal trainer jobs no experience", "athletic trainer jobs high school", "dietary aide jobs nursing home"). The first results are the
+big boards' listing pages (ZipRecruiter, Monster, CareerBuilder, Indeed, Zippia, Teal, SimplyHired, FlexJobs), state job banks, and the
+trade's own sources for some (NATA's job board and NFHS for athletic trainers, ISSA and NASM for trainers, a state recruitment site for
+DSPs). The summarised answers give pay ranges read off a few postings, "never pay to apply", certification as the gate for trainers, the
+three ways schools employ athletic trainers, physician-ordered diets and food handler cards for dietary aides.
+
+What the pages do with it: today's open count, advertised pay and the employers hiring most from our own postings; BLS May 2025 beside it,
+with notes (DSPs counted with home health and personal care aides; bussers' and groomers' tips and commission not in the figures; factory
+and body-shop painters counted apart; dietary aides under food preparation workers); how-to-become, role and hire texts give the rules as
+the official sources state them (BLS; DOL and eCFR on tips, tip pools and young workers; CMS and eCFR on HCBS settings, ICF/IID, nursing
+home food service and hospital diets; FDA Food Code 2026; state DSP training and medication rules where read on the state's own site;
+uscourts.gov, NCSC, CCHI, NBCMI, RID and 45 CFR 92.201 for interpreters; EPA RRP and the auto body spray rule, OSHA respirator, lead and
+ladder rules for painters; NCCA, ACE, NSCA, NASM for trainers; BOC, CAATE and NATA statements for athletic trainers; NDGAA, AKC and
+state or county grooming rules), each text read by a separate fact check. Not read: Google's own "People also ask" box, ChatGPT and
+Perplexity.

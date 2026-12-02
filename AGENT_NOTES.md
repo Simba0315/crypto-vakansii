@@ -854,6 +854,18 @@ assistants and "teaching assistant professor"), tutor (keeps out "AI tutor" data
 daycare; overlaps preschool-teacher on infant and toddler teachers), landscaper (keeps out landscape architects, designers, foremen and
 managers). Re-read in 2027: CLIA personnel rule (CMS-3478-P proposed Oct 2026), the CMS therapy manual's private-practice supervision
 wording, the PT and OT compacts, New York's teaching assistant certificates, the 2025 domestic service proposal.
+Sixth eight of 2 Dec 2026 (same way): direct-support-professional (BLS ROLE 31-1120 with the caregivers, NOTE says DSPs have no
+category of their own; the rule keeps out ad-tech and chip "DSP" titles, Amazon DSP drivers and supervisors), busser (bussers, food
+runners, server assistants; keeps out bus drivers, monitors, parts and production runners; BLS 35-9011, tips not in it), interpreter
+(also matches localization; keeps out seismic and log interpreters, ASL teachers, managers; BLS 27-3091), pet-groomer (keeps out snow,
+terrain-park, car and aircraft groomers and salon managers; BLS 39-2021 animal caretakers), painter (house, commercial, industrial and
+auto painters; keeps out estimators, foremen, artists, matte painters and a bank branch called Painters Mill; BLS 47-2141, NOTE says
+factory and body-shop painters are counted apart), personal-trainer (personal trainers and group, Pilates and yoga instructors; keeps
+out children's sports coaches, floor staff, equipment sales; BLS 39-9031), athletic-trainer (keeps out sports medicine physicians,
+therapists and "ATC" HVAC titles; BLS 29-9091), dietary-aide (keeps out dietary cooks, managers, clerks; BLS 35-2021 food preparation
+workers, the closest category). Re-read in 2027: the federal court interpreter exam dates, CCHI's CoreCHI changes, RID's certifications,
+the AT Compact and state athletic trainer laws, New York's grooming dryer law, the FDA Food Code edition, state DSP training rules.
+
 ## How-to-become pages for hands-on work (2 Dec 2026)
 
 `roles_info.hands_on(slug)` decides which kinds of work are hands-on: every role in any of `HANDS_ON_FAMILIES` (skilled-trades,

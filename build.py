@@ -599,6 +599,24 @@ for _t, _on, _off in (
         ("Senior Software Engineer, Corporate Security", (), ("physical-security",)), ("Child Protective Services Caseworker", (), ("physical-security",)),
         ("Adult Protective Services Specialist I/II", (), ("physical-security",)), ("Senior Protective Relaying Engineer 2", (), ("physical-security",)),
         ("Senior Attack Monitoring Analyst, GSOC", (), ("physical-security",)), ("Protective Order Advocate", (), ("physical-security",)),
+        # the sixth eight of 2 Dec 2026
+        ("Direct Support Professional (DSP) - 2nd Shift", ("direct-support-professional",), ()), ("Awake Overnight Residential Counselor", ("direct-support-professional",), ()),
+        ("Habilitation Specialist (Respite)", ("direct-support-professional",), ()), ("Senior DSP Engineer", (), ("direct-support-professional",)),
+        ("Amazon DSP Delivery Driver", (), ("direct-support-professional",)), ("Direct Support Supervisor", (), ("direct-support-professional",)),
+        ("Busser", ("busser",), ()), ("North Miami #20 Takeout/Food Runner", ("busser",), ()), ("Server Assistant - Lawrenceville", ("busser",), ()),
+        ("School Bus Driver", (), ("busser",)), ("Parts Runner", (), ("busser",)), ("Bus Monitor", (), ("busser",)),
+        ("Spanish Medical Interpreter PRN", ("interpreter",), ()), ("American Sign Language (ASL) Staff Interpreter", ("interpreter",), ()), ("Medical Translators - Hebrew", ("interpreter",), ()),
+        ("Seismic Interpreter", (), ("interpreter",)), ("Upper School American Sign Language (ASL) Teacher", (), ("interpreter",)), ("Interpreter Services Manager", (), ("interpreter",)),
+        ("Junior Groomer", ("pet-groomer",), ()), ("Dog Bather (Flexible Working Hours)", ("pet-groomer",), ()), ("Mobile Dog Groomer", ("pet-groomer",), ()),
+        ("Snow Groomer", (), ("pet-groomer",)), ("Grooming Salon Manager", (), ("pet-groomer",)), ("Cleaner / Car Groomer (Casual)", (), ("pet-groomer",)),
+        ("Industrial Painter - 2nd Shift", ("painter",), ()), ("Painter/Drywaller", ("painter",), ()), ("Automotive Painter", ("painter",), ()),
+        ("Painting Estimator", (), ("painter",)), ("Senior Matte Painter", (), ("painter",)), ("Teller - Painters Mill Branch", (), ("painter",)),
+        ("Certified Personal Trainer", ("personal-trainer",), ()), ("Reformer Pilates Instructor", ("personal-trainer",), ()), ("Group Fitness Instructor", ("personal-trainer",), ()),
+        ("Fitness Center Attendant", (), ("personal-trainer",)), ("Commercial Account Manager-Fitness Equipment", (), ("personal-trainer",)), ("Children's Sports and Fitness Coach", (), ("personal-trainer",)),
+        ("Certified Athletic Trainer - PRN", ("athletic-trainer",), ()), ("Head Athletic Trainer - Juniata High School", ("athletic-trainer",), ()), ("Athletic Trainer (ATC)", ("athletic-trainer",), ()),
+        ("Primary Care Sports Medicine Physician", (), ("athletic-trainer",)), ("ATC Service Technician - Commercial HVAC/R", (), ("athletic-trainer",)), ("Program Director, Masters Program in Athletic Training", (), ("athletic-trainer",)),
+        ("Dietary Aide", ("dietary-aide",), ()), ("Food Service Aide - Per Diem", ("dietary-aide",), ()), ("Nutrition Aide", ("dietary-aide",), ()),
+        ("Dietary Cook", (), ("dietary-aide",)), ("Certified Dietary Manager (CDM)", (), ("dietary-aide",)), ("Dietary Clerk - FT Weekends", (), ("dietary-aide",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)

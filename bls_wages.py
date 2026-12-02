@@ -121,6 +121,13 @@ OCC = {
     "35-9021": ("Dishwashers", 477450, 26200, 34810, 42860),
     "47-2031": ("Carpenters", 670090, 40410, 60580, 99910),
     "31-9093": ("Medical Equipment Preparers", 77420, 36410, 47700, 69950),
+    # read 2 Dec 2026 for the sixth eight roles (OEWS May 2025)
+    "35-9011": ("Dining Room and Cafeteria Attendants and Bartender Helpers", 542750, 21300, 33980, 46570),
+    "39-2021": ("Animal Caretakers", 266910, 27250, 35360, 50060),
+    "47-2141": ("Painters, Construction and Maintenance", 225190, 37440, 49400, 78810),
+    "39-9031": ("Exercise Trainers and Group Fitness Instructors", 322930, 28800, 47160, 83100),
+    "29-9091": ("Athletic Trainers", 30500, 48180, 62520, 88760),
+    "35-2021": ("Food Preparation Workers", 893600, 25810, 35320, 45340),
     # read 2 Dec 2026 for the fifth eight roles
     "31-2021": ("Physical Therapist Assistants", 112430, 47750, 68380, 89510),
     "31-2011": ("Occupational Therapy Assistants", 51290, 51490, 72300, 89780),
@@ -235,6 +242,8 @@ ROLE = {
     "stocker": "53-7065", "dishwasher": "35-9021", "carpenter": "47-2031", "sterile-processing-technician": "31-9093",
     "physical-therapist-assistant": "31-2021", "occupational-therapy-assistant": "31-2011", "housekeeper": "37-2012",
     "medical-laboratory-scientist": "29-2010", "teacher-assistant": "25-9045", "tutor": "25-3041", "childcare-worker": "39-9011", "landscaper": "37-3011",
+    "direct-support-professional": "31-1120", "busser": "35-9011", "interpreter": "27-3091", "pet-groomer": "39-2021", "painter": "47-2141",
+    "personal-trainer": "39-9031", "athletic-trainer": "29-9091", "dietary-aide": "35-2021",
 }
 
 # what a reader must know about the match
@@ -262,6 +271,11 @@ NOTE = {
     "teacher-assistant": "The category counts teaching assistants in all schools below college. Many work only during the school year.",
     "childcare-worker": "The survey counts employees only: nannies paid directly by a family and self-employed home providers are not in it.",
     "housekeeper": "The category also counts housekeeping cleaners in hospitals and offices, not only hotel room attendants.",
+    "direct-support-professional": "Direct support professionals have no category of their own; they are counted with home health and personal care aides.",
+    "busser": "The category counts bussers, food runners and other dining room and cafeteria attendants. Tips are not in these figures.",
+    "pet-groomer": "The category counts all animal caretakers, groomers among them. Commission and tips are not in these figures.",
+    "painter": "These figures are for construction and maintenance painters; car and equipment painters in factories and body shops are counted apart.",
+    "dietary-aide": "Dietary aides have no category of their own; these figures are for food preparation workers, the closest one.",
     "emt-paramedic": f"These figures are for emergency medical technicians; paramedics are counted apart (median ${OCC['29-2043'][3]:,}).",
     "patient-access-representative": "The government has no category for patient access representatives; this is the nearest one, interviewers (except eligibility and loan), whose largest employers are hospitals and doctors' offices.",
     "assembler": "The category counts assemblers and fabricators not counted in a specific group; electrical and electronic assemblers, among others, are counted apart.",

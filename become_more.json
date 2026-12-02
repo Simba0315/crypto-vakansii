@@ -1035,6 +1035,44 @@
    ]
   ]
  },
+ "athletic-trainer": {
+  "steps": [
+   [
+    "High school and college",
+    "Take anatomy, physiology and physics in high school if you can. Then earn a bachelor’s degree that includes the science and health courses athletic training master’s programs ask for before admission."
+   ],
+   [
+    "Master’s program",
+    "Enter a professional athletic training program accredited by CAATE. Bachelor’s programs stopped enrolling new students after the fall 2022 term, so the entry degree is now a master’s. Programs mix classroom study with supervised clinical experience."
+   ],
+   [
+    "BOC exam",
+    "In your final term, with your program director’s confirmation, you can register for the Board of Certification exam, a computer-based test given at testing centers. Passing it and finishing your certification file lets you use the ATC credential."
+   ],
+   [
+    "State license",
+    "Nearly every state regulates athletic trainers, most through a license, and you usually must hold the state credential before you start work, so ask the BOC to send verification to your state board. Rules vary by state. An interstate athletic trainer compact reached the seven states it needed in May 2026."
+   ],
+   [
+    "Staying certified",
+    "Keep BOC certification by completing continuing education each two-year reporting period, keeping emergency cardiac care certification current, paying the annual fee and following the BOC Standards of Professional Practice. Your state license has its own renewal rules."
+   ],
+   [
+    "First job",
+    "New athletic trainers often start as high school outreach athletic trainers for a hospital or clinic, graduate assistants at colleges, clinic athletic trainers or PRN event staff. Many later lead a school or college program, or move into professional sports, military or industrial work."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a master’s degree to be an athletic trainer?",
+    "Yes, for anyone entering the field now. CAATE-accredited bachelor’s programs stopped enrolling new students after the fall 2022 term, so new athletic trainers complete an accredited master’s program and then pass the Board of Certification exam. Many working athletic trainers were certified earlier through bachelor’s programs and keep their credential."
+   ],
+   [
+    "How long does it take to become an athletic trainer?",
+    "Plan on about six years after high school: a bachelor’s degree, then a professional master’s program, which commonly takes about two years. Some schools offer combined bachelor’s and master’s tracks that shorten the total. After graduation you still need to pass the BOC exam and get your state credential before you start work."
+   ]
+  ]
+ },
  "audio": {
   "steps": [
    [
@@ -2212,6 +2250,44 @@
    [
     "How long does it take to become a business systems analyst?",
     "Most people need a bachelor’s degree plus about two to five years of related work. That work is often in application support, system administration or a business role like finance or HR where they used the software heavily. People who already know one platform well and hold its certification can sometimes move in faster."
+   ]
+  ]
+ },
+ "busser": {
+  "steps": [
+   [
+    "No diploma needed",
+    "There are no formal education requirements. The Bureau of Labor Statistics says workers in this group learn on the job, usually over a few days to several weeks. Showing up on time, stamina and a friendly manner matter more than a resume."
+   ],
+   [
+    "Minimum age",
+    "Federal law lets 14- and 15-year-olds bus tables outside school hours, with limits on hours and tasks. From 16, federal law sets no hour limits but still bars hazardous work such as running power meat slicers. State child labor laws may be stricter."
+   ],
+   [
+    "Food handler card",
+    "Some states, counties and cities require a food handler card, earned through a short course and test. In Washington, for example, food service workers who handle unwrapped food must get a food worker card within fourteen days of starting work."
+   ],
+   [
+    "Alcohol rules",
+    "Each state sets the age to serve alcohol, and most require servers to be at least 18. In California, for example, delivering a drink to a table counts as serving it, and workers 18 to 20 may serve alcohol only in a restaurant’s dining area, when serving meals is their main duty."
+   ],
+   [
+    "Training on the job",
+    "New hires shadow an experienced busser or runner for a few shifts to learn table and seat numbers, how to clear and reset quietly, how plates are called at the kitchen pass and how allergy orders are marked."
+   ],
+   [
+    "Next steps",
+    "Many servers, bartenders and hosts start as bussers or runners. Learning the menu and the point-of-sale system during slow hours makes it easier to move up to a server job when one opens."
+   ]
+  ],
+  "qa": [
+   [
+    "How old do you have to be to work as a busser?",
+    "Under federal law, 14. Workers aged 14 and 15 may bus tables outside school hours, no more than 3 hours on a school day or 18 hours in a school week, and only between 7 a.m. and 7 p.m., or 9 p.m. from June 1 through Labor Day. State laws can be stricter, and each state sets its own age for serving alcohol."
+   ],
+   [
+    "Do you need experience to be a busser?",
+    "No. Most bussers and food runners are hired without experience and trained on the job over a few shifts. Employers look for people who arrive on time, move quickly, carry plates safely and work well with servers. Some states, counties and cities also require a food handler card."
    ]
   ]
  },
@@ -5289,6 +5365,44 @@
    ]
   ]
  },
+ "dietary-aide": {
+  "steps": [
+   [
+    "Education",
+    "There are usually no education requirements. Reading, basic math and care with details matter most, since every tray follows a written diet order and recipes are scaled to the number of people served."
+   ],
+   [
+    "Training on the job",
+    "New aides learn on the job, usually over a few days to several weeks, beside experienced staff. Training covers the tray line, diet tickets and textures, allergies, food temperatures, handwashing, the dish machine and chemical safety."
+   ],
+   [
+    "Food handler card",
+    "Some states and counties require a food handler card. In Washington, for example, food service workers, including those in hospitals and nursing homes, must get a food worker card within 14 days of starting work. Check with your state or county health department."
+   ],
+   [
+    "Facility training",
+    "Nursing homes must train all staff, dietary staff included, on residents’ rights, abuse and neglect reporting, dementia care and infection control. Hospitals must keep a therapeutic diet manual where food service staff can use it."
+   ],
+   [
+    "Moving up",
+    "With experience, aides become dietary cooks or lead aides. The Certified Dietary Manager, Certified Food Protection Professional (CDM, CFPP) credential, earned through an approved program or another eligibility route and an exam, can lead to running a nursing home kitchen."
+   ],
+   [
+    "Time it takes",
+    "You can usually start within a few weeks of applying, since training happens on the job. Paid feeding assistant training, where a facility uses it, means a state-approved course of at least 8 hours before you feed residents."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a certification to be a dietary aide?",
+    "Usually not. Most dietary aides train on the job. Some states and counties require a food handler card, such as Washington’s food worker card, and an aide who feeds nursing home residents needs a state-approved paid feeding assistant course. The CDM, CFPP credential is for those moving into management."
+   ],
+   [
+    "How long does it take to become a dietary aide?",
+    "Usually only as long as hiring and on-the-job training take, often a few days to several weeks. There is no degree or licensing exam for the job itself. Where your state or county requires a food handler card, you get it soon after hire, within 14 days in Washington, for example."
+   ]
+  ]
+ },
  "digital-marketing": {
   "steps": [
    [
@@ -5324,6 +5438,44 @@
    [
     "Is there a license or required certification for digital marketing?",
     "No. Digital marketing has no license, state registration or required exam in the US. Many people choose to earn free certifications from the major search, analytics, social media and email platforms to show they know the tools, but these are optional and employers usually care more about real results."
+   ]
+  ]
+ },
+ "direct-support-professional": {
+  "steps": [
+   [
+    "Education",
+    "Most DSP jobs ask for a high school diploma or equivalent, though some do not require one. Volunteer work or classes involving people with disabilities help, as do health, psychology and communication courses."
+   ],
+   [
+    "Employer training",
+    "Many agencies hire people with no experience and train them. Training usually covers rights, abuse prevention and reporting, person-centered planning, behavior support, CPR and first aid, followed by shifts alongside an experienced DSP before working alone."
+   ],
+   [
+    "State training rules",
+    "Each state sets its own training rules for DSPs, so hours and topics vary. Pennsylvania, for example, requires direct service professionals in its intellectual disability and autism programs to complete 24 hours of training every year, including rights, abuse reporting and behavior supports."
+   ],
+   [
+    "Medication training",
+    "Passing medicines needs state-approved training. In New York, staff in programs overseen by the state’s developmental disabilities office must finish an approved medication course and practicums first, and tasks such as injections or tube feeding need separate training."
+   ],
+   [
+    "Optional national credentials",
+    "After time on the job, DSPs can earn DSP-I, DSP-II and DSP-III certification from the National Alliance for Direct Support Professionals (NADSP). These are not required by federal rules, but some employers and states use them. They are built from accredited training and skill badges and are usually started through an employer that enrolls its staff."
+   ],
+   [
+    "Time it takes",
+    "Many people start within weeks of being hired, once background checks clear and the agency’s first training is done. Medication certification, NADSP levels and lead DSP or house manager roles come with more time on the job."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a certification to be a direct support professional?",
+    "There is no national license. Each state sets the training DSPs must complete, and some, such as Pennsylvania, set yearly training hours. Giving medications needs state-approved training, as in New York. National NADSP certification is not required by federal rules, but some employers and states use it and reward it."
+   ],
+   [
+    "How long does it take to become a direct support professional?",
+    "Usually a matter of weeks, not years. Agencies hire people with a high school diploma or equivalent, run background checks and give initial training, then pair new staff with an experienced DSP before they work alone. Medication certification and NADSP credentials can be added later."
    ]
   ]
  },
@@ -9727,6 +9879,44 @@
    ]
   ]
  },
+ "interpreter": {
+  "steps": [
+   [
+    "Language skills",
+    "Start with near-native skill in English and the other language, spoken or signed, including the terms of the setting you want. Federal labor data list a bachelor’s degree as the usual entry level, and many interpreters study languages, interpreting or a related field."
+   ],
+   [
+    "Interpreter training",
+    "Take training for your setting. Both national medical certification bodies accept medical interpreter courses of at least 40 hours, and colleges offer interpreting certificates and degrees. Training covers the modes of interpreting, terms, ethics and role play."
+   ],
+   [
+    "Medical certification",
+    "CCHI candidates pass the CoreCHI knowledge exam, then a bilingual CHI performance exam in Spanish, Arabic or Mandarin, or for other languages the English-to-English performance exam, which leads to the CoreCHI-P credential. NBCMI gives the Hub-CMI written exam and a CMI oral exam in six languages. Both ask for age 18, a high school diploma or equivalent and 40 hours of training."
+   ],
+   [
+    "Court certification",
+    "Each state sets its own court interpreter rules, often a written exam and an oral exam in sight translation, consecutive and simultaneous interpreting built by the National Center for State Courts. Federal courts certify only Spanish interpreters, through the written and oral FCICE, with exam dates posted on the U.S. Courts website."
+   ],
+   [
+    "Sign language credentials",
+    "RID awards the National Interpreter Certification to hearing interpreters and the Certified Deaf Interpreter credential to deaf and hard of hearing interpreters. Candidates pass CASLI’s knowledge and performance exams and need a bachelor’s degree in any major or an approved alternative pathway. Some states also license or register sign language interpreters."
+   ],
+   [
+    "First job",
+    "Many start with phone or video interpreting for a language company, as contractors or employees, or as staff interpreters in a hospital, clinic or school district. With experience and credentials, interpreters move into court, legal, conference, lead or coordinator roles."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need to be certified to be a medical interpreter?",
+    "Not always. No federal law requires a national credential, but health programs that receive federal funds must use qualified interpreters, and many hospitals ask for certification such as the CMI or CHI. Some employers accept a passing score on their own language test instead, and certification can follow."
+   ],
+   [
+    "Can you be a federal court interpreter in any language?",
+    "Federal courts certify only Spanish interpreters, through the Federal Court Interpreter Certification Examination, a written exam followed by an oral exam. Interpreters of other languages can be classed as professionally qualified, for example by passing a State Department, United Nations or full state court oral exam, or as language skilled."
+   ]
+  ]
+ },
  "inventory-specialist": {
   "steps": [
    [
@@ -12623,6 +12813,44 @@
    ]
   ]
  },
+ "painter": {
+  "steps": [
+   [
+    "Education",
+    "There is no formal education requirement, but apprenticeships usually ask for a high school diploma or equivalent and a minimum age of 18. Some technical schools offer painting certificates, and basic math for measuring areas and mixing coatings helps."
+   ],
+   [
+    "Apprenticeship",
+    "Painter apprenticeships usually last three or four years and combine paid work on job sites with classroom training. Union programs set a minimum of 144 classroom hours a year and cover surface prep, coatings, equipment and safety, with pay rising as skills grow."
+   ],
+   [
+    "Learning on the job",
+    "Many painters start as helpers or prep workers for a painting contractor, a property manager or an auto body shop. They learn to mask, sand, patch and clean equipment before they roll or spray finish coats."
+   ],
+   [
+    "Lead-safe certification",
+    "Paid work that disturbs paint in homes or child care facilities built before 1978 falls under EPA’s Renovation, Repair and Painting rule. A certified renovator takes an 8-hour accredited course and a refresher within five years, and the firm needs its own certification. Some states run their own programs."
+   ],
+   [
+    "Auto and production painting",
+    "Under EPA rules, auto body shops that spray vehicles must have every painter trained and certified in spray technique, gun setup and booth upkeep, with refresher training every five years, unless the shop has notified or petitioned EPA that it sprays no coatings containing chromium, lead, manganese, nickel or cadmium. ASE’s Painting and Refinishing test is a common voluntary credential."
+   ],
+   [
+    "Contractor license",
+    "Painters who contract jobs on their own may need a state or local license, and rules vary by state. California, for example, licenses painting contractors under its C-33 Painting and Decorating classification. Lead abatement, which differs from renovation, needs separate certification."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a painter?",
+    "Usually not to work as an employee, but rules vary by state. Painters who contract jobs themselves may need a state or local contractor license, and paid work that disturbs paint in homes or child care facilities built before 1978 must be done by a certified firm using certified renovators or workers they train."
+   ],
+   [
+    "How long does it take to become a painter?",
+    "You can start as a helper with no experience and learn basic prep and rolling within months. Reaching full journey-level skill usually takes three to four years through an apprenticeship or similar time on the job, and specialty work such as industrial coatings or auto refinishing takes extra training."
+   ]
+  ]
+ },
  "paralegal": {
   "steps": [
    [
@@ -13014,6 +13242,82 @@
    [
     "How long does it take to become a performance marketing manager?",
     "Most people spend about four years earning a bachelor’s degree, then three to five years in roles like PPC specialist or paid social coordinator before reaching manager. People who switch from related work such as SEO or data analysis can sometimes move faster if they already understand tracking, testing and budget decisions."
+   ]
+  ]
+ },
+ "personal-trainer": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED, which the main certifying bodies require. A degree in exercise science or kinesiology is not needed for most gym jobs, but some employers prefer it, and it helps for college, clinical and management roles."
+   ],
+   [
+    "Certification exam",
+    "Most gyms require a certification before you train clients. Choose one accredited by the NCCA, such as the personal trainer certifications from ACE, NASM, NSCA or ACSM. ACE, NASM and NSCA, for example, require a high school diploma or equivalent and current CPR and AED certification, and ACE and NSCA also require candidates to be at least 18."
+   ],
+   [
+    "CPR and AED",
+    "Take an adult CPR and AED course before your exam date. ACE asks for a course with a hands-on skills check, in person or virtual. Keep the card current, since most employers and certifying bodies require it for as long as you train people."
+   ],
+   [
+    "Classes and specialties",
+    "Group instructors can earn a group fitness certification, such as those from ACE or AFAA, both NCCA-accredited. Yoga teachers usually finish a 200-hour training at a Registered Yoga School and may register with Yoga Alliance as an RYT 200. Pilates teachers can take the NCCA-accredited NCPT exam."
+   ],
+   [
+    "First job",
+    "Many new trainers start on a gym floor or teach a few classes part time, and new personal trainers may work alongside an experienced trainer before taking clients alone. With experience, trainers move up to head trainer or fitness manager, open a studio or train clients on their own."
+   ],
+   [
+    "Staying certified",
+    "Certifications must be renewed with continuing education. ACE and NASM run on two-year cycles and NSCA on a three-year cycle. If a certification lapses, you may have to take the exam again, so log your courses as you go."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a personal trainer?",
+    "Generally no. Nearly every state licenses athletic trainers and every state licenses physical therapists, but personal trainers are usually not licensed, so employers set the bar. Most gyms ask for a current certification from an NCCA-accredited program and a current CPR and AED card. State laws on nutrition advice vary, so trainers share general guidance and refer clients to a registered dietitian."
+   ],
+   [
+    "How long does it take to become a personal trainer?",
+    "There is no set training period. You need a high school diploma or equivalent, a CPR and AED course and a passing score on a certification exam you study for at your own pace, so it often takes months rather than years. Some employers also have new trainers work alongside an experienced trainer before they train clients alone."
+   ]
+  ]
+ },
+ "pet-groomer": {
+  "steps": [
+   [
+    "Education",
+    "No degree is needed. Animal care workers typically need a high school diploma or equivalent, and comfort with animals matters most. Volunteering at a shelter or working in a kennel teaches you to handle dogs and cats safely."
+   ],
+   [
+    "Bather or apprentice",
+    "Most groomers learn by working under an experienced groomer. Many start as a bather, washing, drying and brushing out pets, then move on to nails, trims and full haircuts as their skills grow."
+   ],
+   [
+    "Grooming school",
+    "Others attend a private grooming school, where courses cover handling, bathing, drying, clipper and scissor work, breed cuts and safety. Programs differ in length and in hands-on time, so ask how many real dogs students groom before finishing."
+   ],
+   [
+    "Voluntary certification",
+    "Certification is voluntary. The National Dog Groomers Association of America, which works with the AKC, offers National Certified Master Groomer through online written exams and hands-on tests in four breed groups. The AKC also offers S.A.F.E. certification, built on a salon safety course and test."
+   ],
+   [
+    "State and local rules",
+    "There is no federal groomer license, but some states and local governments set rules for grooming businesses. New York, for example, bans using a cage or box dryer with its heating element turned on, and many states require self-employed animal care workers to hold a business license."
+   ],
+   [
+    "First job",
+    "Most groomers start as a bather or apprentice in a pet store salon, independent shop, day care or veterinary clinic. With experience, groomers move into lead groomer or salon manager roles, mobile grooming or a business of their own."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a dog groomer?",
+    "There is no federal or national groomer license. Some states and local governments set their own rules for grooming businesses, and many states require self-employed animal care workers to hold a business license, so check with your state and city. Certifications, such as those from the National Dog Groomers Association of America, are voluntary."
+   ],
+   [
+    "Do you need to go to grooming school to become a groomer?",
+    "No. Most groomers learn on the job under an experienced groomer, often starting as a bather, though some attend grooming schools first. Employers care most about how safely and how well you groom, which a working interview on a real dog shows."
    ]
   ]
  },

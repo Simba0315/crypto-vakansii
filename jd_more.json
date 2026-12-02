@@ -559,6 +559,26 @@
    "Side projects, apps or technical coursework that show building skills"
   ]
  },
+ "athletic-trainer": {
+  "duties": [
+   "Evaluate injuries and illnesses, give first aid and emergency care, and refer athletes to physicians when needed",
+   "Plan and run rehabilitation and return-to-play programs under the direction of the team or supervising physician",
+   "Manage suspected concussions and heat illness following written protocols and state law",
+   "Write, share and rehearse venue-specific emergency action plans with coaches, administrators and local EMS",
+   "Apply tape, wraps and braces, fit protective equipment and run injury prevention programs",
+   "Document every evaluation, treatment and referral and keep health records private and secure"
+  ],
+  "must": [
+   "Master’s or bachelor’s degree from a CAATE-accredited athletic training program",
+   "Current Board of Certification (BOC) athletic trainer certification",
+   "State athletic trainer license or other credential as required by the state of practice",
+   "Current emergency cardiac care certification, such as CPR and AED for professional rescuers"
+  ],
+  "nice": [
+   "Experience in the same setting, such as high school, college, clinic or industrial work",
+   "Additional credential such as a strength and conditioning certification"
+  ]
+ },
  "audio": {
   "duties": [
    "Record dialogue, Foley, instruments and ambiences in studio and field sessions, managing microphones, levels and signal flow",
@@ -1196,6 +1216,26 @@
   "nice": [
    "Administrator or consultant certification from a major business software vendor",
    "Experience with integrations, data migrations or scripting on business platforms"
+  ]
+ },
+ "busser": {
+  "duties": [
+   "Clear plates, glasses and silverware as guests finish and carry bus tubs to the dish station",
+   "Wipe, sanitize and reset tables and chairs quickly so the host can seat the next guests",
+   "Run plates from the kitchen pass to the correct seat and check each dish against the ticket",
+   "Refill water, bread, coffee and condiments and remove empty glasses without interrupting guests",
+   "Stock service stations with ice, glassware, silverware, napkins and supplies before and during service",
+   "Clean up spills and broken glass at once and follow food safety and allergy procedures"
+  ],
+  "must": [
+   "No formal education required; restaurant experience is helpful but not required",
+   "Food handler card where the state, county or city requires one",
+   "Ability to stand and walk for a full shift and carry loaded trays and bus tubs",
+   "Availability for evening, weekend and holiday shifts, within child labor hour limits for minors"
+  ],
+  "nice": [
+   "Experience as a busser, food runner or server assistant in a full-service restaurant",
+   "Knowledge of table and seat numbering and the major food allergens"
   ]
  },
  "buyer": {
@@ -2858,6 +2898,26 @@
    "Experience securing systems under compliance frameworks such as SOC 2, HIPAA or PCI DSS"
   ]
  },
+ "dietary-aide": {
+  "duties": [
+   "Prepare and portion meals, snacks and drinks following menus, recipes and each person’s diet order",
+   "Build and check each tray against its diet ticket for texture, liquid consistency, allergies and preferences",
+   "Deliver trays or serve in the dining room, pass water and nourishments, and collect trays after meals",
+   "Take and log food and refrigerator temperatures, and label and date stored food",
+   "Wash dishes, pots and carts, and clean and sanitize kitchen surfaces and equipment",
+   "Follow food safety, handwashing and infection control rules and report diet concerns to the supervisor"
+  ],
+  "must": [
+   "Ability to read and follow menus, diet tickets and recipes accurately",
+   "Food handler card where state or local rules require it, or ability to get one",
+   "Ability to stand through a full shift, lift trays and push meal carts",
+   "Background checks required for hospital or nursing home staff"
+  ],
+  "nice": [
+   "Experience in a hospital, nursing home or senior living kitchen",
+   "Paid feeding assistant training or a food protection manager certificate"
+  ]
+ },
  "digital-marketing": {
   "duties": [
    "Plan and run paid search and social ad campaigns within set budgets and audience targets",
@@ -2876,6 +2936,26 @@
   "nice": [
    "Platform certifications in search advertising, web analytics or social media advertising",
    "Basic knowledge of HTML, graphic design or short-form video editing"
+  ]
+ },
+ "direct-support-professional": {
+  "duties": [
+   "Support people with intellectual and developmental disabilities with personal care, meals, chores and money",
+   "Teach daily living, communication and community skills as each person’s plan sets out",
+   "Pass medications and keep medication records where trained and certified under state rules",
+   "Follow behavior support plans and use only approved, least restrictive responses to behavior",
+   "Drive or travel with people to jobs, appointments, shopping and community activities",
+   "Write daily notes and incident reports and report suspected abuse, neglect or injuries right away"
+  ],
+  "must": [
+   "High school diploma or equivalent in most programs",
+   "Background and registry checks cleared as state law requires",
+   "State-required DSP training, CPR and first aid, or ability to complete them after hire",
+   "Valid driver’s license and safe driving record where the job includes driving"
+  ],
+  "nice": [
+   "NADSP certification such as DSP-I, DSP-II or DSP-III",
+   "Experience supporting people who use sign language or communication devices"
   ]
  },
  "dishwasher": {
@@ -5278,6 +5358,26 @@
    "Background in public accounting audit or a corporate internal audit team"
   ]
  },
+ "interpreter": {
+  "duties": [
+   "Interpret spoken or signed messages accurately and completely between English speakers and people who use another language",
+   "Interpret in consecutive and simultaneous modes and sight translate short documents as policy allows",
+   "Introduce the interpreter’s role at each session and manage the pace so nothing is lost",
+   "Ask for clarification openly, correct errors at once and flag possible cultural misunderstandings",
+   "Keep all information confidential and follow HIPAA, court rules and the interpreter code of ethics",
+   "Log each assignment, language, time and any problems in the scheduling or call system"
+  ],
+  "must": [
+   "Fluency in English and at least one other spoken or signed language, confirmed by assessment",
+   "Interpreter training for the setting, such as a medical or court program, or equivalent experience",
+   "Certification such as CMI, CHI, NIC or state court certification where the language and setting require it",
+   "Knowledge of interpreter ethics, confidentiality rules and the terms used in the setting"
+  ],
+  "nice": [
+   "Experience interpreting by phone and video from a quiet, secure home workspace",
+   "Fluency in a third language in demand in the community served"
+  ]
+ },
  "inventory-specialist": {
   "duties": [
    "Conduct scheduled cycle counts and full physical inventories of warehouse, stockroom or store shelves",
@@ -6838,6 +6938,26 @@
    "Experience with advanced semiconductor packaging such as flip chip or chiplet designs"
   ]
  },
+ "painter": {
+  "duties": [
+   "Prepare surfaces by cleaning, scraping, sanding, patching and caulking before priming",
+   "Protect floors, furniture, fixtures and nearby surfaces with drop cloths, masking and plastic sheeting",
+   "Mix, thin and tint coatings to the product data sheet and match specified colors",
+   "Apply primers, paints, stains and coatings by brush, roller and spray to an even finish",
+   "Follow lead-safe work practices on older buildings and wear the required respirators and protective gear",
+   "Clean spray equipment, store flammable materials safely and leave each work area clean"
+  ],
+  "must": [
+   "High school diploma or equivalent, a completed painter apprenticeship, or equivalent experience",
+   "Ability to work safely on ladders, scaffolds and lifts and to lift heavy materials",
+   "EPA lead-safe renovator certification for pre-1978 housing work, or ability to earn it",
+   "Knowledge of surface preparation, coating types and safe handling of solvents"
+  ],
+  "nice": [
+   "Spray experience with airless, HVLP or electrostatic equipment",
+   "ASE B2 Painting and Refinishing certification for automotive refinish work"
+  ]
+ },
  "paralegal": {
   "duties": [
    "Draft and proofread contracts, pleadings, letters and other legal documents for attorney review",
@@ -7056,6 +7176,46 @@
   "nice": [
    "Current advertising certifications offered by major search or social ad platforms",
    "Experience with incrementality testing, media mix modeling or multi-touch attribution"
+  ]
+ },
+ "personal-trainer": {
+  "duties": [
+   "Screen new clients with health history forms and ask for medical clearance when the screening calls for it",
+   "Assess fitness, movement and goals, then design progressive programs for individuals and small groups",
+   "Demonstrate each exercise, cue correct form and adjust load and intensity during every session",
+   "Lead group classes such as strength, indoor cycling, Pilates or yoga with options for every level",
+   "Track client progress, update programs and keep accurate session notes and attendance records",
+   "Keep the training floor safe by checking equipment, enforcing rules and responding to emergencies with CPR and AED"
+  ],
+  "must": [
+   "High school diploma or equivalent",
+   "Current personal trainer or group fitness certification from an NCCA-accredited program",
+   "Current adult CPR and AED certification",
+   "Ability to demonstrate exercises and coach clients within a fitness professional’s scope of practice"
+  ],
+  "nice": [
+   "Degree in exercise science, kinesiology or a related field",
+   "Specialty training such as Pilates, indoor cycling, older adults or strength and conditioning"
+  ]
+ },
+ "pet-groomer": {
+  "duties": [
+   "Check each pet at drop-off for mats, skin problems, lumps and behavior and record the owner’s instructions",
+   "Bathe, dry and brush out dogs and cats with the right shampoo, water temperature and dryer for each coat",
+   "Clip, scissor and style coats to breed patterns or owner requests, and trim nails and clean ears",
+   "Keep pets secured and watched at all times on the table, in the tub and in the dryer",
+   "Clean and disinfect tables, tubs, kennels, brushes, combs and blades between pets",
+   "Explain the finished groom to owners and point out skin, ear or other concerns for a veterinarian"
+  ],
+  "must": [
+   "Grooming school, apprenticeship or on-the-job training as a bather or groomer, or equivalent experience",
+   "Ability to lift and hold dogs, stand for long periods and work around water and loud dryers",
+   "Safe handling and restraint of dogs and cats, including nervous or aggressive animals",
+   "Any license or permit that state or local rules require for groomers or the business"
+  ],
+  "nice": [
+   "Voluntary grooming certification, such as National Certified Master Groomer or AKC S.A.F.E. certification",
+   "Experience grooming cats and hand-stripping terrier coats"
   ]
  },
  "pharmacist": {

@@ -1222,6 +1222,24 @@ MORE_ROLES = [
      "childcare workers and nannies", "looks after babies and young children in childcare centers or families' homes: feeding, play, naps, safety and simple learning activities", "nt"),
     ("Landscaper and groundskeeper", "landscaper", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|architect\w*|design\w*|engineer\w*|estimator|foreman|leader|lead|intern\w*|production|planner|scientist)\b).*(?:\blandscapers?\b|\bgrounds ?keepers?\b|\blawn (?:care|maintenance) (?:technicians?|specialists?|workers?|crew)\b|\bgrounds (?:maintenance|crew|workers?|technicians?|attendants?)\b|\blandscap\w* (?:crew|laborers?|maintenance|technicians?|workers?|gardeners?|crew members?)\b|\bgardeners?\b)",
      "landscapers and groundskeepers", "mows, trims, plants, waters and cleans lawns, gardens and grounds at homes, campuses, parks, cemeteries and business properties", "nt"),
+    # 2 Dec 2026, sixth part (live search that day: DSPs 3,228, bussers and food runners 1,390, interpreters 1,153, personal
+    # trainers and fitness instructors 855, pet groomers 561, painters 538, athletic trainers 482, dietary aides 482).
+    ("Direct support professional (DSP)", "direct-support-professional", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|amazon|delivery|driver|trainer|nurse|rn|lpn|psychiatrist|therapist|clinician|qidp|case manager|specialist ii|engineer\w*|engineering|asic|design\w*|research|vice president|vp|programmatic|advertising|ads|signal|audio|firmware|fpga|hardware|software|comm|analyst|platform|product|marketing|trading|dsa)\b).*(?:\bdirect (?:support|care) (?:professionals?|staff|workers?|associates?|specialists?|aides?|counselors?)\b|\bdirect care support professionals?\b|\bdsps?\b|\bresidential (?:counselors?|support (?:specialists?|staff|professionals?|workers?))\b|\bhabilitation (?:assistants?|specialists?|technicians?|aides?)\b|\bday habilitation (?:staff|specialists?)\b)",
+     "direct support professionals", "helps people with intellectual and developmental disabilities with daily life at home and in the community: routines, meals, personal care, outings and, where trained, medicines", "nt"),
+    ("Busser and food runner", "busser", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|driver|bus (?:monitor|aide|attendant|operator|mechanic|cleaner)|school bus|transit|parts|production|warehouse|property|housekeeping|runner (?:mechanic|technician))\b).*(?:\bbussers?\b|\bbus ?(?:persons?|boys?|girls?)\b|\bfood (?:&|and )?(?:drink )?runners?\b|\b(?:drink|expo) runners?\b|\bbus/food runners?\b|\bbusser ?foodrunners?\b|\bserver assistants?\b|\bdining room attendants?\b|\bservice support\b(?=.*\bbusser)|^runners?$)",
+     "bussers and food runners", "clears and resets restaurant tables, refills water and bread, and carries plates from the kitchen to guests so servers can keep up", "nt"),
+    ("Interpreter", "interpreter", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|ai|llm|model|software|engineer\w*|developer|data|python|code|annotat\w*|interpreter (?:of|for) (?:code|programs?)|interpretation analyst|seismic|geolog\w*|geophysic\w*|log analyst|well log)\b).*(?:\binterpreters?\b|\binterpreting (?:specialists?|staff|associates?)\b|\bsign language (?:interpreters?|specialists?)\b|\b(?:spanish|medical|court|legal|asl|bilingual)\b.*\btranslators?\b|^translators?$)",
+     "interpreters", "turns spoken or signed words from one language into another, in person, by phone or by video, often in hospitals, courts and schools", "nt"),
+    ("Pet groomer and bather", "pet-groomer", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|snow|terrain|tube|park|ski|car|aircraft|vehicle|beauty|graphic|designer|brand|ambassador|female|male|grooming salon manager)\b).*(?:\b(?:dog |pet |mobile (?:dog |pet )?|junior |jr\.? |lead |senior |sr\.? |experienced |apprentice )?groomers?\b|\bgroomer apprentice\b|\b(?:dog |pet )?bathers?\b|\bbather ?/? ?brushers?\b|\bpet stylists?\b|\bgrooming (?:assistants?|bathers?|associates?)\b)",
+     "pet groomers and bathers", "bathes, brushes, trims and styles dogs and cats in a salon, a pet store or a mobile van, and points out skin or health problems to the owner", "nt"),
+    ("Painter", "painter", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|estimator|foreman|teller|artist|art|portrait|muralist|fine art|painting (?:teacher|class)|designer|sheet metal mechanic|fabrication specialist|subcontractor|independent contractor|matte|concept|digital|texture|vfx|game|stylized|scenic)\b).*(?:\bpainters?\b|\bpainter ?(?:/|and) ?(?:paperhanger|drywall\w*|blaster|sprayer|laborer)\b|\bpainting and paperhanging\b)",
+     "painters", "prepares and paints walls, buildings, vehicles and equipment: sands, masks, primes, then sprays or rolls on paint and coatings", "nt"),
+    ("Personal trainer and fitness instructor", "personal-trainer", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|faculty|professor|lecturer|educator|program director|sales|account|equipment|for service|attendant|clerk|escort|floor staff|desk|membership|consultant|studio manager|massage|physical therap\w*|athletic trainer|dog|horse|k-?9|instructor trainer|trainer of trainers|children'?s|preschool|toddler|youth|kids|multi-?sports?|early childhood)\b).*(?:\bpersonal (?:fitness )?trainers?\b|\b(?:group )?fitness (?:instructors?|trainers?|coach(?:es)?|specialists?|professionals?)\b|\bgroup (?:exercise|fitness) instructors?\b|\b(?:pilates|yoga|barre|spin(?:ning)?|cycle|aqua|water fitness|reformer) instructors?\b|\bstrength (?:and conditioning )?coach(?:es)?\b|\bcertified personal trainers?\b|\bhyrox coach\b|\b(?:sports (?:&|and) )?fitness coach(?:es)?\b|\bfitness teacher\b)",
+     "personal trainers and fitness instructors", "plans workouts and coaches people one-on-one or in group classes such as Pilates, yoga or cycling, and shows them how to exercise safely", "nt"),
+    ("Athletic trainer", "athletic-trainer", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|faculty|professor|lecturer|educator|program director|sales|account|physician|surgeon|radiology|surgical|residency|np/pa|physical therapist|administrator|regional sales|flexologist|substitute)\b).*(?:\bathletic trainers?\b|\bcertified athletic trainers?\b|\batc\b(?=.*\b(?:athletic|trainer|sports medicine|prn)\b)|\binjury prevention specialist\b(?=.*athletic))",
+     "athletic trainers", "prevents, assesses and treats sports and work injuries in schools, colleges, clinics and workplaces, working under a physician's direction", "nt"),
+    ("Dietary aide", "dietary-aide", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|cook|chef|dietitian|dietician|technician|clerk|cdm|lead|culinary)\b).*(?:\bdiet(?:ary)? (?:aides?|aids?|assistants?|workers?|associates?|attendants?|hosts?|ambassadors?|porter)\b|\bnutrition (?:aides?|attendants?|assistants?|services aides?)\b|\btray line\b|\bfood service (?:aides?|attendants?|workers?|ambassadors?)\b(?=.*\b(?:dietary|hospital|tray|patient|health|medical|rehab|nursing|prn|per diem)\b)|\bfood service aides?\b|\bpatient (?:services ambassador|dietary aide|food service)\b|^dietary$|\bdietary aide\b)",
+     "dietary aides", "prepares and serves meals and snacks in hospitals, nursing homes and senior living following each resident's diet order, and cleans the kitchen and dining area", "nt"),
 ]
 
 # Categories: (slug, name, what kind of work it is, role slugs in the order shown). The first 25 role slugs come from ROLES in build.py.
@@ -1309,14 +1327,14 @@ FAMILIES = [
     ("skilled-trades", "Skilled trades", "hands-on work with tools: wiring, pipes, welding, machining, repairs and building sites",
      ["electrician", "hvac-technician", "welder", "machinist", "mechanic", "maintenance-technician", "plumber-pipefitter", "construction-laborer", "superintendent",
       "fiber-technician", "janitor-cleaner", "technician", "construction", "electrical-technician", "production-supervisor", "production-worker", "fabrication-technician",
-      "construction-manager", "assembler", "carpenter", "landscaper"]),
+      "construction-manager", "assembler", "carpenter", "landscaper", "painter"]),
     ("logistics-transport", "Logistics, warehouse and transport", "moving and storing goods and people: warehouses, freight, fleets and drivers",
      ["supply-chain", "warehouse-associate", "logistics-coordinator", "supply-chain-planner", "inventory-specialist", "freight-forwarding", "fleet-manager",
       "delivery-driver", "driver-chauffeur", "operators", "customs-trade", "aviation-operations", "production-planner", "av-operator",
       "truck-driver", "forklift-operator", "bus-driver"]),
     ("writing-translation", "Writing, editing and translation", "explaining things in words, in one language or several",
      ["technical-writer", "content-writer", "content-designer", "localization", "bilingual",
-      "proposal-manager", "medical-writer"]),
+      "proposal-manager", "medical-writer", "interpreter"]),
     ("science-healthcare", "Science and healthcare", "laboratory research and work with patients",
      ["life-sciences", "healthcare", "research-scientist", "nursing", "mental-health", "clinical-research",
       "quantum", "environmental-engineer", "geologist-mining", "nurse-practitioner", "physician", "physician-assistant", "pharmacist", "pharmacy-technician",
@@ -1326,16 +1344,17 @@ FAMILIES = [
       "certified-nursing-assistant", "phlebotomist", "respiratory-therapist", "dental-assistant", "behavior-technician", "social-worker",
       "licensed-practical-nurse", "speech-language-pathologist", "radiologic-technologist", "veterinary-technician", "dental-hygienist",
       "caregiver", "surgical-technologist", "sonographer", "emt-paramedic", "sterile-processing-technician", "patient-access-representative",
-      "physical-therapist-assistant", "occupational-therapy-assistant", "medical-laboratory-scientist"]),
+      "physical-therapist-assistant", "occupational-therapy-assistant", "medical-laboratory-scientist",
+      "direct-support-professional", "athletic-trainer", "personal-trainer", "dietary-aide"]),
     ("education-training", "Education and training", "teaching people, in classrooms, online or at work",
      ["education", "training", "ai-trainer",
       "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher",
-      "special-education-teacher", "teacher-assistant", "tutor", "childcare-worker"]),
+      "special-education-teacher", "teacher-assistant", "tutor", "childcare-worker", "personal-trainer"]),
     ("retail-hospitality", "Retail, food and facilities", "shops, kitchens, buildings and the people who run them",
      ["retail", "hospitality", "workplace", "physical-security", "technician",
       "brand-ambassador", "retail-sales-associate", "facilities-manager", "maintenance-technician", "janitor-cleaner", "property-manager", "pharmacy-technician", "barista",
       "chef-cook", "food-service-worker", "hotel-guest-services", "casino", "store-manager", "grocery-associate", "visual-merchandiser", "hair-stylist",
-      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher", "housekeeper"]),
+      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher", "housekeeper", "busser", "pet-groomer", "dietary-aide"]),
     ("languages", "Jobs by language", "work that needs a second language besides English",
      ["bilingual", "german-speaking", "french-speaking", "spanish-speaking", "japanese-speaking", "portuguese-speaking", "chinese-speaking", "italian-speaking", "dutch-speaking", "korean-speaking", "localization",
       "arabic-speaking", "polish-speaking", "turkish-speaking", "russian-speaking", "hebrew-speaking", "thai-speaking", "vietnamese-speaking", "indonesian-speaking",
@@ -1370,7 +1389,8 @@ HANDS_ON_MORE = {"nursing", "licensed-practical-nurse", "nurse-practitioner", "p
                  "certified-nursing-assistant", "caregiver", "phlebotomist", "dental-assistant", "dental-hygienist", "behavior-technician",
                  "radiologic-technologist", "sonographer", "surgical-technologist", "sterile-processing-technician", "emt-paramedic",
                  "veterinary-technician", "mechanical-technician", "quality-inspector", "robot-operator", "field-service", "power-plant-operator",
-                 "fire-protection", "apprentice", "police-officer", "bank-teller"}
+                 "fire-protection", "apprentice", "police-officer", "bank-teller", "direct-support-professional", "athletic-trainer",
+                 "personal-trainer"}
 _FAMS_OF = {}
 for _f, _, _, _slugs in FAMILIES:
     for _s in _slugs: _FAMS_OF.setdefault(_s, set()).add(_f)
@@ -1524,7 +1544,7 @@ PERSON_WORDS = ("accountant actuary adjuster administrator advocate agent ambass
                 "nurse officer operator owner paralegal partner pharmacist physician pipefitter planner practitioner producer professional "
                 "programmer receptionist recruiter representative researcher scientist secretary sourcer speaker specialist statistician "
                 "superintendent supervisor technician tester therapist trader trainee trainer underwriter vp welder worker writer "
-                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender cashier caregiver sonographer lifeguard paramedic host assembler stocker dishwasher carpenter attendant paraprofessional tutor nanny groundskeeper").split()
+                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender cashier caregiver sonographer lifeguard paramedic host assembler stocker dishwasher carpenter attendant paraprofessional tutor nanny groundskeeper runner busser interpreter groomer bather painter").split()
 PERSON_NAME = re.compile(r"\b(?:" + "|".join(PERSON_WORDS) + r")$|^(?:Head|Chief|Director) |\bVP of\b|^speaker of ", re.I)
 
 

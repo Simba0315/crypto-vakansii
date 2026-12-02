@@ -571,7 +571,7 @@ SUBJECTS = [
          'I share them only with people who need them for their work, lock them away or keep them in folders with restricted access, and shred paper copies rather than putting them in the recycling.'),
     ]),
     # medication errors and patient handovers are not the work of social workers and behavior technicians (2 Dec 2026)
-    ("Healthcare and science questions", dict(fams={"science-healthcare"}, roles=set(), tags=set(), not_roles={"social-worker", "behavior-technician", "patient-access-representative", "sterile-processing-technician", "medical-laboratory-scientist"}), [
+    ("Healthcare and science questions", dict(fams={"science-healthcare"}, roles=set(), tags=set(), not_roles={"social-worker", "behavior-technician", "patient-access-representative", "sterile-processing-technician", "medical-laboratory-scientist", "direct-support-professional", "personal-trainer", "dietary-aide"}), [
         ("How do you set priorities when several people need you at once?", "Judgement under pressure.",
          "By risk to the person, said out loud, with help asked for in time.",
          "The one whose condition can worsen fastest comes first. I tell the others when I will be with them and ask a colleague for help before I am behind, not after."),
