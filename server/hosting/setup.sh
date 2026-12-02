@@ -24,8 +24,11 @@ python3 -c 'import sys, sqlite3; assert sys.version_info >= (3, 12)' || { echo "
 
 # 2. The program that builds job pages from records.
 install -m 644 "$here/hrn-site.service" /etc/systemd/system/hrn-site.service
+install -m 644 "$here/hrn-site.socket" /etc/systemd/system/hrn-site.socket      # the port stays open across restarts (2 Dec 2026)
+install -d /etc/systemd/system/hrn-site.service.d
+install -m 644 "$here/hrn-site-socket.conf" /etc/systemd/system/hrn-site.service.d/socket.conf
 systemctl daemon-reload
-systemctl enable hrn-site >/dev/null
+systemctl enable hrn-site.socket hrn-site >/dev/null
 [ -f /srv/hrn/app/serve.py ] && systemctl restart hrn-site || echo "hrn-site starts after the first upload (serve.py is not there yet)"
 
 if [ -z "$DOMAIN" ]; then echo "no DOMAIN: the user, the folder and the service are ready; run again with DOMAIN=... for nginx and the certificate"; exit 0; fi

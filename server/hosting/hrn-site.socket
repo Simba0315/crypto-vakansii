@@ -1,0 +1,13 @@
+# /etc/systemd/system/hrn-site.socket (2 Dec 2026, owner's «да»): systemd holds serve.py's port, so a restart of hrn-site.service
+# does not close it. Connections that come while serve.py starts again (9 to 14 seconds reading the records) wait in this queue
+# and are answered, instead of nginx answering 502. serve.py takes the socket in listening_server(); started by hand, it opens its own.
+[Unit]
+Description=Socket of the Hiring Right Now job pages (kept open across restarts)
+
+[Socket]
+ListenStream=127.0.0.1:8790
+Backlog=512
+NoDelay=true
+
+[Install]
+WantedBy=sockets.target
