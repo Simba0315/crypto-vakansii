@@ -456,13 +456,20 @@
     pageCss();
     Array.prototype.forEach.call(pv.querySelectorAll('.pv-break'), function (x) { x.remove(); });
     pv.style.zoom = 1; pv.style.width = pp[0] + 'px'; pv.style.minHeight = '';
+    var pe0 = pv.querySelector('.pane-empty'); if (pe0) pe0.style.zoom = '';
     nPages = Math.max(1, Math.ceil((pv.scrollHeight - 2 * MARGIN - 2) / CH));
     pv.style.minHeight = (nPages * CH + 2 * MARGIN) + 'px';
     for (var k = 1; k < nPages; k++) {
       var b = document.createElement('div'); b.className = 'pv-break no-print'; b.setAttribute('aria-hidden', 'true');
       b.style.top = (MARGIN + k * CH) + 'px'; b.innerHTML = '<span>Page ' + (k + 1) + ' starts here</span>'; pv.appendChild(b);
     }
-    pv.style.zoom = zoomNow(); drawBar();
+    setZoom(); drawBar();
+  };
+  // The empty sheet's sentence and button are read at screen size: the page is shrunk to fit a phone (40%), so they are blown up by the same factor.
+  var setZoom = function () {
+    var pv = $('rb-preview'), z = zoomNow(), pe = pv.querySelector('.pane-empty');
+    pv.style.zoom = z;
+    if (pe) pe.style.zoom = z < 1 ? Math.round(100 / z) / 100 : '';
   };
   var drawBar = function () {
     var bar = $('rb-pvbar'); if (!bar) return;
@@ -476,7 +483,7 @@
   var zoomBy = function (v) {
     if (v === 'fit') zoomPref = 'fit';
     else { var z = zoomNow(), i = ZOOMS.filter(function (x) { return v > 0 ? x > z + 0.001 : x < z - 0.001; }); zoomPref = i.length ? (v > 0 ? i[0] : i[i.length - 1]) : (v > 0 ? ZOOMS[ZOOMS.length - 1] : ZOOMS[0]); }
-    H.set('hrn_rb_zoom', zoomPref); $('rb-preview').style.zoom = zoomNow(); drawBar();
+    H.set('hrn_rb_zoom', zoomPref); setZoom(); drawBar();
   };
   var goPage = function (step) {
     pageAt = Math.max(1, Math.min(nPages, pageAt + step)); drawBar();
@@ -484,7 +491,7 @@
     if (to) to.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   var rtimer;
-  window.addEventListener('resize', function () { clearTimeout(rtimer); rtimer = setTimeout(function () { if (zoomPref === 'fit') { $('rb-preview').style.zoom = zoomNow(); drawBar(); } }, 150); });
+  window.addEventListener('resize', function () { clearTimeout(rtimer); rtimer = setTimeout(function () { if (zoomPref === 'fit') { setZoom(); drawBar(); } }, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paginate(); });       // the page count with the real fonts
   // a Word file: the same page as simple HTML, which Word opens and saves as .docx
   // The same resume in the open JSON Resume format (jsonresume.org): a file other tools and AI assistants can read
