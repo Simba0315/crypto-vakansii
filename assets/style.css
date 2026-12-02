@@ -5310,6 +5310,7 @@ table.adm-log td:last-child{min-width:280px}
   .anch a{display:inline-flex;align-items:center;min-height:44px}
   .hero.v2 .logorow a{min-height:44px}
   .rb-actions .btn,.rb-setb .linkbtn,#acc .acc-seg button{min-height:44px}
+  main.rbp .rb-actions #rb-acc{min-height:44px;padding:0 6px}      /* the text-style "Sign in to keep it in your account" was 29 px high: same look, a 44 px tap area */
   /* links that stand alone on their line: the reachable area grows to 44 px, the look does not */
   .crumbs a,.nums-src a,.lact>a:not(.btn),p.tbadges>a,.pills>a.pill,.js a{position:relative}
   .crumbs a::after,.nums-src a::after,.lact>a:not(.btn)::after,p.tbadges>a::after,.pills>a.pill::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
