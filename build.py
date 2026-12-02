@@ -7088,8 +7088,8 @@ def main():
               + group("Show only", '<div class="filters"><label><input type="checkbox" id="f-remote"> Remote</label><label><input type="checkbox" id="f-hybrid"> Hybrid</label><label><input type="checkbox" id="f-any"> Work from anywhere</label>'
                                     '<label><input type="checkbox" id="f-entry"> Entry-level</label><label><input type="checkbox" id="f-crypto"> Crypto &amp; web3</label></div>', "f-work")
               + '<details class="morefilters"><summary data-n="">All filters</summary><div class="mf">'
-              + group("Search in", '<div class="filters"><label><input type="checkbox" id="f-ti"> Job titles only</label></div>')
-              + group("Leave out", '<div class="filters"><label><input type="checkbox" id="f-real" checked> Roles open 90+ days and talent pools</label></div>'
+              + group("Search in", '<div class="filters"><label title="Look for your words in the job title only, not in the job text"><input type="checkbox" id="f-ti"> Words in the job title only, not the text</label></div>')
+              + group("Leave out", '<div class="filters"><label title="Talent pools are standing invitations to send a CV, not a specific opening. Untick to see them and old postings too."><input type="checkbox" id="f-real" checked> Old postings (open 90+ days) and talent pools (no real opening)</label></div>'
                                    '<div class="filters"><label><input type="checkbox" id="f-ha"> Jobs I already applied to</label></div>'
                                    '<div class="filters xlv"><span class="note">Levels to leave out:</span>' + "".join(f'<label><input type="checkbox" class="f-xl" value="{x}"> {LVL_NAME[x]}</label>' for x in ("Intern", "Junior", "Senior", "Lead")) + '</div>'
                                    '<input type="text" id="xwords" class="xin" placeholder="Title words to leave out, e.g. senior, sales" aria-label="Words to leave out of results" autocomplete="off">'
