@@ -112,7 +112,7 @@
     pop.innerHTML = '<input class="fx-q" type="search" placeholder="City, state or country" aria-label="City, state or country" autocomplete="off">'
       + '<button type="button" class="fx-o fx-city" hidden></button>'
       + '<div class="fx-l" role="listbox" aria-label="Location">' + rowsHtml(loc)
-      + (cities.length ? '<p class="fx-g">Cities</p>' + cities.map(function (c) { return '<button type="button" class="fx-o" role="option" data-c="' + esc(c) + '" hidden>' + esc(c) + '</button>'; }).join('') : '') + '</div>';
+      + (cities.length ? '<p class="fx-g">More places, by name</p>' + cities.map(function (c) { return '<button type="button" class="fx-o" role="option" data-c="' + esc(c) + '" hidden>' + esc(c) + '</button>'; }).join('') : '') + '</div>';
     var q = pop.querySelector('.fx-q'), typed = pop.querySelector('.fx-city'), cityRows = pop.querySelectorAll('.fx-o[data-c]');
     function setCity(v) { if (!city) return; city.value = v; city.dispatchEvent(new Event('input', { bubbles: true })); city.dispatchEvent(new Event('change', { bubbles: true })); }
     function pick(b) {
