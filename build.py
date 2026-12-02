@@ -59,6 +59,13 @@ CFG["api_url"] = os.environ.get("HRN_API_URL", CFG.get("api_url", "")).rstrip("/
 # The opt-in resume database (server/README.md "The resume database"): its privacy and promise text appear once it is on for the site,
 # with the API and the resume builder's "Let employers find my resume" (config.json "talent_db": true, or HRN_TALENT_DB=1 for a test build)
 CFG["talent_db"] = bool(CFG["api_url"]) and (os.environ.get("HRN_TALENT_DB") == "1" or bool(CFG.get("talent_db")))
+# Everything free, nothing for sale (owner, 2 Dec 2026: «Временно убери все платное... через месяц одним письмом всю платную информацию
+# вернем»). config.json "free_only": true hides every price, plan, boost, sponsor and checkout from the pages and the scripts; the paid
+# products, prices and code stay as they are ("prices", "plus", "wallets", "sponsors", paid.json, placements), so "free_only": false
+# builds the paid site again exactly as before. HRN_FREE_ONLY=0 or 1 overrides the file for one build.
+FREE = os.environ["HRN_FREE_ONLY"] == "1" if os.environ.get("HRN_FREE_ONLY") in ("0", "1") else bool(CFG.get("free_only"))
+if FREE:       # our side of the "vs" pages: free for job seekers and employers, no plan, boost or price of ours
+    for t_ in compare_sites.free_only(): print("free_only: a comparison still names a paid offer of ours (compare_sites.FREE_TEXT):", t_)
 SITE, BASE, P = CFG["site_name"], CFG["base_url"].rstrip("/"), CFG.get("base_path", "").rstrip("/")
 LVL_NAME = {"Intern": "Intern", "Junior": "Junior", "Senior": "Senior", "Lead": "Lead and above", "": "No level in the title"}   # the one vocabulary for seniority (AUDIT 21); "Lead" covers lead, staff, principal, head of, director
 FULL = BASE + P
@@ -2195,7 +2202,11 @@ def fit_desc(d, tail=True):
     return d[:157].rsplit(" ", 1)[0].rstrip(",.;:–—") + "…"
 
 
-NAV_PLUS = f'<a class="nl" href="{P}/plus/">Plus</a>' if CFG.get("plus", {}).get("live") else f'<a class="nl only-m" href="{P}/plus/">Plus</a>'      # in the top menu only once it can be bought
+# while everything is free (FREE): no Plus in the menu or the footer; the pricing page says what is free, and the scripts are told by <html data-free>
+FREE_ATTR = ' data-free="1"' if FREE else ""
+FOOT_PRICING = "What is free" if FREE else "Pricing"
+FOOT_PLUS = "" if FREE else f'<li><a href="{P}/plus/">Plus</a></li>'
+NAV_PLUS = "" if FREE else f'<a class="nl" href="{P}/plus/">Plus</a>' if CFG.get("plus", {}).get("live") else f'<a class="nl only-m" href="{P}/plus/">Plus</a>'      # in the top menu only once it can be bought
 CRUMB_RX = re.compile(r'<div class="crumbs">(.*?)</div>', re.S)
 CRUMB_A = re.compile(r'<a href="([^"]*)">(.*?)</a>')
 
@@ -2404,7 +2415,7 @@ def page(path, title, desc, body, head="", sitemap=True, hero="", compact=False,
         head += "".join(f'<meta name="{n_}" content="{e(vf[k_])}">' for k_, n_ in (("google", "google-site-verification"), ("bing", "msvalidate.01"), ("cryptomus", "cryptomus")) if vf.get(k_))
     if path.split("/", 1)[0] in SAME_QUERY_ORDER and 'content="noindex' not in head and not re.search(r"/\d+/$", path): SAME_QUERY[query_key(title)].append(path)
     write(path, f"""<!doctype html>
-<html lang="en" data-base="{P}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-base="{P}"{FREE_ATTR}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(url)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
@@ -2459,7 +2470,7 @@ def FULL_FOOT():
 <details class="fgrp" open><summary>Find jobs</summary><p class="fhd">Find jobs</p><ul><li><a href="{P}/jobs/">All jobs</a></li><li><a href="{P}/jobs-near-me/">Jobs near me</a></li><li><a href="{P}/map/">Jobs map</a></li><li><a href="{P}/remote/">Remote jobs</a></li><li><a href="{P}/new/">New jobs</a></li><li><a href="{P}/entry-level/">Entry-level</a></li><li><a href="{P}/senior-jobs/">Senior-level</a></li><li><a href="{P}/executive-jobs/">Executive</a></li><li><a href="{P}/with-salary/">Salary listed</a></li><li><a href="{P}/jobs-that-pay/">Jobs by hourly pay</a></li><li><a href="{P}/collections/">Job lists by pay and hours</a></li><li><a href="{P}/tech/">Tech jobs</a></li><li><a href="{P}/crypto/">Crypto &amp; web3 jobs</a></li><li><a href="{P}/for-you/">Jobs for you</a></li><li><a href="{P}/my-jobs/">My jobs</a></li></ul></details>
 <details class="fgrp" open><summary>Browse</summary><p class="fhd">Browse</p><ul><li><a href="{P}/categories/">Job categories</a></li><li><a href="{P}/roles/">Roles A to Z</a></li><li><a href="{P}/skills/">Skills</a></li><li><a href="{P}/locations/">Jobs by country</a></li><li><a href="{P}/companies/">Companies</a></li><li><a href="{P}/perks/">Perks</a></li>{FOOT["cats"]}</ul></details>
 <details class="fgrp" open><summary>Tools and data</summary><p class="fhd">Tools and data</p><ul><li><a href="{P}/tools/">Free tools</a></li><li><a href="{P}/resume/">Resume builder</a></li><li><a href="{P}/resume-templates/">Resume templates</a></li><li><a href="{P}/resume/examples/">Resume examples</a></li><li><a href="{P}/free-resume-builders/">Free resume builders compared</a></li><li><a href="{P}/how-to-become/">How to become…</a></li><li><a href="{P}/career-quiz/">Career quiz</a></li><li><a href="{P}/cover-letter-examples/">Cover letter examples</a></li><li><a href="{P}/interview-questions/">Interview questions</a></li><li><a href="{P}/resignation-letters/">Resignation letters</a></li><li><a href="{P}/resume-words/">Resume words</a></li><li><a href="{P}/mentors/">Mentors</a></li><li><a href="{P}/salaries/">Salaries</a></li><li><a href="{P}/compare/">Compare skills</a></li><li><a href="{P}/trends/">Hiring trends</a></li><li><a href="{P}/reports/">Monthly reports</a></li><li><a href="{P}/how-long-job-postings-stay-open/">How long jobs stay open</a></li><li><a href="{P}/ghost-jobs/">Ghost jobs index</a></li><li><a href="{P}/insights/">Rankings</a></li><li><a href="{P}/open-hiring-index/">Open hiring index</a></li><li><a href="{P}/status/">Is the data fresh?</a></li></ul></details>
-<details class="fgrp" open><summary>Employers and sites</summary><p class="fhd">Employers and sites</p><ul><li><a href="{P}/post-a-job/">Post a job</a></li><li><a href="{P}/pricing/">Pricing</a></li><li><a href="{P}/job-descriptions/">Job description templates</a></li><li><a href="{P}/how-to-hire/">How to hire…</a></li><li><a href="{P}/widgets/">Jobs for your website</a></li><li><a href="{P}/api/">Data for developers (API)</a></li><li><a href="{P}/feeds/">Job feeds for channels (RSS)</a></li><li><a href="{P}/partners/">Partners</a></li><li><a href="{P}/media-kit/">Media kit</a></li><li><a href="{P}/investors/">Investors</a></li><li><a href="{P}/plus/">Plus</a></li></ul></details>
+<details class="fgrp" open><summary>Employers and sites</summary><p class="fhd">Employers and sites</p><ul><li><a href="{P}/post-a-job/">Post a job</a></li><li><a href="{P}/pricing/">{FOOT_PRICING}</a></li><li><a href="{P}/job-descriptions/">Job description templates</a></li><li><a href="{P}/how-to-hire/">How to hire…</a></li><li><a href="{P}/widgets/">Jobs for your website</a></li><li><a href="{P}/api/">Data for developers (API)</a></li><li><a href="{P}/feeds/">Job feeds for channels (RSS)</a></li><li><a href="{P}/partners/">Partners</a></li><li><a href="{P}/media-kit/">Media kit</a></li><li><a href="{P}/investors/">Investors</a></li>{FOOT_PLUS}</ul></details>
 <details class="fgrp" open><summary>About</summary><p class="fhd">About</p><ul><li><a href="{P}/about/">About</a></li><li><a href="{P}/about/#contact">Contact</a></li><li><a href="{P}/press/">Press</a></li><li><a href="{P}/vs/">Compared with other job sites</a></li><li><a href="{P}/job-search-engines/">Job search engines compared</a></li><li><a href="{P}/promise/">Our promise</a></li><li><a href="{P}/ahead/">What is new here</a></li><li><a href="{P}/methodology/">How it works</a></li><li><a href="{P}/methodology/#editorial-policy">Editorial policy</a></li><li><a href="{P}/guides/">Guides</a></li><li><a href="{P}/help/">Help</a></li><li><a href="{P}/glossary/">Glossary</a></li><li><a href="{P}/safety/">Job offer safety</a></li><li><a href="{P}/archive/">Closed jobs archive</a></li><li><a href="{P}/privacy/">Privacy</a></li><li><a href="{P}/terms/">Terms</a></li></ul></details>
 </div>{fpop("Popular searches", FOOT.get("pop", ""))}{fpop("Jobs by type", FOOT.get("types", ""))}{ask_ai_row()}{FOOT_TRUST}<p class="fine"><button class="icon ic-t" id="theme" type="button" aria-label="Switch between light and dark"></button><span class="flang"><span class="vh">Language: </span>English</span> © {TODAY[:4]} {e(SITE)}. Listings come from companies' official careers pages. You always apply on the employer's own site.</p><div class="fbig" aria-hidden="true" style="--wm:url('{P}/brand/{brand.APPLIED}-logo-mono-white.svg')"></div></div></footer>"""
 
@@ -6293,6 +6304,9 @@ def main():
         j["urgent"] = bool(j["active"] and till("urgent") >= TODAY)
         j["bump"] = bump_stamp(j.get("bumped") or (bought.get("bump") or {}).get("at", "")) if j["active"] else 0
         j["cover"] = (j.get("cover") or (bought.get("premium") or {}).get("cover", "")) if j["premium"] else ""
+        if FREE:       # nothing paid shows while everything is free: no mark, no place above the others, no badge, bump or cover
+            j["premium"] = j["pinned"] = j["featured"] = j["urgent"] = False
+            j["bump"], j["cover"] = 0, ""
         if j["location"].lower() in {"n/a", "na", "none", "tbd", "-", "null", "not specified"}: j["location"] = ""
         # "Remote- USA", "Dublin-Dublin, UNAVAILABLE, IE": a dash glued to the word before it and a hiring system's placeholder (24 Nov 2026),
         # which was the whole place of thousands of jobs, or stood first in it (collect.known_place, 2 Dec 2026)
@@ -6512,7 +6526,7 @@ def main():
                              if not (d_["kind"] in ("ng", "ngswe") and x_ == "summer/"))
     KIND_REL["summer/"] = tuple(KIND_REL["summer/"]) + tuple(q_ for q_, d_ in SEASON.items() if d_.get("season") == "summer" and q_ not in KIND_REL["summer/"])     # /internships/ and /entry-level/ get a "By season" row
     comp_items = sorted(companies.items(), key=lambda kv: -sum(j["active"] for j in kv[1]))
-    SPONSORS = [sp for sp in CFG.get("sponsors", []) + PAID.get("sponsors", []) if sp.get("until", "") >= TODAY and sp.get("company") in companies]
+    SPONSORS = [] if FREE else [sp for sp in CFG.get("sponsors", []) + PAID.get("sponsors", []) if sp.get("until", "") >= TODAY and sp.get("company") in companies]
     spot_cos = [sp["company"] for sp in SPONSORS if sp.get("slot") in ("home", "spotlight", "companies")]
     # company pages kept by the companies themselves in the account: a few lines about the company, its site and the places it hires in
     CLAIMED = {c_["company"]: c_ for c_ in PAID.get("claimed", []) if isinstance(c_, dict) and c_.get("company") in companies}
@@ -6870,15 +6884,17 @@ def main():
             + "".join(f'<a href="{P}/companies/{slugify(c)}/" title="{e(c)}: {sum(j["active"] for j in js):,} open roles">{ava(c)}<span>{e(c)}</span></a>' for c, js in logo_cos)
             + f'<a class="more" href="{P}/companies/">and {len(companies) - len(logo_cos):,} more</a></div></div></section>')
     plus_band = ""
-    if CFG.get("plus", {}).get("live"):
+    if CFG.get("plus", {}).get("live") and not FREE:
         plus_band = (f'<div class="band"><div><h2>Get the email when a matching job appears</h2><p>Plus watches your saved searches and helps with the resume and cover letter for each posting. One payment, nothing renews.</p></div>'
                      f'<a class="btn" href="{P}/plus/">See Plus</a></div>')
     lap('The owner, 14 Nov: "the green I do not like, and it must say')
     # The owner, 14 Nov: "the green I do not like, and it must say that it is free". A light card; "free" first and big.
     band = ('<section class="sec kpanel soft kcta"><div class="kcta-t"><p class="sec-label">For employers</p><h2 class="tw">Post a job for <b class="free">free</b></h2>'
-            f'<p>A standard listing costs nothing and sits next to {n:,} open jobs from {m:,} companies. Want it first in its list? A featured listing, from {price_of("Featured job")}, paid in crypto.</p>'
-            f'<p class="kact">{go("post-a-job/", "Post a job — free")}<a href="{P}/pricing/#employers">See every price</a></p></div>'
-            '<ul class="kgets"><li><b>30 days</b> in the list and in search</li><li><b>Its own page</b>, readable by Google’s job box</li>'
+            + (f'<p>A job posted here costs nothing and sits next to {n:,} open jobs from {m:,} companies, in the lists and in search for 30 days. Nothing on this site is sold.</p>'
+               f'<p class="kact">{go("post-a-job/", "Post a job — free")}<a href="{P}/post-a-job/#how">How posting works</a></p></div>' if FREE else
+               f'<p>A standard listing costs nothing and sits next to {n:,} open jobs from {m:,} companies. Want it first in its list? A featured listing, from {price_of("Featured job")}, paid in crypto.</p>'
+               f'<p class="kact">{go("post-a-job/", "Post a job — free")}<a href="{P}/pricing/#employers">See every price</a></p></div>')
+            + '<ul class="kgets"><li><b>30 days</b> in the list and in search</li><li><b>Its own page</b>, readable by Google’s job box</li>'
             '<li><b>A link</b> straight to your application page</li><li><b>Checked</b> before it goes live</li></ul></section>')
     ORG_LD[0] = ('<script type="application/ld+json">' + json.dumps(org_json("A job search that reads open jobs around the clock from employers’ own career pages, with a free resume builder."),
                                                                     ensure_ascii=False) + "</script>")
@@ -6917,7 +6933,8 @@ def main():
             "the New jobs list shows them newest first, and the Entry-level list holds the roles that ask for little or no experience."),
            ("Where do the jobs come from?", "Straight from the official careers pages of companies. Every listing links to the original posting, and you apply on the employer's own site."),
            ("How often is the site updated?", "Around the clock: " + CHECK_LINE[0] + ". New roles are added. A role the company has closed keeps its page at the same address, marked as closed, and leaves the lists of open jobs."),
-           ("Is it free?", "Yes. Searching, saving jobs, tracking your applications and applying are free. A paid Plus plan with email alerts and AI resume tools is on the way; no job will be held back for it."),
+           ("Is it free?", "Yes. Searching, saving jobs, tracking your applications and applying are free, and so is posting a job. Nothing on this site is sold." if FREE else
+            "Yes. Searching, saving jobs, tracking your applications and applying are free. A paid Plus plan with email alerts and AI resume tools is on the way; no job will be held back for it."),
            ("Do I need an account?", "No. Saved jobs, application statuses and saved searches are kept in your browser."),
            ("Can I see salaries?", "Where the employer publishes a range, we show it, let you filter and sort by it, and use it for the salary pages.")]
     faq_html = '<div class="faq2">' + "".join(f'<details><summary>{e(q_)}</summary><p>{e(a_)}</p></details>' for q_, a_ in FAQ) + "</div>"
@@ -6996,8 +7013,9 @@ def main():
              '<div class="feat"><h4>Redirects and second forms</h4><p>“Apply” here opens the employer’s own page, and the button says which address it opens. No middle site, no lead form.</p></div>'
              '<div class="feat"><h4>Sign-up walls and phone numbers</h4><p>No account and no phone number to search, save or apply: nothing to get locked out of, and nothing to sell to call centers.</p></div>'
              f'<div class="feat"><h4>Jobs that closed long ago</h4><p>Every job is re-read {EVERY}; a closed one leaves the list, and every job shows how old it is.</p></div>'
-             '<div class="feat"><h4>Trials that turn into a yearly charge</h4><p>Every price is a single payment. Nothing renews by itself, and there is no card on file to cancel.</p></div>'
-             '</div></div></div>')
+             + ('<div class="feat"><h4>Trials that turn into a yearly charge</h4><p>Nothing here is sold, so nothing renews and there is no card on file to cancel.</p></div>' if FREE else
+                '<div class="feat"><h4>Trials that turn into a yearly charge</h4><p>Every price is a single payment. Nothing renews by itself, and there is no card on file to cancel.</p></div>')
+             + '</div></div></div>')
     free_tabs = ('<div class="tabs2 ktabs">'
                  '<input type="radio" name="free" id="fr-1" checked><label for="fr-1">Tools</label>'
                  '<input type="radio" name="free" id="fr-2"><label for="fr-2">On every job</label>'
@@ -9116,9 +9134,11 @@ def main():
                         + (f" (its hiring system, {e(src_[2])})" if src_[2] else "") + ". Every job below opens its posting there; you apply on that site.</p>" if (src_ := official_source(act)) else "")
                      # the line the employers' FAQ promises (employer teardown, 26 Nov 2026: "Company pages carry 'Is this your job? Boost it'", and
                      # none did). It opens the employer side of the account on "Company page", with the company's name in the claim form.
-                     + (f'<p class="note coemp"><b>Is this your job?</b> <a href="{P}/account/?as=employer&amp;claim={quote(c)}#company">Boost it</a>: claim this page free '
-                        f'with your work email to see views and clicks on Apply for every job of {e(c)} here.' + ("" if CFG.get("payments_live") else " Paid boosts are not on sale yet: payments are not switched on.")
-                        + "</p>" if CFG["api_url"] and act and c not in CLAIMED else "")
+                     + ((f'<p class="note coemp"><b>Is this your company?</b> <a href="{P}/account/?as=employer&amp;claim={quote(c)}#company">Claim this page</a> free '
+                         f'with your work email to see views and clicks on Apply for every job of {e(c)} here.</p>' if FREE else
+                         f'<p class="note coemp"><b>Is this your job?</b> <a href="{P}/account/?as=employer&amp;claim={quote(c)}#company">Boost it</a>: claim this page free '
+                         f'with your work email to see views and clicks on Apply for every job of {e(c)} here.' + ("" if CFG.get("payments_live") else " Paid boosts are not on sale yet: payments are not switched on.")
+                         + "</p>") if CFG["api_url"] and act and c not in CLAIMED else "")
                      + (f'<dl class="nums">{"".join(chips)}</dl>' if act else "") + tbadges + "</div>"
                      # a <div>, not a <nav>: the phone menu's styles caught the <nav> and stood the links in a tall sticky column
                      + '<div class="anch" role="navigation" aria-label="On this page">' + (f'<a href="#jobs">Jobs <b>{len(act):,}</b></a>' if act else "")
@@ -13340,7 +13360,11 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                 ("Is the resume builder free?", "Yes, including the PDF and the Word file, with no limit on downloads."),
                 ("Is my resume uploaded anywhere?", "No. The builder, the resume review and the match checker read the text inside your browser."),
                 ("What does the resume review check?", "Six things a recruiter notices on a first read: what the first screen holds, duties instead of results, numbers, the skills list, gaps between dates and length. The formula for the score is on the tool’s page."),
-                ("Do the tools use AI?", "The free tools do not: calculators are arithmetic, checkers count words and patterns, letter writers are templates. AI writing is part of the paid plan, Plus.")]),
+                ("Do the tools use AI?", "No. The calculators are arithmetic, the checkers count words and patterns, and the letter writers are templates." if FREE else
+                 "The free tools do not: calculators are arithmetic, checkers count words and patterns, letter writers are templates. AI writing is part of the paid plan, Plus.")]),
+            ("Payments", [
+                ("Is anything on this site paid?", "No. Searching, saved jobs, alerts, the resume builder and every tool are free for job seekers, and posting a job is free for employers. Nothing is sold."),
+                ("Do I have to pay to see or apply for jobs?", "No, never. Every job and its link to apply are free for everyone.")]) if FREE else
             ("Plus and payments", [
                 ("What is Plus?", "A paid plan for job seekers: an AI writer for the resume and letters, a resume reworded for each posting, interview questions for a posting, and an email when a job fits."),
                 ("Is Plus a subscription?", "No. It is one payment for one, three or twelve months. When the period ends nothing is charged and there is nothing to cancel."),
@@ -13349,6 +13373,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
             ("Employers", [
                 ("How do I post a job?", "Create an employer account with an address on your company’s domain, paste the job and the link where people apply. A standard listing is free."),
                 ("Why must I use a company email?", "So that nobody can post in your company’s name. A recruiter without such an address signs in with LinkedIn; such a job is marked “posted by a recruiter, not verified by the employer” and is read by a person before it appears. A domain can also be proved with a record in its DNS or a file on the site."),
+                ("How fast does a posted job go live?", "After the check, usually within minutes; it shows in the lists at the site’s next update, within the hour. The first jobs of a new account are read by a person before they appear, usually within a day.") if FREE else
                 ("How fast does a paid placement start?", "At once after the payment is confirmed. The job is marked Featured or Pinned automatically; there is nobody to write to."),
                 ("Our jobs are listed here although we never posted them. Why?", "They are read from the public feed of your hiring system and link to your own page. To correct or remove a listing, write to the contact on the employers page; it is done at the next update."),
                 ("Can I see what a listing brought?", "The employer account shows views of the job page and clicks on “Apply” for each job.")]),
@@ -13364,6 +13389,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     help_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for _, qs in HELP for q_, a_ in qs]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     page("help/", f"Help: {help_n} answers for job seekers and employers | {SITE}",
+         f"{help_n} short answers: how to apply, where your data is kept, how alerts work without email, what is free, and how employers post a job and see what it brought." if FREE else
          f"{help_n} short answers: how to apply, where your data is kept, how alerts work without email, what Plus is and how payment works, how employers post a job and what a paid placement does.",
          crumbs(("Help", "")) + '<h1>Help: the answer is probably <span class="hl">already here</span></h1>'
          f'<p class="lead">{help_n} short answers for job seekers and employers. Type a word to find yours.</p>'
@@ -13417,19 +13443,23 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     n_pages_ = len(URLS)
     inv_facts = [("Open jobs", f"{n:,}"), ("Employers read", f"{m:,}"), ("Pages", f"{n_pages_:,}"), ("Fields and kinds of work", f"{len(fam_rows)} / {len(by_role)}"), ("Free tools", f"{len(TOOLS) + len(tools_pages.EXTRA)}"), ("People on the payroll", "0")]
     page("investors/", f"For Investors and Partners: the facts | {SITE}",
-         f"{SITE} in numbers counted today: {n:,} open jobs from {m:,} employers, {n_pages_:,} pages, how it is built, how it will earn and what stage it is at.",
+         f"{SITE} in numbers counted today: {n:,} open jobs from {m:,} employers, {n_pages_:,} pages, how it is built, {"what it charges" if FREE else "how it will earn"} and what stage it is at.",
          # Sections review, batch 5: the same words and figures; the first screen is one framed panel with the six facts as the
          # row of numbers every page uses, the pictures and the two lists under section headers.
          khero(crumbs(("For investors and partners", "")), "For investors and partners", 'For investors and partners: <span class="hl">the facts</span>',
                'A job site that reads employers’ own hiring systems around the clock, shows only what is still open and runs without staff. The numbers below are counted on this page’s build, not written by hand.',
                after=nums([(e(v_), e(k_)) for k_, v_ in inv_facts]))
          + section("The job market [[today]]", market_pics, ("insights/", "All rankings and charts"), label="The data")
-         + section(f"How {SITE} [[earns]]", '<dl class="qa"><div><dt>Job seekers</dt><dd>Plus: one payment for one, three or twelve months for an AI resume writer, letters, interview preparation and alerts. Jobs and applying stay free.</dd></div>'
+         + (section(f"What {SITE} [[charges]]", '<dl class="qa"><div><dt>Job seekers</dt><dd>Nothing. Every job, applying, alerts, the resume builder and every tool are free.</dd></div>'
+                    "<div><dt>Employers</dt><dd>Nothing. Posting a job is free for 30 days, and so is claiming a company page.</dd></div>"
+                    "<div><dt>Sites and partners</dt><dd>Nothing. Widgets, feeds and an API bring the listings to other sites and channels with a link back.</dd></div></dl>", label="Nothing is sold") if FREE else
+            section(f"How {SITE} [[earns]]", '<dl class="qa"><div><dt>Job seekers</dt><dd>Plus: one payment for one, three or twelve months for an AI resume writer, letters, interview preparation and alerts. Jobs and applying stay free.</dd></div>'
                    "<div><dt>Employers</dt><dd>A standard listing is free; featured and pinned listings, a company spotlight and sponsorship of a field are paid, self-serve, and start the moment the payment is confirmed.</dd></div>"
-                   "<div><dt>Sites and partners</dt><dd>Widgets, feeds and an API bring the listings to other sites and channels with a link back; unbranded and extended versions are planned as paid.</dd></div></dl>", label="Three sources")
+                   "<div><dt>Sites and partners</dt><dd>Widgets, feeds and an API bring the listings to other sites and channels with a link back; unbranded and extended versions are planned as paid.</dd></div></dl>", label="Three sources"))
          + section(f"Where {SITE} [[stands]]", '<dl class="qa"><div><dt>Built</dt><dd>The site, the hourly collection, the directory of fields and roles, ' + str(len(TOOLS) + len(tools_pages.EXTRA)) + ' tools and a resume builder, rankings and charts, the accounts and payments server with fraud checks and its tests.</dd></div>'
-                   "<div><dt>Not yet</dt><dd>Payments are not switched on, so there is no revenue to report. The site is on a temporary address; its own domain comes next.</dd></div>"
-                   "<div><dt>Costs</dt><dd>Hosting and collection run on free tiers; the site is built and maintained by automation, with nobody on the payroll.</dd></div></dl>", label="Today")
+                   + ("<div><dt>Not yet</dt><dd>Nothing is sold at the moment, so there is no revenue to report. The site is on a temporary address; its own domain comes next.</dd></div>" if FREE else
+                      "<div><dt>Not yet</dt><dd>Payments are not switched on, so there is no revenue to report. The site is on a temporary address; its own domain comes next.</dd></div>")
+                   + "<div><dt>Costs</dt><dd>Hosting and collection run on free tiers; the site is built and maintained by automation, with nobody on the payroll.</dd></div></dl>", label="Today")
          + f'<p class="note">Data and method: <a href="{P}/methodology/">how the numbers are made</a>, <a href="{P}/status/">what the last update did</a>, <a href="{P}/insights/">charts</a>. ' + (f"To talk: {contact}." if contact else "") + "</p>", cls="kp sp investors")
 
     lap('Data status: what the last run really did. "Updated daily" i')
@@ -13670,10 +13700,15 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                       "when you accept its request, and one click deletes your resume for good.</li>" if CFG["talent_db"] else "")
                    + ("<li>Sell or pass on personal data. The address you give for job alerts is used for those letters and nothing else.</li>" if CFG["api_url"] else
                       "<li>Sell or pass on personal data. Job seekers have no accounts here, so there is nothing to sell.</li>") + "<li>Send you email you did not ask for.</li>"
-                   "<li>Hold a job back for paying members. Every listing is public the moment we have it.</li><li>Renew a payment by itself. Anything paid is a single payment for a stated period.</li><li>Show a job as open after we know it is closed, or hide where a listing came from.</li>"
+                   "<li>Hold a job back for paying members. Every listing is public the moment we have it.</li>"
+                   + ("<li>Renew a payment by itself.</li>" if FREE else "<li>Renew a payment by itself. Anything paid is a single payment for a stated period.</li>")
+                   + "<li>Show a job as open after we know it is closed, or hide where a listing came from.</li>"
                    "<li>Publish invented reviews, numbers, partners or deadlines.</li></ul>")
-         + section("What costs money, and for whom?", f'<p>Employers can pay to place a job or a company more prominently; the prices are public on the <a href="{P}/post-a-job/">employers page</a>. '
-                   f'Job seekers pay nothing today. An optional paid set of email alerts and AI resume tools, <a href="{P}/plus/">Plus</a>, is planned; it will not unlock any listing, and what it includes and what it costs will be published in full before anything is sold.</p>')
+         + section("What costs money, and for whom?", (f'<p>Nothing, for anyone, at the moment. Job seekers search, save jobs, get alerts and use the resume builder and every tool for free, and employers '
+                   f'<a href="{P}/post-a-job/">post jobs</a> for free. If anything is ever sold here, what it includes and what it costs will be published in full on the <a href="{P}/pricing/">pricing page</a> '
+                   'before it can be bought, and it will not unlock any listing.</p>') if FREE else
+                   (f'<p>Employers can pay to place a job or a company more prominently; the prices are public on the <a href="{P}/post-a-job/">employers page</a>. '
+                   f'Job seekers pay nothing today. An optional paid set of email alerts and AI resume tools, <a href="{P}/plus/">Plus</a>, is planned; it will not unlock any listing, and what it includes and what it costs will be published in full before anything is sold.</p>'))
          + section("How can I check that you keep to this?", f'<p>The <a href="{P}/status/">data status page</a> shows what the latest update did. The <a href="{P}/methodology/">methodology</a> explains every label and number. '
                    f'The <a href="{P}/privacy/">privacy page</a> lists what is stored and where. The site’s code is public.</p>'), cls="sp docp promise")
 
@@ -13708,8 +13743,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
           "a company name and the company domain the account is tied to, and how that domain was proved (an email on it, a DNS record or a file); "
           "the name, member id and verified email LinkedIn gives us if you choose to attach a LinkedIn profile; <span data-if-google hidden>the address, name and account id Google gives us if you sign in with Google; </span>"
           "the saved jobs, statuses and searches you choose to keep in sync between your devices; the colleagues you add to your company’s team; the jobs you post, with the notes of the person who reviewed them; "
-          "the company pages you claim; and how many times a month you used paid AI tools, if you have them (counts only, never what you sent).</p>"
-          "<p>To keep accounts safe we also keep a hash of the session key while you are signed in (30 days at most), one-time links to confirm an address, set a new password or sign in by email "
+          + ("and the company pages you claim.</p>" if FREE else "the company pages you claim; and how many times a month you used paid AI tools, if you have them (counts only, never what you sent).</p>")
+          + "<p>To keep accounts safe we also keep a hash of the session key while you are signed in (30 days at most), one-time links to confirm an address, set a new password or sign in by email "
           "(only their hash, for 24 hours, 30 minutes and 15 minutes), and a hash of the browser description you signed in from, so that a sign-in from a new browser can be reported to you by email.</p>"
         + h2p("Counts, reports and limits")
         + "<p>For jobs posted here and for companies that manage their page here, we count views of a job page and clicks on “Apply”: two numbers per job and day. "
@@ -13814,8 +13849,10 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              "A claim we cannot confirm from our records is checked by a person. A claimed page shows the company how many people viewed its jobs here and clicked “Apply”, and lets it post jobs "
              "its hiring system does not list. We may withdraw a claim that turns out to be wrong.</p>"
              # the same fact as /pricing/ (teardown, 26 Nov 2026: "nothing is sold" here while that page listed prices; both were true, neither said so)
-             f"<h2 class='h2s'>Payments</h2><p>The prices of boosts and Plus are on the <a href=\"{P}/pricing/\">pricing page</a>, but payments are not switched on yet, so nothing can be bought "
-             "or charged. The terms of paid placements will be published here before anything can be bought.</p>") if CFG["api_url"] else "")
+             + (f"<h2 class='h2s'>Payments</h2><p>Nothing on this site is sold at the moment, so nothing can be bought or charged: the <a href=\"{P}/pricing/\">pricing page</a> lists what is free. "
+                "The terms of any paid service will be published here before it can be bought.</p>" if FREE else
+                f"<h2 class='h2s'>Payments</h2><p>The prices of boosts and Plus are on the <a href=\"{P}/pricing/\">pricing page</a>, but payments are not switched on yet, so nothing can be bought "
+                "or charged. The terms of paid placements will be published here before anything can be bought.</p>")) if CFG["api_url"] else "")
          + "<h2 class='h2s'>Names and trademarks</h2><p>Company names belong to their owners and are used only to identify who is hiring. A listing here does not mean the company endorses this site.</p>"
          "<h2 class='h2s'>Salary and hiring data</h2><p>Figures on the salary, trends and insights pages are calculated from advertised ranges. They are estimates for information, not an offer or a guarantee.</p>"
          "<h2 class='h2s'>Job descriptions</h2><p>Descriptions are the employers’ own text, read from the hiring feeds they publish for display on other sites. They are shown unchanged, with the employer named and a link to the original posting.</p>"
@@ -14095,7 +14132,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              ("What is the 7-second rule for a resume?", "The idea that a recruiter’s first look lasts only a few seconds; it comes from an eye-tracking study by Ladders (2018), which measured about 7.4 seconds. "
               "So the top third of the page has to carry your job title, your years of experience and your strongest result."),
              ("Can I make a resume on my phone?", "Yes. The form and the preview work on a phone, and “Save as PDF” uses the phone’s own print window. The draft stays in that browser, so finish it on the device you started on.")]
-    rb_qa.insert(1, ("What is the catch? How is this resume builder free?", "There is none at the download. Job seekers pay nothing here: the paid plans are for employers who boost a job post, "
+    rb_qa.insert(1, ("What is the catch? How is this resume builder free?", "There is none at the download. Nothing on this site is sold: job seekers and employers use it for free. "
+              "The builder, the PDF and the Word file are free and stay free.") if FREE else
+             ("What is the catch? How is this resume builder free?", "There is none at the download. Job seekers pay nothing here: the paid plans are for employers who boost a job post, "
               "and Plus, an optional AI helper. The builder, the PDF and the Word file are free and stay free."))
     rb_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in rb_qa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
@@ -14149,8 +14188,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          '<div class="rb-mid"><div id="rb-pvbar" class="rb-pvbar no-print" role="toolbar" aria-label="Pages and zoom"></div><div class="rb-pbox" id="rb-pbox"><div id="rb-preview" aria-live="polite"></div></div></div>'
          '<aside class="rb-side no-print" aria-label="Score and suggestions"><div id="rb-check" class="rbc" aria-live="polite" hidden></div></aside></div>'
          '<div id="rb-demand" class="no-print" aria-live="polite"></div>'
-         f'<p class="rb-plus no-print"><b>With Plus, AI writes it with you</b><span>bullet points from your notes · a summary · the resume reworded for one posting · a review with a score</span><a href="{P}/plus/">See what Plus adds</a></p>'
-         f'<div class="rb-notes no-print"><p class="note">Not sure how to start? <a href="{P}/resume/examples/">Open a resume example for your kind of work</a> and replace it line by line.</p>'
+         + (f'<p class="rb-plus no-print"><b>Check it before you send it</b><span>a review with a score · your resume against one posting, word by word · a cover letter for that posting</span><a href="{P}/tools/">See the free tools</a></p>' if FREE else
+            f'<p class="rb-plus no-print"><b>With Plus, AI writes it with you</b><span>bullet points from your notes · a summary · the resume reworded for one posting · a review with a score</span><a href="{P}/plus/">See what Plus adds</a></p>')
+         + f'<div class="rb-notes no-print"><p class="note">Not sure how to start? <a href="{P}/resume/examples/">Open a resume example for your kind of work</a> and replace it line by line.</p>'
          f'<p class="note">Which builders charge for the download? <a href="{P}/free-resume-builders/">We read the pricing pages of {len(builders_check.BUILDERS)} of them</a>.</p>'
          f'<p class="note">Applying to one job? <a href="{P}/resume-tailor/">Tailor the resume to that posting</a>, free and with nothing uploaded; or let <a href="{P}/ai-job-match/">job match</a> sort today’s jobs by how well they fit you.</p></div></div>'
          + '<div class="no-print">' + section("How to make a resume here, [[in four steps]]", rb_steps, label="Four steps")
@@ -14494,8 +14534,10 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     def js_tds(x):
         cells_ = [e(JS.FOR[x["kind"]]), bc_cell(x["free"][1], x["free"][0])] + [bc_cell(x[k_]) for k_ in ("price", "runs", "billing", "extras")]
         return "".join(f'<td data-l="{e(l_)}"><div>{c_}</div></td>' for l_, c_ in zip(JS_COLS, cells_))
-    js_ours = {"kind": "general", "free": ("yes", "Yes: a standard listing is free"), "price": "$0; a boost is $99 or $249", "runs": "30 days",
-               "billing": "one payment in crypto; nothing renews", "extras": "Standard boost $99, Premium boost $249, company spotlight"}
+    js_ours = ({"kind": "general", "free": ("yes", "Yes: a job post is free"), "price": "Free", "runs": "30 days",
+                "billing": "Nothing to pay", "extras": "None: nothing is sold"} if FREE else
+               {"kind": "general", "free": ("yes", "Yes: a standard listing is free"), "price": "$0; a boost is $99 or $249", "runs": "30 days",
+                "billing": "one payment in crypto; nothing renews", "extras": "Standard boost $99, Premium boost $249, company spotlight"})
     js_table = ('<div class="tablewrap fbwrap"><table class="fbt"><thead><tr><th>Site</th>' + "".join(f"<th>{e(l_)}</th>" for l_ in JS_COLS) + "</tr></thead><tbody>"
                 + "".join(f'<tr><th><a href="{e(x["url"])}" rel="nofollow noopener">{e(x["name"])}</a></th>{js_tds(x)}</tr>' for x in js_rows)
                 + f'<tr class="fb-ours"><th>{e(SITE)}<span>this site</span></th>{js_tds(js_ours)}</tr></tbody></table></div>')
@@ -14550,8 +14592,10 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    f'<div><dt>Your own careers page first</dt><dd>A posting on your own careers page costs nothing and is what job search engines read. {e(SITE)} reads employers’ careers pages around the clock and lists the jobs free.</dd></div></dl>',
                    sid="choose", label="Before you pay")
          + section("Questions about [[posting a job for free]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in js_qa) + "</dl>", label="Questions")
-         + kcta("This site", "Post a job here, [[free for 30 days]]", f'{n:,} open jobs from {m:,} employers are listed here, read from their own careers pages around the clock. A standard listing costs nothing; a boost keeps a job above the free ones.',
-                go("post-a-job/", "Post a job") + f'<a href="{P}/pricing/#employers">Prices for employers</a>')
+         + (kcta("This site", "Post a job here, [[free for 30 days]]", f'{n:,} open jobs from {m:,} employers are listed here, read from their own careers pages around the clock. A job posted here costs nothing, and nothing on this site is sold.',
+                 go("post-a-job/", "Post a job") + f'<a href="{P}/post-a-job/#how">How posting works</a>') if FREE else
+            kcta("This site", "Post a job here, [[free for 30 days]]", f'{n:,} open jobs from {m:,} employers are listed here, read from their own careers pages around the clock. A standard listing costs nothing; a boost keeps a job above the free ones.',
+                go("post-a-job/", "Post a job") + f'<a href="{P}/pricing/#employers">Prices for employers</a>'))
          + section("Sources for the job posting sites compared", js_src + f'<p class="note">Read on {js_when}. Plans and prices change: if a fact here is out of date, tell us from the <a href="{P}/about/">About page</a> and it is corrected.</p>', sid="sources", label="Sources"),
          head=js_ld, cls="hub sp frb")
     lap('Job search engines that read company career pages: this site')
@@ -14623,6 +14667,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     # Glossary: the words of a job search in plain English, one page per term (glossary_terms.py) and an index with the old anchors,
     # so links to /glossary/#remote keep working. PeopleForce's glossary is its main free asset; ours adds what to do and a figure.
     GT = glossary_terms.TERMS
+    if FREE:       # nothing is sold here: the term stays (other job sites sell it), without "on this site" and the link to prices
+        GT = [("Featured job", "A listing an employer paid to show higher in the list, as many job sites sell. Nothing is sold on this site at the moment, so no job here is featured.",
+               "Judge a featured job like any other: the label says who paid, not that it is better.", [("pricing/", "What is free here")]) if t_[0] == "Featured job" else t_ for t_ in GT]
     gslug = lambda t: re.sub(r"[^a-z0-9]+", "-", re.sub(r"\(.*?\)", "", t.lower())).strip("-")
     n_act = len(active)
     descs_ = [j for j in active if j.get("desc")]
@@ -14822,6 +14869,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               f'<p>The careers-page layout of the widget is a whole list of jobs with a search box and a “Show more” button, so it can fill a page of your site. Choose the field your students are training for and it keeps itself current, with nobody on your side typing jobs in. The entry-level and internship lists on this site are open to everyone, so students can also go to them directly.</p><p class="kact">{go("widgets/", "Build the board", "ghost")}<a href="{P}/entry-level/">See the entry-level jobs</a><a href="{P}/internships/">Internships</a></p>'),
              ("Developers and bots", "A free JSON API and RSS",
               f'<p>The same jobs that fill the pages of this site are available as data a program can read, and as RSS feeds for Slack, Discord and Telegram bots. Both are free to use in your own project; the API page lists the addresses and shows an example of what comes back.</p><p class="kact">{go("api/", "Open the API", "ghost")}<a href="{P}/feeds/">RSS feeds</a></p>'),
+             ("Employers and recruiters", "Free job posting and company pages",
+              f'<p>Posting a job is free: 30 days in the lists and in search, its own page that Google’s job search can read, and a check before it goes live. A company can also claim its page here, free, to see views and clicks on Apply for each of its jobs. Nothing on this site is sold.</p><p class="kact">{go("post-a-job/", "For employers", "ghost")}<a href="{P}/post-a-job/#how">How posting works</a></p>') if FREE else
              ("Employers and recruiters", "Featured jobs, a company spotlight, sponsorship",
               f'<p>A job can have a highlighted row above the free jobs in its lists, a company can have a spotlight, and a skill or category page can be sponsored. The pricing page says what each option costs and what it changes; the employer page shows how posting works.</p><p class="kact">{go("post-a-job/", "For employers", "ghost")}<a href="{P}/pricing/#employers">Prices</a></p>'),
              ("Writers and researchers", "Hiring and salary data you can quote",
@@ -15623,7 +15672,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                ("Why does it cost less than Teal+ or Jobright Turbo?", "Plus is only the AI help: the job search around it is free, and the AI use has a monthly allowance, so what it costs us is known in advance. "
                 + (f"30 days are {pl30['price']} here, $29 at Teal+ and $39.99 at Jobright Turbo (their prices as read on 13 and 15 Nov 2026)." if pl30 else "")),
                ("When does it launch?", "When the AI service and payments are switched on. Until then the free site works as it does today" + (", accounts and job alerts included." if api_on else "."))]
-    page("plus/", f"Plus: AI resume help from {plans_[0]['price'] if plans_ else '$9'}, nothing renews | {SITE}",
+    if not FREE: page("plus/", f"Plus: AI resume help from {plans_[0]['price'] if plans_ else '$9'}, nothing renews | {SITE}",
          f"Plus rewords your resume for each posting, reviews it, drafts letters and runs interview practice. From {plans_[0]['price'] if plans_ else '$9'}, paid once; nothing renews.",
          khero(crumbs(("Plus", "")), "Plus" if sale else "Plus · not on sale yet",
                'Applications go out and nothing comes back. Plus finds out why and <span class="hl">fixes it</span>, job by job',
@@ -15745,7 +15794,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
               "(Greenhouse, Lever, Ashby and other hiring systems), they appear here by themselves, free and with no account; to have your careers page read, write to " + (MAIL.get("jobs") or "us") + "."),
              ("How do I post a job for free online?", "Write the title, the place of work, the pay range and what the person will do; add the link where people apply; post it on free boards such as this one "
               "and on your own careers page; share it with people who do that work. A posting that states pay and a place gets more of the right applicants.")]
-    page("post-a-job/", f"Post a Job for Free, Boost It from {price_of('Standard boost')} | {SITE}" if app_url else f"Post a Job for Free: Listings, Boosts and Prices | {SITE}",
+    if not FREE: page("post-a-job/", f"Post a Job for Free, Boost It from {price_of('Standard boost')} | {SITE}" if app_url else f"Post a Job for Free: Listings, Boosts and Prices | {SITE}",
          (f"Post a job for free for 30 days. A boost keeps it above the free jobs for 30 days from {price_of('Standard boost')}, paid once in crypto. Nothing renews." if app_url else
           f"Employer prices: free 30-day listings, boosts from {price_of('Standard boost')}, a Hiring Pass, credits and resume search. Self-serve posting is not open yet."),
          khero(crumbs(("For employers", "")), "For employers", "Post a job that doesn’t get buried",
@@ -15843,7 +15892,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                    ("Premium boost", "A hard or urgent hire: the top 3 of its lists, the urgent badge and an invitation to people who match."),
                    ("Hiring Pass", "Several open roles at one company: every job boosted for 30 days, three of them Premium, and the spotlight.")])
     emp_trust_p = trust(["A standard listing is free", "One payment, nothing renews", "On by itself once paid", "Paid in crypto or credits"])
-    page("pricing/", f"Pricing: Free Job Search, Plus from {plans_[0]['price'] if plans_ else '$9'}, Boosts from {price_of('Standard boost')} | {SITE}",
+    if not FREE: page("pricing/", f"Pricing: Free Job Search, Plus from {plans_[0]['price'] if plans_ else '$9'}, Boosts from {price_of('Standard boost')} | {SITE}",
          f"What is free and what is paid. Job seekers: every job, alerts and the resume builder are free; AI Plus from {plans_[0]['price'] if plans_ else '$9'}. Employers: posting is free, boosts from {price_of('Standard boost')}.",
          khero(crumbs(("Pricing", "")), "Pricing", 'Pricing: what is free and <span class="hl">what you pay for</span>',
                'Two sets of plans, because a person looking for work and a company hiring buy different things. Every price is one payment in crypto; nothing renews. Pick yours.',
@@ -15872,6 +15921,102 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
            + '<h3 class="cmp-h">What the same things cost elsewhere</h3>' + emp_vs + emp_sum + kmore("Every product against Indeed, LinkedIn, SEEK and others, with the sources", emp_cmp)
            + f'<p class="kact">{go("post-a-job/", "Post a job")}<a href="{P}/post-a-job/#how">How posting works</a></p></section>'
          + section("Questions about [[prices and payment]]", faq_html(price_qa), label="Questions"), head=faq_ld(price_qa), cls="kp sell")
+    if FREE:
+        lap('---- While everything is free (FREE): /plus/, /post-a-job/ an')
+        # ---- While everything is free (FREE, the owner's decision of 2 Dec 2026): the three pages keep their addresses and say what is
+        # free, with no plan, boost, price or checkout. /plus/ says the paid plan is not offered and points to the free tools;
+        # /post-a-job/ is free posting only; /pricing/ lists what is free for both sides. The paid pages above come back with "free_only": false.
+        free_li = lambda rows_: '<div class="dir free"><div class="dirb"><ul>' + "".join(f'<li><a href="{P}/{u}">{e(t_)}</a><span>free</span></li>' for u, t_ in rows_) + "</ul></div></div>"
+        alerts_qa = ("Are job alerts free?", ("Yes. Job alerts by email and saved jobs on every device come with a free account." if api_on else
+                                              "Yes. Alerts and saved jobs work in this browser, with no account."))
+        tools_free = [("resume/", f"Resume builder: {RB_N} templates, PDF and Word, no limit on downloads"), ("tools/resume-review/", "Resume review: a score out of 10 and what to fix first"),
+                      ("tools/resume-match/", "Resume match: your resume against one posting, word by word"), ("tools/cover-letter/", "Cover letter writer: a letter for one posting"),
+                      ("resume/examples/", f"Resume examples for {len(rex_data)} kinds of work"), ("interview-questions/", "Interview questions for each kind of work, with what each one checks")]
+
+        free_plus_qa = [("Is Plus available?", "No. The paid Plus plan is not offered at the moment, and nothing on this site is sold."),
+                        ("Do I have to pay to see or apply for jobs?", "No. Every job is public the moment we have it and free to apply to, on the employer’s own page."),
+                        alerts_qa,
+                        ("Where can I get help with my resume?", f"Here, for free: the resume builder ({RB_N} templates, PDF and Word), the resume review with a score, the resume match against one posting "
+                         "and the cover letter writer. They read your text inside your browser, and none of them needs an account.")]
+        page("plus/", f"Plus: Not Offered Now, the Job Search Tools Are Free | {SITE}",
+             "The paid Plus plan is not offered at the moment. Job search, alerts, saved jobs, the resume builder, resume review and match, letters and interview questions are free.",
+             khero(crumbs(("Plus", "")), "Plus · not offered now", 'Plus is not offered now. <span class="hl">The tools are free</span>',
+                   'The paid plan for job seekers is not offered at the moment, and nothing on this site can be bought. Everything below works today, free and with no card.',
+                   f'<p class="kact">{go("tools/", "See the free tools")}<a href="#free">What is free</a></p>')
+             + kpanel(section("What you can use, [[free today]]", f'<div class="dir free"><div class="dirb"><ul>{free_now}</ul></div></div><p class="kact">{go("for-you/", "Start with five questions")}</p>',
+                              sid="free", label="Free"), "soft")
+             + section("Help with your resume, [[free]]", free_li(tools_free), ("tools/", "Every free tool"), label="Resume help")
+             + section("Questions [[about Plus]]", faq_html(free_plus_qa), label="Questions"), head=faq_ld(free_plus_qa), cls="kp sell")
+
+        lap('---- /post-a-job/ while everything is free')
+        free_steps = ('<ol class="steps"><li><b>Create an employer account.</b> With your work email<span data-if-google hidden>, or with Google</span>.</li>'
+                      "<li><b>Paste the job.</b> Title, link to apply, location, description. We open the link to check the job is really there.</li>"
+                      "<li><b>It goes live after the check,</b> usually within minutes. The first jobs of a new account are read by a person before they appear, usually within a day.</li>"
+                      "<li><b>It stays 30 days</b> in the lists and in search. Edit it, close it or post it again from your account at any time. Nothing is charged.</li></ol>")
+        free_how = (('<section class="sec hsec kpanel soft kcta" id="how"><div class="kcta-t"><p class="sec-label">Four steps</p><h2 class="tw">How to <b>post a job</b></h2>'
+                     f'<p>Posting a job is open in the employer account, and it is free.</p><p class="kact">{go("account/?as=employer#post", "Post a job now")}</p></div>{free_steps}</section>') if app_url else
+                    ('<section class="sec hsec kpanel soft kcta" id="how"><div class="kcta-t"><p class="sec-label">Four steps</p><h2 class="tw">How posting a job <b>will work</b></h2>'
+                     '<p>Self-serve posting is being finished and is not open yet.' + (f" Questions in the meantime: {mail_a('jobs')}." if MAIL.get("jobs") or contact else "") + f"</p></div>{free_steps}</section>"))
+        free_demo = ('<ul class="jobs demo">' + eg(card(dict(demo_job, featured=False, title="Senior Backend Engineer (your job)"))) + "".join(card(j) for j in demo_rows) + "</ul>")
+        free_pj_qa = [("Where can I post a job for free?", f"Here: a job post is free, with its own page and 30 days in the list, among {n:,} open roles from {m:,} companies. "
+                       + ("Post it from the employer account." if app_url else "Self-serve posting is being finished; until it opens, write to " + (MAIL.get("jobs") or "us") + ".")
+                       + " Several big job boards also have a free tier with limits; the site-by-site comparisons on this site show who charges for what."),
+                      ("Is posting a job here really free?", "Yes. A job post costs nothing and needs no card, and nothing on this site is sold."),
+                      ("Can I see what a job brought?", "Yes. The employer account shows views of the job page and clicks on “Apply” for each job you posted, each visitor counted once a day."),
+                      ("Can I post a job on Google for free?", "Google does not take job posts itself: its job search reads job pages that carry JobPosting structured data. Every open job here with a full description "
+                       "has its own page with that data, so a free listing here can appear in Google’s job search."),
+                      ("Can I post a job without registering?", "Self-serve posting asks for an email, so that only you can change or close the job. And if your openings are on a careers page we already read "
+                       "(Greenhouse, Lever, Ashby and other hiring systems), they appear here by themselves, free and with no account; to have your careers page read, write to " + (MAIL.get("jobs") or "us") + "."),
+                      ("How do I post a job for free online?", "Write the title, the place of work, the pay range and what the person will do; add the link where people apply; post it on free boards such as this one "
+                       "and on your own careers page; share it with people who do that work. A posting that states pay and a place gets more of the right applicants.")]
+        page("post-a-job/", f"Post a Job for Free: 30 Days in the List, No Card | {SITE}",
+             ("Post a job for free for 30 days: its own page that Google’s job search can read, a link to your application page, checked before it goes live. No card, nothing to pay." if app_url else
+              "Post a job for free for 30 days: its own page that Google’s job search can read, a link to your application page, checked before it goes live. Self-serve posting is not open yet."),
+             khero(crumbs(("For employers", "")), "For employers", 'Post a job <span class="hl">for free</span>',
+                   f'There are {n:,} open roles from {m:,} companies here. A job posted here costs nothing: 30 days in the lists and in search, its own page and a link straight to your application page. '
+                   'Nothing on this site is sold.',
+                   f'<p class="kact">{go("account/?as=employer#post", "Post a job — free") if app_url else go("#how", "How posting will work")}<a href="#free">What a listing includes</a></p>',
+                   after=trust(["Posting is free", "30 days in the list and in search", "Checked before it goes live", "No card, nothing to pay"]))
+             + logo_strip("The jobs listed here today come from the careers pages of")
+             + kcta("Free", "What a free listing [[includes]]", "Your job in the lists and in search like every other job here, for 30 days. Close it or post it again yourself, any time.",
+                    go("account/?as=employer#post", "Post a job — free") if app_url else go("#how", "How posting will work"),
+                    gets=["<b>30 days</b> in the list and in search", "<b>Its own page</b>, readable by Google’s job box", "<b>A link</b> straight to your application page",
+                          "<b>Checked</b> before it goes live", "<b>Views and clicks</b> on Apply in your account"], sid="free")
+             + section("How your job [[looks in the list]]", '<p class="note">The row that says “your job” is an example; the others are real listings from today.</p>' + free_demo, label="See it")
+             + free_how
+             + section("Careers pages [[and closed jobs]]", '<dl class="qa">'
+                       "<div><dt>No careers page of your own?</dt><dd>Use your company page here as one. Link your site's Careers button to it, or embed the list with one line of code: "
+                       f'<a href="{P}/widgets/">badge and widget</a>.</dd></div>'
+                       "<div><dt>What happens when the job closes?</dt><dd>It is marked as closed and its page stays online.</dd></div></dl>", label="Good to know")
+             + section("Questions about [[posting a job for free]]", faq_html(free_pj_qa)
+                       + f'<p class="note">What other job sites charge and which let you post free: <a href="{P}/job-posting-sites/">job posting sites for employers, compared from their own pricing pages</a>.</p>', label="Questions"),
+             head=faq_ld(free_pj_qa), cls="kp sell")
+
+        lap('---- /pricing/ while everything is free')
+        free_seekers = [("jobs/", f"Every job and the link to apply: {n:,} open jobs, applied for on the employer’s own page"), ("for-you/", "Jobs for you: five answers, with the reason next to each job"),
+                        (("account/", "Job alerts by email and saved jobs on every device, with a free account") if api_on else ("my-jobs/", "Alerts and saved jobs in this browser, no account needed")),
+                        ("my-jobs/", "Application tracker with reminders"), ("salaries/", "Salary data from the pay ranges employers publish")] + tools_free + [("tools/", "Every tool: pay calculators, letters, offer check")]
+        free_employers = ([("account/?as=employer#post", "Posting a job: 30 days in the lists and in search, its own page, checked before it goes live")] if app_url else [("post-a-job/", "Posting a job: 30 days in the lists and in search, its own page")]) + (
+                         [("account/?as=employer#company", "Your company page, claimed with your work email, with views and clicks on Apply for each job")] if api_on else []) + [
+                         ("job-descriptions/", "Job description templates, one per role, with today’s figures"), ("how-to-hire/", "How to hire: who else hires each role, and the pay"),
+                         ("widgets/", "A widget with your jobs or any list, for your website"), ("api/", "Every open job as free JSON"), ("feeds/", "Job feeds for channels and chats (RSS)")]
+        free_price_qa = [(f"Is {SITE} free?", "Yes, for job seekers and for employers. Nothing on this site is sold at the moment: there are no plans, no boosts and no card to give."),
+                         ("Do I have to pay to see jobs or to apply?", "No. Every job is public and free to apply to, on the employer’s own page."),
+                         alerts_qa,
+                         ("Is the resume builder free?", f"Yes: {RB_N} templates, the PDF and the Word file, with no limit on downloads and no account."),
+                         ("Is posting a job free?", "Yes. A job posted here stays 30 days in the lists and in search, with its own page that Google’s job search can read and a link to your application page. It is checked before it goes live."),
+                         ("Will anything here be paid later?", "If anything is ever sold here, what it includes and what it costs will be published on this page before it can be bought. It will not unlock any listing: every job stays free to see and to apply to.")]
+        page("pricing/", f"Pricing: Free for Job Seekers and Employers | {SITE}",
+             f"{SITE} is free right now: job search, alerts, saved jobs, the resume builder and every tool for job seekers, and job posting for employers. Nothing is sold.",
+             khero(crumbs(("Pricing", "")), "Pricing", f'{e(SITE)} is <span class="hl">free</span>, for job seekers and employers',
+                   'Nothing here is sold at the moment: no plans, no boosts, no card. People looking for work search, get alerts, save jobs and use the resume builder and every tool for free, '
+                   'and companies hiring post jobs for free.',
+                   f'<p class="kact">{go("jobs/", "Find a job")}<a href="{P}/post-a-job/">Post a job free</a></p>',
+                   after=nums([("Free", "Job search, alerts and the resume builder"), ("Free", "Posting a job for 30 days"), (f"{n:,}", "open jobs, free to apply to")], src=False))
+             + section("Free for people [[looking for work]]", free_li(free_seekers) + f'<p class="kact">{go("for-you/", "Start free with five questions")}</p>', sid="for-seekers", label="Job seekers")
+             + section("Free for companies [[hiring]]", free_li(free_employers) + f'<p class="kact">{go("post-a-job/", "Post a job free")}<a href="{P}/post-a-job/#how">How posting works</a></p>',
+                       sid="for-employers", label="Employers")
+             + section("Questions about [[what is free]]", faq_html(free_price_qa), label="Questions"), head=faq_ld(free_price_qa), cls="kp sell")
     lap('"Jobs near me" and "part time jobs near me": among the most ')
     # "Jobs near me" and "part time jobs near me": among the most searched job phrases in every country.
     # The country comes from the device's time zone (nothing is sent anywhere); the nearest city only if the visitor allows location, and it is worked out in the browser.
@@ -16787,6 +16932,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     men_qa = [("Are the mentors real people?", "Yes, or there are none. A mentor is listed only under a real name, with a public profile we have checked and the companies they worked at. No mentor is invented, and software is never shown as a person."),
               ("Can I book a session today?", "No. The first mentors are being selected, so nobody is listed yet and nothing can be booked or paid for."),
               ("What will a session cost?", "Each mentor sets a price, shown before you book. Nothing is charged for looking, and there is no subscription for mentoring."),
+              ("Is there an AI mentor?", "No. A mentor here is always a real person; software is never shown as one.") if FREE else
               ("Is there an AI mentor?", "Plus has an AI writer for resumes and letters. It is labelled as AI everywhere and is not called a mentor."),
               ("What can I use until mentors are listed?", "The resume builder, a resume example for your kind of work, the free tools and the guides. All of them are free and need no account.")]
     men_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -16847,7 +16993,10 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         write("data/company-names.json", json.dumps([c for c, _ in comp_items if OPEN[c]], ensure_ascii=False, separators=(",", ":")), sitemap=False)
         acc_data = {"site": FULL, "plans": ACC_PLANS, "skills": wb_data["skills"], "categories": wb_data["categories"], "names": f"/data/company-names.json?d={TODAY}",
                     "what": {p["name"]: p["what"] for p in CFG["prices"]}}
+        if FREE:       # account.js draws no product, price, promotion, credits, billing or checkout, and the page carries none
+            acc_data.update(free=1, plans={}, what={})
         page("account/", f"Your Account: Alerts, Saved Jobs, Posting | {SITE}",
+             "Your free account: job alerts, saved jobs on every device and your resume for employers; for employers, free job posting, company pages and team." if FREE else
              "Your free account: job alerts, saved jobs on every device and your resume for employers; for employers, free job posting, company pages, team and receipts.",
              # acc-hd is the page as it reads without JavaScript; account.js hides it and draws its own first screen (a label, a headline, the form)
              crumbs(("Account", "")) + '<div id="acc-hd"><h1>Your account</h1>'
@@ -17029,11 +17178,13 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                    'and a dark panel of real job titles. No figures that change daily: networks keep the picture for a long time.</p>', label="For social networks")
          + section(f"{SITE} email signature", f'<div class="sigprev">{sig}</div><textarea rows="5" readonly aria-label="Email signature HTML">{e(sig)}</textarea>'
                    '<p class="note">Paste the HTML into the signature settings of your mail app and put in your name and role.</p>', label="For mail")
-         + section("Placements for [[employers and sponsors]]", kmore("Every placement with its price", f'<div class="tablewrap kstack"><table><tr><th>Placement</th><th>Price</th><th>What it is</th></tr>{rows}</table></div>')
+         + (section("Placements for [[employers and sponsors]]", f'<p>There are no paid placements: nothing on this site is sold at the moment, and no job, company or page is placed higher for money. '
+                    f'Posting a job is free: <a href="{P}/post-a-job/">for employers</a>.</p>', label="Advertising") if FREE else
+            section("Placements for [[employers and sponsors]]", kmore("Every placement with its price", f'<div class="tablewrap kstack"><table><tr><th>Placement</th><th>Price</th><th>What it is</th></tr>{rows}</table></div>')
                    + (("<p>Every placement is bought and switched on in the employer account, paid in crypto at checkout."
                        + ("" if CFG.get("payments_live") else " Payments are not switched on yet, so none of these can be bought today.")) if CFG["api_url"] else
                       "<p>Placements will be bought and switched on in a self-serve employer account, paid in crypto at checkout. The account is not open yet, so nothing can be bought today.")
-                   + f' Posting a job is free: <a href="{P}/post-a-job/">for employers</a>.</p>', label="Advertising")
+                   + f' Posting a job is free: <a href="{P}/post-a-job/">for employers</a>.</p>', label="Advertising"))
          + kpanel(section(f"Press contact for {SITE}", f'<p>Email {mail_a("press")}. Numbers you can quote, each with its method and date: <a href="{P}/ghost-jobs/">the Ghost Jobs Index</a>, <a href="{P}/how-long-job-postings-stay-open/">how long postings stay open</a>, '
                    f'<a href="{P}/trends/">hiring trends</a>, <a href="{P}/salaries/">salaries from open postings</a>, <a href="{P}/reports/">monthly reports</a>. '
                    f'Raw data: the <a href="{P}/api/">free JSON API</a>.</p>', sid="press", label="Contact"), "soft"),
@@ -17140,8 +17291,9 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          f'<h2 class="h2s">Where {e(SITE)} gets its jobs</h2><p>{SOURCE_LINE[0]}. Every listing links to the original posting, and you apply there. '
          f'The full process is on the <a href="{P}/methodology/">methodology page</a>.</p></div>' '<div>'
          f'<h2 class="h2s">How often {e(SITE)} is updated</h2><p>Our server reads the companies’ careers pages in turn, around the clock: {CHECK_LINE[0]}. The lists and counts are rebuilt from the full record several times a day. Each job page shows when the job was last found on the employer’s page. Closed jobs are not deleted: they move to the <a href="{P}/archive/">archive</a> and are marked as closed.</p></div>' '<div>'
-         f'<h2 class="h2s">What {e(SITE)} costs job seekers</h2><p>Nothing. Searching, saving jobs, tracking applications, the resume builder and applying are free and need no account. A paid <a href="{P}/plus/">Plus</a> plan with extra tools is planned.</p></div></div>'
-         '<p class="sec-label">Who is behind it</p><div class="about-grid two"><div>'
+         + (f'<h2 class="h2s">What {e(SITE)} costs job seekers</h2><p>Nothing. Searching, saving jobs, tracking applications, the resume builder and applying are free and need no account. Posting a job is free for employers, and nothing on this site is sold.</p></div></div>' if FREE else
+            f'<h2 class="h2s">What {e(SITE)} costs job seekers</h2><p>Nothing. Searching, saving jobs, tracking applications, the resume builder and applying are free and need no account. A paid <a href="{P}/plus/">Plus</a> plan with extra tools is planned.</p></div></div>')
+         + '<p class="sec-label">Who is behind it</p><div class="about-grid two"><div>'
          f'<h2 class="h2s">Who runs {e(SITE)}</h2><p>{e(SITE)} is run by {e(FOUNDER)}, its founder. There is no larger team behind it: the jobs are collected and checked by software, '
          f'and mail to the addresses on this page reaches him. Write to {mail_a("support")} about the site, or to {mail_a("press")} for the press. '
          'We are not a recruitment agency and take no part in hiring decisions. Company names and logos belong to their owners and are shown only to identify the employer.</p></div>'
@@ -17219,8 +17371,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
 - What it is: a free job search engine. It reads the public job lists that companies publish in their hiring systems ({", ".join(ats_name[k_] for k_, _ in ats_jobs.most_common() if k_ not in ("usajobs", "tg"))}). {SOURCE_LINE[0]}.
 - How often: the lists are read in turn, around the clock; {CHECK_LINE[0]} (today's figure: {FULL}/status/).
 - A closed job: when a company takes a job down, it is marked closed in the next reading and leaves the lists of open jobs; its page stays at the same address and says that it is closed.
-- Cost: searching, saving jobs, job alerts, the resume builder and the tools are free, and no account is needed to search or apply. Every "Apply" button opens the employer's own page.
-- For employers: posting a job is free for 30 days; paid boosts are optional{"" if CFG.get("payments_live") else " and not on sale yet (payments are not switched on)"}.
+- Cost: {"nothing. Searching" if FREE else "searching"}, saving jobs, job alerts, the resume builder and the tools are free, and no account is needed to search or apply. Every "Apply" button opens the employer's own page.
+- For employers: posting a job is free for 30 days{"; nothing on the site is sold, to employers or to job seekers" if FREE else "; paid boosts are optional" + ("" if CFG.get("payments_live") else " and not on sale yet (payments are not switched on)")}.
 - Who runs it: {FOUNDER}, the founder ({FULL}/about/). Contact: {CFG.get("contact_email", "")}; press: {MAIL.get("press", CFG.get("contact_email", ""))} ({FULL}/press/).
 - How the check works, step by step: {FULL}/guides/how-we-check-jobs-every-hour/ . This site next to other job search engines that read company career pages: {FULL}/job-search-engines/
 

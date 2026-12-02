@@ -47,7 +47,10 @@
   }
   function setRole(r) { ROLE = r === 'employer' ? 'employer' : 'seeker'; H.set('hrn_role', ROLE); told(); }
   function flash(html, bad) { notice = html; noticeBad = !!bad; }
-  function setPub(p) { pub = p; products = {}; (p.products || []).forEach(function (x) { products[x.id] = x; }); }
+  // while everything on the site is free (FREE in the build: acc-data "free"), the page offers nothing for sale whatever the server lists:
+  // no products, so no boost, promotion, credits, price or checkout is drawn, and payments count as off
+  var FREE = !!D.free;
+  function setPub(p) { if (FREE) p = Object.assign({}, p, { products: [], payments: 'off', pay_links: 'off' }); pub = p; products = {}; (p.products || []).forEach(function (x) { products[x.id] = x; }); }
   told();                                                           // ?as=employer may have just changed the side
 
   function api(method, path, data) {
@@ -204,7 +207,7 @@
     } else {
       var from = products.bump ? ', from ' + money(products.bump.usd) : '';
       var why = emp ? [['Free posting', '30 days in the lists and in search.'], ['Status and numbers for every job', 'Waiting, live or closed, with views and clicks on Apply day by day.'],
-          ['Promotion in one click' + from, 'Pick one of your jobs from a list. One payment, nothing renews.'], ['Your company page', 'Your logo, your text and your open jobs.']]
+          ['Promotion in one click' + from, 'Pick one of your jobs from a list. One payment, nothing renews.'], ['Your company page', 'Your logo, your text and your open jobs.']].filter(function (w) { return !FREE || w[0].indexOf('Promotion') !== 0; })
         : [['Resumes', 'Up to ten versions, open in the builder on any device.'], ['Saved jobs and applications', 'What you save on your phone is on your computer too.'],
           ['Job alerts', 'New jobs for your search by email: within the hour, daily or weekly.'], ['Free', 'We do not ask for a phone number and do not sell your data.']];
       // what the server of 25 Nov 2026 adds, said only where it answers with it
@@ -214,7 +217,7 @@
       var seg = function (m, name) { return '<button type="button" role="tab" data-mode="' + m + '" aria-selected="' + (mode === m) + '">' + name + '</button>'; };
       root.innerHTML = '<div class="acc-gate"><div class="acc-pitch"><p class="acc-lbl"><i></i>Free account</p>' +
         '<h1 class="acc-t">' + (emp ? 'Post a job free and <b>see what it brings</b>' : 'Your resumes, saved jobs and alerts <b>on every device</b>') + '</h1>' +
-        '<div class="acc-who" role="group" aria-label="What you are here for">' + who('seeker', 'I’m looking for a job', 'Resumes, saved jobs, alerts') + who('employer', 'I’m hiring', 'Post jobs, see views, promote') + '</div></div>' +
+        '<div class="acc-who" role="group" aria-label="What you are here for">' + who('seeker', 'I’m looking for a job', 'Resumes, saved jobs, alerts') + who('employer', 'I’m hiring', FREE ? 'Post jobs, see views' : 'Post jobs, see views, promote') + '</div></div>' +
         '<div class="card acc-auth">' + ban + '<div class="acc-seg" role="tablist" aria-label="Create an account or sign in">' + seg('up', 'Create account') + seg('in', 'Sign in') + '</div>' +
         (google || linked ? '<div class="acc-sso">' + (google ? '<button class="btn sso" type="button" id="acc-google"><span class="sso-i g">G</span>Continue with Google</button>' : '') +
           (linked ? '<button class="btn sso" type="button" id="acc-li"><span class="sso-i in">in</span>Continue with LinkedIn</button>' : '') + '</div><p class="acc-or"><span>or with your email</span></p>' : '') +
@@ -361,7 +364,7 @@
   function overview() {
     var emp = ROLE === 'employer', ups = [], steps = [], soon = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), row;
     var up = function (kind, text, href, label) { ups.push('<li class="up-' + kind + '"><span>' + text + '</span>' + (href ? '<a href="' + href + '">' + label + '</a>' : '') + '</li>'); };
-    S.orders.forEach(function (o) { if (o.status === 'pending' && o.pay_url) up('warn', 'Waiting for payment: <b>' + esc(o.name) + '</b>' + (o.label && o.label !== o.name ? ' for ' + esc(o.label) : '') + '.', esc(o.pay_url), 'Pay now'); });
+    if (!FREE) S.orders.forEach(function (o) { if (o.status === 'pending' && o.pay_url) up('warn', 'Waiting for payment: <b>' + esc(o.name) + '</b>' + (o.label && o.label !== o.name ? ' for ' + esc(o.label) : '') + '.', esc(o.pay_url), 'Pay now'); });
     if (emp) {
       var live = 0, wait = 0, views = 0, applies = 0;
       S.jobs.forEach(function (j) {
@@ -371,7 +374,7 @@
         else if (j.status === 'live' && j.until && j.until <= soon) up('warn', '<b>' + esc(j.title) + '</b> leaves the site on ' + nice(j.until) + '.', '#jobs', 'Keep it up');
         else if (j.status === 'expired' || j.status === 'closed') up('wait', '<b>' + esc(j.title) + '</b> is ' + (j.status === 'expired' ? 'off the site: its 30 days ran out' : 'closed') + '.', '#jobs', 'Publish again');
       });
-      S.placements.forEach(function (p) {
+      if (!FREE) S.placements.forEach(function (p) {
         if (p.state === 'held') up('wait', 'Your <b>' + esc(KIND[p.kind] || p.kind) + '</b> for ' + esc(p.label) + ' is paid and starts the moment the job is approved.', '#billing', 'Details');
         else if (p.state === 'live') up('ok', 'Your <b>' + esc(KIND[p.kind] || p.kind) + '</b> for ' + esc(p.label) + ' is running until ' + nice(p.until) + '.', '#billing', 'Details');
       });
@@ -869,7 +872,7 @@
       part('Sign-in and <b>security</b>', '<dl class="acc-dl"><div><dt>Email</dt><dd><span>' + esc(me.email) + ' ' + (me.confirmed ? state('live', 'Confirmed') : state('review', 'Not confirmed')) + '</span>' +
         (me.confirmed ? '' : '<button class="btn ghost sm acc-confirm" type="button">Send the link again</button>') + '</dd></div>' + pw + two +
       (me.linkedin || pub.linkedin === 'on' ? '<div><dt>LinkedIn</dt><dd>' + (me.linkedin ? '<span>Connected' + (me.linkedin.name ? ' as ' + esc(me.linkedin.name) : '') + '</span>' : '<span>Not connected</span><button class="btn ghost sm li-start" type="button">Connect LinkedIn</button>') + '</dd></div>' : '') + '</dl>', 'security', 'Security') +
-      part('How you <b>use it</b>', '<dl class="acc-dl"><div><dt>You use it as</dt><dd><span>' + (emp ? 'An employer: jobs, promotion, company page.' : 'A job seeker: resumes, saved jobs, alerts.') + '</span><button class="btn ghost sm" type="button" data-role-to="' + (emp ? 'seeker' : 'employer') + '">' + (emp ? 'Open the job seeker side' : 'Open the employer side') + '</button></dd></div>' +
+      part('How you <b>use it</b>', '<dl class="acc-dl"><div><dt>You use it as</dt><dd><span>' + (emp ? (FREE ? 'An employer: jobs, company page.' : 'An employer: jobs, promotion, company page.') : 'A job seeker: resumes, saved jobs, alerts.') + '</span><button class="btn ghost sm" type="button" data-role-to="' + (emp ? 'seeker' : 'employer') + '">' + (emp ? 'Open the job seeker side' : 'Open the employer side') + '</button></dd></div>' +
       (me.domain ? '<div><dt>Company domain</dt><dd><span>' + esc(me.domain) + (me.company ? ' · ' + esc(me.company) : '') + '</span></dd></div>' : '') + '</dl>', 'use', 'Account') +
       part('Your <b>data</b>', '<p class="acc-sub">Download everything we keep about your account as one file. <a href="' + esc(D.site) + '/privacy/">What we keep and why</a></p>' +
         '<p class="acc-btns"><button class="btn ghost" type="button" id="me-export">Download my data</button></p>', 'data', 'Privacy') +
@@ -904,8 +907,11 @@
     if (hd) hd.hidden = true;
     if (otherSide()) setRole(otherSide());
     var emp = ROLE === 'employer', P = { overview: overview(), settings: settingsPanel() };
-    if (emp) { P.jobs = jobsPanel(); P.post = postPanel(); P.promote = promotePanel(); P.credits = creditsPanel(); P.company = companyPanel(); P.team = teamPanel(); P.find = findPanel(); P.billing = billingPanel(); }
-    else { P.saved = savedPanel(); P.resumes = resumesPanel(); P.visibility = visibilityPanel(); P.alerts = alertsPanel(); }
+    if (emp) {
+      P.jobs = jobsPanel(); P.post = postPanel(); P.company = companyPanel(); P.team = teamPanel();
+      // promotion, credits, the paid resume search and billing only while something is for sale (a part left empty is not drawn)
+      if (!FREE) { P.promote = promotePanel(); P.credits = creditsPanel(); P.find = findPanel(); P.billing = billingPanel(); }
+    } else { P.saved = savedPanel(); P.resumes = resumesPanel(); P.visibility = visibilityPanel(); P.alerts = alertsPanel(); }
     var nav = '', panels = '';
     TABS[ROLE].forEach(function (t) {
       if (!P[t[0]]) return;
@@ -928,7 +934,7 @@
     notice = ''; noticeBad = false;
     showTab();
     wire();
-    watchOrder();
+    if (!FREE) watchOrder();
     fillNames();
   }
 
@@ -1435,7 +1441,7 @@
   /* ---------- start: links from letters (#confirm=, #reset=, #work=) and the way back from Google or LinkedIn (?code=&state=) ---------- */
   function start() {
     var hash = location.hash, q = new URLSearchParams(location.search), m;
-    if ((m = /^#invoice=([a-f0-9]{32})$/.exec(hash))) return drawInvoice(m[1]);
+    if ((m = /^#invoice=([a-f0-9]{32})$/.exec(hash)) && !FREE) return drawInvoice(m[1]);
     if ((m = /^#cv=([a-f0-9]{32})$/.exec(hash))) return drawCv(m[1]);
     if ((m = /^#confirm=([a-f0-9]{64})$/.exec(hash))) {
       cleanUrl();

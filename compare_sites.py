@@ -2006,6 +2006,92 @@ def site(slug):
     return next(s for s in SITES if s["slug"] == slug)
 
 
+# While nothing on our site is sold (build.py FREE, config.json "free_only", the owner's decision of 2 Dec 2026), our side of every
+# comparison says so: no plan, boost or price of ours. Each sentence above that named one is swapped for the free fact, word for word;
+# the facts about the other sites stay as sourced. free_only() changes this module in place and returns the sentences of ours that still
+# name a paid offer (none, unless one is added above without its free twin here).
+FREE_ANSWERS = {
+    "Who pays": "Nobody: job seekers and employers use it free. Nothing is sold at the moment.",
+    "Price for job seekers": "Free. Nothing is sold.",
+    "Price to post one job": "Free for 30 days, posted in the employer account. Nothing is sold.",
+    "Payment methods": "None needed: nothing is sold.",
+}
+FREE_TEXT = {
+    "Employers can post today, and a basic post is free for many jobs. Our free posting is open; our paid boosts are not on sale yet.":
+        "Employers can post today, and a basic post is free for many jobs; paid levels are on offer too. Nothing is sold here.",
+    "Our employer prices are public: Standard boost $99 and Premium boost $249, each for 30 days. Indeed shows no fixed price for its paid levels.":
+        "Posting here is free for 30 days and nothing is sold, so there is no price to ask for. Indeed shows no fixed price for its paid levels.",
+    "Our prices are on the page: Plus from $9 (not on sale yet), Standard boost $99, Premium boost $249. LinkedIn shows Premium prices only after sign-in and publishes no job post prices.":
+        "Everything here is free, for job seekers and for employers, with no sign-in needed to find that out. LinkedIn shows Premium prices only after sign-in and publishes no job post prices.",
+    "Paid hiring tools are on sale today; our paid boosts are not on sale yet. Free posting is open on both.":
+        "Paid hiring tools are on sale today; nothing is sold here. Free posting is open on both.",
+    "Employers can buy and post today. Our free posting is open; our paid boosts are not on sale yet.":
+        "Employers can buy and post today. Posting is free here, and nothing is sold.",
+    "It has a public jobs API, and employers can post today. Our free posting is open; our paid boosts are not on sale yet.":
+        "It has a public jobs API, and employers can post today. Posting is free here too, and nothing is sold.",
+    "No commitment: Plus is one payment that never renews, from $9 for 7 days (not on sale yet). Remote OK Premium is $14.95 a month with a 12-month commitment.":
+        "No commitment and nothing to pay: everything here is free. Remote OK Premium is $14.95 a month with a 12-month commitment.",
+    "You can buy it and use it today, by card or other local methods. Our Plus plan is not on sale yet.":
+        "You can buy a membership and use it today, by card or other local methods. Nothing is sold here.",
+    "Plus is one payment and never renews: $9 for 7 days, $19 for 30 days, $39 for 90 days (not on sale yet). FlexJobs plans renew automatically, and the trial renews at $23.95 every 4 weeks.":
+        "Nothing to pay and nothing that renews: everything here is free. FlexJobs plans renew automatically, and the trial renews at $23.95 every 4 weeks.",
+    "More ways for employers to pay (card, bank transfer, crypto for some customers), and posting is open today. Our free posting is open; our paid boosts are not on sale yet.":
+        "Employers can pay by card, by bank transfer or, for some customers, in crypto, and posting is open today. Posting is free here, and nothing is sold.",
+    "Fixed prices for a better place: Standard boost $99 and Premium boost $249, each for 30 days. On CryptoJobsList the place depends on the budget and can change if another employer pays more.":
+        "No place here is bought: every job is listed free and sorted by date. On CryptoJobsList the place depends on the budget and can change if another employer pays more.",
+    "We take payment in crypto. CryptoJobsList offers crypto to selected customers only.":
+        "Nothing to pay, in crypto or otherwise: posting is free. CryptoJobsList offers crypto to selected customers only.",
+    "Employers get a built-in applicant tracking system (powered by Bondex), and posting is open today. Our free posting is open; our paid boosts are not on sale yet.":
+        "Employers get a built-in applicant tracking system (powered by Bondex), and posting is open today. Posting is free here, and nothing is sold.",
+    "We take payment in crypto. Web3.career's posting form does not offer crypto.":
+        "Posting a job is free here. On Web3.career employers pay to post, by card.",
+    "A lower price to stand out: Standard boost $99 for 30 days (paid boosts are not on sale yet). On Web3.career, 7 days at the top is +$149 and 14 days is +$199.":
+        "Nothing to pay to stand out: no job here is placed higher for money. On Web3.career, 7 days at the top is +$149 and 14 days is +$199.",
+    "Our employer prices are public: a standard listing is free for 30 days, boosts are $99 and $249. ZipRecruiter gives its prices only as a custom quote.":
+        "Posting here is free for 30 days and nothing is sold, so there is no quote to ask for. ZipRecruiter gives its prices only as a custom quote.",
+    "A boost to stand out costs $99 for 30 days here (not on sale yet). A pinned post on Himalayas is $299.":
+        "Posting a job is free here, with nothing to buy to stand out. A pinned post on Himalayas is $299.",
+    "Plus here is one payment that never renews (not on sale yet). Remotive's membership renews automatically.":
+        "Nothing here renews or bills you: everything is free. Remotive's membership renews automatically.",
+    "Plus here is one payment that never renews (not on sale yet). Ladders Premium renews until auto-renew is turned off, with a refund only within 3 business days.":
+        "Nothing here renews or bills you: everything is free. Ladders Premium renews until auto-renew is turned off, with a refund only within 3 business days.",
+    "Plus here is one payment that never renews (not on sale yet). SecretJobs' AI plan renews until it is cancelled.":
+        "Nothing here renews or bills you: everything is free. SecretJobs' AI plan renews until it is cancelled.",
+    "Plus here is one payment that never renews (not on sale yet). Jobscan Premium bills every month or every 3 months until cancelled.":
+        "Nothing here renews or bills you: everything is free. Jobscan Premium bills every month or every 3 months until cancelled.",
+    "Our employer prices are public, and a standard listing is free for 30 days. Welcome to the Jungle publishes no price.":
+        "Posting here is free for 30 days and nothing is sold, so there is no price to ask for. Welcome to the Jungle publishes no price.",
+    "Our employer prices are public, and a standard listing is free for 30 days. Built In publishes no price and asks for a demo.":
+        "Posting here is free for 30 days and nothing is sold, so there is no price to ask for. Built In publishes no price and asks for a demo.",
+    "use Jobs Every Hour if you want jobs read around the clock from employers' careers pages and fixed, low listing prices.":
+        "use Jobs Every Hour if you want jobs read around the clock from employers' careers pages and to post a job free.",
+    "use Jobs Every Hour if you want to pay in crypto and apply on employers' own careers pages.":
+        "use Jobs Every Hour if you want to post a job free and apply on employers' own careers pages.",
+}
+# a sentence of ours that names a paid offer of ours: what free_only() must leave none of
+_OUR_PAID = re.compile(r"\bPlus\b|\bboosts?\b|not on sale|\$99\b|\$249\b|\bpay in crypto\b|\bpayment in crypto\b|our (?:employer )?prices", re.I)
+
+
+def free_only():
+    """Our side of every comparison while nothing is sold: the free answers and the free twin of each sentence that named a plan,
+    a boost or a price of ours. Returns the sentences of ours that still name one."""
+    US_ANSWERS.update(FREE_ANSWERS)
+    US["plus_plan"] = {}
+    US["employer_listings"] = {"standard": "free for 30 days", "self_serve_open": True}
+    US["payments"] = "none"
+    left = []
+    for s in SITES:
+        s["rows"] = [(q, them, US_ANSWERS[q]) for q, them, _ in s["rows"]]
+        for k in ("them_better", "us_better"):
+            s[k] = [FREE_TEXT.get(t, t) for t in s[k]]
+        for old, new in FREE_TEXT.items():
+            if old.startswith("use ") and s["pick"].endswith(old):
+                s["pick"] = s["pick"][: -len(old)] + new
+        left += [t for k in ("them_better", "us_better") for t in s[k] if _OUR_PAID.search(t) and re.search(r"\b(?:our|we|here)\b", t, re.I)]
+        left += [s["pick"]] if re.search(r"pay in crypto|listing prices", s["pick"]) else []
+    return left
+
+
 def test():
     problems = []
     slugs = [s["slug"] for s in SITES]

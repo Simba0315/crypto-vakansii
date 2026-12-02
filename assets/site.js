@@ -2,6 +2,8 @@
    Everything is stored in the visitor's browser; there is no account and nothing is sent anywhere. */
 (function () {
   var P = document.documentElement.getAttribute('data-base') || '';
+  // while everything on the site is free (build.py FREE, config.json "free_only"): no paid option or billing in the menus
+  var FREE = document.documentElement.getAttribute('data-free') === '1';
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function set(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
@@ -1042,7 +1044,11 @@
           ['/ahead/', 'Helpers in your browser', 'spark', 'Skill GPS, interview practice out loud']]]],
         [['Learn', [['/guides/', 'Guides', 'book', 'The job market with today’s numbers'], ['/relocate/', 'Relocation guides', 'plane', 'Jobs abroad with visa or relocation help'],
           ['/map/', 'Jobs map', 'map', 'Every city with open jobs on one map'], ['/glossary/', 'Glossary', 'text', 'Hiring words in plain English']]]]]],
-      '/post-a-job/': [{ h: '/post-a-job/', t: 'Post a job', p: 'Free, with paid options to stand out.', a: 'Start posting' }, [
+      '/post-a-job/': FREE ? [{ h: '/post-a-job/', t: 'Post a job', p: 'Free: 30 days in the lists and in search.', a: 'Start posting' }, [
+        [['Hire', [['/post-a-job/', 'Post a job', 'plus', 'Free, checked before it goes live'], ['/account/?as=employer', 'Employer sign in', 'key', 'Your jobs, views and clicks']]]],
+        [['Resources', [['/how-to-hire/', 'How to hire…', 'users', 'Who else hires each role, and the pay'], ['/job-descriptions/', 'Job description templates', 'doc', 'A template per role, with today’s figures'],
+          ['/widgets/', 'Jobs for your website', 'win', 'A widget with your jobs or any list'], ['/api/', 'Data for developers', 'code', 'Every open job as free JSON']]]]]] :
+      [{ h: '/post-a-job/', t: 'Post a job', p: 'Free, with paid options to stand out.', a: 'Start posting' }, [
         [['Hire', [['/post-a-job/', 'Post a job', 'plus', 'Free, with paid options to stand out'], ['/account/?as=employer', 'Employer sign in', 'key', 'Your jobs, views, clicks and billing'],
           ['/pricing/#employers', 'Pricing for employers', 'tag', 'Every plan and what it includes']]]],
         [['Resources', [['/how-to-hire/', 'How to hire…', 'users', 'Who else hires each role, and the pay'], ['/job-descriptions/', 'Job description templates', 'doc', 'A template per role, with today’s figures'],
@@ -2748,6 +2754,8 @@
     seeker: [[acc + '#overview', 'Your account'], [acc + '#resumes', 'Resumes'], [base + '/my-jobs/', 'Saved jobs and applications'], [acc + '#alerts', 'Job alerts'], [acc + '#settings', 'Settings']],
     employer: [[acc + '#overview', 'Your account'], [acc + '#jobs', 'Your jobs'], [acc + '#post', 'Post a job'], [acc + '#promote', 'Promote a job'], [acc + '#company', 'Company page'], [acc + '#billing', 'Billing'], [acc + '#settings', 'Settings']]
   };
+  // while everything is free (<html data-free>): no promotion and no billing in the employer's menu
+  if (document.documentElement.getAttribute('data-free') === '1') MENU.employer = MENU.employer.filter(function (x) { return !/#(promote|billing)$/.test(x[0]); });
   var close = function () { if (!wrap) return; wrap.querySelector('.hacc-m').hidden = true; wrap.querySelector('.hacc-b').setAttribute('aria-expanded', 'false'); };
   function paint() {
     var token = get('hrn_token'), email = get('hrn_me_email') || '', role = get('hrn_role') === 'employer' ? 'employer' : 'seeker';

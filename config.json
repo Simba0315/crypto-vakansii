@@ -3,6 +3,7 @@
   "base_url": "https://jobseveryhour.com",
   "base_path": "",
   "live_collector": true,
+  "free_only": true,
   "contact_telegram": "",
   "contact_email": "support@jobseveryhour.com",
   "emails": {
