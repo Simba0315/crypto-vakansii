@@ -590,6 +590,15 @@ for _t, _on, _off in (
         ("COTA Bus Operator", (), ("occupational-therapy-assistant",)), ("MLS/Librarian", (), ("medical-laboratory-scientist",)), ("Count Room Attendant", (), ("housekeeper",)),
         ("Groundskeeper", ("landscaper",), ()), ("Landscape Crew Member", ("landscaper",), ()), ("Lawn Care Technician", ("landscaper",), ()),
         ("Landscape Architect", (), ("landscaper",)), ("Landscape Foreman", (), ("landscaper",)), ("Account Manager (Commercial Landscaping)", (), ("landscaper",)),
+        # physical security, 2 Dec 2026: the rule took information-security officers, corporate (IT) security engineers and protective services caseworkers
+        ("Security Officer - Night Shift", ("physical-security",), ()), ("Protective Services Officer", ("physical-security",), ()),
+        ("Senior Physical Security Systems Engineer", ("physical-security",), ()), ("GSOC Executive Protection Analyst", ("physical-security",), ()),
+        ("Security Guard - Borden Data Centre", ("physical-security",), ()), ("Senior Field Security Officer - Blast Expert and Structural Engineer", ("physical-security",), ()),
+        ("Information Systems Security Officer (ISSO)", (), ("physical-security",)), ("IT Security Specialist", (), ("physical-security",)),
+        ("Cloud Security Specialist", (), ("physical-security",)), ("Senior Corporate Security Engineer", (), ("physical-security",)),
+        ("Senior Software Engineer, Corporate Security", (), ("physical-security",)), ("Child Protective Services Caseworker", (), ("physical-security",)),
+        ("Adult Protective Services Specialist I/II", (), ("physical-security",)), ("Senior Protective Relaying Engineer 2", (), ("physical-security",)),
+        ("Senior Attack Monitoring Analyst, GSOC", (), ("physical-security",)), ("Protective Order Advocate", (), ("physical-security",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)
@@ -8411,7 +8420,7 @@ def main():
         # the opening answer (40-60 words), the line search engines and assistants quote
         # (the row of figures under it gives the remote share, the employers and the median pay: they are not repeated here)
         lead = (f"<strong>{n_:,} {e(q_)}</strong> are open today, each read from the employer’s own careers page and re-checked around the clock. "
-                + (f"The most openings are for {and_([f'{e(rlow(nm))} ({c:,})' for _, nm, c in tops_])}, and {ent_:,} of all {e(q_)} here are open to beginners. " if len(tops_) >= 2 else "")
+                + (f"The most openings are for {and_([f'{e(rlow(nm))} ({c:,})' for _, nm, c in tops_])}, and {ent_:,} of all {e(q_)} here {'is' if ent_ == 1 else 'are'} open to beginners. " if len(tops_) >= 2 else "")
                 + f"The field covers {e(fd)}.")
         top_co = [c for c, _ in co_.most_common(3)]
         # the search line: the longest of these that fits 160 characters (fit_desc would otherwise drop the end of a sentence)
@@ -11517,14 +11526,21 @@ def main():
             rows_ = [("With a degree", len(dg_k), "name a degree among their requirements and do not accept experience instead",
                       "Check the wording: “or equivalent experience” is a different posting."),
                      ("Without a degree", len(nd_k), "say a degree is not needed, or accept equivalent experience",
-                      "Lead with proof of work: projects, results with numbers, a portfolio."),
+                      "Lead with proof of work: past jobs and shifts, licences and cards, and references." if roles_info.hands_on(slug_r)
+                      else "Lead with proof of work: projects, results with numbers, a portfolio."),
                      ("From another kind of work", len(sw_k), "mention career changers, transferable skills, bootcamps or self-taught people",
                       "Write the resume around the duties you already did that match the posting.")]
             extra_hb += section(f"Three ways in to {low} work, counted in postings", '<div class="tablewrap"><table class="t4"><tr><th>Way in</th><th>Postings</th><th>Share</th><th>What it means for you</th></tr>'
                                 + "".join(f"<tr><td><strong>{e(a_)}</strong></td><td>{c_:,}</td><td>{(str(pc_(c_, tn_)) + "%") if pc_(c_, tn_) or not c_ else "under 1%"}</td><td>Postings that {e(b_)}. {e(c2_)}</td></tr>" for a_, c_, b_, c2_ in rows_)
                                 + f'</table></div><p class="note">Counted in the {tn_:,} of today’s {n_:,} open {e(low)} postings that carry their text. The rest say nothing either way; a posting can appear in more than one row.</p>')
-        goals_ = [f"Get fluent in {top_[0][0]}, the skill today’s postings name most, and prove it with a project you can show." if top_ else "Build one piece of work you can show and talk about in an interview.",
-                  (f"Earn a certification employers name in this work: {', '.join(c for c, _ in certs_.most_common(2))}." if certs_ else "Take one short course in the field and finish it with a project, not only a certificate."),
+        ho_ = roles_info.hands_on(slug_r)                         # hands-on work: proof is a skill shown on the job and a reference, not a project
+        goals_ = [(f"Get good at {top_[0][0]}, the skill today’s postings name most, and ask a supervisor to mention it in a reference." if ho_ else
+                   f"Get fluent in {top_[0][0]}, the skill today’s postings name most, and prove it with a project you can show.") if top_ else
+                  ("Learn one task of this work well enough to do it alone, and ask a supervisor to mention it in a reference." if ho_ else
+                   "Build one piece of work you can show and talk about in an interview."),
+                  (f"Earn a certification employers name in this work: {', '.join(c for c, _ in certs_.most_common(2))}." if certs_ else
+                   "Take one short course employers in this work ask for, such as a safety or first-aid card, and keep a copy ready to show." if ho_ else
+                   "Take one short course in the field and finish it with a project, not only a certificate."),
                   "Keep a list of your results with numbers, updated every month: it becomes your resume lines and your interview stories.",
                   "Find one person a few years ahead of you in this work and ask for a 20-minute talk each quarter."]
         extra_hb += section(f"Professional development goals for {art(psn)} {psn}", '<ul class="ticks">' + "".join(f"<li>{e(g_)}</li>" for g_ in goals_) + "</ul>")
@@ -11596,9 +11612,10 @@ def main():
         hb_dir[fs].append((slug_r, rname, len(begin)))
         hb_begin.update(j["id"] for j in begin)
         # no "0 Beginner Jobs" in a title or heading: a role with none open to beginners says what the way in is instead (2 Dec 2026: CISO)
-        hb_t_ = f"{len(begin):,} Beginner Jobs" if begin else "the Way In"
-        hb_h_ = f"{len(begin):,} beginner jobs open today" if begin else "the way in, step by step"
-        hb_d_ = f"{len(begin):,} are open to beginners" if begin else "none is open to beginners today, so the steps matter more"
+        one_ = len(begin) == 1                                   # "1 Beginner Job", not "1 Beginner Jobs"
+        hb_t_ = f"{len(begin):,} Beginner Job{'' if one_ else 's'}" if begin else "the Way In"
+        hb_h_ = f"{len(begin):,} beginner job{'' if one_ else 's'} open today" if begin else "the way in, step by step"
+        hb_d_ = f"{len(begin):,} {'is' if one_ else 'are'} open to beginners" if begin else "none is open to beginners today, so the steps matter more"
         page(f"how-to-become/{slug_r}/", f"How to Become {art(psn)} {tcase(psn)}: Skills, Pay and {hb_t_} | {SITE}",
              f"How to become {art(psn)} {psn}, from today’s {n_:,} open postings: {hb_d_}. The skills employers name first, the experience they ask for and what juniors earn.",
              crumbs(("How to become…", "how-to-become/"), (rname, "")) + f'<h1>How to become {art(psn)} {e(psn)}: <span class="hl">{hb_h_}</span></h1>'

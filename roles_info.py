@@ -117,7 +117,10 @@ MORE_ROLES = [
      "fraud and risk analysts", "spots fraud and measures financial risk, then sets the rules that stop losses", "nt"),
     ("Trust and safety", "trust-safety", r"trust (and|&) safety|content moderat|\bmoderator\b|policy enforcement|integrity (operations|analyst|specialist)|platform integrity|abuse (analyst|operations)|user safety",
      "trust and safety specialists", "keeps harmful content and bad actors off a platform: reviews reports, writes the rules, handles appeals", "nt"),
-    ("Physical security", "physical-security", r"(?<!information )(?<!information & )security (officer|guard|supervisor)|physical security|executive protection|protective|\bgsoc\b|corporate security|security specialist",
+    ("Physical security", "physical-security", r"^(?!.*\b(?:information|cyber\w*|it|cloud|network|product|application|software|endpoint|identity|iam|isso|devsecops|data security|attack monitoring|threat hunt\w*|"
+     r"(?:child|adult|elder|family) protective|personal protective|protective (?:relay\w*|coating\w*|order|communication|and marine))\b)"
+     r"(?!(?!.*physical security).*\b(?:(?:security|software|systems|network|cloud) engineer\w*|engineering manager|developer)\b)"
+     r".*(?:security (?:officer|guard|supervisor)|physical security|executive protection|protective|\bgsoc\b|corporate security|security specialist)",
      "security officers", "protects buildings, people and events: guards, control rooms, travel safety"),
     # product and projects
     ("Technical program manager", "technical-program-manager", r"technical program manager|\btpm\b|technical project manager|engineering program manager",
