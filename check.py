@@ -414,8 +414,8 @@ else:
         if not tc_ or tc_.group(1) > tc_.group(2) or tc_.group(2) != str(d_.get("dateModified")):
             fails["ghost jobs dataset"]["temporalCoverage is not start/day of the build"] += 1
         sc_ = d_.get("spatialCoverage") if isinstance(d_.get("spatialCoverage"), list) else [d_.get("spatialCoverage")]
-        if not sc_ or any(not isinstance(x_, dict) or not x_.get("name") or x_["name"] == "Worldwide" for x_ in sc_):
-            fails["ghost jobs dataset"]["spatialCoverage is not named countries"] += 1
+        if not sc_ or any(not isinstance(x_, dict) or x_.get("@type") != "Place" or not x_.get("name") or x_["name"] == "Worldwide" for x_ in sc_):
+            fails["ghost jobs dataset"]["spatialCoverage is not named countries as Place"] += 1
         got_ = {}
         for x_ in d_.get("distribution") or []:
             if isinstance(x_, dict) and x_.get("@type") == "DataDownload" and x_.get("encodingFormat") == "text/csv" and x_.get("name"): got_[x_.get("contentUrl")] = x_

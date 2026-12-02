@@ -16619,7 +16619,9 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                       and by_place_.get(sl_)), key=lambda x: -x[1])
     gj_all = max(len(active), 1)
     gj_us = next((round(100 * k_ / gj_all) for nm_, k_ in gj_ctry if nm_ == "United States"), 0)
-    gj_places = [{"@type": "Country", "name": nm_} for nm_, k_ in gj_ctry if k_ >= gj_all / 100] or [{"@type": "Country", "name": "United States"}]
+    # Google's Dataset rules take spatialCoverage as Text or Place only: "Country" (a Place in schema.org) was flagged "invalid object type"
+    # in Search Console on 2 Dec 2026, so each country is a Place with its name
+    gj_places = [{"@type": "Place", "name": nm_} for nm_, k_ in gj_ctry if k_ >= gj_all / 100] or [{"@type": "Place", "name": "United States"}]
     gj_measure = lambda name_, unit_, what_: {"@type": "PropertyValue", "name": name_, "unitText": unit_, "description": what_}
     gj_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "Dataset", "name": "Ghost Jobs Index",
              "alternateName": ["Ghost Job Index", f"{SITE} Ghost Jobs Index"],
