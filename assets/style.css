@@ -2993,6 +2993,7 @@ main.kp a.btn{text-decoration:none}
 .kact{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:28px 0 0}
 .kact>a:not(.btn){font-size:15px;font-weight:600;text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:4px}
 .kact>a:not(.btn):hover{text-decoration-color:var(--text)}
+@media (pointer:coarse),(max-width:700px){.kact>a:not(.btn){display:inline-block;padding:10px 0;margin:-10px 0}}
 
 /* ---- a page's first screen as one framed panel ---- */
 .khero{margin:18px 0 0;padding:40px 56px 52px;border-radius:28px;background:var(--bg2)}
