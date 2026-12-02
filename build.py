@@ -686,7 +686,7 @@ def one_page_per_query():
             f = Path(dir_) / "index.html"
             t_ = f.read_text(encoding="utf-8")
             if any(f'/{p_}"' in t_ for p_ in late):
-                f.write_text(CAT_HOME_RX[0].sub(lambda m: CAT_HOME[m.group(1)], t_), encoding="utf-8")
+                f.write_text(cat_home_sub(t_), encoding="utf-8")
     return moved
 
 
@@ -1852,9 +1852,23 @@ def same_as(src, dst):
     the same search words that one_page_per_query() keeps. Pages written before the call keep their links; one_page_per_query() mends those."""
     CAT_HOME[src] = dst
     # only an address from the site's root (href="/jobs/sales-bd/" or the full address in markup), never a deeper one that ends the same way
-    CAT_HOME_RX[0] = re.compile(r'(?<!canonical" href="' + re.escape(FULL) + r'/)(?:(?<=href="' + re.escape(P) + r'/)|(?<=' + re.escape(FULL) + r'/))('
+    # The pattern starts with the text before the address, not with look-behinds: a pattern that starts with a look-behind is tried at
+    # every character of a page, and finish_html() spent about a quarter of the long-tail pages' time in it (2 Dec 2026, 16 times
+    # faster, the same pages out of 1,501 tried). The page's own canonical address is left alone in cat_home_sub().
+    CAT_HOME_RX[0] = re.compile(r'(href="' + re.escape(P) + r'/|' + re.escape(FULL) + r'/)('
                                 + "|".join(map(re.escape, sorted(CAT_HOME, key=len, reverse=True))) + r')/(?=")')
     CAT_HOME_PRE[0] = tuple({"/" + k_.split("/", 1)[0] + "/" for k_ in CAT_HOME})
+
+
+CANON_BEFORE = 'canonical" href="'
+
+
+def cat_home_sub(text):
+    """Every link to a page in CAT_HOME leads to the page that keeps its search, except the canonical address of that page itself."""
+    def to(m):
+        if m.group(1) != f'href="{P}/' and text[max(0, m.start() - len(CANON_BEFORE)):m.start()] == CANON_BEFORE: return m.group(0)
+        return m.group(1) + CAT_HOME[m.group(2)]
+    return CAT_HOME_RX[0].sub(to, text)
 
 
 def set_cat_home(fam_rows, by_role=None):
@@ -1885,7 +1899,7 @@ def finish_html(content):
     """The last touches every HTML page gets, written to a file here or built on request by serve.py from a job record (records.py
     hands job_page()'s output here too; until 24 Nov 2026 those pages skipped both touches)."""
     if CAT_HOME_RX[0] and any(k_ in content for k_ in CAT_HOME_PRE[0]):
-        content = CAT_HOME_RX[0].sub(lambda m: CAT_HOME[m.group(1)], content)
+        content = cat_home_sub(content)
     if "<img" in content:
         # every image carries a title as well as its alt (owner, 24 Nov 2026: "title caption alt description" filled everywhere)
         content = IMG_NO_TITLE.sub(lambda m: m.group(0)[:-1].rstrip("/").rstrip() + f' title="{m.group(1)}">', content)
@@ -4990,10 +5004,45 @@ HIRE_STEPS = [("A call with a recruiter", re.compile(r"recruiter (?:screen|call|
               ("Reference checks", re.compile(r"reference checks?", re.I)),
               ("A drug test", re.compile(r"drug (?:test|screen)", re.I))]
 RECRUITING_TITLE = re.compile(r"recruit|sourc(?:er|ing)|talent|staffing", re.I)
+# Words one of which must be in a posting (lower case) before its step's pattern is run: each pattern is a long scan of the whole
+# text, and on the full record the nine scans per posting took about half of the company pages' 26 minutes (2 Dec 2026). The same
+# counts as the patterns alone, checked on the 6,262 local postings with a text.
+HIRE_WORDS = {"A call with a recruiter": ("recruiter", "phone screen", "initial ", "intro"), "A conversation with the hiring manager": ("hiring manager ",),
+              "A take-home task or case study": ("take-home", "take home", "case study ", "work sample"),
+              "A technical or coding interview": ("technical interview", "coding ", "live coding", "pair programming ", "system design interview"),
+              "A panel or final round": ("site interview", "panel interview", "final", "virtual on", "interview loop"),
+              "A paid trial": ("paid trial", "trial day", "work trial"), "A background check": ("background ",), "Reference checks": ("reference check",),
+              "A drug test": ("drug ",)}
+assert HIRE_WORDS.keys() == {n_ for n_, _ in HIRE_STEPS}
+for _t in ("Initial phone screen with a recruiter", "a Take-Home Assignment", "Live Coding with us", "virtual onsite", "Final-round panel",
+           "Background screening required", "reference checks", "Drug Screen", "work trial", "Hiring Manager interview"):
+    assert [n_ for n_, rx_ in HIRE_STEPS if rx_.search(_t)] == [n_ for n_, rx_ in HIRE_STEPS if any(w_ in _t.lower() for w_ in HIRE_WORDS[n_]) and rx_.search(_t)], _t
+
+
+# For a pattern run over every open job, words one of which must be in the text (lower case) before the pattern is tried: the long scans
+# of every posting's text took about 10 of the 25 seconds of the figures stage on the local record (2 Dec 2026). Same results, checked on
+# the 36,774 local postings.
+SAYS_WORDS = {IMMEDIATE_RX: ("immediate", "urgently hiring"),
+              FAIR_CHANCE_RX: ("arrest", "fair chance", "second chance", "second-chance", "justice", "incarcerated", "criminal", "conviction"),
+              NO_EXPERIENCE_RX: ("experience required", "experience necessary", "experience needed", "experience is required", "experience is necessary",
+                                 "experience is needed", "experience are required", "experience are necessary", "experience are needed", "not required")}
 
 
 def says_so(jobs, rx):
-    return [j for j in jobs if not RECRUITING_TITLE.search(j["title"]) and rx.search(" ".join((j["title"], j.get("excerpt") or "", j.get("desc") or "")))]
+    words, out = SAYS_WORDS.get(rx), []
+    for j in jobs:
+        if RECRUITING_TITLE.search(j["title"]): continue
+        t_ = " ".join((j["title"], j.get("excerpt") or "", j.get("desc") or ""))
+        if words is not None:
+            low_ = t_.lower()
+            if not any(w_ in low_ for w_ in words): continue
+        if rx.search(t_): out.append(j)
+    return out
+
+
+for _t, _rx in (("Hiring immediately for all shifts", IMMEDIATE_RX), ("Urgently hiring", IMMEDIATE_RX), ("We consider qualified applicants with arrest and conviction records", FAIR_CHANCE_RX),
+                ("A Second-Chance employer", FAIR_CHANCE_RX), ("No prior experience required.", NO_EXPERIENCE_RX), ("Training provided. Experience is not required.", NO_EXPERIENCE_RX)):
+    assert says_so([{"title": "Associate", "desc": _t}], _rx), _t
 
 
 def pay_shown(pay):
@@ -8930,7 +8979,8 @@ def main():
         hire_qa = []
         full_c = [j for j in act if j.get("desc")]
         if len(full_c) >= 10:
-            steps_c = [(n_, sum(1 for j in full_c if rx_.search(j["desc"]))) for n_, rx_ in HIRE_STEPS]
+            low_c = [(j["desc"], j["desc"].lower()) for j in full_c]
+            steps_c = [(n_, sum(1 for d_, lo_ in low_c if any(w_ in lo_ for w_ in HIRE_WORDS[n_]) and rx_.search(d_))) for n_, rx_ in HIRE_STEPS]
             steps_c = [(n_, k_) for n_, k_ in steps_c if k_ >= max(2, len(full_c) // 20)]
             if len(steps_c) >= 2:
                 overview += section(f"How hiring works at {c}", '<ol class="steps">' + "".join(f"<li><b>{e(n_)}</b> is named in {k_:,} of the {len(full_c):,} postings we hold in full.</li>" for n_, k_ in steps_c) + "</ol>"
@@ -17345,7 +17395,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     field_of_ = defaultdict(list)
     for fs_, _, _, live_, _ in fam_rows:
         for s_, _, _ in live_: field_of_[s_].append(fs_)
-    n_x, n_l = crosslinks.run(OUT, [u for u in URLS if u and not u.startswith("job/")], fix=lambda b_: CAT_HOME_RX[0].sub(lambda m: CAT_HOME[m.group(1)], b_) if CAT_HOME_RX[0] else b_,
+    n_x, n_l = crosslinks.run(OUT, [u for u in URLS if u and not u.startswith("job/")], fix=lambda b_: cat_home_sub(b_) if CAT_HOME_RX[0] else b_,
                               same={**{k_ + "/": v_ for k_, v_ in CAT_HOME.items()}, **same_}, field_of=field_of_)
     print(f"cross-links: {n_x:,} pages got links up, down or across ({n_l:,} narrow-to-broad pairs)")
     n_same = name_canonicals(same_)
