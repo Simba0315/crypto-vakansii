@@ -866,6 +866,20 @@ therapists and "ATC" HVAC titles; BLS 29-9091), dietary-aide (keeps out dietary 
 workers, the closest category). Re-read in 2027: the federal court interpreter exam dates, CCHI's CoreCHI changes, RID's certifications,
 the AT Compact and state athletic trainer laws, New York's grooming dryer law, the FDA Food Code edition, state DSP training rules.
 
+Seventh eight of 3 Dec 2026 (same way): dispatcher (truck, service, transit and 911 dispatchers; keeps out paramedic/EMT "911" titles,
+Axon 911 engineers and sales, managers; aviation dispatch stays on aviation-operations; BLS 43-5032, NOTE gives 911 telecommunicators
+43-5031 apart; in DESK_IN_HANDS_ON), valet (valets and parking attendants; keeps out shuttle drivers, parking enforcement, managers and
+valet trash; BLS 53-6021, tips not in it), recreation-worker (recreation aides, activity assistants, camp counselors; keeps out recreation
+therapists, lifeguards, managers and the military child and youth program assistants, who are childcare; BLS 39-9032), concierge
+(hotel, residential, spa, corporate; keeps out concierge medicine physicians and nurses, CNAs, vacation sales, fraud and travel desks;
+BLS 39-6012), pilot (helicopter, charter, corporate, air medical, airline pilots and named-jet captains; keeps out banquet, team, boat
+and job captains, pilot plants, autonomous-pilot engineers, drone pilots and a Pilot Knob Road address; BLS 53-2012, NOTE gives airline
+pilots 53-2011 apart), photographer (keeps out film directors of photography, camera operators, teachers; BLS 27-4021, self-employed not
+counted), car-detailer (auto detailers, car wash attendants, lot and service porters; keeps out pharmaceutical detail reps, steel/BIM
+detailers and building, kitchen and hotel porters; BLS 53-7061), pest-control-technician (keeps out sales, office and managers; BLS 37-2021).
+Re-read in 2027: APCO and NENA standards, state 911 licensing, FAA Part 61/121/135 numbers, EPA applicator rule (40 CFR 171), state
+pest boards, DOL Fact Sheet #76 when revised.
+
 ## How-to-become pages for hands-on work (2 Dec 2026)
 
 `roles_info.hands_on(slug)` decides which kinds of work are hands-on: every role in any of `HANDS_ON_FAMILIES` (skilled-trades,

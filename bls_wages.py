@@ -121,6 +121,17 @@ OCC = {
     "35-9021": ("Dishwashers", 477450, 26200, 34810, 42860),
     "47-2031": ("Carpenters", 670090, 40410, 60580, 99910),
     "31-9093": ("Medical Equipment Preparers", 77420, 36410, 47700, 69950),
+    # read 2 Dec 2026 for the seventh eight roles (OEWS May 2025)
+    "43-5032": ("Dispatchers, Except Police, Fire, and Ambulance", 202810, 36030, 50340, 78140),
+    "43-5031": ("Public Safety Telecommunicators", 102500, 37320, 53040, 79830),
+    "53-6021": ("Parking Attendants", 137880, 27040, 35150, 44550),
+    "39-9032": ("Recreation Workers", 331490, 27600, 36560, 50410),
+    "39-6012": ("Concierges", 49240, 31620, 38950, 57570),
+    "53-2012": ("Commercial Pilots", 47630, 58850, 123220, 266620),
+    "53-2011": ("Airline Pilots, Copilots, and Flight Engineers", 103560, 106710, 232140, 463830),
+    "27-4021": ("Photographers", 51760, 30820, 44660, 91810),
+    "53-7061": ("Cleaners of Vehicles and Equipment", 380430, 27380, 35830, 47610),
+    "37-2021": ("Pest Control Workers", 102620, 34680, 45250, 61890),
     # read 2 Dec 2026 for the sixth eight roles (OEWS May 2025)
     "35-9011": ("Dining Room and Cafeteria Attendants and Bartender Helpers", 542750, 21300, 33980, 46570),
     "39-2021": ("Animal Caretakers", 266910, 27250, 35360, 50060),
@@ -244,6 +255,8 @@ ROLE = {
     "medical-laboratory-scientist": "29-2010", "teacher-assistant": "25-9045", "tutor": "25-3041", "childcare-worker": "39-9011", "landscaper": "37-3011",
     "direct-support-professional": "31-1120", "busser": "35-9011", "interpreter": "27-3091", "pet-groomer": "39-2021", "painter": "47-2141",
     "personal-trainer": "39-9031", "athletic-trainer": "29-9091", "dietary-aide": "35-2021",
+    "dispatcher": "43-5032", "valet": "53-6021", "recreation-worker": "39-9032", "concierge": "39-6012", "pilot": "53-2012",
+    "photographer": "27-4021", "car-detailer": "53-7061", "pest-control-technician": "37-2021",
 }
 
 # what a reader must know about the match
@@ -276,6 +289,11 @@ NOTE = {
     "pet-groomer": "The category counts all animal caretakers, groomers among them. Commission and tips are not in these figures.",
     "painter": "These figures are for construction and maintenance painters; car and equipment painters in factories and body shops are counted apart.",
     "dietary-aide": "Dietary aides have no category of their own; these figures are for food preparation workers, the closest one.",
+    "dispatcher": f"These figures are for dispatchers outside police, fire and ambulance work; 911 dispatchers (public safety telecommunicators) are counted apart (median ${OCC['43-5031'][3]:,}).",
+    "valet": "Tips are not in these figures.",
+    "pilot": f"These figures are for commercial pilots (charter, air medical, corporate, tour and survey flying); airline pilots are counted apart (median ${OCC['53-2011'][3]:,}).",
+    "photographer": "The survey counts employees only; self-employed photographers are not in these figures.",
+    "car-detailer": "The category counts all cleaners of vehicles and equipment, car wash workers among them. Tips and flat-rate pay are not shown apart.",
     "emt-paramedic": f"These figures are for emergency medical technicians; paramedics are counted apart (median ${OCC['29-2043'][3]:,}).",
     "patient-access-representative": "The government has no category for patient access representatives; this is the nearest one, interviewers (except eligibility and loan), whose largest employers are hospitals and doctors' offices.",
     "assembler": "The category counts assemblers and fabricators not counted in a specific group; electrical and electronic assemblers, among others, are counted apart.",

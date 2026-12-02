@@ -2311,6 +2311,40 @@
    }
   ]
  },
+ "car-detailer": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Car detailers clean, polish and protect vehicles inside and out, from quick washes to full paint correction. Lot attendants and porters move, park and wash cars at dealerships, body shops and rental counters and keep the lot in order. Car wash attendants guide cars onto the line, prep them, then dry and finish them by hand."
+   },
+   {
+    "label": "A typical day",
+    "text": "At a dealership the day starts with a list of new arrivals, sold cars to prep for delivery and service cars to wash before pickup. Detailers vacuum, shampoo, wash, clay and polish in a set order, while porters stage cars, check them in and out, and keep keys and paperwork straight."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work at car washes, new and used car dealerships, collision repair shops and rental car locations. Others run mobile detailing routes or work for parking, fleet and RV businesses. Shifts can include evenings, weekends and outdoor work in heat and cold."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Pressure washers, foam cannons, buckets with grit guards, microfiber towels and mitts, wet-dry vacuums, carpet extractors and steamers, clay bars, dual-action and rotary polishers with pads, wheel brushes, and chemicals such as degreasers, wheel cleaners, compounds, waxes, sealants and coatings."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Managers check finished cars for streak-free glass, clean door jambs and wheels, no missed spots and no new scratches or swirl marks. They also track cars finished per shift, cars sent back for a redo, damage while moving cars, and safe handling of chemicals."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a car wash and a full detail?",
+    "a": "A car wash cleans the outside, sometimes with a quick vacuum, in minutes. A full detail takes hours: deep interior cleaning with shampoo and extraction, cleaning of jambs, wheels and engine bay, clay to remove bonded dirt, machine polishing to remove swirls and light scratches, and a wax, sealant or coating to protect the paint."
+   },
+   {
+    "q": "What does a lot porter do at a car dealership?",
+    "a": "A lot porter moves and parks cars, keeps the lot organized, washes cars for delivery and service customers, checks vehicles in and out with notes on existing damage, and often shuttles customers or picks up parts. The job calls for a valid driver’s license, and many dealers also check driving records for insurance."
+   }
+  ]
+ },
  "care-coordinator": {
   "day": [
    {
@@ -3464,6 +3498,40 @@
    {
     "q": "What is the difference between computer vision and image processing?",
     "a": "Image processing changes an image, for example by sharpening, removing noise or resizing it, and the result is usually another image. Computer vision tries to understand what the image shows, such as spotting a person, reading a sign or flagging a tumor. Vision systems often use image processing as an early step."
+   }
+  ]
+ },
+ "concierge": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Concierges help guests, residents or members with whatever they need: directions, restaurant and event bookings, transport, packages, deliveries and messages. They answer questions, solve problems on the spot and pass requests to housekeeping, maintenance or other staff, then follow each one until it is done."
+   },
+   {
+    "label": "Where they work",
+    "text": "Hotels and resorts, apartment and condo buildings, senior living communities, spas and medical spas, private clubs, office towers and hospitals all hire concierges. In residential towers the job often adds front desk security duties; in hotels the desk sits in the lobby near the front desk."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with the log from the last shift: open requests, arrivals, deliveries and building notices. Then come walk-up questions, calls and emails, bookings to confirm, packages to log and hand out, visitors to check in and follow-ups so nothing promised is forgotten."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Concierges use reservation and ticketing sites, a request or work order system, package logs and lockers, visitor and access control systems, phones and email, and a well-kept list of local contacts: restaurants, car services, florists, tour operators and repair firms."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at guest and resident satisfaction, requests closed on time, accurate bookings and package records, knowledge of the area and calm with demanding people. Discretion with names, room numbers and residents’ details is expected at every desk."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does a concierge do in an apartment building?",
+    "a": "A residential concierge staffs the lobby desk. They greet residents, check in guests and vendors, log and hand out packages, book amenities and elevators for moves, and pass maintenance requests to the building team. Many also watch cameras and building doors, and some posts combine concierge and security duties."
+   },
+   {
+    "q": "What is the difference between a concierge and a front desk agent?",
+    "a": "In a hotel, the front desk agent checks guests in and out and handles room keys and bills. The concierge helps with everything beyond the room: restaurant and show bookings, transport, tours and unusual requests. Smaller hotels often combine both jobs at one desk."
    }
   ]
  },
@@ -5334,6 +5402,40 @@
    {
     "q": "Can a 14-year-old work as a dishwasher?",
     "a": "Yes, under federal law, with limits. Workers who are 14 or 15 may do kitchen work and run dish machines, but may not operate or clean power slicers or mixers, do most cooking, or clean equipment hotter than 100°F. Their hours are limited, and state laws can be stricter."
+   }
+  ]
+ },
+ "dispatcher": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Dispatchers take calls and requests, decide who goes where, send the right unit, driver or technician and track each job until it is done. 911 dispatchers answer emergency calls and coach callers until help arrives. Truck, transit and service dispatchers plan loads, routes and schedules."
+   },
+   {
+    "label": "Where they work",
+    "text": "They work in 911 centers and police, fire and ambulance agencies, trucking and freight companies, school bus and transit operators, HVAC and plumbing firms, equipment rental and concrete companies, hospitals, utilities and airlines. Many centers run around the clock, every day of the year."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with a handoff: open calls, units in the field and problems to watch. Then come calls, radio traffic and screen updates, often at the same time. A truck dispatcher checks each driver’s hours and loads; a 911 dispatcher verifies locations and updates units until each call is closed."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Dispatchers work at a console with a computer-aided dispatch system, multi-line phones, two-way radios, maps and GPS tracking of vehicles. Truck dispatchers also use load boards and drivers’ electronic logs. 911 centers add call recording, text-to-911 and TTY equipment for callers who are deaf or hard of hearing."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at how fast and accurately calls are handled, correct addresses, clear radio talk, complete records and calm under pressure. In freight and field service it also means on-time pickups and arrivals, and plans that keep every driver within federal hours-of-service limits."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a 911 dispatcher and a truck dispatcher?",
+    "a": "A 911 dispatcher, often called a public safety telecommunicator, answers emergency calls, gets the location and the problem, sends police, fire or EMS and may coach the caller until help arrives. A truck dispatcher plans freight: assigns loads to drivers, sets routes and appointments and keeps each trip within federal hours-of-service rules."
+   },
+   {
+    "q": "Is being a dispatcher a stressful job?",
+    "a": "It can be. The Bureau of Labor Statistics notes that 911 work may be stressful because telecommunicators must respond quickly and calmly to alarming calls, often on nights, weekends and holidays. Truck and service dispatch brings pressure from late loads, breakdowns and upset customers. Solid training, breaks and good shift handoffs help."
    }
   ]
  },
@@ -13089,6 +13191,40 @@
    }
   ]
  },
+ "pest-control-technician": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Pest control technicians inspect homes and businesses for insects, rodents and other pests, find what is drawing them in, and treat with baits, traps, sprays, dusts and exclusion work. Termite technicians and inspectors check for wood-destroying insects, write inspection reports and install soil treatments or bait systems."
+   },
+   {
+    "label": "A typical day",
+    "text": "Most technicians run a route in a company truck with several scheduled stops a day. At each stop they talk with the customer, inspect inside and out, treat as the product label allows, check traps and bait stations, and write a service report with findings and advice."
+   },
+   {
+    "label": "Work conditions",
+    "text": "The work happens in attics, crawl spaces, kitchens, warehouses and yards, in summer heat and winter cold. Technicians kneel, crawl and climb ladders, and wear the gloves, eye protection and other gear each label requires. Evening and weekend work is common."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Technicians report to a branch or service manager and work under the company’s licensed or certified operator, as state rules require. They deal daily with homeowners, property managers, restaurant and warehouse staff, and real estate agents who order termite inspections."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Companies look at callbacks and repeat problems, complete and accurate service and pesticide records, use that stays within label directions, customer renewals and stops finished on schedule. Inspectors are judged on thorough reports that hold up when a home is sold."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is pest control a dangerous job?",
+    "a": "It has real risks that training keeps in check: pesticide exposure, heat in attics, tight crawl spaces, ladders, stinging insects and long hours of driving. Following the label, wearing the protective gear it lists, and checking crawl spaces for wiring and other hazards before going in keep the risks low."
+   },
+   {
+    "q": "What is the difference between a pest control technician and an exterminator?",
+    "a": "They are the same work. Exterminator is the older word; companies now say pest control technician or pest management professional, because the job covers inspection, prevention and sealing entry points as well as treatment. Termite inspectors and fumigators are specialists within the same field."
+   }
+  ]
+ },
  "pet-groomer": {
   "day": [
    {
@@ -13259,6 +13395,40 @@
    }
   ]
  },
+ "photographer": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Photographers plan, shoot and edit photos for clients and employers. Depending on the job they photograph homes for sale, school portraits and newborns, products for online stores, cars on a dealer lot, weddings and events, or news and sports. They set up lights, choose lenses and settings, then edit, caption and deliver the files."
+   },
+   {
+    "label": "A typical day",
+    "text": "A real estate photographer may drive between several homes, shooting each one to a shot list, then edit and upload the galleries by the next morning. A dealership photographer works through the lot by stock number. Studio and product shooters follow a style guide, while news photographers chase assignments and file from the field on deadline."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work as freelancers or contractors paid per shoot, often booked through platforms and media companies. Others are staff at portrait, school and newborn photo companies, studios, online sellers, car dealerships, cruise lines, TV stations and newspapers, colleges and hospitals."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Digital cameras with interchangeable lenses, tripods, flashes and studio strobes, light stands, softboxes and reflectors, backdrops and light tents, drones for aerial shots, editing software on a color-calibrated monitor, and memory cards and drives for backups."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Clients look for sharp, well-exposed photos with true color that follow the shot list and arrive on time in the right sizes and formats. Repeat bookings, few reshoots, releases on file and drones flown within FAA rules matter just as much."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do you need a license to be a photographer?",
+    "a": "Generally no. Taking photos for pay usually does not require a license, though freelancers may need a local business license, depending on the state and city. Flying a drone for paid work is different: it requires an FAA Remote Pilot Certificate under Part 107 and a registered drone."
+   },
+   {
+    "q": "What is the difference between a staff photographer and a freelance photographer?",
+    "a": "A staff photographer is an employee who gets assignments, equipment and pay from one employer, and photos taken as part of the job are works made for hire owned by that employer. A freelancer works for many clients, sets rates, buys gear and usually keeps the copyright, licensing the photos to clients."
+   }
+  ]
+ },
  "physical-security": {
   "day": [
    {
@@ -13392,6 +13562,40 @@
    {
     "q": "How do you become a physician assistant?",
     "a": "You earn a bachelor’s degree, finish prerequisite science courses and usually gain hands-on patient care experience. Then you complete an accredited PA master’s program, which typically takes two to three years. After graduation you pass the national PANCE certification exam and get a state license. Keeping certification requires ongoing education and periodic exams."
+   }
+  ]
+ },
+ "pilot": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Pilots plan and fly airplanes and helicopters that carry passengers, patients or cargo. Before each flight they check weather, fuel, weight and balance and the aircraft itself, then fly the route, talk with air traffic control and handle any problem in the air. The pilot in command has final authority over the flight."
+   },
+   {
+    "label": "Where they work",
+    "text": "Pilots fly for passenger and cargo airlines, charter and aircraft management companies, corporate flight departments, air medical services, helicopter tour, utility and offshore operators, flight schools, government agencies and the military. Some test new aircraft or train other pilots in simulators."
+   },
+   {
+    "label": "A typical day",
+    "text": "An airline or charter day starts with a report time, a briefing and a walk-around, then one or more legs flown with checklists. Air medical pilots wait at a base and launch when a call comes, after a weather and risk check. Corporate pilots fly on the owner’s schedule, often at short notice."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Pilots work with flight management systems, autopilots, navigation and weather displays, checklists, electronic flight bags, aviation weather reports, charts and radios. Airline and jet pilots train and take many of their checkrides in full flight simulators; helicopter pilots also master hovering and landing in confined areas."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Operators look at safe and on-time flights, checkrides and recurrent training passed, a clean FAA record, sound go or no-go decisions and smooth work with passengers and crew. Pilots must also stay current: recent takeoffs and landings, a flight review or company checks and a valid medical certificate."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a Part 121 and a Part 135 pilot?",
+    "a": "Part 121 covers scheduled airlines and large cargo carriers, and every pilot there needs an airline transport pilot certificate and a type rating for the aircraft. Part 135 covers commuter and on-demand flying such as charter and air ambulance. Its captains need at least a commercial certificate with 500 hours for VFR or 1,200 for IFR, and an ATP to carry passengers in jets, in airplanes with 10 or more passenger seats or on multiengine commuter flights."
+   },
+   {
+    "q": "Do pilots have to retire at 65?",
+    "a": "Airline pilots do. FAA rules bar anyone who has reached 65 from serving as a pilot in Part 121 airline operations. The rule does not cover charter, corporate, air medical or instructing jobs, but most of these pilots need a valid medical certificate, and for pilots 40 and older some classes must be renewed more often."
    }
   ]
  },
@@ -15262,6 +15466,40 @@
    {
     "q": "Is a medical receptionist job different from an office receptionist job?",
     "a": "The core skills are the same, but a medical receptionist also checks in patients, verifies insurance, collects copays and schedules follow-up visits in health record software. They must protect patient information under HIPAA privacy rules. An office receptionist focuses on visitors, phones and mail, and a hotel front desk agent adds reservations, room keys and billing."
+   }
+  ]
+ },
+ "recreation-worker": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Recreation workers and activity aides plan and lead games, sports, crafts, music, outings and social events. They work with children at camps and after-school programs, with families at parks and resorts, and with older adults in senior living. They explain safety rules, watch the group closely and give basic first aid when needed."
+   },
+   {
+    "label": "A typical day",
+    "text": "At a day camp the shift starts with check-in and a head count, then rotations through sports, arts and swim time, with lunch, sunscreen and water breaks between. In senior living, aides post the day’s calendar, invite residents to each event, lead exercise, trivia or music groups and record who took part."
+   },
+   {
+    "label": "Where they work",
+    "text": "They work at day and overnight camps, city parks and recreation centers, youth clubs and after-school programs, resorts, recreation programs on military bases, and nursing homes and assisted living communities. Many jobs are part time or seasonal, with evening, weekend and summer shifts."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They report to a camp director, recreation supervisor or activities director. They work beside other counselors and aides, lifeguards, nurses and care staff, and talk with parents at drop-off and pickup or with residents’ families during visits."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Safety comes first: accurate head counts, no child or resident left unsupervised, and fast reports of injuries and concerns. Employers also look at how many people join in, whether activities fit each person’s age and ability, and, in senior care, whether participation is recorded."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a recreation worker and a recreational therapist?",
+    "a": "A recreational therapist uses activities as medical treatment for people with illnesses, injuries or disabilities and typically needs a bachelor’s degree. A recreation worker or activity aide leads leisure activities for fun, fitness and social contact, usually with a high school diploma and a short period of on-the-job training."
+   },
+   {
+    "q": "Is camp counselor only a summer job?",
+    "a": "Many camp jobs are seasonal, but the same skills fit year-round work. After-school programs, recreation centers, youth clubs, school break camps and activity aide jobs in senior living hire all year, often for part-time, evening and weekend shifts. Some counselors combine several of these to work through the year."
    }
   ]
  },
@@ -19240,6 +19478,40 @@
    {
     "q": "What is the difference between UX research and market research?",
     "a": "UX research studies how people use and experience a product, often through usability tests and interviews, to guide design. Market research studies who buys, why and at what price, often through surveys and segmentation, to guide business and marketing choices. Many jobs blend both, especially at smaller companies."
+   }
+  ]
+ },
+ "valet": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Valet attendants greet drivers, hand out claim tickets, check each car for existing damage, park it and bring it back when the guest asks. They also tag and lock up keys, open doors, help with luggage or wheelchairs, take parking fees where the site charges them and keep the drive moving."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work for parking companies placed at hotels, hospitals, restaurants, casinos, event venues, residential towers and office buildings. Hotel valets often double as bell staff, ski resorts hire seasonal ski valets, and dealership service valets move customer cars between the service drive and the shop."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with the key box, the ticket count and the lot plan. Then come waves of arrivals and departures, with many runs on foot between the stand and the garage. Between rushes valets re-park cars for quick exits, tidy the stand and check tickets against keys."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Valets use claim tickets or a ticketing app, a locked key box, radios, cash drawers and card readers, damage report forms and flashlights. They drive every kind of car guests bring: electric and hybrid models, push-button starts, large SUVs and sometimes manual transmissions."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at safe driving with no damage, keys that never go missing, short waits at pickup, accurate tickets and cash, and how guests are treated. Speeding in a garage or using a guest’s car for anything but parking breaks the basic trust of the job."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does a valet attendant do?",
+    "a": "A valet attendant parks and returns guests’ cars at hotels, hospitals, restaurants and events. They greet drivers, issue claim tickets, note any existing damage, park the car safely, keep the keys locked up and bring the car back on request. Many also help with luggage, wheelchairs and directions, and collect parking fees."
+   },
+   {
+    "q": "Is being a valet hard work?",
+    "a": "It is physical work. Valets spend the whole shift on their feet, walk or jog between the stand and the lot, and work outside in heat, cold and rain. Rush hours at hotels and events are busy, and drivers must stay careful with expensive cars. Many valets like the pace, the tips and the flexible shifts."
    }
   ]
  },

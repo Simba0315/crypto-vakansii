@@ -9104,5 +9104,181 @@
   ],
   "entry_title": "Part-Time Dietary Aide",
   "tech": false
+ },
+ "recreation-worker": {
+  "title": "Recreation Leader",
+  "plain": "group games and sports, camp programs, activity planning, behavior support, safety and supervision",
+  "lines": [
+   "Led daily games, sports and crafts for groups of 12 to 15 campers ages 7 to 10 across 3 summer seasons",
+   "Ran head counts at every transition and on 20 field trips a season with no camper ever unaccounted for",
+   "Planned a monthly calendar of 60 activities for a 90-resident senior community, lifting average attendance from 18 to 27",
+   "Raised after-school program sign-ups from 40 to 55 children by adding a weekly sports league and a cooking club"
+  ],
+  "entry": [
+   "Completed a 16-hour camp staff training plus CPR and first aid certification before the first summer session",
+   "Led arts and outdoor games for 10 campers a week as a first-year day camp counselor over a 9-week season",
+   "Ran a Saturday bingo and music hour for about 25 residents as a nursing home volunteer for 8 months"
+  ],
+  "senior": [
+   "Led a team of 14 counselors at a day camp of 160 children, setting rotations, breaks and supervision ratios",
+   "Built a year-round activities program for 3 senior living buildings, with dementia groups and 1-on-1 room visits",
+   "Hired and trained 20 seasonal counselors a year; 15 returned the next summer, up from 8"
+  ],
+  "entry_title": "Camp Counselor",
+  "tech": false
+ },
+ "photographer": {
+  "title": "Photographer",
+  "plain": "real estate and interior photography, event and portrait coverage, lighting, photo editing and color correction, drone photography",
+  "lines": [
+   "Shot and edited about 900 home listings for 40 real estate agents, delivering 95% of galleries by 9 a.m. the next day",
+   "Photographed 25 to 30 cars a day for a 3-store dealer group, cutting lot-to-online listing time from 4 days to 1",
+   "Covered 60 weddings and events as lead photographer, with 30% of new bookings coming from client referrals",
+   "Flew 150 drone shoots under FAA Part 107 with no incidents and every controlled-airspace flight authorized in advance"
+  ],
+  "entry": [
+   "Completed a 2-semester digital photography certificate, building a 40-image portfolio of interiors and portraits",
+   "Assisted on 30 weddings as a second shooter, covering guests, details and candid moments at receptions",
+   "Photographed about 12 adoptable pets a week as an animal shelter volunteer for its online adoption listings"
+  ],
+  "senior": [
+   "Led a team of 8 contract photographers across 3 metro areas, setting shot lists and checking every gallery",
+   "Built the product photo program for an online catalog of 5,000 items, with one lighting setup and color standard",
+   "Trained 10 new photographers in lighting and editing; 8 were shooting paid jobs on their own within 6 weeks"
+  ],
+  "entry_title": "Photography Assistant",
+  "tech": false
+ },
+ "car-detailer": {
+  "title": "Automotive Detailer",
+  "plain": "interior and exterior detailing, machine polishing and paint correction, ceramic coatings, vehicle check-in and inspection, chemical safety",
+  "lines": [
+   "Detailed 8 to 10 used cars a day for a high-volume dealership, keeping redo requests under 2% of vehicles",
+   "Cut reconditioning time from lot arrival to front line from 5 days to 2 by working the detail queue by sale date",
+   "Applied about 120 ceramic coatings and 60 paint corrections a year with no customer claims of paint damage",
+   "Moved and staged about 60 service and sales cars a day as a porter with no lot damage claims in 2 years"
+  ],
+  "entry": [
+   "Completed a 2-day detailing course covering washing, clay, machine polishing and interior extraction",
+   "Prepped and towel-dried about 300 cars a day as an attendant on an express car wash tunnel line",
+   "Washed and vacuumed about 40 cars at 4 school fundraiser car washes as a weekend volunteer"
+  ],
+  "senior": [
+   "Led a team of 6 detailers and 4 porters at a 2-store dealer group, setting daily priorities for 80 cars",
+   "Set up a chemical safety program for 3 detail shops, with labeled bottles, safety data sheets and PPE checks",
+   "Trained 12 new detailers on machine polishing; 9 were doing paint correction on their own within 3 months"
+  ],
+  "entry_title": "Car Wash Attendant",
+  "tech": false
+ },
+ "pest-control-technician": {
+  "title": "Pest Control Technician",
+  "plain": "general pest and rodent control, termite inspections and treatments, integrated pest management, pesticide label compliance, customer service reports",
+  "lines": [
+   "Serviced 14 to 16 home and business stops a day on a 450-account route, keeping callbacks under 3% of visits",
+   "Completed about 600 wood-destroying organism inspections for home sales with no report disputes in 4 years",
+   "Cut repeat cockroach calls at 12 restaurant accounts by 70% by moving to gel bait, monitors and written sanitation notes",
+   "Kept 96% of route customers renewing each year while adding about 80 termite bait system installs"
+  ],
+  "entry": [
+   "Completed 40 hours of classroom and field training and passed the state technician exam on the first attempt",
+   "Rode along on about 300 service stops as a trainee, then ran a 25-stop weekly route under supervision",
+   "Sealed rodent entry points at 20 older homes as a volunteer with a weekend home repair program"
+  ],
+  "senior": [
+   "Led 9 technicians across 2 branch routes, setting daily schedules and riding along for monthly quality checks",
+   "Ran a commercial pest management program for 35 food plants and restaurants, passing every third-party audit in 3 years",
+   "Trained 15 new technicians; 13 passed their state licensing exams within 6 months of hire"
+  ],
+  "entry_title": "Pest Control Trainee",
+  "tech": false
+ },
+ "dispatcher": {
+  "title": "Public Safety Dispatcher",
+  "plain": "911 call taking, radio dispatch, location verification, emergency medical dispatch, incident records",
+  "lines": [
+   "Answered about 60 emergency and non-emergency calls a shift, verifying the location and callback number on every call",
+   "Dispatched police, fire and EMS units for a county of about 150,000 people, working up to 3 radio channels at peak times",
+   "Gave pre-arrival instructions on about 400 medical calls a year, including telephone CPR coaching on 12 cardiac arrests",
+   "Cut missing unit times in incident records from 5% to under 1% with a shift-end check of every open call"
+  ],
+  "entry": [
+   "Completed a 3-day emergency medical dispatch course and passed the certification exam with a score of 92%",
+   "Listened in on about 300 calls and worked 12 supervised shifts with a training officer before taking calls alone",
+   "Answered phones and radio for a volunteer fire company 2 nights a week for 1 year"
+  ],
+  "senior": [
+   "Led a shift of 9 dispatchers and call takers, setting console assignments and covering overflow during storms",
+   "Ran the county’s launch of text-to-911 for about 300,000 residents, writing the procedures and training 40 staff",
+   "Trained 14 new dispatchers as a communications training officer; 12 finished probation and worked consoles alone"
+  ],
+  "entry_title": "Call Taker",
+  "tech": false
+ },
+ "valet": {
+  "title": "Valet Attendant",
+  "plain": "guest greeting, safe vehicle parking and retrieval, damage checks, key control, cash handling",
+  "lines": [
+   "Parked and returned about 120 cars a shift at a 400-room hotel with no damage claims in 3 years",
+   "Kept the average pickup wait under 6 minutes at evening rush by staging cars for guests with scheduled departures",
+   "Balanced the cash and card drawer on 250 shifts in a row with no shortage over $5",
+   "Assisted about 40 patients a day from car to wheelchair at a hospital entrance with no falls"
+  ],
+  "entry": [
+   "Completed a 6-hour defensive driving course and kept a clean driving record for 3 years",
+   "Ran cars for 8 months at a 200-seat restaurant, parking up to 90 cars on Friday and Saturday nights",
+   "Directed parking for about 600 cars at 5 school and church festivals as a weekend volunteer"
+  ],
+  "senior": [
+   "Led a crew of 12 valets across 2 hotel entrances, setting run order and breaks for peak arrival times",
+   "Ran valet operations for a 1,200-car hospital garage, cutting key log errors by 80% with a new key box process",
+   "Hired and trained 20 valets; 17 passed the on-site driving check on the first try and stayed past 6 months"
+  ],
+  "entry_title": "Valet Runner",
+  "tech": false
+ },
+ "concierge": {
+  "title": "Hotel Concierge",
+  "plain": "guest requests and bookings, local area knowledge, vendor relationships, package and visitor logs, service recovery",
+  "lines": [
+   "Handled about 70 guest requests a day at a 350-room hotel, from dinner bookings to lost passports, closing 95% the same day",
+   "Built a list of 150 vetted local contacts, from car services to florists, cutting failed bookings to under 1 a month",
+   "Raised the concierge desk’s guest survey score from 8.6 to 9.3 out of 10 in one year by confirming every booking in writing",
+   "Arranged about 200 private dinners, tours and celebrations a year, including a 60-guest rehearsal dinner on 2 days’ notice"
+  ],
+  "entry": [
+   "Completed a 12-week hospitality certificate course covering guest service, front office work and local tourism",
+   "Checked in about 80 guests a shift at a 200-room hotel front desk during a 6-month internship",
+   "Gave walking tours of the old town to about 300 visitors as a weekend volunteer guide for 2 summers"
+  ],
+  "senior": [
+   "Led a team of 6 concierges across 2 shifts, setting standards for request logs, follow-ups and handoffs",
+   "Ran the hotel’s VIP arrival program for about 1,500 guests a year, from pre-arrival calls to in-room setups",
+   "Trained 10 front desk agents to cover the concierge desk; 8 handled requests alone within 4 weeks"
+  ],
+  "entry_title": "Guest Service Agent",
+  "tech": false
+ },
+ "pilot": {
+  "title": "Commercial Pilot",
+  "plain": "flight planning and weather, Part 135 charter operations, crew resource management, instrument flying, safety reporting",
+  "lines": [
+   "Flew about 2,100 hours as captain and first officer in Part 135 charter jets with no incidents or FAA violations",
+   "Passed 8 straight Part 135 proficiency checks and 2 type rating checkrides on the first attempt",
+   "Flew about 600 charter legs into 140 airports, with 97% departing within 15 minutes of the scheduled time",
+   "Cut fuel burn about 6% on repeat routes by planning cruise altitudes and fuel stops around winds and prices"
+  ],
+  "entry": [
+   "Earned private, instrument and commercial certificates in 14 months at a flight school, logging 250 flight hours",
+   "Gave about 900 hours of instruction as a flight instructor; 18 of 20 students passed checkrides on the first try",
+   "Flew 30 volunteer flights carrying patients to distant treatment centers for a charity flying group"
+  ],
+  "senior": [
+   "Led a base of 14 charter pilots as chief pilot, setting crew schedules and standards for 3 jet types",
+   "Ran the operator’s safety program, cutting unstable approaches by 40% in 2 years through flight data reviews",
+   "Trained 25 new first officers as a check pilot; 23 passed their initial checks on the first try"
+  ],
+  "entry_title": "Flight Instructor",
+  "tech": false
  }
 }

@@ -1298,6 +1298,25 @@
    "Background in sales, retail or another customer-facing role"
   ]
  },
+ "car-detailer": {
+  "duties": [
+   "Wash, clay, polish and protect paint, wheels, tires and glass to the shop’s standards",
+   "Vacuum, shampoo, extract and dress interiors, removing stains and odors without damaging materials",
+   "Inspect vehicles at check-in and check-out and report existing or new damage at once",
+   "Move, park and stage vehicles safely on the lot, in the service drive and in the wash bay",
+   "Label, store and use chemicals as the label and safety data sheet direct, wearing required protection",
+   "Track keys, stock numbers and work orders so every vehicle is ready on time"
+  ],
+  "must": [
+   "Valid driver’s license and a driving record that meets the employer’s insurance rules",
+   "Ability to stand, bend, kneel and lift for a full shift, often outdoors",
+   "Ability to follow chemical labels, safety data sheets and shop procedures"
+  ],
+  "nice": [
+   "Experience with paint correction, ceramic coatings or paint protection film",
+   "International Detailing Association Certified Detailer credential"
+  ]
+ },
  "care-coordinator": {
   "duties": [
    "Assess patient needs and barriers to care, and connect patients with community resources such as food and housing aid",
@@ -1936,6 +1955,26 @@
   "nice": [
    "Master’s degree or PhD with research in computer vision or machine learning",
    "Experience with regulated domains such as automotive safety or medical imaging devices"
+  ]
+ },
+ "concierge": {
+  "duties": [
+   "Greet guests, residents and visitors and answer questions about the property and the area",
+   "Make dinner, spa, event, tour and transport bookings and confirm the details with each guest",
+   "Log, store and hand out packages and deliveries, and check in visitors and vendors by policy",
+   "Pass housekeeping, maintenance and other requests to the right team and follow each one to the end",
+   "Keep a current list of local restaurants, services and attractions with a contact at each",
+   "Write clear shift logs and protect guest and resident privacy at all times"
+  ],
+  "must": [
+   "High school diploma or equivalent, plus hospitality or customer service experience",
+   "Polished spoken and written English and a courteous phone manner",
+   "Good knowledge of the local area, or the drive to learn it quickly",
+   "State security guard license where the post includes security duties and the state requires one"
+  ],
+  "nice": [
+   "Fluency in a second language spoken by the property’s guests or residents",
+   "Les Clefs d’Or membership or luxury hotel concierge experience"
   ]
  },
  "construction": {
@@ -2976,6 +3015,26 @@
   "nice": [
    "Experience with door-type or conveyor dish machines",
    "Basic prep skills or interest in learning to cook"
+  ]
+ },
+ "dispatcher": {
+  "duties": [
+   "Answer emergency and routine calls, radio traffic and texts, and confirm locations and callback numbers",
+   "Enter each call or job into the dispatch system and assign the right unit, driver or technician",
+   "Track units, loads and jobs in real time and update callers, customers and supervisors",
+   "Give callers approved protocol instructions until responders arrive, where the center uses a medical dispatch protocol",
+   "Plan routes and schedules that keep drivers within hours-of-service limits and posted speed limits",
+   "Record every call, assignment and status change accurately and keep caller information private"
+  ],
+  "must": [
+   "High school diploma or equivalent",
+   "Fast, accurate typing while listening and speaking at the same time",
+   "State telecommunicator training, license or certification where the state requires it for 911 posts",
+   "Willingness to work nights, weekends and holidays on rotating shifts"
+  ],
+  "nice": [
+   "Emergency Medical Dispatcher (EMD) certification and a current CPR card",
+   "Knowledge of local streets, or of freight lanes and hours-of-service rules"
   ]
  },
  "distributed-systems-engineer": {
@@ -7198,6 +7257,26 @@
    "Specialty training such as Pilates, indoor cycling, older adults or strength and conditioning"
   ]
  },
+ "pest-control-technician": {
+  "duties": [
+   "Inspect homes and businesses for pests, damage and the conditions that attract them",
+   "Apply pesticides, baits and traps only as the product label directs, wearing the required protective gear",
+   "Install and service rodent stations, termite bait systems and monitoring devices on schedule",
+   "Recommend sealing, sanitation and moisture fixes that prevent repeat problems",
+   "Complete service reports, inspection forms and pesticide use records accurately and on time",
+   "Drive a company vehicle safely with pesticides secured and a stocked spill kit on board"
+  ],
+  "must": [
+   "High school diploma or equivalent",
+   "State pesticide applicator license, certification or registration, or ability to earn it within the state’s deadline",
+   "Valid driver’s license and a driving record that meets insurance requirements",
+   "Ability to crawl, climb ladders and work in attics and crawl spaces"
+  ],
+  "nice": [
+   "Termite, wood-destroying organism or fumigation certification category",
+   "Experience with commercial accounts, food plants or bed bug treatments"
+  ]
+ },
  "pet-groomer": {
   "duties": [
    "Check each pet at drop-off for mats, skin problems, lumps and behavior and record the owner’s instructions",
@@ -7298,6 +7377,26 @@
    "Current Basic Life Support (BLS) certification"
   ]
  },
+ "photographer": {
+  "duties": [
+   "Plan shoots with clients, agents or editors and confirm shot lists, locations and deadlines",
+   "Set up cameras, lenses, lights and backdrops and shoot to the brief or style guide",
+   "Edit, retouch and color-correct images, then name, caption and deliver files on schedule",
+   "Back up every shoot to at least two places before clearing memory cards",
+   "Collect signed model and property releases when the use requires them and track usage rights",
+   "Fly drones for aerial shots only under FAA Part 107 rules with a current remote pilot certificate"
+  ],
+  "must": [
+   "Portfolio showing professional work in the specialty of this job",
+   "Working knowledge of exposure, lighting, composition and color correction",
+   "Valid driver’s license and reliable transportation for on-location shoots",
+   "FAA Part 107 Remote Pilot Certificate where drone photography is part of the job"
+  ],
+  "nice": [
+   "Video shooting and editing for social media and property tours",
+   "Experience photographing children, products or vehicles in high-volume settings"
+  ]
+ },
  "physical-security": {
   "duties": [
    "Patrol buildings, grounds and parking areas on foot or by vehicle to spot hazards, damage and suspicious activity",
@@ -7376,6 +7475,26 @@
   "nice": [
    "Clinical experience or rotations in the practice’s specialty",
    "Advanced Cardiac Life Support or Pediatric Advanced Life Support certification"
+  ]
+ },
+ "pilot": {
+  "duties": [
+   "Plan each flight, checking weather, notices, fuel, weight and balance and aircraft performance",
+   "Inspect the aircraft before flight and confirm required maintenance and paperwork are complete",
+   "Fly the aircraft safely under FAA rules and the operator’s manual, using checklists in every phase",
+   "Communicate with air traffic control, dispatch or operations, and the rest of the crew",
+   "Brief passengers or medical crew on safety and respond calmly to abnormal and emergency situations",
+   "Record flight and duty times and report defects, incidents and hazards as the operator requires"
+  ],
+  "must": [
+   "FAA commercial or airline transport pilot certificate with the ratings this aircraft requires",
+   "Current FAA medical certificate of the class the role requires",
+   "Flight time that meets FAA and company minimums for this operation",
+   "Ability to pass FAA-required drug and alcohol testing and a pilot records review"
+  ],
+  "nice": [
+   "Type rating or recent experience in this aircraft type",
+   "Experience in Part 135, Part 121 or air medical operations"
   ]
  },
  "platform-engineer": {
@@ -8436,6 +8555,26 @@
   "nice": [
    "Bilingual skills in English and a language common among visitors",
    "Experience at a medical office, hotel or corporate front desk"
+  ]
+ },
+ "recreation-worker": {
+  "duties": [
+   "Plan and lead games, sports, arts, music and outings suited to the group’s ages and abilities",
+   "Supervise participants at all times and keep accurate head counts during activities, transitions and trips",
+   "Explain safety rules, set up and check equipment and give basic first aid when needed",
+   "Report injuries, behavior problems and any suspected abuse or neglect at once, as policy and law require",
+   "Record attendance and participation, and tell the care team about changes in a resident’s mood or ability",
+   "Set up, clean and put away activity spaces, supplies and equipment after each session"
+  ],
+  "must": [
+   "High school diploma or equivalent, or equivalent experience leading groups",
+   "Ability to pass the background checks required for work with children or vulnerable adults",
+   "Current CPR and first aid certification, or ability to earn it before the first shift",
+   "Ability to stay active on your feet for a full shift, indoors and outdoors"
+  ],
+  "nice": [
+   "Lifeguard certification or water safety training for programs with swimming",
+   "Experience with dementia care, special needs or adapted recreation"
   ]
  },
  "recruiter": {
@@ -10736,6 +10875,26 @@
   "nice": [
    "Experience with accessibility testing and research with people who have disabilities",
    "Background in market research methods such as segmentation, concept testing or conjoint analysis"
+  ]
+ },
+ "valet": {
+  "duties": [
+   "Greet arriving guests, issue claim tickets and walk around each car to note existing damage",
+   "Park and retrieve vehicles safely, keeping to lot speed limits and the posted traffic flow",
+   "Lock up and log every key, and match each ticket to the right car at pickup",
+   "Collect parking fees, handle cash and card payments and balance the drawer at shift end",
+   "Help guests with luggage, wheelchairs and directions, and keep the stand and lot tidy",
+   "Report any damage, incident or lost item to the lead at once and complete the written report"
+  ],
+  "must": [
+   "Valid driver’s license and a driving record that meets company policy",
+   "Ability to drive automatic, electric and large vehicles safely in tight spaces",
+   "Ability to stand, walk and jog for a full shift outdoors in all weather",
+   "Friendly, clear communication with guests"
+  ],
+  "nice": [
+   "Ability to drive a manual transmission",
+   "Experience in hotel, hospital or event valet service"
   ]
  },
  "value-engineer": {

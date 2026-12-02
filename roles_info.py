@@ -1240,6 +1240,24 @@ MORE_ROLES = [
      "athletic trainers", "prevents, assesses and treats sports and work injuries in schools, colleges, clinics and workplaces, working under a physician's direction", "nt"),
     ("Dietary aide", "dietary-aide", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|cook|chef|dietitian|dietician|technician|clerk|cdm|lead|culinary)\b).*(?:\bdiet(?:ary)? (?:aides?|aids?|assistants?|workers?|associates?|attendants?|hosts?|ambassadors?|porter)\b|\bnutrition (?:aides?|attendants?|assistants?|services aides?)\b|\btray line\b|\bfood service (?:aides?|attendants?|workers?|ambassadors?)\b(?=.*\b(?:dietary|hospital|tray|patient|health|medical|rehab|nursing|prn|per diem)\b)|\bfood service aides?\b|\bpatient (?:services ambassador|dietary aide|food service)\b|^dietary$|\bdietary aide\b)",
      "dietary aides", "prepares and serves meals and snacks in hospitals, nursing homes and senior living following each resident's diet order, and cleans the kitchen and dining area", "nt"),
+    # 3 Dec 2026, seventh part (live search on 2 Dec: car detailers and lot attendants 1,250, valets 655, recreation workers 600,
+    # dispatchers 597, photographers 433, pest control technicians 421, pilots 415, concierges 385).
+    ("Dispatcher", "dispatcher", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|paramedic|emt|engineer\w*|architect|axon|developer|software|planner|analyst|administrator)\b).*(?:\bdispatchers?\b|\bpublic safety telecommunicators?\b|\btelecommunicators?\b(?=.*\b(?:911|public safety|emergency|police|fire|sheriff|i|ii|lead)\b)|\bemergency communications (?:officers?|specialists?|operators?)\b|\b911 (?:operators?|call takers?|dispatchers?)\b|\bdispatch (?:agents?|specialists?|assistants?|clerks?|operators?)\b)",
+     "dispatchers", "takes calls and sends the right driver, technician or emergency crew to each job, then follows them by radio, phone and computer until the job is done", "nt"),
+    ("Valet and parking attendant", "valet", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|shuttle|cdl|driver(?!/valet)|enforcement|trash|operations|facility manager|engineer\w*)\b).*(?:\bvalets?\b|\bvalet parkers?\b|\bparking (?:valet )?(?:attendants?|cashiers?|crew members?|svcs representatives?|services representatives?|lot attendants?)\b|\bbell ?/ ?valet\b)",
+     "valets and parking attendants", "parks and returns guests' cars at hotels, hospitals, restaurants and events, and directs traffic and collects fees in parking lots", "nt"),
+    ("Recreation worker and activity aide", "recreation-worker", r"^(?!.*\b(?:manager|director|supervisor|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|therap\w*|therapeutic|manager|director|supervisor|lifeguard|water safety|swim\w*|cashier|bartender|golf|engineer\w*|planner|child and youth|child & youth|cyp)\b).*(?:\brecreation (?:aides?|aids?|assistants?|attendants?|leaders?|workers?|specialists?|spec|staff|counselors?)\b|\bactivit(?:y|ies) (?:aides?|assistants?|attendants?)\b|\b(?:summer |day )?camp counselors?\b|\blife (?:engagement|enrichment) assistants?\b|\bchild and youth program (?:assistants?|leaders?)\b|\bchild & youth program assistants?\b|\byouth program (?:assistants?|leaders?|aides?|staff)\b|\bprogram aides?\b)",
+     "recreation workers and activity aides", "leads games, sports, crafts and outings for children, adults and seniors at camps, parks, community centers and senior living", "nt"),
+    ("Concierge", "concierge", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|physician|doctor|md|nurse|rn|lpn|lvn|medical|clinical|technologist|nurse practitioner|np|pa|vacation|timeshare|manager|supervisor|software|engineer\w*|security officer|cna|fraud|travel|educational|support specialist|beauty|stock|game night|customer service)\b).*(?:\bconcierges?\b)",
+     "concierges", "helps hotel guests, residents and members with requests such as reservations, directions, deliveries and tickets", "nt"),
+    ("Pilot", "pilot", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|faculty|professor|lecturer|educator|program director|sales|account|plant|program|project|software|engineer\w*|driver|car|steerman|robot\w*|autonomous|study|test kitchen|simulator instructor|banquet|team|job|bell|boat|tugboat|tug|dredge|marine|port|vessel|ferry|fire|police|subject matter|ipr|clinical|knob|road|drone|uas|e-uas|fpv|remote pilot|production|operator|lga|immunization|demand generation|support)\b).*(?:\b(?:helicopter|airplane|aircraft|corporate|charter|fixed[- ]wing|rotor[- ]wing|commercial|airline|cargo|air tactical|tactical|ems|air medical|chief|line|relief|staff)? ?pilots?\b|\bfirst officers?\b|\bpilot in command\b|\bflight instructors?\b|\b(?:gulfstream|lear|global|citation|challenger|falcon|king air|pc-?12|g650\w*|embraer|cessna)\b.*\bcaptains?\b)",
+     "pilots", "flies helicopters and airplanes for air medical services, charter and corporate operators, tours, surveys and airlines, and checks the aircraft and weather before every flight", "nt"),
+    ("Photographer", "photographer", r"^(?!.*\b(?:manager|director|supervisor|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|account|teacher|curatorial|fellow|director of photography|editor(?! & photographer| and photographer)|camera operator|videographer only)\b).*(?:\bphotographers?\b|\bphotography (?:assistants?|specialists?|technicians?)\b|\bphoto (?:specialists?|technicians?)\b)",
+     "photographers", "takes and edits photos of people, homes, products, cars and events for clients, studios, newspapers and online stores", "nt"),
+    ("Car detailer and lot attendant", "car-detailer", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|pharma\w*|detail rep|steel|rebar|structural|drafting|drafter|engineer\w*|project detailer|bim|cad|precast|millwork|shop drawings?|kitchen|dietary|dishwasher|housekeeping|janitor\w*|groundskeeper|maintenance|seiu|trash|facilities|day porter|flex porter|hotel|night porter|field technician)\b).*(?:\b(?:auto(?:motive)?|car|vehicle|rv|boat|body shop|collision)? ?detailers?\b|\bdetail technicians?\b|\bcar wash (?:attendants?|team members?|associates?|workers?|crew)\b|\b(?:service|sales|lot|collision|body shop|automotive|auto) porters?\b|\b(?:service |sales )?lot attendants?\b|\bauto(?:motive)? porter\b|\bcar washers?\b)",
+     "car detailers and lot attendants", "cleans, polishes and details cars inside and out at dealerships, car washes and body shops, and moves vehicles around the lot", "nt"),
+    ("Pest control technician", "pest-control-technician", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|office|inside|outside|manager|engineer\w*|auditor)\b).*(?:\bpest (?:control )?(?:specialists?|technicians?|technican|service specialists?|service professionals?|management (?:professionals?|specialists?|technicians?)|apprentices?)\b|\bterm(?:ite)? (?:technicians?|inspectors?)\b|\binspector pest\b|\btechnician (?:i|ii|iii), pest\b|\bpest control\b(?=.*\b(?:technician|specialist|trainee|service)\b)|\bpest technician\b|\b(?:mosquito|tick & mosquito) (?:applicators?|technicians?)\b|\bservice (?:technician|professional) - pest control\b|\bipm technician\b|\blawn & pest care technician\b|\btermite and pest - (?:utility|route) technician\b|\bwildlife technician\b(?=.*pest))",
+     "pest control technicians", "inspects homes and businesses for insects, rodents and termites, applies treatments safely and tells customers how to keep pests out", "nt"),
 ]
 
 # Categories: (slug, name, what kind of work it is, role slugs in the order shown). The first 25 role slugs come from ROLES in build.py.
@@ -1276,7 +1294,7 @@ FAMILIES = [
     ("design-creative", "Design and creative", "how products, brands and videos look and read",
      ["product-designer", "ux-researcher", "graphic-designer", "content-designer", "video-motion", "game-developer", "audio",
       "game-designer", "ux-designer", "ui-designer", "brand-designer", "art-director", "creative-director", "design-systems", "motion-designer", "video-editor", "3d-artist",
-      "game-artist", "industrial-designer", "producer"]),
+      "game-artist", "industrial-designer", "producer", "photographer"]),
     ("marketing-communications", "Marketing and communications", "making a product known and bringing customers in",
      ["marketing-manager", "product-marketing", "growth-marketing", "content-writer", "seo", "advertising", "social-media", "community-manager", "communications", "events", "ecommerce", "growth",
       "brand-marketing", "field-marketing", "partner-marketing", "lifecycle-marketing", "performance-marketing", "demand-generation", "marketing-operations",
@@ -1327,11 +1345,11 @@ FAMILIES = [
     ("skilled-trades", "Skilled trades", "hands-on work with tools: wiring, pipes, welding, machining, repairs and building sites",
      ["electrician", "hvac-technician", "welder", "machinist", "mechanic", "maintenance-technician", "plumber-pipefitter", "construction-laborer", "superintendent",
       "fiber-technician", "janitor-cleaner", "technician", "construction", "electrical-technician", "production-supervisor", "production-worker", "fabrication-technician",
-      "construction-manager", "assembler", "carpenter", "landscaper", "painter"]),
+      "construction-manager", "assembler", "carpenter", "landscaper", "painter", "car-detailer", "pest-control-technician"]),
     ("logistics-transport", "Logistics, warehouse and transport", "moving and storing goods and people: warehouses, freight, fleets and drivers",
      ["supply-chain", "warehouse-associate", "logistics-coordinator", "supply-chain-planner", "inventory-specialist", "freight-forwarding", "fleet-manager",
       "delivery-driver", "driver-chauffeur", "operators", "customs-trade", "aviation-operations", "production-planner", "av-operator",
-      "truck-driver", "forklift-operator", "bus-driver"]),
+      "truck-driver", "forklift-operator", "bus-driver", "dispatcher", "pilot"]),
     ("writing-translation", "Writing, editing and translation", "explaining things in words, in one language or several",
      ["technical-writer", "content-writer", "content-designer", "localization", "bilingual",
       "proposal-manager", "medical-writer", "interpreter"]),
@@ -1349,12 +1367,12 @@ FAMILIES = [
     ("education-training", "Education and training", "teaching people, in classrooms, online or at work",
      ["education", "training", "ai-trainer",
       "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher",
-      "special-education-teacher", "teacher-assistant", "tutor", "childcare-worker", "personal-trainer"]),
+      "special-education-teacher", "teacher-assistant", "tutor", "childcare-worker", "personal-trainer", "recreation-worker"]),
     ("retail-hospitality", "Retail, food and facilities", "shops, kitchens, buildings and the people who run them",
      ["retail", "hospitality", "workplace", "physical-security", "technician",
       "brand-ambassador", "retail-sales-associate", "facilities-manager", "maintenance-technician", "janitor-cleaner", "property-manager", "pharmacy-technician", "barista",
       "chef-cook", "food-service-worker", "hotel-guest-services", "casino", "store-manager", "grocery-associate", "visual-merchandiser", "hair-stylist",
-      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher", "housekeeper", "busser", "pet-groomer", "dietary-aide"]),
+      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher", "housekeeper", "busser", "pet-groomer", "dietary-aide", "valet", "concierge"]),
     ("languages", "Jobs by language", "work that needs a second language besides English",
      ["bilingual", "german-speaking", "french-speaking", "spanish-speaking", "japanese-speaking", "portuguese-speaking", "chinese-speaking", "italian-speaking", "dutch-speaking", "korean-speaking", "localization",
       "arabic-speaking", "polish-speaking", "turkish-speaking", "russian-speaking", "hebrew-speaking", "thai-speaking", "vietnamese-speaking", "indonesian-speaking",
@@ -1383,14 +1401,14 @@ FAMILIES = [
 HANDS_ON_FAMILIES = ("skilled-trades", "logistics-transport", "retail-hospitality")
 DESK_IN_HANDS_ON = {"superintendent", "construction", "construction-manager", "production-supervisor", "production-planner", "supply-chain",
                     "logistics-coordinator", "supply-chain-planner", "freight-forwarding", "fleet-manager", "customs-trade", "aviation-operations",
-                    "workplace", "brand-ambassador", "facilities-manager", "property-manager", "store-manager", "visual-merchandiser"}
+                    "workplace", "brand-ambassador", "facilities-manager", "property-manager", "store-manager", "visual-merchandiser", "dispatcher"}
 HANDS_ON_MORE = {"nursing", "licensed-practical-nurse", "nurse-practitioner", "physician-assistant", "physician", "pharmacist", "rehab-therapist",
                  "speech-language-pathologist", "respiratory-therapist", "medical-assistant", "patient-care-technician", "home-health-aide",
                  "certified-nursing-assistant", "caregiver", "phlebotomist", "dental-assistant", "dental-hygienist", "behavior-technician",
                  "radiologic-technologist", "sonographer", "surgical-technologist", "sterile-processing-technician", "emt-paramedic",
                  "veterinary-technician", "mechanical-technician", "quality-inspector", "robot-operator", "field-service", "power-plant-operator",
                  "fire-protection", "apprentice", "police-officer", "bank-teller", "direct-support-professional", "athletic-trainer",
-                 "personal-trainer"}
+                 "personal-trainer", "recreation-worker"}
 _FAMS_OF = {}
 for _f, _, _, _slugs in FAMILIES:
     for _s in _slugs: _FAMS_OF.setdefault(_s, set()).add(_f)
@@ -1544,7 +1562,7 @@ PERSON_WORDS = ("accountant actuary adjuster administrator advocate agent ambass
                 "nurse officer operator owner paralegal partner pharmacist physician pipefitter planner practitioner producer professional "
                 "programmer receptionist recruiter representative researcher scientist secretary sourcer speaker specialist statistician "
                 "superintendent supervisor technician tester therapist trader trainee trainer underwriter vp welder worker writer "
-                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender cashier caregiver sonographer lifeguard paramedic host assembler stocker dishwasher carpenter attendant paraprofessional tutor nanny groundskeeper runner busser interpreter groomer bather painter").split()
+                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender cashier caregiver sonographer lifeguard paramedic host assembler stocker dishwasher carpenter attendant paraprofessional tutor nanny groundskeeper runner busser interpreter groomer bather painter dispatcher concierge pilot photographer detailer valet").split()
 PERSON_NAME = re.compile(r"\b(?:" + "|".join(PERSON_WORDS) + r")$|^(?:Head|Chief|Director) |\bVP of\b|^speaker of ", re.I)
 
 

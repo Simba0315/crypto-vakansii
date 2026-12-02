@@ -2401,6 +2401,44 @@
    ]
   ]
  },
+ "car-detailer": {
+  "steps": [
+   [
+    "No degree needed",
+    "There is usually no formal education requirement, and employers train car wash attendants, porters and detailers on the job. Good reading matters, because you must follow chemical labels, safety data sheets and work orders."
+   ],
+   [
+    "Driver’s license",
+    "Porters and many detailers move cars, so a valid driver’s license is needed, and dealers often check driving records for their insurance. Federal rules bar workers under 18 from most driving on public roads for work, with a narrow exception at 17."
+   ],
+   [
+    "Training on the job",
+    "New hires start with washing, vacuuming and drying, then learn extraction, clay, machine polishing and coatings under a lead detailer. Employers must train workers on the hazardous chemicals they use when they start and whenever a new hazard is added."
+   ],
+   [
+    "Rules for teen workers",
+    "Under federal rules, workers aged 14 and 15 may clean, wash and polish cars by hand during limited hours, but may not drive, work on lifts or in pits, or run most power-driven machinery. State rules can be stricter."
+   ],
+   [
+    "Optional certification",
+    "The International Detailing Association offers a voluntary Certified Detailer credential earned by passing a series of written exams, and a Skills Validated level based on hands-on tests. Keeping it requires continuing education."
+   ],
+   [
+    "First job and growth",
+    "Common first jobs are car wash attendant, lot porter and junior detailer. With skill and speed, people move to detailer, lead detailer or detail manager, or start a mobile detailing business of their own."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a car detailer?",
+    "Generally no license is needed to work as a detailer. You need a valid driver’s license to move cars on public roads. A mobile detailing business may need a local business license and must follow local rules that keep wash water out of storm drains. Detailing certification is voluntary."
+   ],
+   [
+    "How long does it take to learn car detailing?",
+    "Washing, vacuuming and basic interior cleaning are learned on the job quickly. Machine polishing, paint correction and coatings take months of guided practice on real cars. The International Detailing Association’s Certified Detailer credential requires passing written exams, and its Skills Validated level adds hands-on tests."
+   ]
+  ]
+ },
  "care-coordinator": {
   "steps": [
    [
@@ -3586,6 +3624,40 @@
    [
     "How long does it take to become a computer vision engineer?",
     "Most people need four to six years. That covers a four-year bachelor’s degree in computer science or engineering and often a one to two year master’s. A PhD adds several more years but opens research roles. Software engineers already working can often switch in one to two years by studying deep learning and building vision projects."
+   ]
+  ]
+ },
+ "concierge": {
+  "steps": [
+   [
+    "Education",
+    "Most concierge jobs ask for a high school diploma or GED. A hospitality or tourism certificate or degree can help for luxury hotel posts but is not required. Clear English, a second language and good writing count for more than formal schooling."
+   ],
+   [
+    "First jobs",
+    "Most concierges start at a hotel front desk, as bell staff, in guest services, at a residential front desk or as a restaurant host. These jobs build the guest service skills and the local contacts the role depends on."
+   ],
+   [
+    "No license needed",
+    "Concierge work needs no license or certification. Posts that include security work, common in residential buildings, may need a state security guard license, and the rules for that license vary by state."
+   ],
+   [
+    "Les Clefs d’Or",
+    "Senior hotel concierges can join Les Clefs d’Or, the international association of hotel concierges known for its gold crossed keys. The international association’s minimum rules include five years in a guest-facing hotel role, the last two as a concierge at a hotel lobby desk, and two senior members as sponsors. In the US, Les Clefs d’Or USA grants membership and sets its own process, which can be stricter."
+   ],
+   [
+    "Time it takes",
+    "Residential, spa and senior living concierge jobs can come with little experience. Hotel concierge desks, above all in luxury hotels, usually hire people with front desk or guest service experience, and Les Clefs d’Or membership takes at least five years in hotels."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a certification to be a concierge?",
+    "No. There is no license or required certificate for concierge work, and employers hire for service skills, local knowledge and experience. Posts with security duties may need a state guard license where the state requires one. Senior hotel concierges can join Les Clefs d’Or after years at a hotel lobby desk."
+   ],
+   [
+    "How do you become a hotel concierge?",
+    "Start in a guest-facing hotel job such as front desk, bell staff or guest services, learn the city well and build contacts with restaurants, car services and venues. Many hotels promote from within to the concierge desk. After years in the role, you can apply to Les Clefs d’Or through Les Clefs d’Or USA."
    ]
   ]
  },
@@ -5514,6 +5586,44 @@
    [
     "How old do you have to be to work as a dishwasher?",
     "Federal law lets 14- and 15-year-olds wash dishes and run dish machines, but only outside school hours, up to 3 hours on a school day and 18 hours in a school week, and between 7 a.m. and 7 p.m., or 9 p.m. from June 1 through Labor Day. State laws can be stricter."
+   ]
+  ]
+ },
+ "dispatcher": {
+  "steps": [
+   [
+    "Education",
+    "Most dispatch jobs ask for a high school diploma or GED. Typing, clear speech, map reading and a second language spoken in the area help. Many 911 agencies give applicants an exam and a typing test before the interview."
+   ],
+   [
+    "911 training and licensing",
+    "911 dispatchers usually train on the job at their agency, and the rules vary by state: some set training hours, a license or certification, others set none. In Texas, for example, telecommunicators at state and local agencies need at least 40 hours of training and a state license by the end of their first year. APCO and NENA publish national training and call handling standards."
+   ],
+   [
+    "Medical dispatch",
+    "Centers that use an emergency medical dispatch protocol usually require EMD certification, offered by the International Academies of Emergency Dispatch and by APCO. The IAED course takes three days and ends in a 50-question certification exam, a current CPR card is required, and the certificate is renewed every two years."
+   ],
+   [
+    "Freight and service dispatch",
+    "Truck, field service and transit dispatchers need no license. Many start in customer service, driving or warehouse jobs and learn routes, dispatch software and federal hours-of-service rules on the job. An independent dispatch service that deals with shippers directly or picks which of several carriers gets a load may need FMCSA broker authority."
+   ],
+   [
+    "Specialized dispatch",
+    "Airline dispatchers need an FAA aircraft dispatcher certificate: a minimum age of 23, knowledge and practical tests, and an approved course of at least 200 hours or qualifying aviation experience. Power grid operators in real-time control rooms generally must hold a NERC System Operator certificate."
+   ],
+   [
+    "First job and growth",
+    "Many 911 dispatchers start as call takers and add radio positions later. In freight and service, people often start as dispatch assistants or customer service reps. Training officer, shift supervisor and operations manager roles come with experience."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a dispatcher?",
+    "Usually not for truck, service or transit dispatch. For 911 work it depends on the state: some, such as Texas for state and local agencies, require a state telecommunicator license, others require set training or certification, and some require none. Many 911 centers also require EMD certification, and airline dispatchers need an FAA aircraft dispatcher certificate."
+   ],
+   [
+    "How long does it take to become a 911 dispatcher?",
+    "It depends on the agency and the state. Hiring usually starts with an exam and a typing test. Training then mixes classroom work, listening in with experienced staff and supervised shifts with a training officer before you work a console alone, and certifications such as EMD are added along the way."
    ]
   ]
  },
@@ -13283,6 +13393,44 @@
    ]
   ]
  },
+ "pest-control-technician": {
+  "steps": [
+   [
+    "Education",
+    "Most employers ask for a high school diploma and a driver’s license. Companies train new technicians on the job, and pest control training can usually be completed in less than three months."
+   ],
+   [
+    "Trainee or apprentice",
+    "New hires ride along with experienced technicians and learn pest biology, label reading, safety and equipment. Many states register new workers as trainees, apprentices or employees of a licensed business, and the required training hours and supervision vary by state."
+   ],
+   [
+    "State license",
+    "Most states require pest control workers to be licensed, usually after training and an exam on general standards plus each category, such as general pest, termite or fumigation. The license comes from a state agency, such as the Florida Department of Agriculture and Consumer Services or the Texas Department of Agriculture."
+   ],
+   [
+    "Federal certification rules",
+    "Restricted use pesticides may be applied only by certified applicators or by qualified workers under their direct supervision, and states certify under EPA-approved plans. The federal minimum age for certification is 18, exams are written and proctored, and certification must be renewed at least every five years."
+   ],
+   [
+    "A state example",
+    "In Texas, an apprentice registers within 10 days of employment, completes classroom training in general standards plus classroom and on-the-job training in each category, and must pass the technician exam before the apprentice card expires. Licensed technicians complete continuing education every year."
+   ],
+   [
+    "First job and growth",
+    "Most people start as a trainee or route technician in general pest control. With experience and more categories, they move into termite work, commercial accounts, inspection, training or management, or become the certified operator for a business."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a pest control technician?",
+    "In most states, yes, or you register as a trainee and work under a licensed or certified person until you pass the state exam. Federal law requires certification to apply or supervise restricted use pesticides, except for qualified workers under a certified applicator’s direct supervision, and many states require certification for all commercial pesticide use. Rules and categories vary by state."
+   ],
+   [
+    "How long does it take to become a pest control technician?",
+    "Pest control training can usually be completed in less than three months on the job. Getting your own license can take longer, since states set training hours, supervised field work and an exam for each category. In Texas, apprentices must pass the technician exam before their twelve-month apprentice card runs out."
+   ]
+  ]
+ },
  "pet-groomer": {
   "steps": [
    [
@@ -13473,6 +13621,40 @@
    ]
   ]
  },
+ "photographer": {
+  "steps": [
+   [
+    "Learn the craft",
+    "No degree is needed for most photography jobs. People learn exposure, lighting, composition and editing through community college or art school courses, workshops and steady practice. Learning to edit and color-correct quickly matters as much as shooting."
+   ],
+   [
+    "Build a portfolio",
+    "Clients hire from your portfolio, so shoot the kind of work you want, such as homes, products or portraits, and show complete sets, not just favorites. Volunteer shoots, second shooting at weddings and assisting a working photographer build both skill and samples."
+   ],
+   [
+    "First job",
+    "Many photographers start as an assistant or second shooter, or in volume work such as school portraits, newborn photos in hospitals, dealership inventory or contract real estate shoots. These jobs train on the job and build speed and consistency."
+   ],
+   [
+    "Drone certificate",
+    "To fly a drone for paid work you need an FAA Remote Pilot Certificate. You must be at least 16, pass the FAA’s Unmanned Aircraft General knowledge test at an approved testing center, register the drone and complete free online recurrent training every 24 calendar months."
+   ],
+   [
+    "Business and rights",
+    "Freelancers set up contracts, invoices and insurance, and may need a local business license that varies by state and city. Learn copyright basics: you own your photos unless you take them as part of your job as an employee or sign the rights away, and you must register a U.S. work before suing over it."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a degree to be a photographer?",
+    "No. Most photography jobs hire on the strength of a portfolio and a test shoot. Courses at a community college or art school help with lighting and editing, and specialties such as medical photography add their own training. Practice, assisting a working photographer and complete sample galleries matter most."
+   ],
+   [
+    "Do you need a license to fly a drone for real estate photos?",
+    "Yes. Paid drone photography falls under the FAA’s Part 107 rules, which require a Remote Pilot Certificate. You must be at least 16, pass the FAA knowledge test and register the drone, then follow rules such as keeping it in sight, staying at or below 400 feet in most cases and getting authorization in controlled airspace."
+   ]
+  ]
+ },
  "physical-security": {
   "steps": [
    [
@@ -13622,6 +13804,44 @@
    [
     "Do you need a license to be a physician assistant?",
     "Yes. Every state requires physician assistants to hold a state license, usually issued by the state medical board. To qualify, you must graduate from an ARC-PA accredited program and pass the PANCE from the NCCPA. PAs also work under supervision or collaboration rules that vary by state, and need DEA registration to prescribe controlled substances."
+   ]
+  ]
+ },
+ "pilot": {
+  "steps": [
+   [
+    "Medical certificate",
+    "Get an FAA medical certificate from an aviation medical examiner early, before you spend much on training, because some conditions can rule out professional flying. Airline captains need a first-class medical; commercial pilots need at least a second-class."
+   ],
+   [
+    "Private pilot certificate",
+    "Training starts with a student pilot certificate and leads to the private pilot certificate: at least 17 years old and, under the usual Part 61 rules, at least 40 flight hours for an airplane or helicopter rating, plus a knowledge test and a checkride. Approved school courses can allow fewer hours. An instrument rating usually comes next."
+   ],
+   [
+    "Commercial certificate",
+    "To fly for pay you need a commercial pilot certificate: at least 18 years old and, under Part 61, at least 250 flight hours for airplanes or 150 for helicopters, plus a knowledge test and a checkride. Many pilots then earn a flight instructor certificate and build hours by teaching."
+   ],
+   [
+    "Airline transport pilot",
+    "Airlines require the airline transport pilot (ATP) certificate: age 23 and 1,500 flight hours for airplanes, with set cross-country, night and instrument time, plus an approved ATP training course before the knowledge test. A restricted ATP allows age 21 and fewer hours for military and former military pilots and graduates of approved aviation degree programs."
+   ],
+   [
+    "Helicopter path",
+    "Helicopter pilots earn the same certificates in helicopters, and many build time as helicopter flight instructors; military flight training is another path. Tour, utility and air medical jobs usually require far more hours than the commercial minimum, and air ambulance captains must hold a helicopter instrument rating or a helicopter ATP."
+   ],
+   [
+    "Airline training and time",
+    "Reaching airline minimums takes time, since the ATP needs far more hours than the commercial certificate, and most pilots build them as instructors or in other paid flying. New hires then go through several weeks of ground school and simulator training before flying the line."
+   ]
+  ],
+  "qa": [
+   [
+    "How many hours do you need to become an airline pilot?",
+    "Usually 1,500. Airline pilots must hold an airline transport pilot certificate, which takes 1,500 flight hours and age 23. A restricted ATP allows age 21 with 750 hours for military and former military pilots, or 1,000 or 1,250 hours for graduates of approved aviation degree programs, depending on the degree and coursework. Airlines may set higher minimums."
+   ],
+   [
+    "How do you become a helicopter pilot?",
+    "Earn a private pilot certificate with a helicopter rating, which under Part 61 takes at least 40 flight hours, then a commercial certificate, which takes at least 150 under Part 61. Many add an instrument rating and become flight instructors to build time, because tour, utility and air medical jobs require more hours. Military flight training is another path."
    ]
   ]
  },
@@ -15556,6 +15776,44 @@
    [
     "Do you need a certification to be a receptionist?",
     "No certification or license is required, and most receptionists learn on the job. In medical offices, some employers prefer a credential such as the CMAA (Certified Medical Administrative Assistant) from the National Healthcareer Association, and all clinic staff must follow HIPAA privacy rules. Elsewhere, typing and office software skills matter more than certificates."
+   ]
+  ]
+ },
+ "recreation-worker": {
+  "steps": [
+   [
+    "Education",
+    "Most jobs ask for a high school diploma or equivalent. Some positions, such as coordinating activities in a residential care facility, prefer a bachelor’s degree in recreation, fitness or a related field."
+   ],
+   [
+    "Experience with groups",
+    "Babysitting, coaching youth sports, leading clubs and volunteering at a youth program or senior center all count. Employers want proof that you can keep a group safe, busy and getting along."
+   ],
+   [
+    "Background check",
+    "Expect a criminal background check before working with children or vulnerable adults. Rules vary by state and employer. Federal facilities that run programs for children use fingerprint checks, and nursing homes may not employ anyone a court found guilty of abuse or neglect or with a nurse aide registry finding."
+   ],
+   [
+    "CPR and first aid",
+    "Many employers require CPR and first aid certification, and some pay for the class. Lifeguard certification is needed only to guard swimmers, but water safety training helps at camps with a pool or lake."
+   ],
+   [
+    "Training on the job",
+    "Training after hire is usually short. Camps cover head counts, swim and weather rules, behavior plans and reporting abuse before campers arrive. Nursing homes must train all staff on residents’ rights, abuse prevention and reporting, and dementia care."
+   ],
+   [
+    "First job and growth",
+    "Common first jobs are camp counselor, recreation aide and activity assistant. With experience you can become a head counselor, recreation leader or supervisor. In nursing homes, the activities director must meet federal qualification rules, such as being eligible for activities professional certification or finishing a state-approved course."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a certification to be a recreation worker?",
+    "There is no general license. Many employers require CPR and first aid, and some require lifeguard certification or a driver’s license. Optional certifications come from professional groups; in senior care, NCCAP offers Activity Professional Certified and Activity Director Certified credentials. Expect a background check for work with children or vulnerable adults."
+   ],
+   [
+    "How do you become an activity assistant in a nursing home?",
+    "Most nursing homes hire activity assistants with a high school diploma, a caring manner and some experience with older adults, then train them on the job, including required training on residents’ rights and abuse prevention. The activities program itself must be directed by a qualified professional, such as a therapeutic recreation specialist or a person who finished a state-approved course."
    ]
   ]
  },
@@ -19778,6 +20036,40 @@
    [
     "Do you need a license or certification to be a UX researcher?",
     "No. No US state requires a license, registration or exam to work as a UX or market researcher. Some optional certificates exist, and a few employers list them as a plus. Hiring managers mostly look for solid research methods, sound ethics with participants, clear writing and a portfolio showing how your findings shaped real products."
+   ]
+  ]
+ },
+ "valet": {
+  "steps": [
+   [
+    "Education",
+    "No degree is needed. Many employers ask for a high school diploma, but not all, and they teach the job on site. Basic math for cash and tickets and clear, friendly speech help from the first day."
+   ],
+   [
+    "Driver’s license and record",
+    "Employers ask for a valid driver’s license and usually check your driving record before you start. Each company sets its own minimum age and the record it accepts, and some also run a background check and drug screen, so read each posting closely."
+   ],
+   [
+    "Driving skills",
+    "Practice backing into tight spaces, parallel parking and driving ramps in a garage. Many employers value the ability to drive a manual transmission, and valets also need to be at ease with electric cars, push-button starts and large SUVs."
+   ],
+   [
+    "On-the-job training",
+    "New valets learn the key system, ticketing, damage checks, the lot layout and the safety rules in their first shifts, usually alongside a lead valet. Hospital valets may also be trained to help patients into and out of wheelchairs."
+   ],
+   [
+    "First job and growth",
+    "Many start as valet runners or parking attendants, often part-time. With experience come lead valet, valet captain, supervisor and parking manager roles, or moves into hotel bell, door and front desk jobs."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a valet?",
+    "Employers ask for a valid driver’s license, since the job is driving guests’ cars, and the job usually needs no other license. They often check your driving record, set their own minimum age and train you on site. Some also run a background check and a drug screen before hiring."
+   ],
+   [
+    "How do you get a valet job with no experience?",
+    "Apply to parking companies, hotels and hospitals near you with a valid license and a clean driving record. Show that you are reliable, friendly and careful, and say whether you can drive a manual car. Most valets learn the job in their first few shifts with a lead valet."
    ]
   ]
  },

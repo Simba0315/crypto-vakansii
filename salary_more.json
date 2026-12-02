@@ -2549,6 +2549,40 @@
    }
   ]
  },
+ "car-detailer": {
+  "factors": [
+   {
+    "label": "Pay method",
+    "text": "Detailers may be paid hourly, by flat rate or piece rate per car, or with commission on add-on services. Fast, careful flat-rate detailers can earn more than hourly staff, but federal law still requires at least minimum wage for all hours and overtime based on the week’s average rate."
+   },
+   {
+    "label": "Tips",
+    "text": "Car wash attendants and detailers often receive tips, which can add a lot on busy weekends. Employers and managers may not keep workers’ tips, and states differ on whether tips can count toward minimum wage, so ask how tips are handled in your pay."
+   },
+   {
+    "label": "Skills and services",
+    "text": "Learning paint correction, ceramic coatings, paint protection film and headlight restoration lets a detailer sell higher-priced services or move into lead and specialty jobs. Basic wash and vacuum work is the entry level."
+   },
+   {
+    "label": "Employer and setting",
+    "text": "Dealerships, body shops, express car washes, rental companies and mobile businesses pay in different ways. Dealer and body shop jobs may come with benefits and steady volume, while mobile detailers set their own prices and cover their own costs."
+   },
+   {
+    "label": "Lead roles and certification",
+    "text": "Lead detailer, detail manager and porter supervisor roles pay more than entry jobs. Voluntary certification, such as the International Detailing Association’s Certified Detailer, helps show skill to employers and customers."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How are flat-rate detailers paid?",
+    "a": "A flat-rate or piece-rate detailer earns a set amount per car or service, however long it takes. Under federal law the week’s total pay must still reach at least minimum wage for every hour worked, including waiting time the employer controls, and overtime hours add half the week’s average hourly rate on top."
+   },
+   {
+    "q": "Do car wash workers get to keep their tips?",
+    "a": "Yes. Under federal law employers, managers and supervisors may not keep workers’ tips, though a valid tip pool is allowed. An employer that counts tips toward minimum wage must tell workers in advance and make up any shortfall, and some states do not allow that tip credit at all."
+   }
+  ]
+ },
  "care-coordinator": {
   "factors": [
    {
@@ -3736,6 +3770,40 @@
    {
     "q": "Do Computer Vision Engineers get paid overtime?",
     "a": "Usually not. Most are salaried and exempt under the federal Fair Labor Standards Act as professionals or under the computer employee exemption. That exemption also covers many hourly workers paid above a set hourly rate. Independent contractors are not covered by overtime law at all. Some states set stricter rules, so check your state."
+   }
+  ]
+ },
+ "concierge": {
+  "factors": [
+   {
+    "label": "Type of property",
+    "text": "Pay differs by setting. Luxury hotels and resorts, private clubs and high-end residential towers often pay concierges more than midscale hotels, senior living communities or medical offices. Compare an offer with similar properties nearby, not with the whole occupation."
+   },
+   {
+    "label": "Tips",
+    "text": "Hotel and residential concierges may receive tips from guests and residents, which add to the hourly wage. Under federal law, employers, managers and supervisors may not keep any part of an employee’s tips. Ask how tips are handled at the desk before you accept."
+   },
+   {
+    "label": "Languages and expertise",
+    "text": "A second language spoken by the property’s guests, deep local knowledge and strong contacts with restaurants, car services and venues can raise pay. Membership in Les Clefs d’Or, the international association of hotel concierges, marks senior hotel concierges."
+   },
+   {
+    "label": "Security duties",
+    "text": "Concierge posts that include security work may require a state security guard license where the state requires one. Holding that license opens posts with the security contractors that staff many building lobbies."
+   },
+   {
+    "label": "Shifts and seniority",
+    "text": "Overnight, weekend and holiday shifts carry a differential at some employers. Head concierge, chef concierge and front office manager roles pay more, and they come with years at the desk and a strong network of contacts."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a concierge earn more?",
+    "a": "Move to a luxury hotel, resort or high-end residential building, learn a second language, build a strong network of local contacts and work toward head or chef concierge. In hotels, meeting Les Clefs d’Or membership rules can open senior posts. A security license, where your state requires one for the post, widens residential options."
+   },
+   {
+    "q": "Do concierges get paid overtime?",
+    "a": "Most concierges are paid by the hour and are not exempt, so federal law requires time and a half for hours over forty in a workweek. Federal law does not require extra pay for weekends, nights or holidays as such, though some employers pay a differential. State laws may add more protection."
    }
   ]
  },
@@ -5874,6 +5942,40 @@
    {
     "q": "How can a dishwasher earn more?",
     "a": "More hours in busy seasons add up, so ask about extra shifts. Compare offers from restaurants, hotels, hospitals and banquet kitchens, including benefits and meals. Learning prep lets you cover prep or line cook shifts and prepares you for lead dishwasher or steward roles. Where your state or county requires a food handler card, get one early."
+   }
+  ]
+ },
+ "dispatcher": {
+  "factors": [
+   {
+    "label": "Kind of dispatch",
+    "text": "Pay differs by the kind of dispatch. Emergency call centers, trucking companies, field service firms, transit operators, utilities and airlines each set their own pay scales. Compare an offer with other jobs in the same kind of dispatch in your area, not with the whole occupation."
+   },
+   {
+    "label": "Certifications",
+    "text": "Credentials such as Emergency Medical Dispatcher certification, a state telecommunicator license or certification and a training officer role can add pay or open more jobs. A second language spoken by local callers is valued in many centers, and some employers pay extra for it."
+   },
+   {
+    "label": "Shifts and overtime",
+    "text": "Most dispatch centers run day and night, so night, weekend and holiday shifts are common, and some employers pay a shift differential for them. Hourly dispatchers who are not exempt earn time and a half for extra hours, and short-staffed centers often offer extra shifts."
+   },
+   {
+    "label": "Commission in freight",
+    "text": "Some truck dispatchers, mostly independent ones working for owner-operators, are paid a share of each load’s revenue instead of a wage, so their pay rises and falls with the freight market. Company dispatchers are usually paid hourly or salary, sometimes with bonuses."
+   },
+   {
+    "label": "Employer and seniority",
+    "text": "Large city and county emergency call centers and big carriers often pay more than small agencies and firms. Public jobs often follow set pay steps that rise with years of service, and supervisor, training officer and operations manager roles pay more."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do dispatchers get paid overtime?",
+    "a": "Most do. Dispatchers are usually paid by the hour and are not exempt, so federal law requires time and a half for hours over forty in a workweek. State and local government agencies may give compensatory time off instead of cash, at no less than one and a half hours for each overtime hour, under conditions the law sets."
+   },
+   {
+    "q": "How can a dispatcher earn more?",
+    "a": "Earn credentials such as EMD and any certification your state offers, learn both call taking and radio positions, take night or weekend shifts that carry a differential, and move into training officer, shift supervisor or center manager roles. In freight, dispatchers who know rates and lanes can move into fleet management or brokerage."
    }
   ]
  },
@@ -14683,6 +14785,40 @@
    }
   ]
  },
+ "pest-control-technician": {
+  "factors": [
+   {
+    "label": "License and certification",
+    "text": "Technicians who hold their own state license or certification can work without the closer supervision trainees need, and some employers offer sign-on bonuses to licensed technicians. Adding categories such as termite or fumigation opens more kinds of work."
+   },
+   {
+    "label": "Specialty",
+    "text": "Termite work, wood-destroying organism inspections, commercial accounts such as restaurants and warehouses, bed bug treatments and wildlife work each call for added training and are often paid differently from general household routes."
+   },
+   {
+    "label": "Pay plan",
+    "text": "Many companies pay hourly plus commission or bonuses for selling added services, renewals or new accounts, and some pay by production. Ask how pay is figured and how drive time between stops is counted."
+   },
+   {
+    "label": "Experience and roles",
+    "text": "Route experience, few callbacks and strong customer renewals lead to senior technician, inspector, trainer, service manager and branch manager roles, which pay more than entry route work."
+   },
+   {
+    "label": "Location",
+    "text": "Demand follows the local climate and pest pressure, and pay follows local wages and the cost of living. Compare offers with local postings rather than national figures."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do pest control technicians get paid for drive time?",
+    "a": "For hourly employees, travel from one customer stop to the next during the workday counts as hours worked under federal law. Ordinary travel from home to the first stop usually does not, and special rules apply when you commute in a company truck, so ask your employer how it counts time."
+   },
+   {
+    "q": "How can a pest control technician earn more?",
+    "a": "Earn your own state license or certification, add categories such as termite or fumigation, and learn to inspect well and explain needed services clearly. Few callbacks, high customer renewals and a clean driving record lead to senior technician, inspector, trainer and manager roles."
+   }
+  ]
+ },
  "pet-groomer": {
   "factors": [
    {
@@ -14853,6 +14989,40 @@
    }
   ]
  },
+ "photographer": {
+  "factors": [
+   {
+    "label": "Kind of work",
+    "text": "Pay is set differently by specialty, from flat rates per shoot for real estate and events to hourly pay for studio, school portrait and dealership inventory jobs. Specialties such as medical and ophthalmic photography call for added training on top of general skills."
+   },
+   {
+    "label": "Staff or freelance",
+    "text": "Staff jobs pay hourly or a salary and may include benefits and equipment. Freelancers and contractors are paid per shoot, per image or per day, pay their own gear, travel and taxes, and earn more only when they keep a full calendar."
+   },
+   {
+    "label": "Portfolio and reputation",
+    "text": "A strong portfolio, good reviews and repeat clients let photographers raise their rates and win better assignments. Agents, venues and businesses rebook the photographers who deliver clean work on time."
+   },
+   {
+    "label": "Added services",
+    "text": "Drone photos with an FAA Remote Pilot Certificate, video, twilight shots, floor plans and advanced retouching can each be sold as add-ons. Photographers who also shoot and edit video can take combined photo and video jobs."
+   },
+   {
+    "label": "Location and travel",
+    "text": "Rates follow local demand and the cost of living, and busy housing or event markets keep calendars fuller. When a job pays a flat rate, drive time and mileage change what it is really worth."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Are photographers paid per shoot or hourly?",
+    "a": "Both. Freelancers and contractors are usually paid per shoot, per image or per day, while staff photographers at studios, school photo companies, dealerships and newsrooms are usually paid hourly or by salary. Hourly employees are generally owed overtime under federal law, but properly classified independent contractors are not."
+   },
+   {
+    "q": "How can a photographer earn more?",
+    "a": "Specialize in work clients pay well for, build a portfolio that shows it, and add services such as drone shots, video or advanced retouching. Raise rates as reviews and repeat clients grow, register your best work with the Copyright Office, and charge for extra uses instead of giving away all rights."
+   }
+  ]
+ },
  "physical-security": {
   "factors": [
    {
@@ -14986,6 +15156,40 @@
    {
     "q": "Do physician assistants get paid overtime?",
     "a": "Salaried PAs are usually treated as exempt learned professionals under federal law, so they do not get overtime. PAs paid hourly may be owed overtime, depending on how they are classified. Some employers pay extra for added shifts by contract. State rules can be stricter, so check yours."
+   }
+  ]
+ },
+ "pilot": {
+  "factors": [
+   {
+    "label": "Kind of flying",
+    "text": "Pay differs widely by operator. Major and cargo airlines, regional airlines, corporate flight departments, charter companies, air medical services and flight schools each pay on their own scales. Flight instructing is mainly a way to build hours toward better-paying flying."
+   },
+   {
+    "label": "Seat and seniority",
+    "text": "Captains earn more than first officers. At airlines, union contracts set pay scales that rise with each year of seniority and with larger aircraft, and seniority also decides schedules and upgrades, so changing airlines usually means starting near the bottom of the list."
+   },
+   {
+    "label": "Aircraft and ratings",
+    "text": "Larger and faster aircraft generally pay more. A type rating in a large business jet, recent time in that type and an airline transport pilot certificate raise a corporate or charter pilot’s value to employers."
+   },
+   {
+    "label": "Flight time",
+    "text": "Total flight time, turbine and multi-engine time, and time as pilot in command open better-paying jobs. Meeting the hours for the airline transport pilot certificate, and later the hours needed to upgrade to captain, are the big steps."
+   },
+   {
+    "label": "Schedule and per diem",
+    "text": "Many corporate, charter and air medical jobs run on set rotations of days on and days off, and some pay extra for added days. Per diem for nights away from home adds to take-home pay, and airline pilots can earn premium pay for picking up extra trips."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do pilots get paid overtime?",
+    "a": "Airline pilots usually do not, because the overtime rule of the Fair Labor Standards Act does not apply to employees of air carriers covered by the Railway Labor Act. Airline pilots are paid per flight hour under union contracts, often with monthly minimum guarantees and premium pay for extra flying. For other pilots it depends on the employer and the job."
+   },
+   {
+    "q": "How can a pilot earn more?",
+    "a": "Build flight time, especially turbine, multi-engine and pilot-in-command time, earn the airline transport pilot certificate and type ratings, and move toward larger aircraft and operators. At airlines seniority drives pay, so an early start matters. Upgrading from first officer to captain is the biggest step, along with check pilot and instructor roles."
    }
   ]
  },
@@ -17128,6 +17332,40 @@
    {
     "q": "Do receptionists get paid overtime?",
     "a": "Yes, in most cases. Receptionists are usually nonexempt under federal law, so they are owed overtime at time and a half for hours over forty in a workweek. Being paid a salary does not change that if the duties are mostly clerical. Some states, such as California, also require overtime after a set number of hours in a day."
+   }
+  ]
+ },
+ "recreation-worker": {
+  "factors": [
+   {
+    "label": "Season and hours",
+    "text": "Much of this work is seasonal or part time, so yearly earnings depend on how many weeks and hours you get. Year-round recreation center, senior living and military base jobs give steadier hours than a single summer camp season."
+   },
+   {
+    "label": "Employer type",
+    "text": "Pay differs between private camps, city recreation departments, nonprofits, resorts, federal jobs on military bases and senior living companies. Overnight camps may include room and board, which changes how an offer compares with a day job."
+   },
+   {
+    "label": "Lead roles",
+    "text": "Head counselor, unit leader, lead activity aide and supervisory recreation jobs pay more than entry roles. Training new counselors, planning the monthly calendar or running a program area are the usual steps up."
+   },
+   {
+    "label": "Certifications and skills",
+    "text": "CPR and first aid, lifeguard certification, a clean driving record for van trips, and skills such as music, art, sports coaching or a second language can lead to better-paid positions. In senior care, activity professional certification helps aides move toward director jobs."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local wages and state minimum wage laws, so jobs in high-cost metro areas usually pay more than rural camps. Compare offers with local postings rather than national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do camp counselors get paid overtime?",
+    "a": "Not always. Federal law exempts employees of some organized camps and amusement or recreational businesses from minimum wage and overtime when the employer meets one of the law’s seasonal tests, based on how long it operates each year or how its receipts are spread over the year. Some state wage laws may not allow this exemption. Hourly activity aides in year-round settings such as senior living are generally owed overtime."
+   },
+   {
+    "q": "How can a recreation worker earn more?",
+    "a": "Move into a head counselor, lead aide or program coordinator role, work year-round instead of only summers, and keep CPR, first aid and lifeguard certifications current. A degree in recreation or a related field, or activity professional certification in senior care, opens supervisor and director jobs that pay more."
    }
   ]
  },
@@ -21752,6 +21990,40 @@
    {
     "q": "Is UX research paid hourly or salary?",
     "a": "Most full-time UX researchers are paid a salary. Many are treated as exempt from overtime under federal law when their duties and pay meet the legal tests. Contract, agency and freelance researchers are often paid hourly or per project. Some states set stricter exemption rules, so overtime eligibility can vary by state."
+   }
+  ]
+ },
+ "valet": {
+  "factors": [
+   {
+    "label": "Tips",
+    "text": "Tips can make up a large part of valet income, so busy venues with many guests, such as hotels, resorts, restaurants and events, often pay more in total than the hourly rate suggests. Ask how tips are collected, pooled and shared before you accept a job."
+   },
+   {
+    "label": "Kind of venue",
+    "text": "Pay mixes differ by venue. Hotels, restaurants, casinos and events tend to rely more on tips, while hospitals, office garages and dealerships tend to pay a set hourly wage with fewer tips. Choose the mix that fits how steady you need your income to be."
+   },
+   {
+    "label": "Tip credit and state law",
+    "text": "Federal law lets an employer count part of a worker’s tips toward the minimum wage, as long as wages plus tips reach it. State rules differ, and where state and federal law differ, the employer must follow the rule that protects the worker more."
+   },
+   {
+    "label": "Shifts and seasons",
+    "text": "Weekend, holiday and evening shifts, big events and peak tourist seasons bring more cars and usually more tips. Overnight posts can carry a shift differential at some employers. Seasonal resort and ski valet jobs are busy for a few months and end with the season."
+   },
+   {
+    "label": "Lead and captain roles",
+    "text": "Lead valets, valet captains and supervisors earn more and handle schedules, cash and damage claims. Driving manual cars, keeping a clean record with no damage and learning the paperwork of the stand help you move up."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do valet attendants get tips?",
+    "a": "Usually, yes, especially at hotels, restaurants and events. Under federal law an employer may not keep any part of a worker’s tips, and managers and supervisors may not take a share of them. A mandatory valet fee or service charge is not a tip. State laws may give workers more protection."
+   },
+   {
+    "q": "Are valets paid hourly or only in tips?",
+    "a": "Valets are paid an hourly wage, and most also get tips. Federal law allows a lower cash wage when the employer counts tips toward the minimum wage, but if wages plus tips fall short of the minimum wage in a workweek, the employer must make up the difference. Some states require the full state minimum wage before tips."
    }
   ]
  },

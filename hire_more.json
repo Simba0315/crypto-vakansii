@@ -2209,6 +2209,40 @@
    }
   ]
  },
+ "car-detailer": {
+  "look": [
+   {
+    "label": "Driving and age rules",
+    "text": "For porters and detailers who move cars, check a valid driver’s license and run the driving record check your insurer requires. Federal child labor rules bar most work driving on public roads under 18 and limit 14- and 15-year-olds to washing, cleaning and polishing cars by hand, away from lifts, pits and most power-driven machines."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short paid test on a real car: one wheel and tire, a seat and a patch of carpet, a door panel and a small section of paint. Look for clean edges and jambs, no residue left behind, and whether the candidate tests products in a hidden spot first."
+   },
+   {
+    "label": "Chemical safety habits",
+    "text": "Ask how they read a label and safety data sheet, what gloves and eye protection they wear with acid wheel cleaners, and why every spray bottle needs a label. Employers must train staff on these hazards at hire and keep safety data sheets on hand."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for aggressive rotary polishing with no check of paint thickness, mixing chemicals, fast driving on the lot, keys left in cars, personal use of customers’ vehicles, and anyone who hides damage instead of reporting it."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you remove water spots without hurting the paint? Which pad and polish do you start with on soft black paint? You scrape a bumper while parking. What happens next? Strong answers start with the least aggressive method and report damage honestly."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a car detailer?",
+    "a": "Look for clean, careful work under time pressure, safe chemical habits and honesty about damage. Check a driver’s license and driving record if the job moves cars, ask for photos of past work or references from a shop, and run a short paid test on a real vehicle before deciding."
+   },
+   {
+    "q": "How do I test a car detailer before hiring?",
+    "a": "Run a short paid working interview on one car: an interior section, a wheel and tire, and a polish test spot on the paint. Watch the order of work, chemical choice and protection, how trim is protected, and whether the result is clean with no streaks, residue or new marks."
+   }
+  ]
+ },
  "care-coordinator": {
   "look": [
    {
@@ -3294,6 +3328,40 @@
    {
     "q": "How do I test a computer vision engineer before hiring?",
     "a": "Give a short paid task using a small image set from your own kind of work. Ask them to train a model, report results on a held-out test set, and list failure cases with example images. Then review it together. Their explanation of what went wrong and what they would try next tells you more than the score."
+   }
+  ]
+ },
+ "concierge": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Most concierge posts need no license. If the post includes security duties, check the state security guard license where your state requires one. For hotel posts, Les Clefs d’Or membership can be confirmed with the association, and language skills can be tested in the interview."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a live task: book a table for six tonight near the property, find a pharmacy open late and plan a rainy afternoon for a family with children. Watch the phone manner, the sources used and how clearly the candidate confirms details back."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates know the neighborhood, keep a list of reliable contacts, confirm every booking in writing and follow up without being asked. They stay calm with demanding guests and protect names, room numbers and residents’ details."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for thin local knowledge, promising what they cannot deliver, sharing guest or resident details too freely and steering guests to vendors for personal payments. Poor handoff notes and missed follow-ups are a concern at any desk."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A guest wants a sold-out show tonight. What do you do? A package for a resident is missing from the log. What next? A visitor who is not on the list insists on going up. How do you handle it? Strong answers show resourcefulness and follow policy."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a concierge?",
+    "a": "Look for warm, polished service, local knowledge, organized follow-up and discretion. For hotels, add contacts with restaurants and transport and, for senior roles, Les Clefs d’Or membership. For residential buildings, check how the candidate handles packages and visitors, and a security license where the post includes security duties and the state requires one."
+   },
+   {
+    "q": "How do I test a concierge before hiring?",
+    "a": "Give two or three real requests, such as a dinner booking for tonight, a late-night pharmacy and a rainy-day plan for a family, and watch how the candidate researches, calls and confirms. Add a role-play with an upset guest or resident and read their written handoff notes."
    }
   ]
  },
@@ -5062,6 +5130,40 @@
    {
     "q": "How do I test a dishwasher before hiring?",
     "a": "Run a short paid working interview during a moderate shift. Have the candidate set up the three-compartment sink, run racks through the machine, check the final rinse temperature or sanitizer strip and restock the line. Watch pace, breakage, teamwork with cooks and whether they keep the floor dry."
+   }
+  ]
+ },
+ "dispatcher": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "For 911 posts, check the state telecommunicator license or certification where your state requires one, plus EMD and CPR cards if your center uses a medical protocol. For airline dispatch, verify the FAA aircraft dispatcher certificate. Company truck and service dispatchers need no license."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Test typing speed and accuracy while listening, map and address skills and clear radio phrasing. For truck dispatch, give a sample board with loads and each driver’s remaining hours and ask for a plan that meets the hours-of-service rules."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates stay calm on the phone, repeat back addresses and numbers, write short clear notes and keep track of several units at once. In freight, they plan around drivers’ hours instead of pushing them, and they call customers before a load runs late."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for candidates who guess at locations, talk over callers or would skip protocol to save time. In trucking, a dispatcher who suggests editing logs, driving past the limits or speeding to make an appointment is a serious risk: federal rules forbid coercing drivers and scheduling runs that need speeding."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A caller can’t tell you where they are. What do you do? A 911 line goes silent. What next? A driver has 45 minutes left on the 11-hour clock and is 90 minutes from the receiver. What do you say? Strong answers name each step and follow the rules."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a dispatcher?",
+    "a": "Look for a calm, clear voice, fast and accurate typing, strong listening and the ability to track several jobs at once. For 911 posts, check your state’s training or certification rules and EMD and CPR where your center uses them. For trucking, look for real knowledge of hours-of-service rules and lanes, and ask drivers and managers for references."
+   },
+   {
+    "q": "How do I test a dispatcher before hiring?",
+    "a": "Use a typing test and a short simulation: play scripted calls or radio traffic while the candidate enters the details, then check what they missed. For truck or service dispatch, hand over a day’s board with drivers, hours left and delays, and ask the candidate to build the plan and explain it."
    }
   ]
  },
@@ -12239,6 +12341,40 @@
    }
   ]
  },
+ "pest-control-technician": {
+  "look": [
+   {
+    "label": "Licenses to verify",
+    "text": "Check the candidate’s state pesticide license, certification or registration and its categories with the state licensing agency. Rules vary by state; Florida, for example, requires an identification card for each employee who performs pest control, applied for within 30 days of hire."
+   },
+   {
+    "label": "Driving record",
+    "text": "Routes use company vehicles, so check a valid driver’s license and the driving record your insurer requires. Ask how the candidate secures pesticides and equipment in a truck and what goes in a spill kit."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ride along on a stop or set up a mock kitchen. Ask the candidate to inspect, name the pest and the conditions feeding it, pick a product and placement from the label, and write a short service report."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for treating without inspecting, skipping label directions or protective gear, mixing more product than needed, promising customers a product is completely safe, careless driving, and service records filled in from memory at day’s end."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you tell a termite swarmer from a flying ant? What do you read on the label before you treat? You spill concentrate in a garage. What next? Strong answers name label sections, protective gear and reporting steps."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a pest control technician?",
+    "a": "Look for a current state license or the ability to earn one, a clean driving record, careful label habits and clear talk with customers. Ask which pests they have treated and how they inspect, check references for callbacks and reliability, and confirm you can meet your state’s training and supervision rules for new technicians."
+   },
+   {
+    "q": "Can I hire a pest control technician without a license?",
+    "a": "Often yes, as a trainee or apprentice, but rules vary by state. Federal rules let noncertified workers apply restricted use pesticides only under a certified applicator’s direct supervision, once qualified in one of the ways the rule lists, such as training within the last 12 months. Texas, for example, requires apprentices to register within 10 days of employment and to finish training before working alone."
+   }
+  ]
+ },
  "pet-groomer": {
   "look": [
    {
@@ -12409,6 +12545,40 @@
    }
   ]
  },
+ "photographer": {
+  "look": [
+   {
+    "label": "Portfolio to review",
+    "text": "Ask for full galleries from recent jobs in the specialty you need, not only a few favorites. Look for straight verticals in real estate, true color in product work, sharp eyes in portraits and the same framing across a whole set."
+   },
+   {
+    "label": "Credentials to verify",
+    "text": "A license is generally not needed to take photos, but anyone flying a drone for your business must hold an FAA Remote Pilot Certificate under Part 107 and fly a registered drone. For school, newborn and youth work, run the background checks your policy and any state rules require."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short paid test that matches the job: one room in a model home, a few products on white, a car on the lot or a staged portrait. Check exposure, color, composition, editing time and whether files arrive in the formats you asked for."
+   },
+   {
+    "label": "Rights and releases",
+    "text": "Agree in writing on who owns the photos and how you may use them. An employee’s work photos belong to the employer, but a freelancer keeps the copyright unless it is signed over, so contract for the uses you need and keep model releases for people in ads."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for portfolios with other people’s images, no backup plan for files, drone work without a certificate, missed deadlines in references, and careless talk about posting clients’ children or homes online without permission."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a photographer?",
+    "a": "Look for full galleries in your exact specialty, reliable delivery and clear terms on usage rights. Check reviews or references, confirm an FAA Remote Pilot Certificate if you need drone shots, and agree in writing on deliverables, turnaround time, file formats and who owns the photos."
+   },
+   {
+    "q": "Who owns the photos when I hire a freelance photographer?",
+    "a": "Usually the photographer. Copyright belongs to the author from the moment a photo is taken, and owning prints or files does not transfer it. You get the uses the contract grants. A transfer of copyright ownership generally must be in writing and signed, so put ownership or exclusive use terms in the agreement."
+   }
+  ]
+ },
  "physical-security": {
   "look": [
    {
@@ -12542,6 +12712,40 @@
    {
     "q": "How do I test a physician assistant before hiring?",
     "a": "Use case-based interviews with de-identified scenarios from your specialty, asking for a differential diagnosis, workup and plan. Add a short documentation exercise. Once credentialing allows, a paid shadow shift with a physician shows real patient interaction. Judge reasoning, safety and clear communication."
+   }
+  ]
+ },
+ "pilot": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the pilot certificate, ratings and type ratings, and the class and date of the medical certificate. Part 121 and 135 operators must review the pilot’s records in the FAA Pilot Records Database and run a National Driver Register search before the pilot begins service."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Run a simulator evaluation or a check flight in your aircraft type, with normal flying, an abnormal or emergency procedure and an instrument approach in poor weather. Add a scenario interview on go or no-go decisions, crew coordination and your operations manual."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong pilots brief clearly, use checklists without prompting, speak up early when something looks wrong and accept a no-go call without pressure. Their logbook is neat and matches their resume, and past checkrides show steady progress."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for logbook totals that don’t add up, gaps or failed checkrides not mentioned, willingness to fly in poor weather or past duty limits to please a client, loose talk about alcohol rules and blaming crew for past events. Undisclosed FAA enforcement action is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: Weather at your destination drops below minimums and you have an hour of fuel left. What do you do? The owner insists on leaving into forecast icing. What do you say? You feel tired after a long delay. What next? Strong answers show sound decisions and knowledge of the rules."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a pilot?",
+    "a": "Look for the FAA certificate and ratings your operation requires, a current medical certificate of the needed class, flight time that meets FAA and company minimums, recent experience in similar aircraft and a clean record. Part 121 and 135 operators must also review the FAA Pilot Records Database and get a verified negative pre-employment drug test before the pilot starts."
+   },
+   {
+    "q": "How do I test a pilot before hiring?",
+    "a": "Run a simulator evaluation or a check flight in a similar aircraft with an instructor or check pilot, covering normal flying, an emergency and an instrument approach. Add a technical interview on your aircraft’s systems, weather and the rules you operate under, plus a scenario about turning down an unsafe flight."
    }
   ]
  },
@@ -14344,6 +14548,40 @@
    {
     "q": "How do I test a receptionist before hiring?",
     "a": "Run a short role-play with mock calls and a visitor arriving at the same time, then a brief task such as booking an appointment in sample software or writing up a phone message. Review courtesy, priorities, accuracy of details and whether they follow privacy and sign-in steps. Pay for any task longer than a normal interview."
+   }
+  ]
+ },
+ "recreation-worker": {
+  "look": [
+   {
+    "label": "Background checks",
+    "text": "Run the checks your state, licensing agency and insurer require before anyone works with children or vulnerable adults. Federal facilities that run programs for children must use fingerprint checks, and nursing homes may not employ anyone a court found guilty of abuse or neglect or with a registry finding."
+   },
+   {
+    "label": "Credentials and age rules",
+    "text": "Check current CPR and first aid cards, lifeguard certification for anyone guarding swimmers, and a valid driver’s license for staff who drive. Federal and state child labor rules limit the hours and tasks of workers under 16, which matters for junior counselor roles."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask the candidate to lead a short game or warm-up for a mock group. Watch whether they give clear directions, keep everyone in view, include the quiet ones and adjust when the activity is not working."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for jokes about losing track of kids, wanting time alone with a child, posting campers or residents online, impatience with slow or confused residents, or not knowing how to report a concern. Vague references from past youth work need a follow-up call."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you run a head count before leaving the pool? A camper says a staff member hurt him. What do you do? A resident with dementia wants to leave your group. How do you respond? Strong answers name each step and who gets told."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a camp counselor?",
+    "a": "Look for reliability, energy and sound judgment around safety. Check references from youth work, complete the background checks your state and agency require, and confirm CPR and first aid or plan to train them. A short demo of leading a game shows more than an interview answer."
+   },
+   {
+    "q": "How do I screen an activity aide for a nursing home?",
+    "a": "Federal rules bar nursing homes from employing people found guilty of abuse, neglect or mistreatment by a court, or with such a finding on the state nurse aide registry. Check the registry and run your state’s background check, ask about dementia care experience, and have the candidate lead a short activity with residents."
    }
   ]
  },
@@ -18254,6 +18492,40 @@
    {
     "q": "How do I test a UX and market researcher before hiring?",
     "a": "Give a short brief about a real product problem and ask for a research plan with goals, method, participant criteria and a few interview questions. Then have them run a brief mock usability session with a colleague and summarize what they learned. Watch for neutral questions, careful listening and clear, actionable findings."
+   }
+  ]
+ },
+ "valet": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check a valid driver’s license and a driving record that meets your policy. If you order the record or a background check through a screening company, federal law requires a written notice and the candidate’s written permission first."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Run a short driving check on site: backing into a tight space, parallel parking, a garage ramp and, if your guests drive them, a manual transmission and an electric car. Watch the walk-around damage check and how the candidate logs the key and ticket."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates walk around every car before taking the keys, drive slowly in the lot, keep keys locked and tickets matched, and stay friendly at rush. They stay on post and tell the lead right away about any scrape or problem."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for speeding or hard braking in the driving check, careless key handling, jokes about joyrides or guests’ belongings, and blaming others for past damage. Violations on the driving record that the candidate did not mention are a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A guest says a scratch on the bumper is new. What do you do? You can’t find a key at closing. What next? A car won’t start in the garage at rush. What do you do? Strong answers name the steps and bring in the lead early."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a valet attendant?",
+    "a": "Look for a valid driver’s license and an acceptable driving record, smooth and careful driving, care with keys and tickets, and a friendly manner with guests. Hotel and event posts need speed at rush; hospital posts need patience with patients and wheelchairs. References that mention reliability and no damage count most."
+   },
+   {
+    "q": "How do I test a valet before hiring?",
+    "a": "Run a short on-site driving check with a supervisor: a walk-around damage check, backing into a tight stall, a garage ramp and the kinds of cars your guests drive. Add a quick ticket and key log exercise and a role-play with an upset guest."
    }
   ]
  },

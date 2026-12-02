@@ -617,6 +617,23 @@ for _t, _on, _off in (
         ("Primary Care Sports Medicine Physician", (), ("athletic-trainer",)), ("ATC Service Technician - Commercial HVAC/R", (), ("athletic-trainer",)), ("Program Director, Masters Program in Athletic Training", (), ("athletic-trainer",)),
         ("Dietary Aide", ("dietary-aide",), ()), ("Food Service Aide - Per Diem", ("dietary-aide",), ()), ("Nutrition Aide", ("dietary-aide",), ()),
         ("Dietary Cook", (), ("dietary-aide",)), ("Certified Dietary Manager (CDM)", (), ("dietary-aide",)), ("Dietary Clerk - FT Weekends", (), ("dietary-aide",)),
+        # the seventh eight of 3 Dec 2026
+        ("Public Safety Dispatcher", ("dispatcher",), ()), ("Truck Dispatcher - (Dry Van Division)", ("dispatcher",), ()), ("Dispatcher - HVAC & Plumbing", ("dispatcher",), ()),
+        ("Paramedic - 911", (), ("dispatcher",)), ("Dispatch Manager", (), ("dispatcher",)), ("Senior Sales Engineer, Axon 911", (), ("dispatcher",)),
+        ("Parking Valet Attendant - Hotel", ("valet",), ()), ("Valet Parker", ("valet",), ()), ("Parking Lot Attendant", ("valet",), ()),
+        ("Shuttle Driver", (), ("valet",)), ("Parking Enforcement Officer", (), ("valet",)), ("Valet Supervisor", (), ("valet",)),
+        ("Recreation Aide", ("recreation-worker",), ()), ("Activities Assistant", ("recreation-worker",), ()), ("Summer Camp Counselor", ("recreation-worker",), ()),
+        ("Recreation Therapist", (), ("recreation-worker",)), ("Recreation Aid (Lifeguard) NF-01", (), ("recreation-worker",)), ("Recreation Manager", (), ("recreation-worker",)),
+        ("Concierge", ("concierge",), ()), ("Spa Concierge", ("concierge",), ()), ("Front Desk Concierge", ("concierge",), ()),
+        ("Family Physician - Concierge Medicine", (), ("concierge",)), ("Concierge RN, 12hr Day Shift", (), ("concierge",)), ("Vacation Sales Concierge", (), ("concierge",)),
+        ("Helicopter Pilot", ("pilot",), ()), ("Corporate Pilot", ("pilot",), ()), ("Gulfstream G550 Captain - Chicago, IL", ("pilot",), ()),
+        ("Banquet Captain", (), ("pilot",)), ("Furnace Operator - Pilot Plant", (), ("pilot",)), ("Staff Software Engineer, Autonomous Pilot Integration", (), ("pilot",)),
+        ("Real Estate Photographer", ("photographer",), ()), ("Wedding Photographer", ("photographer",), ()), ("Vehicle Photographer I", ("photographer",), ()),
+        ("Director of Photography (DOP)", (), ("photographer",)), ("Fashion and Photography Instructor", (), ("photographer",)), ("Security Camera Operator", (), ("photographer",)),
+        ("Auto Detailer", ("car-detailer",), ()), ("Car Wash Attendant", ("car-detailer",), ()), ("Service Porter", ("car-detailer",), ()),
+        ("Pharmaceutical Detail Rep", (), ("car-detailer",)), ("Steel Detailing Project Manager", (), ("car-detailer",)), ("Kitchen Porter", (), ("car-detailer",)),
+        ("Pest Control Specialist", ("pest-control-technician",), ()), ("Termite Technician", ("pest-control-technician",), ()), ("Inspector Pest - Deland", ("pest-control-technician",), ()),
+        ("Outside Sales Professional - Pest Control", (), ("pest-control-technician",)), ("Pest Control Office Specialist", (), ("pest-control-technician",)), ("Pest Service Manager", (), ("pest-control-technician",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)

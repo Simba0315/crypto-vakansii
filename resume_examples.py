@@ -2233,6 +2233,22 @@ PLACE |= {
         "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years in group homes and day programs for adults with intellectual and developmental disabilities. Strongest in {three}."},
     "dietary-aide": {"org": "Example Senior Living and Rehabilitation", "org2": "Example Community Hospital", "edu": "High School Diploma", "school": "Example High School",
         "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in nursing home and hospital kitchens. Strongest in {three}."},
+    "recreation-worker": {"org": "Example Parks and Recreation Department", "org2": "Example Senior Living Community", "edu": "High School Diploma, CPR and First Aid Certified", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years of leading camp, after-school and senior living activities. Strongest in {three}."},
+    "photographer": {"org": "Example Real Estate Media", "org2": "Example Photography Studio", "edu": "Certificate in Digital Photography", "school": "Example Community College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years of real estate, event and product photography. Strongest in {three}."},
+    "car-detailer": {"org": "Example Auto Group", "org2": "Example Collision Center", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years of dealership and body shop detailing. Strongest in {three}."},
+    "pest-control-technician": {"org": "Example Pest Solutions", "org2": "Example Termite and Pest Control", "edu": "Pest Control Technician Training and State License", "school": "Example Pest Control Training Center",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years on home and commercial pest and termite routes. Strongest in {three}."},
+    "dispatcher": {"org": "Example County 911 Communications Center", "org2": "Example Ambulance Service", "edu": "Basic Telecommunicator Course and EMD Certification", "school": "Example Regional Public Safety Training Center",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years at county 911 and ambulance dispatch centers. Strongest in {three}."},
+    "valet": {"org": "Example Parking Services", "org2": "Example Grand Hotel", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years at hotel, restaurant and hospital valet stands. Strongest in {three}."},
+    "concierge": {"org": "Example Grand Hotel", "org2": "Example Residences", "edu": "Certificate in Hospitality Management", "school": "Example Community College",
+        "entry_dates": "2025 – 2026", "dates": "2018 – 2019", "summary": "{title} with five years at luxury hotel and residential lobby desks. Strongest in {three}."},
+    "pilot": {"org": "Example Air Charter", "org2": "Example Flight School", "edu": "Commercial Pilot Certificate with Instrument and Multi-Engine Ratings", "school": "Example Aviation Academy",
+        "entry_dates": "2025 – 2026", "dates": "2016 – 2018", "summary": "{title} with five years of charter flying and flight instruction. Strongest in {three}."},
 }
 
 

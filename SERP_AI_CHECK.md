@@ -1905,3 +1905,21 @@ uscourts.gov, NCSC, CCHI, NBCMI, RID and 45 CFR 92.201 for interpreters; EPA RRP
 ladder rules for painters; NCCA, ACE, NSCA, NASM for trainers; BOC, CAATE and NATA statements for athletic trainers; NDGAA, AKC and
 state or county grooming rules), each text read by a separate fact check. Not read: Google's own "People also ask" box, ChatGPT and
 Perplexity.
+
+## Eight more: dispatcher, valet, recreation worker, concierge, pilot, photographer, car detailer, pest control technician (3 Dec 2026)
+
+Date: 2 Dec 2026, about 15:20 UTC. Method: web search ("standard", US results), one query per role for four of the eight, read as the
+search tool's summary; official facts are left to the drafts' .sources.md and the fact checks.
+Queries: "dispatcher jobs entry level", "helicopter pilot jobs hiring", "pest control technician jobs no experience", "car detailer jobs near me".
+
+What ranks: ZipRecruiter listing pages far ahead of everything else (many with auto-generated text), then Monster, CareerBuilder, Indeed,
+Zippia and SimplyHired; for pilots also Aviation Today's job board and Flying Magazine; for pest control the big employers' own pages.
+What the summarised answers say: dispatch work spans 911, freight and service; 911 agencies want a dispatch training program; aircraft
+dispatchers need an FAA certificate (left out of our role on purpose: our rule keeps aviation dispatch on the aviation operations page).
+Helicopter pilots: air medical, firefighting and utility work; the licence takes far fewer hours than employers ask for. Pest control:
+paid training is common, licences come after hire, driver's licence and background check. Car detailers: dealerships, rental companies,
+mobile detailing, wide pay spread.
+What our pages give: today's open count and advertised pay from our own postings, the employers hiring most (Air Methods and Solairus for
+pilots, Towne Park for valets, Insight Pest Solutions and Massey for pest control, Caliber Collision for detailers), BLS May 2025 beside
+it with notes (911 dispatchers and airline pilots counted apart, tips not in valet figures, self-employed photographers not counted).
+Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (valet, recreation worker, concierge, photographer).
