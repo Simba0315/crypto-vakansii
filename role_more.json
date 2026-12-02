@@ -951,6 +951,40 @@
    }
   ]
  },
+ "assembler": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Assemblers put together products and the parts that go into them, by hand and with power tools, following drawings and work instructions. Depending on the plant, they build mechanical units, wire harnesses or circuit boards, tighten fasteners to a set torque, solder and crimp connections, and check their own work before it moves on."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with a short team meeting on safety, the day’s build plan and any quality alerts. Then the assembler pulls a kit of parts, builds units at a bench or along a moving line, records serial numbers and torque values, and passes finished units to test or inspection."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work in factories that make vehicles, aircraft and their parts, machinery, metal products or electronics. Temporary staffing agencies also employ many assemblers, some on temp-to-hire jobs. Most work full time, and some work shifts that include evening, night and weekend hours."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Hand tools, drills and nut runners, torque wrenches and drivers, crimpers and wire strippers, soldering irons, calipers and gauges, and fixtures that hold parts in place. Electronics assemblers also use magnifiers or microscopes, wrist straps and grounded work surfaces so static does not damage parts."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Plants track units built against the plan, first-pass yield at test or inspection, rework, scrap and safety. An assembler who follows the work instruction every time, catches a wrong or damaged part before it goes in and stops to ask when something does not match is trusted with harder builds."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does an assembler do on a production line?",
+    "a": "An assembler builds one part of the product at a station, following a written work instruction: placing parts, fastening them to the right torque, connecting wires or hoses, and checking the result. On team lines, assemblers often rotate between stations. They log their work, flag defects and keep the line moving at the planned pace."
+   },
+   {
+    "q": "What is the difference between an assembler and a fabricator?",
+    "a": "An assembler puts finished parts together into a product or subassembly. A fabricator makes or shapes parts first, for example cutting, fitting and helping weld structural metal, or laying fiberglass over molds for boat hulls. Many plants use both titles, and some jobs mix the two kinds of work."
+   }
+  ]
+ },
  "associate-product-manager": {
   "day": [
    {
@@ -2274,6 +2308,40 @@
    {
     "q": "Can you get paid to care for a family member?",
     "a": "Sometimes. Some state Medicaid programs let people direct their own care and hire the worker they choose, and at the state’s option that can include relatives, even a spouse or the parent of a minor child. Rules differ by state and program, so ask the state Medicaid agency or the person’s case manager."
+   }
+  ]
+ },
+ "carpenter": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Carpenters build and install the framing, forms and finish work of buildings, bridges and other structures. They read plans, lay out and cut materials, frame walls, floors and roofs, build and strip concrete forms, hang doors and windows, set trim and cabinets, and repair damaged framing."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day starts early on site with a safety talk and the crew’s plan. Carpenters check layout against the drawings, cut and fasten material, set and brace forms or frame walls, and clean up as they go. Weather, inspections and other trades can change the order of work."
+   },
+   {
+    "label": "Kinds of carpenters",
+    "text": "Rough and framing carpenters build the structure of homes and commercial buildings. Form carpenters build concrete forms for foundations, walls and bridges. Finish carpenters install trim, doors, stairs and cabinets. Maintenance carpenters keep existing buildings in repair. Many carpenters are self-employed."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Tape measures, squares, chalk lines, levels and laser levels for layout; circular, miter and table saws; nail guns, drills, drivers and powder-actuated tools; and hand tools. On site they also use ladders, scaffolds, harnesses and dust controls for cutting concrete or fiber cement."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Work is judged on whether it is plumb, level, square and to the dimensions on the plans, whether it passes inspection, and how much gets done without rework. Safe habits at edges, on ladders and with power tools count as much as speed."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a rough carpenter and a finish carpenter?",
+    "a": "A rough carpenter builds the structure: wall, floor and roof framing, concrete forms, blocking and temporary supports, where speed and accuracy to the plans matter most. A finish carpenter installs what people see, such as trim, doors, stairs, cabinets and built-ins, where tight joints and a clean look matter. Many carpenters do both, especially in remodeling."
+   },
+   {
+    "q": "Is carpentry hard on the body?",
+    "a": "It can be. Carpenters lift heavy materials, stand, kneel and climb much of the day, often outdoors in heat or cold. Common injuries come from lifting strains, falls, slips and being struck by tools or materials, so fall protection, eye protection and good lifting habits matter for a long career."
    }
   ]
  },
@@ -5065,6 +5133,40 @@
    }
   ]
  },
+ "dishwasher": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Dishwashers scrape, rack and run plates, glasses, silverware, pots and pans through the dish machine or the three-compartment sink, then put clean items back where cooks and servers need them. They also take out trash and recycling, sweep and mop, break down boxes and keep the dish area stocked."
+   },
+   {
+    "label": "A typical shift",
+    "text": "The shift starts with filling and heating the machine, checking its gauges or sanitizer and setting up racks. During service, bus tubs and sheet pans pile up fast, and the job is keeping the line supplied. Closing means draining and cleaning the machine, mopping and taking out the last trash."
+   },
+   {
+    "label": "Where they work",
+    "text": "Dishwashers work in restaurants, hotels, banquet halls, arenas, hospitals, schools and retirement communities, often under titles like kitchen steward, kitchen porter, utility worker or dish room worker. Evening, weekend and holiday shifts are common, and many jobs are part time."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Dish machines from door-type to conveyor models, the three-compartment sink, pre-rinse sprayers, racks and dollies, sanitizer test strips, heat strips and thermometers, scrapers, brushes, mops and squeegees, plus gloves, aprons and slip-resistant shoes."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Kitchens judge dishwashers by clean, sanitized items that never run short during service, correct water temperatures or sanitizer strength, a dry and safe floor, little breakage and a closing routine that holds up at the health inspection."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is being a dishwasher a hard job?",
+    "a": "It is physical. Dishwashers stand the whole shift, lift full racks and bus tubs, and work around hot water, steam and cleaning chemicals, so slip-resistant shoes, gloves and good lifting habits matter. Rushes are intense, and the slower hours go to cleaning. It can also be a first step into kitchen work."
+   },
+   {
+    "q": "Can a 14-year-old work as a dishwasher?",
+    "a": "Yes, under federal law, with limits. Workers who are 14 or 15 may do kitchen work and run dish machines, but may not operate or clean power slicers or mixers, do most cooking, or clean equipment hotter than 100°F. Their hours are limited, and state laws can be stricter."
+   }
+  ]
+ },
  "distributed-systems-engineer": {
   "day": [
    {
@@ -5640,6 +5742,40 @@
    {
     "q": "What is the difference between an employment lawyer and a labor lawyer?",
     "a": "Employment lawyers focus on individual workplace rights, such as discrimination, wages, leave, contracts and firing. Labor lawyers focus on unions and collective bargaining under the National Labor Relations Act. Their work includes union elections, bargaining and unfair labor practice charges. Many lawyers practice both, and job titles often use the terms loosely."
+   }
+  ]
+ },
+ "emt-paramedic": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "EMTs and paramedics answer 911 calls and scheduled transports. They make sure the scene is safe, assess the patient, give care allowed at their level, move the patient to the ambulance and hospital, and hand over a spoken and written report. After each call they clean, restock and check the truck."
+   },
+   {
+    "label": "Levels of care",
+    "text": "EMTs give basic life support: CPR and an AED, oxygen, bleeding control, splints, and a few medicines such as oral glucose, aspirin and naloxone. Advanced EMTs add IV lines, supraglottic airways and some IV medicines. Paramedics add intubation, manual defibrillation, reading 12-lead ECGs and a much wider list of drugs. Each state sets its own list."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work for ambulance services, local government agencies such as fire departments, or hospitals. Others fly on air medical crews, work as emergency department technicians, staff urgent care and event medical teams, or check donors’ health in plasma centers under a physician’s direction."
+   },
+   {
+    "label": "Shifts and conditions",
+    "text": "Some work extended shifts of 12, 18 or 24 hours, and schedules may include nights, weekends and holidays. The work happens indoors and outdoors in all weather and means kneeling, lifting and carrying patients down stairs. EMTs and paramedics have one of the highest injury and illness rates of any job, and they may face serious diseases and violent situations."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Agencies review patient care reports for full assessments and correct use of protocols, and track response and on-scene times. Medical directors often review key calls such as cardiac arrests, strokes and airway cases. Safe driving, clear handoffs and staying inside the state scope of practice count as much as clinical skill."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an EMT and a paramedic?",
+    "a": "Training and scope. An EMT course usually takes less than a year and covers basic life support. Paramedic training builds on EMT certification, is often a certificate or associate degree program, and adds IV medicines, advanced airways and ECG reading. National certification for both comes from the NREMT, but the license to practice comes from the state."
+   },
+   {
+    "q": "Do paramedics work in hospitals?",
+    "a": "Many do. Hospitals hire paramedics and EMTs as emergency department technicians and for transport teams. In a hospital they work under its policies and medical staff, and what they may do there depends on state rules and on the skills the hospital has checked and approved for them."
    }
   ]
  },
@@ -12239,6 +12375,40 @@
    }
   ]
  },
+ "patient-access-representative": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Patient access representatives register patients before or at the visit. They confirm identity, enter address and insurance details, check eligibility and benefits, collect copays and deposits, get consent forms and privacy notice acknowledgments signed, and print wristbands and labels. Many also schedule tests and visits and check referrals and authorizations."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work at hospital admitting and emergency department desks, outpatient registration, imaging and lab check-in, and in clinics and doctors’ offices, where the title is often patient service representative. Hospital desks run around the clock, so night, weekend and per diem shifts are common."
+   },
+   {
+    "label": "A typical shift",
+    "text": "In the emergency department, registration fits around care: the patient is often seen first and registration finished at the bedside, because federal law bars delaying screening or treatment to ask about payment. At a clinic desk the day follows the schedule: check-ins, copays, phone calls and insurance checks for the next day’s visits."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "They use the hospital’s registration and scheduling system, online eligibility checks with health plans, ID and insurance card scanners, signature pads, wristband and label printers and payment terminals. Referrals and orders arrive by fax, phone and patient portal."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Hospitals often audit registration accuracy and track claim denials caused by front-end errors, eligibility checked before the visit, copays collected at the time of service, wait times and patient survey scores. Keeping privacy under HIPAA and following the emergency care rules are required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does a patient access representative do?",
+    "a": "They register patients for hospital and clinic visits: confirming identity, entering insurance, checking eligibility, collecting copays, getting consent and privacy forms signed and scheduling tests. In the emergency department they register patients without holding up care. Their accuracy affects whether the claim is paid later."
+   },
+   {
+    "q": "What is the difference between patient access and medical billing?",
+    "a": "Patient access is the front end, before and during the visit: registration, insurance checks, authorizations, estimates and copays. Billing and coding come after the visit: coding the chart, sending claims and working denials. Some denials trace back to registration, such as a wrong member ID or a missed secondary insurance."
+   }
+  ]
+ },
  "patient-care-technician": {
   "day": [
    {
@@ -15061,6 +15231,40 @@
    }
   ]
  },
+ "restaurant-host": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Hosts greet guests at the door, keep the wait list and the reservation book, quote wait times and seat each party. Many also answer the phone, hand out menus, take and pack to-go orders, and help bus and reset tables when the dining room is full."
+   },
+   {
+    "label": "A typical day",
+    "text": "Before doors open, the host checks the book, the floor plan and which server has which section. During the rush they juggle walk-ins, reservations and the phone, spread tables fairly across servers, and keep the lobby calm. At close they set up the book for the next day."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many hosts work in full-service restaurants, from family and casual chains to steakhouses and fine dining rooms. Others work in hotel and resort restaurants, private clubs, theme parks, golf and game venues with dining rooms, and music halls, where a door host may also check IDs and bags."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "A floor chart or table map, a reservation and wait-list system on a tablet, a phone with several lines, pagers or text alerts for waiting guests, menus, high chairs and booster seats, and a register screen for to-go orders and payments."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Managers look at honest wait quotes that hold, tables spread evenly across servers, a full book without overbooking, quick resets, and a friendly, steady door on a packed night. Welcoming guests who use wheelchairs or service animals the right way is part of the job."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do restaurant hosts get tips?",
+    "a": "Some do and some do not, so never count on it. BLS says that although some workers in this group of food service jobs earn tips, most get their earnings from hourly wages alone. Where hosts share tips, it is usually through a tip pool or a tip-out from servers. Federal law bars employers, managers and supervisors from keeping workers’ tips. Ask how pay works before you accept."
+   },
+   {
+    "q": "What is the difference between a host and a maître d’?",
+    "a": "A host greets guests, keeps the wait list and seats parties. A maître d’ runs the whole front door of a fine dining room: the reservation book, the floor plan, regular and VIP guests, and the hosts themselves, and often steps in on service. Many restaurants have a lead host as the step in between."
+   }
+  ]
+ },
  "restaurant-server": {
   "day": [
    {
@@ -16894,6 +17098,74 @@
    {
     "q": "What is the difference between a statistician and a data scientist?",
     "a": "A statistician focuses on study design, probability and inference: deciding what data to collect and how sure anyone can be about a conclusion. A data scientist usually works with large existing datasets and builds prediction models and data products, with more programming and engineering. The fields overlap heavily, and many people move between them."
+   }
+  ]
+ },
+ "sterile-processing-technician": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Sterile processing technicians clean, inspect, assemble, package and sterilize the reusable instruments used in surgery and other procedures. They follow each device maker’s instructions, run washers and sterilizers, check the indicators on every load, and send complete, sterile sets to the operating room on time."
+   },
+   {
+    "label": "Work areas",
+    "text": "The work moves through set areas: decontamination, where used instruments are cleaned by hand and by machine; prep and pack, where sets are inspected and assembled; sterilization; and sterile storage and distribution. Some departments also reprocess flexible endoscopes with high-level disinfection."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with operating room nurses and surgical technologists, supply and case cart staff, infection preventionists and the engineers who maintain sterilizers. They answer calls about missing instruments and urgent sets, receive loaner trays from vendors, and report damaged instruments."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Sinks and brushes, ultrasonic cleaners, washer-disinfectors, lighted magnifiers, count sheets, wraps, pouches and rigid containers, steam and low-temperature sterilizers, chemical and biological indicators, and instrument tracking systems."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Departments track complete and clean sets, correct indicator results and load records, on-time case carts, and how often the operating room finds soil, missing pieces or torn wraps. Following written procedures every time and handling sharps and chemicals safely are required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a sterile processing technician and a surgical technologist?",
+    "a": "A surgical technologist works in the operating room during surgery, setting up the sterile field and passing instruments. A sterile processing technician works in the department that cleans, inspects, packages and sterilizes those instruments before and after each case. Both must know instruments well, but sterile processing techs usually work away from patients."
+   },
+   {
+    "q": "Is sterile processing a hard job?",
+    "a": "It is physical and exacting. Technicians stand most of the shift, lift heavy instrument sets, and wear gowns, gloves and face protection in decontamination. Every set must be complete and clean, and busy surgery schedules add time pressure. Many departments run evening, night and weekend shifts."
+   }
+  ]
+ },
+ "stocker": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Stockers receive and unpack deliveries, fill shelves, racks, tables and coolers, and keep products faced, priced and in date order. They check for damaged or expired goods, track what comes in and goes out, and in many stores also pick online orders for pickup or delivery."
+   },
+   {
+    "label": "A typical day",
+    "text": "An overnight crew starts with the truck: pallets are broken down by aisle, cases are worked onto the shelves with older dates in front, and empty boxes go to the baler. Day stockers fill holes, rotate dairy and produce, bring out back stock and help shoppers find items."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work in grocery stores, supercenters, warehouse clubs, home improvement and clothing stores. Thrift stores hire merchandise processors to sort and price donations, and stadiums and resorts hire stockers for their shops and stands. Some building supply companies also call the crews who carry drywall into job sites stockers."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Safety box cutters, hand pallet jacks, carts and rolling stockers, step stools and ladders, handheld scanners for counts and labels, price guns, shelf tags and planograms that show where each item goes. Some stockers are trained by their employer on an electric pallet jack or forklift."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Stores look at how many cases a stocker works per hour, full and neat shelves when doors open, correct rotation so nothing expires on the shelf, accurate counts, little product damage, and safe habits with blades, ladders, lifting and the baler."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a stocker and an order filler?",
+    "a": "A stocker moves products from the back room or warehouse onto shelves, racks and tables. An order filler picks items to fill customer or store orders and gets them ready to ship. BLS counts both in one group, stockers and order fillers, and many store stockers now also pick online orders."
+   },
+   {
+    "q": "Is being a stocker a hard job?",
+    "a": "It is physical. Stockers lift and carry cases all shift, bend, kneel and reach, and schedules may include nights and weekends. On its career page, BLS says hand laborers and freight, stock and material movers, a separate job in the same group, have some of the highest rates of injuries and illnesses of all occupations; it does not say this of stockers. Safe lifting, good shoes, carts and pallet jacks still matter."
    }
   ]
  },

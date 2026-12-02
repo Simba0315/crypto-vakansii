@@ -1830,3 +1830,27 @@ school and transit drivers apart; hourly lifeguard pay); how-to-become, role and
 sources state them (BLS, DOL, OSHA, eCFR, FMCSA, NHTSA, NBSTSA, ARDMS/Inteleos, state boards and agencies read on their own sites), each
 text read by a separate fact check. A state rule that could not be opened on the state's own site (Connecticut, surgical technologists)
 was left out. Not done: state-by-state tables (school bus physicals, sonographer licences, special education tests).
+
+## Eight more: EMT and paramedic, restaurant host, patient access, assembler, stocker, dishwasher, carpenter, sterile processing (2 Dec 2026)
+
+Roles added: EMT and paramedic, restaurant host, patient access representative, assembler, stocker, dishwasher, carpenter, sterile
+processing technician (`roles_info.py`; live search of 2 Dec: 1,640 / 1,874 / 1,792 / 1,601 / 889 / 1,468 / 740 / 502 open postings).
+Before, they sat only in fields (healthcare, retail and hospitality, skilled trades) or nowhere.
+
+How it was read: Claude's web search for "<job> jobs", "<job> salary" and "how to become a <job>", at most two result pages opened each;
+nurse.org, 7shifts, toasttab, monster, homeguide and umass answered 403 and zippia showed a bot check. Copied salary pages on hacked or
+unrelated subdomains (a county government site, a library software site, a company CMS, a university) rank for some of these queries.
+
+- **Out of date or wrong on the first pages:** salary sites at or below the BLS 10th percentile for stockers, assemblers and dishwashers;
+  the 2024-34 outlook where 2025-35 is out; BLS itself still says all carpenters must pass the OSHA 10-hour course (OSHA calls the course
+  voluntary) and that paramedic programs need EMT-Intermediate, a level that no longer exists.
+- **Left out:** the New York, Pennsylvania and Delaware laws that give sterile processing technicians 18 months to get certified;
+  EMTALA and the No Surprises Act at the registration desk; the federal hours and task limits for 14 and 15 year old hosts, stockers and
+  dishwashers; NAHAM's CHAA and what it asks for, while how-to pages push unrelated credentials.
+
+What the pages do with it: BLS May 2025 beside the advertised pay, with notes (EMTs and paramedics counted apart; patient access has
+no category of its own, the nearest is interviewers, whose largest employers are hospitals; stockers and order fillers together; host
+pay includes tips; sterile processing is "medical equipment preparers"); how-to-become, role and hire texts give the rules as the
+official sources state them (BLS, NREMT and the national EMS scope model, CMS and HHS, FDA Food Code, DOL and eCFR, OSHA, HSPA and
+CBSPD, NAHAM, apprenticeship.gov, state sites), each text read by a separate fact check. Where BLS and OSHA disagree, the text follows
+the agency that owns the rule. Not done: state-by-state tables (EMS licences, food handler cards, sterile processing laws).

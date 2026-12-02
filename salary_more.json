@@ -1087,6 +1087,40 @@
    }
   ]
  },
+ "assembler": {
+  "factors": [
+   {
+    "label": "Product and industry",
+    "text": "Pay depends on what the plant builds. In federal wage data, aircraft, engine and machine assemblers earn more than general assemblers, and transportation equipment makers pay more than temporary staffing agencies. Moving toward that work may raise your pay."
+   },
+   {
+    "label": "Skills and certification",
+    "text": "Soldering, wire harness and precision mechanical skills open more kinds of assembly work. Many employers, especially in aerospace and defense, require soldering certification for electronic assembly, so a current IPC soldering or cable and harness certificate can help you qualify for those jobs."
+   },
+   {
+    "label": "Shift and overtime",
+    "text": "Some plants pay extra for second and third shift, and busy plants may offer overtime and weekend work. For hourly workers, shift premiums and overtime add to yearly earnings."
+   },
+   {
+    "label": "Agency or direct hire",
+    "text": "In federal wage data, the median pay of assemblers in temporary help services is lower than in each of the main manufacturing industries that employ them. A temp-to-hire job may lead to a direct job on the plant’s own pay scale and benefits, so ask how and when conversion happens."
+   },
+   {
+    "label": "Level and lead roles",
+    "text": "Experienced assemblers may move up to lead, inspector or supervisor jobs. In federal wage data, inspectors and first-line production supervisors earn more than general assemblers. Reading drawings well, building complex units without errors and training others help earn those steps."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an assembler earn more?",
+    "a": "Learn skills fewer workers have, such as soldering, wire harness work or precision mechanical builds, and earn IPC certification where electronics are built. Look at aerospace, engine and machinery plants, consider a shift that pays a premium, and work toward lead, inspector or supervisor roles."
+   },
+   {
+    "q": "Do assemblers get paid overtime?",
+    "a": "Usually, yes. Federal rules say non-management production-line workers are not exempt from overtime, however highly paid, so covered workers must get at least time and a half for hours over forty in a workweek. Federal law does not require extra pay for weekend or holiday work as such, though some plants pay it by policy or union contract."
+   }
+  ]
+ },
  "associate-product-manager": {
   "factors": [
    {
@@ -2512,6 +2546,40 @@
    {
     "q": "How can a caregiver earn more?",
     "a": "Earn a CNA, home health aide or state home care aide credential, and add dementia, hospice or lift training. Take overnight, weekend or live-in shifts, stay with long-term clients and build good references. Lead caregiver, scheduler and care coordinator roles often pay more, and some caregivers go on to nursing school."
+   }
+  ]
+ },
+ "carpenter": {
+  "factors": [
+   {
+    "label": "Apprenticeship stage",
+    "text": "Apprentices start below what fully trained carpenters earn and get raises as they log on-the-job hours and classroom training. Steady work hours and keeping up with classes move you through the pay steps."
+   },
+   {
+    "label": "Type of construction",
+    "text": "Pay differs by the kind of work. In federal wage data, carpenters in nonresidential building construction have the highest median pay of the main industries, ahead of residential building and specialty contractors."
+   },
+   {
+    "label": "Union and prevailing wage",
+    "text": "Union carpenters work under a contract that sets their pay and benefits. Contractors on federally funded or assisted construction contracts, except very small ones, must pay at least the local prevailing wages and fringe benefits under the Davis-Bacon and Related Acts, and some states have their own prevailing wage laws."
+   },
+   {
+    "label": "Skills and lead roles",
+    "text": "Carpenters who read plans well, lay out a job and work in several areas, such as framing, forms and finish, may move into lead carpenter and foreman jobs. In federal wage data, first-line construction supervisors earn more than carpenters. Running your own business adds bidding, records and more risk."
+   },
+   {
+    "label": "Hours and weather",
+    "text": "Bad weather can change a project’s schedule and cut a carpenter’s hours, while busy seasons can bring overtime for hourly workers. Steady year-round work can matter as much as the hourly rate."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a carpenter earn more?",
+    "a": "Finish an apprenticeship, learn layout and plan reading, and add skills such as concrete formwork, metal stud framing or finish work. In federal wage data, nonresidential building pays carpenters more than residential, and public projects must pay at least the local prevailing wage. Later steps are lead carpenter, foreman, superintendent or running your own business where your state’s contractor rules allow."
+   },
+   {
+    "q": "Do carpenters get paid overtime?",
+    "a": "Yes, if they work for an employer. Federal rules say non-management carpenters are not exempt from overtime, however highly paid, so covered workers must get at least time and a half for hours over forty in a workweek. Self-employed carpenters are not covered, and union contracts or state laws may add more overtime rules."
    }
   ]
  },
@@ -5605,6 +5673,40 @@
    }
   ]
  },
+ "dishwasher": {
+  "factors": [
+   {
+    "label": "Type of employer",
+    "text": "Pay and benefits differ between restaurants, hotels, resorts, casinos, arenas, hospitals and banquet kitchens. Larger employers may add benefits, staff meals and paid time off, and union jobs follow the wage scale in the contract. Compare the whole offer, not only the hourly rate."
+   },
+   {
+    "label": "Tip pools",
+    "text": "Some restaurants include dishwashers in a tip pool. Under federal rules, an employer may require servers to share tips with dishwashers only when it takes no tip credit and pays every worker at least the full federal minimum wage in cash. Ask how the pool is split before you start."
+   },
+   {
+    "label": "Local minimum wage",
+    "text": "Many states set a minimum wage above the federal one, some local governments set higher rates still, and local demand for kitchen staff also moves pay, so it differs from place to place. Compare offers with local postings rather than national averages."
+   },
+   {
+    "label": "Shifts and overtime",
+    "text": "Under federal law, hourly dishwashers who are not exempt get time and a half for hours over 40 in a workweek, and some states add their own overtime rules. Some employers pay extra for late closing, holiday or banquet shifts, and busy seasons at resorts and arenas can bring extra hours."
+   },
+   {
+    "label": "Moving up the line",
+    "text": "Common next steps are lead dishwasher, kitchen steward supervisor, prep cook and line cook. Learning prep and knife skills during slow hours and earning a food handler or food manager certificate can help you move up. Compare the posted pay for those roles where you live."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do dishwashers get tips?",
+    "a": "Sometimes. If the restaurant pays every worker at least the full federal minimum wage in cash and takes no tip credit, federal rules let it include dishwashers and cooks in a mandatory tip pool. Owners, managers and supervisors may not keep any part of the pool. State laws can add their own rules."
+   },
+   {
+    "q": "How can a dishwasher earn more?",
+    "a": "More hours in busy seasons add up, so ask about extra shifts. Compare offers from restaurants, hotels, hospitals and banquet kitchens, including benefits and meals. Learning prep lets you cover prep or line cook shifts and prepares you for lead dishwasher or steward roles. Where your state or county requires a food handler card, get one early."
+   }
+  ]
+ },
  "distributed-systems-engineer": {
   "factors": [
    {
@@ -6282,6 +6384,40 @@
    {
     "q": "Do employment lawyers get paid overtime?",
     "a": "Usually not. Under federal law, licensed lawyers practicing law are exempt from overtime, and the usual minimum salary test does not apply to them. Most are paid a salary, often with bonuses tied to billable hours or results. Some contract or temporary lawyers are paid by the hour, so check your agreement and your state’s rules."
+   }
+  ]
+ },
+ "emt-paramedic": {
+  "factors": [
+   {
+    "label": "Certification level",
+    "text": "In BLS wage data, paramedics earn more than EMTs at the median, in line with their longer training and wider scope. Where employers use the advanced EMT level, its pay may fall between the two."
+   },
+   {
+    "label": "Type of employer",
+    "text": "Fire departments, county EMS agencies, private ambulance companies, hospitals and air medical programs can pay on different scales. Public agencies may pay by set steps under a union contract or civil service plan. Compare the whole offer: base rate, overtime, shift differentials and benefits."
+   },
+   {
+    "label": "Shifts and overtime",
+    "text": "Long shifts, nights, weekends and holidays may bring differentials or overtime. Under federal rules, EMTs and paramedics who do frontline emergency work are not exempt white-collar staff, whatever their rank or pay, so overtime rules generally apply."
+   },
+   {
+    "label": "Specialty roles",
+    "text": "Critical care transport, flight and tactical roles may pay more than standard 911 or transfer work. They often ask for extra certifications such as the FP-C or CCP-C, plus ACLS and PALS, and years of busy field experience."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local costs and demand. Busy metro 911 systems and high-cost states may pay more than rural services, some of which rely on volunteer or part-time crews. Compare offers with local postings, not national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an EMT earn more?",
+    "a": "Become a paramedic, the level with higher median pay in BLS data, or train as an advanced EMT where your state uses that level. You can also add specialty work such as critical care transport or flight, pick up extra shifts, and compare fire departments, hospitals and air medical programs, which may pay on different scales than private services."
+   },
+   {
+    "q": "Do EMTs and paramedics get paid overtime?",
+    "a": "Usually, yes. Federal rules say EMTs and paramedics who do frontline emergency work are not exempt white-collar staff, even when paid a salary. Fire department EMTs who are trained and responsible for fire suppression may be paid overtime over a work period of up to four weeks, very small public fire and police agencies may be exempt, and some states add their own overtime rules."
    }
   ]
  },
@@ -13765,6 +13901,40 @@
    }
   ]
  },
+ "patient-access-representative": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Pay differs between hospital emergency and admitting desks, doctors’ offices, imaging centers, surgery centers and specialty clinics, and some health systems use set pay grades. Compare the full offer, including benefits and tuition help, not just the hourly rate."
+   },
+   {
+    "label": "Shift differentials",
+    "text": "Some hospitals pay a differential for evening, night and weekend shifts at registration desks. Per diem and relief roles may be paid at a different rate from staff roles and may come with fewer or no benefits. Ask how differentials and holiday pay work before you accept."
+   },
+   {
+    "label": "Certification",
+    "text": "The CHAA is the associate-level credential of the National Association of Healthcare Access Management. No law requires it. Ask whether your employer counts it toward pay or promotion."
+   },
+   {
+    "label": "Language skills",
+    "text": "Some of today’s postings ask for Spanish or bilingual skills. If you speak a second language your patients use, ask whether the employer pays a language differential and whether it requires a fluency test."
+   },
+   {
+    "label": "Level and specialty",
+    "text": "Some health systems use levels, such as representative I and II, then lead, coordinator and supervisor, up to patient access manager. Learning insurance verification, prior authorizations and financial counseling prepares you for those roles. Ask where each level sits on the pay scale."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a patient access representative earn more?",
+    "a": "Ask which shifts carry a differential and whether the CHAA or a language test changes your pay. Learning insurance verification, prior authorizations and financial counseling prepares you for lead, coordinator and supervisor roles. Compare the posted pay for those roles where you live before you plan your next step."
+   },
+   {
+    "q": "Do patient access representatives get paid overtime?",
+    "a": "Usually, yes. Hourly representatives who are not exempt get time and a half for hours over 40 in a workweek under federal law. A hospital and an employee may instead agree, before the work is done, to count overtime over a fixed 14-day period; then overtime is due for hours over 8 in any workday and over 80 in the 14 days. Some states add their own rules."
+   }
+  ]
+ },
  "patient-care-technician": {
   "factors": [
    {
@@ -16995,6 +17165,40 @@
    }
   ]
  },
+ "restaurant-host": {
+  "factors": [
+   {
+    "label": "Tips and tip pools",
+    "text": "Some restaurants include hosts in a tip pool or have servers tip them out, and many others pay hosts the hourly wage alone. Ask whether hosts are in the pool, how it is split and how tips are paid before you compare offers."
+   },
+   {
+    "label": "State wage rules",
+    "text": "Federal and state minimum wage and tipped wage rules set the floor for host pay. Some states require the full state minimum wage before tips, others allow a lower cash wage for tipped staff, and rates can change from year to year, so check your state’s current rules."
+   },
+   {
+    "label": "Type of restaurant",
+    "text": "Pay for hosts can differ between small cafés, busy steakhouses, fine dining rooms, hotel restaurants and large entertainment venues, and only some of them share tips with the door. Lead host and maître d’ roles carry more duties, so ask how their pay compares."
+   },
+   {
+    "label": "Shifts and hours",
+    "text": "Dinner, weekend and holiday shifts are often the busiest, and where hosts share tips, a busy shift may bring a larger share. BLS says part-time work is common in food and beverage serving jobs, so the number of shifts you are given matters as much as the hourly rate."
+   },
+   {
+    "label": "Skills and extra duties",
+    "text": "Hosts who run the reservation book and phones well, handle to-go orders, speak a second language many guests use, or train new hosts bring more to the job, and they are often the ones moved up to lead host, reservationist or front-of-house supervisor."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do restaurant hosts get paid minimum wage?",
+    "a": "In most jobs, yes. If a host is a tipped employee and the restaurant takes a tip credit, federal law allows a lower cash wage, but wage plus tips must reach the full federal minimum wage or the employer pays the difference, and the host must be told about the tip credit first. Many states set higher minimum wages and their own tipped wage rules."
+   },
+   {
+    "q": "How can a restaurant host earn more?",
+    "a": "Ask for dinner and weekend shifts, learn the reservation book and phones well, and look at busier or more formal restaurants where hosts share tips. Lead host, maître d’ and front-of-house supervisor roles carry more duties and may pay more. BLS also notes that some workers in this group advance to server or bartender jobs."
+   }
+  ]
+ },
  "restaurant-server": {
   "factors": [
    {
@@ -19202,6 +19406,74 @@
    {
     "q": "Do statisticians get paid overtime?",
     "a": "Most salaried statisticians are exempt from overtime under the federal professional exemption, which covers work needing advanced knowledge usually gained through a degree, paid on a salary at or above a set minimum. Statisticians paid hourly or below that level are usually owed overtime. Some states set higher salary thresholds, so check your state’s rules."
+   }
+  ]
+ },
+ "sterile-processing-technician": {
+  "factors": [
+   {
+    "label": "Certification",
+    "text": "Some states require certification within a set time after hire, and many postings ask for it. The usual credentials are the CRCST from HSPA and the CSPDT from CBSPD. Being certified can open more jobs and higher pay levels."
+   },
+   {
+    "label": "Level and specialty",
+    "text": "Many hospitals use tech I, II and III levels or a lead role, each with its own pay range. Extra credentials in instruments or endoscope reprocessing, such as the CIS or CER from HSPA, can help a tech move up a level."
+   },
+   {
+    "label": "Shift differentials",
+    "text": "Evening, night and weekend shifts may pay a differential, and being on call for after-hours surgery can add pay. Some hospital postings for hard-to-fill shifts also offer sign-on bonuses."
+   },
+   {
+    "label": "Work setting",
+    "text": "Large hospitals and academic medical centers with busy operating rooms may pay more than small hospitals, clinics or surgery centers. Contract and travel assignments may pay higher hourly rates, sometimes with fewer benefits."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows the local cost of living and demand, so technicians in large metro areas and high-wage states may earn more than those in rural areas. Compare offers with local postings, not national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a sterile processing technician earn more?",
+    "a": "Get certified as a CRCST or CSPDT, then add a specialty credential in instruments or endoscope reprocessing. Take evening, night or weekend shifts that pay a differential, move up to a tech III or lead role, and work toward supervisor jobs, where a leadership credential such as HSPA’s CHL can help."
+   },
+   {
+    "q": "Do sterile processing technicians get paid overtime?",
+    "a": "Usually, yes. Technicians paid by the hour are not exempt under the federal white-collar rules, which generally require a salary, so they get time and a half for hours over forty in a workweek. Hospitals may instead use an agreed two-week period with overtime after eight hours in a day or eighty in the period."
+   }
+  ]
+ },
+ "stocker": {
+  "factors": [
+   {
+    "label": "Shift",
+    "text": "Some employers pay overnight and early morning freight crews a shift differential on top of the base rate. Federal law does not require extra pay for night work; DOL says it is a matter of agreement between employer and employee, so ask about it before you compare offers."
+   },
+   {
+    "label": "Type of employer",
+    "text": "Pay differs by employer and industry. For the wider BLS group that includes stockers, median pay is higher in transportation and warehousing and in wholesale trade than in retail. Ask whether the job is full time and comes with benefits, since BLS says part-time work is common in this group."
+   },
+   {
+    "label": "Department and conditions",
+    "text": "Freezer and cooler work, meat and produce departments, and truck unloading are colder, heavier or more exacting, and some stores may pay more for them. Ask whether the role works general merchandise only or rotates through the cold departments."
+   },
+   {
+    "label": "Equipment training",
+    "text": "Stockers whom the employer has trained and certified on an electric pallet jack or forklift may be able to move into receiving and freight jobs, which may pay more. Federal law bars workers under 18 from driving a forklift, so this step comes later for teens."
+   },
+   {
+    "label": "Lead and receiving roles",
+    "text": "Overnight team lead, receiving clerk, inventory control and department manager roles carry more duties and may pay more. Accurate counts, fast and clean freight work, a good safety record and training new stockers help people get picked for them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do stockers get paid overtime?",
+    "a": "Usually, yes. Stockers paid by the hour are generally not exempt from overtime under federal law, so a covered employer must pay at least time and a half of the regular rate for hours over forty in a workweek. Federal law does not require extra pay for night, weekend or holiday work as such, though some stores pay a premium for those shifts."
+   },
+   {
+    "q": "How can a stocker earn more?",
+    "a": "Ask for overnight or freight shifts if they pay a differential, learn receiving and inventory counts, and get trained and certified on powered equipment; federal law sets eighteen as the minimum age for driving a forklift. Lead, receiving clerk and department manager roles may pay more, and full-time jobs may come with benefits."
    }
   ]
  },

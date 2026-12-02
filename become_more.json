@@ -959,6 +959,44 @@
    ]
   ]
  },
+ "assembler": {
+  "steps": [
+   [
+    "Education",
+    "Most assemblers start with a high school diploma or GED, though requirements vary by employer. Math, shop and electronics classes help, since the work means reading drawings, measuring parts and following written steps."
+   ],
+   [
+    "Training on the job",
+    "Most training happens on the job. New assemblers usually spend several months learning the plant’s products, work instructions, tools and quality checks from a trainer or lead, sometimes with classes the employer runs."
+   ],
+   [
+    "Technical school or apprenticeship",
+    "Assembly work in electrical, electronic, aircraft and motor vehicle manufacturing typically calls for postsecondary education, and some skilled jobs need special training or an associate degree. Apprenticeships are also available and pay you while you train."
+   ],
+   [
+    "Soldering and harness certification",
+    "Assemblers do not usually need a license, but many employers, especially in aerospace and defense, require soldering certification for electronic assembly. IPC certifies people in J-STD-001 for soldered assemblies and IPC/WHMA-A-620 for cable and wire harness assemblies, through IPC-certified trainers. Certificates carry an expiration date, so holders must recertify to keep them current."
+   ],
+   [
+    "Safety training",
+    "OSHA rules require your employer to train you on the hazardous chemicals in your work area, such as fluxes and adhesives, when you start, including labels and safety data sheets. You must also be told the lockout rules for machines you work near, and be trained on any protective equipment before you do work that needs it."
+   ],
+   [
+    "First job and growth",
+    "Most people start as an assembler I, general assembler or production associate, sometimes through a staffing agency. With experience you may move to harder builds, and later to lead, trainer, inspector or supervisor roles."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need experience to become an assembler?",
+    "Not always. Many entry-level assembler jobs train new hires on the job for several months and ask mainly for a high school diploma or GED, steady hands and attention to detail. Electronics, aircraft and vehicle plants more often want postsecondary training, soldering skills or IPC certification."
+   ],
+   [
+    "Do assemblers need a certification?",
+    "Assemblers do not usually need a license, and most mechanical assembly jobs rely on the employer’s training. Many employers of electronic assemblers, especially in aerospace and defense, require soldering certification, such as IPC J-STD-001, or IPC/WHMA-A-620 for cable and harness work, earned in classes taught by IPC-certified trainers."
+   ]
+  ]
+ },
  "associate-product-manager": {
   "steps": [
    [
@@ -2360,6 +2398,44 @@
    [
     "How long does it take to become a caregiver?",
     "Often a few weeks. Employers run a background check and give their own first training before you see clients. Where the state requires more, it takes longer: in Washington, home care aides finish 5 hours of orientation and safety training before working with clients, then complete the other 70 hours and a state exam while they work."
+   ]
+  ]
+ },
+ "carpenter": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Math classes, including basic trigonometry, and mechanical drawing help, since carpenters use math to work out the area, size and amount of material a job needs and read plans every day. Some vocational-technical schools offer associate degrees in carpentry."
+   ],
+   [
+    "Apprenticeship",
+    "Carpenters typically learn on the job or through apprenticeships, which groups such as unions and contractor associations sponsor. Apprentices are paid on the job from the first day, get raises as their skills grow, and take technical training each year in plan reading, math, building codes, safety and first aid."
+   ],
+   [
+    "Time it takes",
+    "Many union carpentry apprenticeships last four years, and some last five; requirements differ by program and region. They mix paid work on job sites with classes at a training center. A registered apprenticeship ends with a nationally recognized completion certificate. Others start as a construction laborer or helper and learn on the job."
+   ],
+   [
+    "Safety training",
+    "OSHA’s main construction fall rule calls for protection at six feet or more above a lower level; scaffolds, ladders and steel erection have their own rules. The OSHA 10-Hour Construction course ends with a completion card, not a license or certification. OSHA calls it voluntary, but some states, cities and employers require it; New York does on public work contracts of $250,000 or more."
+   ],
+   [
+    "Licenses",
+    "Licensing rules vary by state. Contractors who bid and run their own jobs may need a state or local license, so check your state’s rules before working for yourself. Some jobs need a driver’s license to reach job sites, and optional specialty certifications may lead to more work."
+   ],
+   [
+    "First job",
+    "Most people start as an apprentice, carpenter helper or laborer on a framing, concrete or remodeling crew. After reaching journey level, carpenters may move up to lead carpenter, foreman or construction supervisor, or start their own business."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become a carpenter?",
+    "Often about four years. Many union carpentry apprenticeships last four years and some last five, with paid work on job sites and classroom training each year; programs differ by region. People who start as helpers learn on the job, and how long it takes them depends on how varied their work is."
+   ],
+   [
+    "Do you need a license to be a carpenter?",
+    "Rules vary by state, so check yours. Contractors who bid and run their own jobs may need a state or local license. Some states, cities and employers require an OSHA 10 or 30 card, which shows you finished a safety training course. OSHA calls the course voluntary, and the card is a training card, not a license."
    ]
   ]
  },
@@ -5213,6 +5289,44 @@
    ]
   ]
  },
+ "dishwasher": {
+  "steps": [
+   [
+    "No diploma needed",
+    "No education, license or experience is required to start. The Bureau of Labor Statistics lists no formal educational credential and short-term on-the-job training for dishwashers, and it can be a first job or a way into kitchen work."
+   ],
+   [
+    "Minimum age",
+    "Federal law lets 14- and 15-year-olds wash dishes and run dish machines, with limits on hours and tasks. Until 18, federal rules still bar some kitchen machines, such as power meat slicers, and operating balers and compactors. State child labor laws may be stricter."
+   ],
+   [
+    "Food handler card",
+    "Some states and counties require a food handler card. In Washington, food service workers whose contact with food or equipment could spread disease must get a food worker card within fourteen days of starting. Check with your local health department."
+   ],
+   [
+    "Training on the job",
+    "Training happens on the job: loading racks, reading the machine’s gauges or testing sanitizer, setting up the three-compartment sink, safe lifting and floor safety. Employers must also train you on the hazardous chemicals you use and keep their safety data sheets where you can read them."
+   ],
+   [
+    "Moving up",
+    "Dishwashers who learn prep often move to prep cook and then line cook. In hotels and banquet kitchens the path runs to lead steward and steward supervisor, who manage dish rooms, equipment and the china and glass inventory."
+   ],
+   [
+    "Time it takes",
+    "Many dishwashers are hired within days and can run the station alone after a few shifts. Moving into prep or cooking usually takes months of learning on the job."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need experience to be a dishwasher?",
+    "No. The Bureau of Labor Statistics lists no work experience and no formal education for dishwashers, and training is short and on the job. Employers look for reliability, speed and safe habits. Some states and counties require a food handler card, and child labor rules limit the hours and tasks of younger workers."
+   ],
+   [
+    "How old do you have to be to work as a dishwasher?",
+    "Federal law lets 14- and 15-year-olds wash dishes and run dish machines, but only outside school hours, up to 3 hours on a school day and 18 hours in a school week, and between 7 a.m. and 7 p.m., or 9 p.m. from June 1 through Labor Day. State laws can be stricter."
+   ]
+  ]
+ },
  "distributed-systems-engineer": {
   "steps": [
    [
@@ -5798,6 +5912,44 @@
    [
     "How long does it take to become an employment lawyer?",
     "Usually about seven years after high school: a four-year bachelor’s degree, three years of law school, and then bar admission, which in most states means passing a bar exam. Handling employment matters on your own, or advising on staff in many countries, typically takes several more years of practice."
+   ]
+  ]
+ },
+ "emt-paramedic": {
+  "steps": [
+   [
+    "Before you apply",
+    "Most EMT courses ask for a high school diploma or equivalent and a CPR or BLS card, though entry rules vary by state. States may also set a minimum age and require a background check for the license. Texas, for example, requires EMT applicants to be at least 18 and to submit fingerprints."
+   ],
+   [
+    "EMT course",
+    "Take a state-approved EMT course that meets the National EMS Education Standards. Most EMT courses take less than a year and mix classroom work with hands-on skills practice, such as airway care, bleeding control, splinting and moving patients."
+   ],
+   [
+    "National exam and state license",
+    "Pass the NREMT computer adaptive exam within two years of finishing the course, along with the skills check your state approves. Then apply to your state EMS office, which issues the license or certification. Every state requires one, and some use their own exam instead of the NREMT."
+   ],
+   [
+    "Advanced EMT and paramedic",
+    "To move up, work as an EMT and then enter an advanced EMT or paramedic program. For the national paramedic exam, the NREMT requires a current NREMT certification or state license at the EMT level or higher and a program accredited by CAAHEP or holding a CoAEMSP Letter of Review."
+   ],
+   [
+    "Keeping it current",
+    "NREMT certification is renewed every two years. EMTs renew with 40 continuing education credits and paramedics with 60 under the current NCCP model, or by passing the exam in one allowed attempt. States set their own renewal rules, which can differ from the national ones."
+   ],
+   [
+    "Time it takes",
+    "An EMT can often be working in less than a year from the first day of class. Becoming a paramedic takes much longer, since most programs expect EMT experience first and many lead to a certificate or an associate degree."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become an EMT?",
+    "Usually less than a year. BLS says EMT programs typically take less than a year, and after the course you pass the NREMT exam or your state’s exam and apply for a state license. Paramedic training takes much longer and usually comes after time working as an EMT."
+   ],
+   [
+    "Do you need a license to work as an EMT?",
+    "Yes. Every state requires EMTs and paramedics to be licensed or certified by the state where they work, and the requirements vary by state. Most states use NREMT certification as part of the process, and states may also set a minimum age and require a background check."
    ]
   ]
  },
@@ -12387,6 +12539,44 @@
    ]
   ]
  },
+ "patient-access-representative": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED; most employers ask for nothing more. Keyboarding, basic math and a medical terminology course help, since the job is accurate data entry, insurance terms and handling payments."
+   ],
+   [
+    "Related experience",
+    "Many people come from customer service, retail, banking, call centers, front desk work or medical assistant jobs. Experience handling money, busy phone lines and upset customers carries over directly to a registration desk."
+   ],
+   [
+    "On-the-job training",
+    "Hospitals and clinics train new staff on the registration system, reading insurance cards, eligibility checks, required forms and Medicare notices, HIPAA privacy and the EMTALA rules for emergency patients. Training usually lasts from a few days to a few weeks."
+   ],
+   [
+    "CHAA certification",
+    "The Certified Healthcare Access Associate (CHAA) is NAHAM’s associate-level credential. You need one year of healthcare or finance experience or a finished accredited healthcare college program, plus a supervisor’s letter or 10 hours of professional development. Exams run in January, April, July and October, and renewal comes every two years."
+   ],
+   [
+    "Moving up",
+    "With experience, representatives move into lead, insurance verification, authorization, scheduling or financial counselor roles, then supervisor and patient access manager. NAHAM’s CHAM credential is for managers with two years of management experience in healthcare or finance."
+   ],
+   [
+    "Time it takes",
+    "With a diploma and customer service experience, many people are hired within weeks and trained on the job. Learning insurance rules well takes months, and the CHAA can follow after about a year of work."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a certification to be a patient access representative?",
+    "No. No state license is required, and most employers hire with a high school diploma and customer service experience, then train on the job. The optional CHAA from NAHAM asks for a year of healthcare or finance experience or a finished healthcare college program, plus a supervisor’s letter or 10 hours of professional development."
+   ],
+   [
+    "How long does it take to become a patient access representative?",
+    "Often only a few weeks. With a high school diploma and customer service experience, many people are hired directly and trained on the job in days to weeks. Becoming confident with insurance takes several months, and the CHAA can be earned after about a year in healthcare or finance work."
+   ]
+  ]
+ },
  "patient-care-technician": {
   "steps": [
    [
@@ -15315,6 +15505,44 @@
    ]
   ]
  },
+ "restaurant-host": {
+  "steps": [
+   [
+    "Education",
+    "BLS says there typically are no formal education requirements for food and beverage serving workers, and that this group employs more 16- to 19-year-olds than any other occupation. A clear voice, basic math and neat, quick note taking help with the wait list and the phone."
+   ],
+   [
+    "Age and hours rules",
+    "Under federal law, 14- and 15-year-olds may do restaurant jobs DOL lists, such as cashiering, table service and busing; hosting is not named, so ask the employer. They work only outside school hours, up to 3 hours on a school day, between 7 a.m. and 7 p.m., or 9 p.m. from June 1 through Labor Day. From 16 there are no federal hour limits. States may be stricter."
+   ],
+   [
+    "On-the-job training",
+    "Restaurants train new hosts on the job, often beside a lead host. BLS says this kind of training may last from a few days to several weeks and includes customer service, safe food handling and sanitation. You learn the floor plan, the server rotation, the reservation system and how to answer the phone."
+   ],
+   [
+    "Rules to learn",
+    "Learn the ADA service animal rules: if a dog’s job is not obvious, staff may ask only whether it is required because of a disability and what task it is trained to perform. Learn the house rules on allergies and late reservations, and how tips are reported if you share in them."
+   ],
+   [
+    "First job and moving up",
+    "Many hosts start at a busy casual restaurant, hotel restaurant or entertainment venue. Good hosts can move up to lead host, reservationist or maître d’, or cross-train as bussers, servers or bartenders, often in the same restaurant."
+   ],
+   [
+    "Time it takes",
+    "Some hosts are hired and working within days. Many new hosts run a normal shift on their own after a few days to a few weeks of training, while a packed Saturday and a full reservation book can take a few months of practice."
+   ]
+  ],
+  "qa": [
+   [
+    "How old do you have to be to work as a restaurant host?",
+    "Federal law lets 14- and 15-year-olds do restaurant jobs DOL lists, such as cashiering, table service and busing. Hosting is not named on that list, so ask the employer. They may work only outside school hours, up to 3 hours on a school day and not after 7 p.m., or 9 p.m. from June 1 through Labor Day. From 16 there are no federal hour limits. States can be stricter, and employers may set a higher minimum age."
+   ],
+   [
+    "Do you need experience to become a restaurant host?",
+    "No. Hosting is often a first job, and some postings say no experience is needed. Restaurants look for a friendly manner, reliability and availability on evenings and weekends, then train you on the floor plan, the wait list and the phone. Experience as a busser or cashier helps you get hired at busier places."
+   ]
+  ]
+ },
  "restaurant-server": {
   "steps": [
    [
@@ -17246,6 +17474,78 @@
    [
     "Is there a certification for statisticians?",
     "No license is required, but the American Statistical Association offers voluntary accreditation. GStat is for statisticians early in their careers with a graduate degree, and PStat is for experienced statisticians who show professional competence and ethics. Most employers do not require either, but they can strengthen a resume, especially for consulting or expert work."
+   ]
+  ]
+ },
+ "sterile-processing-technician": {
+  "steps": [
+   [
+    "Education",
+    "Most sterile processing jobs ask for a high school diploma or equivalent. Biology and health science classes help, since the work is built on how germs spread and how instruments are cleaned and sterilized."
+   ],
+   [
+    "Training course",
+    "Many people take a sterile processing course at a community college or career school, covering microbiology, decontamination, instruments, packaging and sterilization. HSPA does not require a course for its CRCST exam, but CBSPD accepts a passed training course as one way to qualify for its CSPDT exam."
+   ],
+   [
+    "Hands-on hours",
+    "The CRCST needs 400 hours of hands-on work in a sterile processing department, paid or volunteer, across decontamination, prep and packaging, sterilization, storage and quality. You can pass the exam first, hold provisional status, and finish the hours within six months."
+   ],
+   [
+    "Certification exams",
+    "HSPA’s CRCST exam is computer-based and multiple choice. CBSPD’s CSPDT exam is open to people with a year of department work, six months each of related health care and department work, a passed training course, or a year in related sales or service."
+   ],
+   [
+    "State rules",
+    "Some states require certification. New York, Pennsylvania and Delaware, for example, give new central service technicians at hospitals and outpatient surgery facilities eighteen months from hire to earn a credential such as the CRCST or CSPDT, then require ten hours of continuing education a year. Each law has exceptions, so check your own state’s rules."
+   ],
+   [
+    "Renewal and first job",
+    "The CRCST is renewed every year with 12 continuing education credits, and CBSPD certification is valid for five years before you recertify. Many people start as a tech I or trainee in a hospital department and move up to tech II or III, lead or supervisor."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need to be certified to be a sterile processing technician?",
+    "It depends on the state and the employer. Some states, including New York, Pennsylvania and Delaware, require technicians at hospitals and outpatient surgery facilities to earn a credential such as the CRCST or CSPDT within eighteen months of hire, with some exceptions. Where no state law applies, many hospitals still prefer or require certification."
+   ],
+   [
+    "How long does it take to become a sterile processing technician?",
+    "Often a few months to a year. BLS rates the usual on-the-job training as moderate-term, meaning one to twelve months. The CRCST also needs 400 hours of hands-on department work, done before the exam or within six months after it, and many people are hired as trainees and certify on the job."
+   ]
+  ]
+ },
+ "stocker": {
+  "steps": [
+   [
+    "Education",
+    "BLS says there are usually no formal education requirements for hand laborers and material movers, the group that includes stockers. Some start in high school or as a first job. Reading labels and dates, basic counting and the stamina for steady physical work matter most on day one."
+   ],
+   [
+    "Age rules",
+    "From 14, federal law allows price marking, packing and shelving in stores, but 14- and 15-year-olds may not use ladders, work in freezers, unload trucks or do warehousing and storage work, and only within set hours. Under 18, no one may drive a forklift or run a baler; 16- and 17-year-olds may only load certain balers under strict conditions."
+   ],
+   [
+    "On-the-job training",
+    "Stores train new stockers on the job, often beside an experienced crew member. BLS says this may take from a few days up to a month and includes safety rules, many based on OSHA standards, along with the store’s own freight and rotation routine."
+   ],
+   [
+    "Equipment training",
+    "Before you drive an electric pallet jack or forklift on your own, OSHA requires formal instruction, hands-on practice and an evaluation of your driving at the workplace, and your employer must certify it. You are evaluated again at least every three years, and no one under 18 may drive a forklift."
+   ],
+   [
+    "First job and moving up",
+    "Most people start as a part-time, seasonal or overnight stocker, or as a merchandise processor. With time they move to freight or receiving, inventory control, team lead or department manager, or into warehouse work such as order picking and forklift driving."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need experience to be a stocker?",
+    "No. Most stockers are trained on the job, and many openings are part-time, seasonal or entry-level. Employers look for reliability, a steady pace and the ability to lift and move cases all shift. Experience in a store or warehouse helps you get overnight, freight or full-time jobs sooner."
+   ],
+   [
+    "How old do you have to be to work as a stocker?",
+    "Federal law allows shelf stocking from age 14, with limits: 14- and 15-year-olds work only outside school hours and may not use ladders, work in freezers or unload trucks. Workers under 18 may not drive forklifts or run balers. States can be stricter, and employers may set a higher minimum age."
    ]
   ]
  },

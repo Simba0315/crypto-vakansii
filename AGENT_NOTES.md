@@ -837,3 +837,11 @@ Third eight of 2 Dec 2026 (same way): cashier, forklift-operator, caregiver (per
 together), surgical-technologist, sonographer, bus-driver (school and transit), special-education-teacher, lifeguard. Re-read in 2027:
 the Labor Department's 2025 proposal on home care overtime (not final on 30 Nov 2026) and its enforcement bulletin FAB 2025-4; NBSTSA
 continuing education moves into the NBSTSA account from 5 Jan 2027.
+
+Fourth eight of 2 Dec 2026 (same way): emt-paramedic (BLS ROLE is EMTs 29-2042, paramedics in NOTE), restaurant-host (the rule keeps
+out casino, party, podcast, event, home-provider, lab "host defense" and animal-shelter hosts; a new kind of "host" job needs adding
+there), patient-access-representative (no BLS category; 43-4111 interviewers with a NOTE), assembler, stocker (keeps out stock trading,
+stock plans, livestock and drywall stockers), dishwasher, carpenter, sterile-processing-technician (31-9093). Patient access and
+sterile processing skip the bedside "Healthcare and science questions" set. Also: a how-to-become page with no beginner jobs says "the
+Way In" instead of "0 Beginner Jobs" (live 2 Dec: only CISO). Re-read in 2027: the FDA Food Code 2026 adoption by states, NREMT's
+2025 NCCP renewal model, the sterile processing laws (more states may add one).

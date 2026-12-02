@@ -2185,6 +2185,22 @@ PLACE |= {
         "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years of in-home and assisted living care for older adults. Strongest in {three}."},
     "bus-driver": {"org": "Example County Schools", "org2": "Example Student Transportation", "edu": "Class B CDL Entry-Level Training, Passenger and School Bus Endorsements", "school": "Example Bus Driver Training Center",
         "entry_dates": "2026", "dates": "2019", "summary": "{title} with five years of school routes, field trips and athletic runs. Strongest in {three}."},
+    "restaurant-host": {"org": "Example Steakhouse", "org2": "Example Family Restaurant", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years at the front door of busy steakhouses and family restaurants. Strongest in {three}."},
+    "stocker": {"org": "Example Grocery", "org2": "Example Warehouse Club", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years on grocery and warehouse club stock crews. Strongest in {three}."},
+    "patient-access-representative": {"org": "Example Regional Medical Center", "org2": "Example Family Health Clinic", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in hospital emergency and outpatient registration. Strongest in {three}."},
+    "dishwasher": {"org": "Example Seafood House", "org2": "Example Hotel and Conference Center", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in busy restaurant and hotel dish rooms. Strongest in {three}."},
+    "emt-paramedic": {"org": "Example County EMS", "org2": "Example Ambulance Service", "edu": "Paramedic Program Certificate", "school": "Example Community College",
+        "entry_dates": "2026", "dates": "2019 – 2020", "summary": "{title} with five years on 911 ambulances and interfacility transports. Strongest in {three}."},
+    "sterile-processing-technician": {"org": "Example Regional Medical Center", "org2": "Example Surgery Center", "edu": "Sterile Processing Technician Certificate", "school": "Example Technical College",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years in hospital and surgery center sterile processing departments. Strongest in {three}."},
+    "assembler": {"org": "Example Industrial Products", "org2": "Example Electronics Manufacturing", "edu": "Manufacturing Technology Certificate", "school": "Example Technical College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years of mechanical, cable and circuit board assembly on factory lines. Strongest in {three}."},
+    "carpenter": {"org": "Example Builders", "org2": "Example Concrete Contractors", "edu": "Carpentry and Building Construction Certificate", "school": "Example Technical College",
+        "entry_dates": "2025 – 2026", "dates": "2018 – 2019", "summary": "{title} with five years of framing, concrete formwork and interior finish on commercial and residential jobs. Strongest in {three}."},
 }
 
 

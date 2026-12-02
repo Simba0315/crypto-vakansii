@@ -111,6 +111,16 @@ OCC = {
     "53-3051": ("Bus Drivers, School", 402930, 29240, 47920, 65730),
     "53-3052": ("Bus Drivers, Transit and Intercity", 159240, 40030, 59050, 84700),
     "53-7051": ("Industrial Truck and Tractor Operators", 774420, 36840, 46420, 62520),
+    # read 2 Dec 2026 for the fourth eight roles
+    "29-2042": ("Emergency Medical Technicians", 180510, 34130, 44470, 62500),
+    "29-2043": ("Paramedics", 100610, 44230, 60600, 84850),
+    "35-9031": ("Hosts and Hostesses, Restaurant, Lounge, and Coffee Shop", 432690, 22340, 31200, 43990),
+    "43-4111": ("Interviewers, Except Eligibility and Loan", 148060, 33900, 45920, 62810),
+    "51-2090": ("Miscellaneous Assemblers and Fabricators", 1405030, 33280, 44650, 64880),
+    "53-7065": ("Stockers and Order Fillers", 2833810, 30110, 37330, 49260),
+    "35-9021": ("Dishwashers", 477450, 26200, 34810, 42860),
+    "47-2031": ("Carpenters", 670090, 40410, 60580, 99910),
+    "31-9093": ("Medical Equipment Preparers", 77420, 36410, 47700, 69950),
     "43-3071": ("Tellers", 329480, 34360, 43030, 49680),
 }
 
@@ -212,6 +222,8 @@ ROLE = {
     "veterinary-technician": "29-2056", "dental-hygienist": "29-1292", "security-officer": "33-9032", "restaurant-server": "35-3031", "bartender": "35-3011",
     "cashier": "41-2011", "forklift-operator": "53-7051", "caregiver": "31-1120", "surgical-technologist": "29-2055", "sonographer": "29-2032",
     "bus-driver": "53-3051", "special-education-teacher": "25-2052", "lifeguard": "33-9092",
+    "emt-paramedic": "29-2042", "restaurant-host": "35-9031", "patient-access-representative": "43-4111", "assembler": "51-2090",
+    "stocker": "53-7065", "dishwasher": "35-9021", "carpenter": "47-2031", "sterile-processing-technician": "31-9093",
 }
 
 # what a reader must know about the match
@@ -235,6 +247,12 @@ NOTE = {
     "preschool-teacher": "Special education preschool teachers are counted apart.",
     "hair-stylist": "The survey counts employees only: stylists who rent a booth or own their salon are not in it.",
     "caregiver": "The government counts home health aides and personal care aides together.",
+    "emt-paramedic": f"These figures are for emergency medical technicians; paramedics are counted apart (median ${OCC['29-2043'][3]:,}).",
+    "patient-access-representative": "The government has no category for patient access representatives; this is the nearest one, interviewers (except eligibility and loan), whose largest employers are hospitals and doctors' offices.",
+    "assembler": "The category counts assemblers and fabricators not counted in a specific group; electrical and electronic assemblers, among others, are counted apart.",
+    "stocker": "The category counts store stockers and warehouse order fillers together.",
+    "restaurant-host": "The survey’s pay includes tips (Bureau of Labor Statistics, survey technical notes); overtime is not included.",
+    "sterile-processing-technician": "The government's name for this work is medical equipment preparers.",
     "sonographer": f"Cardiovascular technologists, who include many heart and vascular sonographers, are counted apart (median ${OCC['29-2031'][3]:,}).",
     "bus-driver": f"These figures are for school bus drivers; transit and intercity bus drivers are counted apart (median ${OCC['53-3052'][3]:,}). Many school bus drivers work only during the school year.",
     "special-education-teacher": "These figures are for special education teachers in kindergarten and elementary schools; middle and high school special education teachers are counted apart.",

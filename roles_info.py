@@ -1183,6 +1183,24 @@ MORE_ROLES = [
      "Filipino speakers", "works in Filipino, or serves customers in the Philippines; many such roles are support and back-office work"),
     ("Central and Eastern European languages", "cee-speaking", r"\bcee\b|czech|slovak|hungar|romania|bulgaria|croatia|serbia|sloven|baltic|estonia|latvia|lithuania|balkan|eastern europe",
      "speakers of Central and Eastern European languages", "works in a language of Central or Eastern Europe, such as Czech, Romanian or Hungarian, or serves those markets"),
+    # 2 Dec 2026, fourth part (live search that day: restaurant hosts 1,874, patient access 1,792, EMTs and paramedics 1,640, assemblers
+    # 1,601, dishwashers 1,468, stockers 889, carpenters 740, sterile processing technicians 502).
+    ("EMT and paramedic", "emt-paramedic", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:instructor|educator|faculty|professor|manager|director|coordinator|supervisor|recruit\w*|billing|coder|dispatcher|sales)\b).*(?:\bparamedics?\b|\bemts?\b|\bemt-?[bpi]\b|\baemts?\b|\badvanced emt\b|\bemergency medical technicians?\b|\bemergency medical services? (?:technicians?|providers?)\b)",
+     "EMTs and paramedics", "answers 911 and transfer calls, checks and treats sick or injured people on scene and on the way, and hands them over at the hospital", "nt"),
+    ("Restaurant host", "restaurant-host", r"^(?!.*\b(?:home provider|podcast|event host\w*|party host|birthday|radio|tv|television|show|talk|webinar|live ?stream\w*|server host|hosting|hosted|engineer|developer|sales|recruit\w*|manager|director|community|ambassador|games?|casino|cruise|tour|on[- ]?air|producer|postdoc\w*|fellow|scientist|research\w*|microbiom\w*|campus|welcome|vip|museum|escape room|spa|patient|valet|luggage|passenger|airport|information desk|hms ?host|on[- ]?camera|content creator|social media|video|tiktok|gallery|streaming|defense|pathogen|microbe|immun\w*|biolog\w*|animal|shelter|foster|homestay)\b).*(?:\bhost(?:ess|esses|s)?\b(?!-\w)(?!\s*(?:family|families|home|site|agency|organization|company|institution|country|city))|\bhost/ess\b|\bgreeters?\b(?=.*\b(?:restaurant|dining|grill|bar|cafe|kitchen|bistro|tavern|steakhouse)\b))",
+     "restaurant hosts", "greets guests, manages the wait list and reservations, seats parties and keeps the dining room flowing", "nt"),
+    ("Patient access representative", "patient-access-representative", r"^(?!.*\b(?:title|vehicle|motor|dmv|manager|director|supervisor|team lead|lead|educator|trainer|analyst|engineer|recruit\w*|nurse|rn|pharmacy|scheduler only)\b).*(?:\bpatient access (?:services? |acute |flex |ed )?(?:registrars?|representatives?|reps?|specialists?|coordinators?|navigators?|associates?|clerks?|agents?|intake)\b|\bpatient (?:registration|service|services) (?:representatives?|reps?|specialists?|specs?|clerks?|associates?|coordinators?)\b|\b(?:hospital |ed |emergency department )?registration (?:specialists?|representatives?|reps?|clerks?|associates?)\b|\badmitting (?:representatives?|clerks?|specialists?|registrars?)\b|\bpatient registrars?\b|\bpsrs?\b(?=.*\bpatient\b))",
+     "patient access representatives", "registers patients, checks insurance, collects copays and consent forms and schedules visits at hospitals and clinics", "nt"),
+    ("Assembler", "assembler", r"^(?!.*\b(?:engineer|engineering|supervisor|manager|director|inspector|planner|scheduler|recruit\w*|sales|software|data|code|line lead)\b).*(?:\bassemblers?\b|\bassembly (?:technicians?|techs?|operators?|workers?|associates?|team members?|line workers?|mechanics?)\b|\b(?:general|production|electrical|mechanical|electronics?|cable|final) assembly\b)",
+     "assemblers", "puts together parts, wiring and products on a production line or bench, following drawings and checking the work", "nt"),
+    ("Stocker", "stocker", r"^(?!.*\b(?:trading|trader|drywall|sheetrock|lumber yard|broker|equity|engineer|developer|manager|director|supervisor|analyst|investor|options|stock ?based|stock ?plan|stock ?admin\w*|stockholder|livestock|footage|photo|recruit\w*)\b).*(?:\bstockers?\b|\bstock (?:associates?|clerks?|crew|team members?|unloaders?|workers?)\b|\boverni(?:ght|te) stock\b|\bmerchandise processors?\b|\breplenishment associates?\b|\bshelf stockers?\b)",
+     "stockers", "unloads deliveries, fills shelves, rotates stock and keeps store aisles and backrooms in order", "nt"),
+    ("Dishwasher", "dishwasher", r"^(?!.*\b(?:engineer|technician|repair|service tech|sales|manager|appliance|installer)\b).*(?:\bdish ?washers?\b|\bdish(?:room| room) (?:clerks?|attendants?|workers?)\b|\bkitchen stewards?\b|\bstewards?\s*[/(]\s*dish\w*|\bdish\w*\s*[/&]\s*(?:kitchen )?stewards?\b|\bpot ?washers?\b|\blavaplatos\b)",
+     "dishwashers", "washes and sanitizes dishes, pots and utensils, keeps the dish area clean and helps the kitchen stay supplied", "nt"),
+    ("Carpenter", "carpenter", r"^(?!.*\b(?:website|designer|engineer|estimator|project manager|superintendent|instructor|recruit\w*|sales|internship)\b).*(?:\bcarpenters?\b|\bcarpentry (?:technicians?|workers?|helpers?|apprentices?|mechanics?)\b|\bframers?\b(?=.*\b(?:construction|carpent\w*|house|residential|wood|framing)\b)|\bfinish carpenters?\b|\bformwork\b)",
+     "carpenters", "builds, installs and repairs wood and metal frames, forms, floors, doors, cabinets and trim on construction sites and in buildings", "nt"),
+    ("Sterile processing technician", "sterile-processing-technician", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:account specialist|sales|educator|engineer|manager|director|supervisor|coordinator|pharmacy|compounding|cleanroom technician)\b).*(?:\bsterile processing (?:technicians?|techs?|technologists?|associates?|specialists?|aides?)\b|\bcentral (?:sterile|service|supply|processing) (?:technicians?|techs?)\b|\bspd (?:technicians?|techs?)\b|\b(?:certified )?sterile processing\b(?=.*\b(?:tech\w*)\b)|\bmedical supply technicians?\b(?=.*\bsterile\b)|\bcs/sterile\b|\bsterile process(?:ing|or)? (?:tech\w*|technologists?)\b|\bcentral sterile (?:processing |supply )?(?:technicians?|techs?|workers?)\b|\bsterilization techs?\b|\b(?:processing|instrument) tech\w*\b(?=.*\bsterile processing\b)|\btech\w*\b(?=.*\bcentral sterile processing\b))",
+     "sterile processing technicians", "cleans, inspects, packages and sterilizes surgical instruments and equipment so they are ready and safe for each case", "nt"),
 ]
 
 # Categories: (slug, name, what kind of work it is, role slugs in the order shown). The first 25 role slugs come from ROLES in build.py.
@@ -1270,7 +1288,7 @@ FAMILIES = [
     ("skilled-trades", "Skilled trades", "hands-on work with tools: wiring, pipes, welding, machining, repairs and building sites",
      ["electrician", "hvac-technician", "welder", "machinist", "mechanic", "maintenance-technician", "plumber-pipefitter", "construction-laborer", "superintendent",
       "fiber-technician", "janitor-cleaner", "technician", "construction", "electrical-technician", "production-supervisor", "production-worker", "fabrication-technician",
-      "construction-manager"]),
+      "construction-manager", "assembler", "carpenter"]),
     ("logistics-transport", "Logistics, warehouse and transport", "moving and storing goods and people: warehouses, freight, fleets and drivers",
      ["supply-chain", "warehouse-associate", "logistics-coordinator", "supply-chain-planner", "inventory-specialist", "freight-forwarding", "fleet-manager",
       "delivery-driver", "driver-chauffeur", "operators", "customs-trade", "aviation-operations", "production-planner", "av-operator",
@@ -1286,7 +1304,7 @@ FAMILIES = [
       "process-development", "phd", "research-program-manager", "medical-assistant", "patient-care-technician", "home-health-aide",
       "certified-nursing-assistant", "phlebotomist", "respiratory-therapist", "dental-assistant", "behavior-technician", "social-worker",
       "licensed-practical-nurse", "speech-language-pathologist", "radiologic-technologist", "veterinary-technician", "dental-hygienist",
-      "caregiver", "surgical-technologist", "sonographer"]),
+      "caregiver", "surgical-technologist", "sonographer", "emt-paramedic", "sterile-processing-technician", "patient-access-representative"]),
     ("education-training", "Education and training", "teaching people, in classrooms, online or at work",
      ["education", "training", "ai-trainer",
       "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher",
@@ -1295,7 +1313,7 @@ FAMILIES = [
      ["retail", "hospitality", "workplace", "physical-security", "technician",
       "brand-ambassador", "retail-sales-associate", "facilities-manager", "maintenance-technician", "janitor-cleaner", "property-manager", "pharmacy-technician", "barista",
       "chef-cook", "food-service-worker", "hotel-guest-services", "casino", "store-manager", "grocery-associate", "visual-merchandiser", "hair-stylist",
-      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard"]),
+      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher"]),
     ("languages", "Jobs by language", "work that needs a second language besides English",
      ["bilingual", "german-speaking", "french-speaking", "spanish-speaking", "japanese-speaking", "portuguese-speaking", "chinese-speaking", "italian-speaking", "dutch-speaking", "korean-speaking", "localization",
       "arabic-speaking", "polish-speaking", "turkish-speaking", "russian-speaking", "hebrew-speaking", "thai-speaking", "vietnamese-speaking", "indonesian-speaking",
@@ -1458,7 +1476,7 @@ PERSON_WORDS = ("accountant actuary adjuster administrator advocate agent ambass
                 "nurse officer operator owner paralegal partner pharmacist physician pipefitter planner practitioner producer professional "
                 "programmer receptionist recruiter representative researcher scientist secretary sourcer speaker specialist statistician "
                 "superintendent supervisor technician tester therapist trader trainee trainer underwriter vp welder worker writer "
-                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender cashier caregiver sonographer lifeguard").split()
+                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender cashier caregiver sonographer lifeguard paramedic host assembler stocker dishwasher carpenter").split()
 PERSON_NAME = re.compile(r"\b(?:" + "|".join(PERSON_WORDS) + r")$|^(?:Head|Chief|Director) |\bVP of\b|^speaker of ", re.I)
 
 

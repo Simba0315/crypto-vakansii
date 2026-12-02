@@ -8576,5 +8576,181 @@
   ],
   "entry_title": "Substitute Bus Driver",
   "tech": false
+ },
+ "restaurant-host": {
+  "title": "Restaurant Host",
+  "plain": "greeting and seating guests, wait list and reservations, server rotation, phone and to-go orders, calming upset guests",
+  "lines": [
+   "Seated up to 450 guests on Saturday nights in a 220-seat dining room, keeping actual waits within 5 minutes of the quote",
+   "Ran a reservation book of about 180 covers a night and cut no-shows from 12% to 6% with same-day confirmation texts",
+   "Took and checked about 40 phone and to-go orders a shift, with wrong or missing items on fewer than 1 in 100 orders",
+   "Balanced seating across 8 server sections with a rotation chart, ending server complaints about double seating within a month"
+  ],
+  "entry": [
+   "Finished 4 shadow shifts with a lead host and learned a 30-table floor plan before running the door alone",
+   "Greeted and seated about 150 guests a night as a weekend host at a family restaurant during senior year",
+   "Checked in about 200 ticket holders at each of 6 school fundraising dinners as a volunteer greeter"
+  ],
+  "senior": [
+   "Led a front door team of 6 hosts and 2 reservationists across lunch and dinner at a 300-seat restaurant",
+   "Rebuilt the reservation and wait-list setup for 3 dining rooms, adding about 60 Friday covers without longer waits",
+   "Hired and trained 14 new hosts in a year; 12 ran a Friday night door on their own within 3 weeks"
+  ],
+  "entry_title": "Host and Busser",
+  "tech": false
+ },
+ "stocker": {
+  "title": "Grocery Stocker",
+  "plain": "freight unloading and stocking, date rotation, shelf facing and pricing, back stock and inventory counts, safe lifting",
+  "lines": [
+   "Stocked 45 to 55 cases an hour on overnight grocery freight, above the store’s target of 40, for 3 years running",
+   "Cut out-of-date dairy and deli losses by about 30% in a year by checking dates on every shelf twice a week",
+   "Fixed about 300 wrong on-hand counts in 6 months by scanning empty shelf spots and checking back-room locations",
+   "Unloaded and broke down 2 trucks a week of 20 to 26 pallets each with no product damage claims for a full year"
+  ],
+  "entry": [
+   "Completed a 3-day new hire safety course covering box cutters, ladders, lifting and the cardboard baler rules",
+   "Stocked about 25 cases an hour and faced 4 aisles each evening in a first part-time job at a neighborhood grocery",
+   "Sorted and shelved about 600 donated items a month as a weekend volunteer at a community food pantry"
+  ],
+  "senior": [
+   "Led an overnight crew of 12 stockers across 18 grocery aisles, setting the freight plan and aisle assignments each night",
+   "Ran the date rotation and markdown program for about 2,400 dairy, deli and bakery items, cutting spoilage by 25%",
+   "Hired and trained 20 stockers in a year; 17 met the case-per-hour target within their first 4 weeks"
+  ],
+  "entry_title": "Part-Time Stocker",
+  "tech": false
+ },
+ "patient-access-representative": {
+  "title": "Patient Access Representative",
+  "plain": "patient registration, insurance eligibility checks, copay and deposit collection, consent and privacy forms, scheduling and authorizations",
+  "lines": [
+   "Registered about 60 emergency department patients a night shift, scoring 98% or better on monthly registration accuracy audits",
+   "Cut front-end insurance denials for outpatient imaging from 6% to 3% of claims by checking eligibility the day before each visit",
+   "Collected about $12,000 a month in copays and deposits at an outpatient registration desk, 20% above the desk goal",
+   "Prepared about 25 good faith estimates a week for self-pay imaging patients, each sent within the required time"
+  ],
+  "entry": [
+   "Completed a 12-week medical terminology and health insurance course at a community college with a final grade of 94",
+   "Checked in about 70 patients a day as a front desk receptionist at a busy pediatric clinic",
+   "Guided about 100 visitors a week as a hospital information desk volunteer for 8 months"
+  ],
+  "senior": [
+   "Led 14 registration staff across 3 shifts in a 60-bed emergency department as patient access supervisor",
+   "Ran pre-registration for about 1,500 scheduled visits a month, raising the share registered before arrival from 70% to 92%",
+   "Trained 18 new representatives on insurance and EMTALA rules; 16 passed their first registration accuracy audit"
+  ],
+  "entry_title": "Patient Registration Clerk",
+  "tech": false
+ },
+ "dishwasher": {
+  "title": "Dishwasher",
+  "plain": "dish machine and three-compartment sink operation, sanitizing and temperature checks, safe chemical handling, kitchen cleaning, keeping the line stocked",
+  "lines": [
+   "Washed and sanitized dishes for a 220-seat restaurant serving about 600 guests on weekend nights, with no plate shortages on the line",
+   "Logged final rinse temperatures every shift for 3 years with no warewashing violations on 6 health inspections",
+   "Cut glassware breakage by about 30% in a year by switching to compartment glass racks and sorting before loading",
+   "Kept a banquet dish room running for events of up to 400 guests, clearing all plates within 90 minutes of the last course"
+  ],
+  "entry": [
+   "Completed an online food handler course and passed the exam with a score of 92% before my first shift",
+   "Washed pots and pans for 3 evening shifts a week at a family diner while finishing high school",
+   "Washed dishes for about 300 guests at 5 church and community dinners as a volunteer"
+  ],
+  "senior": [
+   "Led a team of 6 dishwashers and porters across 3 meal periods as lead kitchen steward at a 300-room hotel",
+   "Ran the china, glass and silver inventory for a banquet kitchen, cutting replacement spending by $8,000 a year",
+   "Trained 15 new dishwashers on the machine, chemicals and floor safety; 13 ran the dish station alone within 1 week"
+  ],
+  "entry_title": "Part-Time Dishwasher",
+  "tech": false
+ },
+ "emt-paramedic": {
+  "title": "Paramedic",
+  "plain": "patient assessment, airway management, cardiac monitoring and 12-lead ECGs, emergency medications, safe ambulance operations",
+  "lines": [
+   "Answered about 1,500 emergency calls a year on a busy urban ALS unit, closing every patient care report before the end of shift",
+   "Managed 35 advanced airways over 3 years, confirming every tube with waveform capnography",
+   "Transmitted field 12-leads on about 120 STEMI patients, helping cut average door-to-balloon time by 15 minutes",
+   "Kept on-scene time for stroke and major trauma patients under 10 minutes on 9 of 10 calls over 2 years"
+  ],
+  "entry": [
+   "Completed a one-semester EMT course with 48 hours of ambulance and ER clinicals and passed the NREMT on the first try",
+   "Assessed about 60 patients under preceptors during 24 ambulance ride-along shifts as an EMT student",
+   "Volunteered 2 nights a week with a rural rescue squad, answering about 150 calls in a year"
+  ],
+  "senior": [
+   "Led 4 ambulance crews as shift field supervisor, covering staffing, unit checks and on-scene support at major calls",
+   "Ran the agency’s cardiac arrest quality program, reviewing about 250 arrests a year and cutting CPR pauses under 10 seconds",
+   "Precepted 20 paramedic students in the field; 18 passed the NREMT paramedic exam on the first attempt"
+  ],
+  "entry_title": "Emergency Medical Technician",
+  "tech": false
+ },
+ "sterile-processing-technician": {
+  "title": "Certified Sterile Processing Technician",
+  "plain": "decontamination, instrument inspection and assembly, packaging, steam and low-temperature sterilization, sterilizer monitoring",
+  "lines": [
+   "Assembled about 25 instrument sets a shift for a 12-room surgical department, with fewer than 1 in 500 sets returned for errors",
+   "Reprocessed about 30 flexible endoscopes a day, leak testing every scope and logging every high-level disinfection cycle",
+   "Cut set errors found in the operating room by 40% in a year by adding a second check on 50 high-volume sets",
+   "Ran daily air removal tests and biological indicators on 6 steam sterilizers with every result logged and reviewed"
+  ],
+  "entry": [
+   "Completed a 12-week sterile processing course and passed the CRCST exam on the first attempt",
+   "Logged 400 hands-on hours in a hospital sterile processing department within 5 months to finish CRCST certification",
+   "Restocked about 60 supply carts a week as a part-time hospital supply aide during school"
+  ],
+  "senior": [
+   "Led 15 technicians on the evening shift as lead tech for a 30-room surgical department, setting zone assignments",
+   "Ran the rollout of instrument tracking across about 1,200 sets, cutting missing-instrument calls by 35%",
+   "Trained 14 new technicians in decontamination and prep and pack; 12 earned the CRCST within their first year"
+  ],
+  "entry_title": "Sterile Processing Technician",
+  "tech": false
+ },
+ "assembler": {
+  "title": "Assembly Technician",
+  "plain": "mechanical and electronic assembly, reading drawings and work instructions, torque and fastening, soldering and crimping, quality checks",
+  "lines": [
+   "Built about 40 hydraulic valve subassemblies a shift to work instructions, keeping first-pass test yield above 98% for 2 years",
+   "Soldered and inspected about 150 through-hole boards a week to IPC J-STD-001, with fewer than 1 in 200 sent back for rework",
+   "Cut wire harness rework from 6% to 2% by adding a continuity check before taping, which the whole cell adopted",
+   "Caught 3 wrong-revision part lots at the bench in one year, keeping about 400 units from being built with the wrong part"
+  ],
+  "entry": [
+   "Completed a 2-semester manufacturing technology certificate with 120 hours of assembly, soldering and measuring labs",
+   "Assembled about 60 small motor units a shift as a temp assembler, with none returned by inspection in 4 months",
+   "Rebuilt 25 donated bicycles for resale at a community bike shop as a weekend volunteer"
+  ],
+  "senior": [
+   "Led a second-shift cell of 9 assemblers, meeting the daily build plan on 95% of days for a year",
+   "Owned the work instructions for 30 assemblies, rewriting each with photos and halving new-hire build errors",
+   "Trained 14 new assemblers on torque, crimping and static control; 12 built on their own within 3 weeks"
+  ],
+  "entry_title": "Assembler",
+  "tech": false
+ },
+ "carpenter": {
+  "title": "Journeyman Carpenter",
+  "plain": "wall and roof framing, concrete formwork, layout from plans, finish carpentry, jobsite safety",
+  "lines": [
+   "Framed about 60 multifamily units over 3 years, passing every framing inspection without a structural correction",
+   "Built and stripped wall and column forms for 4 parking structures, holding forms within 1/4 inch of plan dimensions",
+   "Laid out walls, openings and stairs from plans on 12 commercial interior jobs, with no layout rework called by the foreman",
+   "Cut crew framing waste by about 10% by planning cut lists for each wall before ordering lumber"
+  ],
+  "entry": [
+   "Finished a 2-semester carpentry certificate, framing a full-size practice shed with 4 walls, a gable roof and a door",
+   "Framed walls and set trusses on 8 single-family homes in a first season as a carpenter apprentice",
+   "Built ramps and steps at 6 homes as a weekend volunteer for a home repair charity"
+  ],
+  "senior": [
+   "Led a crew of 7 carpenters and 2 apprentices through framing and sheathing of a 4-story apartment building",
+   "Ran formwork for a 2-year bridge job, planning form reuse that cut form material cost by about 20%",
+   "Trained 10 apprentices on layout, forms and fall protection; 9 reached journey level on schedule"
+  ],
+  "entry_title": "Carpenter Apprentice",
+  "tech": false
  }
 }

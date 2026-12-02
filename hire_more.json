@@ -883,6 +883,40 @@
    }
   ]
  },
+ "assembler": {
+  "look": [
+   {
+    "label": "Skills to test",
+    "text": "Give a short build from a real drawing or work instruction: a subassembly with fasteners to torque, a few crimps or solder joints, or a harness to route. Time it, then inspect for missing parts, wrong torque, damaged insulation and how the candidate checked the work."
+   },
+   {
+    "label": "Credentials to verify",
+    "text": "Assembly jobs do not usually require a license. If the job requires soldering or harness work to IPC standards, ask for a J-STD-001 or IPC/WHMA-A-620 certificate and check the expiration date, since IPC certificates expire unless renewed."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates read a drawing and a bill of materials without help, follow each step in order, say what they check before passing a unit on, and stop to ask a lead when parts or instructions do not match."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for skipping steps to go faster, guessing at torque values, not knowing what lockout means, careless handling of static-sensitive parts, or blaming others for defects. A candidate who sees no reason to stop and ask may hide mistakes."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A part in your kit does not match the drawing revision. What do you do? How do you know a torque wrench is good to use? What makes you reject a solder joint? When may you reach into a machine? Strong answers name each check and who to tell."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an assembler?",
+    "a": "Look for steady hands, the habit of following written instructions exactly, and the ability to read drawings, measure with calipers and use hand and power tools safely. For electronics work, add soldering or harness skills and IPC certification. Ask past supervisors about attendance, quality and whether the person spoke up when something was wrong."
+   },
+   {
+    "q": "How do I test an assembler before hiring?",
+    "a": "Run a short hands-on build from a real work instruction: a small subassembly with torqued fasteners, a few crimps or solder joints, or a harness to route. Inspect the result against your own standard, and watch how the candidate reads the instruction, handles parts and checks the finished work."
+   }
+  ]
+ },
  "associate-product-manager": {
   "look": [
    {
@@ -2172,6 +2206,40 @@
    {
     "q": "Do I have to pay overtime to a caregiver I hire directly?",
     "a": "As of late 2026, a family may use the federal companionship exemption only if the caregiver mainly provides company and protection, with hands-on care at most 20 percent of weekly hours and no medical tasks. A live-in caregiver hired by a family is owed at least minimum wage for hours worked but not federal overtime. Sleep and meal time can be left out by agreement. A 2025 federal proposal would ease these limits, and state laws may require more."
+   }
+  ]
+ },
+ "carpenter": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Licensing rules for carpenters and contractors vary by state, so check what yours requires. Ask for an apprenticeship completion certificate or journey card if claimed, and an OSHA 10 or 30 card where your state, city, client or contract requires one."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Hand the candidate a plan and have them lay out and frame a short wall with a door opening, or set up and square a small form. Check measurements, plumb and square, fastening pattern, and how they handle the saw and nail gun."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong carpenters read plans and spot conflicts before cutting, keep an organized work area, tie off without being told, and can explain why a wall or form is built the way it is. They keep their own tools in good shape."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for skipping fall protection, standing on a stepladder’s top step, pinning back saw guards, holding a nail gun trigger while moving, or dry cutting concrete without dust control. Vague answers about layout or plans suggest less experience than the resume claims."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you check a wall or form for square? Which trigger do you use on a framing nailer, and why? When do you need fall protection? How do you lay out a stair stringer? Strong answers give a method, not just a yes."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a carpenter?",
+    "a": "Look for proven work in the kind of carpentry you need, such as framing, concrete forms or finish, the ability to read plans and lay out from them, and safe habits with fall protection and power tools. Verify apprenticeship or journey status if claimed, and an OSHA 10 or 30 card where your contract requires it."
+   },
+   {
+    "q": "How do I test a carpenter before hiring?",
+    "a": "Use a short paid working interview or skills test: have them read a simple plan, lay out and frame a small wall with an opening, or build and square a form. Check accuracy, speed, tool safety and cleanup, and ask them to explain each step and how they would fix a mistake."
    }
   ]
  },
@@ -4793,6 +4861,40 @@
    }
   ]
  },
+ "dishwasher": {
+  "look": [
+   {
+    "label": "What to check",
+    "text": "No license is needed. Check any food handler card your state or county requires and call references from past kitchen jobs. If you hire workers under 18, follow federal and state child labor rules: federal rules limit hours for those under 16 and bar tasks such as running power slicers and compactors."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate run a few racks: scrape, sort and load, read the machine’s gauges or test the sanitizer, and put clean items away. Watch speed, care with glassware, and whether they keep dirty and clean sides apart and wash hands between them."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates show up on time, keep pace in a rush without breaking glass, wipe up spills at once, ask before using an unfamiliar chemical and help cooks without being asked. Experience with a machine like yours is a plus."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for skipping temperature or sanitizer checks, towel-drying clean dishes, mixing cleaning products, leaving spills or broken glass, and a pattern of no-shows at past jobs. Careless lifting or ignoring hot water and steam are concerns too."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you know the dish machine is sanitizing? What goes in each sink of a three-compartment setup? A tray of glasses breaks by the machine. What do you do? Strong answers name temperatures or test strips and safe, ordered steps."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a dishwasher?",
+    "a": "Look for reliability, speed with care and safe habits: checking water temperatures or sanitizer, handling chemicals by the label, wiping up spills and lifting properly. Prior dish or kitchen work helps but is not required, since most training happens on the job. Check any food handler card your area requires."
+   },
+   {
+    "q": "How do I test a dishwasher before hiring?",
+    "a": "Run a short paid working interview during a moderate shift. Have the candidate set up the three-compartment sink, run racks through the machine, check the final rinse temperature or sanitizer strip and restock the line. Watch pace, breakage, teamwork with cooks and whether they keep the floor dry."
+   }
+  ]
+ },
  "distributed-systems-engineer": {
   "look": [
    {
@@ -5334,6 +5436,40 @@
    {
     "q": "How do I test an employment lawyer before hiring?",
     "a": "Give a short written scenario, such as a planned firing after an employee complaint, and ask for a brief memo on risks and next steps. You can also ask them to mark up a sample offer letter with planted errors. Use made-up facts, never real confidential data, and keep the task short or pay for it."
+   }
+  ]
+ },
+ "emt-paramedic": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the state EMS license or certification with the state EMS office, NREMT certification if your state or service requires it, and a current CPR or BLS card. For paramedics, add ACLS and PALS if your protocols call for them. Confirm a valid driver’s license and a driving record your insurer accepts."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Run two scenarios on a mannequin, one medical and one trauma, and judge scene safety, the primary assessment, treatment within scope and a clear radio report. Test stretcher and stair chair handling with a partner, and have paramedics read rhythm strips and a 12-lead."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates assess in a steady order, tell the patient what they are doing, know their protocols and say plainly when a call is outside their scope. Their patient care reports are complete and easy to follow, and they check the truck before they need it."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for an unsafe driving record, thin or copied documentation, skills done beyond what the state allows at their level, careless talk about patients, or blaming partners for problems. Vague answers about patient refusals or controlled substance counts are a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient refuses transport. What do you do? Walk me through your last cardiac arrest. A transfer patient has an IV drip you are not cleared to manage. What now? Strong answers follow protocol, bring in medical control when needed and are clear about scope."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an EMT or paramedic?",
+    "a": "Look for a current state license at the level of the job, a current CPR or BLS card, and ACLS and PALS where paramedic protocols call for them. Then test assessment skills in scenarios, check the driving record, and ask former supervisors about documentation, teamwork, reliability and how the person handles stress."
+   },
+   {
+    "q": "How do I verify an EMT’s certification?",
+    "a": "Check the license with the EMS office of the state where the person will work, since the state license is what allows them to practice. If you require national certification, confirm it with the NREMT as well. Record expiration dates for the license, NREMT certification and CPR, ACLS and PALS cards."
    }
   ]
  },
@@ -11423,6 +11559,40 @@
    }
   ]
  },
+ "patient-access-representative": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "No state license is required. Check a high school diploma or equivalent, any CHAA certification through NAHAM’s online verification, and references from past registration, front desk or call center supervisors. Ask how the candidate handled money and private information there."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate register a mock patient from a sample ID and insurance card: search for an existing record, enter the plan correctly, check eligibility and spot a missing referral. Time the task and count errors, since small slips lead to denied claims."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates read insurance cards with ease, explain costs in plain words, stay calm with sick or upset patients and protect privacy without reminders. They know that in the emergency department, insurance and payment questions must never delay screening or treatment."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for letting insurance or payment questions hold up an emergency patient’s care, careless talk about patients, guessing at benefits, or pressuring patients to pay. A record of duplicate charts or wrong insurance entries in past jobs is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: When may you ask an emergency patient about insurance? What do you ask a Medicare patient about other coverage? A caller asks whether her brother was admitted. What can you say? Strong answers follow the law and hospital policy step by step."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a patient access representative?",
+    "a": "Look for accurate data entry, a working knowledge of health insurance and medical terms, and calm customer service under pressure. Check that candidates know HIPAA privacy basics and the emergency rule that payment and insurance questions may never delay screening or treatment. Experience at a registration desk, front office or call center and the CHAA credential are pluses."
+   },
+   {
+    "q": "How do I test a patient access representative before hiring?",
+    "a": "Give a short registration test: enter a mock patient from sample cards, check eligibility, choose the right plan and flag a missing authorization. Add a role play with a patient upset about a copay and a phone call asking for patient information. Score accuracy, speed and privacy habits."
+   }
+  ]
+ },
  "patient-care-technician": {
   "look": [
    {
@@ -14143,6 +14313,40 @@
    }
   ]
  },
+ "restaurant-host": {
+  "look": [
+   {
+    "label": "Skills to test",
+    "text": "Hand the candidate a floor chart with six open tables, four server sections and a line at the door, and ask who sits where and why. Then role-play a phone call for a large party and a guest upset about a long wait."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong hosts give honest wait times, remember faces and names, rotate tables fairly, stay calm with a crowd at the door, and tell servers and managers about large parties or upset guests without being asked."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for quoting short waits just to keep guests from leaving, seating friends ahead of the list, asking a guest with a service dog for papers, or talking down to servers and bussers. Not knowing how a rotation works points to little real experience."
+   },
+   {
+    "label": "Rules for teen hires",
+    "text": "Federal law limits 14- and 15-year-olds to jobs DOL permits, such as cashiering, table service and busing, so check where host duties fit. They may work only outside school hours, up to 3 hours on a school day and 18 in a school week, between 7 a.m. and 7 p.m., or 9 p.m. from June 1 through Labor Day. States may be stricter."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A party of eight walks in at 7:30 with no reservation. What do you say? How do you quote a wait you are not sure of? A server says you double-sat her again. What do you do? Strong answers describe a system, not guesses."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a restaurant host?",
+    "a": "Look for a warm, steady person who keeps a clear head with a crowd at the door, quotes honest wait times and spreads tables fairly across servers. Experience with a reservation book and busy phones helps, but many good hosts are new to work and learn the floor plan and system in a few shifts."
+   },
+   {
+    "q": "How do I test a restaurant host before hiring?",
+    "a": "Run a short desk test: a floor chart, a list of reservations and walk-ins, and five minutes to seat them all, followed by a mock phone call. Or pay for a working shift beside your lead host on a busy night. Watch for fair rotation, honest quotes and a friendly tone under pressure."
+   }
+  ]
+ },
  "restaurant-server": {
   "look": [
    {
@@ -15942,6 +16146,74 @@
    {
     "q": "How do I test a statistician before hiring?",
     "a": "Give a short, paid task close to your work: share a sample dataset and a question, and ask for an analysis plan, the analysis with code and a one-page summary for a manager. Review whether they check assumptions and data quality, report uncertainty honestly and state what the data cannot prove."
+   }
+  ]
+ },
+ "sterile-processing-technician": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check CRCST certification with HSPA or CSPDT certification with CBSPD, including provisional status and renewal dates. If your state requires certification, track the deadline after hire and the yearly continuing education the law sets, and keep records that show each technician meets it."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give the candidate a mixed tray and its count sheet. Watch them inspect, test and assemble it, find a planted dirty or damaged instrument, and wrap the set or close a rigid container. Ask them to read a sterilizer printout and a biological indicator result."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates follow the instructions for use rather than habit, check hinges, box locks and lumens under magnification, and hold a set back when in doubt. They put on full protective equipment in decontamination without being told and keep accurate load records."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for shortcuts such as skipping lumen brushing, guessing at set contents, careless sharps handling, or treating a failed indicator as a paperwork problem. The operating room pushes for speed every day, so poor judgment under pressure is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A biological indicator comes back positive. What happens next? How do you clean an instrument with a lumen? What do you check before releasing an implant? The operating room wants a set that is still wet. What now? Strong answers follow the instructions for use and policy."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a sterile processing technician?",
+    "a": "Look for CRCST or CSPDT certification, or a clear plan to earn it within the time your state or policy sets. Test instrument knowledge with a real tray, check that the candidate follows manufacturers’ instructions and reads indicators correctly, and ask references about accuracy, safety habits and calm under operating room pressure."
+   },
+   {
+    "q": "Can I hire sterile processing technicians who are not certified yet?",
+    "a": "It depends on your state. New York, Pennsylvania and Delaware, for example, let hospitals and outpatient surgery facilities hire uncertified central service technicians, who must then earn a credential such as the CRCST or CSPDT within eighteen months of hire and complete ten hours of continuing education a year. Each law has exceptions. Where no state law applies, hospitals may hire trainees and set their own deadline."
+   }
+  ]
+ },
+ "stocker": {
+  "look": [
+   {
+    "label": "Skills to test",
+    "text": "Hand the candidate a safety cutter and a case of mixed products, and watch them open it without cutting the product, check the dates and face the items on a shelf. Then ask them to find three items by aisle and shelf tag."
+   },
+   {
+    "label": "Age and equipment rules",
+    "text": "Under 18, no one may drive a forklift or operate or unload balers or compactors; 16- and 17-year-olds may load only certain balers under strict conditions. Those aged 14 and 15 may not use ladders, work in freezers or meat coolers, or unload trucks. Before anyone drives a powered pallet jack or forklift alone, they must be trained and evaluated, and you certify it."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong stockers keep a steady pace without being pushed, rotate dates without reminders, keep aisles clear for shoppers, ask for help with heavy or high loads, and leave a section neater than they found it."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for cutting toward the body or slicing deep into cases, climbing shelves instead of fetching a ladder, parking freight in front of exits, or shrugging off date rotation. Anyone who says they would reach into a jammed baler is a serious risk."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you work a pallet that holds three aisles of product? What do you do with a bulging can or a leaking case? How do you rotate milk? Strong answers describe a method and a safe habit, not just speed."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a stocker?",
+    "a": "Look for a steady pace, care with products and dates, safe habits with box cutters, ladders and lifting, and reliability on early or overnight shifts. Experience with grocery or retail freight helps, but most stockers learn on the job; BLS says on-the-job training may take from a few days up to a month."
+   },
+   {
+    "q": "Do stockers need forklift certification?",
+    "a": "Only if they will drive one. OSHA requires the employer to train, evaluate and certify each operator of a powered industrial truck, including motorized pallet jacks, before they operate it on their own, and to evaluate them again at least every three years. Federal law bars anyone under 18 from driving a forklift."
    }
   ]
  },

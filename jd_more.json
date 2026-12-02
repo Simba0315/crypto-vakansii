@@ -519,6 +519,26 @@
    "Experience with AI accelerator, GPU, CPU or high-speed interface designs taken through tape-out"
   ]
  },
+ "assembler": {
+  "duties": [
+   "Assemble mechanical, electrical or electronic parts and subassemblies from drawings, work instructions and bills of materials",
+   "Fasten parts with hand and power tools and torque each fastener to the value on the instruction",
+   "Solder, crimp, route and tie wires and cables to the workmanship standard the drawing calls for",
+   "Inspect your own work, test units where required and tag and set aside any part that fails",
+   "Record serial numbers, lot numbers and torque values on the traveler or in the production system",
+   "Follow lockout, machine guarding, static control and chemical safety rules and keep the work area clean"
+  ],
+  "must": [
+   "High school diploma or GED, or equivalent work experience",
+   "Ability to read drawings and work instructions and use calipers and gauges",
+   "Steady hands and good hand-eye coordination with small parts; for wiring work, the ability to tell color-coded wires apart",
+   "Ability to stand, lift parts and repeat tasks safely for a full shift"
+  ],
+  "nice": [
+   "IPC J-STD-001 or IPC/WHMA-A-620 certification, or willingness to earn it",
+   "Experience building to aerospace, defense or medical device quality standards"
+  ]
+ },
  "associate-product-manager": {
   "duties": [
    "Own a small feature or area of the product under the guidance of a senior product manager",
@@ -1276,6 +1296,26 @@
   "nice": [
    "CNA, home health aide or state home care aide certification, plus CPR and first aid",
    "Experience with dementia care, hospice clients or mechanical lift transfers"
+  ]
+ },
+ "carpenter": {
+  "duties": [
+   "Read plans and specifications and lay out walls, openings, forms and elevations on site",
+   "Measure, cut and fasten lumber, sheathing, metal studs and other materials to the dimensions on the plans",
+   "Build, brace, set and strip concrete forms for footings, walls, slabs and other structures",
+   "Install doors, windows, trim, stairs, cabinets and hardware plumb, level and square",
+   "Set up and use ladders, scaffolds and fall protection as OSHA rules and the site safety plan require",
+   "Inspect and repair damaged framing and keep tools, materials and the work area safe and clean"
+  ],
+  "must": [
+   "High school diploma or GED, or equivalent construction experience",
+   "Carpentry apprenticeship, trade school training or equivalent work experience",
+   "Ability to read plans, use a tape, square and level, and do construction math",
+   "Ability to lift heavy materials, climb ladders and work outdoors and at heights"
+  ],
+  "nice": [
+   "OSHA 10-Hour or 30-Hour Construction course completion card",
+   "Experience with concrete formwork, metal stud framing or finish carpentry"
   ]
  },
  "cashier": {
@@ -2818,6 +2858,26 @@
    "Basic knowledge of HTML, graphic design or short-form video editing"
   ]
  },
+ "dishwasher": {
+  "duties": [
+   "Scrape, sort and rack dishes, glassware, silverware, pots and pans and run them through the dish machine",
+   "Wash, rinse and sanitize large items in the three-compartment sink and let everything air-dry",
+   "Check wash and final rinse temperatures or sanitizer strength each shift and log the readings",
+   "Return clean items to their stations and keep cooks supplied with pans, plates and utensils during service",
+   "Sweep and mop floors, take out trash and recycling, and break down boxes",
+   "Store and use cleaning chemicals safely, following labels, safety data sheets and the employer’s training"
+  ],
+  "must": [
+   "No formal education required; dish room or kitchen experience is a plus",
+   "Ability to stand for a full shift, lift full racks and bus tubs, and work near hot water",
+   "Willingness to follow food safety, chemical safety and slip prevention rules",
+   "Food handler card where the state or county requires one"
+  ],
+  "nice": [
+   "Experience with door-type or conveyor dish machines",
+   "Basic prep skills or interest in learning to cook"
+  ]
+ },
  "distributed-systems-engineer": {
   "duties": [
    "Design services that partition data and work across many machines while staying correct under failure",
@@ -3136,6 +3196,26 @@
   "nice": [
    "Working knowledge of employment law outside the US, such as EU dismissal and data privacy rules",
    "Fluency in a second language used in the company’s international offices"
+  ]
+ },
+ "emt-paramedic": {
+  "duties": [
+   "Respond to 911 calls and scheduled transports and assess each patient’s condition on scene",
+   "Give care within the state scope of practice and local protocols, from CPR and bleeding control to medicines",
+   "Move patients safely with stretchers and stair chairs and drive the ambulance with due regard for others",
+   "Give clear radio and bedside reports to hospital staff and hand over care without gaps",
+   "Complete an accurate patient care report for every patient contact before the end of the shift",
+   "Check, clean and restock the ambulance and equipment, and decontaminate after exposure to infectious disease"
+  ],
+  "must": [
+   "High school diploma or equivalent and completion of a state-approved EMT or paramedic program",
+   "Current state EMS license or certification at the level of the job and a CPR or BLS card",
+   "Valid driver’s license and a driving record that meets the employer’s insurance rules",
+   "Ability to lift and carry patients with a partner and work long shifts in all weather"
+  ],
+  "nice": [
+   "ACLS, PALS and a prehospital trauma course such as PHTLS",
+   "Emergency vehicle operator course and experience with critical care or interfacility transport"
   ]
  },
  "endpoint-engineer": {
@@ -6718,6 +6798,26 @@
    "Background in B2B software, technology or other partner-led industries"
   ]
  },
+ "patient-access-representative": {
+  "duties": [
+   "Register patients in person and by phone, confirming identity and searching for existing records to prevent duplicates",
+   "Verify insurance eligibility and benefits, enter the correct plan and ask Medicare patients about other coverage",
+   "Collect copays, deductibles and deposits, explain estimates and refer uninsured patients to financial counseling",
+   "Obtain signatures on consent forms, privacy notice acknowledgments and required Medicare notices",
+   "Register emergency department patients in a way that never delays their medical screening exam or treatment",
+   "Schedule tests and visits, check referrals and authorizations, and protect patient information under HIPAA"
+  ],
+  "must": [
+   "High school diploma or equivalent",
+   "Customer service, front desk or registration experience, or equivalent training",
+   "Accurate data entry and working knowledge of health insurance and medical terms",
+   "Ability to follow HIPAA, EMTALA and hospital policies on privacy and emergency care"
+  ],
+  "nice": [
+   "Certified Healthcare Access Associate (CHAA) credential or willingness to earn it",
+   "Fluency in Spanish or another language spoken by the patients served"
+  ]
+ },
  "patient-care-technician": {
   "duties": [
    "Take and record vital signs, weights, blood sugar checks and intake and output",
@@ -8318,6 +8418,26 @@
    "Experience with adult, pediatric or newborn intensive care patients"
   ]
  },
+ "restaurant-host": {
+  "duties": [
+   "Greet guests at the door and seat parties by the floor plan and server rotation",
+   "Manage reservations, the wait list and incoming calls, and give guests accurate wait times",
+   "Take to-go orders by phone, check them against the ticket and hand them out with payment",
+   "Pass key details to servers and managers, such as large parties, allergies and special occasions",
+   "Welcome guests with disabilities and service animals as the ADA requires and house policy describes",
+   "Keep the host stand, entrance and menus clean, and help bus and reset tables when busy"
+  ],
+  "must": [
+   "Friendly, clear speaking manner with guests in person and on the phone",
+   "Ability to stand for a full shift and move quickly through a crowded dining room",
+   "Availability for evenings, weekends and holidays, when restaurants are busiest",
+   "Basic reading, writing and math for the wait list, reservations and to-go orders"
+  ],
+  "nice": [
+   "Experience as a host, server or busser in a full-service restaurant",
+   "Fluency in a second language that many of the restaurant’s guests speak"
+  ]
+ },
  "restaurant-server": {
   "duties": [
    "Greet guests, explain the menu and specials and answer questions about ingredients and allergens",
@@ -9376,6 +9496,46 @@
   "nice": [
    "Doctorate in statistics or biostatistics for research or methods roles",
    "Experience with clinical trials, official surveys or regulatory submissions"
+  ]
+ },
+ "sterile-processing-technician": {
+  "duties": [
+   "Clean and decontaminate used surgical instruments by hand and with ultrasonic cleaners and washer-disinfectors",
+   "Inspect instruments under magnification for soil, damage and function, and remove defective items from service",
+   "Assemble instrument sets from count sheets and package them in wraps, pouches or rigid containers",
+   "Run steam and low-temperature sterilizers and record each load’s physical and chemical indicator results and any biological test",
+   "Follow each device manufacturer’s instructions for use and the department’s written procedures at every step",
+   "Deliver sterile sets and case carts to the operating room and keep sterile storage clean and orderly"
+  ],
+  "must": [
+   "High school diploma or equivalent",
+   "CRCST or CSPDT certification, or the ability to earn it within the time state law or policy sets",
+   "Knowledge of infection control and OSHA bloodborne pathogens rules",
+   "Ability to stand for a full shift, lift instrument sets and work in full protective equipment"
+  ],
+  "nice": [
+   "Completion of a sterile processing training course",
+   "Certified Instrument Specialist (CIS) or Certified Endoscope Reprocessor (CER) credential"
+  ]
+ },
+ "stocker": {
+  "duties": [
+   "Unload, sort and break down freight by aisle and department as deliveries arrive",
+   "Stock shelves, racks, coolers and freezers, rotating products so older dates sell first",
+   "Face and organize shelves, set price tags and signs, and fill empty spots from back stock",
+   "Check products for damage and expired dates and pull them as store policy requires",
+   "Pick and stage online orders for store pickup or delivery when assigned",
+   "Use box cutters, ladders and pallet jacks safely, keep aisles and exits clear, and report hazards"
+  ],
+  "must": [
+   "Ability to lift and carry cases often and to bend, kneel and reach for a full shift",
+   "Availability for early morning, overnight or weekend shifts as scheduled",
+   "Basic reading and math for labels, dates, counts and shelf tags",
+   "Age 18 or older if the role includes running the baler or driving a forklift"
+  ],
+  "nice": [
+   "Experience stocking or unloading freight in a grocery, retail or warehouse club store",
+   "Employer certification on an electric pallet jack or forklift"
   ]
  },
  "storage-engineer": {

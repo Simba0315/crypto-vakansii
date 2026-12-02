@@ -513,6 +513,24 @@ for _t, _on, _off in (
         ("Teacher: Exceptional Children (EC)", ("special-education-teacher",), ()), ("Special Education Paraprofessional", (), ("special-education-teacher",)),
         ("Special Education Coordinator", (), ("special-education-teacher",)), ("Head Lifeguard", ("lifeguard",), ()), ("Recreation Aid (lifeguard)", ("lifeguard",), ()),
         ("Aquatics Director", (), ("lifeguard",)),
+        # the fourth eight of 2 Dec 2026
+        ("Paramedic - 911", ("emt-paramedic",), ()), ("EMT-Basic (EMT-B) – Plasma Center", ("emt-paramedic",), ()), ("Flight Paramedic", ("emt-paramedic",), ()),
+        ("Paramedic Instructor", (), ("emt-paramedic",)), ("EMS Dispatcher/EMT", (), ("emt-paramedic",)), ("Clinic Director RN/EMT/Paramedic", (), ("emt-paramedic",)),
+        ("Host/Hostess", ("restaurant-host",), ()), ("North Miami #20 Host", ("restaurant-host",), ()), ("Front Desk / Host", ("restaurant-host",), ()),
+        ("Casino Host", (), ("restaurant-host",)), ("Host Home Provider", (), ("restaurant-host",)), ("Postdoctoral Fellow, Host-Microbiome Biology", (), ("restaurant-host",)),
+        ("Senior Software Engineer - Control Plane (Hosted Foundations)", (), ("restaurant-host",)), ("TikTok Content Creator & On-Camera Host", (), ("restaurant-host",)),
+        ("Patient Access Representative", ("patient-access-representative",), ()), ("Registration Specialist - Emergency Department", ("patient-access-representative",), ()),
+        ("Patient Service Representative II", ("patient-access-representative",), ()), ("Patient Access Manager", (), ("patient-access-representative",)),
+        ("Title and Registration Specialist", (), ("patient-access-representative",)), ("Assembler - 1st Shift", ("assembler",), ()), ("Assembly Technician", ("assembler",), ()),
+        ("Electro-Mechanical Assembler", ("assembler",), ()), ("Assembly Engineer", (), ("assembler",)), ("Assembly Supervisor", (), ("assembler",)),
+        ("Overnight Stocker", ("stocker",), ()), ("Retail Merchandise Processor Full Time", ("stocker",), ()), ("Stock Associate (Seasonal)", ("stocker",), ()),
+        ("Engineering Manager - Stock Trading App", (), ("stocker",)), ("Stock Plan Administrator", (), ("stocker",)), ("Dishwasher", ("dishwasher",), ()),
+        ("Steward (Dishwasher)", ("dishwasher",), ()), ("Kitchen Steward", ("dishwasher",), ()), ("Technical Product Manager - Dishwasher", (), ("dishwasher",)),
+        ("Carpenter Helper", ("carpenter",), ()), ("Formwork Carpenter", ("carpenter",), ()), ("Framer Website Designer", (), ("carpenter",)),
+        ("Carpentry Estimator", (), ("carpenter",)), ("Sterile Processing Technician II", ("sterile-processing-technician",), ()),
+        ("Central Sterile Tech - Main OR, PRN", ("sterile-processing-technician",), ()), ("Sterile Processing Supervisor", (), ("sterile-processing-technician",)),
+        ("Sterile Processing Account Specialist (Traveling)", (), ("sterile-processing-technician",)),
+        ("Computational Biologist, Host Defense", (), ("restaurant-host",)), ("Animal Welfare Host", (), ("restaurant-host",)), ("Drywall Laborer / Stocker", (), ("stocker",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)
@@ -11448,9 +11466,13 @@ def main():
                             + f'<p class="note">Write the headline with the <a href="{P}/tools/linkedin-headline/">LinkedIn headline generator</a>.</p>')
         hb_dir[fs].append((slug_r, rname, len(begin)))
         hb_begin.update(j["id"] for j in begin)
-        page(f"how-to-become/{slug_r}/", f"How to Become {art(psn)} {tcase(psn)}: Skills, Pay and {len(begin):,} Beginner Jobs | {SITE}",
-             f"How to become {art(psn)} {psn}, from today’s {n_:,} open postings: {len(begin):,} are open to beginners. The skills employers name first, the experience they ask for and what juniors earn.",
-             crumbs(("How to become…", "how-to-become/"), (rname, "")) + f'<h1>How to become {art(psn)} {e(psn)}: <span class="hl">{len(begin):,} beginner jobs open today</span></h1>'
+        # no "0 Beginner Jobs" in a title or heading: a role with none open to beginners says what the way in is instead (2 Dec 2026: CISO)
+        hb_t_ = f"{len(begin):,} Beginner Jobs" if begin else "the Way In"
+        hb_h_ = f"{len(begin):,} beginner jobs open today" if begin else "the way in, step by step"
+        hb_d_ = f"{len(begin):,} are open to beginners" if begin else "none is open to beginners today, so the steps matter more"
+        page(f"how-to-become/{slug_r}/", f"How to Become {art(psn)} {tcase(psn)}: Skills, Pay and {hb_t_} | {SITE}",
+             f"How to become {art(psn)} {psn}, from today’s {n_:,} open postings: {hb_d_}. The skills employers name first, the experience they ask for and what juniors earn.",
+             crumbs(("How to become…", "how-to-become/"), (rname, "")) + f'<h1>How to become {art(psn)} {e(psn)}: <span class="hl">{hb_h_}</span></h1>'
              f'<p class="lead">Five steps for people changing careers, with the figures from today’s {n_:,} open {e(low)} postings: what employers ask for first, how much experience, and what beginners are paid.</p>'
              + facts_ + act_row(f"roles/{slug_r}/", f"See the {n_:,} open {low} jobs", [(f"resume/examples/{slug_r}/", "Resume example")])
              + section(f"Five steps to your first {low} job", steps, label="The way in")
