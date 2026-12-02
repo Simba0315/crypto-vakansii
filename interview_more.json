@@ -62293,5 +62293,621 @@
     "First I fly the aircraft and return to the assigned altitude. Then I tell ATC what happened and follow their instructions. Once we’re stable, my crew and I talk through why it happened, like a missed readback or a wrong setting. After the flight I file a report through our company safety program or NASA’s Aviation Safety Reporting System."
    ]
   ]
+ },
+ "registered-nurse": {
+  "heading": "Registered nurse questions",
+  "qs": [
+   [
+    "How do you give a bedside handoff report at shift change?",
+    "Whether you hand off patients in a clear, complete and safe way.",
+    "A set structure such as SBAR, done at the bedside with the patient, covering lines, drips, pending results, safety risks and what to watch next.",
+    "I use SBAR at the bedside so the patient can join in. I give the situation and background, then my assessment: vital sign trends, lines and drips with their rates, pain, skin, fall risk and pending labs. I end with what to watch for and what is due next, and we check the pumps, IV sites and ID band together."
+   ],
+   [
+    "You get report on five patients at 7 p.m. How do you decide whom to see first?",
+    "How you set priorities when several patients need you at once.",
+    "Unstable or changing patients first, using airway, breathing and circulation, then time-critical medicines, with a quick safety look in every room.",
+    "I see anyone unstable or changing first: a new oxygen need, a low blood pressure, a fresh post-op patient or pain that can’t wait. Airway, breathing and circulation come first. Next come time-critical medicines such as antibiotics, insulin and anticoagulants. I do a quick safety check of every room early, then plan the night around due times."
+   ],
+   [
+    "What do you check before you give a scheduled dose of metoprolol?",
+    "Your medication safety habits and the assessment a heart medicine needs.",
+    "The order, two identifiers and allergies, then heart rate and blood pressure against the hold limits, holding the dose and calling the provider when they are out of range.",
+    "I check the order and its hold parameters, confirm two identifiers and allergies, and scan the patient and the medicine. Metoprolol slows the heart and lowers blood pressure, so I take an apical pulse and a blood pressure first. If either is below the hold limits or the patient is dizzy, I hold the dose, tell the provider and chart why."
+   ],
+   [
+    "Your patient’s morning potassium comes back at 6.2. What do you do?",
+    "How you act on a dangerous lab result.",
+    "Seeing the patient, calling the provider at once, getting cardiac monitoring or an ECG per orders, holding potassium sources and checking whether the sample was hemolyzed.",
+    "I go see the patient and check vital signs and symptoms such as weakness or palpitations. I call the provider right away with the value, the kidney function and any medicines that raise potassium, and ask for a monitor or an ECG. I hold potassium supplements until we talk and check whether the lab flagged the sample as hemolyzed, which can raise the result falsely."
+   ],
+   [
+    "At 3 a.m. a post-op patient is suddenly confused and pulling at lines. Walk me through what you do.",
+    "Whether you look for a medical cause before treating the behavior.",
+    "Keeping the patient safe, checking vital signs, oxygen, blood sugar and stroke signs, reviewing new medicines, and calling the provider or rapid response.",
+    "I stay with the patient, protect the lines and call for help. I check vital signs, oxygen saturation and a fingerstick glucose, and look for stroke signs such as facial droop or one-sided weakness. I review recent opioids and sedatives. Then I call the provider, or rapid response if anything is abnormal. Sedation or restraints come last, and only with an order."
+   ],
+   [
+    "Which signs make you think a patient may be developing sepsis, and what happens next?",
+    "Whether you recognize sepsis early and act fast.",
+    "Fever or a low temperature, fast heart rate, fast breathing, low blood pressure, new confusion or clammy skin with a likely infection, then fast escalation and the sepsis protocol.",
+    "I watch for fever or a low temperature, chills, a fast heart rate or weak pulse, fast breathing, low blood pressure, new confusion, clammy skin and less urine. With a likely infection, I call the provider or rapid response at once and start our sepsis protocol: lactate and blood cultures as ordered, then antibiotics and fluids without delay."
+   ],
+   [
+    "Fifteen minutes into a blood transfusion, your patient has chills and a fever. What do you do?",
+    "Whether you know the steps for a possible transfusion reaction.",
+    "Stopping the transfusion at once, keeping the IV open with saline through new tubing, checking vital signs, calling the provider and blood bank, and returning the bag.",
+    "I stop the transfusion right away and keep the IV open with normal saline through new tubing. I check vital signs and look for hives, wheezing, back pain or low blood pressure. I call the provider and the blood bank, recheck the patient’s ID against the bag, and send the bag and tubing back with any samples they ask for. Then I document and report it."
+   ],
+   [
+    "What will you delegate to a nursing assistant, and what will you keep?",
+    "Your grasp of delegation and your accountability as the RN.",
+    "Routine tasks for stable patients that fit the assistant’s skills and job description, while keeping assessment and judgment, with clear directions and follow-up.",
+    "I delegate tasks like vital signs on stable patients, bathing, feeding, walking and intake and output, when they are in the assistant’s job description and skills. I keep anything that needs assessment, clinical judgment or decisions, such as a new symptom or a patient getting worse. I say what to report and when, and I follow up, because I stay accountable."
+   ],
+   [
+    "A post-op patient using a PCA pump is very hard to wake. What do you do?",
+    "Whether you spot opioid oversedation and act fast.",
+    "Stopping the PCA, rousing the patient, checking breathing and oxygen, calling rapid response, and giving oxygen and naloxone per order or protocol.",
+    "I try to wake the patient by voice and touch, stop the PCA and check breathing rate, depth and oxygen saturation. I call rapid response and the provider, raise the head of the bed, give oxygen and have naloxone ready per our protocol or order. I stay at the bedside, keep checking, and look for the cause, such as a new sedative or a family member pressing the button."
+   ],
+   [
+    "A provider orders a dose that looks ten times higher than usual. How do you handle it?",
+    "Whether you question an unsafe order instead of just carrying it out.",
+    "Not giving the dose, checking a drug reference and the pharmacist, calling the prescriber to clarify, and using the chain of command if it is not resolved.",
+    "I don’t give it. I check the order against our drug reference and call the pharmacist, then call the prescriber, read the order back and say what worries me. If they confirm a dose I still believe is unsafe, I hold it and go up the chain of command through my charge nurse and supervisor. I document the calls and file a safety report if our policy calls for one."
+   ],
+   [
+    "You realize you just gave a medicine to the wrong patient. What do you do?",
+    "How you respond to your own error and protect the patient.",
+    "Assessing the patient first, telling the provider and charge nurse at once, following orders for monitoring, filing a safety report and taking part in honest disclosure.",
+    "I check the patient right away: vital signs, alertness and any reaction to the drug. I tell the provider and my charge nurse at once and follow any orders for monitoring or treatment. I make sure the right patient still gets their dose. I chart the facts, file a safety report and take part in telling the patient, as our policy says. Then we look at how it happened."
+   ],
+   [
+    "A patient tells you they are leaving against medical advice right now. What do you do?",
+    "How you balance patient rights, safety and documentation.",
+    "Staying calm, asking why, getting the provider to explain the risks, raising any concern about confusion, and documenting, without holding a capable adult.",
+    "I stay calm and ask what is going on, since pain, a family problem or a cost worry can sometimes be fixed. I call the provider to explain the risks. A capable adult has the right to leave, so I don’t block the door, but if they seem confused I tell the provider at once. I remove the IV, offer the AMA form, give discharge instructions and chart everything."
+   ]
+  ]
+ },
+ "physical-therapist": {
+  "heading": "Physical therapist questions",
+  "qs": [
+   [
+    "What do you ask in the history of a patient referred for low back pain?",
+    "Whether you screen for serious causes before you treat back pain.",
+    "Red flags such as bladder or bowel changes, saddle numbness, worsening weakness, fever, cancer history or weight loss, plus a functional baseline.",
+    "I ask how it started, what makes it better or worse and how it limits work, sleep and daily tasks. I screen for red flags: new bladder or bowel problems, saddle numbness, worsening leg weakness, fever, a cancer history, unexplained weight loss or night pain nothing eases. Bladder changes or saddle numbness mean emergency care that day. I also record an outcome score."
+   ],
+   [
+    "How do you run your first session with a patient one day after a total knee replacement?",
+    "Your acute care routine after joint surgery.",
+    "Reading orders and weight-bearing status, checking vital signs, labs and pain timing, then bed mobility, transfers and gait with a walker, and early discharge planning.",
+    "I read the surgeon’s orders for weight-bearing and precautions, check vital signs, hemoglobin and when pain medicine was last given, and look at the dressing and calf. I start with bed mobility and sit-to-stand with a gait belt, then walking with a walker as tolerated. I teach ankle pumps and quad sets and start planning discharge: stairs, equipment and who will help."
+   ],
+   [
+    "During gait training your patient’s calf is swollen, warm and tender. What do you do?",
+    "Whether you recognize a possible deep vein thrombosis.",
+    "Stopping the session, no massage or exercise of that leg, asking about chest symptoms and telling the nurse and provider right away.",
+    "I stop the session and have the patient sit or lie down. Those signs can mean a deep vein thrombosis, so I don’t massage or exercise that leg. I check vital signs and ask about chest pain or shortness of breath, which could mean a clot in the lung and needs emergency help. I tell the nurse and provider right away and document what I saw."
+   ],
+   [
+    "Your patient turns pale and dizzy when standing up from bed. What do you do?",
+    "How you handle a drop in blood pressure on standing safely.",
+    "Getting the patient safely down, checking blood pressure lying, sitting and standing, slowing the progression and reporting the readings.",
+    "I guide them back to sitting or lying with the gait belt and raise their legs if needed. Once they are safe, I check blood pressure and heart rate lying, sitting and standing to look for orthostatic hypotension. I review fluids and medicines with the nurse, add ankle pumps and slower position changes, try again in stages and report the readings."
+   ],
+   [
+    "How do you test for and treat benign paroxysmal positional vertigo?",
+    "Your vestibular knowledge and how you match the test to the treatment.",
+    "Dix-Hallpike for the posterior canal, a supine roll test for the horizontal canal, then the matching repositioning maneuver, such as the Epley.",
+    "I ask what brings the spinning on and screen for stroke signs first. For the posterior canal I use the Dix-Hallpike test and watch for brief upbeating, torsional nystagmus. A supine roll test checks the horizontal canal. Posterior canal BPPV is treated with a canalith repositioning maneuver such as the Epley, then I retest and tell the patient what to expect."
+   ],
+   [
+    "Which tests do you use to judge fall risk in an older adult?",
+    "Whether you use standard, timed measures instead of guessing.",
+    "Named tests such as the Timed Up and Go, 30-Second Chair Stand, 4-Stage Balance Test and Berg Balance Scale, plus orthostatic blood pressure and fall history.",
+    "I start with fall history and fear of falling, then the Timed Up and Go, the 30-Second Chair Stand and the 4-Stage Balance Test, the tests in the CDC STEADI toolkit. For a fuller picture I add the Berg Balance Scale and check orthostatic blood pressure. I repeat the same tests later, so progress is measured, not guessed."
+   ],
+   [
+    "What makes a treatment session skilled care in Medicare’s eyes?",
+    "Whether you know what justifies a therapist’s time and how to show it.",
+    "Care that needs a therapist’s skills, not a diagnosis alone, shown in notes on judgment and progression; improvement is not required when skilled care is needed.",
+    "Medicare asks whether the service needs a therapist’s skills or could be done safely by someone else. Diagnosis alone does not decide it. My notes show the judgment: why I chose the exercise, how I progressed it, how the patient responded and what I changed. Maintenance therapy can be covered too when it needs a therapist’s skills, even without expected improvement."
+   ],
+   [
+    "How often must you write a progress report for a Medicare outpatient, and who writes it?",
+    "Your knowledge of Medicare documentation rules.",
+    "At least once every 10 treatment days, written by the PT, while a PTA may record treatment notes in between but not the clinical judgments.",
+    "At least once every 10 treatment days, and I write it as the treating PT. A PTA can write daily treatment notes and record measurements in between, but can’t judge why the patient is or isn’t progressing or change the goals on their own. Re-evaluations and the discharge note are mine too."
+   ],
+   [
+    "Who has to sign the plan of care for a Medicare outpatient, and how long does it last?",
+    "Whether you know how Medicare certification of a therapy plan works.",
+    "A physician, NP, PA or CNS certifies it, a written order in the chart plus proof the plan was sent within 30 days can replace the signature, and it is recertified at least every 90 days.",
+    "A physician, nurse practitioner, physician assistant or clinical nurse specialist certifies it. Since January 2025, if a written order or referral is in the chart and I document sending the plan within 30 days of the evaluation, a separate signature isn’t needed. Otherwise I get the plan signed. Either way, it must be recertified at least every 90 days."
+   ],
+   [
+    "What parts of a patient’s care can you hand to a PTA, and what stays with you?",
+    "How you supervise an assistant within the rules.",
+    "Evaluation, re-evaluation, the plan of care, goal changes and discharge stay with the PT; the PTA treats within the plan under state and payer supervision rules.",
+    "The initial evaluation, re-evaluations, the plan of care, any change in goals and the discharge decision stay with me. A PTA carries out treatment within my plan, records the patient’s response and tells me about changes. I check in often, see the patient myself when something changes, and follow our state’s supervision rules, which can be stricter than Medicare’s."
+   ],
+   [
+    "You open a home health case where physical therapy is the only service ordered. What are you responsible for?",
+    "Whether you know a PT’s duties at the start of home health care.",
+    "The initial assessment visit and the comprehensive assessment, including homebound status and OASIS for Medicare, plus a medication review and home safety.",
+    "With therapy alone ordered, I make the initial assessment visit and complete the comprehensive assessment no later than 5 days after the start of care. For a Medicare patient that includes OASIS and confirming the patient is homebound. I review medicines, check home safety and fall risks, teach the caregiver and set the plan with the ordering practitioner."
+   ],
+   [
+    "A patient has made no progress after four weeks of treatment. What do you do?",
+    "How you respond when your plan is not working.",
+    "Re-examining, checking the home program and the working diagnosis, changing the approach, and referring back when the findings do not fit.",
+    "I re-examine rather than repeat the same session. I check whether they do the home program, whether the goals still fit and whether I missed something, such as a hip problem behind knee pain. I change the approach, and if the findings don’t fit a movement problem or new signs appear, I send them back to their physician. If they have reached their best level, I discharge with a plan."
+   ]
+  ]
+ },
+ "occupational-therapist": {
+  "heading": "Occupational therapist questions",
+  "qs": [
+   [
+    "How do you start an evaluation with a patient after a stroke?",
+    "Whether you build the evaluation around the person’s daily life.",
+    "An occupational profile first, then self-care, transfers, arm function, vision, cognition and safety with standard tests, leading to goals the patient values.",
+    "I start with an occupational profile: what the person did before, who they live with and what matters most to them. Then I look at self-care, transfers, arm and hand function, vision, sensation and cognition with standard tests. I watch a real task, like washing up at the sink, and set goals around what they want to get back to."
+   ],
+   [
+    "What is the difference between ADLs and IADLs, and why does it matter for discharge?",
+    "Your grasp of basic terms of the trade and how they guide planning.",
+    "ADLs are basic self-care; IADLs are the tasks of living on one’s own, such as meals, medicines and money, which matter most when a person will be home alone.",
+    "ADLs are basic self-care: bathing, dressing, eating, toileting, grooming and getting between bed, chair and toilet. IADLs are the tasks of living on your own, like cooking, managing medicines, shopping, money and housework. Someone can be independent in ADLs and still unsafe with IADLs, which matters a lot if they will live alone."
+   ],
+   [
+    "How do you teach a patient with right-side weakness to put on a button-up shirt?",
+    "Whether you know one-handed dressing methods.",
+    "Seated and stable, the weaker arm in first and out last, steps broken down and practiced, with aids such as a button hook when needed.",
+    "I have them sit in a stable chair with feet flat. The shirt goes on the weak right arm first, pulled up past the elbow, then around the back, then the left arm goes in. To take it off, the strong arm comes out first and the weak arm last. I break it into steps, practice it daily and add a button hook if buttons are slow."
+   ],
+   [
+    "Your patient goes home soon after a posterior hip replacement. How do you prepare them for lower body dressing?",
+    "Whether you apply hip precautions to real self-care tasks.",
+    "Confirming the surgeon’s precautions, then seated dressing with a reacher, sock aid and long shoehorn, operated leg first into pants, plus a check of the home setup.",
+    "First I confirm the surgeon’s precautions, since they differ. For a posterior approach they often include no bending past 90 degrees, no crossing the legs and no turning the leg inward. I teach seated dressing with a reacher, sock aid, long shoehorn and elastic laces, operated leg first into pants. I also check toilet height and the tub setup at home."
+   ],
+   [
+    "How do you decide whether a patient can safely go home alone?",
+    "How you judge functional cognition and safety, not just physical skills.",
+    "A standard cognitive screen plus watching real tasks such as meal prep or a pill box setup, the home layout, the help available and a clear recommendation.",
+    "I look past walking and dressing. I screen cognition with a standard tool, then watch a real task, like making a simple meal or filling a pill box, to see planning, safety and memory in action. I ask about the home layout and who can check in. Then I give the team a clear recommendation, such as home with daily help or a short rehab stay."
+   ],
+   [
+    "A second grader is referred for messy handwriting. How do you approach it in a school setting?",
+    "Whether you understand school-based OT and its link to education.",
+    "Asking whether it affects the child’s education, reviewing work samples, observing in class, testing motor and visual-motor skills, and working with the teacher and IEP team.",
+    "In school, OT is a related service, so I ask whether the problem keeps the student from benefiting from their education. I review work samples, talk with the teacher and watch the child write in class. I test fine motor and visual-motor skills, then work with the IEP team on goals and on changes the teacher can use daily, such as paper, pencil grips or seating."
+   ],
+   [
+    "How do you check a new hand orthosis before the patient leaves the clinic?",
+    "Your attention to skin, fit and safety when you make splints.",
+    "Checking position and straps, a trial wear followed by a skin and circulation check, adjustments, and clear written instructions on wear, care and warning signs.",
+    "I check that it holds the position the order calls for and that the straps don’t dig in. The patient wears it for a while in the clinic, then I remove it and look for red marks that don’t fade, numbness, swelling or color change. I adjust as needed, then give written instructions on when to wear it, how to clean it and what to call about."
+   ],
+   [
+    "During a shower session your patient with COPD gets short of breath and their oxygen drops. What do you do?",
+    "Whether you respond safely to breathing trouble during activity.",
+    "Stopping and seating the patient, oxygen as ordered, pursed-lip breathing, monitoring until recovered, telling the nurse, then pacing the task differently.",
+    "I stop the activity and have them sit, use their oxygen as ordered and coach pursed-lip breathing. I keep checking oxygen saturation and heart rate until they recover, and call the nurse if they don’t. Then I plan the task differently: a shower chair, a handheld shower, a terry robe instead of drying off, and rest breaks built in."
+   ],
+   [
+    "What parts of care can you hand to an OT assistant, and what stays with you?",
+    "How you supervise an OTA within the rules.",
+    "The evaluation and its interpretation, the plan, goal changes and discharge stay with the OT; the OTA treats within the plan under state and payer supervision rules.",
+    "The evaluation and what it means, the intervention plan, any change in goals and the discharge decision stay with me. An OTA carries out treatment within the plan, adjusts activities inside it and tells me about changes. How closely I supervise depends on state law, the setting and the OTA’s experience, and I document the supervision."
+   ],
+   [
+    "When can an occupational therapist open a Medicare home health case?",
+    "Whether you know when an OT may do the start-of-care assessment.",
+    "When OT is ordered with physical or speech therapy that establishes eligibility and no nursing is ordered; when nursing is ordered, the RN does the assessments.",
+    "For a Medicare patient, I can do the initial and comprehensive assessments when OT is ordered along with physical therapy or speech therapy that establishes eligibility, and no nursing is ordered. If nursing is part of the order, the RN opens the case. The comprehensive assessment must be done within 5 days of the start of care."
+   ],
+   [
+    "In an inpatient rehab facility, your patient refuses therapy two mornings in a row. What do you do?",
+    "How you handle refusals while meeting intensive rehab expectations.",
+    "Finding the reason, changing the time or approach, involving the nurse, team and rehab physician, and documenting each refusal and change.",
+    "I find out why: pain, poor sleep, low mood, fear or nausea. I talk with the nurse about pain medicine timing, try a later slot or a task the patient cares about, and raise it with the team and the rehab physician. IRF patients are expected to join an intensive program, generally at least three hours of therapy a day, five days a week, so I document each refusal and what we changed."
+   ],
+   [
+    "On a home visit, how do you make a bathroom safer for an older adult?",
+    "Your home safety knowledge and practical recommendations.",
+    "Watching toilet and tub transfers, then fitting grab bars, a tub bench, a raised seat, lighting and rug changes to the person, and checking water temperature.",
+    "I watch the person get on and off the toilet and in and out of the tub rather than just asking. Then I suggest what fits: grab bars fixed into studs, not suction cups, a tub transfer bench, a handheld shower, a raised toilet seat or frame, a night light and no loose rugs. I also check that the water heater is set low enough to prevent burns."
+   ]
+  ]
+ },
+ "dietitian": {
+  "heading": "Dietitian questions",
+  "qs": [
+   [
+    "Walk me through the nutrition care process for a new consult.",
+    "Whether you work in the standard steps of the profession.",
+    "Assessment, a nutrition diagnosis written as a PES statement, intervention, then monitoring and evaluation, documented in that order.",
+    "I use the four steps, often charted as ADIME. Assessment: diet history, weight trend, labs, medicines and a nutrition-focused physical exam. Then a nutrition diagnosis as a PES statement, then the intervention, such as a diet change, a supplement or tube feeding. Last, monitoring and evaluation: what I will track, like intake or weight, and when I will follow up."
+   ],
+   [
+    "Write a PES statement for a patient who is losing weight because of a poor appetite.",
+    "Whether you can state a nutrition diagnosis correctly.",
+    "Problem, related-to cause and as-evidenced-by signs, with measurable data that can be tracked at follow-up.",
+    "Inadequate oral intake related to poor appetite during chemotherapy, as evidenced by eating about half of estimated needs for 7 days and a 6% weight loss in one month. The problem is one nutrition can treat, the cause is what drives it, and the evidence is measured data I can check again at the next visit."
+   ],
+   [
+    "How do you identify malnutrition in an adult inpatient?",
+    "Whether you use accepted criteria rather than a low weight or albumin alone.",
+    "The Academy and ASPEN characteristics, at least two of six, with a nutrition-focused physical exam, and no reliance on albumin.",
+    "I use the Academy and ASPEN criteria: low energy intake, weight loss, loss of muscle, loss of fat under the skin, fluid buildup that can hide weight loss, and reduced grip strength. Two or more support the diagnosis, rated by context and severity. I do a nutrition-focused physical exam, and I don’t diagnose from albumin, since inflammation lowers it."
+   ],
+   [
+    "Which patients are at risk for refeeding syndrome, and how do you start feeding them?",
+    "Whether you prevent a dangerous complication of restarting nutrition.",
+    "Little intake for days, large weight loss, low electrolytes or alcohol use, then starting low and going slow, replacing electrolytes, thiamine and close monitoring.",
+    "I look for little or no intake for several days, a large recent weight loss, low potassium, phosphorus or magnesium before feeding, and conditions such as alcohol use disorder or anorexia nervosa. For them I start calories low and increase slowly, check and replace electrolytes, ask for thiamine before feeding per our protocol and watch labs closely in the first days."
+   ],
+   [
+    "How do you estimate calorie needs for a patient on a ventilator?",
+    "Your method for estimating needs in critical care.",
+    "Indirect calorimetry when available, otherwise a validated equation or weight-based estimate, counting calories from lipid sedatives, with a protein goal and regular rechecks.",
+    "If we have indirect calorimetry, I use it, since it measures what the patient actually burns. If not, I use a predictive equation validated for ventilated patients or a weight-based estimate, adjusted for obesity. I count calories from sedatives given in lipid, like propofol, set a protein goal and recheck as the patient’s condition changes."
+   ],
+   [
+    "A patient on warfarin asks if they have to stop eating leafy greens. What do you say?",
+    "Whether you give correct food and medicine advice.",
+    "Not cutting them out, but keeping vitamin K intake steady from week to week and talking to the care team before big diet changes.",
+    "No, they don’t have to stop. Vitamin K changes how warfarin works, so the goal is a steady amount from week to week, not avoiding it. I show which foods are high in vitamin K and help them plan usual portions. I ask them not to suddenly eat large amounts and to tell their prescriber before any big change in diet."
+   ],
+   [
+    "A hemodialysis patient’s phosphorus keeps rising. How do you approach it?",
+    "Your kidney nutrition knowledge and how you work with the dialysis team.",
+    "Reviewing intake, especially processed foods with phosphate additives, binder timing with meals, missed treatments, and agreeing on changes with the patient and team.",
+    "I review a few days of eating with the patient, looking for processed foods and drinks with phosphate additives, which are absorbed more easily than natural phosphorus, and large portions of dairy or processed meats. I check that binders are taken with meals as prescribed and whether treatments are missed. I share findings with the nephrologist and set one or two changes the patient agrees to."
+   ],
+   [
+    "How do IDDSI levels work, and how do you fit meals to them?",
+    "Whether you know the dysphagia diet framework and your part in it.",
+    "Eight levels from 0 to 7, drinks on 0 to 4 and foods on 3 to 7, guided by the swallowing evaluation, with meals that meet both the level and the patient’s needs.",
+    "IDDSI has eight levels from 0 to 7. Drinks are measured on levels 0 to 4 and foods on levels 3 to 7, using simple checks like the flow test for drinks and the fork test for foods. The speech-language pathologist’s swallowing evaluation guides the level. I make sure meals meet that level and still cover the patient’s calorie and protein needs."
+   ],
+   [
+    "A long-term care resident has lost weight over the past month. What do you do?",
+    "How you handle weight loss in long-term care.",
+    "Confirming the weight, looking for causes such as chewing, mood, medicines or help at meals, easing diet limits, adding preferred foods, and involving the team and family.",
+    "First I confirm the weight with a recheck on the same scale. Then I look for causes: chewing or swallowing problems, loose dentures, low mood, new medicines, pain or too little help at meals. I often ease diet limits, add foods the resident likes, offer snacks or a supplement and bring it to the care plan meeting with nursing, the physician and the family."
+   ],
+   [
+    "Can a dietitian write diet orders in a hospital?",
+    "Whether you know the federal rule and its limits.",
+    "Yes where the medical staff authorizes it and state law allows it; otherwise the dietitian recommends and a practitioner places the order.",
+    "It depends on the hospital and the state. Under Medicare’s hospital rules, a qualified dietitian may order patient diets, including therapeutic diets, if the medical staff authorizes it and state law allows it. Where that privilege isn’t granted, I write a recommendation and a practitioner places the order. I stay within what our medical staff rules allow."
+   ],
+   [
+    "Which Medicare patients can you see for outpatient medical nutrition therapy?",
+    "Your knowledge of Medicare MNT coverage.",
+    "Patients with diabetes or kidney disease not treated with dialysis, or within 36 months after a kidney transplant, referred by a physician.",
+    "Medicare Part B covers MNT from a registered dietitian or nutrition professional for diabetes, for kidney disease not yet treated with dialysis, and for 36 months after a kidney transplant. The patient needs a referral from a physician, with the diagnosis documented. Kidney-based MNT isn’t covered for patients on maintenance dialysis; their nutrition care comes through the dialysis facility."
+   ],
+   [
+    "A client wants to follow a very restrictive diet they saw online. How do you handle it?",
+    "How you counsel without lecturing and keep the client safe.",
+    "Asking what draws them to it, sharing evidence and risks plainly, finding a safe middle ground and screening for disordered eating.",
+    "I ask what appeals to them and what they hope it will do, so I understand the goal. Then I explain what the evidence says and any risks for their health and medicines, in plain words. We look for a version that meets the goal safely, like more structure without cutting whole food groups. If I see signs of disordered eating, I screen further and refer as needed."
+   ]
+  ]
+ },
+ "veterinarian": {
+  "heading": "Veterinarian questions",
+  "qs": [
+   [
+    "What makes a veterinarian-client-patient relationship valid, and why does it matter?",
+    "Whether you know the legal basis for treating and prescribing.",
+    "The vet takes responsibility, knows the animal from a recent exam or farm visit, the client agrees to follow instructions, and the vet is available for follow-up.",
+    "I take responsibility for the medical decisions and the owner agrees to follow my instructions. I know the animal well enough for at least a preliminary diagnosis, from a recent exam or a visit to where the animals are kept, and I am available if the treatment fails. Without that I can’t prescribe, and my state’s practice act may add more."
+   ],
+   [
+    "A client wants a health certificate for a dog flying abroad next week. What do you check?",
+    "How you handle export paperwork and its timing.",
+    "USDA accreditation, the destination country’s current rules, APHIS endorsement, and honest talk about timing.",
+    "First that I am USDA-accredited for this work. Then I look up the destination country’s current rules through APHIS, since each country sets its own vaccines, tests or treatments, and the certificate usually needs USDA endorsement. If those steps can’t fit into a week, I tell the owner today, not at the airport."
+   ],
+   [
+    "A dog ate a pack of sugar-free gum an hour ago. What do you do?",
+    "Your toxicology basics for a common emergency.",
+    "Checking for xylitol, inducing vomiting when safe, testing blood glucose early and often, and watching for delayed low blood sugar.",
+    "I check the label for xylitol and estimate how much the dog ate for its weight. If the dog is alert and has no signs, I induce vomiting and check blood glucose right away. Xylitol can drop blood sugar within an hour, but sometimes 12 to 24 hours later, so I keep the dog for repeat glucose checks and give dextrose if it falls."
+   ],
+   [
+    "An owner can’t afford the full workup for a vomiting dog. How do you handle it?",
+    "How you match care to a budget without giving up safety.",
+    "A plan in stages, starting with the test most likely to change treatment, clear warning signs, a recheck time and a record of what was offered.",
+    "I tell the owner what worries me most and what each test would tell us. Then I offer a staged plan: a careful exam, an X-ray to rule out a blockage, and outpatient treatment with clear signs that mean come back today. I write down what I offered and what they chose, and I book a recheck."
+   ],
+   [
+    "How do you prepare a family for the euthanasia of their pet?",
+    "How you handle the hardest conversation in practice.",
+    "Consent and aftercare settled first, each step explained, sedation before the final injection, death confirmed, and time to stay.",
+    "I use a quiet room and settle the consent form and aftercare choices first, so nothing practical interrupts the goodbye. I explain what they will see: a sedative so the pet relaxes, then the final injection, and that the eyes may stay open or there may be a last breath. I listen for the heart to confirm death and let them stay as long as they need."
+   ],
+   [
+    "A male cat has been straining in the litter box all day without passing urine. What is your plan?",
+    "Whether you treat a urethral blockage as the emergency it is.",
+    "Feeling the bladder, checking potassium, kidney values and an ECG, stabilizing first, then sedation, unblocking and a urinary catheter.",
+    "I treat it as an emergency. I feel for a large, firm bladder and check potassium, kidney values and an ECG, because high potassium can slow the heart dangerously. I stabilize first with IV fluids and treatment for the potassium, then sedate, relieve the blockage and place a urinary catheter, and the cat stays in with urine output measured."
+   ],
+   [
+    "How would you plan anesthesia for a 13-year-old dog with a heart murmur coming in for extractions?",
+    "How you weigh anesthetic risk in an older patient.",
+    "Exam and bloodwork, finding out what the murmur means first, heart-friendly drugs, careful fluids, full monitoring and informed consent.",
+    "I examine the dog, run bloodwork and want to know what the murmur means before anesthesia, so I offer chest X-rays or an echocardiogram. I choose drugs that are gentle on the heart, plan fluids carefully and have a technician watch ECG, blood pressure, oxygen and carbon dioxide throughout. I explain the risks and get signed consent."
+   ],
+   [
+    "During a dental, your technician reports low blood pressure. What do you check and do?",
+    "How you respond to a common anesthesia problem.",
+    "Confirming the reading, checking depth and heart rate, lightening the gas, supporting with fluids if the heart allows, and shortening the procedure.",
+    "I confirm the reading with the cuff placement and a second method. Then I check anesthetic depth and turn the gas down if the dog is too deep, look at heart rate and rhythm, and treat a slow heart rate if that is the cause. I give a fluid bolus if the heart can take it, and if pressure stays low we finish the essential work and wake the patient."
+   ],
+   [
+    "A healthy dog bites a child in your lobby. What happens next?",
+    "Whether you know the rabies steps after a bite.",
+    "First aid, reporting as state and local law require, a 10-day confinement and observation with public health, and no rabies vaccine during it.",
+    "The child gets first aid and the parents are told to call their doctor. I report the bite to the local health department as our law requires. A healthy dog that bites is confined and watched for 10 days in coordination with public health, even if vaccinated. No rabies vaccine during that period, and any sign of illness is reported at once."
+   ],
+   [
+    "How do you keep controlled drug records, and what do you do when a count is off?",
+    "Your DEA record habits and what you do about a loss.",
+    "A running log for every dose, inventory at least every two years, records kept two years, and a written DEA report within one business day of a theft or significant loss.",
+    "Every dose goes in the log as it is drawn up: patient, drug, amount, who gave it and the balance. We keep records for at least two years and take a full inventory at least every two years. If a count is off, we recount and trace it the same day. A theft or significant loss goes to the DEA in writing within one business day, with the DEA Form 106 to follow."
+   ],
+   [
+    "A dairy farmer asks you to use a drug off-label in a cow. What do you check?",
+    "Whether you know the federal rules for extralabel use in food animals.",
+    "A valid relationship with the herd, no labeled option, drugs banned for extralabel use, no use in feed, and an extended withdrawal time.",
+    "I need a valid relationship with the herd and a real need where no labeled drug works. Some drugs are banned for extralabel use in food animals, such as fluoroquinolones and chloramphenicol, and extralabel use in feed is not allowed. I set an extended withdrawal time for milk and meat, put it on the label and make sure the farm tracks that cow."
+   ],
+   [
+    "When does a farm need a Veterinary Feed Directive from you, and what are your duties?",
+    "Your knowledge of the federal rules on antibiotics in feed.",
+    "VFD drugs in feed need a written directive within a valid relationship, labeled use only, an expiration date, and copies kept two years.",
+    "Feed that contains a VFD drug, such as a medically important antibiotic, may be fed only under a lawful directive from a licensed vet. I write it within a valid relationship with the farm, only for the approved use on the label, and set the expiration date. I keep the original and the farm and the feed distributor keep copies, all for two years."
+   ]
+  ]
+ },
+ "psychologist": {
+  "heading": "Psychologist questions",
+  "qs": [
+   [
+    "How do you explain confidentiality and its limits at a first session?",
+    "Whether you set up informed consent the right way.",
+    "A plain explanation of what stays private and the legal exceptions, given in writing and checked for understanding.",
+    "I explain that what they share stays private, with exceptions set by law: if I believe they are at serious risk of harming themselves or someone else, if I suspect a child or vulnerable adult is being abused, or if a court orders records. I give it in writing too and ask them to tell me what they understood."
+   ],
+   [
+    "How do you know whether therapy is working for a client?",
+    "Whether you track outcomes instead of relying on impressions.",
+    "Standard measures at intake and at regular points, reviewed with the client, and a changed plan when scores do not move.",
+    "I give brief standard measures for the main problem, such as a depression or anxiety scale, at intake and every few sessions. We look at the scores together. If nothing has moved after several sessions, I review the diagnosis and the plan with the client and consider a different approach, more sessions or a referral."
+   ],
+   [
+    "A 70-year-old reports memory problems. How would you assess them?",
+    "Your approach to a cognitive evaluation.",
+    "History from the client and family, ruling out mood, sleep, medicine and sensory causes, a broad test battery against age and education norms, and clear recommendations.",
+    "I interview the client and, with consent, a family member about onset and daily function. I screen for depression, sleep problems, medicines and hearing or vision loss that can mimic memory loss. Then I test memory, attention, language, visual skills and executive function, compare results with age and education norms, and send findings to the physician."
+   ],
+   [
+    "How would you assess and treat a veteran with possible PTSD?",
+    "Whether you know the treatments with the strongest evidence.",
+    "A structured assessment with screening for depression, substance use and suicide risk, then a trauma-focused therapy such as PE, CPT or EMDR, with symptoms tracked.",
+    "I take the trauma history at a pace the client can manage, use a structured interview or checklist for PTSD symptoms, and screen for depression, substance use and suicide risk. For treatment I offer a trauma-focused therapy with strong evidence, such as prolonged exposure, cognitive processing therapy or EMDR, and track symptoms as we go."
+   ],
+   [
+    "A school asks you to evaluate a third-grader for a learning disability. How do you approach it?",
+    "Whether you know the federal rules for special education evaluations.",
+    "Written parent consent, the 60-day or state timeline, many sources rather than one test, the child’s native language, and a team decision on eligibility.",
+    "I need the parent’s written consent first, and the evaluation must be done within 60 days of consent or my state’s own timeline. I use several sources, not one test: records, classwork, observation, parent and teacher input, and cognitive and achievement testing in the child’s native language where feasible. The team, parents included, decides eligibility."
+   ],
+   [
+    "A client asks to read your psychotherapy notes. What are your obligations?",
+    "Whether you know how HIPAA treats psychotherapy notes.",
+    "Separate psychotherapy notes fall outside the HIPAA right of access, the rest of the record does not, and state law may give more.",
+    "Under HIPAA, psychotherapy notes kept apart from the record are not part of the client’s right of access. The rest of the record is, including the diagnosis, treatment plan, test results and session times. My state’s law may give the client more access, so I check it and explain to the client what they can get."
+   ],
+   [
+    "A client you see by video is moving to another state. Can you keep seeing them?",
+    "Whether you know that the client’s location governs telehealth practice.",
+    "The client’s state rules apply; PSYPACT and an APIT authorization if both states are members; otherwise a permitted route there or a planned transfer.",
+    "It depends mainly on where the client is during sessions. If the new state is in PSYPACT, I hold an APIT authorization and I work from my PSYPACT home state, I can continue by video under the compact’s rules. If not, I check what the new state allows, and if I can’t practice there, I plan a careful transfer to a provider licensed in that state."
+   ],
+   [
+    "A former client invites you to their wedding. How do you respond?",
+    "How you keep professional boundaries.",
+    "A warm, clear decline, the reason given in terms of the client’s interest, and a note in the record.",
+    "I thank them warmly and decline. I explain that keeping our relationship professional protects their ability to come back to therapy with me if they ever need it. I note the invitation and my reply in the record, and if anything about it worries me, I talk it over with a colleague."
+   ],
+   [
+    "You find a scoring error in a report that has already gone out. What do you do?",
+    "How you own and correct a mistake.",
+    "Rescoring, checking whether conclusions change, a corrected report that says what changed, telling the client and recipients, and a better check.",
+    "I rescore the whole battery and check whether the error changes any conclusion. I issue a corrected report that states what changed and why, and tell the client and, with their consent where needed, everyone who received the first version. Both versions stay in the record, and I add a second scoring check to my routine."
+   ],
+   [
+    "A client tells you she has been thinking about suicide. Walk me through your next steps.",
+    "How you assess and manage suicide risk.",
+    "Direct questions on plan, intent, means and history, a structured risk level, a written safety plan, safer means, crisis resources, and a higher level of care when risk is imminent.",
+    "I ask directly about thoughts, plan, intent, access to means and past attempts, and use a structured screening tool. If risk is not imminent, we write a safety plan together with warning signs, coping steps, people to call and the 988 Suicide and Crisis Lifeline, and talk about securing means. If risk is imminent, I arrange an emergency evaluation and she is not left alone."
+   ],
+   [
+    "During a session, a 10-year-old describes being hit with a belt. What do you do?",
+    "Whether you know your mandated reporting duty.",
+    "Calm listening without investigating, a report based on reasonable suspicion as state law requires, exact documentation, and consultation that does not delay the report.",
+    "I stay calm, listen and don’t push for details, because investigating is not my job. As a mandated reporter I need reasonable suspicion, not proof, so I report to child protective services or the police as my state law requires. I write down what the child said in their own words and talk to my supervisor without delaying the report."
+   ],
+   [
+    "A client makes a specific threat against a former coworker. What are your obligations?",
+    "Whether you can weigh a threat and act within your state’s law.",
+    "Assessing how specific and serious the threat is, knowing that duty-to-warn and duty-to-protect laws vary by state, acting on them, consulting and documenting.",
+    "I assess how serious it is: a named person, a plan, access to means and any history of violence. Duty-to-warn and duty-to-protect laws differ by state, so I follow mine exactly. Depending on the risk, that can mean warning the person, calling police or arranging hospitalization. I consult a colleague or attorney and document each step."
+   ]
+  ]
+ },
+ "dentist": {
+  "heading": "Dentist questions",
+  "qs": [
+   [
+    "How do you decide which X-rays a new adult patient needs?",
+    "Whether you prescribe images by need, not by routine.",
+    "A history and clinical exam first, images chosen for what they will show, and X-rays taken only when the result can change care.",
+    "I take a history and do a clinical exam first, then choose images for what I need to see, such as bitewings for decay between teeth or a periapical for a painful tooth. I take X-rays only when the result could change treatment, and I ask for recent images from the last office before taking new ones."
+   ],
+   [
+    "A patient with a hip replacement asks if they need antibiotics before a cleaning. What do you tell them?",
+    "Whether you know current guidance on antibiotic prophylaxis.",
+    "Generally not recommended for joint replacements, a review of the health history, the surgeon’s specific advice followed if given, and heart conditions handled separately.",
+    "For most patients with a joint replacement, antibiotics before dental care are not recommended, per ADA guidance. I review the health history for anything unusual, and if the orthopedic surgeon has given a specific instruction, I follow it and note it. Prophylaxis for certain high-risk heart conditions is a separate question I check too."
+   ],
+   [
+    "What do you prescribe for pain after a simple extraction?",
+    "Whether your pain management follows current guidance.",
+    "An NSAID alone or with acetaminophen first, checks for reasons to avoid NSAIDs, and no opioid just in case.",
+    "For most adults I recommend an NSAID such as ibuprofen, alone or with acetaminophen, which the ADA’s 2024 guideline names as first line. I check for reasons to avoid NSAIDs, like kidney disease, ulcers or certain medicines. I don’t write an opioid just in case; if one is truly needed, it is a small supply, after checking the state monitoring database where required."
+   ],
+   [
+    "A molar aches for a long time after cold. How do you work it up?",
+    "Your pulpal diagnosis skills.",
+    "Cold, percussion and palpation tests on the tooth and its neighbors, a periapical X-ray, a reading of lingering pain, and clear options.",
+    "I take the history, then test the tooth and its neighbors with cold, percussion and palpation and take a periapical X-ray. Pain that lingers after the cold is removed points to irreversible pulpitis. I explain the options, root canal treatment with a crown or an extraction, and refer to an endodontist if the canals look hard."
+   ],
+   [
+    "A patient on warfarin needs a single extraction. How do you plan it?",
+    "Whether you manage bleeding risk safely and with the physician.",
+    "No change to the medicine without the prescriber, a recent INR, local measures to control bleeding, and clear aftercare.",
+    "I don’t tell the patient to stop warfarin; for most simple extractions it is continued, and any change is the prescribing doctor’s decision. I ask for a recent INR and confirm it is in their usual range. I plan a gentle extraction with pressure, a hemostatic agent and sutures, and give written instructions on bleeding at home."
+   ],
+   [
+    "How do you monitor your sterilizer, and what do you do after a failed spore test?",
+    "Your infection control routine for instruments.",
+    "Weekly spore tests, a chemical indicator in every package, handpieces heat sterilized, and a failed test handled by protocol, including a possible recall.",
+    "We run a spore test at least weekly, put a chemical indicator inside every package and heat sterilize every handpiece between patients. After a failed test, the sterilizer comes out of service, we check loading and cycle settings and retest. We decide by our written protocol whether items processed since the last good test must be recalled and reprocessed, and we log everything."
+   ],
+   [
+    "Your office places and removes amalgam. What must you do about the wastewater?",
+    "Whether you know the federal amalgam separator rule.",
+    "A compliant amalgam separator, scrap amalgam kept out of drains, no oxidizing or acidic line cleaners, and the required records.",
+    "Federal pretreatment rules require a compliant amalgam separator, maintained as the maker says. Scrap amalgam from traps, screens and filters must not go down the drain, and we can’t clean the lines with oxidizing or acidic cleaners such as bleach. We keep the compliance report and maintenance records ready for inspection."
+   ],
+   [
+    "A patient faints in the chair during an injection. What do you do?",
+    "How you handle the most common office emergency.",
+    "Stopping, clearing the mouth, laying the patient back with legs raised, checking breathing, oxygen and vital signs, and calling 911 if recovery is slow.",
+    "I stop, take everything out of the mouth and lay the patient back with the legs raised, then check breathing and pulse. I loosen tight clothing, give oxygen and take vital signs. Most people come round within a minute or two. If they don’t, or the pulse is weak or irregular, we call 911 and start CPR if needed."
+   ],
+   [
+    "A patient needs several crowns but has limited insurance. How do you present the plan?",
+    "How you plan treatment honestly around a budget.",
+    "Treatment ranked by urgency, options with pros and costs, a phased plan, written estimates and informed consent.",
+    "I show the patient the X-rays and photos and explain which teeth are urgent and which can wait. I offer options for each, such as a crown, a large filling as a short-term step or an extraction, with costs. Then we build a phased plan around the insurance year, with written estimates and signed consent."
+   ],
+   [
+    "A patient wants all their old silver fillings removed because of mercury. How do you respond?",
+    "Whether you give accurate, current advice on amalgam.",
+    "FDA advises against removing intact amalgam, broken fillings replaced, other materials offered for new work and for higher-risk groups.",
+    "I listen and explain that FDA does not recommend removing amalgam fillings in good condition, because drilling them out loses healthy tooth and briefly releases more mercury vapor. If a filling is broken or decayed, I replace it, and new fillings can be composite or glass ionomer. FDA encourages those alternatives for some groups, such as pregnant women and young children."
+   ],
+   [
+    "Your hygienist finds a white patch on the side of the tongue. What do you do?",
+    "Your approach to an oral lesion that could be serious.",
+    "A history and exam, documentation, removing any cause, a short recheck, and biopsy or referral if it persists.",
+    "I ask how long it has been there and about tobacco, alcohol and any rough tooth or appliance rubbing it. I examine and photograph it and record size and location. If there is an obvious irritant, I remove it and recheck in about two weeks. If it is still there, or looks suspicious from the start, I biopsy it or refer to an oral surgeon."
+   ],
+   [
+    "A patient has facial swelling and a fever from an infected molar. What is your plan?",
+    "Whether you can spot a spreading infection and treat it correctly.",
+    "Checking for airway danger signs and sending those to the ER, treating the source the same day, and adding antibiotics because of systemic signs.",
+    "First I check for danger signs: trouble swallowing or breathing, swelling under the tongue or toward the eye, or the patient looking very ill. Those go to the emergency room now. Otherwise I treat the source the same day, with drainage and a pulpectomy or extraction. With fever present, I add an antibiotic and see the patient again within a few days."
+   ]
+  ]
+ },
+ "diesel-mechanic": {
+  "heading": "Diesel mechanic questions",
+  "qs": [
+   [
+    "What do you check on a preventive maintenance inspection of a tractor?",
+    "Whether you follow a complete, consistent PM routine.",
+    "A set order from a checklist: fluids and leaks, belts and hoses, air system and brakes, tires and wheels, steering and suspension, lights, coupling, and every defect written down.",
+    "I follow the PM checklist in order: fluid levels and leaks, belts and hoses, the air system and brakes, including lining and pushrod stroke, tires, wheels and lug nuts, steering and suspension parts, lights, the fifth wheel and the frame. I write every defect on the work order and flag anything that should keep the truck from leaving."
+   ],
+   [
+    "How do you diagnose a diesel truck that cranks but will not start?",
+    "Your diagnostic order on a common breakdown.",
+    "The basics first, then codes and live data while cranking, then fuel supply and pressure, testing each step before replacing parts.",
+    "I check the basics first: battery voltage and connections, cranking speed and fuel in the tank. Then I connect the laptop for codes and watch rail pressure and the engine speed signal while cranking. If there is no pressure, I work back through the fuel supply: filters, the lift pump and air in the lines. Each test narrows it down before I replace anything."
+   ],
+   [
+    "A trailer’s lights work some days and not others. How do you find the fault?",
+    "How you track down an intermittent electrical problem.",
+    "Starting at the plug, testing circuits under load, voltage drop tests on power and ground, a wiggle test, and sealed repairs.",
+    "I start at the seven-way plug and look for corrosion and bent pins, then test each circuit under load, because a bad ground can show full voltage with nothing connected. I do voltage drop tests on the power and ground sides and wiggle the harness at clamps and crossmembers while watching the meter. I repair with sealed connectors and heat shrink."
+   ],
+   [
+    "What do you need to recharge a truck’s air conditioning, and how do you handle the refrigerant?",
+    "Whether you know the EPA rules for vehicle air conditioning work.",
+    "EPA Section 609 certification, certified recovery equipment, no venting, a leak check and a charge matched to the label.",
+    "Anyone paid to service vehicle air conditioning needs EPA Section 609 certification. I recover the refrigerant with EPA-certified equipment and never vent it. I find and fix the leak before recharging, then charge the amount on the label with the right refrigerant and oil for that system."
+   ],
+   [
+    "How do you make a truck safe before you work under it?",
+    "Your basic shop safety habits.",
+    "Level ground, brakes set, wheels chocked, key removed and tagged, rated stands under the frame, and locks or props on raised cabs and bodies.",
+    "I park it on level ground, set the brakes, chock the wheels and take the key, with a tag on the steering wheel. If I lift it, I put rated stands under the frame and never rely on a jack or the air suspension. A raised cab or dump body gets its mechanical lock or prop, and I release stored air or hydraulic pressure before opening those systems."
+   ],
+   [
+    "How do you inflate a truck tire after mounting it on a wheel?",
+    "Whether you know the OSHA rules for servicing truck rim wheels.",
+    "A restraining cage or barrier unless the wheel is bolted on the vehicle, a clip-on chuck with a gauge and enough hose, and standing out of the trajectory.",
+    "I inflate it in a restraining cage. A single-piece wheel may instead go behind a barrier or be bolted on the truck with the lug nuts fully tightened. I use a clip-on chuck with an in-line gauge and enough hose to stand outside the trajectory. I never go past the pressure on the sidewall, and a damaged wheel is taken out of service, never welded or heated."
+   ],
+   [
+    "A driver’s report lists a defect. What has to happen before the truck goes back out?",
+    "Whether you know the federal rules for driver vehicle inspection reports.",
+    "Safety defects repaired before dispatch, the repair or no-repair-needed certified on the report, and the report kept for three months.",
+    "Any defect that could affect safe operation is repaired before the truck is dispatched again. Then the carrier or its agent, often me, certifies on the driver vehicle inspection report that the defect was repaired or that repair was not needed. The next driver reviews it, and the carrier keeps the report and certification for three months."
+   ],
+   [
+    "Who may perform an annual inspection on a truck, and what goes on the record?",
+    "Whether you know FMCSA inspector qualifications and inspection records.",
+    "A qualified inspector by training or a year of experience, a report naming inspector, carrier, date, vehicle and results, kept 14 months, and proof on the vehicle.",
+    "A qualified inspector who knows the Appendix A standards and the tools, with a state or federal training certificate or at least a year of training and experience. My report names me, the carrier, the date and the vehicle, lists each component and result, and certifies the inspection. The carrier keeps it 14 months, and a copy or decal rides on the vehicle."
+   ],
+   [
+    "What keeps a trailer from passing its annual inspection?",
+    "Whether you know the federal minimum inspection standards.",
+    "Examples from Appendix A to Part 396, such as cracked drums, missing brake parts, audible air leaks, stroke over the limit, cracked wheels and damaged tires.",
+    "Any defect on the Appendix A list to Part 396. For example: missing or broken brake parts, an audible air leak at a chamber, pushrod stroke over the limit, a drum with an external crack, a hose damaged through the reinforcement ply, a cracked wheel or loose lug nuts, or a tire with belt material showing. It gets fixed before I sign the inspection."
+   ],
+   [
+    "How do you check brake adjustment on an air brake truck?",
+    "Your brake inspection method.",
+    "Engine off, reservoir at the stated pressure, a full application, stroke measured at each chamber against its limit, and the cause found when an automatic adjuster is out.",
+    "With the wheels chocked, engine off and reservoir pressure at 80 to 90 psi, I have someone hold a full brake application and measure pushrod stroke at each chamber, then compare it with the limit for that chamber type and size. If an automatic slack adjuster is out of adjustment, I don’t just wind it back, because that hides the problem. I find out why."
+   ],
+   [
+    "A truck has a low power complaint and an aftertreatment fault code. Where do you start?",
+    "How you diagnose engine and emissions problems together.",
+    "All codes and freeze-frame data, then air, fuel and leak basics, then DPF, EGR and DEF system data, fixing the cause rather than only the filter.",
+    "I read all active and inactive codes and the freeze-frame data, then check what can cause both: fuel filters, air filter restriction, and intake or charge air leaks. Next I look at DPF pressure and soot load, EGR operation and the DEF system, and run a parked regeneration only if the data supports it. I fix the cause, not only the filter."
+   ],
+   [
+    "A customer asks you to delete the DPF and EGR on his truck. What do you say?",
+    "Whether you know that emissions tampering is illegal.",
+    "A clear no, because removing or disabling emissions controls is tampering under the Clean Air Act, plus an offer to find and fix the real fault.",
+    "I say no. Removing or disabling emissions equipment is tampering under the Clean Air Act, and installing parts made to defeat it is illegal for the shop too. I offer to diagnose why the system keeps failing, often a fuel, air, EGR or sensor problem, fix that, and load only software updates the manufacturer approves."
+   ]
+  ]
  }
 }

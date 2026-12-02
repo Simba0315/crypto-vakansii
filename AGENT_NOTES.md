@@ -880,6 +880,21 @@ detailers and building, kitchen and hotel porters; BLS 53-7061), pest-control-te
 Re-read in 2027: APCO and NENA standards, state 911 licensing, FAA Part 61/121/135 numbers, EPA applicator rule (40 CFR 171), state
 pest boards, DOL Fact Sheet #76 when revised.
 
+Eighth eight of 3 Dec 2026 (same way): registered-nurse (staff, charge, travel and per diem RNs; keeps out NPs, CRNAs, midwives, CNAs, RN-to-BSN
+programs, directors, chief nursing officers and educators; LPN or RN titles count for both; BLS 29-1141, NOTE: NPs, CRNAs and midwives
+apart; in HANDS_ON_MORE), physical-therapist (keeps out PTAs, aides, techs, clinic directors; "PT" alone only with a rehab word, since it
+also means part time; BLS 29-1123), occupational-therapist (keeps out COTAs and truck driving "OTR" = over the road; BLS 29-1122),
+veterinarian (DVMs and veterinary specialists; keeps out vet techs, assistants, receptionists and practice managers; BLS 29-1131, owners
+not counted), dietitian (RD/RDN and nutritionists; keeps out dietary aides, DTRs and animal or feed nutritionists, and "Rd" street
+addresses; BLS 29-1031), psychologist (clinical, counseling, school and neuropsychologists; keeps out psychometrists, psychology
+technicians, interns, professors and "product psychologists"; BLS 19-3033, NOTE: school psychologists 19-3034 apart), dentist (general
+and specialist dentists; keeps out hygienists, assistants, front office, veterinary dentists and "DDS" = developmental services program
+titles; BLS 29-1021 general dentists, NOTE: specialists apart and owners not counted), diesel-mechanic (diesel, heavy-duty, truck,
+trailer, bus and fleet technicians; keeps out service advisors, parts, drivers, managers and generator field techs; BLS 49-3031, NOTE:
+heavy equipment mechanics 49-3042 apart). Re-read in 2027: the OT Compact and Dietitian Licensure Compact status (privileges not yet
+issued everywhere on 3 Dec 2026), AACN's exam suspension of Nov 2026, the integrated EPPP (Q4 2027), the dental clinical exam changes of
+2025-2026, NPTE item count, BLS's ADN length wording, 49 CFR 396 (amended 2026).
+
 ## How-to-become pages for hands-on work (2 Dec 2026)
 
 `roles_info.hands_on(slug)` decides which kinds of work are hands-on: every role in any of `HANDS_ON_FAMILIES` (skilled-trades,

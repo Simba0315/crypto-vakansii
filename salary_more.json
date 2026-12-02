@@ -5537,6 +5537,40 @@
    }
   ]
  },
+ "dentist": {
+  "factors": [
+   {
+    "label": "Production pay",
+    "text": "Many associate dentist postings offer a percentage of what the dentist produces or collects, sometimes with a daily guarantee. Pay then depends on the mix of procedures, the office’s fees and insurance plans, and how lab costs are shared, so read the contract closely."
+   },
+   {
+    "label": "Specialty",
+    "text": "Specialists such as oral surgeons, orthodontists, endodontists and periodontists usually earn more than general dentists once in practice, but their residency years delay full income and some add debt."
+   },
+   {
+    "label": "Ownership",
+    "text": "Practice owners keep what is left after staff, rent, equipment, supplies and loans, which can mean higher income along with business risk. Associates trade some of that upside for steady work, and some groups offer a path to partnership."
+   },
+   {
+    "label": "Setting",
+    "text": "BLS lists government as the top-paying industry for dentists, ahead of outpatient care centers and dentists’ offices. Community health centers and public programs usually pay a salary, and many offer set hours and benefits."
+   },
+   {
+    "label": "Location and loan repayment",
+    "text": "Some postings add sign-on or relocation bonuses. Dentists at approved sites in dental shortage areas can apply for National Health Service Corps loan repayment in return for at least two years of service."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a dentist earn more?",
+    "a": "Build speed and skill in procedures such as crowns, root canals, implants and extractions, which raise production. Some dentists complete a residency to become specialists, buy into or open a practice, or move to offices that pay a higher share of collections. Clear treatment planning also helps patients accept needed care."
+   },
+   {
+    "q": "How are associate dentists paid?",
+    "a": "Many associate contracts pay a percentage of production or collections, sometimes with a guaranteed daily minimum, while public health and government jobs usually pay a salary. Compare how lab fees, insurance write-offs and redone work are counted, since they change take-home pay as much as the percentage."
+   }
+  ]
+ },
  "design": {
   "factors": [
    {
@@ -5775,6 +5809,40 @@
    }
   ]
  },
+ "diesel-mechanic": {
+  "factors": [
+   {
+    "label": "Certifications and level",
+    "text": "BLS notes that industry certifications may bring higher pay, and some postings add an hourly raise for each ASE test passed. Many postings use levels, such as C, B and A technician, and the higher levels ask for more skills and certifications."
+   },
+   {
+    "label": "Type of employer",
+    "text": "BLS lists local government as the top-paying industry for diesel technicians, ahead of wholesale trade, waste management, repair shops and trucking companies. Dealerships, fleets and rental companies each set their own pay ladders, so compare the whole package."
+   },
+   {
+    "label": "Flat rate or hourly",
+    "text": "Some shops pay flat rate by the book time of each job, so fast and accurate technicians earn more and slow weeks pay less. Others pay by the clock hour, which is steadier. Ask which system applies before you accept."
+   },
+   {
+    "label": "Shift and mobile work",
+    "text": "Postings for second and third shifts often add a shift differential, and mobile or field service roles may pay more for driving to breakdowns and working outdoors in all weather. Sign-on and new hire bonuses appear in many postings."
+   },
+   {
+    "label": "Tools and CDL",
+    "text": "Some postings offer tool insurance or other help with tools, which matters because many employers ask technicians to own their hand tools. Holding a CDL to road-test heavy trucks can open more jobs, since some employers require it."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a diesel mechanic earn more?",
+    "a": "Earn ASE Medium-Heavy Truck certifications toward Master status, get strong at electrical and aftertreatment diagnosis, and qualify for brake and annual inspection work. Many technicians move up through level titles, then into lead, shop foreman or mobile service roles, or add dealer factory training."
+   },
+   {
+    "q": "Do diesel mechanics get paid overtime?",
+    "a": "Often, but not always. Most hourly technicians get time and a half after forty hours in a workweek. Mechanics employed by motor carriers whose work affects the safety of vehicles in interstate commerce can fall under a federal overtime exemption, but not in weeks they work on light vehicles of ten thousand pounds or less. State overtime laws can be stricter, so check yours."
+   }
+  ]
+ },
  "dietary-aide": {
   "factors": [
    {
@@ -5806,6 +5874,40 @@
    {
     "q": "Do dietary aides get overtime pay?",
     "a": "In most jobs, yes. Dietary aides are usually paid by the hour and are not exempt under federal law, so hours over 40 in a workweek earn time and a half. Hospitals and residential care homes such as nursing homes may instead agree with workers, before the work is done, to use a 14-day period. Then time and a half is due for hours over 8 in any workday and for hours over 80 in the 14 days."
+   }
+  ]
+ },
+ "dietitian": {
+  "factors": [
+   {
+    "label": "Credentials and licenses",
+    "text": "Many clinical jobs require the RD or RDN credential and a state license where the state has one. Board certification from CDR in areas such as renal, oncology, pediatric or sports nutrition, or the CDCES for diabetes care, can lead to specialist jobs and higher pay."
+   },
+   {
+    "label": "Work setting",
+    "text": "BLS data show only small differences in median pay among the largest employers. Outpatient health care services, hospitals and government employers sit near the top, with nursing homes and food service companies a little lower."
+   },
+   {
+    "label": "Clinical specialty",
+    "text": "Experience in nutrition support, critical care, kidney disease or pediatrics qualifies dietitians for specialist roles that ask for more than general clinical skills, such as tube and IV feeding plans for intensive care patients."
+   },
+   {
+    "label": "Schedule and job type",
+    "text": "Per diem, part-time and contract consultant jobs, common in long-term care, and remote telehealth roles can raise hourly pay, but some come without benefits or steady hours. Some postings add sign-on bonuses."
+   },
+   {
+    "label": "Management and private practice",
+    "text": "Clinical nutrition manager and food service director roles pay more for running staff and budgets. Private practice income depends on the number of clients, insurance billing and business skills."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Which settings pay dietitians the most?",
+    "a": "By BLS data, outpatient health care services, hospitals and government employers pay dietitians and nutritionists the most at the median, and they are close to one another. Nursing and residential care facilities and food service companies pay a little less. Specialty, credentials and local demand can matter as much as the setting itself."
+   },
+   {
+    "q": "How can a dietitian earn more?",
+    "a": "Earn a CDR board certification or the CDCES, build experience in nutrition support or critical care, add per diem or telehealth work, or move into clinical nutrition management. Licenses in more states can widen remote job options, and the Dietitian Licensure Compact may help once it starts issuing privileges."
    }
   ]
  },
@@ -13833,6 +13935,40 @@
    }
   ]
  },
+ "occupational-therapist": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "BLS data show home health and skilled nursing facilities pay occupational therapists the most at the median, followed by hospitals and outpatient therapy clinics. Schools pay the least of the main settings."
+   },
+   {
+    "label": "Specialty certification",
+    "text": "The Certified Hand Therapist (CHT) credential, earned after years of practice and thousands of hours in hand therapy, can lead to specialist roles in hand and upper limb clinics. Some clinical specialist postings ask for a CHT or fellowship training."
+   },
+   {
+    "label": "Schedule and job type",
+    "text": "Per diem, weekend and contract jobs can pay more per hour than staff jobs, but often come without benefits or set hours. Some postings, often in home health and skilled nursing, add sign-on bonuses to fill open positions."
+   },
+   {
+    "label": "Location and licenses",
+    "text": "Pay follows local demand and cost of living, so compare offers with local postings. As more member states open OT Compact privilege applications, a license in a member state can make it easier to take work in other member states."
+   },
+   {
+    "label": "Management roles",
+    "text": "Rehab manager, director of rehab and clinical specialist roles pay more for running staff, schedules and programs. Supervising OT assistants and teaching fieldwork students build the experience these jobs ask for."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Which settings pay occupational therapists the most?",
+    "a": "By BLS data, home health services pay occupational therapists the most at the median, followed closely by skilled nursing facilities, then hospitals and outpatient therapy clinics. Schools and other educational settings pay the least of the main settings. Local demand and bonuses can change the picture, so compare postings where you live."
+   },
+   {
+    "q": "How can an occupational therapist earn more?",
+    "a": "Move into home health or skilled nursing, earn the CHT credential if you work in hand therapy, pick up per diem shifts, or move into rehab management. As OT Compact privileges open in more member states, a license in a compact state can also widen the jobs you can take."
+   }
+  ]
+ },
  "occupational-therapy-assistant": {
   "factors": [
    {
@@ -15054,6 +15190,40 @@
    {
     "q": "Do security guards get paid overtime?",
     "a": "Most do. Under the federal Fair Labor Standards Act, nonexempt guards earn one and a half times their regular rate for hours over forty in a workweek. Some states, such as California, also require daily overtime. Salaried managers who meet federal duties and salary tests may be exempt. Check your state labor department for local rules."
+   }
+  ]
+ },
+ "physical-therapist": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "BLS data show home health and nursing and residential care facilities pay physical therapists the most at the median, followed by hospitals and physicians’ offices. Outpatient therapy clinics employ the most PTs but pay the least of these settings."
+   },
+   {
+    "label": "Specialty and board certification",
+    "text": "Board certification through ABPTS in areas such as orthopaedics, sports, neurology or pelvic health, or a completed residency, can lead to specialist, lead and teaching roles. Hand therapy certification is another path for PTs who treat the arm and hand."
+   },
+   {
+    "label": "Schedule and job type",
+    "text": "Per diem, weekend and travel jobs can pay more per hour than staff jobs, but often come without benefits or set hours. Some postings, often in home health and skilled nursing, add sign-on bonuses to fill open positions."
+   },
+   {
+    "label": "Location and licenses",
+    "text": "Pay follows local demand and cost of living, so compare offers with local postings. A license in an active PT Compact state lets you buy privileges in other active member states, which widens the jobs you can take, and some virtual care postings prefer it."
+   },
+   {
+    "label": "Management roles",
+    "text": "Clinic director, center manager and rehab director roles pay more for running staff, schedules and budgets. Experience as a clinical instructor for students and strong outcomes data help you move into them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Which settings pay physical therapists the most?",
+    "a": "By BLS data, home health services pay physical therapists the most at the median, followed by nursing and residential care facilities, hospitals and physicians’ offices. Outpatient therapy clinics, the largest employer of PTs, pay the least of these. Local demand, shifts and bonuses can change the picture, so compare postings where you live."
+   },
+   {
+    "q": "How can a physical therapist earn more?",
+    "a": "Move into home health or skilled nursing, earn ABPTS board certification or finish a residency in a specialty, pick up per diem shifts, or move into clinic management. A license in an active PT Compact state also lets you take work in other active member states through compact privileges."
    }
   ]
  },
@@ -16621,6 +16791,40 @@
    }
   ]
  },
+ "psychologist": {
+  "factors": [
+   {
+    "label": "Specialty",
+    "text": "Postings for specialized testing roles, such as neuropsychology, often list higher pay than general therapy roles. Board certification from the American Board of Professional Psychology (ABPP) can also open jobs: the VA, for example, accepts it from applicants whose internship was not accredited."
+   },
+   {
+    "label": "Employer",
+    "text": "BLS lists government outside schools and hospitals as the top-paying setting for psychologists, ahead of outpatient care and hospitals. The VA and the military hire psychologists on federal pay scales."
+   },
+   {
+    "label": "License status",
+    "text": "Pay rises once a psychologist is fully licensed for independent practice. Before that, many work as postdoctoral fellows or supervised staff at lower pay, so finishing supervised hours and exams quickly matters."
+   },
+   {
+    "label": "Pay model",
+    "text": "Group practices and telehealth companies often pay per session or fee for service, so income depends on how many clients are seen and how many cancel. Salaried jobs in hospitals, schools and government trade some upside for steady pay and benefits."
+   },
+   {
+    "label": "Location and loan repayment",
+    "text": "Pay follows local demand and cost of living, and PSYPACT can widen the market for telehealth. Licensed behavioral health providers at approved sites in mental health shortage areas may qualify for National Health Service Corps loan repayment in return for at least two years of service."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a psychologist earn more?",
+    "a": "Get fully licensed as soon as you can, add a specialty such as neuropsychological or forensic assessment, and consider board certification. Many psychologists raise income through federal jobs, supervisory or director roles, or a private practice that combines insurance panels with clients who pay directly."
+   },
+   {
+    "q": "Are psychologists paid per session or by salary?",
+    "a": "Both. Hospitals, schools, the VA and other government employers usually pay a salary. Group practices and telehealth platforms often pay per session or a share of what each session bills, so cancellations and paperwork time affect income. Ask how no-shows, notes and testing hours are paid."
+   }
+  ]
+ },
  "public-administration": {
   "factors": [
    {
@@ -17570,6 +17774,40 @@
    {
     "q": "Do Regional Sales Directors get paid overtime?",
     "a": "Usually not. Most are salaried and exempt from overtime under the federal Fair Labor Standards Act, often under the executive exemption, because they direct the work of other employees and meet the salary test. Some may fall under the outside sales exemption. Several states set stricter rules or higher salary thresholds, so status depends on the job duties and the state."
+   }
+  ]
+ },
+ "registered-nurse": {
+  "factors": [
+   {
+    "label": "Shift and schedule",
+    "text": "Night, evening and weekend shifts may carry a differential on top of the base rate. Federal law does not require one, so it depends on the employer, and on-call and holiday hours can add more. Taking nights or rotating shifts can raise yearly pay without changing employers."
+   },
+   {
+    "label": "Work setting",
+    "text": "BLS data show that government employers and hospitals pay registered nurses more at the median than outpatient health care services and nursing homes. Offices, clinics and schools more often offer regular business hours instead of round-the-clock shifts."
+   },
+   {
+    "label": "Specialty and certification",
+    "text": "Experience in a specialty such as emergency, critical care or the operating room opens more job options. A specialty certification such as the CCRN or CEN shows tested knowledge, and some employers require it or reward it with higher pay."
+   },
+   {
+    "label": "Education and role",
+    "text": "A bachelor’s degree is often needed for charge nurse, educator and management roles, which pay more. A master’s or doctoral degree leads to advanced practice roles such as nurse practitioner, with a separate license and higher pay."
+   },
+   {
+    "label": "Travel and per diem work",
+    "text": "Per diem shifts and travel contracts can pay more per hour than staff jobs, but often come without benefits or set hours. A multistate license under the Nurse Licensure Compact makes it easier to take work in other compact states."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do registered nurses get paid overtime?",
+    "a": "It depends on how they are paid. The Department of Labor says registered nurses paid by the hour should receive overtime pay, while salaried RNs who meet the federal salary test may be exempt. Hospitals and nursing homes may use a two-week overtime period instead of a weekly one if staff agree in advance, and then they must also pay daily overtime. State law may add more."
+   },
+   {
+    "q": "How can a registered nurse earn more?",
+    "a": "Pick up night, weekend or on-call shifts, move into a high-acuity unit and earn a specialty certification such as the CEN, or the CCRN once AACN resumes its paused exams. A bachelor’s degree opens charge nurse and leadership roles, and graduate school leads to advanced practice. Per diem and travel work can add income for nurses with flexible schedules."
    }
   ]
  },
@@ -22092,6 +22330,40 @@
    {
     "q": "Do Verilog engineers get paid overtime?",
     "a": "Most full-time Verilog engineers are salaried and classified as exempt professionals under federal law, so they do not get overtime pay even during long tape-out pushes. Some contract or hourly workers do get overtime. Several states set stricter rules or higher salary tests for exemption, so check your state’s law and your offer letter."
+   }
+  ]
+ },
+ "veterinarian": {
+  "factors": [
+   {
+    "label": "Type of practice",
+    "text": "In job postings, emergency and specialty hospitals often list higher pay ranges than general practice, and their shifts often include nights, weekends and holidays. Mixed and large animal practice, shelters, universities and government jobs follow their own pay scales, so compare offers within the same kind of work."
+   },
+   {
+    "label": "Production pay",
+    "text": "Many associate vet postings offer a base salary plus production pay, a share of the fees the vet produces. How the practice counts production and what it charges for services also affect take-home pay."
+   },
+   {
+    "label": "Board certification",
+    "text": "Postings for board-certified specialists, for example in surgery, dermatology or emergency and critical care, list higher pay than general practice jobs. Getting there takes an internship, a residency and a board exam, and in emergency and critical care the residency typically lasts at least three years. Internship postings list much lower pay."
+   },
+   {
+    "label": "Relief and part-time work",
+    "text": "Relief vets fill shifts for one or more practices, and postings often pay them by the hour or the shift instead of a salary. Relief vets who work as independent contractors pay their own taxes and may also cover their own insurance and license costs."
+   },
+   {
+    "label": "Location and loan repayment",
+    "text": "Pay follows local demand and cost of living. Vets who commit to at least three years in a federally designated veterinary shortage area can apply for the Veterinary Medicine Loan Repayment Program, which pays down student loans rather than raising salary."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a veterinarian earn more?",
+    "a": "Build speed and skill in surgery, dentistry and emergency care, move to emergency or specialty work, or complete a residency and board certification. Some vets raise income through production pay, a medical director role or practice ownership, and others add relief shifts on weekends."
+   },
+   {
+    "q": "Are veterinarians paid a salary or by production?",
+    "a": "Both appear in postings. Many associate jobs offer a base salary plus production pay, a share of the fees the vet generates. Relief and per diem emergency jobs often pay by the hour or the shift, and government jobs pay a set salary on a public pay scale."
    }
   ]
  },

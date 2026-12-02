@@ -1923,3 +1923,22 @@ What our pages give: today's open count and advertised pay from our own postings
 pilots, Towne Park for valets, Insight Pest Solutions and Massey for pest control, Caliber Collision for detailers), BLS May 2025 beside
 it with notes (911 dispatchers and airline pilots counted apart, tips not in valet figures, self-employed photographers not counted).
 Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (valet, recreation worker, concierge, photographer).
+
+## Eight more: registered nurse, physical therapist, occupational therapist, veterinarian, dietitian, psychologist, dentist, diesel mechanic (3 Dec 2026)
+
+Date: 2 Dec 2026, about 22:40 UTC. Method: web search ("standard", US results), one query per role for four of the eight, read as the
+search tool's summary; official facts are left to the drafts' .sources.md and the fact checks.
+Queries: "registered nurse jobs hiring now", "physical therapist jobs near me", "associate veterinarian jobs", "diesel mechanic jobs hiring".
+
+What ranks: big boards' listing pages (Indeed's nursing explorer, CareerBuilder, Monster, ZipRecruiter, Zippia, Jooble); for RNs a
+healthcare-only board (Credenza Health) with thousands of paged listing URLs; for veterinarians the profession's own boards (AVMA, AAHA)
+and veterinary school career centers (Cornell, Minnesota, Tennessee, Western, Penn); for diesel mechanics also Indeed's and Zippia's
+"how to hire" and job description pages.
+What the summarised answers say: RN openings by specialty (home health, ER, ICU, OR) and sign-on bonuses; PT openings in home health,
+travel and acute care with pay shown hourly or yearly; associate veterinarian pay on boards about $120K-$160K and more in Los Angeles,
+small animal practice most common; diesel mechanics $29-$43 an hour in the examples, BLS openings outlook quoted by Monster.
+What our pages give: today's open count and advertised pay from our own postings (RN about 31,000 titles before the site's filters), the
+employers hiring most (CommonSpirit Health, DaVita, Prime Healthcare for RNs; Select Medical and ATI for PTs; Veterinary Emergency Group
+for vets; Cox Enterprises and United Rentals for diesel), BLS May 2025 beside it with notes (NPs, CRNAs and midwives counted apart from RNs,
+school psychologists apart, general dentists only and owners not counted, heavy equipment mechanics apart).
+Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (OT, dietitian, psychologist, dentist).

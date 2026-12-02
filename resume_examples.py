@@ -2249,6 +2249,22 @@ PLACE |= {
         "entry_dates": "2025 – 2026", "dates": "2018 – 2019", "summary": "{title} with five years at luxury hotel and residential lobby desks. Strongest in {three}."},
     "pilot": {"org": "Example Air Charter", "org2": "Example Flight School", "edu": "Commercial Pilot Certificate with Instrument and Multi-Engine Ratings", "school": "Example Aviation Academy",
         "entry_dates": "2025 – 2026", "dates": "2016 – 2018", "summary": "{title} with five years of charter flying and flight instruction. Strongest in {three}."},
+    "registered-nurse": {"org": "Example Regional Medical Center", "org2": "Example Community Hospital", "edu": "Bachelor of Science in Nursing (BSN)", "school": "Example University",
+        "entry_dates": "2022 – 2026", "dates": "2016 – 2020", "summary": "{title} with five years on medical-surgical and step-down units. Strongest in {three}."},
+    "physical-therapist": {"org": "Example Physical Therapy", "org2": "Example Home Health", "edu": "Doctor of Physical Therapy (DPT)", "school": "Example University",
+        "entry_dates": "2023 – 2026", "dates": "2016 – 2019", "summary": "{title} with five years in outpatient orthopedics and home health. Strongest in {three}."},
+    "occupational-therapist": {"org": "Example Rehabilitation Hospital", "org2": "Example Home Health", "edu": "Master of Science in Occupational Therapy", "school": "Example University",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in inpatient rehabilitation and home health. Strongest in {three}."},
+    "dietitian": {"org": "Example Medical Center", "org2": "Example Dialysis Center", "edu": "Master of Science in Nutrition and Dietetics", "school": "Example University",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in hospital, dialysis and outpatient nutrition care. Strongest in {three}."},
+    "veterinarian": {"org": "Example Animal Hospital", "org2": "Example Veterinary Emergency Center", "edu": "Doctor of Veterinary Medicine (DVM)", "school": "Example College of Veterinary Medicine",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in small animal general practice and emergency medicine. Strongest in {three}."},
+    "psychologist": {"org": "Example Behavioral Health", "org2": "Example Medical Center", "edu": "Doctor of Psychology (PsyD) in Clinical Psychology", "school": "Example University",
+        "entry_dates": "2021 – 2026", "dates": "2013 – 2018", "summary": "{title} with five years in outpatient and hospital mental health care. Strongest in {three}."},
+    "dentist": {"org": "Example Family Dentistry", "org2": "Example Community Health Center", "edu": "Doctor of Dental Surgery (DDS)", "school": "Example School of Dentistry",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in private practice and community health dentistry. Strongest in {three}."},
+    "diesel-mechanic": {"org": "Example Fleet Services", "org2": "Example Truck Center", "edu": "Associate Degree in Diesel Technology", "school": "Example Technical College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in fleet and dealership truck shops. Strongest in {three}."},
 }
 
 

@@ -634,6 +634,25 @@ for _t, _on, _off in (
         ("Pharmaceutical Detail Rep", (), ("car-detailer",)), ("Steel Detailing Project Manager", (), ("car-detailer",)), ("Kitchen Porter", (), ("car-detailer",)),
         ("Pest Control Specialist", ("pest-control-technician",), ()), ("Termite Technician", ("pest-control-technician",), ()), ("Inspector Pest - Deland", ("pest-control-technician",), ()),
         ("Outside Sales Professional - Pest Control", (), ("pest-control-technician",)), ("Pest Control Office Specialist", (), ("pest-control-technician",)), ("Pest Service Manager", (), ("pest-control-technician",)),
+        # the eighth eight of 3 Dec 2026
+        ("Hospice Field RN Case Manager - $15,000 Sign-On Bonus or Student Loan Assistance!", ("registered-nurse",), ()), ("RN Student Extern", (), ("registered-nurse",)),
+        ("Optometrist - Bower Place (w/ Relocation Bonus & Student Loan Re-payment)", (), ("dentist",)), ("Physical Therapist - Student Loan Repayment", ("physical-therapist",), ()),
+        ("Registered Nurse (RN) - Emergency Services", ("registered-nurse",), ()), ("RN ICU PRN Nights", ("registered-nurse",), ()), ("Travel Nurse RN - Med Surg", ("registered-nurse",), ()),
+        ("Certified Registered Nurse Anesthetist (CRNA)", (), ("registered-nurse",)), ("Licensed Practical Nurse (LPN)", (), ("registered-nurse",)), ("Director of Nursing - RN", (), ("registered-nurse",)),
+        ("Physical Therapist - PRN", ("physical-therapist",), ()), ("Outpatient Physical Therapist", ("physical-therapist",), ()), ("Physiotherapist", ("physical-therapist",), ()),
+        ("Physical Therapist Assistant (PTA)", (), ("physical-therapist",)), ("Physical Therapy Aide", (), ("physical-therapist",)), ("Clinic Director - Physical Therapist", (), ("physical-therapist",)),
+        ("Occupational Therapist (OT) - Home Health", ("occupational-therapist",), ()), ("Occupational Therapist (OTR)", ("occupational-therapist",), ()), ("Pediatric Occupational Therapist - PRN", ("occupational-therapist",), ()),
+        ("Certified Occupational Therapy Assistant (COTA)", (), ("occupational-therapist",)), ("CDL Driver - Local and OTR", (), ("occupational-therapist",)), ("Class A Truck Driver / OTR", (), ("occupational-therapist",)),
+        ("Associate Veterinarian", ("veterinarian",), ()), ("Emergency Veterinarian (Per Diem)", ("veterinarian",), ()), ("Veterinary Dermatologist", ("veterinarian",), ()),
+        ("Veterinary Technician", (), ("veterinarian",)), ("Veterinary Receptionist", (), ("veterinarian",)), ("Veterinary Practice Manager", (), ("veterinarian",)),
+        ("Registered Dietitian", ("dietitian",), ()), ("Clinical Dietitian - Oncology", ("dietitian",), ()), ("Dietitian Nutritionist", ("dietitian",), ()),
+        ("Dietary Aide", (), ("dietitian",)), ("Animal Nutritionist", (), ("dietitian",)), ("Delivery Driver - 2868 E Dupont Rd", (), ("dietitian",)),
+        ("Licensed Clinical Psychologist", ("psychologist",), ()), ("School Psychologist", ("psychologist",), ()), ("Pediatric Neuropsychologist - Contract/1099", ("psychologist",), ()),
+        ("Psychometrist", (), ("psychologist",)), ("Assistant Professor of Psychology", (), ("psychologist",)), ("Product Psychologist", (), ("psychologist",)),
+        ("General Dentist", ("dentist",), ()), ("Pediatric Dentist", ("dentist",), ()), ("Endodontist", ("dentist",), ()),
+        ("Dental Assistant", (), ("dentist",)), ("Veterinary Dentist", (), ("dentist",)), ("Assistant Program Manager (DDS)", (), ("dentist",)),
+        ("Diesel Mechanic", ("diesel-mechanic",), ()), ("Heavy Duty Diesel Technician", ("diesel-mechanic",), ()), ("Trailer Technician", ("diesel-mechanic",), ()),
+        ("Service Advisor - Diesel", (), ("diesel-mechanic",)), ("Diesel Shop Manager", (), ("diesel-mechanic",)), ("Field Service Technician - Generators (diesel experience)", (), ("diesel-mechanic",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)
@@ -8437,7 +8456,8 @@ def main():
         start. So: an opening answer, pay by kind of work beside the government's median, what the postings ask for, how to get in, the
         government's outlook, links out, and the questions those answers raise. Every figure is counted here or quoted with its source."""
         F_ = F_ or fields_info.FIELDS.get(fs) or {}
-        ent_url = ent_url or (f"categories/{fs}/entry-level/" if ent_ok(js_) else "")
+        # "" from a caller means "no beginners page": the job lists with no field page (/jobs/manufacturing/) have no /categories/<s>/entry-level/
+        ent_url = (f"categories/{fs}/entry-level/" if ent_ok(js_) else "") if ent_url is None else ent_url
         low_f = rlow(fn)
         key_, q_ = F_.get("key") or tcase(fn), F_.get("q") or f"{low_f} jobs"
         one_ = q_[:-5] + " job" if q_.endswith(" jobs") else q_

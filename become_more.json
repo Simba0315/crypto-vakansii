@@ -5225,6 +5225,44 @@
    ]
   ]
  },
+ "dentist": {
+  "steps": [
+   [
+    "College prerequisites",
+    "Most dental students first earn a bachelor’s degree and complete biology, chemistry, organic chemistry and physics. They prepare for and take the Dental Admission Test before applying, often during the junior year of college."
+   ],
+   [
+    "Dental school",
+    "Dental school usually takes four years and ends with a DDS or DMD from a program accredited by the Commission on Dental Accreditation (CODA). The two degrees meet the same standards. Students treat patients in school clinics under faculty supervision."
+   ],
+   [
+    "National written exam",
+    "All US licensing jurisdictions require the Integrated National Board Dental Examination (INBDE) from the Joint Commission on National Dental Examinations. It launched in August 2020, replaced the two-part National Board exams and checks whether a candidate can safely practice entry-level dentistry."
+   ],
+   [
+    "Clinical exam and license",
+    "Most states also require a clinical exam from a testing agency such as ADEX or CRDTS, now largely done on manikins plus computer-based parts. Which exams a state accepts varies. New York instead requires a one-year accredited residency for first licensure."
+   ],
+   [
+    "DEA and state permits",
+    "Dentists who prescribe controlled drugs, such as some pain medicines, need state authority and a DEA registration in each state where they practice. Sedation and general anesthesia need separate state permits, and the rules vary by state."
+   ],
+   [
+    "Residency and specialty",
+    "Some general dentists add a one-year general practice or advanced general dentistry residency. Specialists complete a residency that usually takes two to four years, and oral and maxillofacial surgery programs typically take four to six."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become a dentist?",
+    "Usually about eight years after high school: four years of college and four years of dental school, with the INBDE and a clinical exam around graduation. Specialists add a residency of two to six years, and in New York new dentists complete a one-year residency before their first license."
+   ],
+   [
+    "Do dentists have to pass a clinical exam?",
+    "In most states, yes. State boards rely on testing agencies such as ADEX and CRDTS for a hands-on clinical exam, and each state decides which ones it accepts. Some routes differ: New York, for example, requires a one-year accredited residency instead of a clinical exam for first licensure."
+   ]
+  ]
+ },
  "design-systems": {
   "steps": [
    [
@@ -5437,6 +5475,44 @@
    ]
   ]
  },
+ "diesel-mechanic": {
+  "steps": [
+   [
+    "High school",
+    "Most employers want a high school diploma or equivalent. Classes in auto repair, electronics and math help, since technicians read wiring diagrams, measure pressures and voltages, and work with diagnostic data."
+   ],
+   [
+    "Training program or on the job",
+    "Many technicians finish a diesel or heavy truck program at a community college or technical school, from a certificate to an associate degree. Others are trained on the job, starting with basic tasks such as cleaning parts and checking fluid levels, often as a shop helper or lube technician."
+   ],
+   [
+    "ASE certification",
+    "ASE offers Medium-Heavy Truck tests T1 to T8, covering gasoline and diesel engines, drivetrain, brakes, suspension and steering, electrical, HVAC and preventive maintenance inspection. Certification also needs work experience, passing T2 through T8 earns Master status, and certifications last five years."
+   ],
+   [
+    "FMCSA inspector qualifications",
+    "Under FMCSA rules, only qualified technicians may do annual vehicle inspections or brake work on commercial vehicles. That means a state or federal training program, an approved apprenticeship or certificate, or at least one year of relevant training and experience, with proof kept by the employer."
+   ],
+   [
+    "CDL and EPA certification",
+    "Technicians who road-test commercial motor vehicles on public roads need the right CDL. Anyone paid to service vehicle air conditioning needs EPA Section 609 certification from an EPA-approved program and must use certified refrigerant recovery equipment."
+   ],
+   [
+    "Moving up",
+    "New technicians usually start at an entry level, such as helper, lube technician or C technician, and move up to B and A levels as their skills and certifications grow. Experienced technicians often move into field service, lead or shop foreman roles."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need to be certified to be a diesel mechanic?",
+    "No federal license is needed to repair trucks, but many employers prefer ASE Medium-Heavy Truck certifications. Some tasks need proof: FMCSA requires qualified inspectors for annual and brake inspections, EPA Section 609 certification is needed for paid vehicle air conditioning work, and road tests on commercial vehicles need a CDL."
+   ],
+   [
+    "How long does it take to become a diesel mechanic?",
+    "Many people start after a certificate or associate degree program, or after time as a shop helper, and then build skills on the job for several years. ASE certification needs work experience as well as a passed test, so technicians usually earn it while working."
+   ]
+  ]
+ },
  "dietary-aide": {
   "steps": [
    [
@@ -5472,6 +5548,44 @@
    [
     "How long does it take to become a dietary aide?",
     "Usually only as long as hiring and on-the-job training take, often a few days to several weeks. There is no degree or licensing exam for the job itself. Where your state or county requires a food handler card, you get it soon after hire, within 14 days in Washington, for example."
+   ]
+  ]
+ },
+ "dietitian": {
+  "steps": [
+   [
+    "Graduate degree",
+    "Since 1 January 2024, new candidates need at least a graduate degree to take the CDR registration exam for dietitians. People already registered, or eligible by the end of 2023, do not. A bachelor’s in another field is fine; a dietetics program director reviews your transcripts and lists the courses you still need."
+   ],
+   [
+    "ACEND-accredited program",
+    "Complete coursework and supervised practice through ACEND-accredited programs: a coordinated program or graduate program that combines both, or a didactic program in dietetics followed by a dietetic internship. An individualized supervised practice pathway is another route."
+   ],
+   [
+    "Supervised practice",
+    "Supervised practice totals at least 1,000 hours. When you finish, your program director gives you a verification statement and submits your eligibility to CDR, which lets you register for the exam."
+   ],
+   [
+    "CDR exam",
+    "Pass the Registration Examination for Dietitians from the Commission on Dietetic Registration, taken at Pearson VUE test centers. For people who first become eligible on or after 1 January 2027, CDR will allow at most eight attempts in a lifetime."
+   ],
+   [
+    "State license",
+    "Many states require dietitians to be licensed, others only protect certain titles, and a few have no rules. All states accept the RDN credential for licensure purposes, but state titles such as LDN or CDN differ, so check your state board. A Dietitian Licensure Compact has been enacted in seven states and activated, but compact privileges are not yet being issued."
+   ],
+   [
+    "First job and renewal",
+    "Many new dietitians start in hospitals, long-term care or outpatient clinics. Dialysis facilities must hire RDs with at least a year of clinical nutrition experience. To keep the credential, RDs earn 75 continuing education units every five years and pay a yearly fee to CDR."
+   ]
+  ],
+  "qa": [
+   [
+    "What changed for dietitians on January 1, 2024?",
+    "CDR began requiring at least a graduate degree to become eligible for the registration exam for dietitians. It applies to people who first establish eligibility on or after 1 January 2024. It does not apply to RDs already registered or to people eligible by the end of 2023, and the other coursework and supervised practice rules stayed the same."
+   ],
+   [
+    "Do dietitians need a state license?",
+    "It depends on the state. Many states require dietitians to be licensed to practice, some only require registration or certification to use certain titles, and a few have no rules. All states accept the RDN credential for licensure. Dietitians who see clients in other states by telehealth must check each of those states’ rules."
    ]
   ]
  },
@@ -12589,6 +12703,44 @@
    ]
   ]
  },
+ "occupational-therapist": {
+  "steps": [
+   [
+    "Bachelor’s degree and prerequisites",
+    "Earn a bachelor’s degree in any subject that includes the courses OT programs ask for, often biology, psychology and other sciences. Some programs also want volunteer or work hours in an occupational therapy setting, and some schools offer combined bachelor’s and master’s programs."
+   ],
+   [
+    "Entry-level OT degree",
+    "Complete an entry-level master’s or doctoral program accredited by ACOTE. Master’s programs usually take two to three years and include kinesiology, neuroscience and anatomy. ACOTE does not require the doctorate, so schools may offer either degree or both."
+   ],
+   [
+    "Fieldwork",
+    "Programs include supervised fieldwork, with at least 24 weeks of full-time Level II fieldwork, which may be done part time if it adds up to the same length. Doctoral students also complete a doctoral capstone experience of at least 14 weeks."
+   ],
+   [
+    "NBCOT exam",
+    "After graduating from an ACOTE-accredited program, take the NBCOT certification exam, a four-hour computer-based test at a testing center. Passing it earns the Occupational Therapist Registered (OTR) title. NBCOT certification is renewed every three years with 36 units of professional development."
+   ],
+   [
+    "State license",
+    "All states require occupational therapists to be licensed. Rules vary, but every state requires passing the qualifying exam, and continuing education is needed to renew. Some OT Licensure Compact member states began accepting privilege applications in 2026, while others have joined but are not yet accepting them."
+   ],
+   [
+    "First job",
+    "New OTs often start in hospitals, skilled nursing, outpatient clinics, schools or home health. Counting a four-year bachelor’s degree, most people spend about six to seven years in school before their first OT job."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be an occupational therapist?",
+    "Yes. All states require occupational therapists to be licensed. You graduate from an ACOTE-accredited master’s or doctoral program with its fieldwork, pass the NBCOT exam and meet your state’s other rules. Passing the exam also lets you use the OTR title, and continuing education keeps the license current."
+   ],
+   [
+    "Do you need a doctorate to become an occupational therapist?",
+    "No. ACOTE accredits both entry-level master’s and doctoral programs, and graduates of either can take the NBCOT exam and get licensed. Doctoral programs add a doctoral capstone experience of at least 14 weeks. The BLS says occupational therapists typically need a master’s degree to enter the occupation."
+   ]
+  ]
+ },
  "occupational-therapy-assistant": {
   "steps": [
    [
@@ -13690,6 +13842,44 @@
    [
     "How long does it take to become a security officer?",
     "Usually a few days to a few weeks. You complete any required pre-assignment training, apply for your state license, and wait for the background check to clear. Many employers hire you while your application is pending if the state allows it. Becoming an armed officer takes longer because of firearms training and a separate permit."
+   ]
+  ]
+ },
+ "physical-therapist": {
+  "steps": [
+   [
+    "Bachelor’s degree and prerequisites",
+    "Earn a bachelor’s degree, often in a health or fitness field, and take the prerequisite courses DPT programs ask for, such as anatomy, chemistry and physics. Check each program’s list, since requirements differ."
+   ],
+   [
+    "Doctor of Physical Therapy",
+    "Complete a Doctor of Physical Therapy (DPT) program accredited by CAPTE. Programs typically last three years and include biomechanics, neuroscience and pharmacology, plus supervised clinical work in areas such as acute care and orthopedics."
+   ],
+   [
+    "Pass the NPTE",
+    "Pass the National Physical Therapy Examination from the Federation of State Boards of Physical Therapy (FSBPT). It is a five-hour, computer-based exam given on fixed dates four times a year, and you must be approved to take it. FSBPT allows at most three attempts in a row and six in a lifetime."
+   ],
+   [
+    "State license",
+    "All states require physical therapists to be licensed. Other steps vary by state, and some states also require a law exam and a criminal background check. A PT licensed in an active PT Compact state can buy privileges to practice in other active member states."
+   ],
+   [
+    "Residency and specialty",
+    "After licensure, some PTs complete a clinical residency, which typically lasts about a year, and may go on to a fellowship. With experience in a specialty, PTs can sit for ABPTS board certification in areas such as orthopaedics, geriatrics, neurology or sports."
+   ],
+   [
+    "First job",
+    "New PTs often start in outpatient orthopedic clinics, hospitals, skilled nursing or home health, and some postings say new graduates are welcome. Continuing education is typically required to keep the license."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become a physical therapist?",
+    "Usually about seven years after high school: a bachelor’s degree, often four years, then a Doctor of Physical Therapy program, which typically lasts three years. Then you pass the NPTE, given four times a year, and get a state license. An optional clinical residency adds about a year."
+   ],
+   [
+    "Do you need a license to be a physical therapist?",
+    "Yes. All states require physical therapists to be licensed. You graduate from a CAPTE-accredited program or show equivalent education, pass the NPTE and meet your state board’s other rules, which in some states include a law exam and a background check. A license in an active PT Compact state lets you buy privileges in other active member states."
    ]
   ]
  },
@@ -15221,6 +15411,44 @@
    ]
   ]
  },
+ "psychologist": {
+  "steps": [
+   [
+    "Bachelor’s degree",
+    "Start with a bachelor’s degree, often in psychology. Research experience in a faculty lab and work with people, such as a crisis line or a behavioral health job, help when you apply to doctoral programs."
+   ],
+   [
+    "Doctoral program",
+    "Clinical and counseling psychologists need a doctorate. A PhD leans toward research and ends with a dissertation, while a PsyD leans toward practice with clients. Many employers, including the VA, look for a program accredited by the American Psychological Association."
+   ],
+   [
+    "Internship and supervised hours",
+    "Doctoral students complete a supervised internship, often a full year. Each state then sets how many supervised hours a license needs and how many must come after the degree. California, for example, requires 3,000 hours, at least 1,500 of them after the doctorate."
+   ],
+   [
+    "Exams and state license",
+    "Every state requires a license for independent practice. Candidates pass the EPPP from the Association of State and Provincial Psychology Boards, and some states add its skills part or a state law and ethics exam. ASPPB plans to switch to one integrated EPPP in late 2027."
+   ],
+   [
+    "Telehealth across states",
+    "PSYPACT lets a psychologist licensed in a member state work with clients in other member states. Telepsychology needs an APIT authorization, which requires an ASPPB E.Passport, and short in-person work, up to 30 days a year per state, needs a TAP."
+   ],
+   [
+    "School psychology path",
+    "School psychologists take a separate route: usually a specialist-level degree of at least three years, including a 1,200-hour internship with 600 hours in a school, and then a state school credential. Many also earn NASP’s Nationally Certified School Psychologist (NCSP) credential, which requires the Praxis School Psychologist exam."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become a psychologist?",
+    "For a clinical or counseling psychologist, often around ten years after high school: four years of college, a doctorate that takes several years and includes an internship, and in some states supervised hours after the degree. School psychologists can start after a specialist program of about three years."
+   ],
+   [
+    "Can a psychologist see clients by telehealth in another state?",
+    "Only where the law allows. PSYPACT lets psychologists licensed in a member state provide telepsychology to clients located in other member states once they hold an APIT authorization. Outside PSYPACT, check the rules of the client’s state, which may require a license there."
+   ]
+  ]
+ },
  "public-administration": {
   "steps": [
    [
@@ -15958,6 +16186,44 @@
    [
     "Do you need a license to be a sales director?",
     "Not usually. General sales leadership needs no license. Some industries are different: securities salespeople and their supervisors must register with FINRA and pass exams such as the Series 7 and Series 24, and insurance and real estate sales require state licenses. Check the rules for the products your region sells."
+   ]
+  ]
+ },
+ "registered-nurse": {
+  "steps": [
+   [
+    "Choose a nursing program",
+    "Pick one of three paths: an associate degree in nursing (ADN), a bachelor of science in nursing (BSN) or a hospital diploma program. The program must be approved for licensure. All include courses such as anatomy, physiology and microbiology, plus supervised clinical experience."
+   ],
+   [
+    "Apply to the state board",
+    "Near graduation, apply for a license with the board of nursing in the state where you will work, and register for the NCLEX-RN with Pearson VUE. Boards set their own extra requirements, such as a criminal background check."
+   ],
+   [
+    "Pass the NCLEX-RN",
+    "Once the board makes you eligible, you receive an Authorization to Test and schedule the exam. The NCLEX-RN is computer adaptive, and since April 2023 the Next Generation NCLEX uses case studies to test clinical judgment."
+   ],
+   [
+    "Multistate license",
+    "If your primary state of residence belongs to the Nurse Licensure Compact and has put it in place, you can apply for a multistate license that lets you practice in other compact states, in person or by telehealth. To work in a noncompact state, you need that state’s own license."
+   ],
+   [
+    "First job",
+    "Most RNs work in hospitals, so many new graduates start there, on units such as medical-surgical or telemetry, and some hospitals hire new graduates into RN residency programs. Others start in nursing homes, clinics, dialysis centers or home health. Many employers also ask for BLS, and ACLS on some units."
+   ],
+   [
+    "Time it takes",
+    "The BLS says BSN programs typically take four years to complete and hospital diploma programs two to three years. For an ADN, check each school’s program length. Add time after graduation for board approval, the NCLEX-RN and the license itself."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a registered nurse?",
+    "Yes. Every RN needs a license from a state board of nursing. You earn it by graduating from an approved nursing program, passing the NCLEX-RN and meeting your state’s other rules, such as a background check. A multistate license from a Nurse Licensure Compact state also lets you practice in the other compact states."
+   ],
+   [
+    "What is the Nurse Licensure Compact?",
+    "It is an agreement among more than 40 states and territories. A nurse whose primary residence is in a compact state that has fully put it in place can hold one multistate license and practice in the other such states, in person or by telehealth. Nurses who move to another compact state must apply for a license there within 60 days. Noncompact states still require their own license."
    ]
   ]
  },
@@ -20108,6 +20374,44 @@
    [
     "How do you get into value engineering without experience?",
     "Most people enter from a related job rather than straight from school. Roles in consulting, financial analysis, sales engineering, solutions consulting or customer success build the right skills. Inside a software company, volunteering to build ROI models for sales deals is a common way to move into a value consultant role."
+   ]
+  ]
+ },
+ "veterinarian": {
+  "steps": [
+   [
+    "College",
+    "Most students earn a bachelor’s degree, often in biology or animal science, and take the many science courses veterinary schools require. Some schools also look for study in agriculture or hands-on experience working with animals."
+   ],
+   [
+    "Veterinary degree",
+    "Next comes a four-year Doctor of Veterinary Medicine program at a college accredited by the AVMA Council on Education. One school calls the same degree a VMD. The final year is mostly clinical rotations."
+   ],
+   [
+    "National exam",
+    "Graduates must pass the North American Veterinary Licensing Examination (NAVLE), run by the International Council for Veterinary Assessment. It is required for licensure in every US state and is given in set testing windows each year, and final-year students may take it before they graduate."
+   ],
+   [
+    "State license and DEA",
+    "Each state licenses its own vets, and most states add a state licensing exam. Vets who prescribe or dispense controlled drugs also need state authority and a DEA registration in each state where they practice."
+   ],
+   [
+    "Internship and specialty",
+    "New vets can go straight into practice. Those who want a specialty usually take a one-year rotating internship and then a residency of at least three years before a board exam, for example in emergency and critical care."
+   ],
+   [
+    "Time it takes",
+    "Usually about eight years after high school: four years of college and four of veterinary school. A specialty adds an internship and a residency, often four years or more."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a veterinarian?",
+    "Yes. Vets must be licensed to practice in the United States. That usually means a DVM or VMD from an AVMA-accredited school, or a foreign-graduate program such as ECFVG or PAVE, a passing NAVLE score and, in most states, a state exam. Each state issues its own license."
+   ],
+   [
+    "How long does it take to become a veterinarian?",
+    "Usually about eight years after high school: a bachelor’s degree and then four years of veterinary school, with the NAVLE taken around graduation. Vets who want board certification add a one-year internship and a residency that typically lasts at least three years."
    ]
   ]
  },

@@ -5031,6 +5031,40 @@
    }
   ]
  },
+ "dentist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Dentists examine teeth, gums and the mouth, read X-rays, and diagnose decay, gum disease, infections and other problems. They give local anesthesia, remove decay and fill cavities, place crowns, do root canals and extractions, fit dentures and prescribe medicines."
+   },
+   {
+    "label": "General and specialist dentists",
+    "text": "Most are general dentists who handle a wide range of care. Specialists such as orthodontists, endodontists, periodontists, oral and maxillofacial surgeons and pediatric dentists finish a residency after dental school and focus on that field."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many own or join a private practice. Others work for dental service organizations that run groups of offices, community health centers, the VA and the military, hospitals, and mobile programs that treat patients in nursing homes and schools."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day runs on a tight schedule: fillings, crowns and extractions in one chair, exams for the hygienist’s patients in between, and emergencies worked in. Dentists end visits by explaining treatment plans and costs, and owners also handle staff and business questions."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Offices look at sound diagnosis, lasting restorations, patient comfort, how many treatment plans patients accept and the dentist’s production. Dentists must follow state dental law, infection control and radiation safety standards, and federal and state rules for controlled drugs."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a DDS and a DMD?",
+    "a": "None in practice. Dental schools choose which name to award, and both degrees meet the same education standards set by the Commission on Dental Accreditation. State boards accept them as equivalent, so a dentist with either degree can practice the same general dentistry."
+   },
+   {
+    "q": "What is the difference between a general dentist and a dental specialist?",
+    "a": "A general dentist handles most care: exams, fillings, crowns and bridges, many root canals and extractions, and dentures. A specialist, such as an orthodontist or oral surgeon, completes a residency of about two to six years after dental school and treats the harder cases in that field."
+   }
+  ]
+ },
  "design-systems": {
   "day": [
    {
@@ -5235,6 +5269,40 @@
    }
   ]
  },
+ "diesel-mechanic": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Diesel technicians inspect, diagnose and repair trucks, buses, trailers and other diesel equipment. They work on engines, air brakes, steering and suspension, drivetrains, electrical systems, emissions aftertreatment and air conditioning, and they carry out preventive maintenance inspections."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with the work orders: preventive maintenance inspections, defects written up on driver reports and breakdowns towed in. Technicians run or road-test the vehicle, find the fault, replace or repair parts, record the work and sign off the repair."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work for trucking and delivery fleets, bus and school bus operators, truck dealerships, waste haulers, rental and equipment companies, and city or county fleets. Mobile and field technicians drive service trucks to roadside breakdowns and job sites."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "They use laptops with diagnostic software, multimeters, pressure gauges, impact wrenches, lifts, jacks and stands. Many postings ask technicians to own their hand tools, and BLS notes that technicians in related heavy vehicle trades generally buy their tools over the course of their careers."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Shops track comebacks, hours billed against book time, inspections done on schedule and trucks kept on the road. Safety work must meet FMCSA rules: annual and brake inspections done only by qualified technicians, and reported defects fixed before a truck goes back out."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a diesel mechanic and an auto mechanic?",
+    "a": "Auto mechanics work mostly on cars and light trucks. Diesel technicians work on heavy diesel engines and the systems around them: air brakes, heavy drivetrains, emissions aftertreatment, hydraulics and trailers. The trucks they fix fall under federal safety inspection rules, and the parts and tools are bigger and heavier."
+   },
+   {
+    "q": "Do diesel mechanics need a CDL?",
+    "a": "Not to repair trucks, but many employers want one. A technician who test-drives a commercial motor vehicle on a public road, such as a single truck rated at 26,001 pounds or more, needs the right CDL, and CDL drivers on public roads are generally covered by DOT drug and alcohol testing."
+   }
+  ]
+ },
  "dietary-aide": {
   "day": [
    {
@@ -5266,6 +5334,40 @@
    {
     "q": "Do dietary aides feed residents?",
     "a": "Not unless they are trained for it. Federal rules let nursing homes use paid feeding assistants only after a state-approved course of at least 8 hours, where state law allows, and only for residents without complicated feeding problems such as trouble swallowing. Otherwise dietary aides deliver and set up trays, and nursing staff help residents eat."
+   }
+  ]
+ },
+ "dietitian": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Dietitians assess clients’ nutrition and health needs from diet history, weight, labs and a physical exam, name the nutrition problem and plan medical nutrition therapy. They counsel people on eating for conditions such as diabetes, kidney disease and heart disease, recommend tube or IV feeding in hospitals, and adjust the plan as results come in."
+   },
+   {
+    "label": "A typical day",
+    "text": "A hospital dietitian starts with new consults and patients flagged at nutrition screening, then reviews charts, visits patients, writes notes and recommends diet or feeding changes on rounds. Outpatient, private practice and telehealth dietitians work through scheduled counseling visits and follow-ups."
+   },
+   {
+    "label": "Where they work",
+    "text": "The largest groups work in hospitals and outpatient care, followed by government programs such as WIC and veterans’ health care, nursing homes and food service companies. Others work in dialysis centers, private practice and remote telehealth jobs."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Dietitians work with physicians, nurses, pharmacists, speech-language pathologists and social workers, and with dietetic technicians, dietary aides and food service managers who prepare the meals they plan."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at timely assessments of high-risk patients, malnutrition found and documented, nutrition goals met, clear notes that follow the nutrition care process and, in dialysis and long-term care, weights and labs tracked over time. Dietitians work within state law and facility rules."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a dietitian and a nutritionist?",
+    "a": "A registered dietitian (RD or RDN) has completed ACEND-accredited education and supervised practice, passed the CDR exam and, for new candidates, earned a graduate degree. Nutritionist is a broader title: some states license or certify nutritionists, some protect only certain titles and a few have no rules. The Certified Nutrition Specialist (CNS) credential is accepted for licensure in many states."
+   },
+   {
+    "q": "Do you need to be a registered dietitian to work at WIC?",
+    "a": "Not always. Federal WIC rules let state agencies authorize several kinds of staff to assess nutrition risk and prescribe WIC foods, including dietitians, nutritionists with a bachelor’s or master’s degree in fields such as nutritional sciences, community nutrition or dietetics, registered nurses and physicians. Whether a nutrition degree without the RD is enough depends on the state agency."
    }
   ]
  },
@@ -12375,6 +12477,40 @@
    }
   ]
  },
+ "occupational-therapist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Occupational therapists evaluate how an injury, illness or disability affects a person’s daily life, then set goals and a treatment plan. They help clients relearn tasks such as dressing, bathing and cooking, teach the use of adaptive equipment, make or fit splints and suggest changes at home, school or work. They also oversee OT assistants and aides."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a hospital or rehab unit, an OT works on dressing, toileting and transfers and recommends equipment for going home. In schools, the day moves between classrooms, working on handwriting, self-care and school routines. In home health, sessions happen in clients’ own kitchens and bathrooms."
+   },
+   {
+    "label": "Where they work",
+    "text": "The largest groups work in outpatient therapy clinics and hospitals, followed by schools, home health agencies and skilled nursing facilities. Others work in inpatient rehab, early intervention for infants and toddlers, hand therapy clinics and mental health settings."
+   },
+   {
+    "label": "Who they work with",
+    "text": "OTs work with physicians, physical therapists, speech-language pathologists, nurses and OT assistants. In schools they work with teachers, special education staff and parents, and in work programs with employers and case managers."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at measured gains in self-care and daily tasks, safe sessions, timely evaluations and plans, and notes that show why a therapist’s skills were needed. School OTs are judged on progress toward IEP goals. Every OT works within state licensure law and payer rules."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between occupational therapy and physical therapy?",
+    "a": "Physical therapy focuses on movement itself: strength, balance, walking and pain. Occupational therapy focuses on the daily tasks a person needs and wants to do, such as dressing, cooking, school work or a job, and changes the task, tools or setting when needed. The two often treat the same patient and plan together."
+   },
+   {
+    "q": "What is the difference between an occupational therapist and a COTA?",
+    "a": "An occupational therapist holds a master’s or doctoral degree from an ACOTE-accredited program, passes the NBCOT exam for the OTR and is licensed by the state. The OT evaluates, sets the plan and directs care. A certified occupational therapy assistant earns an associate or bachelor’s degree, passes the COTA exam and carries out treatment under the OT’s supervision."
+   }
+  ]
+ },
  "occupational-therapy-assistant": {
   "day": [
    {
@@ -13460,6 +13596,40 @@
    {
     "q": "What is the difference between a security guard and a police officer?",
     "a": "A security guard is usually a private employee hired to protect a client’s property and people. In most states, guards have no more arrest power than an ordinary citizen, and their role is to deter, observe and report. A police officer is a sworn government officer who enforces laws, investigates crimes and can make arrests anywhere in their jurisdiction."
+   }
+  ]
+ },
+ "physical-therapist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Physical therapists examine people whose injury, surgery, pain or illness limits how they move, diagnose the movement problem and write a plan of care with goals. They treat with exercise, hands-on therapy, gait and balance training and equipment such as walkers, and teach home programs. They also direct and supervise physical therapist assistants and aides."
+   },
+   {
+    "label": "A typical day",
+    "text": "An outpatient PT works through a schedule of new evaluations and follow-up visits, adjusting each patient’s exercises and writing notes between sessions. In a hospital the day is spread across units, with early mobility after surgery and discharge advice. In home health it means driving to patients’ homes."
+   },
+   {
+    "label": "Where they work",
+    "text": "The largest group works in outpatient therapy clinics, followed by hospitals, home health agencies, physicians’ offices and skilled nursing and rehab facilities. Others work in schools, sports settings, pediatric clinics and virtual care for joint and muscle problems."
+   },
+   {
+    "label": "Who they work with",
+    "text": "PTs work with physicians and surgeons, physical therapist assistants and aides, occupational therapists, speech-language pathologists, nurses, case managers and athletic trainers. They talk with patients’ families and caregivers and with insurers about authorizations."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Clinics look at measured gains in function and outcome scores, safe sessions without falls, patients who finish their plan of care, and notes that show why a therapist’s skills were needed. Every PT works within the state practice act and payer rules."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a physical therapist and a physical therapist assistant?",
+    "a": "A physical therapist holds a Doctor of Physical Therapy degree and a state license, examines patients, sets the plan of care and decides on discharge. A physical therapist assistant earns an associate degree, is licensed or certified by the state and carries out treatment under a PT’s direction and supervision. Under Medicare, assistants may not do evaluations or make clinical judgments."
+   },
+   {
+    "q": "Can you see a physical therapist without a referral?",
+    "a": "Usually, yes. Every state allows some form of direct access, but many set limits, such as a cap on visits or days, rules for certain patients, or extra qualifications for the PT. Some insurers still ask for a referral, and Medicare needs the plan of care certified by a physician or other practitioner or, since 2025, a written order on file plus proof the plan was sent within 30 days."
    }
   ]
  },
@@ -14959,6 +15129,40 @@
    }
   ]
  },
+ "psychologist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Psychologists assess, diagnose and treat mental, emotional and behavioral problems. They interview clients, give and score psychological tests, write reports, plan treatment and provide therapy to individuals, couples, families and groups. Some states let clinical psychologists with extra training prescribe medicine."
+   },
+   {
+    "label": "Kinds of psychologists",
+    "text": "Clinical and counseling psychologists treat clients. Neuropsychologists test memory and thinking after brain injury or illness. School psychologists evaluate students and support learning and behavior. Forensic psychologists answer legal questions, and industrial-organizational psychologists study the workplace."
+   },
+   {
+    "label": "Where they work",
+    "text": "They work in outpatient clinics, hospitals and rehabilitation units, VA medical centers, military bases, schools, nursing homes, law enforcement agencies and private practice. Many see clients by video, which depends on the client’s state and on compacts such as PSYPACT."
+   },
+   {
+    "label": "A typical day",
+    "text": "A clinic day is a run of therapy sessions with notes written between them. A testing day means hours of interviews and tests, then scoring and a long written report. Calls with doctors, schools, families and insurers fill the gaps."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at sound assessments, clear reports, measured client progress, timely notes, careful handling of suicide risk and strict confidentiality. Psychologists must follow their state licensing law, professional ethics and HIPAA, including its extra protection for psychotherapy notes."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a psychologist and a psychiatrist?",
+    "a": "A psychiatrist is a physician who went to medical school and can prescribe medicine. A psychologist usually holds a doctorate in psychology and focuses on psychological testing and therapy. Psychologists can prescribe only in some states, and only after extra training, so many work alongside a psychiatrist or primary care doctor."
+   },
+   {
+    "q": "Is a psychologist the same as a therapist?",
+    "a": "Not quite. Therapist is a general word. A psychologist usually holds a doctorate and a psychologist license and is trained in psychological testing as well as therapy. Many therapists are licensed clinical social workers, professional counselors or marriage and family therapists with a master’s degree and their own state license."
+   }
+  ]
+ },
  "public-administration": {
   "day": [
    {
@@ -15636,6 +15840,40 @@
    {
     "q": "What is the difference between a regional sales director and a regional sales manager?",
     "a": "Titles vary by company, but a regional sales director usually sits one level higher. The director owns the whole region’s revenue, strategy, and budget and often leads several managers. A regional sales manager typically runs a single team or smaller territory and spends more time coaching individual reps and working deals directly."
+   }
+  ]
+ },
+ "registered-nurse": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Registered nurses assess patients, give medicines and treatments, watch monitors and test results, and tell the provider when a patient’s condition changes. They write and update the nursing care plan, teach patients and families, and oversee the work of LPNs and nursing assistants."
+   },
+   {
+    "label": "A typical day",
+    "text": "A hospital shift starts with a handoff report, often at the bedside. Then come assessments, a medication pass, charting, new orders, admissions and discharges, and calls to providers and families. Hospitals staff nurses around the clock, so many RNs work nights, weekends and holidays, and many postings name a night or rotating shift."
+   },
+   {
+    "label": "Who they work with",
+    "text": "RNs work with physicians, nurse practitioners and physician assistants, and with LPNs, nursing assistants, pharmacists, therapists and case managers. A charge nurse runs each shift on the unit, and nurses report to a nurse manager."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most RNs work in hospitals, on units such as medical-surgical, emergency, intensive care, labor and delivery or the operating room. Others work in clinics and outpatient centers, nursing homes, dialysis centers, home health and hospice, schools, government agencies and telehealth."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at safe medication practice, timely assessments and charting, catching a patient’s decline early, falls and pressure injuries prevented, infection control, clear handoffs and how patients rate their care. Every RN must work within the state’s nurse practice act and the employer’s policies."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a registered nurse and an LPN?",
+    "a": "An RN finishes an associate degree, a bachelor’s degree or a hospital diploma in nursing and passes the NCLEX-RN. An LPN finishes a shorter practical nursing program, typically about a year, and passes the NCLEX-PN. LPNs usually work under the supervision of RNs and doctors, and in hospitals that take Medicare, an RN must supervise and evaluate each patient’s nursing care."
+   },
+   {
+    "q": "Do you need a bachelor’s degree to be a registered nurse?",
+    "a": "No. An associate degree, a bachelor’s degree or a diploma from an approved program all lead to the NCLEX-RN and an RN license, and all qualify for entry-level staff nurse jobs. Some employers, especially hospitals, may require a bachelor’s degree, and many nurses later earn one through an RN-to-BSN program."
    }
   ]
  },
@@ -19546,6 +19784,40 @@
    {
     "q": "What is the difference between a value engineer and a sales engineer?",
     "a": "A sales engineer proves the product works technically, through demos, integrations and answering technical questions. A value engineer proves the product is worth buying, through financial models and business cases. Note that value engineering in construction and manufacturing is a different discipline focused on cutting project costs without losing function."
+   }
+  ]
+ },
+ "veterinarian": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Veterinarians examine animals, diagnose illness and injury, and treat it with medicine, surgery and dental care. They give vaccines, read lab results and X-rays, prescribe drugs, explain options and costs to owners, and perform euthanasia when it is the kindest choice."
+   },
+   {
+    "label": "Kinds of practice",
+    "text": "Most work in small animal general practice with dogs and cats. Others work in emergency and specialty hospitals, mixed and large animal practice on farms, shelters, government food safety and research, or as relief vets who fill shifts. Some run mobile in-home hospice and euthanasia visits."
+   },
+   {
+    "label": "A typical day",
+    "text": "A general practice day mixes booked exams and vaccines with sick visits, a block of surgeries such as spays, neuters and dental cleanings, and calls to owners about results. Emergency vets work shifts, often nights and weekends, and see whatever comes through the door."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Vets lead a team of veterinary technicians, veterinary assistants, receptionists and a practice manager. They talk with owners all day and consult specialists and labs. Farm vets also work with producers, herd managers and nutritionists."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Practices look at sound diagnoses, safe anesthesia and surgery, complete records, client trust and the fees a vet produces. Vets must follow their state practice act, federal rules for controlled drugs and food animal drugs, and keep a valid veterinarian-client-patient relationship."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a veterinarian and a veterinary technician?",
+    "a": "A veterinarian holds a doctoral degree, passes a national licensing exam and is licensed by the state to diagnose, prescribe and operate. A veterinary technician usually has a two-year degree and, in most states, a state credential, and works under the vet’s direction on nursing care, anesthesia monitoring, lab work and X-rays."
+   },
+   {
+    "q": "Is being a veterinarian stressful?",
+    "a": "It can be. Vets care for abused animals, euthanize sick ones and support anxious owners, and many work more than 40 hours a week, with nights, weekends or emergency calls in some jobs. Relief and part-time work give some vets more control over their hours."
    }
   ]
  },

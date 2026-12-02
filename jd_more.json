@@ -2817,6 +2817,26 @@
    "Fluency in a second language spoken by the practice’s patients"
   ]
  },
+ "dentist": {
+  "duties": [
+   "Examine patients, review X-rays and diagnose decay, gum disease, infections and other oral conditions",
+   "Restore teeth with fillings, crowns and bridges and perform root canals and extractions as trained",
+   "Give local anesthesia and prescribe medicines, including controlled drugs, following state and DEA rules",
+   "Present treatment plans with options and costs and obtain informed consent before treatment",
+   "Direct hygienists and dental assistants and follow infection control and radiation safety standards",
+   "Chart every exam and procedure accurately and refer patients to specialists when cases need it"
+  ],
+  "must": [
+   "DDS or DMD from a dental school accredited by the Commission on Dental Accreditation",
+   "Current dental license in this state, or eligibility before the start date",
+   "DEA registration for this state, or the ability to obtain it",
+   "Current CPR or Basic Life Support certification"
+  ],
+  "nice": [
+   "Experience with implants, molar root canals or third molar extractions",
+   "State sedation permit, or a second language spoken by the office’s patients"
+  ]
+ },
  "design-systems": {
   "duties": [
    "Design and maintain reusable components such as buttons, inputs, cards and navigation patterns in a shared library",
@@ -2937,6 +2957,26 @@
    "Experience securing systems under compliance frameworks such as SOC 2, HIPAA or PCI DSS"
   ]
  },
+ "diesel-mechanic": {
+  "duties": [
+   "Inspect, diagnose and repair diesel engines, air brakes, drivetrains, steering, suspension and electrical systems",
+   "Perform preventive maintenance and annual inspections on trucks, trailers and buses to federal standards",
+   "Diagnose faults with laptop software, meters and gauges and test components before replacing parts",
+   "Repair defects listed on driver vehicle inspection reports and document each repair before release",
+   "Service aftertreatment, cooling, fuel and air conditioning systems following EPA refrigerant and emissions rules",
+   "Road-test vehicles, keep the work area safe and record parts and labor on every work order"
+  ],
+  "must": [
+   "High school diploma or equivalent, plus diesel training or equivalent experience",
+   "Own set of hand tools suited to heavy truck work",
+   "Valid driver’s license, and a CDL where road tests require one",
+   "Ability to lift heavy parts and work under and around vehicles safely"
+  ],
+  "nice": [
+   "ASE Medium-Heavy Truck certifications or EPA Section 609 certification",
+   "Experience with trailer refrigeration units, hydraulics or mobile field service"
+  ]
+ },
  "dietary-aide": {
   "duties": [
    "Prepare and portion meals, snacks and drinks following menus, recipes and each person’s diet order",
@@ -2955,6 +2995,25 @@
   "nice": [
    "Experience in a hospital, nursing home or senior living kitchen",
    "Paid feeding assistant training or a food protection manager certificate"
+  ]
+ },
+ "dietitian": {
+  "duties": [
+   "Assess patients’ nutrition status using diet history, weight trends, lab results and a nutrition-focused physical exam",
+   "Diagnose nutrition problems and write care plans following the nutrition care process",
+   "Recommend therapeutic diets, oral supplements and tube or IV feeding plans to the care team",
+   "Counsel patients and families on eating for conditions such as diabetes, kidney disease and heart disease",
+   "Monitor intake, weights and lab results and adjust plans as patients’ needs change",
+   "Document assessments and follow-up in the health record and guide food service staff on diet orders"
+  ],
+  "must": [
+   "Completion of an ACEND-accredited dietetics program with supervised practice, and a graduate degree for new RDs",
+   "Registered Dietitian Nutritionist (RD or RDN) credential from CDR, or eligible to take the exam",
+   "State dietitian license or certification where the state requires one"
+  ],
+  "nice": [
+   "CDR board certification or the Certified Diabetes Care and Education Specialist (CDCES) credential",
+   "Experience with nutrition support, kidney disease or long-term care"
   ]
  },
  "digital-marketing": {
@@ -6817,6 +6876,26 @@
    "Knowledge of vendor-neutral telemetry standards and time-series databases"
   ]
  },
+ "occupational-therapist": {
+  "duties": [
+   "Evaluate clients’ daily living skills, motor function, cognition and home or school needs with standard assessments",
+   "Develop treatment plans with measurable goals tied to the tasks clients need and want to do",
+   "Train clients in dressing, bathing, feeding, transfers and other daily tasks, grading activities as they progress",
+   "Recommend, fit and teach the use of adaptive equipment, splints and home or workplace changes",
+   "Direct and supervise occupational therapy assistants and aides within state and payer rules",
+   "Document evaluations, progress notes and discharge summaries that show the need for skilled care"
+  ],
+  "must": [
+   "Master’s or doctoral degree from an ACOTE-accredited occupational therapy program",
+   "Passed the NBCOT exam (OTR) and a current occupational therapist license in this state",
+   "Current CPR or Basic Life Support (BLS) certification",
+   "Ability to stand for long periods and lift, guard and transfer clients safely"
+  ],
+  "nice": [
+   "Certified Hand Therapist (CHT) credential or experience in the clinic’s specialty",
+   "Experience supervising occupational therapy assistants or Level II fieldwork students"
+  ]
+ },
  "occupational-therapy-assistant": {
   "duties": [
    "Carry out treatment under the occupational therapist’s plan of care for self-care, home and work tasks",
@@ -7415,6 +7494,26 @@
   "nice": [
    "Current CPR, first aid and AED certification",
    "Background in the military, law enforcement, corrections or alarm monitoring"
+  ]
+ },
+ "physical-therapist": {
+  "duties": [
+   "Examine patients’ movement, strength, balance and pain, and write an individualized plan of care with measurable goals",
+   "Treat patients with therapeutic exercise, manual therapy, gait and balance training and functional activities",
+   "Teach patients and families home exercise programs, safe transfers and use of walkers, canes and other devices",
+   "Measure progress with standard outcome tools and update goals and the plan of care as needed",
+   "Direct and supervise physical therapist assistants and aides within state and payer rules",
+   "Document evaluations, daily notes, progress reports and discharge summaries that show the need for skilled care"
+  ],
+  "must": [
+   "Doctor of Physical Therapy (DPT) or other degree from a CAPTE-accredited program",
+   "Current physical therapist license in this state or a PT Compact privilege",
+   "Current CPR or Basic Life Support (BLS) certification",
+   "Ability to stand for long periods and lift, guard and transfer patients safely"
+  ],
+  "nice": [
+   "ABPTS board certification or a completed residency in the clinic’s specialty",
+   "Experience supervising physical therapist assistants or teaching physical therapy students"
   ]
  },
  "physical-therapist-assistant": {
@@ -8257,6 +8356,26 @@
    "Active security clearance or ability to obtain one for defense programs"
   ]
  },
+ "psychologist": {
+  "duties": [
+   "Conduct clinical interviews and psychological assessments and diagnose mental health conditions using current criteria",
+   "Select, give and score psychological and neuropsychological tests and write clear reports with recommendations",
+   "Provide individual, family and group therapy using evidence-based treatments such as cognitive behavioral therapy",
+   "Assess suicide and violence risk, build safety plans and follow state reporting and duty-to-warn laws",
+   "Coordinate care with physicians, psychiatrists, schools and families as privacy law and client consent allow",
+   "Document every session in the health record and keep any psychotherapy notes separate under HIPAA"
+  ],
+  "must": [
+   "Doctoral degree (PhD or PsyD) in clinical, counseling or school psychology",
+   "Completed doctoral internship, APA-accredited where the employer requires it",
+   "Current psychologist license in this state, or eligibility for licensure",
+   "Sound judgment in risk assessment, confidentiality and professional ethics"
+  ],
+  "nice": [
+   "Training in neuropsychological testing or work with a specialty population",
+   "PSYPACT authorization for telepsychology across state lines"
+  ]
+ },
  "public-administration": {
   "duties": [
    "Run daily operations of public programs and services, from intake and eligibility to delivery",
@@ -8655,6 +8774,26 @@
   "nice": [
    "MBA or advanced degree in business or sales management",
    "Experience opening a new territory or turning around an underperforming region"
+  ]
+ },
+ "registered-nurse": {
+  "duties": [
+   "Assess patients on admission and throughout the shift, and report changes in condition to the provider",
+   "Give medicines, IV fluids and treatments as ordered, using two patient identifiers and barcode scanning",
+   "Develop and update each patient’s nursing care plan with the patient, family and care team",
+   "Assign and supervise care by LPNs and nursing assistants within state delegation rules",
+   "Teach patients and families about medicines, procedures and care at home after discharge",
+   "Document assessments, interventions and patient responses accurately in the electronic health record"
+  ],
+  "must": [
+   "Associate or bachelor’s degree in nursing, or a diploma from a state-approved nursing program",
+   "Current RN license in this state or a multistate license under the Nurse Licensure Compact",
+   "Current Basic Life Support (BLS) certification, plus ACLS or PALS where the unit requires it",
+   "Ability to stand, walk and help move patients safely through long shifts"
+  ],
+  "nice": [
+   "Bachelor of Science in Nursing (BSN) or current enrollment in an RN-to-BSN program",
+   "Specialty certification in the unit’s field, such as the CCRN or CEN"
   ]
  },
  "regulatory-affairs": {
@@ -10915,6 +11054,26 @@
   "nice": [
    "MBA or background in management consulting, corporate finance or customer success",
    "Industry knowledge of the business processes and cost drivers our customers manage"
+  ]
+ },
+ "veterinarian": {
+  "duties": [
+   "Examine, diagnose and treat dogs, cats and other patients in wellness visits, sick visits and emergencies",
+   "Perform surgery such as spays, neuters and mass removals, plus dental cleanings and extractions",
+   "Interpret lab work, X-rays and ultrasound images and explain findings and cost estimates to owners",
+   "Prescribe and dispense medicines, including controlled drugs, following state rules and DEA record rules",
+   "Direct veterinary technicians and assistants on nursing care, anesthesia monitoring and treatment plans",
+   "Write complete medical records the same day within a valid veterinarian-client-patient relationship"
+  ],
+  "must": [
+   "DVM or VMD from an AVMA-accredited school, or a completed ECFVG or PAVE program",
+   "Current veterinary license in this state, or eligibility to obtain one before starting",
+   "DEA registration for this state, or the ability to obtain it",
+   "Clear communication with owners and steady judgment in emergencies"
+  ],
+  "nice": [
+   "Experience in emergency medicine, dentistry or soft tissue surgery",
+   "USDA accreditation for signing official health certificates"
   ]
  },
  "veterinary-technician": {

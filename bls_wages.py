@@ -121,6 +121,16 @@ OCC = {
     "35-9021": ("Dishwashers", 477450, 26200, 34810, 42860),
     "47-2031": ("Carpenters", 670090, 40410, 60580, 99910),
     "31-9093": ("Medical Equipment Preparers", 77420, 36410, 47700, 69950),
+    # read 3 Dec 2026 for the eighth eight roles (OEWS May 2025)
+    "29-1141": ("Registered Nurses", 3379720, 68940, 97550, 137470),
+    "29-1123": ("Physical Therapists", 267330, 77140, 102760, 135140),
+    "29-1122": ("Occupational Therapists", 162450, 71690, 100330, 131950),
+    "29-1131": ("Veterinarians", 83900, 73920, 130100, 215700),
+    "29-1031": ("Dietitians and Nutritionists", 77570, 49090, 76400, 103720),
+    "19-3033": ("Clinical and Counseling Psychologists", 75990, 55170, 100580, 180960),
+    "19-3034": ("School Psychologists", 63940, 63070, 95990, 142330),
+    "29-1021": ("Dentists, General", 124390, 86250, 170950, 319630),
+    "49-3042": ("Mobile Heavy Equipment Mechanics, Except Engines", 176600, 46820, 65510, 94460),
     # read 2 Dec 2026 for the seventh eight roles (OEWS May 2025)
     "43-5032": ("Dispatchers, Except Police, Fire, and Ambulance", 202810, 36030, 50340, 78140),
     "43-5031": ("Public Safety Telecommunicators", 102500, 37320, 53040, 79830),
@@ -257,6 +267,8 @@ ROLE = {
     "personal-trainer": "39-9031", "athletic-trainer": "29-9091", "dietary-aide": "35-2021",
     "dispatcher": "43-5032", "valet": "53-6021", "recreation-worker": "39-9032", "concierge": "39-6012", "pilot": "53-2012",
     "photographer": "27-4021", "car-detailer": "53-7061", "pest-control-technician": "37-2021",
+    "registered-nurse": "29-1141", "physical-therapist": "29-1123", "occupational-therapist": "29-1122", "veterinarian": "29-1131",
+    "dietitian": "29-1031", "psychologist": "19-3033", "dentist": "29-1021", "diesel-mechanic": "49-3031",
 }
 
 # what a reader must know about the match
@@ -294,6 +306,11 @@ NOTE = {
     "pilot": f"These figures are for commercial pilots (charter, air medical, corporate, tour and survey flying); airline pilots are counted apart (median ${OCC['53-2011'][3]:,}).",
     "photographer": "The survey counts employees only; self-employed photographers are not in these figures.",
     "car-detailer": "The category counts all cleaners of vehicles and equipment, car wash workers among them. Tips and flat-rate pay are not shown apart.",
+    "registered-nurse": "These figures are for registered nurses; nurse practitioners, nurse anesthetists and nurse midwives are counted apart.",
+    "veterinarian": "The survey counts employees only; veterinarians who own their practice are not in these figures.",
+    "psychologist": f"These figures are for clinical and counseling psychologists; school psychologists are counted apart (median ${OCC['19-3034'][3]:,}).",
+    "dentist": "These figures are for general dentists who are employees; orthodontists, oral surgeons and other specialists are counted apart, and dentists who own their practice are not in these figures.",
+    "diesel-mechanic": f"These figures are for bus and truck mechanics and diesel engine specialists; heavy equipment mechanics are counted apart (median ${OCC['49-3042'][3]:,}).",
     "emt-paramedic": f"These figures are for emergency medical technicians; paramedics are counted apart (median ${OCC['29-2043'][3]:,}).",
     "patient-access-representative": "The government has no category for patient access representatives; this is the nearest one, interviewers (except eligibility and loan), whose largest employers are hospitals and doctors' offices.",
     "assembler": "The category counts assemblers and fabricators not counted in a specific group; electrical and electronic assemblers, among others, are counted apart.",

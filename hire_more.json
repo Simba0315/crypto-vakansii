@@ -4793,6 +4793,40 @@
    }
   ]
  },
+ "dentist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the dental license with your state board, the DDS or DMD, the DEA registration for your state and any permit your state requires for sedation or anesthesia. For specialists, confirm the residency and any board certification they list."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask for photos and X-rays of the candidate’s own crowns, fillings and root canals, and have them talk through treatment plans for two or three real cases. Ask which procedures they refer out and why."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong dentists explain options and costs plainly, refer cases beyond their skill, keep careful charts and treat the team with respect. Their production grows from treatment patients understand and accept, not from overtreatment."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for aggressive treatment plans, careless infection control, weak X-ray or anesthesia habits, unexplained gaps in license history and board discipline. Check the state board’s public records and ask references about patient complaints and redone work."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient on a blood thinner needs an extraction. What do you do? What do you prescribe for pain after an extraction? How do you handle a patient with a painful tooth who cannot afford a root canal? Strong answers follow current guidance."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a dentist?",
+    "a": "A current license in your state, a DEA registration if they will prescribe controlled drugs, any sedation permit your state requires, and skills that match your patients, such as crowns, root canals, implants or children. Look for honest treatment planning, good chairside manner and steady production, and ask references about quality."
+   },
+   {
+    "q": "How do I test a dentist before hiring?",
+    "a": "Review photos and X-rays of recent cases, walk through two or three treatment plans together and ask which procedures they refer out. A dentist needs your state’s license before treating your patients, so a clinical working interview is possible only after they are licensed there."
+   }
+  ]
+ },
  "design-systems": {
   "look": [
    {
@@ -4997,6 +5031,40 @@
    }
   ]
  },
+ "diesel-mechanic": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Ask for ASE certificates and check they are current, since they last five years. Check the CDL and driving record if the job includes road tests, and an EPA Section 609 card for vehicle air conditioning work. Keep proof that brake and annual inspectors meet FMCSA qualifications."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short hands-on test: trace an electrical fault with a meter and wiring diagram, read fault codes and freeze-frame data, and do a brake inspection on a tractor or trailer. Watch the order of steps, not only the answer."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong technicians test before they replace parts, write clear notes on the work order, keep their area clean, and chock wheels and support loads without being told. Their own hand tools are complete and organized."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for parts swapping without testing, skipped wheel chocks or jack stands, careless tire inflation, offers to delete or bypass emissions equipment, and vague answers about air brake checks. A pattern of comebacks at past shops is a warning."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A truck has low power and an aftertreatment fault. Where do you start? How do you measure pushrod stroke? What keeps a trailer from passing its annual inspection? Strong answers name tests and readings in order."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a diesel mechanic?",
+    "a": "Look for diagnostic skill on electrical and aftertreatment problems, ASE Medium-Heavy Truck certifications or solid experience, safe shop habits and clear work orders. If they will do brake or annual inspections, confirm the training or experience FMCSA requires, and if they road-test trucks, a valid CDL."
+   },
+   {
+    "q": "How do I test a diesel mechanic before hiring?",
+    "a": "Run a paid hands-on check of an hour or two: a wiring fault to trace with a meter, a scan tool session on a truck with active codes and a brake inspection. Watch whether they test before replacing parts, work safely under the vehicle and write a clear repair note."
+   }
+  ]
+ },
  "dietary-aide": {
   "look": [
    {
@@ -5028,6 +5096,40 @@
    {
     "q": "How do I test a dietary aide before hiring?",
     "a": "Run a short paid working interview. Have the candidate build trays from sample tickets with different diets, textures and allergies, take and log food temperatures, and mix and test a sanitizer solution by the label. Watch whether they check each ticket, wash their hands and ask when unsure."
+   }
+  ]
+ },
+ "dietitian": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Verify RD or RDN status with CDR and the state license where your state requires one, plus licenses for the states where telehealth clients live. Under federal rules, a dialysis facility’s dietitian must be a registered dietitian with at least a year of clinical nutrition experience as an RD."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a case, such as a patient with weight loss and poor intake, and ask for an assessment, a PES statement, estimated needs and a plan. For hospital roles, add a tube feeding recommendation for an intensive care patient, and review a sample note."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong dietitians follow the nutrition care process, recognize malnutrition, turn plans into everyday food the client will actually eat and work well with nurses and physicians. In long-term care they balance health goals with residents’ choices."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for one-size-fits-all diet sheets, weak knowledge of tube feeding or kidney diets, pushing supplements without evidence, or unclear licensure for the states they plan to serve by telehealth."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you diagnose malnutrition? A dialysis patient’s phosphorus keeps rising; what do you do? A patient on warfarin asks about leafy greens; what do you say? Strong answers explain a method and the reason behind it."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a dietitian?",
+    "a": "Look for the RD or RDN credential, a state license where required and experience with your patients, such as intensive care, dialysis or long-term care. Test clinical reasoning with a case and a sample note, and ask references about accuracy, counseling skills and teamwork with nurses and physicians."
+   },
+   {
+    "q": "Can a dietitian in another state see our patients by telehealth?",
+    "a": "Only if they meet the rules of the state where each patient is located. Many states license dietitians, some protect only certain titles and a few have no rules, so check each state board. The Dietitian Licensure Compact has enough member states to be active, but its own site says compact privileges are not yet being issued."
    }
   ]
  },
@@ -11593,6 +11695,40 @@
    }
   ]
  },
+ "occupational-therapist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Verify the OT license with your state board and check for discipline. Confirm a degree from an ACOTE-accredited program and a passed NBCOT exam, current NBCOT certification if you require it, CPR or BLS if your setting needs it, and a CHT for hand therapy roles."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask the candidate to plan an evaluation for a mock patient after a stroke, pick standard tests and write goals in terms of daily tasks. Watch a transfer and a dressing session, and for school roles, review a sample note tied to an IEP goal."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong OTs set goals the client cares about, grade activities up or down, check cognition and safety before discharge and explain equipment simply. In schools they tie their work to learning and work well with teachers."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for goals that read like exercise lists with no daily task, no standard tests, careless transfers, vague answers about supervising OT assistants, or promises of results a therapy cannot deliver."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you decide whether a patient can go home alone? How do you teach one-handed dressing? What do you do when a student is not meeting an IEP goal? Strong answers name tests, steps and the people they involve."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an occupational therapist?",
+    "a": "Look for a license valid in your state, a passed NBCOT exam, and experience with your client group, such as adults in rehab or children in schools. Test clinical reasoning with a mock evaluation and goals, watch safe transfers, and ask references about documentation, teamwork and how the candidate supervises OT assistants."
+   },
+   {
+    "q": "Can an occupational therapist licensed in another state work for us?",
+    "a": "Only with your state’s license, unless your state and the OT’s home state, where they live and hold a license in good standing, are both OT Compact members already accepting privilege applications, and the OT has received a compact privilege for your state. Many member states were not yet accepting applications in late 2026, so check the compact’s site before planning on it."
+   }
+  ]
+ },
  "occupational-therapy-assistant": {
   "look": [
    {
@@ -12610,6 +12746,40 @@
    {
     "q": "How do I test a security officer before hiring?",
     "a": "Give a short written scenario and ask for an incident report. Role-play a tense moment, such as a visitor who won’t leave, and watch how they calm it down. For control room work, show a short video clip and ask them to note anything unusual. A paid trial shift can confirm reliability."
+   }
+  ]
+ },
+ "physical-therapist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Verify the PT license with your state board, or a PT Compact privilege for your state, and check for discipline. Confirm the degree came from a CAPTE-accredited program, CPR or BLS if your setting requires it, and any ABPTS board certification claimed."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate evaluate a mock patient, such as low back pain or a knee replacement, and write goals and a plan of care. Watch transfers and gait training with a gait belt, and review a sample daily note and progress report."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong PTs screen for red flags, use standard outcome measures, explain exercises in plain words, change the plan when progress stalls and write notes that show skilled care. In home health they plan their own day and work well alone."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for notes that repeat the same exercises visit after visit, goals that cannot be measured, careless guarding, weak knowledge of when to send a patient back to the physician, or comfort with billing for care that did not need a therapist."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: What would make you stop a session and call the physician? How do you progress a patient after a knee replacement? What stays with you when a PTA treats your patient? Strong answers name findings, tests and clear next steps."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a physical therapist?",
+    "a": "Look for a license or compact privilege valid in your state, a CAPTE-accredited degree and experience that fits your patients. Test clinical reasoning with a mock evaluation, watch safe guarding and transfers, and read a sample note. Ask references about outcomes, documentation, patient retention and how the candidate supervises assistants."
+   },
+   {
+    "q": "Can a physical therapist licensed in another state work for us?",
+    "a": "If both states belong to the PT Compact and are issuing privileges, the PT can buy a compact privilege for your state and must pass your state’s law exam if it requires one. Otherwise the PT needs your state’s license. Several large states, including California, Florida and New York, are not compact members."
    }
   ]
  },
@@ -14041,6 +14211,40 @@
    }
   ]
  },
+ "psychologist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the license with the board of each state where clients will be seen, the doctorate and internship, and any PSYPACT authorization for telehealth across state lines. For school roles, check the state school psychologist credential and the NCSP if you ask for it."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask for a de-identified assessment report and a sample treatment plan. Look at how the candidate chooses tests, explains scores and turns findings into clear recommendations. Role-play a session with a client who reports suicidal thoughts."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong psychologists explain the limits of confidentiality at the start, track progress with standard measures, write notes on time and know when to refer. They stay calm in a crisis and follow a clear safety planning process."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for vague answers about suicide risk or mandated reporting, loose talk about clients, blurred boundaries with clients, testing outside their training, and plans to see clients in states where they hold no license or compact authority."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: Which measures would you use for an adult with memory complaints, and why? A child tells you about abuse at home. What do you do? A video client moves to another state. Can you keep seeing them? Strong answers name steps and the law."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a psychologist?",
+    "a": "A doctoral degree, a current license in each state where clients are seen, and training that fits the job, such as neuropsychological testing or trauma treatment. Look for clear reports, timely notes, sound risk assessment and good teamwork. For telehealth across state lines, confirm PSYPACT authority."
+   },
+   {
+    "q": "Should I require an APA-accredited doctorate and internship?",
+    "a": "Many employers do. The VA, for example, requires a doctorate from a program accredited by the APA, PCSAS or the Canadian Psychological Association and an APA- or CPA-accredited internship, with narrow exceptions. Private employers set their own rules, and each state board decides what licensure requires."
+   }
+  ]
+ },
  "public-administration": {
   "look": [
    {
@@ -14718,6 +14922,40 @@
    {
     "q": "How do I test a regional sales director before hiring?",
     "a": "Give a short, paid case using a sample regional report with a few struggling teams. Ask for a diagnosis, a ninety-day plan, a forecasting approach and how they would coach each manager. Have them present it to your sales leaders. Judge their reasoning, priorities and use of data."
+   }
+  ]
+ },
+ "registered-nurse": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Look up the RN license and any discipline on Nursys QuickConfirm or the state board’s site, and confirm the nurse may practice in your state: your state’s license or a multistate license from a compact home state. Check BLS, plus ACLS or PALS where the unit needs them, and any specialty certification claimed."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask for a focused assessment on a mock patient, a medication pass with dose math and barcode scanning, and an SBAR call to a provider about a patient who is getting worse. For specialty units, add rhythm strips, drips or post-op care."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong nurses set priorities out loud, escalate early, question unsafe orders, delegate with clear directions and chart what they did and why. New graduates should show sound judgment and know when to ask for help."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for discipline on the license, unexplained gaps, vague answers about medication errors or escalation, blaming others, or comfort with skipping safety steps such as two patient identifiers and barcode scanning."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient’s blood pressure drops after a new medicine. What do you do? What will you delegate to a nursing assistant? Tell me about a time you questioned an order. Strong answers give clear steps, say whom they called and stay within an RN’s scope."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a registered nurse?",
+    "a": "Look for a license in good standing that is valid in your state, current BLS and any unit certifications, and experience that fits the unit’s patients. In the interview, test prioritizing, escalation, medication safety and delegation, and ask references from charge nurses or managers about reliability, teamwork and judgment under pressure."
+   },
+   {
+    "q": "Can a nurse licensed in another state work for us?",
+    "a": "If your state belongs to the Nurse Licensure Compact and has put it in place, and the nurse holds a multistate license issued by another compact state where they live, yes. If your state is not in the compact, or the nurse’s license is single-state, the nurse must get your state’s license first. Check the license on Nursys before the start date."
    }
   ]
  },
@@ -18560,6 +18798,40 @@
    {
     "q": "How do I test a value engineer and business value consultant before hiring?",
     "a": "Give them a short case with sample discovery notes and cost data. Ask them to build a simple ROI model, list their assumptions, and present a one-page summary. Then play a skeptical CFO and challenge the numbers. Judge how they defend, adjust and explain the model, not just the final figure."
+   }
+  ]
+ },
+ "veterinarian": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the license with the board of each state where the vet will practice, the DVM or VMD from an AVMA-accredited school or a completed ECFVG or PAVE program, and a DEA registration in your state for controlled drugs. Check USDA accreditation if the job includes official health certificates."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask for a log of surgeries and dental cases, and talk through real cases such as a vomiting dog or a blocked cat. Look for a clear plan, a sensible order of tests and a cost estimate the owner can follow."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong vets explain options and costs in plain words, finish records the same day, ask for help on cases outside their skill and treat technicians as partners. They follow controlled drug rules exactly, even on busy days."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for vague answers about controlled drug logs, prescribing without an exam, talking down to clients or staff, and unexplained gaps in license history. Ask about any board discipline directly and check the state board’s public records."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you handle an owner who cannot afford the recommended plan? Walk me through anesthesia for an old dog with a heart murmur. What do you do when the controlled drug count does not match? Strong answers name steps and limits."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a veterinarian?",
+    "a": "A current license in your state, a DEA registration if they will handle controlled drugs, and skills that match your caseload, such as surgery, dentistry or emergency care. Look for clear client communication, complete records and good teamwork with technicians, and ask references about judgment under pressure."
+   },
+   {
+    "q": "How do I test a veterinarian before hiring?",
+    "a": "Hold a paid working interview where the candidate talks through cases, reviews X-rays and lab results, and writes a sample record. A vet must hold your state’s license before treating your patients, so for new graduates and out-of-state vets rely on case talks, references and records."
    }
   ]
  },

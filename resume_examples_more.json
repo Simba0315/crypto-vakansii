@@ -9280,5 +9280,181 @@
   ],
   "entry_title": "Flight Instructor",
   "tech": false
+ },
+ "registered-nurse": {
+  "title": "Registered Nurse",
+  "plain": "patient assessment, medication administration, care planning, patient and family teaching, rapid response and escalation",
+  "lines": [
+   "Cared for 4 to 5 patients a shift on a 32-bed medical-surgical unit with no medication errors in 2 years",
+   "Cut patient falls on the unit by 30% in 1 year by leading hourly rounding and bed alarm checks",
+   "Called 25 rapid responses over 3 years after spotting early sepsis or breathing problems at the bedside",
+   "Precepted 9 new graduate nurses through a 12-week orientation; all 9 passed their unit competencies"
+  ],
+  "entry": [
+   "Finished a BSN program with about 800 clinical hours, including a 120-hour capstone on a telemetry unit",
+   "Cared for up to 3 patients a shift as a summer nurse extern on a medical-surgical unit for 10 weeks",
+   "Gave about 300 flu shots under faculty supervision at 6 community clinics as a nursing student volunteer"
+  ],
+  "senior": [
+   "Led 30 RNs and nursing assistants as night charge nurse on a 36-bed step-down unit",
+   "Ran the unit’s sepsis screening program, raising on-time antibiotic starts from 62% to 88% in 1 year",
+   "Hired and onboarded 18 new graduate RNs in 2 years, keeping first-year turnover under 10%"
+  ],
+  "entry_title": "New Graduate Registered Nurse",
+  "tech": false
+ },
+ "physical-therapist": {
+  "title": "Physical Therapist",
+  "plain": "musculoskeletal evaluation, therapeutic exercise, manual therapy, gait and balance training, fall prevention",
+  "lines": [
+   "Evaluated and treated about 12 outpatients a day with spine, sports and post-surgical problems",
+   "Kept 90% of patients through their full plan of care by booking all visits at the first evaluation",
+   "Raised average knee bend at discharge from 105 to 118 degrees after knee replacement with a new 6-week protocol",
+   "Cut falls among 60 home health patients by 25% in 1 year with STEADI screening and home safety changes"
+  ],
+  "entry": [
+   "Completed 4 full-time clinical rotations, about 30 weeks, in outpatient, acute care, inpatient rehab and pediatrics",
+   "Treated up to 10 patients a day under a clinical instructor during a 12-week outpatient orthopedic rotation",
+   "Screened balance for 80 older adults at 5 senior center fall prevention events as a DPT student volunteer"
+  ],
+  "senior": [
+   "Led 9 PTs and 5 PTAs as director of a 3-site outpatient clinic group",
+   "Ran a 1-year orthopedic residency that trained 6 PTs, all of whom passed the OCS board exam",
+   "Hired and mentored 14 new graduate PTs over 3 years, with 12 staying past their second year"
+  ],
+  "entry_title": "Physical Therapist",
+  "tech": false
+ },
+ "occupational-therapist": {
+  "title": "Occupational Therapist, OTR",
+  "plain": "ADL retraining, cognitive and safety assessment, adaptive equipment, orthosis fabrication, home safety",
+  "lines": [
+   "Treated 10 to 12 inpatient rehab patients a day after stroke, brain injury and joint replacement",
+   "Raised average self-care scores at discharge by 18% on a 24-bed rehab unit by adding daily ADL groups",
+   "Fabricated about 80 resting hand and wrist orthoses a year for stroke patients with no skin breakdown at follow-up",
+   "Completed about 40 home safety visits a year, with grab bars or tub benches installed in 9 of 10 homes"
+  ],
+  "entry": [
+   "Designed a 6-week fall prevention class for 12 older adults as a master’s capstone project",
+   "Treated up to 8 patients a day during 24 weeks of Level II fieldwork in inpatient rehab and a school district",
+   "Set up about 30 therapy sessions a week as a part-time rehab aide for OTs and PTs during school"
+  ],
+  "senior": [
+   "Led 6 OTs and 4 COTAs as rehab manager of a 40-bed inpatient rehabilitation unit",
+   "Built a stroke upper limb program with 2 rehab physicians that grew to about 1,200 visits a year",
+   "Mentored 15 Level II fieldwork students over 5 years, 6 of whom were hired as staff OTs"
+  ],
+  "entry_title": "Occupational Therapist",
+  "tech": false
+ },
+ "dietitian": {
+  "title": "Registered Dietitian Nutritionist",
+  "plain": "nutrition assessment, medical nutrition therapy, enteral and parenteral nutrition, diabetes and kidney nutrition, patient counseling",
+  "lines": [
+   "Assessed and followed about 15 inpatients a day across medical, surgical and intensive care units",
+   "Raised malnutrition cases documented with full criteria from 40% to 85% in 1 year through weekly chart audits",
+   "Cut the time to start tube feeding in the ICU from 48 to 24 hours with a nurse-driven feeding protocol",
+   "Counseled about 25 outpatients a week with diabetes and kidney disease, with 70% reaching their A1C goal in 6 months"
+  ],
+  "entry": [
+   "Analyzed 3-day food records for 40 dialysis patients in a graduate research project on protein intake",
+   "Completed 1,000 hours of supervised practice in a dietetic internship, including 12 weeks on hospital units",
+   "Taught 8 cooking and nutrition classes to about 120 families at a food bank as a volunteer"
+  ],
+  "senior": [
+   "Led 8 dietitians and 3 diet technicians as clinical nutrition manager of a 400-bed hospital",
+   "Ran a malnutrition program across 3 hospitals that raised documented cases by 60% in 1 year",
+   "Hired and trained 10 new dietitians over 3 years and precepted 20 dietetic interns"
+  ],
+  "entry_title": "Clinical Dietitian I",
+  "tech": false
+ },
+ "veterinarian": {
+  "title": "Associate Veterinarian",
+  "plain": "small animal medicine and surgery, dentistry and extractions, emergency triage, anesthesia planning, client communication",
+  "lines": [
+   "Saw 20 to 25 dogs and cats a day in a 4-doctor general practice, with every record finished the same day",
+   "Performed about 400 spays, neuters and soft tissue surgeries a year with no anesthetic deaths",
+   "Raised dental procedures from 8 to 14 a week by grading oral disease at every wellness exam",
+   "Brought controlled drug log errors to zero across 2 state inspections by adding end-of-day double counts"
+  ],
+  "entry": [
+   "Completed 12 months of clinical rotations, including 4 weeks of shelter surgery with 60 spays and neuters",
+   "Managed about 15 cases a shift as a rotating intern in a 24-hour emergency and specialty hospital",
+   "Volunteered 200 hours at a low-cost spay and neuter clinic during veterinary school"
+  ],
+  "senior": [
+   "Led 6 veterinarians and 22 technicians and assistants as medical director of a 2-site animal hospital",
+   "Built an in-house dental program that grew to 1,100 procedures a year with dental X-rays on every case",
+   "Mentored 9 new graduates through a 6-month program; 8 carried full schedules on their own by month 4"
+  ],
+  "entry_title": "Veterinary Intern",
+  "tech": false
+ },
+ "psychologist": {
+  "title": "Licensed Clinical Psychologist",
+  "plain": "psychological assessment, evidence-based therapy, suicide risk assessment, report writing, clinical supervision",
+  "lines": [
+   "Carried a caseload of about 28 adult clients a week using cognitive behavioral and trauma-focused therapy",
+   "Completed 6 to 8 diagnostic evaluations a month with reports delivered within 10 business days",
+   "Cut the clinic’s therapy wait list from 7 weeks to 3 by starting 2 skills groups for anxiety and depression",
+   "Raised the share of clients with outcome measures on file from 40% to 85% in one year"
+  ],
+  "entry": [
+   "Defended a doctoral dissertation on sleep and anxiety based on data from 140 college students",
+   "Treated about 20 veterans a week and wrote 30 assessment reports during a full-year doctoral internship",
+   "Answered crisis line calls 4 hours a week for 2 years as a trained volunteer"
+  ],
+  "senior": [
+   "Directed 9 psychologists and 4 postdoctoral fellows across 3 outpatient mental health clinics",
+   "Launched measurement-based care that now tracks progress in about 1,500 therapy cases a year",
+   "Supervised 12 doctoral interns and postdoctoral fellows, 11 of whom went on to earn state licenses"
+  ],
+  "entry_title": "Postdoctoral Fellow",
+  "tech": false
+ },
+ "dentist": {
+  "title": "General Dentist",
+  "plain": "restorative and crown work, root canal treatment, extractions, treatment planning, patient communication",
+  "lines": [
+   "Treated about 16 patients a day in a 6-chair office, including hygiene exams for 2 full-time hygienists",
+   "Raised case acceptance on treatment plans over 1,000 dollars from 45% to 62% with photo-based consults",
+   "Completed about 300 molar and premolar root canals a year, referring out fewer than 1 in 10",
+   "Cut crown remakes from 6% to 2% by switching to digital impressions and checking every margin on screen"
+  ],
+  "entry": [
+   "Finished 4 years of dental school with about 150 restorations and 40 extractions logged in school clinics",
+   "Treated 8 to 10 patients a day in a 1-year general practice residency at a community hospital",
+   "Volunteered 6 weekends a year at free dental clinics, providing extractions and fillings for about 15 patients a day"
+  ],
+  "senior": [
+   "Led 4 associate dentists and 12 hygienists and assistants as clinical director of a 3-office group",
+   "Launched an in-house implant program that placed about 250 implants a year with a 97% success rate",
+   "Mentored 6 new graduate dentists; all reached full schedules and their own crown cases within 6 months"
+  ],
+  "entry_title": "Associate Dentist",
+  "tech": false
+ },
+ "diesel-mechanic": {
+  "title": "Diesel Technician",
+  "plain": "diesel engine diagnosis, air brake systems, electrical troubleshooting, preventive maintenance inspections, aftertreatment repair",
+  "lines": [
+   "Kept a 60-truck regional fleet at 97% availability by completing every PM inspection within 1,000 miles of its due point",
+   "Diagnosed and repaired about 25 aftertreatment faults a month, cutting repeat DPF and DEF repairs from 18% to 6%",
+   "Billed 115% of book time over 12 months on flat-rate dealer work with comebacks under 2%",
+   "Passed 4 DOT roadside inspections with no brake violations on trucks inspected in the same quarter"
+  ],
+  "entry": [
+   "Completed a 2-year diesel technology associate degree with 600 shop hours on engines, brakes and electrical",
+   "Performed 6 to 8 PM services a shift as a lube technician at a truck dealership in the first year",
+   "Rebuilt 3 tractor engines and wired 2 trailers as a weekend helper at a family farm equipment shop"
+  ],
+  "senior": [
+   "Led 9 technicians on 2 shifts as shop foreman for a 140-unit tractor and trailer fleet",
+   "Rolled out an annual inspection program covering 320 trucks and trailers with no overdue units in 2 years",
+   "Trained 7 entry-level technicians to B level within 18 months, 5 of them ASE certified in brakes"
+  ],
+  "entry_title": "Lube Technician",
+  "tech": false
  }
 }
