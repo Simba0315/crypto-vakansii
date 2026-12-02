@@ -2719,6 +2719,40 @@
    }
   ]
  },
+ "childcare-worker": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Childcare workers keep babies and young children safe, fed, clean and busy while their parents work. They change diapers, give bottles and meals, put infants down to sleep, plan play and learning activities, settle squabbles, and tell parents how the day went."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work in childcare centers, including Head Start and Early Head Start programs, often as assistant or infant and toddler teachers. Others run family childcare from their own homes, and nannies and babysitters care for one family’s children in that family’s home."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a center the day runs on a set routine: arrivals and a quick health check, breakfast, play and circle time, outdoor time, lunch, naps, snacks and pickup. Staff log diapers, feedings and naps, keep ratios as children come and go, and clean and sanitize toys and surfaces."
+   },
+   {
+    "label": "Safety rules they follow",
+    "text": "Federal rules require staff of providers paid with child care subsidies to train in safe sleep, pediatric first aid and CPR, giving medicine, food allergies, emergency drills, and spotting and reporting child abuse. They do not cover a nanny a family hires and pays on its own. Babies sleep on their backs in a bare crib, and staff count children at every move."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Parents and licensing inspectors look at steady supervision, clean diapering and food handling, safe sleep, calm and kind guidance, accurate daily logs and clear talks with families. Losing track of a child, leaving a baby unwatched or using harsh discipline can end a job."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a childcare worker and a preschool teacher?",
+    "a": "Childcare workers care for children of many ages, often infants and toddlers, and focus on safety, feeding, sleep and play. Preschool teachers teach children under five who have not started kindergarten, using a planned curriculum, and usually need more education, typically at least an associate degree. In many centers the jobs overlap, and titles such as infant teacher cover childcare work."
+   },
+   {
+    "q": "What does a nanny do compared with a babysitter?",
+    "a": "A nanny usually works regular hours for one family, often full time, and runs the children’s whole day: meals, naps, play, outings and often driving to school or activities. A babysitter covers shorter, occasional stretches, such as an evening out. Under federal wage law, babysitters who work only on a casual, occasional basis can be exempt from minimum wage and overtime, but nannies who do this as their job are not."
+   }
+  ]
+ },
  "chinese-speaking": {
   "day": [
    {
@@ -8635,6 +8669,40 @@
    }
   ]
  },
+ "housekeeper": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Housekeepers clean and restock guest rooms, patient rooms or private homes. In a hotel that means stripping and making beds, cleaning bathrooms, dusting, vacuuming and refilling towels and amenities. Housepersons bring linen and supplies to the floors, take away trash and dirty linen, and clean halls and lobbies."
+   },
+   {
+    "label": "A typical day",
+    "text": "A hotel shift starts with a room list and a stocked cart. Checkout rooms get a full clean, while stayover rooms get fresh towels, a made bed and a tidy. Attendants mark each room done as they finish and report damage, lost items and repairs to the supervisor."
+   },
+   {
+    "label": "Where they work",
+    "text": "In the latest BLS wage survey, hotels and resorts employ the most housekeepers, followed by cleaning service companies, hospitals, nursing homes and senior living communities. Vacation clubs and private homes hire them too. Hospital jobs are often called environmental services aide or technician. Shifts cover days, evenings and weekends, and part-time jobs are common."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Housekeepers work from a cart stocked with linens, towels and amenities. They use vacuums, microfiber cloths, mops, long-handled brushes and dusters, labeled cleaners and disinfectants, and gloves. Many carry a phone or radio, and in Washington state hotels must give housekeepers who work alone a panic button."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Supervisors inspect rooms against a checklist: no hair in the bathroom, tight beds, full amenities and nothing left behind. Hotels also watch rooms finished per shift and guest comments, and hospitals check disinfection and isolation room steps. Honesty with guest property and safe chemical use are required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a room attendant and a houseperson?",
+    "a": "A room attendant cleans guest rooms from a daily list: beds, bathrooms, dusting, vacuuming and restocking. A houseperson supports the attendants by bringing linen and supplies to the floors, removing dirty linen and trash, moving heavy items and cleaning halls, elevators and public areas. Both report to the housekeeping supervisor."
+   },
+   {
+    "q": "Is being a housekeeper hard on your body?",
+    "a": "It can be. Housekeepers bend, kneel, reach and push carts all shift, and OSHA’s guidance for hospital housekeeping names lifting mattresses to tuck in linens, moving beds and pushing heavy carts as strains. Fitted sheets, long-handled tools and pushing carts instead of pulling them reduce the load. California requires hotels to keep a written program to prevent these injuries among housekeepers."
+   }
+  ]
+ },
  "hr-business-partner": {
   "day": [
    {
@@ -10301,6 +10369,40 @@
    }
   ]
  },
+ "landscaper": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Landscapers and groundskeepers mow, edge and trim lawns, weed and mulch beds, prune shrubs and small trees, plant flowers and trees, and keep sprinklers working. Groundskeepers at apartments and campuses also pick up litter and clean walks and common areas, while lawn care technicians fertilize and treat lawns for weeds and pests."
+   },
+   {
+    "label": "A typical day",
+    "text": "Crews load the truck and trailer early, then work a route of properties or one large site. A day might be mowing, trimming and blowing walks at several properties, then pruning, mulching or fixing sprinkler heads. Before leaving each site, the crew picks up debris and reports damage, leaks or dead plants."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work for landscaping and lawn service companies, and some are self-employed. Others keep the grounds of apartment communities, schools and colleges, golf courses, cemeteries, parks and resorts, or work for cities, counties and states. Some work is seasonal, mainly in spring, summer and fall, and most of it is done outdoors in all weather."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Push and riding mowers, string trimmers, edgers, backpack blowers, hedge trimmers, pruners, shovels and rakes, plus spreaders, sprayers and irrigation controllers. Some groundskeepers run chain saws, skid steers or tractors, and most crews tow trailers. Eye and ear protection, gloves and sturdy boots are everyday gear."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Clients and property managers look at clean mowing lines, sharp edges, tidy beds, healthy plants and no clippings left on walks. Employers also watch safe equipment use, the pace of the route, care with pesticides and fertilizer, and no damage to cars, windows or sprinkler heads."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a landscaper and a groundskeeper?",
+    "a": "BLS counts them together as landscaping and groundskeeping workers. Landscaping workers mostly install: they plant trees, shrubs and flowers and may help put in lighting or sprinklers. Groundskeepers mostly maintain a property, such as an apartment community, campus, cemetery or park, keeping lawns, beds, walks and common areas in order. Many jobs mix both."
+   },
+   {
+    "q": "Is landscaping a dangerous job?",
+    "a": "It can be. BLS says grounds maintenance work may be dangerous, and OSHA lists hazards such as mower and trimmer blades, riding mower rollovers, noise, heat, pesticides and power lines near trees. Training, guards left in place, eye and ear protection, water, rest and shade, and following each machine’s manual cut the risk."
+   }
+  ]
+ },
  "launch-operations": {
   "day": [
    {
@@ -11355,6 +11457,40 @@
    }
   ]
  },
+ "medical-laboratory-scientist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Medical laboratory scientists and technicians test blood, urine, body fluids and tissue so doctors can find and treat disease. They run analyzers, read slides under the microscope, type and crossmatch blood for transfusion, grow and identify bacteria, check quality control and release results to the patient’s chart."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift opens with handoff notes, analyzer maintenance and quality control. Then come waves of samples from the emergency department, wards and clinics: spin, load, review flags and delta checks, look at smears, rerun what looks wrong and phone critical values to the nurse or doctor before the next batch."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work in hospital labs, which never close, so shifts may include nights, weekends and holidays. Others work in reference labs and physician office labs. Large labs often assign staff to one department, such as blood bank or microbiology, while small hospitals often need generalists who cover every bench."
+   },
+   {
+    "label": "Scientist or technician",
+    "text": "Scientists, also called medical technologists or clinical laboratory scientists, usually hold a bachelor’s degree and take on complex testing, troubleshooting and quality work. Technicians usually hold an associate degree and run more routine, automated tests, often under a scientist or lab manager. Both run only the tests the lab director authorizes."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Labs judge accuracy, turnaround time and clean quality control records. Results go out only when QC passes, proficiency testing samples are run like patient samples, and each person’s competency is checked at least twice in their first year of testing and at least once a year after that. Mislabeled tubes, missed critical calls and unreported QC failures are serious errors."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a medical laboratory scientist and a medical laboratory technician?",
+    "a": "A medical laboratory scientist (MLS) usually holds a bachelor’s degree, passes the MLS exam and handles complex testing, troubleshooting and quality work. A medical laboratory technician (MLT) usually holds an associate degree and passes the MLT exam. Federal CLIA rules let both perform high complexity testing, but the lab director decides which tests each person runs."
+   },
+   {
+    "q": "Do medical laboratory scientists work with patients?",
+    "a": "Mostly through their samples, not face to face. Their daily contact is with nurses, doctors and pathologists, by phone or message, for example when calling a critical result or asking for a new sample. In small labs and outpatient sites some also draw blood and greet patients."
+   }
+  ]
+ },
  "medical-science-liaison": {
   "day": [
    {
@@ -11964,6 +12100,40 @@
    {
     "q": "Is observability engineering a stressful job?",
     "a": "It can be. When outages happen, everyone needs the monitoring to work, and broken dashboards draw quick attention. Many observability engineers also join an on-call rotation. Day to day, the work is often calmer project work, and good alert tuning reduces late-night pages for everyone, including the engineer who built them."
+   }
+  ]
+ },
+ "occupational-therapy-assistant": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Occupational therapy assistants help people do the everyday tasks of life after an injury, illness or disability. Under an occupational therapist’s plan, they practice dressing, bathing, cooking and handwriting with clients, teach the use of adaptive equipment, lead activities for strength and coordination, and record each client’s progress."
+   },
+   {
+    "label": "A typical day",
+    "text": "In skilled nursing, a day might start with dressing and grooming practice in residents’ rooms, then upper-body exercise, a cooking or laundry task in the therapy kitchen and a small group. Between sessions the assistant writes notes, cleans equipment and tells the therapist about any change in a client."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most OTAs work in outpatient therapy clinics, skilled nursing facilities and hospitals. Others work in schools, helping children with handwriting, self-care and classroom tasks, and in home health, where they practice tasks in the client’s own kitchen and bathroom and suggest safety equipment."
+   },
+   {
+    "label": "Who they work with",
+    "text": "OTAs work under an occupational therapist, who evaluates each client, interprets the results and writes the goals and plan. They also work with physical therapists, speech-language pathologists, nurses, teachers and families, and may direct occupational therapy aides. State law and payers such as Medicare set how closely the therapist must supervise."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at safe transfers and bathroom care, measurable gains in daily tasks, notes that are objective and on time, staying within the therapist’s plan and state rules, and productivity. In schools, progress on the goals in each student’s IEP matters most."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an occupational therapist and an occupational therapy assistant?",
+    "a": "An occupational therapist usually holds a master’s or doctoral degree, evaluates clients, interprets the results and writes the goals and plan. An occupational therapy assistant usually holds an associate degree, passes the NBCOT COTA exam and usually needs a state license, then carries out treatment under that plan, reports progress and suggests changes to the therapist."
+   },
+   {
+    "q": "What is the difference between an occupational therapy assistant and a physical therapist assistant?",
+    "a": "Both work under a licensed therapist’s plan and often treat the same patients. PTAs focus on movement, such as strength, balance, walking and transfers. OTAs focus on the daily tasks people need or want to do, such as dressing, bathing, cooking, writing or working, and on adapting the task, the tools or the home."
    }
   ]
  },
@@ -12848,6 +13018,40 @@
    {
     "q": "What is the difference between a security guard and a police officer?",
     "a": "A security guard is usually a private employee hired to protect a client’s property and people. In most states, guards have no more arrest power than an ordinary citizen, and their role is to deter, observe and report. A police officer is a sworn government officer who enforces laws, investigates crimes and can make arrests anywhere in their jurisdiction."
+   }
+  ]
+ },
+ "physical-therapist-assistant": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Physical therapist assistants treat patients under a physical therapist’s plan of care. They lead exercises, train walking, balance and transfers, teach the use of walkers and canes, apply heat, cold or electrical stimulation when the plan calls for it and state law allows, and teach home exercise programs. They record each patient’s response and report changes to the therapist."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day is a schedule of treatment sessions. For each patient the PTA reads the plan and the last note, checks vital signs when needed, runs the exercise, gait or balance work and adjusts it within the plan. Between patients they write notes, clean equipment and update the therapist on anyone who is not progressing."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most PTAs work in outpatient therapy clinics, hospitals, home health agencies and skilled nursing facilities, and some in doctors’ offices, schools and assisted living. Home health PTAs drive to patients’ homes. In skilled nursing they help residents regain strength after a hospital stay, and in hospitals they get patients moving soon after surgery or illness."
+   },
+   {
+    "label": "Who they work with",
+    "text": "PTAs work under a physical therapist, who evaluates each patient, sets the goals and plan, re-evaluates and decides on discharge. They work beside physical therapy aides, occupational therapists, nurses and physicians, and with patients’ families. How closely the therapist must supervise depends on state law, the setting and the payer."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at safe patient handling and fall prevention, notes that are complete, objective and on time, measurable progress, staying within the plan and state rules, and productivity, meaning the share of the day spent treating patients. In home health, visits completed on schedule and patient satisfaction count too."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a physical therapist and a physical therapist assistant?",
+    "a": "A physical therapist entering the field needs a Doctor of Physical Therapy degree, evaluates patients, writes the plan of care, re-evaluates and decides on discharge. A PTA usually holds a two-year associate degree, passes a national exam and is licensed or certified by the state, then treats patients under the therapist’s plan and reports their progress and any changes."
+   },
+   {
+    "q": "What is the difference between a physical therapist assistant and a physical therapy aide?",
+    "a": "A PTA finishes an accredited associate degree, passes a national exam, must be licensed or certified by the state and gives hands-on treatment under a therapist’s plan. An aide usually needs a high school diploma and on-the-job training, needs no state license, and does support work such as cleaning, setting up equipment and moving patients to the therapy area."
    }
   ]
  },
@@ -17781,6 +17985,40 @@
    }
   ]
  },
+ "teacher-assistant": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Teacher assistants work under a licensed teacher. They go over lessons with one student or a small group, help students follow class rules, keep attendance and grade records, prepare materials, and watch students at lunch, at recess, on field trips and at the bus."
+   },
+   {
+    "label": "Special education support",
+    "text": "Some work only with students with disabilities. In a regular class they help a student follow the lesson and use the supports in the IEP. In separate classes for students with severe disabilities they also help with eating, toileting and moving, and take data on goals and behavior."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day often starts before the bell with bus or breakfast duty. Then come reading and math groups the teacher planned, one-on-one help, copies and materials, lunch and recess duty, and notes for the teacher on how each student did. A 1:1 aide may stay with one student all day."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in public schools. Others work in preschools, childcare centers, Head Start programs, private schools and special schools for students with disabilities. Most work full time, though part-time jobs are common, and many school-based assistants do not work in the summer."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Schools look at whether assistants follow the teacher’s plan and each IEP, keep students safe, take accurate data, keep student information private and come to work reliably. Federal special education rules let aides help provide special education when they are trained and supervised under state law or policy."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a teacher assistant and a paraprofessional?",
+    "a": "Mostly none. Schools use teacher assistant, teacher aide, instructional aide, paraprofessional and paraeducator for the same kind of work. In federal Title I rules, a paraprofessional is someone who gives instructional support, not staff who only do clerical work or personal care. Some states, such as New York, also issue a state certificate for teaching assistants."
+   },
+   {
+    "q": "Do teacher assistants work in the summer?",
+    "a": "Many do not. School-based assistants generally follow the school calendar, though some work in summer school or in year-round schools. Assistants in childcare centers may work all year, since many centers stay open."
+   }
+  ]
+ },
  "tech-lead": {
   "day": [
    {
@@ -18526,6 +18764,40 @@
    {
     "q": "Is trust and safety a stressful job?",
     "a": "It can be. Reviewers may see graphic violence, hate, and abuse, and must make fast calls with real consequences. Many employers offer counseling, wellness breaks, blurred or grayscale previews, and rotation off the hardest queues. Policy and investigations roles see less raw content but face pressure from public scrutiny and changing rules. Support varies widely by employer."
+   }
+  ]
+ },
+ "tutor": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Tutors teach students one-on-one or in small groups to support what they learn in class. They set goals, check what a student knows, explain ideas again, work through homework and practice problems, teach study and test-taking skills, and track progress for students, parents or teachers."
+   },
+   {
+    "label": "Kinds of tutoring",
+    "text": "Subject tutors help with coursework, from early reading to college calculus. Test prep tutors coach for standardized exams, including timing and strategy. Language and ESL tutors work on grammar, pronunciation, reading and writing, and special education tutors adapt lessons for students with disabilities."
+   },
+   {
+    "label": "A typical day",
+    "text": "Private and center tutors often work after school, in the evening and on weekends, with sessions back to back. School-day tutors pull small groups from class on a set schedule. Between sessions they prepare practice sets, write session notes and answer messages from families."
+   },
+   {
+    "label": "Where they work",
+    "text": "Tutors work at tutoring centers, in schools and after-school programs, at college learning centers and writing labs, in students’ homes and online. Some are employees, some are contractors for agencies or platforms, and some run their own business. Most work part time."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Programs look at student progress on goals, grades or test scores, steady attendance, clear session notes and feedback from families and teachers. Safe conduct with minors, such as following the program’s rules on supervision and contact, is required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is high-dosage tutoring?",
+    "a": "It is tutoring built into the school week. The research office of the U.S. Department of Education describes it as sessions of at least 30 minutes, one-on-one or in small groups, three or more times a week, given by educators or well-trained tutors and tied to an evidence-based core curriculum. Some schools hire tutors to run these sessions during the school day."
+   },
+   {
+    "q": "Is an AI tutor job the same as being a tutor?",
+    "a": "Often not. Many postings called AI tutor are data work: writing, solving and grading questions to train computer models, often for people with expert subject knowledge. There are no students to teach. Tutoring means working with learners to help them understand their coursework or pass a test."
    }
   ]
  },

@@ -121,6 +121,15 @@ OCC = {
     "35-9021": ("Dishwashers", 477450, 26200, 34810, 42860),
     "47-2031": ("Carpenters", 670090, 40410, 60580, 99910),
     "31-9093": ("Medical Equipment Preparers", 77420, 36410, 47700, 69950),
+    # read 2 Dec 2026 for the fifth eight roles
+    "31-2021": ("Physical Therapist Assistants", 112430, 47750, 68380, 89510),
+    "31-2011": ("Occupational Therapy Assistants", 51290, 51490, 72300, 89780),
+    "37-2012": ("Maids and Housekeeping Cleaners", 860670, 27640, 35510, 48570),
+    "29-2010": ("Clinical Laboratory Technologists and Technicians", 332940, 38910, 62930, 100990),
+    "25-9045": ("Teaching Assistants, Except Postsecondary", 1420350, 27150, 36780, 50040),
+    "25-3041": ("Tutors", 175070, 29430, 43350, 75990),
+    "39-9011": ("Childcare Workers", 518910, 24260, 34980, 46010),
+    "37-3011": ("Landscaping and Groundskeeping Workers", 952640, 31150, 39150, 56730),
     "43-3071": ("Tellers", 329480, 34360, 43030, 49680),
 }
 
@@ -224,6 +233,8 @@ ROLE = {
     "bus-driver": "53-3051", "special-education-teacher": "25-2052", "lifeguard": "33-9092",
     "emt-paramedic": "29-2042", "restaurant-host": "35-9031", "patient-access-representative": "43-4111", "assembler": "51-2090",
     "stocker": "53-7065", "dishwasher": "35-9021", "carpenter": "47-2031", "sterile-processing-technician": "31-9093",
+    "physical-therapist-assistant": "31-2021", "occupational-therapy-assistant": "31-2011", "housekeeper": "37-2012",
+    "medical-laboratory-scientist": "29-2010", "teacher-assistant": "25-9045", "tutor": "25-3041", "childcare-worker": "39-9011", "landscaper": "37-3011",
 }
 
 # what a reader must know about the match
@@ -247,6 +258,10 @@ NOTE = {
     "preschool-teacher": "Special education preschool teachers are counted apart.",
     "hair-stylist": "The survey counts employees only: stylists who rent a booth or own their salon are not in it.",
     "caregiver": "The government counts home health aides and personal care aides together.",
+    "medical-laboratory-scientist": "The government counts laboratory technologists (scientists) and technicians together.",
+    "teacher-assistant": "The category counts teaching assistants in all schools below college. Many work only during the school year.",
+    "childcare-worker": "The survey counts employees only: nannies paid directly by a family and self-employed home providers are not in it.",
+    "housekeeper": "The category also counts housekeeping cleaners in hospitals and offices, not only hotel room attendants.",
     "emt-paramedic": f"These figures are for emergency medical technicians; paramedics are counted apart (median ${OCC['29-2043'][3]:,}).",
     "patient-access-representative": "The government has no category for patient access representatives; this is the nearest one, interviewers (except eligibility and loan), whose largest employers are hospitals and doctors' offices.",
     "assembler": "The category counts assemblers and fabricators not counted in a specific group; electrical and electronic assemblers, among others, are counted apart.",

@@ -1201,6 +1201,24 @@ MORE_ROLES = [
      "carpenters", "builds, installs and repairs wood and metal frames, forms, floors, doors, cabinets and trim on construction sites and in buildings", "nt"),
     ("Sterile processing technician", "sterile-processing-technician", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:account specialist|sales|educator|engineer|manager|director|supervisor|coordinator|pharmacy|compounding|cleanroom technician)\b).*(?:\bsterile processing (?:technicians?|techs?|technologists?|associates?|specialists?|aides?)\b|\bcentral (?:sterile|service|supply|processing) (?:technicians?|techs?)\b|\bspd (?:technicians?|techs?)\b|\b(?:certified )?sterile processing\b(?=.*\b(?:tech\w*)\b)|\bmedical supply technicians?\b(?=.*\bsterile\b)|\bcs/sterile\b|\bsterile process(?:ing|or)? (?:tech\w*|technologists?)\b|\bcentral sterile (?:processing |supply )?(?:technicians?|techs?|workers?)\b|\bsterilization techs?\b|\b(?:processing|instrument) tech\w*\b(?=.*\bsterile processing\b)|\btech\w*\b(?=.*\bcentral sterile processing\b))",
      "sterile processing technicians", "cleans, inspects, packages and sterilizes surgical instruments and equipment so they are ready and safe for each case", "nt"),
+    # 2 Dec 2026, fifth part (live search that day: PTAs 2,658, housekeepers 2,116, COTAs 1,152, lab scientists 1,026, teacher
+    # assistants 926, tutors 874, childcare workers 791, landscapers 583).
+    ("Physical therapist assistant (PTA)", "physical-therapist-assistant", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|parent|association|student|scholarship|clinical rotation)\b).*(?:\bphysical therap(?:ist|y) (?:assistants?|asst\.?)\b|\bl?ptas?\b)",
+     "physical therapist assistants", "helps patients recover movement and strength by carrying out the exercise and treatment plan a physical therapist sets, and records progress", "nt"),
+    ("Housekeeper and room attendant", "housekeeper", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|inspector|inspectress|executive housekeeper|laundry|engineer|locker room|restroom|count room|casino cage)\b).*(?:\bhousekeepers?\b|\broom attendants?\b|\bhousekeeping (?:attendants?|aides?|associates?|room attendants?|staff|team members?|assistants?|houseperson)\b|\bhouse ?persons?\b|^housekeeping\b)",
+     "housekeepers and room attendants", "cleans and resets hotel rooms, guest areas and homes: makes beds, restocks supplies, cleans bathrooms and reports damage or lost items", "nt"),
+    ("Occupational therapy assistant (COTA)", "occupational-therapy-assistant", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|student|scholarship|bus|drivers?|operators?|transit|mechanic)\b).*(?:\boccupational therap(?:ist|y) (?:assistants?|asst\.?)\b|\bcotas?\b|\bcota/l\b|\bota\b(?=.*\b(?:occupational|therap\w*|rehab\w*|home health)\b))",
+     "occupational therapy assistants", "helps patients regain everyday skills such as dressing, bathing and cooking by carrying out the occupational therapist's treatment plan", "nt"),
+    ("Medical laboratory scientist (MLS)", "medical-laboratory-scientist", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|cath|catheter\w*|research|histotech\w*|cytotech\w*|phlebotom\w*|dental|optical|veterinary|vet|photo|librar\w*)\b).*(?:\bmedical (?:laboratory|lab) (?:scientists?|technologists?|technicians?|techs?)\b|\bmedical technologists?\b|\bclinical (?:laboratory|lab) (?:scientists?|technologists?|technicians?)\b|\bmls\b|\bmlt\b|\bcls\b(?=.*\blab\w*)|\bmt\s*\(ascp\)|\btechnologist\b(?=.*\b(?:laboratory|lab|blood bank|microbiology|chemistry|hematology)\b))",
+     "medical laboratory scientists and technicians", "runs and checks tests on blood, urine and tissue samples in a clinical laboratory and reports results doctors use to diagnose and treat patients", "nt"),
+    ("Teacher assistant and paraprofessional", "teacher-assistant", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|program director|sales|account|graduate|undergraduate|student|grader|work[- ]study|fws|phd|university|college|peer specialist|group home|apprenticeship|golf|tennis|swim\w*)\b).*(?:\bteach(?:er|ing)(?:'?s)? (?:assistants?|aides?)\b|\bteacher assistant\b|\bparaprofessionals?\b|\bpara ?educators?\b|\binstructional (?:aides?|assistants?)\b|\bclassroom (?:aides?|assistants?)\b|\bspecial education (?:aides?|assistants?|paras?)\b)",
+     "teacher assistants and paraprofessionals", "supports a classroom teacher by working with small groups and individual students, including students with disabilities, and helping with routines and supervision", "nt"),
+    ("Tutor", "tutor", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|ai|llm|model|annotat\w*|data|training data|rlhf|expert)\b).*(?:\btutors?\b|\btutoring (?:specialists?|staff|associates?)\b)",
+     "tutors", "helps students one-on-one or in small groups with school subjects, homework and test preparation, in person or online", "nt"),
+    ("Childcare worker and nanny", "childcare-worker", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|licensing|subsidy|eligibility|nurse|consultant|dogs?|pets?|canine|kennel|animal|cats?)\b).*(?:\bnann(?:y|ies)\b|\bbaby ?sitt(?:ers?|ing)\b|\bchild ?care (?:workers?|attendants?|assistants?|providers?|teachers?|staff|aides?|associates?|counselors?|site assistants?)\b|\bday ?care (?:teachers?|workers?|assistants?|providers?|attendants?)\b|\binfant(?:/toddler| toddler)? teachers?\b|\btoddler teachers?\b|\bchildcare teachers?\b)",
+     "childcare workers and nannies", "looks after babies and young children in childcare centers or families' homes: feeding, play, naps, safety and simple learning activities", "nt"),
+    ("Landscaper and groundskeeper", "landscaper", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|architect\w*|design\w*|engineer\w*|estimator|foreman|leader|lead|intern\w*|production|planner|scientist)\b).*(?:\blandscapers?\b|\bgrounds ?keepers?\b|\blawn (?:care|maintenance) (?:technicians?|specialists?|workers?|crew)\b|\bgrounds (?:maintenance|crew|workers?|technicians?|attendants?)\b|\blandscap\w* (?:crew|laborers?|maintenance|technicians?|workers?|gardeners?|crew members?)\b|\bgardeners?\b)",
+     "landscapers and groundskeepers", "mows, trims, plants, waters and cleans lawns, gardens and grounds at homes, campuses, parks, cemeteries and business properties", "nt"),
 ]
 
 # Categories: (slug, name, what kind of work it is, role slugs in the order shown). The first 25 role slugs come from ROLES in build.py.
@@ -1288,7 +1306,7 @@ FAMILIES = [
     ("skilled-trades", "Skilled trades", "hands-on work with tools: wiring, pipes, welding, machining, repairs and building sites",
      ["electrician", "hvac-technician", "welder", "machinist", "mechanic", "maintenance-technician", "plumber-pipefitter", "construction-laborer", "superintendent",
       "fiber-technician", "janitor-cleaner", "technician", "construction", "electrical-technician", "production-supervisor", "production-worker", "fabrication-technician",
-      "construction-manager", "assembler", "carpenter"]),
+      "construction-manager", "assembler", "carpenter", "landscaper"]),
     ("logistics-transport", "Logistics, warehouse and transport", "moving and storing goods and people: warehouses, freight, fleets and drivers",
      ["supply-chain", "warehouse-associate", "logistics-coordinator", "supply-chain-planner", "inventory-specialist", "freight-forwarding", "fleet-manager",
       "delivery-driver", "driver-chauffeur", "operators", "customs-trade", "aviation-operations", "production-planner", "av-operator",
@@ -1304,16 +1322,17 @@ FAMILIES = [
       "process-development", "phd", "research-program-manager", "medical-assistant", "patient-care-technician", "home-health-aide",
       "certified-nursing-assistant", "phlebotomist", "respiratory-therapist", "dental-assistant", "behavior-technician", "social-worker",
       "licensed-practical-nurse", "speech-language-pathologist", "radiologic-technologist", "veterinary-technician", "dental-hygienist",
-      "caregiver", "surgical-technologist", "sonographer", "emt-paramedic", "sterile-processing-technician", "patient-access-representative"]),
+      "caregiver", "surgical-technologist", "sonographer", "emt-paramedic", "sterile-processing-technician", "patient-access-representative",
+      "physical-therapist-assistant", "occupational-therapy-assistant", "medical-laboratory-scientist"]),
     ("education-training", "Education and training", "teaching people, in classrooms, online or at work",
      ["education", "training", "ai-trainer",
       "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher",
-      "special-education-teacher"]),
+      "special-education-teacher", "teacher-assistant", "tutor", "childcare-worker"]),
     ("retail-hospitality", "Retail, food and facilities", "shops, kitchens, buildings and the people who run them",
      ["retail", "hospitality", "workplace", "physical-security", "technician",
       "brand-ambassador", "retail-sales-associate", "facilities-manager", "maintenance-technician", "janitor-cleaner", "property-manager", "pharmacy-technician", "barista",
       "chef-cook", "food-service-worker", "hotel-guest-services", "casino", "store-manager", "grocery-associate", "visual-merchandiser", "hair-stylist",
-      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher"]),
+      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher", "housekeeper"]),
     ("languages", "Jobs by language", "work that needs a second language besides English",
      ["bilingual", "german-speaking", "french-speaking", "spanish-speaking", "japanese-speaking", "portuguese-speaking", "chinese-speaking", "italian-speaking", "dutch-speaking", "korean-speaking", "localization",
       "arabic-speaking", "polish-speaking", "turkish-speaking", "russian-speaking", "hebrew-speaking", "thai-speaking", "vietnamese-speaking", "indonesian-speaking",
@@ -1476,7 +1495,7 @@ PERSON_WORDS = ("accountant actuary adjuster administrator advocate agent ambass
                 "nurse officer operator owner paralegal partner pharmacist physician pipefitter planner practitioner producer professional "
                 "programmer receptionist recruiter representative researcher scientist secretary sourcer speaker specialist statistician "
                 "superintendent supervisor technician tester therapist trader trainee trainer underwriter vp welder worker writer "
-                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender cashier caregiver sonographer lifeguard paramedic host assembler stocker dishwasher carpenter").split()
+                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender cashier caregiver sonographer lifeguard paramedic host assembler stocker dishwasher carpenter attendant paraprofessional tutor nanny groundskeeper").split()
 PERSON_NAME = re.compile(r"\b(?:" + "|".join(PERSON_WORDS) + r")$|^(?:Head|Chief|Director) |\bVP of\b|^speaker of ", re.I)
 
 

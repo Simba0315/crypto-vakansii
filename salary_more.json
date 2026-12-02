@@ -2923,6 +2923,40 @@
    }
   ]
  },
+ "childcare-worker": {
+  "factors": [
+   {
+    "label": "Setting",
+    "text": "Many centers pay by a set scale for each role, from assistant to lead teacher. Nanny pay is agreed family by family and may depend on hours, the number and ages of the children, and extra duties such as driving, cooking or light housework."
+   },
+   {
+    "label": "Credentials and education",
+    "text": "A CDA credential, college credits in early childhood education or a Montessori credential can qualify you for higher level jobs, such as lead teacher, which may pay more. Families often ask nannies for current pediatric first aid and CPR and for strong references."
+   },
+   {
+    "label": "Age group and extra skills",
+    "text": "Infant rooms, care for twins or several children, a second language the family speaks and experience with special needs may raise pay with some employers. Nannies who drive the children in their own car should agree on mileage pay before they start."
+   },
+   {
+    "label": "Hours and overtime",
+    "text": "As of December 2026, federal law says nannies who do not live with the family are owed time and a half for hours over forty in a workweek, so long weeks raise pay. Families may pay more for overnight, weekend or holiday care, and some states add their own rules for domestic workers."
+   },
+   {
+    "label": "Location and employer",
+    "text": "Pay varies by area and must meet state and local minimum wages where they are higher than the federal one. Benefits, paid time off and free or reduced care for your own children vary widely between centers, so compare the whole offer."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a childcare worker earn more?",
+    "a": "A CDA or college credits in early childhood education can qualify you for higher level jobs, such as lead teacher or infant room lead, and a bachelor’s degree with experience can lead to director roles. Nanny work for families who need longer hours, a second language, special needs experience or a Montessori credential may also help."
+   },
+   {
+    "q": "Do nannies get paid overtime?",
+    "a": "Usually, yes. As of December 2026, federal law says nannies who live outside the family’s home must get time and a half for hours over forty in a workweek. Live-in nannies employed by the family are exempt from federal overtime but must get at least minimum wage for every hour worked; an agency that employs a live-in nanny cannot use that exemption. Some states require more. Casual babysitters are exempt from both."
+   }
+  ]
+ },
  "chinese-speaking": {
   "factors": [
    {
@@ -9583,6 +9617,40 @@
    }
   ]
  },
+ "housekeeper": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Pay differs between hotels, hospitals, nursing homes, cleaning companies and private homes, and where housekeepers have a union contract, pay follows its wage scale. Hospital housekeeping jobs may add shift pay and fuller benefits, so compare the whole offer, not only the hourly rate."
+   },
+   {
+    "label": "Location",
+    "text": "Pay varies by area, and state and local minimum wages can be higher than the federal one. In the latest BLS wage data, housekeepers in Hawaii, New York and California earned the highest average pay. Compare offers with local postings."
+   },
+   {
+    "label": "Tips and incentives",
+    "text": "Guests may leave cash for room attendants, and federal law bars the employer from keeping any part of employees’ tips. Some hotels also pay incentives for extra rooms or high inspection scores; postings marked incentive eligible say so."
+   },
+   {
+    "label": "Shifts and hours",
+    "text": "Evening, overnight and weekend shifts sometimes pay a differential, and full-time posts often carry benefits that part-time ones may not. Federal law does not require extra pay for weekends or holidays as such, so ask how the property pays them."
+   },
+   {
+    "label": "Lead and supervisor roles",
+    "text": "In BLS wage data, first-line supervisors of housekeeping workers earn a higher median wage than housekeepers. Common steps up are lead housekeeper, room inspector, floor supervisor and executive housekeeper, and hospital housekeepers can move into floor care, operating room cleaning or supervisor posts. Training new attendants and knowing every room type well prepare you for them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do hotel housekeepers get to keep their tips?",
+    "a": "Under federal law, an employer may not keep any part of employees’ tips, whether or not it takes a tip credit, and managers and supervisors may not take a share of tips they did not earn themselves. Ask how the hotel handles cash left in rooms and whether there is a tip pool."
+   },
+   {
+    "q": "Do housekeepers get paid overtime?",
+    "a": "Usually, yes. Hourly hotel and hospital housekeepers who are not exempt must get time and a half for hours over forty in a workweek under federal law. Hospitals may instead agree with staff in advance on a fourteen-day period, with overtime after eight hours in a day or eighty in the period. A live-in housekeeper employed directly by a family may be exempt from federal overtime but must still get at least the minimum wage for every hour worked."
+   }
+  ]
+ },
  "hr-business-partner": {
   "factors": [
    {
@@ -11351,6 +11419,40 @@
    }
   ]
  },
+ "landscaper": {
+  "factors": [
+   {
+    "label": "Licenses and certifications",
+    "text": "Most states require a license to apply pesticides, so spray technician jobs usually call for one, and in BLS wage data pesticide applicators earn a higher median wage than landscaping workers. A fertilizer certificate where the state requires one, or an industry certification, can open other specialty work."
+   },
+   {
+    "label": "Equipment skills",
+    "text": "Jobs that call for running zero-turn mowers, skid steers or chain saws, or for driving and backing a truck and trailer, ask for more skill than trimming and blowing, so ask whether the employer pays more for them. A clean driving record often matters for crew leader jobs."
+   },
+   {
+    "label": "Season and hours",
+    "text": "Many landscaping jobs are busiest from spring to fall, so long weeks in season can bring overtime, while winter may mean fewer hours or snow removal work. Year-round groundskeeper jobs at apartments, campuses and cities may offer steadier hours with less peak overtime."
+   },
+   {
+    "label": "Type of employer",
+    "text": "Golf courses, universities, hospitals and government grounds crews may offer benefits and set pay steps, while lawn service companies may add route or production bonuses. Compare total pay, including benefits and housing where offered, not just the hourly rate."
+   },
+   {
+    "label": "Location",
+    "text": "Pay varies by area. In the latest BLS wage data, landscaping workers in the District of Columbia, Massachusetts and Washington state earned the highest average pay. Warm areas may offer more year-round work, while northern jobs may pack more hours into a shorter season. Compare offers with local postings."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do landscapers get paid overtime?",
+    "a": "Usually, yes. Many landscapers are paid by the hour, and under federal law workers who are not exempt get time and a half for hours over forty in a workweek. Hours cannot be averaged across two weeks, so a long week in May is not offset by a short rainy week after it."
+   },
+   {
+    "q": "How can a landscaper earn more?",
+    "a": "In BLS wage data, tree trimmers, pesticide applicators and supervisors of landscaping crews all earn a higher median wage than landscaping workers. So common paths are a state pesticide applicator license, tree care work toward ISA Certified Arborist, and moving up to crew leader or foreman. Irrigation repair and skill with larger mowers, skid steers and trailers help you qualify for those jobs."
+   }
+  ]
+ },
  "langchain": {
   "factors": [
    {
@@ -12643,6 +12745,40 @@
    }
   ]
  },
+ "medical-laboratory-scientist": {
+  "factors": [
+   {
+    "label": "Certification level",
+    "text": "Moving from technician to scientist is a common step up. It usually takes a bachelor’s degree and the MLS exam, and the scientist role takes on more complex testing and quality work, which may come with a higher pay grade. Specialist credentials, such as the ASCP Specialist in Blood Banking, may also help."
+   },
+   {
+    "label": "Shift and schedule",
+    "text": "Many employers add a differential for evening, night or weekend shifts, and some pay extra for on-call or holiday hours. Per diem or PRN jobs may carry a higher hourly rate, often with no benefits and no guaranteed hours. Some postings also offer sign-on bonuses."
+   },
+   {
+    "label": "Department and skills",
+    "text": "Skills in blood bank, microbiology, molecular testing or flow cytometry can lead to specialist and senior roles, which may pay more. Generalists who can cover every bench alone on nights are also sought, especially in small and rural hospitals."
+   },
+   {
+    "label": "State license and location",
+    "text": "In states that license laboratory staff, such as New York and Florida, technologists need a state license or permit, which narrows who can be hired. Pay also varies by area, so compare offers with local postings. Travel contracts for short assignments away from home may pay more."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Senior scientist, lead, supervisor, quality and lab manager roles carry more responsibility and may pay more. Taking on QC review, new instrument validation, student training and competency checks prepares you for them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a medical laboratory scientist earn more?",
+    "a": "Options include a specialist credential, strong skills in blood bank, microbiology or molecular testing, evening, night or weekend shifts where the employer pays a differential, and per diem work. Over time, lead, supervisor, quality or lab manager roles, or travel contracts, may also raise pay."
+   },
+   {
+    "q": "Are medical laboratory scientists paid hourly or salary?",
+    "a": "It varies. Federal rules say registered or certified medical technologists who finished three years of college plus a fourth year in an approved medical technology program generally meet the duties test for the professional exemption from overtime. If the salary tests are also met, the job can be salaried with no overtime. Hourly staff are owed time and a half past forty hours a week, or by an agreed fourteen-day hospital schedule, so check how an offer is classified."
+   }
+  ]
+ },
  "medical-science-liaison": {
   "factors": [
    {
@@ -13422,6 +13558,40 @@
    {
     "q": "Is an observability engineer paid hourly or salary?",
     "a": "Most full-time observability engineers are paid a salary and are often exempt from overtime under the federal computer employee exemption. Some states, such as California, have their own stricter rules. Contractors and consultants are usually paid hourly or by project. Check whether a role is exempt and how on-call time is handled."
+   }
+  ]
+ },
+ "occupational-therapy-assistant": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "National wage data show home health agencies and skilled nursing facilities paying OTAs more than therapy clinics and hospitals, with schools lowest. School jobs often follow the school calendar, so compare hours, summers and benefits, not only the rate."
+   },
+   {
+    "label": "Per visit, hourly or PRN",
+    "text": "Home health OTAs may be paid per visit, so visit counts and drive time shape what they earn. Facility and clinic jobs often pay by the hour. PRN work pays only for shifts worked and may come without benefits, so compare it with full-time offers."
+   },
+   {
+    "label": "Licenses and certification",
+    "text": "Licenses in more than one state, or an OT Compact privilege as member states open applications, make travel and border-area jobs possible. Some employers ask for active NBCOT certification, so keeping the COTA current keeps those jobs open."
+   },
+   {
+    "label": "Specialty and experience",
+    "text": "Experience with children, neuro rehab or low vision, and continuing education in what the employer treats most, can help an OTA move into specialized jobs, which may pay more. Some pediatric and home health postings offer sign-on bonuses, so read their terms before signing."
+   },
+   {
+    "label": "Lead and teaching roles",
+    "text": "Lead COTA, rehab program coordinator and fieldwork educator for OTA students are possible next steps, and some employers pay more for them. Each asks for tidy documentation, a head for schedules and the patience to teach new staff and students."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an occupational therapy assistant earn more?",
+    "a": "Look at home health and skilled nursing, which tend to pay more than clinics, hospitals and schools. Build a specialty such as pediatrics or neuro rehab, keep your COTA active, get licensed in a second state or through the OT Compact once your home state accepts applications, and work toward lead COTA, coordinator or fieldwork educator roles."
+   },
+   {
+    "q": "Do occupational therapy assistants get paid overtime?",
+    "a": "Often, yes. Federal law requires time and a half for hours over 40 in a workweek unless a worker is exempt, and health care workers whose jobs do not require an advanced degree, such as LPNs, generally do not qualify for the professional exemption. If you are paid only per visit, the week’s pay is divided by the hours worked, and each hour over 40 earns an extra half of that rate. Some states, such as California, add daily overtime."
    }
   ]
  },
@@ -14442,6 +14612,40 @@
    {
     "q": "Do security guards get paid overtime?",
     "a": "Most do. Under the federal Fair Labor Standards Act, nonexempt guards earn one and a half times their regular rate for hours over forty in a workweek. Some states, such as California, also require daily overtime. Salaried managers who meet federal duties and salary tests may be exempt. Check your state labor department for local rules."
+   }
+  ]
+ },
+ "physical-therapist-assistant": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "National wage data show home health agencies and skilled nursing facilities paying PTAs more than hospitals, and hospitals more than outpatient clinics and doctors’ offices. Weigh the rate against drive time, weekend coverage and paperwork in each setting."
+   },
+   {
+    "label": "Per visit, hourly or PRN",
+    "text": "Home health PTAs are often paid per visit, so earnings depend on how many visits fit in a day and how far apart patients live. Clinics and hospitals often pay by the hour. PRN jobs pay only for shifts worked, so compare them with the benefits of a full-time offer."
+   },
+   {
+    "label": "Location and licenses",
+    "text": "Pay often follows local demand and the cost of living. A license in more than one state, or a PT Compact privilege in member states, can open travel and border-area jobs. Some postings, such as in home health, offer sign-on bonuses, so read their terms before signing."
+   },
+   {
+    "label": "Specialty and experience",
+    "text": "Experience in neurologic rehab, acute care, pediatrics or sports orthopedics, plus continuing education in what the clinic treats most, can help a PTA move into specialized jobs, which may pay more. Bilingual PTAs are valued wherever many patients speak another language."
+   },
+   {
+    "label": "Lead and teaching roles",
+    "text": "Lead PTA, rehab coordinator and clinical instructor for PTA students are possible next steps, and some employers pay more for them. They call for clean documentation, scheduling skill and patience with new staff and students."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a physical therapist assistant earn more?",
+    "a": "Look at home health and skilled nursing, which tend to pay more than clinics, and compare per-visit, hourly and PRN rates. Build a specialty such as neuro or pediatrics, get licensed in a second state or through the PT Compact, and work toward lead PTA, rehab coordinator or clinical instructor roles."
+   },
+   {
+    "q": "Do physical therapist assistants get paid overtime?",
+    "a": "Often, yes. Federal law requires time and a half for hours over 40 in a workweek unless a worker is exempt, and health care workers whose jobs do not require an advanced degree, such as LPNs, generally do not qualify for the professional exemption. If you are paid only per visit, the week’s pay is divided by the hours worked, and each hour over 40 earns an extra half of that rate. Some states, such as California, add daily overtime."
    }
   ]
  },
@@ -20191,6 +20395,40 @@
    }
   ]
  },
+ "teacher-assistant": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Pay differs by setting. Many public school districts pay on a published scale, sometimes set in a union contract, while childcare centers, private preschools and special schools set their own rates. Compare the whole offer, including benefits and paid days off."
+   },
+   {
+    "label": "Education and certificates",
+    "text": "Some district scales pay more for an associate or bachelor’s degree or a higher state certificate level, so read the scale. Finishing college credits or passing the test your district accepts also opens jobs that require them."
+   },
+   {
+    "label": "Type of assignment",
+    "text": "Some districts pay extra for one-to-one, special education, behavior support or bilingual posts, so check the salary scale. Training in de-escalation, personal care or sign language can help you qualify for these posts."
+   },
+   {
+    "label": "Hours and school calendar",
+    "text": "Many assistants are paid only for the days and hours they work, so yearly earnings depend on the school calendar. Full-time posts, extra duties such as bus or after-school care, and summer school add paid hours."
+   },
+   {
+    "label": "Location",
+    "text": "Pay depends on district budgets and local costs, so it can differ a lot between nearby districts and between states. Check each district’s posted salary scale rather than national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a teacher assistant earn more?",
+    "a": "Check what your district’s salary scale rewards. Some districts pay more for college credits, a degree or a higher certificate level, or for one-to-one, special education or bilingual posts. Extra paid duties and summer school add hours. Assistants who finish a bachelor’s degree and earn a teaching license can become teachers."
+   },
+   {
+    "q": "Are teacher assistants paid over the summer?",
+    "a": "Often only if they work. Many school assistants are paid for the school year, so summer brings no pay unless they work summer school or in a year-round school. Some districts let staff spread school-year pay across the whole year, which evens out the checks but does not add money."
+   }
+  ]
+ },
  "tech-lead": {
   "factors": [
    {
@@ -20970,6 +21208,40 @@
    {
     "q": "Are content moderators paid hourly or salary?",
     "a": "Front-line content moderators are often paid hourly and are usually nonexempt, so federal law requires overtime for hours over forty in a workweek. Policy, investigations and management roles are more often salaried and may be exempt if they meet duties and salary tests. Some states, such as California, also require daily overtime, so check your state’s rules."
+   }
+  ]
+ },
+ "tutor": {
+  "factors": [
+   {
+    "label": "Subject and level",
+    "text": "Advanced subjects such as calculus, chemistry and physics, college courses and test prep can pay more than general homework help, since fewer tutors can teach them. Rates vary by employer and market, so compare offers for each subject you can teach."
+   },
+   {
+    "label": "Type of employer",
+    "text": "Tutoring companies, learning centers, schools and online platforms each set their own pay. Agencies and platforms usually keep part of what families pay, while independent tutors keep the full rate but pay for their own marketing, materials, travel and taxes."
+   },
+   {
+    "label": "Employee or contractor",
+    "text": "Employees have taxes withheld and may get benefits. Independent contractors and self-employed tutors are paid without withholding and pay self-employment tax themselves, so compare offers after those costs, not by the rate alone."
+   },
+   {
+    "label": "Credentials and results",
+    "text": "Some employers prefer tutors with a state teaching license or teaching experience, and test prep tutors usually need high scores on the tests they teach. Private tutors set their own rates, and a record of student progress and good reviews can support a higher rate."
+   },
+   {
+    "label": "Hours and location",
+    "text": "Most tutors work part time, so earnings depend on how many sessions they fill. Tutors may have more hours during the school year and before major test dates. Rates can differ by area, while online tutoring reaches students beyond your area."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a tutor earn more?",
+    "a": "Build skill in a subject or test that fewer people can teach, keep records of student progress, and offer the evening and weekend hours when many students are free. Some tutors move from an agency to their own clients, add small-group sessions or take program lead roles. Some school-based employers prefer a state teaching license."
+   },
+   {
+    "q": "Are tutors employees or independent contractors?",
+    "a": "It depends on the job. Schools and some tutoring centers hire tutors as employees, while some agencies and online platforms treat them as independent contractors. Under IRS rules, status depends on how much control the payer has over how the work is done. Contractors have no tax withheld, report income on Schedule C and pay self-employment tax, which covers both shares of Social Security and Medicare. For employees, the employer pays a matching share."
    }
   ]
  },

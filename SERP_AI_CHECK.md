@@ -1854,3 +1854,29 @@ pay includes tips; sterile processing is "medical equipment preparers"); how-to-
 official sources state them (BLS, NREMT and the national EMS scope model, CMS and HHS, FDA Food Code, DOL and eCFR, OSHA, HSPA and
 CBSPD, NAHAM, apprenticeship.gov, state sites), each text read by a separate fact check. Where BLS and OSHA disagree, the text follows
 the agency that owns the rule. Not done: state-by-state tables (EMS licences, food handler cards, sterile processing laws).
+
+## Eight more: PTA, housekeeper, COTA, lab scientist, teacher assistant, tutor, childcare worker, landscaper (2 Dec 2026)
+
+Roles added: physical therapist assistant (PTA), housekeeper and room attendant, occupational therapy assistant (COTA), medical
+laboratory scientist (MLS), teacher assistant and paraprofessional, tutor, childcare worker and nanny, landscaper and groundskeeper
+(`roles_info.py`; live search of 2 Dec: 2,658 / 2,101 / 1,152 / 1,026 / 898 / 874 / 791 / 583 open postings). Before, PTAs and COTAs
+sat on the therapists' page, housekeepers on janitors and cleaners, and the rest only in fields or nowhere.
+
+How it was read: Claude's web search for "<job> jobs", "<job> salary" and "how to become a <job>", at most two result pages opened each;
+nurse.org, a college's OTA program page and care.com answered 403, the first-ranked landscaper how-to page answered 410 Gone, and staging
+or hijacked pages (a company CMS, a developer sandbox, a college staging site, a tutoring company's staging site) rank for some queries.
+
+- **Out of date or wrong on the first pages:** a "$0.24 an hour" 10th percentile for private tutors; a lab scientist 10th percentile
+  above the BLS median; landscaper and OTA averages at or under the BLS 10th percentile; a course site saying a kinesiology degree leads
+  to PTA work and that the NBCOT exam is taken online; a staffing page on New York's teaching assistant Level I certificate, closed on
+  30 Sep 2025; tutor pages sending readers to an overseas online program that ended in 2021; pay pages still on BLS May 2020 to 2023.
+- **Left out:** the CLIA personnel rule in force since 28 Dec 2024 and the October 2026 proposal; Medicare's general supervision of
+  PTAs and OTAs in private practice since 1 Jan 2025; the PT and OT compacts; the Title I paraprofessional rule; the federal health,
+  safety and background-check rules for subsidized childcare; the domestic service pay rules for nannies.
+
+What the pages do with it: BLS May 2025 beside the advertised pay, with notes (lab technologists and technicians together; teaching
+assistants in all schools below college, many on the school calendar; nannies paid by families not in the survey; hospital and
+office housekeeping cleaners counted with hotel room attendants); how-to-become, role and hire texts give the rules as the official
+sources state them (BLS, CAPTE, ACOTE, FSBPT, NBCOT, CMS and eCFR, CLIA, ASCP, NAACLS, ed.gov and eCFR, ETS, ACF and eCFR, CDA Council,
+NICHD, DOL, IRS, OSHA, EPA, state sites), each text read by a separate fact check. Our own feed also carried foreign postings and
+look-alike titles (a transit company called COTA, an "MLS/Librarian", a casino count room, dog daycare); the rules keep those out.

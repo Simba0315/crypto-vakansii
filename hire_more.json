@@ -2583,6 +2583,40 @@
    }
   ]
  },
+ "childcare-worker": {
+  "look": [
+   {
+    "label": "Background checks",
+    "text": "Run every check your state requires. For staff of licensed, regulated, registered or subsidized providers, federal rules call for FBI fingerprints, the national sex offender registry, and state criminal, sex offender and child abuse registries in each state lived in for five years. They do not cover privately hired nannies. In California, families can check a nanny on the TrustLine registry."
+   },
+   {
+    "label": "Training to confirm",
+    "text": "Confirm pediatric first aid and CPR, safe sleep training and any health and safety orientation your state requires before staff are alone with children. A CDA credential or early childhood coursework shows deeper training, and some states require it for certain roles."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates get down to the children’s level, talk to them as they work, stay calm with crying and tantrums, and keep their eyes on the room while they talk to you. They describe safe sleep and diapering steps exactly and speak about families with respect."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for talk of spanking or withholding food as discipline, putting babies to sleep on their stomachs or with blankets, vague references, or phone use while watching children during a trial shift. A refusal to consent to a background check ends the process."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you put a four-month-old down for a nap? A child with a peanut allergy gets hives at snack. What now? Someone you don’t know arrives for pickup. What happens? Strong answers name exact steps, including the pickup list and photo ID."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a childcare worker?",
+    "a": "Look for a clean background check, current pediatric first aid and CPR, safe sleep knowledge and experience with the ages in the room. Watch a short trial with children: warmth, steady supervision, calm guidance and clear talk with parents. A CDA or early childhood coursework is a plus and is required for some roles in some states."
+   },
+   {
+    "q": "How do I hire a nanny legally?",
+    "a": "A nanny is usually your household employee if you control what work is done and how. Complete Form I-9, pay at least minimum wage and overtime as federal and state law require, and keep records of hours. If cash wages reach the IRS yearly threshold, you generally must withhold and pay Social Security and Medicare taxes, file Schedule H and give the nanny a Form W-2."
+   }
+  ]
+ },
  "ciso": {
   "look": [
    {
@@ -8023,6 +8057,40 @@
    }
   ]
  },
+ "housekeeper": {
+  "look": [
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate make a bed and clean a bathroom in a sample room while you watch. Look at the order of work, hair and spot checks, separate cloths for the toilet and the sink, and whether they check their own work before calling the room done."
+   },
+   {
+    "label": "Safety habits to check",
+    "text": "Ask how they would handle a needle in the bedding, a blood spill, a wet floor and two cleaners that must not be mixed. Hospital candidates should know isolation signs and disinfectant contact times. Every candidate should know when to leave a room and call security."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates work in a set order, keep a steady pace through a full room list, turn in lost items, report damage and maintenance problems at once and treat guests and patients politely. Past supervisors describe them as reliable and careful."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for mixing chemicals, using products without reading labels, picking up broken glass by hand, careless talk about taking items guests left, or skipping bathroom details when rushed. Frequent no-call absences in past housekeeping jobs are a concern."
+   },
+   {
+    "label": "Rules to plan for",
+    "text": "Train each housekeeper on the hazardous cleaners they use, with safety data sheets on hand every shift. Where staff can reasonably be expected to contact blood, OSHA’s bloodborne pathogens rule applies, including a hepatitis B vaccine offer. Workers aged 14 and 15 may vacuum and clean but may not use ladders."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a hotel housekeeper?",
+    "a": "Look for careful work in a set order, a steady pace, honesty with guest property and safe chemical habits. Run a short room-cleaning test, ask past housekeeping supervisors about quality and attendance, and confirm the candidate can bend, kneel and push a loaded cart through a shift, with or without reasonable accommodation."
+   },
+   {
+    "q": "What training do hospital housekeepers need?",
+    "a": "Training on the hazardous chemicals they will use when first assigned. Hospital housekeepers may have occupational exposure to blood, and where they do, OSHA requires bloodborne pathogens training at the start and at least every year after, and the hepatitis B vaccine offered within ten working days of assignment. Plan to train them on your own isolation room procedures as well."
+   }
+  ]
+ },
  "hr-business-partner": {
   "look": [
    {
@@ -9553,6 +9621,40 @@
    }
   ]
  },
+ "landscaper": {
+  "look": [
+   {
+    "label": "Licenses to verify",
+    "text": "If the job includes applying pesticides, check the candidate’s state applicator license and its categories with the state agency, since rules vary by state. Check fertilizer certification where your state requires it, and a valid driver’s license and record for anyone who will tow trailers."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate mow and trim a sample area, start and shut down a mower and trimmer safely, and hitch and back a trailer if driving is part of the job. Ask them to name a few common plants, weeds and lawn problems on site."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates check equipment before use, wear eye and ear protection without being told, mow slopes the safe way, blow clippings off walks and away from cars, and point out leaks, dead plants or broken sprinkler heads."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for clearing a mower deck with the engine running, removing guards, running a chain saw without chaps, spraying without reading the label, or careless trailer hitching. Not knowing to call 811 before digging is a concern for installation crews."
+   },
+   {
+    "label": "Age and equipment rules",
+    "text": "Under federal rules, workers aged 14 and 15 may do grounds work by hand but may not use power mowers, trimmers, edgers or similar equipment. Apart from narrow apprentice and student-learner exemptions, no one under 18 may operate or help on a chain saw or wood chipper, and 16-year-olds may not drive on public roads for work. State laws can be stricter."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a landscaper?",
+    "a": "Look for safe habits with mowers, trimmers and blowers, care around cars, windows and sprinklers, and steady work through heat and long days. Check any pesticide license with the state, the driving record for trailer work, and references from past crew leaders about attendance, pace and quality."
+   },
+   {
+    "q": "Does a landscaper need a license to spray weeds?",
+    "a": "Often, yes. Restricted use pesticides may be applied only by a certified applicator or someone under their direct supervision, and many states require a license for any pesticide applied for pay. Rules vary by state. Florida, for example, bars lawn maintenance companies from applying pesticides to turf, though certified workers may treat ornamental beds."
+   }
+  ]
+ },
  "launch-operations": {
   "look": [
    {
@@ -10607,6 +10709,40 @@
    }
   ]
  },
+ "medical-laboratory-scientist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check MLS or MLT certification, such as from the ASCP Board of Certification or AMT, and the degree behind it, since federal CLIA rules set the education needed for each level of testing. In states that license lab staff, such as California, New York and Florida, verify the state license or permit before the first shift."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Use a short bench or paper exercise: read a QC chart and decide whether results can go out, resolve an ABO typing discrepancy, describe a peripheral smear or a Gram stain image, and explain a high potassium on a hemolyzed sample. Watch how each step is documented."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates explain why a result looks wrong before rerunning it, follow the procedure manual, call critical values without delay and document every corrective action. They ask for help on an unfamiliar bench instead of guessing and stay calm when the emergency department sends a rush."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for releasing results with QC out, casual talk about relabeling tubes, guessing in blood bank, or vague answers about proficiency testing. Any hint of comparing PT results with another lab before the deadline, or sending PT samples out, is serious, since CLIA forbids both."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: Both glucose QC levels run high. What now? A patient types O, but the history says A. What do you do? Platelets read low with a clump flag. Next step? Strong answers stop, investigate and document before anything is reported."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a medical laboratory scientist?",
+    "a": "Look for MLS certification or a recent accredited program, a degree that meets CLIA rules for high complexity testing, and a state license where one is required. Then check bench skills for your departments, QC and blood bank judgment, calm handling of critical calls and reliability on the shift you need, and ask references about accuracy."
+   },
+   {
+    "q": "How do I test a medical laboratory scientist before hiring?",
+    "a": "Give a short exercise: a QC chart with a broken rule, a smear or Gram stain image to describe, an ABO discrepancy to resolve and a critical value to call. Watch whether the candidate stops before reporting, explains the reasoning and documents each step, and ask references about accuracy and QC habits."
+   }
+  ]
+ },
  "medical-science-liaison": {
   "look": [
    {
@@ -11182,6 +11318,40 @@
    {
     "q": "How do I test an observability engineer before hiring?",
     "a": "Give a short, paid task close to your systems: instrument a small sample service with metrics and traces, write two or three alerts tied to a service level objective, and draft a runbook for one. Review signal versus noise, label choices, cost awareness and how clearly the runbook guides a tired on-call engineer."
+   }
+  ]
+ },
+ "occupational-therapy-assistant": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the state OTA license on the board’s online lookup and, if you require it, active COTA certification through NBCOT’s verification tool. Ask for a current CPR or BLS card. For new graduates, confirm the ACOTE-accredited program, the exam date and what your state allows before they pass."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate run a short dressing or grooming session with a mock client, guard a toilet or tub bench transfer, grade the task up or down on the spot, and write a note that reports measurable change toward a goal."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong OTAs turn goals into real tasks the client cares about, adjust activities on the spot, keep clients safe in bathrooms and kitchens, and tell the therapist promptly when a client changes or a goal no longer fits."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for talk of doing evaluations or writing goals alone, activities with no link to daily function, careless transfers, or notes full of opinions about why a client did not progress instead of measures."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How would you teach a client with right-side weakness to put on a shirt? A resident refuses therapy. What do you do? What can you do during an evaluation, and what stays with the OT? Strong answers tie each step to function and to the therapist."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an occupational therapy assistant?",
+    "a": "A state OTA license where your state requires one, graduation from an ACOTE-accredited program and a passed NBCOT COTA exam, plus a current CPR or BLS card. Then look for safe transfers and bathroom care, the skill to grade daily tasks, objective notes and a clear understanding that the occupational therapist evaluates and sets the plan."
+   },
+   {
+    "q": "How closely must an occupational therapist supervise an OTA?",
+    "a": "It depends on state law and the payer, and the stricter rule applies. Oregon, for example, requires at least general supervision, which it defines as direct contact at least monthly, in person at the work site or by telehealth. Medicare allows general supervision, and since January 1, 2025, its regulation allows it in private practice too, although CMS’s manual still says direct. In Medicare home health, an occupational therapist must treat and reassess each patient at least every 30 days."
    }
   ]
  },
@@ -11998,6 +12168,40 @@
    {
     "q": "How do I test a security officer before hiring?",
     "a": "Give a short written scenario and ask for an incident report. Role-play a tense moment, such as a visitor who won’t leave, and watch how they calm it down. For control room work, show a short video clip and ask them to note anything unusual. A paid trial shift can confirm reliability."
+   }
+  ]
+ },
+ "physical-therapist-assistant": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the PTA license or certification on your state board’s online lookup, or a PT Compact privilege for your state, and a current CPR or BLS card. New graduates should show a degree from a CAPTE-accredited program; confirm they passed the national exam, or what your state allows until they do."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate put on a gait belt and guard a mock patient through a sit-to-stand transfer and a walk with a walker, progress an exercise within a written plan, and write a daily note that reports objective measures."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong PTAs know where their role ends. They treat within the plan, report changes instead of rewriting goals, stop and call the therapist when a patient’s condition changes, write objective notes and explain each exercise in plain words."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for a candidate who talks about doing evaluations or changing the plan alone, cannot say when to stop a session, guards loosely or from the wrong side, or writes notes that judge why a patient failed instead of reporting measures."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient has new calf pain and swelling after knee surgery. What do you do? Blood pressure is far above the usual before exercise. Then what? What must the therapist do that you cannot? Strong answers stop the session when needed and bring in the therapist."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a physical therapist assistant?",
+    "a": "A current state PTA license or PT Compact privilege, a degree from a CAPTE-accredited program and a current CPR or BLS card. Then look for safe patient handling, clear objective notes, comfort with your setting’s pace and a firm grasp of what PTAs may not do, such as evaluations or changing the plan of care."
+   },
+   {
+    "q": "How closely must a physical therapist supervise a PTA?",
+    "a": "It depends on state law and the payer, and the stricter rule applies, so check your state’s practice act. Medicare allows general supervision, where the therapist need not be on site. Since January 1, 2025, the Medicare regulation allows it in private practice too, although CMS’s manual still says direct supervision there. In Medicare home health, a physical therapist must also treat and reassess each patient at least every 30 days."
    }
   ]
  },
@@ -16829,6 +17033,40 @@
    }
   ]
  },
+ "teacher-assistant": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the high school diploma and, for Title I programs, two years of college, an associate degree or a passing score on a test your state or district accepts, such as the ETS ParaPro or ParaPathways tests. Confirm any certificate your state requires and complete any background check and fingerprinting your state or district requires."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate run a short reading or math group from a plan you hand them, explain a step to a struggling student and record behavior data from a short video. For special education posts, describe the personal care and lifting duties and ask how they would handle them."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates follow the teacher’s plan instead of their own, stay calm when a student escalates, write objective notes and keep student information private. They ask the teacher when unsure and protect students’ dignity during personal care."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for talk about past students by name, plans to discipline students their own way, reluctance to follow an IEP or behavior plan, or discomfort with toileting or feeding when the job requires it. Weak reliability reported by references matters, since a class depends on them."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A student you support starts throwing materials. What do you do? A parent asks you how her child is doing. What do you say? What is the difference between an accommodation and a modification? Strong answers follow the plan, involve the teacher and protect privacy."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a teacher assistant?",
+    "a": "Look for the education or test score your state and Title I rules require, a clear background check and patience with children. Test small-group teaching, data taking and calm handling of behavior. Ask references about reliability, following directions and how the candidate treats students with disabilities."
+   },
+   {
+    "q": "What qualifications does a teacher assistant need in a Title I school?",
+    "a": "Under federal rules, a paraprofessional who gives instructional support in a Title I program needs a high school diploma or equivalent plus two years of college, an associate or higher degree, or a passing score on a formal state or local assessment. Bilingual staff who act as translators, and staff whose only duties are parent involvement activities, are exempt from the second part. States may add their own rules."
+   }
+  ]
+ },
  "tech-lead": {
   "look": [
    {
@@ -17540,6 +17778,40 @@
    {
     "q": "How do I test a trust and safety specialist before hiring?",
     "a": "Give them a short copy of your policy and ten to fifteen made-up reports, mostly gray-area cases. Use no real user data and no graphic material. Ask them to decide each case, cite the rule, flag anything to escalate, and draft one appeal reply. Then discuss where they hesitated and why."
+   }
+  ]
+ },
+ "tutor": {
+  "look": [
+   {
+    "label": "Subject knowledge to verify",
+    "text": "Check transcripts, a degree in the subject or official scores on the tests the tutor will teach. Requirements vary, and some employers ask for no credentials, so ask for a state teaching license only when the role or your contract with a school requires one."
+   },
+   {
+    "label": "Background and safety",
+    "text": "For any role with minors, run the background check your state, your school partners and your own policy require, and call references. Set clear rules on supervision, online sessions and contact with students before the first session."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Run a mock session: give the candidate a real problem a student got wrong and watch how they find the error, explain it and get the student to try again. For test prep, ask how they would build a plan from a practice test."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong tutors ask questions before explaining, let the student do the work, change course when one explanation fails and keep short notes. They describe student progress in specific terms and set honest expectations with parents."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for tutors who do students’ homework or essays, promise score gains, explain without checking understanding, or suggest private texting or social media contact with minors. Unclear availability is a problem when students need a steady schedule."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a tutor?",
+    "a": "Look for proven knowledge of the subject, clear explanations, patience and reliable availability. Verify scores or transcripts, run the background checks your state and partners require for work with minors, and watch a mock session. References from parents, teachers or a learning center tell you about progress and conduct."
+   },
+   {
+    "q": "Do tutors need a background check?",
+    "a": "Rules vary by state, employer and setting. Schools may require checks, sometimes with fingerprints, for anyone who works with their students, including outside tutors. If your tutors will work with minors, check your state’s rules and your school contracts, and set your own policy for every tutor."
    }
   ]
  },

@@ -845,3 +845,12 @@ stock plans, livestock and drywall stockers), dishwasher, carpenter, sterile-pro
 sterile processing skip the bedside "Healthcare and science questions" set. Also: a how-to-become page with no beginner jobs says "the
 Way In" instead of "0 Beginner Jobs" (live 2 Dec: only CISO). Re-read in 2027: the FDA Food Code 2026 adoption by states, NREMT's
 2025 NCCP renewal model, the sterile processing laws (more states may add one).
+
+Fifth eight of 2 Dec 2026 (same way): physical-therapist-assistant and occupational-therapy-assistant (PTAs and COTAs also still match
+rehab-therapist; the COTA rule keeps out the Ohio transit company COTA), housekeeper (also matches janitor-cleaner; keeps out
+supervisors, inspectors, locker room and casino count room attendants), medical-laboratory-scientist (BLS 29-2010, technologists and
+technicians together; keeps out cath lab, research, histo and "MLS/Librarian"), teacher-assistant (keeps out university teaching
+assistants and "teaching assistant professor"), tutor (keeps out "AI tutor" data-training gigs), childcare-worker (keeps out pet and dog
+daycare; overlaps preschool-teacher on infant and toddler teachers), landscaper (keeps out landscape architects, designers, foremen and
+managers). Re-read in 2027: CLIA personnel rule (CMS-3478-P proposed Oct 2026), the CMS therapy manual's private-practice supervision
+wording, the PT and OT compacts, New York's teaching assistant certificates, the 2025 domestic service proposal.

@@ -8752,5 +8752,181 @@
   ],
   "entry_title": "Carpenter Apprentice",
   "tech": false
+ },
+ "teacher-assistant": {
+  "title": "Teacher Assistant",
+  "plain": "small-group reading and math support, one-to-one support for students with disabilities, behavior data collection, de-escalation, classroom and recess supervision",
+  "lines": [
+   "Ran daily reading groups for 5 first graders below benchmark; 4 of the 5 met the spring benchmark",
+   "Supported a 1:1 student with autism in a general education class, cutting removals from class from 4 a week to 1",
+   "Took ABC and frequency data for 3 behavior plans each day, giving the case manager full records for 6 IEP meetings",
+   "Prepared leveled reading folders and math materials for 24 students each week, saving the teacher about 3 hours"
+  ],
+  "entry": [
+   "Passed the ParaPro Assessment after completing 2 semesters of education courses at a community college",
+   "Led a daily phonics station for 22 kindergartners during a 60-hour classroom field placement",
+   "Volunteered 2 afternoons a week at an after-school homework club for about 15 elementary students"
+  ],
+  "senior": [
+   "Led a team of 6 paraprofessionals in a K-5 special education program, setting daily coverage and lunch relief",
+   "Ran the morning reading intervention block for 40 students in grades 1 to 3, checking progress every 2 weeks",
+   "Trained 9 new paraprofessionals in de-escalation and data collection; 8 stayed through the full school year"
+  ],
+  "entry_title": "Classroom Aide",
+  "tech": false
+ },
+ "tutor": {
+  "title": "Academic Tutor",
+  "plain": "one-on-one and small-group tutoring, finding skill gaps, test preparation, study skills coaching, progress updates for parents and teachers",
+  "lines": [
+   "Tutored 18 students a week in algebra and geometry; 14 raised their course grade by a full letter within a semester",
+   "Ran 30-minute math groups 3 times a week for 12 sixth graders in a school-day tutoring program",
+   "Raised the average SAT math practice score of 9 test prep students by about 60 points over 8 weeks",
+   "Kept 85% of private students for a second semester by sending parents a short note after every session"
+  ],
+  "entry": [
+   "Finished a 12-hour tutor training course at a college learning center with 3 observed sessions",
+   "Tutored about 25 classmates a semester in calculus as a part-time peer tutor in a campus math lab",
+   "Volunteered 3 hours a week helping 6 adult learners prepare for the GED math test at a public library"
+  ],
+  "senior": [
+   "Led 8 tutors at a learning center, matching about 60 students to tutors by subject and schedule each term",
+   "Built a math tutoring program for 3 middle schools serving 150 students in groups of 3 or fewer",
+   "Trained and observed 20 new tutors; 17 met the program’s session quality checklist within their first month"
+  ],
+  "entry_title": "Peer Tutor",
+  "tech": false
+ },
+ "physical-therapist-assistant": {
+  "title": "Physical Therapist Assistant",
+  "plain": "gait and transfer training, therapeutic exercise, balance and fall prevention, patient and family education, objective documentation",
+  "lines": [
+   "Treated 10 to 12 outpatient orthopedic patients a day under PT plans of care, with 98% of notes signed the same day",
+   "Ran a weekly balance class for 8 to 10 skilled nursing residents, with falls on the unit down 20% over 12 months",
+   "Completed 25 to 30 home health visits a week across a rural county, keeping every patient’s 30-day PT reassessment on time",
+   "Trained 40 nursing staff on gait belt use and safe transfers, cutting lift-related staff injuries from 6 to 2 in a year"
+  ],
+  "entry": [
+   "Earned an associate degree from a CAPTE-accredited PTA program with a 3.7 GPA and passed the national exam on the first try",
+   "Treated up to 10 patients a day under supervision during an 8-week outpatient orthopedic clinical rotation",
+   "Volunteered 60 hours as a physical therapy aide, setting up equipment and cleaning mats in a hospital rehab gym"
+  ],
+  "senior": [
+   "Led scheduling for a rehab team of 5 PTAs and 2 PTs covering about 60 skilled nursing residents a day",
+   "Built a fall prevention program with nursing for a 120-bed facility, cutting resident falls by 25% in 12 months",
+   "Served as clinical instructor for 9 PTA students over 4 years; 8 passed the national exam on their first attempt"
+  ],
+  "entry_title": "Physical Therapist Assistant",
+  "tech": false
+ },
+ "occupational-therapy-assistant": {
+  "title": "Certified Occupational Therapy Assistant",
+  "plain": "self-care and daily living training, adaptive equipment, fine motor and handwriting skills, safe transfers, client and caregiver education",
+  "lines": [
+   "Treated 9 to 11 skilled nursing residents a day on dressing, toileting and transfer goals under OT plans of care",
+   "Ran 3 cooking and upper-body groups a week for 6 to 8 residents each, raising group attendance by 30% in 6 months",
+   "Completed 25 to 28 home health visits a week and set up tub benches or grab bar plans for about 40 clients a year",
+   "Raised on-time note completion from 82% to 97% in 6 months by finishing each note before leaving the room"
+  ],
+  "entry": [
+   "Earned an associate degree from an ACOTE-accredited OTA program with a 3.6 GPA and passed the COTA exam on the first try",
+   "Treated up to 8 residents a day under supervision during an 8-week Level II fieldwork placement in skilled nursing",
+   "Volunteered 50 hours at an adaptive sports program, helping children with disabilities set up equipment and play"
+  ],
+  "senior": [
+   "Led a team of 4 COTAs and 2 aides in a pediatric clinic, building weekly schedules for about 90 children",
+   "Built a bathroom safety and fall prevention program across 3 skilled nursing units, cutting resident falls by 18% in a year",
+   "Supervised 10 OTA fieldwork students over 5 years as a fieldwork educator; all 10 passed the COTA exam"
+  ],
+  "entry_title": "Occupational Therapy Assistant",
+  "tech": false
+ },
+ "housekeeper": {
+  "title": "Housekeeper",
+  "plain": "guest room and bathroom cleaning, bed making and linen changes, safe use of cleaning chemicals, room inspections, lost and found and guest requests",
+  "lines": [
+   "Cleaned 14 to 16 guest rooms a shift in a 300-room hotel and passed 95% of supervisor inspections on the first check",
+   "Raised my floor’s guest survey score for room cleanliness from 8.4 to 9.1 out of 10 over one year",
+   "Logged and turned in about 120 lost and found items a year with the room, date and time for each",
+   "Set par levels for linen and amenities on 3 floors, ending mid-shift trips to the linen room"
+  ],
+  "entry": [
+   "Completed the Certified Guestroom Attendant course and passed its exam on the first attempt in 2 weeks",
+   "Cleaned 10 to 12 rooms a shift as a seasonal room attendant at a 120-room beach resort",
+   "Cleaned and set up 4 meeting rooms a week as a volunteer at a community center for 1 year"
+  ],
+  "senior": [
+   "Led 14 room attendants and 3 housepersons as floor supervisor, inspecting about 60 rooms a day",
+   "Ran the deep-cleaning program for 220 rooms, turning mattresses and cleaning drapes and vents every 90 days",
+   "Hired and trained 18 room attendants in a year; 15 worked a full room list on their own within 4 weeks"
+  ],
+  "entry_title": "Housekeeping Aide",
+  "tech": false
+ },
+ "landscaper": {
+  "title": "Landscaper",
+  "plain": "mowing, trimming and edging, bed and shrub care, planting and mulching, irrigation repair, safe equipment use",
+  "lines": [
+   "Mowed and trimmed 12 to 15 commercial and apartment properties a week on a 3-person route crew",
+   "Repaired about 300 sprinkler heads and 40 line breaks a season, cutting water complaints at 6 sites",
+   "Installed 1,200 annuals and 90 shrubs each spring across 4 apartment communities",
+   "Ran zero-turn and stand-on mowers for 5 seasons with no equipment damage claims or injuries"
+  ],
+  "entry": [
+   "Finished a 12-week horticulture and small engines course at a community college with a 3.6 GPA",
+   "Mowed and edged 8 to 10 residential lawns a day as a seasonal crew member",
+   "Planted and mulched 40 trees as a volunteer for a neighborhood park cleanup over 2 springs"
+  ],
+  "senior": [
+   "Led 3 maintenance crews of 4 on routes covering 45 commercial and apartment properties",
+   "Ran the grounds plan for a 60-acre campus, from mowing schedules to a 2-year irrigation upgrade",
+   "Hired and trained 15 seasonal crew members a year; 12 came back the next season"
+  ],
+  "entry_title": "Landscaping Crew Member",
+  "tech": false
+ },
+ "medical-laboratory-scientist": {
+  "title": "Medical Laboratory Scientist",
+  "plain": "blood bank testing, chemistry and hematology, quality control, microbiology cultures, critical value reporting",
+  "lines": [
+   "Ran chemistry, hematology and blood bank testing alone on nights for a 250-bed hospital, about 300 tests a shift",
+   "Cut emergency department troponin turnaround from 52 to 38 minutes by reworking the night spin and load routine",
+   "Completed about 120 antibody workups a year and issued crossmatched red cells with no ABO-incompatible transfusions",
+   "Validated 2 new hematology analyzers in 6 weeks, comparing 40 patient samples per test before go-live"
+  ],
+  "entry": [
+   "Completed a NAACLS-accredited MLS program with 22 weeks of clinical rotations across 5 lab departments",
+   "Performed 150 supervised type and screens during a 6-week blood bank rotation at a community hospital",
+   "Processed and accessioned about 80 specimens a shift as a part-time lab assistant during college"
+  ],
+  "senior": [
+   "Led 12 scientists and technicians on evening and night shifts in a 24-hour hospital core lab",
+   "Ran the QC and proficiency testing program for 180 tests through 3 accreditation inspections with no deficiencies",
+   "Trained 15 new MLS and MLT hires; 13 passed competency on every bench within 12 weeks"
+  ],
+  "entry_title": "Medical Laboratory Scientist I",
+  "tech": false
+ },
+ "childcare-worker": {
+  "title": "Infant and Toddler Teacher",
+  "plain": "safe sleep and infant care, toddler routines and play, positive guidance, health and safety, parent communication",
+  "lines": [
+   "Shared care of 8 infants with a co-teacher, logging every feeding, diaper and nap for parents each day",
+   "Passed 4 yearly state licensing inspections with no citations in the infant and toddler rooms",
+   "Cut biting incidents in a toddler room from 12 a month to 3 by changing the room layout and transitions",
+   "Earned the CDA credential while working full time, finishing 120 training hours in 9 months"
+  ],
+  "entry": [
+   "Completed 120 hours of early childhood training toward a CDA, plus pediatric first aid and CPR",
+   "Assisted in a toddler room of 10 children for 480 hours as a part-time aide",
+   "Babysat 3 neighborhood children after school 2 afternoons a week for 2 years"
+  ],
+  "senior": [
+   "Led 6 teachers across 3 infant and toddler rooms, building daily schedules that kept every room in ratio",
+   "Ran the center’s safe sleep and health program for 40 children under 3, with no sleep citations in 3 years",
+   "Mentored 5 new assistant teachers through the CDA; all 5 earned it within a year"
+  ],
+  "entry_title": "Child Care Assistant",
+  "tech": false
  }
 }

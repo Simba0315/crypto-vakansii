@@ -538,6 +538,24 @@ for _t, _on, _off in (
         ("Central Sterile Tech - Main OR, PRN", ("sterile-processing-technician",), ()), ("Sterile Processing Supervisor", (), ("sterile-processing-technician",)),
         ("Sterile Processing Account Specialist (Traveling)", (), ("sterile-processing-technician",)),
         ("Computational Biologist, Host Defense", (), ("restaurant-host",)), ("Animal Welfare Host", (), ("restaurant-host",)), ("Drywall Laborer / Stocker", (), ("stocker",)),
+        # the fifth eight of 2 Dec 2026
+        ("Physical Therapist Assistant (PTA) - PRN", ("physical-therapist-assistant",), ()), ("Home Health Physical Therapist Assistant", ("physical-therapist-assistant",), ()),
+        ("PTA - Rehab Director", (), ("physical-therapist-assistant",)), ("Adjunct Instructor - Physical Therapist Assistant", (), ("physical-therapist-assistant",)),
+        ("Certified Occupational Therapy Assistant (COTA)", ("occupational-therapy-assistant",), ()), ("OTA - Occupational Therapy Assistant", ("occupational-therapy-assistant",), ()),
+        ("Staff Software Engineer, OTA Platform", (), ("occupational-therapy-assistant",)), ("Director of Rehabilitation - COTA", (), ("occupational-therapy-assistant",)),
+        ("Room Attendant - Housekeeper", ("housekeeper",), ()), ("Houseperson", ("housekeeper",), ()), ("Housekeeping Supervisor", (), ("housekeeper",)),
+        ("Executive Housekeeper", (), ("housekeeper",)), ("Female Locker Room Attendant / Custodian", (), ("housekeeper",)),
+        ("Medical Laboratory Scientist", ("medical-laboratory-scientist",), ()), ("Medical Technologist II", ("medical-laboratory-scientist",), ()), ("MLT", ("medical-laboratory-scientist",), ()),
+        ("Cath Lab Tech", (), ("medical-laboratory-scientist",)), ("Clinical Laboratory Supervisor", (), ("medical-laboratory-scientist",)),
+        ("Special Education Paraprofessional", ("teacher-assistant",), ()), ("Preschool Teacher Assistant", ("teacher-assistant",), ()), ("Instructional Aide", ("teacher-assistant",), ()),
+        ("Teaching Assistant Professor of Marketing", (), ("teacher-assistant",)), ("Undergraduate Student Teaching Assistant/Grader", (), ("teacher-assistant",)),
+        ("High School Math Tutor", ("tutor",), ()), ("In-Home Tutor - K-12", ("tutor",), ()), ("AI Tutor, Physics - Temporary", (), ("tutor",)), ("Tutor Coordinator", (), ("tutor",)),
+        ("Nanny", ("childcare-worker",), ()), ("Childcare Attendant", ("childcare-worker",), ()), ("Infant/Toddler Teacher", ("childcare-worker",), ()),
+        ("Child Care Center Director", (), ("childcare-worker",)), ("Child Care Policy Specialist", (), ("childcare-worker",)),
+        ("Dog Daycare Attendant", (), ("childcare-worker",)),
+        ("COTA Bus Operator", (), ("occupational-therapy-assistant",)), ("MLS/Librarian", (), ("medical-laboratory-scientist",)), ("Count Room Attendant", (), ("housekeeper",)),
+        ("Groundskeeper", ("landscaper",), ()), ("Landscape Crew Member", ("landscaper",), ()), ("Lawn Care Technician", ("landscaper",), ()),
+        ("Landscape Architect", (), ("landscaper",)), ("Landscape Foreman", (), ("landscaper",)), ("Account Manager (Commercial Landscaping)", (), ("landscaper",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)

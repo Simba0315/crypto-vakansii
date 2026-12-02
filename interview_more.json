@@ -60445,5 +60445,621 @@
     "I tell him right away, calmly, to step back and tie off, and I help set up an anchor or a guardrail if that is the problem. If he keeps doing it, I tell the foreman. A fall from that height can kill someone, and I would rather have an awkward talk than watch him fall."
    ]
   ]
+ },
+ "teacher-assistant": {
+  "heading": "Teacher assistant questions",
+  "qs": [
+   [
+    "The teacher hands you a reading group and a lesson plan. How do you run the group?",
+    "Whether you can teach from someone else’s plan.",
+    "Reading the plan first, following its steps and words, keeping every student working, and noting who struggled for the teacher.",
+    "I read the plan before the group comes and ask about anything unclear. I follow its steps and use the same words the teacher uses, so students hear one way of doing it. I keep everyone reading, not just the strongest. Afterward I give the teacher a quick note on who struggled with which words or skills."
+   ],
+   [
+    "A student is stuck on a subtraction problem that needs regrouping. How do you help without giving the answer?",
+    "How you guide learning instead of doing the work.",
+    "Asking what the student tried, using the teacher’s method and tools, and letting the student do the next step alone.",
+    "I ask the student to show me what they tried. Then I use the method the teacher taught, such as base-ten blocks or a place value chart, and ask small questions: are there enough ones to take away? I let them do the regrouping, then give a similar problem to try on their own while I watch."
+   ],
+   [
+    "What is the difference between an accommodation and a modification?",
+    "Your knowledge of the supports in an IEP.",
+    "An accommodation changes how a student learns or shows learning; a modification changes what is expected. The IEP team decides both.",
+    "An accommodation changes how a student learns or shows what they know, like extra time, a quiet room or a test read aloud, while the expectations stay the same. A modification changes what the student is expected to learn, like fewer or easier problems. I give the ones in the IEP and never add or drop any on my own."
+   ],
+   [
+    "The teacher asks you to take ABC data on a student who throws things. What do you write down?",
+    "Whether you can record behavior data objectively.",
+    "What happened just before, exactly what the student did, what happened right after, and the time, with no guesses about feelings.",
+    "For each event I write the time, the antecedent, meaning what happened just before, the behavior in words anyone could picture, like threw a pencil across the table, and the consequence, meaning what happened right after. I write what I saw, not what I think the student felt, and give the sheet to the teacher at the end of the day."
+   ],
+   [
+    "A parent stops you at pickup and asks how her son is doing in reading. What do you say?",
+    "Whether you respect your role and student privacy.",
+    "A friendly general answer, sending detailed questions to the teacher, and never discussing other students in public.",
+    "I greet her warmly and share something general and true, like he read with our group every day this week. For grades, levels or concerns, I say the teacher is the best person to answer and that I will tell the teacher she asked. I never talk about other students, and I keep the talk out of earshot of other families."
+   ],
+   [
+    "A student you support needs help with toileting. How do you handle it?",
+    "How you give personal care safely and with dignity.",
+    "Following the student’s care plan and school policy, privacy, gloves and hand washing, and reporting anything unusual to the nurse.",
+    "I follow the student’s care plan and the school’s policy, including whether a second adult must be nearby. I keep it private, talk the student through each step and let them do what they can. I wear gloves, clean up and wash my hands. If I see a rash, a bruise or anything unusual, I tell the nurse and the teacher the same day."
+   ],
+   [
+    "A student you support one-on-one starts to get upset and loud. What do you do?",
+    "How you use a behavior plan to calm a situation.",
+    "Early calming steps from the plan, fewer words, a break or choice, keeping others safe, calling for help early, and holds only by trained staff.",
+    "I follow the student’s behavior plan. I lower my voice, use few words and offer the break or choice the plan lists. I move other students or objects away if needed and signal the teacher early. Only staff trained in our school’s crisis program use any physical hold, and only when someone is in danger. Afterward I write down what happened."
+   ],
+   [
+    "The office asks you to cover lunch duty, but the student you support one-on-one would be left alone. What do you do?",
+    "Whether you protect services a student’s IEP requires.",
+    "Explaining that the IEP calls for 1:1 support, asking for other coverage, and telling the case manager, without leaving the student.",
+    "I tell the office politely that the student’s IEP calls for one-on-one support at that time, so I can’t leave him. I ask whether someone else can cover lunch or whether another trained adult can stay with him. I let the case manager know, and if a gap in support happened anyway, I make sure it is written down."
+   ],
+   [
+    "You disagree with how the teacher handles a student’s behavior. What do you do?",
+    "How you work under a teacher’s direction.",
+    "Following the teacher’s lead in the moment, raising the concern privately later with specifics, and going higher only for safety or IEP problems.",
+    "In the moment I follow the teacher’s lead, because students need adults who act the same way. Later, in private, I say what I saw and ask if we could try something else, like a warning before a consequence. If it were a safety issue or went against a student’s IEP, I would bring it to the case manager or the principal."
+   ],
+   [
+    "What does it mean that a paraprofessional must be trained and supervised to work with students with disabilities?",
+    "Your understanding of where your role ends.",
+    "That the teacher and IEP team decide and direct the work, the aide carries it out as trained, and does not change goals or plans alone.",
+    "It means the special education teacher and the IEP team decide what a student gets, and I carry it out the way I was trained. I don’t change a goal, drop a support or try a new behavior strategy on my own. If something isn’t working, I bring my data to the teacher so the team can decide."
+   ],
+   [
+    "A student has a seizure in class. What do you do?",
+    "Whether you know seizure first aid and follow a student’s plan.",
+    "Staying with the student, timing it, clearing the area, turning them on their side, nothing in the mouth, no holding down, and 911 after five minutes or as the plan says.",
+    "I stay with the student, note the time and clear away anything they could hit. I turn them gently on their side, and I don’t hold them down or put anything in their mouth. Someone calls the nurse. I follow the student’s seizure action plan if there is one, and we call 911 if the seizure lasts more than five minutes, another one follows, the student is hurt or has trouble breathing, or the plan says to."
+   ],
+   [
+    "A student tells you an adult at home hurts her and asks you not to tell anyone. What do you do?",
+    "Whether you know your duty as a mandated reporter.",
+    "Not promising secrecy, listening calmly without probing, and making sure a report is made right away under state law and school policy.",
+    "I stay calm, thank her for telling me and say I can’t keep it secret, because my job is to keep her safe. I don’t ask leading questions or look for marks. I write down her exact words and report right away, the way state law and our school’s procedure require. In some states I must call child protective services myself, and just telling a coworker is never enough."
+   ]
+  ]
+ },
+ "tutor": {
+  "heading": "Tutor questions",
+  "qs": [
+   [
+    "What do you do in a first session with a new student?",
+    "How you start a tutoring relationship.",
+    "Finding out what the student needs and wants, a short skills check, a clear goal, and a plan the student and parent understand.",
+    "I ask the student what class or test we are working on, what feels hard and what the goal is. Then I give a short set of problems at a few levels and ask them to think aloud. By the end we agree on one or two goals for the first month, and I send the parent a short note with the plan."
+   ],
+   [
+    "A student asks you to just do the homework problem for them. What do you do?",
+    "Whether you build skill instead of handing out answers.",
+    "Working a similar problem together, then guiding the student through theirs with questions, so the work stays the student’s own.",
+    "I say the homework is their practice, so I won’t do it, but I will make sure they can. I work a similar problem with them, step by step, then hand the pencil back and guide their problem with questions. If they finish it alone, we try one more to be sure it stuck."
+   ],
+   [
+    "How do you find out why a student keeps getting the same kind of problem wrong?",
+    "Your skill at finding the real gap.",
+    "Looking for a pattern in the work, having the student explain their steps aloud, and testing a guess about the missing skill with a simpler problem.",
+    "I look at the wrong answers for a pattern, then ask the student to solve one aloud while I just listen. Often the problem is an earlier skill, like fractions inside an algebra problem. I check my guess with a simpler problem on that skill, teach it, then go back to the original type."
+   ],
+   [
+    "You have three students at different levels in a 30-minute group. How do you run the session?",
+    "How you manage small-group tutoring.",
+    "A short shared warm-up, practice at each student’s level, rotating attention, and a quick check at the end for each student.",
+    "I start with a five-minute warm-up everyone can do. Then each student gets a practice set at their level, and I rotate, spending a few minutes with each and leaving them a next step. I keep a simple tracking sheet. In the last minutes everyone does one exit problem so I know where to start next time."
+   ],
+   [
+    "How do you keep your sessions in step with what the student is learning in class?",
+    "Whether you align tutoring with school instruction.",
+    "Getting the class materials and calendar, using the teacher’s methods and words, and sharing progress with the teacher when the program allows.",
+    "I ask the student to bring class notes, homework and test dates, or in a school program I get the curriculum calendar. I use the same methods and words the teacher uses, so the student is not confused. In school programs I send the teacher a short update on what we covered and where the student still struggles."
+   ],
+   [
+    "A student has eight weeks before the SAT. How do you plan the time?",
+    "How you build a test prep plan.",
+    "A timed practice test in the official format, a plan aimed at the biggest gaps, weekly timed practice and a second full test midway.",
+    "We start with a full, timed practice test in the official format. I sort the misses by skill and focus on the few that cost the most points, plus timing and guessing strategy. Each week mixes lessons, timed sections and review of every miss. A second full test around week four shows whether the plan is working, and we adjust."
+   ],
+   [
+    "A parent asks you to guarantee their child’s grade will go up. What do you say?",
+    "Whether you set honest expectations.",
+    "No promises of results, a clear account of what tutoring can do, a plan with measures, and regular updates.",
+    "I tell them honestly that I can’t guarantee a grade, because it also depends on practice, attendance and the class itself. What I can promise is a clear plan, steady sessions and an update after each one. I suggest we check specific skills and quiz scores after six weeks and change the plan if it isn’t working."
+   ],
+   [
+    "How do you keep an online session with a young student safe and focused?",
+    "Your habits for online tutoring with minors.",
+    "Using the approved platform, a parent nearby, no private channels, clear camera and screen rules, and short, varied tasks.",
+    "I use only the platform the program or family approved, and for younger students I ask that a parent is home and nearby. I never move to private messaging apps. I keep my camera on, share my screen for problems and switch tasks every ten minutes or so. If something worrying comes up, I follow the program’s reporting rules."
+   ],
+   [
+    "A high school student you tutor asks to text you directly and follow you on social media. What do you do?",
+    "Whether you keep professional boundaries with minors.",
+    "A friendly no, keeping all contact through the parent or approved channels, and telling the program if the requests continue.",
+    "I tell the student kindly that I keep all contact through their parent or the program’s messaging, and that I don’t connect with students on social media. Schedule changes go through the parent. If the student keeps asking or messages me privately anyway, I let the parent and the program know, so everything stays in the open."
+   ],
+   [
+    "A student wants you to rewrite their essay the night before it is due. What do you do?",
+    "Whether you protect academic honesty.",
+    "Refusing to write it, helping the student find and fix the biggest problems, and teaching a skill they can use again.",
+    "I say I can’t rewrite it, because it has to be their work, but we can make it much stronger tonight. I ask them to read it aloud and tell me the main point. Then we fix the biggest problem first, usually the thesis or the order of paragraphs, and I show one revision they then repeat in the other paragraphs."
+   ],
+   [
+    "After six weeks, your student’s quiz scores have not improved. What do you do?",
+    "How you use evidence to change course.",
+    "Reviewing notes and recent work, finding what is not working, changing the approach, and talking with the parent and teacher.",
+    "I look back at my notes and the quizzes to see which skills are still missed and whether the student practices between sessions. Maybe I pitched sessions too far ahead, or the student needs more practice than review. I change one thing at a time, tell the parent what I am changing and why, and ask the teacher what they see in class."
+   ],
+   [
+    "You tutor on your own as a side business. How do you handle payments, records and taxes?",
+    "Whether you run independent tutoring properly.",
+    "Written policies, records of sessions, income and costs, reporting on Schedule C, and paying self-employment and estimated tax when due.",
+    "I give families a written policy on rates, payment and cancellations before we start. I log every session and payment and keep receipts for costs like materials. At tax time I report income and expenses on Schedule C and figure self-employment tax on Schedule SE, and when I expect to owe enough I pay estimated tax each quarter."
+   ]
+  ]
+ },
+ "physical-therapist-assistant": {
+  "heading": "Physical therapist assistant questions",
+  "qs": [
+   [
+    "How do you guard a patient during gait training with a walker?",
+    "Your safe patient handling during walking practice.",
+    "A gait belt, correct walker height, standing behind and to the weaker side, staying close and planning rest stops.",
+    "I put a gait belt on snugly and check that the walker’s handles are at wrist-crease height. I stand slightly behind and to the patient’s weaker side, one hand on the belt and the other ready near the shoulder, and stay close. If the patient tires fast, a second person follows with a wheelchair, and I plan where we will rest before we start."
+   ],
+   [
+    "Which parts of care belong to the physical therapist and not to you?",
+    "Whether you know the limits of a PTA’s role.",
+    "The initial evaluation, re-evaluations, writing or changing the plan and goals and the discharge decision stay with the PT; state law may add limits.",
+    "The initial evaluation, re-evaluations, writing or changing the plan of care and its goals, and the decision to discharge belong to the physical therapist. I treat within the plan, collect data, suggest changes and report what I see. My state’s practice act may add limits, and Medicare has its own rules, so I follow whichever is stricter."
+   ],
+   [
+    "What goes into your daily treatment note, and what do you leave out?",
+    "How you document within a PTA’s scope.",
+    "Treatments with minutes, the patient’s report and objective measures tied to the goals, without judging why progress did or did not happen.",
+    "I record the date, each treatment with its minutes, what the patient reports and objective data such as distance walked, assist level and repetitions, linked to the goals, and I sign with my PTA credential. I write facts, like walked 150 feet with contact guard, and leave the judgment of why progress stalled, and the formal progress report, to the physical therapist."
+   ],
+   [
+    "What do posterior hip precautions mean for how you train a patient?",
+    "Your knowledge of common precautions after hip surgery.",
+    "The usual limits on hip bending, crossing the legs and turning the leg inward, applied to transfers and daily tasks, with the surgeon’s orders first.",
+    "Typical posterior precautions are no bending the hip past 90 degrees, no crossing the legs and no turning the operated leg inward, but I follow the surgeon’s orders because protocols differ. I train sit-to-stand from a higher chair with the operated leg slid forward, use of a raised toilet seat, and getting into bed without crossing the midline."
+   ],
+   [
+    "A patient gets dizzy and pale when standing up from bed. What do you do?",
+    "How you respond to a likely drop in blood pressure on standing.",
+    "Sitting or lying the patient back down, checking blood pressure and pulse in different positions, reporting it and standing up slower next time.",
+    "I help the patient sit or lie back down at once and stay with them. I check blood pressure and pulse lying and sitting, and standing only if it is safe, to look for a drop. I report it to the physical therapist and the nurse. Next time we sit at the edge of the bed for a few minutes and do ankle pumps before standing."
+   ],
+   [
+    "A patient’s blood pressure is far above their usual before a session. What do you do?",
+    "Whether you check vital signs and know when not to start exercise.",
+    "A correct recheck, holding exercise above the stop limits in the protocol or plan, asking about symptoms and telling the therapist the same day.",
+    "I have the patient rest a few minutes, check the cuff size and arm position, and recheck. If it is still above the limits in our protocol or the therapist’s parameters, I hold the exercise and ask about headache, chest pain, dizziness or vision changes. I tell the therapist right away. If symptoms are present, I follow the emergency plan and get medical help."
+   ],
+   [
+    "A week after a knee replacement, your patient has new calf pain and swelling in one leg. What do you do?",
+    "Whether you recognize the warning signs of a blood clot.",
+    "Stopping the session, no massage or stretching of the leg, asking about breathing and chest pain, and telling the therapist and nurse or physician at once.",
+    "I stop the session, have the patient rest, and do not massage or stretch the leg, because these can be signs of a blood clot. I check vital signs, ask about shortness of breath or chest pain, and tell the physical therapist and the nurse or physician right away. If breathing trouble or chest pain appears, I call for emergency help."
+   ],
+   [
+    "A patient asks you to work on a shoulder problem the therapist has not evaluated. What do you do?",
+    "Whether you treat only what the plan of care covers.",
+    "No treatment of the new problem, a quick check for warning signs, and a same-day message to the PT, who decides whether to examine it.",
+    "I explain that the shoulder is not part of the current plan, so I can’t treat it yet. I note what the patient describes and check for warning signs like sudden weakness or numbness. I tell the physical therapist the same day so they can examine it and update the plan if needed. Meanwhile I keep to the planned treatment."
+   ],
+   [
+    "Your patient has not moved toward the goals for two weeks. What do you do?",
+    "How you handle a plan that is not working without stepping outside your role.",
+    "Objective data shared with the PT, ideas offered, and the therapist deciding on a re-evaluation and any change to the plan or goals.",
+    "I keep treating within the plan and pull together clear data, such as assist levels, distances and pain ratings over the last sessions. I talk with the physical therapist, share what I see and suggest ideas, such as a different progression. The therapist decides whether to re-evaluate and change the plan or goals, and I document that I reported it."
+   ],
+   [
+    "In Medicare home health, how often must the physical therapist see a patient you are treating?",
+    "Your knowledge of the Medicare home health therapy rules.",
+    "At least every 30 calendar days the therapist gives a visit and a functional reassessment with objective measures; visits are not covered if it lapses.",
+    "Under Medicare home health rules, a physical therapist, not an assistant, must provide the therapy and functionally reassess the patient, with objective measures, at least every 30 calendar days. If that is missed, therapy visits are not covered until the reassessment is done. I track the dates on my schedule and remind the therapist before the window closes."
+   ],
+   [
+    "What does the CQ modifier on a Medicare outpatient claim mean?",
+    "Whether you understand how a PTA’s minutes are billed.",
+    "It marks outpatient physical therapy furnished in whole or in part by a PTA, paired with GP, which Medicare pays at 85 percent of the usual amount.",
+    "CQ marks outpatient physical therapy furnished in whole or in part by a PTA. If the minutes I give on a service, apart from the therapist, are more than 10 percent of that service’s minutes, the line gets CQ with the GP modifier, and Medicare pays 85 percent of the usual amount. So I record my minutes accurately for each code."
+   ],
+   [
+    "You find that you charted yesterday’s treatment in the wrong patient’s record. What do you do?",
+    "How you correct a documentation error honestly.",
+    "Telling the supervising PT, marking the entry as an error per policy without deleting it, writing correct late entries and alerting billing.",
+    "I tell my supervising physical therapist and follow our correction policy right away. I don’t delete anything. I mark the entry as entered in error, with the date, time and my name, and write a correct late entry in each patient’s record. I let billing know so neither claim goes out wrong, and I start checking two identifiers before charting."
+   ]
+  ]
+ },
+ "occupational-therapy-assistant": {
+  "heading": "Occupational therapy assistant questions",
+  "qs": [
+   [
+    "How do you grade a task up or down for a client?",
+    "Your skill at adjusting an activity to the client’s level.",
+    "Changing one demand at a time, such as position, cues, steps, tools or setting, and recording the level the client reached.",
+    "I change one demand at a time. To make dressing easier I might have the client sit, use a front-opening shirt, lay the clothes out in order or give step-by-step cues. To make it harder I fade the cues, have them stand, add buttons or a time goal. I note the level reached so the therapist can see the progress."
+   ],
+   [
+    "How do you teach a client with right-side weakness to put on a shirt?",
+    "Your knowledge of one-handed dressing methods.",
+    "Seated and supported, weaker arm in first and out last, steps broken down, cues faded, and guarding against leaning to the weak side.",
+    "I have the client sit in a chair with armrests or on a firm surface with feet flat. The weaker right arm goes into the sleeve first, then the head or the other arm, and to undress the stronger arm comes out first. I break it into steps, give cues only as needed, and stay on the weaker side so they don’t lean too far and fall."
+   ],
+   [
+    "What can you do during an evaluation, and what stays with the occupational therapist?",
+    "Whether you know an OTA’s part in the evaluation.",
+    "The OT directs the evaluation, interprets results and writes the plan; the OTA may give delegated assessments and report results, within state law.",
+    "The occupational therapist directs the evaluation, interprets the results and writes the goals and plan. If my state allows it and I am trained, I can give assessments the therapist delegates and report the results. Under Medicare, the therapist may include my objective measurements but must take part in the evaluation personally. I don’t interpret results or set goals."
+   ],
+   [
+    "Which adaptive equipment would you teach after a posterior hip replacement, and why?",
+    "Your knowledge of equipment that keeps a client within hip precautions.",
+    "A reacher, sock aid, long-handled shoe horn, raised toilet seat and tub bench, chosen to keep the precautions the surgeon ordered.",
+    "I follow the surgeon’s precautions, which for a posterior approach often mean no bending the hip past 90 degrees, no crossing the legs and no turning the leg inward. For dressing I teach a reacher, sock aid and long-handled shoe horn. For the bathroom I suggest a raised toilet seat and a tub transfer bench, and we practice each before the client goes home."
+   ],
+   [
+    "What do you check on a home safety visit?",
+    "How you spot hazards and fit help to a client’s home.",
+    "Rugs, cords, clutter and lighting on daily paths, and whether the toilet, tub and stairs are safe, with equipment ideas shared with the OT.",
+    "I walk the path the client uses every day: loose rugs, cords, clutter and dim lighting, especially from bed to bathroom at night. I watch them get on and off the toilet, into the tub and up the stairs, and see whether grab bars, a tub bench or a raised seat would help. I share what I find with the client, the family and the OT."
+   ],
+   [
+    "What signs tell you a client with dementia is getting overwhelmed, and what do you do?",
+    "How you adapt a session for a client with dementia.",
+    "Spotting restlessness, repeated questions or refusal, then lowering demands with a quiet space, one-step cues and a break when needed.",
+    "Signs include restlessness, repeated questions, pulling away, tearfulness or a sudden refusal. I lower the demands: a quieter spot, one short step at a time, simple words and gestures, and familiar objects. If the client stays upset I stop, give a break and try later, and I note what helped so the rest of the team can use it."
+   ],
+   [
+    "A resident refuses to get out of bed for therapy. What do you do?",
+    "How you respect a client’s choice while still trying to help.",
+    "Asking why, offering a choice or a later time, linking therapy to the client’s own goals, and respecting and reporting a refusal.",
+    "I ask why. Pain, tiredness, fear of falling or embarrassment are common reasons. I offer a choice, such as a later time or starting with grooming at the bedside, and connect the session to something they want, like going home. If they still say no, I respect it, tell the nurse and the OT, and document the refusal and the reason."
+   ],
+   [
+    "In a school, how do your sessions connect to a student’s IEP?",
+    "Whether you understand school-based occupational therapy.",
+    "Therapy supports the education goals in the IEP; the OTA works on those goals, collects data and works with the teacher and the OT.",
+    "School occupational therapy supports the student’s education goals in the IEP. The OT evaluates and helps the team write the goals, and I work on them, such as handwriting or opening lunch containers, in class or in a pull-out session. I take data every session, share strategies with the teacher, and tell the OT if progress stalls."
+   ],
+   [
+    "Under Medicare, who writes the progress report, and what may you add?",
+    "Your knowledge of Medicare outpatient documentation rules.",
+    "The therapist writes a progress report at least every 10 treatment days; the OTA may write notes in between with objective changes but no clinical judgments.",
+    "For Medicare outpatient therapy, the occupational therapist must write a progress report at least once every 10 treatment days. Between those reports I can write notes with the dates, my signature and objective changes toward each goal. I don’t judge why progress did or did not happen; the therapist’s report covers that."
+   ],
+   [
+    "When may you change a client’s activities or goals?",
+    "Whether you know the line between adjusting treatment and changing the plan.",
+    "Adjusting activities within the plan with the OT, while goal and plan changes are the therapist’s, recorded only at the OT’s direction.",
+    "Within a session I adjust the activity to the client’s response, in line with the plan and what the OT and I agreed. Changing goals or the plan is the therapist’s decision. If a goal no longer fits, I bring my data to the OT. Under Medicare, I record a short-term goal change only when the therapist directs it, with their name and the date."
+   ],
+   [
+    "During a session, a client suddenly has slurred speech and weakness in one arm. What do you do?",
+    "Whether you recognize stroke warning signs and act fast.",
+    "Stopping, calling for emergency help at once, noting when symptoms began, staying with the client and informing the OT and the nurse.",
+    "Those can be signs of a stroke, so I stop and get emergency help right away, using our facility’s emergency system or calling 911 in a home. I note the time the symptoms started, keep the client safe and stay with them, and check vital signs if I can. Then I tell the OT and the nurse or physician."
+   ],
+   [
+    "The schedule asks for more therapy minutes than a client can tolerate. What do you do?",
+    "Your honesty about minutes and billing under productivity pressure.",
+    "Treating what the client safely tolerates, recording the real minutes and reasons, telling the OT, and never padding time.",
+    "I give the treatment the client can safely tolerate and record the real minutes and the reason, such as fatigue or pain. I tell the OT, who decides whether the plan’s frequency or minutes should change. I never pad minutes or bill time the client did not receive, and if the pressure continues I raise it with the rehab manager or the compliance line."
+   ]
+  ]
+ },
+ "housekeeper": {
+  "heading": "Housekeeper questions",
+  "qs": [
+   [
+    "In what order do you clean a checkout room, and why?",
+    "Whether you work in a set, efficient order.",
+    "A fixed routine: check the room, strip the bed, let the bathroom cleaner sit, make the bed, dust high to low, restock, vacuum last toward the door.",
+    "I knock, announce myself, open the curtains and check for left items and damage. I strip the bed and spray the bathroom so the cleaner can work while I make the bed. Then I clean the bathroom, dust from high to low, restock, and vacuum from the back of the room toward the door before a last look."
+   ],
+   [
+    "How do you make sure a bathroom passes inspection?",
+    "Your attention to the details inspectors check.",
+    "No hair on any surface, clean fixtures and grout, shined chrome and mirror, separate cloths for the toilet, full amenities and a last look from the door.",
+    "I use one color of cloth for the toilet and another for the sink and counter so nothing crosses over. I check the tub, the floor behind the toilet and the shower door track for hair, shine the chrome and the mirror, and restock towels and amenities. Before I leave I look back from the doorway, since that is what the guest sees first."
+   ],
+   [
+    "You find a used needle in the bedding while stripping a bed. What do you do?",
+    "Whether you handle sharps safely and report them.",
+    "Stopping, keeping hands away, no shaking or squeezing linen, tongs into a sharps container if trained, no recapping, and if stuck, washing, reporting and getting care at once.",
+    "I stop and keep my hands away from it, and I don’t shake out the linen or squeeze the bag. I call my supervisor. If I am trained and it is our procedure, I use tongs to drop it into a sharps container without recapping it. If I was stuck, I wash the spot with soap and water, report it right away and get medical care at once, not at the end of the shift."
+   ],
+   [
+    "Which cleaning products must never be mixed, and how do you prevent it?",
+    "Your chemical safety habits.",
+    "Bleach and ammonia make a toxic gas; one product at a time, everything in labeled bottles, and the label or safety data sheet when unsure.",
+    "Bleach and ammonia must never be mixed, because together they give off a toxic gas. I use one product at a time, keep each one in its labeled bottle and never top off a bottle with something else. If I am not sure about a product, I read the label or the safety data sheet in our binder before I use it."
+   ],
+   [
+    "What is a disinfectant’s contact time, and why does it matter?",
+    "Whether you know how disinfectants actually work.",
+    "The time the surface must stay visibly wet to kill the germs on the label, cleaning dirt off first, and reapplying if it dries early.",
+    "Contact time is how long the surface has to stay wet with the disinfectant to kill the germs the label lists. It differs by product and by germ. I clean off visible dirt first, then apply enough to keep the surface wet for the full time and don’t wipe it dry early. If it dries too soon, I apply more."
+   ],
+   [
+    "In a hospital, how do you clean a room on contact precautions for C. diff?",
+    "Your isolation room routine in environmental services.",
+    "Following the door sign for gown and gloves, a List K sporicidal product the policy names, full label contact time, clean to dirty, fresh cloths, and gear off before leaving.",
+    "I read the sign on the door and put on the gown and gloves it calls for. CDC calls for a sporicidal disinfectant in these rooms, one on EPA’s List K, so I use the product our policy names and keep surfaces wet for the full contact time on its label. I work clean to dirty and high to low with fresh cloths and a fresh mop head, and take off my gown and gloves before I leave the room."
+   ],
+   [
+    "A Do Not Disturb sign has been up on a room for three days. What do you do?",
+    "How you balance guest privacy and safety.",
+    "Not entering alone or ignoring it, telling the supervisor, and letting management follow the hotel’s check policy with a second person.",
+    "I don’t ignore it and I don’t go in on my own. I tell my supervisor, since most hotels have a policy for rooms that have not been serviced for several days. A manager or security usually calls the room first, then checks on the guest in person with a second staff member. I note it on my room report."
+   ],
+   [
+    "A guest stays in the room and makes you uncomfortable while you clean. What do you do?",
+    "Whether you put your own safety first and report problems.",
+    "Keeping the door open, leaving politely and coming back later, using a panic button or calling security if threatened, and reporting it.",
+    "I keep the door propped open whenever I am in a room. If a guest makes me uneasy, I say I will come back later and leave. If I feel threatened, I press my panic button if we carry one or call security. Then I report it to my supervisor right away so no one else is sent into that room alone."
+   ],
+   [
+    "How do you protect your back over a full list of rooms?",
+    "Whether you use safe body habits for bed making and cart work.",
+    "Kneeling or lunging instead of stooping, lifting only a mattress corner, long-handled tools, pushing the cart and carrying smaller loads.",
+    "I kneel or lunge to tuck sheets instead of bending at the waist, and lift only a corner of the mattress, never the whole thing. I use the long-handled brush for tubs and floors so I am not on my knees, push the cart instead of pulling it, and carry fewer linens at once rather than one heavy armload."
+   ],
+   [
+    "You find cash and a laptop in a checkout room. What do you do?",
+    "Your honesty and lost and found routine.",
+    "Keeping nothing, calling the supervisor or security, logging the items with the room and time, and telling a tip apart from lost property.",
+    "I don’t keep anything and I move nothing I don’t have to. I call my supervisor or security, who logs the items with me, the room number and the time, and takes them to lost and found. Cash in an envelope marked for housekeeping is a tip. Loose cash next to a laptop is lost property, and I turn it in."
+   ],
+   [
+    "You have 16 rooms and two late checkouts that block your last hour. How do you plan the shift?",
+    "How you plan a room list to finish on time.",
+    "Empty and rush rooms first, stayovers as guests leave, late checkouts last, and telling the supervisor early if the list will not fit.",
+    "I start with rooms that are already empty and any marked as a rush for early arrivals, then do stayovers as guests go out. I leave the late checkouts for last and keep my cart full so I don’t lose time on trips. If I can see by midday that I won’t finish, I tell my supervisor then, not at the end of the shift."
+   ],
+   [
+    "You see dark spots and a live bug on a mattress seam. What do you do?",
+    "Whether you know how to keep bed bugs from spreading.",
+    "Stopping, not carrying linens or the cart to other rooms, bagging linens in the room, and reporting so the room is blocked and inspected.",
+    "I stop cleaning and don’t carry the linens or my cart into another room. I tell my supervisor right away so the room can be blocked and checked by pest control. Linens from that room go into a sealed bag before they leave it, and I check my clothes and the cart before I move on."
+   ]
+  ]
+ },
+ "landscaper": {
+  "heading": "Landscaper questions",
+  "qs": [
+   [
+    "How do you mow a slope on a riding mower, and when do you switch to a push mower or trimmer?",
+    "Whether you know how riding mowers roll over.",
+    "Staying within the maker’s slope limit, mowing up and down, slowing downhill, using the rollover bar and belt, and keeping clear of drop-offs.",
+    "I check the manual for the slope limit and mow up and down the slope, not across, slowing down going downhill. If the mower has a rollover bar, I keep it up and wear the seat belt; if low branches force it down, the belt comes off until it is back up. Near ditches, embankments or retaining walls I keep the drive wheels at least five feet back and finish that strip with a push mower or trimmer."
+   ],
+   [
+    "Your mower deck clogs with wet grass. Walk me through clearing it.",
+    "Whether you shut equipment down before reaching near a blade.",
+    "Blade off, engine off, blade fully stopped, key out or spark plug wire off, and a stick or scraper instead of a hand or foot.",
+    "I disengage the blade, shut off the engine and wait until the blade has fully stopped. I take the key out, or pull the spark plug wire on a push mower, so it can’t start. Then I clear the chute with a stick or scraper, never my hand. With wet grass I raise the deck and slow down so it doesn’t clog again."
+   ],
+   [
+    "What protective gear do you wear for trimming, blowing and chain saw work?",
+    "Your protective gear habits with common power tools.",
+    "Eye and ear protection for trimmers and blowers, and for a saw, chaps, a hard hat, eye or face protection, ear protection, gloves and boots.",
+    "For trimming and blowing I wear safety glasses, ear protection, gloves, long pants and work boots. For a chain saw I add chaps, a hard hat and a face screen or goggles. Before I start I check that nobody is close by, and I aim the trimmer so stones fly away from windows, cars and people."
+   ],
+   [
+    "Walk me through starting and carrying a chain saw safely.",
+    "Whether you know basic chain saw handling.",
+    "Starting on the ground or braced with the chain brake on, never drop-starting, both hands on the handles, and the brake on or engine off when walking.",
+    "I start it on the ground or braced firmly, away from where I fueled it, with the chain brake on. I never drop-start it. I cut with both hands wrapped around the handles and keep the tip of the bar from touching anything, since that is what kicks the saw back. When I walk with it, I set the chain brake or shut it off."
+   ],
+   [
+    "Before you dig a hole for a new tree, what do you check?",
+    "Whether you know to have underground lines marked first.",
+    "An 811 request made the required days ahead, paint and flags checked, sprinkler lines and overhead wires noted, and hand digging near marks.",
+    "I make sure an 811 request went in far enough ahead for the utilities to mark their lines, even for one tree. I look for the paint or flags, sprinkler heads and valve boxes, and overhead wires the tree will grow into. Near any mark I dig by hand, slowly, and stop if I hit anything I don’t expect."
+   ],
+   [
+    "A property manager asks you to spray the weeds in a lawn, and you hold no pesticide license. What do you do?",
+    "Whether you know when pesticide work needs a license.",
+    "Declining politely, sending it to a licensed technician through the supervisor, and offering hand weeding in the meantime.",
+    "I tell the manager I’m not licensed to apply pesticides and that our state has rules on who may. I let my supervisor know so a licensed technician can schedule it, and meanwhile I pull the worst weeds by hand. I won’t spray anything myself, because the label and state rules govern every application."
+   ],
+   [
+    "What does a pesticide label tell you, and why does it matter?",
+    "Whether you treat the label as the rule for every application.",
+    "That the label is the law: where and on what it may be used, the rate, protective gear, re-entry and weather limits, storage, disposal and first aid.",
+    "The label is the law. It says where the product may be used and on which pests, how much to mix, what protective gear to wear, when people and pets may go back on the area, and, on many labels, weather limits like wind and rain. It also covers storage, disposal and first aid. Using it any other way breaks federal law, so I read it every time."
+   ],
+   [
+    "On a hot afternoon, a new crew member becomes confused and stumbles. What do you do?",
+    "Whether you recognize heat stroke and act fast.",
+    "Treating it as possible heat stroke: calling 911, cooling the worker right away and staying with them, and preventing it with water, rest and shade.",
+    "Confusion in the heat can be heat stroke, which is an emergency. I call 911, move them to shade and cool them fast with cold water or ice on the neck, armpits and groin, and fanning, and someone stays with them. To prevent it, new workers ease in over their first days, and the crew drinks water often and rests in the shade."
+   ],
+   [
+    "You replace a broken sprinkler head. How do you make sure the zone works right?",
+    "Your basic irrigation repair skill.",
+    "Matching the head and nozzle, flushing the riser, setting the head to grade, adjusting arc and throw, and running the zone to check for leaks.",
+    "I put in the same type of head with a matching nozzle so the zone waters evenly. I flush the riser with the water on before I screw the head in, set it level with the grade, then adjust the arc and throw so it covers the bed without spraying walls or walks. Last, I run the zone and watch for leaks and dry spots."
+   ],
+   [
+    "How do you hitch and load a trailer before leaving the yard?",
+    "Whether you secure equipment and trailers properly.",
+    "Coupler latched and pinned, safety chains crossed, lights checked, mowers strapped with brakes set, fuel cans secured, and a final walk-around.",
+    "I make sure the coupler is fully down on the ball and latched with the pin in, cross the safety chains under the tongue, and plug in and check the lights. Mowers go on with the brakes set and get strapped down at the frame, and fuel cans ride upright and secured. I walk around once more and lift the ramp before I pull out."
+   ],
+   [
+    "A resident says your blower threw gravel onto their car. How do you handle it?",
+    "How you handle a complaint and prevent damage.",
+    "Stopping, apologizing, looking at the car together, reporting to the crew leader and property manager, and changing how you blow near cars.",
+    "I stop, apologize and look at the car with them. If there is a chip or scratch, I take photos and report it to my crew leader and the property manager right away instead of arguing. After that I blow away from parked cars at low speed and rake gravel back by hand before I blow near them."
+   ],
+   [
+    "How do you prune a shrub or small tree without harming it?",
+    "Your pruning knowledge.",
+    "Sharp clean tools, dead and crossing branches first, cuts just outside the branch collar, no flush cuts or topping, and the right timing for flowering plants.",
+    "I use sharp, clean pruners and saws. I start with dead, broken and crossing branches and cut just outside the branch collar, never flush with the trunk and never leaving a long stub. I don’t top trees, and I prune spring bloomers after they flower. For a heavy branch I use three cuts so the bark doesn’t tear."
+   ]
+  ]
+ },
+ "medical-laboratory-scientist": {
+  "heading": "Medical laboratory scientist questions",
+  "qs": [
+   [
+    "What do you check before you run patient samples on a chemistry analyzer at the start of a shift?",
+    "Whether you know the start-of-shift routine that keeps results valid.",
+    "Maintenance, reagent and calibration status, then QC in range for each test before any patient result is released.",
+    "I read the handoff notes, do the daily maintenance and check reagent levels, lot numbers and calibration status. Then I run QC, at least two levels for each quantitative test, and review it against our rules. Only when QC is in range do I load patient samples. If anything is out, I hold patient work on that test and troubleshoot first."
+   ],
+   [
+    "A potassium of 6.8 comes back on an outpatient with no kidney disease. What do you check before you report it?",
+    "Whether you look for sample problems before reporting an alarming result.",
+    "Checking hemolysis, clots and how the sample was collected and handled, then recollecting or calling it as a critical value.",
+    "I check the hemolysis index and look at the tube, since hemolysis releases potassium from red cells and raises the result falsely. I look for clots, a long delay before spinning, or a draw above an IV. If it is hemolyzed, I ask for a recollection and add a comment. If the sample looks clean, I call it as a critical value right away."
+   ],
+   [
+    "How do you call a critical value, and what do you document?",
+    "How you report critical results so they reach the right person fast.",
+    "A prompt call to the responsible nurse or provider, two identifiers, a read-back, and a record of who took it and when.",
+    "As soon as the result is verified, I call the nurse or provider caring for the patient. I give the patient’s name and a second identifier, the test and the value, and ask them to read it back. I document their name, the date and time and the read-back. If I can’t reach anyone within our set time, I follow the escalation steps in our policy."
+   ],
+   [
+    "Both QC levels for a chemistry test run high and break a rule. What do you do?",
+    "Whether you stop reporting and troubleshoot QC in a sound order.",
+    "Holding patient results, finding a shared cause such as reagent or calibration, fixing it, rerunning QC and checking patients since the last good run.",
+    "I stop reporting that test. Both levels high in the same direction points to a systematic error, so I check the reagent lot and onboard time, the calibration and recent maintenance. After fixing the cause, I recalibrate if needed and rerun QC. When it passes, I retest patient samples run since the last good QC, correct any reports that changed and document it all."
+   ],
+   [
+    "A CBC shows a platelet count of 40,000 with a clump flag, and yesterday’s count was normal. What do you do?",
+    "Whether you recognize clumping that makes platelets read falsely low.",
+    "Checking the smear for clumps, not reporting the low count as real, and asking for a redraw in a citrate tube if EDTA clumping shows.",
+    "I look at the smear, especially the feathered edge, for platelet clumps and do an estimate. If I see clumps, the count is falsely low, often from the EDTA in the lavender tube. I add a comment instead of reporting the low count and ask for a redraw in a sodium citrate tube, corrected for its dilution. If there are no clumps, I report it and call it if critical."
+   ],
+   [
+    "A patient types as group O today, but the history says group A. What do you do?",
+    "Whether you treat a typing mismatch as a possible wrong blood in tube.",
+    "Stopping, checking labels and testing, asking for a new sample, and issuing only group O red cells until the type is resolved.",
+    "I treat it as a possible wrong blood in tube until proven otherwise. I recheck the labels, the testing and the records, tell my supervisor and ask for a fresh sample drawn and labeled at the bedside. Until the type is resolved, any red cells we issue are group O. The suspect sample isn’t used for anything else, since it may be another patient’s blood."
+   ],
+   [
+    "The antibody screen is positive on a patient who needs two units of red cells this afternoon. Walk me through it.",
+    "Your blood bank workup for an unexpected antibody.",
+    "A history check, a panel with an autocontrol, the antibody identified and others ruled out, then, if it is clinically significant, antigen-negative units crossmatched by AHG.",
+    "I check the history for known antibodies and run a panel with an autocontrol. Once I identify the antibody and rule out others, I confirm the patient lacks that antigen. If it is clinically significant, I screen donor units for antigen-negative ones and do an AHG crossmatch. I tell the nurse early that it will take time, and if the antibody is unusual I involve our medical director or reference lab."
+   ],
+   [
+    "A nurse calls: a patient getting red cells has fever, chills and back pain. What does the blood bank do?",
+    "Whether you know the steps of a suspected transfusion reaction workup.",
+    "Stop the transfusion, return the bag with a new sample, a clerical check, a look for hemolysis, a DAT, repeat ABO and Rh, and the medical director told.",
+    "I tell the nurse to stop the transfusion and send the bag, the tubing and a new blood sample. In the lab I do a clerical check of labels and records, look at the post sample for hemolysis, run a direct antiglobulin test and repeat ABO and Rh on the pre and post samples. I notify our medical director right away and document every step."
+   ],
+   [
+    "A blood culture bottle flags positive at 2 a.m. What do you do with it?",
+    "Your routine for a positive blood culture and how fast you report it.",
+    "A Gram stain right away, a prompt call with the result, subcultures and any rapid identification the lab offers.",
+    "I take the bottle out, make a smear and Gram stain it right away, and set up subcultures. A positive blood culture Gram stain is a critical call in our lab, so I phone the nurse or provider with the result and document the read-back. If we have rapid molecular ID for positive bottles, I start it so the team can adjust antibiotics sooner."
+   ],
+   [
+    "A blood culture grows tiny, slow-growing gram-negative coccobacilli. Why do you care, and what do you do?",
+    "Whether you recognize a lab infection risk such as Brucella and protect the staff.",
+    "Moving all work into a certified biosafety cabinet, no open-bench steps, telling the supervisor and following the referral and exposure protocol.",
+    "Tiny, slow-growing gram-negative coccobacilli can be Brucella, which infects lab workers through aerosols and splashes. I stop open-bench work and handle the culture only in a certified biosafety cabinet with proper PPE. I tell my supervisor, follow our protocol to refer it to the public health lab, and list everyone who worked on it outside the cabinet or was nearby, so they get an exposure risk check."
+   ],
+   [
+    "What are the rules for testing proficiency testing samples?",
+    "Whether you know the CLIA rules for proficiency testing.",
+    "Tested like patient samples, by the usual staff, with no outside referral and no talk with other labs before the reporting deadline.",
+    "We test PT samples with the regular patient workload, by the staff who normally run that test, with our routine methods and the same number of runs. We never send them to another lab for a test we are certified to do, and we don’t discuss results with other labs until after the reporting deadline. Sending a PT sample to another lab on purpose can cost the lab its CLIA certificate for at least a year."
+   ],
+   [
+    "You find that a result you released an hour ago belonged to a different patient. What do you do?",
+    "How you handle a reporting error honestly and quickly.",
+    "Calling the caregivers for both patients at once, issuing corrected reports that keep the original on record, and telling the supervisor.",
+    "I call the nurse or provider for both patients right away, since someone may act on the wrong result. I issue corrected reports for both, so the original stays on record and the change is clear, and ask for recollection if needed. Then I tell my supervisor, file an occurrence report and help find the cause, such as a mislabeled tube or a manual entry step."
+   ]
+  ]
+ },
+ "childcare-worker": {
+  "heading": "Childcare worker and nanny questions",
+  "qs": [
+   [
+    "How do you put a four-month-old down for a nap?",
+    "Whether you follow safe sleep rules for every sleep.",
+    "On the back, in a crib with a firm flat mattress and only a fitted sheet, nothing else in the crib, and regular checks.",
+    "I lay the baby on their back in their own crib with a firm, flat mattress and only a fitted sheet. No blankets, pillows, bumpers or toys. I keep the room comfortable, not hot, and don’t overbundle. If a baby falls asleep in a car seat or stroller, I move them to the crib as soon as I can. I check on sleeping babies regularly and log their naps."
+   ],
+   [
+    "Walk me through a diaper change that keeps germs from spreading.",
+    "Your diapering and handwashing routine.",
+    "Supplies ready, a hand on the child, gloves, wiping front to back, washing the child’s hands, disinfecting the table, then washing your own.",
+    "I set out supplies first so I never step away, keep one hand on the child and put on gloves. I clean front to back, put the dirty diaper in a lined, lidded can, take off my gloves and put on the clean diaper. I wash the child’s hands and settle them in a supervised spot, clean and disinfect the changing surface, then wash my own hands and log it."
+   ],
+   [
+    "How do you keep track of every child during outdoor time and transitions?",
+    "Your supervision habits, including name-to-face counts.",
+    "Counting by name and face at every move, checking against attendance, standing where you can see everyone and keeping ratios.",
+    "I count children by name and face before we leave the room, when we get outside, every few minutes while we play and before we go back in, and I check the count against the attendance sheet. I stand where I can see the whole yard instead of chatting with staff. If I take a child inside, I tell my co-teacher so ratios stay right."
+   ],
+   [
+    "A parent drops off frozen breast milk for their baby. How do you store, warm and serve it?",
+    "Whether you handle breast milk safely and give it to the right baby.",
+    "A name on every container, thawing in the fridge or warm water, never a microwave, and leftovers used within two hours or thrown out.",
+    "I check that each container has the baby’s name and store it right away. I thaw it in the refrigerator or in a bowl of warm water, never in the microwave, and never refreeze it. Before feeding, I match the name on the bottle to the baby. Milk left after a feeding is used within two hours or thrown out, and I log how much the baby took."
+   ],
+   [
+    "How do you make a room safe for babies who are starting to crawl and pull up?",
+    "Whether you spot hazards from a crawling baby’s point of view.",
+    "Checking at floor level for small objects, cords, outlets, furniture that could tip and chemicals within reach, and fixing them first.",
+    "I get down to their level and look. I clear small objects that could choke a baby, cover outlets, tie up blind and appliance cords, and make sure shelves and furniture can’t tip. Cleaners stay locked up and out of reach. I check toys for loose parts every day and remove anything broken, and I keep the space open so I can see every child."
+   ],
+   [
+    "A man you have never seen comes to pick up a child and says he is the uncle. What do you do?",
+    "Whether you follow the rules for releasing a child.",
+    "Checking photo ID against the written pickup list, not releasing a child to anyone unlisted, and calling the parent and the director.",
+    "I keep the child with me and politely ask for his name and photo ID, then check the authorized pickup list. If he isn’t on it, I don’t release the child, even if the child seems to know him. I call the parent and tell the director. A parent can add someone in writing the way our policy allows, but not through a call from him."
+   ],
+   [
+    "A parent asks you to give their child a fever reducer at noon. What do you need first?",
+    "Whether you follow medication and illness rules.",
+    "Written parent consent, the medicine in its original labeled container, a check of the illness policy, and a record of time and dose.",
+    "I need a signed medication consent form with the child’s name, the medicine, the dose and the time, and the medicine must be in its original labeled container. I check our illness policy too, because a child with a fever may need to go home. After giving it, I record the time and dose and tell the parent at pickup. A spoken request alone isn’t enough."
+   ],
+   [
+    "A child with a peanut allergy starts coughing and breaks out in hives after snack. What do you do?",
+    "Whether you can act on a child’s allergy plan in an emergency.",
+    "Following the child’s emergency plan: epinephrine right away if it calls for it, a call to 911, staying with the child, then the parents.",
+    "I stay with the child and follow their allergy action plan. Hives plus coughing after a possible peanut exposure is treated as a serious reaction on most plans, so I give the epinephrine auto-injector as trained while a coworker calls 911. I note the time, keep the child lying down, or sitting up if breathing is hard, call the parents and hand the used injector to the paramedics."
+   ],
+   [
+    "How do you get four infants out during a fire drill or a real evacuation?",
+    "Whether you know how to move babies who can’t walk in an emergency.",
+    "An evacuation crib kept by the exit, the attendance sheet and contacts, the posted route and a head count at the meeting spot.",
+    "We keep an evacuation crib by the exit and practice with it. I put the babies in, grab the attendance sheet, emergency contacts and the go bag, and follow the posted route. At the meeting spot I count every child by name against the sheet and report to the director. Drills show us what slows us down, like a door that sticks."
+   ],
+   [
+    "A baby has cried for an hour and nothing works. You feel your frustration rising. What do you do?",
+    "Whether you can keep a crying baby safe when you are stressed.",
+    "Checking needs and signs of illness, calm soothing, and if frustrated, laying the baby safely in the crib and getting help. Never shaking.",
+    "I check the basics: diaper, hunger, temperature and signs of illness, and tell the parent if the baby seems sick. I try holding, rocking, walking and quiet sound. If I feel tense, I lay the baby on their back in a safe crib and ask a coworker to take over for a few minutes. Shaking a baby can cause brain injury or death, so I step away first."
+   ],
+   [
+    "You notice bruises shaped like finger marks on a toddler’s upper arms. What do you do?",
+    "Whether you know your duty to report suspected abuse.",
+    "Writing down what you saw, not questioning the child at length, reporting the way state law requires, often to a hotline, and telling the director.",
+    "I don’t question the child in detail or examine further than what I can see. I write down exactly what I saw, when, and anything the child said in their own words. Then I report it right away the way my state requires, usually to the child abuse hotline, and tell the director. I don’t wait for someone else to report it. I don’t confront the parents. Investigating is the agency’s job."
+   ],
+   [
+    "As their nanny, the family asks you to work twelve extra hours this week. How do you handle it?",
+    "Whether you know your agreement and the federal overtime rule for nannies.",
+    "Confirming the change in writing, logging hours, and knowing that live-out nannies get time and a half for hours over forty in a workweek.",
+    "I say yes if I can and confirm the extra hours by text so we agree on the schedule. I log my hours every day. As a live-out nanny, federal law in 2026 gives me time and a half for hours over forty in the workweek, so I mention it kindly up front. Some states add their own rules, and the rule that gives the worker more is the one that applies."
+   ]
+  ]
  }
 }

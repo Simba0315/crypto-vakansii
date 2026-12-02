@@ -1518,6 +1518,26 @@
    "Background in strategy, operations or consulting supporting senior leaders"
   ]
  },
+ "childcare-worker": {
+  "duties": [
+   "Supervise children at all times, keeping head counts and staff-to-child ratios during play, meals and transitions",
+   "Change diapers, help with toileting and handwashing, and serve meals and bottles following feeding and allergy plans",
+   "Place infants on their backs to sleep in a bare crib and check sleeping children regularly",
+   "Plan and lead play, reading, music and outdoor activities that fit each child’s age and development",
+   "Clean and sanitize toys, surfaces and diapering areas, and keep the room free of hazards",
+   "Record daily care notes, share each child’s day with parents and report suspected abuse as state law requires"
+  ],
+  "must": [
+   "High school diploma or equivalent where state licensing rules or the employer require it",
+   "Clear background check as required by state licensing and federal child care rules",
+   "Current pediatric first aid and CPR, or ability to earn it before working alone with children",
+   "Completion of state-required health and safety training, including safe sleep"
+  ],
+  "nice": [
+   "Child Development Associate (CDA) credential or college coursework in early childhood education",
+   "Experience with infants and toddlers, or a second language spoken by the families served"
+  ]
+ },
  "ciso": {
   "duties": [
    "Set the company’s security strategy and multi-year roadmap based on business goals and risk",
@@ -4718,6 +4738,26 @@
    "Prior experience in a hotel, resort, residence or other hospitality setting"
   ]
  },
+ "housekeeper": {
+  "duties": [
+   "Clean and restock assigned guest or patient rooms to the property’s checklist and time standards",
+   "Strip and make beds, clean bathrooms, dust surfaces and vacuum carpets and floors",
+   "Use cleaners and disinfectants as labeled, keeping surfaces wet for the full contact time",
+   "Handle dirty linen, trash and sharps safely and report needles, blood or pests at once",
+   "Report damage, maintenance problems and lost and found items to the supervisor",
+   "Stock carts and linen closets and keep halls, elevators and public areas clean"
+  ],
+  "must": [
+   "Ability to bend, kneel, reach and push a loaded cart through a full shift",
+   "Completion of chemical safety training and, in hospitals, bloodborne pathogens training on hire",
+   "Honesty with guest and patient property and respect for their privacy",
+   "Availability for weekend and holiday shifts as scheduled"
+  ],
+  "nice": [
+   "Hospital environmental services experience with isolation rooms and discharge cleaning",
+   "Certified Guestroom Attendant or a similar housekeeping training certificate"
+  ]
+ },
  "hr-business-partner": {
   "duties": [
    "Advise department leaders on organization design, reporting lines, role changes and team restructuring",
@@ -5618,6 +5658,26 @@
    "Hands-on experience with cell culture, PCR, chromatography or similar lab techniques"
   ]
  },
+ "landscaper": {
+  "duties": [
+   "Mow, edge and trim lawns and blow clippings off walks, drives and parking areas",
+   "Weed, mulch and prune beds, shrubs and small trees on the property’s schedule",
+   "Plant trees, shrubs, flowers and sod and water them until they are established",
+   "Check irrigation zones and replace broken sprinkler heads, nozzles and fittings",
+   "Inspect, fuel and clean mowers, trimmers and blowers and report damaged equipment",
+   "Pick up litter and pet waste and keep walks, entrances and common areas clean"
+  ],
+  "must": [
+   "Ability to lift, bend and work outdoors in heat and changing weather for a full shift",
+   "Valid driver’s license where the job includes driving or towing a trailer",
+   "State pesticide applicator license where the job includes spraying, or ability to earn one",
+   "Safe use of mowers, trimmers and blowers with eye and hearing protection"
+  ],
+  "nice": [
+   "Irrigation repair experience and knowledge of local plants, weeds and turf",
+   "Industry certification such as a landscaping technician or arborist credential"
+  ]
+ },
  "launch-operations": {
   "duties": [
    "Prepare rockets, engines and payload hardware for static fires, ground tests and launches following approved procedures",
@@ -6238,6 +6298,26 @@
    "Graduate degree in business or public health, such as an MBA or MPH"
   ]
  },
+ "medical-laboratory-scientist": {
+  "duties": [
+   "Perform routine and complex testing in chemistry, hematology, coagulation, urinalysis, microbiology and blood bank",
+   "Run and document daily quality control, calibration and maintenance, and hold patient results when QC fails",
+   "Review results for instrument flags, delta checks and sample problems before release",
+   "Report critical values to the responsible nurse or provider promptly and document the read-back",
+   "Perform ABO and Rh typing, antibody screens and crossmatches, and issue blood products by procedure",
+   "Test proficiency samples with the patient workload, record corrective actions and follow lab safety rules"
+  ],
+  "must": [
+   "Bachelor’s degree in medical laboratory science or a qualifying science, or an associate degree for MLT roles",
+   "MLS(ASCP) or equivalent certification, or eligibility to sit for the exam",
+   "State clinical laboratory license where the state requires one",
+   "Ability to work rotating, evening, night or weekend shifts"
+  ],
+  "nice": [
+   "Specialist certification such as SBB, or depth in microbiology or molecular testing",
+   "Experience validating new instruments or methods and training students"
+  ]
+ },
  "medical-science-liaison": {
   "duties": [
    "Build scientific relationships with physicians, researchers and key opinion leaders in an assigned territory",
@@ -6576,6 +6656,26 @@
   "nice": [
    "Experience with on-call rotations and site reliability engineering practices",
    "Knowledge of vendor-neutral telemetry standards and time-series databases"
+  ]
+ },
+ "occupational-therapy-assistant": {
+  "duties": [
+   "Carry out treatment under the occupational therapist’s plan of care for self-care, home and work tasks",
+   "Train clients in dressing, bathing, toileting, cooking and other daily tasks using safe techniques",
+   "Teach the use of adaptive equipment such as reachers, tub benches and built-up utensils",
+   "Lead exercises and activities for strength, coordination, fine motor skills and thinking skills as planned",
+   "Report changes in a client’s condition or progress to the supervising occupational therapist promptly",
+   "Document each session with objective measures that meet state, payer and facility rules"
+  ],
+  "must": [
+   "Associate or bachelor’s degree from an ACOTE-accredited occupational therapy assistant program",
+   "NBCOT COTA certification and a state OTA license as the state requires",
+   "Current CPR or Basic Life Support (BLS) certification",
+   "Ability to lift, transfer and guard clients safely and stand for long periods"
+  ],
+  "nice": [
+   "Experience in this setting, such as skilled nursing, pediatrics, schools or home health",
+   "Fluency in a second language spoken by the clients we serve"
   ]
  },
  "office-manager": {
@@ -7056,6 +7156,26 @@
   "nice": [
    "Current CPR, first aid and AED certification",
    "Background in the military, law enforcement, corrections or alarm monitoring"
+  ]
+ },
+ "physical-therapist-assistant": {
+  "duties": [
+   "Treat patients under the physical therapist’s plan of care with exercise, gait, balance and transfer training",
+   "Apply modalities such as heat, cold and electrical stimulation when the plan and state law allow",
+   "Take and record vital signs, range of motion, strength and walking distance during treatment",
+   "Report changes in a patient’s condition or response to treatment to the supervising physical therapist promptly",
+   "Teach patients and families home exercise programs and safe use of walkers, canes and wheelchairs",
+   "Write timely daily notes that meet state, payer and clinic documentation rules"
+  ],
+  "must": [
+   "Associate degree from a CAPTE-accredited physical therapist assistant program",
+   "Current state PTA license or certification, or a PT Compact privilege for this state",
+   "Current CPR or Basic Life Support (BLS) certification",
+   "Ability to lift, transfer and guard patients safely and stand for most of the shift"
+  ],
+  "nice": [
+   "Experience in this setting, such as outpatient orthopedics, acute care or home health",
+   "Fluency in a second language spoken by the clinic’s patients"
   ]
  },
  "physician": {
@@ -9898,6 +10018,26 @@
    "Master’s degree in taxation or past work in a multinational company’s tax team"
   ]
  },
+ "teacher-assistant": {
+  "duties": [
+   "Review lessons with students one-on-one and in small groups, following the teacher’s plan",
+   "Support students with disabilities in class as their IEP and behavior plan direct",
+   "Record attendance, grades and behavior or progress data accurately for the teacher",
+   "Prepare lesson materials, copies and classroom equipment before each lesson",
+   "Supervise students at arrival, lunch, recess and dismissal and on field trips",
+   "Help students with eating, toileting and moving safely where the assignment requires it"
+  ],
+  "must": [
+   "High school diploma plus two years of college, an associate degree or a passing approved assessment",
+   "State paraprofessional or teaching assistant certificate where the state requires one",
+   "Clearance of any criminal background check and fingerprinting the state or district requires",
+   "Ability to follow IEPs, behavior plans and student privacy rules"
+  ],
+  "nice": [
+   "Experience supporting students with disabilities, with training in de-escalation",
+   "Current CPR and first aid certification"
+  ]
+ },
  "tech-lead": {
   "duties": [
    "Plan sprint work with the team, breaking features into clear, well-sized tasks",
@@ -10316,6 +10456,26 @@
   "nice": [
    "Familiarity with online safety laws such as child protection reporting duties",
    "Fluency in a second language for reviewing content in other markets"
+  ]
+ },
+ "tutor": {
+  "duties": [
+   "Meet students one-on-one or in small groups to review coursework, homework and practice problems",
+   "Check what each student knows at the start and set goals with the student and family",
+   "Teach study, note-taking and test-taking skills, including time management for standardized tests",
+   "Prepare session materials and practice questions matched to the student’s class or test",
+   "Record each session’s work and progress and share updates with parents or teachers",
+   "Follow the program’s rules for working with minors, in person and online"
+  ],
+  "must": [
+   "Strong knowledge of the subjects tutored, shown by coursework, a degree or test scores",
+   "Some college coursework in the subjects tutored, or equivalent experience",
+   "Clearance of the background check the state, school or company requires",
+   "Clear explanations and patience with students of different ages and abilities"
+  ],
+  "nice": [
+   "State teaching license or classroom teaching experience",
+   "High scores on the standardized tests the role prepares students for"
   ]
  },
  "ui-designer": {

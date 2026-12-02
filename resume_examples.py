@@ -2201,6 +2201,22 @@ PLACE |= {
         "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years of mechanical, cable and circuit board assembly on factory lines. Strongest in {three}."},
     "carpenter": {"org": "Example Builders", "org2": "Example Concrete Contractors", "edu": "Carpentry and Building Construction Certificate", "school": "Example Technical College",
         "entry_dates": "2025 – 2026", "dates": "2018 – 2019", "summary": "{title} with five years of framing, concrete formwork and interior finish on commercial and residential jobs. Strongest in {three}."},
+    "teacher-assistant": {"org": "Example Public Schools", "org2": "Example Early Learning Center", "edu": "Associate Degree in Education", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in elementary general and special education classrooms. Strongest in {three}."},
+    "tutor": {"org": "Example Learning Center", "org2": "Example Public Schools", "edu": "Bachelor of Science in Mathematics", "school": "Example State University",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years of math and test prep tutoring for middle and high school students. Strongest in {three}."},
+    "physical-therapist-assistant": {"org": "Example Physical Therapy", "org2": "Example Home Health", "edu": "Associate of Applied Science, Physical Therapist Assistant", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in outpatient orthopedics, skilled nursing and home health. Strongest in {three}."},
+    "occupational-therapy-assistant": {"org": "Example Nursing and Rehabilitation Center", "org2": "Example Pediatric Therapy", "edu": "Associate of Applied Science, Occupational Therapy Assistant", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in skilled nursing, home health and pediatric therapy. Strongest in {three}."},
+    "housekeeper": {"org": "Example Hotel and Suites", "org2": "Example Beach Resort", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years of guest room cleaning in full-service hotels and a beach resort. Strongest in {three}."},
+    "landscaper": {"org": "Example Landscaping Services", "org2": "Example Apartment Communities", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years of lawn, bed and irrigation work for commercial and apartment properties. Strongest in {three}."},
+    "medical-laboratory-scientist": {"org": "Example Regional Medical Center", "org2": "Example Reference Laboratory", "edu": "Bachelor of Science in Medical Laboratory Science", "school": "Example State University",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years on hospital core lab and blood bank benches. Strongest in {three}."},
+    "childcare-worker": {"org": "Example Child Care Center", "org2": "Example Nanny Agency", "edu": "Child Development Associate (CDA) Credential", "school": "Example Community College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in infant and toddler rooms and in-home nanny work. Strongest in {three}."},
 }
 
 

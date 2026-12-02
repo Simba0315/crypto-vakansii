@@ -2811,6 +2811,44 @@
    ]
   ]
  },
+ "childcare-worker": {
+  "steps": [
+   [
+    "Education",
+    "Requirements vary by state and setting. Some states require a high school diploma or equivalent for center staff, while others set no minimum for entry-level jobs. States do not set education rules for nannies, though families and agencies often ask for childcare experience and references."
+   ],
+   [
+    "Background check",
+    "Licensed centers and family childcare homes request background checks before you start. Under federal child care rules these include FBI fingerprints and searches of criminal, sex offender and child abuse registries in each state you lived in during the past five years. You may start once a fingerprint check clears, supervised until the rest is done. These rules do not cover privately hired nannies."
+   ],
+   [
+    "Health and safety training",
+    "Before working alone with children, center staff complete the health and safety training their state requires. For providers paid with child care subsidies, but not privately hired nannies, federal rules list topics such as safe sleep, pediatric first aid and CPR, giving medicine, food allergies, emergency drills and reporting child abuse. Many states also require yearly training hours."
+   ],
+   [
+    "CDA credential",
+    "The Child Development Associate (CDA) credential from the Council for Professional Recognition is the credential states most often ask for. It takes 120 hours of training, 480 hours of work with children in the chosen age group, a portfolio, an exam and an observed visit, and it is renewed every three years."
+   ],
+   [
+    "First job",
+    "Many people start as an assistant teacher or floater in a center, or as a part-time babysitter or nanny. With experience and a CDA or early childhood degree, workers may move up to lead teacher. With a couple of years of experience and a bachelor’s degree, some become preschool or childcare center directors."
+   ],
+   [
+    "Time it takes",
+    "Entry-level center jobs can start within weeks, once a fingerprint check clears and the training your state requires up front is done. For a CDA, full-time staff can log the 480 work hours in about three months; the 120 training hours, portfolio, exam and observed visit take more time."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a childcare worker?",
+    "Usually not as a person. The state licenses the childcare center or family childcare home, and staff must meet the state’s rules, which often include a background check, health and safety training and sometimes a high school diploma or CDA. Nannies who work in a family’s own home usually need no license. In California, nannies placed by an employment agency must be on the TrustLine registry or have applied."
+   ],
+   [
+    "How do you get a CDA credential?",
+    "You need a high school diploma or GED, or enrollment in a high school early childhood program, plus 120 hours of early childhood training with at least 10 hours in each of eight subject areas, and 480 hours of work with children in your chosen age group within three years. Then prepare a portfolio, apply to the Council for Professional Recognition, take a computer-based exam and have a verification visit where a specialist observes you."
+   ]
+  ]
+ },
  "ciso": {
   "steps": [
    [
@@ -8711,6 +8749,44 @@
    ]
   ]
  },
+ "housekeeper": {
+  "steps": [
+   [
+    "No diploma needed",
+    "BLS lists no formal educational credential and no related work experience as typical for maids and housekeeping cleaners. Employers hire on reliability, care and honesty. Being able to read room lists and product labels helps from the first day."
+   ],
+   [
+    "Training on the job",
+    "BLS rates the usual training as short-term on-the-job training, one month or less. New hires shadow an experienced attendant and learn the cleaning order, bed making, bathroom detail, cart setup and the property’s inspection checklist."
+   ],
+   [
+    "Safety training",
+    "Employers must train workers on hazardous cleaning chemicals when they are first assigned, with safety data sheets on hand every shift. Where contact with blood is reasonably expected, as it can be for hospital housekeepers, OSHA also requires bloodborne pathogens training at the start and every year, and an offer of the hepatitis B vaccine."
+   ],
+   [
+    "Optional certificate",
+    "No license is needed. The American Hotel & Lodging Educational Institute offers the Certified Guestroom Attendant, earned by finishing its training and passing an exam. It is optional, but it shows a hiring manager you know the standard routine."
+   ],
+   [
+    "Minimum age",
+    "Federal law lets 14- and 15-year-olds do cleanup work with vacuum cleaners and floor waxers, outside school hours and with hour limits, but not work on ladders. No one under 18 may operate a trash compactor or baler. State laws can be stricter."
+   ],
+   [
+    "First job and growth",
+    "Most people start as a room attendant, houseperson, laundry attendant or hospital housekeeping aide. With experience, housekeepers move up to room inspector, floor supervisor, executive housekeeper or environmental services supervisor, or into floor care and operating room cleaning."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need experience to become a hotel housekeeper?",
+    "No. BLS lists no formal education and no related work experience as typical, and employers train new housekeepers on the job, usually in a month or less. They look for reliability, care and honesty. An optional certificate such as the Certified Guestroom Attendant can help a first application stand out."
+   ],
+   [
+    "How old do you have to be to work as a housekeeper?",
+    "Under federal law, 14- and 15-year-olds may do cleanup work with vacuum cleaners and floor waxers, outside school hours and within hour limits, but not on ladders or with other power-driven machines. At 16 and 17 the federal hour limits end, but they still may not operate trash compactors or balers until 18. State laws can be stricter."
+   ]
+  ]
+ },
  "hr-business-partner": {
   "steps": [
    [
@@ -10353,6 +10429,44 @@
    ]
   ]
  },
+ "landscaper": {
+  "steps": [
+   [
+    "Education",
+    "Entry-level jobs typically have no formal education requirement. BLS says grounds maintenance workers are trained on the job, though some employers prefer a high school diploma or equivalent. BLS also notes that workers may benefit from studying horticulture or arboriculture."
+   ],
+   [
+    "Training on the job",
+    "Most new workers learn from a crew leader in a month or less: mowing patterns, trimming, bed care and safe use of each machine. OSHA says employers must train workers before they operate lawn-mowing equipment, and workers who handle chemicals get hazard training."
+   ],
+   [
+    "Pesticide license",
+    "Most states require a license to apply pesticides, and restricted use pesticides may be applied only by a certified applicator or someone under their direct supervision. Licensing usually means passing a state exam on safe use and disposal, and the federal minimum age for certification is 18. Fertilizer rules vary by state."
+   ],
+   [
+    "Optional certifications",
+    "The national landscaping trade association offers a technician certification exam in areas such as turf maintenance, ornamental maintenance and irrigation. Tree workers can aim for ISA Certified Arborist, which calls for three years of full-time tree care experience or a mix of education and experience."
+   ],
+   [
+    "Age rules",
+    "Federal rules let 14- and 15-year-olds do grounds work by hand but not run power-driven mowers, trimmers, edgers or similar equipment. At 16 and 17 the hour limits end, but hazardous occupations orders still bar anyone under 18 from running or helping on a chain saw or wood chipper, with narrow apprentice exemptions, and limit driving on public roads for work. State laws can be stricter."
+   ],
+   [
+    "First job and growth",
+    "Most people start as a crew member, laborer or groundskeeper. With skill and a clean driving record, landscapers move up to crew leader, spray or irrigation technician, foreman or grounds supervisor, and some start their own landscaping business."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a landscaper?",
+    "Crew members usually need no license to mow, plant and keep up grounds. A license comes in when you apply pesticides: most states require one, and restricted use pesticides need a certified applicator. Some states also certify fertilizer applicators, as Florida does for commercial lawn and bed fertilizing. Business license rules for landscaping companies vary by state."
+   ],
+   [
+    "How long does it take to become a landscaper?",
+    "You can start right away. BLS says most grounds maintenance workers need a month or less of on-the-job training, while pesticide applicators may need up to a year of added training. An ISA Certified Arborist credential calls for three years of full-time tree care experience, or fewer years combined with related schooling or training."
+   ]
+  ]
+ },
  "launch-operations": {
   "steps": [
    [
@@ -11503,6 +11617,44 @@
    ]
   ]
  },
+ "medical-laboratory-scientist": {
+  "steps": [
+   [
+    "Science classes",
+    "Start with a high school diploma and strong biology, chemistry and math. College courses in chemistry, biology and microbiology are the base of every route, and certifying bodies and state boards count the semester hours in each."
+   ],
+   [
+    "Degree and accredited program",
+    "Many scientists earn a bachelor’s degree in medical laboratory science that includes a NAACLS-accredited program with clinical rotations in a hospital or other clinical lab. People who already hold a biology or chemistry degree can often add an accredited program instead of starting over. Technicians usually finish an associate degree in an accredited MLT program."
+   ],
+   [
+    "Certification exam",
+    "Employers often prefer national certification, such as MLS(ASCP) from the ASCP Board of Certification. One route is a bachelor’s degree plus a NAACLS-accredited MLS program finished within the last five years. Technicians take the MLT(ASCP) exam. Holders renew every three years with continuing education."
+   ],
+   [
+    "Federal CLIA rules",
+    "Federal CLIA rules set the minimum education for high complexity testing: generally a bachelor’s or higher degree in a chemical, biological, clinical or medical laboratory science or medical technology, or an associate degree in a laboratory science or medical laboratory technology. Rules in force since December 28, 2024 removed the high school diploma routes; people qualified and working then stay qualified while they keep working without a break."
+   ],
+   [
+    "State license",
+    "Some states license laboratory staff. In New York and Florida, for example, technologists need a state license or permit, and California’s scientist license asks for a year of clinical training or experience and a state law quiz. Check the rules of the state where you plan to work."
+   ],
+   [
+    "Time it takes",
+    "Usually about four years for a bachelor’s degree with the clinical program built in, or about two years for an MLT associate degree. Some technicians later finish a bachelor’s degree with the required biology and chemistry and, with MLT(ASCP) certification and two years of full-time lab work, qualify for the MLS exam."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a medical laboratory scientist?",
+    "It depends on the state. California, New York and Florida, for example, license laboratory scientists or technologists, and New York and Florida require a license or permit for this work. In states without a license, employers rely on federal CLIA education rules and national certification, such as MLS(ASCP). Check the rules of the state where you plan to work."
+   ],
+   [
+    "How long does it take to become a medical laboratory scientist?",
+    "Usually about four years, the length of a bachelor’s degree that includes an accredited clinical program. If you already hold a biology or chemistry degree, you can add an accredited MLS program instead of starting over. A medical laboratory technician usually trains for about two years."
+   ]
+  ]
+ },
  "medical-science-liaison": {
   "steps": [
    [
@@ -12134,6 +12286,44 @@
    [
     "How long does it take to become an observability engineer?",
     "It usually takes two to five years of work in a related role, such as systems administrator, DevOps engineer or site reliability engineer, after finishing school. With a four-year degree, that adds up to roughly six to nine years. People who build strong home labs and handle on-call work early can move faster."
+   ]
+  ]
+ },
+ "occupational-therapy-assistant": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Biology, psychology and health classes help. Each OTA program sets its own entry rules, which can include college courses such as anatomy, so check them early with the programs you are considering."
+   ],
+   [
+    "Accredited OTA program",
+    "Complete an occupational therapy assistant program accredited by ACOTE. Most award an associate degree after about two years of full-time study, and some award a bachelor’s degree. Courses cover anatomy, psychology, kinesiology and treatment methods, and students finish several months of supervised fieldwork."
+   ],
+   [
+    "NBCOT exam",
+    "Graduates of ACOTE-accredited programs can apply to take the COTA exam from the National Board for Certification in Occupational Therapy. It is a four-hour, computer-based exam taken at a test center. You must pass it to use the COTA title, and the credential renews every three years with professional development."
+   ],
+   [
+    "State license",
+    "OTAs usually need a state license, which typically requires the accredited program, fieldwork and the exam, and some states also require a background check. Rules on supervision and license renewal differ, so read your state board’s rules before your first job."
+   ],
+   [
+    "Working in other states",
+    "The Occupational Therapy Licensure Compact lets an OTA who lives and is licensed in a member state apply for a privilege to practice in other member states. Some member states accept applications now and others do not yet, so check the compact’s map for your state."
+   ],
+   [
+    "Time it takes",
+    "Usually about two years for an associate degree, plus some time for the exam and the license. First jobs are found in skilled nursing facilities, outpatient clinics, hospitals, schools and home health agencies."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be an occupational therapy assistant?",
+    "Usually, yes. A state license usually requires graduating from an ACOTE-accredited program, finishing fieldwork and passing the NBCOT COTA exam, and some states add a background check. Passing the exam is also what lets you use the COTA title. Occupational therapy aides are different: state law typically does not regulate them."
+   ],
+   [
+    "How long does it take to become an occupational therapy assistant?",
+    "Usually about two years. Most OTA programs lead to an associate degree after about two years of full-time study, including several months of fieldwork. After graduating you take the NBCOT COTA exam and apply for a state license, which adds some weeks or months depending on the state and your exam date."
    ]
   ]
  },
@@ -13014,6 +13204,44 @@
    [
     "How long does it take to become a security officer?",
     "Usually a few days to a few weeks. You complete any required pre-assignment training, apply for your state license, and wait for the background check to clear. Many employers hire you while your application is pending if the state allows it. Becoming an armed officer takes longer because of firearms training and a separate permit."
+   ]
+  ]
+ },
+ "physical-therapist-assistant": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Biology, anatomy, algebra and health classes help. Each PTA program sets its own entry rules, which can include college prerequisite courses, so check them early with the programs you are considering."
+   ],
+   [
+    "Accredited PTA program",
+    "Earn an associate degree from a physical therapist assistant program accredited by CAPTE. Programs usually take about two years, and courses cover anatomy, physiology, kinesiology and treatment skills, plus supervised clinical work. APTA, the national physical therapy association, says programs average five semesters and students spend on average 16 weeks in full-time clinical education."
+   ],
+   [
+    "National exam",
+    "After graduation, register for the National Physical Therapy Examination for PTAs, run by the Federation of State Boards of Physical Therapy. Your state board must approve you to test. It is a four-hour multiple-choice exam given on fixed dates four times a year."
+   ],
+   [
+    "State license",
+    "All states require PTAs to be licensed or certified. Besides the degree and the exam, some states ask for a test on state law, a criminal background check and a minimum age of 18. Licenses are renewed on the state’s schedule, and you may need continuing education to renew."
+   ],
+   [
+    "Working in other states",
+    "The PT Compact lets a PTA whose home state is a member buy a privilege to work in other member states, after meeting each state’s added rules, such as a law exam. Most states take part, but some, including California, Florida and New York, do not, so check the compact’s map."
+   ],
+   [
+    "Time it takes",
+    "Usually about two years for the program. The exam is given only four times a year, so the exam and the license can add a few months. First jobs are found in all the main settings: outpatient clinics, hospitals, skilled nursing facilities and home health agencies."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a physical therapist assistant?",
+    "Yes. All states require PTAs to be licensed or certified. That usually means graduating from a CAPTE-accredited program and passing the national PTA exam, and some states add a law exam, a background check and a minimum age. Physical therapy aides are different: states do not require aides to be licensed."
+   ],
+   [
+    "How long does it take to become a physical therapist assistant?",
+    "Usually about two years. PTA programs award an associate degree, typically in about five semesters, including full-time clinical education. After graduation you need state approval to take the national exam, which is given on fixed dates four times a year, and then the license, so it can take a few months between graduation and your first day as a PTA."
    ]
   ]
  },
@@ -18205,6 +18433,44 @@
    ]
   ]
  },
+ "teacher-assistant": {
+  "steps": [
+   [
+    "High school diploma",
+    "Start with a high school diploma or its recognized equivalent. Federal rules require one for every paraprofessional who gives instructional support in a Title I program, and most schools and preschools ask for it."
+   ],
+   [
+    "College credits or a test",
+    "Public school jobs often need two years of college, an associate degree or a passing score on a state or local test. Many states and districts accept an ETS test: the ParaPro Assessment, which covers reading, writing and math and how to use them in class, or the newer ParaPathways tests. Check which test and score your state or district accepts."
+   ],
+   [
+    "Preschool and Head Start",
+    "Childcare centers and private preschools follow state childcare rules, which vary. In Head Start preschool classrooms, assistant teachers need at least a Child Development Associate (CDA) credential or a state certificate that meets it, or must be enrolled in an associate or bachelor’s degree program or in a CDA program they finish within two years of hire."
+   ],
+   [
+    "State certificate",
+    "Some states require a certificate, so check your state education department. New York, for example, replaced its Level I certificate with the Initial TA certificate for new applicants on October 1, 2025. It requires a high school diploma or GED, a passing score on one of the state’s accepted exams, the required workshops and fingerprint clearance."
+   ],
+   [
+    "First job",
+    "Many people start as substitute aides, 1:1 aides or preschool assistants, after a background check. With experience, some assistants move into lead or special education roles, and with a bachelor’s degree and a teaching license they can become teachers."
+   ],
+   [
+    "Time it takes",
+    "Once you meet the education or test rule, hiring mostly depends on the district’s schedule and the background check, which must clear first. Without college credits, the test route is usually faster than an associate degree, which takes about two years of full-time study."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a degree to be a teacher assistant?",
+    "Not always. In Title I programs, federal rules accept two years of college, an associate degree or a passing score on a formal state or local assessment, on top of a high school diploma. Some states and districts use similar rules for all assistants, and some states add a certificate. Childcare centers follow state licensing rules, and private schools often set their own."
+   ],
+   [
+    "What is the ParaPro test?",
+    "The ParaPro Assessment is an ETS test for paraprofessionals. It measures reading, writing and math skills and the ability to use them when helping with classroom instruction. You can take it at a test center or at home. Many states now list the newer ETS ParaPathways tests, one in reading and writing and one in math, and some accept only those, so confirm which test your state or district accepts before you register."
+   ]
+  ]
+ },
  "tech-lead": {
   "steps": [
    [
@@ -18984,6 +19250,44 @@
    [
     "How long does it take to become a trust and safety specialist?",
     "It usually takes one to three years after starting in a related role. Most specialists begin as content moderators, support agents or fraud analysts, learn platform policies and escalation work, then move into specialist roles. There is no license or exam to pass, so the timeline depends mainly on experience and performance."
+   ]
+  ]
+ },
+ "tutor": {
+  "steps": [
+   [
+    "Subject knowledge",
+    "Tutors are hired for what they know. They typically need some college courses in the subjects they teach, and some employers want a bachelor’s degree, often in education or in the subject itself. Strong high school students sometimes tutor younger students."
+   ],
+   [
+    "Credentials and training",
+    "Requirements vary by employer. Some employers require no credentials, while others want a bachelor’s degree or prefer a state teaching license or teaching experience. Depending on the position, new tutors may get training on the job."
+   ],
+   [
+    "Test prep",
+    "Test prep tutors usually need high scores on the exams they teach, such as the SAT, ACT or GRE. Learn the current format of each test, since formats change, and practice with the official materials."
+   ],
+   [
+    "Background check",
+    "Work with children often comes with a background check, and some schools also require fingerprinting. Rules vary by state and employer, and the check may need to clear before you meet students."
+   ],
+   [
+    "First jobs",
+    "Common first jobs are peer tutor at a college, tutor at a learning center or online platform, and school-day tutor in a district program. AmeriCorps State and National members, who must be 17 or older, serve in education programs such as reading help for young students."
+   ],
+   [
+    "Working for yourself",
+    "Self-employed tutors report income and expenses on Schedule C, pay self-employment tax on Schedule SE and may need to pay estimated tax each quarter. Keep records of sessions, payments and costs from the first client."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license or certification to be a tutor?",
+    "Often not. Requirements vary by employer, and some ask for no credentials. Employers look at subject knowledge, shown by coursework, a degree or test scores, and may run background checks for work with children. Some employers prefer a state teaching license or teaching experience, and test prep employers usually want high scores on the exams you teach."
+   ],
+   [
+    "Can you become a tutor without a degree?",
+    "Yes, often. Some tutors start while in college, and some strong high school students tutor younger children. Tutors typically need some college coursework in the subject, and some employers want a bachelor’s degree or teaching experience. Test prep tutors usually need high scores on the test itself."
    ]
   ]
  },
