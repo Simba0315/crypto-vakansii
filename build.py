@@ -17467,7 +17467,10 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                "min_version": {"android": 1, "ios": "1.0"},
                "api": {"search": f"{FULL}/api/search", "latest": f"{FULL}/api/latest", "mcp": f"{FULL}/mcp", "feeds": f"{FULL}/api/v1/index.json"},
                "features": {"search": True, "saved": True, "alerts": True, "resume": "resume/" in URLS, "salaries": "salaries/" in URLS, "share": True},
-               "fields": [{"slug": s_, "name": f_["key"], "page": f"{FULL}/categories/{s_}/"} for s_, f_ in fields_info.FIELDS.items() if f"categories/{s_}/" in URLS],
+               # the apps filter search with cat=<slug>, so the slug is the search's own category name (fields_info "cats"), not the page's
+               # address; a field with no search category is left out (2 Dec 2026: "science-healthcare" found no jobs, "healthcare" does)
+               "fields": [{"slug": f_["cats"][0], "name": f_["key"], "page": f"{FULL}/categories/{s_}/"} for s_, f_ in fields_info.FIELDS.items()
+                          if f"categories/{s_}/" in URLS and f_.get("cats")],
                "links": {k_: f"{FULL}/{p_}" for k_, p_ in (("privacy", "privacy/"), ("terms", "terms/"), ("about", "about/"), ("resume", "resume/"),
                                                             ("salaries", "salaries/"), ("post_job", "post-a-job/")) if p_ in URLS},
                "notice": CFG.get("app_notice", "")}

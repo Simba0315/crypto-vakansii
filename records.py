@@ -388,13 +388,20 @@ class Store:
         return out[:limit]
 
     def record(self, slug):
-        """One job as stored, with its text, or None."""
+        """One job as stored, with its text, or None. Like page(): a job live.py found after the last upload is read from the live
+        store, and one live.py saw leave its board is closed now (2 Dec 2026: get_job on /mcp and the apps answered "no such job" for
+        most of the newest jobs, whose pages opened)."""
+        live = live_row("SELECT rec, descr, closed FROM live WHERE slug = ?", (slug,)) if slug else None
         with self.reading() as con:
             row = con.execute("SELECT rec, descr FROM jobs WHERE slug = ?", (slug,)).fetchone()
+        if row is None and live and not json.loads(live[0][0]).get("closed_only"):
+            row = live[0][:2]
         if row is None: return None
         j = json.loads(row[0])
         text = row[1] or (texts.get(j.get("id")) if self.live else "")
         if text: j["desc"] = text
+        if live and live[0][2] and j.get("active"):
+            j.update(active=False, closed=live[0][2])
         return j
 
     def page_bytes(self, slug):
