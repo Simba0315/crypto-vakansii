@@ -1221,11 +1221,17 @@ def brief_place(loc, n=40):
     """A place in a short line on the home page: the city of a full address ("Denver, CO", which was "Main Campus - Pavilion A - 777 Bannock
     Street, D" until 2 Dec 2026), and a longer place cut between two words."""
     if (a := us_street_addr(loc)): return f'{a["addressLocality"]}, {a["addressRegion"]}'
+    # several places that do not fit: the first one and how many more ("Oakland, CA +1 more"; it was "Oakland, CA, US; Portland,
+    # Oregon, United…" on the home page, 2 Dec 2026)
+    if len(loc) > n and len(parts := [p_.strip() for p_ in re.split(r";|\|", loc) if p_.strip()]) > 1:
+        return brief_place(re.sub(r",\s*(?:United States(?: of America)?|USA|US)$", "", parts[0]), n - 8) + f" +{len(parts) - 1} more"
     return loc if len(loc) <= n else loc[:n].rsplit(" ", 1)[0].rstrip(" ,;-–") + "…"
 
 
 assert brief_place("Main Campus - Pavilion A - 777 Bannock Street, Denver, CO 80204") == "Denver, CO" and brief_place("Oakland, CA, US") == "Oakland, CA, US"
-assert brief_place("Oakland, CA, US; Portland, Oregon, United States") == "Oakland, CA, US; Portland, Oregon…"
+assert brief_place("Oakland, CA, US; Portland, Oregon, United States") == "Oakland, CA +1 more"
+assert brief_place("Oakland, CA; Portland, OR") == "Oakland, CA; Portland, OR"
+assert brief_place("Rochester, Minnesota, United States of America; Phoenix, AZ; Jacksonville, FL") == "Rochester, Minnesota +2 more"
 
 
 def postal(part, here):
