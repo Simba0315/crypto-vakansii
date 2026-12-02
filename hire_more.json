@@ -1359,6 +1359,40 @@
    }
   ]
  },
+ "behavior-technician": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Look up the candidate on the BACB’s public registry, which shows whether the RBT certification is active and who the supervisor is. For new technicians, collect the 40-hour training certificate, run background and abuse registry checks, and confirm any state credential, such as Washington’s certified behavior technician."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate run a short discrete trial program and a preference assessment in a role-play, take frequency or interval data and enter it on a graph. Ask for a brief, objective session note. Check that they follow the written plan instead of improvising."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates describe behavior in observable terms, stay calm during problem behavior, follow the plan exactly and ask their supervisor when something is unclear. They are warm with children, respectful with families and reliable about showing up, since missed sessions set clients back."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for talk of changing a client’s plan on their own, yelling at or punishing a child, posting about clients online, or friendships with client families. Many late cancellations, sloppy data and vague answers about safety or reporting suspected abuse are serious concerns."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: What is an extinction burst? How do you run an MSWO preference assessment? A parent wants you to skip a program today. What do you do? What if your supervisor has not observed you this month? Strong answers follow the plan and bring in the supervisor."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a behavior technician?",
+    "a": "Look for an active RBT certification or a clear plan to earn it, clean background and abuse registry checks, and the basics: following a plan, taking accurate data and writing objective notes. Use references to check reliability and warmth with children, and make sure the candidate knows a supervisor directs all of their work."
+   },
+   {
+    "q": "Can I hire a behavior technician who is not yet an RBT?",
+    "a": "Yes. Many organizations hire people with a high school diploma or more, then provide the 40-hour training and the initial competency assessment so they can apply for the RBT. Check what your state and each payer, such as Medicaid or private insurers, require before an uncertified technician delivers billed sessions."
+   }
+  ]
+ },
  "benefits-specialist": {
   "look": [
    {
@@ -2070,6 +2104,40 @@
    {
     "q": "How do I test a casino or sports betting professional before hiring?",
     "a": "For dealers, hold an audition dealing your games while you watch procedures, chip handling and payout accuracy. For sportsbook roles, give a paid case setting odds and limits on an event with sharp action, plus an anti-money laundering scenario. Review accuracy, rule knowledge and judgment."
+   }
+  ]
+ },
+ "certified-nursing-assistant": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Look the aide up on your state’s nurse aide registry and confirm an active listing with no findings of abuse, neglect or misappropriation of resident property. Nursing homes must also check other states’ registries where the aide may be listed, and many employers ask for a current CPR or BLS card."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Watch a candidate move a mock resident from bed to wheelchair with a gait belt, take a full set of vital signs, give perineal care on a manikin and chart it. Check hand hygiene and privacy at every step."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates talk to residents as adults, explain each step before they do it, notice small changes such as a new cough or a poor appetite and report them, and use safe body mechanics without being reminded."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for rough or rushed handling, talking about residents with disrespect, skipping hand hygiene, offering to give medicines, or treating restraints as a way to manage behavior. A registry finding of abuse or neglect rules a candidate out for nursing home work."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A resident’s oxygen reads 86%. What do you do? How do you feed a resident who coughs at meals? You see a coworker handle a resident roughly. What do you do? Strong answers name each step, involve the nurse and put the resident’s safety first."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I verify a CNA’s certification?",
+    "a": "Search the aide on the state nurse aide registry, which shows whether the listing is active and any findings of abuse, neglect or misappropriation of resident property. Nursing homes must get registry verification before an aide starts and check other states where the aide may be listed. A registry finding bars the aide from nursing home work."
+   },
+   {
+    "q": "How do I test a CNA before hiring?",
+    "a": "Run a short skills check with a nurse watching: a gait belt transfer, vital signs, perineal care on a manikin, feeding a mock resident and charting. Add a few scenario questions about falls, refusals and reporting abuse. Watch for safety, respect for the resident and clear reporting to the nurse."
    }
   ]
  },
@@ -4280,6 +4348,40 @@
    {
     "q": "How do I test a demand generation manager before hiring?",
     "a": "Give a short paid task. Share a product, a target buyer and a budget, then ask for a one-quarter plan with channels, offers, a lead handoff process and the metrics they would report. Have them present it to you and a sales lead. Judge how they set priorities and how they would measure success."
+   }
+  ]
+ },
+ "dental-assistant": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check which duties your state lets assistants do and any credential each one needs, such as a radiography certificate or registration. Verify DANB certification on DANB’s website, any state license or registration with the dental board, and a current CPR or BLS card."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate set up a tray for a common procedure, seat a mock patient, show suction and instrument passing and walk through your sterilization steps. If the job includes X-rays, ask them to position a sensor for bitewings on a mannequin."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong assistants have the next instrument ready before it is asked for, keep the field dry and talk patients through each step. They know why each sterilization check matters and say plainly when a task is outside what their state allows them to do."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for shortcuts in infection control, such as not knowing what a spore test is or recapping needles with two hands, and for taking X-rays without the credential the state requires. Careless talk about past patients is a privacy concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you set up for a crown prep? What do you do if the weekly spore test fails? Why would contacts overlap on a bitewing? A patient gags during an impression. What do you do? Strong answers give clear steps."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a dental assistant?",
+    "a": "Look for the credentials your state requires for the duties you need, DANB certification if you prefer it, and a current CPR or BLS card. Then check chairside skill, sterilization habits, X-ray technique where allowed, a calm way with patients and good references from dentists they assisted."
+   },
+   {
+    "q": "Can I hire a dental assistant with no experience?",
+    "a": "Yes, in states that let entry-level assistants train on the job. Duties such as taking X-rays or coronal polishing may need a course, an exam or a state credential first, so check your state dental board’s rules and plan the training before the new hire takes on those tasks."
    }
   ]
  },
@@ -11389,6 +11491,40 @@
    }
   ]
  },
+ "phlebotomist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check national certification, such as the NHA CPT, ASCP PBT, AMT RPT or NCCT NCPT, with the issuing body. In states that require a state credential, such as California and Washington, confirm it with the state before the first shift, along with any BLS card you require."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Watch a draw on a training arm: identification with two identifiers, tourniquet time, site choice, order of draw, tube mixing and labeling in front of the patient. Ask how they would handle a heel stick or a blood culture if your site does them."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates calm nervous patients, never skip identification or bedside labeling even when rushed, use the safety device on every needle, and stop and call for help after the number of attempts your policy allows."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for labeling tubes before the draw or away from the patient, recapping used needles with two hands, probing for a vein, vague answers about the order of draw, or telling patients what their results mean."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient has an IV in one arm. Where do you draw? A light blue tube is half full. What do you do? You find an unlabeled tube after the patient has left. What now? Strong answers follow lab policy and put patient safety first."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What certifications should a phlebotomist have?",
+    "a": "Some employers prefer a national certification such as the CPT from the National Healthcareer Association, the PBT from the American Society for Clinical Pathology, the RPT from American Medical Technologists or the NCPT from the National Center for Competency Testing. Some states, such as California and Washington, also require a state credential."
+   },
+   {
+    "q": "How do I test a phlebotomist before hiring?",
+    "a": "Ask for a supervised draw on a training arm and watch identification, tourniquet time, order of draw, tube mixing and bedside labeling. Add scenario questions about difficult veins, a fainting patient and an unlabeled tube. If your team draws children or blood cultures, test those too, and ask references about first-stick success."
+   }
+  ]
+ },
  "physical-security": {
   "look": [
    {
@@ -13667,6 +13803,40 @@
    }
   ]
  },
+ "respiratory-therapist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the state license with the state board, and the CRT or RRT and any specialty credential on the NBRC’s online lookup. Rules vary by state: California, for example, requires the RRT for a new license. Confirm current BLS and the ACLS, PALS or NRP cards your units need."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give the candidate a blood gas to interpret and a ventilator scenario with a high-pressure alarm, and ask what they would check and change. Watch them check a ventilator, set up a breathing treatment and teach inhaler use with a spacer."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong therapists look at the patient before the machine, explain their reasoning with numbers from the blood gas and ventilator, follow protocols and speak up when an order looks unsafe. They chart clearly and hand off every patient in detail."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for silencing alarms without finding the cause, guessing at blood gas results, no plan for a tube that comes out by accident, or vague answers about ventilator modes. Weak infection control for aerosol treatments or airborne isolation patients is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: Peak pressure is up but plateau pressure is not. What does that tell you? How do you set the ventilator for a patient with ARDS? When is a patient ready for a breathing trial? Strong answers give numbers, steps and when they call the physician."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a respiratory therapist?",
+    "a": "An active state license, an NBRC credential, often the RRT, and the life support cards your units need. Then look for sound ventilator and blood gas judgment, calm work in codes, clear charting and good patient teaching. Ask references about safety, teamwork on nights and how they raise concerns about orders."
+   },
+   {
+    "q": "Should I hire a CRT or require the RRT?",
+    "a": "It depends on your state and your units. Some states require the RRT for a license, California among them, and some employers require it before hire, for critical care or within a set time after hire. Hiring CRTs with a deadline to earn the RRT widens your pool where the state allows it."
+   }
+  ]
+ },
  "retail": {
   "look": [
    {
@@ -14823,6 +14993,40 @@
    }
   ]
  },
+ "social-worker": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the license on your state board’s online lookup, including its level, such as LSW, LMSW or LCSW, the expiration date and any discipline. For clinical roles, confirm the clinical license or the candidate’s supervision plan toward it, and a degree from a CSWE-accredited program."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short case, such as a patient ready for discharge with no safe place to go, or a parent whose child may be at risk. Ask for an assessment, a judgment about risk, a plan with resources and a sample note. Watch how they decide what is urgent."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates ask about risk directly, know local resources and benefit rules, write clear notes on time and explain the limits of confidentiality to clients. They respect client choices, keep firm boundaries and use supervision well."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for vague answers about suicide risk or mandated reporting, promising clients full confidentiality, doing therapy beyond their license, or speaking about clients with judgment. A habit of late notes is also a concern, since records drive billing and court decisions."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A client says they have thought about ending their life. What do you do next? When do you break confidentiality? A patient refuses the facility the team suggested. What now? How do you keep notes current with a full caseload? Strong answers are concrete and name each step."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a social worker?",
+    "a": "Look for the license level the role needs, checked on the state board’s site, and a degree from a CSWE-accredited program. Test risk assessment, knowledge of local resources and note writing with a short case. Ask references about judgment in a crisis, reliability with notes and how the candidate treats clients and families."
+   },
+   {
+    "q": "Do I need to hire an LCSW, or will an LMSW do?",
+    "a": "It depends on the work and your state. Diagnosis and therapy without supervision need a clinical license, while case management, discharge planning and many agency roles can be done by master’s or bachelor’s level social workers. If an LMSW will do clinical work, check your state’s supervision and billing rules first."
+   }
+  ]
+ },
  "software-architect": {
   "look": [
    {
@@ -15398,6 +15602,40 @@
    {
     "q": "How do I test a structural engineer before hiring?",
     "a": "Give a short, paid exercise such as sizing a beam, column or bracket for given loads, with hand calculations and a short memo of assumptions. For senior roles, ask them to review a sample calculation package with planted errors. Review correct load paths, code use, clarity and whether they flag what needs checking."
+   }
+  ]
+ },
+ "substitute-teacher": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Confirm the substitute permit, certificate or license your state requires, or that your school can hire under the state’s rules, and check the education it calls for. Complete the criminal background check, with fingerprints where state law requires them, before the first day."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Hand the candidate a real lesson plan and ask them to open the lesson as if the class were in front of them. Then give short scenes to handle: a student who refuses to work, a fire drill, or a name missing at attendance."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong substitutes arrive early, follow the plan instead of replacing it, learn names fast, stay calm and firm, and leave a clear note for the teacher. Teachers ask for them by name, and they accept hard assignments without complaint."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for plans to show a movie instead of the lesson, stories of losing their temper with students, careless talk about students or posts about them online, and not knowing that school staff must report suspected abuse. Weak supervision habits are a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: The plans are missing. What do you do? A student says they may leave early. How do you check? What goes in your end-of-day note? Strong answers name the office, the seating chart, the emergency folder and clear steps."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a substitute teacher?",
+    "a": "Look for the state substitute credential or eligibility for it, a cleared background check with fingerprints, and calm, firm classroom habits. Check that they follow lesson plans, keep track of every student, know emergency and abuse reporting duties and write a clear note. References from teachers who asked for them again say a lot."
+   },
+   {
+    "q": "How do I keep good substitute teachers coming back?",
+    "a": "Leave clear plans, a seating chart, an emergency folder and the name of a nearby teacher to ask. Greet them, show them the room and explain how to reach the office. Pay on time, let them choose the schools they like and thank them when teachers request them by name."
    }
   ]
  },
@@ -16452,6 +16690,40 @@
    {
     "q": "How do I test a treasury manager before hiring?",
     "a": "Give a short, paid task with sample bank balances, payables and receivables, and ask for a short-term cash forecast that names key risks. Add a scenario about a suspicious change to a vendor’s bank details. Review accuracy, assumptions, controls and how clearly they explain the plan."
+   }
+  ]
+ },
+ "truck-driver": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the CDL class, endorsements and restrictions, such as no manual transmission or no full air brakes. Confirm a current medical certificate, pull the state driving record and past employers’ safety history, run a full Clearinghouse query with the driver’s consent and get a negative pre-employment drug test."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a road test in the kind of truck the job uses. Watch the pre-trip inspection, coupling and uncoupling, backing into a dock, tight right turns, mirror use and following distance. Ask the driver to read a bill of lading and plan a trip within the hours limits."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong drivers talk about space around the truck, speed on curves and in bad weather, and stopping when tired. They keep honest logs, call dispatch early about delays, refuse to drive with a safety defect and treat shippers and receivers politely."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for vague answers about hours of service, recent preventable crashes or out-of-service orders, many short jobs with no clear reason, and pride in running late or skipping breaks. Trouble understanding spoken English or road signs is a legal problem, not only a skills gap."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you plan a day around the 11- and 14-hour limits? When do you recheck your load? What do you do if dispatch pushes you to drive with a defect? How do you back into a blind-side dock? Strong answers are specific and put safety first."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a truck driver?",
+    "a": "Look for the right CDL class and endorsements, a clean driving record, a current medical certificate and a clean Clearinghouse query. Then judge safe habits on a road test: the pre-trip inspection, backing, space management and honest logs. References from past carriers about safety and reliability tell you more than years alone."
+   },
+   {
+    "q": "What checks do federal rules require before a new CDL driver drives for us?",
+    "a": "Among other things, a full Drug and Alcohol Clearinghouse query with the driver’s consent, a verified negative pre-employment drug test, a valid CDL and medical certificate, a road test or an accepted equivalent, and inquiries into the state driving record and past employers’ safety history. Your insurer may add rules of its own."
    }
   ]
  },

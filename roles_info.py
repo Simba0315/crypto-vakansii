@@ -26,6 +26,8 @@ NOT_ABA = (r"^(?!.*\b(?:bcba|bcaba)\b)(?!(?!.*\b(?:user|customer|consumer|shoppe
 # recruiters, sellers and lawyers of a clinical trade ("Nurse Recruiter", "Medical Device Sales") are not its clinicians
 NOT_CLINICIAN = (r"^(?!.*\b(?:recruit(?:er|ers|ing)|recruitment (?:specialist|coordinator|manager|partner|consultant|lead|advisor|marketing)|sourcer|talent acquisition|"
                  r"sales|account (?:executive|manager)|marketing|attorney|paralegal)\b)")
+# the teachers of a trade ("Phlebotomy Instructor", "Adjunct Faculty - Respiratory Therapy") are not its workers (2 Dec 2026)
+NOT_TEACHING = r"(?!.*\b(?:instructor|faculty|professor|educator|lecturer|program director|adjunct)\b)"
 # a camp, admissions, college, career, money or security counselor gives no therapy (unless the title says so)
 NOT_THERAPY_COUNSELOR = (r"(?!(?=.*\bcounsel+or)(?!.*\b(?:mental|behaviou?ral|substance|addiction|crisis|clinical|licensed|therap\w*|psych\w*|lpc|lmhc|lcsw|trauma|grief)\b)"
                          r"(?=.*\b(?:camp|admissions?|enrol+ment|college|academic|career|financial|debt|credit|mortgage|loan|retirement|security|child ?watch|before|"
@@ -1010,6 +1012,39 @@ MORE_ROLES = [
      "preschool teachers", "teaches and cares for children under five before kindergarten: play, early reading and numbers, getting along with others", "nt"),
     ("Sports coach", "sports-coach", r"\b(?:" + COACH_SPORTS + r")\s+(?:(?:head|assistant|associate|position)\s+)?coach(?:es)?\b|\bcoach(?:es)?\b.*\b(?:" + COACH_SPORTS_ONLY + r")\b",
      "sports coaches", "trains athletes or a team in a sport: plans practices, teaches skills and tactics and leads the team in games", "nt"),
+    # 2 Dec 2026: trades with thousands of open postings and no page of their own (counted on the live search that day: CNA 4,999,
+    # CDL truck drivers 5,997, behavior technicians 3,624, social workers 3,120, respiratory therapists 2,099, phlebotomists 1,870, dental
+    # assistants 1,537, substitute teachers 773). Instructors, faculty and recruiters of a trade are left out, as for medical assistants.
+    ("Certified nursing assistant (CNA)", "certified-nursing-assistant", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\bno cna\b).*(?:\b(?:certified )?nurs(?:e|es|ing) (?:assistants?|asst\b|aides?)\b|\bc\.?n\.?a\.?s?\b|\bstnas?\b|\blnas?\b|\bgnas?\b|"
+     r"state tested nurs)",
+     "certified nursing assistants", "helps patients in nursing homes and hospitals with bathing, dressing, eating and moving, and takes vital signs under a nurse’s direction", "nt"),
+    ("Phlebotomist", "phlebotomist", NOT_CLINICIAN + NOT_TEACHING + r".*(?:phlebotom\w*|venipunct\w*|\bspecimen collectors?\b)",
+     "phlebotomists", "draws blood from patients and donors for tests, transfusions and research, and labels and handles the samples", "nt"),
+    ("Respiratory therapist", "respiratory-therapist", NOT_CLINICIAN + NOT_TEACHING + r".*(?:respiratory (?:therapists?|therapy|care practitioners?|care therapists?)\b|\bresp\.? therapists?\b|\brrts?\b|\brcps?\b(?=.*\brespir))",
+     "respiratory therapists", "treats patients who have trouble breathing: runs ventilators, gives breathing treatments and tests how well the lungs work", "nt"),
+    ("Dental assistant", "dental-assistant", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:dentists?|hygienists?|office manager|front desk|receptionist|treatment coordinator|billing)\b).*(?:dental (?:assistants?|asst)\b|\b(?:rda|"
+     r"cda|efda)s?\b(?=.*\b(?:dental|dentistry|orthodont\w*|oral|dds|dmd)\b)|^(?:rda|cda|efda)s?\b(?!.*\b(?:engineer|process|equipment|technician|operations|"
+     r"nand|dram)\b)|expanded functions? dental|orthodontic (?:assistants?|technicians?)|dental (?:surgical|chairside|surgery) assistants?|"
+     r"chairside assistants?|oral surgery assistants?)",
+     "dental assistants", "prepares patients and instruments, hands the dentist tools during procedures, takes X-rays where allowed and keeps patient records", "nt"),
+    ("Behavior technician (RBT)", "behavior-technician", r"^(?!(?=.*\b(?:bcba|bcaba|supervisor|director|manager|recruit\w*)\b)(?!.*\b(?:rbts?|registered behaviou?r)\b))(?!(?=.*behaviou?ral health (?:tech|"
+     r"technician))(?!.*\b(?:rbts?|registered behaviou?r)\b)).*(?:\bregistered behaviou?r(?:al)? (?:technicians?|techs?)\b|\brbts?\b|\baba (?:therapists?|"
+     r"technicians?|techs?|instructors?|providers?|interventionists?|tutors?)\b|(?<!health )\bbehaviou?r(?:al)? (?:technicians?|techs?|therapists?|"
+     r"interventionists?|instructors?)\b)",
+     "behavior technicians", "works one-on-one with children and adults with autism or other needs, carrying out applied behavior analysis (ABA) plans under a behavior analyst’s supervision", "nt"),
+    ("Social worker", "social-worker", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\bsocial media\b).*(?:\bsocial workers?\b|\blcsw\b|\blicsw\b|\blmsw\b|\blisw\b|\blsw\b|\bmsw\b|\bsocial work\b)",
+     "social workers", "helps people and families cope with illness, poverty, abuse or mental health problems and connects them to care, benefits and services", "nt"),
+    ("Substitute teacher", "substitute-teacher", r"^(?!.*\b(?:custodian|custodial|bus|food|nutrition|cafeteria|nurse|secretary|clerk|maintenance|grounds)\b)(?!.*\b(?:aides?|paraprofessionals?|paras?|"
+     r"assistants?|babysitter|tutor)\b(?!.*\bteachers?\b)).*(?:\bsubstitutes?\b(?=.*\b(?:teachers?|teaching|educators?|classroom|k-?12|preschool|"
+     r"kindergarten|elementary|special education)\b)|\b(?:classroom|preschool|pre-?k|kindergarten|elementary) substitutes?\b|\bguest teachers?\b|"
+     r"\bsupply teachers?\b|\bsub teachers?\b|\bteachers?\b.*\bsubstitutes?\b)",
+     "substitute teachers", "teaches a class for a day or longer when the regular teacher is away, following the teacher’s lesson plans and school rules", "nt"),
+    ("Truck driver (CDL)", "truck-driver", r"^(?!.*\bnon[- ]?cdl\b)(?!.*\bno cdl\b)(?!.*\b(?:dispatcher|dispatch|mechanic|technician|recruiter|recruiting|sales (?:representative|rep|manager|"
+     r"associate|consultant)|manager|supervisor|instructor|trainer|planner|coordinator|analyst|engineer|forklift|yard (?:jockey|spotter|"
+     r"hostler))\b).*(?:\bcdl\b|\bclass[- ]?(?:a|b)\b.*\bdrivers?\b|\bdrivers?\b.*\bclass[- ]?(?:a|b)\b|truck ?drivers?|tractor[- ]trailer|semi[- ]?truck|"
+     r"\botr\b|over[- ]the[- ]road|line[- ]?haul|regional drivers?|flatbed|tanker (?:truck )?drivers?|dump truck|heavy truck|(?:local|regional|dedicated|"
+     r"team|company) (?:truck |cdl )?drivers?\b.*\b(?:cdl|class)|(?:ready[- ]mix|mixer|roll[- ]off) (?:truck )?drivers?|garbage truck|refuse (?:truck )?drivers?)",
+     "truck drivers", "drives a heavy truck or tractor-trailer with a commercial driver’s license, hauling freight locally, regionally or over the road", "nt"),
     # hospitality and retail
     ("Barista", "barista", r"barista|coffee|café|\bcafe\b|espresso",
      "baristas", "makes coffee and drinks, serves customers and keeps the café clean and stocked"),
@@ -1173,7 +1208,8 @@ FAMILIES = [
       "construction-manager"]),
     ("logistics-transport", "Logistics, warehouse and transport", "moving and storing goods and people: warehouses, freight, fleets and drivers",
      ["supply-chain", "warehouse-associate", "logistics-coordinator", "supply-chain-planner", "inventory-specialist", "freight-forwarding", "fleet-manager",
-      "delivery-driver", "driver-chauffeur", "operators", "customs-trade", "aviation-operations", "production-planner", "av-operator"]),
+      "delivery-driver", "driver-chauffeur", "operators", "customs-trade", "aviation-operations", "production-planner", "av-operator",
+      "truck-driver"]),
     ("writing-translation", "Writing, editing and translation", "explaining things in words, in one language or several",
      ["technical-writer", "content-writer", "content-designer", "localization", "bilingual",
       "proposal-manager", "medical-writer"]),
@@ -1182,10 +1218,11 @@ FAMILIES = [
       "quantum", "environmental-engineer", "geologist-mining", "nurse-practitioner", "physician", "physician-assistant", "pharmacist", "pharmacy-technician",
       "rehab-therapist", "mental-health-counselor", "care-coordinator", "health-coach", "medical-coder", "healthcare-administrator", "medical-director", "medical-writer",
       "clinical-research-coordinator", "medical-science-liaison", "public-health", "clinical-informatics", "lab-technician", "bioinformatics", "chemist", "biologist",
-      "process-development", "phd", "research-program-manager", "medical-assistant", "patient-care-technician", "home-health-aide"]),
+      "process-development", "phd", "research-program-manager", "medical-assistant", "patient-care-technician", "home-health-aide",
+      "certified-nursing-assistant", "phlebotomist", "respiratory-therapist", "dental-assistant", "behavior-technician", "social-worker"]),
     ("education-training", "Education and training", "teaching people, in classrooms, online or at work",
      ["education", "training", "ai-trainer",
-      "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach"]),
+      "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher"]),
     ("retail-hospitality", "Retail, food and facilities", "shops, kitchens, buildings and the people who run them",
      ["retail", "hospitality", "workplace", "physical-security", "technician",
       "brand-ambassador", "retail-sales-associate", "facilities-manager", "maintenance-technician", "janitor-cleaner", "property-manager", "pharmacy-technician", "barista",
@@ -1352,7 +1389,7 @@ PERSON_WORDS = ("accountant actuary adjuster administrator advocate agent ambass
                 "nurse officer operator owner paralegal partner pharmacist physician pipefitter planner practitioner producer professional "
                 "programmer receptionist recruiter representative researcher scientist secretary sourcer speaker specialist statistician "
                 "superintendent supervisor technician tester therapist trader trainee trainer underwriter vp welder worker writer "
-                "aide coach stylist teacher teller").split()
+                "aide coach stylist teacher teller phlebotomist").split()
 PERSON_NAME = re.compile(r"\b(?:" + "|".join(PERSON_WORDS) + r")$|^(?:Head|Chief|Director) |\bVP of\b|^speaker of ", re.I)
 
 

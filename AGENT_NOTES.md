@@ -809,3 +809,19 @@ sports coach.
   become_more.json for home-health-aide when a final rule comes out.
 - To see the pages locally, the build ran on the local record plus 3,010 open postings of the eight roles taken from the full record
   (data/jobs.json was a symlink to the main checkout's file: remove the link before writing a sample, never write through it).
+
+## Eight more roles (2 Dec 2026)
+
+certified-nursing-assistant, truck-driver, behavior-technician, substitute-teacher, phlebotomist, dental-assistant, social-worker and
+respiratory-therapist, added the same way as the eight of 27 Nov (section above), with three differences:
+- Titles were counted on the live search instead of the data branch: read-only `_search` on the server's OpenSearch for each wide word
+  (active jobs, title and company only), then the rule run on those titles. Instructors, faculty and recruiters of a trade are kept out by
+  `NOT_CLINICIAN + NOT_TEACHING` (roles_info.py); "Non-CDL" drivers, "RDA" chip engineers, behavioral health technicians, BCBAs and
+  substitute bus drivers, nurses and aides are kept out by each rule and held by assertions in build.py.
+- A name with an abbreviation in brackets ("Certified nursing assistant (CNA)", "Truck driver (CDL)", "Behavior technician (RBT)") puts
+  the word people search into the titles; `roles_info.test()` reads the name without the bracket for its person check.
+- The texts were written by four writers with their sources and read by a separate fact check each; rules that change soon are dated in
+  the text: the NBRC exam change of January 2027 (respiratory therapist), RBT recertification moving to two years from 2026 on, Alaska's
+  respiratory care licence law of 2026 still being put in place, the social work compact not yet issuing multistate licences, and FMCSA's
+  English and non-domiciled CDL rules. Re-read those five in 2027. Behavior technicians have no BLS occupation, so bls_wages.ROLE leaves
+  them out.

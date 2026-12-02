@@ -84,6 +84,14 @@ OCC = {
     "31-9092": ("Medical Assistants", 817870, 36050, 45690, 59310),
     "33-3051": ("Police and Sheriff's Patrol Officers", 670520, 47510, 76210, 115120),
     "39-5012": ("Hairdressers, Hairstylists, and Cosmetologists", 305710, 27040, 35790, 71190),
+    # read 2 Dec 2026 for the roles added that day (CNA and truck drivers use 31-1131 and 53-3032 above)
+    "21-1021": ("Child, Family, and School Social Workers", 392550, 42280, 59550, 95530),
+    "21-1022": ("Healthcare Social Workers", 187630, 46220, 67880, 100360),
+    "21-1023": ("Mental Health and Substance Abuse Social Workers", 132810, 39740, 60280, 104170),
+    "25-3031": ("Substitute Teachers, Short-Term", 524770, 28560, 41670, 65790),
+    "29-1126": ("Respiratory Therapists", 139790, 63660, 82280, 118050),
+    "31-9091": ("Dental Assistants", 387790, 37130, 48070, 62250),
+    "31-9097": ("Phlebotomists", 143540, 35780, 45230, 58780),
     "43-3071": ("Tellers", 329480, 34360, 43030, 49680),
 }
 
@@ -179,6 +187,8 @@ ROLE = {
     # 27 Nov 2026: the roles added that day for their resume examples
     "medical-assistant": "31-9092", "police-officer": "33-3051", "bank-teller": "43-3071", "home-health-aide": "31-1120",
     "patient-care-technician": "31-1131", "preschool-teacher": "25-2011", "hair-stylist": "39-5012", "sports-coach": "27-2022",
+    "certified-nursing-assistant": "31-1131", "truck-driver": "53-3032", "substitute-teacher": "25-3031", "phlebotomist": "31-9097",
+    "dental-assistant": "31-9091", "social-worker": "21-1022", "respiratory-therapist": "29-1126",
 }
 
 # what a reader must know about the match
@@ -201,6 +211,10 @@ NOTE = {
     "patient-care-technician": "The government has no category for patient care technicians; this is the nearest one, nursing assistants, who do the same bedside care without the blood draws and EKGs many technician postings add.",
     "preschool-teacher": "Special education preschool teachers are counted apart.",
     "hair-stylist": "The survey counts employees only: stylists who rent a booth or own their salon are not in it.",
+    "substitute-teacher": "The survey reports this pay by the hour (median $20.03) and turns it into a year of full-time work, 2,080 hours. Most substitutes "
+                          "work only on the school days they are called, so what one earns in a year is usually less.",
+    "social-worker": f"The government counts social workers in three groups; these figures are for healthcare social workers. Mental health and substance abuse "
+                     f"social workers have a median of ${OCC['21-1023'][3]:,}, and child, family and school social workers ${OCC['21-1021'][3]:,}.",
     "sports-coach": "The category covers coaches and scouts. Many coaching jobs are part time or seasonal, so what a coach is paid in a year is often less than these yearly figures.",
     "localization": "The government counts translators and interpreters together; localization engineers and managers at software companies fall in other categories, so the advertised pay on this page also covers them.",
 }

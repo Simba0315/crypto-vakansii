@@ -522,7 +522,8 @@ SUBJECTS = [
          "Contrast, keyboard use and labels checked as part of the work, not after it.",
          "Color contrast, text size, keyboard order and labels for screen readers are in my checklist from the first draft, and I test with a screen reader before hand-off."),
     ]),
-    ("Operations questions", dict(fams={"operations-administration", "logistics-transport"}, roles=set(), tags=set(), not_roles={"executive-assistant"}), [
+    # a truck driver is asked about the road, not about suppliers, inventory counts and office deadlines (2 Dec 2026)
+    ("Operations questions", dict(fams={"operations-administration", "logistics-transport"}, roles=set(), tags=set(), not_roles={"executive-assistant", "truck-driver"}), [
         ("Tell me about a process you improved.", "Results with a number.",
          "How it was, what you changed, what it saved.",
          "Order entry took two days because of three hand-overs. I mapped the steps with the people who did them, removed one approval for small orders, and it now takes four hours."),
@@ -569,7 +570,8 @@ SUBJECTS = [
          'Access kept to those who need it, documents stored and destroyed properly.',
          'I share them only with people who need them for their work, lock them away or keep them in folders with restricted access, and shred paper copies rather than putting them in the recycling.'),
     ]),
-    ("Healthcare and science questions", dict(fams={"science-healthcare"}, roles=set(), tags=set()), [
+    # medication errors and patient handovers are not the work of social workers and behavior technicians (2 Dec 2026)
+    ("Healthcare and science questions", dict(fams={"science-healthcare"}, roles=set(), tags=set(), not_roles={"social-worker", "behavior-technician"}), [
         ("How do you set priorities when several people need you at once?", "Judgement under pressure.",
          "By risk to the person, said out loud, with help asked for in time.",
          "The one whose condition can worsen fastest comes first. I tell the others when I will be with them and ask a colleague for help before I am behind, not after."),

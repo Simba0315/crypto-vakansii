@@ -1665,6 +1665,40 @@
    }
   ]
  },
+ "behavior-technician": {
+  "factors": [
+   {
+    "label": "RBT certification",
+    "text": "Many employers pay certified RBTs more than uncertified behavior technicians, and some jobs are open only to RBTs. Some employers pay for the required training and the exam, so ask about this before you accept an offer."
+   },
+   {
+    "label": "Billable hours",
+    "text": "Many behavior technicians are paid by the hour for sessions they deliver, so canceled sessions cut weekly pay. Ask whether the employer guarantees hours or pays for cancellations, and whether time spent on notes, supervision meetings and training is paid."
+   },
+   {
+    "label": "Setting and travel",
+    "text": "Some employers pay more for in-home sessions, which include driving between families. Under federal wage law, travel from one client to the next during the workday is work time for hourly staff, so ask how drive time and mileage are paid. School roles may follow the school calendar."
+   },
+   {
+    "label": "Location and language",
+    "text": "Pay follows local demand and cost of living, so technicians in large metro areas usually earn more than those in rural areas. Bilingual technicians, often English and Spanish, are paid extra by some employers, and evening or weekend sessions may pay more."
+   },
+   {
+    "label": "Experience and next steps",
+    "text": "Lead RBT and trainer roles pay more than entry roles. The largest raise comes from becoming a BCaBA or BCBA, which takes a degree, behavior-analytic coursework, supervised fieldwork and an exam. Some employers help pay for the degree and supervision."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a behavior technician earn more?",
+    "a": "Earn the RBT credential, take on more weekly hours, and ask about in-home, evening or bilingual work, which some employers pay at a higher rate. Lead technician and trainer roles pay more. The biggest step up is becoming a BCaBA or BCBA, which takes a degree, supervised fieldwork and a certification exam."
+   },
+   {
+    "q": "Are behavior technicians paid for drive time between clients?",
+    "a": "For hourly employees, it counts as paid work time. Federal wage law treats travel from one client to the next during the workday as hours worked, though the normal drive from home to the first client is not, and state law may add more. The BACB also says a US RBT would almost never qualify as an independent contractor under IRS rules."
+   }
+  ]
+ },
  "benefits-specialist": {
   "factors": [
    {
@@ -2410,6 +2444,40 @@
    {
     "q": "How can someone in casino or sports betting earn more?",
     "a": "Dealers can learn more games and move to busy, high limit tables or larger resorts. Traders and analysts can build skills in statistics, pricing and coding. Keep your gaming license active and your record clean. Moving into supervisor, pit boss, risk or compliance lead roles also raises pay."
+   }
+  ]
+ },
+ "certified-nursing-assistant": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Pay differs by employer. Government employers often pay more than other employers, while home health agencies and assisted living often pay less than nursing homes and hospitals. Compare the whole offer, including benefits and tuition help."
+   },
+   {
+    "label": "Shifts and differentials",
+    "text": "Evening, night and weekend shifts often come with a shift differential, an extra amount per hour. Many nursing homes and hospitals also offer sign-on bonuses or extra pay for picking up open shifts, so ask how each one is paid."
+   },
+   {
+    "label": "Extra credentials",
+    "text": "Aides who add a medication aide credential where the state offers one, or phlebotomy and EKG skills for patient care technician jobs, can move into better-paid roles. Restorative aide and memory care roles may also pay more in some facilities."
+   },
+   {
+    "label": "Per diem and agency work",
+    "text": "Per diem, float pool and staffing agency jobs can pay a higher hourly rate than staff jobs, but often with fewer benefits and less steady hours. Some aides keep a staff job and add per diem shifts on their days off."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows the local cost of living and how hard employers find it to hire, so aides in large metro areas and high-wage states usually earn more than those in rural areas. Compare offers with local postings, not national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a CNA earn more?",
+    "a": "Pick up evening, night or weekend shifts with a differential, add a medication aide credential where your state offers one, or learn phlebotomy and EKGs for patient care technician jobs. Many aides use employer tuition help to go to nursing school and become an LPN or RN, a common path to higher pay."
+   },
+   {
+    "q": "Do CNAs get paid overtime?",
+    "a": "Usually, yes. Under federal law, CNAs paid by the hour are generally owed time and a half for hours over 40 in a workweek. Hospitals and residential care facilities such as nursing homes may instead use a fixed two-week period, with overtime after 8 hours in a day or 80 in the period, but only if staff agree before the work is done."
    }
   ]
  },
@@ -5024,6 +5092,40 @@
    {
     "q": "How can a demand generation manager earn more?",
     "a": "Tie your work to revenue. Track the pipeline and closed deals your campaigns source, and bring that data to reviews and negotiations. Learn the automation, CRM and analytics tools employers use. Take on budget, headcount or new channels. Moving up to senior manager or director, or to a B2B tech employer, is often the biggest jump."
+   }
+  ]
+ },
+ "dental-assistant": {
+  "factors": [
+   {
+    "label": "Credentials",
+    "text": "Assistants with DANB certification, such as the Certified Dental Assistant (CDA), or a state registration or license can earn more. Some states let only credentialed assistants take X-rays, and expanded duties need a state credential where allowed, so earning what your state recognizes can open more jobs and better pay."
+   },
+   {
+    "label": "Expanded duties",
+    "text": "Where state law allows expanded duties such as coronal polishing, sealants, fluoride or placing fillings, assistants qualified for them, often called expanded function dental assistants (EFDAs), are worth more to the office. Taking the state’s approved program and exam for these duties is a common way to raise pay."
+   },
+   {
+    "label": "Practice type",
+    "text": "Pay differs between general offices and specialties such as oral surgery, orthodontics and periodontics. Large group practices may offer bonuses, set pay scales and benefits that small offices do not, while some private offices pay more to keep an experienced assistant."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local cost of living and how hard it is for offices to find assistants. Large metro areas often pay more than rural areas. Compare offers with local postings rather than national averages."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Lead assistant, clinical coordinator, trainer and office manager roles pay more. Traveling and float positions that cover several offices may also carry extra pay. Learning front-desk work, insurance and scheduling prepares you for them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a dental assistant earn more?",
+    "a": "Earn a DANB certification or your state’s registration, then add the X-ray and expanded duty credentials your state offers. Moving into a specialty such as oral surgery or orthodontics, taking a lead or trainer role, or learning front-office and insurance work are other common ways to raise pay over time."
+   },
+   {
+    "q": "Are dental assistants paid hourly or salary?",
+    "a": "Most are paid by the hour. Under federal wage law, hourly dental assistants are usually nonexempt, so a covered employer must pay them at least time and a half for hours over 40 in a workweek. Some offices add production or attendance bonuses, paid time off, uniforms or paid continuing education."
    }
   ]
  },
@@ -13833,6 +13935,40 @@
    }
   ]
  },
+ "phlebotomist": {
+  "factors": [
+   {
+    "label": "Certification",
+    "text": "Some employers prefer certified phlebotomists, and some states, such as California and Washington, require a state credential to do the work. A national certification such as the CPT, PBT, RPT or NCPT widens the jobs you can apply for."
+   },
+   {
+    "label": "Work setting",
+    "text": "Pay differs by setting. Outpatient care centers and medical and diagnostic laboratories often pay more than hospitals and doctors’ offices. Blood and plasma centers, mobile services and clinics each set their own rates, so compare whole offers, including benefits."
+   },
+   {
+    "label": "Shifts and travel",
+    "text": "Early morning, night and weekend shifts in hospitals and round-the-clock labs often pay a shift differential. Mobile phlebotomists who drive to homes and nursing homes may get mileage or travel pay, so ask how each is paid."
+   },
+   {
+    "label": "Added skills",
+    "text": "Phlebotomists who also process specimens, do pediatric or arterial draws, run EKGs or work as lab assistants can move into better-paid roles. Bilingual phlebotomists are sought in many areas, and some postings ask for a second language."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Lead phlebotomist, team lead and supervisor jobs pay more, as do float roles that cover many sites. Training new staff and keeping your hemolysis and redraw numbers low help you move into them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a phlebotomist earn more?",
+    "a": "Get certified, add skills such as specimen processing, pediatric or arterial draws and EKGs, and look at outpatient centers and medical laboratories, which often pay more. Lead and supervisor roles, shift differentials and further training, such as a medical laboratory technician program, are common ways to raise pay over time."
+   },
+   {
+    "q": "Do phlebotomists get paid more for night shifts?",
+    "a": "Often, but not always. Many hospitals and labs pay a shift differential for evening, night or weekend work, but federal law does not require extra pay for night work, so it depends on the employer or a union contract. Ask how differentials are paid before you accept an offer."
+   }
+  ]
+ },
  "physical-security": {
   "factors": [
    {
@@ -16519,6 +16655,40 @@
    }
   ]
  },
+ "respiratory-therapist": {
+  "factors": [
+   {
+    "label": "Credentials",
+    "text": "Holding the RRT rather than only the CRT can raise pay, and some employers require it at hire or within a set time. Specialty credentials such as the RRT-NPS for newborns and children or the RRT-ACCS for adult critical care can open better-paid units and roles."
+   },
+   {
+    "label": "Shift and overtime",
+    "text": "Night, weekend and holiday shifts often carry a pay differential, and extra shifts in short-staffed units pay overtime. Picking up extra shifts, working call or adding a per diem job are common ways to earn more."
+   },
+   {
+    "label": "Work setting",
+    "text": "Intensive care, newborn intensive care, transport and other critical care roles may pay more than general floor work. Hospitals, long-term acute care hospitals, home care companies and sleep labs pay differently, and travel contracts can pay more for short assignments."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local cost of living and how hard hospitals find it to hire therapists. Where therapists are scarce, postings often add sign-on bonuses or relocation help. Compare offers with local postings, not national averages."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Lead therapist, clinical coordinator, educator and department manager roles pay more, and many hospitals use clinical ladders that raise pay as therapists take on precepting, protocols and projects. A bachelor’s or master’s degree helps for education and management jobs."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a respiratory therapist earn more?",
+    "a": "Earn the RRT if you hold only the CRT, then add a specialty credential such as the RRT-NPS or RRT-ACCS. Working nights or weekends for differentials, picking up extra or per diem shifts, moving into critical care, taking travel contracts or climbing a clinical ladder toward lead, educator or manager roles all raise pay."
+   },
+   {
+    "q": "Do respiratory therapists get paid overtime?",
+    "a": "Usually, yes. Most are paid by the hour, and federal law requires covered, nonexempt workers to get at least time and a half for hours over 40 in a workweek. Under federal law, hospitals may instead use a fixed two-week work period agreed in advance with staff, paying overtime for hours over 8 in a day and over 80 in the two weeks."
+   }
+  ]
+ },
  "retail": {
   "factors": [
    {
@@ -17947,6 +18117,40 @@
    }
   ]
  },
+ "social-worker": {
+  "factors": [
+   {
+    "label": "License level",
+    "text": "A clinical license, such as the LCSW or your state’s equivalent, often brings the highest pay, because it allows therapy and diagnosis without supervision. Earning a master’s-level license, then the clinical license after the required supervised hours, are the main steps up."
+   },
+   {
+    "label": "Degree",
+    "text": "A master’s degree in social work opens more jobs and higher pay than a bachelor’s degree, and clinical and many hospital roles require it. Most states require a degree from a CSWE-accredited program for licensure, so check accreditation before you enroll."
+   },
+   {
+    "label": "Work setting",
+    "text": "Pay differs by setting. Among the largest employers of social workers, federal data show hospitals pay the most, followed by schools, state and local government and outpatient health care, while individual and family service agencies pay less. Compare offers within your own setting."
+   },
+   {
+    "label": "Pay model",
+    "text": "Many social workers are salaried, but therapy jobs may pay per session or visit, known as fee for service, and PRN hospital roles pay by the hour. Per-session pay depends on how many clients you see and how many show up, so ask about caseload and no-shows."
+   },
+   {
+    "label": "Location and language",
+    "text": "Pay follows local cost of living and demand, so large metro areas usually pay more than rural ones. Some employers offer sign-on bonuses for hard-to-fill posts, and bilingual social workers and those who take on-call shifts may earn extra."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a social worker earn more?",
+    "a": "Earn an MSW, then the clinical license after the required supervised hours, and look at higher-paying settings such as hospitals and schools. Supervisor, program manager and clinical director roles pay more. Bilingual skills and on-call shifts can also add pay at some employers."
+   },
+   {
+    "q": "Are social workers paid hourly or salary?",
+    "a": "Both. Many hospital, agency, government and school social workers are salaried, while PRN and per diem roles pay by the hour and many therapy jobs pay per session or visit. Whether a salaried social worker is owed overtime depends on their duties and pay under federal and state law."
+   }
+  ]
+ },
  "software-architect": {
   "factors": [
    {
@@ -18658,6 +18862,40 @@
    {
     "q": "Do Structural Engineers get paid overtime?",
     "a": "Most salaried structural engineers are exempt from federal overtime rules under the professional exemption, so overtime pay is not required. Some employers still pay straight time or bonuses for extra hours, especially in consulting with billable work. Engineers paid hourly, such as some contract or entry-level staff, usually do get overtime. State rules can add protections."
+   }
+  ]
+ },
+ "substitute-teacher": {
+  "factors": [
+   {
+    "label": "Daily or long-term rate",
+    "text": "Most substitutes are paid a daily or half-day rate. Long-term assignments, where you plan and grade like the regular teacher, often pay more per day, and some districts raise the rate after a set number of days in the same class."
+   },
+   {
+    "label": "Degree and license",
+    "text": "Some districts pay more to substitutes who hold a teaching license or a bachelor’s degree than to those with only a basic substitute permit. A full license can raise your rate and can open long-term and special education assignments."
+   },
+   {
+    "label": "District and school type",
+    "text": "Each district, charter school, private school and staffing agency sets its own pay, so rates can differ a lot between neighbors. Large districts in high-cost areas and hard-to-staff schools often pay more. Preschools and child care centers often pay by the hour."
+   },
+   {
+    "label": "Hard-to-fill assignments",
+    "text": "Some districts pay extra for special education classes, hard-to-staff schools or days when many teachers are out. Saying yes to assignments others turn down can bring more days of work and, in some places, a higher rate."
+   },
+   {
+    "label": "Days you work",
+    "text": "Day-to-day substitutes are usually paid only for days they work, so yearly income depends on how often you are called and say yes. Getting on several schools’ request lists and being free for early morning calls raise earnings."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a substitute teacher earn more?",
+    "a": "Take long-term assignments, earn a teaching license or the degree your district pays more for, and accept special education or hard-to-fill assignments. Work for districts or agencies with better rates, get on the request lists of a few schools and stay available most days."
+   },
+   {
+    "q": "Are substitute teachers paid by the day or by the hour?",
+    "a": "Most school districts pay a daily or half-day rate. Some private schools, preschools and child care centers pay by the hour. Long-term substitutes may move to a higher daily rate or, in some districts, to a regular teacher’s pay for the length of the assignment, so ask how your district handles it."
    }
   ]
  },
@@ -19882,6 +20120,40 @@
    {
     "q": "Is treasury paid hourly or salary?",
     "a": "Most treasury analysts, managers and directors are paid a salary and are exempt from overtime under federal law when they meet the duties and salary tests. Some entry level cash or payment clerk roles are hourly and earn overtime. Several states set higher salary thresholds or stricter tests, so the rules vary by state."
+   }
+  ]
+ },
+ "truck-driver": {
+  "factors": [
+   {
+    "label": "Type of freight",
+    "text": "Pay changes with what you haul. Tanker, hazmat, flatbed, oversize and team loads often pay more than dry van freight because they need endorsements, extra skill or more time away. Local routes often trade some pay for being home every night."
+   },
+   {
+    "label": "How pay is counted",
+    "text": "Long-haul drivers are often paid by the mile, local drivers by the hour, and some by the load or a share of the load’s revenue. Ask how paid miles are counted and whether waiting time at docks, layovers and extra stops are paid."
+   },
+   {
+    "label": "License class and endorsements",
+    "text": "A Class A CDL opens more jobs than a Class B. Tank, doubles and triples, and hazardous materials endorsements qualify you for loads many drivers cannot take, which can mean better-paying freight and more steady work."
+   },
+   {
+    "label": "Safety record and experience",
+    "text": "Carriers usually pay more to experienced drivers with clean records, and many add safety, fuel or on-time bonuses. Preventable crashes, moving violations and failed inspections can cost a bonus or a job offer, so a clean record is worth protecting."
+   },
+   {
+    "label": "Employer and location",
+    "text": "Private fleets of manufacturers and food distributors, union carriers, large truckload carriers and owner-operator contracts all pay in different ways. Pay also follows local demand, so compare the full package, including home time, benefits and paid training, not only the rate."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do truck drivers get paid overtime?",
+    "a": "Often not. Federal overtime law exempts most drivers who work for a motor carrier, drive in interstate commerce and whose hours the Department of Transportation can regulate. Drivers of lighter vehicles may still be owed overtime, and state wage laws can differ, so ask the employer how hours are paid and check your state’s rules."
+   },
+   {
+    "q": "How can a truck driver earn more?",
+    "a": "Add endorsements such as tank or hazmat, keep a clean driving and inspection record, and move into specialized freight like flatbed, tanker or heavy haul. Team driving, dedicated routes, becoming a driver trainer and running as an owner-operator are other paths, though owners also carry the costs of the truck."
    }
   ]
  },

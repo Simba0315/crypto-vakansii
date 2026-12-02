@@ -417,6 +417,25 @@ for _t, _on, _off in (
         ("Hair Stylist / Colorist", ("hair-stylist",), ()), ("3D Hair Artist", (), ("hair-stylist",)), ("Retail Stylist", (), ("hair-stylist",)),
         ("Head Volleyball Coach", ("sports-coach",), ()), ("Athletic Coach - Wrestling, Assistant Coach", ("sports-coach",), ()), ("Career Coach", (), ("sports-coach",)),
         ("Agile Coach", (), ("sports-coach",)), ("Motor Coach Operator", (), ("sports-coach",)), ("Health Coach", (), ("sports-coach",)),
+        # the roles added on 2 Dec 2026 (counted on the live search that day): what each must take and leave
+        ("Certified Nursing Assistant (CNA) - $2,500 Sign-On Bonus!", ("certified-nursing-assistant",), ()), ("STNA - Night Shift", ("certified-nursing-assistant",), ()),
+        ("Certified Nursing Asst - Day Shift", ("certified-nursing-assistant",), ()), ("Adjunct Faculty - CNA Clinicals", (), ("certified-nursing-assistant",)),
+        ("Patient Care Technician - No CNA Cert Required", (), ("certified-nursing-assistant",)), ("Nurse Recruiter", (), ("certified-nursing-assistant",)),
+        ("Class A CDL Truck Driver - Home Daily", ("truck-driver",), ()), ("Driver (Class B)", ("truck-driver",), ()), ("Roll-Off Truck Driver", ("truck-driver",), ()),
+        ("Non-CDL Delivery Driver", (), ("truck-driver",)), ("Lead Mover & Driver (Non-CDL)", (), ("truck-driver",)), ("Truck Dispatcher", (), ("truck-driver",)),
+        ("CDL Class A Instructor", (), ("truck-driver",)), ("Diesel Mechanic - Heavy Truck", (), ("truck-driver",)), ("Ready Mix Batch Plant Operator", (), ("truck-driver",)),
+        ("Registered Behavior Technician (RBT)", ("behavior-technician",), ()), ("ABA Therapist - In Home", ("behavior-technician",), ()),
+        ("RBT Clinician - BCBA Development Track", ("behavior-technician",), ()), ("Board Certified Behavior Analyst (BCBA)", (), ("behavior-technician",)),
+        ("Behavioral Health Technician", (), ("behavior-technician",)), ("ABA Clinical Supervisor", (), ("behavior-technician",)),
+        ("Long Term Substitute Teacher", ("substitute-teacher",), ()), ("Teacher (Substitute)", ("substitute-teacher",), ()), ("Guest Teacher", ("substitute-teacher",), ()),
+        ("Substitute Bus Driver", (), ("substitute-teacher",)), ("Substitute School Nurse", (), ("substitute-teacher",)), ("Preschool Substitute Aide", (), ("substitute-teacher",)),
+        ("Phlebotomist Float", ("phlebotomist",), ()), ("Plasma Center Technician - Phlebotomy", ("phlebotomist",), ()), ("Phlebotomy Instructor", (), ("phlebotomist",)),
+        ("Registered Dental Assistant (RDA)", ("dental-assistant",), ()), ("Orthodontic Assistant", ("dental-assistant",), ()), ("Dental Hygienist", (), ("dental-assistant",)),
+        ("RDA Process Engineer", (), ("dental-assistant",)), ("Dental Assistant Instructor", (), ("dental-assistant",)), ("Dental Front Desk Receptionist", (), ("dental-assistant",)),
+        ("Licensed Clinical Social Worker (LCSW)", ("social-worker",), ()), ("MSW / Social Worker - Home Health", ("social-worker",), ()),
+        ("Assistant Professor of Social Work", (), ("social-worker",)), ("Social Media Manager", (), ("social-worker",)),
+        ("Registered Respiratory Therapist (RRT)", ("respiratory-therapist",), ()), ("Resp Therapist I - Respiratory Care", ("respiratory-therapist",), ()),
+        ("Adjunct Faculty - Respiratory Therapy", (), ("respiratory-therapist",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)

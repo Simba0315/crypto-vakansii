@@ -1427,6 +1427,40 @@
    }
   ]
  },
+ "behavior-technician": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Behavior technicians work one-on-one with children and adults with autism or other needs, carrying out the treatment plan a behavior analyst wrote. They teach skills such as asking for things, playing, following routines and self-care, work to reduce behaviors such as aggression, and record data on every target in each session."
+   },
+   {
+    "label": "A typical day",
+    "text": "A day is usually several sessions with one or more clients, in a clinic, a client’s home or a school. Before each one the technician reads the plan and the last notes and sets out materials. Then come teaching trials, play-based teaching and data, and a session note before the next client."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work under a behavior analyst, usually a Board Certified Behavior Analyst (BCBA) or assistant behavior analyst (BCaBA), who writes or oversees the plan. An RBT’s supervisor must watch them work with a client at least once a month. They also work with parents, teachers, speech and occupational therapists and other technicians on the same case."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Behavior technicians use data sheets or a data app on a tablet, timers and counters, token boards, picture schedules, flash cards, toys and the snacks or activities a preference assessment showed the client wants most. Many also learn a crisis and de-escalation method approved by their employer."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Supervisors check that each program is run exactly as written, that data is accurate and entered on time, and that session notes are objective and complete. They also watch client progress on graphs, punctual attendance, respectful work with families and how well client information is kept private."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an RBT and a BCBA?",
+    "a": "An RBT is a paraprofessional who carries out behavior plans under close, ongoing supervision and cannot practice alone. A BCBA holds a master’s degree or higher, has completed supervised fieldwork and passed the BCBA exam, and assesses clients, writes the treatment plan and supervises RBTs."
+   },
+   {
+    "q": "Is being a behavior technician a hard job?",
+    "a": "It can be. Sessions are active and physical, some clients hit, bite or hurt themselves, and in-home work means driving between families. Many technicians find it rewarding to watch a client learn to talk, play or dress on their own, and the job is a common first step toward becoming a BCBA."
+   }
+  ]
+ },
  "benefits-specialist": {
   "day": [
    {
@@ -2206,6 +2240,40 @@
    {
     "q": "Do you need a certificate to work in Polish, Czech or Hungarian?",
     "a": "Most customer support, sales and localization jobs test fluency instead of asking for a certificate. Court interpreting is different: rules and credentials vary by state, and courts may require testing or registration. Medical interpreting certification is voluntary nationally, but many hospitals require training or proof of skill. A degree is helpful but rarely required for business roles."
+   }
+  ]
+ },
+ "certified-nursing-assistant": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Certified nursing assistants help residents and patients bathe, dress, use the toilet, eat and move around. They take vital signs and weights, turn people in bed, measure what they eat and drink, answer call lights and tell the nurse about any change they notice."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with report from the nurse and an assignment of residents or patients. Then come morning care, meals, toileting rounds, repositioning and walks, with each task charted as it is done. Evening and night shifts cover bedtime care, rounds and keeping confused or high-risk residents safe."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Nursing assistants work under licensed practical nurses and registered nurses, who assign and supervise their tasks. They also work with therapists, dietary and housekeeping staff, and spend most of each shift with residents and their families."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in nursing homes and hospitals. Others work in rehabilitation centers, assisted living, home health and hospice. Care runs around the clock, so shifts include nights, weekends and holidays, and many postings offer part-time, per diem or float pool schedules."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Nurses and managers look at safe transfers and fall prevention, skin care that prevents pressure injuries, accurate vital signs and charting, quick reporting of changes, hand hygiene, and how residents are treated: with patience, privacy and respect for their choices."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is a nursing assistant the same as a CNA?",
+    "a": "The work is usually the same. Certified means the aide passed the state competency exam and is listed on the state nurse aide registry, which nursing homes require. Some hospitals hire uncertified nursing assistants or trainees, and some states use other titles, so postings may also say STNA, LNA or GNA."
+   },
+   {
+    "q": "Can a CNA give medications?",
+    "a": "Not as part of standard CNA work; medicines are usually given by licensed nurses. In some states, nursing assistants can earn an extra credential, such as certified medication assistant or aide, and then give certain medicines as state rules allow. Check your state’s rules before you take on that work."
    }
   ]
  },
@@ -4518,6 +4586,40 @@
    {
     "q": "What is the difference between demand generation and lead generation?",
     "a": "Lead generation focuses on capturing contact details, often through forms and gated content. Demand generation is broader. It builds awareness and interest in a problem and a product, then turns that interest into leads and pipeline. In practice, lead generation is usually one part of a demand generation manager’s job."
+   }
+  ]
+ },
+ "dental-assistant": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Dental assistants seat patients, set up trays and hand the dentist instruments during fillings, crowns, extractions and other treatment. They keep the mouth clear with suction, clean and sterilize instruments, take X-rays and impressions where state law allows, and keep charts and appointments up to date."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day starts with the schedule, the sterilizer and the treatment rooms. Then come patients one after another: check the health history, seat them, assist the procedure and give aftercare instructions. Between patients they wipe down and disinfect the room, set up the next tray and run used instruments through cleaning and the autoclave."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work side by side with one or more dentists, and with dental hygienists, the front desk and the office manager. In specialty offices they assist orthodontists, oral surgeons or pediatric dentists, and they send cases and impressions to dental labs."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Dental assistants use high-volume suction and saliva ejectors, hand instruments, curing lights, X-ray sensors and holders, impression materials, ultrasonic cleaners and autoclaves, intraoral cameras and the office’s charting and scheduling software."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Dentists look at how well the assistant has the next instrument ready, keeps the field dry and visible and keeps the schedule on time. Sterilization that passes its checks, X-rays that need no retakes, accurate charts and calm patients matter, and so does staying within the duties the state allows."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a dental assistant and a dental hygienist?",
+    "a": "A dental hygienist is licensed by the state, in most states after an accredited dental hygiene program and written and clinical exams, and cleans teeth, removes tartar and checks for gum disease. A dental assistant works chairside with the dentist, prepares rooms and instruments and handles X-rays, impressions and records as state rules allow."
+   },
+   {
+    "q": "Can dental assistants take X-rays?",
+    "a": "Yes, where the state allows it and after the training the state requires. Rules differ: some states ask for an approved course, some accept or require DANB’s Radiation Health and Safety exam, and some require a state registration or license. Check your state dental board’s rules before you take X-rays on patients."
    }
   ]
  },
@@ -12239,6 +12341,40 @@
    }
   ]
  },
+ "phlebotomist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Phlebotomists draw blood from patients and donors for tests, transfusions and research, mostly from a vein and sometimes by finger or heel stick. They check each person’s identity, label every tube, explain how to collect samples such as urine, and enter sample details into the lab system."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a hospital the day often starts before dawn with morning draws on each unit, followed by stat and timed draws all day. In an outpatient lab it is a steady line of walk-in patients. Between draws they process samples, restock trays and clean their area."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in hospitals, medical and diagnostic laboratories and doctors’ offices. Others work at blood and plasma donation centers and mobile blood drives, or visit nursing homes and patients’ homes. Hospital and lab jobs may include nights, weekends and holidays."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Phlebotomists use tourniquets, needles and butterfly sets with safety devices, color-coded vacuum tubes, lancets, antiseptic wipes, gauze and sharps containers, plus label printers, centrifuges and the lab’s ordering system. Donor centers add collection bags and apheresis machines."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Labs track first-stick success, samples rejected for hemolysis, clots or missing labels, patient complaints and how fast stat and timed draws get done. Correct identification and labeling come first, since one mislabeled tube can lead to the wrong treatment."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a phlebotomist and a medical assistant?",
+    "a": "A phlebotomist specializes in collecting blood and other samples, mostly in hospitals, labs and donor centers. A medical assistant works in a clinic, taking vital signs, rooming patients, doing office work and giving injections where state law allows, and may draw blood as one task among many. Some clinics combine the two jobs in one posting."
+   },
+   {
+    "q": "Is phlebotomy a hard job?",
+    "a": "It can be. Phlebotomists stand for long periods, draw many people in a row on tight schedules, and work with patients who are scared, very ill or have veins that are hard to find. A steady routine for identification and labeling, and practice with difficult draws, make the work much easier to manage."
+   }
+  ]
+ },
  "physical-security": {
   "day": [
    {
@@ -14585,6 +14721,40 @@
    }
   ]
  },
+ "respiratory-therapist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Respiratory therapists assess how patients breathe, set up and manage ventilators, give breathing treatments and oxygen, and draw and run arterial blood gases. They clear airways, help with intubation and emergencies, test lung function and teach patients and families to use inhalers, oxygen and home equipment."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a hospital the shift starts with a handoff on every patient. Then come rounds: ventilator checks, scheduled breathing treatments, oxygen weaning and charting. Between rounds come rapid responses and codes, blood gases, breathing trials and trips with ventilated patients to scans or other units."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with physicians, especially lung and critical care doctors, and with nurses and the rest of the care team on rounds. Outside the hospital they work with patients and families at home, sleep and lung function lab staff, and home equipment suppliers."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in hospitals, in intensive care units, emergency departments, newborn units and general floors. Others work in nursing care facilities, long-term acute care hospitals, sleep and lung function labs, doctors’ offices and home medical equipment companies that set up oxygen and ventilators at home."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Hospitals look at safe ventilator care, accurate blood gases, treatments given on time, patients weaned and taken off the ventilator when ready, and clear charting. Calm work in codes, following protocols and orders, and good teaching for patients going home matter too."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a CRT and an RRT?",
+    "a": "Both are credentials from the National Board for Respiratory Care (NBRC). The CRT is the entry-level credential and the RRT the advanced one that many hospitals ask for. Through 2026, the CRT comes from the low cut score on the TMC exam, and the RRT needs its high cut score plus the Clinical Simulation Exam. From January 2027, one exam awards both, by cut score."
+   },
+   {
+    "q": "Do respiratory therapists work nights and weekends?",
+    "a": "Many do. Hospitals need respiratory therapists around the clock, so shifts often include nights, weekends and holidays, and many hospital postings list twelve-hour shifts. Jobs in clinics, sleep and lung function labs and home care companies more often keep regular daytime hours."
+   }
+  ]
+ },
  "retail": {
   "day": [
    {
@@ -15741,6 +15911,40 @@
    }
   ]
  },
+ "social-worker": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Social workers assess what people need and what strengths they have, make a plan with them and connect them to care, benefits and services. Clinical social workers also diagnose and treat mental health problems. Across settings they watch for risk, such as abuse, neglect or suicide, and act on it."
+   },
+   {
+    "label": "Kinds of social work",
+    "text": "Child, family and school social workers protect children at risk, support families and help students with problems that affect school. Healthcare social workers help patients cope with illness and plan the move from hospital to home or care. Mental health and substance use social workers counsel and support people with mental illness or addiction."
+   },
+   {
+    "label": "A typical day",
+    "text": "A day mixes client meetings, phone calls and notes. A hospital social worker may see new admissions, meet families and arrange home care or a nursing facility bed. A child welfare worker may make home visits and write reports for family court. A clinical social worker sees therapy clients in scheduled sessions."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with clients and families, and with doctors, nurses, psychiatrists, teachers, case managers, lawyers and judges, depending on the setting. They deal daily with benefit offices, insurers, shelters, housing programs and community agencies, and often join or lead treatment teams."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at timely assessments and notes, sound decisions about risk, plans that clients actually follow, referrals and discharges that happen on time, and how clients and families are treated. Following reporting laws, privacy rules and the NASW Code of Ethics is expected."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an LMSW and an LCSW?",
+    "a": "Both need a master’s degree in social work. A master’s-level license such as the LMSW usually requires the ASWB Masters exam. The LCSW is the clinical license: it adds supervised clinical work, commonly about two years, and the ASWB Clinical exam, and allows diagnosis and therapy without supervision. Titles and rules vary by state."
+   },
+   {
+    "q": "Is social work a stressful job?",
+    "a": "It can be. Large caseloads, understaffing, crises and the hard situations clients face make many jobs stressful, and some roles include evening, weekend or on-call work. Good supervision and manageable caseloads help, and the NASW Code of Ethics names self-care as part of professional practice."
+   }
+  ]
+ },
  "software-architect": {
   "day": [
    {
@@ -16350,6 +16554,40 @@
    {
     "q": "What is the difference between a structural engineer and a civil engineer?",
     "a": "Structural engineering is a specialty that often falls under civil engineering. Civil engineers cover a wider field, including roads, water systems, drainage and site work. Structural engineers focus on how buildings, bridges and other structures carry loads. Many hold a PE license in civil engineering, and some states also offer or require a separate SE license."
+   }
+  ]
+ },
+ "substitute-teacher": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Substitute teachers take over a class when the regular teacher is out. They take attendance, teach from the lesson plans left for them, keep students safe and on task, follow the school’s rules and leave a note for the teacher on what was covered, who was absent and what went wrong."
+   },
+   {
+    "label": "A typical day",
+    "text": "Many get assignments the evening before or early that morning through the district’s absence system. They sign in at the office, find the plans, seating chart and emergency folder, teach each period or the whole day, cover duties such as lunch or recess, and write the end-of-day note."
+   },
+   {
+    "label": "Day-to-day and long-term",
+    "text": "Day-to-day substitutes move between grades, subjects and schools. Long-term substitutes cover one class for weeks or months, such as during a teacher’s leave, and usually plan lessons, grade work and talk with families like the regular teacher. Some states, such as California, require a different permit for long assignments."
+   },
+   {
+    "label": "Where they work",
+    "text": "Substitutes work for public school districts, charter schools, and private and religious schools, either directly or through a staffing agency. Preschools and child care centers hire them too. In class they often work alongside aides, and they rely on nearby teachers and the front office for help."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Schools look at whether the plans were followed, the class stayed safe and calm, attendance was right, and the room was left in order with a clear note. Showing up on time, accepting hard assignments and being requested again by teachers also count."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does a substitute teacher do day to day?",
+    "a": "A substitute arrives before the bell, signs in, reads the plans and emergency procedures, and greets students at the door. Through the day they take attendance, teach or supervise the planned work, handle behavior with the school’s rules, cover the teacher’s duties and end with a written summary for the teacher."
+   },
+   {
+    "q": "Is substitute teaching a good way to become a teacher?",
+    "a": "It can be. Substituting shows you many grades, subjects and schools, builds classroom management skills and lets principals see your work. It does not replace a teacher preparation program or a full license, but many people substitute while they finish one, and long-term assignments can lead to job offers."
    }
   ]
  },
@@ -17438,6 +17676,40 @@
    {
     "q": "What is the difference between treasury and accounting?",
     "a": "Accounting records what already happened and produces financial statements. Treasury looks ahead. It manages the actual cash, decides where it is held and how it moves, arranges borrowing, and hedges currency and interest rate risk. The two teams work closely, since accounting records the results of treasury’s decisions."
+   }
+  ]
+ },
+ "truck-driver": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Truck drivers haul freight in tractor-trailers, straight trucks, tankers, dump trucks and mixers. They inspect the truck before each trip, drive the route safely, secure or check the load, record their hours on an electronic logging device and handle bills of lading and delivery receipts at each stop."
+   },
+   {
+    "label": "Local, regional and long haul",
+    "text": "Local drivers are usually home every night and run set routes or many short stops. Regional drivers cover a few nearby states and are often home on weekends. Over-the-road drivers can be away for days or weeks, and some run as a team, taking turns in the sleeper berth."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day starts with a pre-trip inspection of brakes, air lines, tires, lights, coupling and fluids. Then come the drive, fuel and rest stops planned around the hours-of-service limits, waits at shipping docks, and a written report of any defect found on the truck at the end of the day."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Drivers work most with dispatchers who assign loads and routes, shipping and receiving clerks at docks, mechanics and the carrier’s safety department. On the road they deal with roadside inspectors and police, and on team runs they share the truck with a co-driver."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Carriers look at a clean driving and inspection record, on-time pickups and deliveries, accurate logs, freight that arrives undamaged, fuel use and safe backing at docks. Staying inside the hours-of-service rules and passing roadside inspections are required, not extras."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a Class A and a Class B CDL?",
+    "a": "A Class A CDL covers combination vehicles, such as a tractor pulling a trailer, with a combined weight rating of 26,001 pounds or more when the towed unit is rated over 10,000 pounds. A Class B covers single vehicles rated 26,001 pounds or more, such as heavy dump trucks and large box trucks. A Class A holder may also drive Class B and C vehicles with the right endorsements."
+   },
+   {
+    "q": "How many hours can a truck driver drive in a day?",
+    "a": "Under federal rules, a driver hauling property may drive up to 11 hours, only within 14 hours of coming on duty, after 10 hours off duty. A 30-minute break is required after 8 hours of driving. Drivers also may not drive after 60 hours on duty in 7 days, or 70 hours in 8 days; 34 or more hours in a row off duty restarts that count."
    }
   ]
  },

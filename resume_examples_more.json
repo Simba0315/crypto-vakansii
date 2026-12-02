@@ -8048,5 +8048,181 @@
   ],
   "entry_title": "Assistant Coach",
   "tech": false
+ },
+ "dental-assistant": {
+  "title": "Certified Dental Assistant",
+  "plain": "chairside assisting, instrument sterilization, dental X-rays, impressions and temporary crowns, patient education",
+  "lines": [
+   "Assisted 2 general dentists with about 18 patients a day, from fillings and crowns to extractions and root canals",
+   "Ran sterilization for a 6-chair office with weekly spore tests logged and no failed test in 3 years",
+   "Took bitewings and full-mouth X-ray series for about 25 patients a week, keeping retakes under 3%",
+   "Cut crown visits by about 15 minutes by setting up trays and materials before each patient was seated"
+  ],
+  "entry": [
+   "Completed a 10-month dental assisting certificate and passed DANB’s RHS and ICE exams on the first try",
+   "Assisted chairside with 8 to 10 patients a day during a 200-hour externship at a pediatric dental office",
+   "Sterilized and restocked instrument cassettes 2 evenings a week as a part-time sterilization aide"
+  ],
+  "senior": [
+   "Led 7 dental assistants across 2 offices, setting daily chair assignments and tray standards",
+   "Ran the infection control program for 4 offices, from spore test logs to yearly OSHA training for 40 staff",
+   "Trained 9 new dental assistants in chairside work and X-rays; 8 assisted on their own within 6 weeks"
+  ],
+  "entry_title": "Dental Assistant",
+  "tech": false
+ },
+ "respiratory-therapist": {
+  "title": "Registered Respiratory Therapist",
+  "plain": "ventilator management, arterial blood gases, breathing treatments, airway care, lung function testing",
+  "lines": [
+   "Managed ventilators for up to 6 adult ICU patients per 12-hour shift, running daily breathing trials under protocol",
+   "Drew and analyzed about 15 arterial blood gases a shift, with fewer than 2% of samples redrawn for errors",
+   "Shortened average ventilator time by about 1 day by pairing daily breathing trials with sedation breaks",
+   "Taught inhaler and home oxygen use to about 20 COPD patients a week before discharge, with teach-back on each"
+  ],
+  "entry": [
+   "Completed a 2-year associate degree in respiratory therapy and earned the RRT within 6 months of graduating",
+   "Logged 900 hours of clinical rotations in adult ICU, newborn ICU and a lung function lab",
+   "Cleaned and tested ventilators and oxygen equipment 20 hours a week as a part-time equipment technician"
+  ],
+  "senior": [
+   "Led 12 respiratory therapists on nights across 3 ICUs, the emergency department and general floors",
+   "Ran the ventilator weaning protocol for 40 ICU beds, cutting unplanned extubations by 30% in a year",
+   "Trained 15 new graduate therapists for critical care; 13 took ICU assignments on their own within 3 months"
+  ],
+  "entry_title": "Respiratory Therapist",
+  "tech": false
+ },
+ "behavior-technician": {
+  "title": "Registered Behavior Technician",
+  "plain": "discrete trial and naturalistic teaching, session data collection, behavior reduction plans, preference assessments, caregiver communication",
+  "lines": [
+   "Delivered about 28 hours a week of one-on-one ABA sessions for 4 children with autism in home and clinic settings",
+   "Kept interobserver agreement above 90% on monthly supervisor data checks across 4 client programs",
+   "Taught a 4-year-old client to request 35 items and activities with words over 6 months of daily sessions",
+   "Cut a client’s self-injury from about 15 times a session to under 3 by running the BCBA’s plan as written"
+  ],
+  "entry": [
+   "Completed the 40-hour RBT training over 3 weeks and passed the RBT exam on the first try",
+   "Logged 120 practicum hours in a university autism clinic, recording session data for 3 preschool clients",
+   "Volunteered 4 hours a week at an inclusive summer camp, supporting 2 campers with autism in group games"
+  ],
+  "senior": [
+   "Led 6 behavior technicians as lead RBT at a clinic serving 22 children, cutting canceled sessions from 12% to 5%",
+   "Completed 2,000 hours of supervised BCBA fieldwork while keeping a full caseload of 4 clients",
+   "Coached 25 new hires through the RBT Initial Competency Assessment as an assistant assessor, with 23 earning the RBT"
+  ],
+  "entry_title": "Behavior Technician",
+  "tech": false
+ },
+ "social-worker": {
+  "title": "Licensed Clinical Social Worker",
+  "plain": "psychosocial assessment, crisis intervention, discharge planning, care coordination, individual and family therapy",
+  "lines": [
+   "Completed about 8 psychosocial assessments a week for hospital inpatients, each within 24 hours of referral",
+   "Planned discharges for a 28-bed medical unit, cutting the average wait for skilled nursing placement from 3 days to 1.5",
+   "Carried a caseload of 45 adults with serious mental illness, holding psychiatric readmissions to 8% over 2 years",
+   "Provided weekly therapy to 25 clients with depression, anxiety and trauma, with 70% meeting their treatment goals"
+  ],
+  "entry": [
+   "Wrote an MSW capstone mapping housing resources for 120 families, later used by the county intake team",
+   "Completed 60 psychosocial assessments under supervision during a 2-semester field placement at a general hospital",
+   "Answered about 15 calls a shift as a volunteer crisis line counselor over 18 months"
+  ],
+  "senior": [
+   "Led a team of 7 hospital social workers across 3 units, keeping 95% of assessments within 24 hours of referral",
+   "Built the clinic’s suicide risk screening and safety planning program, covering about 4,000 visits a year",
+   "Provided clinical supervision to 6 LMSWs working toward licensure; all 6 passed the ASWB Clinical exam"
+  ],
+  "entry_title": "Social Worker",
+  "tech": false
+ },
+ "truck-driver": {
+  "title": "Class A CDL Truck Driver",
+  "plain": "pre-trip inspections, hours-of-service compliance, cargo securement, backing and docking, on-time delivery",
+  "lines": [
+   "Drove about 600,000 miles over the road in 5 years across 30 states with zero preventable crashes",
+   "Delivered 98% of about 1,100 loads on time while staying inside hours-of-service limits on every trip",
+   "Passed 14 roadside inspections in a row with no violations, including 4 full Level I inspections",
+   "Raised fuel mileage from 6.4 to 7.1 miles per gallon by cutting idle time and planning fuel stops"
+  ],
+  "entry": [
+   "Finished a 160-hour Class A entry-level driver training course and passed the CDL skills test on the first try",
+   "Ran regional lanes for 6 weeks with a driver trainer, logging about 7,000 supervised miles before going solo",
+   "Drove a box truck part-time for a furniture store, making 12 to 15 home deliveries a day with no damage claims"
+  ],
+  "senior": [
+   "Led 12 local drivers as lead driver, assigning daily routes and cutting late deliveries by 30% in 1 year",
+   "Ran the pre-trip and cargo securement checks for a 40-truck fleet, halving out-of-service violations in 18 months",
+   "Trained 18 new CDL drivers as a driver trainer; 16 went solo within 6 weeks with no preventable crashes"
+  ],
+  "entry_title": "Truck Driver",
+  "tech": false
+ },
+ "substitute-teacher": {
+  "title": "Substitute Teacher",
+  "plain": "classroom management, following lesson plans, student safety and supervision, long-term assignment planning, clear notes for teachers",
+  "lines": [
+   "Covered about 160 days a year across 9 elementary and middle schools, with teachers requesting me for 60% of assignments",
+   "Taught a 12-week long-term assignment in 7th grade math, planning daily lessons and grading work for 125 students",
+   "Cut office referrals in a hard-to-staff 8th grade class from 9 a week to 2 by keeping the teacher’s routines and seating chart",
+   "Gave IEP and 504 accommodations to 14 students in a co-taught class during a 6-week assignment, as written in each plan"
+  ],
+  "entry": [
+   "Completed a 2-day district substitute orientation on classroom management, safety drills and reporting duties",
+   "Covered 45 day-to-day assignments in K-8 classrooms in my first semester, with 6 teachers asking for me again",
+   "Tutored 8 middle school students in reading twice a week as a library volunteer for 1 school year"
+  ],
+  "senior": [
+   "Led a pool of 15 building substitutes as lead sub, matching daily coverage and filling 97% of teacher absences",
+   "Ran a semester-long assignment in high school biology, writing 80 lessons and grading labs for 140 students",
+   "Trained 20 new substitutes on classroom routines and emergency procedures with the district’s HR team"
+  ],
+  "entry_title": "Day-to-Day Substitute Teacher",
+  "tech": false
+ },
+ "certified-nursing-assistant": {
+  "title": "Certified Nursing Assistant",
+  "plain": "personal care and bathing, safe transfers and repositioning, vital signs, feeding assistance, dementia care",
+  "lines": [
+   "Cared for 10 to 12 residents a shift on a 40-bed long-term care unit, from morning care to evening rounds",
+   "Took and charted vital signs and weights for 12 residents each morning, reporting out-of-range readings to the nurse",
+   "Fed 4 residents on thickened liquids at every meal with no choking events in 2 years",
+   "Moved residents with gait belts and mechanical lifts for 3 years with no transfer injuries to residents or staff"
+  ],
+  "entry": [
+   "Completed a 120-hour state-approved nurse aide course and passed the state skills exam on the first try",
+   "Gave morning care to 5 residents a day during 40 hours of supervised clinical practice in a nursing home",
+   "Visited residents at a senior living home 3 hours a week for a year as a volunteer, reading and walking with them"
+  ],
+  "senior": [
+   "Led 6 nursing assistants as evening lead CNA on a 48-bed unit, setting assignments, breaks and rounds",
+   "Ran the restorative walking program for 18 residents; 14 kept walking on their own for the full year",
+   "Mentored 9 new aides through 2-week buddy shifts; all passed the facility’s skills checkoff on the first try"
+  ],
+  "entry_title": "Nursing Assistant",
+  "tech": false
+ },
+ "phlebotomist": {
+  "title": "Certified Phlebotomy Technician",
+  "plain": "venipuncture and skin puncture, patient identification and labeling, pediatric and difficult draws, specimen processing, infection control",
+  "lines": [
+   "Drew about 40 patients a shift at a busy outpatient lab, collecting about 95% on the first stick",
+   "Covered 4:30 a.m. rounds on 2 inpatient units, finishing about 25 draws before physician rounds began",
+   "Cut hemolyzed samples from 4% to under 2% of my draws by using transfer devices and gentle tube mixing",
+   "Labeled about 9,000 tubes a year at the bedside with no mislabeled specimen in 3 years"
+  ],
+  "entry": [
+   "Completed a 16-week phlebotomy certificate with 60 venipunctures and 15 skin punctures logged",
+   "Performed 100 supervised draws during a 120-hour clinical externship in a hospital outpatient lab",
+   "Checked in about 30 donors per drive at 10 community blood drives as a volunteer"
+  ],
+  "senior": [
+   "Led a team of 8 phlebotomists on early morning inpatient rounds, assigning units and handling stat requests",
+   "Ran a mobile draw service for 12 nursing homes, scheduling about 300 resident draws a week",
+   "Trained 10 new phlebotomists on pediatric and difficult draws; all reached a 95% first-stick rate in 6 weeks"
+  ],
+  "entry_title": "Phlebotomist",
+  "tech": false
  }
 }

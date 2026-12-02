@@ -799,6 +799,26 @@
    "Experience with battery management systems, cell balancing and state-of-charge estimation"
   ]
  },
+ "behavior-technician": {
+  "duties": [
+   "Deliver one-on-one ABA sessions in clinic, home, school or community settings following each client’s written plan",
+   "Run discrete trial, naturalistic teaching and task analysis programs with the prompts and reinforcers the plan sets",
+   "Collect accurate data on skill and behavior targets in every session and enter it the same day",
+   "Carry out behavior reduction and crisis procedures exactly as written and only after training",
+   "Write objective session notes that meet company, payer and privacy requirements",
+   "Report client changes, caregiver concerns and safety issues to the supervising BCBA promptly"
+  ],
+  "must": [
+   "At least 18 with a high school diploma or equivalent",
+   "Active RBT certification, or the 40-hour training and RBT exam completed within a set time after hire",
+   "Clear criminal background and abuse registry checks, plus any state technician credential required",
+   "Ability to follow a supervisor’s direction, the RBT Ethics Code and client privacy rules"
+  ],
+  "nice": [
+   "Current CPR and first aid certification",
+   "Fluency in a second language spoken by client families"
+  ]
+ },
  "benefits-specialist": {
   "duties": [
    "Administer health, dental, vision, life, disability and retirement plans for employees and their dependents",
@@ -1216,6 +1236,26 @@
   "nice": [
    "Knowledge of sports, statistics and pricing models for odds compiling roles",
    "Dealer school training in table games such as blackjack, craps or roulette"
+  ]
+ },
+ "certified-nursing-assistant": {
+  "duties": [
+   "Help residents with bathing, dressing, grooming, toileting and eating as each care plan directs",
+   "Take and record vital signs, weights, and food and fluid intake and output",
+   "Turn, reposition and transfer residents safely using gait belts and mechanical lifts",
+   "Answer call lights promptly and check on assigned residents during regular rounds",
+   "Report changes in skin, appetite, behavior or condition to the nurse right away",
+   "Follow infection control, privacy and resident rights rules and document all care accurately"
+  ],
+  "must": [
+   "Completion of a state-approved nurse aide training and competency evaluation program",
+   "Active listing on the state nurse aide registry with no findings of abuse or neglect",
+   "Current CPR or Basic Life Support certification, or ability to earn it before starting",
+   "Ability to lift, turn and move residents safely and stand for most of the shift"
+  ],
+  "nice": [
+   "Experience in long-term care, rehabilitation, memory care or hospital units",
+   "Medication aide certification where state law allows aides to give medicines"
   ]
  },
  "cfo": {
@@ -2516,6 +2556,26 @@
   "nice": [
    "Experience marketing to business buyers with long, multi-step sales cycles",
    "Working knowledge of CAN-SPAM opt-out rules and state privacy laws, which vary by state"
+  ]
+ },
+ "dental-assistant": {
+  "duties": [
+   "Seat patients, review health histories and prepare treatment rooms and instrument trays for each procedure",
+   "Pass instruments, keep the field clear with suction and assist the dentist during treatment",
+   "Clean, package and sterilize instruments and keep sterilizer monitoring logs up to date",
+   "Take dental X-rays and impressions as state law and the assistant’s credentials allow",
+   "Give patients aftercare and home care instructions after treatment",
+   "Update dental charts, schedule follow-up visits and protect patient privacy under HIPAA"
+  ],
+  "must": [
+   "High school diploma and a dental assisting program, or equivalent on-the-job training",
+   "Current CPR or Basic Life Support (BLS) certification",
+   "Any X-ray or dental assistant credential the state requires for the assigned duties",
+   "Knowledge of infection control, sharps safety and OSHA bloodborne pathogens rules"
+  ],
+  "nice": [
+   "DANB certification such as the Certified Dental Assistant (CDA)",
+   "Experience in orthodontics, oral surgery or pediatric dentistry"
   ]
  },
  "design-systems": {
@@ -6698,6 +6758,26 @@
    "Postdoctoral or industry research experience turning research into working products"
   ]
  },
+ "phlebotomist": {
+  "duties": [
+   "Identify each patient with two identifiers and match them to the test order before collecting",
+   "Draw blood by venipuncture and skin puncture, following the order of draw and tube fill lines",
+   "Label every specimen in front of the patient with the collection time and collector’s initials",
+   "Process, spin, store and send specimens to the lab within required times and temperatures",
+   "Use needle safety devices, dispose of sharps at once and follow bloodborne pathogen rules",
+   "Calm nervous patients and watch for fainting, bleeding and hematomas after each draw"
+  ],
+  "must": [
+   "High school diploma or GED and a phlebotomy training program, or equivalent experience",
+   "National phlebotomy certification such as CPT, PBT, RPT or NCPT, or ability to earn it",
+   "State phlebotomy credential where state law requires one, such as California or Washington",
+   "Ability to stand for long periods and work early mornings, nights or weekends"
+  ],
+  "nice": [
+   "Experience with pediatric, elderly or difficult venipunctures",
+   "Current Basic Life Support (BLS) certification"
+  ]
+ },
  "physical-security": {
   "duties": [
    "Patrol buildings, grounds and parking areas on foot or by vehicle to spot hazards, damage and suspicious activity",
@@ -8038,6 +8118,26 @@
    "Experience training large models on distributed hardware such as GPU clusters"
   ]
  },
+ "respiratory-therapist": {
+  "duties": [
+   "Assess patients’ breathing and oxygen needs and carry out respiratory care orders and protocols",
+   "Set up, monitor and adjust ventilators and noninvasive ventilation, and help wean patients",
+   "Give breathing treatments, oxygen therapy and airway clearance, and suction artificial airways",
+   "Draw and analyze arterial blood gases and perform lung function and other bedside tests",
+   "Respond to codes and rapid responses, manage the airway and assist with intubation",
+   "Teach patients and families to use inhalers, oxygen and home equipment, and chart all care"
+  ],
+  "must": [
+   "Associate degree or higher from a CoARC-accredited respiratory therapy program",
+   "Active respiratory care license in the state of practice, as state law requires",
+   "NBRC credential, CRT or RRT, with the RRT preferred or required for some units",
+   "Current Basic Life Support (BLS) certification, plus ACLS, PALS or NRP as the unit requires"
+  ],
+  "nice": [
+   "Specialty credential such as the RRT-NPS or RRT-ACCS",
+   "Experience with adult, pediatric or newborn intensive care patients"
+  ]
+ },
  "retail": {
   "duties": [
    "Greet customers on the sales floor and help them find products, sizes and prices",
@@ -8718,6 +8818,26 @@
    "Photography, video or graphic design skills for producing content in-house"
   ]
  },
+ "social-worker": {
+  "duties": [
+   "Complete psychosocial assessments of clients’ needs, strengths, safety risks and support systems",
+   "Build service, care or discharge plans with clients and families and track progress toward goals",
+   "Connect clients to benefits, housing, health care, counseling and community services and follow up on referrals",
+   "Provide crisis intervention and assess risk of suicide, violence, abuse or neglect",
+   "Report suspected abuse or neglect as state law requires and work with protective services",
+   "Document contacts, assessments and plans promptly and protect client confidentiality under privacy laws such as HIPAA and agency policy"
+  ],
+  "must": [
+   "Bachelor’s or master’s degree in social work from a CSWE-accredited program, as the role requires",
+   "State social work license at the level the role requires, such as LMSW or LCSW",
+   "Knowledge of mandated reporting, confidentiality rules and the NASW Code of Ethics",
+   "Valid driver’s license where the role includes home or community visits"
+  ],
+  "nice": [
+   "Experience in the role’s setting, such as a hospital, child welfare or mental health",
+   "Fluency in a second language spoken by the agency’s clients"
+  ]
+ },
  "software-architect": {
   "duties": [
    "Define the overall structure of large systems, including services, data flows and boundaries between components",
@@ -9056,6 +9176,26 @@
   "nice": [
    "Structural Engineer (SE) license, which some states require for certain structures",
    "Master’s degree in structural engineering or a closely related field"
+  ]
+ },
+ "substitute-teacher": {
+  "duties": [
+   "Take attendance and report absences and late arrivals to the office as the school requires",
+   "Teach lessons from the regular teacher’s plans and keep students working on the assigned tasks",
+   "Supervise students in class, hallways, lunch and recess and follow school safety procedures",
+   "Manage behavior using the school’s rules and the teacher’s classroom routines",
+   "Provide the accommodations in students’ IEPs, 504 plans and health plans as written",
+   "Leave a written summary of work covered, behavior issues and absent students for the teacher"
+  ],
+  "must": [
+   "Substitute permit, certificate or license required by the state, or eligibility to obtain one",
+   "Education level required by state or district rules, which vary from state to state",
+   "Cleared criminal background check, including fingerprints where required",
+   "Ability to manage a class calmly and follow lesson plans as written"
+  ],
+  "nice": [
+   "Teaching license or experience in special education, math, science or a world language",
+   "Availability for same-day calls and long-term assignments"
   ]
  },
  "summer-intern": {
@@ -9676,6 +9816,26 @@
   "nice": [
    "Certified Treasury Professional (CTP) or CFA credential, or progress toward one",
    "Familiarity with hedge accounting under US GAAP (ASC 815) and derivative documentation"
+  ]
+ },
+ "truck-driver": {
+  "duties": [
+   "Inspect the truck and trailer before each trip and report any defect in writing",
+   "Drive assigned routes safely, obeying traffic laws, weight limits and posted truck restrictions",
+   "Couple and uncouple trailers and secure cargo with straps, chains, tarps or load bars",
+   "Record duty status on an electronic logging device and stay within hours-of-service limits",
+   "Complete bills of lading, delivery receipts and trip paperwork at every pickup and stop",
+   "Keep dispatch informed of arrival times, delays, breakdowns and any incident on the road"
+  ],
+  "must": [
+   "Valid commercial driver’s license of the class this job requires",
+   "Current DOT medical certificate and no prohibited status in the Drug and Alcohol Clearinghouse",
+   "Minimum age of 21 for interstate routes, as federal rules require",
+   "Ability to read and speak English well enough for road signs, officers and records"
+  ],
+  "nice": [
+   "Tank, doubles and triples, or hazardous materials endorsements",
+   "Clean driving record with no preventable crashes or out-of-service orders"
   ]
  },
  "trust-safety": {

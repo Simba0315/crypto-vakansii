@@ -1749,3 +1749,34 @@ hour. Unlike the Overview, the daily list leaves out jobs with a day rate. Not a
 What the pages do: they list the postings that say it in their own words, explain that much "daily pay" is early access to earned pay, and take
 their outside facts from the BLS (pay periods, February 2023), the Labor Department (state paydays, January 2023) and the CFPB (July 2024),
 all read on 2 Dec. Not covered: cash pay, and jobs for a given age, which the postings seldom state.
+
+## Eight trades with thousands of postings and no role: "<job> jobs", "<job> salary", "how to become a <job>" (2 Dec 2026)
+
+Roles added: certified nursing assistant (CNA), truck driver (CDL), behavior technician (RBT), substitute teacher, phlebotomist, dental
+assistant, social worker, respiratory therapist (`roles_info.py`; open postings whose title the role's own rule matches, live search of
+2 Dec: 4,999 / 5,997 / 3,624 / 773 / 1,870 / 1,537 / 3,120 / 2,099). Before, these jobs sat only in broad roles (nursing, driver and
+chauffeur, education, physical and occupational therapist, care coordinator) or in none.
+
+How it was read: Claude's web search (US results) for the 24 searches, at most two result pages opened each; nurse.org, monster.com
+advice, schneiderjobs.com, mykelly.com and vivian.com answered 403. The search tool shows no "People also ask" box, so the questions come
+from the FAQ headings of the ranking pages.
+
+- **Who ranks:** job boards (monster, careerbuilder, indeed, ziprecruiter) for "<job> jobs"; salary.com, zippia, payscale, indeed and
+  career blogs for "salary"; university program pages for "how to become". bls.gov ranks for respiratory therapists and phlebotomists.
+  Spam pages on university subdomains rank for "substitute teacher jobs" and "respiratory therapist salary".
+- **Out of date or wrong on the first pages:** BLS pay from 2021 to 2024 where May 2025 is out; medians called "means" (phlebotomist,
+  dental assistant); a behavior technician "salary" that is the BLS figure for mental health counselors (BLS has no RBT category); RBT
+  pages still describing yearly renewal; no page on the NBRC change of January 2027 (one Respiratory Therapy Examination for CRT and RRT);
+  the CDL age given as both 18 and 21 without the interstate rule; Entry-Level Driver Training, the Clearinghouse, roadside English checks
+  and the non-domiciled CDL rule of 16 March 2026 left out; the 75-hour federal aide training, free training in nursing homes and the
+  24-month lapse missing from CNA pages; no page separates day-to-day from long-term substitutes; the social work compact not mentioned.
+
+What the pages do with it: the salary pages show BLS May 2025 beside the advertised pay, with a note where the match is not exact
+(substitute pay is an hourly figure turned into a full-time year; social workers are counted in three groups; behavior technicians have
+no BLS match and show advertised pay only). How-to-become, role and hire texts give the rules as the official sources state them on
+2 Dec 2026: 42 CFR 483 for nurse aides, FMCSA and 49 CFR for CDL drivers (ELDT, permit, ages, medical card, Clearinghouse, English,
+non-domiciled CDL, hours of service), the BACB RBT Handbook (2026 training, competency assessment, two-year recertification from 2026 on,
+supervisors), ASWB, CSWE and the compact for social workers, DANB, CODA and state boards for dental assistants, NBRC, CoARC and BLS for
+respiratory therapists, and state pages (California, Michigan, Washington, Pennsylvania) only where read on the state's own site. Each
+text was written with its sources and then read by a separate fact check that corrected what it could not confirm.
+Not done: state-by-state tables (substitute permits, phlebotomy licences, dental X-ray rules), fees, and pay by state from BLS.

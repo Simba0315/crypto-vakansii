@@ -1479,6 +1479,44 @@
    ]
   ]
  },
+ "behavior-technician": {
+  "steps": [
+   [
+    "Basic requirements",
+    "You must be at least 18 and have a high school diploma or equivalent. Before you apply, a BACB certificant confirms your age and education and that you passed a criminal background check and an abuse registry check, both done within 180 days before you apply."
+   ],
+   [
+    "40-hour training",
+    "Complete at least 40 hours of training that follows the BACB’s 2026 curriculum, over no fewer than 5 days and no more than 180 days. Employers, universities and online programs offer it, designed and overseen by a BCBA or BCaBA. Many employers provide it after hiring you."
+   ],
+   [
+    "Competency assessment",
+    "After the training, an assessor overseen by a BCBA or BCaBA has you show the skills on the RBT Initial Competency Assessment, some with a real client and others by role-play or interview. It can be done in person, live online or by recorded video, within 90 days before you apply."
+   ],
+   [
+    "RBT exam",
+    "Apply to the BACB with the attestation, training certificate and completed assessment, and pay its application fee. Once approved, you schedule the multiple-choice RBT exam through Pearson VUE, which charges its own fee. The exam follows the RBT Test Content Outline (3rd ed.), and you have one year from approval, with up to 8 attempts, to pass it."
+   ],
+   [
+    "Supervision and recertification",
+    "To practice, you need a BCBA or BCaBA supervisor for at least 5% of your service hours each month, with at least two face-to-face contacts and one observation with a client. Since January 1, 2026, only BCBAs and BCaBAs may supervise RBTs. RBTs certified or recertified in 2026 or later move to a two-year cycle with 12 hours of professional development."
+   ],
+   [
+    "State rules and next steps",
+    "Some states also regulate behavior technicians. Washington, for example, requires a state certified behavior technician credential unless an exemption applies, such as for some school staff. No degree is needed for the RBT, but a BCaBA needs a bachelor’s degree and a BCBA a master’s degree or higher, plus behavior-analytic coursework, supervised fieldwork and an exam."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become an RBT, and what does it cost?",
+    "Usually a few weeks to a few months. The training takes at least 5 days, the competency assessment comes after it, and the BACB asks you to allow about two weeks to process an application. You pay for the training, a BACB application fee and an exam fee, though many employers provide the training after hiring you."
+   ],
+   [
+    "What changed for RBTs in 2026?",
+    "From January 1, 2026, the 40-hour training follows a new BACB curriculum, the competency assessment was updated, and the exam follows the RBT Test Content Outline (3rd ed.). Only BCBAs and BCaBAs may now supervise RBTs. RBTs certified or recertified from 2026 on move from a yearly to a two-year cycle, with 12 hours of professional development in place of the yearly competency assessment."
+   ]
+  ]
+ },
  "benefits-specialist": {
   "steps": [
    [
@@ -2250,6 +2288,44 @@
    [
     "How long does it take to become a casino dealer?",
     "Usually a few weeks to a few months. Dealer schools and casino training programs teach one game at a time, and blackjack is often the quickest to learn. After training, most casinos hold an audition, and new dealers must get a gaming license or work permit before starting."
+   ]
+  ]
+ },
+ "certified-nursing-assistant": {
+  "steps": [
+   [
+    "Basic requirements",
+    "Training programs and employers set entry rules within state law, and some states require a criminal background check. Nursing homes may not hire anyone a court has found guilty of abuse, neglect, exploitation, mistreatment or misappropriation of property, or who has a finding of abuse or neglect on the nurse aide registry."
+   ],
+   [
+    "State-approved training",
+    "Take a nurse aide training program approved by your state, offered by community colleges, vocational schools, high schools, hospitals and nursing homes. Federal rules require at least 75 hours, including at least 16 hours of supervised practical training, and some states require more, such as California’s 160 hours."
+   ],
+   [
+    "Free or repaid training",
+    "If a nursing home that takes Medicare or Medicaid employs you, or has offered you a job, when training begins, you may not be charged for it, books included. If you pay yourself and a nursing home hires you within 12 months of finishing, the state must provide for paying back your costs over your time as an aide."
+   ],
+   [
+    "Competency exam and registry",
+    "Then pass the state competency exam: a written or oral test and a skills test in which a registered nurse watches you do randomly chosen tasks. You get at least three tries. Passing puts you on the state nurse aide registry, which nursing homes check before you start."
+   ],
+   [
+    "Staying on the registry",
+    "Nursing homes give aides at least 12 hours of in-service training a year. If you go 24 months in a row without paid nursing work, you must complete a new training and competency program, or a new competency evaluation, before a nursing home can use you as an aide again."
+   ],
+   [
+    "First job and next steps",
+    "Most new aides start in nursing homes, hospitals or rehabilitation centers, often on evening, night or weekend shifts. Many later add a medication aide credential where the state offers one, or go to nursing school to become a licensed practical nurse or registered nurse."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become a CNA?",
+    "Usually a few weeks to a few months. Federal rules require at least 75 hours of training for nurse aides in nursing homes, and some states require more, such as 160 hours in California. After the course you take the state competency exam, and the state must add you to the registry within 30 days of passing."
+   ],
+   [
+    "Can you get CNA training for free?",
+    "It can be. If a nursing home that takes Medicare or Medicaid employs you, or has offered you a job, when you start, federal rules say you may not be charged for the training or exam, books included. If you pay yourself and a nursing home hires you within 12 months of finishing, the state must provide for paying back your costs over your time as an aide."
    ]
   ]
  },
@@ -4660,6 +4736,44 @@
    [
     "How long does it take to become a demand generation manager?",
     "Most people spend four years earning a bachelor’s degree, then three to six years in marketing roles such as coordinator, digital marketing specialist or marketing operations. Some reach the manager title faster at smaller companies, where they run many campaign types on their own and build results quickly."
+   ]
+  ]
+ },
+ "dental-assistant": {
+  "steps": [
+   [
+    "High school",
+    "Start with a high school diploma or GED. Biology, health and keyboarding classes help, since dental assistants learn tooth anatomy, chart every visit and explain care to patients."
+   ],
+   [
+    "Dental assisting program",
+    "Many assistants finish a dental assisting program at a community college or technical school. Many take about a year and lead to a certificate or diploma; two-year associate degrees are less common. Graduates of programs accredited by the Commission on Dental Accreditation (CODA) can take DANB’s CDA exam without the work hours other candidates need. Some states also allow on-the-job training."
+   ],
+   [
+    "State rules",
+    "Each state sets the duties assistants may do. Most do not license entry-level assistants, but some require a course, exam or registration before taking X-rays, and expanded duties need a state credential where allowed. Pennsylvania, for example, requires approved training and a written exam for expanded function dental assistants (EFDAs), and California licenses registered dental assistants."
+   ],
+   [
+    "National certification",
+    "The Dental Assisting National Board (DANB) gives the Certified Dental Assistant (CDA) exam, which covers general chairside work, radiation health and safety and infection control. Most candidates qualify through a CODA-accredited program, or a high school diploma plus 3,500 hours of approved work experience, and all need a current hands-on CPR, BLS or ACLS card. Many states accept or require DANB’s exams."
+   ],
+   [
+    "First job",
+    "Most people start in a general dentist’s office, often where they trained. With experience, assistants move into specialties like orthodontics or oral surgery, expanded duty roles, lead assistant or office manager jobs, or go on to study dental hygiene."
+   ],
+   [
+    "Time it takes",
+    "Where the state allows on-the-job training, you can start working sooner and learn in the office. Many certificate programs take about a year, and an associate degree about two years. Courses and exams for X-rays and expanded duties can add time."
+   ]
+  ],
+  "qa": [
+   [
+    "Do dental assistants need to be certified?",
+    "Not in most states for entry-level work, and many assistants learn on the job. DANB’s Certified Dental Assistant (CDA) is a national credential that many employers prefer. Some states require a course, exam or registration before you take X-rays, and expanded duties need a state credential, such as Pennsylvania’s expanded function dental assistant (EFDA) credential."
+   ],
+   [
+    "How long does it take to become a dental assistant?",
+    "Many dental assisting programs take about a year and end in a certificate or diploma, and some colleges offer a two-year associate degree. In states without education rules, you can start sooner and learn on the job. Courses or exams for X-rays and expanded duties can add more time."
    ]
   ]
  },
@@ -12337,6 +12451,44 @@
    ]
   ]
  },
+ "phlebotomist": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Biology and health classes help, and many training programs, certifying bodies and state boards ask for the diploma before you enroll, sit for an exam or apply for a state credential."
+   ],
+   [
+    "Training program",
+    "Most phlebotomists finish a certificate program at a community college, vocational or technical school, usually in less than a year. Courses cover anatomy, physiology, medical terms and lab work, with supervised practice drawing blood. Some employers hire high school graduates and train them on the job."
+   ],
+   [
+    "National certification",
+    "Some employers prefer certification, such as the CPT from the NHA, the PBT from the ASCP, the RPT from AMT or the NCPT from NCCT. Eligibility usually means a training program or work experience, and some bodies also ask for documented draws; AMT, for example, asks for at least 50 venipunctures and 10 skin punctures."
+   ],
+   [
+    "State credentials",
+    "Rules vary by state. California requires a state certificate: for a beginner, an approved program with 40 hours of classroom training and 40 hours of clinical practice, including at least 50 venipunctures and 10 skin punctures, plus a national exam. Washington law requires certification to practice as a medical assistant-phlebotomist."
+   ],
+   [
+    "First job",
+    "Many start in a hospital lab, an outpatient patient service center, a doctor’s office, or a blood or plasma donation center. With experience, phlebotomists move into lead and float roles, specimen processing and lab assistant jobs, or train further as medical laboratory technicians."
+   ],
+   [
+    "Time it takes",
+    "Usually a few months to a year. Most certificate programs take less than a year. Certification exams can follow soon after training, and where a state credential is required, allow extra time for the state to review your application."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a phlebotomist?",
+    "It depends on the state. California and Washington, for example, require a state credential, and California also requires a national exam from a certifying body it approves. Where there is no state credential, some employers still prefer a national certification such as the CPT, PBT, RPT or NCPT."
+   ],
+   [
+    "How long does it take to become a phlebotomist?",
+    "Usually a few months to a year. Most phlebotomy certificate programs take less than a year and include supervised practice drawing blood. Certification exams can be taken soon after, and some employers hire high school graduates and train them on the job."
+   ]
+  ]
+ },
  "physical-security": {
   "steps": [
    [
@@ -14787,6 +14939,44 @@
    ]
   ]
  },
+ "respiratory-therapist": {
+  "steps": [
+   [
+    "High school and prerequisites",
+    "Take biology, chemistry, physics and math in high school or as college prerequisites. Respiratory therapy programs build on them in courses on anatomy and physiology, lung disease, the drugs used for breathing and how ventilators work."
+   ],
+   [
+    "Respiratory therapy degree",
+    "Finish at least an associate degree from a respiratory therapy program accredited by the Commission on Accreditation for Respiratory Care (CoARC). Associate programs usually take about two years, and some schools offer bachelor’s or master’s programs, which some employers prefer. All include supervised clinical practice with patients."
+   ],
+   [
+    "NBRC exams",
+    "Graduates take the National Board for Respiratory Care (NBRC) exams. Through 2026, the TMC exam awards the CRT at its low cut score, and its high cut score opens the Clinical Simulation Exam for the RRT. From January 2027, one Respiratory Therapy Examination awards the CRT at its low cut score and the RRT at its high one."
+   ],
+   [
+    "State license",
+    "Every state except Alaska has required a license, and Alaska enacted its own licensure law in 2026 that it is still putting in place. Licenses usually require an accredited degree and passing the NBRC exams. Some states ask for more: California requires the RRT and a law and ethics course. Check your state board before you apply."
+   ],
+   [
+    "First job",
+    "New graduates usually start as staff therapists in hospitals, on general floors and in emergency and intensive care units. Some employers hire CRTs who must earn the RRT within a set time. Later, therapists move into newborn or adult critical care, sleep or lung function labs, education or management."
+   ],
+   [
+    "Time it takes",
+    "Usually about two to three years: about two years for an associate program plus any prerequisite courses, then time to pass the exams and get the state license. A bachelor’s path usually takes about four years."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a respiratory therapist?",
+    "Yes, almost everywhere. Every state except Alaska licenses respiratory therapists, and Alaska passed a licensure law in 2026 that it is still putting in place. A license usually requires a degree from a CoARC-accredited program and passing the NBRC exams, and some states, such as California, require the RRT."
+   ],
+   [
+    "How long does it take to become a respiratory therapist?",
+    "Usually about two to three years. An associate degree in respiratory therapy takes about two years after any prerequisites, then graduates pass the NBRC exams and apply for a state license. A bachelor’s degree takes about four years. Specialty credentials come after the RRT: the RRT-NPS for newborns and children needs the RRT, and the RRT-ACCS for adult critical care needs at least a year as an RRT."
+   ]
+  ]
+ },
  "retail": {
   "steps": [
    [
@@ -16031,6 +16221,44 @@
    ]
   ]
  },
+ "social-worker": {
+  "steps": [
+   [
+    "Bachelor’s degree",
+    "A bachelor’s degree in social work (BSW) is the most common requirement for entry-level, nonclinical jobs, such as case manager or child welfare caseworker. Choose a program accredited by the Council on Social Work Education (CSWE), since most states require an accredited degree for licensure. BSW programs include at least 400 hours of field education."
+   ],
+   [
+    "Master’s degree",
+    "A master’s degree in social work (MSW) usually takes two years and includes at least 900 hours of field placement. Graduates of a CSWE-accredited BSW program can get advanced standing, which shortens the MSW. Clinical work, therapy and many hospital jobs require an MSW."
+   ],
+   [
+    "License and ASWB exam",
+    "All states license clinical social workers, and some also license bachelor’s and master’s level social workers. Most boards use the ASWB exams: Bachelors, Masters, Advanced Generalist and Clinical. ASWB launched updated exams on August 3, 2026, built on its 2024 practice analysis. Titles such as LSW, LMSW and LCSW vary by state."
+   ],
+   [
+    "Supervised clinical hours",
+    "For the clinical license, you work under a qualified supervisor after the MSW, commonly about two years, and pass the ASWB Clinical exam. Hours vary by state. California, for example, requires 3,000 supervised hours over at least 104 weeks as a registered associate, plus a state law and ethics exam."
+   ],
+   [
+    "Licensure compact",
+    "The Social Work Licensure Compact will let social workers licensed in a member state practice in other member states with a multistate license. Many states have passed it, but in late 2026 multistate licenses were not yet being issued, so check the compact’s own site for the start date."
+   ],
+   [
+    "First job and time",
+    "A BSW takes about four years and an MSW one to two more. Many start as case managers, child welfare caseworkers or hospital social workers, often where they did a field placement. A clinical license usually comes two or more years after the MSW."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a master’s degree to be a social worker?",
+    "Not for every job. Many entry-level, nonclinical roles hire people with a bachelor’s degree in social work. You need a master’s degree from an accredited program for clinical work, such as diagnosis and therapy, and for the clinical license that every state requires for clinical social workers."
+   ],
+   [
+    "How long does it take to become an LCSW?",
+    "Often seven years or more in all: about four years for a bachelor’s degree, one to two for an MSW, and commonly two or more years of supervised clinical work, plus the ASWB Clinical exam. Required hours vary by state; California, for example, asks for 3,000 hours over at least 104 weeks."
+   ]
+  ]
+ },
  "software-architect": {
   "steps": [
    [
@@ -16638,6 +16866,44 @@
    [
     "How long does it take to become a structural engineer?",
     "You can start working after a four-year bachelor’s degree, or after five to six years if you add a master’s. Earning a PE license usually takes about four more years of supervised experience plus passing the required exams, so licensure often comes around eight years after starting college."
+   ]
+  ]
+ },
+ "substitute-teacher": {
+  "steps": [
+   [
+    "Check your state’s rules",
+    "Rules for substitutes differ by state, and districts and private schools can add their own, so start with your state education department’s page. Some permits require a bachelor’s degree, while others accept a set number of college credits."
+   ],
+   [
+    "Degree or college credits",
+    "California’s Emergency 30-Day Substitute Teaching Permit, for example, requires a bachelor’s degree from a regionally accredited college. Michigan schools can use a Daily Substitute Permit for someone with at least 60 semester hours of college credit or an associate degree, though special education assignments need a bachelor’s degree."
+   ],
+   [
+    "Permit or license",
+    "States use a substitute permit, certificate or license, or let schools hire under a permit of their own. In California you can apply to the state online or through your employer, and the permit is valid for one year and can be renewed online. In Michigan the school, not the person, holds the permit."
+   ],
+   [
+    "Fingerprints and background check",
+    "Expect a criminal background check with fingerprints before your first day. California requires fingerprinting for its substitute permit if your prints are not already on file with the state, and schools may run their own checks as well."
+   ],
+   [
+    "Orientation and first assignments",
+    "Districts and staffing agencies often hold an orientation on the absence system, classroom management, safety drills and reporting duties. New substitutes usually start with day-to-day calls across many schools, then get requested by teachers they worked well for."
+   ],
+   [
+    "Path to a full license",
+    "Substituting alone does not lead to a full teaching license. To earn one, you usually finish a state-approved teacher preparation program, traditional or alternative, and any tests the state requires. Many substitutes start one while they keep working, and Michigan ties renewal of its full-year basic substitute permit to enrolling in one."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a degree to be a substitute teacher?",
+    "It depends on the state. California’s Emergency 30-Day Substitute Teaching Permit requires a bachelor’s degree, while Michigan schools can use a Daily Substitute Permit for someone with 60 semester hours of college credit or an associate degree. Check your state education department and the district, since private schools and preschools may set different rules."
+   ],
+   [
+    "What is the difference between a day-to-day and a long-term substitute?",
+    "A day-to-day substitute covers short absences and follows the plans left for them. A long-term substitute stays with one class for weeks or months and usually plans and grades too. States may limit how long you can stay in one class: California counts more than 30 days in one general education class, or 20 in special education, as long-term."
    ]
   ]
  },
@@ -17780,6 +18046,44 @@
    [
     "How long does it take to become a treasury analyst?",
     "It usually takes about four to six years. That includes a four-year bachelor’s degree in finance, accounting or economics. Some graduates are hired straight into treasury, but many first work one to three years as a staff accountant, financial analyst or bank cash management associate before moving into a treasury analyst role."
+   ]
+  ]
+ },
+ "truck-driver": {
+  "steps": [
+   [
+    "Basic requirements",
+    "You need a regular driver’s license and must read and speak English well enough to talk with officers, read road signs and fill in records. Federal rules allow a commercial learner’s permit at 18, and almost every state follows that, but driving a truck in interstate commerce requires being at least 21."
+   ],
+   [
+    "DOT physical and learner’s permit",
+    "Most new drivers pass a DOT physical with a medical examiner listed on FMCSA’s National Registry. The certificate lasts up to 24 months, or less if a condition needs watching. Then pass your state’s knowledge tests for the license class you want to get a commercial learner’s permit."
+   ],
+   [
+    "Entry-level driver training",
+    "First-time Class A or B applicants, and Class B holders moving up to Class A, must finish Entry-Level Driver Training with a provider listed on FMCSA’s Training Provider Registry before the skills test. It has a theory part, passed with at least 80 percent, and behind-the-wheel training on a range and public roads. Federal rules set no minimum hours, so course length varies."
+   ],
+   [
+    "Skills test and CDL",
+    "After holding the learner’s permit for at least 14 days, take the state skills test: a pre-trip inspection, basic control skills such as backing, and a road test, conducted in English. Test in the kind of truck you will drive, since testing in an automatic adds a restriction against manual transmissions."
+   ],
+   [
+    "Endorsements",
+    "Add endorsements for the freight you want: T for doubles and triples, N for tank vehicles, H for hazardous materials, or X for tank and hazmat together. Each needs a knowledge test, and the hazmat endorsement also requires its own training and a background check."
+   ],
+   [
+    "Paid training and first job",
+    "Some carriers pay for CDL school if you agree to drive for them for a set time. Read that contract closely for what you would owe if you leave early. New drivers usually spend several weeks driving with a trainer before running solo."
+   ]
+  ],
+  "qa": [
+   [
+    "Can you get a CDL at 18?",
+    "In almost every state, yes. Federal rules let you get a commercial learner’s permit or CDL at 18, and 49 states and Washington, D.C. let drivers aged 18 to 20 drive commercial trucks within the state. To drive in interstate commerce, which covers most long-haul work across state lines, you must be at least 21."
+   ],
+   [
+    "What can disqualify you from driving a truck?",
+    "Failing the DOT medical standards, a drug or alcohol violation in the Clearinghouse until you finish the return-to-duty process, and offenses such as DUI, even in your own car, or leaving the scene of a crash. Since June 25, 2025, most interstate drivers who fail a roadside English check are put out of service. Since March 16, 2026, a non-domiciled CDL for a driver from another country can be issued or renewed only with H-2A, H-2B or E-2 status."
    ]
   ]
  },

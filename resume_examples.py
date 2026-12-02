@@ -2137,6 +2137,22 @@ PLACE |= {
                      "entry_dates": "2025 – 2026", "dates": "2018 – 2019", "summary": "{title} with five years behind the chair in full-service salons. Strongest in {three}."},
     "sports-coach": {"org": "Example High School", "org2": "Example Youth Soccer Club", "edu": "Bachelor’s Degree in Kinesiology", "school": "Example University",
                      "entry_dates": "2022 – 2026", "dates": "2016 – 2020", "summary": "{title} with five years of coaching high school and youth teams. Strongest in {three}."},
+    "dental-assistant": {"org": "Example Family Dentistry", "org2": "Example Pediatric Dentistry", "edu": "Dental Assisting Certificate", "school": "Example Community College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in general and pediatric dental offices. Strongest in {three}."},
+    "respiratory-therapist": {"org": "Example Regional Medical Center", "org2": "Example Community Hospital", "edu": "Associate of Applied Science in Respiratory Therapy", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in adult intensive care and emergency departments. Strongest in {three}."},
+    "behavior-technician": {"org": "Example Autism Therapy Center", "org2": "Example School District", "edu": "RBT 40-Hour Training", "school": "Example Behavior Training Institute",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years of one-on-one ABA in clinic, home and school settings. Strongest in {three}."},
+    "social-worker": {"org": "Example Medical Center", "org2": "Example Community Mental Health Center", "edu": "Master of Social Work (MSW)", "school": "Example University",
+        "entry_dates": "2024 – 2026", "dates": "2019 – 2021", "summary": "{title} with five years in hospital and community mental health social work. Strongest in {three}."},
+    "truck-driver": {"org": "Example Freight Lines", "org2": "Example Logistics", "edu": "Class A CDL Entry-Level Driver Training", "school": "Example Truck Driving School",
+        "entry_dates": "2026", "dates": "2019", "summary": "{title} with five years of over-the-road and regional hauling. Strongest in {three}."},
+    "substitute-teacher": {"org": "Example Unified School District", "org2": "Example Academy", "edu": "Bachelor’s Degree in Liberal Studies", "school": "Example State University",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in elementary and middle school classrooms. Strongest in {three}."},
+    "certified-nursing-assistant": {"org": "Example Nursing and Rehabilitation Center", "org2": "Example General Hospital", "edu": "Nurse Aide Training Program, State Approved", "school": "Example Community College",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years in long-term care and rehabilitation units. Strongest in {three}."},
+    "phlebotomist": {"org": "Example Regional Hospital", "org2": "Example Outpatient Lab", "edu": "Phlebotomy Technician Certificate", "school": "Example Technical College",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years of hospital and outpatient blood collection. Strongest in {three}."},
 }
 
 
