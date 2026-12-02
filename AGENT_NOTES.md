@@ -854,3 +854,23 @@ assistants and "teaching assistant professor"), tutor (keeps out "AI tutor" data
 daycare; overlaps preschool-teacher on infant and toddler teachers), landscaper (keeps out landscape architects, designers, foremen and
 managers). Re-read in 2027: CLIA personnel rule (CMS-3478-P proposed Oct 2026), the CMS therapy manual's private-practice supervision
 wording, the PT and OT compacts, New York's teaching assistant certificates, the 2025 domestic service proposal.
+## How-to-become pages for hands-on work (2 Dec 2026)
+
+`roles_info.hands_on(slug)` decides which kinds of work are hands-on: every role in any of `HANDS_ON_FAMILIES` (skilled-trades,
+logistics-transport, retail-hospitality; any of its families, not only the first) except `DESK_IN_HANDS_ON` (planners, managers and
+office work in those families: supply chain, logistics coordinators, freight, customs, fleet, facilities, property and store managers,
+superintendents, construction managers...), plus `HANDS_ON_MORE` from other families (bedside care, technicians and licensed patient
+care in healthcare, technicians and operators in hardware, fire protection, apprentices, police officers, bank tellers). Everything else
+is a desk job. `python3 roles_info.py` checks the sets. A new role in a hands-on family is hands-on by itself; a new bedside or
+technician role elsewhere needs adding to `HANDS_ON_MORE`.
+- On a hands-on role's /how-to-become/ page, "Portfolio ideas for a …" and "LinkedIn profile tips for a …" are replaced by "What to bring
+  and show an employer as a …" and "Your profile on job sites as a …". Desk roles keep both sections exactly as they were; no title,
+  description, FAQ or structured data changed. The LinkedIn headline generator link stays on both kinds of page.
+- Nothing in them is written per role: `build.hands_on_quotes()` quotes the role's hire_more.json (the look item on licenses and cards,
+  found by its label, `HANDS_CRED`; a sentence about photos or a portfolio of the work; a sentence about references, never from "Red flags";
+  the start of "Skills to test"), each quote linked to /how-to-hire/<role>/; become_more.json step labels are the fallback for the license
+  line. The resume example's duties, and today's postings (part-time, and the night, weekend, PRN and hire-immediately lists of `HOURS`,
+  the titles two employers use, the three places (cities and states) with most postings) fill the rest. A new hiring text with another label for licenses
+  needs adding to `HANDS_CRED`. The headline and the license line say "license or certificate" only when that text names one and
+  does not open with "no license" (dishwasher, assembler: "card or training, if any"; bank teller, cashier: experience). Job titles
+  shown leave out senior ones and desk words the work's own name lacks (engineer, manager...).

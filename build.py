@@ -50,7 +50,41 @@ HIRE_MORE = _more("hire_more.json")      # what to look for when hiring each kin
 # work that needs a medical or law degree, a residency or a state license first (read from the how-to-become steps)
 LICENSED_RX = re.compile(r"medical school|residency|bar exam|\bNCLEX\b|\bUSMLE\b|\bCOMLEX\b|law school|board certification|state (?:medical|nursing|bar) (?:license|board)|"
                          r"must (?:hold|have|earn|get|pass) (?:an? )?(?:active |valid )?(?:state |professional )?licen[cs]e|licen[cs]e (?:is )?required in (?:every|all|each) state", re.I)
-QUIZ_OF = {v["skill"]: (k, len(v["qs"])) for k, v in quiz_pages.QUIZZES.items()}     # skill -> (its test's slug, number of questions)
+# Hands-on work (roles_info.hands_on, 2 Dec 2026): its how-to-become page quotes what the how-to-hire texts tell employers to check, so the
+# person applying knows what to bring. HANDS_CRED finds the hiring text about licenses and cards by its label ("Credentials to verify",
+# "Permits to verify", "What to check", "Training you must give"); HANDS_STEP_CRED the become steps that name one when no hiring text does.
+HANDS_CRED = (re.compile(r"credential|licen[cs]e|permit", re.I), re.compile(r"to verify|to check|background|training you must give", re.I))
+HANDS_STEP_CRED = re.compile(r"licen[cs]e|certif|\bcards?\b|permit|\bexams?\b|registr|\bCDL\b|NCLEX|ARRT|ARDMS|VTNE|\bEPA\b|\bASE\b|OSHA|\bRBT\b|\bCST\b|NBRC|endorsement|credential", re.I)
+
+
+def text_sentences(t):
+    """A plain text cut into its sentences ("7 a.m. and 7 p.m." stays whole: a sentence starts with a capital or a digit)."""
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"])", t or "") if s.strip()]
+
+
+def hands_on_quotes(slug):
+    """For a hands-on kind of work, from hire_more.json and become_more.json: (the hiring text on licenses and cards, or "";
+    the become steps that name one when there is no such text; up to two sentences about photos or a portfolio of the work;
+    a sentence about references; the start of the hands-on test employers are told to give). Nothing is said twice."""
+    hm_ = HIRE_MORE.get(slug) or {}
+    look_ = hm_.get("look") or []
+    cred_ = next((x for rx_ in HANDS_CRED for x in look_ if rx_.search(x["label"])), None)     # "Credentials to know about" before "Safety habits to check"
+    steps_ = (BECOME_MORE.get(slug) or {}).get("steps") or []
+    labels_ = [] if cred_ else [l_ for l_, _ in steps_ if HANDS_STEP_CRED.search(l_) and not re.match(r"(?i)no\b", l_)]
+    test_ = ""
+    for x in look_:
+        if re.match(r"(?i)skills to test", x["label"]):
+            for s_ in text_sentences(x["text"]):
+                test_ = (test_ + " " + s_).strip()
+                if len(test_.split()) >= 12: break
+            break
+    said_ = set(text_sentences(cred_["text"]) if cred_ else []) | set(text_sentences(test_))
+    sents_ = [s_ for t_ in [x["text"] for x in look_ if x is not cred_ and not re.match(r"(?i)red flags", x["label"])] + [x["a"] for x in hm_.get("qa") or []]
+              for s_ in text_sentences(t_) if s_ not in said_]
+    proof_ = list(dict.fromkeys(s_ for s_ in sents_ if re.search(r"\bportfolio\b|\bphotos? of (?:past|their|your|recent) (?:jobs?|work)\b", s_, re.I)))[:2]
+    ref_ = next((s_ for s_ in sents_ if re.search(r"\breferences?\b", s_, re.I) and s_ not in proof_), "")
+    return (cred_["text"] if cred_ else ""), labels_, proof_, ref_, test_
+QUIZ_OF ={v["skill"]: (k, len(v["qs"])) for k, v in quiz_pages.QUIZZES.items()}     # skill -> (its test's slug, number of questions)
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "site"
@@ -2352,7 +2386,7 @@ SEC_LABELS = [(re.compile(r"^questions|questions about|people ask", re.I), "Ques
               # v4 (25 Nov 2026): the headings most often left without a label in a survey of the built pages
               (re.compile(r"^everything about", re.I), "Directory"), (re.compile(r"^sources\b", re.I), "Sources"),
               (re.compile(r"side by side|\bvs\.?\b", re.I), "Compared"),
-              (re.compile(r"^prepare\b|portfolio|linkedin profile|professional development", re.I), "Career"),
+              (re.compile(r"^prepare\b|portfolio|linkedin profile|professional development|^what to bring and show|^your profile on job sites", re.I), "Career"),
               (re.compile(r"^words to|overused|before and after|^which word|^turn your", re.I), "Wording"),
               # v4, pass 2 (26 Nov 2026): the hiring guides, skills, companies, tools and widgets pages
               (re.compile(r"^what to look for", re.I), "Screening"), (re.compile(r"^what you compete with", re.I), "Market"),
@@ -11365,6 +11399,11 @@ def main():
     # how many years employers ask, the skills they name first, whether a degree is required, what juniors are paid.
     hb_dir, hb_begin = defaultdict(list), set()
     cc_rows, cc_ids = [], set()        # for /career-change/: per kind of work, the postings that name career changers
+    # hands-on work (roles_info.hands_on): the shifts its postings name, from the lists of the same jobs (HOURS, same words, same minimums)
+    HB_SHIFTS = [(p_, w1_, w2_, {j["id"] for j in js_}) for p_, _, _, js_ in HOURS for q_, w1_, w2_ in (
+        ("night-shift/", "names evening or night shifts", "name evening or night shifts"), ("weekend/", "names weekend work", "name weekend work"),
+        ("prn-jobs/", "is PRN or per diem", "are PRN or per diem"), ("hiring-immediately/", "offers an immediate start", "offer an immediate start")) if q_ == p_]
+    hb_and = lambda xs_: xs_[0] if len(xs_) == 1 else ", ".join(xs_[:-1]) + " and " + xs_[-1]
     PROOF_AT = {"engineering": "Put the code on GitHub with a short read-me: what it does, how to run it, one number that shows it works.",
                 "data-research": "Use a public dataset (Kaggle, a government open-data portal), publish the queries or notebook on GitHub and a one-page write-up of what you found.",
                 "design": "Show three case studies on Behance, Dribbble or your own site: the problem, the sketches, the result and what changed.",
@@ -11490,18 +11529,70 @@ def main():
                   "Find one person a few years ahead of you in this work and ask for a 20-minute talk each quarter."]
         extra_hb += section(f"Professional development goals for {art(psn)} {psn}", '<ul class="ticks">' + "".join(f"<li>{e(g_)}</li>" for g_ in goals_) + "</ul>")
         foc_ = [x.strip() for x in (resume_examples.ROLE.get(slug_r, (None, ""))[1] or "").split(",") if x.strip()][:3]
-        if foc_:
-            extra_hb += section(f"Portfolio ideas for {art(psn)} {psn}", '<ul class="ticks">'
-                                + "".join(f"<li><b>{e(x[0].upper() + x[1:])}.</b> {t_}</li>" for x, t_ in zip(foc_, ("One finished example: the problem, what you did and what changed.", "Show the steps as well as the result, so a reader can follow how you think.", "Add one number: time saved, errors cut, or how many people used it.")))
-                                + (f"<li><b>The tools postings name.</b> Use {' and '.join(e(t) for t, _ in top_[:2])} in at least one example, and say where.</li>" if len(top_) >= 2 else "")
-                                + "<li><b>Practice work counts.</b> Say that it is practice, and never show an employer’s confidential material.</li></ul>")
-        li_skills = " · ".join(t for t, _ in top_[:3]) if top_ else ""
-        extra_hb += section(f"LinkedIn profile tips for {art(psn)} {psn}", '<ul class="ticks">'
-                            + f'<li><b>Headline:</b> the title employers search for, then your strongest skills and one result: “{e(tcase(psn))}' + (f" | {e(li_skills)}" if li_skills else "") + ' | [one result with a number]”.</li>'
-                            + "<li><b>About:</b> three short paragraphs: what you do, two results with numbers, what you want next.</li>"
-                            + f"<li><b>Skills section:</b> list the skills postings name, in their words" + (f": {e(', '.join(t for t, _ in tools_[:5]))}" if tools_ else "") + ".</li>"
-                            + "<li><b>Open to work:</b> set the job titles and places you want; recruiters filter by them.</li></ul>"
-                            + f'<p class="note">Write the headline with the <a href="{P}/tools/linkedin-headline/">LinkedIn headline generator</a>.</p>')
+        if roles_info.hands_on(slug_r):
+            # Hands-on work (2 Dec 2026): "Portfolio ideas for a dishwasher" and "LinkedIn profile tips" read oddly, so such work gets what to
+            # bring to an employer and a profile on job sites instead, built from the page's own material: what the how-to-hire texts tell
+            # employers to check (hands_on_quotes), the resume example's duties, and the shifts, titles and cities of today's postings.
+            cred_t, cred_l, proof_, ref_, test_ = hands_on_quotes(slug_r)
+            # "No license is needed." (dishwasher), "Assembly jobs do not usually require a license.": a card or training at most;
+            # a background check alone (bank teller) is neither
+            no_lic = bool(re.search(r"\bno\b[^.]*\blicen[cs]e|\bnot\b[^.]*\brequire[sd]?\b[^.]*\blicen[cs]e", (text_sentences(cred_t) or [""])[0], re.I))
+            has_lic = bool(cred_l) or bool(cred_t and not no_lic and re.search(r"licen[cs]|certif|\bcards?\b|permit|registration|credential", cred_t, re.I))
+            has_card = not has_lic and bool(re.search(r"certif|\bcards?\b|permit|training", cred_t, re.I))
+            mid_ = (("your license or certificate", "[license or certificate]") if has_lic else ("any card or training you hold", "[card or training, if any]") if has_card
+                    else ("your experience", "[years of experience]"))
+            duty_ = [x.strip() for x in (resume_examples.ROLE.get(slug_r, (None, ""))[1] or "").split(",") if x.strip()][:5]
+            gd_ = [f'From <a href="{P}/how-to-hire/{slug_r}/">our guide for employers hiring {e(psns)}</a>: ', "From the same guide: "]
+            src_ = lambda: gd_.pop(0) if len(gd_) > 1 else gd_[0]          # the guide is linked where it is first quoted
+            q_ = lambda t_: f"“{e(t_)}”"
+            pt_k, pt_on = sum(1 for j in rj if j.get("etype") == "Part-time"), "part-time/" in KIND_N
+            sh_ = [(f'<a href="{P}/part-time/">' if pt_on else "") + f"{pt_k:,} {'is' if pt_k == 1 else 'are'} part-time" + ("</a>" if pt_on else "")] if pt_k else []
+            for p_, w1_, w2_, ids_ in HB_SHIFTS:
+                if (k_ := sum(1 for j in rj if j["id"] in ids_)): sh_.append(f'<a href="{P}/{p_}">{k_:,} {w1_ if k_ == 1 else w2_}</a>')
+            cit_ = [(f'<a href="{P}/locations/{p_}/">{e(PLACE_NAME[p_])}</a>' if p_ in HUB["live"] else e(PLACE_NAME[p_])) + f" ({k_:,})"
+                    for p_, k_ in Counter(p_ for j in rj for p_ in j.get("places") or () if PLACE_KIND.get(p_) == "city").most_common(3) if k_ >= 3]
+            # a title two employers use, short, without codes or places, not senior, and no desk word the work's own name lacks (the local
+            # record's "Staff Corporate Security Engineer" on the security officers' page)
+            co_t, own_w = defaultdict(set), set(re.findall(r"[a-z]+", f"{rname} {psn}".lower()))
+            for j in rj:
+                if j["level"] not in ("Senior", "Lead"): co_t[tidy_job_title(j["title"])].add(j["company"])
+            ttl_ = [t_ for t_, c_ in sorted(co_t.items(), key=lambda kv: (-len(kv[1]), kv[0])) if len(c_) >= 2 and len(t_) <= 40 and t_.lower() != psn.lower()
+                    and not re.search(r"[\d$#(),|–]| - ", t_)
+                    and not set(re.findall(r"\b(?:engineer|developer|architect|scientist|analyst|manager|director|head|president|vp)\b", t_.lower())) - own_w][:4]
+            bring_ = ([f"<li><b>Your license, cards and certificates.</b> Bring each one, with its number and expiry date written down. {src_()}{q_(cred_t)}</li>"] if cred_t and has_lic else
+                      [f"<li><b>What the employer checks.</b> Bring any card or certificate you hold, with its number and expiry date written down. {src_()}{q_(cred_t)}</li>"] if cred_t else
+                      [f"<li><b>Your license, cards and certificates.</b> Bring proof of each one the steps above name ({e(', '.join(cred_l))}), with its number and expiry date written down.</li>"] if cred_l else [])
+            if proof_: bring_.append(f"<li><b>Photos or records of your work.</b> {src_()}{q_(' '.join(proof_))}</li>")
+            bring_.append("<li><b>References.</b> Two or three people who saw you work, such as a supervisor, a lead or a coworker. Ask them first, and have their names and phone numbers ready."
+                          + (f" {src_()}{q_(ref_)}" if ref_ else "") + "</li>")
+            bring_.append(f'<li><b>A short work history.</b> Your last jobs, each with the employer, the dates and one line on what you did there. The <a href="{P}/resume/examples/{slug_r}/">{e(low)} resume example</a> has lines to start from.</li>')
+            bring_.append("<li><b>Your days, hours and start date.</b> Know which days, nights and weekends you can work, how many hours a week, and how soon you can start."
+                          + (f" Of today’s {n_:,} open {e(low)} postings, {hb_and(sh_)}." if sh_ else "") + "</li>")
+            if test_: bring_.append(f"<li><b>A working test.</b> Be ready to show the work itself. {src_()}{q_(test_)}</li>")
+            extra_hb += section(f"What to bring and show an employer as {art(psn)} {psn}", '<ul class="ticks">' + "".join(bring_) + "</ul>")
+            prof_ = [f"<li><b>Headline:</b> the title employers search for, then {mid_[0]} and the shifts you can work: “{e(tcase(psn))} | {mid_[1]} | [days, nights or weekends]”.</li>"]
+            if ttl_: prof_.append(f"<li><b>Job titles:</b> add the other titles today’s postings use, so a search for any of them finds you: {e(', '.join(ttl_))}.</li>")
+            if has_lic: prof_.append("<li><b>License or certificate:</b> name each one as it is written on the card, with who issued it and when it expires.</li>")
+            elif has_card: prof_.append("<li><b>Cards and training:</b> name any card or training you hold as it is written, with when it expires.</li>")
+            prof_.append("<li><b>Skills:</b> list the duties in plain words" + (f": {e(', '.join(duty_))}" if duty_ else "")
+                         + (f", and the skills postings name, in their words: {e(', '.join(t for t, _ in tools_[:5]))}" if tools_ else "") + ".</li>")
+            prof_.append("<li><b>Shifts and places:</b> set the shifts you can work and the towns you can reach, so a recruiter sees at once whether you fit."
+                         + (f" The places with the most open {e(low)} postings today: {hb_and(cit_)}." if cit_ else "") + "</li>")
+            extra_hb += section(f"Your profile on job sites as {art(psn)} {psn}", '<ul class="ticks">' + "".join(prof_) + "</ul>"
+                                + f'<p class="note">On LinkedIn as well, write the headline with the <a href="{P}/tools/linkedin-headline/">LinkedIn headline generator</a>.</p>')
+        else:
+            if foc_:
+                extra_hb += section(f"Portfolio ideas for {art(psn)} {psn}", '<ul class="ticks">'
+                                    + "".join(f"<li><b>{e(x[0].upper() + x[1:])}.</b> {t_}</li>" for x, t_ in zip(foc_, ("One finished example: the problem, what you did and what changed.", "Show the steps as well as the result, so a reader can follow how you think.", "Add one number: time saved, errors cut, or how many people used it.")))
+                                    + (f"<li><b>The tools postings name.</b> Use {' and '.join(e(t) for t, _ in top_[:2])} in at least one example, and say where.</li>" if len(top_) >= 2 else "")
+                                    + "<li><b>Practice work counts.</b> Say that it is practice, and never show an employer’s confidential material.</li></ul>")
+            li_skills = " · ".join(t for t, _ in top_[:3]) if top_ else ""
+            extra_hb += section(f"LinkedIn profile tips for {art(psn)} {psn}", '<ul class="ticks">'
+                                + f'<li><b>Headline:</b> the title employers search for, then your strongest skills and one result: “{e(tcase(psn))}' + (f" | {e(li_skills)}" if li_skills else "") + ' | [one result with a number]”.</li>'
+                                + "<li><b>About:</b> three short paragraphs: what you do, two results with numbers, what you want next.</li>"
+                                + f"<li><b>Skills section:</b> list the skills postings name, in their words" + (f": {e(', '.join(t for t, _ in tools_[:5]))}" if tools_ else "") + ".</li>"
+                                + "<li><b>Open to work:</b> set the job titles and places you want; recruiters filter by them.</li></ul>"
+                                + f'<p class="note">Write the headline with the <a href="{P}/tools/linkedin-headline/">LinkedIn headline generator</a>.</p>')
         hb_dir[fs].append((slug_r, rname, len(begin)))
         hb_begin.update(j["id"] for j in begin)
         # no "0 Beginner Jobs" in a title or heading: a role with none open to beginners says what the way in is instead (2 Dec 2026: CISO)

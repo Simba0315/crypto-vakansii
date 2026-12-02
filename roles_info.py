@@ -1351,6 +1351,32 @@ FAMILIES = [
       "administrative-assistant", "summer-intern", "apprentice", "fellowship-residency"]),
 ]
 
+# Hands-on work (2 Dec 2026). "Portfolio ideas for a dishwasher" and "LinkedIn profile tips for a truck driver" read oddly: work done in
+# person with tools, machines, vehicles, goods, food or patients is hired on a license or card, references, a work history and the shifts a
+# person can work. The how-to-become page of such work has "What to bring and show an employer as a …" and "Your profile on job sites as
+# a …" in their place (build.py, built from the page's own texts and postings). Hands-on: a kind of work in any of HANDS_ON_FAMILIES (not
+# only its first family), except the planners, managers and office work there (DESK_IN_HANDS_ON), plus HANDS_ON_MORE from other families:
+# bedside care, technicians and licensed patient care in healthcare, technicians and operators in hardware, police, tellers. Talk therapy,
+# lab science, teaching and every other kind of work are desk jobs and keep the portfolio and LinkedIn sections as they were.
+HANDS_ON_FAMILIES = ("skilled-trades", "logistics-transport", "retail-hospitality")
+DESK_IN_HANDS_ON = {"superintendent", "construction", "construction-manager", "production-supervisor", "production-planner", "supply-chain",
+                    "logistics-coordinator", "supply-chain-planner", "freight-forwarding", "fleet-manager", "customs-trade", "aviation-operations",
+                    "workplace", "brand-ambassador", "facilities-manager", "property-manager", "store-manager", "visual-merchandiser"}
+HANDS_ON_MORE = {"nursing", "licensed-practical-nurse", "nurse-practitioner", "physician-assistant", "physician", "pharmacist", "rehab-therapist",
+                 "speech-language-pathologist", "respiratory-therapist", "medical-assistant", "patient-care-technician", "home-health-aide",
+                 "certified-nursing-assistant", "caregiver", "phlebotomist", "dental-assistant", "dental-hygienist", "behavior-technician",
+                 "radiologic-technologist", "sonographer", "surgical-technologist", "sterile-processing-technician", "emt-paramedic",
+                 "veterinary-technician", "mechanical-technician", "quality-inspector", "robot-operator", "field-service", "power-plant-operator",
+                 "fire-protection", "apprentice", "police-officer", "bank-teller"}
+_FAMS_OF = {}
+for _f, _, _, _slugs in FAMILIES:
+    for _s in _slugs: _FAMS_OF.setdefault(_s, set()).add(_f)
+
+
+def hands_on(slug):
+    """True for a kind of work done with the hands on shifts (see HANDS_ON_FAMILIES), False for a desk job."""
+    return slug in HANDS_ON_MORE or (slug not in DESK_IN_HANDS_ON and bool(_FAMS_OF.get(slug, set()) & set(HANDS_ON_FAMILIES)))
+
 
 # Role names whose first word is a proper name and keeps its capital inside a sentence ("jobs for a Java developer"). build.py's
 # rlow() keeps these only once it reads them: KEEP_CAP |= roles_info.KEEP_CAP.
@@ -1532,7 +1558,14 @@ def test():
     assert person("customer-support", "Customer support") == "customer support specialist" and persons("customer-support", "") == "customer support specialists"
     assert person("software-engineer", "Software engineer") == "Software engineer" and persons("software-engineer", "software engineers") == "software engineers"
     assert persons("corporate-governance", "") == "corporate secretaries" and build.art(person("accounting", "")) == "an"
-    kit = sum(1 for s in PERSON if not s.endswith("-speaking"))
+    # hands-on work: each exception stands in a hands-on family, each addition outside them, and both name a kind of work that exists
+    hof = set(HANDS_ON_FAMILIES)
+    assert all(_FAMS_OF.get(s, set()) & hof for s in DESK_IN_HANDS_ON), sorted(s for s in DESK_IN_HANDS_ON if not _FAMS_OF.get(s, set()) & hof)
+    assert not any(_FAMS_OF.get(s, set()) & hof for s in HANDS_ON_MORE), sorted(s for s in HANDS_ON_MORE if _FAMS_OF.get(s, set()) & hof)
+    assert all(s in _FAMS_OF for s in HANDS_ON_MORE), sorted(HANDS_ON_MORE - _FAMS_OF.keys())
+    assert all(hands_on(s) for s in ("dishwasher", "truck-driver", "electrician", "licensed-practical-nurse", "physical-security", "technician", "retail"))
+    assert not any(hands_on(s) for s in ("software-engineer", "supply-chain-planner", "store-manager", "social-worker", "lab-technician", "preschool-teacher"))
+    kit =sum(1 for s in PERSON if not s.endswith("-speaking"))
     print(f"roles_info.py: {len(names)} roles, {len(PERSON)} named after a field and given a person form "
           f"({kit} kinds of work, {len(PERSON) - kit} languages), all checks passed")
 
