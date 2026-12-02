@@ -417,6 +417,33 @@ for _t, _on, _off in (
         ("Hair Stylist / Colorist", ("hair-stylist",), ()), ("3D Hair Artist", (), ("hair-stylist",)), ("Retail Stylist", (), ("hair-stylist",)),
         ("Head Volleyball Coach", ("sports-coach",), ()), ("Athletic Coach - Wrestling, Assistant Coach", ("sports-coach",), ()), ("Career Coach", (), ("sports-coach",)),
         ("Agile Coach", (), ("sports-coach",)), ("Motor Coach Operator", (), ("sports-coach",)), ("Health Coach", (), ("sports-coach",)),
+        # the same audit, second part: night-shift (NOC) nurses on the network page, a care home named Unity on the game page, container drivers on
+        # Kubernetes, drivers from a SAP (substance abuse professional) program on SAP, prison clinics on law enforcement, "unable to provide
+        # sponsorship" on sponsorships, a PV clinic on solar, and swimming, fitness and trade instructors on customer education
+        ("Noc Shift Caregiver", (), ("network-engineer",)), ("Full Time Licensed Vocational Nurse, LVN (NOC)", (), ("network-engineer",)),
+        ("Registered Nurse (RN) - NOC Shift", (), ("network-engineer",)), ("Sr. NOC Engineer", ("network-engineer",), ()),
+        ("Network (NOC day shift) Engineer / Technician", ("network-engineer",), ()), ("Senior Network Engineer", ("network-engineer",), ()),
+        ("Certified Nursing Assistant (CNA), Unity Living Center", (), ("game-programmer",)),
+        ("Licensed Practical Nurse (LPN) Unity Living Center", (), ("game-programmer",)), ("Unity 3D Engineer, Senior", ("game-programmer",), ()),
+        ("Unity Tech Lead", ("game-programmer",), ()), ("Container Driver CDL A", (), ("kubernetes-engineer",)),
+        ("Container Delivery Driver - Non-CDL", (), ("kubernetes-engineer",)), ("Container Shop Welder", (), ("kubernetes-engineer",)),
+        ("Container Loaders/Unloaders", (), ("kubernetes-engineer",)), ("Senior Container Security Engineer", ("kubernetes-engineer",), ()),
+        ("Kubernetes SME", ("kubernetes-engineer",), ()), ("Class A CDL Truck Driver (SAP program accepted)", (), ("sap",)),
+        ("Class A CDL Truck Driver, SAP Drivers Welcome", (), ("sap",)), ("SAP FICO Lead", ("sap",), ()), ("Senior SAP SuccessFactors Consultant", ("sap",), ()),
+        ("Dental Hygienist (DH) - Correctional Facility - Imperial, CA", (), ("law-enforcement",)),
+        ("Registered Nurse (RN) - Correctional Facility", (), ("law-enforcement",)), ("Medical Assistant - Correctional Health", (), ("law-enforcement",)),
+        ("Android Police - News Writer", (), ("law-enforcement",)), ("Sheriff's Deputy", ("law-enforcement",), ()),
+        ("Crime Scene Specialist II", ("law-enforcement",), ()), ("Corrections Officer", ("law-enforcement",), ()),
+        ("Billing Analyst (Unable to Provide Sponsorship)", (), ("sponsorships",)),
+        ("Child and Adolescent Therapist, NJ Relocation & License Sponsorship", (), ("sponsorships",)),
+        ("Licensed Nurse Practitioner (1099) – License & DEA Sponsorship", (), ("sponsorships",)),
+        ("Care Assistant BANK *We do not offer sponsorship for this role*", (), ("sponsorships",)), ("Senior Manager, Sponsorship Activation", ("sponsorships",), ()),
+        ("Events & Sponsorships Lead", ("sponsorships",), ()), ("Phlebotomist (PV)", (), ("solar",)),
+        ("Manager Clinical Imaging Echo THC - Heart Center Echo PV", (), ("solar",)), ("SolarWinds Administrator", (), ("solar",)), ("Solar Installer", ("solar",), ()),
+        ("Project Manager, PV/BESS", ("solar",), ()), ("Swim Instructor", (), ("customer-education",)), ("HVAC Instructor", (), ("customer-education",)),
+        ("Driver's Education Instructor", (), ("customer-education",)), ("Air Force Professor Air Force Academy", (), ("customer-education",)),
+        ("Senior Manager, Customer Education", ("customer-education",), ()), ("ASM - Technical Training", ("customer-education",), ()),
+        ("Product Trainer", ("customer-education",), ()),
         # audit of the live role pages, 2 Dec 2026: speech-language pathologists on the NLP page, bartenders on the proposal page, telemetry
         # nurses on the observability page, occupational therapists and hospital cleaners on the EHS page, custodial workers on the custody page
         ("Speech Language Pathologist (SLP)", (), ("nlp-engineer",)), ("Speech Therapist II, Pediatrics", (), ("nlp-engineer",)),
