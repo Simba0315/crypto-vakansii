@@ -438,9 +438,25 @@ def main():
     print(f"{STORE.count:,} job records; site on http://{host}:{port}{P}/", flush=True)
     if os.environ.get("HRN_WATCH") == "1":
         threading.Thread(target=watch, args=([f.stat().st_mtime_ns for f in CODE],), daemon=True).start()
-    server = Server((host, port), Handler)
+    server = listening_server(host, port)
     threading.Thread(target=report, args=(server,), daemon=True).start()
     server.serve_forever()
+
+
+def listening_server(host, port):
+    """The server on the socket systemd holds for it (hrn-site.socket, 2 Dec 2026), or on its own when started by hand.
+    Before, the port was closed from the moment the old program stopped until the new one had read the records (9 to 14 seconds),
+    and nginx answered 502 to every job page and search it had no copy of. With socket activation the socket stays open across a
+    restart: the kernel keeps the connections in its queue and they are answered as soon as the new program starts. Owner's
+    go-ahead for the server change: «да», 2 Dec 2026."""
+    if os.environ.get("LISTEN_PID") == str(os.getpid()) and int(os.environ.get("LISTEN_FDS") or 0) >= 1:
+        server = Server((host, port), Handler, bind_and_activate=False)
+        server.socket.close()
+        server.socket = socket.socket(fileno=3)          # SD_LISTEN_FDS_START: the first socket systemd passes
+        server.server_address = server.socket.getsockname()
+        print(f"listening on the socket from systemd, {server.server_address[0]}:{server.server_address[1]}", flush=True)
+        return server
+    return Server((host, port), Handler)
 
 
 if __name__ == "__main__":
