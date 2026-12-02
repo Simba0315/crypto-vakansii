@@ -17163,6 +17163,18 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     llm_season = ((f"\n- [Internships]({FULL}/internships/) by season and field: " + ", ".join(f"[{d_['h1']}]({FULL}/{p_}) ({len(d_['js']):,} open)" for p_, d_ in SEASON.items() if d_["kind"] in ("season", "swe")))
                   if any(d_["kind"] in ("season", "swe") for d_ in SEASON.values()) else "") + "".join(
         f"\n- [{d_['h1'][0].upper() + d_['h1'][1:]}]({FULL}/{p_}): {len(d_['js']):,} open, roles for new graduates by the posting's own title" for p_, d_ in SEASON.items() if d_["kind"] in ("ng", "ngswe"))
+    # The settings the iPhone and Android apps read when they start (2 Dec 2026, owner: «когда в веб ... функции меняются ... сразу и в
+    # самом приложении менялось»). The apps draw their own screens from the API; what they offer, the fields to browse, the links and a
+    # notice come from here, so a change made on the site reaches the apps with the next build, without a new version in the stores.
+    app_cfg = {"version": 1, "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "site": FULL, "open_jobs": n,
+               "min_version": {"android": 1, "ios": "1.0"},
+               "api": {"search": f"{FULL}/api/search", "latest": f"{FULL}/api/latest", "mcp": f"{FULL}/mcp", "feeds": f"{FULL}/api/v1/index.json"},
+               "features": {"search": True, "saved": True, "alerts": True, "resume": "resume/" in URLS, "salaries": "salaries/" in URLS, "share": True},
+               "fields": [{"slug": s_, "name": f_["key"], "page": f"{FULL}/categories/{s_}/"} for s_, f_ in fields_info.FIELDS.items() if f"categories/{s_}/" in URLS],
+               "links": {k_: f"{FULL}/{p_}" for k_, p_ in (("privacy", "privacy/"), ("terms", "terms/"), ("about", "about/"), ("resume", "resume/"),
+                                                            ("salaries", "salaries/"), ("post_job", "post-a-job/")) if p_ in URLS},
+               "notice": CFG.get("app_notice", "")}
+    write("app/config.json", json.dumps(app_cfg, ensure_ascii=False, indent=1), sitemap=False)
     write("llms.txt", f"""# {SITE}
 
 > {SITE} is an index of {n:,} open jobs at {m:,} companies, collected from the companies' official careers pages and read around the clock. Every listing links to the employer's own posting. Updated {TODAY}.
