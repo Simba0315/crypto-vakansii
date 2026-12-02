@@ -1804,3 +1804,29 @@ What the pages do with it: BLS May 2025 beside the advertised pay, with notes wh
 counted apart from technicians); how-to-become, role and hire texts give the steps and rules as the official sources state them (NCSBN,
 the Nurse Licensure Compact, ASHA, ARRT and JRCERT, AAVSB, CODA and JCNDE, state boards, DOL and IRS for tips), each text read by a
 separate fact check. Not done: state-by-state tables (guard licences, tipped wages, X-ray limited licences).
+
+## Eight more: cashier, forklift operator, caregiver, surgical tech, sonographer, bus driver, special education teacher, lifeguard (2 Dec 2026)
+
+Roles added: cashier, forklift operator, caregiver, surgical technologist, diagnostic medical sonographer, bus driver, special education
+teacher, lifeguard (`roles_info.py`; live search of 2 Dec: 2,824 / 921 / 4,063 / 955 / 1,087 / 974 / 699 / 444 open postings). Before,
+they sat only in fields (retail, warehouse, healthcare, education) or nowhere.
+
+How it was read: Claude's web search for "<job> jobs", "<job> salary" and "how to become a <job>", at most two result pages opened each;
+ziprecruiter.com career pages, monster.com career advice, unitedrentals.com, care.com, nurse.org, carrington.edu and redcross.org answered
+403. Copied "salary" pages on hacked or sandbox subdomains of universities and companies rank for the caregiver, surgical tech, ultrasound
+tech and bus driver queries.
+
+- **Out of date or wrong on the first pages:** outlooks from 2020-30 and 2024-34 where the 2025-35 BLS figures are out; salary sites $5k to
+  $19k under the BLS median (cashier, forklift, caregiver, special education) and others far above the 90th percentile (surgical tech in
+  Washington, sonographer averages); "forklift license" and "OSHA-approved course", although OSHA licenses no one and the employer trains,
+  evaluates and certifies (29 CFR 1910.178(l)); pages from Pakistan, Australia, Singapore, the UK and Canada ranking for US queries.
+- **Left out:** the federal age rules (cashiers at 14 and 15 with hour limits, no forklifts under 18, lifeguards at 15 only at pools);
+  training hours for home health aides (42 CFR 484.80) and where the federal home care overtime rule stands; who may sit for the CST and
+  the ARDMS exams; FMCSA entry-level driver training, the Clearinghouse check and what disqualifies a bus driver; alternative routes into
+  special education.
+
+What the pages do with it: BLS May 2025 beside the advertised pay, with notes where needed (personal care and home health aides together;
+school and transit drivers apart; hourly lifeguard pay); how-to-become, role and hire texts give the steps and rules as the official
+sources state them (BLS, DOL, OSHA, eCFR, FMCSA, NHTSA, NBSTSA, ARDMS/Inteleos, state boards and agencies read on their own sites), each
+text read by a separate fact check. A state rule that could not be opened on the state's own site (Connecticut, surgical technologists)
+was left out. Not done: state-by-state tables (school bus physicals, sonographer licences, special education tests).

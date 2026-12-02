@@ -59213,5 +59213,621 @@
     "I make sure the scene is safe, try to wake them and call 911, or radio someone to call. If they are not breathing normally, I start CPR and send someone for the AED. If an overdose is possible and our site carries naloxone, I give it as trained. I stay until paramedics arrive, have someone meet them at the door and write the report after."
    ]
   ]
+ },
+ "cashier": {
+  "heading": "Cashier questions",
+  "qs": [
+   [
+    "Walk me through opening your register at the start of a shift.",
+    "Whether you know the routine that makes a drawer balance at the end of the day.",
+    "Counting the starting cash before the first sale, signing in under your own number and testing the scanner, card reader and printer.",
+    "I count the starting cash before I ring a single sale, usually with a lead watching, and make sure it matches the slip. I sign in with my own number, never someone else’s. Then I check receipt paper and bags, run a quick test on the card reader and wipe the belt and scanner glass so the first customer isn’t kept waiting."
+   ],
+   [
+    "How do you count back change to a customer?",
+    "Whether you can make change accurately without relying only on the register screen.",
+    "Counting up from the total to the amount handed over, coins first, and keeping the customer’s bill out until the change is given.",
+    "Say the total is $13.62 and they hand me a $20. I leave the $20 on top of the drawer until we are done. I count up out loud: three pennies make $13.65, a dime $13.75, a quarter $14, then a $1 makes $15 and a $5 makes $20. Counting back catches my own mistakes and stops any argument about what was handed over."
+   ],
+   [
+    "An item will not scan and has no price on it. What do you do?",
+    "How you handle a pricing problem without guessing or holding up the line for long.",
+    "Keying in the barcode number, looking the item up, calling for a price check instead of guessing and keeping the customer informed.",
+    "First I key in the numbers under the barcode. If that fails, I look the item up by name or department. If there is still no price, I call for a price check and keep ringing the rest of the order while I wait. I never guess a price. If the line is long, I ask the customer whether they want to wait or have the item held."
+   ],
+   [
+    "Walk me through checking an ID for a beer sale.",
+    "Whether you check an ID carefully enough to stop an underage sale.",
+    "An accepted photo ID held in hand, the photo compared with the face, the birth date worked out, the expiration date and signs of tampering checked.",
+    "I ask for the ID and take it out of the wallet into my hand. I compare the photo with the person’s face and work out from the birth date that they are at least 21 today. I check that it isn’t expired and feel for peeling edges or a raised photo. If I have any doubt, I politely say no and call my manager. In some states, such as California, selling to someone under 21 is a crime for the clerk, not just the store."
+   ],
+   [
+    "A customer who looks about 25 wants a pack of cigarettes. Do you ask for ID?",
+    "Whether you know the federal age and ID rules for tobacco sales.",
+    "Yes: federal law sets 21 as the minimum age for all tobacco products, including vapes, and requires a photo ID check for anyone under 30.",
+    "Yes. Federal law makes 21 the minimum age for every tobacco product, including vapes, and since 2024 stores must check photo ID for anyone under 30 buying tobacco. Someone who looks 25 could be 19, so I ask and check the birth date. Some stores card everyone, and if mine does, I follow that."
+   ],
+   [
+    "A customer pays with a $50 bill that feels too smooth. What do you check?",
+    "Whether you know the security features of US bills and how to handle a suspect note.",
+    "Raised printing, the watermark and security thread held to the light, the color-shifting numeral, and calling a manager calmly instead of accusing anyone.",
+    "I run my finger over it to feel the raised printing, hold it to the light to see the portrait watermark and the security thread, and tilt it to see the 50 in the corner change color. I don’t rely on the pen alone, since it isn’t always accurate. If it fails, I keep it apart from my other cash, stay polite and call my manager to follow our procedure."
+   ],
+   [
+    "Your drawer is filling up with large bills during a rush. What do you do?",
+    "How you limit the cash at your register and follow drop rules.",
+    "A cash drop or pickup when the drawer passes the store’s limit, large bills kept out of the open slots and the drawer locked whenever you step away.",
+    "I follow our drop limit. When I pass it, I call for a pickup or make a drop into the safe, logged under my number, between customers so nobody waits long. Until then, large bills go under the tray, not in the open slots. If I step away even for a minute, I close the drawer and sign out of the register."
+   ],
+   [
+    "The card reader stops working while you have a line. What do you do?",
+    "How you keep the line moving during a payment outage without putting card data at risk.",
+    "Telling a lead at once, trying the approved restart, sending card customers to working lanes and never writing down card numbers.",
+    "I call my lead right away and try the restart steps we were trained on. While it comes back up, I tell the line what is happening, take cash from anyone paying cash and send card customers to the next open lane. I never take a card out of the customer’s sight or write card numbers down to run later. If it stays down, I close the lane."
+   ],
+   [
+    "A customer returns an item paid for by card and asks for the refund in cash. What do you do?",
+    "Whether you follow refund rules that protect both the store and the customer.",
+    "Refunding to the original card as policy says, explaining why kindly and leaving any exception to a manager.",
+    "I explain that our policy puts refunds back on the card used to pay, which protects them if the card was ever stolen and keeps our records clean. I tell them roughly when the money will show up. If they have a real problem, like a closed account, I call my manager, since exceptions are their decision, not mine."
+   ],
+   [
+    "You are watching six self-checkout stations at once. What do you watch for?",
+    "Whether you can run a self-checkout area for both service and loss prevention.",
+    "Helping quickly, checking ID in person for age-restricted items, and spotting skipped scans or wrong produce codes without accusing anyone.",
+    "I stand where I can see every screen and go to anyone who looks stuck before the light even flashes. For alcohol or tobacco I check the ID myself, in person, before I approve it. I watch for items that skip the scanner or produce keyed in as something cheaper, and if I see one I offer help and ring it correctly, without accusing anyone."
+   ],
+   [
+    "A friend comes through your line and asks you to skip a few items. What do you do?",
+    "Your honesty with cash and goods when it gets personal.",
+    "Ringing every item, saying no plainly and telling a manager if it continues; knowing that it is theft even when it is called a favor.",
+    "I ring up every item as I would for anyone else and tell them plainly I can’t do that. Giving away goods or discounts to friends is theft, and cashiers lose their jobs over it. If they keep pushing or try again on another shift, I tell my manager. When friends or family shop, I’d rather another cashier rings them up."
+   ],
+   [
+    "A customer buying $500 in gift cards says the IRS told them to pay a fine this way. What do you do?",
+    "Whether you can spot a common scam and step in kindly.",
+    "Knowing that no real business or government agency tells people to pay it with gift cards, telling the customer gently and getting a manager.",
+    "I pause and tell them kindly that no real government agency asks to be paid with gift cards, and that this is a common scam. I suggest they hang up and call the agency at a number they look up themselves, not one the caller gave. I call my manager to help. I would rather speak up and be wrong than watch them lose the money."
+   ]
+  ]
+ },
+ "forklift-operator": {
+  "heading": "Forklift operator questions",
+  "qs": [
+   [
+    "Walk me through your pre-shift check on a sit-down forklift.",
+    "Whether you know the daily inspection and what to do when you find a defect.",
+    "Checks with the truck off and then running, a logged result, and taking the truck out of service when anything affects safety.",
+    "With it off, I walk around for leaks and check fluids, forks, the heel and pins, tires, guards and the data plate, and test chain tension with a stick, never my hand. Then I start it and test brakes, steering, horn, lights, lift, lower, tilt and the backup alarm. I log it. If anything affects safety, the truck is tagged and stays parked until it is fixed."
+   ],
+   [
+    "What traffic rules do you follow when you drive in a busy warehouse?",
+    "Whether you know the OSHA travel rules and use them every day.",
+    "Site speed limits, about three truck lengths of space, no passing at intersections, slowing and sounding the horn at cross aisles, and driving load-trailing when it blocks the view.",
+    "I keep to the site speed limit and stay about three truck lengths behind the truck ahead. I don’t pass another truck at an intersection or blind spot. At cross aisles and blind corners I slow down and sound the horn. I look where I’m going, and if a load blocks my view I drive in reverse with the load trailing. I slow down on wet floors too."
+   ],
+   [
+    "Where do you find a forklift’s rated capacity, and what lowers the safe load?",
+    "Your understanding of capacity and stability.",
+    "The data plate, and knowing that a load sitting farther out on the forks, a higher lift or an attachment reduces what the truck can safely carry.",
+    "It’s on the data plate, which has to be in place and readable. The rating assumes a set load center and lift height. If a long load puts its weight farther out on the forks, or I lift higher than the rating, the safe capacity drops. An attachment such as a clamp adds weight and lowers it too, so the plate has to match the truck as it is equipped."
+   ],
+   [
+    "How do you take a pallet down from a high rack?",
+    "Your technique for working at height without dropping a load.",
+    "Squaring up, forks fully under the load, lifting just clear, tilting back, backing out straight and lowering before any travel or turn.",
+    "I stop square to the rack, raise the forks level to the pallet and drive in slowly until the forks are fully under it. I lift just enough to clear the beam, tilt back a little, check behind me and back straight out. Then I lower the load to travel height before I turn or drive anywhere. Nobody stands or walks under the forks while I work."
+   ],
+   [
+    "You step off the forklift to sign a paper about 20 feet away. What do you do with the truck first?",
+    "Whether you know the rules for leaving a truck, attended or not.",
+    "Forks fully lowered, controls in neutral and brakes set; power off as well, and wheels blocked on a slope, when the truck is left unattended.",
+    "Even for a minute, I lower the forks flat to the floor, put the controls in neutral and set the brake. If I go 25 feet or more away or out of sight, the truck counts as unattended, so I also shut the power off, and I block the wheels if it’s on an incline. In practice I shut it off every time; it’s an easy habit."
+   ],
+   [
+    "What does OSHA require before you can drive a forklift on your own?",
+    "Whether you know how forklift training and certification really work.",
+    "Formal instruction, hands-on practice and an evaluation in the workplace, certified by the employer, with a new evaluation at least every three years.",
+    "Three parts: formal instruction like a class or video, hands-on practice under a qualified trainer and an evaluation of my driving in the actual workplace. The employer then certifies it, with my name, the dates and who trained and evaluated me. OSHA asks for that, not a license. I’m evaluated again at least every three years, and retrained after an accident, a near miss or a new type of truck."
+   ],
+   [
+    "You start a new job with a forklift card from your last employer. Can you drive on day one?",
+    "Whether you know that certification comes from each employer, not from the operator.",
+    "No: the new employer must evaluate you on its trucks and site and certify you, though it may count earlier training that fits.",
+    "Not until they evaluate me. My card shows I was trained, but certifying me is the employer’s job. The new site can count my past training if it fits their trucks and conditions, but a qualified person still has to watch me drive here and sign off. I’d also expect a walk through the site rules, the docks and the aisles before I go solo."
+   ],
+   [
+    "A trailer at your dock door has no tractor under it. What do you check before you drive in?",
+    "Your dock safety habits when loading a dropped trailer.",
+    "Wheels chocked or locked by the dock restraint, the nose supported where needed, the dock plate secure and the trailer floor sound.",
+    "I make sure the trailer is chocked or locked by the dock restraint so it can’t roll. With no tractor under the nose, I check that the landing gear is down and solid and that a jack stand supports the front if needed, so it can’t tip forward when I drive in. I check that the dock plate is secure and look for holes or weak boards in the floor."
+   ],
+   [
+    "You are asked to move a pallet that leans and has torn wrap. What do you do?",
+    "Whether you handle only stable loads and fix a bad one first.",
+    "Not moving it as is, restacking or rewrapping it first, and handling a load that cannot be centered slowly and with care.",
+    "I don’t move it as it is, because only stable, safely arranged loads should go on the forks. I get help to restack the cartons squarely and rewrap it, or move the product onto a sound pallet. If the weight still can’t be centered, I move it slowly with the load low and tilted back and keep people well clear."
+   ],
+   [
+    "A coworker asks you to lift him on the forks to grab a box from the top shelf. What do you say?",
+    "Whether you refuse to lift or carry people unsafely, even when a friend asks.",
+    "A firm no, since people on forks or pallets can fall, and getting the box down safely another way.",
+    "No. Nobody rides on the forks, on a pallet or on any part of the truck that isn’t made for a rider; falls from raised forks badly hurt people. I’ll bring the whole pallet down to the floor for him, or he can use the equipment our site approves for lifting people. If he keeps asking other drivers, I tell the lead."
+   ],
+   [
+    "Your horn stops working mid-shift and your lead says to finish the shift and report it tomorrow. What do you do?",
+    "Whether you take an unsafe truck out of service even under pressure.",
+    "Parking and tagging the truck, reporting it now and working another way; a truck that needs repair must come out of service.",
+    "I park it, tag it out and report the defect right away. A truck that needs repair or is unsafe comes out of service until it’s fixed, and the horn is how I warn people at blind corners. I tell my lead I’m glad to keep working on another truck or on foot, but I won’t drive that one."
+   ],
+   [
+    "Your loaded sit-down forklift starts to tip as you turn. What do you do, and what likely caused it?",
+    "Whether you know how to ride out a tip-over and how to prevent one.",
+    "Staying in the seat with the belt on, holding the wheel, bracing and leaning away; and naming causes such as a fast turn, a raised load or a slope.",
+    "I stay in the seat with my belt on. I don’t jump. I hold the wheel tight, brace my feet and lean away from the side it’s falling toward. Tip-overs like that can come from driving or turning too fast, turning with the load raised or turning on a grade, so I slow down before turns, keep the load low and tilted back, and never turn on a ramp."
+   ]
+  ]
+ },
+ "special-education-teacher": {
+  "heading": "Special education teacher questions",
+  "qs": [
+   [
+    "What goes into an IEP, and which part do you write first?",
+    "Whether you know what the law requires in an IEP.",
+    "Present levels, measurable annual goals, progress reporting, services and supports, time out of regular class, test accommodations and, from the IEP in effect at 16, transition.",
+    "I start with present levels, since everything builds on them: what the student does now and how the disability affects progress in the general curriculum. Then measurable annual goals, how and when I report progress, the services and supports, any time away from general education, test accommodations, how often services happen and, from the first IEP in effect when the student turns 16, transition goals and services."
+   ],
+   [
+    "Turn this present level into a measurable goal: a fourth grader reads 45 words a minute in second-grade text.",
+    "How you write goals that can be measured and checked.",
+    "A goal with a condition, a skill, a level and a time frame, built on the baseline, with a clear way and schedule to measure it.",
+    "By the annual review, given a third-grade passage, Maya will read aloud 75 words correct per minute with at least 95 percent accuracy, measured by one-minute probes every two weeks. I graph each probe, and if three in a row fall below the aim line, I change the instruction instead of waiting for the review."
+   ],
+   [
+    "What does least restrictive environment mean for where a student is taught?",
+    "Your understanding of placement under IDEA.",
+    "Learning with nondisabled peers to the maximum extent appropriate, and removal only when the regular class with aids and supports cannot work, decided student by student.",
+    "It means a student learns with nondisabled classmates as much as is appropriate, and moves to a separate class or school only when the regular class cannot work even with aids and supports. The IEP team decides it for each student, not by label. I always start by asking what supports would make the general education class work."
+   ],
+   [
+    "Which accommodations and which modifications would you consider for a seventh grader with a reading disability in science class?",
+    "Whether you know the difference between accommodations and modifications.",
+    "Accommodations change how the student learns or shows learning; modifications change what is expected. Both are set by the IEP team, not by one teacher.",
+    "Accommodations change how he gets to the same content: text read aloud or audio versions, a copy of class notes, extra time, and tests read aloud where the test rules allow it. Modifications change what he must learn, such as fewer or simpler terms, and I suggest those only through the IEP team. I try accommodations first, because they keep him on the same content as his classmates."
+   ],
+   [
+    "A general education teacher is not giving a student the accommodations in his IEP. What do you do?",
+    "How you make sure everyone carries out the IEP.",
+    "A private, helpful talk, making the supports easy to give, a written record of what was agreed, and bringing in an administrator if it continues.",
+    "I talk with the teacher privately and check that they have the IEP and know their part. Then I make it easy, with a one-page summary and ready-made test versions. I write down what we agreed. If it still doesn’t happen, I bring in the principal, because services missed are a legal problem for the school and a loss for the student."
+   ],
+   [
+    "How do you take and use behavior data for a student who leaves the classroom several times a day?",
+    "Whether you use data to understand behavior instead of guessing.",
+    "A clear definition of the behavior, notes on what happens before and after it, a likely reason, and a team plan that teaches a better replacement skill.",
+    "First I define the behavior so anyone can count it, then record each time with what came just before and after. Within a couple of weeks a pattern often shows, such as leaving when writing starts. With the team I’d push for a functional behavioral assessment and a plan that teaches him to ask for a break and makes writing easier to begin."
+   ],
+   [
+    "When must an IEP include transition planning, and what goes in it?",
+    "Your knowledge of transition rules for older students.",
+    "No later than the first IEP in effect when the student turns 16, or earlier if the team decides; measurable postsecondary goals and services, updated every year.",
+    "By the first IEP that will be in effect when the student turns 16, or earlier if the team thinks it helps, and every year after. It has measurable postsecondary goals for training, education, work and, where it fits, independent living, based on transition assessments, plus the courses and services to reach them. The student is invited to the meeting."
+   ],
+   [
+    "A parent emails that her son’s IEP is not working and she wants changes now. How do you respond?",
+    "How you work with parents as members of the IEP team.",
+    "A quick, respectful reply, listening for the specific concern, sharing data, and setting up a team meeting if changes may be needed.",
+    "I reply the same day, thank her and ask what she is seeing at home. I pull his recent goal data and work samples so we can look at facts together. If the plan may need changes, I set up an IEP team meeting at a time she can make, and I follow up in writing so she knows what happens next."
+   ],
+   [
+    "How do you direct a paraprofessional who has worked in this classroom longer than you have?",
+    "How you lead adults while respecting their experience.",
+    "Respect for what they know, a clear written schedule and duties, teaching decisions kept with the teacher, regular check-ins and feedback given in private.",
+    "I ask what has worked for them and use it. Then I give a written daily schedule showing who works with which student and what to record. Planning and teaching decisions stay with me, and I say that kindly. We meet for ten minutes each week, and if something needs to change I raise it in private, never in front of students."
+   ],
+   [
+    "A student starts hitting a classmate and won’t stop. What do you do in the moment and afterward?",
+    "How you keep everyone safe and follow the crisis plan.",
+    "Moving other students away, calm de-escalation, calling for help, restraint only as a last resort as state law and district policy allow, then reporting and reviewing the plan.",
+    "I move the classmate and other students away, keep my voice low and give simple directions, and call for the trained team on our crisis plan. Physical restraint is a last resort, used only as state law and our district policy allow, by trained staff. Afterward I document it, make sure the parents are told as policy requires and ask the team to review the behavior plan."
+   ],
+   [
+    "A student with an IEP has been suspended several times this year. What rules start to apply?",
+    "Whether you know the discipline protections in IDEA.",
+    "Services on removal days after 10 school days in a school year; a manifestation review within 10 school days of a decision to change placement; if it is one, an FBA and behavior plan.",
+    "After 10 school days of removal in a school year, services are owed on later removal days. Within 10 school days of a decision to change placement, the district, parent and relevant IEP team members decide if the behavior was caused by, or directly and substantially related to, the disability, or came directly from not following the IEP. If so, the team does an FBA and behavior plan, or reviews the current one."
+   ],
+   [
+    "Three annual reviews on your caseload are due the same week as report cards. How do you stay on schedule?",
+    "How you manage IEP deadlines and paperwork.",
+    "One calendar of every due date, data and drafts gathered weeks ahead, meetings booked with families early, and asking for help before a deadline is missed.",
+    "I keep every annual review and reevaluation date on one calendar and start about four weeks out: invitations sent, data and input from teachers and therapists collected, present levels drafted. I book the meetings early so families can come. If something will still slip, I tell my coordinator before the date, because a late IEP puts the school out of compliance."
+   ]
+  ]
+ },
+ "lifeguard": {
+  "heading": "Lifeguard questions",
+  "qs": [
+   [
+    "How do you scan your zone, and how do you keep your attention up for a whole rotation?",
+    "Your surveillance habits on the stand.",
+    "Covering the whole zone from bottom to surface in a steady pattern, changing posture to stay alert, and no distractions such as phones or long chats.",
+    "I scan the whole zone, from the bottom to the surface and out to the edges, in a steady pattern, and I count heads in busy spots. I change my posture or stand up when I can to stay sharp. No phone and no long talks with patrons; if someone asks a question, I answer while my eyes stay on the water."
+   ],
+   [
+    "What does a drowning person look like, and how is that different from a swimmer in distress?",
+    "Whether you can recognize drowning, which is often quiet.",
+    "A distressed swimmer can still wave or call; an active drowning victim is upright, cannot call out and struggles at the surface; a passive victim may be limp or under water.",
+    "A swimmer in distress is still at the surface and may wave or call for help. A drowning person usually can’t: they’re upright, arms pressing down on the water, with little or no kick, and it can be silent. A passive victim may be limp, face down or on the bottom. In every case I signal and go right away."
+   ],
+   [
+    "A swimmer slips under in the deep end and doesn’t come back up. Walk me through your response.",
+    "Whether you follow the emergency action plan in a submerged rescue.",
+    "The emergency signal, a correct entry and submerged rescue, extrication with help, then care as trained while others call 911 and clear the pool.",
+    "I give our emergency signal so backup comes and someone calls 911, and I go in with my rescue tube. I bring the person to the surface and to the side, and we extricate them with a second guard. Then I check for breathing and a pulse as I was trained, give ventilations and CPR if needed, and use the AED as soon as it arrives."
+   ],
+   [
+    "You see a swimmer hit their head diving into shallow water and float face down. What do you do?",
+    "How you handle a suspected head, neck or spinal injury in the water.",
+    "Activating the plan, a gentle entry, turning the person face up while keeping head and neck in line as trained, checking breathing, and a team backboard removal.",
+    "I signal, have someone call 911 and enter gently so I don’t make waves. I use the head immobilization technique I was trained in to turn the person face up with head and neck in line, and I check breathing. With other guards we use the backboard and head immobilizer. If they aren’t breathing, I follow my training and get them out quickly for care."
+   ],
+   [
+    "A group of teens keeps running on the deck and dunking each other after two warnings. What do you do?",
+    "How you enforce rules firmly and fairly.",
+    "Clear, calm warnings that explain why, the consequence the facility policy sets, and calling a supervisor instead of arguing, with eyes kept on the zone.",
+    "I whistle, make eye contact and tell them the rule and the reason: dunking can hold someone under too long. After the second warning I follow our policy, usually a short sit-out, and I say it calmly. If they argue, I call my head guard rather than debate it, because my job is to keep watching my zone."
+   ],
+   [
+    "Thunder rumbles during a busy open swim at an outdoor pool. What happens next?",
+    "Whether you follow the weather policy without delay.",
+    "Clearing the water and deck at once under the facility’s weather policy, moving people into a building, and reopening only when the policy and supervisor allow.",
+    "When thunder roars, we go indoors, so I signal to clear the pool and the deck right away, even if the sky above us looks clear. We guide everyone into the building, not under trees or an open shade structure. We note the time. The National Weather Service advises waiting at least 30 minutes after the last thunder, and we reopen only when our policy and supervisor allow."
+   ],
+   [
+    "Before opening, your chlorine reading is outside the range on the chart. What do you do?",
+    "Your part in water quality and when to keep the pool closed.",
+    "Retesting to confirm, keeping the pool closed until cleared, telling the supervisor or pool operator, leaving chemicals to trained staff and logging the readings.",
+    "I retest with a fresh sample to rule out my own error. If it’s still out of range, I keep the pool closed and call the supervisor or pool operator, who decides when it can open. I don’t go into the chemical room or add chemicals unless that is my trained job. I log both readings and the times, as our health code and policy require."
+   ],
+   [
+    "A parent leaves a small child in the shallow area and walks over to the snack bar. What do you do?",
+    "How you prevent incidents with young or weak swimmers.",
+    "Watching the child closely, calling the parent back at once, and kindly explaining the facility’s supervision rule instead of becoming the babysitter.",
+    "I keep the child in close view and ask another guard or staff member to get the parent back right away, or whistle and call them myself. Then I explain kindly that our rule is that young children need an adult within reach in the water. I don’t take over supervising the child, because I have a whole zone to watch."
+   ],
+   [
+    "What is in an emergency action plan, and what is your part in it?",
+    "Whether you know how a team response works at your facility.",
+    "Signals, who makes the rescue, who backs up, who calls 911 and meets EMS, who clears the water and covers zones, where equipment is and how reports are made.",
+    "It sets out who does what: the signal for each kind of emergency, which guard makes the rescue, who backs up with equipment, who calls 911 and meets EMS at the gate, who clears the pool and covers other zones, and who handles reports and family. I learn my role at each station, and we practice it in drills."
+   ],
+   [
+    "During CPR with two other guards, how do you work as a team?",
+    "Your team CPR and AED skills.",
+    "Clear roles for compressions, ventilations with the bag-valve mask and the AED, short pauses, switching compressors to avoid fatigue, and notes for EMS.",
+    "We split the jobs: one does compressions, one gives ventilations with the bag-valve mask, one sets up the AED. We call out what we’re doing, keep pauses in compressions short and switch compressors during AED analysis so no one tires out. Someone notes the times and what we did to hand over to EMS."
+   ],
+   [
+    "A patron fails your deep water swim test but insists on going in the deep end. How do you handle it?",
+    "How you apply facility safety rules when a patron pushes back.",
+    "A kind but firm answer based on policy, a safe alternative such as the shallow area or a life jacket where allowed, and a supervisor if needed.",
+    "I explain kindly that our policy is that only people who pass the swim test use the deep end, and that it’s for their safety, not a judgment. I offer the shallow area or a life jacket if our rules allow it there, and the chance to retest later. If they keep pushing, I call my supervisor and keep watching my zone."
+   ],
+   [
+    "You are 15, and your manager asks you to cover the top of the big water slide. What do you say?",
+    "Whether you know the federal child labor limits for teen lifeguards.",
+    "A 15-year-old may guard the splashdown pool but not the top of an elevated slide, and hour limits apply; a polite answer and an offer to swap posts.",
+    "I’d tell my manager politely that federal child labor rules don’t allow 15-year-olds to work at the top of an elevated water slide, though I can guard the splashdown pool at the bottom. I’d offer to swap posts with an older guard. The same rules limit my hours and how late I can work, so I keep my schedule inside them."
+   ]
+  ]
+ },
+ "surgical-technologist": {
+  "heading": "Surgical technologist questions",
+  "qs": [
+   [
+    "Walk me through how you set up for a case before the patient comes in.",
+    "Your setup routine and sterile technique from the start.",
+    "Reading the preference card, checking packages and indicators, scrubbing, gowning and gloving, a set layout, and a first count with the circulator.",
+    "I read the preference card and check each package is dry, sealed and undamaged with the right indicator. The circulator and I open supplies, then I scrub, gown and glove. I check the internal indicator in every tray, set up the back table and Mayo stand in the same layout each time, and do the first count out loud with the circulator."
+   ],
+   [
+    "What do you count, and at what points in a case do counts happen?",
+    "Whether you know what is counted and when.",
+    "Sponges, sharps, instruments and small items; before the case, when items are added, before closing a cavity and the wound, at skin closure and at relief.",
+    "We count sponges, sharps like suture needles and blades, and, as our policy requires, instruments and small items such as vessel loops. Counts happen before the procedure starts, when items are added, before closing a cavity within a cavity, before the wound is closed, at skin closure and when the scrub or circulator is relieved for good. I count out loud with the circulator, in the order our policy sets."
+   ],
+   [
+    "How do you pass sharps to the surgeon safely?",
+    "Your sharps safety habits.",
+    "A neutral zone or hands-free passing, saying when a sharp is placed, loading blades with an instrument and tracking every needle.",
+    "We agree on a neutral zone at the start, like a basin or a magnetic pad, and I say “sharp” as I place a needle or blade there. I load and remove blades with a needle holder or a blade remover, never my fingers. I exchange suture needles one for one so I know where each needle is, and used needles go straight into a needle counter."
+   ],
+   [
+    "What counts as a break in sterile technique, and what do you do when you see one?",
+    "Whether you recognize contamination and act on it.",
+    "Clear examples such as below table level, a torn glove or a wet drape, saying it out loud at once, and fixing it as policy directs.",
+    "Anything below table level or behind my back, a torn glove, a drape that soaks through, an item that touches something unsterile or a package with a broken seal. I say it out loud right away, even if the surgeon did it. Then we fix it: new gloves or gown, a new instrument, or an extra sterile drape over a wet area, as our policy says."
+   ],
+   [
+    "How do you get ready to scrub for a surgeon you have never worked with?",
+    "How you prepare and stay ahead of the case.",
+    "Reading the preference card, reviewing the procedure, asking colleagues about the surgeon’s habits and having likely extras ready.",
+    "I read the preference card ahead of time if I can, review the steps of the procedure and ask techs who scrub with that surgeon about their habits, like suture choices or how they want instruments passed. At the start I confirm anything unclear with the surgeon. I keep likely extras, such as a second suction or longer instruments, close by in the room."
+   ],
+   [
+    "How do you handle medicines and solutions on the sterile field?",
+    "Your medication safety on the field.",
+    "Verifying each drug aloud with the circulator, labeling every container right away and naming the drug and strength when passing it.",
+    "When the circulator passes a medicine, we both read the name, strength and expiration date out loud. I label every syringe, cup and basin right away, even if there is only one drug, and keep the original vial or package until the case ends, as our policy asks. When I hand a syringe to the surgeon, I say what it is and its strength."
+   ],
+   [
+    "The surgeon hands you a specimen. Walk me through what you do.",
+    "Whether you protect a specimen’s identity and handling.",
+    "Confirming what it is, the side and whether it goes fresh or in formalin, keeping it safe on the field and reading back the label with the circulator.",
+    "I ask what it is, which side and whether it goes fresh or in formalin, and I say it back. I keep it in a basin or container on my back table, away from sponges and waste. I pass it to the circulator, who labels it, and we read the label back together. I don’t throw anything off the field until the case is over."
+   ],
+   [
+    "What is your part in the surgical time-out?",
+    "How you take part in confirming the patient, procedure and site.",
+    "Stopping all work, checking the patient, procedure, site and side against the setup, confirming implants and equipment, and speaking up if anything differs.",
+    "I stop what I am doing and face the team. I listen for the patient’s name, the procedure, the site and the side, and compare them with what I set up for. I confirm the implants and equipment the case needs are in the room. If anything doesn’t match, I say so before the incision, no matter who is in the room."
+   ],
+   [
+    "You open a tray and its internal indicator has not changed. What do you do?",
+    "Whether you refuse to use an item that may not be sterile.",
+    "Not using the tray, telling the circulator, replacing anything it touched, and getting the tray and its load reported to sterile processing.",
+    "I don’t use it. I tell the circulator, and if anything from that tray touched my field, we treat it as contaminated and replace it. We get a replacement tray, and the circulator reports the tray and its load information to sterile processing so they can check the rest of that load, as our policy says."
+   ],
+   [
+    "You are relieved for lunch in the middle of a case. How do you hand off?",
+    "Your transfer of care routine.",
+    "A joint count with the relief and circulator when policy calls for one, and a clear report on medications, specimens, sharps, the stage of the case and next steps.",
+    "The relief scrubs in and, when our policy calls for a count at relief, we count together with the circulator before I leave. I point out every labeled medicine on the field, any specimens, where my sharps and needles are, what stage the case is at and what the surgeon will likely need next. I only step away once the relief says they have it."
+   ],
+   [
+    "The closing sponge count is short by one. What happens next?",
+    "How you handle a count discrepancy.",
+    "Telling the surgeon at once, searching the field and the room, recounting, and imaging and documentation per the surgeon and policy if it is still missing.",
+    "I tell the surgeon right away, out loud. The surgeon searches the wound while I search the field, drapes and back table, and the circulator checks the kick buckets, floor and trash. We recount. If it is still missing, imaging such as an X-ray is done as the surgeon orders and our policy sets, and the count results and steps taken are documented."
+   ],
+   [
+    "In an emergency, the surgeon wants to close without the final count. What do you do?",
+    "Whether you keep patient safety first under pressure.",
+    "Saying plainly that the count is not done, counting what can be counted, and making sure policy on documentation and imaging is followed.",
+    "I tell the surgeon plainly that the count isn’t done, and I count what I can while they close. If the patient truly can’t wait, the circulator documents that the count was not completed and why. Imaging such as an X-ray then follows as the surgeon orders and our policy sets, once the patient’s condition allows, and I make sure the charge nurse knows."
+   ]
+  ]
+ },
+ "sonographer": {
+  "heading": "Diagnostic medical sonographer questions",
+  "qs": [
+   [
+    "What do you check before you start an ultrasound exam?",
+    "Your routine before scanning.",
+    "Two identifiers, the order and history, prior studies, patient prep and allergies, and a clear explanation of the exam.",
+    "I confirm two identifiers and check that the order matches what the patient says is going on. I read the history and pull up prior studies to compare. I check prep, like fasting before a gallbladder exam, and ask about a latex allergy before an endocavitary scan. Then I explain what I will do, how long it takes and that the doctor will send the results."
+   ],
+   [
+    "What does a complete abdominal ultrasound include?",
+    "Whether you know a standard protocol.",
+    "The liver, gallbladder and bile ducts, pancreas, spleen, kidneys, aorta and IVC, in two planes with the required measurements.",
+    "I image the liver, the gallbladder and bile ducts, including a common duct measurement, the pancreas, the spleen, both kidneys, the abdominal aorta and the IVC. Each organ gets long and transverse views and the measurements our protocol lists, and I add color Doppler where flow matters. If something looks abnormal, I document it fully before the patient leaves."
+   ],
+   [
+    "The far field of your image looks too dark. How do you fix it?",
+    "Your image optimization skills.",
+    "Checking depth and focus, adjusting time gain compensation and gain, lowering the frequency, and changing the window when the cause is gas or bone.",
+    "First I check the depth and move the focal zone to the area of interest. Then I raise the far field with time gain compensation, or overall gain if the whole image is dark. If sound isn’t reaching that deep, I switch to a lower-frequency setting or transducer. If it is shadowing from gas or bone, I change my window or have the patient change position."
+   ],
+   [
+    "How do you clean an endocavitary transducer between patients?",
+    "Your infection prevention for internal probes.",
+    "Cleaning first, then high-level disinfection after every patient even when a cover was used, following the maker’s instructions and logging it.",
+    "I remove the cover, wipe off the gel and clean the probe with the product our policy names. A cover can tear, so the probe still gets high-level disinfection after every patient, in a soak or an automated system the maker approves. I follow the contact time and any rinse steps, log the cycle and store the probe so it stays clean."
+   ],
+   [
+    "What does ALARA mean in ultrasound, and how do you practice it?",
+    "Whether you scan with patient safety in mind.",
+    "As low as reasonably achievable: the lowest output and shortest scan time that work, watching the thermal and mechanical index, careful Doppler in early pregnancy.",
+    "ALARA means as low as reasonably achievable. I get the images I need with the lowest output and the shortest scan time that work. I watch the thermal and mechanical index on the screen, use spectral Doppler in early pregnancy only when the exam calls for it and keep it brief, and I freeze the image when I’m not actively scanning."
+   ],
+   [
+    "Why does the Doppler angle matter in a vascular study?",
+    "Your understanding of how velocity is measured.",
+    "Velocity is calculated from the angle, so the cursor goes parallel to flow, the angle stays at 60 degrees or less and it is kept consistent.",
+    "The machine calculates velocity from the Doppler shift and the angle, so a wrong angle gives a wrong velocity. I line the angle cursor up parallel to the vessel wall or the flow and keep the angle at 60 degrees or less, because errors grow fast above that. I keep it consistent from segment to segment so the velocity ratios mean something."
+   ],
+   [
+    "What causes aliasing on color or spectral Doppler, and how do you correct it?",
+    "Your grasp of Doppler physics in practice.",
+    "The shift exceeds the Nyquist limit; fixes include raising the scale, lowering the baseline, less depth, a lower frequency, or continuous wave in echo.",
+    "Aliasing happens when the Doppler shift is higher than the Nyquist limit, half the pulse repetition frequency, so the peaks wrap around. I raise the scale, lower the baseline, reduce depth if I can, or use a lower-frequency transducer. In echo, I switch to continuous wave Doppler for high-velocity jets."
+   ],
+   [
+    "A transvaginal scan is ordered. How do you handle consent and privacy?",
+    "How you protect the patient during an intimate exam.",
+    "Explaining the exam, getting the patient’s agreement, offering or using a chaperone as policy requires, checking for latex allergy and documenting.",
+    "I explain why the internal scan helps and what it feels like, and ask if she agrees. I offer a chaperone, or bring one if our policy requires it, and note who was present. I check for a latex allergy before choosing a cover, keep her covered except where I need to scan, and offer to let her insert the probe herself if she prefers."
+   ],
+   [
+    "How do you protect yourself from shoulder and wrist injuries over a long career?",
+    "Whether you know the physical risks of scanning.",
+    "Setting bed and chair height, keeping the arm close to the body, a relaxed grip, cable support, stretching and reporting pain early.",
+    "I raise or lower the bed so my arm stays close to my side and my shoulder isn’t lifted. I bring the patient close, sit or stand with support, hold the transducer with a relaxed grip and drape the cable so it doesn’t pull. I stretch between patients and report pain early instead of working through it."
+   ],
+   [
+    "During an OB scan, the patient asks, “Is my baby okay?” What do you say?",
+    "Whether you stay within a sonographer’s scope.",
+    "A kind answer that the physician reads the images and shares results, no reassurance or hints, and urgent findings sent to the physician first.",
+    "I say kindly that I take the pictures and the doctor reads them, and that her doctor will go over everything with her. I don’t say it all looks fine or hint at a problem, because either could be wrong. I keep talking her through what I’m doing. If I see something urgent, I get the radiologist or perinatologist before she leaves."
+   ],
+   [
+    "A teenager with sudden scrotal pain shows no flow in one testis on color Doppler. What do you do?",
+    "How you handle a time-critical finding.",
+    "Ruling out a settings problem against the other side, capturing key images fast, calling the radiologist at once and keeping the patient there.",
+    "I make sure it isn’t a settings problem by lowering the scale and comparing with the normal side at the same settings, and I capture those images quickly. Then I call the radiologist right away, because torsion is a surgical emergency, and keep the patient in the department. I note who I told and when, as our critical results policy says."
+   ],
+   [
+    "After a patient leaves, you notice you labeled the left kidney images as right. What do you do?",
+    "How you own and fix a documentation error.",
+    "Telling the radiologist before the report is final, correcting labels through the proper process, a repeat scan if the radiologist asks and reporting it.",
+    "I tell the reading radiologist right away, before the report is signed if possible. We correct the labels through our image correction process rather than quietly editing them, so there is a record. If the images can’t confirm the side, the radiologist may have the patient come back. I file the event report and change my habit, like checking the label before every capture."
+   ]
+  ]
+ },
+ "caregiver": {
+  "heading": "Caregiver questions",
+  "qs": [
+   [
+    "Walk me through checking a client’s home for fall hazards.",
+    "Your eye for everyday risks in a client’s home.",
+    "A room-by-room check of rugs, cords, lighting, steps, bathroom grab bars and mats, and a report of what the family or agency needs to fix.",
+    "I walk the path the client uses most: bed, bathroom, kitchen and front door. I look for loose rugs, cords, clutter, poor lighting and steps without rails. In the bathroom I check for a nonslip mat, grab bars and a shower chair. I fix what I can, like moving a cord, and write up the rest for the family or the office."
+   ],
+   [
+    "How do you help a client who has had a stroke get dressed?",
+    "Whether you know the basic method for dressing someone with one weak side.",
+    "Dressing the weaker side first and undressing the stronger side first, letting the client do what they can, and keeping them seated and steady.",
+    "I have the client sit on the bed or a sturdy chair. I put the sleeve on the weaker arm first, then the stronger one, and do the reverse when undressing. I lay the clothes out in order, give them time with the buttons they can manage, and stay on the weak side so they do not tip over."
+   ],
+   [
+    "How do you protect your back when you help a client stand up or move to a chair?",
+    "Your body mechanics during transfers.",
+    "A wide stance, bent knees, the client held close, no twisting, a gait belt, and waiting for a second person or a lift when the care plan calls for one.",
+    "I explain the move first and lock the wheelchair brakes. I put on a gait belt, stand with my feet apart, bend my knees, keep the client close and count so we move together. I pivot with my feet instead of twisting. I never let a client pull on my neck, and if the plan says two people or a lift, I wait for help."
+   ],
+   [
+    "How do you help a client with their medicines when your role does not allow you to give them?",
+    "Whether you know the line between reminding a client and giving medicines.",
+    "Reminders, opening an organizer someone else filled, noting the dose taken, and no choosing, changing or crushing doses unless the plan and state rules allow it.",
+    "I remind the client at the times on the care plan, bring water and open the pill organizer the nurse or family filled. I watch them take it and write down the time. I don’t pick pills from bottles, change doses or crush anything unless the plan and my state allow it. A refused or missed dose gets reported the same day."
+   ],
+   [
+    "How do you keep a client who lives alone eating and drinking enough?",
+    "How you watch nutrition and fluids between visits.",
+    "Offering favorite foods and drinks often, leaving easy snacks within reach, noting what the client eats, and reporting weight loss or signs of dehydration.",
+    "I offer a drink every time I am there and leave a filled water bottle and easy snacks within reach before I leave. I cook what they like in small portions and note how much they eat. Dark urine, a dry mouth, dizziness or new confusion can mean dehydration, so I report those and any weight loss to the family or nurse that day."
+   ],
+   [
+    "A client with dementia gets restless and upset every late afternoon. How do you help her?",
+    "Your approach to late-day agitation in dementia.",
+    "A calm routine, more light and less noise, checking for pain, hunger, thirst or the toilet, gentle redirection without arguing, and noting patterns to report.",
+    "I plan a calm late afternoon: lights on before dusk, the TV off and a familiar task like folding towels. I check whether she is hungry, thirsty, in pain or needs the bathroom. I don’t argue with what she says; I answer the feeling and steer her to something else. I note the time and triggers and share the pattern with the family or nurse."
+   ],
+   [
+    "Your client wants to shower alone, but she is unsteady on her feet. What do you do?",
+    "How you balance a client’s choice with her safety.",
+    "Respecting her choice while making the shower safer, staying close, and reporting so the care plan can be updated.",
+    "It is her body and her choice, so I don’t force help on her. I set up the shower chair and a nonslip mat, put everything within reach and test the water. I stay just outside the curtain and ask her to call me for her back and feet. Then I tell the office or family so the care plan reflects the risk."
+   ],
+   [
+    "On an overnight shift, your client keeps getting up to use the bathroom. How do you keep him safe?",
+    "How you prevent night falls and notice a change in health.",
+    "A lit, clear path, a bedside commode or urinal, nonslip footwear, staying alert to help, and reporting the change because it can signal an infection.",
+    "I keep night lights on and the path clear, and offer a bedside commode or urinal. He wears nonslip socks, and I stay awake and close enough to help each time he stands. Getting up far more than usual can mean a urinary infection, so I write down how often it happens and report it, at once if he has fever, pain or new confusion."
+   ],
+   [
+    "You arrive for a morning visit and your client does not answer the door. What do you do?",
+    "Whether you follow a safe, quick check when a client cannot be reached.",
+    "Calling the client, checking from outside, calling the agency or family at once, calling 911 at any sign of trouble, and not just leaving.",
+    "I knock loudly and call the client’s phone. I look through the windows from outside if I can. Then I call the office or the family right away and follow their plan. If I see her on the floor or hear her call for help, I call 911. I don’t leave until someone confirms she is safe, and I write down every step and time."
+   ],
+   [
+    "A client asks you to give her an insulin shot because the nurse is late. What do you do?",
+    "Whether you stay within a caregiver’s scope on medical tasks.",
+    "Declining unless the task was delegated under state rules, calling the nurse or office at once, and watching for signs that her blood sugar is off.",
+    "I tell her kindly that I can’t give injections. Some states let a nurse delegate insulin to a certified aide after training, but only when it is set up in the care plan, and it is not in mine. I call the nurse or office right away, follow their instructions and watch her closely. If she becomes confused, sweaty or very drowsy, I call 911."
+   ],
+   [
+    "Your client hands you a $100 bill as a thank-you. What do you do?",
+    "Your professional boundaries with money and gifts.",
+    "Declining kindly, following the employer’s gift policy, and telling the supervisor so there is a record.",
+    "I thank her warmly and say I can’t accept money. I follow our agency’s gift policy. If she insists or leaves it out for me, I tell my supervisor that day so there is a record. Keeping money out of the relationship protects her and keeps her family’s trust in me."
+   ],
+   [
+    "A new friend of your client keeps asking her for money, and her bills are going unpaid. What do you do?",
+    "Whether you recognize possible financial exploitation and report it the right way.",
+    "Writing down facts, telling the supervisor the same day, reporting to Adult Protective Services when state law or policy requires it, and not confronting anyone.",
+    "I write down what I saw and heard, with dates, without guessing. I tell my supervisor the same day. If state law or our policy says I must report suspected exploitation to Adult Protective Services, I make that call or make sure it is made. I don’t confront the friend or handle her money myself."
+   ]
+  ]
+ },
+ "bus-driver": {
+  "heading": "Bus driver questions",
+  "qs": [
+   [
+    "What do you check on a school bus pre-trip that you would not check on a truck?",
+    "Whether you know the school bus equipment that must work before students board.",
+    "The stop arm, crossing arm, warning lights, all mirrors, emergency exits, seats, first aid kit, fire extinguisher, interior lights and heat.",
+    "After the engine, brakes, tires and lights, I check the school bus items. The stop arm and crossing arm must swing out with the red lights. I test the amber and red warning lights, every mirror, each emergency door, window and roof hatch, the seats, the first aid kit, the fire extinguisher, interior lights, heat and defroster. Defects go on my report before I leave."
+   ],
+   [
+    "How do you set your mirrors so you can see the danger zone around a school bus?",
+    "Whether you can use the mirror system to see children close to the bus.",
+    "Flat mirrors for the sides and rear tires, convex mirrors for the lanes beside the bus, crossview mirrors for the ground in front, and a fresh check before moving.",
+    "From my normal seat position, I set the flat mirrors to show the sides of the bus and the rear tires, and the convex mirrors to show the lanes beside me. The crossview mirrors must show the ground in front of the bumper and both front corners. Before I move from any stop, I count the students and check every mirror again."
+   ],
+   [
+    "After your last run, what do you do before you leave the bus?",
+    "Whether you always check the bus for a child left on board.",
+    "A walk to the back checking every seat and the floor for sleeping children and lost items, then the post-trip inspection and report.",
+    "I walk the whole aisle to the back, checking every seat and the floor under it, because a small child can fall asleep out of sight. If the bus has a child check button at the rear, I press it only after looking. I collect lost items, close the windows, do my post-trip inspection and write up any defects before I lock the bus."
+   ],
+   [
+    "Walk me through a stop where students cross the road in front of your bus.",
+    "Your loading and unloading routine and how you keep crossing students in view.",
+    "Amber lights before the stop, a full stop with red lights and stop arm, stopped traffic, students crossing well ahead of the bumper on the driver’s signal, and a count.",
+    "I turn on the amber lights as our state requires, stop fully, then switch to the red lights and stop arm following our state’s steps. I check that traffic has stopped before anyone crosses. Students walk at least ten feet ahead of the bumper, look at me and cross on my signal. I count them across, check every mirror again and move only when all are clear."
+   ],
+   [
+    "Your route crosses railroad tracks with no gates or lights. Walk me through crossing them with students on board.",
+    "Whether you know the full railroad crossing routine for a loaded bus.",
+    "A stop 15 to 50 feet from the nearest rail, a quiet bus, door and window open to look and listen, room on the far side, and no gear change on the tracks.",
+    "I turn on the hazard lights if our state calls for them and, as state law requires, stop no closer than 15 feet and no more than 50 feet from the nearest rail. I turn off the radio and fans and ask for quiet. I open the door and my window, look and listen both ways, and make sure there is room for the whole bus on the far side. Then I cross in a gear I won’t need to change on the tracks."
+   ],
+   [
+    "What are the hours-of-service limits for a charter or intercity bus driver?",
+    "Your knowledge of the federal driving time rules for passenger carriers.",
+    "No more than 10 hours driving and no driving after 15 hours on duty, both after 8 hours off, plus the 60-hour and 70-hour limits.",
+    "After 8 hours in a row off duty, I can drive up to 10 hours, and I can’t drive at all after 15 hours on duty. I also can’t drive after 60 hours on duty in 7 days, or 70 hours in 8 days if the company runs every day. On a long charter I plan rest and hotel time with dispatch before we leave."
+   ],
+   [
+    "A car passes your stopped school bus while the red lights are flashing. What do you do?",
+    "Whether you protect students first and report the violation correctly.",
+    "Keeping students from stepping into traffic, then noting the plate, vehicle, time and place and reporting it the way the district and state require.",
+    "My first job is the students. If any are about to cross, I hold them back with the horn or a hand signal. Once they are safe, I note the plate, the color and type of car, the time and the place, and call dispatch. Passing a stopped school bus with its stop arm out is illegal in every state, so I file the report our district and state require."
+   ],
+   [
+    "Two students start fighting in the back while you are driving. How do you handle it?",
+    "How you manage student behavior without losing control of the bus.",
+    "Not turning around while moving, using voice and mirror first, stopping safely if needed, calling dispatch, and writing it up under district policy.",
+    "I don’t turn around or take my eyes off the road. I use a firm voice and the inside mirror first. If it keeps going, I pull over where it is safe, set the brake and turn on the hazard lights, then separate them with words, not hands. I call dispatch if anyone is hurt and write a discipline report under district policy after the run."
+   ],
+   [
+    "A passenger refuses to pay the fare and starts shouting at you. What do you do?",
+    "How you calm a conflict and follow transit policy instead of fighting over a fare.",
+    "Stating the fare once, staying calm, following the agency’s fare policy, keeping the bus moving safely, and calling for help if there is a threat.",
+    "I state the fare once in a calm voice and don’t argue or block the person. Our agency’s policy is to log fare disputes, not fight over them, so I log it and keep the run moving. If the shouting turns into threats or the person comes at me, I use the emergency alarm or call dispatch, and pull over only where it is safe."
+   ],
+   [
+    "A rider who uses a wheelchair says she does not want it secured. What do you do?",
+    "Whether you know the ADA securement rules for transit buses.",
+    "Explaining why, following agency policy, which may require securement, offering but not requiring a seat transfer, and never refusing a ride because the chair is hard to secure.",
+    "I explain that the straps keep her and other riders safe if I brake hard. Federal rules let an agency require securement, so I follow our policy; if she still refuses, I call my supervisor instead of arguing. I can suggest she move to a seat, but I can’t make her. And I never refuse a ride just because her chair is hard to secure."
+   ],
+   [
+    "Smoke starts coming from the engine on a field trip with 40 students. How do you get everyone off?",
+    "Whether you can run a calm, orderly evacuation.",
+    "Pulling off safely, engine off, the exit away from the smoke, students leaving seat by seat to a safe spot away from traffic, a head count, and calls to 911 and dispatch.",
+    "I pull off away from traffic, set the brake and shut off the engine. I pick the exit farthest from the smoke, the rear door if the engine is in front, and students leave seat by seat, nearest that exit first, leaving their bags. A chaperone leads them well away from the bus and the road. I check the seats on my way out, count everyone, then call 911 and dispatch."
+   ],
+   [
+    "Your bus stalls on the railroad tracks with students on board. What do you do?",
+    "Whether you act fast and in the right order when a bus is stuck on tracks.",
+    "Getting everyone off at once and well away from the tracks, then calling the number on the blue emergency sign and 911.",
+    "I get everyone off right away and don’t spend time trying to restart the bus. I use every exit that is fast and safe and send students well away from the tracks. Then I call the railroad’s number on the blue emergency sign at the crossing, give the crossing number, and call 911 and dispatch. A bus can be replaced; the students cannot."
+   ]
+  ]
  }
 }

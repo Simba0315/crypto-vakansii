@@ -832,3 +832,8 @@ security-officer, restaurant-server, bartender. Watch the "server" rule: it keep
 before it; a new tech phrase with "server" in it needs adding there. Re-read in 2027: the Praxis for SLPs moves to PSI as the National
 Speech-Language Pathology Examination on 11 Jan 2027; the ASLP compact and the Nurse Licensure Compact keep adding states; the federal
 deduction for qualified tips runs 2025 through 2028.
+
+Third eight of 2 Dec 2026 (same way): cashier, forklift-operator, caregiver (personal care and home health aides; BLS counts them
+together), surgical-technologist, sonographer, bus-driver (school and transit), special-education-teacher, lifeguard. Re-read in 2027:
+the Labor Department's 2025 proposal on home care overtime (not final on 30 Nov 2026) and its enforcement bulletin FAB 2025-4; NBSTSA
+continuing education moves into the NBSTSA account from 5 Jan 2027.

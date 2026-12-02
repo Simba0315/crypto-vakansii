@@ -101,6 +101,16 @@ OCC = {
     "33-9032": ("Security Guards", 1283470, 30210, 38020, 58840),
     "35-3011": ("Bartenders", 756390, 20110, 34340, 73770),
     "35-3031": ("Waiters and Waitresses", 2270910, 18100, 35230, 64720),
+    # read 2 Dec 2026 for the third eight roles (caregivers use 31-1120 above)
+    "25-2052": ("Special Education Teachers, Kindergarten and Elementary School", 260870, 49350, 65120, 103010),
+    "29-2031": ("Cardiovascular Technologists and Technicians", 62960, 39000, 74310, 121350),
+    "29-2032": ("Diagnostic Medical Sonographers", 90160, 67820, 96590, 129370),
+    "29-2055": ("Surgical Technologists", 117460, 45940, 64650, 96940),
+    "33-9092": ("Lifeguards, Ski Patrol, and Other Recreational Protective Service Workers", 157550, 25780, 33580, 43970),
+    "41-2011": ("Cashiers", 3089410, 24530, 32880, 40410),
+    "53-3051": ("Bus Drivers, School", 402930, 29240, 47920, 65730),
+    "53-3052": ("Bus Drivers, Transit and Intercity", 159240, 40030, 59050, 84700),
+    "53-7051": ("Industrial Truck and Tractor Operators", 774420, 36840, 46420, 62520),
     "43-3071": ("Tellers", 329480, 34360, 43030, 49680),
 }
 
@@ -200,6 +210,8 @@ ROLE = {
     "dental-assistant": "31-9091", "social-worker": "21-1022", "respiratory-therapist": "29-1126",
     "licensed-practical-nurse": "29-2061", "speech-language-pathologist": "29-1127", "radiologic-technologist": "29-2034",
     "veterinary-technician": "29-2056", "dental-hygienist": "29-1292", "security-officer": "33-9032", "restaurant-server": "35-3031", "bartender": "35-3011",
+    "cashier": "41-2011", "forklift-operator": "53-7051", "caregiver": "31-1120", "surgical-technologist": "29-2055", "sonographer": "29-2032",
+    "bus-driver": "53-3051", "special-education-teacher": "25-2052", "lifeguard": "33-9092",
 }
 
 # what a reader must know about the match
@@ -222,6 +234,12 @@ NOTE = {
     "patient-care-technician": "The government has no category for patient care technicians; this is the nearest one, nursing assistants, who do the same bedside care without the blood draws and EKGs many technician postings add.",
     "preschool-teacher": "Special education preschool teachers are counted apart.",
     "hair-stylist": "The survey counts employees only: stylists who rent a booth or own their salon are not in it.",
+    "caregiver": "The government counts home health aides and personal care aides together.",
+    "sonographer": f"Cardiovascular technologists, who include many heart and vascular sonographers, are counted apart (median ${OCC['29-2031'][3]:,}).",
+    "bus-driver": f"These figures are for school bus drivers; transit and intercity bus drivers are counted apart (median ${OCC['53-3052'][3]:,}). Many school bus drivers work only during the school year.",
+    "special-education-teacher": "These figures are for special education teachers in kindergarten and elementary schools; middle and high school special education teachers are counted apart.",
+    "forklift-operator": "The category covers operators of forklifts and other industrial trucks and tractors.",
+    "lifeguard": "The category also counts ski patrol and other recreational protective service workers. Many lifeguard jobs are seasonal or part time.",
     "restaurant-server": "The survey’s pay includes tips (Bureau of Labor Statistics, survey technical notes); overtime is not included.",
     "bartender": "The survey’s pay includes tips (Bureau of Labor Statistics, survey technical notes); overtime is not included.",
     "licensed-practical-nurse": "The category counts licensed practical nurses and licensed vocational nurses (LVNs) together.",

@@ -1058,6 +1058,26 @@
    "Background in fuzzing, GPU graphics, accessibility APIs or media playback"
   ]
  },
+ "bus-driver": {
+  "duties": [
+   "Inspect the bus before and after each trip, including brakes, lights, mirrors, emergency exits and stop arm",
+   "Drive assigned routes on schedule, obeying traffic laws and stopping at railroad crossings as required",
+   "Load and unload passengers safely, using flashing lights, the stop arm and lift equipment as the route requires",
+   "Keep order on the bus and report student or passenger behavior problems to the supervisor",
+   "Assist riders with disabilities as they board, secure wheelchairs and announce stops as the service requires",
+   "Report crashes, injuries, defects and delays to dispatch and complete daily trip records"
+  ],
+  "must": [
+   "Valid commercial driver’s license of the class the bus requires, with a passenger (P) endorsement",
+   "School bus (S) endorsement for school routes, or ability to earn it through employer training",
+   "Ability to pass a pre-employment drug test, background check and the DOT or state medical exam",
+   "Safe driving record that meets federal, state and employer standards"
+  ],
+  "nice": [
+   "Experience driving special needs routes or securing wheelchairs on a lift-equipped bus",
+   "First aid and CPR certification and experience managing groups of children"
+  ]
+ },
  "business-analyst": {
   "duties": [
    "Map current business processes and identify gaps, delays, errors and avoidable costs",
@@ -1236,6 +1256,46 @@
   "nice": [
    "Certified Case Manager (CCM) or similar care management certification",
    "Ability to speak a second language common among local patients, such as Spanish"
+  ]
+ },
+ "caregiver": {
+  "duties": [
+   "Help clients bathe, dress, groom and use the toilet while protecting their dignity and privacy",
+   "Plan and cook meals that follow the client’s diet, and assist with eating when needed",
+   "Assist with walking and transfers between bed, chair and car using a gait belt and safe body mechanics",
+   "Remind clients to take medicines on schedule, within what state rules and the care plan allow",
+   "Do light housekeeping, laundry, grocery shopping and errands, and drive clients to appointments when assigned",
+   "Provide company and activities, watch for changes in health, mood or skin, and report them the same day"
+  ],
+  "must": [
+   "High school diploma or equivalent, or equivalent experience in personal care",
+   "Any training or certification your state requires for home care or assisted living work",
+   "Ability to pass the criminal background check required by state law and the employer",
+   "Valid driver’s license, insurance and a reliable vehicle if the role includes driving clients"
+  ],
+  "nice": [
+   "CNA, home health aide or state home care aide certification, plus CPR and first aid",
+   "Experience with dementia care, hospice clients or mechanical lift transfers"
+  ]
+ },
+ "cashier": {
+  "duties": [
+   "Greet customers, scan or key in purchases and apply coupons, discounts and loyalty accounts",
+   "Take cash, card, mobile and gift card payments and give accurate change and receipts",
+   "Check photo ID for alcohol, tobacco and other age-restricted items as law and store policy require",
+   "Count the cash drawer at the start and end of each shift and make cash drops as directed",
+   "Process returns, exchanges, voids and price checks under store policy, calling a manager when needed",
+   "Bag purchases, keep the checkout lane clean and stocked and help shoppers at self-checkout"
+  ],
+  "must": [
+   "Basic math skills to count money and make change accurately",
+   "Friendly, clear communication with customers, including upset or confused ones",
+   "Ability to stand for most of a shift and lift bagged purchases",
+   "Availability for early mornings, evenings, weekends and holidays as scheduled"
+  ],
+  "nice": [
+   "Previous cashier, retail or food service experience",
+   "Fluency in a second language spoken by the store’s customers"
   ]
  },
  "casino": {
@@ -3698,6 +3758,26 @@
    "Ability to communicate with customers in a second language"
   ]
  },
+ "forklift-operator": {
+  "duties": [
+   "Load and unload trucks and trailers, checking that wheels are chocked and the trailer floor is sound",
+   "Put away and retrieve pallets in racks, keeping every load within the truck’s rated capacity",
+   "Inspect the forklift before each shift and report defects, taking unsafe trucks out of service",
+   "Move materials to production lines, staging lanes and shipping doors on schedule",
+   "Scan and record every receipt, put-away, move and pick accurately in the inventory system",
+   "Follow site traffic rules, sound the horn at cross aisles and keep clear of pedestrians"
+  ],
+  "must": [
+   "Age 18 or older, as federal child labor law requires for nonfarm forklift work",
+   "Successful completion of the employer’s forklift training and hands-on evaluation",
+   "Ability to work assigned shifts, including nights, weekends and overtime",
+   "Ability to read labels, pick tickets and safety signs and to judge distances accurately"
+  ],
+  "nice": [
+   "Experience on reach trucks, order pickers or other narrow-aisle trucks",
+   "Experience in cold storage, food distribution or manufacturing warehouses"
+  ]
+ },
  "forward-deployed-engineer": {
   "duties": [
    "Embed with customer teams on site or remotely to understand their workflows, data and operational problems",
@@ -5616,6 +5696,26 @@
   "nice": [
    "Basic HTML and CSS for email templates",
    "Experience with push and in-app messaging for mobile apps"
+  ]
+ },
+ "lifeguard": {
+  "duties": [
+   "Watch assigned zones from the stand or deck and rotate between stations on schedule",
+   "Enforce pool, beach or attraction rules and explain them politely to swimmers and parents",
+   "Perform water rescues, CPR with an AED and first aid under the emergency action plan",
+   "Inspect rescue equipment, first aid supplies and the deck before opening and during shifts",
+   "Test and log water quality and report unsafe water, weather or equipment to a supervisor",
+   "Write incident and rescue reports and take part in regular in-service training and drills"
+  ],
+  "must": [
+   "Current lifeguard certification with CPR/AED for professional rescuers and first aid",
+   "Strong swimmer able to pass the facility’s pre-employment swim test",
+   "Meets federal and state minimum age rules for this type of facility",
+   "Able to stay alert through a full rotation in heat, sun or noise"
+  ],
+  "nice": [
+   "Water safety instructor certification to teach swim lessons",
+   "Waterfront or waterpark lifeguard training for open water or attractions"
   ]
  },
  "litigation": {
@@ -9058,6 +9158,26 @@
    "Hands-on scripting or coding skills for building custom demos and integrations"
   ]
  },
+ "sonographer": {
+  "duties": [
+   "Review orders and history, confirm patient identity and explain each ultrasound exam before scanning",
+   "Perform ultrasound exams to department protocols, including color and spectral Doppler where ordered",
+   "Optimize images, take measurements and check that every required view is captured and labeled",
+   "Give the interpreting physician a summary of findings and report urgent findings at once",
+   "Clean and disinfect transducers, including endocavitary probes, by policy and the maker’s instructions",
+   "Scan at the bedside with portable equipment and assist physicians with ultrasound-guided procedures"
+  ],
+  "must": [
+   "Graduate of an accredited diagnostic medical sonography program, or equivalent education and experience",
+   "ARDMS credential (RDMS, RDCS or RVT) or ARRT sonography credential, or registry eligible",
+   "State sonography license where the state requires one",
+   "Current Basic Life Support (BLS) certification"
+  ],
+  "nice": [
+   "A second credential in vascular, cardiac or breast sonography",
+   "Experience in maternal fetal medicine, pediatric or musculoskeletal scanning"
+  ]
+ },
  "sourcer": {
   "duties": [
    "Build Boolean and X-ray search strings to find passive candidates on professional networks, job boards and the open web",
@@ -9076,6 +9196,26 @@
   "nice": [
    "Sourcing experience in technical, healthcare or another hard-to-fill field",
    "Professional sourcing or recruiting certification from a recognized industry group"
+  ]
+ },
+ "special-education-teacher": {
+  "duties": [
+   "Write, carry out and review IEPs with measurable goals, working with families and the IEP team",
+   "Adapt general education lessons, materials and tests to each student’s needs and accommodations",
+   "Teach reading, math, social and daily living skills to small groups and individual students",
+   "Collect data on IEP goals and behavior and write regular progress reports for families",
+   "Co-teach with general education teachers and coordinate services with speech, occupational and physical therapists",
+   "Direct paraprofessionals and follow district procedures, IEP timelines and student privacy rules"
+  ],
+  "must": [
+   "Bachelor’s degree and a state special education license, or enrollment in an approved alternative route",
+   "Ability to pass the background check and fingerprinting your state requires",
+   "Working knowledge of IDEA, IEP procedures and Section 504",
+   "Patience and calm with students who have behavior and communication needs"
+  ],
+  "nice": [
+   "Master’s degree in special education or a related field",
+   "Training in structured literacy, positive behavior supports or a second language"
   ]
  },
  "speech-language-pathologist": {
@@ -9496,6 +9636,26 @@
   "nice": [
    "Experience setting up quality scoring programs or service level targets for a support team",
    "Familiarity with customer data privacy rules and secure handling of account information"
+  ]
+ },
+ "surgical-technologist": {
+  "duties": [
+   "Prepare the operating room, check equipment and open sterile supplies and instrument trays for each case",
+   "Scrub, gown and glove, set up the back table and Mayo stand and keep the sterile field intact",
+   "Pass instruments, sutures and sponges to the surgeon and hold retractors or the camera as directed",
+   "Count sponges, sharps and instruments with the circulating nurse at every point policy requires",
+   "Label medications and solutions on the field and handle specimens as the surgeon and policy direct",
+   "Apply dressings, help move the patient to recovery and break down and restock the room after each case"
+  ],
+  "must": [
+   "Graduate of a CAAHEP or ABHES accredited surgical technology program or military surgical technology training",
+   "Certified Surgical Technologist (CST) from the NBSTSA, or another credential state law and policy accept",
+   "Current Basic Life Support (BLS) certification",
+   "Ability to stand through long cases, lift instrument trays and meet any state surgical technologist rules"
+  ],
+  "nice": [
+   "Experience scrubbing cardiac, neurosurgery, orthopedic or robotic cases",
+   "Surgical first assistant training or the CSFA credential"
   ]
  },
  "system-administrator": {

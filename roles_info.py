@@ -1076,6 +1076,40 @@ MORE_ROLES = [
      "restaurant servers", "takes orders, serves food and drinks, checks on guests and handles the bill at their tables", "nt"),
     ("Bartender", "bartender", r"^(?!.*\bbudtender\b).*(?:\bbar ?tenders?\b|\bbartending\b|\bbarbacks?\b|\bmixologists?\b)",
      "bartenders", "mixes and serves drinks, checks IDs, keeps the bar stocked and clean and takes payment from guests", "nt"),
+    # 2 Dec 2026, third part (live search that day: caregivers 4,063, cashiers 2,824, diagnostic medical sonographers 1,087, bus drivers
+    # 974, surgical technologists 955, forklift operators 921, special education teachers 699, lifeguards 444).
+    ("Cashier", "cashier", r"^(?!.*\b(?:manager|supervisor|accountant|analyst|auditor|cash management|treasury|engineer|recruit\w*)\b).*(?:\bcashiers?\b|\bcheckout (?:associates?|"
+     r"clerks?|team members?)\b|\bfront[- ]end (?:associates?|cashiers?|clerks?)\b|\bcash office (?:associates?|clerks?)\b|\bcashier/|"
+     r"\bself[- ]checkout (?:attendants?|associates?)\b)",
+     "cashiers", "rings up purchases, takes payment, gives change and receipts and helps customers at the register", "nt"),
+    ("Forklift operator", "forklift-operator", r"^(?!.*\b(?:technician|mechanic|instructor|trainer|sales|engineer|recruit\w*|manager)\b).*(?:\bforklift\b|\breach truck\b|\blift truck (?:operator|"
+     r"driver)s?\b|\border picker\b|\bpit operator\b|\bpowered industrial truck\b)",
+     "forklift operators", "moves materials around warehouses, plants and yards with forklifts and other powered industrial trucks, loading trucks and stocking racks", "nt"),
+    ("Caregiver", "caregiver", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:rn|lpn|lvn|nurse|director|manager|coordinator|supervisor|scheduler|recruit\w*|trainer)\b).*(?:\bcare ?givers?\b|\bcompanion caregivers?\b|"
+     r"\bpersonal care (?:assistants?|attendants?|aides?|workers?|specialists?)\b|\bresident (?:assistants?|care (?:aides?|assistants?|"
+     r"associates?))\b(?=.*\b(?:assisted living|memory care|senior|care)\b)|\bcompanions?\b(?=.*\b(?:senior|home care|in-?home|elderly)\b))",
+     "caregivers", "helps older or disabled people with daily life at home or in senior living: bathing, dressing, meals, getting around and company", "nt"),
+    ("Surgical technologist", "surgical-technologist", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|coordinator|supervisor)\b)(?!.*\bsocial worker\b).*(?:surgical (?:technologists?|technicians?|techs?)\b|\bscrub (?:techs?|"
+     r"technicians?|technologists?)\b|\b(?:operating room|or) (?:technicians?|techs?)\b|\bcsts?\b(?=.*\b(?:surg\w*|operating room|or)\b))",
+     "surgical technologists", "prepares the operating room and sterile instruments, passes instruments to the surgeon and keeps the field sterile during surgery", "nt"),
+    ("Diagnostic medical sonographer", "sonographer", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:radiologist|physician|sales|clinical (?:applications|specialist)|manager|director|pricing|finance|data scientist|"
+     r"instrument technician)\b).*(?:sonograph\w*|ultrasound (?:technologists?|technicians?|techs?)\b|\becho(?:cardiograph\w*)? (?:technologists?|techs?|"
+     r"technicians?|sonographers?)\b|\bechocardiographers?\b|\bvascular (?:technologists?|sonographers?|techs?)\b|\btechnologist, ultrasound\b|\b(?:rdms|"
+     r"rdcs|rvt)\b(?=.*\b(?:sonograph|ultrasound|echo|vascular)\w*))",
+     "diagnostic medical sonographers", "uses ultrasound to make images of organs, blood vessels, the heart or a baby in the womb for doctors to read", "nt"),
+    ("Bus driver", "bus-driver", r"^(?!.*\b(?:mechanic|technician|dispatcher|router|instructor|trainer|manager|supervisor|aide|monitor|"
+     r"attendant)\b(?!.*\bdrivers?\b))(?!.*\bparty bus\b).*(?:\bschool bus (?:drivers?|operators?)\b|\bbus (?:drivers?|operators?)\b|"
+     r"\bmotor ?coach (?:drivers?|operators?)\b|\btransit (?:bus )?(?:operators?|drivers?)\b|\bschool bus\b(?=.*\bdrivers?\b))",
+     "bus drivers", "drives school, transit or charter buses on set routes, keeps passengers safe and checks the bus before each trip", "nt"),
+    ("Special education teacher", "special-education-teacher", r"^(?!.*\b(?:director|coordinator|supervisor|professor|faculty|lecturer|psychologist|counselor|social worker|nurse|speech|occupational|"
+     r"physical therap\w*|paraprofessional|para|aide|assistant|attorney|advocate)\b).*(?:\bspecial (?:education|ed\.?) (?:teachers?|teaching|instructors?)\b|"
+     r"\bsped teachers?\b|\b(?:teachers?|teaching)\b.*\bspecial (?:education|ed\.?)\b|\bintervention specialists?\b|\bresource (?:room )?teachers?\b|"
+     r"\bexceptional (?:student|children|education) (?:education )?teachers?\b|\bese teachers?\b|\bteachers?\b.*\bexceptional children\b|"
+     r"\bteachers? of (?:the )?(?:deaf|visually impaired|blind)\b|\bautism (?:support )?teachers?\b)",
+     "special education teachers", "teaches students with learning, emotional or physical disabilities, adapting lessons and following each student’s individualized education program (IEP)", "nt"),
+    ("Lifeguard", "lifeguard", r"^(?!.*\b(?:manager|director|coordinator|engineer|technician|sales)\b).*(?:\blife ?guards?\b|\bpool (?:attendants?|guards?)\b|\bwaterfront (?:staff|"
+     r"assistants?|lifeguards?)\b|\bswim (?:instructors?|coaches?) ?(?:/|and|&) ?life ?guards?\b)",
+     "lifeguards", "watches swimmers at pools, beaches and water parks, enforces safety rules and rescues and gives first aid to people in trouble", "nt"),
     # hospitality and retail
     ("Barista", "barista", r"barista|coffee|café|\bcafe\b|espresso",
      "baristas", "makes coffee and drinks, serves customers and keeps the café clean and stocked"),
@@ -1240,7 +1274,7 @@ FAMILIES = [
     ("logistics-transport", "Logistics, warehouse and transport", "moving and storing goods and people: warehouses, freight, fleets and drivers",
      ["supply-chain", "warehouse-associate", "logistics-coordinator", "supply-chain-planner", "inventory-specialist", "freight-forwarding", "fleet-manager",
       "delivery-driver", "driver-chauffeur", "operators", "customs-trade", "aviation-operations", "production-planner", "av-operator",
-      "truck-driver"]),
+      "truck-driver", "forklift-operator", "bus-driver"]),
     ("writing-translation", "Writing, editing and translation", "explaining things in words, in one language or several",
      ["technical-writer", "content-writer", "content-designer", "localization", "bilingual",
       "proposal-manager", "medical-writer"]),
@@ -1251,15 +1285,17 @@ FAMILIES = [
       "clinical-research-coordinator", "medical-science-liaison", "public-health", "clinical-informatics", "lab-technician", "bioinformatics", "chemist", "biologist",
       "process-development", "phd", "research-program-manager", "medical-assistant", "patient-care-technician", "home-health-aide",
       "certified-nursing-assistant", "phlebotomist", "respiratory-therapist", "dental-assistant", "behavior-technician", "social-worker",
-      "licensed-practical-nurse", "speech-language-pathologist", "radiologic-technologist", "veterinary-technician", "dental-hygienist"]),
+      "licensed-practical-nurse", "speech-language-pathologist", "radiologic-technologist", "veterinary-technician", "dental-hygienist",
+      "caregiver", "surgical-technologist", "sonographer"]),
     ("education-training", "Education and training", "teaching people, in classrooms, online or at work",
      ["education", "training", "ai-trainer",
-      "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher"]),
+      "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher",
+      "special-education-teacher"]),
     ("retail-hospitality", "Retail, food and facilities", "shops, kitchens, buildings and the people who run them",
      ["retail", "hospitality", "workplace", "physical-security", "technician",
       "brand-ambassador", "retail-sales-associate", "facilities-manager", "maintenance-technician", "janitor-cleaner", "property-manager", "pharmacy-technician", "barista",
       "chef-cook", "food-service-worker", "hotel-guest-services", "casino", "store-manager", "grocery-associate", "visual-merchandiser", "hair-stylist",
-      "security-officer", "restaurant-server", "bartender"]),
+      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard"]),
     ("languages", "Jobs by language", "work that needs a second language besides English",
      ["bilingual", "german-speaking", "french-speaking", "spanish-speaking", "japanese-speaking", "portuguese-speaking", "chinese-speaking", "italian-speaking", "dutch-speaking", "korean-speaking", "localization",
       "arabic-speaking", "polish-speaking", "turkish-speaking", "russian-speaking", "hebrew-speaking", "thai-speaking", "vietnamese-speaking", "indonesian-speaking",
@@ -1422,7 +1458,7 @@ PERSON_WORDS = ("accountant actuary adjuster administrator advocate agent ambass
                 "nurse officer operator owner paralegal partner pharmacist physician pipefitter planner practitioner producer professional "
                 "programmer receptionist recruiter representative researcher scientist secretary sourcer speaker specialist statistician "
                 "superintendent supervisor technician tester therapist trader trainee trainer underwriter vp welder worker writer "
-                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender").split()
+                "aide coach stylist teacher teller phlebotomist pathologist technologist hygienist server bartender cashier caregiver sonographer lifeguard").split()
 PERSON_NAME = re.compile(r"\b(?:" + "|".join(PERSON_WORDS) + r")$|^(?:Head|Chief|Director) |\bVP of\b|^speaker of ", re.I)
 
 

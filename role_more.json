@@ -1903,6 +1903,40 @@
    }
   ]
  },
+ "bus-driver": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Bus drivers carry passengers on set routes and schedules: students to and from school, riders on city transit lines, or groups on charter and intercity trips. They inspect the bus before each trip, drive defensively, help riders on and off, and handle fares, tickets or student rosters."
+   },
+   {
+    "label": "A typical day",
+    "text": "A school bus driver inspects the bus, runs a morning route, often has a midday gap or a field trip, then runs the afternoon route and walks the bus to check for sleeping children. Transit drivers work set runs, keep to a timetable and call dispatch about delays."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They report to a dispatcher or transportation supervisor and work with mechanics who fix the defects they report. School bus drivers deal daily with students, parents and school staff, and often with a bus aide on special needs routes. Transit drivers serve the public, including riders with disabilities."
+   },
+   {
+    "label": "Safety rules they follow",
+    "text": "Federal rules require interstate charter and intercity buses carrying passengers to stop before most railroad crossings, while state laws set the steps for school buses and public transit. School bus drivers use flashing lights and a stop arm when students board or leave, and most bus drivers hold a CDL with the endorsements their bus requires."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at on-time runs, a clean driving and inspection record, no preventable crashes, calm handling of riders and students, and complete reports of incidents and defects. On school routes, safe loading and unloading of children matters most."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a school bus driver and a transit bus driver?",
+    "a": "School bus drivers carry students on morning and afternoon routes, follow the school calendar and usually need a school bus (S) endorsement on top of the passenger (P) endorsement. Transit drivers carry the public on city routes through the day, often in shifts, collect fares and follow transit agency and disability access rules."
+   },
+   {
+    "q": "Is being a bus driver a stressful job?",
+    "a": "It can be. Drivers deal with heavy traffic, bad weather, tight schedules and unruly passengers or students, and transit and intercity drivers have one of the highest injury and illness rates of all occupations. Good training, a steady routine and support from dispatch help, and many drivers like knowing their route and schedule."
+   }
+  ]
+ },
  "business-analyst": {
   "day": [
    {
@@ -2206,6 +2240,74 @@
    {
     "q": "What is the difference between a care coordinator and a case manager?",
     "a": "The titles overlap and vary by employer. Case managers are often registered nurses or licensed social workers who handle complex cases, discharge planning or insurance reviews, and licensing rules vary by state. Care coordinator roles may not require a license and focus more on scheduling, outreach and helping patients follow their plan."
+   }
+  ]
+ },
+ "caregiver": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Caregivers help older adults and people with disabilities with daily life: bathing, dressing, toileting, meals, getting around the home and getting to appointments. They also keep clients company, do light housework and laundry, remind them about medicines and watch for changes in health or mood."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in clients’ own homes, employed by a home care agency or hired directly by a family. Others work in assisted living, memory care and small group homes. Shifts run from a few hours to overnight, 24-hour or live-in."
+   },
+   {
+    "label": "A typical day",
+    "text": "A morning visit often starts with a check on how the client slept, then help washing and dressing, breakfast and a medicine reminder. Next come a walk or an errand, lunch, light cleaning and conversation. Before leaving, the caregiver writes a short visit note and clocks out."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Caregivers report to an agency care coordinator or a nurse who writes the care plan, or to the family that hired them. They talk with clients and relatives every day and pass changes in health, mood or skin to the nurse or family the same day."
+   },
+   {
+    "label": "What they may not do",
+    "text": "Personal care aides are generally limited to nonmedical help, so injections, sterile dressing changes and choosing medicine doses are usually outside their role. Some states let a nurse delegate set tasks to a trained, certified aide, such as insulin shots in Washington, so the allowed list depends on the state and the care plan."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a caregiver and a home health aide?",
+    "a": "A caregiver, also called a personal care aide or companion, gives nonmedical help with bathing, dressing, meals, housework and company. A home health aide usually works for a home health or hospice agency under a nurse’s supervision. At Medicare-certified agencies, home health aides must pass a competency evaluation, and approved training lasts at least 75 hours."
+   },
+   {
+    "q": "Can you get paid to care for a family member?",
+    "a": "Sometimes. Some state Medicaid programs let people direct their own care and hire the worker they choose, and at the state’s option that can include relatives, even a spouse or the parent of a minor child. Rules differ by state and program, so ask the state Medicaid agency or the person’s case manager."
+   }
+  ]
+ },
+ "cashier": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Cashiers greet customers, scan or key in each item and take cash, cards, mobile payments and gift cards. They give change and receipts, bag purchases, handle returns and exchanges, check ID for alcohol and tobacco and count the cash drawer at the start and end of each shift."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with counting the starting cash into the drawer and checking the register and card reader. Then comes a steady line, with rushes at lunch, after work and on weekends. Between customers they tidy the lane, face nearby shelves, help with pickup orders and take returns."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most cashiers work in grocery stores, gas stations and restaurants, and many in general merchandise, hardware and garden stores. Others work at stadiums, concert venues, cafeterias and parking facilities. Part-time work is common, and schedules often include early mornings, late evenings, weekends and holidays."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Cashiers use a register with a barcode scanner, a scale for loose produce, card readers that take chip, tap and phone payments, a cash drawer, a drop safe and a receipt printer. Many also watch a bank of self-checkout stations, approving age-restricted items and clearing errors."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Stores look at whether the drawer balances at the end of each shift, how fast the line moves, whether ID is checked on every age-restricted sale and how customers are treated. Following the rules on voids, refunds and cash drops counts as much as speed."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Are cashier jobs going away because of self-checkout?",
+    "a": "The Bureau of Labor Statistics expects the number of cashier jobs to shrink over the next decade as self-checkout and online shopping grow. Many openings will still come up each year as cashiers move on. Cashier duties can now include running self-checkout areas: helping shoppers, checking ID and fixing scanning errors."
+   },
+   {
+    "q": "What is the difference between a cashier and a sales associate?",
+    "a": "A cashier works mainly at the register: ringing up purchases, taking payment, handling returns and checking ID. A sales associate works mostly on the floor, helping shoppers find and choose products, restocking and keeping displays in order, and often covers the register too. In small stores one person usually does both."
    }
   ]
  },
@@ -6697,6 +6799,40 @@
    }
   ]
  },
+ "forklift-operator": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Forklift operators move pallets and materials with forklifts and other powered industrial trucks. They unload and load trailers, put stock away in racks, bring material to production lines and stage orders for shipping. They inspect their truck every shift and scan or log each move."
+   },
+   {
+    "label": "A typical day",
+    "text": "The shift starts with a check of the truck and a look at the receiving and shipping schedule. Most of the day is spent between the dock and the aisles: pulling pallets off trailers, putting them away, refilling pick locations and staging outbound loads by door."
+   },
+   {
+    "label": "Types of trucks",
+    "text": "OSHA groups trucks into seven classes, from electric rider and narrow-aisle trucks to engine-powered sit-down forklifts and rough-terrain models. Common jobs use sit-down counterbalanced forklifts, stand-up reach trucks, order pickers and electric pallet jacks. Training and evaluation must cover each type an operator drives."
+   },
+   {
+    "label": "Where they work",
+    "text": "They work in warehouses and distribution centers, factories, cold storage, lumber and building supply yards, ports and construction sites. Many sites run around the clock, so night, weekend and overtime shifts are common, and some work is outdoors or in freezers."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Safe driving comes first: no damage to racks, product or people, and a daily inspection done every shift. After that come accurate put-aways and picks, pallets moved per hour and loads built so they arrive intact."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a forklift operator and a warehouse associate?",
+    "a": "A forklift operator’s main job is driving powered industrial trucks: moving pallets, loading trailers and working racks at height. A warehouse associate works mostly on foot, receiving, picking, packing and counting stock, and drives a forklift or electric pallet jack only after being trained, evaluated and certified by the employer."
+   },
+   {
+    "q": "Is driving a forklift dangerous?",
+    "a": "It can be, which is why federal rules require training and a daily truck inspection. The main dangers OSHA names include tip-overs, falling loads, trucks driven off docks or falling between the dock and an unsecured trailer, and people struck by a truck. Slow turns, loads kept low and watching for pedestrians help prevent them."
+   }
+  ]
+ },
  "forward-deployed-engineer": {
   "day": [
    {
@@ -10298,6 +10434,40 @@
    {
     "q": "What is the difference between lifecycle marketing and email marketing?",
     "a": "Email marketing is one channel, often focused on newsletters and one-off campaigns. Lifecycle marketing is a strategy that uses email, push, in-app and sometimes text messages based on where each customer is, from signup to loyal buyer or lapsed user. Lifecycle managers usually own retention goals. Titles overlap, so read each job description closely."
+   }
+  ]
+ },
+ "lifeguard": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Lifeguards watch swimmers from a stand or set station, scan their zone without letting their attention drift, and enforce pool or beach rules before trouble starts. When someone is in trouble they make the rescue, give CPR and first aid, and work with other guards and emergency services under the facility’s emergency action plan."
+   },
+   {
+    "label": "A typical shift",
+    "text": "A shift starts with a check of rescue equipment, the first aid kit and the water. Guards then rotate between stations on a set schedule, with breaks off the stand. Between rotations they test and log water quality, keep the deck clear, answer questions and write up any incident."
+   },
+   {
+    "label": "Where they work",
+    "text": "Lifeguards work at city and community pools, fitness and recreation centers, hotels, private clubs, summer camps, water parks, lakes and ocean beaches. Part-time and seasonal jobs are common, and many pools and beaches hire for summer months ahead, while indoor pools hire all year."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Lifeguards use rescue tubes, backboards with head immobilizers, resuscitation masks, bag-valve-mask resuscitators, AEDs, first aid kits and gloves, plus whistles, radios, water test kits and sun protection outdoors. Practice with this equipment comes in the course and in regular in-service training."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Managers look for steady scanning, quick spotting of a swimmer in trouble, correct rescue and CPR skills in drills and audits, rules enforced politely and clear incident reports. Keeping the lifeguard, CPR and first aid certificates current is a condition of staying on the stand."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How old do you have to be to be a lifeguard?",
+    "a": "Under federal child labor rules, certified 15-year-olds may guard at traditional pools and most water park areas, but not at the top of elevated slides, and guards at beaches, lakes and rivers must be at least 16. Red Cross courses require age 15 by the last day of class. States and employers may set higher ages."
+   },
+   {
+    "q": "Is being a lifeguard a hard job?",
+    "a": "It is harder than it looks. Guards keep full attention on the water for a whole rotation, often in sun and heat, and must be ready to make a rescue at any moment. The Bureau of Labor Statistics says recreational protective service workers, the group that includes lifeguards, have one of the highest rates of injuries and illnesses of all occupations."
    }
   ]
  },
@@ -16319,6 +16489,40 @@
    }
   ]
  },
+ "sonographer": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Diagnostic medical sonographers review the order, explain the exam, position the patient and move a transducer over the body to make ultrasound images. They check that the images cover what the doctor needs, take measurements, look for anything abnormal and give the interpreting physician a summary of findings."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a hospital, a shift mixes scheduled outpatient scans with add-ons from the emergency department and hospital floors. Between exams the sonographer cleans transducers, sends images and worksheets to the reading physician and takes a portable machine to bedsides when patients cannot come to the department. Scan rooms are kept dim."
+   },
+   {
+    "label": "Specialties",
+    "text": "Many sonographers focus on one area: abdomen, obstetrics and gynecology, breast, blood vessels, muscles and joints, children, or the heart, where they are called cardiac sonographers or echocardiographers. Some help doctors with biopsies and injections guided by ultrasound."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Their studies are read by radiologists, cardiologists, obstetricians and vascular specialists. They work alongside nurses, emergency doctors and other imaging technologists, while lead sonographers and imaging managers set protocols and schedules. Patients, some in pain or anxious about a pregnancy, are in the room for every exam."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Ultrasound machines with transducers of different shapes and frequencies, endocavitary probes and covers, gel, color and spectral Doppler, measurement tools, image archive and reporting systems, and disinfection equipment for transducers. Portable machines go to bedsides, intensive care units and operating rooms."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is an ultrasound tech the same as a sonographer?",
+    "a": "Yes. Employers use ultrasound technologist, ultrasound tech and sonographer for the same work, and echo tech for a cardiac sonographer. The Bureau of Labor Statistics covers cardiac and vascular sonographers with diagnostic medical sonographers, while cardiovascular technologists who assist in cardiac catheterization or run EKGs are a separate occupation."
+   },
+   {
+    "q": "Do sonographers tell patients their results?",
+    "a": "Not as a diagnosis. The sonographer gives a summary of findings to the physician, who reads the images and makes the diagnosis. Scope of practice standards for sonographers say the sonographer’s report is meant for the interpreting physician, not the patient, and that questions about diagnosis, treatment or outlook go to a physician."
+   }
+  ]
+ },
  "sourcer": {
   "day": [
    {
@@ -16384,6 +16588,40 @@
    {
     "q": "What is the difference between a bilingual Spanish speaking job and a Spanish interpreter?",
     "a": "Bilingual staff do their own job in Spanish, like selling or scheduling. Interpreters carry meaning between two other people and follow a code of ethics on accuracy and confidentiality. Court interpreters must usually meet certification rules set by each state or the federal courts. Medical interpreter certification is voluntary nationally, but many hospitals require proof of training."
+   }
+  ]
+ },
+ "special-education-teacher": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Special education teachers teach students with learning, emotional, intellectual or physical disabilities. They assess each student’s skills, write and carry out individualized education programs (IEPs), adapt lessons and tests, track progress on IEP goals, report it to families and direct the paraprofessionals who work in their classes."
+   },
+   {
+    "label": "A typical day",
+    "text": "A resource teacher may pull small groups for reading and math, co-teach a general education class, then log goal data and notes. Planning periods often go to IEP meetings, parent calls, testing, updating schedules and checking that every student on the caseload gets the services the IEP lists."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in public schools from preschool through high school, in resource rooms, self-contained classes for students with more intensive needs, or co-taught general education classes. Others work in charter schools, private special education schools, residential programs, hospitals, students’ homes and virtual schools."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with general education teachers, paraprofessionals, school psychologists, speech-language pathologists, occupational and physical therapists, counselors and principals. Parents are full members of each IEP team, and older students are invited to their own meetings when plans for life after high school are discussed."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Schools look at student progress on IEP goals, IEPs and progress reports finished on time and in line with the law, services delivered as written, a calm and safe classroom, and good working ties with families and colleagues. Following district procedures is part of the job."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an IEP and a 504 plan?",
+    "a": "An IEP is written under the Individuals with Disabilities Education Act for a student who qualifies for special education, with measurable goals, specially designed instruction and services. A 504 plan comes from Section 504 of the Rehabilitation Act and covers students whose impairment substantially limits a major life activity, often through accommodations. A student eligible under IDEA must have an IEP."
+   },
+   {
+    "q": "Is being a special education teacher stressful?",
+    "a": "It can be. The Bureau of Labor Statistics says the work may be rewarding but can also be stressful, emotionally demanding and physically draining. IEP deadlines, behavior needs and many meetings add pressure. Teachers who keep simple data routines, share the load with paraprofessionals and therapists, and build trust with families early usually find the job more manageable."
    }
   ]
  },
@@ -17098,6 +17336,40 @@
    {
     "q": "What is the difference between a support team lead and a customer support manager?",
     "a": "A team lead usually still handles some tickets and guides a small group of agents during a shift. A customer support manager owns the whole team or several teams. They make hiring decisions, set schedules and goals, manage performance reviews, and answer to senior leaders for results. Titles and duties vary by company."
+   }
+  ]
+ },
+ "surgical-technologist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Surgical technologists set up the operating room, check equipment and open sterile supplies. During surgery they scrub in, pass instruments, sutures and sponges to the surgeon, hold retractors when asked, count sponges, sharps and instruments with the circulating nurse and keep the sterile field intact."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift starts with the case list and each surgeon’s preference card. For every case they pull trays, set up the back table and Mayo stand, gown and glove, and count before the case starts. After closing they apply dressings, help move the patient to recovery and turn the room over."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Inside the sterile field they work beside surgeons, surgical assistants and residents. Outside it they rely on the circulating nurse, the anesthesia team and sterile processing staff. They speak up to the whole team during the time-out and whenever a count or the sterile field is in doubt."
+   },
+   {
+    "label": "Hours and call",
+    "text": "Most work full time, and most work in hospitals, with others in outpatient surgery centers and doctors’ offices. Hospital technologists may work or be on call nights, weekends and holidays, and shifts can run longer than eight hours. They stand through long cases and lift trays and patients."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Surgical instruments of every kind, sutures and needles, sponges, drapes, gowns and gloves, electrosurgical units, suction, power drills and saws, scopes and video towers, and robotic surgery systems. They also handle sterilization indicators, specimen containers and the count sheets or boards each room uses."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is a surgical technician the same as a surgical technologist?",
+    "a": "In practice, yes. Employers use surgical technologist, surgical technician, surgical tech, scrub tech and operating room technician for the same job. Postings add “certified” or CST when they want the Certified Surgical Technologist credential from the NBSTSA. Levels such as I, II and senior show experience, not a different job."
+   },
+   {
+    "q": "What is the difference between a surgical technologist and a surgical assistant?",
+    "a": "A surgical technologist sets up the room and the sterile field and passes instruments. A surgical assistant, also called a first assistant, works hands-on with the surgeon, for example suctioning the incision site, placing clamps or suturing. Some first assistants finish a surgical assisting program, while others are technologists who get more training on the job."
    }
   ]
  },

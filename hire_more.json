@@ -1801,6 +1801,40 @@
    }
   ]
  },
+ "bus-driver": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the CDL class, the passenger (P) endorsement and, for school routes, the school bus (S) endorsement, plus any air brake restriction. Confirm the medical exam the job requires, such as a DOT medical card or your state’s school bus physical, and pull the driver’s motor vehicle record."
+   },
+   {
+    "label": "Required checks",
+    "text": "Run the pre-employment drug test and Drug and Alcohol Clearinghouse query that federal rules require for CDL drivers, or follow the FTA testing program at a transit agency. School employers also run state background checks, such as Pennsylvania’s criminal and child abuse history checks."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ride along on a road test. Watch the pre-trip inspection of a bus, mirror use, right turns without tail swing, the steps at a railroad crossing and a mock student stop with lights and stop arm. Note smooth braking with standing riders."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates are calm, on time and patient with children and the public. They name each step of a stop or a crossing, report defects instead of driving around them, and talk about difficult riders without anger."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for recent moving violations, unexplained gaps between driving jobs, a rushed pre-trip, or stories of yelling at students. Any sign of carelessness at stopped school buses or railroad crossings is a serious concern."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a bus driver?",
+    "a": "Look for a CDL with the right class and the P endorsement, the S endorsement for school routes, a clean driving record, a current medical card or state physical and a negative pre-employment drug test. Then watch a pre-trip inspection and a road test, and check references for patience with riders and students."
+   },
+   {
+    "q": "Can I hire a bus driver who does not have a CDL yet?",
+    "a": "Yes, many employers train new drivers. The trainee needs a commercial learner’s permit, entry-level training from a provider on FMCSA’s Training Provider Registry for a first Class A or B license and for the P and S endorsements, and passing skills tests. On a permit, the trainee may not carry passengers other than trainers, examiners, other trainees or inspectors."
+   }
+  ]
+ },
  "business-analyst": {
   "look": [
    {
@@ -2104,6 +2138,74 @@
    {
     "q": "How do I test a care coordinator before hiring?",
     "a": "Give a short written case. For example, a patient leaves the hospital with a new prescription, a specialist referral and a plan that needs prior authorization. Ask them to list next steps, draft a case note and script a call to the patient. Use made-up details only, never real patient information."
+   }
+  ]
+ },
+ "caregiver": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check any CNA, home health aide or state home care aide credential with the state, plus CPR and first aid cards. Learn what your state requires for the setting: Washington, for example, requires most home care aides to finish 75 hours of training and pass a state exam."
+   },
+   {
+    "label": "Background and driving checks",
+    "text": "Run every background check your state and payer require, which can include fingerprints. California, for example, keeps a public registry of home care aides who passed its background check. If the job includes driving clients, check the license, driving record and car insurance."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask the candidate to show a bed-to-chair transfer with a gait belt, set up a safe shower with privacy, and write a short visit note. Then ask what they would do after a fall or when a client refuses care."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates are patient, on time for every shift and respectful of the client’s home and choices. They report changes early, keep clear notes and know which tasks are outside their role, calling the nurse or family instead of guessing."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for offers to give shots or change medicine doses, gossip about past clients, rough handling during a transfer, or a record of missed shifts. Any interest in a client’s money, cards or valuables is a serious concern."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a caregiver?",
+    "a": "Look for steady, kind people with real personal care experience, a clean background check and good references from past clients or agencies. Check any CNA, home health aide or state home care aide credential and CPR and first aid cards, and test transfers and bathing setup. Agree on duties, hours and pay in writing."
+   },
+   {
+    "q": "Do I have to pay overtime to a caregiver I hire directly?",
+    "a": "As of late 2026, a family may use the federal companionship exemption only if the caregiver mainly provides company and protection, with hands-on care at most 20 percent of weekly hours and no medical tasks. A live-in caregiver hired by a family is owed at least minimum wage for hours worked but not federal overtime. Sleep and meal time can be left out by agreement. A 2025 federal proposal would ease these limits, and state laws may require more."
+   }
+  ]
+ },
+ "cashier": {
+  "look": [
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate count a starting drawer, make change for a mock sale by counting back, ring a short order with a void and a coupon, and check a sample ID for a beer sale. Judge accuracy first, then speed and how they talk to the customer."
+   },
+   {
+    "label": "Age-restricted sales",
+    "text": "Federal law bars selling any tobacco product, including vapes, to anyone under 21 and requires a photo ID check for every tobacco buyer under 30. Alcohol sales follow state law, which also decides how old a clerk must be to sell it. Train every cashier on both before the first shift."
+   },
+   {
+    "label": "Teen cashiers",
+    "text": "Federal law lets 14- and 15-year-olds work as cashiers outside school hours within daily, weekly and time-of-day limits, and sets no hour limits at 16 and 17. Workers under 18 may not run balers, compactors or meat slicers, apart from narrow exceptions for some apprentices and student-learners. Where state law is stricter, it applies."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong cashiers count change back without a calculator, stay polite when the line backs up, check ID every time policy says to and call a manager for overrides instead of guessing. They notice items left in the cart and keep their lane clean."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for drawer shortages at past jobs, casual talk about skipping ID checks for regulars or ringing friends up cheaply, impatience with slow or confused customers, or reluctance to follow void and refund rules. These cost money and can break the law."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a cashier?",
+    "a": "Look for accuracy with money, a friendly manner under pressure and reliability for the shifts you need. Test change-making and an ID check, ask past employers about drawer accuracy and attendance, and train every new cashier on the federal tobacco rules and your state’s alcohol rules before they work a register alone."
+   },
+   {
+    "q": "Can I hire a 15-year-old as a cashier?",
+    "a": "Yes, under federal law, outside school hours: no more than 3 hours on a school day and 18 hours in a school week, 8 hours on other days and 40 hours in other weeks, between 7 a.m. and 7 p.m., or 9 p.m. from June 1 to Labor Day. Where a state law is stricter, follow the state law."
    }
   ]
  },
@@ -6289,6 +6391,40 @@
    }
   ]
  },
+ "forklift-operator": {
+  "look": [
+   {
+    "label": "Training you must give",
+    "text": "Under OSHA rules the employer trains, evaluates and certifies each operator, even one who brings a card from another job or an online course. Earlier training counts only after a qualified person, present on site, watches the candidate drive your trucks in your workplace and finds them competent."
+   },
+   {
+    "label": "Age rule",
+    "text": "Federal child labor law bars anyone under 18 from operating, riding on or helping to operate a forklift in nonfarm jobs, and the student-learner and apprentice exceptions do not cover this rule. Confirm that every operator meets it before any truck work."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate do a pre-shift inspection on your truck, then run a short course: take a pallet from a high rack and put it back, drive a tight aisle, load a trailer at the dock and park the truck correctly. Watch fork height, speed, horn use and where they look."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for driving with the load raised, turning on ramps, skipping the inspection, letting people ride along or stand under loads, or bragging about speed. Unreported damage or accidents at past jobs are a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: What do you check before driving into a dropped trailer? What do you do if the truck starts to tip? When must an operator be retrained? Strong answers match the OSHA rules and put people ahead of speed."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Does a forklift operator need an OSHA license?",
+    "a": "No. OSHA’s forklift rule calls for employer certification, not a license. The employer trains each operator with formal instruction and hands-on practice, evaluates their driving in the workplace and certifies that they were trained and evaluated, listing the operator’s name, the training and evaluation dates and who did them. Each operator must be evaluated again at least every three years."
+   },
+   {
+    "q": "Can I hire an operator certified at another company and put them on a truck right away?",
+    "a": "Not before you evaluate them. You may accept earlier training if it fits your trucks and site, but a qualified person must watch them operate in your workplace and find them competent, and you then certify them yourself. OSHA has said some training on the new site, such as your aisles, docks and traffic rules, is likely always needed."
+   }
+  ]
+ },
  "forward-deployed-engineer": {
   "look": [
    {
@@ -9550,6 +9686,40 @@
    {
     "q": "How do I test a lifecycle and CRM marketing manager before hiring?",
     "a": "Give a short, time-boxed task using a sample customer dataset. Ask them to define lifecycle stages, pick one drop-off point, and sketch a three to five message journey with triggers, timing, channel choice and draft copy. Have them explain how they would measure lift with a holdout group and what they would test next."
+   }
+  ]
+ },
+ "lifeguard": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check a current lifeguard certificate for your type of water, such as deep water, shallow water, waterfront or waterpark, with CPR/AED and first aid, using the provider’s digital certificate where one is offered. Red Cross certificates last two years. Confirm the federal and state age rules for your setting and your health code."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Run an in-water skills check: a swim test, a submerged rescue with extrication, ventilations with a mask and CPR with an AED trainer on a manikin. Then put the candidate on a stand during a drill and see how quickly they spot a manikin placed in their zone."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates scan their whole zone without being told, keep phones away, speak up early about unsafe play and stay calm in drills. They can explain the emergency signals and their role in a team rescue, and they ask about your emergency action plan."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for weak or slow swimming in the pre-test, gaps in CPR technique, a certificate about to expire, looking away from the water to chat and treating rule enforcement as optional. Never put someone on the stand who is not certified for that water."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you scan your zone? What does a passive drowning victim look like? You suspect a spinal injury in shallow water; what do you do? You hear thunder during open swim; what happens next? Strong answers follow the training and the emergency action plan."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a lifeguard?",
+    "a": "Look for a current lifeguard certificate for your type of water with CPR/AED and first aid, strong swimming in a skills test, steady attention on the stand and good judgment in drills. Check that the candidate meets federal and state age rules for your setting and can work the hours and season you need."
+   },
+   {
+    "q": "Do employers pay for lifeguard certification?",
+    "a": "It varies. Some employers, including some city pools, run the course free for people who go on to work for them. Others hire only guards who are already certified. Paying for training widens your hiring pool, especially among teens who have not taken a course yet."
    }
   ]
  },
@@ -15401,6 +15571,40 @@
    }
   ]
  },
+ "sonographer": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check ARDMS credentials (RDMS, RDCS or RVT), ARRT sonography or CCI credentials directly with the registry, matched to the exams you need covered. Confirm a state license in states that require one, such as Oregon, and a current BLS card."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate scan a volunteer or phantom through your protocol, such as a complete abdomen or a lower extremity venous study. Watch image optimization, Doppler settings and angle, measurements, labeling and how they explain the exam to the patient."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates finish every protocol view, adjust settings without hunting for them, flag urgent findings to the physician at once and tell patients kindly that the doctor will give results. They clean transducers correctly and protect their own shoulders and wrists."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for telling patients what the images show, skipping required views to save time, careless transducer cleaning, wrong side labels, or not knowing who to call with a critical finding. Credentials that do not match the work, such as no vascular training for a vascular lab, also matter."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you fix aliasing? Why does the Doppler angle matter? A patient asks if her baby is fine. What do you say? What do you do when one testis shows no flow? Strong answers are precise and stay within a sonographer’s scope."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a sonographer?",
+    "a": "Look for an accredited sonography program, registry credentials that match your exams, such as the RDMS for abdomen or OB/GYN, the RDCS for echo and the RVT for vascular, a state license where required and a current BLS card. Then check protocol knowledge, image quality, Doppler skill and how they talk with patients."
+   },
+   {
+    "q": "How do I test a sonographer before hiring?",
+    "a": "Use a hands-on scan on a volunteer or phantom with your own protocol and worksheet, then have a radiologist or lead sonographer review the images. Score completeness, image quality, measurements and labeling, and ask how they would handle a critical finding and a patient asking for results."
+   }
+  ]
+ },
  "sourcer": {
   "look": [
    {
@@ -15432,6 +15636,40 @@
    {
     "q": "How do I test a sourcer before hiring?",
     "a": "Give a short, paid exercise: share a real job description and ask for search strings, a map of target companies, a short list of anonymized profiles and two outreach messages. Review how well the profiles fit, the quality of the messages and whether their criteria are job-related and fair."
+   }
+  ]
+ },
+ "special-education-teacher": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the state special education license, its disability area and grade span on the state’s online lookup where one exists, or the candidate’s status in an approved alternative route. Rules vary by state, and charter schools follow their state’s charter law. Run the background check your state requires."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short case with a student’s present levels and a few data points, and ask the candidate to write one measurable annual goal and a plan to track it. Watch a short lesson for a small group at different levels, and ask how they would take behavior data."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates talk about students’ strengths before their needs, change teaching when the data says so, know IEP timelines and meet them, and treat paraprofessionals and general education teachers as a team. They can explain a goal to a parent in plain words."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for IEP goals copied from student to student, goals with no way to measure them, talk of removing students instead of supporting them, careless sharing of student details and missed deadlines treated as normal. Casual talk about physical restraint is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you turn present levels into a measurable goal? A teacher is not giving a student’s accommodations. What do you do? When must transition planning start? What changes once a student has been removed for more than 10 school days in a school year? Strong answers name steps and legal limits."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a special education teacher?",
+    "a": "Look for a valid special education license, or an approved alternative route, for the grade span and needs you serve. Check IEP writing and data habits, classroom and behavior skills, and a record of working well with families, paraprofessionals and general education teachers. Ask references about deadlines met and how students progressed."
+   },
+   {
+    "q": "How do I test a special education teacher before hiring?",
+    "a": "Give a short case: a student’s present levels and a few data points. Ask the candidate to write one measurable annual goal, suggest accommodations and explain how they would track progress. Add a short teaching demonstration with students at different levels, and have them explain the goal as they would to a parent."
    }
   ]
  },
@@ -16146,6 +16384,40 @@
    {
     "q": "How do I test a customer support manager before hiring?",
     "a": "Give a short practical task. Share sample ticket volumes and ask for a staffing plan. Provide a few tickets to grade and ask for written feedback to an agent. Then role-play a coaching conversation or an escalation. Score each candidate with the same rubric."
+   }
+  ]
+ },
+ "surgical-technologist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the CST with the NBSTSA’s online credential verification, or another credential your state and policy accept, such as the NCCT’s Tech in Surgery-Certified. Confirm any state registration or certification, since some states regulate surgical technologists, and a current BLS card."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask the candidate to open and set up a back table and Mayo stand, gown and glove, name instruments from a basic tray and run a count aloud. Watch how they pass sharps and load a blade, and whether they keep track of every item."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates stay a step ahead of the surgeon, keep a tidy field, count the same way every time and call out contamination without hesitating. They know the preference cards of the services they have worked and can explain a case from setup to dressing."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for vague answers about counts, ignoring or hiding a break in sterile technique, passing sharps hand to hand without warning, or blaming others for count errors. A candidate who would not speak up to a surgeon is a patient safety risk."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: When do counts happen in a case? The closing sponge count is short by one. What now? How do you handle a specimen? What do you do if a tray’s internal indicator has not changed? Strong answers follow a set order and name the policy."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a surgical technologist?",
+    "a": "Look for graduation from a CAAHEP or ABHES accredited program or military training, the CST or another credential your state accepts, and a current BLS card. Then check sterile technique, counting habits, instrument knowledge and the specialties they have scrubbed. References from charge nurses and surgeons show how they work under pressure."
+   },
+   {
+    "q": "How do I test a surgical technologist before hiring?",
+    "a": "Use a skills lab or a supervised shadow shift. Have the candidate set up a back table and Mayo stand, gown and glove, identify instruments, run a count aloud with a circulator and pass sharps through a neutral zone. Score sterile technique, order and how they speak up when something is wrong."
    }
   ]
  },

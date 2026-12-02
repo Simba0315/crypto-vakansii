@@ -499,6 +499,20 @@ for _t, _on, _off in (
         ("Banquet Server", ("restaurant-server",), ()), ("North Miami #20 Server", ("restaurant-server",), ()), ("Server Assistant", ("restaurant-server",), ()),
         ("Windows Server Admin", (), ("restaurant-server",)), ("SQL Server DBA", (), ("restaurant-server",)), ("Server Hardware Systems Engineer", (), ("restaurant-server",)),
         ("Lead Field Server Technician", (), ("restaurant-server",)), ("Bartender/Server", ("bartender", "restaurant-server"), ()), ("Barback", ("bartender",), ()), ("Budtender Part Time", (), ("bartender",)),
+        # the third eight of 2 Dec 2026
+        ("Cashier - Weddington - Part Time", ("cashier",), ()), ("Guest Service Associate/Cashier", ("cashier",), ()), ("Self Checkout Attendant", ("cashier",), ()),
+        ("Cashier Supervisor", (), ("cashier",)), ("Senior Product Manager, Checkout", (), ("cashier",)), ("Cash Management Analyst", (), ("cashier",)),
+        ("Forklift Operator - 2nd shift", ("forklift-operator",), ()), ("Reach Truck Operator", ("forklift-operator",), ()), ("Forklift Technician", (), ("forklift-operator",)),
+        ("Material Handler", (), ("forklift-operator",)), ("Caregiver / Home Health Aide", ("caregiver",), ()), ("Personal Care Attendant / Caregiver", ("caregiver",), ()),
+        ("Resident Assistant - Assisted Living", ("caregiver",), ()), ("Resident Assistant (College Housing)", (), ("caregiver",)), ("Caregiver Recruiter", (), ("caregiver",)),
+        ("CST - Certified Surgical Technologist - OR", ("surgical-technologist",), ()), ("Scrub Tech", ("surgical-technologist",), ()),
+        ("Palliative Care Licensed Clinical Social Worker (CST)", (), ("surgical-technologist",)), ("Frontend Engineer (CST)", (), ("surgical-technologist",)), ("Surgical Tech Instructor", (), ("surgical-technologist",)),
+        ("Cardiac Sonographer II", ("sonographer",), ()), ("Ultrasound Technologist II", ("sonographer",), ()), ("Ultrasound Clinical Specialist", (), ("sonographer",)),
+        ("Manager, Sonographer", (), ("sonographer",)), ("School Bus Driver", ("bus-driver",), ()), ("Transit Operator", ("bus-driver",), ()), ("School Bus Monitor", (), ("bus-driver",)),
+        ("School Bus Mechanic", (), ("bus-driver",)), ("Special Education Teacher", ("special-education-teacher",), ()), ("Intervention Specialist", ("special-education-teacher",), ()),
+        ("Teacher: Exceptional Children (EC)", ("special-education-teacher",), ()), ("Special Education Paraprofessional", (), ("special-education-teacher",)),
+        ("Special Education Coordinator", (), ("special-education-teacher",)), ("Head Lifeguard", ("lifeguard",), ()), ("Recreation Aid (lifeguard)", ("lifeguard",), ()),
+        ("Aquatics Director", (), ("lifeguard",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)

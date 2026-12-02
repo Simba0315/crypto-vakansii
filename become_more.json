@@ -1961,6 +1961,44 @@
    ]
   ]
  },
+ "bus-driver": {
+  "steps": [
+   [
+    "License and driving record",
+    "Start with a regular driver’s license and a clean driving record. You must be at least 18 for a commercial learner’s permit and 21 to drive a bus across state lines. Once you hold a permit or CDL, a conviction for DUI or leaving a crash scene, or refusing an alcohol test, even in your own car, bars you from commercial driving for at least a year."
+   ],
+   [
+    "Learner’s permit",
+    "Pass the CDL general knowledge test and the passenger and school bus knowledge tests, plus air brakes if your bus has them, to get a commercial learner’s permit. You must hold it at least 14 days before the skills test, and you may not carry riders other than your trainer, examiners, inspectors and other trainees."
+   ],
+   [
+    "Entry-level training",
+    "Before the skills test, anyone getting a first Class A or B CDL or a first P or S endorsement must finish entry-level driver training from a provider on FMCSA’s Training Provider Registry. Providers can include school districts, local governments and bus companies, so some employers train their own new drivers."
+   ],
+   [
+    "Skills test",
+    "The skills test covers a pre-trip inspection, basic vehicle control and an on-road drive in a bus of the class you will drive, and in a school bus for the S endorsement. In Pennsylvania, for example, it also includes a simulated student discharge and a simulated or real railroad crossing."
+   ],
+   [
+    "Medical, drug and background checks",
+    "Expect a medical exam, such as a DOT physical from an examiner on FMCSA’s National Registry or your state’s school bus physical, and a pre-employment drug test with a Clearinghouse query, or FTA drug testing at a transit agency. Most employers run a criminal background check, and some states add more for school drivers, such as Pennsylvania’s child abuse history check."
+   ],
+   [
+    "State school bus rules",
+    "States add their own school bus training and renewal rules. Pennsylvania, for example, requires at least 20 hours of school bus instruction, a school bus physical, and refresher training with a knowledge test and road test every four years."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a CDL to drive a school bus?",
+    "For most school buses, yes. Any bus designed to carry 16 or more people, including the driver, needs a CDL with a passenger (P) endorsement, and school routes also need the school bus (S) endorsement. Some employers train new hires for the license, and state rules on physicals, training and background checks vary."
+   ],
+   [
+    "How old do you have to be to drive a bus?",
+    "You can get a commercial learner’s permit at 18, and many states let bus drivers start at 18 for routes within the state. Federal rules require drivers to be at least 21 to drive a bus across state lines. States, school districts and bus companies may set a higher minimum age, so check the posting."
+   ]
+  ]
+ },
  "business-analyst": {
   "steps": [
    [
@@ -2284,6 +2322,82 @@
    [
     "How long does it take to become a case manager?",
     "It depends on the path. Nurse case managers usually spend two to four years in nursing school, pass the NCLEX-RN, and often work a few years in clinical care first. Social work case managers in hospitals often need an MSW, about six years of school, and clinical licensure can add supervised practice that varies by state."
+   ]
+  ]
+ },
+ "caregiver": {
+  "steps": [
+   [
+    "Education",
+    "No degree is needed. Most employers ask for a high school diploma or GED. You need to read a care plan, write simple visit notes and talk clearly with clients, families and nurses."
+   ],
+   [
+    "Employer training",
+    "Home care agencies and senior living communities train new caregivers in personal care, safe transfers, infection control, emergencies and dementia care. Community colleges and vocational schools also offer short certificate programs. Some employers require CPR and first aid cards."
+   ],
+   [
+    "State rules",
+    "Training rules for personal care work vary by state and by who pays for the care. Washington, for example, requires most home care aides to complete 75 hours of training, starting with 5 hours of orientation and safety before working with clients, and to pass a state exam."
+   ],
+   [
+    "Background check",
+    "Expect a criminal background check before you work with clients, with fingerprints in some states. California keeps a public registry of home care aides who passed its background check. Jobs that include driving clients also need a valid license and a clean driving record."
+   ],
+   [
+    "First job",
+    "Most people start with a home care agency or in assisted living, often on part-time, weekend or overnight shifts. With experience, caregivers take on dementia clients, live-in cases and lead caregiver roles."
+   ],
+   [
+    "Moving up",
+    "Some caregivers go on to become certified nursing assistants or home health aides. Home health aides at Medicare-certified agencies must pass a competency evaluation, and approved training lasts at least 75 hours, including at least 16 hours of supervised practical training. Some later go to nursing school."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a certificate to be a caregiver?",
+    "Not everywhere. For nonmedical personal care and companion work, training rules vary by state, employer and who pays for the care. Some states, such as Washington, require most home care aides to train and pass a state exam, and home health aides at Medicare-certified agencies must pass a competency evaluation. Check with your state’s health or social services agency."
+   ],
+   [
+    "How long does it take to become a caregiver?",
+    "Often a few weeks. Employers run a background check and give their own first training before you see clients. Where the state requires more, it takes longer: in Washington, home care aides finish 5 hours of orientation and safety training before working with clients, then complete the other 70 hours and a state exam while they work."
+   ]
+  ]
+ },
+ "cashier": {
+  "steps": [
+   [
+    "Age and school",
+    "Under federal law you can work as a cashier from age 14, with limits on hours and times of day until you turn 16, and states may add stricter rules. No diploma is required, though some employers prefer a high school diploma or GED. Basic math and a friendly manner matter most."
+   ],
+   [
+    "On-the-job training",
+    "Training happens on the job and may last up to a few weeks. An experienced cashier or supervisor shows you the register, scanner, card reader and store rules for returns, voids and cash drops, then watches your first shifts until you can run a lane alone."
+   ],
+   [
+    "Age-restricted sales",
+    "Before you sell alcohol or tobacco, you learn the ID rules. Federal law sets 21 as the minimum age to buy any tobacco product, including vapes, with photo ID checked for every buyer under 30. State law sets the alcohol rules, and the age to sell alcohol varies by state."
+   ],
+   [
+    "Getting hired",
+    "Grocery stores, gas stations, big-box and hardware stores, restaurants and event venues hire cashiers often, many for part-time and seasonal shifts. Apply in person or online, list the hours you can work clearly and expect a short interview, sometimes with a quick math check."
+   ],
+   [
+    "Moving up",
+    "With experience, cashiers can become head cashiers, front-end leads or customer service desk clerks, and some move into the cash office, store supervision or management. Register and cash handling skills also carry over to related jobs such as bank teller and customer service representative."
+   ],
+   [
+    "Time it takes",
+    "Many people start within days of being hired, and on-the-job training may last up to a few weeks. Lead and customer service desk roles tend to come after months of accurate drawers and reliable attendance."
+   ]
+  ],
+  "qa": [
+   [
+    "How old do you have to be to be a cashier?",
+    "Under federal law, 14. Workers aged 14 and 15 may work as cashiers outside school hours, up to 3 hours on a school day and 18 hours in a school week, between 7 a.m. and 7 p.m., or 9 p.m. from June 1 to Labor Day. From 16 there are no federal hour limits, but state laws can be stricter and set an age for selling alcohol."
+   ],
+   [
+    "Do you need experience to be a cashier?",
+    "No. Cashier jobs are a common first job, and employers train new hires on the register, payments and store rules on the job, in training that may last up to a few weeks. Basic math, a friendly manner and reliable attendance matter most, though past retail or food service work can help you stand out."
    ]
   ]
  },
@@ -6817,6 +6931,44 @@
    ]
   ]
  },
+ "forklift-operator": {
+  "steps": [
+   [
+    "Age and school",
+    "For warehouse, factory and other nonfarm jobs you must be at least 18, because federal child labor law bars anyone younger from operating, riding on or helping to operate a forklift. No diploma is required by law, though some employers prefer a high school diploma or GED."
+   ],
+   [
+    "Training",
+    "OSHA requires formal instruction, such as a class, video or online lessons, plus hands-on practice on the truck. Topics include controls, capacity and stability, inspection, ramps, aisles and pedestrians at your site. Trainees drive only under the direct supervision of a qualified trainer."
+   ],
+   [
+    "Evaluation and certification",
+    "Before you drive alone, a qualified person who is physically present must watch you operate in the workplace and judge you competent. The employer then certifies that you were trained and evaluated. OSHA’s rule calls for this employer certification, not a license, and an online course alone cannot replace the hands-on evaluation."
+   ],
+   [
+    "Changing employers",
+    "Certification comes from the employer, so it does not simply move with you. A new employer may count earlier training that fits its trucks and site, but must still evaluate you there and usually adds site training. Each operator is evaluated again at least every three years."
+   ],
+   [
+    "Refresher training",
+    "Refresher training and a new evaluation are required after an accident or near miss, after unsafe driving is seen or an evaluation finds problems, when you are assigned a different type of truck, or when workplace changes affect safe operation."
+   ],
+   [
+    "First job and growth",
+    "Many operators start as warehouse associates, material handlers or dock workers and are trained on a forklift when a spot opens. With experience come reach trucks and order pickers, then lead operator, trainer, inventory control and shipping or warehouse supervisor roles."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to drive a forklift?",
+    "Not under OSHA’s rule, which calls for employer certification instead. Your employer must train you, have a qualified person watch you drive in the workplace and certify that you were trained and evaluated. A card from a training school or a past job shows earlier training, but each new employer must still evaluate you on its own trucks and site."
+   ],
+   [
+    "How long does it take to get forklift certified?",
+    "It can take only a few days. Training mixes classroom or online lessons with hands-on driving and ends with a qualified person watching you operate the truck at the workplace, after which the employer certifies you. You are evaluated again at least every three years, and retrained after an accident or a move to a different type of truck."
+   ]
+  ]
+ },
  "forward-deployed-engineer": {
   "steps": [
    [
@@ -10342,6 +10494,44 @@
    [
     "How long does it take to become a CRM marketing manager?",
     "It usually takes three to six years after a first job in email or CRM marketing. Most people start as a coordinator or specialist, build and test campaigns, then take ownership of automated journeys. Moving up depends on showing measurable gains in customer retention, repeat purchases or revenue."
+   ]
+  ]
+ },
+ "lifeguard": {
+  "steps": [
+   [
+    "Swimming skills",
+    "Lifeguards must be strong swimmers, and courses start with a swim test. For the Red Cross deep water course you swim 150 yards, tread water for two minutes using only your legs, swim 50 more yards, then do a timed retrieval of a 10-pound object from 7 to 10 feet."
+   ],
+   [
+    "Choose a course",
+    "Pick the course that matches the water: Red Cross Lifeguarding for deep water, Shallow Water Lifeguarding, or Aquatic Attraction Lifeguarding, with add-on Waterfront or Waterpark Skills. The deep water course has a minimum length of about 27 hours, in person or blended with online lessons. Some YMCAs teach their own YMCA Lifeguard course."
+   ],
+   [
+    "Certification",
+    "To pass you take a written exam and final skills tests, including a timed rescue followed by CPR and a team rescue with CPR, an AED and a bag-valve-mask resuscitator. The Red Cross certificate covers lifeguarding, CPR/AED for professional rescuers and first aid, and lasts two years."
+   ],
+   [
+    "Age rules",
+    "The Red Cross requires age 15 by the last day of class. Federal child labor rules let certified 15-year-olds guard at traditional pools and most water park areas, but not at the top of elevated slides, and guards at natural sites such as beaches and lakes must be at least 16."
+   ],
+   [
+    "First job",
+    "Most people start as seasonal guards at city pools, camps, clubs or water parks. Some employers run the course free for new hires, while others hire only certified guards. Ocean beach agencies may set their own training and swim tests, and some are certified by the United States Lifesaving Association as meeting its standards."
+   ],
+   [
+    "Staying certified",
+    "Red Cross certificates last two years. A shorter recertification course renews them if yours is current or expired by no more than 30 days; after that you take the full course again. Employers also hold regular in-service training and skills checks while you work."
+   ]
+  ],
+  "qa": [
+   [
+    "How long is a lifeguard certification good for?",
+    "A Red Cross lifeguarding certificate, which includes CPR/AED for professional rescuers and first aid, is valid for two years. You can renew it with a shorter recertification course while it is current or expired by no more than 30 days; after that you take the full course. Other providers set their own terms."
+   ],
+   [
+    "What is the lifeguard swim test?",
+    "For the Red Cross deep water course you swim 150 yards using front crawl or breaststroke, tread water for two minutes with legs only and swim 50 more yards. Then, within 1 minute 40 seconds, you swim 20 yards, surface dive 7 to 10 feet for a 10-pound object and bring it back 20 yards on your back. Shallow water courses ask less."
    ]
   ]
  },
@@ -16665,6 +16855,44 @@
    ]
   ]
  },
+ "sonographer": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Anatomy, physiology, physics and math classes help, since sonographers learn the body’s structures and the physics of sound waves and Doppler that every image depends on."
+   ],
+   [
+    "Sonography program",
+    "An associate degree is the typical education, and some sonographers earn a bachelor’s degree or a certificate from a college or hospital. Programs cover anatomy, medical terms, physics and specialties such as abdominal or OB/GYN scanning, with clinical training in hospitals or imaging labs. CAAHEP accredits programs in concentrations from abdominal to adult cardiac and vascular."
+   ],
+   [
+    "ARDMS exams",
+    "ARDMS credentials need the Sonography Principles and Instrumentation (SPI) exam plus a specialty exam: abdomen, breast or OB/GYN for the RDMS, adult echocardiography for the RDCS and vascular technology for the RVT. SPI and the specialty exam must be passed within five years of each other."
+   ],
+   [
+    "ARRT and applying early",
+    "The ARRT also certifies sonographers through its primary pathway: an associate degree or higher, an ARRT-approved sonography program, its ethics requirement and an exam. Through ARDMS’s paperless application, eligible students can apply for some specialty exams up to 60 days before graduating, and the credential is issued once the program confirms they finished."
+   ],
+   [
+    "State license",
+    "Some states require a state license for sonographers, and the rules vary. Oregon, for example, requires a medical imaging license from its Board of Medical Imaging, which recognizes ARDMS, ARRT and CCI sonography credentials. Check your state’s rules before you apply."
+   ],
+   [
+    "First job and growth",
+    "Most new sonographers start in a hospital or outpatient imaging department, sometimes where they trained. ARDMS credentials are kept with continuing education over a three-year cycle and an annual renewal. Adding credentials in other specialties opens cardiac, vascular or lead roles later."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a sonographer?",
+    "Only in some states. Oregon, for example, requires a medical imaging license from its Board of Medical Imaging, and other states have their own rules. Everywhere, employers may require or prefer a registry credential such as the RDMS, RDCS, RVT or ARRT sonography, so check your state’s rules and local postings."
+   ],
+   [
+    "How long does it take to become a sonographer?",
+    "It depends on the program. An associate degree with clinical training is the typical path, followed by the SPI and a specialty exam. Two- and four-year colleges and universities offer associate and bachelor’s programs, and colleges and some hospitals offer certificates. Program length varies, so check each school. A second specialty credential takes another specialty exam."
+   ]
+  ]
+ },
  "sourcer": {
   "steps": [
    [
@@ -16696,6 +16924,44 @@
    [
     "Do you need a certification to be a sourcer?",
     "No. There is no license or required certification for sourcers in the US. Some people take sourcing courses to learn Boolean search and outreach, and some HR professionals earn SHRM-CP, but hiring managers mainly look at whether you can find qualified people and get them to reply."
+   ]
+  ]
+ },
+ "special-education-teacher": {
+  "steps": [
+   [
+    "Bachelor’s degree",
+    "Public school special education teachers need at least a bachelor’s degree. Some states require a degree in special education, while others accept a major in education or a subject with a minor in special education. Teacher preparation programs include student teaching with a mentor in a real classroom."
+   ],
+   [
+    "State license and tests",
+    "All states license public school teachers. Under federal special education rules, public elementary and secondary special education teachers need full state certification or a license as a special education teacher, or must be in a qualifying alternate route, plus at least a bachelor’s degree. Public charter schools follow their state’s charter law. States usually add a background check and tests."
+   ],
+   [
+    "Alternative routes",
+    "Every state offers an alternative route for people who already hold a bachelor’s degree. Some programs require education courses before you teach; others let you teach while you train. In California, for example, an Intern credential lets you teach while you finish an Education Specialist preparation program."
+   ],
+   [
+    "Adding special education",
+    "In some states, licensed teachers can add special education to the license they hold. In Texas, for example, a teacher with a valid standard classroom certificate and a bachelor’s degree can add most classroom areas by passing the state exam and applying; for special education the exam is the TExES Special Education Specialist EC-12. Other states use coursework, tests or both."
+   ],
+   [
+    "Specialty areas",
+    "States divide special education into their own license areas. California’s Education Specialist Instruction Credential, for example, has areas such as Mild to Moderate Support Needs, Extensive Support Needs and Early Childhood Special Education, and a teacher’s area must match the disability areas of the students they teach."
+   ],
+   [
+    "Time it takes",
+    "A bachelor’s degree with student teaching usually takes about four years. On an alternative route you may start teaching sooner while you finish coursework. Some states then require a master’s degree or an induction program for a full license; California clears its preliminary credential through a teacher induction program."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a special education teacher?",
+    "In public schools, yes. Federal rules require public elementary and secondary special education teachers to hold full state special education certification or a license, or be in a qualifying alternate route program, and at least a bachelor’s degree. Public charter schools follow their state’s charter law. Private school teachers typically do not need a license. Each state sets its own license areas, tests and steps."
+   ],
+   [
+    "Can you become a special education teacher without a teaching degree?",
+    "Yes. Every state offers an alternative route for people who already hold a bachelor’s degree in another field. You take education courses, may teach under an intern license with a mentor while you finish, and pass the state’s tests. What counts, and how long you have to finish, varies by state."
    ]
   ]
  },
@@ -17450,6 +17716,44 @@
    [
     "How long does it take to become a customer support manager?",
     "It usually takes three to six years. Most people spend one to three years as a support agent, then one to three years as a senior agent or team lead before moving into a manager role. The pace depends on company size, team growth and how much leadership work you take on."
+   ]
+  ]
+ },
+ "surgical-technologist": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Biology, anatomy and chemistry classes help, since surgical technologists learn the body’s structures, how germs spread and how instruments are sterilized."
+   ],
+   [
+    "Surgical technology program",
+    "Surgical technologists typically finish a certificate or associate degree from an accredited program at a community college, vocational school, university or hospital. Classes cover anatomy, microbiology, sterilization, infection control, patient safety and robotic equipment, with supervised hands-on experience in clinical settings. Military training programs are another route."
+   ],
+   [
+    "CST exam",
+    "The Certified Surgical Technologist (CST) credential comes from the National Board of Surgical Technology and Surgical Assisting (NBSTSA). To sit for its computer-based exam, you graduate from a CAAHEP or ABHES accredited surgical technology program or a military program. Only NBSTSA-certified technologists may use the CST title."
+   ],
+   [
+    "State rules",
+    "Some states regulate surgical technologists, and the rules differ. Some limit whom a facility may employ, and others issue a state credential; Virginia’s Board of Medicine, for example, certifies surgical technologists. Check your state before you apply."
+   ],
+   [
+    "First job",
+    "Most new graduates start as surgical technologists in a hospital operating room or an outpatient surgery center, sometimes where they did clinical rotations. With experience they can move into specialties such as heart or neurosurgery, lead roles, or further training as a surgical first assistant or registered nurse."
+   ],
+   [
+    "Keeping the credential",
+    "The NBSTSA requires CSTs to earn 30 continuing education credits every two years, with at least 4 hours of live instruction. From January 5, 2027, credits are entered directly in the NBSTSA account. States and employers may add their own rules."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need to be certified to be a surgical tech?",
+    "It depends on the state and the employer. Some states regulate surgical technologists, for example by limiting who a facility may employ or by issuing a state certification, and employers may require or prefer the CST. To take the CST exam you must graduate from a CAAHEP or ABHES accredited program or a military program, so choose an accredited program."
+   ],
+   [
+    "How long does it take to become a surgical technologist?",
+    "It depends on the program. Surgical technologists typically complete a certificate or an associate degree from an accredited program, with classes and supervised clinical experience. Program length varies by school and by award, so check it with each program you consider. Graduates can then take the CST exam, which employers may require or prefer."
    ]
   ]
  },

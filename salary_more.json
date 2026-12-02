@@ -2141,6 +2141,40 @@
    }
   ]
  },
+ "bus-driver": {
+  "factors": [
+   {
+    "label": "Type of employer",
+    "text": "Public transit agencies, school districts, private school bus contractors and charter or intercity companies all pay differently. Transit agencies and many districts pay on a union or civil service scale that rises with years of service, so compare the whole scale, not only the starting rate."
+   },
+   {
+    "label": "Hours and split shifts",
+    "text": "School routes often mean a morning run and an afternoon run with a gap in between, so paid hours can be short. Drivers can earn more by adding midday runs, field trips, athletic trips or charter work, or by asking for a guaranteed minimum of paid hours."
+   },
+   {
+    "label": "Licenses and endorsements",
+    "text": "Drivers who already hold a CDL with passenger and school bus endorsements can start driving routes sooner. Some employers train beginners for the license, which opens the job to new drivers, so ask how training time is paid and whether you must stay for a set period."
+   },
+   {
+    "label": "Seniority and route choice",
+    "text": "In many districts and transit agencies, drivers bid for routes, shifts and extra work by seniority. Longer service usually brings better runs, more chances at overtime and higher steps on the pay scale."
+   },
+   {
+    "label": "School calendar",
+    "text": "School bus work follows the school year, so summers and breaks are often unpaid unless you drive summer school, camp or charter runs. Ask whether pay can be spread over the whole year and whether benefits continue in summer."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do bus drivers get paid overtime?",
+    "a": "Often, yes. School district and public transit drivers are usually paid by the hour and due overtime after 40 hours in a workweek, though public employers may give comp time off instead of cash. Drivers for private charter and intercity companies that carry passengers across state lines may fall under the federal motor carrier exemption, so ask how hours are paid."
+   },
+   {
+    "q": "How can a bus driver earn more?",
+    "a": "Pick up extra work such as field trips, athletic runs and charters, take special needs routes if your employer pays more for them, and build seniority for better routes. Becoming a driver trainer, dispatcher or road supervisor usually raises pay, and some drivers move to transit agencies or motorcoach companies with higher pay scales."
+   }
+  ]
+ },
  "business-analyst": {
   "factors": [
    {
@@ -2444,6 +2478,74 @@
    {
     "q": "Do case managers get paid overtime?",
     "a": "It depends on the role and license. Many care coordinators are hourly and are owed overtime under federal law. Registered nurse and social work case managers who are salaried may be exempt as professionals if they meet the salary and duties tests. Some states, such as California, have stricter rules for nurses, so check your state."
+   }
+  ]
+ },
+ "caregiver": {
+  "factors": [
+   {
+    "label": "Who employs you",
+    "text": "Pay differs between home care agencies, assisted living communities and families who hire directly. Agencies set the rates and handle taxes, scheduling and training. A family that hires you sets its own rate and becomes your employer, so agree in writing on pay, taxes and time off."
+   },
+   {
+    "label": "Credentials and training",
+    "text": "Caregivers who are also certified nursing assistants or home health aides, or who hold a state home care aide certificate where one exists, qualify for more clients and settings. Dementia, hospice and lift training can lead to higher rates at some agencies."
+   },
+   {
+    "label": "Shift type",
+    "text": "Overnight, weekend, holiday, 24-hour and live-in shifts are often paid differently from day visits. Before you accept, ask how sleep time, meal breaks and travel between clients are counted, because the rules for paid hours depend on who employs you and on state law."
+   },
+   {
+    "label": "Client needs",
+    "text": "Clients with advanced dementia, heavy transfers or two-person care often come with higher rates, since the work takes more skill and strength. Learning safe transfer methods and dementia care can open these better-paid cases."
+   },
+   {
+    "label": "Location and funding",
+    "text": "Pay follows local wages and the state’s minimum wage. When Medicaid pays for the care, the state’s payment rates for personal care shape what agencies can offer, so pay often differs from one state to the next."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do caregivers get paid overtime?",
+    "a": "It depends on who employs you and your state. Under federal rules in force in late 2026, home care agencies cannot use the companionship or live-in exemptions, so they owe minimum wage and overtime after 40 hours in a workweek. A family that hires you directly may claim those exemptions in some cases. A 2025 Labor Department proposal would let agencies use them again if it becomes final, so check the current rule and your state’s law."
+   },
+   {
+    "q": "How can a caregiver earn more?",
+    "a": "Earn a CNA, home health aide or state home care aide credential, and add dementia, hospice or lift training. Take overnight, weekend or live-in shifts, stay with long-term clients and build good references. Lead caregiver, scheduler and care coordinator roles often pay more, and some caregivers go on to nursing school."
+   }
+  ]
+ },
+ "cashier": {
+  "factors": [
+   {
+    "label": "Employer and setting",
+    "text": "Pay differs by employer. Grocery chains, warehouse clubs, gas station chains, big-box stores and event venues each set their own scales, so the same work can pay quite differently across town. Ask whether the job has a set schedule of raises before you accept."
+   },
+   {
+    "label": "Location and minimum wage",
+    "text": "Many states and some cities set a minimum wage above the federal one, and the employer must pay the higher rate. Cashier pay tends to move with these local floors, so compare offers with postings in your own area rather than national figures."
+   },
+   {
+    "label": "Shift and hours",
+    "text": "Overnight shifts at stores and gas stations open around the clock sometimes pay a shift differential, and some employers pay extra for holidays under their own policy. Full-time cashiers are more likely to get benefits, so weigh the hours offered as well as the hourly rate."
+   },
+   {
+    "label": "Lead and extra duties",
+    "text": "Head cashier, front-end lead, customer service desk and cash office roles usually pay more. Handling returns, money orders and lottery sales, opening and closing the front end and training new cashiers are the usual steps toward them."
+   },
+   {
+    "label": "Track record",
+    "text": "Raises usually follow time on the job and good reviews: a drawer that balances, few voids, careful ID checks, kind service and steady attendance. Being available for hard-to-fill shifts also tends to bring more hours and faster promotion."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do cashiers get paid overtime?",
+    "a": "Usually, yes. Most cashiers are paid by the hour and are not exempt under federal law, so they must get at least time and a half for hours over forty in a workweek. Federal law does not require extra pay for weekends or holidays, though some employers pay it under their own policies."
+   },
+   {
+    "q": "What is the minimum wage for a cashier?",
+    "a": "There is no separate rate for cashiers. Most must get at least the federal minimum wage, or the state or local rate where it is higher, since employers have to follow both. Federal law allows a lower youth rate for workers under twenty in their first ninety days on the job, unless state or local law rules it out. Check your state labor department for current rates."
    }
   ]
  },
@@ -7509,6 +7611,40 @@
    }
   ]
  },
+ "forklift-operator": {
+  "factors": [
+   {
+    "label": "Type of truck",
+    "text": "Operators trained on reach trucks, order pickers, turret trucks or clamp trucks can qualify for jobs that pay more than basic sit-down forklift or pallet jack work. Getting trained and evaluated on more truck types also makes you useful on more shifts."
+   },
+   {
+    "label": "Shift and overtime",
+    "text": "Many sites run around the clock, and night and weekend shifts often pay a differential. Most operators are paid by the hour, so overtime in peak season adds noticeably to yearly pay. Ask how much overtime is usual before comparing offers."
+   },
+   {
+    "label": "Industry",
+    "text": "Pay differs by industry. Manufacturers, ports, food distribution and cold storage set different scales from general warehouses, and some freezer jobs add a premium for working in the cold. Read each posting for the setting, not only the title."
+   },
+   {
+    "label": "Safety and accuracy record",
+    "text": "A clean safety record, accurate scanning and steady output lead to raises and to lead operator and trainer roles. Operators who inspect trucks carefully, pass audits and help train others are usually first in line for lead pay."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local wage levels and local demand for warehouse workers, and both differ from place to place. Compare offers with postings in your own area, not national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do forklift operators get paid overtime?",
+    "a": "Usually, yes. Most are paid by the hour and covered by federal overtime rules, so they must get at least time and a half for hours over forty in a workweek. Federal law does not require extra pay for nights or weekends, but many warehouses pay a shift differential under their own policy."
+   },
+   {
+    "q": "How can a forklift operator earn more?",
+    "a": "Get trained and evaluated on more truck types, especially reach trucks and order pickers, take night or weekend shifts that pay a differential, and keep a clean safety and accuracy record. Lead operator, trainer, inventory control and shipping supervisor roles pay more, and moving into manufacturing or cold storage can help."
+   }
+  ]
+ },
  "forward-deployed-engineer": {
   "factors": [
    {
@@ -11382,6 +11518,40 @@
    {
     "q": "How can a Lifecycle and CRM Marketing Manager earn more?",
     "a": "Tie your work to revenue and retention, and prove it with holdout tests. Build SQL and analytics skills so you need less help from data teams. Take on push, in-app, and SMS channels, not just email. Then aim for senior or director roles, or move to a company where lifecycle drives growth."
+   }
+  ]
+ },
+ "lifeguard": {
+  "factors": [
+   {
+    "label": "Certifications held",
+    "text": "Guards certified for more kinds of water, such as deep water, waterfront or waterpark, can work more posts. Adding a water safety instructor certificate to teach swim lessons, or a lifeguard instructor certificate to teach the course, can pay more than guarding alone."
+   },
+   {
+    "label": "Employer and setting",
+    "text": "City pools, YMCAs, hotels and resorts, private clubs, water parks, beach agencies and pools on military bases each set their own pay. Compare the hourly rate with what comes with it, such as free certification, a staff membership or a return bonus."
+   },
+   {
+    "label": "Lead roles",
+    "text": "Head lifeguard, aquatics supervisor and aquatics coordinator roles usually pay more than guarding. Running rotations, leading in-service drills, training new guards and keeping clean records are the steps that prepare a guard for them."
+   },
+   {
+    "label": "Season and hours",
+    "text": "Many jobs are seasonal and part-time, so what you earn over a year depends on hours. Opening shifts, holiday weekends and year-round indoor work add hours, and some employers pay a bonus for staying the whole season or coming back the next year."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local wages and state and city minimum wage laws, so guards in high-wage cities and states usually earn more. Compare offers with local postings rather than national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do lifeguards get paid overtime?",
+    "a": "Usually, yes. Hourly lifeguards covered by federal law must get overtime pay for hours over 40 in a workweek. But federal law exempts some seasonal amusement or recreational establishments, such as those open no more than seven months a year. City and other public employers may give comp time off instead of cash under set conditions. Some state wage laws do not allow the seasonal exemption, so check your state."
+   },
+   {
+    "q": "How can a lifeguard earn more?",
+    "a": "Add certifications that let you work more posts or teach, such as waterfront, waterpark or water safety instructor. Take head guard or supervisor shifts, look for year-round indoor work and employers that pay season or return bonuses, and become a lifeguard instructor to teach the course for extra pay."
    }
   ]
  },
@@ -18525,6 +18695,40 @@
    }
   ]
  },
+ "sonographer": {
+  "factors": [
+   {
+    "label": "Credentials",
+    "text": "Employers may require or prefer a registry credential such as the RDMS, RDCS, RVT or ARRT sonography. Each added credential, such as vascular or adult echo on top of abdomen and OB/GYN, lets you cover more exams and can strengthen your case for higher pay."
+   },
+   {
+    "label": "Specialty",
+    "text": "Cardiac, vascular, fetal and maternal fetal medicine skills can be paid more where few sonographers have them. Sonographers who scan several specialties well are easier to schedule, can cover more call and may be considered for lead roles."
+   },
+   {
+    "label": "Work setting",
+    "text": "Pay differs between hospitals, outpatient care and imaging centers, doctors’ offices and labs. Bureau of Labor Statistics data put outpatient care centers among the better-paying settings, while hospitals may add shift differentials and call pay to the base rate."
+   },
+   {
+    "label": "Shifts, call and travel",
+    "text": "Evening, night, weekend and call shifts for emergency scans often carry a differential or call pay. Per diem, mobile and travel roles can pay more per hour in exchange for less steady hours or fewer benefits."
+   },
+   {
+    "label": "Location and experience",
+    "text": "Pay follows local demand and the cost of living, so compare offers with postings near you. Levels such as Sonographer I and II, lead sonographer, clinical instructor and advanced practice roles can add pay as experience grows."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a sonographer earn more?",
+    "a": "Add credentials across specialties, such as vascular or adult echo on top of abdomen and OB/GYN, take evening, night or call shifts with differentials, and look at outpatient centers, travel or per diem work. Experienced sonographers also move up as lead sonographers, clinical instructors or imaging managers."
+   },
+   {
+    "q": "Do sonographers get paid overtime?",
+    "a": "Under federal law, sonographers paid by the hour who are nonexempt get time and a half for hours over forty in a workweek. Hospitals may instead use a fourteen-day period, paying overtime after eight hours in a day and eighty in the period, if staff agree before the work is done. On-call time you must spend at the hospital counts as work."
+   }
+  ]
+ },
  "sourcer": {
   "factors": [
    {
@@ -18624,6 +18828,40 @@
    {
     "q": "Are Spark developers paid hourly or salary?",
     "a": "Full-time Spark developers are usually salaried and often exempt from overtime under the federal computer employee rule, if pay meets the required level. Some states set higher thresholds or stricter rules. Contractors and consultants are commonly paid by the hour, and overtime then depends on their status and state law."
+   }
+  ]
+ },
+ "special-education-teacher": {
+  "factors": [
+   {
+    "label": "District salary schedule",
+    "text": "Most public school districts pay teachers on a salary schedule set by the district or a union contract. Pay rises with years of service and with more education, such as a master’s degree or graduate credits. Read the district’s published schedule before you compare offers."
+   },
+   {
+    "label": "Special education stipends",
+    "text": "Some districts and charter networks add a stipend or a signing bonus for special education teachers, and some pay extra for intensive programs such as classes for students with significant behavior needs. Postings usually name these extras."
+   },
+   {
+    "label": "License and specialty",
+    "text": "A full special education license opens the widest choice of jobs. Extra areas such as visual impairments, deaf and hard of hearing, or early childhood special education qualify you for specialized roles, which gives you more jobs to choose from."
+   },
+   {
+    "label": "Summer and extra duties",
+    "text": "Teachers can add pay through extended school year services in summer, after-school tutoring, coaching, department chair roles or mentoring new teachers. Extended school year work exists because some students’ IEP teams decide they need services beyond the regular school year."
+   },
+   {
+    "label": "Location and employer type",
+    "text": "Pay follows the local cost of living and each district’s budget, so neighboring districts can pay quite differently. Private special education schools, residential programs, staffing agencies and virtual schools set their own pay, which may be above or below that of local public schools."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do special education teachers get paid overtime?",
+    "a": "Usually not. Under federal law, teachers whose main duty is teaching in a school are exempt from overtime, and the federal salary test does not apply to them. Extra pay comes instead from stipends for added duties, summer or extended school year work and what the district contract provides. State law and union contracts may add rules."
+   },
+   {
+    "q": "How can a special education teacher earn more?",
+    "a": "Move up the district salary schedule by earning a master’s degree or graduate credits, take extended school year, department chair or mentor roles, and look at districts that pay special education stipends. Adding an area such as visual impairments or early childhood special education can also open specialized positions."
    }
   ]
  },
@@ -19440,6 +19678,40 @@
    {
     "q": "How can a customer support manager earn more?",
     "a": "Show results you can explain, such as faster replies, higher satisfaction and lower cost per contact. Take on bigger teams, more channels or global coverage. Learn a technical product deeply. Move toward software, financial services or healthcare, where pay is often higher. When changing jobs, ask about bonuses and how pay is set for remote roles."
+   }
+  ]
+ },
+ "surgical-technologist": {
+  "factors": [
+   {
+    "label": "Certification",
+    "text": "Employers may require or prefer the CST credential, and some states set rules on who a facility may employ as a surgical technologist. Holding the CST opens the postings that require it, so taking the exam soon after your program helps your job search."
+   },
+   {
+    "label": "Specialty",
+    "text": "Postings for open heart, neurosurgery, transplant, trauma or robotic cases often ask for experience in that specialty, and some add sign-on bonuses. Learning a specialty well, then taking its call, can open those roles."
+   },
+   {
+    "label": "Shifts and call",
+    "text": "Evening, night and weekend shifts often carry a differential, and hospitals pay for call under their own policies, and the hours you work after being called in are paid. Per diem and PRN roles may pay a higher hourly rate in exchange for fewer benefits and less steady hours."
+   },
+   {
+    "label": "Work setting and travel",
+    "text": "Pay differs between hospitals, outpatient surgery centers and doctors’ offices. Hospitals with trauma and heart programs need more call coverage, while surgery centers often run daytime hours. Travel contracts through staffing agencies can pay more for experienced technologists willing to move for weeks at a time."
+   },
+   {
+    "label": "Location and level",
+    "text": "Pay follows local demand and the cost of living, so compare offers with local postings, not national averages. Levels such as Surgical Technologist I, II and senior, lead technologist roles and training as a surgical first assistant can move pay up over time."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a surgical technologist earn more?",
+    "a": "Earn the CST and keep it current, learn a specialty such as cardiac, neuro or robotic surgery, and take evening, night or call shifts that carry differentials. Experienced technologists also earn more through travel contracts, lead or senior roles, teaching students, or further training as a surgical first assistant."
+   },
+   {
+    "q": "Do surgical technologists get paid for being on call?",
+    "a": "It depends on where you wait. Under federal law, on-call time you must spend at the hospital counts as work. Time on call at home, where you only need to be reachable, often does not, so call pay then follows the employer’s policy. Once you are called in, the hours you work are paid and count toward overtime for nonexempt hourly staff."
    }
   ]
  },

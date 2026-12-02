@@ -2169,6 +2169,22 @@ PLACE |= {
         "entry_dates": "2023 – 2026", "dates": "2017 – 2020", "summary": "{title} with five years in general and periodontal practices. Strongest in {three}."},
     "security-officer": {"org": "Example Security Services", "org2": "Example Medical Center", "edu": "State Security Guard Training", "school": "Example Security Training Academy",
         "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years on office, hospital and event posts. Strongest in {three}."},
+    "cashier": {"org": "Example Supermarket", "org2": "Example Home Center", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years at supermarket and home improvement store registers. Strongest in {three}."},
+    "forklift-operator": {"org": "Example Distribution Center", "org2": "Example Cold Storage", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in distribution centers and cold storage warehouses. Strongest in {three}."},
+    "special-education-teacher": {"org": "Example Public Schools", "org2": "Example Charter Academy", "edu": "Bachelor of Science in Special Education", "school": "Example State University",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in elementary resource rooms and co-taught classes. Strongest in {three}."},
+    "lifeguard": {"org": "Example Aquatic Center", "org2": "Example Water Park", "edu": "Lifeguarding with CPR/AED and First Aid", "school": "Example Parks and Recreation Aquatics",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years at community pools and a water park. Strongest in {three}."},
+    "surgical-technologist": {"org": "Example Regional Medical Center", "org2": "Example Surgery Center", "edu": "Associate of Applied Science in Surgical Technology", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in hospital operating rooms and outpatient surgery centers. Strongest in {three}."},
+    "sonographer": {"org": "Example Regional Hospital", "org2": "Example Women’s Imaging Center", "edu": "Associate of Applied Science in Diagnostic Medical Sonography", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years of hospital and outpatient ultrasound. Strongest in {three}."},
+    "caregiver": {"org": "Example In-Home Care", "org2": "Example Assisted Living", "edu": "Personal Care Aide Training Course", "school": "Example Career Center",
+        "entry_dates": "2026", "dates": "2020", "summary": "{title} with five years of in-home and assisted living care for older adults. Strongest in {three}."},
+    "bus-driver": {"org": "Example County Schools", "org2": "Example Student Transportation", "edu": "Class B CDL Entry-Level Training, Passenger and School Bus Endorsements", "school": "Example Bus Driver Training Center",
+        "entry_dates": "2026", "dates": "2019", "summary": "{title} with five years of school routes, field trips and athletic runs. Strongest in {three}."},
 }
 
 

@@ -8400,5 +8400,181 @@
   ],
   "entry_title": "Security Guard",
   "tech": false
+ },
+ "cashier": {
+  "title": "Cashier",
+  "plain": "cash handling and change making, fast and accurate checkout, ID checks for age-restricted sales, returns and exchanges, customer service",
+  "lines": [
+   "Checked out about 250 customers a shift in a busy grocery lane, scanning about 22 items a minute",
+   "Balanced the cash drawer to within $1 on 99% of shifts over 4 years, with every drop logged",
+   "Ran a 6-station self-checkout area on weekend shifts, clearing about 40 alerts an hour and checking every ID in person",
+   "Signed up about 60 shoppers a month for the store loyalty card, the most of 12 cashiers on the front end"
+  ],
+  "entry": [
+   "Completed 2 weeks of paid register training covering cash, card, coupon and return transactions",
+   "Rang up about 150 customers a shift as a part-time gas station cashier during high school",
+   "Sold tickets and made change for about 400 visitors at a school carnival fundraiser as a volunteer"
+  ],
+  "senior": [
+   "Led a front end of 15 cashiers and baggers as head cashier, setting lane openings and break schedules",
+   "Ran the store’s cash office for 2 years, preparing daily bank deposits of about $25,000 with no deposit errors",
+   "Trained 20 new cashiers on the register and ID checks; 18 worked a lane alone within their first week"
+  ],
+  "entry_title": "Part-Time Cashier",
+  "tech": false
+ },
+ "forklift-operator": {
+  "title": "Forklift Operator",
+  "plain": "loading and unloading trailers, rack put-away and retrieval, daily truck inspections, inventory scanning, pedestrian safety",
+  "lines": [
+   "Unloaded and put away about 12 inbound trailers a shift on a sit-down forklift with no damage claims in 2 years",
+   "Moved about 35 pallets an hour on a reach truck, putting away to racks up to 30 feet high",
+   "Logged a pre-shift inspection every shift for 4 years and caught 3 brake and hydraulic faults before use",
+   "Kept put-away accuracy at 99.7% for a year by scanning every pallet and rack location before setting it down"
+  ],
+  "entry": [
+   "Completed a 2-day forklift operator course with classroom lessons and a hands-on driving evaluation",
+   "Loaded about 20 outbound trailers a week with an electric pallet jack as a night shift material handler",
+   "Unloaded donation trucks and stacked about 40 cases an hour at a community food drive as a volunteer"
+  ],
+  "senior": [
+   "Led a dock crew of 10 forklift operators on second shift, assigning doors and keeping 30 trailers a night on schedule",
+   "Ran the inspection and repair log for a fleet of 24 trucks; unplanned truck downtime fell by about a third",
+   "Trained and evaluated 25 new operators as site forklift trainer, with no recordable injuries in their first year"
+  ],
+  "entry_title": "Material Handler",
+  "tech": false
+ },
+ "special-education-teacher": {
+  "title": "Special Education Teacher",
+  "plain": "IEP writing and progress monitoring, reading and math intervention, behavior support, co-teaching, work with families",
+  "lines": [
+   "Managed an IEP caseload of 18 students in grades 3 to 5, holding every annual review on or before its due date for 4 years",
+   "Lifted reading fluency for 12 resource room students by an average of 28 words correct per minute in one year of daily phonics groups",
+   "Taught 3 inclusion math classes with general education partners, cutting failing grades among students with IEPs from 9 to 2",
+   "Cut monthly office referrals for 4 students on behavior plans from 22 to 6 by teaching break requests and tracking ABC data"
+  ],
+  "entry": [
+   "Completed 14 weeks of student teaching in a K-5 resource room, drafting 6 IEP goals reviewed by my mentor teacher",
+   "Supported 3 students with autism as a paraprofessional in a self-contained class for 1 school year",
+   "Tutored 5 middle school students with dyslexia in reading for 2 hours a week as a library volunteer"
+  ],
+  "senior": [
+   "Led a special education department of 9 teachers and 12 paraprofessionals at a middle school of 900 students",
+   "Built a co-teaching model across 4 grade levels that moved 30 students from pull-out to general education classes for core subjects",
+   "Mentored 6 first-year special education teachers; all 6 earned a full license and returned for a second year"
+  ],
+  "entry_title": "Special Education Teacher Candidate",
+  "tech": false
+ },
+ "lifeguard": {
+  "title": "Lifeguard",
+  "plain": "patron surveillance and water rescue, CPR and first aid, rule enforcement, water quality testing, swim instruction",
+  "lines": [
+   "Made 14 in-water rescues over 5 summers at a busy outdoor pool, writing each incident report before the end of the shift",
+   "Tested and logged chlorine and pH every 2 hours, catching 3 out-of-range readings before opening so the pool never opened unsafe",
+   "Gave first aid for about 60 minor injuries a season, from scrapes to bee stings, and passed every surprise skills audit",
+   "Taught swim lessons to 40 children a summer as a certified water safety instructor, moving 30 of them up at least one level"
+  ],
+  "entry": [
+   "Completed a 27-hour lifeguarding course with CPR/AED and first aid, passing the 50-question written exam on the first try",
+   "Guarded shallow and deep water stations at a city pool for 1 summer, rotating every 30 minutes with 4 other guards",
+   "Assisted swim instructors with 3 beginner classes of children aged 4 to 6 as a summer volunteer at a community pool"
+  ],
+  "senior": [
+   "Led a crew of 18 lifeguards as head guard, setting station rotations and daily in-service drills for a 3-pool complex",
+   "Rewrote the emergency action plan for a water park with 5 attractions and ran 12 unannounced drills each season",
+   "Trained 25 new lifeguards over 2 seasons with the aquatics manager; 22 passed their first skills audit with no corrections"
+  ],
+  "entry_title": "Seasonal Lifeguard",
+  "tech": false
+ },
+ "surgical-technologist": {
+  "title": "Certified Surgical Technologist",
+  "plain": "sterile field setup, instrument passing, surgical counts, specimen handling, orthopedic and robotic cases",
+  "lines": [
+   "Scrubbed about 6 cases a day in general, orthopedic and gynecologic surgery with correct final counts on every case for 3 years",
+   "Cut average room turnover from 32 to 25 minutes on a 4-room orthopedic team by pulling the next case’s trays during closing",
+   "Scrubbed about 300 robotic cases, draping and docking the robot, with no case delayed by setup",
+   "Updated 120 surgeon preference cards with the charge nurse, cutting opened but unused supplies by 15%"
+  ],
+  "entry": [
+   "Completed a 2-year surgical technology associate degree and passed the CST exam on the first attempt",
+   "Scrubbed 120 cases in the first scrub role during clinical rotations in general, orthopedic and OB surgery",
+   "Assembled about 40 instrument trays a shift as a part-time sterile processing aide during school"
+  ],
+  "senior": [
+   "Led 14 surgical technologists on a 10-room OR as lead tech, setting daily room and call assignments",
+   "Ran the OR’s count and retained item prevention program, auditing about 600 cases a year with zero retained items",
+   "Precepted 18 surgical technology students in the OR; 15 passed the CST exam on the first attempt"
+  ],
+  "entry_title": "Surgical Technologist",
+  "tech": false
+ },
+ "sonographer": {
+  "title": "Diagnostic Medical Sonographer",
+  "plain": "abdominal and OB/GYN ultrasound, vascular Doppler studies, image optimization, preliminary findings for radiologists, patient care",
+  "lines": [
+   "Performed about 12 abdominal, OB/GYN and vascular exams a shift in a hospital department, completing every protocol view on 98% of studies",
+   "Cut callbacks for missing views from 6% to 2% by building a protocol checklist with the lead radiologist",
+   "Earned the RVT credential in 14 months and took on about 40% of the department’s venous Doppler studies",
+   "Covered 1 weekend in 4 on call for emergency ultrasound, finishing stat scans within 60 minutes of the order"
+  ],
+  "entry": [
+   "Completed a 2-year accredited sonography program and passed the SPI and abdomen exams within 3 months",
+   "Logged about 1,000 abdominal, OB/GYN and vascular scans during 18 months of clinical rotations",
+   "Moved about 30 patients a shift between imaging and inpatient floors as a weekend transporter during school"
+  ],
+  "senior": [
+   "Led 11 sonographers across 2 hospitals and an outpatient center, setting schedules, call and protocol reviews",
+   "Ran the ultrasound lab’s accreditation renewal, rewriting 25 exam protocols and passing case review on the first submission",
+   "Trained 9 sonography students as clinical instructor; 8 earned the RDMS within 6 months of graduation"
+  ],
+  "entry_title": "Sonographer I",
+  "tech": false
+ },
+ "caregiver": {
+  "title": "Caregiver",
+  "plain": "personal care and bathing, safe transfers, dementia care, meal preparation, companionship",
+  "lines": [
+   "Gave bathing, dressing and toileting help on about 4,000 home visits over 5 years with no client falls on my shifts",
+   "Cared for a client with Alzheimer’s for 3 years, cutting late-afternoon agitation from daily to about twice a week",
+   "Reported early signs of infection or dehydration in 4 clients, each seen by a nurse or doctor the same day",
+   "Covered 98% of scheduled shifts over 3 years and picked up about 40 extra weekend and holiday shifts"
+  ],
+  "entry": [
+   "Completed 40 hours of agency caregiver training in personal care, transfers, dementia care and infection control",
+   "Assisted 5 assisted living residents a shift with showers, dressing and meals in a first 2-month caregiver job",
+   "Visited 2 homebound seniors weekly for a year as a volunteer, running errands and keeping them company"
+  ],
+  "senior": [
+   "Led 9 caregivers as lead caregiver in a 40-bed memory care community, setting shift tasks and covering call-offs",
+   "Ran fall prevention home checks for 60 agency clients, cutting reported falls by a third in 1 year",
+   "Trained 15 new caregivers in transfers and personal care; 13 worked solo shifts within 2 weeks"
+  ],
+  "entry_title": "Companion Caregiver",
+  "tech": false
+ },
+ "bus-driver": {
+  "title": "School Bus Driver",
+  "plain": "pre-trip inspections, student loading and unloading, defensive driving, railroad crossing procedures, student behavior management",
+  "lines": [
+   "Drove a 72-passenger route of about 60 students twice a day for 5 years with zero preventable crashes",
+   "Ran about 1,800 route runs over 5 years with 98% on time, reworking stop times twice after road changes",
+   "Passed 5 yearly state school bus inspections in a row with no out-of-service defects on my bus",
+   "Cut discipline referrals on my route from 22 to 6 a year with assigned seats and a clear rules talk"
+  ],
+  "entry": [
+   "Completed Class B, passenger and school bus entry-level training with 32 hours behind the wheel and passed the skills test",
+   "Drove 14 substitute routes in my first 6 months, learning each from route sheets and a ride-along",
+   "Rode as a volunteer chaperone on 8 school field trips, running head counts for groups of about 50 students"
+  ],
+  "senior": [
+   "Led 18 drivers as lead driver, covering call-offs and cutting missed runs from 9 to 2 a semester",
+   "Ran evacuation drills on 30 school buses twice a year, timing every bus and fixing slow exits",
+   "Trained 20 new drivers for the CDL and S endorsement; 17 passed the skills test on the first attempt"
+  ],
+  "entry_title": "Substitute Bus Driver",
+  "tech": false
  }
 }

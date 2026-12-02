@@ -523,7 +523,7 @@ SUBJECTS = [
          "Color contrast, text size, keyboard order and labels for screen readers are in my checklist from the first draft, and I test with a screen reader before hand-off."),
     ]),
     # a truck driver is asked about the road, not about suppliers, inventory counts and office deadlines (2 Dec 2026)
-    ("Operations questions", dict(fams={"operations-administration", "logistics-transport"}, roles=set(), tags=set(), not_roles={"executive-assistant", "truck-driver"}), [
+    ("Operations questions", dict(fams={"operations-administration", "logistics-transport"}, roles=set(), tags=set(), not_roles={"executive-assistant", "truck-driver", "bus-driver"}), [
         ("Tell me about a process you improved.", "Results with a number.",
          "How it was, what you changed, what it saved.",
          "Order entry took two days because of three hand-overs. I mapped the steps with the people who did them, removed one approval for small orders, and it now takes four hours."),
@@ -652,7 +652,7 @@ SUBJECTS = [
          "What you saw, whom you told, what changed.",
          "A standard contract had lost its limit on liability in an edit. I checked the last six months of signed contracts, told the general counsel the same day, and we corrected the template and wrote to the four customers affected."),
     ]),
-    ("Retail and hospitality questions", dict(fams={"retail-hospitality"}, roles={"retail"}, tags=set(), not_roles={"hair-stylist", "security-officer"}), [
+    ("Retail and hospitality questions", dict(fams={"retail-hospitality"}, roles={"retail"}, tags=set(), not_roles={"hair-stylist", "security-officer", "lifeguard"}), [
         ("Tell me about a time you gave a customer more than they expected.", "Service.",
          "A small real example and what came of it.",
          "A guest’s order was wrong at closing time. I remade it myself and added a drink; she came back the next week with three colleagues."),
