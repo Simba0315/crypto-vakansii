@@ -5938,3 +5938,11 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
 @media(max-width:700px){
   .jhead .js a,.alert1-n a,.pb-th a{padding:12px 0}
 }
+
+/* 3 Dec 2026: on a phone the salary explorer's "Remote only" tick (20 px high, a 13 px box) and "Clear filters" (29 px), and the line "See how well each job fits you" above a job list (16 px) were thin to hit with a thumb. Same look and place; the area that answers a tap is 44 px high. */
+@media (pointer:coarse),(max-width:700px){
+  .exf .exo .exr{min-height:44px;padding:0 6px 0 0;cursor:pointer}
+  .exf .exo .exr input{width:20px;height:20px;margin:0}
+  .exf .exo .linkbtn{min-height:44px;padding:0 6px}
+  .fitask a{display:inline-block;padding:14px 0;margin:-14px 0}
+}
