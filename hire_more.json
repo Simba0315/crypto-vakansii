@@ -1359,6 +1359,40 @@
    }
   ]
  },
+ "baker": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the food handler card or food protection manager certificate your state or city requires; rules vary. In Texas, for example, many food service employees must finish an accredited food handler course within 30 days of starting. Retail Bakers of America certification is a plus, not a must."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short paid working test: scale a recipe, mix and shape a batch of rolls, ice and border a cake, or write a message in buttercream. Watch scaling accuracy, speed, a clean bench and whether they follow the production list."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong bakers can explain why a dough failed, such as cold water or short proofing, clean as they go, label and date everything, and treat allergens seriously. Strong decorators bring photos of their cakes and read each order back to the customer."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for careless talk about allergens or cross-contact, guessing at amounts instead of weighing, unwillingness to work the early, overnight or holiday shifts the job needs, or unsafe habits around mixers, slicers and ovens."
+   },
+   {
+    "label": "Child labor rules",
+    "text": "Federal child labor rules bar workers under eighteen from operating, setting up or cleaning listed power-driven bakery machines, such as dough and batter mixers, bread dividers and dough sheeters. Sixteen- and seventeen-year-olds may use small countertop mixers like household models, and stricter limits apply under sixteen. If any of your workers are under eighteen, keep these machines out of their tasks."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a baker?",
+    "a": "Look for scratch or bake-off experience that matches your bakery, accurate scaling, steady speed on a production list, clean habits and respect for allergen rules. Check the food safety training your state or city requires, look at a decorator’s photos of past cakes, and confirm the candidate can work the early, overnight or holiday shifts you need."
+   },
+   {
+    "q": "How do I test a cake decorator before hiring?",
+    "a": "Run a short paid test: ask the candidate to fill, crumb coat and ice a cake smooth, pipe a border and a few flowers, and write a message in your store’s style within a set time. Then hand over a mock order with a name and date to confirm, and watch how they check the details."
+   }
+  ]
+ },
  "bank-teller": {
   "look": [
    {
@@ -2308,6 +2342,40 @@
    {
     "q": "How do I test a car detailer before hiring?",
     "a": "Run a short paid working interview on one car: an interior section, a wheel and tire, and a polish test spot on the paint. Watch the order of work, chemical choice and protection, how trim is protected, and whether the result is clean with no streaks, residue or new marks."
+   }
+  ]
+ },
+ "cardiovascular-technologist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check registry credentials such as CCI’s RCIS, RCES, RCS, CCT or CRAT, or the RDCS from ARDMS, with the issuing body, plus a current BLS card and ACLS where your lab requires it. If the job runs X-ray equipment or your state licenses this work, confirm what your state requires."
+   },
+   {
+    "label": "Skills to test",
+    "text": "For cath and EP labs, have the candidate talk through setting up a table, zeroing a transducer, reading pressure waveforms and spotting a rhythm change. For echo, review a full study they scanned against your protocol. For EKG and monitor techs, give a rhythm strip quiz."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates speak up when something looks wrong, keep the sterile field clean, know their lab’s emergency steps and answer call on time. In echo, they get complete studies on hard-to-image patients and know which findings to report to the cardiologist at once."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for loose sterile technique, vague answers about radiation safety or time-outs, an echo study with missing views, or a monitor tech who would wait before reporting a dangerous rhythm. A history of slow responses to call is a concern in any invasive lab."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: The pressure tracing suddenly looks flat and rounded. What do you check? A patient’s blood pressure drops after a sheath pull. What do you suspect? Which views make up a complete echo? Strong answers name each step and when to call the physician."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a cath lab technologist?",
+    "a": "Look for the RCIS or an ARRT cardiac interventional credential, or eligibility to earn one, a current BLS card and ACLS if your lab requires it. Check sterile technique, hemodynamic knowledge and radiation safety habits, and ask past cath lab managers about calm work in emergencies and reliable call response."
+   },
+   {
+    "q": "How do I test an echo or EKG technologist before hiring?",
+    "a": "For echo, have the candidate scan a volunteer or review recent studies against your lab’s protocol, and check image quality and measurements. For EKG and monitor techs, give a timed rhythm strip test and a lead placement check. Watch whether they report urgent findings at once."
    }
   ]
  },
@@ -11457,6 +11525,40 @@
    }
   ]
  },
+ "millwright": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Ask for a registered apprenticeship completion certificate or proof of journey-level work, NCCER millwright credentials if the candidate has them, and the forklift, aerial lift or rigging qualifications your site needs. If the job includes welding, test it rather than taking a card at face value."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have candidates lock out a training machine, check a motor and pump for soft foot and align them with dial indicators or a laser, read a drawing, and mount a bearing. A short practical shows more than a resume does."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates talk about root causes, not just parts swapped. They lock out without being told, write down their readings, and can explain tolerances, thermal growth and why a machine failed twice."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for skipping lockout or the zero-energy check, hammering bearings into place, aligning precision drives by eye, or vague answers about load weights and sling angles. Blaming operators for every breakdown is another warning sign."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you find and fix soft foot? What does high axial vibration after a rebuild usually point to? How do you lock out a conveyor with stored energy? How do sling angles change the load on each leg? Strong answers name steps and numbers."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a millwright?",
+    "a": "Look for a completed apprenticeship or solid journey-level experience, precision alignment with dial indicators or lasers, bearing and gearbox repair, rigging, welding and strict lockout habits. Test hands-on skills, ask about past outages and breakdowns, and ask references about safety and repeat failures."
+   },
+   {
+    "q": "How do I test a maintenance mechanic before hiring?",
+    "a": "Use a short practical: lock out a training machine, check and correct soft foot, align a motor to a pump with dial indicators or a laser, and mount a bearing. Add a drawing-reading task and a troubleshooting scenario, and watch the safety steps as closely as the result."
+   }
+  ]
+ },
  "mission-operations": {
   "look": [
    {
@@ -11760,6 +11862,40 @@
    {
     "q": "How do I test a Node.js developer before hiring?",
     "a": "Give a short, paid task close to your work, such as building a small REST API endpoint with validation, a database call and tests, in JavaScript or TypeScript. Ask them to use Git and explain their choices. Review error handling, input validation, async correctness, test quality and how readable the code is."
+   }
+  ]
+ },
+ "nuclear-medicine-technologist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Verify the NMTCB CNMT or ARRT nuclear medicine credential, any PET, NCT or CT credential the job needs, the state license where required and a BLS card. Oregon, for example, requires a medical imaging license and recognizes ARRT or NMTCB credentials for nuclear medicine."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate walk through dose calibrator checks, drawing and measuring a dose, a cardiac stress protocol and a PET/CT from injection to scan. Check experience on your cameras and scanners, and IV skills."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates check identity and the order before every dose, check the activity of every dosage, label everything and stop when a dose falls outside the prescribed range. They keep patients calm through long scans and keep records the radiation safety officer can rely on."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for skipping dose measurement, careless handling of syringes or waste, vague answers about a spill or a wrong-patient injection, and weak knowledge of dosimeter and survey rules. Poor IV skills slow a whole schedule."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A unit dose measures outside the prescribed range. What do you do? How do you clean up a small spill? What do you check before an FDG PET scan? A patient says she may be pregnant. Who decides? Strong answers name each step and who is told."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a nuclear medicine technologist?",
+    "a": "Look for NMTCB or ARRT nuclear medicine certification, any license your state requires, PET or CT credentials if you run PET/CT, and a BLS card. Check strict dose measurement and identity habits, solid IV skills and calm patient care, and ask past lead technologists about reliability."
+   },
+   {
+    "q": "How do I test a nuclear medicine technologist before hiring?",
+    "a": "Ask for a walk-through of morning quality control, a dose draw and measurement, and a study they know well, such as a myocardial perfusion or PET/CT scan. Add short scenarios on a dose outside the prescribed range and a small spill, and watch whether they follow written procedures and call the authorized user."
    }
   ]
  },
@@ -12100,6 +12236,74 @@
    {
     "q": "How do I test an operations manager before hiring?",
     "a": "Give a short, paid or time-limited task using sample data from your business. For example, ask them to find cost savings in a supplier list, fix a weekly staff schedule or outline a plan for a recurring problem. Then have them walk you through their choices and trade-offs."
+   }
+  ]
+ },
+ "ophthalmic-technician": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Ask for IJCAHPO certification such as the COA, COT or COMT, or the AOA’s CPO, CPOA or CPOT for optometry practices, and verify it with the issuing body. When you hire assistants without certification, check their training and set a plan for them to certify."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate take a history, measure visual acuity, check pupils and eye pressure on a volunteer, and run a scan or visual field on your equipment. Watch for clean technique, repeatable readings and clear notes."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates get repeatable readings, notice warning signs such as sudden vision loss or new flashes and floaters and tell the doctor right away, and keep a full clinic moving without rushing patients. They follow the doctor’s orders for every drop."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for guessing on acuity or pressure readings, dilating without checking orders and allergies, careless cleaning between patients, or telling patients a diagnosis. Not knowing which symptoms need the doctor at once is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient reports a shadow over part of their vision since yesterday. What do you do? What can make an eye pressure reading wrong? When should you not dilate a patient? Strong answers name each step and when to get the doctor."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an ophthalmic technician?",
+    "a": "Look for IJCAHPO certification or solid clinic experience, accurate acuity, pressure and imaging skills, and good histories. Check that they know which symptoms need the doctor at once, follow orders for drops, clean equipment between patients and keep the schedule moving. Ask a past supervising ophthalmologist or lead technician for references."
+   },
+   {
+    "q": "Can I hire an ophthalmic assistant with no experience?",
+    "a": "Yes, many practices hire trainees and teach them on the job. IJCAHPO’s work route to the COA calls for a high school diploma, an approved independent study course and supervised hours under an ophthalmologist, so plan structured training and close supervision until the trainee is ready to certify."
+   }
+  ]
+ },
+ "optician": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "If your state licenses opticians, check the license on the state board’s lookup, and check ABO or NCLE certification with the issuing body. California, for example, requires a board registration to fit glasses or contacts without direct supervision, so confirm what your state requires for each task."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate read a pair of glasses on a lensometer and compare it with the prescription, take monocular PDs and a fitting height on a coworker, and adjust a frame that slides down the nose. Ask them to explain progressive lenses to a first-time wearer in plain words."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates measure twice, write clean lab orders, and match lens options to the customer’s work and habits rather than pushing the priciest package. They stay calm with unhappy customers and know when to send someone back to the eye doctor."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for guessing at measurements, not knowing that contact lenses need their own prescription, hard selling, or rough handling of frames and lenses. Offering to change a prescription or to advise on eye health is outside an optician’s scope."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A customer can’t read well through new progressives. What do you check first? How do you measure a fitting height? Which lens material would you suggest for a child, and why? Strong answers name each step and say when to refer back to the prescriber."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an optician?",
+    "a": "Look for a state license where your state requires one, or ABO and NCLE certification, plus proven skill with measurements, lensometer checks, adjustments and lab orders. Check how candidates explain lens options and handle remakes and complaints, and ask past employers about accuracy and customer service."
+   },
+   {
+    "q": "Does an optician need a license to work in an optical store?",
+    "a": "It depends on the state. Some states license opticians and set rules on who may fit and dispense glasses or contact lenses, and under whose supervision, while other states have no optician license. Check your state board’s rules for eyeglass and contact lens dispensing before you write the job posting."
    }
   ]
  },
@@ -14823,6 +15027,40 @@
    }
   ]
  },
+ "radiation-therapist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Verify the ARRT radiation therapy credential with ARRT, the state license or certificate where your state requires one, and a current BLS card. Oregon, for example, licenses radiation therapists through its Board of Medical Imaging, which recognizes ARRT for radiation therapy."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate walk through a setup from a sample treatment record: identity, site, immobilization, shifts from reference marks and image review before treatment. Check experience on your machine type and imaging, and with any special procedures you offer."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates follow every time-out and identity check even when the schedule runs late, stop treatment when something does not match, and explain side effects in plain words. Physicists and nurses describe them as careful and calm."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for shortcuts on identity checks or imaging, treating through a mismatch to stay on time, vague answers about what to do after an error, or careless talk about patients. Gaps in radiation safety habits are a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: The setup image shows a shift beyond tolerance. What do you do? A patient in week four has peeling, painful skin. Who do you tell? What must be in place before an HDR treatment? Strong answers name each check and who decides."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a radiation therapist?",
+    "a": "Look for the ARRT radiation therapy credential, any license your state requires, a current BLS card and experience on your machines and imaging. Check for strict identity and time-out habits, willingness to stop when something is off, and kind patient care. Ask past physicists and lead therapists for references."
+   },
+   {
+    "q": "How do I test a radiation therapist before hiring?",
+    "a": "Use a walk-through instead of live treatment. Give a sample treatment record and setup images and ask the candidate to explain each check before beam-on, how they apply your tolerance and when they would call the physicist or radiation oncologist. A shadow shift shows how they work with patients."
+   }
+  ]
+ },
  "radiologic-technologist": {
   "look": [
    {
@@ -15806,6 +16044,40 @@
    {
     "q": "How do I test a robotics engineer before hiring?",
     "a": "Give a short task that matches your work, such as tuning a PID controller in simulation, fusing noisy sensor data, or planning a path around obstacles. Then review the code together. Ask them to explain their choices, the edge cases, and how they would test it safely on real hardware."
+   }
+  ]
+ },
+ "roofer": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check fall protection training records, an OSHA 10-hour card if your clients ask for one, and a driver’s license for crew leaders who drive. For subcontractors, check any state or local license or registration, liability and workers’ compensation insurance; Minnesota, for example, requires roofing subcontractors to register."
+   },
+   {
+    "label": "Skills to test",
+    "text": "On a mock-up or small roof section, have candidates lay starter and shingles and install step flashing, or weld and probe a single-ply seam for commercial work. Watch nail placement, straight courses, clean cuts and whether they set up fall protection without being told."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong roofers can explain why roofs leak, follow the manufacturer’s instructions, keep a clean site and set up fall protection before work starts. They read a roof well, figure materials by the square and talk calmly with homeowners."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for treating fall protection as optional, nailing high or overdriving nails, using caulk where flashing belongs, no sense of how many squares a crew lays in a day, or no references from past crews or contractors."
+   },
+   {
+    "label": "Employee or subcontractor",
+    "text": "Whether a roofer is an employee or an independent contractor depends on the whole working relationship, especially who directs and controls the work and who has the chance of profit or loss, not on the paperwork alone. A new Labor Department rule on this takes effect January 22, 2027, so check current IRS and DOL guidance."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a roofer?",
+    "a": "Look for hands-on experience with your roof types, solid flashing and leak repair skills, and safe habits at height. Ask for references from past contractors and test skills on a mock-up. For subcontractors, verify the license or registration your state or city requires, their insurance and how they expect to be paid."
+   },
+   {
+    "q": "Do roofing workers need OSHA training?",
+    "a": "Yes. OSHA requires employers to train every worker who may be exposed to fall hazards, with a competent person teaching it, and to keep a written certification of that training. The OSHA 10-hour construction course is voluntary under federal rules and is not a certification, but some states, cities and clients require it."
    }
   ]
  },

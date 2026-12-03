@@ -1962,3 +1962,23 @@ for CRNAs, Akumin and CommonSpirit for MRI, CommonSpirit and Prime Healthcare fo
 BLS May 2025 beside it with notes (elementary teachers with middle and high school apart, CT counted with radiologic technologists,
 avionics technicians apart, owners and self-employed not counted, tips not in massage figures).
 Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (CT, optometrist, audiologist, massage therapist).
+
+## Eight more: K-12 teacher, MRI technologist, CT technologist, nurse anesthetist, optometrist, aircraft mechanic, audiologist, massage therapist (3 Dec 2026)
+
+Date: 3 Dec 2026, about 02:10 UTC. Method: web search ("standard", US results), one query per role for four of the eight, read as the
+search tool's summary; official facts are left to the drafts' .sources.md and the fact checks.
+Queries: "cath lab tech jobs", "radiation therapist jobs", "optician jobs near me", "millwright jobs".
+
+What ranks: travel-staffing boards (Vivian, Favorite Healthcare Staffing, Soliant) and ZipRecruiter, Monster, Dice and Resume-Library for
+cath lab and radiation therapy; the profession's own boards (the American Heart Association's, SCAI's and ASTRO's career centers); BLS OOH,
+O*NET and university career pages for radiation therapists; ZipRecruiter, Monster and JobTarget for opticians, UK boards mixed in;
+Indeed, ZipRecruiter, CareerBuilder, SHRM's job description and Canadian Job Bank pages for millwrights.
+What the summarised answers say: cath lab techs usually come from radiologic technology with ARRT (R), travel contracts are common;
+radiation therapists need a degree and ARRT, hospitals employ most, BLS projects slow growth; opticians at chains such as LensCrafters and
+America's Best, most US postings ask for a state license or certification; millwrights repair and install industrial machines, many are
+union members and trained by apprenticeship.
+What our pages give: today's open count and advertised pay from our own postings, the employers hiring most (Tenet, CommonSpirit and
+Prime for cardiovascular technologists, Akumin for nuclear medicine, EyeSouth Partners for ophthalmic technicians, Hakim and Bailey Nelson
+for opticians, COBS Bread, Meijer and Hy-Vee for bakers, EMCOR for millwrights, Simon Roofing for roofers), BLS May 2025 beside it with
+notes (industrial machinery mechanics apart from millwrights, self-employed roofers not counted).
+Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (nuclear medicine, ophthalmic technician, baker, roofer).

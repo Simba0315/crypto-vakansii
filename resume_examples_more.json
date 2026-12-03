@@ -9632,5 +9632,181 @@
   ],
   "entry_title": "Massage Therapist",
   "tech": false
+ },
+ "optician": {
+  "title": "Licensed Optician",
+  "plain": "frame and lens selection, eyewear measurements, lensometer verification, frame adjustments and repairs, contact lens dispensing",
+  "lines": [
+   "Fitted and dispensed about 25 pairs of glasses a day at a busy optical store, keeping remakes under 3% of orders",
+   "Cut progressive lens remakes from 8% to 3% by taking monocular PDs and fitting heights in the adjusted frame",
+   "Raised anti-reflective coating and second-pair sales 20% by matching lens options to each customer’s work",
+   "Caught about 40 wrong lenses a year by verifying every lab job on the lensometer before pickup"
+  ],
+  "entry": [
+   "Completed a 1-year opticianry certificate with 200 supervised hours of measuring, ordering and adjusting eyewear",
+   "Measured and ordered glasses for about 10 customers a day as an optical assistant in a first retail job",
+   "Adjusted and cleaned glasses for about 150 residents at 3 senior living vision days as a volunteer"
+  ],
+  "senior": [
+   "Led a team of 6 opticians and optical assistants at a high-volume store, raising monthly eyewear orders 15%",
+   "Ran in-house edging for 3 stores, cutting the wait for single-vision glasses from 7 days to 2",
+   "Sponsored and trained 3 optician apprentices; all 3 passed the ABO and NCLE exams on the first try"
+  ],
+  "entry_title": "Optical Assistant",
+  "tech": false
+ },
+ "baker": {
+  "title": "Baker and Cake Decorator",
+  "plain": "scratch and bake-off production, dough mixing and shaping, cake decorating, food safety and allergen control, production planning",
+  "lines": [
+   "Baked and finished about 600 items a shift for a grocery bakery, with full cases at opening every day for 2 years",
+   "Decorated about 40 custom cakes a week, keeping remakes under 2% by reading every order back to the customer",
+   "Cut daily bakery waste by about 15% by matching the production list to 4 weeks of sales by day of week",
+   "Passed every health inspection in 3 years by keeping temperature, cleaning and allergen label logs current"
+  ],
+  "entry": [
+   "Completed a 2-semester baking and pastry certificate, making 12 bread and pastry formulas from scratch",
+   "Baked off, packed and labeled about 200 items a shift as a part-time bakery clerk",
+   "Baked and decorated about 150 cupcakes for 3 school fundraisers as a volunteer"
+  ],
+  "senior": [
+   "Led a bakery team of 8 across 3 shifts, scheduling overnight production for 2 ovens and a fryer",
+   "Moved 5 bread items from bake-off to scratch over 6 months, raising bread sales by 20%",
+   "Trained 10 bakery clerks in mixing, shaping and decorating; 6 moved up to baker or decorator roles"
+  ],
+  "entry_title": "Bakery Clerk",
+  "tech": false
+ },
+ "millwright": {
+  "title": "Journeyman Millwright",
+  "plain": "precision shaft alignment, bearing and gearbox repair, rigging and machine installation, preventive maintenance, lockout/tagout",
+  "lines": [
+   "Aligned about 60 motor and pump sets a year with dial indicators and laser tools, cutting seal failures by 30%",
+   "Cut unplanned conveyor downtime from 14 to 6 hours a month by rebuilding take-ups and tracking belt wear",
+   "Installed and leveled 4 new packaging lines in 6 months, each passing start-up checks on the first run",
+   "Completed 3 power plant turbine outages on schedule with no lost-time injuries on the crew"
+  ],
+  "entry": [
+   "Completed a 2-year industrial maintenance associate degree with labs in welding, hydraulics and shaft alignment",
+   "Assisted on 12 pump and gearbox rebuilds as a first-year millwright apprentice at a food plant",
+   "Kept 8 tractors and grain augers running on a family farm for 3 summers, changing oil and bearings"
+  ],
+  "senior": [
+   "Led a crew of 10 millwrights through a 21-day turbine outage that finished 2 days early",
+   "Built a preventive maintenance program for 300 plant assets, raising on-time PM completion from 60% to 95%",
+   "Trained 6 apprentices in precision alignment and rigging; all 6 reached journey level on time"
+  ],
+  "entry_title": "Millwright Apprentice",
+  "tech": false
+ },
+ "roofer": {
+  "title": "Roofer",
+  "plain": "steep-slope shingle and metal roofing, single-ply membrane installation, flashing and leak repair, fall protection",
+  "lines": [
+   "Installed about 30 squares of architectural shingles a day as part of a 4-person residential crew",
+   "Welded and probed TPO seams on 15 commercial roofs, with no seam leaks reported in 2 years of warranty calls",
+   "Repaired about 250 roof leaks a year as a service technician, with fewer than 3% coming back within 12 months",
+   "Set up guardrails and anchors on 60 jobs a season with no falls and no OSHA citations for the crew"
+  ],
+  "entry": [
+   "Completed an OSHA 10-hour construction course and fall protection training before a first season on roofs",
+   "Tore off and cleaned up about 40 residential roofs as a roofing laborer in a first season",
+   "Reroofed 2 homes with a housing nonprofit crew as a weekend volunteer"
+  ],
+  "senior": [
+   "Led a crew of 7 on 120 residential reroofs a year, keeping callbacks under 2% of jobs",
+   "Ran the service department’s storm response for 2 hail seasons, scheduling 900 inspections and repairs",
+   "Trained 9 laborers to install and flash full roofs; 6 became lead roofers within 3 seasons"
+  ],
+  "entry_title": "Roofing Laborer",
+  "tech": false
+ },
+ "cardiovascular-technologist": {
+  "title": "Cardiovascular Technologist",
+  "plain": "cardiac cath and PCI procedures, hemodynamic monitoring, sterile technique, radiation safety, emergency response",
+  "lines": [
+   "Staffed about 1,100 diagnostic caths and PCIs a year as scrub, circulator or monitor in a 3-room hospital cath lab",
+   "Met the 30-minute response time on every after-hours heart attack call across 4 years of 1-in-5 call",
+   "Cut room turnover between cases from 25 to 15 minutes by setting standard table packs with the lab manager",
+   "Earned the RCES and joined the EP lab rotation, recording about 300 ablations and device implants a year"
+  ],
+  "entry": [
+   "Completed a 2-year accredited invasive cardiovascular technology program and passed the RCIS exam within 2 months",
+   "Scrubbed in on about 400 diagnostic caths and 150 PCIs during 12 months of cath lab clinical rotations",
+   "Ran about 25 resting EKGs a shift as a part-time EKG technician while in school"
+  ],
+  "senior": [
+   "Led 14 technologists across 3 cath labs and 1 EP lab, building the daily room plan and the call schedule",
+   "Ran the lab’s radiation dose program, cutting median fluoroscopy time per diagnostic cath by 18% in 1 year",
+   "Trained 10 new hires and 6 students as clinical instructor; 9 earned the RCIS within 6 months"
+  ],
+  "entry_title": "Cardiovascular Technologist I",
+  "tech": false
+ },
+ "radiation-therapist": {
+  "title": "Radiation Therapist",
+  "plain": "linear accelerator treatments, image-guided setups, CT simulation and immobilization, patient education, radiation safety",
+  "lines": [
+   "Treated about 35 patients a day on 2 linear accelerators with daily image guidance and no reportable treatment errors",
+   "Built about 300 thermoplastic masks and custom molds a year at CT simulation, keeping re-sims for poor fit under 3%",
+   "Cut average patient wait from 25 to 10 minutes by reworking the treatment schedule with the front desk and physics",
+   "Joined the stereotactic team and set up about 150 SBRT and SRS courses a year with the physicist and physician"
+  ],
+  "entry": [
+   "Completed a 2-year accredited radiation therapy program and passed the ARRT radiation therapy exam on the first try",
+   "Set up about 1,200 treatments under supervision during 3 clinical rotations at hospital and outpatient centers",
+   "Escorted about 40 patients a week to and from treatment as a part-time cancer center volunteer"
+  ],
+  "senior": [
+   "Led 12 therapists on 4 linear accelerators and 1 CT simulator, setting daily machine and break assignments",
+   "Ran the center’s move to surface-guided setups for 6 treatment sites, cutting average setup time by 20%",
+   "Mentored 15 radiation therapy students as clinical instructor; 14 passed the ARRT exam on the first attempt"
+  ],
+  "entry_title": "Radiation Therapist I",
+  "tech": false
+ },
+ "nuclear-medicine-technologist": {
+  "title": "Nuclear Medicine Technologist",
+  "plain": "radiopharmaceutical dose preparation, cardiac stress imaging, PET/CT and SPECT/CT scanning, radiation safety, patient care",
+  "lines": [
+   "Performed about 12 nuclear medicine and PET/CT studies a day in a hospital department with 3 cameras and 1 PET/CT",
+   "Kept dose calibrator and camera quality control logs complete through 2 radiation safety inspections with no findings",
+   "Earned the NMTCB PET credential in 14 months and covered about 40% of the department’s PET/CT schedule",
+   "Cut myocardial perfusion visit times from 4 hours to 3 by reordering the stress lab’s injections and imaging"
+  ],
+  "entry": [
+   "Completed a 12-month nuclear medicine technology certificate after a biology degree and passed the CNMT exam",
+   "Injected and imaged about 600 patients under supervision during 2 semesters of clinical rotations",
+   "Greeted about 60 patients a shift as a 4-hour weekly volunteer at a cancer center front desk"
+  ],
+  "senior": [
+   "Led 9 technologists across a hospital department and 2 outpatient PET/CT sites, setting schedules and call",
+   "Ran the department’s radioactive materials program with the RSO, passing 3 inspections and cutting waste costs 15%",
+   "Trained 8 new technologists and 10 students; all 8 new hires ran PET/CT on their own within 8 weeks"
+  ],
+  "entry_title": "Nuclear Medicine Technologist I",
+  "tech": false
+ },
+ "ophthalmic-technician": {
+  "title": "Certified Ophthalmic Technician",
+  "plain": "patient work-ups and histories, visual acuity and eye pressure testing, OCT and visual field testing, cataract biometry, scribing",
+  "lines": [
+   "Pretested about 35 patients a day for 2 ophthalmologists, keeping the wait from check-in to work-up under 15 minutes",
+   "Ran about 60 OCT scans and 20 visual fields a day in a retina and glaucoma practice, with repeat scans under 3%",
+   "Measured biometry for about 400 cataract patients a year and repeated every reading that differed between eyes",
+   "Earned the COT 2 years after the COA and took over training for 5 new ophthalmic assistants"
+  ],
+  "entry": [
+   "Completed a 9-month ophthalmic assisting certificate with 200 supervised clinic hours and passed the COA exam",
+   "Pretested 15 to 20 patients a day as an ophthalmic assistant trainee in a 4-doctor practice",
+   "Checked vision for about 300 children at 6 school screening events as a weekend volunteer"
+  ],
+  "senior": [
+   "Led 18 technicians and scribes across 3 clinic sites, setting daily doctor and testing room assignments",
+   "Ran the practice’s new imaging workflow, cutting repeat OCT scans from 6% to 2% across 4 sites",
+   "Mentored 14 assistants toward IJCAHPO exams; 12 passed the COA and 5 later earned the COT"
+  ],
+  "entry_title": "Ophthalmic Assistant",
+  "tech": false
  }
 }

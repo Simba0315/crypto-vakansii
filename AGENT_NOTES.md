@@ -909,6 +909,18 @@ self-employed not counted). Re-read in 2027: California's Certificate of Clearan
 moving to PSI (11 Jan 2027), the ASLP compact's open states, ARRT CT rules (1 Sep 2026) and MRI rules (proposed for 2028), ACR MR safety
 manual (2026), 14 CFR 65 (amended 2025), TDLR massage rules.
 
+Tenth eight of 3 Dec 2026 (same way): cardiovascular-technologist (cath and EP lab techs, echo, EKG and monitor techs; keeps out cath lab
+RNs, managers, externs and assistants; BLS 29-2031), radiation-therapist (keeps out dosimetrists, physicists, assistants and teachers;
+BLS 29-1124), nuclear-medicine-technologist (nuclear medicine and PET/CT techs; keeps out physicians, engineers and Navy "NMT"
+electronics titles; BLS 29-2033), ophthalmic-technician (ophthalmic and optometric techs and assistants, COA/COT/COMT; keeps out COTA
+occupational therapy assistants; BLS 29-2057), optician (dispensing opticians and optical assistants; keeps out optical engineers and
+optics manufacturing technicians; BLS 29-2081), baker (bakers, bakery clerks, pastry cooks, cake decorators; keeps out managers, route
+sales and the "Baker County" or "Baker Hughes" kind of names; BLS 51-3011), millwright (millwrights and industrial maintenance mechanics;
+plain "maintenance mechanic" stays on maintenance technician; BLS 49-9044, NOTE: industrial machinery mechanics 49-9041 apart), roofer
+(keeps out roofing sales, estimators, inspectors and loaders; BLS 47-2181, self-employed not counted). Re-read in 2027: CCI and ARDMS
+credential rules, ARRT radiation therapy and nuclear medicine rules, NRC 10 CFR 35, IJCAHPO certification routes and ICA accreditation, ABO-NCLE, FALCPA
+and the FDA Food Code, OSHA 1910.147 and 1926 Subpart M.
+
 ## How-to-become pages for hands-on work (2 Dec 2026)
 
 `roles_info.hands_on(slug)` decides which kinds of work are hands-on: every role in any of `HANDS_ON_FAMILIES` (skilled-trades,

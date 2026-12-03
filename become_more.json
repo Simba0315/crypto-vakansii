@@ -1487,6 +1487,44 @@
    ]
   ]
  },
+ "baker": {
+  "steps": [
+   [
+    "Education",
+    "No formal credential is usually required, though many employers prefer a high school diploma. Culinary or baking classes in high school help, and some people finish a one- or two-year baking and pastry program at a technical or culinary school covering baking, nutrition and food safety."
+   ],
+   [
+    "On-the-job training",
+    "Most bakers learn on the job, often starting as a bakery clerk or baker’s assistant. Training can last up to a year and covers mixing, shaping, baking, decorating, production and food safety. Some employers run apprenticeship programs that take months or years."
+   ],
+   [
+    "Food safety training",
+    "Employers may require food safety certification, and some states and cities require food handler training, so ask your local health department. Texas, for example, requires many food service employees to complete an accredited food handler course within 30 days of getting a job."
+   ],
+   [
+    "Optional certification",
+    "Retail Bakers of America certifies its members: Certified Journey Baker and Certified Journey Decorator need about a year of bakery experience, while Certified Baker, Certified Decorator and Certified Master Baker need years more, a sanitation course and practical exams."
+   ],
+   [
+    "First job",
+    "Most people start as a bakery clerk, baker’s assistant or bake-off baker in a grocery store, warehouse club, cafe or production plant. With skill, bakers move to scratch baking, cake decorating, head baker, bakery manager or their own shop."
+   ],
+   [
+    "Time it takes",
+    "A bakery clerk job can start after a few weeks of training. Becoming a skilled baker or decorator takes on-the-job training that may last up to a year, or a baking program that usually lasts one to two years."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a degree to be a baker?",
+    "No. Most bakers learn on the job, often starting as a bakery clerk or baker’s assistant, with training that can last up to a year. A one- or two-year baking and pastry program helps for pastry, hotel and scratch bakery jobs, and some states or cities require food handler training before or soon after you start."
+   ],
+   [
+    "How do you become a cake decorator?",
+    "Most cake decorators start in a grocery or retail bakery and learn on the job: icing, borders and piped writing first, then custom designs. Classes help, and practice at home builds a photo portfolio. Retail Bakers of America offers Certified Journey Decorator and Certified Decorator credentials to members who have the required experience."
+   ]
+  ]
+ },
  "bank-teller": {
   "steps": [
    [
@@ -2512,6 +2550,44 @@
    [
     "How long does it take to learn car detailing?",
     "Washing, vacuuming and basic interior cleaning are learned on the job quickly. Machine polishing, paint correction and coatings take months of guided practice on real cars. The International Detailing Association’s Certified Detailer credential requires passing written exams, and its Skills Validated level adds hands-on tests."
+   ]
+  ]
+ },
+ "cardiovascular-technologist": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Biology, anatomy, chemistry and math help. EKG technicians may be hired with a high school diploma, often after a certificate program of less than a year, while invasive and echo work usually needs a college program."
+   ],
+   [
+    "Cardiovascular program",
+    "Most technologists earn an associate degree or a certificate in cardiovascular technology. CAAHEP accredits programs in five concentrations: invasive cardiovascular technology, adult cardiac sonography, pediatric cardiac sonography, noninvasive vascular sonography and cardiac electrophysiology. Its standards require that graduates hold or earn at least an associate degree."
+   ],
+   [
+    "Registry exams",
+    "CCI offers the RCIS for cath lab work, the RCES for electrophysiology, the RCS for echo, and the CCT and CRAT for EKG and rhythm work. The RDCS from ARDMS needs the SPI exam plus a cardiac specialty exam. Accredited program graduates can sit for the RCIS directly; others need set work or clinical experience."
+   ],
+   [
+    "From radiologic technology",
+    "Radiologic technologists can move into the cath lab and add ARRT’s Cardiac Interventional Radiography credential. It uses ARRT’s postprimary pathway, which requires an existing ARRT credential in a supporting discipline plus documented clinical procedures."
+   ],
+   [
+    "State rules",
+    "Some states require a license for this work, and rules on who may run X-ray equipment differ from state to state. Oregon, for example, requires a state license or limited permit for medical imaging in any modality, and its board lists ARDMS, ARRT and CCI as recognized sonography registries. Check your state before you apply."
+   ],
+   [
+    "First job and call",
+    "Many people start as EKG or monitor techs, or join the lab where they did clinical training. Cath and EP jobs usually include call. CCI and ARDMS credentials are kept current with continuing education and renewal."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a cardiovascular technologist?",
+    "In some states. Federal labor data note that some cardiovascular technologists need a state license, and states set their own rules. Oregon, for example, requires a state license or limited permit for medical imaging in any modality, and its board lists ARDMS, ARRT and CCI as recognized sonography registries. Everywhere, employers may require or prefer a registry credential such as the RCIS, RCS or RDCS, so check your state and local postings."
+   ],
+   [
+    "How long does it take to become a cardiovascular technologist?",
+    "It depends on the program. Most technologists finish an associate degree or certificate program in invasive cardiovascular technology or echo, with clinical training, then take the registry exam. EKG technician programs are shorter, often under a year, and some employers hire EKG and monitor techs with a high school diploma and train them."
    ]
   ]
  },
@@ -12449,6 +12525,44 @@
    ]
   ]
  },
+ "millwright": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or equivalent. Math, shop, welding and blueprint classes help. Some people finish a two-year associate degree in industrial maintenance, with courses such as welding, mathematics, hydraulics and pneumatics."
+   ],
+   [
+    "Apprenticeship",
+    "Most millwrights learn through a three- or four-year apprenticeship. Each year usually combines at least 144 hours of technical instruction with up to 2,000 hours of paid on-the-job training. Programs generally ask for a minimum age of 18, a high school diploma or equivalent and the physical ability to do the work."
+   ],
+   [
+    "Union programs",
+    "Many millwright apprenticeships are run by union training centers together with contractors. In Minnesota, for example, the state lists carpenters and millwrights training programs that first ask applicants for a letter of intent to hire from a signatory contractor."
+   ],
+   [
+    "Plant route",
+    "Industrial maintenance mechanics often start in a plant as helpers or machinery maintenance workers and may receive more than a year of on-the-job training in setting up, cleaning, lubricating and starting machines, shop math, blueprint reading and welding."
+   ],
+   [
+    "Credentials",
+    "There is no federal license. A registered apprenticeship ends with a completion certificate from the registration agency, and NCCER offers a four-level millwright curriculum and a journey-level assessment. Employers may also ask for welding, forklift or rigging qualifications."
+   ],
+   [
+    "Time it takes",
+    "Usually three to four years to reach journey level through an apprenticeship. Mechanics trained in a plant often need a year or more of on-the-job training before they work on their own."
+   ]
+  ],
+  "qa": [
+   [
+    "How long is a millwright apprenticeship?",
+    "Usually three or four years. Each year typically includes at least 144 hours of technical instruction and up to 2,000 hours of paid work under experienced millwrights, with pay that rises as skills grow. A registered program ends with a completion certificate issued by the registration agency."
+   ],
+   [
+    "Do you need a license to be a millwright?",
+    "There is no federal license. Employers usually look for a completed apprenticeship or proven journey-level experience, and some also ask for welding, forklift or rigging qualifications. A registered apprenticeship completion certificate and NCCER millwright credentials are common ways to show your skills, so read each posting for any local requirement."
+   ]
+  ]
+ },
  "mission-operations": {
   "steps": [
    [
@@ -12780,6 +12894,44 @@
    [
     "Can you become a Node.js developer without experience?",
     "Yes, but you need proof of skill instead. Employers hiring juniors look for deployed back-end projects, such as APIs with databases, authentication and tests, published in a public repository. Internships, open-source contributions, freelance work and full-stack roles that include Node.js are common ways to gain the first experience employers ask for."
+   ]
+  ]
+ },
+ "nuclear-medicine-technologist": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Chemistry, physics, biology, anatomy and math help, since the work joins radioactive drugs, patient care and imaging."
+   ],
+   [
+    "Accredited program",
+    "The usual entry is an associate degree from an accredited nuclear medicine technology program, and certificate and bachelor’s programs also exist. People who already hold a degree in a related health field can take a certificate program of about twelve months. Programs include supervised clinical training."
+   ],
+   [
+    "Certification exams",
+    "NMTCB’s entry exam leads to the CNMT and is open to graduates of programs accredited by the JRCNMT or recognized by NMTCB. ARRT’s nuclear medicine credential uses its primary pathway: an associate degree or higher, an ARRT-approved program, its ethics requirement and an exam."
+   ],
+   [
+    "State license",
+    "Licensing rules vary by state. Oregon, for example, requires a medical imaging license and recognizes ARRT and NMTCB nuclear medicine credentials, and Florida issues nuclear medicine technologist and PET certificates. Check your state’s health board before you apply."
+   ],
+   [
+    "PET, cardiology and CT",
+    "After certification, technologists can add NMTCB’s PET or nuclear cardiology (NCT) credential, each needing documented clinical hours as a certified technologist, and a CT credential from NMTCB or ARRT for PET/CT and SPECT/CT work."
+   ],
+   [
+    "First job",
+    "Most new technologists start in a hospital nuclear medicine department or an outpatient imaging center, often where they trained. Hospital jobs may include call, and mobile PET/CT jobs involve daily travel."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a nuclear medicine technologist?",
+    "It depends on the state, since licensing rules vary. Oregon, for example, requires a medical imaging license and recognizes ARRT or NMTCB nuclear medicine credentials, and Florida certifies nuclear medicine technologists. Most technologists hold NMTCB or ARRT certification, and employers look for it, so check your state’s health board and local postings."
+   ],
+   [
+    "How long does it take to become a nuclear medicine technologist?",
+    "It depends on your starting point. Most technologists finish an associate degree program, and people who already hold a degree in a related health field can take a certificate program of about twelve months. Then you pass the NMTCB or ARRT exam. PET and nuclear cardiology credentials need clinical hours worked after you are certified."
    ]
   ]
  },
@@ -13148,6 +13300,82 @@
    [
     "How long does it take to become an operations manager?",
     "It usually takes several years. Most people finish a four-year bachelor’s degree, then spend about three to seven years as a supervisor, team lead, coordinator or analyst before managing operations. People who start without a degree may take longer to climb from frontline roles. An MBA can speed up moves into senior roles at larger companies."
+   ]
+  ]
+ },
+ "ophthalmic-technician": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Biology, health science and keyboarding help, and customer service jobs build the patient skills eye clinics want."
+   ],
+   [
+    "Training",
+    "Many assistants learn on the job in an eye practice. Others finish a training program accredited by the International Council of Accreditation (ICA), which accredits ophthalmic programs at each level of IJCAHPO core certification. ICA was formerly CoA-OMP, which left the CAAHEP system in 2005."
+   ],
+   [
+    "COA certification",
+    "The Certified Ophthalmic Assistant is IJCAHPO’s first level. Graduates of ICA-accredited clinical assistant programs can test without work experience. On the work route you need a high school diploma, an approved independent study course and 1,000 hours under an ophthalmologist in the 12 months before you apply."
+   ],
+   [
+    "COT and COMT",
+    "A COA can move up to the COT after 2,000 hours working as a COA under an ophthalmologist in the past 24 months, plus continuing education, and must pass a written exam and a skill evaluation. The COMT, the top core level, adds more hours or an accredited technologist program and a performance test."
+   ],
+   [
+    "Optometry route",
+    "In optometry practices, staff can earn the American Optometric Association’s paraoptometric certifications: the CPO at entry level, the CPOA at intermediate level and the CPOT at advanced level."
+   ],
+   [
+    "First job and time",
+    "Most people start as an ophthalmic assistant or technician trainee, often without certification. How soon you can certify depends on the hours you work, since the COA work route and the COT route both count supervised hours within a set time."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need to be certified to work as an ophthalmic technician?",
+    "Not always. Many practices hire assistants without certification and train them on the job. IJCAHPO certification, starting with the COA, is the common credential, and many employers prefer or require it for technician jobs. In optometry offices, the American Optometric Association’s paraoptometric certifications serve a similar role."
+   ],
+   [
+    "How long does it take to become a certified ophthalmic assistant?",
+    "It depends on your route. On IJCAHPO’s work route you need an approved independent study course and 1,000 hours under an ophthalmologist in the 12 months before you apply, then you pass the exam. Graduates of ICA-accredited clinical assistant programs can test without work experience."
+   ]
+  ]
+ },
+ "optician": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or equivalent. Math, science and steady hands help, since opticians work with lens powers, measurements and small tools. Some people finish a one-year certificate or a two-year associate degree in opticianry at a community college or technical school."
+   ],
+   [
+    "Training on the job",
+    "Many opticians start as optical assistants and learn on the job or through an apprenticeship under a licensed optician, optometrist or ophthalmologist. In Florida, for example, apprentices register with the board and complete 6,240 hours of training under an approved sponsor within five years."
+   ],
+   [
+    "ABO and NCLE certification",
+    "The American Board of Opticianry (ABO) certifies eyeglass dispensing and the National Contact Lens Examiners (NCLE) certifies contact lens dispensing, each through its own exam. Employers may require or prefer certification, advanced levels exist for both, and keeping it requires continuing education."
+   ],
+   [
+    "State license",
+    "Some states license opticians and others do not. Licensing usually requires an approved program or apprenticeship plus exams. Florida requires the ABO and NCLE written exams and national practical exams, and California registers spectacle and contact lens dispensers, who must pass the related ABO and NCLE exams."
+   ],
+   [
+    "First job",
+    "Most people start as an optical assistant, apprentice or optician at a retail optical store, warehouse club or eye doctor’s office. With experience, opticians move into lead optician, store or practice manager, lab or contact lens roles."
+   ],
+   [
+    "Time it takes",
+    "Anywhere from a few months to about three years. On-the-job training can lead to a first job quickly, a certificate takes about a year and an associate degree about two years. A full-time apprenticeship of 6,240 hours, as in Florida, takes about three years."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be an optician?",
+    "It depends on the state. Some states license opticians and require an approved program or apprenticeship plus exams, often the ABO and NCLE exams. Florida licenses opticians, and California requires a registration to fit glasses or contacts without direct supervision. In states without a license, employers may still prefer or require ABO or NCLE certification."
+   ],
+   [
+    "How long does it take to become an optician?",
+    "From a few months to about three years. Some people are hired as optical assistants and trained on the job, a certificate takes about a year and an associate degree about two years. In licensing states an apprenticeship can take longer; Florida’s apprenticeship route requires 6,240 hours of supervised training, finished within five years."
    ]
   ]
  },
@@ -16087,6 +16315,44 @@
    ]
   ]
  },
+ "radiation-therapist": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Biology, algebra, physics and anatomy help, since radiation therapy programs include anatomy and physiology, physics and algebra along with patient care."
+   ],
+   [
+    "Radiation therapy program",
+    "Employers usually prefer an associate or bachelor’s degree in radiation therapy, and some jobs accept a certificate program. Programs include supervised clinical training. JRCERT accredits radiation therapy programs, and ARRT certification requires finishing an ARRT-approved program in radiation therapy."
+   ],
+   [
+    "ARRT exam",
+    "The ARRT radiation therapy credential uses its primary pathway: an associate degree or higher from an accredited institution, an ARRT-approved radiation therapy program, its ethics requirement and the exam. The degree must be earned before the exam, and you have three years after the program to establish eligibility and apply."
+   ],
+   [
+    "State license",
+    "Most states license or certify radiation therapists, and the rules vary. Oregon, for example, licenses radiation therapists through its Board of Medical Imaging, which recognizes ARRT for radiation therapy, and Florida issues a radiation therapy technologist certificate. Check your state’s rules before you apply."
+   ],
+   [
+    "First job",
+    "Most new therapists start as staff therapists in hospital cancer centers or outpatient radiation oncology clinics, often where they trained. Many jobs also ask for a BLS card. ARRT requires continuing education every two years to keep the credential."
+   ],
+   [
+    "Time it takes",
+    "It depends on the program. Most therapists finish an associate or bachelor’s program with clinical training, then take the ARRT exam. Moving into dosimetry or management later takes more education and experience."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a radiation therapist?",
+    "In most states, yes. Most states require radiation therapists to be licensed or certified, and the rules vary. Oregon, for example, licenses radiation therapists through its Board of Medical Imaging, and Florida issues a radiation therapy technologist certificate. Employers also commonly ask for ARRT radiation therapy certification, so check both your state’s rules and local postings."
+   ],
+   [
+    "How long does it take to become a radiation therapist?",
+    "It depends on the program. Most therapists finish an associate or bachelor’s degree program in radiation therapy with supervised clinical training, then pass the ARRT exam. ARRT gives graduates three years after finishing the program to establish eligibility and apply."
+   ]
+  ]
+ },
  "radiologic-technologist": {
   "steps": [
    [
@@ -17154,6 +17420,44 @@
    [
     "How long does it take to become a robotics engineer?",
     "Usually about four years, the time it takes to earn a bachelor’s degree in engineering or computer science with internships along the way. Roles in perception, planning or self-driving vehicles often expect a master’s degree, which adds about two years. Research-heavy positions may expect a PhD, which takes longer."
+   ]
+  ]
+ },
+ "roofer": {
+  "steps": [
+   [
+    "Education",
+    "No formal credential is usually required, though a high school diploma helps. Math is used daily to measure roofs and figure materials, and shop or construction classes help. Some employers require a driver’s license so you can get to job sites."
+   ],
+   [
+    "On-the-job training",
+    "Most roofers start as laborers carrying materials, tearing off and cleaning up, then learn to install underlayment, shingles, flashing and membranes from experienced roofers. Employers must train every worker exposed to fall hazards, and most require safety training that meets OSHA guidelines."
+   ],
+   [
+    "Apprenticeship",
+    "A few groups sponsor roofer apprenticeships that combine paid work with technical instruction. Apprentices usually start at about half of journey-level pay and get raises as they advance, and a registered program ends with a completion certificate from the registration agency."
+   ],
+   [
+    "Licenses",
+    "Licenses usually apply to roofing contractors, not to roofers working for one, and rules vary by state and city. California licenses roofing contractors under its C-39 Roofing classification, and Minnesota licenses residential roofing companies and requires roofing subcontractors to register."
+   ],
+   [
+    "First job",
+    "Most people start as a roofing laborer or helper on a residential or commercial crew. With experience, roofers become lead roofers, service technicians, foremen or estimators, and some start their own roofing companies."
+   ],
+   [
+    "Time it takes",
+    "A laborer can start right away once trained in fall protection. Learning to install and flash a full roof well takes several seasons on a crew, and each registered apprenticeship sets the work and classroom training needed to finish."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a roofer?",
+    "Usually not to work for a roofing contractor, but contractors often need a state or local license, and rules vary. California licenses roofing contractors under its C-39 Roofing classification, and Minnesota requires residential roofing companies to be licensed and roofing subcontractors to register. Check your state and city before you take jobs on your own."
+   ],
+   [
+    "How do you start as a roofer with no experience?",
+    "Apply for roofing laborer or helper jobs, which need no formal education. You will carry materials, tear off old roofs and clean up while you learn to install and flash roofs. Expect fall protection training before you work at height, and look for an apprenticeship if a group near you sponsors one."
    ]
   ]
  },

@@ -121,6 +121,14 @@ OCC = {
     "35-9021": ("Dishwashers", 477450, 26200, 34810, 42860),
     "47-2031": ("Carpenters", 670090, 40410, 60580, 99910),
     "31-9093": ("Medical Equipment Preparers", 77420, 36410, 47700, 69950),
+    # read 3 Dec 2026 for the tenth eight roles (OEWS May 2025, data.bls.gov OEWS Profiles)
+    "29-1124": ("Radiation Therapists", 17070, 80560, 105310, 156710),
+    "29-2033": ("Nuclear Medicine Technologists", 17080, 78080, 101370, 134500),
+    "29-2057": ("Ophthalmic Medical Technicians", 71010, 35700, 45570, 61940),
+    "29-2081": ("Opticians, Dispensing", 73530, 35610, 47260, 76750),
+    "51-3011": ("Bakers", 236200, 28120, 37160, 49020),
+    "49-9044": ("Millwrights", 40330, 46290, 65700, 93600),
+    "47-2181": ("Roofers", 135490, 37460, 55440, 81720),
     # read 3 Dec 2026 for the ninth eight roles (OEWS May 2025)
     "25-2021": ("Elementary School Teachers, Except Special Education", 1388390, 47960, 63970, 104340),
     "25-2022": ("Middle School Teachers, Except Special and Career/Technical Education", 620090, 48080, 64370, 102540),
@@ -283,6 +291,8 @@ ROLE = {
     "dietitian": "29-1031", "psychologist": "19-3033", "dentist": "29-1021", "diesel-mechanic": "49-3031",
     "teacher": "25-2021", "mri-technologist": "29-2035", "ct-technologist": "29-2034", "nurse-anesthetist": "29-1151", "optometrist": "29-1041",
     "aircraft-mechanic": "49-3011", "audiologist": "29-1181", "massage-therapist": "31-9011",
+    "cardiovascular-technologist": "29-2031", "radiation-therapist": "29-1124", "nuclear-medicine-technologist": "29-2033",
+    "ophthalmic-technician": "29-2057", "optician": "29-2081", "baker": "51-3011", "millwright": "49-9044", "roofer": "47-2181",
 }
 
 # what a reader must know about the match
@@ -330,6 +340,8 @@ NOTE = {
     "optometrist": "The survey counts employees only; optometrists who own their practice are not in these figures.",
     "aircraft-mechanic": f"These figures are for aircraft mechanics and service technicians; avionics technicians are counted apart (median ${OCC['49-2091'][3]:,}).",
     "massage-therapist": "Tips are not in these figures, and the survey counts employees only; self-employed massage therapists are not counted.",
+    "millwright": f"These figures are for millwrights; industrial machinery mechanics are counted apart (median ${OCC['49-9041'][3]:,}).",
+    "roofer": "The survey counts employees only; self-employed roofers and roofing subcontractors are not in these figures.",
     "emt-paramedic": f"These figures are for emergency medical technicians; paramedics are counted apart (median ${OCC['29-2043'][3]:,}).",
     "patient-access-representative": "The government has no category for patient access representatives; this is the nearest one, interviewers (except eligibility and loan), whose largest employers are hospitals and doctors' offices.",
     "assembler": "The category counts assemblers and fabricators not counted in a specific group; electrical and electronic assemblers, among others, are counted apart.",

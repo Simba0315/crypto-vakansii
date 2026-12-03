@@ -2281,6 +2281,22 @@ PLACE |= {
         "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years of airline line maintenance and repair station work. Strongest in {three}."},
     "massage-therapist": {"org": "Example Resort Spa", "org2": "Example Chiropractic Clinic", "edu": "Massage Therapy Diploma", "school": "Example School of Massage Therapy",
         "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in resort spas and chiropractic clinics. Strongest in {three}."},
+    "optician": {"org": "Example Optical", "org2": "Example Eye Care Associates", "edu": "Opticianry Certificate", "school": "Example Community College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in retail optical stores and eye care practices. Strongest in {three}."},
+    "baker": {"org": "Example Market Bakery", "org2": "Example Bakery Cafe", "edu": "Baking and Pastry Arts Certificate", "school": "Example Technical College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in grocery and retail bakeries, from overnight production to custom cakes. Strongest in {three}."},
+    "millwright": {"org": "Example Manufacturing Plant", "org2": "Example Industrial Services", "edu": "Associate Degree in Industrial Maintenance", "school": "Example Technical College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years of plant maintenance, machinery installation and outage work. Strongest in {three}."},
+    "roofer": {"org": "Example Roofing Company", "org2": "Example Commercial Roofing", "edu": "High School Diploma", "school": "Example High School",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years of residential reroofs, commercial membranes and leak repair. Strongest in {three}."},
+    "cardiovascular-technologist": {"org": "Example Heart and Vascular Hospital", "org2": "Example Regional Medical Center", "edu": "Associate of Applied Science in Cardiovascular Technology", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in hospital cath and electrophysiology labs. Strongest in {three}."},
+    "radiation-therapist": {"org": "Example Cancer Center", "org2": "Example Radiation Oncology Associates", "edu": "Associate of Applied Science in Radiation Therapy", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in hospital and outpatient radiation oncology. Strongest in {three}."},
+    "nuclear-medicine-technologist": {"org": "Example University Hospital", "org2": "Example Imaging Center", "edu": "Certificate in Nuclear Medicine Technology", "school": "Example Health Sciences College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in hospital nuclear medicine and outpatient PET/CT. Strongest in {three}."},
+    "ophthalmic-technician": {"org": "Example Eye Associates", "org2": "Example Retina Center", "edu": "Ophthalmic Assisting Certificate", "school": "Example Technical College",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in general ophthalmology and retina clinics. Strongest in {three}."},
 }
 
 

@@ -798,6 +798,26 @@
    "Familiarity with message queues, caching and distributed or event-driven system design"
   ]
  },
+ "baker": {
+  "duties": [
+   "Scale, mix and shape doughs and batters following recipes and the daily production plan",
+   "Proof, bake and cool breads, rolls, pastries, cookies and cakes to the right color and texture",
+   "Fill, ice and decorate cakes and cupcakes and finish custom orders on the promised day",
+   "Package, price, label and date products with correct ingredient and allergen information",
+   "Clean and sanitize mixers, ovens, tools and work areas and follow food safety rules",
+   "Rotate stock, track waste and keep display cases full throughout the shift"
+  ],
+  "must": [
+   "Ability to work early morning, overnight, weekend and holiday shifts",
+   "Food handler card or food protection manager certificate where state or local rules require it",
+   "Ability to stand for a full shift and lift heavy bags of flour and sugar",
+   "Basic math for scaling recipes, weighing ingredients and following production counts"
+  ],
+  "nice": [
+   "Cake decorating experience with buttercream, fondant and piped writing",
+   "Retail Bakers of America certification or a baking and pastry certificate"
+  ]
+ },
  "bank-teller": {
   "duties": [
    "Process deposits, withdrawals, check cashing, loan payments and transfers accurately",
@@ -1354,6 +1374,26 @@
   "nice": [
    "Experience with paint correction, ceramic coatings or paint protection film",
    "International Detailing Association Certified Detailer credential"
+  ]
+ },
+ "cardiovascular-technologist": {
+  "duties": [
+   "Prepare patients and procedure rooms for heart caths, stents, device implants and electrophysiology studies",
+   "Scrub, circulate or record during procedures, monitoring pressures, rhythms and the patient’s condition throughout",
+   "Perform echocardiograms, EKGs, stress tests and Holter or event monitor hookups to lab protocols",
+   "Watch telemetry rhythms and report dangerous changes to nurses and physicians at once",
+   "Follow sterile technique, radiation safety and time-out rules, and keep the crash cart and supplies ready",
+   "Document procedures, findings and supplies accurately and take part in the lab’s on-call rotation"
+  ],
+  "must": [
+   "Graduate of a cardiovascular technology program, or equivalent training and experience for EKG roles",
+   "Registry credential for the specialty, such as RCIS, RCES, RCS or RDCS, or eligibility to earn it",
+   "Current Basic Life Support (BLS) certification, plus ACLS where the lab requires it",
+   "Any state license the role requires and ability to take call within the lab’s response time"
+  ],
+  "nice": [
+   "A second registry credential, such as RCES with RCIS or RVS with RCS",
+   "Experience with structural heart, pediatric or electrophysiology procedures"
   ]
  },
  "care-coordinator": {
@@ -6734,6 +6774,26 @@
    "Experience selling software or services into the company’s target industry"
   ]
  },
+ "millwright": {
+  "duties": [
+   "Install, level, align and anchor industrial machinery such as conveyors, pumps, gearboxes and fans",
+   "Diagnose and repair breakdowns, replacing bearings, seals, couplings, belts and chains",
+   "Perform precision shaft alignment with dial indicators or laser tools and correct soft foot",
+   "Carry out preventive maintenance, lubrication and inspections on the plant schedule",
+   "Rig, lift and move heavy equipment safely with hoists, slings, forklifts and cranes",
+   "Apply lockout/tagout to every energy source and verify zero energy before starting work"
+  ],
+  "must": [
+   "High school diploma or equivalent; completed millwright apprenticeship or equivalent experience",
+   "Skill in precision measurement, alignment, bearing replacement and mechanical troubleshooting",
+   "Ability to read mechanical drawings, equipment manuals and schematics",
+   "Ability to work overtime, on call, nights, weekends and outages as scheduled"
+  ],
+  "nice": [
+   "Welding, cutting and fabrication skills",
+   "Vibration analysis or hydraulic and pneumatic troubleshooting experience"
+  ]
+ },
  "mission-operations": {
   "duties": [
    "Plan each ground station pass, including contact windows, command sequences and data downlinks",
@@ -6912,6 +6972,26 @@
   "nice": [
    "Experience with message queues, serverless functions or real-time features over websockets",
    "Front-end development experience across the same language stack"
+  ]
+ },
+ "nuclear-medicine-technologist": {
+  "duties": [
+   "Perform quality control on dose calibrators, survey meters, gamma cameras and PET/CT scanners on the required schedule",
+   "Receive, measure and record each radiopharmaceutical dosage before use, following the authorized user’s directions",
+   "Verify patient identity and orders, start IVs and give radiopharmaceuticals as permitted by policy",
+   "Acquire and process nuclear medicine, SPECT/CT and PET/CT images to protocol for the reading physician",
+   "Follow NRC or Agreement State rules for labeling, surveys, waste and personal dosimetry",
+   "Explain procedures, prepare patients and document doses, images and safety checks completely"
+  ],
+  "must": [
+   "Graduate of an accredited nuclear medicine technology program",
+   "NMTCB (CNMT) or ARRT nuclear medicine certification, or eligibility to earn it",
+   "State license where required and current Basic Life Support (BLS) certification",
+   "Ability to follow radiation safety rules and written procedures without shortcuts"
+  ],
+  "nice": [
+   "NMTCB PET or nuclear cardiology (NCT) specialty credential",
+   "CT credential from ARRT or NMTCB for PET/CT and SPECT/CT work"
   ]
  },
  "nurse-anesthetist": {
@@ -7112,6 +7192,46 @@
   "nice": [
    "Lean, Six Sigma or project management certification",
    "Working knowledge of workplace safety rules and employment law basics"
+  ]
+ },
+ "ophthalmic-technician": {
+  "duties": [
+   "Take patient histories, medication and allergy lists and the reason for the visit before the doctor’s exam",
+   "Measure visual acuity, pupils, eye movements and eye pressure, and perform refractive measurements as the doctor directs",
+   "Instill dilating and numbing drops as the doctor orders, checking allergies and recording each drop",
+   "Perform diagnostic tests such as visual fields, OCT scans, fundus photos and biometry",
+   "Scribe during exams and prepare patients, rooms and instruments for office and surgical procedures",
+   "Clean and disinfect instruments and surfaces between patients and keep testing equipment in working order"
+  ],
+  "must": [
+   "High school diploma or GED, with ophthalmic training or on-the-job training",
+   "IJCAHPO certification such as COA, COT or COMT, or willingness to earn it",
+   "Accuracy with vision and pressure measurements and clear documentation",
+   "Ability to follow the doctor’s orders, infection control rules and HIPAA"
+  ],
+  "nice": [
+   "Experience in retina, glaucoma, cornea or surgical practices",
+   "Fluency in a second language spoken by the clinic’s patients"
+  ]
+ },
+ "optician": {
+  "duties": [
+   "Help customers choose frames and lenses that suit their prescription, face, work and budget",
+   "Measure pupillary distance, fitting heights and frame fit and write accurate lab orders",
+   "Verify finished eyeglasses against the prescription with a lensometer before dispensing",
+   "Fit, adjust and repair eyeglasses, including nose pads, temples, hinges and screws",
+   "Fit contact lenses and teach insertion, removal and care where state law and policy allow",
+   "Keep orders, pickups, frame displays and patient records organized and protect patient privacy"
+  ],
+  "must": [
+   "High school diploma or equivalent; opticianry certificate or associate degree preferred",
+   "State optician license where required, or ABO certification or the ability to earn it",
+   "Accurate hand skills for measurements, adjustments and small repairs",
+   "Friendly, patient service and clear explanations of frame and lens options"
+  ],
+  "nice": [
+   "NCLE certification or contact lens fitting experience where the state allows",
+   "Edging and mounting experience in an in-house optical lab"
   ]
  },
  "optics": {
@@ -8713,6 +8833,26 @@
    "Published research or conference talks in quantum information science"
   ]
  },
+ "radiation-therapist": {
+  "duties": [
+   "Deliver prescribed radiation treatments on linear accelerators and other treatment units exactly to the approved plan",
+   "Verify patient identity, treatment site and plan with a time-out before every treatment",
+   "Position and immobilize patients and take and review setup images before treatment as policy directs",
+   "Assist with CT simulation, mask and mold making, and special procedures such as brachytherapy",
+   "Watch patients during treatment, check for side effects and report changes to nurses and physicians",
+   "Run the daily machine checks physics assigns and keep complete, accurate treatment records"
+  ],
+  "must": [
+   "Completion of an ARRT-approved radiation therapy program and an associate degree or higher",
+   "ARRT radiation therapy certification and registration, or eligibility to earn it soon after hire",
+   "State license or certification where required, and current Basic Life Support (BLS) certification",
+   "Strict adherence to radiation safety, patient identification and treatment verification procedures"
+  ],
+  "nice": [
+   "Experience with stereotactic, brachytherapy or proton treatments",
+   "Experience with CT simulation and image-guided treatment"
+  ]
+ },
  "radiologic-technologist": {
   "duties": [
    "Verify orders and patient identity, and screen patients for pregnancy and other risks before each exam",
@@ -9291,6 +9431,26 @@
   "nice": [
    "Master’s degree or PhD focused on perception, planning, controls or machine learning",
    "Experience with functional safety standards for industrial robots or autonomous vehicles"
+  ]
+ },
+ "roofer": {
+  "duties": [
+   "Tear off old roofing, inspect the deck and replace rotted or damaged boards and plywood",
+   "Install underlayment, ice barrier, flashing, vents, shingles, metal panels or membranes as specified",
+   "Find and repair leaks, damaged flashing and failed seams on residential and commercial roofs",
+   "Set up and use guardrails, warning lines or personal fall arrest systems before work at height",
+   "Measure roof areas and figure materials by the square for the crew lead or estimator",
+   "Load and hoist materials safely, keep the site clean and protect the building and landscaping"
+  ],
+  "must": [
+   "Experience with residential or commercial roofing, or willingness to start as a laborer",
+   "Comfort working at heights in hot and cold weather and lifting heavy bundles",
+   "Fall protection training and strict use of safety equipment",
+   "Reliable transportation to job sites; driver’s license for crew leaders"
+  ],
+  "nice": [
+   "OSHA 10-hour construction card or manufacturer installer training",
+   "Single-ply welding, metal roofing or steep-slope repair experience"
   ]
  },
  "ruby-developer": {

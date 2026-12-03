@@ -1631,6 +1631,40 @@
    }
   ]
  },
+ "baker": {
+  "factors": [
+   {
+    "label": "Skill level",
+    "text": "Scratch bakers, pastry bakers and decorators who can finish custom cakes usually earn more than clerks who only bake off frozen products. Learning to mix, shape and decorate from scratch is the surest way to move up."
+   },
+   {
+    "label": "Shift and season",
+    "text": "Some employers pay a premium for overnight, early or holiday shifts, and the holiday season brings extra hours. Federal law requires extra pay for hours over forty in a workweek, but not for weekend or holiday work as such, so ask about premiums."
+   },
+   {
+    "label": "Type of employer",
+    "text": "Pay differs between grocery chains, warehouse clubs, bakery cafes, restaurants, independent shops and commercial plants. Federal wage data show large general retailers and full-service restaurants paying bakers more, at the median, than grocery stores and bakery plants."
+   },
+   {
+    "label": "Lead and manager roles",
+    "text": "Head baker, decorating lead and bakery manager roles pay more. Running the production plan, ordering, scheduling, food safety checks and training new bakers prepares you for them."
+   },
+   {
+    "label": "Location and credentials",
+    "text": "Pay follows local living costs, so city jobs often pay more than rural ones. A food protection manager certificate or Retail Bakers of America certification can help you stand out for lead roles."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a baker earn more?",
+    "a": "Learn scratch baking and cake decorating, take shifts that carry a premium where your employer offers one, and move toward lead, head baker or bakery manager roles. A food protection manager certificate and Retail Bakers of America certification can help, and large general retailers and full-service restaurants tend to pay more than bakery plants."
+   },
+   {
+    "q": "Do bakers get paid overtime?",
+    "a": "Bakers paid by the hour are generally not exempt under federal law, so they must get time and a half for hours over forty in a workweek. The holiday season often brings overtime. Bakery managers paid a salary may be exempt, depending on their pay and duties, and some states add their own overtime rules."
+   }
+  ]
+ },
  "bank-teller": {
   "factors": [
    {
@@ -2648,6 +2682,40 @@
    {
     "q": "Do car wash workers get to keep their tips?",
     "a": "Yes. Under federal law employers, managers and supervisors may not keep workers’ tips, though a valid tip pool is allowed. An employer that counts tips toward minimum wage must tell workers in advance and make up any shortfall, and some states do not allow that tip credit at all."
+   }
+  ]
+ },
+ "cardiovascular-technologist": {
+  "factors": [
+   {
+    "label": "Specialty",
+    "text": "Invasive work in cath and electrophysiology labs and echo jobs usually need a full college program and a registry credential, and they tend to pay more than EKG and monitor tech jobs, which need less training. Moving from EKG work into an accredited invasive or echo program is a common way to raise pay."
+   },
+   {
+    "label": "Registry credentials",
+    "text": "Registered staff with the RCIS, RCES, RCS or RDCS are paid more in many hospitals than staff without a credential, and many cath lab and echo postings require one. Adding a second credential, such as electrophysiology with invasive work, widens your choice of jobs."
+   },
+   {
+    "label": "Call and shift pay",
+    "text": "On-call pay, call-back pay for emergency cases, and night, weekend and holiday differentials can add a lot to a cath lab or EP paycheck. Ask how often you take call, how fast you must reach the hospital and how call-backs are paid."
+   },
+   {
+    "label": "Work setting",
+    "text": "Federal wage data put outpatient care centers ahead of physicians’ offices and hospitals for median pay in this work. Hospitals still employ the most technologists, and they add pay for call, nights and weekends that clinic jobs rarely offer."
+   },
+   {
+    "label": "Travel and per diem",
+    "text": "Travel contracts and per diem shifts often pay a higher hourly rate than staff jobs, usually without full benefits. Sign-on bonuses are common in cath lab and echo postings, so read the repayment terms and the call schedule before you sign."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a cardiovascular technologist earn more?",
+    "a": "Earn a registry credential such as the RCIS, RCES, RCS or RDCS, add a second specialty, and take jobs that include call, nights or weekends. Lead technologist and lab coordinator roles pay more, and travel or per diem work often pays a higher hourly rate."
+   },
+   {
+    "q": "Are cath lab techs paid for being on call?",
+    "a": "Usually, but the terms differ by employer. Under federal rules, call time you must spend at the hospital counts as work. Call taken at home is in many cases not work time, though tight limits on your freedom can make it work time, so many hospitals pay a set on-call rate, plus pay for every hour worked once you are called in."
    }
   ]
  },
@@ -13493,6 +13561,40 @@
    }
   ]
  },
+ "millwright": {
+  "factors": [
+   {
+    "label": "Apprenticeship and journey level",
+    "text": "Registered apprenticeships raise pay in steps as skills grow, and journey-level millwrights earn more than helpers and apprentices. A completion certificate or proven journey-level experience opens the better-paid jobs."
+   },
+   {
+    "label": "Union and contractor work",
+    "text": "Union millwrights are paid the rates set in their contracts, and contractor jobs at outages may add travel pay or per diem. Plant jobs trade some of that for steadier hours, benefits and less travel."
+   },
+   {
+    "label": "Overtime and shifts",
+    "text": "Breakdowns, outages and night or rotating shifts bring overtime and, at many plants, shift differentials. People willing to be on call or work outages can take home well above their base rate in busy seasons."
+   },
+   {
+    "label": "Skills",
+    "text": "Precision laser alignment, vibration analysis, welding, hydraulics and pneumatics, and turbine or compressor experience raise pay. Mechanics who can also troubleshoot electrical controls qualify for multi-craft roles that often pay more."
+   },
+   {
+    "label": "Industry and location",
+    "text": "Federal wage data show manufacturing and construction paying these workers more, at the median, than wholesale and repair shops. Public projects can carry prevailing wage rates, and pay also follows local living costs and demand."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a millwright earn more?",
+    "a": "Finish a registered apprenticeship or reach journey level, learn precision alignment, vibration analysis, welding and hydraulics, and be willing to work outages, nights and overtime. Contractor and union work on plant outages, multi-craft roles and lead or foreman jobs often pay more than general plant maintenance."
+   },
+   {
+    "q": "Are millwrights paid hourly?",
+    "a": "Most are. Hourly millwrights and mechanics usually must get time and a half for hours over forty in a workweek under federal law. Shift differentials, call-out pay and travel pay depend on the employer or the union contract, so ask about each before you accept an offer."
+   }
+  ]
+ },
  "mission-operations": {
   "factors": [
    {
@@ -14003,6 +14105,40 @@
    }
   ]
  },
+ "nuclear-medicine-technologist": {
+  "factors": [
+   {
+    "label": "PET and CT skills",
+    "text": "Technologists who run PET/CT, hold the NMTCB PET credential or a CT credential, or can cover both general nuclear medicine and PET are paid more in many postings. Adding a specialty credential is a direct way to raise pay."
+   },
+   {
+    "label": "Work setting",
+    "text": "Federal wage data put outpatient care centers and diagnostic laboratories ahead of hospitals and physicians’ offices for median pay in this work. Hospitals still employ the most technologists and add pay for evenings, weekends and call."
+   },
+   {
+    "label": "Mobile and travel work",
+    "text": "Mobile PET/CT jobs and travel contracts often pay more to make up for long drives, early starts and changing sites. Ask how mileage, drive time and overnight stays are paid before you accept."
+   },
+   {
+    "label": "Call and schedule",
+    "text": "Hospital technologists who take call for urgent scans earn on-call and call-back pay. Postings that promise no call, nights or weekends are common, so compare the whole offer, including differentials, sign-on bonuses and relocation help."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local demand and the cost of living. Areas with few certified technologists tend to pay more, and some employers add sign-on bonuses or relocation help to fill hard-to-staff jobs."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a nuclear medicine technologist earn more?",
+    "a": "Add the NMTCB PET or nuclear cardiology credential or a CT credential, learn PET/CT well, and take jobs with call, mobile routes or travel contracts. Lead technologist and department roles also pay more, and some technologists move into management, education or radiation safety work."
+   },
+   {
+    "q": "Do nuclear medicine technologists get paid overtime?",
+    "a": "Technologists paid by the hour as non-exempt employees must get time and a half for overtime, counted by the workweek or, at hospitals that agree it with staff in advance, by a fixed two-week period with daily and period limits. Hours worked after being called in count as work time."
+   }
+  ]
+ },
  "nurse-anesthetist": {
   "factors": [
    {
@@ -14408,6 +14544,74 @@
    {
     "q": "Do operations managers get paid overtime?",
     "a": "Most are salaried and treated as exempt under the federal executive exemption. That requires a set minimum salary, a primary duty of management, regularly directing two or more full-time employees, and real input on hiring or firing. Others may fit a different exemption, such as the administrative one. If no exemption applies, overtime is owed. Some states set stricter tests or higher salary floors."
+   }
+  ]
+ },
+ "ophthalmic-technician": {
+  "factors": [
+   {
+    "label": "Certification level",
+    "text": "Certified staff usually earn more than assistants without certification, and many practices set pay steps for the COA, COT and COMT. On the work routes, each step needs more supervised hours and exams, so ask whether your practice pays for study courses and exam fees."
+   },
+   {
+    "label": "Testing and surgical skills",
+    "text": "Technicians who run advanced imaging, visual fields, biometry for cataract surgery or eye ultrasound, or who assist in surgery, are often paid more than those who only take histories and vision. Retina and surgical practices look for these skills."
+   },
+   {
+    "label": "Practice type",
+    "text": "Large ophthalmology groups, academic eye centers and surgery centers often have more pay steps and lead roles than small offices. Optometry offices may pay differently from ophthalmology practices, so compare the whole offer, including benefits and paid training."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local demand and the cost of living. Metro areas with many eye practices and few certified technicians tend to pay more, and some practices offer sign-on bonuses or travel positions between clinic sites."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Lead technician, clinic supervisor and surgery coordinator roles pay more. Training new assistants and learning every test and procedure in the clinic prepares you for them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an ophthalmic technician earn more?",
+    "a": "Earn the COA, then the COT and COMT as your hours allow, learn imaging, biometry and visual fields well, and consider surgical assisting or a specialty such as retina. Lead technician and supervisor roles, float positions and practices that pay for each certification step also raise pay."
+   },
+   {
+    "q": "Are ophthalmic technicians paid hourly?",
+    "a": "Usually. Ophthalmic technicians and assistants are commonly paid by the hour as non-exempt staff, so federal law requires time and a half for hours worked over forty in a workweek. Clinics that run late or add Saturday hours can create overtime, so ask how the practice schedules and pays it."
+   }
+  ]
+ },
+ "optician": {
+  "factors": [
+   {
+    "label": "License and certification",
+    "text": "In states that license opticians, many dispensing jobs need a license, so licensed opticians can take work that optical assistants cannot. Elsewhere, ABO and NCLE certification can raise pay, and advanced certification helps for lead, lab and training roles."
+   },
+   {
+    "label": "Contact lens skills",
+    "text": "Opticians who can fit contact lenses, where the state allows it, or who hold NCLE certification qualify for more jobs, especially in practices that fit specialty lenses. Learning contact lens work is one of the clearest ways to move up."
+   },
+   {
+    "label": "Work setting",
+    "text": "Pay differs between optical chains, warehouse clubs, optometry and ophthalmology practices, and federal jobs such as those at the Department of Veterans Affairs. Some retail jobs add a bonus or commission on frames, lens upgrades and second pairs."
+   },
+   {
+    "label": "Lab and fitting skills",
+    "text": "Opticians who can edge and mount lenses, handle rimless and drill-mount frames, and solve hard fits such as strong prescriptions or progressives are trusted with more work. Those skills lead to lead optician, lab and manager roles that pay more."
+   },
+   {
+    "label": "Location and language",
+    "text": "Pay follows local living costs and demand, so it is usually higher in large metro areas. Bilingual opticians who can explain lens options in a customer’s own language are sought after, and some postings ask for it."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an optician earn more?",
+    "a": "Earn ABO and NCLE certification, get licensed if your state licenses opticians, and learn contact lens fitting where the state allows it. Build lab skills, handle hard fits such as progressives and strong prescriptions, and move toward lead optician, manager or practice roles. Federal wage data show large general retailers paying opticians more, at the median, than offices of optometrists."
+   },
+   {
+    "q": "Do opticians get paid commission?",
+    "a": "Some do. Many retail optical jobs pay an hourly wage plus a bonus or commission tied to sales of frames, lens upgrades or second pairs, while most medical practices and clinics pay a straight hourly wage. Ask how the bonus is figured and whether it depends on your own sales or the whole store’s."
    }
   ]
  },
@@ -17471,6 +17675,40 @@
    }
   ]
  },
+ "radiation-therapist": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Federal wage data rank outpatient care centers and physicians’ offices above hospitals for median pay in this work. Hospitals still hire the most therapists, and pay also differs between academic centers, community hospitals and private radiation oncology groups."
+   },
+   {
+    "label": "Special procedures",
+    "text": "Therapists who handle stereotactic treatments, brachytherapy, proton therapy or CT simulation are often paid more and move up faster. Ask to train on these when your center offers them, and keep a record of the cases you have done."
+   },
+   {
+    "label": "Lead and senior roles",
+    "text": "Senior, lead and chief therapist roles pay more. Scheduling machines, training students, running quality checks with physics and covering the simulator prepare you for them."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local demand and the cost of living. Large metro areas and regions short of therapists tend to pay more, and some centers add sign-on bonuses or relocation help to fill hard-to-staff jobs."
+   },
+   {
+    "label": "Per diem and schedule",
+    "text": "Per diem and PRN therapists often earn a higher hourly rate, usually without full benefits. Extra pay for early, late or weekend shifts and sign-on bonuses appear in many postings, so compare the whole offer, not only the base rate."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a radiation therapist earn more?",
+    "a": "Gain experience with special procedures such as stereotactic treatments, brachytherapy or proton therapy, take on lead or chief therapist duties, and consider per diem shifts. With more education and certification, some therapists become medical dosimetrists, an advancement path that federal labor data name for this work."
+   },
+   {
+    "q": "Are radiation therapists paid hourly or salary?",
+    "a": "Staff radiation therapists are often paid by the hour as non-exempt employees, so federal law requires time and a half for overtime, counted by the workweek or, at hospitals that agree it with staff in advance, by a fixed two-week period with daily and period limits. Lead and management roles are more often salaried."
+   }
+  ]
+ },
  "radiologic-technologist": {
   "factors": [
    {
@@ -18658,6 +18896,40 @@
    {
     "q": "Do robotics engineers get paid overtime?",
     "a": "Most salaried robotics engineers are exempt under the federal Fair Labor Standards Act as professional or computer employees, so they get no overtime pay. Technicians, test operators, and safety drivers are often hourly and nonexempt, earning overtime after forty hours in a week. Some states, such as California, add daily overtime and higher salary tests, so rules vary by state."
+   }
+  ]
+ },
+ "roofer": {
+  "factors": [
+   {
+    "label": "Pay method",
+    "text": "Employees of roofing contractors are usually paid by the hour, while many residential subcontractors are paid by the square or by the job. Piece pay can earn more on good days but must cover insurance, tools, taxes and slow weeks."
+   },
+   {
+    "label": "Skills and roof types",
+    "text": "Roofers who can weld single-ply seams, work with hot asphalt, install metal systems or find and fix leaks qualify for more kinds of work than tear-off and shingle crews. Service technicians and foremen earn more than laborers."
+   },
+   {
+    "label": "Union and public work",
+    "text": "Union apprentices start well below journey-level pay and get raises as they advance. Federally funded construction projects covered by the Davis-Bacon Act must pay at least the local prevailing wage and fringe benefits."
+   },
+   {
+    "label": "Season and weather",
+    "text": "Roofing slows in winter in northern states, with long hours and overtime in summer. Storm seasons can bring a burst of repair work. Count the slow months when you compare offers."
+   },
+   {
+    "label": "Certifications and licenses",
+    "text": "Certifications such as manufacturer installer training can lead to more work and better pay. Roofers who run their own crews or companies may need a state or local contractor license, which opens direct jobs with owners."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a roofer earn more?",
+    "a": "Learn the whole roof, including flashing, metal and low-slope systems, and move into service, foreman or estimating roles. Union apprenticeships raise pay step by step, and certifications and manufacturer training can open better-paid work. Roofers who start their own business must meet state or local licensing and insurance rules."
+   },
+   {
+    "q": "Are roofers paid hourly or by the square?",
+    "a": "Both. A square is 100 square feet of roof. Employees of roofing contractors are usually paid by the hour and must get time and a half for hours over 40 in a workweek. Subcontractors are often paid by the square or by the job and handle their own taxes, insurance and tools."
    }
   ]
  },

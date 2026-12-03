@@ -1427,6 +1427,40 @@
    }
   ]
  },
+ "baker": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Bakers weigh and mix ingredients, shape dough, proof and bake breads, rolls, pastries, cookies and cakes, then pack, label and date them for sale. Cake decorators fill, ice and decorate cakes and cupcakes, write messages and finish custom orders for birthdays, weddings and holidays."
+   },
+   {
+    "label": "Retail and grocery bakeries",
+    "text": "In grocery and retail bakeries, some items are made from scratch and many are bake-off: frozen dough or par-baked bread finished in the store’s ovens. Bakers work from a daily production list, fill the cases, take cake orders at the counter and rotate stock by date."
+   },
+   {
+    "label": "Commercial production",
+    "text": "Commercial bakeries turn out bread, buns, tortillas and sweet goods in large batches on mixers, dividers, proofers, ovens and packaging lines. Workers run and clean the machines, check weights and bake color, and follow strict sanitation and allergen rules. Some plants run around the clock."
+   },
+   {
+    "label": "Hours and physical work",
+    "text": "Shifts often start very early or run overnight so goods are fresh when stores open, and weekends and holidays are busy. Bakers stand for most of the shift, lift heavy bags of flour and sugar, and work near hot ovens and moving mixers."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Managers look at products that come out the same every time, a production list finished on schedule, full cases, little waste, correct labels and allergen information, clean equipment, and custom cakes that match the order on the promised day."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does a bakery clerk do compared with a baker?",
+    "a": "A bakery clerk usually serves customers, slices and bags bread, labels products, fills cases and bakes off frozen items, while a baker mixes, shapes and bakes from recipes and a production plan. In many grocery stores the jobs overlap, and clerks learn baking and decorating on the job and move up."
+   },
+   {
+    "q": "Is being a baker hard work?",
+    "a": "It is physical work. Bakers stand for most of the shift, lift heavy bags of flour, work near hot ovens and often start before dawn or work overnight, weekends and holidays. Many people like the steady routine, the hands-on craft and finishing early in the day, but the hours take getting used to."
+   }
+  ]
+ },
  "bank-teller": {
   "day": [
    {
@@ -2410,6 +2444,40 @@
    {
     "q": "What does a lot porter do at a car dealership?",
     "a": "A lot porter moves and parks cars, keeps the lot organized, washes cars for delivery and service customers, checks vehicles in and out with notes on existing damage, and often shuttles customers or picks up parts. The job calls for a valid driver’s license, and many dealers also check driving records for insurance."
+   }
+  ]
+ },
+ "cardiovascular-technologist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Cardiovascular technologists test the heart and blood vessels and help doctors treat them. Invasive technologists scrub, circulate and record in cardiac cath and electrophysiology labs. Noninvasive staff run echocardiograms, EKGs, stress tests and Holter monitors, and monitor techs watch heart rhythms for a whole unit."
+   },
+   {
+    "label": "A day in the cath lab",
+    "text": "The day starts with checking the room, the crash cart and supplies, then a run of heart caths, stents and pacemaker or defibrillator implants. Technologists prepare and drape the patient, hand catheters and wires to the physician, record pressures and rhythms, and track contrast and radiation for each case."
+   },
+   {
+    "label": "Noninvasive work",
+    "text": "Echo technologists scan the heart with ultrasound and measure chambers, valves and blood flow for the cardiologist. EKG technicians place leads and record tracings at rest, on the treadmill or over days with Holter and event monitors. Monitor techs watch many patients’ rhythms at once and alert the nurse to changes."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They always work under a physician, most often cardiologists and electrophysiologists, alongside cath lab nurses, radiologic technologists, anesthesia staff and device company representatives. Noninvasive staff work with the reading cardiologist and with nurses on the floors, in the emergency department and in clinics."
+   },
+   {
+    "label": "Shifts and call",
+    "text": "Most work full time, and part-time and per diem jobs are common. Cath and EP labs often cover emergencies after hours with an on-call rotation, and postings usually say how much call a job carries. Monitor techs and hospital EKG staff also cover nights, weekends and holidays."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a cardiovascular technologist and a radiologic technologist in the cath lab?",
+    "a": "A radiologic technologist trains in X-ray imaging, usually needs a state license or certificate, and can add ARRT’s Cardiac Interventional Radiography credential. A cardiovascular technologist trains in heart procedures and often holds CCI’s RCIS. Many cath labs hire both, and which tasks each may do, such as running the X-ray equipment, depends on state rules and hospital policy."
+   },
+   {
+    "q": "Is an echo tech a cardiovascular technologist?",
+    "a": "Yes, echo is one branch of the field. CAAHEP’s standards for cardiovascular technology programs name five specialties: invasive cardiovascular technology, adult cardiac sonography, pediatric cardiac sonography, noninvasive vascular sonography and cardiac electrophysiology. Echo technologists, also called cardiac sonographers, usually hold the RDCS from ARDMS or the RCS from CCI."
    }
   ]
  },
@@ -12205,6 +12273,40 @@
    }
   ]
  },
+ "millwright": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Millwrights and industrial maintenance mechanics install, align, repair and move machinery such as conveyors, pumps, fans, gearboxes, compressors and turbines. They take machines apart to find faults, replace bearings, seals, couplings and belts, and test the equipment after a repair until it runs right."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a plant, the shift starts with work orders and any breakdowns from the night. Mechanics answer calls to stopped lines, do scheduled preventive maintenance such as lubrication and belt checks, and lock out equipment before working on it. Project days mean setting new machines, aligning drives and fabricating guards or brackets."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in manufacturing plants, and others work for contractors, equipment repair shops and wholesalers. Contractor and union millwrights move between factories, power plants and construction sites to install machinery and to work planned shutdowns, called outages."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "They use hand and power tools, dial indicators, micrometers and laser alignment tools, precision levels, torque wrenches, bearing heaters and pullers, welding and cutting torches, and rigging gear such as hoists, chain falls, slings, forklifts and cranes. Many also use vibration analysis to spot problems early."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Plants track machine uptime, how fast breakdowns get fixed, repeat failures, preventive maintenance done on time and safety. A good millwright leaves machines aligned within tolerance, guards back on, the work order written up and no one hurt."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a millwright and an industrial maintenance mechanic?",
+    "a": "The work overlaps. Millwrights are known for installing, moving and precisely aligning heavy machinery, usually learn through a three- or four-year apprenticeship and may work for contractors on many sites. Industrial maintenance mechanics usually keep one plant’s machines running, learn largely on the job, and often handle hydraulics, pneumatics and welding as well."
+   },
+   {
+    "q": "Do millwrights work long hours?",
+    "a": "Often, yes. Breakdowns don’t wait, so mechanics may be on call and work night or weekend shifts, and overtime is common. Planned shutdowns, called outages, at power plants and factories also bring long days until the equipment is back in service."
+   }
+  ]
+ },
  "mission-operations": {
   "day": [
    {
@@ -12542,6 +12644,40 @@
    {
     "q": "Do I need to speak all the Nordic languages for these jobs?",
     "a": "Usually not. Most postings ask for native or near-native fluency in one language plus good English. Swedish, Norwegian and Danish are closely related, so speakers often understand each other, but employers still want correct writing in one specific language. Finnish is not related to the other three, so it is almost always hired for separately."
+   }
+  ]
+ },
+ "nuclear-medicine-technologist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Nuclear medicine technologists prepare and give small amounts of radioactive drugs, called radiopharmaceuticals, then image where they collect with gamma cameras, SPECT/CT and PET/CT scanners. A radiologist or nuclear medicine physician reads the scans. Common studies include bone scans, cardiac stress tests, thyroid and kidney studies and cancer PET scans."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day starts with quality checks on the dose calibrator, survey meters and cameras and checking in the day’s doses from the radiopharmacy. Technologists measure each dose, start IVs, inject patients, time the uptake, scan and process images. They survey work areas and log radioactive waste as the license requires."
+   },
+   {
+    "label": "Radiation rules",
+    "text": "Medical use of radioactive drugs follows NRC rules in 10 CFR Part 35, or the state’s own rules in Agreement States. Technologists work under an authorized user physician, determine and record the activity of every dosage before use, label syringes and vials, and wear dosimeter badges. Therapies such as radioactive iodine need a signed written directive."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in hospitals. Others work in outpatient imaging centers, physicians’ offices, including cardiology practices that run nuclear stress tests, and diagnostic labs. Mobile PET/CT technologists travel with a scanner trailer between hospitals and clinics on a set route."
+   },
+   {
+    "label": "Hours and how work is judged",
+    "text": "Most work full time, and hospital technologists may work evenings or weekends and take call for urgent scans. Employers judge them on the right dose to the right patient, clean images, safe handling of radioactive materials and complete records."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a nuclear medicine technologist and a radiologic technologist?",
+    "a": "A radiologic technologist makes images with X-rays from a machine. A nuclear medicine technologist gives the patient a radioactive drug and images the radiation it gives off, which shows how organs work, not only how they look. PET/CT and SPECT/CT scanners combine both, so many nuclear medicine technologists also learn CT."
+   },
+   {
+    "q": "What does a PET technologist do?",
+    "a": "A PET technologist prepares the patient, measures and injects a PET radiopharmaceutical, most often a glucose-like tracer for cancer scans, times the uptake period and runs the PET/CT scan. They check blood sugar as the protocol requires, keep the patient still and warm, and follow radiation safety rules for these higher-energy tracers."
    }
   ]
  },
@@ -12916,6 +13052,74 @@
    {
     "q": "Is operator and driver work a stressful job?",
     "a": "It can be. Stress comes from tight schedules, traffic, long or overnight shifts, and the need to stay alert around heavy equipment where one mistake can hurt someone. Many people like that the work is hands-on and ends when the shift ends. Good training, steady routines and clear safety rules help lower the pressure."
+   }
+  ]
+ },
+ "ophthalmic-technician": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Ophthalmic technicians and assistants work up patients before the eye doctor sees them. They take the history and medication list, measure vision, check pupils, eye movements and eye pressure, and put in dilating drops as the doctor orders. Many also take scans and photos, scribe during the exam and prepare patients for procedures."
+   },
+   {
+    "label": "A typical day",
+    "text": "A busy clinic books many patients for each doctor, so the day is a steady flow of work-ups. Technicians room patients, run tests such as visual fields, OCT scans and measurements for cataract surgery, keep the doctor’s schedule moving and clean equipment between patients."
+   },
+   {
+    "label": "Where they work",
+    "text": "They work in ophthalmology practices, from general eye care to retina, glaucoma, cornea and pediatric clinics, and in hospital eye departments and surgery centers. Optometry practices hire optometric technicians and assistants for similar testing before the exam."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work for ophthalmologists and optometrists, alongside scribes, surgery coordinators, opticians and front desk staff. In surgery centers and procedure rooms they prepare patients and instruments for cataract, laser and injection procedures and help the doctor as trained."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Doctors judge technicians on accurate vision and pressure readings, clear histories, good scans the first time and a schedule that stays on time. Following the doctor’s orders for every drop and test, clean equipment and protecting privacy are required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an ophthalmic assistant and an ophthalmic technician?",
+    "a": "The titles often mark levels. IJCAHPO certifies Certified Ophthalmic Assistants (COA), Certified Ophthalmic Technicians (COT) and Certified Ophthalmic Medical Technologists (COMT). Technicians usually handle more complex tests and patients than assistants, but each practice sets its own job levels, and many hire assistants without certification and train them."
+   },
+   {
+    "q": "Is an ophthalmic technician the same as an optometric technician?",
+    "a": "The work is close. Ophthalmic technicians work for ophthalmologists, who are medical doctors and eye surgeons, while optometric technicians and assistants work for optometrists. IJCAHPO’s work routes count hours under an ophthalmologist, and the American Optometric Association offers its own CPO, CPOA and CPOT certifications for optometric staff."
+   }
+  ]
+ },
+ "optician": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Opticians fill eyeglass and contact lens prescriptions written by optometrists and ophthalmologists. They help customers choose frames and lenses, take measurements such as pupillary distance and fitting height, write lab orders, check finished glasses against the prescription, and fit, adjust and repair eyewear."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day mixes walk-ins with pickups. An optician helps someone choose frames after an eye exam, measures them, explains lens options and prices, and places the order. Between customers they check jobs back from the lab, adjust glasses that slide or pinch, fix hinges and nose pads, and call people whose glasses are ready."
+   },
+   {
+    "label": "Where they work",
+    "text": "Opticians work in optical stores and chains, warehouse clubs and other large retailers, offices of optometrists and ophthalmologists, and clinics such as those of the Department of Veterans Affairs. Most work full time, part-time work is common, and stores often need evening and weekend shifts."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Opticians use a lensometer to read and verify lenses, a pupillometer or PD ruler, a frame warmer, adjusting and nose pad pliers, tiny screwdrivers and screws, and the store’s ordering system. Some stores have an in-house edger that cuts lenses to fit the frame."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at accurate measurements and orders, few remakes, glasses that fit well on pickup day, lens choices that suit each customer’s needs, and clear, patient service. In states that license opticians, staying within what the license allows is required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an optician, an optometrist and an ophthalmologist?",
+    "a": "An optometrist examines eyes, writes prescriptions and treats some eye conditions. An ophthalmologist is a medical doctor who also performs eye surgery. An optician does not examine eyes or write prescriptions: the optician fills them, helping customers choose frames and lenses, taking measurements, ordering lenses and fitting the finished glasses, and contact lenses where the state allows."
+   },
+   {
+    "q": "Can I take my eyeglass prescription to any optician?",
+    "a": "Yes. In general, the FTC’s Eyeglass Rule requires an optometrist or ophthalmologist to give you a copy of your eyeglass prescription right after a refractive eye exam, whether or not you ask, without an extra fee and without making you buy glasses there. You can fill it at any optician. Contact lenses need a separate contact lens prescription."
    }
   ]
  },
@@ -15741,6 +15945,40 @@
    }
   ]
  },
+ "radiation-therapist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Radiation therapists deliver the radiation treatments a radiation oncologist prescribes, most often on a linear accelerator. They position each patient exactly, take images to check alignment before treatment, run the machine from outside the room, watch the patient on camera and keep detailed treatment records."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day starts with the machine checks the physicist sets, then a full schedule of patients, many coming every weekday for several weeks. Between treatments therapists help with CT simulation, make masks and molds that hold patients still, and answer questions about side effects."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with radiation oncologists, who prescribe treatment; medical dosimetrists, who calculate the dose plan; medical physicists, who check the machines and plans; and oncology nurses. Because therapists see the same patients day after day, they are often the first to notice a change."
+   },
+   {
+    "label": "Where they work",
+    "text": "Hospitals employ the most radiation therapists. Others work in physicians’ offices and freestanding radiation oncology centers, and proton therapy centers also post jobs. Most work full time on a regular schedule, because treatments are planned in advance."
+   },
+   {
+    "label": "Safety and how work is judged",
+    "text": "Therapists stay outside the room while the beam is on and wear a dosimeter badge. Clinics judge them on exact setups, the right patient and site every time, complete records and kind care, and on stopping to ask when anything does not match the plan."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a radiation therapist and a medical dosimetrist?",
+    "a": "A radiation therapist delivers the daily treatments and works directly with patients. A medical dosimetrist calculates the dose plan that the radiation oncologist approves, working with the medical physicist. Some therapists move into dosimetry with more education and a separate certification."
+   },
+   {
+    "q": "Do radiation therapists work nights or weekends?",
+    "a": "Not often. Most radiation therapists work full time on a regular schedule, because treatments are planned in advance. Some centers run early or late shifts so patients can come before or after work, and some therapists take per diem or on-call shifts to cover urgent treatments."
+   }
+  ]
+ },
  "radiologic-technologist": {
   "day": [
    {
@@ -16724,6 +16962,40 @@
    {
     "q": "What is the difference between robotics and autonomy?",
     "a": "Robotics covers the whole machine, including its mechanics, electronics and motion control. Autonomy is the software that lets the machine make decisions without a person, such as seeing obstacles, knowing where it is and planning a path. A factory arm repeating a fixed motion is robotic but not very autonomous, while a self-driving car depends heavily on autonomy."
+   }
+  ]
+ },
+ "roofer": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Roofers tear off old roofs, replace rotted decking, and install underlayment, insulation, flashing, vents and the finished roof. On houses that usually means asphalt shingles or metal; on commercial buildings it means low-slope systems such as single-ply membranes, built-up roofs and modified bitumen."
+   },
+   {
+    "label": "Repair and service work",
+    "text": "Service technicians find and fix leaks, replace missing shingles and damaged flashing, reseal seams and pipe boots, and inspect roofs after storms. They take photos and notes for the customer or the office, and often work alone or in pairs from a truck."
+   },
+   {
+    "label": "Steep-slope and low-slope roofs",
+    "text": "Steep-slope roofs, typical on homes, are covered with shingles, metal, tile, slate or shakes. Low-slope roofs, common on commercial, industrial and apartment buildings, use waterproof membranes, layers of felt and hot asphalt, or modified bitumen. Many roofers specialize in one or the other."
+   },
+   {
+    "label": "Working conditions",
+    "text": "Roofing is outdoor work at height in heat and cold. It means climbing, kneeling and carrying bundles of shingles that can weigh 60 pounds or more. Work stops in bad weather and slows in northern winters, while busy summers bring overtime."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Contractors look at roofs that don’t leak, clean flashing details, installation that follows the manufacturer’s instructions so the warranty holds, jobs finished on schedule, a clean site, and fall protection in place every time."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is roofing a dangerous job?",
+    "a": "It can be. Falls are the biggest danger, along with heat, hot materials, ladders and power tools. Federal OSHA rules require fall protection for roofing work 6 feet or more above a lower level, such as guardrails, safety nets or personal fall arrest systems, and employers must train every worker exposed to fall hazards."
+   },
+   {
+    "q": "What is the difference between a roofer and a roofing laborer?",
+    "a": "A roofing laborer carries materials, tears off old roofing, cleans up and loads the dumpster, and learns the trade along the way. A roofer installs the roof system itself: underlayment, flashing, shingles or membranes, and the details around vents, walls and chimneys. Laborers usually move up to roofer as their skills grow."
    }
   ]
  },

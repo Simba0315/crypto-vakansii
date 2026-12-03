@@ -670,6 +670,23 @@ for _t, _on, _off in (
         ("Audiology Assistant", (), ("audiologist",)), ("Audiology Extern", (), ("audiologist",)), ("Audiology Technician", (), ("audiologist",)),
         ("Licensed Massage Therapist - LMT", ("massage-therapist",), ()), ("Massage Therapist", ("massage-therapist",), ()), ("Clinical Massage Therapist - Part-time", ("massage-therapist",), ()),
         ("Massage Therapy Instructor", (), ("massage-therapist",)), ("Lead Member of Technical Staff (LMTS) - Logic Design", (), ("massage-therapist",)), ("Studio General Manager - Massage & Wellness", (), ("massage-therapist",)),
+        # the tenth eight of 3 Dec 2026
+        ("Cath Lab Tech", ("cardiovascular-technologist",), ()), ("Cardiac Sonographer", ("cardiovascular-technologist",), ()), ("EKG Technician", ("cardiovascular-technologist",), ()),
+        ("RN Cath Lab", (), ("cardiovascular-technologist",)), ("Cath Lab Manager", (), ("cardiovascular-technologist",)), ("Cardiac Cath Technologist Extern", (), ("cardiovascular-technologist",)),
+        ("Radiation Therapist", ("radiation-therapist",), ()), ("Radiation Therapy Tech", ("radiation-therapist",), ()), ("Senior Radiation Therapist", ("radiation-therapist",), ()),
+        ("Medical Dosimetrist - Radiation Therapy", (), ("radiation-therapist",)), ("Radiation Therapy Assistant", (), ("radiation-therapist",)), ("Clinical Assistant Professor - Radiation Therapy", (), ("radiation-therapist",)),
+        ("Nuclear Medicine Technologist", ("nuclear-medicine-technologist",), ()), ("PET/CT Technologist", ("nuclear-medicine-technologist",), ()), ("PET-CT Technologist", ("nuclear-medicine-technologist",), ()),
+        ("Nuclear Medicine Physician", (), ("nuclear-medicine-technologist",)), ("Biomedical Engineer - Nuclear Medicine", (), ("nuclear-medicine-technologist",)), ("Electronics Technician Maintenance II (NMT/CBSP) SATCOM", (), ("nuclear-medicine-technologist",)),
+        ("Ophthalmic Technician", ("ophthalmic-technician",), ()), ("Certified Ophthalmic Assistant - Ophthalmology", ("ophthalmic-technician",), ()), ("Optometric Technician", ("ophthalmic-technician",), ()),
+        ("Certified Occupational Therapy Assistant (COTA)", (), ("ophthalmic-technician",)), ("Ophthalmologist", (), ("ophthalmic-technician",)), ("Ophthalmic Practice Manager", (), ("ophthalmic-technician",)),
+        ("Licensed Optician", ("optician",), ()), ("Optical Assistant", ("optician",), ()), ("Optical Dispenser", ("optician",), ()),
+        ("Optical Engineer", (), ("optician",)), ("Precision Optical Technician III", (), ("optician",)), ("Quantum-Optical Technician Intern", (), ("optician",)),
+        ("Baker", ("baker",), ()), ("Cake Decorator", ("baker",), ()), ("Bakery Clerk Part Time", ("baker",), ()),
+        ("DSP-Baker County", (), ("baker",)), ("Bakery Manager", (), ("baker",)), ("Route Sales Rep - Bakery", (), ("baker",)),
+        ("Millwright", ("millwright",), ()), ("Industrial Maintenance Mechanic", ("millwright",), ()), ("Millwright Journeyperson", ("millwright",), ()),
+        ("Maintenance Mechanic", (), ("millwright",)), ("Millwright Supervisor", (), ("millwright",)), ("Surface Maintenance Mechanic (Title 32)", (), ("millwright",)),
+        ("Roofer", ("roofer",), ()), ("Roofing Service Tech", ("roofer",), ()), ("Roofing Laborer", ("roofer",), ()),
+        ("Roofing Sales Consultant", (), ("roofer",)), ("Commercial Roofing Estimator", (), ("roofer",)), ("Warehouse Roof Loader", (), ("roofer",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)
