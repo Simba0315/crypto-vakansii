@@ -5950,3 +5950,8 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
   .exf .exo .linkbtn{min-height:44px;padding:0 6px}
   .fitask a{display:inline-block;padding:14px 0;margin:-14px 0}
 }
+
+/* 3 Dec 2026 (evening): on a phone the "Checked … against employer career pages" line under the figures (16 px high) and the links inside a short note ("Resume tailor, explained" on the tools page, "resume match checker" in My jobs; 16 px) were thin to hit with a thumb. Inline links keep their place and look; the area that answers a touch grows to about 44 px. */
+@media(max-width:700px){
+  .nums-src a,p.note a{padding:14px 0}
+}
