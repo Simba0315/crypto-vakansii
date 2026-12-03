@@ -203,10 +203,17 @@ jobs:
           umask 077
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/hrn_key"
           if [ -n "$HOSTKEY" ]; then printf '%s\n' "$HOSTKEY" > "$RUNNER_TEMP/hrn_known"; chk="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hrn_known"; else chk="-o StrictHostKeyChecking=accept-new"; fi
-          rsync -az --delete --delay-updates -e "ssh -i $RUNNER_TEMP/hrn_key $chk" \
-            --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/logos/***' \
-            --include='/*.py' --include='/*.json' --include='/assets/***' --exclude='*' ./ "hrn@$HOST:/"
+          # three tries a minute apart (3 Dec 2026: run 46987610028 built the site, then "ssh: connect to host port 22: Connection timed
+          # out" once and the new pages never reached the server, while the run stayed green)
+          ok=0
+          for try in 1 2 3; do
+            if rsync -az --delete --delay-updates -e "ssh -o ConnectTimeout=30 -i $RUNNER_TEMP/hrn_key $chk" \
+                 --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/logos/***' \
+                 --include='/*.py' --include='/*.json' --include='/assets/***' --exclude='*' ./ "hrn@$HOST:/"; then ok=1; break; fi
+            echo "upload try $try failed"; [ "$try" = 3 ] || sleep 60
+          done
           rm -f "$RUNNER_TEMP/hrn_key" "$RUNNER_TEMP/hrn_known"
+          [ "$ok" = 1 ]
       # Switched: the old address turns into redirects only once the new site reached the server; if the upload failed, GitHub
       # Pages keeps what it served before (the previous redirects, or the old site) rather than send people to a stale server.
       - name: Redirects from the old address
@@ -332,3 +339,10 @@ jobs:
           git add -A
           git commit -q -m "Jobs database"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+      # The upload above may fail without stopping the steps after it (continue-on-error), but then the live site was not updated:
+      # the run must end red so the failure is seen (3 Dec 2026).
+      - name: Fail the run when the site did not reach our server
+        if: always() && steps.upload.outcome == 'failure'
+        run: |
+          echo "::error::The upload to our server failed three times; the live site was not updated."
+          exit 1
