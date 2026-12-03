@@ -5955,3 +5955,8 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
 @media(max-width:700px){
   .nums-src a,p.note a{padding:14px 0}
 }
+
+/* 3 Dec 2026 (night): on a phone each term in the glossary index (and the other A-to-Z indexes of terms) was a link 19 px high with the next term close below, so a thumb often opened the neighbour. Same look and spacing; the area that answers a tap is 44 px high. */
+@media(max-width:700px){
+  dl#dir dt a{display:inline-block;padding:13px 0;margin:-13px 0}
+}
