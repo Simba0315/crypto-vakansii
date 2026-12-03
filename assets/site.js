@@ -1277,7 +1277,17 @@
   var dirfilter = $('dirfilter');
   if (dirfilter) dirfilter.addEventListener('input', function () {
     var q = dirfilter.value.trim().toLowerCase(), shown = 0, qw = q.split(/\s+/);
-    function has(t) { t = t || ''; for (var k = 0; k < qw.length; k++) if (t.indexOf(qw[k]) < 0) return false; return true; }      // every typed word must be in the name, in any order: "engineer data" finds "Data engineer"
+    // every typed word must be in the name, in any order: "engineer data" finds "Data engineer". The first pass takes a typed word only at the
+    // start of a word ("rn" finds "Registered nurse (RN)", not "Kernel engineer"); when nothing matches that way, a second pass takes it anywhere
+    var strict = true, res = null;
+    try { res = qw.map(function (w) { return new RegExp('(^|[^\\p{L}\\p{N}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'u'); }); } catch (e) { res = null; }
+    function has(t) {
+      t = t || '';
+      for (var k = 0; k < qw.length; k++) if (strict && res ? !res[k].test(t) : t.indexOf(qw[k]) < 0) return false;
+      return true;
+    }
+    function pass() {
+      shown = 0;
     document.querySelectorAll('#dir .dirb').forEach(function (b) {
       var any = 0, head = (b.querySelector('h2,h3') || b).textContent.toLowerCase(), whole = !q || has(head);
       b.querySelectorAll('li').forEach(function (li) {
@@ -1306,6 +1316,9 @@
       });
       g.hidden = !!q && !any; if (any) shown++;
     });
+    }
+    pass();
+    if (q && !shown && res) { strict = false; pass(); }
     var none = $('dirnone'); if (none) none.hidden = shown > 0;
     /* a line under the box says what the typing did, and where the matches are when they sit below the first screen */
     var stat = $('dirstat'), box = dirfilter.closest('.dirfind') || dirfilter.parentNode;
