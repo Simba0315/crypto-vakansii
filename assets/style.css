@@ -4472,6 +4472,15 @@ main.srch .ract button:disabled{cursor:default;border-color:var(--line)}
 main.srch .ract path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 main.srch .ract [aria-pressed=true]{color:var(--green)}
 main.srch .ract [aria-pressed=true] path{fill:currentColor}
+/* touch screens (3 Dec 2026): the bookmark is always there at the top of a row, so a job is saved with one tap and without opening it; "Not interested" stays on the job page */
+@media (hover:none) and (pointer:coarse){
+main.srch .ract{position:absolute;top:2px;right:2px;z-index:1;display:flex}
+main.srch .ract [data-act=hide]{display:none}
+main.srch .ract [data-act=save]{width:44px;height:44px;border:0;border-radius:0;background:none;color:var(--muted)}
+main.srch .ract [data-act=save][aria-pressed=true]{color:var(--green)}
+main.srch .ract [data-act=save] svg{width:20px;height:20px}
+main.srch .job:not(.rgone) .jt{padding-right:34px}
+}
 main.srch .job.rgone>a,main.srch .job.rgone>.ract{display:none}
 main.srch .rgone-t{margin:0;padding:14px 16px;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){main.srch .ract{transition:none}}
