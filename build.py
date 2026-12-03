@@ -10895,9 +10895,15 @@ def main():
     lap('Apps: the iPhone and iPad app and the browser extension, eac')
     # Apps (3 Dec 2026): the iPhone and iPad app (App Store, live since 2 Dec 2026) and the browser extension (Chrome Web Store, Edge
     # Add-ons, Firefox Add-ons, 1.0.3) had no link anywhere on the site. This page says what each one does and links to its store page.
-    # The Android app (a closed test on Google Play) and the Mac version (in Apple's review) are added here once anyone can install
-    # them, not before. The store addresses were opened on 3 Dec 2026; the app's own texts are ios-app/store/listing.md.
+    # The Mac version (in Apple's review) is added here once anyone can install it, not before. The store addresses were opened on
+    # 3 Dec 2026; the app's own texts are ios-app/store/listing.md.
+    # The Android app is in a closed test on Google Play: a personal developer account may publish only after 12 testers keep it
+    # for 14 days (owner, 3 Dec 2026: «Да все разрешаю» to a testers group and this block). Anyone joins in three steps with one
+    # Google account: the Google group (anyone can join, members hidden, no posts), Google's opt-in page, then the app's Play page.
     ios_url = "https://apps.apple.com/us/app/job-search-jobseveryhour/id6841787075"
+    and_group = "https://groups.google.com/g/jobseveryhour-android-testers"
+    and_optin = "https://play.google.com/apps/testing/com.jobseveryhour.app"
+    and_play = "https://play.google.com/store/apps/details?id=com.jobseveryhour.app"
     ext_stores = [("Chrome", "Chrome Web Store", "https://chromewebstore.google.com/detail/dnnemhcljfklhbbpdmbndmnakkdconoo"),
                   ("Edge", "Microsoft Edge Add-ons", "https://microsoftedge.microsoft.com/addons/detail/gdbokhcpmifemdgcgeigbmplbblinenp"),
                   ("Firefox", "Firefox Browser Add-ons", "https://addons.mozilla.org/en-US/firefox/addon/jobseveryhour/")]
@@ -10916,8 +10922,9 @@ def main():
                ("Are the jobs in the app the same as on the site?", f"Yes. The app and the extension search the same {n_app:,} open jobs as this site, read from employers’ own careers pages. "
                                                                      "Apply always leads to the employer’s own application page."),
                ("Which iPhones and iPads can run the app?", "Any iPhone or iPad with iOS or iPadOS 17 or later."),
-               ("Is there an Android app?", "Not on Google Play yet: it is in a closed test there. On an Android phone, open jobseveryhour.com in Chrome, tap the ⋮ menu, then “Add to Home screen”, "
-                                            "and the site opens from its own icon."),
+               ("Is there an Android app?", "Yes, in a closed test on Google Play that anyone can join: join the JobsEveryHour Android testers group on Google Groups, open the test page "
+                                            "on Google Play and tap “Become a tester”, then install the app from Google Play. Use the same Google account for all three steps. "
+                                            "Until the app is public, you can also open jobseveryhour.com in Chrome, tap the ⋮ menu, then “Add to Home screen”."),
                ("Can I use it on a Mac or a Windows PC?", "Yes: add the extension to Chrome, Edge or Firefox, or use the site itself. Both need nothing to sign up for."),
                ("What does the app ask for?", "Nothing to sign up for. It asks to send notifications only when you create an alert, and it works without them."),
                ("How do I tell you about a problem in the app?", "Write to partners@jobseveryhour.com with your iPhone model and what you tapped. The App Store page also takes ratings and reviews.")]
@@ -10936,7 +10943,7 @@ def main():
          khero(crumbs(("Apps", "")), "Apps", 'Job search apps for <span class="hl">iPhone, iPad and your browser</span>',
                f'The same {n_app:,} open jobs as this site, read from employers’ own careers pages, in a free app for iPhone and iPad and in an extension for Chrome, Edge and Firefox. '
                'Neither one needs an account, and Apply always opens the employer’s own page.',
-               f'<p class="kact">{go(ios_url, "Get the iPhone app")}<a href="#extension">Add the extension to your browser</a></p>',
+               f'<p class="kact">{go(ios_url, "Get the iPhone app")}<a href="#extension">Add the extension to your browser</a> <a href="#android">Test the Android app</a></p>',
                after='<p class="plain"><b>In plain words:</b> the app is this job search on your phone, with saved jobs and alerts kept on the phone itself. '
                      f'The extension is a search box in your browser’s toolbar. Neither is needed: <a href="{P}/jobs/">the job search</a> works in any browser.</p>')
          + kcta("iPhone and iPad", f"The {SITE} app, [[free on the App Store]]",
@@ -10946,9 +10953,17 @@ def main():
          + kcta("Chrome, Edge and Firefox", f"The {SITE} [[browser extension]]",
                 "A job search box in your browser’s toolbar, in the right-click menu and in the address bar. Each search opens the results here, in a new tab.",
                 " · ".join(store_a(u_, f"Add to {b_}") for b_, _, u_ in ext_stores), ext_gets, sid="extension")
+         + kcta("Android", f"Test the {SITE} [[Android app]] on Google Play",
+                f"The app for Android is in a closed test before it opens to everyone, and anyone can join it. It searches the same {n_app:,} open jobs, "
+                "saves jobs and sends alerts. Use the same Google account for all three steps.",
+                store_a(and_group, "Join the testers group"),
+                [f"<b>1. Join</b> {store_a(and_group, 'the JobsEveryHour Android testers group')} on Google Groups. It has no posts and sends no emails.",
+                 f"<b>2. Open</b> {store_a(and_optin, 'the test page on Google Play')} and tap “Become a tester”.",
+                 f"<b>3. Install</b> {store_a(and_play, 'the app from Google Play')} and keep it for 14 days. Feedback goes through its Google Play page."],
+                sid="android")
          + section(f"Which {SITE} app [[fits you]]", '<div class="about-grid three">'
                    f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On an iPhone or iPad</h3><p>{store_a(ios_url, "The app")} keeps your saved jobs and alerts on the device and checks the alerts by itself.</p></div>'
-                   '<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On an Android phone</h3><p>The app is in a closed test on Google Play. Until it is out, open this site in Chrome and choose “Add to Home screen” in the ⋮ menu.</p></div>'
+                   '<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On an Android phone</h3><p>The app is in a closed test on Google Play that <a href="#android">anyone can join</a>. Until it is out, open this site in Chrome and choose “Add to Home screen” in the ⋮ menu.</p></div>'
                    f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On a Mac or a PC</h3><p><a href="#extension">The extension</a> puts the search in your browser’s toolbar; <a href="{P}/jobs/">the site</a> does the rest.</p></div></div>',
                    label="Choose")
          + section("Questions about [[the apps]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in apps_qa) + "</dl>", label="Questions")
