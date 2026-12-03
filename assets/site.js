@@ -2695,6 +2695,19 @@
 })();
 
 
+/* "Email me new jobs" on the search page jumps to the alert form: put the cursor in the email field, so the visitor can type at once
+   (on a phone the keyboard opens), instead of finding the field after the jump. */
+(function () {
+  var a = document.getElementById('alert-jump');
+  if (!a) return;
+  a.addEventListener('click', function () {
+    var f = document.querySelector('form[data-alert-search]'), em = f && f.elements.email;
+    if (!em) return;
+    setTimeout(function () { try { em.focus({ preventScroll: true }); } catch (e) { em.focus(); } }, 400);
+  });
+})();
+
+
 /* ---------- job alerts: "Email me new jobs like these" (alert_form in build.py, server/src/alerts.js) ----------
    Sends the form as JSON and writes the answer under it; without this script the form posts itself and the API answers with a page.
    On the search page the current search is copied into the form first, so the alert is the search the visitor is looking at. */

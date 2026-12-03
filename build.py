@@ -3434,7 +3434,7 @@ def alert_form(what, cat="", loc="", search=False, q="", remote=False, sal=0, co
     return (f'<form class="alertf" method="post" action="{e(CFG["api_url"])}/api/alerts" data-alert{" data-alert-search" if search else ""} data-what="{e(what)}" aria-labelledby="{uid}-h">'
             f'<p class="sec-label">Alerts</p><h2 class="tw" id="{uid}-h">Free job alerts: <b>{e(what)}</b></h2>'
             '<p>New jobs by email, once a day or once a week, at most 20 in a letter. We send a link to confirm first, and every letter can be stopped in one click.</p>'
-            f'<div class="alertf-row"><label for="{uid}-e">Your email</label><input id="{uid}-e" type="email" name="email" required autocomplete="email" maxlength="254">'
+            f'<div class="alertf-row"><label for="{uid}-e">Your email</label><input id="{uid}-e" type="email" name="email" required autocomplete="email" maxlength="254" placeholder="you@example.com">'
             f'<label for="{uid}-f">How often</label><select id="{uid}-f" name="freq"><option value="daily">Daily</option><option value="weekly">Weekly</option></select>'
             '<button class="btn primary" type="submit">Email me new jobs</button></div>'
             '<p class="alertf-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>'
