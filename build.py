@@ -6524,6 +6524,8 @@ def main():
         try: return int(datetime.datetime.fromisoformat(str(j.get("checked_at") or "").replace("Z", "+00:00")).timestamp())
         except ValueError: return 0
     k24_ = sum(1 for j in active if checked_t(j) >= NOW - 86400 or j.get("last_seen") == TODAY)
+    d7_ = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+    k7_ = sum(1 for j in active if checked_t(j) >= NOW - 7 * 86400 or (j.get("last_seen") or "") >= d7_)
     # Open more than 90 days, by the employer's own date (AI search teardown, 26 Nov 2026: "26% open 90+ days" counted the iCIMS stand-in
     # dates, two years before the day of reading, and the day we first read a job where a posting had no date). A posting without a date
     # of its own, or whose date is only the day it last changed (posted_from "lastmod", collect.icims_placeholder), says nothing of its
@@ -6532,12 +6534,14 @@ def main():
     dated_ = [j for j in active if j.get("posted") and j.get("posted_from") != "lastmod"]
     o90_ = sum(1 for j in dated_ if j["posted"][:10] < d90_)
     FACTS.clear()
-    FACTS.update(open=n, companies=m, checked_24h=k24_, checked_24h_pct=round(100 * k24_ / max(n, 1)),
+    FACTS.update(open=n, companies=m, checked_24h=k24_, checked_24h_pct=round(100 * k24_ / max(n, 1)), checked_7d_pct=round(100 * k7_ / max(n, 1)),
                  posted_today=sum(1 for j in active if (j["posted"] or "")[:10] == TODAY), posted_7d=WEEKNEW,
                  first_read_today=sum(1 for j in active if j.get("first_seen") == TODAY), left_out=sum(SIFTED.values()),
                  usajobs=sum(1 for j in active if j["id"].startswith("usajobs-")), telegram=sum(1 for j in active if j.get("tg")),
                  dated_open=len(dated_), undated_open=n - len(dated_), open_90d=o90_, open_90d_pct=round(100 * o90_ / max(len(dated_), 1)))
-    CHECK_LINE[0] = f"{FACTS['checked_24h_pct']}% of open jobs were re-checked on the employer’s own list in the last 24 hours"
+    # "around the clock" and "41% in 24 hours" read as a contradiction (LaunchCleared, 2 Dec 2026): the lists are read in turn, so say the week too
+    CHECK_LINE[0] = (f"{FACTS['checked_24h_pct']}% of open jobs were re-checked on the employer’s own list in the last 24 hours"
+                     f" and {FACTS['checked_7d_pct']}% in the last 7 days")
     # where the jobs come from, said the same way everywhere (teardown: "only from employers' own pages" while USAJOBS and Telegram posts
     # were listed too); the counts are this build's
     SOURCE_LINE[0] = ("From employers’ own hiring systems" + (f"; {FACTS['usajobs']:,} US federal jobs from USAJOBS, the government’s own job site" if FACTS["usajobs"] else "")
@@ -7067,8 +7071,9 @@ def main():
            ("What company is hiring the most right now?", "On " + fdate(TODAY) + ", by open jobs on " + SITE + ": " + ", ".join(f"{c_} ({k_:,})" for c_, k_ in co_top[:5])
             + ". Counted from each company’s own careers page, re-read " + EVERY + "."),
            ("How do I tell if a job posting is a ghost job?", "Five signs: the job is not on the company’s own careers page; it has been up for months (30, 60, 90 days or more); "
-            "it is reposted again and again; the description is vague; or someone asks for money or personal data early. Every job here is read from the employer’s own page "
-            f"and leaves the list when it is taken down there ({closed_today:,} today); {old90:,} open jobs posted {LONG_OPEN}+ days ago are marked as such."),
+            "it is reposted again and again; the description is vague; or someone asks for money or personal data early. Every company job here is read from the employer’s own page "
+            + (f"(the {FACTS['telegram']:,} posts from public Telegram job channels are labeled as such) " if FACTS.get("telegram") else "")
+            + f"and leaves the list when it is taken down there ({closed_today:,} today); {old90:,} open jobs posted {LONG_OPEN}+ days ago are marked as such."),
            ("Why are there so many ghost jobs?", "Companies keep postings up to collect applicants for later, to look like they are growing, or because their rules require an outside posting "
             "for a role they will fill inside (the US Congressional Research Service lists these reasons). Job boards that copy listings rarely check whether they are still open."),
            ("What is the best remote job right now?", ("By pay, the remote work with the highest median advertised salary today is " + ", ".join(f"{k_} ({money(m_)}, {c_:,} postings with pay)" for m_, k_, c_ in rem_rank[:3])
@@ -7153,7 +7158,7 @@ def main():
               + f'</ul><p class="note">Open jobs at each company on {fdate(TODAY)}, and how many it posted in the last seven days.</p>'
               + f'<p class="tabmore"><a href="{P}/companies/">All {m:,} companies</a></p></div></div>')
     ghost = ('<div class="ktwo"><ol class="steps">'
-             f'<li><b>Only the employer’s own page.</b> {SOURCE_LINE[0]}.</li>'
+             f'<li><b>Straight from the source.</b> {SOURCE_LINE[0]}.</li>'
              f'<li><b>Checked {EVERY}.</b> {CHECK_LINE[0]}. A job the employer takes down leaves the list at the next check: {closed_today:,} so far today; employers posted {FACTS["posted_today"]:,} today.</li>'
              f'<li><b>Old postings are marked.</b> {old90:,} open jobs were posted {LONG_OPEN} or more days ago; their pages say so.</li>'
              '<li><b>Reposts are shown.</b> When a company reposts a role it closed, the job page says when the earlier posting closed.</li>'
@@ -13672,8 +13677,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    "<div><dt>Employers</dt><dd>A standard listing is free; featured and pinned listings, a company spotlight and sponsorship of a field are paid, self-serve, and start the moment the payment is confirmed.</dd></div>"
                    "<div><dt>Sites and partners</dt><dd>Widgets, feeds and an API bring the listings to other sites and channels with a link back; unbranded and extended versions are planned as paid.</dd></div></dl>", label="Three sources"))
          + section(f"Where {SITE} [[stands]]", '<dl class="qa"><div><dt>Built</dt><dd>The site, the hourly collection, the directory of fields and roles, ' + str(len(TOOLS) + len(tools_pages.EXTRA)) + ' tools and a resume builder, rankings and charts, the accounts and payments server with fraud checks and its tests.</dd></div>'
-                   + ("<div><dt>Not yet</dt><dd>Nothing is sold at the moment, so there is no revenue to report. The site is on a temporary address; its own domain comes next.</dd></div>" if FREE else
-                      "<div><dt>Not yet</dt><dd>Payments are not switched on, so there is no revenue to report. The site is on a temporary address; its own domain comes next.</dd></div>")
+                   + ("<div><dt>Not yet</dt><dd>Nothing is sold at the moment, so there is no revenue to report. The site is on its own domain, jobseveryhour.com.</dd></div>" if FREE else
+                      "<div><dt>Not yet</dt><dd>Payments are not switched on, so there is no revenue to report. The site is on its own domain, jobseveryhour.com.</dd></div>")
                    + "<div><dt>Costs</dt><dd>Hosting and collection run on free tiers; the site is built and maintained by automation, with nobody on the payroll.</dd></div></dl>", label="Today")
          + f'<p class="note">Data and method: <a href="{P}/methodology/">how the numbers are made</a>, <a href="{P}/status/">what the last update did</a>, <a href="{P}/insights/">charts</a>. ' + (f"To talk: {contact}." if contact else "") + "</p>", cls="kp sp investors")
 
