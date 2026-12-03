@@ -4559,6 +4559,9 @@ main.srch .shero .searchbar.wide{max-width:none}
   main.srch #fwrap>.fx-chips{order:2;flex:1 1 0;min-width:0;margin:0 -20px 0 0;padding:0 20px 0 0}
   main.srch #fwrap:has(.morefilters[open])>.morefilters{order:9;flex:1 1 100%}
   main.srch #fwrap:has(.morefilters[open])>.fx-chips{flex-basis:100%;margin:0 -20px;padding:0 20px}
+  /* a filter is on: "Clear all" stands beside "All filters" (it used to sit on the end of the scrolling chips and cut "Include jobs without pay" in half) */
+  main.srch #fwrap.has-on:not(:has(.morefilters[open]))>.fclear{order:1;margin:0 0 0 2px;flex:none;white-space:nowrap}
+  main.srch #fwrap.has-on:not(:has(.morefilters[open]))>.fclear .linkbtn{min-height:44px;padding:0 10px;white-space:nowrap}
   main.srch #fwrap .morefilters summary{height:40px;min-height:40px;padding:0 14px}
 }
 
