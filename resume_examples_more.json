@@ -9456,5 +9456,181 @@
   ],
   "entry_title": "Lube Technician",
   "tech": false
+ },
+ "teacher": {
+  "title": "Classroom Teacher",
+  "plain": "lesson planning to state standards, classroom management, differentiated instruction, assessment and student data, family communication",
+  "lines": [
+   "Taught 5 sections of 8th grade math to about 140 students a year, raising the share meeting state standards from 41% to 58%",
+   "Cut office referrals from my classes from 32 to 9 a year by teaching and practicing routines in the first 3 weeks",
+   "Reached all of about 140 families by phone or message in the first 2 weeks of each school year",
+   "Wrote 6 standards-aligned math units with common quizzes now used by all 4 teachers on the grade team"
+  ],
+  "entry": [
+   "Built a 3-week fractions unit with pre- and post-tests for a teacher preparation capstone, raising average scores from 52% to 78%",
+   "Taught 2 seventh grade math classes of about 25 students each during 14 weeks of student teaching",
+   "Tutored 12 middle school students in math twice a week at an after-school program as a volunteer"
+  ],
+  "senior": [
+   "Led a 6-teacher math department, setting a shared pacing guide and common assessments for grades 6 to 8",
+   "Ran the school’s math intervention program for 90 students, cutting the share below grade level from 38% to 24% in 2 years",
+   "Mentored 5 first-year teachers through induction; all 5 completed it and stayed for a third year"
+  ],
+  "entry_title": "Teacher Candidate",
+  "tech": false
+ },
+ "nurse-anesthetist": {
+  "title": "Certified Registered Nurse Anesthetist",
+  "plain": "general and regional anesthesia, airway management, obstetric anesthesia, preanesthesia evaluation, controlled substance safety",
+  "lines": [
+   "Gave anesthesia for about 900 cases a year in a care team model across general, orthopedic and obstetric rooms",
+   "Placed about 250 ultrasound-guided nerve blocks a year for orthopedic patients, cutting recovery room opioid doses by 20%",
+   "Covered 24-hour obstetric call 4 times a month, managing labor epidurals and cesarean anesthetics for a 2,400-birth unit",
+   "Kept controlled substance records with zero unresolved discrepancies across 36 monthly pharmacy audits"
+  ],
+  "entry": [
+   "Logged 850 anesthesia cases and 2,400 clinical hours in a 36-month Doctor of Nurse Anesthesia Practice program",
+   "Cared for 2 ventilated patients per shift for 3 years as a surgical ICU nurse before anesthesia school",
+   "Taught airway skills to 40 nursing students at 4 simulation lab sessions as a volunteer"
+  ],
+  "senior": [
+   "Led 22 CRNAs across 2 hospitals and 1 surgery center as chief CRNA, building the daily room and call schedule",
+   "Launched an enhanced recovery anesthesia pathway for 1,100 joint replacements a year, cutting average stay from 3 days to 2",
+   "Hired 9 CRNAs and precepted 15 nurse anesthesia students a year; 8 of the 9 hires stayed past their second year"
+  ],
+  "entry_title": "Certified Registered Nurse Anesthetist",
+  "tech": false
+ },
+ "optometrist": {
+  "title": "Optometrist",
+  "plain": "comprehensive eye exams, contact lens fitting, glaucoma and diabetic eye care, pediatric vision care, patient education",
+  "lines": [
+   "Saw about 20 patients a day for comprehensive and medical eye exams in a 3-doctor private practice",
+   "Managed about 350 glaucoma and glaucoma suspect patients with yearly OCT and visual fields, referring 12 for surgery",
+   "Grew specialty contact lens fittings from 40 to 110 a year, including scleral lenses for keratoconus and severe dry eye",
+   "Raised diabetic eye exam reports sent to primary care doctors from 60% to 98% by adding a letter step to every visit"
+  ],
+  "entry": [
+   "Completed 4 clinical rotations in a Doctor of Optometry program, including a hospital eye clinic and a pediatric practice",
+   "Examined about 12 patients a day as a new optometrist in a 2-doctor optical office",
+   "Screened vision for 300 children at 5 school and community health fairs as a student volunteer"
+  ],
+  "senior": [
+   "Led 4 optometrists and 9 technicians across 2 offices, setting exam schedules and clinical protocols",
+   "Built a medical eye care program that grew dry eye and glaucoma visits from 15% to 35% of the schedule in 2 years",
+   "Mentored 6 optometry students on rotation each year and hired 3 associate optometrists who all stayed at least 3 years"
+  ],
+  "entry_title": "Associate Optometrist",
+  "tech": false
+ },
+ "audiologist": {
+  "title": "Audiologist",
+  "plain": "diagnostic hearing evaluations, hearing aid fitting and verification, pediatric audiology, balance testing, patient counseling",
+  "lines": [
+   "Completed about 1,500 diagnostic hearing evaluations a year for adults and children in a 4-physician ENT practice",
+   "Fitted and verified about 300 pairs of hearing aids a year with real-ear measurement, keeping returns for credit under 5%",
+   "Ran about 150 diagnostic auditory brainstem response tests a year for babies referred from newborn hearing screening",
+   "Cut the wait for a new hearing evaluation from 5 weeks to 2 by adding 2 hearing aid check clinics a week"
+  ],
+  "entry": [
+   "Finished an Au.D. capstone comparing first-fit and verified hearing aid settings across 60 adult fittings",
+   "Tested about 8 patients a day during a 12-month Au.D. externship in a hospital ENT clinic",
+   "Screened hearing for 250 older adults at 6 community health fairs as a student volunteer"
+  ],
+  "senior": [
+   "Led 7 audiologists and 3 audiology assistants across 3 ENT clinic sites, setting test protocols and schedules",
+   "Built a cochlear implant program with the ENT surgeons that grew from 0 to 45 implant patients a year",
+   "Supervised 10 Au.D. externs and hired 4 audiologists, all still on staff after 2 years"
+  ],
+  "entry_title": "Audiologist",
+  "tech": false
+ },
+ "mri-technologist": {
+  "title": "MRI Technologist",
+  "plain": "MR safety screening, patient positioning and coil selection, contrast injection, image quality review, scanner quality control",
+  "lines": [
+   "Performed about 14 MRI exams a shift on 1.5 T and 3 T scanners, keeping repeats for motion under 3% of series",
+   "Screened about 3,000 patients a year for implants and devices with no safety incidents in the magnet room",
+   "Cut average brain MRI table time from 40 to 30 minutes by rebuilding 12 protocols with the radiologists",
+   "Earned the ARRT MRI credential in 14 months while working full time, logging 160 exams across 28 procedures"
+  ],
+  "entry": [
+   "Completed a 2-year associate degree in magnetic resonance imaging and passed the ARRT MRI exam on the first attempt",
+   "Scanned about 400 patients under supervision during 3 clinical rotations at hospital and outpatient MRI sites",
+   "Screened and prepared about 15 patients a shift as a part-time MRI aide during school"
+  ],
+  "senior": [
+   "Led 11 MRI technologists across 4 scanners at a hospital and 2 outpatient centers, setting daily schedules",
+   "Ran the MR safety program as MR safety officer, rewriting the screening form and training 140 staff a year",
+   "Precepted 18 MRI students and cross-training radiographers; 15 passed the ARRT MRI exam on the first attempt"
+  ],
+  "entry_title": "MRI Technologist I",
+  "tech": false
+ },
+ "ct-technologist": {
+  "title": "CT Technologist",
+  "plain": "contrast-enhanced CT, IV starts and power injection, dose optimization, stroke and trauma imaging, image reconstruction",
+  "lines": [
+   "Performed about 25 CT exams a night shift for a busy emergency department, including 3 to 5 stroke alerts",
+   "Started about 15 IVs a shift for contrast studies with first-stick success near 90%",
+   "Lowered average adult head CT dose index by 20% after reviewing protocols with the radiologist and physicist",
+   "Cut repeat scans for motion and arm artifacts from 4% to 2% by coaching patients and standardizing positioning"
+  ],
+  "entry": [
+   "Completed 16 hours of CT structured education and logged 125 ARRT CT procedures within 11 months",
+   "Trained in CT on 2 evening shifts a week while working as a radiographer at a community hospital",
+   "Prepared and transported about 20 patients a shift as a part-time imaging aide during radiography school"
+  ],
+  "senior": [
+   "Led 12 CT technologists on 3 scanners covering the emergency department and outpatient imaging around the clock",
+   "Ran the CT dose program, updating 45 protocols with the physicist and reviewing dose alerts every month",
+   "Trained 14 radiographers to cross-train into CT; 12 earned the ARRT CT credential within 18 months"
+  ],
+  "entry_title": "Radiologic Technologist",
+  "tech": false
+ },
+ "aircraft-mechanic": {
+  "title": "Aircraft Maintenance Technician",
+  "plain": "airframe and powerplant maintenance, inspections and troubleshooting, avionics and electrical systems, sheet metal repair, maintenance records",
+  "lines": [
+   "Completed about 600 line and hangar tasks a year on regional jets with no findings in 3 FAA and quality audits",
+   "Cut average turnaround on 100-hour inspections from 5 days to 3 by staging parts and task cards before arrival",
+   "Traced and fixed about 40 intermittent electrical and avionics faults a year using wiring diagrams",
+   "Replaced 6 engines on turboprop aircraft, each returned to service on schedule with no leaks at engine run"
+  ],
+  "entry": [
+   "Completed an FAA Part 147 airframe and powerplant program and passed all written, oral and practical tests within 4 months",
+   "Fabricated and installed about 30 sheet metal patches under supervision during a 6-month repair station internship",
+   "Overhauled parts on 2 vintage radial engines as a weekend volunteer at an aviation museum"
+  ],
+  "senior": [
+   "Led a night shift of 14 technicians at an airline line station, releasing about 25 aircraft a night on time",
+   "Ran the reliability program for a fleet of 18 helicopters, cutting unscheduled part removals by 20% in 2 years",
+   "Trained 22 new technicians on tool control and Part 43 records; repeat audit findings fell to zero within a year"
+  ],
+  "entry_title": "Aircraft Maintenance Technician I",
+  "tech": false
+ },
+ "massage-therapist": {
+  "title": "Licensed Massage Therapist",
+  "plain": "Swedish and deep tissue massage, client intake and assessment, prenatal and sports massage, draping and consent, session notes",
+  "lines": [
+   "Gave about 25 massages a week at a day spa and kept a 45% rebooking rate with repeat clients",
+   "Built a list of 60 regular clients in 2 years by keeping notes on each client’s preferences and following up",
+   "Treated about 10 clinic patients a week on chiropractor referrals, writing session notes the same day",
+   "Raised add-on sales of hot stone and aromatherapy upgrades by 30% by offering them during intake"
+  ],
+  "entry": [
+   "Completed a 600-hour massage therapy program and passed the MBLEx on the first attempt",
+   "Gave 50 supervised massages in a student clinic during a 3-month internship",
+   "Gave chair massage to about 120 runners at 3 charity races as a volunteer"
+  ],
+  "senior": [
+   "Led a team of 9 massage therapists at a resort spa, scheduling about 300 treatments a week",
+   "Built a hospice massage program serving about 40 patients a month with the nursing and chaplain teams",
+   "Trained 15 new therapists on draping, consent and body mechanics; 13 stayed past their first year"
+  ],
+  "entry_title": "Massage Therapist",
+  "tech": false
  }
 }

@@ -895,6 +895,20 @@ heavy equipment mechanics 49-3042 apart). Re-read in 2027: the OT Compact and Di
 issued everywhere on 3 Dec 2026), AACN's exam suspension of Nov 2026, the integrated EPPP (Q4 2027), the dental clinical exam changes of
 2025-2026, NPTE item count, BLS's ADN length wording, 49 CFR 396 (amended 2026).
 
+Ninth eight of 3 Dec 2026 (same way): teacher (K-12 classroom teachers; a title needs a grade, subject, level or school word, and keeps out
+substitutes, preschool, infant and toddler, school-age and after-school childcare, special education, assistants and aides, yoga, swim and
+dance teachers, tutors, trainers and language-school "ID" postings; BLS 25-2021 elementary, NOTE: middle 25-2022 and high school 25-2031
+apart), mri-technologist (keeps out aides, assistants, schedulers, radiologists, physicists, MRI nurses and sales; BLS 29-2035),
+ct-technologist ("CT" only as a technologist or scan word, never Connecticut in a place name; keeps out CT/MRI assistants; no category of
+its own: BLS 29-2034 with a NOTE), nurse-anesthetist (CRNAs; keeps out SRNA students, chiefs and directors; "student loan" is a benefit;
+BLS 29-1151), optometrist (keeps out techs, opticians, scribes and "OD" = organization development; BLS 29-1041, owners not counted),
+aircraft-mechanic (A&P mechanics, aircraft maintenance and avionics technicians; keeps out engineers, inspectors, planners, instructors and
+supervisors; BLS 49-3011, NOTE: avionics 49-2091 apart), audiologist (keeps out audiology assistants, technicians and externs; HIS or
+audiologist postings count; BLS 29-1181), massage-therapist (keeps out instructors, managers and "LMTS" tech staff; BLS 31-9011, tips and
+self-employed not counted). Re-read in 2027: California's Certificate of Clearance rule (27 Sep 2026), NBCRNA MAC, the audiology exam
+moving to PSI (11 Jan 2027), the ASLP compact's open states, ARRT CT rules (1 Sep 2026) and MRI rules (proposed for 2028), ACR MR safety
+manual (2026), 14 CFR 65 (amended 2025), TDLR massage rules.
+
 ## How-to-become pages for hands-on work (2 Dec 2026)
 
 `roles_info.hands_on(slug)` decides which kinds of work are hands-on: every role in any of `HANDS_ON_FAMILIES` (skilled-trades,

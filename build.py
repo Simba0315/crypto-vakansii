@@ -653,6 +653,23 @@ for _t, _on, _off in (
         ("Dental Assistant", (), ("dentist",)), ("Veterinary Dentist", (), ("dentist",)), ("Assistant Program Manager (DDS)", (), ("dentist",)),
         ("Diesel Mechanic", ("diesel-mechanic",), ()), ("Heavy Duty Diesel Technician", ("diesel-mechanic",), ()), ("Trailer Technician", ("diesel-mechanic",), ()),
         ("Service Advisor - Diesel", (), ("diesel-mechanic",)), ("Diesel Shop Manager", (), ("diesel-mechanic",)), ("Field Service Technician - Generators (diesel experience)", (), ("diesel-mechanic",)),
+        # the ninth eight of 3 Dec 2026
+        ("High School Math Teacher", ("teacher",), ()), ("Teacher - 2nd Grade", ("teacher",), ()), ("Physical Education (PE) Teacher", ("teacher",), ()),
+        ("Substitute Teacher", (), ("teacher",)), ("Preschool Lead Teacher", (), ("teacher",)), ("School Age Teacher", (), ("teacher",)),
+        ("MRI Technologist", ("mri-technologist",), ()), ("MRI Tech PRN", ("mri-technologist",), ()), ("MRI CT Tech PRN", ("mri-technologist", "ct-technologist"), ()),
+        ("MRI Technologist Aide", (), ("mri-technologist",)), ("MRI Manager", (), ("mri-technologist",)), ("Radiologist (MRI)", (), ("mri-technologist",)),
+        ("CT Technologist", ("ct-technologist",), ()), ("Diagnostic Radiologic Technologist (CT)", ("ct-technologist",), ()), ("Xray/Cat Scan Tech", ("ct-technologist",), ()),
+        ("Registered Nurse - Hartford, CT", (), ("ct-technologist",)), ("CT, Groton - Store Manager", (), ("ct-technologist",)), ("CT/MRI Scan Technologist Assistant", (), ("ct-technologist",)),
+        ("Certified Registered Nurse Anesthetist (CRNA)", ("nurse-anesthetist",), ()), ("CRNA, up to $239,200 + $15k sign-on bonus, student loan reimbursement", ("nurse-anesthetist",), ()), ("Nurse Anesthetist", ("nurse-anesthetist",), ()),
+        ("SRNA", (), ("nurse-anesthetist",)), ("Chief CRNA", (), ("nurse-anesthetist",)), ("Student Registered Nurse Anesthetist", (), ("nurse-anesthetist",)),
+        ("Optometrist", ("optometrist",), ()), ("Part-Time Optometrist", ("optometrist",), ()), ("Physician - Optometry - Duluth, MN", ("optometrist",), ()),
+        ("Optometry Tech", (), ("optometrist",)), ("Organization Development (OD) Manager", (), ("optometrist",)), ("OD/Referring Provider Liaison", (), ("optometrist",)),
+        ("Aircraft Mechanic II", ("aircraft-mechanic",), ()), ("A&P Mechanic", ("aircraft-mechanic",), ()), ("Avionics Technician", ("aircraft-mechanic",), ()),
+        ("Avionics Engineer", (), ("aircraft-mechanic",)), ("Aircraft Maintenance Supervisor", (), ("aircraft-mechanic",)), ("Aviation Maintenance Instructor", (), ("aircraft-mechanic",)),
+        ("Audiologist", ("audiologist",), ()), ("Hearing Instrument Specialist/ Audiologist", ("audiologist",), ()), ("Dispensing Audiologist", ("audiologist",), ()),
+        ("Audiology Assistant", (), ("audiologist",)), ("Audiology Extern", (), ("audiologist",)), ("Audiology Technician", (), ("audiologist",)),
+        ("Licensed Massage Therapist - LMT", ("massage-therapist",), ()), ("Massage Therapist", ("massage-therapist",), ()), ("Clinical Massage Therapist - Part-time", ("massage-therapist",), ()),
+        ("Massage Therapy Instructor", (), ("massage-therapist",)), ("Lead Member of Technical Staff (LMTS) - Logic Design", (), ("massage-therapist",)), ("Studio General Manager - Massage & Wellness", (), ("massage-therapist",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)

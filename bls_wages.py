@@ -121,6 +121,18 @@ OCC = {
     "35-9021": ("Dishwashers", 477450, 26200, 34810, 42860),
     "47-2031": ("Carpenters", 670090, 40410, 60580, 99910),
     "31-9093": ("Medical Equipment Preparers", 77420, 36410, 47700, 69950),
+    # read 3 Dec 2026 for the ninth eight roles (OEWS May 2025)
+    "25-2021": ("Elementary School Teachers, Except Special Education", 1388390, 47960, 63970, 104340),
+    "25-2022": ("Middle School Teachers, Except Special and Career/Technical Education", 620090, 48080, 64370, 102540),
+    "25-2031": ("Secondary School Teachers, Except Special and Career/Technical Education", 1065210, 48780, 72040, 107600),
+    "25-2012": ("Kindergarten Teachers, Except Special Education", 108870, 46990, 62680, 101830),
+    "29-2035": ("Magnetic Resonance Imaging Technologists", 43390, 68890, 95480, 127670),
+    "29-1151": ("Nurse Anesthetists", 51840, 155250, 236590, 339500),
+    "29-1041": ("Optometrists", 42790, 74870, 136570, 202180),
+    "49-3011": ("Aircraft Mechanics and Service Technicians", 138090, 48780, 79870, 128890),
+    "49-2091": ("Avionics Technicians", 18830, 49410, 82280, 113680),
+    "29-1181": ("Audiologists", 13660, 64610, 95780, 133120),
+    "31-9011": ("Massage Therapists", 98790, 33640, 58450, 100200),
     # read 3 Dec 2026 for the eighth eight roles (OEWS May 2025)
     "29-1141": ("Registered Nurses", 3379720, 68940, 97550, 137470),
     "29-1123": ("Physical Therapists", 267330, 77140, 102760, 135140),
@@ -269,6 +281,8 @@ ROLE = {
     "photographer": "27-4021", "car-detailer": "53-7061", "pest-control-technician": "37-2021",
     "registered-nurse": "29-1141", "physical-therapist": "29-1123", "occupational-therapist": "29-1122", "veterinarian": "29-1131",
     "dietitian": "29-1031", "psychologist": "19-3033", "dentist": "29-1021", "diesel-mechanic": "49-3031",
+    "teacher": "25-2021", "mri-technologist": "29-2035", "ct-technologist": "29-2034", "nurse-anesthetist": "29-1151", "optometrist": "29-1041",
+    "aircraft-mechanic": "49-3011", "audiologist": "29-1181", "massage-therapist": "31-9011",
 }
 
 # what a reader must know about the match
@@ -311,6 +325,11 @@ NOTE = {
     "psychologist": f"These figures are for clinical and counseling psychologists; school psychologists are counted apart (median ${OCC['19-3034'][3]:,}).",
     "dentist": "These figures are for general dentists who are employees; orthodontists, oral surgeons and other specialists are counted apart, and dentists who own their practice are not in these figures.",
     "diesel-mechanic": f"These figures are for bus and truck mechanics and diesel engine specialists; heavy equipment mechanics are counted apart (median ${OCC['49-3042'][3]:,}).",
+    "teacher": f"These figures are for elementary school teachers; middle school teachers (median ${OCC['25-2022'][3]:,}) and high school teachers (median ${OCC['25-2031'][3]:,}) are counted apart, and so are kindergarten and special education teachers.",
+    "ct-technologist": "CT technologists have no category of their own; these figures are for all radiologic technologists and technicians, the category they are counted in.",
+    "optometrist": "The survey counts employees only; optometrists who own their practice are not in these figures.",
+    "aircraft-mechanic": f"These figures are for aircraft mechanics and service technicians; avionics technicians are counted apart (median ${OCC['49-2091'][3]:,}).",
+    "massage-therapist": "Tips are not in these figures, and the survey counts employees only; self-employed massage therapists are not counted.",
     "emt-paramedic": f"These figures are for emergency medical technicians; paramedics are counted apart (median ${OCC['29-2043'][3]:,}).",
     "patient-access-representative": "The government has no category for patient access representatives; this is the nearest one, interviewers (except eligibility and loan), whose largest employers are hospitals and doctors' offices.",
     "assembler": "The category counts assemblers and fabricators not counted in a specific group; electrical and electronic assemblers, among others, are counted apart.",

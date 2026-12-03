@@ -319,6 +319,26 @@
    "Prior experience in content moderation, editing, proofreading or quality assurance"
   ]
  },
+ "aircraft-mechanic": {
+  "duties": [
+   "Inspect airframes, engines and systems using approved data and the manufacturer’s current instructions",
+   "Troubleshoot and repair hydraulic, fuel, electrical, landing gear and flight control systems",
+   "Remove, install and rig components, torquing and safetying hardware to specification",
+   "Comply with airworthiness directives, service bulletins and the operator’s maintenance program",
+   "Record all work in the maintenance records as 14 CFR Part 43 requires",
+   "Control tools and keep aircraft and work areas free of foreign object debris"
+  ],
+  "must": [
+   "FAA mechanic certificate with airframe and powerplant ratings, or the ratings the job requires",
+   "Ability to read, write, speak and understand English, as FAA rules require",
+   "Ability to pass a pre-employment drug test where FAA rules require one",
+   "Ability to work on ladders, stands and in tight spaces in all weather"
+  ],
+  "nice": [
+   "Inspection authorization or an FCC General Radiotelephone Operator License",
+   "Military aircraft maintenance experience or an active security clearance"
+  ]
+ },
  "aml-kyc": {
   "duties": [
    "Verify customer identities and documents under Customer Identification Program and customer due diligence procedures",
@@ -597,6 +617,25 @@
   "nice": [
    "Background in music composition, performance or music theory",
    "Knowledge of surround and spatial audio formats for games, film or virtual reality"
+  ]
+ },
+ "audiologist": {
+  "duties": [
+   "Perform hearing evaluations, including pure-tone and speech testing, tympanometry and otoacoustic emissions",
+   "Diagnose hearing loss, tinnitus and balance disorders and refer patients for medical care when findings call for it",
+   "Select, fit, verify and adjust hearing aids, using real-ear measurement and follow-up visits",
+   "Test infants and children, including follow-up of newborn hearing screening and auditory brainstem response testing",
+   "Counsel patients and families on hearing loss, communication strategies, hearing protection and device care",
+   "Document evaluations and fittings accurately and follow infection control and patient privacy rules"
+  ],
+  "must": [
+   "Doctor of Audiology (Au.D.) from a CAA- or ACAE-accredited program",
+   "Current state audiology license, plus a dispensing license where the state requires one",
+   "ASHA CCC-A or American Board of Audiology certification where the employer requires it"
+  ],
+  "nice": [
+   "Experience with cochlear implant programming or balance testing",
+   "Fluency in a second language spoken by the patients served"
   ]
  },
  "audit": {
@@ -2315,6 +2354,26 @@
   "nice": [
    "Published research or recognized work in applied cryptography or cryptanalysis",
    "Experience with zero-knowledge proofs, multiparty computation or threshold signatures"
+  ]
+ },
+ "ct-technologist": {
+  "duties": [
+   "Review orders and screen patients for pregnancy, allergies, kidney risk and prior contrast reactions",
+   "Position patients and select CT protocols that keep dose as low as reasonably achievable",
+   "Start IVs and run the power injector for contrast exams as policy and state law allow",
+   "Watch for contrast reactions and extravasation and start the emergency response at once",
+   "Reconstruct, reformat and check images before sending them to the radiologist",
+   "Scan stroke, trauma and other emergency patients quickly while keeping every safety check"
+  ],
+  "must": [
+   "ARRT registration in radiography, nuclear medicine technology or radiation therapy",
+   "ARRT CT credential or NMTCB(CT), or ability to earn one",
+   "State radiologic technologist license or certificate where the state requires one",
+   "Current Basic Life Support (BLS) certification"
+  ],
+  "nice": [
+   "Experience with CT angiography, cardiac CT or CT-guided procedures",
+   "MRI or PET/CT experience for multi-modality coverage"
   ]
  },
  "custody-wallets": {
@@ -6356,6 +6415,25 @@
    "Ability to write basic queries or scripts for data work"
   ]
  },
+ "massage-therapist": {
+  "duties": [
+   "Review each client’s intake form and health history before every session",
+   "Give Swedish, deep tissue and other massage the business offers, adjusting pressure to each client",
+   "Drape clients securely and get clear consent before working any sensitive area",
+   "Change or skip treatment for contraindications and refer clients to a health care provider",
+   "Clean and sanitize tables, face cradles, tools and linens between clients",
+   "Write session notes and keep client records private"
+  ],
+  "must": [
+   "Graduation from a massage therapy program approved in your state",
+   "Current state massage therapist license where the state requires one",
+   "Ability to stand and give hands-on massage for several sessions a shift"
+  ],
+  "nice": [
+   "NCBTMB Board Certification or training in prenatal, sports or oncology massage",
+   "Experience in a resort spa, clinic or hospice setting"
+  ]
+ },
  "materials-engineer": {
   "duties": [
    "Select metals, polymers, ceramics and composites that meet product strength, weight, cost and environmental requirements",
@@ -6756,6 +6834,26 @@
    "Skills in illustration, video editing or basic scripting to speed up animation work"
   ]
  },
+ "mri-technologist": {
+  "duties": [
+   "Screen patients, visitors and staff for implants, devices and metal before they enter Zone III or Zone IV",
+   "Position patients with the correct coils and run the MRI protocols the radiologist orders",
+   "Prepare and inject contrast as policy allows and watch patients for reactions",
+   "Check images for motion, artifacts and coverage before each patient leaves the scanner",
+   "Run daily quality control checks and report coil, cable or scanner problems at once",
+   "Document implants, contrast and exam details in the record and send images for reading"
+  ],
+  "must": [
+   "Graduation from an MRI or radiography program that meets ARRT eligibility rules",
+   "ARRT MRI credential or ARMRIT certification, or eligibility to earn one soon",
+   "State MRI license where the state requires one",
+   "Current Basic Life Support (BLS) certification"
+  ],
+  "nice": [
+   "ARRT radiography or CT credential for multi-modality coverage",
+   "Experience with cardiac, breast or pediatric MRI"
+  ]
+ },
  "network-engineer": {
   "duties": [
    "Design and deploy LAN, WAN and wireless networks for offices, data centers and remote sites",
@@ -6814,6 +6912,26 @@
   "nice": [
    "Experience with message queues, serverless functions or real-time features over websockets",
    "Front-end development experience across the same language stack"
+  ]
+ },
+ "nurse-anesthetist": {
+  "duties": [
+   "Perform preanesthesia evaluations, review history, medicines and allergies, and explain the anesthesia plan to patients",
+   "Give general, regional, neuraxial and sedation anesthesia for surgical, obstetric and diagnostic procedures",
+   "Manage airways, monitor vital signs and adjust anesthetics, fluids and blood products throughout each case",
+   "Respond to emergencies such as difficult airways, malignant hyperthermia and sudden instability, and assist with resuscitation",
+   "Hand off patients in recovery and complete postanesthesia evaluations and pain management plans",
+   "Document every case and handle, count and waste controlled substances under law and facility policy"
+  ],
+  "must": [
+   "Doctoral or master’s degree from a COA-accredited nurse anesthesia program",
+   "Current RN license and the advanced practice license or recognition the state requires",
+   "Current NBCRNA certification, or new graduate eligible for the National Certification Examination",
+   "Current ACLS and PALS certification"
+  ],
+  "nice": [
+   "Experience with ultrasound-guided regional anesthesia or labor epidurals",
+   "Experience in cardiac, pediatric or trauma anesthesia"
   ]
  },
  "nurse-practitioner": {
@@ -7014,6 +7132,25 @@
   "nice": [
    "Master’s degree or PhD in optics, photonics or applied physics",
    "Familiarity with US export control rules and space qualification testing for satellite optics"
+  ]
+ },
+ "optometrist": {
+  "duties": [
+   "Perform comprehensive eye exams, including history, visual acuity, refraction, eye pressure and dilated eye health checks",
+   "Prescribe and fit glasses and contact lenses, including specialty and pediatric fittings",
+   "Diagnose and manage eye conditions such as glaucoma, dry eye, infections and diabetic eye disease within state scope",
+   "Order and read retinal imaging, OCT and visual field tests and explain results to patients",
+   "Refer patients to ophthalmologists and other physicians and share care before and after eye surgery",
+   "Document exams accurately, code visits correctly and release prescriptions to patients as federal rules require"
+  ],
+  "must": [
+   "Doctor of Optometry (OD) degree from an ACOE-accredited program",
+   "Current state optometry license, with the therapeutic privileges the state provides",
+   "Clear communication with patients and accurate medical record keeping"
+  ],
+  "nice": [
+   "Completed optometric residency or board certification",
+   "Experience with specialty contact lenses, myopia management or low vision care"
   ]
  },
  "organizational-development": {
@@ -10454,6 +10591,25 @@
   "nice": [
    "CPA license (requirements vary by state) or IRS Enrolled Agent credential",
    "Master’s degree in taxation or past work in a multinational company’s tax team"
+  ]
+ },
+ "teacher": {
+  "duties": [
+   "Plan and teach lessons aligned to state standards for assigned grades or subjects",
+   "Check understanding with quizzes, work samples and quick checks, and adjust instruction for students who need it",
+   "Set and keep clear classroom routines and a safe, respectful learning environment",
+   "Carry out accommodations in IEPs and 504 plans and work with special education and English learner staff",
+   "Grade work, keep accurate records and report progress to students and families",
+   "Communicate with families, join team meetings and report suspected abuse as state law requires"
+  ],
+  "must": [
+   "Bachelor’s degree and a completed teacher preparation program or enrollment in an alternative route",
+   "Valid state teaching license or certificate for the grade level and subject, or eligibility for one",
+   "Clear criminal background check, including fingerprints where the state requires them"
+  ],
+  "nice": [
+   "Endorsement in special education, English learners or a high-need subject",
+   "Fluency in a second language spoken by students’ families"
   ]
  },
  "teacher-assistant": {

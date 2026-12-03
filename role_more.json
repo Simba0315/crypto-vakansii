@@ -543,6 +543,40 @@
    }
   ]
  },
+ "aircraft-mechanic": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Aircraft mechanics inspect, repair and maintain airframes, engines, landing gear, hydraulics, fuel systems and flight controls. Avionics technicians install, test and repair radios, navigation and autopilot systems and the wiring behind them. Both work from the manufacturer’s current manuals and record every job in the aircraft’s maintenance records."
+   },
+   {
+    "label": "A typical day",
+    "text": "Line mechanics often work overnight, clearing pilot write-ups and scheduled checks so aircraft leave on time in the morning. Hangar crews work through inspection task cards for days or weeks at a time. Contract mechanics on military bases keep helicopters and transport aircraft ready for the next mission."
+   },
+   {
+    "label": "Where they work",
+    "text": "They work for airlines and regional and cargo carriers, repair stations certificated under 14 CFR Part 145, charter and air medical operators, aircraft manufacturers, and the military and its contractors. Many contract jobs in the listings are on bases overseas, such as in Germany, Poland and Japan."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Aircraft mechanics use hand and power tools, calibrated torque wrenches, rivet guns, borescopes, jacks and work stands. Avionics technicians add multimeters, pitot-static and transponder test sets and wiring diagrams. Everyone works from maintenance manuals, parts catalogs and airworthiness directives."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at aircraft returned to service airworthy and on time, work done to approved data, complete and accurate maintenance records, no tools or debris left behind, and clean results in FAA inspections and quality audits."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an A&P mechanic and an avionics technician?",
+    "a": "An A&P mechanic holds an FAA mechanic certificate with airframe and powerplant ratings and works across structures, engines and systems. An avionics technician focuses on electronics: radios, navigation, autopilots, displays and wiring. Some avionics technicians hold an A&P certificate, some work under a repair station’s authority, and those who adjust radio transmitters may need an FCC license."
+   },
+   {
+    "q": "Do aircraft mechanics work nights and weekends?",
+    "a": "Often, yes. Airlines fix aircraft overnight between flights, so line maintenance runs nights, weekends and holidays, usually in eight- or ten-hour shifts. Hangar and repair station jobs more often run day or second shift, and air medical and offshore helicopter jobs may use rotating schedules with weeks on and weeks off."
+   }
+  ]
+ },
  "aml-kyc": {
   "day": [
    {
@@ -1084,6 +1118,40 @@
    {
     "q": "What is the difference between a sound designer and an audio programmer?",
     "a": "A sound designer makes the sounds and decides how they should feel and behave. An audio programmer writes the code that plays them, such as sound engines, mixing systems, effects and tools. Designers work mostly in audio software and middleware. Programmers work in code, usually with a computer science background and some knowledge of signal processing."
+   }
+  ]
+ },
+ "audiologist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Audiologists diagnose, manage and treat hearing, balance and related problems. They test hearing in adults, children and infants, select, fit and adjust hearing aids, work with cochlear implant patients, help people with tinnitus, counsel patients and families on communication and teach people how to protect their hearing."
+   },
+   {
+    "label": "A typical day",
+    "text": "A clinic day mixes hearing tests in a sound booth, hearing aid fittings and follow-ups, balance testing and counseling visits. Pediatric audiologists test babies who did not pass newborn screening, and hospital audiologists may test patients at the bedside or before and after ear surgery."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with ear, nose and throat doctors, pediatricians and primary care doctors, speech-language pathologists, teachers and school staff, hearing instrument specialists and audiology assistants, and with patients’ families and caregivers."
+   },
+   {
+    "label": "Where they work",
+    "text": "Physicians’ offices such as ENT practices, audiology and therapy practices, hospitals and schools employ most audiologists. Others work for the VA, hearing aid clinics and retailers, mobile services for nursing homes, occupational hearing conservation programs and remote testing services."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Audiometers and sound booths, tympanometers, otoacoustic emission and auditory brainstem response equipment, video goggles for balance testing, probe microphones for real-ear measurement, hearing aid fitting software, and supplies for earmold impressions."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an audiologist and an ENT doctor?",
+    "a": "An ENT doctor, or otolaryngologist, is a physician who treats ear, nose and throat diseases with medicine and surgery. An audiologist is licensed by the state, typically holds a doctoral degree in audiology, tests hearing and balance, and fits hearing aids and other devices. They often work side by side, and audiologists refer patients who need medical or surgical care."
+   },
+   {
+    "q": "Do you need a prescription for hearing aids?",
+    "a": "Not always. Since October 2022, adults 18 and older with perceived mild to moderate hearing loss can buy over-the-counter hearing aids without an exam or a prescription. Children under 18 need prescription hearing aids, OTC aids are not meant for severe loss, and anyone with warning signs such as sudden hearing change, ear pain or drainage should see a doctor first."
    }
   ]
  },
@@ -4178,6 +4246,40 @@
    {
     "q": "What is post-quantum cryptography?",
     "a": "Post-quantum cryptography means algorithms built to stay secure even against large quantum computers, which could break today’s widely used RSA and elliptic curve methods. NIST published its first post-quantum standards in 2024, including ML-KEM for key exchange and ML-DSA for digital signatures. Many companies and agencies are now planning their move to these algorithms."
+   }
+  ]
+ },
+ "ct-technologist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "CT technologists run computed tomography scans that physicians order. They check the order and the patient’s identity, screen for pregnancy and contrast risks, start IVs where allowed, position the patient, choose the protocol and send the images to the radiologist. Many began as X-ray techs and still take X-rays on some shifts."
+   },
+   {
+    "label": "A typical day",
+    "text": "In a hospital, scheduled outpatient scans mix with emergency cases such as stroke alerts and trauma, which jump the line. Between patients the technologist reformats images, checks that each study reached the radiologist, cleans the table and loads the contrast injector for the next exam."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with radiologists, emergency physicians, nurses and trauma teams, and with other technologists who cover X-ray and MRI. In PET/CT they work beside nuclear medicine technologists, and for CT-guided biopsies and drainages they assist the radiologist doing the procedure."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "CT technologists use the scanner and its console, a power injector, IV catheters and contrast media, positioning aids, the dose report on the console, image reconstruction workstations, the archive system and the electronic health record. An emergency cart sits close by for contrast reactions."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Departments look at the right patient and protocol every time, doses kept as low as reasonably achievable, images clear enough to read without repeats, fast turnaround on stroke and trauma scans, and contrast reactions caught and reported at once."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a CT technologist and an X-ray tech?",
+    "a": "Both use X-rays, but a CT scanner rotates around the patient and builds cross-sectional images, with higher doses than most plain X-rays. CT technologists also give IV contrast and watch for reactions. Many CT technologists are registered X-ray techs who added CT through ARRT’s postprimary pathway with structured education, documented scans and another exam."
+   },
+   {
+    "q": "Do CT technologists work nights?",
+    "a": "Many do. Emergency departments need CT around the clock for strokes, trauma and other urgent cases, so hospitals staff evening, night and weekend shifts, often as three twelve-hour shifts a week or with on-call hours. Outpatient imaging centers usually keep daytime and early evening hours."
    }
   ]
  },
@@ -11559,6 +11661,40 @@
    }
   ]
  },
+ "massage-therapist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Massage therapists talk with clients about their health history, symptoms and goals, then work muscles and other soft tissue with their hands, forearms and tools. They check for reasons to change or skip a massage, keep clients draped, adjust pressure as they go, and write notes on each session."
+   },
+   {
+    "label": "A typical day",
+    "text": "A day is a run of booked sessions with short breaks to change linens, clean the table and face cradle, wash hands and review the next client’s intake form. Between clients they write notes, restock oils and lotions and, in many spas, suggest add-ons or the next booking."
+   },
+   {
+    "label": "Where they work",
+    "text": "They work in day spas, resort and hotel spas, cruise ships, massage franchises, chiropractic and physical therapy clinics, fitness clubs, corporate offices and hospices. Many are self-employed, renting a room or visiting clients’ homes with a portable table."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Massage therapists use massage tables and chairs, bolsters and pillows, sheets and towels for draping, oils and lotions, hot stones, hot and cold packs, and intake and consent forms. Many keep session notes in a booking or practice system."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers and clients look at how clients feel afterward and whether they rebook, safe pressure and technique, secure draping and clear consent, clean rooms, complete notes, and staying within the law. A massage therapist does not diagnose or treat medical conditions outside their scope."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is massage therapy physically hard work?",
+    "a": "Yes. Giving massage is physically demanding, and therapists can hurt their hands, wrists, shoulders or back if they use poor technique. Many cannot do eight hours of massage a day, five days a week, so part-time schedules are common. Good body mechanics, table height and breaks between sessions help therapists last in the work."
+   },
+   {
+    "q": "What is the difference between a massage therapist and a physical therapist?",
+    "a": "A physical therapist needs a Doctor of Physical Therapy degree and a state license, and evaluates how patients move, plans their care and uses exercise and hands-on therapy. A massage therapist completes a shorter massage program, holds a state massage license where required and gives hands-on soft tissue work. Massage therapists do not diagnose, though many work beside physical therapists in clinics."
+   }
+  ]
+ },
  "materials-engineer": {
   "day": [
    {
@@ -12239,6 +12375,40 @@
    }
   ]
  },
+ "mri-technologist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "MRI technologists screen every patient for implants, devices and metal, position them with the right coil, and run the scans a radiologist orders. They inject contrast when the exam calls for it, check each series for motion and artifacts, and keep the magnet room safe for patients and staff."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift often starts with the scanner’s quality checks and a look at the schedule. Then come back-to-back exams: screening forms, ear protection, coils, sequences and talking with the patient through the intercom. Between scans they look up implant labeling, send images for reading and clean the table and coils."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work most closely with radiologists, who set protocols and read the images, and with other technologists, nurses and anesthesia staff when patients need sedation or close monitoring. They also deal with schedulers, referring offices and the MR safety officer or physicist."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "MRI technologists use the scanner and its coils, a power injector for contrast, padding and positioning aids, ear plugs and muffs, MR Conditional monitors and wheelchairs, and ferromagnetic detectors at the door. They also use the image workstation, the archive system and the electronic health record."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Departments look at screening done right every time, clear images with few repeats, exams that start on time, calm and comfortable patients, and complete records of implants, contrast and any incident. Letting an unscreened person or object into the magnet room is the one mistake that cannot happen."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an MRI technologist and an X-ray tech?",
+    "a": "An X-ray tech makes images with ionizing radiation, so dose is the main safety concern. An MRI technologist uses a strong magnet and radio waves, so safety centers on metal, implants, heating and noise. Many MRI technologists start as X-ray techs and add the ARRT MRI credential, while others train in an MRI program from the start."
+   },
+   {
+    "q": "Do MRI technologists work nights and weekends?",
+    "a": "Many do. Hospitals scan around the clock for emergencies and inpatients, so evening, night, weekend and on-call shifts are common, and some outpatient centers run late hours to keep scanners busy. Day-only jobs exist, mostly in outpatient imaging centers, and PRN and per diem roles let technologists pick up shifts as they choose."
+   }
+  ]
+ },
  "network-engineer": {
   "day": [
    {
@@ -12372,6 +12542,40 @@
    {
     "q": "Do I need to speak all the Nordic languages for these jobs?",
     "a": "Usually not. Most postings ask for native or near-native fluency in one language plus good English. Swedish, Norwegian and Danish are closely related, so speakers often understand each other, but employers still want correct writing in one specific language. Finnish is not related to the other three, so it is almost always hired for separately."
+   }
+  ]
+ },
+ "nurse-anesthetist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Nurse anesthetists give anesthesia and care for patients before, during and after surgery, childbirth and other procedures. They review each patient’s history, medicines and allergies, plan the anesthetic, manage the airway, watch vital signs and adjust drugs and fluids, and help with pain control and emergencies."
+   },
+   {
+    "label": "A typical day",
+    "text": "The day starts early with machine and drug checks and short interviews with the first patients. Then comes a run of cases: induction, airway, keeping the patient stable, waking them up and handing off in the recovery room. Many jobs add night, weekend or labor and delivery call."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with surgeons, anesthesiologists, operating room and recovery nurses, surgical technologists and anesthesia technicians. In the anesthesia care team model an anesthesiologist directs several rooms at once; in other settings the CRNA works with the surgeon or is the only anesthesia provider, as state law allows."
+   },
+   {
+    "label": "Where they work",
+    "text": "Hospitals, outpatient surgery centers, labor and delivery units, physicians’ offices, pain clinics and VA hospitals. Some CRNAs are employed by a hospital or an anesthesia group; others take per diem, locum, travel or independent contractor work and move between facilities."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Safe cases without avoidable harm, careful airway and drug handling, complete anesthesia records, good pain control, smooth starts and room turnover, and controlled substances counted and wasted correctly. Staying within state law, facility privileges and the practice model is required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a CRNA and an anesthesiologist?",
+    "a": "An anesthesiologist is a physician who finished medical school and an anesthesiology residency. A CRNA is an advanced practice registered nurse who worked in critical care, finished an accredited nurse anesthesia program, now at the doctoral level, and passed a national certification exam. Both give anesthesia; how they work together depends on state law, facility rules and the practice model."
+   },
+   {
+    "q": "Do nurse anesthetists need physician supervision?",
+    "a": "It depends on the state and the facility. Medicare’s rules for hospitals, surgery centers and critical access hospitals require a CRNA to be supervised by the operating practitioner or, in hospitals, an anesthesiologist, unless the state’s governor has opted out. Even after an opt-out, state law, facility bylaws and privileges decide how a CRNA practices."
    }
   ]
  },
@@ -12746,6 +12950,40 @@
    {
     "q": "What is the difference between optics and photonics?",
     "a": "Optics is the broad study of light and how lenses, mirrors and prisms shape it. Photonics focuses on making, controlling and detecting light in devices such as lasers, optical fiber, LEDs and photodetectors. The two fields overlap heavily, and many job postings use both words for the same role."
+   }
+  ]
+ },
+ "optometrist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Optometrists examine eyes and vision, prescribe glasses and contact lenses, and diagnose, treat and manage eye diseases such as glaucoma, dry eye and eye infections. They spot eye signs of diabetes and high blood pressure and refer patients to ophthalmologists or other doctors when care goes beyond their scope."
+   },
+   {
+    "label": "A typical day",
+    "text": "Most days are a schedule of booked exams: history, vision and eye pressure tests, refraction, a look at the front and back of the eye, often with dilation or retinal imaging, then a plan for each patient. Between exams come contact lens checks, urgent red-eye visits and test results to review."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with optometric technicians who run pretesting, opticians who fit and adjust glasses, front desk staff and practice managers, and with ophthalmologists, primary care doctors and other specialists they refer to or share care with."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in optometry offices, solo or group. Others work in ophthalmology and other physicians’ offices, retail and vision chain stores, hospitals and outpatient clinics, VA and military clinics, or travel to nursing homes as mobile optometrists. Part-time work is common, and some schedules include evenings and weekends."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Phoropters and autorefractors, slit lamps, tonometers, retinal cameras, OCT scanners and visual field machines, trial lenses and contact lens fitting sets, and an electronic health record. State law decides which medicines and procedures an optometrist may use."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between an optometrist and an ophthalmologist?",
+    "a": "An optometrist is a Doctor of Optometry licensed by the state to examine eyes, prescribe glasses, contact lenses and medicines, and diagnose and manage many eye diseases. An ophthalmologist is a medical doctor who specializes in the eye and also performs eye surgery. Optometrists refer patients who need treatment beyond their state’s scope to ophthalmologists."
+   },
+   {
+    "q": "What does a medical optometrist do?",
+    "a": "A medical optometrist spends most of the day on eye disease rather than routine glasses exams: glaucoma, diabetic eye exams, dry eye, infections, and care before and after cataract or other eye surgery. Many work in ophthalmology practices, hospitals or clinics and bill medical insurance as well as vision plans."
    }
   ]
  },
@@ -18730,6 +18968,40 @@
    {
     "q": "Do you need a CPA license to work in corporate tax?",
     "a": "No license is generally required to prepare your own employer’s tax returns, but many employers prefer or require a CPA for senior roles. CPA licensing is handled by each state, and education and experience rules vary by state. Some tax professionals instead hold the IRS enrolled agent credential, and some are attorneys."
+   }
+  ]
+ },
+ "teacher": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "K-12 teachers plan lessons tied to state standards, teach whole classes and small groups, grade work and track each student’s progress. Elementary teachers usually teach most subjects to one class; middle and high school teachers teach one or two subjects to several classes a day and prepare students for state tests."
+   },
+   {
+    "label": "A typical day",
+    "text": "Teachers arrive before students to set up, then teach a bell schedule of classes or a day of blocks such as reading and math. Planning periods go to lesson prep, grading and team meetings, and many teachers grade and plan in the evening. Duties often include lunch, recess, hall or bus supervision."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Teachers work with students and families, grade-level or subject teams, special education teachers, English learner specialists, counselors, school nurses, teacher assistants and the principal. They carry out each student’s IEP or 504 plan and meet families at conferences and by phone or email."
+   },
+   {
+    "label": "Where they work",
+    "text": "Teachers work in public district schools and in charter, private, religious and virtual schools. District public schools require a state license, charter school rules vary by state, and private schools often do not require one. Many teachers work a ten-month school year with a summer break; some districts run year-round calendars."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Principals look at student learning and growth, lesson quality in classroom observations, classroom management, timely grades and records, communication with families, and following IEPs, safety rules and student privacy. Formal evaluations follow state and district rules."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a teacher and a teacher assistant?",
+    "a": "A teacher holds a bachelor’s degree and, in public schools, a state teaching license. The teacher plans and teaches lessons, grades work and is responsible for the class. A teacher assistant supports instruction under the teacher’s direction, often with small groups or one student, and needs less training, with requirements that vary by state."
+   },
+   {
+    "q": "Can you teach without a teaching degree?",
+    "a": "Often, yes. All states offer an alternative route to a license for people who already hold a bachelor’s degree, and some let you teach while you finish training. Private schools typically do not require a license. A degree in the subject you teach helps, especially for middle and high school jobs."
    }
   ]
  },

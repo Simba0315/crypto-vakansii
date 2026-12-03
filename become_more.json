@@ -587,6 +587,44 @@
    ]
   ]
  },
+ "aircraft-mechanic": {
+  "steps": [
+   [
+    "Basic eligibility",
+    "The FAA mechanic certificate requires you to be at least 18 years old and able to read, write, speak and understand English. The certificate carries an airframe rating, a powerplant rating or both, and many employers prefer both."
+   ],
+   [
+    "School or experience",
+    "You qualify to test in one of two ways. Graduate from an FAA-certificated aviation maintenance technician school under 14 CFR Part 147, or show documented practical experience: at least 18 months for one rating or 30 months working on both at once. Many people gain that experience in the military."
+   ],
+   [
+    "Knowledge tests",
+    "You pass a written knowledge test for each rating, based on the FAA’s Aviation Mechanic General, Airframe and Powerplant Airman Certification Standards. Students can take the general test early once the school confirms they finished the general part of the curriculum. All tests must be passed within 24 months."
+   ],
+   [
+    "Oral and practical tests",
+    "After the written tests, an FAA inspector or a designated mechanic examiner gives the oral and practical tests for each rating. Part 147 students may take them during the final subjects of their training. Passing them earns the certificate."
+   ],
+   [
+    "Avionics and repairman paths",
+    "The FAA mechanic certificate has only airframe and powerplant ratings. Many avionics technicians work under a repair station’s authority, and a repair station or air carrier can recommend an employee for a repairman certificate valid only with that employer. Transmitter adjustments and tests must be done or directly supervised by a holder of the FCC General Radiotelephone Operator License."
+   ],
+   [
+    "Inspection authorization",
+    "After holding both ratings for at least three years and working actively on aircraft for the past two, a mechanic with a fixed base and the needed equipment and data can pass a written test for an inspection authorization. It allows annual inspections and approval of major repairs and alterations, and it is renewed every two years."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be an aircraft mechanic?",
+    "To approve work and sign aircraft back into service, yes: you need an FAA mechanic certificate, often called an A&P license. A person without one may do maintenance only under the close supervision of a certificated mechanic or repairman and cannot perform required inspections. Most employers hire certificated mechanics or trainees close to testing."
+   ],
+   [
+    "How long does it take to get an A&P certificate?",
+    "It depends on the route. Without school, the FAA asks for 18 months of practical experience for one rating or 30 months for both. Part 147 school programs vary in length. After that, you have 24 months to pass all the written, oral and practical tests."
+   ]
+  ]
+ },
  "aml-kyc": {
   "steps": [
    [
@@ -1108,6 +1146,44 @@
    [
     "Do audio engineers need a license or certification?",
     "No state requires a license to work as an audio engineer. Certifications are optional. Vendor credentials, such as Avid’s Pro Tools certifications or Audiokinetic’s Wwise certification, can help show tool skills to employers. Most hiring decisions still depend on your portfolio, your credits on past projects and your experience as an assistant or junior engineer."
+   ]
+  ]
+ },
+ "audiologist": {
+  "steps": [
+   [
+    "Bachelor’s degree",
+    "Start with a bachelor’s degree. Many students major in communication sciences and disorders, but Au.D. programs also accept other majors. Prerequisite courses vary by program, so check them early."
+   ],
+   [
+    "Doctor of Audiology",
+    "Earn an Au.D. from a program accredited by ASHA’s Council on Academic Accreditation (CAA) or by the Accreditation Commission for Audiology Education (ACAE). Programs typically take about four years, and CAA standards require at least 12 months’ full-time equivalent of supervised clinical work, with rotations and longer externships."
+   ],
+   [
+    "National exam",
+    "Pass the national audiology exam used for state credentialing and ASHA certification. ETS gives it as the Praxis Examination in Audiology through December 26, 2026; from January 11, 2027 PSI gives it as the National Audiology Examination, with the same passing standard."
+   ],
+   [
+    "State license",
+    "Audiologists must be licensed in all states. Requirements vary, but they typically include an Au.D. from an accredited program and the national exam. Check whether your state also requires a separate license to dispense hearing aids."
+   ],
+   [
+    "Certification",
+    "Some employers require or prefer certification. ASHA’s Certificate of Clinical Competence in Audiology (CCC-A) requires a doctoral degree from a CAA-accredited program, supervised practicum and the national exam, then 30 professional development hours every three years. The American Board of Audiology offers ABA Certified and specialty certifications such as pediatric audiology."
+   ],
+   [
+    "Working in other states",
+    "The Audiology and Speech-Language Pathology Interstate Compact has been enacted by 37 jurisdictions. Registration for compact privileges is open for audiologists licensed in Louisiana, Mississippi, Missouri, Ohio, Tennessee and West Virginia; check the compact’s site for your state."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become an audiologist?",
+    "Usually about eight years after high school: four years for a bachelor’s degree and about four years for a Doctor of Audiology program, which includes supervised clinical rotations and externships. After graduating you pass the national exam and apply for a state license, and some audiologists also earn the CCC-A."
+   ],
+   [
+    "Do audiologists need a doctorate?",
+    "In practice, yes. Audiologists typically need a Doctor of Audiology (Au.D.) to enter the field, state licensing typically calls for an Au.D. from an accredited program, and ASHA’s CCC-A requires a doctoral degree in audiology from a CAA-accredited program. Details vary by state."
    ]
   ]
  },
@@ -4296,6 +4372,44 @@
    [
     "Do cryptographers need a security clearance?",
     "Only for government and defense work. Cryptographers at the NSA and many defense contractors need US citizenship and a security clearance, often Top Secret with a polygraph, which the employer sponsors and which can take many months. Cryptographers at technology companies, banks, universities and blockchain firms usually do not need a clearance."
+   ]
+  ]
+ },
+ "ct-technologist": {
+  "steps": [
+   [
+    "Radiography first",
+    "Most CT technologists start as radiologic technologists: an associate degree, an ARRT-approved radiography program and the ARRT radiography exam. ARRT offers CT only as a postprimary credential, so you must first be registered in radiography, nuclear medicine technology or radiation therapy. Nuclear medicine credentials from the NMTCB also count."
+   ],
+   [
+    "State license",
+    "Most states require radiologic technologists to be licensed or certified, and some also tie CT work to an added credential. Oregon, for example, adds the CT credential to an existing license and offers a temporary post-primary license for licensed technologists gaining CT experience. Check your state’s rules."
+   ],
+   [
+    "Structured education",
+    "ARRT requires 16 hours of structured education that covers each major content area of the CT exam, completed within the 24 months before you apply. Clinical procedures logged more than 24 months before the application expire, so plan the education and the scans together."
+   ],
+   [
+    "Clinical experience",
+    "Under ARRT rules in effect since September 1, 2026, you document at least 125 CT procedures across at least 25 different types, with at least 30 using IV contrast. Each is done in person and verified by a registered technologist or interpreting physician. State law must allow you to start the scans yourself."
+   ],
+   [
+    "CT exam",
+    "After ARRT approves the clinical record, you pass the ARRT CT exam and add (CT) to your credentials. Nuclear medicine technologists, and ARRT radiographers or radiation therapists, can take the NMTCB(CT) exam instead, which asks for clinical hours in PET/CT, SPECT/CT or CT and CT-focused education."
+   ],
+   [
+    "Time it takes",
+    "Radiography school usually takes about two years. Adding CT takes as long as it takes to log the required procedures at work, and ARRT counts only the procedures and structured education from the 24 months before the application."
+   ]
+  ],
+  "qa": [
+   [
+    "Can you become a CT technologist without being an X-ray tech?",
+    "Usually not. ARRT’s CT credential requires you to be registered first in radiography, nuclear medicine technology or radiation therapy. Nuclear medicine technologists can also earn the NMTCB(CT) certification. In practice many CT technologists are registered X-ray techs who cross-trained in CT on the job."
+   ],
+   [
+    "How long does it take to become a CT tech?",
+    "Plan on about two years for a radiography program and the ARRT radiography exam, then the time it takes to finish 16 hours of structured education and document at least 125 CT procedures at work. ARRT counts only work done within the 24 months before you apply for the CT exam."
    ]
   ]
  },
@@ -11727,6 +11841,44 @@
    ]
   ]
  },
+ "massage-therapist": {
+  "steps": [
+   [
+    "Massage program",
+    "Most massage therapists finish a postsecondary massage program at a private school or community college, which usually requires a high school diploma. Programs take several months or longer. Some are accredited by COMTA, the Commission on Massage Therapy Accreditation, which the U.S. Department of Education recognizes."
+   ],
+   [
+    "Hours vary by state",
+    "States that license massage therapists set their own minimum hours and decide which programs they accept. Texas and Florida require at least 500 hours of massage education, with Texas including a 50-hour internship, while Maryland’s standard route calls for a program of at least 750 contact hours. Choose a school approved in the state where you plan to work."
+   ],
+   [
+    "The MBLEx",
+    "Texas and Florida, among other states, accept the Massage and Bodywork Licensing Examination (MBLEx) from the Federation of State Massage Therapy Boards. You qualify by graduating from an approved program, or by receiving education in every subject on the MBLEx content outline while enrolled, and your school verifies it. Passing does not give you a license by itself."
+   ],
+   [
+    "State license",
+    "Most states license or certify massage therapists. Texas, for example, requires applicants to be at least 18, pass a fingerprint background check and pass the MBLEx with a Texas jurisprudence exam or a Texas state exam. Florida adds a 10-hour laws and rules course and electronic fingerprinting."
+   ],
+   [
+    "Board certification",
+    "After licensing, some therapists earn NCBTMB Board Certification by passing its Board Certification Exam and a background check and agreeing to its ethics standards. It is voluntary and is not a license, but some employers value it."
+   ],
+   [
+    "Keeping the license",
+    "States set renewal rules. Texas licenses last two years, and renewal requires at least 12 hours of continuing education and a one-hour human trafficking prevention course. Check your board’s rules, since requirements change."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to be a massage therapist?",
+    "In most states, yes. Most states regulate massage therapy and require a license or certification, usually after an approved program and an exam such as the MBLEx. Texas, for example, requires a state license to practice or even advertise massage. National board certification is voluntary and does not replace a state license."
+   ],
+   [
+    "How long does it take to become a massage therapist?",
+    "It depends on the program and the state. Programs take several months or longer, and state minimums differ, such as 500 hours of education in Texas and Florida and 750 contact hours on Maryland’s standard route. After the program you pass the MBLEx or a state exam and a background check, then apply to the state board for your license."
+   ]
+  ]
+ },
  "materials-engineer": {
   "steps": [
    [
@@ -12483,6 +12635,44 @@
    ]
   ]
  },
+ "mri-technologist": {
+  "steps": [
+   [
+    "Education",
+    "Start with a high school diploma or GED. Biology, anatomy, physics and math help, since MRI technologists learn cross-sectional anatomy, magnet physics and safety rules. An associate degree is the typical education for MRI technologists."
+   ],
+   [
+    "Two ways into MRI",
+    "ARRT offers two pathways. On the primary pathway you earn an associate degree or higher and finish an ARRT-approved MRI program; the JRCERT accredits MRI programs. On the postprimary pathway you are first registered in radiography, nuclear medicine technology, radiation therapy or sonography, then add MRI."
+   ],
+   [
+    "Postprimary requirements",
+    "Registered technologists complete 16 hours of structured education and document at least 125 MRI procedures across at least 21 different procedure types, all within the 24 months before applying. Each must be done in person, not by remote scanning, and verified by a registered technologist or interpreting physician. MRI safety training and quality control tasks are also required."
+   ],
+   [
+    "ARRT or ARMRIT exam",
+    "Passing the ARRT MRI exam earns the (MR) credential, written after R.T. The American Registry of Magnetic Resonance Imaging Technologists (ARMRIT) offers an MRI-only certification for candidates with documented MRI clinical experience or education from an MRI school. Employers and states may accept either."
+   ],
+   [
+    "State license",
+    "Few states license MRI technologists, but some do. Oregon, for example, requires anyone who operates MRI equipment to be licensed as an MRI technologist and to hold an ARRT or ARMRIT MRI credential. Check your state’s rules before you apply for jobs there."
+   ],
+   [
+    "Time it takes",
+    "An associate degree in MRI usually takes about two years. Radiographers and other registered technologists who add MRI document their scans while they work, and ARRT counts only the structured education and procedures done within the 24 months before the application."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you have to be an X-ray tech before becoming an MRI tech?",
+    "No. You can finish an ARRT-approved MRI program and take the ARRT MRI exam directly, or earn ARMRIT certification. Many MRI technologists do start as X-ray techs, or in nuclear medicine, radiation therapy or sonography, and add MRI through ARRT’s postprimary pathway with structured education and documented scans."
+   ],
+   [
+    "Do you need a license to be an MRI technologist?",
+    "In most states, no separate MRI license exists, but a few states do license MRI technologists, such as Oregon, which accepts ARRT or ARMRIT MRI credentials. Even where no license is required, employers usually require or prefer certification, so plan on earning the ARRT MRI credential or ARMRIT certification."
+   ]
+  ]
+ },
  "network-engineer": {
   "steps": [
    [
@@ -12590,6 +12780,44 @@
    [
     "Can you become a Node.js developer without experience?",
     "Yes, but you need proof of skill instead. Employers hiring juniors look for deployed back-end projects, such as APIs with databases, authentication and tests, published in a public repository. Internships, open-source contributions, freelance work and full-stack roles that include Node.js are common ways to gain the first experience employers ask for."
+   ]
+  ]
+ },
+ "nurse-anesthetist": {
+  "steps": [
+   [
+    "Nursing degree and RN license",
+    "Start with a bachelor’s degree in nursing or another appropriate major and a registered nurse license. Nurse anesthesia programs require an unencumbered RN or APRN license in the United States or its territories."
+   ],
+   [
+    "Critical care experience",
+    "Programs require at least one year of full-time critical care work as an RN, or the part-time equivalent, and some ask for more. Critical care means units where nurses routinely manage invasive monitoring, cardiac assist devices, ventilators or drips of drugs that control blood pressure, such as surgical, cardiac, medical, pediatric or neonatal ICUs."
+   ],
+   [
+    "Doctoral program",
+    "Students accepted into an accredited program on or after January 1, 2022 must graduate with a doctorate, usually a DNP or a Doctor of Nurse Anesthesia Practice. Programs are accredited by the COA, last at least three years of full-time study and include at least 2,000 clinical hours and hundreds of cases."
+   ],
+   [
+    "National certification",
+    "Pass the National Certification Examination from the NBCRNA, a computer adaptive test of 100 to 170 questions with up to three hours to finish. Every CRNA must be board certified. Then apply for the advanced practice license or recognition your state requires."
+   ],
+   [
+    "Keeping certification",
+    "Certification is renewed every four years. NBCRNA’s Maintaining Anesthesia Certification (MAC) program, which began replacing the CPC program in August 2024, calls for continuing education credits and short quarterly MAC Check questions instead of a single proctored exam."
+   ],
+   [
+    "Time it takes",
+    "Counting a nursing degree, at least a year of critical care and a doctoral program of three years or more, most people need at least eight years after high school to become a CRNA."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become a CRNA?",
+    "Usually at least eight years after high school: about four years for a nursing degree, at least one year of full-time critical care work as an RN, and a doctoral nurse anesthesia program of at least three years. Some programs ask for more than one year of critical care, which adds time."
+   ],
+   [
+    "Do you need a doctorate to become a nurse anesthetist?",
+    "Yes, for new students. Everyone accepted into an accredited nurse anesthesia program on or after January 1, 2022 must graduate with a doctoral degree, usually a DNP or a Doctor of Nurse Anesthesia Practice. The rule covers students entering programs, so many CRNAs who trained earlier hold master’s degrees."
    ]
   ]
  },
@@ -12958,6 +13186,44 @@
    [
     "How long does it take to become an optical engineer?",
     "It usually takes four years to earn a bachelor’s degree in optical engineering, physics or electrical engineering. Many people add a one to two year master’s degree, which employers often prefer for design roles. Research jobs in lasers or sensors may require a PhD, which adds about five or more years."
+   ]
+  ]
+ },
+ "optometrist": {
+  "steps": [
+   [
+    "College prerequisites",
+    "Optometry schools require at least three years of college, and most applicants finish a bachelor’s degree, often in biology or a physical science. Schools also require a standardized admission test such as the Optometry Admission Test (OAT)."
+   ],
+   [
+    "Doctor of Optometry",
+    "Earn a Doctor of Optometry (OD), a four-year program accredited by the Accreditation Council on Optometric Education (ACOE). It covers eye anatomy, optics, eye disease and medicines, with supervised patient care in school clinics and outside rotations."
+   ],
+   [
+    "NBEO exams",
+    "Students take the National Board of Examiners in Optometry exams: Part I Applied Basic Science from the third year; Part II Patient Assessment and Management, which includes the TMOD section, and Part III Patient Encounters and Performance Skills in the year of graduation."
+   ],
+   [
+    "State license",
+    "Every state requires optometrists to be licensed. Boards use NBEO results in licensing decisions, each state sets its own requirements, and some add a test of state law or clinical skills. Scope of practice, such as which drugs optometrists may prescribe or whether they may give injections or do laser procedures, varies by state."
+   ],
+   [
+    "Residency and first job",
+    "A residency is optional and usually lasts one year, in hospitals, military facilities, outpatient clinics or school clinics. New graduates often join a private or group practice, an ophthalmology practice or a retail setting. All states require continuing education to renew the license."
+   ],
+   [
+    "Time it takes",
+    "Usually about eight years after high school: three to four years of college and four years of optometry school, plus one more year for those who choose a residency."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become an optometrist?",
+    "Usually about eight years after high school: three to four years of college, then a four-year Doctor of Optometry program, the NBEO exams and a state license. An optional one-year residency adds a year for those who want more training in areas such as eye disease, pediatrics or contact lenses."
+   ],
+   [
+    "Can optometrists prescribe medicine?",
+    "Yes. Optometrists can prescribe medicines for eye conditions, such as drops for infections, allergies and glaucoma, but which drugs they may use, including oral medicines and controlled substances, is set by each state. Some states also allow injections or certain laser procedures after added training or exams."
    ]
   ]
  },
@@ -19258,6 +19524,44 @@
    [
     "How long does it take to become a tax analyst?",
     "Most people need about five to seven years. That covers a four-year accounting degree plus one to three years as a tax associate at an accounting firm or on a corporate tax team. Some graduates are hired straight into entry-level tax analyst roles, which shortens the path."
+   ]
+  ]
+ },
+ "teacher": {
+  "steps": [
+   [
+    "Bachelor’s degree",
+    "Public school teachers need at least a bachelor’s degree, and all states require one for middle and high school teachers. Elementary teachers often major in elementary education, and many states require high school teachers to major in the subject they teach, such as math or science."
+   ],
+   [
+    "Teacher preparation",
+    "Complete a teacher preparation program, either within your degree or after it. Programs cover teaching methods and classroom management and include student teaching, where you teach in a real classroom alongside a mentor teacher."
+   ],
+   [
+    "Tests and license",
+    "All states license public school teachers in the grade levels they teach, usually after a background check, a general teaching test and a subject test. Many states use ETS Praxis tests, and each state sets its own tests and passing scores. Private school teachers typically do not need a license."
+   ],
+   [
+    "Background check",
+    "Expect a criminal background check before you are licensed or hired. California, for example, requires fingerprint clearance through the state Department of Justice and the FBI, and candidates must apply for a Certificate of Clearance or hold a permit or credential before entering a preparation program."
+   ],
+   [
+    "Alternative routes",
+    "All states offer an alternative route for people who already hold a bachelor’s degree. In some, you are hired as the paid teacher of record while you finish training; California’s intern credential, for example, lets you teach while you complete your preparation program."
+   ],
+   [
+    "First years and renewal",
+    "New teachers often start on a first-level license and move up after mentoring or induction. California’s preliminary credential lasts up to five years and becomes a clear credential, usually through an induction program. Some states require a master’s degree after hiring, and teachers often need professional development to renew."
+   ]
+  ],
+  "qa": [
+   [
+    "How long does it take to become a teacher?",
+    "Usually about four years: a bachelor’s degree that includes a teacher preparation program and student teaching, followed by the state’s tests and a license application. Career changers who already have a degree can often start sooner through an alternative route, teaching while they finish their training."
+   ],
+   [
+    "Do you need a license to teach in a private school?",
+    "Usually not. Private school teachers typically are not required to hold a state license, though some private schools prefer licensed teachers or a degree in the subject. District public schools require a state license, and rules for charter schools vary by state."
    ]
   ]
  },

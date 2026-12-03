@@ -1942,3 +1942,23 @@ employers hiring most (CommonSpirit Health, DaVita, Prime Healthcare for RNs; Se
 for vets; Cox Enterprises and United Rentals for diesel), BLS May 2025 beside it with notes (NPs, CRNAs and midwives counted apart from RNs,
 school psychologists apart, general dentists only and owners not counted, heavy equipment mechanics apart).
 Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (OT, dietitian, psychologist, dentist).
+
+## Eight more: K-12 teacher, MRI technologist, CT technologist, nurse anesthetist, optometrist, aircraft mechanic, audiologist, massage therapist (3 Dec 2026)
+
+Date: 2 Dec 2026, about 23:25 UTC. Method: web search ("standard", US results), one query per role for four of the eight, read as the
+search tool's summary; official facts are left to the drafts' .sources.md and the fact checks.
+Queries: "high school teacher jobs hiring 2027 school year", "CRNA jobs", "MRI technologist jobs", "A&P mechanic jobs".
+
+What ranks: CareerBuilder, Indeed, Monster, ZipRecruiter and Resume-Library listing pages; BLS OOH pages for teachers and MRI technologists;
+for CRNAs also healthcare boards (PracticeLink, HospitalRecruiting, Credenza Health) and an anesthesia group's own Greenhouse board; for
+MRI also RSNA's and ARDMS's career centers and travel staffing firms; for A&P mechanics also aviation boards (Avjobs), schools' job posts
+and staffing firms (Aerotek, STS).
+What the summarised answers say: teacher postings are mostly for the 2026-27 school year (charter and district examples, a Texas district
+starting salary), BLS projects little change; CRNA pay shown as yearly packages with weeks off and as hourly per diem, PRN and OB-only
+shifts; MRI employers ask for ARRT (R) with the MR registry, some states license; A&P postings ask for the FAA certificate and two years'
+experience, defense roles a clearance.
+What our pages give: today's open count and advertised pay from our own postings, the employers hiring most (Kaiser Permanente and Somnia
+for CRNAs, Akumin and CommonSpirit for MRI, CommonSpirit and Prime Healthcare for CT, Amentum and the Air Force for aircraft mechanics),
+BLS May 2025 beside it with notes (elementary teachers with middle and high school apart, CT counted with radiologic technologists,
+avionics technicians apart, owners and self-employed not counted, tips not in massage figures).
+Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (CT, optometrist, audiologist, massage therapist).

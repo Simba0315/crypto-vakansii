@@ -543,6 +543,40 @@
    }
   ]
  },
+ "aircraft-mechanic": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "See the FAA mechanic certificate and its ratings, and an inspection authorization if the job needs one, since it expires on March 31 of each odd-numbered year. A repairman certificate is valid only with the employer that recommended it. Check an FCC license for radio work."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Hand the candidate a maintenance manual task: find the procedure, torque and safety a fitting, and write the record entry. For avionics, give a wiring diagram and a fault to trace with a multimeter. Watch whether they check the manual’s revision first."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates work from the current manual, not memory, ask for approved data before a repair, keep tool control without reminders and write clear, complete entries. They say so when they have not done a task before and ask to be shown."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for anyone willing to sign for work they did not do or see, talk of close enough on torque or limits, gaps in recent hands-on work they gloss over, or a casual attitude toward drug and alcohol rules."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: What goes in a maintenance record entry? What can an A&P approve and what needs an IA? You find an overdue airworthiness directive. What now? Who may adjust a radio transmitter? Strong answers cite the rule and say who they would tell."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an aircraft mechanic?",
+    "a": "Look for an FAA mechanic certificate with the ratings the job needs, recent hands-on work on similar aircraft and clean, complete records habits. Test a manual task, a record entry and a troubleshooting problem. Ask references about quality, tool control and whether the person speaks up about problems."
+   },
+   {
+    "q": "Do aircraft mechanics need a drug test before hiring?",
+    "a": "At airlines, charter operators, air tour operators and contractors doing maintenance for them, yes. FAA rules list aircraft maintenance as a safety-sensitive job, so the employer needs a verified negative drug test result before the mechanic starts that work. Repair stations in the US that do not work for those operators may join a testing program by choice."
+   }
+  ]
+ },
  "aml-kyc": {
   "look": [
    {
@@ -1016,6 +1050,40 @@
    {
     "q": "How do I test an audio engineer before hiring?",
     "a": "Give a short paid task that mirrors real work. Send raw dialogue or effects with some noise, and ask for a cleaned, mixed file at a stated loudness and format. For game roles, add a looping sound with a few variations. Review the result, the session files and naming, and how well they followed your brief."
+   }
+  ]
+ },
+ "audiologist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the state audiology license and any hearing aid dispensing license your state requires, the Au.D. from a CAA- or ACAE-accredited program, and the CCC-A on ASHA’s free online verification or ABA certification if the job requires it. For school jobs, check any education credential the state requires."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Hand over an audiogram with tympanometry and ask for the type of loss, the next tests and the plan. For dispensing roles, ask how they verify a fitting with real-ear measurement. For pediatric roles, ask how they test a baby who did not pass newborn screening."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates verify every fitting, mask correctly, know which findings need a medical referral, counsel patients in plain words, and recommend over-the-counter hearing aids honestly when they fit a patient’s needs."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for skipping real-ear verification, missing warning signs such as sudden or one-sided hearing loss, pushing premium devices without a clear need, weak masking knowledge, or careless cleaning of probes, earmolds and shared equipment."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient woke up yesterday with hearing loss in one ear. What do you do? When do you need masking? How do you verify a hearing aid fitting? How do you answer a patient who asks about over-the-counter aids? Strong answers are specific and safe."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an audiologist?",
+    "a": "Look for a state audiology license, an Au.D. from an accredited program, and the CCC-A or ABA certification if your setting asks for them. Match experience to your patients, such as pediatrics, cochlear implants, balance or hearing aid dispensing. Test case reasoning with an audiogram and ask how they verify fittings and counsel patients."
+   },
+   {
+    "q": "Can an audiologist licensed in another state work for us?",
+    "a": "Usually they need your state’s license or a compact privilege. The Audiology and Speech-Language Pathology Interstate Compact has been enacted by 37 jurisdictions, and registration for privileges is open for audiologists licensed in Louisiana, Mississippi, Missouri, Ohio, Tennessee and West Virginia. Practice counts where the patient is, including by telehealth."
    }
   ]
  },
@@ -3940,6 +4008,40 @@
    {
     "q": "How do I test a cryptographer before hiring?",
     "a": "Give a short, paid review task, such as a small protocol design or code sample with planted flaws like nonce reuse or weak key handling. Ask for a written report ranking each issue by risk with a fix. Review what they caught, their reasoning and how clearly engineers could act on it."
+   }
+  ]
+ },
+ "ct-technologist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the candidate’s ARRT radiography and CT credentials in ARRT’s online directory, or NMTCB(CT) for a nuclear medicine technologist. Confirm the state license or certificate your state requires for radiologic technologists and a current BLS card."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask the candidate to choose protocols for common orders, set up a power injector, read a dose report, and pick a pediatric protocol by size. Watch an IV start on a training arm if your policy lets technologists start IVs."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates check identity, pregnancy status and contrast history every time, know their emergency cart, and explain each step to patients. They think about dose without being asked and call the radiologist when an order or protocol looks wrong."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for vague answers about contrast reactions or extravasation, adult protocols used on children, or treating the dose report as something only physicists look at. Skipping screening when the emergency department is busy is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you set up a CT angiogram with bolus tracking? A patient had hives with contrast last year. What do you do? The contrast extravasates. What next? What do CTDIvol and DLP tell you? Strong answers name each step and who they call."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a CT technologist?",
+    "a": "Look for the ARRT radiography and CT credentials or NMTCB(CT), your state’s license and a current BLS card. Test protocol choice, contrast screening and injector setup, and ask how they handle reactions and extravasation. Ask references about speed in emergencies, image quality and how well they work with radiologists."
+   },
+   {
+    "q": "How do I test a CT technologist before hiring?",
+    "a": "Run a short paid skills check: give sample orders and ask for the protocol, contrast plan and pediatric adjustments, have them set up the injector and read a dose report, and walk through a contrast reaction. Watch whether they stop and ask the radiologist when something does not fit."
    }
   ]
  },
@@ -10811,6 +10913,40 @@
    }
   ]
  },
+ "massage-therapist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Look up the candidate’s massage therapist license on your state board’s website, since most states require one. Check whether your business also needs an establishment license, as Texas requires. NCBTMB Board Certification is voluntary and is not a license."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Book a paid practical massage with an experienced therapist or manager as the client. Watch the intake interview, how they explain the session, draping during the turn, how often they check pressure, their body mechanics and the notes they write afterward."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates ask about health changes before every session, keep draping secure without fuss, check pressure and comfort, and set clear boundaries. They know when to skip an area or refer a client to a health care provider."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for loose or careless draping, skipping the intake, ignoring a client’s request to stop or change pressure, offering diagnoses, or vague answers about boundaries. An expired or out-of-state license with no plan to transfer it is also a problem."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A client mentions a swollen, painful calf. What do you do? How do you position a client in late pregnancy? A client makes a sexual comment. What happens next? Strong answers name each step and stay within a massage therapist’s scope."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a massage therapist?",
+    "a": "Look for a current state license where your state requires one, a clean record with the board, and solid skills in the services you offer. Test intake, draping, pressure and notes in a practical session. Ask references about client rebooking, punctuality and how the therapist handles boundaries and difficult clients."
+   },
+   {
+    "q": "How do I test a massage therapist before hiring?",
+    "a": "Run a paid practical session in which an experienced therapist or manager is the client. Score the intake questions, the explanation of the session, draping, pressure checks, body mechanics, room cleaning and the session notes. Add a few scenario questions about contraindications and boundaries."
+   }
+  ]
+ },
  "materials-engineer": {
   "look": [
    {
@@ -11491,6 +11627,40 @@
    }
   ]
  },
+ "mri-technologist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the ARRT credential in ARRT’s online directory, which ARRT calls the official source, or ARMRIT certification with ARMRIT. Confirm a state MRI license where your state requires one, as Oregon does, and a current BLS card."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give the candidate a filled-in screening form with an implant card and ask them to find the device’s MR Conditional labeling and say whether it can be scanned on your magnet. Then have them pick coils and a protocol for a common exam and spot artifacts on sample images."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates treat screening as their own job, not paperwork, and stop when an implant cannot be identified. They check conditions for your field strength, keep cables away from skin, and explain each step to anxious patients in plain words."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for anyone who would scan on a patient’s word that an implant is MRI safe, would let a person into the magnet room without screening, or is vague about contrast reactions. Not knowing what MR Conditional means is a serious gap."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A device is labeled MR Conditional at 3 tesla only. Can you scan it at 1.5 tesla? What do you do when a localizer shows an artifact screening did not explain? How do you prevent RF burns? Strong answers name each step and who they call."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an MRI technologist?",
+    "a": "Look for the ARRT MRI credential or ARMRIT certification, a state license where required and strong MR safety habits. Test how the candidate screens a patient with an implant, checks the device’s labeling for your scanner and handles a patient who panics in the bore. Ask references about image quality and reliability."
+   },
+   {
+    "q": "How do I test an MRI technologist before hiring?",
+    "a": "Run a short paid skills check with your MR safety lead: screen a mock patient with an implant card, find the device’s conditions, set up coils and a protocol, and review sample images for artifacts. Watch whether they stop and ask when information is missing rather than guessing."
+   }
+  ]
+ },
  "network-engineer": {
   "look": [
    {
@@ -11590,6 +11760,40 @@
    {
     "q": "How do I test a Node.js developer before hiring?",
     "a": "Give a short, paid task close to your work, such as building a small REST API endpoint with validation, a database call and tests, in JavaScript or TypeScript. Ask them to use Git and explain their choices. Review error handling, input validation, async correctness, test quality and how readable the code is."
+   }
+  ]
+ },
+ "nurse-anesthetist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the state RN license and the advanced practice license or recognition your state requires, current NBCRNA certification, and the ACLS and PALS cards your facility requires. For a new graduate, confirm the certification exam date and what your state and facility allow before it is passed."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Walk through a case: the preanesthesia evaluation of a patient with sleep apnea and heart disease, the anesthetic plan, backup airway plans and how they would treat low blood pressure after induction. For regional roles, ask about block technique and ultrasound experience."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates state a plan and a backup plan, speak up early about a difficult airway or an unstable patient, keep complete anesthesia records and handle controlled substances with exact counts and witnessed waste every time."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for vague case logs, late or missing anesthesia records, casual talk about drug waste, skipping machine checks or time-outs, and not knowing the supervision rules that apply in your state and facility. Any past controlled substance problem needs a careful check with the board."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you prepare for a known difficult airway? Walk me through a malignant hyperthermia crisis. What must an anesthesiologist do to medically direct your case? What do you do when a surgeon wants to start before you are ready? Strong answers are specific and safe."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a nurse anesthetist?",
+    "a": "Look for a current RN license, the advanced practice license or recognition your state requires and NBCRNA certification, plus experience that fits your cases, such as obstetrics, pediatrics, cardiac or regional blocks. Check case logs and references from anesthesiologists or surgeons, and make sure the candidate knows your practice model and its supervision rules."
+   },
+   {
+    "q": "Can we hire a new graduate nurse anesthetist?",
+    "a": "Yes, where your state and facility allow it. Medicare’s definition of a CRNA covers a graduate of an accredited program who passes the certification exam within 24 months of graduating, but state rules for practice before passing differ. Plan a structured orientation, check the exam date and confirm what your state allows."
    }
   ]
  },
@@ -11930,6 +12134,40 @@
    {
     "q": "How do I test an optical engineer before hiring?",
     "a": "Give a small paid design task with a clear spec, such as a simple lens for a set wavelength and field of view. Ask for ray-tracing results, a tolerance check and a short write-up of trade-offs. Then have them walk you through test data from a past project and explain what they would change."
+   }
+  ]
+ },
+ "optometrist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the state optometry license and what it covers, such as therapeutic drugs, injections or laser procedures where the state grants them. Confirm the Doctor of Optometry degree, malpractice history, and a residency or board certification if the job calls for one."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask for a walk-through of a full exam, including refraction and a dilated eye health check. Give cases, such as a diabetic patient with blurry vision or a contact lens wearer with a painful red eye, and ask for the diagnosis, plan and when to refer."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates explain findings in plain words, know when a same-day referral is needed, keep charts that support the codes billed, and release glasses and contact lens prescriptions as federal rules require, without pressure to buy."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for skipped dilation or imaging when symptoms call for it, treating problems beyond the state’s scope, careless coding, pushing patients to buy eyewear in the office, or not knowing the FTC prescription release rules."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient reports new flashes and floaters. What do you do? How do you work up a glaucoma suspect? Which red eyes do you send out the same day? What must you give a patient after a contact lens fitting? Strong answers are specific and safe."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an optometrist?",
+    "a": "Look for a state license with the therapeutic privileges your services need, a Doctor of Optometry from an accredited program, and experience that matches your patients, such as medical eye care, pediatrics or specialty contact lenses. Test judgment with cases, review charting and coding, and ask references about patient care and daily volume."
+   },
+   {
+    "q": "How do I test an optometrist before hiring?",
+    "a": "Use case questions and, if possible, a short paid working session. Watch history taking, refraction and a slit lamp exam, then review the chart and plan. Add a scenario such as sudden flashes and floaters or a painful red eye in a contact lens wearer and ask what they would do and how fast."
    }
   ]
  },
@@ -17778,6 +18016,40 @@
    {
     "q": "How do I test a tax analyst before hiring?",
     "a": "Give a short, clearly limited exercise using made-up numbers. For example, provide a simple trial balance and ask for the book-to-tax adjustments and estimated federal taxable income, with a note on each item. Then ask them to explain their choices. Judge accuracy, clarity and how they flag uncertain points."
+   }
+  ]
+ },
+ "teacher": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the state teaching license or certificate on the state’s public lookup where one exists, including the grade levels and subjects it covers and any endorsement the job needs, such as special education or English learners. Complete the fingerprint background check your state requires before the start date."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Ask for a short demo lesson with real or mock students, then a reflection on what worked and what they would change. Review a unit plan and ask how they check understanding during a lesson and adjust for students who are behind or ahead."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates set clear routines from the first day, explain how quick checks change their teaching, give examples of reaching a struggling student, contact families early and follow IEPs and 504 plans without reminders."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for vague answers about classroom management, blaming students or families, no plan for students with IEPs or English learners, careless talk about student information, or not knowing what to do when a child discloses abuse."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you start the first week of school? A student refuses to work. What do you do? Half the class failed a test. What next? Which accommodations have you put in place? Strong answers name concrete steps rather than general beliefs."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a teacher?",
+    "a": "Look for a valid state license for the grade and subject, or a clear path through an alternative route, plus solid content knowledge and classroom management. Watch a demo lesson, review a unit plan, ask how they support students with IEPs and English learners, and check references from principals or mentor teachers."
+   },
+   {
+    "q": "When do schools hire teachers?",
+    "a": "It varies, but in common practice much of the hiring for the next school year runs from late winter through summer, once budgets are set. Job postings also show some schools listing jobs for the next school year many months ahead, and openings come up midyear when teachers leave. Start early for hard-to-fill subjects such as math, science and special education."
    }
   ]
  },

@@ -611,6 +611,40 @@
    }
   ]
  },
+ "aircraft-mechanic": {
+  "factors": [
+   {
+    "label": "Certificate and ratings",
+    "text": "Employers often prefer mechanics who hold both airframe and powerplant ratings, which opens more jobs. An inspection authorization adds annual inspections and major repair approvals, and an FCC General Radiotelephone Operator License helps avionics technicians qualify for more roles."
+   },
+   {
+    "label": "Type of employer",
+    "text": "Pay differs between airlines, cargo carriers, repair stations, general aviation shops and defense contractors. Some postings name a union contract (CBA) and say it sets the hourly rate, and on federal service contracts the Labor Department’s wage determinations set minimum wages and fringe benefits."
+   },
+   {
+    "label": "Aircraft and specialty",
+    "text": "Experience on turbine engines, transport jets or helicopters, and specialties such as avionics, sheet metal structures, engine runs or nondestructive testing, can raise pay. Type-specific training on the aircraft an employer flies makes a candidate more valuable."
+   },
+   {
+    "label": "Shifts and overtime",
+    "text": "Many postings list night and weekend shifts, and some name a shift differential; work to get grounded aircraft back in service can bring overtime. Rotating schedules in air medical and offshore work pack more hours into fewer weeks."
+   },
+   {
+    "label": "Overseas and cleared posts",
+    "text": "Postings for contract jobs on overseas bases, such as in Germany, Poland and Japan, often require a passport, U.S. citizenship and a security clearance or public trust check. Read the terms on pay, housing, travel and taxes before comparing offers."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an aircraft mechanic earn more?",
+    "a": "Earn both airframe and powerplant ratings, then add an inspection authorization, avionics skills or an FCC license. Experience on turbine aircraft or helicopters, night and weekend shifts and lead roles are other common ways to raise pay. Postings that name a union contract say it sets the hourly rate, so ask to see its pay scale."
+   },
+   {
+    "q": "Do aircraft mechanics get paid overtime?",
+    "a": "Most aircraft mechanics are paid by the hour and are not exempt, so federal law requires time and a half for hours over forty in a workweek. Night, weekend or holiday work does not by itself bring overtime under federal law, but some employers pay more for those shifts under a union contract or company policy."
+   }
+  ]
+ },
  "airflow": {
   "factors": [
    {
@@ -1220,6 +1254,40 @@
    {
     "q": "Do composers get royalties for game and film music?",
     "a": "Sometimes. Film and TV composers often earn performance royalties when their music airs, collected through performing rights organizations, even when the studio owns the copyright. Game composers are more often paid a flat fee with no royalties, though some negotiate a share of soundtrack sales. The contract decides, so read it closely before signing."
+   }
+  ]
+ },
+ "audiologist": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Federal wage data show hospitals paying audiologists the highest median pay of the main settings, followed by schools, then physicians’ offices and audiology and therapy practices. School jobs often follow the school calendar, so yearly pay covers fewer working days."
+   },
+   {
+    "label": "Hearing aid dispensing",
+    "text": "Some dispensing jobs pay a base plus commission or bonuses tied to hearing aid sales. That can raise pay in busy clinics, but read how targets work and how much of the day goes to diagnosis rather than sales."
+   },
+   {
+    "label": "Pay model",
+    "text": "Per diem, part-time, mobile and travel jobs often pay a daily or hourly rate, as do some remote diagnostic jobs. Compare that rate with the benefits, travel time and paid time off that a staff job includes."
+   },
+   {
+    "label": "Specialty skills",
+    "text": "Skills in pediatric testing, cochlear implants, balance testing or monitoring during surgery can lead to specialist roles. Specialty certification from the American Board of Audiology can support a move into these areas."
+   },
+   {
+    "label": "Location and incentives",
+    "text": "Pay follows local demand and cost of living. Rural and hard-to-staff clinics may add sign-on bonuses, and VA jobs may offer the Education Debt Reduction Program, which reimburses student loan payments in hard-to-recruit positions."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an audiologist earn more?",
+    "a": "Look at higher-paying settings such as hospitals, build specialty skills like cochlear implants, pediatrics or balance testing, and consider per diem or dispensing jobs with bonuses. Lead audiologist, clinic manager and practice owner roles pay more over time, and some employers require or prefer the CCC-A or ABA certification."
+   },
+   {
+    "q": "Do school audiologists earn less than hospital audiologists?",
+    "a": "On median pay, yes. Federal wage data show hospitals paying audiologists more than schools. School jobs often follow the school calendar with summer breaks, so the yearly figure covers fewer working days, and pay often follows the district’s salary schedule."
    }
   ]
  },
@@ -4514,6 +4582,40 @@
    {
     "q": "Do C# developers get paid overtime?",
     "a": "Many do not. Under federal law, many salaried software developers qualify for the computer employee exemption from overtime, and some hourly developers can too if their rate is high enough. Developers who do not meet the tests must get overtime. Some states, such as California, set stricter rules. Contractors paid by the hour are usually paid for every hour billed."
+   }
+  ]
+ },
+ "ct-technologist": {
+  "factors": [
+   {
+    "label": "Credentials",
+    "text": "Holding the ARRT CT credential, not only radiography, qualifies a technologist for CT roles, and many postings use leveled titles such as CT Technologist II or III. Technologists who also hold MRI, or who are cross-trained for both CT and X-ray, can cover more shifts."
+   },
+   {
+    "label": "Shift and call",
+    "text": "Night, evening and weekend shifts usually carry a differential, and on-call hours and call-backs add pay. Emergency department CT runs around the clock, so these shifts are common and are often the quickest way to raise take-home pay."
+   },
+   {
+    "label": "Work setting",
+    "text": "Hospital and freestanding emergency center postings often list shift differentials and more hours, while outpatient imaging centers offer steadier days. Postings for PET/CT and cardiac CT work often ask for extra experience."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local demand and the cost of living. Large metro areas and hard-to-staff rural hospitals often pay more, and travel contracts pay extra for short assignments where shifts are hard to fill."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Lead CT technologist and supervisor roles usually pay more, and postings often ask for skills in CT angiography, cardiac CT and CT-guided procedures. Training new staff and helping with dose protocols prepare you for them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a CT technologist earn more?",
+    "a": "Add a second credential such as MRI, work night, weekend or call shifts with a differential, and learn cardiac CT, CT angiography or PET/CT. Moving into a lead role, taking travel contracts and working in busy hospital emergency departments are other common ways to raise pay."
+   },
+   {
+    "q": "Do CT technologists get paid overtime?",
+    "a": "Most staff CT technologists are paid by the hour and are not exempt, so federal law requires time and a half for hours over forty in a workweek. Night or weekend work does not by itself bring overtime under federal law, but many hospitals pay shift differentials and call pay by policy."
    }
   ]
  },
@@ -12813,6 +12915,40 @@
    }
   ]
  },
+ "massage-therapist": {
+  "factors": [
+   {
+    "label": "Pay structure",
+    "text": "Massage therapists may be paid by the hour, per massage, by commission on services and retail, or a mix. In spas and resorts, tips are often part of income too. Compare offers on what you take home for a full week, not only the posted rate."
+   },
+   {
+    "label": "Work setting",
+    "text": "Resort spas, medical clinics and franchises pay in different ways. Clinic work may pay more per session for medical or injury-focused massage, while resorts and cruise ships may offer tips and housing but long hours and seasonal contracts."
+   },
+   {
+    "label": "Employee or contractor",
+    "text": "Employees usually get a set wage and may get benefits. Independent contractors and self-employed therapists set their own rates but pay their own taxes, supplies, insurance and rent, so a higher price per massage does not always mean higher income."
+   },
+   {
+    "label": "Regular clients",
+    "text": "Therapists who build a list of regular clients earn more steadily, because rebooked sessions fill the schedule. Clear notes on each client’s preferences and a clean, punctual practice help clients come back."
+   },
+   {
+    "label": "Specialties and credentials",
+    "text": "Training in prenatal, sports, oncology or lymphatic massage, and work in clinics or hospice, can raise pay and widen the client base. Board certification from the NCBTMB is voluntary, but some employers value it."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a massage therapist earn more?",
+    "a": "Build a base of regular clients, add specialties such as prenatal, sports or oncology massage, and work where clients pay more, such as resorts or clinics. Rebooking clients before they leave, offering add-on services and, for self-employed therapists, controlling rent and supplies are other common ways to raise income."
+   },
+   {
+    "q": "Can a spa keep a massage therapist’s tips?",
+    "a": "No. Under federal law, employers may not keep any part of an employee’s tips, whether or not they count tips toward the minimum wage. Managers and supervisors may keep only tips customers give them directly. Some spas pool tips among staff who customarily receive them, and state law may add more rules."
+   }
+  ]
+ },
  "materials-engineer": {
   "factors": [
    {
@@ -13561,6 +13697,40 @@
    }
   ]
  },
+ "mri-technologist": {
+  "factors": [
+   {
+    "label": "Credentials",
+    "text": "Technologists who hold the ARRT MRI credential or ARMRIT certification qualify for far more jobs than those still earning one. A second credential such as CT or radiography opens multi-modality roles, which often pay more and give more shifts to choose from."
+   },
+   {
+    "label": "Shift and call",
+    "text": "Evening, night and weekend shifts often carry a differential, and on-call hours add pay. PRN and per diem jobs usually pay more per hour but may come without benefits or guaranteed hours, so compare the full package, not only the rate."
+   },
+   {
+    "label": "Work setting",
+    "text": "Pay differs between hospitals, outpatient imaging centers and mobile MRI units. Hospitals tend to offer differentials and benefits, while imaging centers may offer steadier hours. Travel contracts often pay more for short assignments in places that cannot fill shifts."
+   },
+   {
+    "label": "Location",
+    "text": "Pay follows local demand and the cost of living, so large metro areas and places that struggle to fill MRI shifts often pay more. Compare offers with postings near you rather than with national figures."
+   },
+   {
+    "label": "Experience and lead roles",
+    "text": "Lead, senior and chief MRI technologist roles pay more, as do skills in cardiac, breast or pediatric MRI. Taking on MR safety duties or training students is a common step toward them."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an MRI technologist earn more?",
+    "a": "Earn the ARRT MRI or ARMRIT credential if you have not yet, add CT or another modality, and take evening, night or weekend shifts with a differential. Learning cardiac or breast MRI, leading a shift or a site, and short travel contracts are other common ways to raise pay."
+   },
+   {
+    "q": "Do MRI technologists get paid overtime?",
+    "a": "Most staff MRI technologists are paid by the hour and are not exempt, so federal law requires time and a half for hours over forty in a workweek. Working a weekend or a holiday does not by itself bring overtime under federal law, though many employers pay extra for those shifts by policy."
+   }
+  ]
+ },
  "mysql": {
   "factors": [
    {
@@ -13830,6 +14000,40 @@
    {
     "q": "Do Node.js developers get paid overtime?",
     "a": "Usually not. Most salaried Node.js developers are exempt under the federal computer employee exemption, which needs programming duties and a minimum salary or hourly rate. Developers paid less, or doing mostly routine support, may be owed overtime. California and Washington set much higher minimum pay for this exemption, so check your state."
+   }
+  ]
+ },
+ "nurse-anesthetist": {
+  "factors": [
+   {
+    "label": "Employment type",
+    "text": "Staff jobs pay a salary or hourly rate with benefits. Per diem, locum, travel and independent contractor work often pays a higher hourly or per-shift rate, but contractors usually pay self-employment taxes and arrange their own insurance, retirement and time off."
+   },
+   {
+    "label": "Call, nights and specialty",
+    "text": "Night, weekend and obstetric call, nocturnist shifts and specialty work such as cardiac or pediatric anesthesia often earn extra pay or a higher rate. Jobs with no mandatory call may trade some pay for a steadier schedule."
+   },
+   {
+    "label": "Practice model",
+    "text": "Pay can differ between care team jobs, where an anesthesiologist directs several rooms, and independent practice jobs, where the CRNA is the only anesthesia provider and makes more of the decisions. State law and facility rules decide which models are open to you."
+   },
+   {
+    "label": "Location and incentives",
+    "text": "Pay follows local demand. Rural hospitals and hard-to-staff areas may add sign-on bonuses, retention bonuses or student loan repayment, which count as part of the offer. Compare offers with local postings rather than national averages."
+   },
+   {
+    "label": "Skills and leadership",
+    "text": "Experience with regional blocks, difficult airways and cardiac, pediatric or obstetric cases widens the jobs you can take. Chief CRNA and other lead roles add pay for scheduling, staffing and quality work."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a nurse anesthetist earn more?",
+    "a": "Build skills in regional anesthesia and in cardiac, pediatric or obstetric cases, take call or night shifts, and compare staff and contract offers by total value after taxes, insurance and time off. Rural and hard-to-staff jobs may add bonuses or loan repayment, and chief CRNA roles pay more over time."
+   },
+   {
+    "q": "Are CRNAs paid hourly or salary?",
+    "a": "Both. Many full-time hospital and group jobs pay a salary with benefits and set call duties, while per diem, PRN, locum and contract jobs pay by the hour or by the shift. Contract work can pay more per hour, but the CRNA usually covers self-employment taxes and benefits on their own."
    }
   ]
  },
@@ -14238,6 +14442,40 @@
    {
     "q": "Are optics engineers paid hourly or salary?",
     "a": "Most optics and photonics engineers are paid a salary and are exempt from overtime under the federal professional exemption. Optical technicians and lab assistants are more often paid hourly and earn overtime pay. Some states set stricter overtime rules or higher salary tests, so status can vary by state and by the actual duties of the job."
+   }
+  ]
+ },
+ "optometrist": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Federal wage data show outpatient care centers and retail settings paying optometrists higher median pay than optometry offices. Practice owners earn what the practice clears after costs, so their income depends on patient numbers, insurance mix and overhead."
+   },
+   {
+    "label": "Medical eye care",
+    "text": "Optometrists who manage glaucoma, diabetic eye disease, dry eye and other medical problems bill medical insurance as well as vision plans. That work can raise their value to a practice and their pay, especially where pay includes production bonuses."
+   },
+   {
+    "label": "Pay model",
+    "text": "Some jobs pay a base salary plus a share of collections; others pay per day or per visit, as many part-time, locum and mobile nursing home jobs do. Compare expected patients per day and who pays for licenses, malpractice coverage and continuing education."
+   },
+   {
+    "label": "Location and incentives",
+    "text": "Pay follows local demand. Rural areas and hard-to-staff clinics may add sign-on or relocation bonuses, and VA jobs may offer the Education Debt Reduction Program, which reimburses student loan payments in hard-to-recruit positions."
+   },
+   {
+    "label": "Training and scope",
+    "text": "A residency, board certification and skills in specialty contact lenses, pediatrics, vision therapy or low vision can lead to higher-paying roles. Where the state allows a wider scope, such as more medicines or procedures, optometrists can offer and bill for more services."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an optometrist earn more?",
+    "a": "Build medical eye care skills such as glaucoma and diabetic eye management, add specialty contact lenses or myopia control, and look at higher-paying settings such as outpatient centers. A residency, production-based pay, extra per-day work or owning a practice are other common ways to raise income over time."
+   },
+   {
+    "q": "Do optometrists get paid per patient?",
+    "a": "Some do. Many jobs pay a salary or a daily rate, but some private practices pay a share of what the optometrist bills, and some retail, locum or mobile jobs pay per day or per visit. Ask how many patients a day the schedule expects before you compare offers."
    }
   ]
  },
@@ -21140,6 +21378,40 @@
    {
     "q": "Do tax professionals get paid overtime?",
     "a": "It depends on the job. Under federal law, many salaried tax accountants are exempt from overtime if they meet the salary and duties tests, so long busy-season hours are unpaid. Hourly or nonexempt workers must get time and a half after forty hours a week. Some states have stricter rules, and many firms offer busy-season bonuses or time off."
+   }
+  ]
+ },
+ "teacher": {
+  "factors": [
+   {
+    "label": "Salary schedule",
+    "text": "Many public school districts pay on a published salary schedule, often with steps for each year of service and columns for added education, such as a master’s degree or graduate credits. Moving to a higher column is a common way to raise pay, so check what credits your district counts."
+   },
+   {
+    "label": "School type",
+    "text": "Federal wage data show teachers in public schools earning more at the median than teachers in private schools. Charter and virtual school pay varies widely by school and network, so compare the salary, benefits and contract length of each offer."
+   },
+   {
+    "label": "Subject and credentials",
+    "text": "Hard-to-fill areas such as math, science, special education and bilingual or English learner teaching may come with stipends or signing bonuses. National Board Certification and added endorsements can raise pay where districts reward them."
+   },
+   {
+    "label": "Extra duties",
+    "text": "Coaching, club advising, summer school, tutoring and after-school programs pay extra in many districts. Teachers whose main duty is teaching are exempt from federal overtime rules, so extra hours are usually paid only when the district sets a stipend or an hourly rate for them."
+   },
+   {
+    "label": "Location and contract",
+    "text": "Pay follows the district’s budget, the local cost of living and the union contract where one exists. Compare salary schedules, health benefits and pension terms across nearby districts instead of relying on national averages."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do teachers get paid in the summer?",
+    "a": "It depends on the district. Teachers are usually paid for the school year they work, and a common practice is to let them spread that pay over twelve months, so checks keep coming in summer. Summer school and other summer work are paid separately."
+   },
+   {
+    "q": "Do teachers get paid overtime?",
+    "a": "No, not under federal law. Teachers whose main duty is teaching in a school are exempt from federal overtime rules, and the usual salary tests do not apply to them. Extra pay comes from district stipends or hourly rates for coaching, tutoring, summer school or other duties set by the contract."
    }
   ]
  },

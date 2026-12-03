@@ -2265,6 +2265,22 @@ PLACE |= {
         "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in private practice and community health dentistry. Strongest in {three}."},
     "diesel-mechanic": {"org": "Example Fleet Services", "org2": "Example Truck Center", "edu": "Associate Degree in Diesel Technology", "school": "Example Technical College",
         "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years in fleet and dealership truck shops. Strongest in {three}."},
+    "teacher": {"org": "Example City Public Schools", "org2": "Example Preparatory Charter School", "edu": "Bachelor of Science in Mathematics Education", "school": "Example State University",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years of teaching middle school math in district and charter schools. Strongest in {three}."},
+    "nurse-anesthetist": {"org": "Example Regional Medical Center", "org2": "Example Surgery Center", "edu": "Doctor of Nurse Anesthesia Practice (DNAP)", "school": "Example University",
+        "entry_dates": "2023 – 2026", "dates": "2016 – 2019", "summary": "{title} with five years of anesthesia care in hospital operating rooms and an outpatient surgery center. Strongest in {three}."},
+    "optometrist": {"org": "Example Eye Care", "org2": "Example Ophthalmology Associates", "edu": "Doctor of Optometry (OD)", "school": "Example College of Optometry",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in private practice and medical eye care. Strongest in {three}."},
+    "audiologist": {"org": "Example ENT Associates", "org2": "Example Regional Medical Center", "edu": "Doctor of Audiology (Au.D.)", "school": "Example University",
+        "entry_dates": "2022 – 2026", "dates": "2015 – 2019", "summary": "{title} with five years in ENT and hospital audiology clinics. Strongest in {three}."},
+    "mri-technologist": {"org": "Example Regional Medical Center", "org2": "Example Outpatient MRI Center", "edu": "Associate of Applied Science in Magnetic Resonance Imaging", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years of hospital and outpatient MRI. Strongest in {three}."},
+    "ct-technologist": {"org": "Example General Hospital", "org2": "Example Emergency Center", "edu": "Associate of Applied Science in Radiography", "school": "Example Community College",
+        "entry_dates": "2024 – 2026", "dates": "2016 – 2018", "summary": "{title} with five years of emergency, trauma and outpatient CT. Strongest in {three}."},
+    "aircraft-mechanic": {"org": "Example Regional Airline", "org2": "Example Aviation Services", "edu": "Airframe and Powerplant Certificate Program (FAA Part 147)", "school": "Example Aviation Institute",
+        "entry_dates": "2024 – 2026", "dates": "2017 – 2019", "summary": "{title} with five years of airline line maintenance and repair station work. Strongest in {three}."},
+    "massage-therapist": {"org": "Example Resort Spa", "org2": "Example Chiropractic Clinic", "edu": "Massage Therapy Diploma", "school": "Example School of Massage Therapy",
+        "entry_dates": "2025 – 2026", "dates": "2019 – 2020", "summary": "{title} with five years in resort spas and chiropractic clinics. Strongest in {three}."},
 }
 
 
