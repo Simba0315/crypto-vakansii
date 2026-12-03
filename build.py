@@ -10892,6 +10892,70 @@ def main():
          + section("Questions about [[job feeds]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in feed_qa) + "</dl>", label="Questions")
          + f'<p class="note">For programs: the <a href="{P}/api/">free API</a>. For web pages: the <a href="{P}/widgets/">job widget</a>.</p>', head=feed_ld, cls="kp sp feeds")
 
+    lap('Apps: the iPhone and iPad app and the browser extension, eac')
+    # Apps (3 Dec 2026): the iPhone and iPad app (App Store, live since 2 Dec 2026) and the browser extension (Chrome Web Store, Edge
+    # Add-ons, Firefox Add-ons, 1.0.3) had no link anywhere on the site. This page says what each one does and links to its store page.
+    # The Android app (a closed test on Google Play) and the Mac version (in Apple's review) are added here once anyone can install
+    # them, not before. The store addresses were opened on 3 Dec 2026; the app's own texts are ios-app/store/listing.md.
+    ios_url = "https://apps.apple.com/us/app/job-search-jobseveryhour/id6841787075"
+    ext_stores = [("Chrome", "Chrome Web Store", "https://chromewebstore.google.com/detail/dnnemhcljfklhbbpdmbndmnakkdconoo"),
+                  ("Edge", "Microsoft Edge Add-ons", "https://microsoftedge.microsoft.com/addons/detail/gdbokhcpmifemdgcgeigbmplbblinenp"),
+                  ("Firefox", "Firefox Browser Add-ons", "https://addons.mozilla.org/en-US/firefox/addon/jobseveryhour/")]
+    n_app = len(active)
+    ios_gets = [f"<b>Search {n_app:,} open jobs</b> by title, skill or company, near a city or state, or remote only. Newest first, with the pay when the employer publishes it.",
+                "<b>Apply on the employer’s own site.</b> The whole posting is in the app; a closed job is marked, so you do not apply in vain.",
+                "<b>Saved jobs, also offline.</b> One tap saves a job on your phone; its title, company, place and pay can be read without a connection.",
+                "<b>Alerts without an account.</b> Save a search and your iPhone checks it in the background. iOS decides when the checks run, so alerts are not instant.",
+                "<b>No account, no ads, no tracking</b> across other apps and websites. Saved jobs and alerts stay on your phone."]
+    ext_gets = ["<b>The toolbar button:</b> type a job title, skill or company, add a place, tick “Remote only” and search.",
+                "<b>Right-click a word</b> on any page and choose “Search jobs for …”.",
+                "<b>The address bar:</b> type <code>jobs</code>, a space and what you are looking for, then press Enter.",
+                "<b>One click</b> to the newest, remote, part-time and entry-level jobs, the resume builder and the salary pages.",
+                "<b>It collects no data</b> and cannot read the pages you visit: it only opens this site in a new tab when you search."]
+    apps_qa = [(f"Are the {SITE} apps free?", "Yes. The iPhone and iPad app and the browser extension are free, with no account, no ads and nothing to buy inside them."),
+               ("Are the jobs in the app the same as on the site?", f"Yes. The app and the extension search the same {n_app:,} open jobs as this site, read from employers’ own careers pages. "
+                                                                     "Apply always leads to the employer’s own application page."),
+               ("Which iPhones and iPads can run the app?", "Any iPhone or iPad with iOS or iPadOS 17 or later."),
+               ("Is there an Android app?", "Not on Google Play yet: it is in a closed test there. On an Android phone, open jobseveryhour.com in Chrome, tap the ⋮ menu, then “Add to Home screen”, "
+                                            "and the site opens from its own icon."),
+               ("Can I use it on a Mac or a Windows PC?", "Yes: add the extension to Chrome, Edge or Firefox, or use the site itself. Both need nothing to sign up for."),
+               ("What does the app ask for?", "Nothing to sign up for. It asks to send notifications only when you create an alert, and it works without them."),
+               ("How do I tell you about a problem in the app?", "Write to partners@jobseveryhour.com with your iPhone model and what you tapped. The App Store page also takes ratings and reviews.")]
+    apps_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [
+        {"@type": "MobileApplication", "name": "Job Search · JobsEveryHour", "operatingSystem": "iOS 17.0 or later, iPadOS 17.0 or later",
+         "applicationCategory": "BusinessApplication", "url": f"{FULL}/apps/", "downloadUrl": ios_url, "installUrl": ios_url,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}},
+        {"@type": "SoftwareApplication", "name": f"{SITE} browser extension", "operatingSystem": "Chrome, Microsoft Edge, Firefox",
+         "applicationCategory": "BrowserApplication", "url": f"{FULL}/apps/#extension", "installUrl": [u_ for _, _, u_ in ext_stores],
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in apps_qa]}]},
+        ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    store_a = lambda u_, t_: f'<a href="{u_}" rel="noopener" target="_blank">{e(t_)}</a>'
+    page("apps/", f"Job Search App for iPhone and iPad, and a Browser Extension | {SITE}",
+         f"The free {SITE} app for iPhone and iPad and the extension for Chrome, Edge and Firefox: {n_app:,} open jobs, alerts without an account, no ads.",
+         khero(crumbs(("Apps", "")), "Apps", 'Job search apps for <span class="hl">iPhone, iPad and your browser</span>',
+               f'The same {n_app:,} open jobs as this site, read from employers’ own careers pages, in a free app for iPhone and iPad and in an extension for Chrome, Edge and Firefox. '
+               'Neither one needs an account, and Apply always opens the employer’s own page.',
+               f'<p class="kact">{go(ios_url, "Get the iPhone app")}<a href="#extension">Add the extension to your browser</a></p>',
+               after='<p class="plain"><b>In plain words:</b> the app is this job search on your phone, with saved jobs and alerts kept on the phone itself. '
+                     f'The extension is a search box in your browser’s toolbar. Neither is needed: <a href="{P}/jobs/">the job search</a> works in any browser.</p>')
+         + kcta("iPhone and iPad", f"The {SITE} app, [[free on the App Store]]",
+                "Search, read the whole posting, save jobs for later and get alerts about new ones, on iPhone and iPad with iOS 17 or later. "
+                "The resume builder and the salary pages open from the app’s Tools tab.",
+                go(ios_url, "Open on the App Store"), ios_gets, sid="iphone")
+         + kcta("Chrome, Edge and Firefox", f"The {SITE} [[browser extension]]",
+                "A job search box in your browser’s toolbar, in the right-click menu and in the address bar. Each search opens the results here, in a new tab.",
+                " · ".join(store_a(u_, f"Add to {b_}") for b_, _, u_ in ext_stores), ext_gets, sid="extension")
+         + section(f"Which {SITE} app [[fits you]]", '<div class="about-grid three">'
+                   f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On an iPhone or iPad</h3><p>{store_a(ios_url, "The app")} keeps your saved jobs and alerts on the device and checks the alerts by itself.</p></div>'
+                   '<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On an Android phone</h3><p>The app is in a closed test on Google Play. Until it is out, open this site in Chrome and choose “Add to Home screen” in the ⋮ menu.</p></div>'
+                   f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On a Mac or a PC</h3><p><a href="#extension">The extension</a> puts the search in your browser’s toolbar; <a href="{P}/jobs/">the site</a> does the rest.</p></div></div>',
+                   label="Choose")
+         + section("Questions about [[the apps]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in apps_qa) + "</dl>", label="Questions")
+         + f'<p class="note">The store pages: {store_a(ios_url, "App Store")}, ' + ", ".join(store_a(u_, s_) for _, s_, u_ in ext_stores)
+         + f'. For programs there is the <a href="{P}/api/">free API</a>; for websites, the <a href="{P}/widgets/">job widget</a>.</p>',
+         head=apps_ld + '<meta name="apple-itunes-app" content="app-id=6841787075">', cls="kp sp apps")
+
     lap('Ahead: what this site does that job sites do not do yet (the')
     # Ahead: what this site does that job sites do not do yet (the owner: "implement at least ten things from the future")
     ex_ = '<span class="ex">example</span>'
@@ -13677,7 +13741,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    "<div><dt>Employers</dt><dd>A standard listing is free; featured and pinned listings, a company spotlight and sponsorship of a field are paid, self-serve, and start the moment the payment is confirmed.</dd></div>"
                    "<div><dt>Sites and partners</dt><dd>Widgets, feeds and an API bring the listings to other sites and channels with a link back; unbranded and extended versions are planned as paid.</dd></div></dl>", label="Three sources"))
          + section(f"Where {SITE} [[stands]]", '<dl class="qa"><div><dt>Built</dt><dd>The site, the hourly collection, the directory of fields and roles, ' + str(len(TOOLS) + len(tools_pages.EXTRA)) + ' tools and a resume builder, rankings and charts, the accounts and payments server with fraud checks and its tests.</dd></div>'
-                   + ("<div><dt>Not yet</dt><dd>Nothing is sold at the moment, so there is no revenue to report. The site is on its own domain, jobseveryhour.com.</dd></div>" if FREE else
+                   + ("<div><dt>Today</dt><dd>Free for job seekers and for employers. The site is on its own domain, jobseveryhour.com.</dd></div>" if FREE else
                       "<div><dt>Not yet</dt><dd>Payments are not switched on, so there is no revenue to report. The site is on its own domain, jobseveryhour.com.</dd></div>")
                    + "<div><dt>Costs</dt><dd>Hosting and collection run on free tiers; the site is built and maintained by automation, with nobody on the payroll.</dd></div></dl>", label="Today")
          + f'<p class="note">Data and method: <a href="{P}/methodology/">how the numbers are made</a>, <a href="{P}/status/">what the last update did</a>, <a href="{P}/insights/">charts</a>. ' + (f"To talk: {contact}." if contact else "") + "</p>", cls="kp sp investors")
@@ -13924,7 +13988,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    + ("<li>Renew a payment by itself.</li>" if FREE else "<li>Renew a payment by itself. Anything paid is a single payment for a stated period.</li>")
                    + "<li>Show a job as open after we know it is closed, or hide where a listing came from.</li>"
                    "<li>Publish invented reviews, numbers, partners or deadlines.</li></ul>")
-         + section("What costs money, and for whom?", (f'<p>Nothing, for anyone, at the moment. Job seekers search, save jobs, get alerts and use the resume builder and every tool for free, and employers '
+         + section("What costs money, and for whom?", (f'<p>Nothing, for anyone. Job seekers search, save jobs, get alerts and use the resume builder and every tool for free, and employers '
                    f'<a href="{P}/post-a-job/">post jobs</a> for free. If anything is ever sold here, what it includes and what it costs will be published in full on the <a href="{P}/pricing/">pricing page</a> '
                    'before it can be bought, and it will not unlock any listing.</p>') if FREE else
                    (f'<p>Employers can pay to place a job or a company more prominently; the prices are public on the <a href="{P}/post-a-job/">employers page</a>. '
@@ -13997,7 +14061,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
           + ("<li><b>The resume database:</b> your consent, given by the tick. You can withdraw it at any time by pausing or deleting your resume.</li>" if CFG["talent_db"] else "")
           + ("<li><b>Accounts and posting jobs:</b> to provide what you asked for when you opened the account.</li>"
           "<li><b>Fraud checks, reports, limits, sign-in notices and the record of letters:</b> our legitimate interest in keeping scams off the site and accounts safe. You can object; we then weigh it case by case.</li>"
-          "<li><b>Payments,</b> once they exist: the law, which says how long records of payments are kept. Nothing is sold yet.</li></ul>")
+          "<li><b>Payments,</b> once they exist: the law, which says how long records of payments are kept. Nothing is sold.</li></ul>")
         + h2p("How long it is kept")
         + "<ul><li>A job alert: until you unsubscribe or ask us to delete it. An unconfirmed one: 7 days.</li><li>An account: until you ask us to delete it.</li>"
         + ("<li>A resume in the resume database: until you delete it; a request to contact you: as long as your resume is there.</li>" if CFG["talent_db"] else "")
@@ -14069,7 +14133,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              "A claim we cannot confirm from our records is checked by a person. A claimed page shows the company how many people viewed its jobs here and clicked “Apply”, and lets it post jobs "
              "its hiring system does not list. We may withdraw a claim that turns out to be wrong.</p>"
              # the same fact as /pricing/ (teardown, 26 Nov 2026: "nothing is sold" here while that page listed prices; both were true, neither said so)
-             + (f"<h2 class='h2s'>Payments</h2><p>Nothing on this site is sold at the moment, so nothing can be bought or charged: the <a href=\"{P}/pricing/\">pricing page</a> lists what is free. "
+             + (f"<h2 class='h2s'>Payments</h2><p>Nothing on this site is sold, so nothing can be bought or charged: the <a href=\"{P}/pricing/\">pricing page</a> lists what is free. "
                 "The terms of any paid service will be published here before it can be bought.</p>" if FREE else
                 f"<h2 class='h2s'>Payments</h2><p>The prices of boosts and Plus are on the <a href=\"{P}/pricing/\">pricing page</a>, but payments are not switched on yet, so nothing can be bought "
                 "or charged. The terms of paid placements will be published here before anything can be bought.</p>")) if CFG["api_url"] else "")
@@ -14888,7 +14952,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     # so links to /glossary/#remote keep working. PeopleForce's glossary is its main free asset; ours adds what to do and a figure.
     GT = glossary_terms.TERMS
     if FREE:       # nothing is sold here: the term stays (other job sites sell it), without "on this site" and the link to prices
-        GT = [("Featured job", "A listing an employer paid to show higher in the list, as many job sites sell. Nothing is sold on this site at the moment, so no job here is featured.",
+        GT = [("Featured job", "A listing an employer paid to show higher in the list, as many job sites sell. Nothing is sold on this site, so no job here is featured.",
                "Judge a featured job like any other: the label says who paid, not that it is better.", [("pricing/", "What is free here")]) if t_[0] == "Featured job" else t_ for t_ in GT]
     gslug = lambda t: re.sub(r"[^a-z0-9]+", "-", re.sub(r"\(.*?\)", "", t.lower())).strip("-")
     n_act = len(active)
@@ -16153,15 +16217,15 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                       ("tools/resume-match/", "Resume match: your resume against one posting, word by word"), ("tools/cover-letter/", "Cover letter writer: a letter for one posting"),
                       ("resume/examples/", f"Resume examples for {len(rex_data)} kinds of work"), ("interview-questions/", "Interview questions for each kind of work, with what each one checks")]
 
-        free_plus_qa = [("Is Plus available?", "No. The paid Plus plan is not offered at the moment, and nothing on this site is sold."),
+        free_plus_qa = [("Is Plus available?", "No. The paid Plus plan is not offered, and nothing on this site is sold."),
                         ("Do I have to pay to see or apply for jobs?", "No. Every job is public the moment we have it and free to apply to, on the employer’s own page."),
                         alerts_qa,
                         ("Where can I get help with my resume?", f"Here, for free: the resume builder ({RB_N} templates, PDF and Word), the resume review with a score, the resume match against one posting "
                          "and the cover letter writer. They read your text inside your browser, and none of them needs an account.")]
         page("plus/", f"Plus: Not Offered Now, the Job Search Tools Are Free | {SITE}",
-             "The paid Plus plan is not offered at the moment. Job search, alerts, saved jobs, the resume builder, resume review and match, letters and interview questions are free.",
+             "The paid Plus plan is not offered. Job search, alerts, saved jobs, the resume builder, resume review and match, letters and interview questions are free.",
              khero(crumbs(("Plus", "")), "Plus · not offered now", 'Plus is not offered now. <span class="hl">The tools are free</span>',
-                   'The paid plan for job seekers is not offered at the moment, and nothing on this site can be bought. Everything below works today, free and with no card.',
+                   'The paid plan for job seekers is not offered, and nothing on this site can be bought. Everything below works today, free and with no card.',
                    f'<p class="kact">{go("tools/", "See the free tools")}<a href="#free">What is free</a></p>')
              + kpanel(section("What you can use, [[free today]]", f'<div class="dir free"><div class="dirb"><ul>{free_now}</ul></div></div><p class="kact">{go("for-you/", "Start with five questions")}</p>',
                               sid="free", label="Free"), "soft")
@@ -16220,7 +16284,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                          [("account/?as=employer#company", "Your company page, claimed with your work email, with views and clicks on Apply for each job")] if api_on else []) + [
                          ("job-descriptions/", "Job description templates, one per role, with today’s figures"), ("how-to-hire/", "How to hire: who else hires each role, and the pay"),
                          ("widgets/", "A widget with your jobs or any list, for your website"), ("api/", "Every open job as free JSON"), ("feeds/", "Job feeds for channels and chats (RSS)")]
-        free_price_qa = [(f"Is {SITE} free?", "Yes, for job seekers and for employers. Nothing on this site is sold at the moment: there are no plans, no boosts and no card to give."),
+        free_price_qa = [(f"Is {SITE} free?", "Yes, for job seekers and for employers. Nothing on this site is sold: there are no plans, no boosts and no card to give."),
                          ("Do I have to pay to see jobs or to apply?", "No. Every job is public and free to apply to, on the employer’s own page."),
                          alerts_qa,
                          ("Is the resume builder free?", f"Yes: {RB_N} templates, the PDF and the Word file, with no limit on downloads and no account."),
@@ -16229,7 +16293,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         page("pricing/", f"Pricing: Free for Job Seekers and Employers | {SITE}",
              f"{SITE} is free right now: job search, alerts, saved jobs, the resume builder and every tool for job seekers, and job posting for employers. Nothing is sold.",
              khero(crumbs(("Pricing", "")), "Pricing", f'{e(SITE)} is <span class="hl">free</span>, for job seekers and employers',
-                   'Nothing here is sold at the moment: no plans, no boosts, no card. People looking for work search, get alerts, save jobs and use the resume builder and every tool for free, '
+                   'Nothing here is sold: no plans, no boosts, no card. People looking for work search, get alerts, save jobs and use the resume builder and every tool for free, '
                    'and companies hiring post jobs for free.',
                    f'<p class="kact">{go("jobs/", "Find a job")}<a href="{P}/post-a-job/">Post a job free</a></p>',
                    after=nums([("Free", "Job search, alerts and the resume builder"), ("Free", "Posting a job for 30 days"), (f"{n:,}", "open jobs, free to apply to")], src=False))
@@ -17400,7 +17464,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                    'and a dark panel of real job titles. No figures that change daily: networks keep the picture for a long time.</p>', label="For social networks")
          + section(f"{SITE} email signature", f'<div class="sigprev">{sig}</div><textarea rows="5" readonly aria-label="Email signature HTML">{e(sig)}</textarea>'
                    '<p class="note">Paste the HTML into the signature settings of your mail app and put in your name and role.</p>', label="For mail")
-         + (section("Placements for [[employers and sponsors]]", f'<p>There are no paid placements: nothing on this site is sold at the moment, and no job, company or page is placed higher for money. '
+         + (section("Placements for [[employers and sponsors]]", f'<p>There are no paid placements: nothing on this site is sold, and no job, company or page is placed higher for money. '
                     f'Posting a job is free: <a href="{P}/post-a-job/">for employers</a>.</p>', label="Advertising") if FREE else
             section("Placements for [[employers and sponsors]]", kmore("Every placement with its price", f'<div class="tablewrap kstack"><table><tr><th>Placement</th><th>Price</th><th>What it is</th></tr>{rows}</table></div>')
                    + (("<p>Every placement is bought and switched on in the employer account, paid in crypto at checkout."
@@ -17524,7 +17588,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          '<p class="sec-label">Contacts</p><div class="kcontact"><div>'
          f'<h2 class="h2s" id="contact">How to contact {e(SITE)}</h2><p>' + (f"Write to us: {contact}." if contact else "Contact details will be published on this page shortly.")
          + f' For corrections or removal of a listing, see the <a href="{P}/terms/">terms</a>. Communities, bootcamps and career services: <a href="{P}/partners/">partner with us</a>. '
-           f'Investors: <a href="{P}/investors/">the facts for investors and partners</a>. Press: logos and figures in the <a href="{P}/media-kit/">media kit</a>.</p></div>'
+           f'Investors: <a href="{P}/investors/">the facts for investors and partners</a>. Press: logos and figures in the <a href="{P}/media-kit/">media kit</a>. On a phone or in a browser toolbar: <a href="{P}/apps/">the iPhone app and the browser extension</a>.</p></div>'
          + ('<div class="tablewrap"><table><tr><th>About</th><th>Address</th></tr>'
             + "".join(f"<tr><td>{what}</td><td>{mail_a(k)}</td></tr>" for k, what in [
                 ("jobs", "Posting, correcting or removing a job"), ("partners", "Widgets, the API, job channels and communities"),
@@ -17565,7 +17629,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("ai-job-match/", "Job match", "answer five questions or paste a resume, and the open jobs are sorted by fit with the reason beside each; no account"),
         ("job-application-tracker/", "Job application tracker", "save jobs, mark them applied, interview or offer, add notes, export to CSV; no sign-up"),
         ("interview-practice/", "Interview practice out loud", "each likely question of a kind of work read aloud, the spoken answer timed and checked in the browser"),
-        ("career-quiz/", "Career quiz", "seven questions; the three fields of work that fit, with today's open jobs and median pay")) if u in URLS)
+        ("career-quiz/", "Career quiz", "seven questions; the three fields of work that fit, with today's open jobs and median pay"),
+        ("apps/", "Apps", "the free iPhone and iPad app on the App Store and the browser extension for Chrome, Edge and Firefox; no account, no ads")) if u in URLS)
     llm_visa = (f"\n- [Jobs with visa sponsorship]({FULL}/perks/visa-sponsorship/): postings that mention it, by country and city"
                 + (f"; company pages show the employer's certified H-1B filings from the US Department of Labor ({FULL}/methodology/#h1b)" if H1B else "")
                 if "perks/visa-sponsorship/" in URLS else "")
