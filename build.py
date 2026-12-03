@@ -2353,6 +2353,7 @@ def fit_desc(d, tail=True):
 
 # while everything is free (FREE): no Plus in the menu or the footer; the pricing page says what is free, and the scripts are told by <html data-free>
 FREE_ATTR = ' data-free="1"' if FREE else ""
+IOS_BANNER = '<meta name="apple-itunes-app" content="app-id=6841787075">'   # Safari on iPhone shows its own small "Open in the App Store" bar; other browsers and search engines ignore it (owner's yes, 3 Dec)
 FOOT_PRICING = "What is free" if FREE else "Pricing"
 FOOT_PLUS = "" if FREE else f'<li><a href="{P}/plus/">Plus</a></li>'
 NAV_PLUS = "" if FREE else f'<a class="nl" href="{P}/plus/">Plus</a>' if CFG.get("plus", {}).get("live") else f'<a class="nl only-m" href="{P}/plus/">Plus</a>'      # in the top menu only once it can be bought
@@ -2570,7 +2571,7 @@ def page(path, title, desc, body, head="", sitemap=True, hero="", compact=False,
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">{"" if compact else f'<meta property="og:url" content="{e(url)}">'}<meta property="og:site_name" content="{e(SITE)}">
 <meta property="og:image" content="{OG_URL}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#121110">
-<link rel="icon" type="image/svg+xml" href="{P}/favicon.svg"><link rel="apple-touch-icon" href="{P}/brand/apple-touch-icon.png"><link rel="manifest" href="{P}/manifest.json">
+<link rel="icon" type="image/svg+xml" href="{P}/favicon.svg"><link rel="apple-touch-icon" href="{P}/brand/apple-touch-icon.png"><link rel="manifest" href="{P}/manifest.json">{"" if "apple-itunes-app" in head else IOS_BANNER}
 {"" if compact else f'<link rel="alternate" type="application/rss+xml" title="{e(SITE)} — latest jobs" href="{P}/feed.xml">'}
 <link rel="preload" href="{P}/fonts/publicsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{P}/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{P}/style.css?v={V}"><script>try{{var t=localStorage.getItem("hrn_theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script><script src="{P}/site.js?v={V}" defer></script>{head}</head><body>
