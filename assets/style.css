@@ -5960,3 +5960,9 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
 @media(max-width:700px){
   dl#dir dt a{display:inline-block;padding:13px 0;margin:-13px 0}
 }
+
+/* 4 Dec 2026: on a phone the questions on /interview-questions/ (and other short lists of guides, 19 px high) and the "Ask an AI about this site" links in the footer (16 px, on every page) were thin to hit with a thumb. Same look and spacing; the area that answers a tap is about 44 px high. */
+@media(max-width:700px){
+  .adv-list li a{display:inline-block;padding:12px 0;margin:-12px 0}
+  footer .fask a{display:inline-block;padding:14px 3px;margin:-14px -3px}
+}
