@@ -316,7 +316,9 @@ prices. Never add a countdown or a deadline that is not real.
 Guides are the blog: each is written once in `build.py` (`guide(...)`) and its figures are recounted from the open postings on
 every build. A new guide needs a chart or a list from the data, a lead that states the fact, and links to the lists and tools it
 mentions; add it to a category that exists. `/help/` is one page of short answers with a filter (`HELP`): when a feature ships,
-add its answer there. The open hiring index scores employers from their own postings (the formula is on the page); do not call it
+add its answer there. Since 4 Dec 2026 the questions live in `help_pages.py` (`groups()`, figures from the build's FACTS) and each one
+also has its own page, `/help/<slug>/` (the question as H1, the answer first, links, related questions, FAQPage with that one question),
+listed in llms.txt; a slug is an address, so never change or drop one. The open hiring index scores employers from their own postings (the formula is on the page); do not call it
 "best employers". `/investors/` shows counted facts only: no forecasts, no revenue claims.
 
 ## "For you": the match by answers (`/for-you/`)

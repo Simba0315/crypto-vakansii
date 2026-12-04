@@ -13915,51 +13915,28 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     lap('Help: one page that answers what people would otherwise writ')
     # Help: one page that answers what people would otherwise write to ask (the owner looked at the knowledge base of hh.ru and wants
     # nobody to have to write to support). Every answer is plain text on the page, findable by the filter and by search engines.
-    HELP = [("Looking for a job", [
-                ("Do I need an account?", "No. Searching, saving jobs, the tracker, the resume builder and every tool work without one. What you save is kept in your browser."),
-                ("How do I apply for a job?", "Open the job and press “Apply on company site”. You apply on the employer’s own page; this site takes no part in it and charges nothing."),
-                ("Why did a job I saved disappear from the lists?", "The employer closed it. Its page stays at the same address, marked as closed, and stays in “My jobs” so your notes are not lost."),
-                ("How fresh are the jobs?", f"The employers’ careers pages are read again around the clock: {CHECK_LINE[0]}. Each job shows the date the employer posted it and when we last checked it."),
-                ("How can I be told about new jobs?", "On the “For you” page answer the five questions and press “Tell me when new jobs fit”. Your browser will notify you. No email is needed."),
-                ("Can I search by voice or by plain words?", "Yes. Type or say something like “remote design jobs paying over 100 thousand”: the search reads the place, the pay and the level out of it."),
-                ("Where is my data kept, and how do I delete it?", "In this browser only. “My jobs” has a button that erases everything, and another that saves a backup file.")]),
-            ("Resume and tools", [
-                ("Is the resume builder free?", "Yes, including the PDF and the Word file, with no limit on downloads."),
-                ("Is my resume uploaded anywhere?", "No. The builder, the resume review and the match checker read the text inside your browser."),
-                ("What does the resume review check?", "Six things a recruiter notices on a first read: what the first screen holds, duties instead of results, numbers, the skills list, gaps between dates and length. The formula for the score is on the tool’s page."),
-                ("Do the tools use AI?", "No. The calculators are arithmetic, the checkers count words and patterns, and the letter writers are templates." if FREE else
-                 "The free tools do not: calculators are arithmetic, checkers count words and patterns, letter writers are templates. AI writing is part of the paid plan, Plus.")]),
-            ("Payments", [
-                ("Is anything on this site paid?", "No. Searching, saved jobs, alerts, the resume builder and every tool are free for job seekers, and posting a job is free for employers. Nothing is sold."),
-                ("Do I have to pay to see or apply for jobs?", "No, never. Every job and its link to apply are free for everyone.")]) if FREE else
-            ("Plus and payments", [
-                ("What is Plus?", "A paid plan for job seekers: an AI writer for the resume and letters, a resume reworded for each posting, interview questions for a posting, and an email when a job fits."),
-                ("Is Plus a subscription?", "No. It is one payment for one, three or twelve months. When the period ends nothing is charged and there is nothing to cancel."),
-                ("How do I pay?", "In crypto (USDT, BTC, ETH and other coins) on a checkout page. The plan switches on by itself when the network confirms the payment."),
-                ("Do I have to pay to see or apply for jobs?", "No, never. Every job and its link to apply are free for everyone.")]),
-            ("Employers", [
-                ("How do I post a job?", "Create an employer account with an address on your company’s domain, paste the job and the link where people apply. A standard listing is free."),
-                ("Why must I use a company email?", "So that nobody can post in your company’s name. A recruiter without such an address signs in with LinkedIn; such a job is marked “posted by a recruiter, not verified by the employer” and is read by a person before it appears. A domain can also be proved with a record in its DNS or a file on the site."),
-                ("How fast does a posted job go live?", "After the check, usually within minutes; it shows in the lists at the site’s next update, within the hour. The first jobs of a new account are read by a person before they appear, usually within a day.") if FREE else
-                ("How fast does a paid placement start?", "At once after the payment is confirmed. The job is marked Featured or Pinned automatically; there is nobody to write to."),
-                ("Our jobs are listed here although we never posted them. Why?", "They are read from the public feed of your hiring system and link to your own page. To correct or remove a listing, write to the contact on the employers page; it is done at the next update."),
-                ("Can I see what a listing brought?", "The employer account shows views of the job page and clicks on “Apply” for each job.")]),
-            ("Safety and trust", [
-                ("How do I know a job is real?", "Every listing is read from the employer’s own hiring system and links to it. On the job page, “Check with the employer right now” lets your own browser confirm it."),
-                ("Someone asked me for money or documents. What now?", "Stop and do not pay. A real employer never charges a candidate. The safety page lists the common schemes and what to do if you already paid."),
-                ("How do I report a problem with a listing?", "Use the link “Report a problem with this listing” on the job page."),
-                ("Where do the salary figures come from?", "Only from pay ranges that employers publish in their own postings. No surveys and no numbers sent in by users.")])]
+    # The questions and answers live in help_pages.py (4 Dec 2026): each also has a page of its own, /help/<slug>/, written near the end of
+    # main() (help_pages.body), when every page it links to exists. The figures are this build's (FACTS, CHECK_LINE, SOURCE_LINE).
+    import help_pages
+    HELP_G = help_pages.groups(dict(
+        site=SITE, free=FREE, api_on=bool(CFG["api_url"]), check_line=CHECK_LINE[0], source_line=SOURCE_LINE[0], n=n, m=m, posted_7d=FACTS["posted_7d"],
+        closed=len(archived), remote=len(remote), anywhere=len(aw), telegram=FACTS["telegram"], founder=FOUNDER, mail=MAIL,
+        contact_email=CFG.get("contact_email", ""), rb_n=RB_N, sal_pct=SALPCT, day=fdate(TODAY),
+        systems=[ats_name[k_].split(" (")[0] for k_, _ in ats_jobs.most_common() if k_ not in ("usajobs", "tg")][:5],
+        systems_n=sum(1 for k_ in ats_jobs if k_ not in ("usajobs", "tg"))))
+    HELP = [(g_, [(x_["q"], x_["a"]) for x_ in xs_]) for g_, xs_ in HELP_G]
+    help_slug = {x_["q"]: x_["slug"] for _, xs_ in HELP_G for x_ in xs_}
     help_n = sum(len(qs) for _, qs in HELP)
     hid = lambda g_: "help-" + slugify(g_)        # an address for each subject: the row of pills under the box jumps to it
     help_nav = '<div class="pillrow" role="navigation" aria-label="Answers by subject">' + "".join(f'<a href="#{hid(g_)}">{e(g_)}<i>{len(qs)}</i></a>' for g_, qs in HELP) + "</div>"
-    help_html = "".join(f'<div class="dirb helpb" id="{hid(g_)}"><h2><span>{e(g_)}</span><span>{len(qs)}</span></h2><dl class="qa one">' + "".join(f'<div data-n="{e((q_ + " " + a_).lower())}"><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>' for q_, a_ in qs) + "</dl></div>" for g_, qs in HELP)
+    help_html = "".join(f'<div class="dirb helpb" id="{hid(g_)}"><h2><span>{e(g_)}</span><span>{len(qs)}</span></h2><dl class="qa one">' + "".join(f'<div data-n="{e((q_ + " " + a_).lower())}"><dt><a class="inl" href="{P}/help/{help_slug[q_]}/">{e(q_)}</a></dt><dd>{e(a_)}</dd></div>' for q_, a_ in qs) + "</dl></div>" for g_, qs in HELP)
     help_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for _, qs in HELP for q_, a_ in qs]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     page("help/", f"Help: {help_n} answers for job seekers and employers | {SITE}",
          f"{help_n} short answers: how to apply, where your data is kept, how alerts work without email, what is free, and how employers post a job and see what it brought." if FREE else
          f"{help_n} short answers: how to apply, where your data is kept, how alerts work without email, what Plus is and how payment works, how employers post a job and what a paid placement does.",
          crumbs(("Help", "")) + '<h1>Help: the answer is probably <span class="hl">already here</span></h1>'
-         f'<p class="lead">{help_n} short answers for job seekers and employers. Type a word to find yours.</p>'
+         f'<p class="lead">{help_n} short answers for job seekers and employers. Type a word to find yours, or open a question for its full answer.</p>'
          '<p class="dirfind"><input type="search" id="helpfilter" placeholder="Type a word, for example payment, resume or closed" aria-label="Find an answer"></p>'
          f'<p class="lead" id="helpnone" hidden>No answer with these words. ' + (f"Write to us: {contact}." if contact else "The contact is on the employers page.") + "</p>"
          + help_nav + f'<div id="help">{help_html}</div>'
@@ -17907,6 +17884,18 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
            '<p>Resume and CV examples are written to show the form: the people, employers and numbers in them are invented, and each example says so. Cover letter examples leave names and numbers as blanks to fill in. The figures from postings shown beside them are real.</p>'
            '<p>Pages are rebuilt with each update of the data, and every figure carries the date it was counted. A fact that is wrong is corrected or removed once it is reported, and a listing is taken down when the employer asks.</p>'
          + f'<h2 class="h2s">How to report a mistake</h2><p>' + (f"Write to us: {contact}." if contact else "A contact address will be published on the About page shortly.") + "</p>", cls="sp docp")
+    lap('Help: one page per question (help_pages.py)')
+    # Help, one question per page (4 Dec 2026). Written here, once the pages the answers link to have been written: a link to a page this
+    # build did not make (a list under its threshold, the account page without the API) is left out instead of left broken.
+    help_by = {x_["slug"]: x_ for _, xs_ in HELP_G for x_ in xs_}
+    help_grp = {x_["slug"]: [y_["slug"] for y_ in xs_] for _, xs_ in HELP_G for x_ in xs_}
+    help_have = lambda u_: (OUT / u_.split("#")[0].split("?")[0] / "index.html").is_file()
+    for g_, xs_ in HELP_G:
+        for x_ in xs_:
+            page(f"help/{x_['slug']}/", f"{x_['q']} | {SITE}", help_pages.desc(x_),
+                 help_pages.body(x_, g_, help_pages.related(x_, help_by, help_grp), help_by, help_have, e, P, crumbs, SITE, fdate(TODAY), help_n, contact),
+                 head=help_pages.ld(x_, json), cls="gd", desc_tail=False)
+    llm_help = "".join(f"\n- [{x_['q']}]({FULL}/help/{x_['slug']}/)" for _, xs_ in HELP_G for x_ in xs_)
     tools_md = "; ".join(f"[{nm}]({FULL}/{u})" for u, nm, _ in TOOLS)
     # the pages added on 25-26 Nov 2026 (perfect-page standard: llms.txt names every main section), each only where this build wrote it
     llm_more = "".join(f"\n- [{nm}]({FULL}/{u}): {what}" for u, nm, what in (
@@ -18015,6 +18004,9 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
 ## About
 - [What is free and what we will never do]({FULL}/promise/) · [Job offer safety checklist]({FULL}/safety/)
 - [About]({FULL}/about/) · [Contact]({FULL}/about/#contact) · [Press]({FULL}/press/) · [Editorial policy]({FULL}/methodology/#editorial-policy) · [Privacy]({FULL}/privacy/) · [Terms]({FULL}/terms/)
+
+## Questions about this site, one answer per page
+All of them on one page: {FULL}/help/{llm_help}
 """, sitemap=False)
     # The addresses an employer guesses for the employers' page (employer teardown, 26 Nov 2026: /for-employers/, /employers/ and /hire/
     # answered 404) hand over to /post-a-job/ at once, the way an old company address does: a canonical link, an immediate refresh and
