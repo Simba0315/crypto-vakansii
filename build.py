@@ -5624,7 +5624,7 @@ def job_page(j, active_by_cat):
         # v4 (design night, 25 Nov 2026): the Apply button is the pill with its arrow in a circle (go()), and the side column is three
         # cards: the decision (pay, Apply, Save), the help before applying, the facts. site.js adds its tools next to the hint and the
         # resume box, in the second card, because it inserts them beside those elements wherever they stand.
-        apply_btn = (f'<a class="btn primary lg go" id="apply" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on company site"}<i aria-hidden="true"></i></a>'
+        apply_btn = (f'<a class="btn primary lg go" id="apply" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}<i aria-hidden="true"></i></a>'
                      + (f'<p class="note goes">Opens <b>{e(host_)}</b></p>' if host_ and "/" not in host_ and " " not in host_ else ""))
         # Rezi's best-converting box, done our way: no account, the posting goes straight into the checker
         # "Prepare to apply" (27 Nov 2026, was "Before you apply"): the resume check, and site.js adds the live check with the employer,
@@ -5781,7 +5781,7 @@ def job_page(j, active_by_cat):
             + ('<p class="note" id="apply-hint" hidden>Applied? Press “Mark as applied” to keep track of it in My jobs.</p>' if j["active"] else "")
             + f'{like_}{paybar}{thline}</div>{help_box}'
             + f'<div class="jcard jfacts"><p class="jcard-h">At a glance</p><dl class="meta">{meta}</dl></div><div class="jfoot">{side_rest}</div>{stick}</aside></div>'
-            + (f'<div class="mbar off"><a class="btn primary" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on company site"}</a></div>' if j["active"] else ""))
+            + (f'<div class="mbar off"><a class="btn primary" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}</a></div>' if j["active"] else ""))
     title = job_title(j["title"], j["company"], " (closed)" if not j["active"] else "")
     place_ = re.split(r";|\||•", j["location"])[0].strip(" ,-–") if j["location"] else ""
     place_ = re.sub(r"\s*\([^)]*\)", "", place_).strip(" ,-–")       # "… at LiveKit (United Kingdom (Remote))" had a bracket in a bracket
