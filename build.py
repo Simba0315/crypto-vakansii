@@ -5675,7 +5675,8 @@ def job_page(j, active_by_cat):
     if days_open >= LONG_OPEN: pills.append(f'<span class="pill warn">Open {days_open} days</span>')
     if j["pool"]: pills.append('<span class="pill warn">Talent pool</span>')
     pills += [(f'<a class="pill perk" href="{P}/perks/{PERK_SLUG[x]}/">{e(x)}</a>' if x in PERK_OK else f'<span class="pill perk">{e(x)}</span>') for x in j.get("perks", []) if x in PERK_SLUG]
-    pills += [f'<a class="pill" href="{P}/skills/{TAG_SLUG.get(t, slugify(t))}/">{e(t)}</a>' for t in j["tags"]]
+    # a skill with a plain line (skills_info) says what it is on hover, so HIPAA, EHR or CDL is not a riddle to a newcomer
+    pills += [f'<a class="pill" href="{P}/skills/{TAG_SLUG.get(t, slugify(t))}/"' + (f' title="{e(t)}: {e(skills_info.plain(t))} Open jobs that ask for it."' if skills_info.plain(t) else "") + f'>{e(t)}</a>' for t in j["tags"]]
     head, micro = "", ""
     if j["active"]:
         org = {"@type": "Organization", "name": j["company"]}
