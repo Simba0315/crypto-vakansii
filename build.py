@@ -8865,7 +8865,7 @@ def main():
     co_field_sel = ('<select id="cfield" aria-label="The field a company hires for most"><option value="">Every field</option>'
                     + "".join(f'<option value="{k_}">{e(CAT[k_])} ({v_:,})</option>' for k_, v_ in sorted(co_field_n.items(), key=lambda kv: CAT.get(kv[0], "")) if k_ in CAT) + "</select>")
     top_open = [(c, sum(j["active"] for j in js)) for c, js in [x for x in comp_items if x[0] not in CHURN][:3]]
-    top_new = [(c, n) for c, n in sorted(fresh_n.items(), key=lambda kv: -kv[1])[:3] if n]
+    top_new = [(c, n) for c, n in sorted(((c, n) for c, n in fresh_n.items() if c not in CHURN), key=lambda kv: -kv[1])[:3] if n]      # a board that reposts its jobs every week is not "the most new roles" (4 Dec 2026)
     names = lambda xs: " and ".join(filter(None, [", ".join(f"{e(c)} ({n:,})" for c, n in xs[:-1]), f"{e(xs[-1][0])} ({xs[-1][1]:,})"])) if xs else ""
     day90 = (datetime.date.today() - datetime.timedelta(days=LONG_OPEN)).isoformat()
     def mk_counts():
