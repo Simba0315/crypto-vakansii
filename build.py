@@ -8913,10 +8913,11 @@ def main():
     n_ctry = sum(len(lgroups[g]) for g in lorder[:5] if lgroups.get(g))
     ltop = "".join(tile(f"locations/{slug}/", name.removeprefix("the "), len(js)) for name, slug, js in sorted((x for g in lorder[:5] for x in lgroups.get(g, [])), key=lambda x: -len(x[2]))[:8])
     n_city = len(lgroups.get('US states and cities', [])) + len(lgroups.get('Cities in other countries', []))
+    n_state = sum(1 for _, slug_, _ in lgroups.get('US states and cities', []) if slug_ in US_STATE_PLACES)      # a state is not a city (4 Dec 2026: 49 of the "93 Cities")
     # the hub (sections review, 17 Nov 2026): the page's own numbers, then the box to type a place into, then the eight largest
     # countries and the whole directory under section headers. While something is typed the eight tiles step aside (style.css).
-    page("locations/", f"Jobs by Country: {n_ctry} Countries and {n_city} Cities | {SITE}",
-         f"Choose a country: open jobs in {n_ctry} countries, each with the number that can be done from home. Also by part of the world and by city.",
+    page("locations/", f"Jobs by Country: {n_ctry} Countries, {n_state} US States, {n_city - n_state} Cities | {SITE}",
+         f"Choose a country: open jobs in {n_ctry} countries, each with the number that can be done from home. Also by part of the world, US state and city.",
          crumbs(("Locations", "")) + f'<h1>Jobs by country: <span class="hl">choose yours</span></h1>'
          f'<p class="lead">Open jobs in {n_ctry} countries, counted today. Pick a country or a city to see its jobs. Jobs that are not tied to one country are under <a href="{P}/work-from-anywhere/">work from anywhere</a>.</p>'
          + nums([(f"{n_ctry:,}", "countries with open jobs"), (f"{n_city:,}", "states and cities"), (f"{n:,}", "open jobs today"),
