@@ -255,6 +255,71 @@ REGIONS = {"europe": ({"GB", "DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "CH
            "asia-pacific": ({"IN", "SG", "HK", "JP", "KR", "TW", "CN", "AU", "NZ", "MY", "PH", "ID", "TH", "VN"}, r"\bapac\b|\basia\b"),
            "latin-america": ({"BR", "MX", "AR", "CO", "CL"}, r"\blatam\b|latin america"),
            "africa": ({"ZA", "NG", "KE"}, r"\bafrica\b")}
+# The remote jobs world map (/remote/map/, 4 Dec 2026): the parts of the world a remote posting names instead of a country, and the
+# countries each is open to: (name, the words read in the posting's place, as shown on the page, pattern, countries). Europe, Asia-Pacific,
+# Latin America and Africa start from REGIONS, the region pages; "EU" is the member states only, and "EMEA" adds the Middle East and Africa
+# to Europe. A narrower name comes before the wider one that contains its words, and its words are taken out before the wider one is read
+# ("South Asia" is not all of Asia-Pacific, "Eastern Europe" not all of Europe).
+_ME_C = {"IL", "AE", "SA", "TR", "EG"}
+_AF_C = REGIONS["africa"][0] | {"EG"}
+_AP_C = REGIONS["asia-pacific"][0] | {"PK", "BD"}
+REACH = [
+    ("Eastern Europe", "Eastern Europe, CEE", r"eastern europe|\bcee\b", {"PL", "CZ", "RO", "UA", "EE", "LT", "LV", "BG", "HU", "RS", "MD", "ME"}),
+    ("Europe", "Europe", r"\beurope\b", REGIONS["europe"][0]),
+    ("EU", "EU, European Union", r"\beu\b|european union", {"DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "AT", "IT", "DK", "FI", "BE", "CZ", "RO", "EE", "LT", "GR", "BG", "HU", "LV", "CY"}),
+    ("EMEA", "EMEA", r"\bemea\b", REGIONS["europe"][0] | _ME_C | _AF_C),
+    ("Nordics", "Nordics, Scandinavia", r"\bnordics?\b|scandinavia", {"SE", "NO", "DK", "FI"}),
+    ("DACH", "DACH", r"\bdach\b", {"DE", "AT", "CH"}),
+    ("Baltics", "Baltics", r"\bbaltics?\b", {"EE", "LV", "LT"}),
+    ("Benelux", "Benelux", r"\bbenelux\b", {"BE", "NL"}),
+    ("CIS", "CIS", r"\bcis\b", {"RU", "BY", "KZ", "UZ", "KG", "AM", "AZ", "MD"}),
+    ("Middle East", "Middle East, MENA", r"middle east|\bmena\b", _ME_C),
+    ("Gulf states", "GCC", r"\bgcc\b", {"AE", "SA"}),
+    ("Africa", "Africa", r"(?<!south )\bafrica\b", _AF_C),
+    ("Southeast Asia", "Southeast Asia, ASEAN", r"south[- ]?east asia|\basean\b", {"SG", "MY", "PH", "ID", "TH", "VN"}),
+    ("South Asia", "South Asia", r"south asia", {"IN", "PK", "BD"}),
+    ("East Asia", "East Asia, Northeast Asia", r"(?:north[- ]?)?east asia", {"JP", "KR", "CN", "TW", "HK"}),
+    ("Asia-Pacific", "APAC, Asia-Pacific, APJ", r"\bapac\b|asia[- ]pacific|\bapj\b", _AP_C),
+    ("Asia", "Asia", r"\basia\b", _AP_C - {"AU", "NZ"}),
+    ("Australia and New Zealand", "ANZ, Oceania", r"\banz\b|oceania", {"AU", "NZ"}),
+    ("South America", "South America", r"south america", {"BR", "AR", "CO", "CL"}),
+    ("Central America", "Central America", r"central america", {"CR"}),
+    ("Latin America", "LATAM, Latin America", r"\blatam\b|latin america", REGIONS["latin-america"][0] | {"CR"}),
+    ("North America", "North America, NAMER", r"north america|\bnamer\b|\bnoram\b", {"US", "CA"}),
+    ("Americas", "Americas, AMER", r"\bamericas\b|\bamer\b", {"US", "CA", "MX", "BR", "AR", "CO", "CL", "CR", "PR"}),
+]
+_REACH_RX = [(nm, re.compile(rx, re.I), members) for nm, _, rx, members in REACH]
+_reach_cache = {}
+
+
+def reach_of(loc):
+    """Who a remote posting is open to, from its place: (the countries it names, the countries of the parts of the world it names, the
+    names of those parts). A part of the world written in the same piece of the line as one of its own countries is the hiring system's
+    label for that country, not a wider offer: "Remote, Germany, EMEA" and "Remote, California, United States, AMER" add nothing, while
+    "United States - Remote, EMEA - Remote" and "Remote - Canada; Remote - Europe" are open to EMEA and to Europe. The pieces are those
+    countries_of() reads, and a list whose every comma-separated item says "remote" ("Remote - Singapore, Remote - APAC") is one per item."""
+    if loc in _reach_cache: return _reach_cache[loc]
+    named = {c_ for c_, _ in countries_of(loc)}
+    wider, names, parts = set(), [], []
+    for part in re.split(r";|\||/| or | and |•", loc):
+        bits = part.split(",")
+        parts += bits if len(bits) > 1 and all(re.search(r"\bremote\b", b_, re.I) for b_ in bits) else [part]
+    for part in parts:
+        here = {c_ for c_, _ in countries_of(part)} if named else set()
+        for nm, rx, members in _REACH_RX:
+            if rx.search(part):
+                part = rx.sub(" ", part)
+                if not members & here and nm not in names: wider |= members; names.append(nm)
+    _reach_cache[loc] = (named, wider, names)
+    return named, wider, names
+
+
+for _l, _n, _w in (("Remote, Germany, EMEA", ["DE"], []), ("Remote, California, United States, AMER", ["US"], []), ("UNITED STATES - Remote, EMEA - Remote, LATAM - Remote", ["US"], ["EMEA", "Latin America"]),
+                   ("Remote - Canada; Remote - Europe; Remote - Germany", ["CA", "DE"], ["Europe"]), ("South Africa (Remote)", ["ZA"], []), ("Northeast Asia (Remote)", [], ["East Asia"]),
+                   ("Remote - Southeast Asia", [], ["Southeast Asia"]), ("NAMER and LatAm", [], ["North America", "Latin America"]), ("East Coast US & Europe (Remote)", ["US"], ["Europe"]),
+                   ("Remote - EMEA/APAC timezones", [], ["EMEA", "Asia-Pacific"]), ("India or EU", ["IN"], ["EU"]), ("Remote, Japan, APAC", ["JP"], []), ("Remote, Global", [], []),
+                   ("Remote - Singapore, Remote - APAC", ["SG"], ["Asia-Pacific"])):
+    assert (sorted(reach_of(_l)[0]), reach_of(_l)[2]) == (sorted(_n), _w), (_l, reach_of(_l))
 # (name, slug, rule). A rule is a country code, a region key, or (pattern, country the match must agree with).
 PLACES = [
     ("the United States", "united-states", "US"), ("Canada", "canada", "CA"), ("the United Kingdom", "united-kingdom", "GB"), ("Europe", "europe", "region"),
@@ -1078,7 +1143,7 @@ def org_json(description):
             "description": description, "foundingDate": "2026-11", "founder": {"@type": "Person", "name": FOUNDER, "jobTitle": "Founder"},
             "contactPoint": [{"@type": "ContactPoint", "contactType": t_, "email": a_} for t_, a_ in (("customer support", CFG.get("contact_email", "")), ("press", mail_.get("press", ""))) if a_],
             "sameAs": ORG_SAME_AS}
-V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ("style.css", "site.js", "app.js", "account.js", "tools.js", "tools.css", "resume.js", "resume.css", "widget.js", "widgets.js", "map.js", "explorer.js", "fsel.js"))).hexdigest()[:8]   # cache-busting version
+V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ("style.css", "site.js", "app.js", "account.js", "tools.js", "tools.css", "resume.js", "resume.css", "widget.js", "widgets.js", "map.js", "remotemap.js", "explorer.js", "fsel.js"))).hexdigest()[:8]   # cache-busting version
 VC = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ("compare.js", "compare.css"))).hexdigest()[:8]     # the comparison table's own files (/vs/compare/)
 # a job page's short footer; the dots between the links are their own spans, so on a phone the links can stand as a row of 44 px taps
 # without a dot left at the start of a line (26 Nov 2026)
@@ -7858,10 +7923,10 @@ def main():
             for nm_ in hit_: tz_by.setdefault(nm_, []).append(j)
     rem_et = {f"remote/{s_}/" for et_, s_ in (("Contract", "contract"), ("Part-time", "part-time"), ("Full-time", "full-time")) if sum(1 for j in remote if j.get("etype") == et_) >= 20}
     rkinds = [f'<a href="{P}/{u}">{e(nm)}</a>' for u, nm in (
-        ("work-from-anywhere/", "Open to any country"), ("remote/time-zones/", "By time zone"), ("remote/new/", "Posted in the last 3 days"), ("remote/entry-level/", "Entry-level"), ("remote/full-time/", "Full-time"),
+        ("work-from-anywhere/", "Open to any country"), ("remote/map/", "By country, on a world map"), ("remote/time-zones/", "By time zone"), ("remote/new/", "Posted in the last 3 days"), ("remote/entry-level/", "Entry-level"), ("remote/full-time/", "Full-time"),
         ("remote/part-time/", "Part-time"), ("remote/contract/", "Contract"), ("salary/100k/remote/", "Paying $100K or more"), ("salary/200k/remote/", "Paying $200K or more"),
         ("insights/highest-paying-remote-jobs/", "The 40 best paid"), ("insights/companies-hiring-remotely/", "Companies with the most remote roles"))
-        if not u.startswith("remote/") or (u == "remote/time-zones/" and len(tz_jobs) >= 30) or u in rem_et or u in {c_[0] for c_ in combos}]      # a remote list with too few jobs today has no page: no link to it
+        if not u.startswith("remote/") or (u == "remote/time-zones/" and len(tz_jobs) >= 30) or u in rem_et or u in {c_[0] for c_ in combos} or u == "remote/map/"]      # a remote list with too few jobs today has no page: no link to it (the world map is made below whenever there are remote jobs)
     # 25 Nov 2026, Search Console: /hybrid/ was "Discovered, not indexed" with links only from the footer; /remote/ is indexed
     if sum(1 for j in active if j.get("hybrid")) >= 20: rkinds.insert(1, f'<a href="{P}/hybrid/">Hybrid: some days at home</a>')
     remote_more = (section("Remote jobs by field", f'<ul class="tiles">{rfams}</ul>', ("categories/", "All categories")) if rfams else "")
@@ -7908,6 +7973,111 @@ def main():
                   + every_list("Every list of remote jobs", REL["remote"], (("Kind of contract and level", r"^remote/(?!skills/)[^/]+/$"), ("By kind of work", r"^roles/"),
                              ("By place", r"^locations/"), ("By skill", r"^remote/skills/"), ("By pay", r"^salary/"), ("More", r"."))),
             feed=True, faq="remote jobs", faq_extra=rm_qa)
+    lap('The remote jobs world map')
+    # The remote jobs world map (4 Dec 2026; a competitor's map of where remote jobs can be done from gave the idea: the counting, the
+    # words and the look are our own). For each country COUNTRIES reads, and the United States: the open remote jobs a person living there
+    # can apply to, in three parts that never overlap, taken in this order: the posting names the country (the same jobs as its list
+    # /locations/<country>/remote/), it names a part of the world that holds the country (REACH, reach_of()), or it is open to any country
+    # (the /work-from-anywhere/ list). A job is counted once for each country. The table is the page: the circles on the map are drawn
+    # from its rows by assets/remotemap.js, so the page reads and ranks without the script.
+    if remote:
+        rm_list = [("US", "United States")] + [(c_, nm_.replace(" (country)", "")) for c_, nm_, _, _ in COUNTRIES]
+        rm_a, rm_b, rm_hit, rm_pool, rm_reg = Counter(), Counter(), Counter(), Counter(), Counter()
+        rm_aw = rm_us_only = rm_abroad = rm_regjobs = 0
+        for j in remote:
+            nm_c, wd_c, rg_n = reach_of(j["location"]) if j["location"] else (set(), set(), [])
+            aw_ = bool(j.get("anywhere"))
+            rm_pool["any" if aw_ else "named" if nm_c else "region" if wd_c else "none"] += 1
+            rm_reg.update(rg_n)
+            rm_regjobs += bool(rg_n)
+            rm_a.update(nm_c)
+            rm_b.update(wd_c - nm_c)
+            if aw_:
+                rm_aw += 1
+                rm_hit.update(nm_c | wd_c)
+            if aw_ or (nm_c | wd_c) - {"US"}: rm_abroad += 1
+            elif nm_c | wd_c == {"US"}: rm_us_only += 1
+        rm_tot = lambda r_: r_[2] + r_[3] + r_[4]
+        rm_rows = sorted(((c_, nm_, rm_a[c_], rm_b[c_], rm_aw - rm_hit[c_]) for c_, nm_ in rm_list), key=lambda r_: (-rm_tot(r_), r_[1]))
+        rm_slug = {rule_: slug_ for _, slug_, rule_ in PLACES if isinstance(rule_, str) and rule_ != "region"}
+        rm_live = {slug_ for _, slug_, _ in places}
+        rm_href = lambda c_: (f"locations/{rm_slug.get(c_)}/remote/" if f"locations/{rm_slug.get(c_)}/remote/" in COMBO_PATHS
+                              else f"locations/{rm_slug.get(c_)}/" if rm_slug.get(c_) in rm_live else "")
+        # the first column must be the country's own remote list, job for job: say so in the log when it is not
+        combo_n_ = {c_[0]: len(c_[2]) for c_ in combos}
+        off_ = [f"{c_} {a_:,} against {combo_n_[rm_href(c_)]:,}" for c_, _, a_, _, _ in rm_rows if rm_href(c_).endswith("/remote/") and combo_n_.get(rm_href(c_)) != a_]
+        if off_: print("remote world map: the count that names a country differs from its remote list: " + "; ".join(off_[:10]))
+        the_ = lambda c_, nm_: ("the " + nm_) if c_ in ("US", "GB", "NL", "PH", "AE") else nm_
+        pct_ = 100 * rm_aw / len(remote)
+        pct_s = f"{pct_:.0f}%" if pct_ >= 1 else "under 1%" if rm_aw else "none"
+        lead_ = ((f"Most remote jobs can be done only from the countries the employer names: of the {len(remote):,} open today, {pct_s} are open to every country. "
+                  if rm_aw * 2 < len(remote) else f"Of the {len(remote):,} remote jobs open today, {pct_s} are open to every country. ")
+                 + f"For each of {len(rm_rows)} countries and territories, the map adds up the remote jobs a person living there can apply to: the jobs that name the country, "
+                 "the jobs open to its part of the world and the jobs open anywhere. Today that is "
+                 + f"{rm_tot(rm_rows[0]):,} for someone in {the_(*rm_rows[0][:2])}, {rm_tot(rm_rows[1]):,} in {the_(*rm_rows[1][:2])} and {rm_tot(rm_rows[-1]):,} in {the_(*rm_rows[-1][:2])}.")
+        rm_trs = []
+        for c_, nm_, a_, b_, w_ in rm_rows:
+            at_ = geo_cities.COUNTRY_AT.get(c_)
+            rg_ = ", ".join(n_ for n_, _, _, mem_ in REACH if c_ in mem_ and rm_reg[n_])
+            h_ = rm_href(c_)
+            rm_trs.append(f'<tr data-cc="{c_}" data-name="{e(nm_)}"' + (f' data-ll="{at_[0]},{at_[1]}"' if at_ else "") + f' data-n="{a_},{b_},{w_}" data-rg="{e(rg_)}">'
+                          f'<td>{fl(c_)}' + (f'<a href="{P}/{h_}">{e(nm_)}</a>' if h_ else e(nm_)) + f'</td><td class="num">{a_:,}</td><td class="num">{b_:,}</td>'
+                          f'<td class="num">{w_:,}</td><td class="num"><b>{a_ + b_ + w_:,}</b></td></tr>')
+        rm_table = ('<div class="tablewrap"><table class="rmt"><tr><th>Country or territory</th><th class="num">Name the country</th><th class="num">Open to its region</th>'
+                    '<th class="num">Open anywhere</th><th class="num">All open to people there</th></tr>' + "".join(rm_trs) + "</table></div>")
+        rm_order = [c_ for c_, _ in rm_list]
+        rm_rslug = {"Europe": "europe", "Asia-Pacific": "asia-pacific", "Latin America": "latin-america", "Africa": "africa"}
+        rm_regs = "".join(
+            "<tr><td>" + (f'<a href="{P}/locations/{rm_rslug[n_]}/remote/">{e(n_)}</a>' if f"locations/{rm_rslug.get(n_)}/remote/" in COMBO_PATHS else e(n_)) + f"</td><td>{e(w_)}</td>"
+            f'<td class="rmf">{"".join(fl(c_) for c_ in rm_order if c_ in mem_)}<span class="rmk">{len(mem_)}</span></td><td class="num">{rm_reg[n_]:,}</td></tr>'
+            for n_, w_, _, mem_ in REACH if rm_reg[n_])
+        rm_how = ('<div class="feats">'
+                  '<div class="feat"><h3>Name the country</h3><p>The place the employer gives names the country, or a city or state in it. These are the jobs the country’s own list of remote jobs shows, where it has one.</p></div>'
+                  '<div class="feat"><h3>Open to its region</h3><p>The posting names a part of the world that holds the country, such as Europe, EMEA, APAC or LATAM, and not the country itself. '
+                  'A part of the world written beside one of its own countries, as in “Remote, Germany, EMEA”, is the hiring system’s label for that country and adds nothing.</p></div>'
+                  f'<div class="feat"><h3>Open anywhere</h3><p>The posting says worldwide, anywhere or global and does not limit it to a country, a region or a time zone: the jobs of the <a href="{P}/work-from-anywhere/">work-from-anywhere list</a>.</p></div>'
+                  '<div class="feat"><h3>Counted once for each country</h3><p>A job goes in the first of the three that fits, so the three add up to the total. A job that says only “remote”, '
+                  f'or names a time zone or a place we cannot read as a country, is counted for no country; it is still in the <a href="{P}/remote/">list of remote jobs</a>.</p></div></div>')
+        top5_ = rm_rows[:5]
+        reg_top_ = rm_reg.most_common(3)
+        rm_q = [("Which countries can apply to the most remote jobs?",
+                 "Today " + ", ".join(f"{the_(*r_[:2])} ({rm_tot(r_):,})" for r_ in top5_[:-1]) + f" and {the_(*top5_[-1][:2])} ({rm_tot(top5_[-1]):,}). "
+                 "Each total adds the jobs that name the country, the jobs open to its part of the world and the jobs open anywhere."),
+                ("How many remote jobs are open to people outside the United States?",
+                 f"{rm_abroad:,} of the {len(remote):,} open remote jobs name a country other than the United States, a part of the world beyond it, or any country. "
+                 f"{rm_us_only:,} name the United States and nowhere else.")]
+        if reg_top_:
+            rm_q.append(("What does “open to its region” mean?",
+                         f"The posting names a part of the world instead of a single country. {rm_regjobs:,} open remote jobs do that today, most often "
+                         + (", ".join(f"{n_} ({k_:,})" for n_, k_ in reg_top_[:-1]) + " and " if len(reg_top_) > 1 else "") + f"{reg_top_[-1][0]} ({reg_top_[-1][1]:,}). "
+                         "A person in any country of that part of the world can apply; check the posting for any other limit before you do."))
+        rm_q += [("Why is a remote job not counted for my country?",
+                  "Either it names other countries or parts of the world, or it names no place we can read: a posting that says only “remote” or gives a time zone. "
+                  "Those are still in the list of remote jobs, and the posting says where the employer hires."),
+                 ("How often are these figures counted?", f"Every time the site is rebuilt from employers’ own careers pages, which are read {EVERY}. These were counted on {fdate(TODAY)}."),
+                 ("Do I apply on this site?", "No. Every job links to the employer’s own posting, and you apply there. This page only counts them.")]
+        rm_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in rm_q]}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+            '<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">')
+        rm_nums = nums([(f"{rm_pool['any']:,}", f'<a href="{P}/work-from-anywhere/">open to any country</a>'), (f"{rm_pool['named']:,}", "name the countries they hire in"),
+                        (f"{rm_pool['region']:,}", "name only a part of the world"), (f"{rm_pool['none']:,}", "say “remote” and name no place we can read")])
+        page("remote/map/", f"Remote Jobs World Map: Where You Can Work From ({MONTH_YEAR}) | {SITE}",
+             f"Where you can work remotely from: {len(remote):,} open remote jobs counted for {len(rm_rows)} countries, split into jobs that name your country, your region or any country.",
+             # the first screen in the panel the framed pages open with (frame_first() has no label for "remote/", whose lists open their own way)
+             '<div class="khero phero"><div class="khero-t">' + crumbs(("Remote jobs", "remote/"), ("World map", "")) + '<p class="sec-label">Remote jobs map</p>'
+             '<h1>Remote jobs world map: <span class="hl">where you can work from</span></h1>' f'<p class="lead">{e(lead_)}</p></div>{rm_nums}</div>'
+             '<p class="note" id="rmnote">The map needs JavaScript. Every country is in the table below.</p>'
+             f'<div class="mapwrap"><div class="jobmap" id="rmap" role="region" aria-label="Map of the remote jobs open to people in each country" data-any="{P}/work-from-anywhere/"></div>'
+             '<aside class="mappanel" id="rmpanel" aria-live="polite" hidden></aside></div>'
+             + section("Remote jobs open to [[each country]]", rm_table, ("work-from-anywhere/", "Jobs open to any country"),
+                       sub="Sorted by the total. A country’s name opens its remote jobs, or all its jobs where it has too few remote ones for a list.", sid="countries", label="Countries")
+             + section("How the remote jobs map [[is counted]]", rm_how, label="Method")
+             + (section("Regions that [[remote jobs name]]", '<div class="tablewrap"><table class="rmt"><tr><th>Part of the world</th><th>Words read in the posting</th>'
+                        '<th>Countries it holds on the map</th><th class="num">Open remote jobs that name it</th></tr>' + rm_regs + "</table></div>",
+                        sub="A job open to one of these counts for each of its countries, unless it names the country itself.", label="Regions") if rm_regs else "")
+             + section("Questions about [[the remote jobs map]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in rm_q) + "</dl>", label="Questions")
+             + f'<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script><script src="{P}/remotemap.js?v={V}" defer></script>',
+             head=rm_ld, cls="sp mapp rmapp")
     lap('Crypto: the hub answers the search "crypto jobs" (and "web3 ')
     # Crypto: the hub answers the search "crypto jobs" (and "web3 jobs", "blockchain jobs"), so it shows what these jobs pay, who
     # hires, and links to every narrower list people search for by name: by kind, by profession, by place.
@@ -16561,6 +16731,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          '<button class="btn primary" type="submit">Show on map</button></form><p class="note" id="mapnote">The map needs JavaScript. Every city is listed below.</p>'
          '<div class="mapwrap"><div class="jobmap" id="jobmap" role="region" aria-label="Map of open jobs by city"></div>'
          '<aside class="mappanel" id="mappanel" aria-live="polite" hidden></aside></div>'
+         # 4 Dec 2026: remote jobs name a country or a part of the world, not a city, so they are not dots here; the remote jobs world map counts them
+         + (f'<p class="note">Remote jobs that name a country or a part of the world rather than a city are not dots here. The <a href="{P}/remote/map/">remote jobs world map</a> counts, for each country, the remote jobs a person living there can apply to.</p>' if remote else "")
          + section("Cities with the [[most open jobs]]", f'<ul class="tiles">{map_tiles}</ul>', ("locations/", "Jobs by country"), sub="Pick a city to see it on the map with its newest jobs.", label=f"Top {min(60, len(map_n))} cities")
          + section("Questions about [[the jobs map]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in map_qa) + "</dl>", label="Questions")
          + f'<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script><script src="{P}/map.js?v={V}" defer></script>', head=map_ld, cls="sp mapp")
@@ -17970,7 +18142,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     csv_out("categories", ["category", "open_roles", "remote_roles", "median_advertised_salary_usd", "source"],
             [[CAT[cs], len(by_cat[cs]), sum(j["remote"] for j in by_cat[cs]), medn(by_cat[cs]), f"{FULL}/jobs/{cs}/"] for cs in CAT if by_cat[cs]])
     csv_out("locations", ["location", "open_roles", "source"], [[name.removeprefix("the "), len(js), f"{FULL}/locations/{slug}/"] for name, slug, js in places])
-    for f in ("app.js", "embed.js", "site.js", "widget.js", "widgets.js", "resume.js", "account.js", "admin.js", "stats.js", "fsel.js", "map.js", "explorer.js", "compare.js"):
+    for f in ("app.js", "embed.js", "site.js", "widget.js", "widgets.js", "resume.js", "account.js", "admin.js", "stats.js", "fsel.js", "map.js", "remotemap.js", "explorer.js", "compare.js"):
         shutil.copy(ROOT / "assets" / f, OUT / f)
     (OUT / "style.css").write_text(mincss((ROOT / "assets" / "style.css").read_text(encoding="utf-8")), encoding="utf-8")
     # The home page carried the styles it uses in the page itself since 20 Nov 2026 (PageSpeed, phone: Speed Index 4.2 s with the first
@@ -18095,6 +18267,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     # and the guides (25 Nov 2026: 23 of 26 were "URL unknown to Google" while they sat among 10,500 addresses in pages.xml)
     is_core = lambda u: (u == "" or (u.count("/") == 1 and "." not in u) or re.fullmatch(r"(jobs|roles|guides|resume-templates)/[a-z0-9-]+/", u) is not None
                          or u in SEASON                     # the season and class pages (season_sets), like the hubs beside them
+                         or u == "remote/map/"              # the remote jobs world map (4 Dec 2026), a hub of every country
                          or (u.startswith("locations/") and u.count("/") == 2 and u.split("/")[1] in countryish))
     core_urls = [u for u in URLS if not u.startswith("job/") and is_core(u)]
     # A sitemap may hold at most 50,000 addresses (sitemaps.org; Google refuses a bigger file). pages.xml alone held 80,256 on 25 Nov

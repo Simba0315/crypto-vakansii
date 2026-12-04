@@ -102,6 +102,23 @@ ALIAS = {
 _NAME = {v[0].lower(): k for k, v in CITIES.items()}
 _NAME.update({k.replace("-", " "): k for k in CITIES})
 
+# The remote jobs world map (/remote/map/, 4 Dec 2026): one point near the middle of each country that build.COUNTRIES reads (and the
+# United States), where the country's circle is drawn. Rounded to a tenth of a degree, from standard country-centre references.
+# test() checks that each lies near the country's own cities above.
+COUNTRY_AT = {
+    "US": (39.8, -98.6), "CA": (56.1, -106.3), "GB": (54.0, -2.5), "IE": (53.4, -8.0), "DE": (51.2, 10.4), "FR": (46.6, 2.4), "NL": (52.1, 5.3),
+    "ES": (40.4, -3.7), "PT": (39.6, -8.0), "PL": (52.0, 19.1), "SE": (62.2, 15.6), "CH": (46.8, 8.2), "AT": (47.5, 14.6), "IT": (42.8, 12.6),
+    "DK": (56.0, 9.5), "NO": (60.5, 8.5), "FI": (62.0, 25.7), "BE": (50.5, 4.5), "CZ": (49.8, 15.5), "RO": (45.9, 25.0), "UA": (48.4, 31.2),
+    "EE": (58.6, 25.0), "LT": (55.2, 23.9), "GR": (39.1, 21.8), "BG": (42.7, 25.5), "HU": (47.2, 19.5), "RS": (44.0, 20.9), "RU": (61.5, 105.3),
+    "BY": (53.7, 28.0), "KZ": (48.0, 66.9), "UZ": (41.4, 64.6), "KG": (41.2, 74.8), "AM": (40.1, 45.0), "GE": (42.3, 43.4), "AZ": (40.1, 47.6),
+    "CY": (35.1, 33.4), "ME": (42.7, 19.4), "LV": (56.9, 24.6), "MD": (47.4, 28.4), "IN": (20.6, 79.0), "SG": (1.35, 103.8), "HK": (22.3, 114.2),
+    "JP": (36.2, 138.3), "KR": (35.9, 127.8), "TW": (23.7, 121.0), "CN": (35.9, 104.2), "AU": (-25.3, 133.8), "NZ": (-40.9, 174.9),
+    "BR": (-14.2, -51.9), "MX": (23.6, -102.6), "AR": (-38.4, -63.6), "CO": (4.6, -74.3), "CL": (-35.7, -71.5), "IL": (31.0, 34.9),
+    "AE": (23.4, 53.8), "SA": (23.9, 45.1), "TR": (39.0, 35.2), "MY": (4.2, 102.0), "PH": (12.9, 121.8), "ID": (-0.8, 113.9), "TH": (15.9, 101.0),
+    "VN": (14.1, 108.3), "ZA": (-30.6, 22.9), "NG": (9.1, 8.7), "KE": (0.0, 37.9), "PK": (30.4, 69.3), "BD": (23.7, 90.4), "EG": (26.8, 30.8),
+    "CR": (9.7, -83.8), "PR": (18.2, -66.6),
+}
+
 
 def city_of(location):
     """The city key of a location line ("San Francisco, CA; New York" -> "san-francisco"), from its first part that names a city we know."""
@@ -134,7 +151,15 @@ def test():
         assert -90 <= la <= 90 and -180 <= lo <= 180 and len(cc) == 2, k
         assert not (cc == "US" and not (18 <= la <= 50 and -160 <= lo <= -66)), k            # US points fall inside the US
         assert not (cc in ("GB", "IE", "DE", "FR", "NL", "ES", "PT", "IT", "SE", "PL") and not (35 <= la <= 61 and -11 <= lo <= 25)), k
-    print(f"geo_cities: {len(CITIES)} cities, {len(ALIAS)} other spellings, all checks passed")
+    # a country's point lies within 2,000 km of the nearest of its cities above (a swapped sign or latitude and longitude would not)
+    import math
+    km = lambda a, b: 12742 * math.asin(math.sqrt(math.sin(math.radians(b[0] - a[0]) / 2) ** 2
+                                                  + math.cos(math.radians(a[0])) * math.cos(math.radians(b[0])) * math.sin(math.radians(b[1] - a[1]) / 2) ** 2))
+    for cc, at in COUNTRY_AT.items():
+        assert len(cc) == 2 and -90 <= at[0] <= 90 and -180 <= at[1] <= 180, cc
+        near = [km(at, (la, lo)) for _, c_, la, lo in CITIES.values() if c_ == cc]
+        assert not near or min(near) < 2000, (cc, round(min(near)))
+    print(f"geo_cities: {len(CITIES)} cities, {len(ALIAS)} other spellings, {len(COUNTRY_AT)} country points, all checks passed")
 
 
 if __name__ == "__main__":
