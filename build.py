@@ -289,6 +289,73 @@ PLACES = [
 ]
 
 
+def state_rule(name, code, cities="", name_rx=None, code_rx=None, not_after=()):
+    """The rule of a US state's page (4 Dec 2026). Its name where it stands as the state, before a comma, a bracket, a ZIP code or the end
+    ("Denver, Colorado", "Ohio 43215", "Washington State"), not inside a longer name ("Colorado Springs", "Kansas City", "Delaware North",
+    "Pennsylvania Ave") nor before another state's code ("Washington, PA", "Delaware, OH", "Virginia, MN"); its two letters as US_ABBR reads
+    them (", CO", "US-CO-Denver", "(CO)") or after a town ("Kent WA", "Seattle WA 98101"), not before a 4-digit postcode or a country that
+    gives its own states the same letters ("Perth, WA 6000", "Chennai, TN, India", "Rieti, RI, Italy"), nor after one of not_after's towns;
+    then the largest cities whose name is no other state's or country's town. places_of keeps a city named with another state off the page
+    (PLACE_STATE), as for the cities above."""
+    name_ = ((name_rx or rf"\b{name.lower()}\b") + r"(?=\s*(?:$|[,;:|/()&–-]|\d|(?:state|metro|area|region|usa?|united states|or|and)\b))"
+             + rf"(?!,? ?(?-i:(?!{code}\b|US\b)[A-Z]{{2}}\b))")
+    code_ = ("".join(f"(?<!{t_})(?<!{t_} )" for t_ in not_after)
+             + "(?:" + (code_rx or rf"(?-i:(?:,|-|–|\() ?{code}\b|(?<=[a-z)]) {code}(?= +\d{{5}}|\s*$))") + ")"
+             + r"(?!,? ?(?:\d{4}|australia|italy|italia|brazil|brasil|india|spain|espa[nñ]a)\b)")
+    return (name_ + "|" + code_ + (f"|{cities}" if cities else ""), "US")
+
+
+# 4 Dec 2026: the other 46 states ("jobs in colorado", "remote jobs in ohio": Jobgether and Indeed rank a page for each). California, Texas
+# and Florida are above; New York is the "New York, NY" page, whose rule reads ", NY". (name, slug, code, rule)
+STATE_PAGES = [(nm_, sl_, c_, state_rule(nm_.removesuffix(" State"), c_, *more_)) for nm_, sl_, c_, *more_ in (
+    ("Alabama", "alabama", "AL", r"huntsville|tuscaloosa"), ("Alaska", "alaska", "AK", r"anchorage|fairbanks|juneau"),
+    ("Arizona", "arizona", "AZ", r"\bphoenix\b|scottsdale|\btempe\b|\bchandler\b|\btucson\b"), ("Arkansas", "arkansas", "AR", r"little rock|bentonville"),
+    ("Colorado", "colorado", "CO", r"\bdenver\b|\bboulder\b|fort collins|broomfield", None, None, ("cali", "barranquilla", "cartagena", "bucaramanga", "pereira")),
+    ("Connecticut", "connecticut", "CT", r"\bhartford\b|\bstamford\b|new haven"),
+    # a German town with Germany's code ("Walldorf, DE") reads as a US place: Delaware's letters count only before the US, a Delaware ZIP code or after its towns
+    ("Delaware", "delaware", "DE", "", None, r"(?-i:(?:,|-|–|\() ?DE\b)(?=,? ?(?:us|usa|united states|19[7-9]\d\d)\b)|(?-i:US-DE-)|\b(?:wilmington|newark|new castle|dover|middletown|smyrna|milford|seaford|"
+     r"georgetown|lewes|bear|newport|claymont|hockessin|greenville|harrington|millsboro|rehoboth beach|camden|laurel|selbyville|delmar|townsend|felton|clayton|milton|dagsboro|"
+     r"frankford|ocean view|millville|bridgeville|christiana|glasgow|elsmere|edgemoor|odessa|magnolia|frederica|cheswold)\b,? ?(?-i:DE)\b"),
+    ("Georgia", "georgia", "GA", r"\batlanta\b|alpharetta|\bsavannah\b|sandy springs|kennesaw|dunwoody|norcross", r"\bgeorgia\b(?! \(country\))"),
+    ("Hawaii", "hawaii", "HI", r"honolulu|\bmaui\b|\boahu\b|\bhilo\b", r"\bhawai.?i\b"), ("Idaho", "idaho", "ID", r"\bboise\b|pocatello|\bnampa\b|coeur d.alene"),
+    ("Illinois", "illinois", "IL", r"\bchicago\b|naperville|schaumburg|evanston|\bjoliet\b|champaign"),
+    ("Indiana", "indiana", "IN", r"indianapolis|fort wayne|evansville|south bend", None, None,
+     ("kolkata", "ahmedabad", "kochi", "jaipur", "coimbatore", "indore", "nagpur", "lucknow", "mohali", "chandigarh", "vadodara", "trivandrum", "thiruvananthapuram",
+      "mysore", "mysuru", "bhubaneswar", "visakhapatnam", "vizag", "thane", "mangalore", "mangaluru", "madurai", "surat", "kolhapur", "nashik", "goa")),
+    ("Iowa", "iowa", "IA", r"des moines|cedar rapids|council bluffs|dubuque"), ("Kansas", "kansas", "KS", r"wichita(?! falls)|overland park|olathe|\btopeka\b|lenexa"),
+    ("Kentucky", "kentucky", "KY", r"louisville"),
+    # "LA" is also Los Angeles ("California - LA", "Downtown LA"): Louisiana's letters only after a comma
+    ("Louisiana", "louisiana", "LA", r"new orleans|baton rouge|shreveport|lake charles", None, r"(?-i:, ?LA\b|US-LA-)"),
+    ("Maine", "maine", "ME", "", r"\bmaine\b(?!-et-)"), ("Maryland", "maryland", "MD", r"baltimore|bethesda|rockville|silver spring|annapolis|gaithersburg|fort meade"),
+    ("Massachusetts", "massachusetts", "MA", r"\bboston\b|framingham"),
+    ("Michigan", "michigan", "MI", r"\bdetroit\b|grand rapids|ann arbor|\blansing\b|dearborn|kalamazoo|auburn hills|farmington hills|southfield"),
+    ("Minnesota", "minnesota", "MN", r"minneapolis|\b(?:st\.?|saint) paul\b|eden prairie|minnetonka"), ("Mississippi", "mississippi", "MS", r"gulfport|hattiesburg|southaven|biloxi|tupelo"),
+    ("Missouri", "missouri", "MO", r"\b(?:st\.?|saint) louis\b(?! park)|kansas city|jefferson city|lee.s summit"), ("Montana", "montana", "MT", r"\bbillings\b|missoula|bozeman|kalispell"),
+    ("Nebraska", "nebraska", "NE", r"\bomaha\b"), ("Nevada", "nevada", "NV", r"las vegas|\breno\b", r"(?<!sierra )\bnevada\b"), ("New Hampshire", "new-hampshire", "NH", r"\bnashua\b"),
+    ("New Jersey", "new-jersey", "NJ", r"jersey city|\bprinceton\b|hoboken|parsippany|morristown|piscataway|basking ridge|cherry hill|secaucus|paramus"),
+    ("New Mexico", "new-mexico", "NM", r"albuquerque|las cruces|los alamos|rio rancho"),
+    ("North Carolina", "north-carolina", "NC", r"(?<!port )\bcharlotte\b|raleigh|\bdurham\b|greensboro|winston.salem|chapel hill|asheville|research triangle"),
+    ("North Dakota", "north-dakota", "ND", r"(?<!wells )\bfargo\b|bismarck|grand forks"), ("Ohio", "ohio", "OH", r"\bcolumbus\b|\bcleveland\b|cincinnati|\bakron\b|\bdayton\b"),
+    ("Oklahoma", "oklahoma", "OK", r"oklahoma city|\btulsa\b|broken arrow"), ("Oregon", "oregon", "OR", r"\bportland\b|beaverton|hillsboro|\beugene\b|lake oswego|corvallis|wilsonville"),
+    ("Pennsylvania", "pennsylvania", "PA", r"philadelphia|pittsburgh|harrisburg|allentown|king of prussia|scranton|wilkes.barre|state college|conshohocken|hershey"),
+    ("Rhode Island", "rhode-island", "RI", r"cranston|pawtucket|woonsocket"),
+    ("South Carolina", "south-carolina", "SC", r"myrtle beach|spartanburg|hilton head|north charleston|\bfort mill\b"), ("South Dakota", "south-dakota", "SD", r"sioux falls|rapid city"),
+    ("Tennessee", "tennessee", "TN", r"nashville|memphis|knoxville|chattanooga|murfreesboro", None, None, ("chennai", "coimbatore", "madurai", "trichy", "tiruchirappalli", "vellore", "hosur")),
+    ("Utah", "utah", "UT", r"salt lake|provo|\borem\b|\blehi\b|\bogden\b|draper"), ("Vermont", "vermont", "VT"),
+    ("Virginia", "virginia", "VA", r"mclean|reston|virginia beach|herndon|fairfax|chantilly|ashburn|tysons|leesburg|charlottesville|roanoke", r"(?<!west )\bvirginia\b"),
+    # the state, never Washington, DC ("Washington, D.C.", "Washington DC"); "Washington State" is how people search for it
+    ("Washington State", "washington", "WA", r"\bseattle\b|bellevue|redmond|kirkland|\btacoma\b|spokane|\beverett\b",
+     r"(?<!port )(?<!fort )(?<!mount )\bwashington\b(?!,? ?d\.?\s?c\b)", None, ("perth", "fremantle", "joondalup", "bunbury", "karratha", "kalgoorlie", "mandurah", "geraldton")),
+    ("West Virginia", "west-virginia", "WV", r"morgantown"), ("Wisconsin", "wisconsin", "WI", r"milwaukee|green bay|waukesha"),
+    ("Wyoming", "wyoming", "WY", r"cheyenne|laramie"))]
+PLACES += [(nm_, sl_, rule_) for nm_, sl_, _, rule_ in STATE_PAGES]
+# The states added on 4 Dec 2026 have their hub (/locations/<state>/) and its remote list only, while Google's December core update is on:
+# no thousands of new combination pages at once. Every other page made per place (skills, fields, part-time and the other ways to work,
+# kinds of work, perks, companies hiring, crypto) and the footer's popular places leave them out while they are here; set() opens them all.
+NEW_STATES = {sl_ for _, sl_, _, _ in STATE_PAGES}
+US_STATE_PLACES = {"california", "texas", "florida"} | {sl_ for _, sl_, _, _ in STATE_PAGES}      # place pages that are a whole US state
+
+
 PLACES += [(nm, re.sub(r"[^a-z0-9]+", "-", nm.lower()).strip("-"), code) for code, nm, _, _ in COUNTRIES if code not in {r for _, _, r in PLACES if isinstance(r, str)}]
 PLACE_CODE = {slug: ("" if rule == "region" else rule if isinstance(rule, str) else rule[1]) for _, slug, rule in PLACES}      # a city or state carries its country's flag
 # where each place page sits (a city, a country or a region) and its name: the alerts of list and job pages (26 Nov 2026)
@@ -341,7 +408,7 @@ def path_fl(path):
 PLACE_STATE = {"new-york": "NY", "san-francisco": "CA", "california": "CA", "seattle": "WA", "austin": "TX", "chicago": "IL", "boston": "MA", "denver": "CO",
                "los-angeles": "CA", "dallas": "TX", "atlanta": "GA", "san-diego": "CA", "pittsburgh": "PA", "portland": "OR", "miami": "FL", "phoenix": "AZ",
                "raleigh-durham": "NC", "houston": "TX", "texas": "TX", "florida": "FL", "san-antonio": "TX", "philadelphia": "PA", "minneapolis": "MN",
-               "detroit": "MI"}
+               "detroit": "MI"} | {sl_: c_ for _, sl_, c_, _ in STATE_PAGES}
 _ST_NAME = None
 
 
@@ -891,7 +958,8 @@ SAME_QUERY = defaultdict(list)       # the words of a title -> the paths that ca
 def query_key(title):
     """What a list's title is about: no brand, no counts in brackets, "&" as "and", the words in a fixed order. Numbers stay, so
     "$25 an hour" and "$50 an hour" are different queries."""
-    t = re.sub(r"\([^)]*\)", " ", title.rsplit(" | ", 1)[0].lower()).replace("&", " and ")
+    # "(country)" is a word of the query, not a count: "Jobs in Georgia (country)" and the state "Jobs in Georgia" are two searches
+    t = re.sub(r"\((?!country\))[^)]*\)", " ", title.rsplit(" | ", 1)[0].lower()).replace("&", " and ")
     # the counts after a colon are not words of the query either: "Customer Service Jobs in Austin: 50 Open, 5 New This Week" and the
     # skill list "Customer Service Jobs in Austin: 31 Open, 2 New" are one search (26 Nov 2026, when place lists took this form)
     t = re.sub(r":\s*[\d,]+ open(?:,\s*[\d,]+ new(?: this week)?)?\s*$", " ", t)
@@ -1423,6 +1491,21 @@ for _l, _no, _yes in (("Dallas, GA, USA", {"dallas", "texas"}, {"united-states"}
                       ("Fort Sam Houston, Texas", {"houston"}, {"san-antonio", "texas"}), ("King of Prussia, PA", set(), {"philadelphia"}),
                       ("Jersey City, NJ", set(), {"new-york"}), ("Troy, MI", set(), {"detroit"}), ("St. Paul, MN", set(), {"minneapolis"}),
                       ("Richmond, BC, Canada", {"san-francisco", "california"}, set()), ("Frisco, CO", {"dallas"}, set()), ("Dallas, GA", {"dallas"}, {"atlanta"})):
+    _got = set(places_of(_l))
+    assert not (_got & _no) and _yes <= _got, (_l, _got)
+# the state pages of 4 Dec 2026 (state_rule): a state's own lines, and the lines that name another state, a town of that name or another country
+for _l, _no, _yes in (("Denver, CO", set(), {"colorado", "denver"}), ("Colorado Springs, CO", set(), {"colorado"}), ("Cali, CO", {"colorado"}, set()),
+                      ("Washington, DC", {"washington"}, {"washington-dc"}), ("Washington, D.C.", {"washington"}, set()), ("Washington DC", {"washington"}, set()),
+                      ("Seattle, Washington", set(), {"seattle", "washington"}), ("Washington, PA", {"washington"}, {"pennsylvania"}), ("Kent WA", set(), {"washington"}),
+                      ("Perth, WA", {"washington"}, set()), ("1600 Pennsylvania Ave NW, Washington, DC", {"pennsylvania", "washington"}, {"washington-dc"}),
+                      ("Charleston, West Virginia", {"virginia"}, {"west-virginia"}), ("Richmond, Virginia", {"west-virginia"}, {"virginia"}),
+                      ("Kansas City, MO", {"kansas"}, {"missouri"}), ("Kansas City, KS", {"missouri"}, {"kansas"}), ("Little Rock, Arkansas", {"kansas"}, {"arkansas"}),
+                      ("Albuquerque, New Mexico", {"mexico"}, {"new-mexico"}), ("Atlanta, Georgia", set(), {"georgia", "atlanta"}), ("Tbilisi, Georgia", {"georgia", "united-states"}, set()),
+                      ("Indianapolis, IN", set(), {"indiana"}), ("Bengaluru, IN", {"indiana"}, set()), ("Kolkata, IN", {"indiana"}, set()), ("Chennai, TN", {"tennessee"}, set()),
+                      ("Portland, ME", {"oregon", "portland"}, {"maine"}), ("Portland, OR", {"maine"}, {"oregon", "portland"}), ("Delaware, OH", {"delaware"}, {"ohio"}),
+                      ("Wilmington, DE", set(), {"delaware"}), ("Walldorf, DE", {"delaware"}, set()), ("California - LA", {"louisiana"}, {"california"}),
+                      ("New Orleans, LA", set(), {"louisiana"}), ("Rieti, RI, Italy", {"rhode-island"}, set()), ("Angers, Maine-et-Loire, France", {"maine"}, set()),
+                      ("Remote - Ohio", set(), {"ohio"}), ("Arizona or Colorado", set(), {"arizona", "colorado"}), ("US-VA-Virginia Beach", set(), {"virginia"}), ("Chicago, IL; Remote", set(), {"illinois", "chicago"})):
     _got = set(places_of(_l))
     assert not (_got & _no) and _yes <= _got, (_l, _got)
 # cities postings name without their state; only names that mean one place in practice (no Cambridge, Portland or Springfield)
@@ -6615,7 +6698,8 @@ def main():
     top_cats = sorted((s for s in CAT if by_cat[s] and s != OTHER[0]), key=lambda s: -len(by_cat[s]))
     pop_sk = [t for t, _ in Counter(t for j in active for t in j["tags"]).most_common(10)]
     FOOT["pop"] = ('<p class="pop"><span>Popular searches:</span>' + "".join(f'<a href="{P}/skills/{TAG_SLUG.get(t, slugify(t))}/">{e(t)} jobs</a>' for t in pop_sk)
-                   + "".join(f'<a href="{P}/locations/{slug}/">{pfl(slug)}Jobs in {e(name.removeprefix("the "))}</a>' for name, slug, _ in sorted(places, key=lambda x: -len(x[2]))[:6]) + "</p>")
+                   + "".join(f'<a href="{P}/locations/{slug}/">{pfl(slug)}Jobs in {e(name.removeprefix("the "))}</a>'
+                             for name, slug, _ in sorted((x for x in places if x[1] not in NEW_STATES), key=lambda x: -len(x[2]))[:6]) + "</p>")      # the footer of every page stays as it was (NEW_STATES)
     # The kinds of work by hours and by employer (moved here 21 Nov 2026 from their own sections below, which still build the pages): known
     # before the first page is written, so that the footer of every page links each list that exists. Until then /government-jobs/ had no
     # link from any other page but its own, /nonprofit-jobs/ and /job-posting-sites/ one, /temporary/ and /no-experience-jobs/ two.
@@ -7352,7 +7436,7 @@ def main():
     combos, REL = [], defaultdict(list)
     # combination pages only where a place has enough jobs to fill them: 60 since 20 Nov 2026 (150 before; plan item 10, the smaller
     # countries), each page still needing 8 jobs of its own (add())
-    big_places = [x for x in places if len(x[2]) >= int(os.environ.get("HRN_COMBO_PLACE_MIN") or 60)]
+    big_places = [x for x in places if len(x[2]) >= int(os.environ.get("HRN_COMBO_PLACE_MIN") or 60) and x[1] not in NEW_STATES]      # the new states: hub and remote list only
     big_slugs = {slug for _, slug, _ in big_places}
     def by_place(js):
         """{place: the jobs of js in it}, for the big places, each list in the order of js. One pass over the jobs instead of one
@@ -7378,6 +7462,7 @@ def main():
         short = name.removeprefix("the ")
         add(f"locations/{slug}/remote/", f"Remote jobs in {name}", [j for j in pj if j["remote"]], (("Locations", "locations/"), (short, f"locations/{slug}/")),
             f"loc={slug}&remote=1", "remote ", f" in {e(name)}", [("place:" + slug, "Remote"), ("remote", f"Remote in {short}")])
+        if slug in NEW_STATES: continue                       # the hub and its remote list only, for now
         # "part time jobs in <city>", "entry level jobs in <city>", "internships in <city>": some of the most searched forms of a city query
         for h_, seg_, pick_, qs_, pre_, lab_ in (("Part-time jobs", "part-time", lambda j: j.get("etype") == "Part-time", "etype=Part-time", "part-time ", "Part-time"),
                                                  ("Entry-level jobs", "entry-level", lambda j: j.get("entry"), "entry=1", "entry-level ", "Entry-level"),
@@ -7854,6 +7939,7 @@ def main():
             cadd(croles, f"crypto/roles/{s_}/", (f"{nm} jobs" if own else f"Crypto {rlow(nm)} jobs"), [j for j in rj if j.get("crypto")],
                  "{n} for " + rlow(nm).replace("{", "").replace("}", "") + " work at crypto and web3 companies: exchanges, wallets, infrastructure and DeFi.", f"{e(rlow(nm))} ", least=10, label=nm, skip="roles", up=((f"roles/{s_}/", f"All {rlow(nm)} jobs"),))
         for name, slug, pj in places:
+            if slug in NEW_STATES: continue
             short = name.removeprefix("the ")
             cadd(cplaces, f"crypto/in/{slug}/", f"Crypto jobs in {short}", [j for j in pj if j.get("crypto")], "{n} at crypto and web3 companies in " + name + ".", "", f" at crypto and web3 companies in {e(name)}", least=10, label=short, qs=f"crypto=1&loc={slug}", skip="places", up=((f"locations/{slug}/", f"All jobs in {short}"),))
         # By blockchain ("ethereum jobs", "solana jobs": Cryptocurrency Jobs and Web3.career have a page per chain). A posting counts when
@@ -8707,7 +8793,7 @@ def main():
     # Companies hiring in each place (Wellfound's "startups hiring in <city>"): every employer with open jobs there, most jobs first.
     # Written for places with 20 employers or more; the place's own page links to it.
     co_in = {slug: Counter(j["company"] for j in js) for _, slug, js in places}
-    co_in = {s_: c_ for s_, c_ in co_in.items() if len(c_) >= 20}
+    co_in = {s_: c_ for s_, c_ in co_in.items() if len(c_) >= 20 and s_ not in NEW_STATES}
     rule_of = {sl_: r_ for _, sl_, r_ in PLACES}
     for name, slug, js in places:
         short = name.removeprefix("the ")
@@ -18028,7 +18114,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     # (talent pools, posted 90+ days ago), how many repeat a role of the same employer (search_engine.role_key) in the same area or
     # anywhere, and how old the open postings are.
     in_map_ = [j for j in jobs if job_in_sitemap(j)]
-    city_ = {s_ for _, s_, r_ in PLACES if isinstance(r_, tuple) and s_ not in ("california", "texas", "florida")}
+    city_ = {s_ for _, s_, r_ in PLACES if isinstance(r_, tuple) and s_ not in US_STATE_PLACES}
     def area_(j):
         pl_ = [x for x in (j.get("places") or []) if x in city_]
         if pl_: return pl_[0]

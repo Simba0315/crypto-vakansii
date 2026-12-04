@@ -226,8 +226,9 @@ def geo():
     try:
         import build
         places, place_state, states = build.PLACES, build.PLACE_STATE, build.US_STATE_CODE
+        state_pages = getattr(build, "US_STATE_PLACES", {"texas", "california", "florida"})       # a whole state is no city for the City box
     except Exception:                                       # never stop a search for it: without them the words are words
-        places, place_state, states = [], {}, {}
+        places, place_state, states, state_pages = [], {}, {}, set()
     try:
         import geo_cities
         cities = {v[0].lower() for v in geo_cities.CITIES.values() if v[1] == "US"} | {k.lower() for k, v in getattr(geo_cities, "ALIAS", {}).items()
@@ -242,9 +243,9 @@ def geo():
         if m and m.group(1) != "washington": cands.add(m.group(1))
         for c in cands:
             if len(c) > 2 or c == "uk": names.setdefault(c, slug)
-        if slug in place_state:
+        if slug in place_state and slug not in state_pages:
             for c in cands:
-                if c not in {"texas", "california", "florida"} and "," not in c: city_slug[c] = slug
+                if "," not in c: city_slug[c] = slug
     by_len = sorted(names, key=len, reverse=True)
     _GEO.update(names=names, city_slug=city_slug, place_state=place_state, states=states, codes=set(states.values()), cities=cities | set(city_slug),
                 rx=re.compile(r"(?:\b(?:in|near|at|around)\s+)?(?<![\w-])(?<!new )(" + "|".join(re.escape(n) for n in by_len) + r")(?![\w-])", re.I) if by_len else None,
@@ -768,7 +769,11 @@ def _test():
         assert read_query("part time cashier") == {"place": "", "city": "", "etype": "Part-time", "entry": False, "words": ["cashier"], "remote": False}
         assert read_query("entry level marketing")["entry"] and read_query("entry level marketing")["words"] == ["marketing"]
         assert read_query("new york")["words"] == ["new", "york"] and not read_query("new york")["place"]     # a place alone is still searched as words
-        assert read_query("warehouse new mexico")["place"] == "" and read_query("python developer uk")["place"] == "united-kingdom"
+        assert read_query("warehouse new mexico")["place"] == "new-mexico" and read_query("python developer uk")["place"] == "united-kingdom"
+        # the state pages (4 Dec 2026): a state is a place filter; Washington, DC keeps its own; a state is never the City box's town
+        assert read_query("nurse colorado")["place"] == "colorado" and read_query("nurse washington dc")["place"] != "washington"
+        assert read_query("nurse washington state")["place"] == "washington" and read_query("teacher in west virginia")["place"] == "west-virginia"
+        assert "colorado" not in geo()["city_slug"] and "washington state" not in geo()["city_slug"] and geo()["city_slug"].get("denver") == "denver"
         b_ = flat(list_body(P("q=software+engineer+new+york&sort=rel"), day))
         assert '{"term": {"places": "new-york"}}' in b_ and '"query": "new"' not in b_ and '"query": "york"' not in b_
         assert '{"term": {"etype": "Part-time"}}' in flat(list_body(P("q=part+time+cashier"), day)) and '"query": "time"' not in flat(list_body(P("q=part+time+cashier"), day))

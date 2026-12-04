@@ -941,3 +941,19 @@ technician role elsewhere needs adding to `HANDS_ON_MORE`.
   needs adding to `HANDS_CRED`. The headline and the license line say "license or certificate" only when that text names one and
   does not open with "no license" (dishwasher, assembler: "card or training, if any"; bank teller, cashier: experience). Job titles
   shown leave out senior ones and desk words the work's own name lacks (engineer, manager...).
+
+## All 50 US states as places (4 Dec 2026)
+
+`STATE_PAGES` in build.py adds the 46 states that had no place page (California, Texas and Florida were there; New York is the
+"New York, NY" page, which reads ", NY"; Washington, DC stays `washington-dc`, the state is "Washington State", slug `washington`).
+`state_rule()` writes each rule: the name only where it stands as the state (not "Colorado Springs", "Kansas City", "Washington, PA",
+"Pennsylvania Ave"), the two letters as `US_ABBR` reads them but not before a 4-digit postcode or another country ("Perth, WA",
+"Chennai, TN, India"), Delaware's letters only with the US, a Delaware ZIP or a Delaware town ("Walldorf, DE" is Germany), Louisiana's only
+after a comma ("California - LA"), then the largest cities. The checks are the assertions under the places_of tests; `PLACE_STATE` has
+every state, so a city named with another state stays off.
+- `NEW_STATES` (all 46) gets the hub /locations/<state>/ and /locations/<state>/remote/ only, during Google's December core update: the
+  combinations (skills, fields, part-time/entry-level/internships/contract, kinds of work, perks, companies hiring, crypto/in) leave them out,
+  and so does the footer's "Popular searches" (the footer of every page stays as it was). `NEW_STATES = set()` opens them all at once;
+  better in parts (a few states at a time) and only after the update has settled.
+- search_engine: a state is a place filter in the words ("nurse colorado", "warehouse new mexico"), never the City box's town
+  (`US_STATE_PLACES`).
