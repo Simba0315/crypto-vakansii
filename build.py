@@ -3445,12 +3445,14 @@ def alert_form(what, cat="", loc="", search=False, q="", remote=False, sal=0, co
         # One line (26 Nov 2026): the same alert where people decide, above the jobs of a list or beside Apply: a field and one press,
         # weekly unless they pick daily. The same fields, server and script as the block below; how the address is kept is linked in the line.
         lab_ = label or f"Email me {what}"
+        # "Email me jobs like this" does not say which jobs: the note under the field names them (the job's field and place, not its title)
+        sends_ = f"You get {e(what)}. " if label and what.lower() not in label.lower() else ""
         return (f'<form class="alertf alert1" method="post" action="{e(CFG["api_url"])}/api/alerts" data-alert{" data-alert-search" if search else ""} data-what="{e(what)}" aria-label="{e(lab_)}">'
                 f'<label class="alert1-l" for="{uid}-e">{e(lab_)}</label><span class="alert1-f"><input id="{uid}-e" type="email" name="email" required autocomplete="email" maxlength="254" placeholder="Your email">'
                 f'<select name="freq" aria-label="How often"><option value="weekly">Weekly</option><option value="daily">Daily</option></select>'
                 '<button class="btn ghost" type="submit">Email me</button></span>'
                 '<p class="alertf-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>'
-                f'{hid}<span class="note alert1-n">Free, stop any time. <a href="{P}/privacy/#alerts">Your address</a></span><p class="note" role="status" aria-live="polite" data-alert-out></p></form>')
+                f'{hid}<span class="note alert1-n">{sends_}Free, stop any time. <a href="{P}/privacy/#alerts">Your address</a></span><p class="note" role="status" aria-live="polite" data-alert-out></p></form>')
     return (f'<form class="alertf" method="post" action="{e(CFG["api_url"])}/api/alerts" data-alert{" data-alert-search" if search else ""} data-what="{e(what)}" aria-labelledby="{uid}-h">'
             f'<p class="sec-label">Alerts</p><h2 class="tw" id="{uid}-h">Free job alerts: <b>{e(what)}</b></h2>'
             '<p>New jobs by email, once a day or once a week, at most 20 in a letter. We send a link to confirm first, and every letter can be stopped in one click.</p>'
