@@ -1201,12 +1201,47 @@ for _t in ("Support our Companies in a remote or hybrid role.", "Experience with
     assert not says_hybrid(_t), _t
 
 
+# A posting the hiring system marks remote that says in its own text that the work is done on site (4 Dec 2026: the first job on /remote/,
+# ICEYE's "VP Operations", read "Location: Munich, Germany ... Workplace model: On-site"). We Work Remotely's rule, read the same day: a job
+# that needs you in a city or an office is "not remote enough" and leaves the remote lists. Only a plain statement about this job counts:
+# "on-site visits", "occasional on-site travel" and "remote or on-site" do not.
+_OS = r"(?:on-?site|on site|in[- ]office|in[- ]person)"
+_NOT_EVENT = r"(?! (?:interviews?|visits?|meetings?|training|events?|days?|work ?shops?))"
+ONSITE_TEXT = re.compile(
+    r"\bworkplace (?:model|type|arrangement|setting|policy)\s*[:\-–]\s*" + _OS + r"\b|"
+    r"\bthis (?:is an? |role is (?:an? )?|position is (?:an? )?|job is (?:an? )?)(?:fully |100% )?" + _OS + r"(?: role| position| job| opportunity)?\b" + _NOT_EVENT + "|"
+    r"\b(?:fully|100%|entirely|completely|five days?|5 days?)[ -](?:a week |per week )?" + _OS + r"\b" + _NOT_EVENT + "|"
+    r"\bwork location\s*:\s*in[- ]person\b|"
+    r"\bthis (?:role|position|job) (?:is not|isn['’]t) (?:a )?remote\b|\bnot (?:a )?remote (?:role|position|job)\b|\bremote work is not (?:available|possible|an option|offered)\b|"
+    r"(?-i:#?\bLI-Onsite\b)", re.I)
+_NOT_ONLY = re.compile(r"\s*(?:or|/|,|and|&)\s*(?:remote|hybrid)\b", re.I)      # "On-site or remote", "on-site/hybrid": a choice, not a rule
+SAYS_REMOTE = re.compile(r"(?-i:#?\bLI-Remote\b)|\bthis (?:is an? |role is (?:an? )?|position is (?:an? )?|job is (?:an? )?)remote\b|\b(?<!not a )(?<!not )remote (?:role|position)\b", re.I)
+
+
+def says_onsite(text):
+    """Does the text of a posting say that this job is done on site, not remotely?"""
+    if not text or FULLY_REMOTE.search(text) or SAYS_REMOTE.search(text): return False
+    return any(not _NOT_ONLY.match(text, m.end()) for m in ONSITE_TEXT.finditer(text))
+
+
+for _t in ("Location: Munich, Germany (regular travel to Berlin and Espoo) Workplace model: On-site Employment is subject to screening",
+           "This is an on-site position at our Austin plant.", "This role is 100% on-site in Dallas.", "Work Location: In person", "The job is fully onsite, 5 days a week.",
+           "Please note this position is not a remote role.", "#LI-Onsite"):
+    assert says_onsite(_t), _t
+for _t in ("Workplace type: On-site or Remote", "This role is fully remote, with on-site visits to clients twice a year.", "Occasional on-site travel to customers.",
+           "This is an on-site interview process.", "This is a remote role; our Munich team works on-site.", "Hybrid or on-site options exist in some offices.",
+           "Workplace model: On-site/Hybrid", "#LI-Remote This role is on-site for the first week.", "We hold fully in-person workshops each quarter.", ""):
+    assert not says_onsite(_t), _t
+
+
 def norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary="", hint="", desc="", hybrid=False, posted_at=None):
     title = re.sub(r"\s+", " ", str(title or "")).strip()
     location = re.sub(r"\s+", " ", str(location or "")).strip()
     hybrid = bool(hybrid) or bool(re.search(r"\bhybrid\b", location, re.I))
     remote = (bool(remote) or bool(re.search(r"\bremote\b", location, re.I))) and not (hybrid and not re.search(r"\bremote\b", location, re.I))
     if remote and says_hybrid(text): remote, hybrid = False, True
+    elif (remote and not re.search(r"\bremote\b|worldwide|world-wide|\banywhere\b|any location", location, re.I) and says_onsite(text)):
+        remote = False                          # the hiring system's remote field, against "Workplace model: On-site" in the posting (says_onsite)
     limited = re.search(r"\b(us|usa|u\.s\.|united states|eu|europe|emea|apac|canada|uk|americas|latam|time ?zone|est|pst|cet)\b|anywhere in", location, re.I)
     if location.lower() in {"n/a", "na", "none", "tbd", "-", "null", "not specified"}: location = ""
     blob = title + "\n" + text

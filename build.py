@@ -6484,6 +6484,11 @@ def main():
         # 26 Nov 2026 were not checked, and only the last 14 days keep their text)
         if j["remote"] and j["active"] and (j.get("desc") or j.get("excerpt")) and collect.says_hybrid(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or ""))):
             j["remote"], j["hybrid"] = False, True
+        # ... and where it says the work is done on site (collect.says_onsite, 4 Dec 2026: "Workplace model: On-site" stood first on /remote/).
+        # Only when the remote mark came from the hiring system's field: a location line that says "Remote" or "Anywhere" keeps it.
+        elif (j["remote"] and j["active"] and not j.get("anywhere") and not re.search(r"\bremote\b", j["location"] or "", re.I) and (j.get("desc") or j.get("excerpt"))
+              and collect.says_onsite(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or "")))):
+            j["remote"] = False
         j["places"] = places_of(j["location"]) if j["active"] and j["location"] else []
         j["t"], j["ts"] = exact(j), stamp(j)
     active = [j for j in jobs if j["active"]]
