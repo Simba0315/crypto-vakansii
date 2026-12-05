@@ -16661,17 +16661,17 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              + section(f"Questions about {word}jobs [[near you]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in qa) + "</dl>", label="Questions"), head=ld_, cls="hub sp nearp")
     near_page("jobs-near-me/", "", "Jobs near me", f"Jobs Near Me: {len(active):,} open jobs in {len(places)} cities and countries | {SITE}",
               f"Jobs near you, hiring now: {len(active):,} open in {len(places)} cities and countries",
-              f"{len(active):,} open jobs in {len(places)} cities and countries, each read from the employer’s own page within the last hour.")      # near_page adds today's figures and the line about the country
+              f"{len(active):,} open jobs in {len(places)} cities and countries, read from the employers’ own pages around the clock.")      # near_page adds today's figures and the line about the country
     ft_n = sum(1 for j in active if j.get("etype") == "Full-time")
     if ft_n >= 20:
         near_page("full-time-jobs-near-me/", "Full-time", "Full-time jobs near me", f"Full-Time Jobs Near Me: {ft_n:,} open today | {SITE}",
                   f"Full-time jobs near you, hiring now: {ft_n:,} open",
-                  f"{ft_n:,} open jobs that the employer marks as full-time, each read from the employer’s own page within the last hour.")
+                  f"{ft_n:,} open jobs that the employer marks as full-time, read from the employers’ own pages around the clock.")
     pt_n = sum(1 for j in active if j.get("etype") == "Part-time")
     if pt_n >= 20:
         near_page("part-time-jobs-near-me/", "Part-time", "Part-time jobs near me", f"Part-Time Jobs Near Me: {pt_n:,} open today | {SITE}",
                   f"Part-time jobs near you, hiring now: {pt_n:,} open",
-                  f"{pt_n:,} open part-time jobs, each read from the employer’s own page within the last hour.")
+                  f"{pt_n:,} open part-time jobs, read from the employers’ own pages around the clock.")
 
     lap('The jobs map (the owner asked for one like map.rezi.ai): a d')
     # The jobs map (the owner asked for one like map.rezi.ai): a dot per city, sized by its open jobs. The map draws in the browser from
@@ -16700,7 +16700,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     page("map/", f"Jobs Map: {map_total:,} Open Jobs in {len(map_keys)} Cities | {SITE}",
          f"Jobs map: {map_total:,} open jobs in {len(map_keys)} cities, read from employers’ own careers pages around the clock. Search a job or skill to see where it hires.",
          crumbs(("Jobs map", "")) + '<h1>Jobs on a map: <span class="hl">see where they are hiring</span></h1>'
-         f'<p class="lead">{map_total:,} open jobs in {len(map_keys)} cities, each read from the employer’s own careers page within the last hour. '
+         f'<p class="lead">{map_total:,} open jobs in {len(map_keys)} cities, read from the employers’ own careers pages around the clock. '
          'Type a job or a skill to count the dots again; click a dot for the newest jobs there.</p>'
          '<form class="mapform" id="mapform" role="search"><input type="search" id="mapq" name="q" placeholder="A job, a skill or a company, for example nurse or python" aria-label="Search the map">'
          # Sections review, batch 5: the line that counts what the map shows stands above the map, next to the box it answers
