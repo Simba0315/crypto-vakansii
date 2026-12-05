@@ -5873,8 +5873,9 @@ def job_page(j, active_by_cat):
     data = f'data-slug="{j["slug"]}" data-title="{e(j["title"])}" data-company="{e(j["company"])}"'
     more_roles = OPEN[j["company"]] - (1 if j["active"] else 0)
     glance = (f'<p class="note"><a href="{comp_url}">{roles(more_roles, "more open role")} at {e(j["company"])}</a></p>' if more_roles > 0 else "")
-    save_btn = ((f'<div class="sideact"><button class="btn ghost" id="save" type="button" {data}>Save job</button>'
-                 f'<button class="btn ghost" id="applied" type="button">Mark as applied</button></div>'
+    save_btn = ((f'<div class="sideact"><button class="btn ghost" id="save" type="button" title="Keep this job in My jobs, in this browser, to come back to it" {data}>Save job</button>'
+                 f'<button class="btn ghost" id="applied" type="button" title="Tell My jobs you applied, so you can track it and get a reminder to follow up">Mark as applied</button></div>'
+                 f'<p class="note">Saved and applied jobs are kept in <a href="{P}/my-jobs/">My jobs</a>, in this browser, with no account.</p>'
                  + (f'<p class="note">You apply through the contact in the channel post, free. The post was read from a public Telegram channel and not checked with the employer.</p>' if j.get("tg") else
                   f'<p class="note">You apply on the employer’s own page, free.{" This job was posted here by the employer; the link was checked when it was published." if j.get("direct") else ""}</p>')
                  + '<p class="share" id="share"></p>'
