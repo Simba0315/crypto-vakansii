@@ -1634,6 +1634,7 @@ nav a.nl.hasmenu:has(+.nlb:hover){color:var(--text);background-color:var(--bg2)}
 .vc-grid{position:absolute;inset:0;border-bottom:1px solid var(--line2)}
 .vc-grid span{position:absolute;left:0;right:0;border-top:1px solid var(--viz-grid)}
 .vc-grid em{position:absolute;right:100%;top:-8px;margin-right:8px;font:500 11px var(--mono);font-style:normal;color:var(--faint);white-space:nowrap}
+.vc-grid em small{display:block;font-size:9.5px;line-height:1.15;text-align:right}
 .vc-cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2px}
 .vc-c{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;outline:none;cursor:default}
 .vc-c i{position:relative;display:block;width:100%;max-width:24px;background:var(--viz-1);border-radius:4px 4px 0 0;transition:filter .12s}
@@ -1715,6 +1716,8 @@ nav a.nl.hasmenu:has(+.nlb:hover){color:var(--text);background-color:var(--bg2)}
 .vc-note{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 .vc-note span{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted)}
 .vc-note b{font:700 18px/1.15 var(--display);letter-spacing:-.01em;color:var(--text)}
+.vc-more{margin:12px 0 0;font-size:13px;line-height:1.7;color:var(--muted)}
+.vc-more a{white-space:nowrap}
 /* The employer band (owner, 14 Nov: no green fill, say "free"): a light card, the word free carries the weight */
 .band{background:var(--card);color:var(--text);border:1px solid var(--line2);border-radius:20px;padding:26px 30px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .band h2{color:var(--text);font-size:26px;letter-spacing:-.02em;margin:0 0 6px}

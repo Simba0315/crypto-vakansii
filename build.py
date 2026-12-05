@@ -6913,12 +6913,12 @@ def main():
         for k in (1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10):
             if v <= k * mag: return int(k * mag)
         return int(10 * mag)
-    def vcols(points, hi=None, now=None, aria=""):
+    def vcols(points, hi=None, now=None, aria="", unit=""):
         """points: [(label under the column, value, tooltip)]. hi: index of the column the chart is about (orange, labelled);
         now: index of a period still filling up (lighter). The tallest column and hi carry their value; every column a tooltip."""
         top = nice_top(max((v for _, v, _ in points), default=0))
         peak = max(range(len(points)), key=lambda i: points[i][1]) if points else None
-        grid = "".join(f'<span style="bottom:{100 * (top * t // 2) / top:.1f}%"><em>{fmt_n(top * t // 2)}</em></span>' for t in (1, 2))      # the line sits at its own figure ("7" of 15 is not halfway)
+        grid = "".join(f'<span style="bottom:{100 * (top * t // 2) / top:.1f}%"><em>{fmt_n(top * t // 2)}{"<small>" + unit + "</small>" if unit and t == 2 else ""}</em></span>' for t in (1, 2))      # the line sits at its own figure ("7" of 15 is not halfway)
         bars = "".join(
             f'<div class="vc-c{" hi" if i == hi else ""}{" now" if i == now else ""}" role="img" tabindex="0" data-tip="{e(tip)}" aria-label="{e(tip)}">'
             f'<i style="height:{max(1.5, 100 * v / top):.1f}%">{f"<b>{fmt_n(v)}</b>" if i in (peak, hi) else ""}</i></div>'
@@ -6952,7 +6952,7 @@ def main():
                    + vcols([(("<75" if lo == 0 else f"{lo}+" if hi > 1000 else f"{lo}"), c_,
                               f"{'under $75K' if lo == 0 else f'${lo}K and more' if hi > 1000 else f'${lo}K to ${hi}K'} · {c_:,} postings")
                              for lo, hi in eg for c_ in [sum(1 for v in mids_ if lo * 1000 <= v < hi * 1000)]],
-                            hi=next((i for i, (lo, hi) in enumerate(eg) if lo * 1000 <= md_ < hi * 1000), None), aria="Postings by yearly pay band") + "</figure>")
+                            hi=next((i for i, (lo, hi) in enumerate(eg) if lo * 1000 <= md_ < hi * 1000), None), aria="Postings by yearly pay band", unit="jobs") + "</figure>")
         rings = (f'<figure class="pic"><figcaption><b>Three numbers</b>Out of {len(js):,} open jobs in this list.</figcaption><div class="stats3">'
                  + donut(sum(j["remote"] for j in js), len(js), "can be done from home") + donut(sum(bool(j["salary"]) for j in js), len(js), "state the pay")
                  + donut(sum(1 for j in js if j["entry"]), len(js), "are for beginners") + "</div></figure>")
@@ -6968,6 +6968,7 @@ def main():
     q_srt = sorted(mids_all)
     q_lo, q_hi = (q_srt[len(q_srt) // 4], q_srt[(3 * len(q_srt)) // 4]) if q_srt else (0, 0)
     med_i = next((i for i, (lo, hi) in enumerate(edges) if lo * 1000 <= med_all < hi * 1000), None)
+    sal_pages_ = [k_ for k_ in (100, 150, 200, 250, 300) if sum(1 for j in active if j["usd"] and j["usd"][0] >= k_ * 1000) >= 8]     # as built in the combos ("salary/<k>k/")
     pay_pts = [(pay_lb(lo, hi), c_, f"{pay_tip(lo, hi)} · {c_:,} postings" + (" · the median is here" if i == med_i else ""))
                for i, (lo, hi) in enumerate(edges) for c_ in [sum(1 for v in mids_all if lo * 1000 <= v < hi * 1000)]]
     lap('New jobs: by day (the last 14 days and today so far) or by w')
@@ -6994,9 +6995,11 @@ def main():
                    f'<figure class="pic"><figcaption><b>Where the jobs are</b>Open jobs in the ten largest fields. A job can count in two fields.</figcaption>{pic_fields}</figure>'
                    f'<figure class="pic"><figcaption><b>What the postings pay</b>{len(mids_all):,} postings state a yearly range in US dollars: '
                    f'how many sit in each band, by the middle of their range, in thousands of dollars. The marked column holds the median, {money(med_all)}.</figcaption>'
-                   f'{vcols(pay_pts, hi=med_i, aria="Postings by yearly pay band")}'
+                   f'{vcols(pay_pts, hi=med_i, aria="Postings by yearly pay band", unit="jobs")}'
                    + (f'<p class="vc-note"><span><b>{money(med_all)}</b>median</span><span><b>{money(q_lo)}–{money(q_hi)}</b>the middle half of postings</span>'
-                      f'<span><b>{sum(1 for v in mids_all if v >= 200000):,}</b>pay $200K or more</span></p>' if mids_all else "") + '</figure>'
+                      f'<span><b>{sum(1 for v in mids_all if v >= 200000):,}</b>pay $200K or more</span></p>' if mids_all else "")
+                   # each pay level opens its jobs (audit of 5 Dec 2026: a pay band should lead to the jobs in it); only the pages that are built
+                   + ('<p class="vc-more">Open the jobs that pay ' + " · ".join(f'<a href="{P}/salary/{k_}k/">${k_}K or more</a>' for k_ in sal_pages_) + "</p>" if sal_pages_ else "") + '</figure>'
                    f'<figure class="pic"><figcaption><b>Three numbers about today’s jobs</b>Out of {n:,} open jobs.</figcaption><div class="stats3">'
                    + meter(len(remote), n, "can be done from home") + meter(n_pay, n, "state the pay") + meter(n_ent, n, "are for beginners") + "</div></figure>"
                    + new_jobs_fig + "</div>")
@@ -7196,7 +7199,7 @@ def main():
             f'</aside></div></div></div>'
             f'<div class="wrap0 hero-logos"><p>Read from the career pages of</p><div class="logorow">'
             + "".join(f'<a href="{P}/companies/{slugify(c)}/" title="{e(c)}: {sum(j["active"] for j in js):,} open roles">{ava(c)}<span>{e(c)}</span></a>' for c, js in logo_cos)
-            + f'<a class="more" href="{P}/companies/">and {len(companies) - len(logo_cos):,} more</a></div></div></section>')
+            + f'<a class="more" href="{P}/companies/">and {m - len(logo_cos):,} more</a></div></div></section>')
     plus_band = ""
     if CFG.get("plus", {}).get("live") and not FREE:
         plus_band = (f'<div class="band"><div><h2>Get the email when a matching job appears</h2><p>Plus watches your saved searches and helps with the resume and cover letter for each posting. One payment, nothing renews.</p></div>'
@@ -9782,7 +9785,7 @@ def main():
         pts = [(pay_lb(lo, hi), c_, f"{pay_tip(lo, hi)} · {c_:,} postings" + (" · the median is here" if i == hi_ else ""))
                for i, (lo, hi) in enumerate(edges) for c_ in [sum(1 for v in mids_ if lo * 1000 <= v < hi * 1000)]]
         return (f'<figure class="pic"><figcaption><b>{e(title)}</b>{len(mids_):,} postings by the middle of their yearly range, in thousands of US dollars. '
-                f'The marked column holds the median, {money(md_)}.</figcaption>' + vcols(pts, hi=hi_, aria="Postings by yearly pay band") + "</figure>")
+                f'The marked column holds the median, {money(md_)}.</figcaption>' + vcols(pts, hi=hi_, aria="Postings by yearly pay band", unit="jobs") + "</figure>")
     def level_pic(group):
         """The same ladder as the table by level, drawn: one bar per level, the median of its postings."""
         rows_ = level_rows(group)

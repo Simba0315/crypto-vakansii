@@ -1497,12 +1497,15 @@
     fetch(P + '/data/geo.json').then(function (r) { return r.json(); }).then(function (G) {
       var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
       var n = function (x) { return Number(x).toLocaleString('en-US'); };
+      // "Georgia (country)" tells the country from the US state on the pages; this list has countries only, so the word goes
+      var cn = function (x) { return String(x).replace(/ \(country\)$/, ''); };
       var draw = function () {
         var code = get('hrn_place', '') || G.tz[tz] || '', c = G.c[code], bits = [], label;
         if (c) {
-          label = c[0];
-          if (c[2] && c[1]) bits.push('<a href="' + P + '/locations/' + c[1] + '/">' + n(c[2]) + (c[2] === 1 ? ' job' : ' jobs') + ' in ' + flag(code) + esc(c[0]) + '</a>');
-          if (c[3] && c[1]) bits.push('<a href="' + P + '/jobs/?remote&loc=' + c[1] + '">' + n(c[3]) + ' remote ' + (c[3] === 1 ? 'role names' : 'roles name') + ' it</a>');
+          label = cn(c[0]);
+          if (c[2] && c[1]) bits.push('<a href="' + P + '/locations/' + c[1] + '/">' + n(c[2]) + (c[2] === 1 ? ' job' : ' jobs') + ' in ' + flag(code) + esc(cn(c[0])) + '</a>');
+          // a remote job whose posting names the country (audit of 5 Dec 2026: "37,889 remote roles name it" was not clear)
+          if (c[3] && c[1]) bits.push('<a href="' + P + '/jobs/?remote&loc=' + c[1] + '">' + n(c[3]) + ' remote ' + (c[3] === 1 ? 'job' : 'jobs') + ' you can do from there</a>');
           var reg = G.r[c[4]];
           if (reg && !(c[2] && c[1])) bits.push('<a href="' + P + '/locations/' + c[4] + '/">' + n(reg[1]) + ' jobs in ' + esc(reg[0]) + '</a>');
         } else {
@@ -1511,9 +1514,9 @@
           label = rg ? rg[0] : '';
           if (rg) bits.push('<a href="' + P + '/locations/' + key + '/">' + n(rg[1]) + ' jobs in ' + esc(rg[0]) + '</a>');
         }
-        bits.push('<a href="' + P + '/jobs/?remote&any">' + n(G.w) + ' remote roles open worldwide</a>');
+        bits.push('<a href="' + P + '/jobs/?remote&any">' + n(G.w) + ' remote jobs open to any country</a>');
         var opts = Object.keys(G.c).sort(function (a, b) { return G.c[a][0] < G.c[b][0] ? -1 : 1; }).map(function (k) {
-          return '<option value="' + k + '"' + (k === code ? ' selected' : '') + '>' + esc(G.c[k][0]) + '</option>';
+          return '<option value="' + k + '"' + (k === code ? ' selected' : '') + '>' + esc(cn(G.c[k][0])) + '</option>';
         }).join('');
         box.innerHTML = '<span class="near-l">' + (label ? 'Near you, ' + esc(label) + ':' : 'From anywhere:') + '</span> ' + bits.join(' · ') +
           ' <label class="near-pick">Change place<select id="near-sel" aria-label="Your country"><option value="">Choose a country</option>' + opts + '</select></label>';

@@ -459,7 +459,8 @@
 ]
 },
 {
-"name": "Anyone Ai",
+"name": "Anyone AI",
+"was": "Anyone Ai",
 "ats": "ashby",
 "token": "anyone-ai",
 "count": 227,
@@ -519,7 +520,8 @@
 ]
 },
 {
-"name": "Maintainx",
+"name": "MaintainX",
+"was": "Maintainx",
 "ats": "ashby",
 "token": "maintainx",
 "count": 210,
@@ -728,7 +730,8 @@
 ]
 },
 {
-"name": "Harmattan Ai",
+"name": "Harmattan AI",
+"was": "Harmattan Ai",
 "ats": "ashby",
 "token": "harmattan-ai",
 "count": 168,
@@ -2362,7 +2365,8 @@
 ]
 },
 {
-"name": "Dualentry",
+"name": "DualEntry",
+"was": "Dualentry",
 "ats": "ashby",
 "token": "dualentry",
 "count": 68,
@@ -3741,7 +3745,8 @@
 ]
 },
 {
-"name": "Multiplymii",
+"name": "MultiplyMii",
+"was": "Multiplymii",
 "ats": "ashby",
 "token": "multiplymii",
 "count": 49,
@@ -3871,7 +3876,8 @@
 ]
 },
 {
-"name": "Fal Ai",
+"name": "Fal AI",
+"was": "Fal Ai",
 "ats": "ashby",
 "token": "fal-ai",
 "count": 48,
@@ -4231,7 +4237,8 @@
 ]
 },
 {
-"name": "Coram Ai",
+"name": "Coram AI",
+"was": "Coram Ai",
 "ats": "ashby",
 "token": "coram-ai",
 "count": 45,
@@ -4271,7 +4278,8 @@
 ]
 },
 {
-"name": "Rhoda Ai",
+"name": "Rhoda AI",
+"was": "Rhoda Ai",
 "ats": "ashby",
 "token": "rhoda-ai",
 "count": 45,
@@ -4529,7 +4537,8 @@
 ]
 },
 {
-"name": "Tensorwave",
+"name": "TensorWave",
+"was": "Tensorwave",
 "ats": "ashby",
 "token": "tensorwave",
 "count": 43,
@@ -4556,7 +4565,8 @@
 ]
 },
 {
-"name": "Afterquery",
+"name": "AfterQuery",
+"was": "Afterquery",
 "ats": "ashby",
 "token": "afterquery",
 "count": 42,
@@ -4607,7 +4617,8 @@
 ]
 },
 {
-"name": "Datasnipper",
+"name": "DataSnipper",
+"was": "Datasnipper",
 "ats": "ashby",
 "token": "datasnipper",
 "count": 42,
@@ -4688,7 +4699,8 @@
 ]
 },
 {
-"name": "Aerovect",
+"name": "AeroVect",
+"was": "Aerovect",
 "ats": "ashby",
 "token": "aerovect",
 "count": 42,
@@ -4791,7 +4803,8 @@
 ]
 },
 {
-"name": "Sentilink",
+"name": "SentiLink",
+"was": "Sentilink",
 "ats": "ashby",
 "token": "sentilink",
 "count": 40,
@@ -4934,7 +4947,8 @@
 ]
 },
 {
-"name": "Basis Ai",
+"name": "Basis AI",
+"was": "Basis Ai",
 "ats": "ashby",
 "token": "basis-ai",
 "count": 39,
@@ -5130,7 +5144,8 @@
 ]
 },
 {
-"name": "Creatoriq",
+"name": "CreatorIQ",
+"was": "Creatoriq",
 "ats": "ashby",
 "token": "creatoriq",
 "count": 39,
@@ -5719,7 +5734,8 @@
 ]
 },
 {
-"name": "Sandboxaq",
+"name": "SandboxAQ",
+"was": "Sandboxaq",
 "ats": "ashby",
 "token": "sandboxaq",
 "count": 36,
@@ -6327,7 +6343,8 @@
 ]
 },
 {
-"name": "Quantware",
+"name": "QuantWare",
+"was": "Quantware",
 "ats": "ashby",
 "token": "quantware",
 "count": 33,
@@ -7097,7 +7114,8 @@
 ]
 },
 {
-"name": "Build Ai",
+"name": "Build AI",
+"was": "Build Ai",
 "ats": "ashby",
 "token": "build-ai",
 "count": 29,
@@ -7145,7 +7163,8 @@
 ]
 },
 {
-"name": "Nerdwallet",
+"name": "NerdWallet",
+"was": "Nerdwallet",
 "ats": "ashby",
 "token": "nerdwallet",
 "count": 29,
@@ -7185,7 +7204,8 @@
 ]
 },
 {
-"name": "Siteminder",
+"name": "SiteMinder",
+"was": "Siteminder",
 "ats": "ashby",
 "token": "siteminder",
 "count": 29,
@@ -7314,7 +7334,8 @@
 ]
 },
 {
-"name": "Noda Ai",
+"name": "NODA AI",
+"was": "Noda Ai",
 "ats": "ashby",
 "token": "noda-ai",
 "count": 28,
@@ -7366,7 +7387,8 @@
 ]
 },
 {
-"name": "Anysignal",
+"name": "AnySignal",
+"was": "Anysignal",
 "ats": "ashby",
 "token": "anysignal",
 "count": 28,
@@ -7384,7 +7406,8 @@
 ]
 },
 {
-"name": "Gc Ai",
+"name": "GC AI",
+"was": "Gc Ai",
 "ats": "ashby",
 "token": "gc-ai",
 "count": 28,
@@ -7480,7 +7503,8 @@
 ]
 },
 {
-"name": "Liquid Ai",
+"name": "Liquid AI",
+"was": "Liquid Ai",
 "ats": "ashby",
 "token": "liquid-ai",
 "count": 27,
@@ -7490,7 +7514,8 @@
 ]
 },
 {
-"name": "Oaknorth",
+"name": "OakNorth",
+"was": "Oaknorth",
 "ats": "ashby",
 "token": "oaknorth",
 "count": 27,
@@ -7689,7 +7714,8 @@
 ]
 },
 {
-"name": "Openrouter",
+"name": "OpenRouter",
+"was": "Openrouter",
 "ats": "ashby",
 "token": "openrouter",
 "count": 26,
@@ -7748,7 +7774,8 @@
 ]
 },
 {
-"name": "Interface Ai",
+"name": "Interface AI",
+"was": "Interface Ai",
 "ats": "ashby",
 "token": "interface-ai",
 "count": 26,
@@ -7800,7 +7827,8 @@
 ]
 },
 {
-"name": "Nightfall Ai",
+"name": "Nightfall AI",
+"was": "Nightfall Ai",
 "ats": "ashby",
 "token": "nightfall-ai",
 "count": 25,
@@ -7811,7 +7839,8 @@
 ]
 },
 {
-"name": "Norm Ai",
+"name": "Norm AI",
+"was": "Norm Ai",
 "ats": "ashby",
 "token": "norm-ai",
 "count": 25,
@@ -8033,7 +8062,8 @@
 ]
 },
 {
-"name": "Permitflow",
+"name": "PermitFlow",
+"was": "Permitflow",
 "ats": "ashby",
 "token": "permitflow",
 "count": 25,
@@ -8088,7 +8118,8 @@
 ]
 },
 {
-"name": "Stackfuel",
+"name": "StackFuel",
+"was": "Stackfuel",
 "ats": "ashby",
 "token": "stackfuel",
 "count": 25,
@@ -8162,7 +8193,8 @@
 ]
 },
 {
-"name": "Stuut Ai",
+"name": "Stuut AI",
+"was": "Stuut Ai",
 "ats": "ashby",
 "token": "stuut-ai",
 "count": 25,
@@ -8408,7 +8440,8 @@
 ]
 },
 {
-"name": "Airgarage",
+"name": "AirGarage",
+"was": "Airgarage",
 "ats": "ashby",
 "token": "airgarage",
 "count": 23,
@@ -8465,7 +8498,8 @@
 ]
 },
 {
-"name": "Hebbia Ai",
+"name": "Hebbia AI",
+"was": "Hebbia Ai",
 "ats": "ashby",
 "token": "hebbia-ai",
 "count": 23,
@@ -8679,7 +8713,8 @@
 ]
 },
 {
-"name": "Certifyos",
+"name": "CertifyOS",
+"was": "Certifyos",
 "ats": "ashby",
 "token": "certifyos",
 "count": 22,
@@ -8689,7 +8724,8 @@
 ]
 },
 {
-"name": "Deepjudge",
+"name": "DeepJudge",
+"was": "Deepjudge",
 "ats": "ashby",
 "token": "deepjudge",
 "count": 22,
@@ -8792,7 +8828,8 @@
 ]
 },
 {
-"name": "Persona.ai",
+"name": "Persona AI",
+"was": "Persona.ai",
 "ats": "ashby",
 "token": "persona.ai",
 "count": 22,
@@ -8841,7 +8878,8 @@
 ]
 },
 {
-"name": "Typesafe Ai",
+"name": "TypeSafe AI",
+"was": "Typesafe Ai",
 "ats": "ashby",
 "token": "typesafe-ai",
 "count": 22,
@@ -8880,7 +8918,8 @@
 ]
 },
 {
-"name": "Depthfirst",
+"name": "DepthFirst",
+"was": "Depthfirst",
 "ats": "ashby",
 "token": "depthfirst",
 "count": 22,
@@ -8936,7 +8975,8 @@
 ]
 },
 {
-"name": "Buspatrol",
+"name": "BusPatrol",
+"was": "Buspatrol",
 "ats": "ashby",
 "token": "buspatrol",
 "count": 21,
@@ -9169,7 +9209,8 @@
 ]
 },
 {
-"name": "Imagineart",
+"name": "ImagineArt",
+"was": "Imagineart",
 "ats": "ashby",
 "token": "imagineart",
 "count": 20,
@@ -9220,7 +9261,8 @@
 ]
 },
 {
-"name": "Claimsorted",
+"name": "ClaimSorted",
+"was": "Claimsorted",
 "ats": "ashby",
 "token": "claimsorted",
 "count": 20,
@@ -9231,7 +9273,8 @@
 ]
 },
 {
-"name": "Far.ai",
+"name": "FAR.AI",
+"was": "Far.ai",
 "ats": "ashby",
 "token": "far.ai",
 "count": 20,
@@ -9240,7 +9283,8 @@
 ]
 },
 {
-"name": "Friendliai",
+"name": "FriendliAI",
+"was": "Friendliai",
 "ats": "ashby",
 "token": "friendliai",
 "count": 20,
@@ -9278,7 +9322,8 @@
 ]
 },
 {
-"name": "Ispeedtolead",
+"name": "iSpeedToLead",
+"was": "Ispeedtolead",
 "ats": "ashby",
 "token": "ispeedtolead",
 "count": 20,
@@ -9464,7 +9509,8 @@
 ]
 },
 {
-"name": "Retell Ai",
+"name": "Retell AI",
+"was": "Retell Ai",
 "ats": "ashby",
 "token": "retell-ai",
 "count": 19,
@@ -9598,7 +9644,8 @@
 ]
 },
 {
-"name": "Flosports",
+"name": "FloSports",
+"was": "Flosports",
 "ats": "ashby",
 "token": "flosports",
 "count": 19,
@@ -9699,7 +9746,8 @@
 ]
 },
 {
-"name": "Radixark",
+"name": "RadixArk",
+"was": "Radixark",
 "ats": "ashby",
 "token": "radixark",
 "count": 19,
@@ -10115,7 +10163,8 @@
 ]
 },
 {
-"name": "Meridianlink",
+"name": "MeridianLink",
+"was": "Meridianlink",
 "ats": "ashby",
 "token": "meridianlink",
 "count": 18,
@@ -10278,7 +10327,8 @@
 ]
 },
 {
-"name": "Thread Ai",
+"name": "Thread AI",
+"was": "Thread Ai",
 "ats": "ashby",
 "token": "thread-ai",
 "count": 18,
@@ -10335,7 +10385,8 @@
 ]
 },
 {
-"name": "David Ai",
+"name": "David AI",
+"was": "David Ai",
 "ats": "ashby",
 "token": "david-ai",
 "count": 18,
@@ -10587,7 +10638,8 @@
 ]
 },
 {
-"name": "Dewarmte",
+"name": "DeWarmte",
+"was": "Dewarmte",
 "ats": "ashby",
 "token": "dewarmte",
 "count": 17,
@@ -10985,7 +11037,8 @@
 ]
 },
 {
-"name": "Read Ai",
+"name": "Read AI",
+"was": "Read Ai",
 "ats": "ashby",
 "token": "read-ai",
 "count": 17,
@@ -11119,7 +11172,8 @@
 ]
 },
 {
-"name": "Alpha Design Ai Inc",
+"name": "Alpha Design AI Inc",
+"was": "Alpha Design Ai Inc",
 "ats": "ashby",
 "token": "alpha-design-ai-inc",
 "count": 16,
@@ -11200,7 +11254,8 @@
 ]
 },
 {
-"name": "Collinear Ai",
+"name": "Collinear AI",
+"was": "Collinear Ai",
 "ats": "ashby",
 "token": "collinear-ai",
 "count": 16,
@@ -11364,7 +11419,8 @@
 ]
 },
 {
-"name": "Level Ai",
+"name": "Level AI",
+"was": "Level Ai",
 "ats": "ashby",
 "token": "level-ai",
 "count": 16,
@@ -11797,7 +11853,8 @@
 ]
 },
 {
-"name": "Ataraxis Ai",
+"name": "Ataraxis AI",
+"was": "Ataraxis Ai",
 "ats": "ashby",
 "token": "ataraxis-ai",
 "count": 15,
@@ -12251,7 +12308,8 @@
 ]
 },
 {
-"name": "Savvymoney",
+"name": "SavvyMoney",
+"was": "Savvymoney",
 "ats": "ashby",
 "token": "savvymoney",
 "count": 15,
@@ -12441,7 +12499,8 @@
 ]
 },
 {
-"name": "Wetravel",
+"name": "WeTravel",
+"was": "Wetravel",
 "ats": "ashby",
 "token": "wetravel",
 "count": 14,
@@ -12504,7 +12563,8 @@
 ]
 },
 {
-"name": "Stack Ai",
+"name": "Stack AI",
+"was": "Stack Ai",
 "ats": "ashby",
 "token": "stack-ai",
 "count": 14,
@@ -12729,7 +12789,8 @@
 ]
 },
 {
-"name": "Dailypay",
+"name": "DailyPay",
+"was": "Dailypay",
 "ats": "ashby",
 "token": "dailypay",
 "count": 14,
@@ -13010,7 +13071,8 @@
 ]
 },
 {
-"name": "Partsbase",
+"name": "PartsBase",
+"was": "Partsbase",
 "ats": "ashby",
 "token": "partsbase",
 "count": 14,
@@ -13093,7 +13155,8 @@
 ]
 },
 {
-"name": "Spear Ai",
+"name": "Spear AI",
+"was": "Spear Ai",
 "ats": "ashby",
 "token": "spear-ai",
 "count": 14,
@@ -13155,7 +13218,8 @@
 ]
 },
 {
-"name": "Blocktech",
+"name": "BlockTech",
+"was": "Blocktech",
 "ats": "ashby",
 "token": "blocktech",
 "count": 14,
@@ -13174,7 +13238,8 @@
 ]
 },
 {
-"name": "Dataguard",
+"name": "DataGuard",
+"was": "Dataguard",
 "ats": "ashby",
 "token": "dataguard",
 "count": 14,
@@ -13192,7 +13257,8 @@
 ]
 },
 {
-"name": "Inductive Automation Llc",
+"name": "Inductive Automation LLC",
+"was": "Inductive Automation Llc",
 "ats": "ashby",
 "token": "inductive-automation-llc",
 "count": 14,
@@ -13448,7 +13514,8 @@
 ]
 },
 {
-"name": "Circuithub",
+"name": "CircuitHub",
+"was": "Circuithub",
 "ats": "ashby",
 "token": "circuithub",
 "count": 13,
@@ -13458,7 +13525,8 @@
 ]
 },
 {
-"name": "Datologyai",
+"name": "DatologyAI",
+"was": "Datologyai",
 "ats": "ashby",
 "token": "datologyai",
 "count": 13,
@@ -13606,7 +13674,8 @@
 ]
 },
 {
-"name": "Hyperhug",
+"name": "HyperHug",
+"was": "Hyperhug",
 "ats": "ashby",
 "token": "hyperhug",
 "count": 13,
@@ -13754,7 +13823,8 @@
 ]
 },
 {
-"name": "Opusclip",
+"name": "OpusClip",
+"was": "Opusclip",
 "ats": "ashby",
 "token": "opusclip",
 "count": 13,
@@ -13888,7 +13958,8 @@
 "lands": []
 },
 {
-"name": "Reindeer Ai",
+"name": "Reindeer AI",
+"was": "Reindeer Ai",
 "ats": "ashby",
 "token": "reindeer-ai",
 "count": 13,
@@ -13964,7 +14035,8 @@
 ]
 },
 {
-"name": "Tribe Ai",
+"name": "Tribe AI",
+"was": "Tribe Ai",
 "ats": "ashby",
 "token": "tribe-ai",
 "count": 13,
@@ -14050,7 +14122,8 @@
 ]
 },
 {
-"name": "Latamcent",
+"name": "LatamCent",
+"was": "Latamcent",
 "ats": "ashby",
 "token": "latamcent",
 "count": 13,
@@ -14912,7 +14985,8 @@
 ]
 },
 {
-"name": "Prosper Ai",
+"name": "Prosper AI",
+"was": "Prosper Ai",
 "ats": "ashby",
 "token": "prosper-ai",
 "count": 12,
@@ -14943,7 +15017,8 @@
 ]
 },
 {
-"name": "Rnrs.solutions",
+"name": "RNRS Solutions",
+"was": "Rnrs.solutions",
 "ats": "ashby",
 "token": "rnrs.solutions",
 "count": 12,
@@ -15059,7 +15134,8 @@
 ]
 },
 {
-"name": "Welltheory",
+"name": "WellTheory",
+"was": "Welltheory",
 "ats": "ashby",
 "token": "welltheory",
 "count": 12,
@@ -15710,7 +15786,8 @@
 ]
 },
 {
-"name": "Kepler Ai",
+"name": "Kepler AI",
+"was": "Kepler Ai",
 "ats": "ashby",
 "token": "kepler-ai",
 "count": 11,
@@ -15964,7 +16041,8 @@
 ]
 },
 {
-"name": "Outersignal",
+"name": "OuterSignal",
+"was": "Outersignal",
 "ats": "ashby",
 "token": "outersignal",
 "count": 11,
@@ -16003,7 +16081,8 @@
 ]
 },
 {
-"name": "Playerzero",
+"name": "PlayerZero",
+"was": "Playerzero",
 "ats": "ashby",
 "token": "playerzero",
 "count": 11,
@@ -16012,7 +16091,8 @@
 ]
 },
 {
-"name": "Pointfive",
+"name": "PointFive",
+"was": "Pointfive",
 "ats": "ashby",
 "token": "pointfive",
 "count": 11,
@@ -16193,7 +16273,8 @@
 ]
 },
 {
-"name": "Strala Ai",
+"name": "Strala AI",
+"was": "Strala Ai",
 "ats": "ashby",
 "token": "strala-ai",
 "count": 11,
@@ -16202,7 +16283,8 @@
 ]
 },
 {
-"name": "Stratum Ai",
+"name": "Stratum AI",
+"was": "Stratum Ai",
 "ats": "ashby",
 "token": "stratum-ai",
 "count": 11,
@@ -16212,7 +16294,8 @@
 ]
 },
 {
-"name": "Superdial",
+"name": "SuperDial",
+"was": "Superdial",
 "ats": "ashby",
 "token": "superdial",
 "count": 11,
@@ -17023,7 +17106,8 @@
 ]
 },
 {
-"name": "Localstack",
+"name": "LocalStack",
+"was": "Localstack",
 "ats": "ashby",
 "token": "localstack",
 "count": 10,
@@ -17188,14 +17272,16 @@
 ]
 },
 {
-"name": "Revenuecat",
+"name": "RevenueCat",
+"was": "Revenuecat",
 "ats": "ashby",
 "token": "revenuecat",
 "count": 10,
 "lands": []
 },
 {
-"name": "Riseguide",
+"name": "RiseGuide",
+"was": "Riseguide",
 "ats": "ashby",
 "token": "riseguide",
 "count": 10,
@@ -17214,7 +17300,8 @@
 ]
 },
 {
-"name": "Scoreplay",
+"name": "ScorePlay",
+"was": "Scoreplay",
 "ats": "ashby",
 "token": "scoreplay",
 "count": 10,
@@ -17243,7 +17330,8 @@
 ]
 },
 {
-"name": "Simple Ai",
+"name": "Simple AI",
+"was": "Simple Ai",
 "ats": "ashby",
 "token": "simple-ai",
 "count": 10,
@@ -17318,7 +17406,8 @@
 ]
 },
 {
-"name": "Tycho Ai",
+"name": "Tycho.AI",
+"was": "Tycho Ai",
 "ats": "ashby",
 "token": "tycho-ai",
 "count": 10,
@@ -17327,7 +17416,8 @@
 ]
 },
 {
-"name": "Veeda Ai",
+"name": "Veeda AI",
+"was": "Veeda Ai",
 "ats": "ashby",
 "token": "veeda-ai",
 "count": 10,
@@ -17337,7 +17427,8 @@
 ]
 },
 {
-"name": "Wirescreen",
+"name": "WireScreen",
+"was": "Wirescreen",
 "ats": "ashby",
 "token": "wirescreen",
 "count": 10,
@@ -17579,7 +17670,8 @@
 ]
 },
 {
-"name": "Adapty Io",
+"name": "Adapty.io",
+"was": "Adapty Io",
 "ats": "ashby",
 "token": "adapty-io",
 "count": 9,
@@ -17596,7 +17688,8 @@
 ]
 },
 {
-"name": "Agentmail",
+"name": "AgentMail",
+"was": "Agentmail",
 "ats": "ashby",
 "token": "agentmail",
 "count": 9,
@@ -17812,7 +17905,8 @@
 ]
 },
 {
-"name": "Cara Ai",
+"name": "Cara AI",
+"was": "Cara Ai",
 "ats": "ashby",
 "token": "cara-ai",
 "count": 9,
@@ -17923,7 +18017,8 @@
 "lands": []
 },
 {
-"name": "Elorian Ai Inc",
+"name": "Elorian AI Inc",
+"was": "Elorian Ai Inc",
 "ats": "ashby",
 "token": "elorian-ai-inc",
 "count": 9,
@@ -18045,7 +18140,8 @@
 ]
 },
 {
-"name": "Govsignals",
+"name": "GovSignals",
+"was": "Govsignals",
 "ats": "ashby",
 "token": "govsignals",
 "count": 9,
@@ -18082,7 +18178,8 @@
 ]
 },
 {
-"name": "Harmonic Ai",
+"name": "Harmonic AI",
+"was": "Harmonic Ai",
 "ats": "ashby",
 "token": "harmonic-ai",
 "count": 9,
@@ -18232,7 +18329,8 @@
 ]
 },
 {
-"name": "Leandata",
+"name": "LeanData",
+"was": "Leandata",
 "ats": "ashby",
 "token": "leandata",
 "count": 9,
@@ -18252,7 +18350,8 @@
 ]
 },
 {
-"name": "Lighttable",
+"name": "LightTable",
+"was": "Lighttable",
 "ats": "ashby",
 "token": "lighttable",
 "count": 9,
@@ -18289,7 +18388,8 @@
 ]
 },
 {
-"name": "Magicschool",
+"name": "MagicSchool",
+"was": "Magicschool",
 "ats": "ashby",
 "token": "magicschool",
 "count": 9,
@@ -18518,7 +18618,8 @@
 ]
 },
 {
-"name": "Safetykit",
+"name": "SafetyKit",
+"was": "Safetykit",
 "ats": "ashby",
 "token": "safetykit",
 "count": 9,
@@ -18554,7 +18655,8 @@
 ]
 },
 {
-"name": "Shiftkey",
+"name": "ShiftKey",
+"was": "Shiftkey",
 "ats": "ashby",
 "token": "Shiftkey",
 "count": 9,
@@ -18776,7 +18878,8 @@
 ]
 },
 {
-"name": "Gridcare",
+"name": "GridCARE",
+"was": "Gridcare",
 "ats": "ashby",
 "token": "gridcare",
 "count": 8,
@@ -18945,7 +19048,8 @@
 ]
 },
 {
-"name": "Binance.us",
+"name": "Binance.US",
+"was": "Binance.us",
 "ats": "ashby",
 "token": "binance.us",
 "count": 8,
@@ -18972,7 +19076,8 @@
 ]
 },
 {
-"name": "Butterflymx",
+"name": "ButterflyMX",
+"was": "Butterflymx",
 "ats": "ashby",
 "token": "butterflymx",
 "count": 8,
@@ -19036,7 +19141,8 @@
 ]
 },
 {
-"name": "Daydream",
+"name": "DayDream",
+"was": "Daydream",
 "ats": "ashby",
 "token": "daydream",
 "count": 8,
@@ -19063,7 +19169,8 @@
 ]
 },
 {
-"name": "F2 Ai",
+"name": "F2 AI",
+"was": "F2 Ai",
 "ats": "ashby",
 "token": "f2-ai",
 "count": 8,
@@ -19174,7 +19281,8 @@
 ]
 },
 {
-"name": "Influxdata",
+"name": "InfluxData",
+"was": "Influxdata",
 "ats": "ashby",
 "token": "influxdata",
 "count": 8,
@@ -19341,7 +19449,8 @@
 ]
 },
 {
-"name": "Method.security",
+"name": "Method Security",
+"was": "Method.security",
 "ats": "ashby",
 "token": "method.security",
 "count": 8,
@@ -19625,7 +19734,8 @@
 ]
 },
 {
-"name": "Sewer Ai",
+"name": "Sewer AI",
+"was": "Sewer Ai",
 "ats": "ashby",
 "token": "sewer-ai",
 "count": 8,
@@ -19725,7 +19835,8 @@
 "lands": []
 },
 {
-"name": "Splitmetrics",
+"name": "SplitMetrics",
+"was": "Splitmetrics",
 "ats": "ashby",
 "token": "splitmetrics",
 "count": 8,
@@ -19822,7 +19933,8 @@
 "lands": []
 },
 {
-"name": "Betterup",
+"name": "BetterUp",
+"was": "Betterup",
 "ats": "ashby",
 "token": "betterup",
 "count": 8,
@@ -19859,7 +19971,8 @@
 ]
 },
 {
-"name": "Gamechanger",
+"name": "GameChanger",
+"was": "Gamechanger",
 "ats": "ashby",
 "token": "gamechanger",
 "count": 8,
@@ -20278,7 +20391,8 @@
 ]
 },
 {
-"name": "Civilgrid",
+"name": "CivilGrid",
+"was": "Civilgrid",
 "ats": "ashby",
 "token": "civilgrid",
 "count": 7,
@@ -20422,7 +20536,8 @@
 ]
 },
 {
-"name": "Emerald Ai",
+"name": "Emerald AI",
+"was": "Emerald Ai",
 "ats": "ashby",
 "token": "emerald-ai",
 "count": 7,
@@ -20543,7 +20658,8 @@
 ]
 },
 {
-"name": "Hammerhead Ai",
+"name": "Hammerhead AI",
+"was": "Hammerhead Ai",
 "ats": "ashby",
 "token": "hammerhead-ai",
 "count": 7,
@@ -20799,7 +20915,8 @@
 ]
 },
 {
-"name": "Nace.ai",
+"name": "Nace AI",
+"was": "Nace.ai",
 "ats": "ashby",
 "token": "nace.ai",
 "count": 7,
@@ -21203,7 +21320,8 @@
 ]
 },
 {
-"name": "Snapmagic",
+"name": "SnapMagic",
+"was": "Snapmagic",
 "ats": "ashby",
 "token": "snapmagic",
 "count": 7,
@@ -21398,7 +21516,8 @@
 ]
 },
 {
-"name": "Devsavant",
+"name": "DevSavant",
+"was": "Devsavant",
 "ats": "ashby",
 "token": "devsavant",
 "count": 7,
@@ -22158,7 +22277,8 @@
 ]
 },
 {
-"name": "Epackpro",
+"name": "ePackPro",
+"was": "Epackpro",
 "ats": "ashby",
 "token": "epackpro",
 "count": 6,
@@ -22193,7 +22313,8 @@
 "lands": []
 },
 {
-"name": "Feedbackfruits",
+"name": "FeedbackFruits",
+"was": "Feedbackfruits",
 "ats": "ashby",
 "token": "feedbackfruits",
 "count": 6,
@@ -22239,7 +22360,8 @@
 ]
 },
 {
-"name": "Forgd Ai",
+"name": "Forgd AI",
+"was": "Forgd Ai",
 "ats": "ashby",
 "token": "forgd-ai",
 "count": 6,
@@ -22303,7 +22425,8 @@
 ]
 },
 {
-"name": "Goodie Ai",
+"name": "Goodie AI",
+"was": "Goodie Ai",
 "ats": "ashby",
 "token": "goodie-ai",
 "count": 6,
@@ -22410,7 +22533,8 @@
 ]
 },
 {
-"name": "Honeybook",
+"name": "HoneyBook",
+"was": "Honeybook",
 "ats": "ashby",
 "token": "honeybook",
 "count": 6,
@@ -22671,7 +22795,8 @@
 ]
 },
 {
-"name": "Nexos Ai",
+"name": "Nexos AI",
+"was": "Nexos Ai",
 "ats": "ashby",
 "token": "nexos-ai",
 "count": 6,
@@ -22950,7 +23075,8 @@
 ]
 },
 {
-"name": "Roompricegenie",
+"name": "RoomPriceGenie",
+"was": "Roompricegenie",
 "ats": "ashby",
 "token": "roompricegenie",
 "count": 6,
@@ -23016,7 +23142,8 @@
 ]
 },
 {
-"name": "Sideshift",
+"name": "SideShift",
+"was": "Sideshift",
 "ats": "ashby",
 "token": "sideshift",
 "count": 6,
@@ -23071,7 +23198,8 @@
 ]
 },
 {
-"name": "Soulside Ai",
+"name": "Soulside AI",
+"was": "Soulside Ai",
 "ats": "ashby",
 "token": "soulside%20ai",
 "count": 6,
@@ -23205,7 +23333,8 @@
 ]
 },
 {
-"name": "Zeit Ai",
+"name": "Zeit AI",
+"was": "Zeit Ai",
 "ats": "ashby",
 "token": "zeit-ai",
 "count": 6,
@@ -23292,7 +23421,8 @@
 ]
 },
 {
-"name": "Posh Ai",
+"name": "Posh AI",
+"was": "Posh Ai",
 "ats": "ashby",
 "token": "posh-ai",
 "count": 6,
@@ -23522,7 +23652,8 @@
 ]
 },
 {
-"name": "Arcade Ai",
+"name": "Arcade AI",
+"was": "Arcade Ai",
 "ats": "ashby",
 "token": "arcade-ai",
 "count": 5,
@@ -23595,7 +23726,8 @@
 ]
 },
 {
-"name": "Bild Ai",
+"name": "Bild AI",
+"was": "Bild Ai",
 "ats": "ashby",
 "token": "bild-ai",
 "count": 5,
@@ -23934,7 +24066,8 @@
 ]
 },
 {
-"name": "Eradrive",
+"name": "EraDrive",
+"was": "Eradrive",
 "ats": "ashby",
 "token": "eradrive",
 "count": 5,
@@ -24149,7 +24282,8 @@
 ]
 },
 {
-"name": "Gt Hq",
+"name": "Gt HQ",
+"was": "Gt Hq",
 "ats": "ashby",
 "token": "gt-hq",
 "count": 5,
@@ -24188,7 +24322,8 @@
 ]
 },
 {
-"name": "Homevision",
+"name": "HomeVision",
+"was": "Homevision",
 "ats": "ashby",
 "token": "homevision",
 "count": 5,
@@ -24350,7 +24485,8 @@
 ]
 },
 {
-"name": "Modernfi",
+"name": "ModernFi",
+"was": "Modernfi",
 "ats": "ashby",
 "token": "modernfi",
 "count": 5,
@@ -24430,7 +24566,8 @@
 ]
 },
 {
-"name": "Nextpatient",
+"name": "NextPatient",
+"was": "Nextpatient",
 "ats": "ashby",
 "token": "nextpatient",
 "count": 5,
@@ -24715,7 +24852,8 @@
 ]
 },
 {
-"name": "Raylu Ai",
+"name": "Raylu AI",
+"was": "Raylu Ai",
 "ats": "ashby",
 "token": "raylu-ai",
 "count": 5,
@@ -24789,7 +24927,8 @@
 ]
 },
 {
-"name": "Rxvantage",
+"name": "RxVantage",
+"was": "Rxvantage",
 "ats": "ashby",
 "token": "rxvantage",
 "count": 5,
@@ -24845,7 +24984,8 @@
 ]
 },
 {
-"name": "Skywatch",
+"name": "SkyWatch",
+"was": "Skywatch",
 "ats": "ashby",
 "token": "skywatch",
 "count": 5,
@@ -24947,7 +25087,8 @@
 ]
 },
 {
-"name": "Stackone",
+"name": "StackOne",
+"was": "Stackone",
 "ats": "ashby",
 "token": "stackone",
 "count": 5,
@@ -25393,7 +25534,8 @@
 ]
 },
 {
-"name": "Argon Ai",
+"name": "Argon AI",
+"was": "Argon Ai",
 "ats": "ashby",
 "token": "argon-ai",
 "count": 4,
@@ -25748,7 +25890,8 @@
 ]
 },
 {
-"name": "Differential.bio",
+"name": "Differential Bio",
+"was": "Differential.bio",
 "ats": "ashby",
 "token": "differential.bio",
 "count": 4,
@@ -25908,7 +26051,8 @@
 ]
 },
 {
-"name": "Genpeach",
+"name": "GenPeach",
+"was": "Genpeach",
 "ats": "ashby",
 "token": "genpeach",
 "count": 4,
@@ -26201,7 +26345,8 @@
 ]
 },
 {
-"name": "Lucidlink",
+"name": "LucidLink",
+"was": "Lucidlink",
 "ats": "ashby",
 "token": "lucidlink",
 "count": 4,
@@ -26283,7 +26428,8 @@
 ]
 },
 {
-"name": "Myriad Ai",
+"name": "Myriad AI",
+"was": "Myriad Ai",
 "ats": "ashby",
 "token": "myriad-ai",
 "count": 4,
@@ -26573,7 +26719,8 @@
 "lands": []
 },
 {
-"name": "Saris Ai",
+"name": "Saris AI",
+"was": "Saris Ai",
 "ats": "ashby",
 "token": "saris-ai",
 "count": 4,
@@ -26583,7 +26730,8 @@
 ]
 },
 {
-"name": "Scalemath",
+"name": "ScaleMath",
+"was": "Scalemath",
 "ats": "ashby",
 "token": "scalemath",
 "count": 4,
@@ -26702,7 +26850,8 @@
 "lands": []
 },
 {
-"name": "Teamdynamix",
+"name": "TeamDynamix",
+"was": "Teamdynamix",
 "ats": "ashby",
 "token": "teamdynamix",
 "count": 4,
@@ -26773,7 +26922,8 @@
 ]
 },
 {
-"name": "Answersnow",
+"name": "AnswersNow",
+"was": "Answersnow",
 "ats": "ashby",
 "token": "answersnow",
 "count": 4,
@@ -26800,7 +26950,8 @@
 ]
 },
 {
-"name": "Liveflow",
+"name": "LiveFlow",
+"was": "Liveflow",
 "ats": "ashby",
 "token": "liveflow",
 "count": 3,
@@ -26852,7 +27003,8 @@
 ]
 },
 {
-"name": "Educationsuperhighway",
+"name": "EducationSuperHighway",
+"was": "Educationsuperhighway",
 "ats": "ashby",
 "token": "educationsuperhighway",
 "count": 3,
@@ -26861,7 +27013,8 @@
 ]
 },
 {
-"name": "Lawdepot",
+"name": "LawDepot",
+"was": "Lawdepot",
 "ats": "ashby",
 "token": "lawdepot",
 "count": 3,
@@ -27052,7 +27205,8 @@
 ]
 },
 {
-"name": "Asari.ai",
+"name": "Asari AI",
+"was": "Asari.ai",
 "ats": "ashby",
 "token": "asari.ai",
 "count": 3,
@@ -27206,7 +27360,8 @@
 ]
 },
 {
-"name": "Civicmarketplace",
+"name": "CivicMarketplace",
+"was": "Civicmarketplace",
 "ats": "ashby",
 "token": "civicmarketplace",
 "count": 3,
@@ -27262,7 +27417,8 @@
 ]
 },
 {
-"name": "Cointracker",
+"name": "CoinTracker",
+"was": "Cointracker",
 "ats": "ashby",
 "token": "cointracker",
 "count": 3,
@@ -27669,7 +27825,8 @@
 ]
 },
 {
-"name": "Hockeystack",
+"name": "HockeyStack",
+"was": "Hockeystack",
 "ats": "ashby",
 "token": "hockeystack",
 "count": 3,
@@ -28063,7 +28220,8 @@
 ]
 },
 {
-"name": "Negotiate Ai",
+"name": "Negotiate AI",
+"was": "Negotiate Ai",
 "ats": "ashby",
 "token": "negotiate-ai",
 "count": 3,
@@ -28594,7 +28752,8 @@
 "lands": []
 },
 {
-"name": "Boxlunch",
+"name": "BoxLunch",
+"was": "Boxlunch",
 "ats": "lever",
 "token": "boxlunch",
 "count": 4662,
@@ -30801,7 +30960,8 @@
 "added": "2026-11-15"
 },
 {
-"name": "Montu Uk",
+"name": "Montu UK",
+"was": "Montu Uk",
 "ats": "ashby",
 "token": "montu-uk",
 "count": 32,
@@ -33302,7 +33462,8 @@
 "added": "2026-11-15"
 },
 {
-"name": "Conductorai",
+"name": "ConductorAI",
+"was": "Conductorai",
 "ats": "ashby",
 "token": "conductorai",
 "count": 6,
@@ -34214,7 +34375,8 @@
 "added": "2026-11-15"
 },
 {
-"name": "Quotewell",
+"name": "QuoteWell",
+"was": "Quotewell",
 "ats": "ashby",
 "token": "quotewell",
 "count": 4,
@@ -34390,7 +34552,8 @@
 "added": "2026-11-15"
 },
 {
-"name": "Aro.homes",
+"name": "Aro Homes",
+"was": "Aro.homes",
 "ats": "ashby",
 "token": "aro.homes",
 "count": 3,
