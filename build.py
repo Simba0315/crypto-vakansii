@@ -5826,13 +5826,13 @@ def job_page(j, active_by_cat):
                     + ("A few lines of the post. The whole post, with the contact to apply, is in the Telegram channel.</p>" if j.get("tg") else f"The opening lines of the posting. The rest is on {e(j['company'])}’s careers page.</p>")
                     if j["excerpt"] else "")
     if FACT.get(j["company"]):
-        about += f'<h2 class="h2s">Hiring at {e(j["company"])}</h2><div class="prose"><p>{FACT[j["company"]]} <a href="{comp_url}">See all its roles</a></p></div>'
+        about += f'<h2 class="h2s">Hiring at {e(j["company"])}</h2><div class="prose"><p>{FACT[j["company"]]} <a class="tapl" href="{comp_url}">See all its roles</a></p></div>'
     elif not j["active"]:
         about += (f'<h2 class="h2s">About {e(j["company"])}</h2><div class="prose"><p>{e(j["company"])} has no open roles here right now. '
                   f'Its closed postings stay on <a href="{comp_url}">its page</a>, so you can see which roles it hired for and when.</p></div>')
     if j["active"] and TB.get(j["company"]):        # the employer's marks, the same as on its page: each with its rule and today's number
         about += ('<p class="tbadges">' + "".join(f'<span class="tb" title="{e(why)}"><b>✓ {e(nm)}</b> {e(why)}</span>' for nm, why in TB[j["company"]])
-                  + f'<a href="{P}/companies/#marks">What the marks mean</a></p>')
+                  + f'<a class="tapl" href="{P}/companies/#marks">What the marks mean</a></p>')
     # Pay at a glance: the range from the posting on a scale, with the median of its category marked
     pb_edge = lambda x_: " l" if x_ < 12 else " r" if x_ > 88 else ""      # the word "median" under the tick: kept inside the card near either end
     paybar = ""
@@ -9402,7 +9402,7 @@ def main():
         if (h1b_m := h1b_mark(slug)): tb_.append(h1b_m)        # certified H-1B filings (data/h1b.json), with the year and the count
         TB[c] = tb_
         tbadges = ('<p class="tbadges">' + "".join(f'<span class="tb" title="{e(why)}"><b>✓ {e(nm)}</b> {e(why)}</span>' for nm, why in tb_)
-                   + f'<a href="{P}/companies/#marks">What the marks mean</a></p>') if tb_ else ""
+                   + f'<a class="tapl" href="{P}/companies/#marks">What the marks mean</a></p>') if tb_ else ""
         if c in CHURN:
             wk14_ = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
             tbadges += (f'<p class="note">Reposts often: in the last 14 days it closed {sum(1 for j in js if not j["active"] and (j.get("closed") or "") >= wk14_):,} roles '
