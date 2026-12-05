@@ -6006,3 +6006,9 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
 .jdec .note.elig{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:13.5px;line-height:1.45;text-align:left}
 .jdec .note.elig b{font-weight:700}
 @media (max-width:860px){.jdec .note.elig{order:-2}}
+
+/* 5 Dec 2026 (evening): on a phone, home: the five pay links under the pay figures ("$100K or more" ... "$300K or more") were 15 px high and 22 px apart, so a thumb often opened the neighbour. Same look and order; each line is a little taller and the area that answers a tap is about 30 px high, with no overlap between rows. */
+@media(max-width:700px){
+  .vc-more{line-height:2.3}
+  .vc-more a{display:inline-block;padding:7px 2px;margin:-7px -2px}
+}
