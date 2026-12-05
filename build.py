@@ -18022,11 +18022,19 @@ All of them on one page: {FULL}/help/{llm_help}
             write(f"companies/{slugify(old_)}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(new_)} careers</title><link rel="canonical" href="{FULL}/companies/{slugify(new_)}/">'
                   f'<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={P}/companies/{slugify(new_)}/"></head><body><p><a href="{P}/companies/{slugify(new_)}/">{e(new_)} careers</a></p></body></html>', sitemap=False)
     write_gone_companies()
+    # An address copied out of a chat or a letter often brings the punctuation after it ("jobseveryhour.com/remote/map/:", owner 5 Dec
+    # 2026) or capitals typed by hand. The page server answers such an address with this page; the script below sends the visitor on to
+    # the same address without the trailing marks, in lower case and with its closing slash. It runs once: the mended address is clean,
+    # so if that one does not exist either, this page simply stays. Search engines still get the 404 status.
+    nf_fix = ('<script>(function(){var r=location.pathname,p;try{p=decodeURIComponent(r)}catch(e){p=r}'
+              'var q=p.replace(/[\\s:;.,!?)\\]}>\'"\u00ab\u00bb\u201c\u201d\u2018\u2019*|\\\\]+$/,"").toLowerCase();'
+              'if(q.slice(-1)!=="/"&&!/\\.[a-z0-9]{2,5}$/.test(q))q+="/";'
+              'if(q!==p)location.replace(encodeURI(q)+location.search+location.hash)})()</script>')
     page("404.html", f"Page not found | {SITE}", "This page does not exist: the address may have changed or the job may have been renamed. Search open jobs by title, skill or company instead.",
          f'<div class="nf"><p class="sec-label">404</p><h1>Page not found</h1><p class="lead">The address may have changed, or the job may have been renamed. Search for it here:</p>'
          f'<form class="searchbar wide" action="{P}/jobs/" method="get">{ICON_SEARCH}<input type="search" name="q" placeholder="Customer service, nurse, data analyst…" aria-label="Search jobs"><button class="btn primary">Search</button></form>'
          f'<p class="nf-k">Or start from</p><div class="nf-links">' + "".join(f'<a href="{P}/{u}">{t}</a>' for u, t in (("jobs/", "All jobs"), ("new/", "New this week"),
-         ("remote/", "Remote jobs"), ("companies/", "Companies"), ("salaries/", "Salaries"), ("resume/", "Resume builder"), ("help/", "Help"))) + "</div></div>", sitemap=False, cls="sp nfp")
+         ("remote/", "Remote jobs"), ("companies/", "Companies"), ("salaries/", "Salaries"), ("resume/", "Resume builder"), ("help/", "Help"))) + "</div></div>", head=nf_fix, sitemap=False, cls="sp nfp")
 
     lap('Data + static files')
     lap('Data + static files')
