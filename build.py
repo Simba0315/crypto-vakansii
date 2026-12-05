@@ -7364,7 +7364,7 @@ def main():
             + plus_band + band
             + section("Where the jobs come from and [[how the site works]]", faq_html
                       + f'<p class="note">More: <a href="{P}/guides/how-we-check-jobs-every-hour/">how the check works</a> · <a href="{P}/job-search-engines/">job search engines that read company career pages, compared</a></p>', sid="faq", label="Questions"))
-    home_desc = f"Job search without ghost jobs: {n:,} jobs hiring now at {m:,} companies, read from their own career pages {EVERY}. {new_today:,} posted today. Free, no account."
+    home_desc = f"Job search without ghost jobs: {n:,} jobs hiring now at {m:,} companies, read from their own career pages {EVERY}. " + (f"{new_today:,} posted today" if new_today >= 100 else f"{FACTS['posted_7d']:,} new in 7 days")       # early in the day "0 posted today" read as a dead site (5 Dec 2026); check.py allows 170 + ". Free, no account."
     if len(home_desc) > 165: home_desc = home_desc.removesuffix(" Remote and salary filters.")
     page("", f"Job Search: {n:,} Jobs Hiring Now, Checked Around the Clock | {SITE}",
          home_desc, home, hero=hero, cls="kp home",
