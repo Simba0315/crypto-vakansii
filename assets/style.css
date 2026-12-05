@@ -6002,3 +6002,7 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
 @media(max-width:700px){
   main.help .qa.one dt a{display:inline-block;padding:12px 0;margin:-12px 0}
 }
+
+.jdec .note.elig{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:13.5px;line-height:1.45;text-align:left}
+.jdec .note.elig b{font-weight:700}
+@media (max-width:860px){.jdec .note.elig{order:-2}}

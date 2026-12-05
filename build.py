@@ -5655,6 +5655,29 @@ def job_addresses(loc):
     return out
 
 
+FED_PATH = re.compile(r"Open to: (.+?)\.(?= (?:Security clearance|Travel|Telework|Openings|Applications close))")
+FED_WHO = ((re.compile(r"Internal to an agency"), "current employees of the agency"),
+           (re.compile(r"Career transition \(CTAP, ICTAP, RPL\)"), "federal workers who lost their job or are being cut"),
+           (re.compile(r"National Guard and reserves"), "National Guard and reserve members"),
+           (re.compile(r"Federal employees - (?:Competitive|Excepted) service"), "federal employees"),
+           (re.compile(r"Veterans"), "veterans"), (re.compile(r"Military spouses"), "military spouses"),
+           (re.compile(r"Native Americans"), "Native Americans"), (re.compile(r"Students"), "students"),
+           (re.compile(r"Recent graduates"), "recent graduates"), (re.compile(r"Individuals with disabilities"), "people with disabilities"),
+           (re.compile(r"Peace Corps"), "Peace Corps volunteers"))
+def fed_note(j):
+    """A USAJOBS announcement is often not open to the general public ("Open to: Internal to an agency."). The collector writes that
+    line into the text; a visitor who is none of those people loses a click and an hour. One plain sentence under the Apply button says
+    so, naming who may apply. Nothing is said when "The public" is on the list, or when the paths are not recognised."""
+    if not str(j.get("id") or "").startswith("usajobs-"): return ""
+    m = FED_PATH.search(j.get("excerpt") or "") or FED_PATH.search(j.get("desc") or "")
+    if not m or "The public" in m.group(1): return ""
+    who = list(dict.fromkeys(w for rx, w in FED_WHO if rx.search(m.group(1))))
+    if not who: return ""
+    names = who[0] if len(who) == 1 else ", ".join(who[:-1]) + " and " + who[-1]
+    return ('<p class="note elig"><b>Not open to the general public.</b> USAJOBS lists this announcement for ' + names + '. '
+            'If that is not you, read “Who may apply” on USAJOBS before you spend time on it.</p>')
+
+
 def job_page(j, active_by_cat):
     canonical = f"{FULL}/job/{j['slug']}/"
     j["salary"] = sane_pay(j.get("salary"))         # a record written before 25 Nov 2026, or a job live.py found, may hold an impossible range
@@ -5776,7 +5799,7 @@ def job_page(j, active_by_cat):
         # cards: the decision (pay, Apply, Save), the help before applying, the facts. site.js adds its tools next to the hint and the
         # resume box, in the second card, because it inserts them beside those elements wherever they stand.
         apply_btn = (f'<a class="btn primary lg go" id="apply" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}<i aria-hidden="true"></i></a>'
-                     + (f'<p class="note goes">Opens <b>{e(host_)}</b></p>' if host_ and "/" not in host_ and " " not in host_ else ""))
+                     + (f'<p class="note goes">Opens <b>{e(host_)}</b></p>' if host_ and "/" not in host_ and " " not in host_ else "") + fed_note(j))
         # Rezi's best-converting box, done our way: no account, the posting goes straight into the checker
         # "Prepare to apply" (27 Nov 2026, was "Before you apply"): the resume check, and site.js adds the live check with the employer,
         # listen, remind me, the skills in plain words, how well it fits and ask an AI to it
