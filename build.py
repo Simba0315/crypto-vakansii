@@ -18015,11 +18015,28 @@ All of them on one page: {FULL}/help/{llm_help}
     # The addresses an employer guesses for the employers' page (employer teardown, 26 Nov 2026: /for-employers/, /employers/ and /hire/
     # answered 404) hand over to /post-a-job/ at once, the way an old company address does: a canonical link, an immediate refresh and
     # a script. The page server's nginx answers them with a real 301 once the lines of server/hosting/nginx-hrn.conf are on the server.
-    for old_ in ("for-employers", "employers", "hire"):
+    # 5 Dec 2026: the same for the other addresses a visitor types from memory (a check of the live site: /job-alerts/, /resume-builder/,
+    # /cover-letter/, /contact/, /login/, /faq/, /saved-jobs/ ... answered "Page not found" although the page exists under another name).
+    GUESSED = {"for-employers": ("post-a-job/", "Post a job"), "employers": ("post-a-job/", "Post a job"), "hire": ("post-a-job/", "Post a job"),
+               "post-job": ("post-a-job/", "Post a job"), "post-jobs": ("post-a-job/", "Post a job"),
+               "job-alerts": ("jobs/#alert-search-h", "Email me new jobs"), "job-alert": ("jobs/#alert-search-h", "Email me new jobs"),
+               "alerts": ("jobs/#alert-search-h", "Email me new jobs"), "email-alerts": ("jobs/#alert-search-h", "Email me new jobs"),
+               "saved-searches": ("jobs/#alert-search-h", "Email me new jobs"),
+               "resume-builder": ("resume/", "Resume builder"), "cv-builder": ("resume/", "Resume builder"), "resume-maker": ("resume/", "Resume builder"),
+               "resume-examples": ("resume/examples/", "Resume examples"),
+               "cover-letter": ("tools/cover-letter/", "Cover letter writer"), "cover-letters": ("tools/cover-letter/", "Cover letter writer"),
+               "remote-jobs": ("remote/", "Remote jobs"), "work-from-home": ("remote/", "Remote jobs"),
+               "contact": ("about/#contact", "Contact"), "contact-us": ("about/#contact", "Contact"),
+               "login": ("account/", "Sign in"), "sign-in": ("account/", "Sign in"), "signin": ("account/", "Sign in"),
+               "signup": ("account/", "Sign in"), "sign-up": ("account/", "Sign in"), "register": ("account/", "Sign in"),
+               "faq": ("help/", "Help"), "blog": ("guides/", "Guides"),
+               "saved": ("my-jobs/", "My jobs"), "saved-jobs": ("my-jobs/", "My jobs"),
+               "interview": ("interview-questions/", "Interview questions"), "interview-prep": ("interview-questions/", "Interview questions")}
+    for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
-            write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Post a job | {e(SITE)}</title><link rel="canonical" href="{FULL}/post-a-job/">'
-                  f'<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={P}/post-a-job/"><script>location.replace({json.dumps(P + "/post-a-job/")}+location.hash)</script>'
-                  f'</head><body><p><a href="{P}/post-a-job/">Post a job on {e(SITE)}</a></p></body></html>', sitemap=False)
+            write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
+                  f'<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={P}/{to_}"><script>location.replace({json.dumps(P + "/" + to_)})</script>'
+                  f'</head><body><p><a href="{P}/{to_}">{e(name_)} on {e(SITE)}</a></p></body></html>', sitemap=False)
     for old_, new_ in CO_RENAME.items():          # the old company address: canonical and an immediate refresh to the mended one
         if slugify(old_) != slugify(new_) and not (OUT / "companies" / slugify(old_) / "index.html").exists() and (OUT / "companies" / slugify(new_) / "index.html").exists():
             write(f"companies/{slugify(old_)}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(new_)} careers</title><link rel="canonical" href="{FULL}/companies/{slugify(new_)}/">'
