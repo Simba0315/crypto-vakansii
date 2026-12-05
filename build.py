@@ -7430,7 +7430,18 @@ def main():
         for part in re.split(r"[;|·]| / |\bor\b", j["location"] or ""):
             c_ = re.sub(r"\b(?:remote|hybrid|on-?site|office)\b.*$", "", re.sub(r"\(.*?\)", "", part.split(",")[0]), flags=re.I).strip()
             if 2 < len(c_) < 30 and not re.search(r"\d", c_): city_n[c_] += 1
-    city_opts = "".join(f'<option value="{e(c_)}">' for c_, k_ in city_n.most_common(600) if k_ >= 3)
+    # 5 Dec 2026: the list offered "United States -", "US -", "Main Campus", "Home", "All", a hospital's name and the same city twice
+    # ("AUSTIN", "SALT LAKE CITY"); a visitor reading it cannot tell what to pick. Keep real place names, one spelling each (the
+    # commonest), no dash-ended codes, no building or campus names. Matching on the page stays the same text search.
+    city_bad = re.compile(r"(?:[-–—:/]\s*$|^(?:us|usa|can|uk|home|all|other|remote|global|worldwide|central region|main campus|campus)\b[\s-]*$|"
+                          r"^(?:us|usa|can|uk)\s*[-–]|\b(?:hospital|clinic|campus|college|university|medical center|health system|memorial)\b)", re.I)
+    city_best = {}
+    for c_, k_ in city_n.most_common(900):
+        if k_ < 3 or city_bad.search(c_): continue
+        name_, n_ = city_best.get(c_.casefold(), (c_, 0))
+        if name_.isupper() and not c_.isupper(): name_ = c_          # "AUSTIN" and "Austin" are one city: show the mixed-case spelling
+        city_best[c_.casefold()] = (name_.title() if name_.isupper() and len(name_) > 3 else name_, n_ + k_)
+    city_opts = "".join(f'<option value="{e(c_)}">' for c_, _k in sorted(city_best.values(), key=lambda x: -x[1])[:600])
     # the first page of results, as the server would answer it with no filter: the newest 50 roles, each with its other postings
     same_n, first_rows, seen_ = Counter((j["company"], j["rkey"]) for j in active), [], set()      # one row per role, as the server's (role_key)
     for j in order(active):
