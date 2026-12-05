@@ -109,7 +109,7 @@
       // two ways in while the builder is empty, as CVMaker opens: your old resume (read here, never uploaded) or a blank form
       sec('contact', '<div class="rb-imp no-print">' + (empty
         ? '<p><b>Two ways to start</b><span>Bring in the resume you have, or start from nothing. Either way it stays in this browser.</span></p>' +
-          '<div class="rb-ways"><label><b>Upload my resume</b><span>PDF or Word (.docx). Read in this browser, nothing is uploaded.</span>' + fileIn + '</label>' +
+          '<div class="rb-ways"><label><b>Upload my resume</b><span>PDF, Word (.docx) or a backup file you saved here. Read in this browser, nothing is uploaded.</span>' + fileIn + '</label>' +
           '<button type="button" id="rb-scratch"><b>Start from scratch</b><span>Begin with the job you want</span></button></div><p class="rb-imp-a">'
         : '<p><b>Already have a resume?</b><span>Word, PDF, text or JSON Resume: it is read in this browser, nothing is uploaded.</span></p>' +
           '<p class="rb-imp-a"><label class="btn ghost sm">Import a file' + fileIn + '</label>') +
