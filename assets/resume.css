@@ -226,3 +226,5 @@ a.tg-pic:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(0,0,0,.08),0
 @media(max-width:560px){.tg-filter{display:grid;gap:8px;margin:2px 0 14px}.tg-filter[hidden]{display:none}.tg-filter .grp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
   .tg-filter .grp::-webkit-scrollbar{display:none}.tg-filter button{flex:none;min-height:36px;padding:0 12px;font-size:13.5px;white-space:nowrap}}
 @media(max-width:560px){.tg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.tg-card h3{font-size:16px}.tg-card p{font-size:13px}.tg-act .btn{padding:0 12px;font-size:13px}.tp-facts div{grid-template-columns:110px 1fr}}
+/* 6 Dec 2026: on a phone the link "Details" beside "Use this template" was 22 px high; it now has a 44 px tap area, look and card height unchanged */
+@media(max-width:560px){.tg-act a:not(.btn){display:inline-block;padding:11px 4px;margin:-11px -4px}}
