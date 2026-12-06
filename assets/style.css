@@ -1730,7 +1730,7 @@ nav a.nl.hasmenu:has(+.nlb:hover){color:var(--text);background-color:var(--bg2)}
 /* Resume builder, 14 Nov 2026: several resumes, hints under each line, the summary's tone, projects / certificates / languages */
 .rb-set{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 14px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .rb-which{display:flex;flex-direction:column;gap:3px;flex:1 1 180px;font-size:12.5px;font-weight:600;color:var(--muted)}
-.rb-which select{font:inherit;font-size:14.5px;font-weight:600;color:var(--text);padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--bg)}
+.rb-which select{width:100%;max-width:none;font:inherit;font-size:14.5px;font-weight:600;color:var(--text);padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--bg)}
 .rb-setb{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:6px}
 .rb-setb .linkbtn{font-size:13.5px}
 .rb-set .note{flex-basis:100%;margin:2px 0 0;font-size:13px}
