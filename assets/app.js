@@ -270,6 +270,18 @@
     applied.innerHTML = items.map(function (x) { return '<button class="achip" type="button" data-rm="' + H.esc(x[0]) + '" aria-label="Remove filter: ' + H.esc(x[1]) + '">' + H.esc(x[1]) + '<span aria-hidden="true">×</span></button>'; }).join('') +
       (items.length > 1 ? '<button class="linkbtn" type="button" data-rm="*">Clear all</button>' : '');
     applied.hidden = !items.length;
+    // The email alert below the list keeps only words, field, place, remote and pay. Say which search it will send, and which chosen
+    // filters it cannot keep, so a person who picked "Senior" is not promised senior jobs only.
+    var af = document.querySelector('form[data-alert-search]');
+    if (af) {
+      var kept = [], lost = [];
+      items.forEach(function (x) { (/^(q|cat|loc|sal)$/.test(x[0]) || x[0] === 'remote' ? kept : lost).push(x[1]); });
+      var hb = af.querySelector('h2 b'); if (hb) hb.textContent = kept.length ? 'new jobs for ' + kept.join(' · ') : 'new jobs for this search';
+      var ln = af.querySelector('[data-alert-lost]');
+      if (!ln) { ln = document.createElement('p'); ln.className = 'note'; ln.setAttribute('data-alert-lost', ''); var rw = af.querySelector('.alertf-row'); if (rw) rw.parentNode.insertBefore(ln, rw.nextSibling); }
+      ln.textContent = lost.length ? 'An alert keeps the words, field, place, remote and pay of this search. It does not keep: ' + lost.join(', ') + '.' : '';
+      ln.hidden = !lost.length;
+    }
   };
   applied.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-rm]'); if (!b) return;
