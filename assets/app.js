@@ -176,7 +176,10 @@
     try { to.focus({ preventScroll: true }); } catch (e) { to.focus(); }
   });
   var paintCount = function () {
-    count.textContent = total ? total.toLocaleString('en-US') + (total === 1 ? ' job' : ' jobs') : 'No jobs match. Try removing a filter.';
+    // Nothing found: when the search words are the only thing chosen there is no filter to remove, so say what to try instead
+    var onlyWords = q.value.trim() && applied.querySelectorAll('.achip').length === 1 && applied.querySelector('[data-rm="q"]');
+    count.textContent = total ? total.toLocaleString('en-US') + (total === 1 ? ' job' : ' jobs') :
+      (onlyWords ? 'No jobs match “' + q.value.trim() + '”. Check the spelling, or try fewer or different words.' : 'No jobs match. Try removing a filter.');
     // The list leaves out roles open 90+ days and talent pools unless asked; the figure above the list is then lower than the
     // site's total, so say it here, next to the number, and give the way back in one tap (it was only in "All filters")
     if (total && fReal && fReal.checked) {
