@@ -1320,6 +1320,9 @@
     pass();
     if (q && !shown && res) { strict = false; pass(); }
     var none = $('dirnone'); if (none) none.hidden = shown > 0;
+    if (none && !none.hidden) none.querySelectorAll('a[href$="/jobs/"], a[href*="/jobs/?q="]').forEach(function (a) {      // the job search link carries the typed word, so one tap searches for it
+      a.href = a.href.split('?')[0] + (q ? '?q=' + encodeURIComponent(dirfilter.value.trim()) : '');
+    });
     /* a line under the box says what the typing did, and where the matches are when they sit below the first screen */
     var stat = $('dirstat'), box = dirfilter.closest('.dirfind') || dirfilter.parentNode;
     if (!stat) {
