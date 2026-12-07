@@ -4546,6 +4546,7 @@ main.srch .rgone-t{margin:0;padding:14px 16px;font-size:14px;color:var(--muted)}
 .jfrow dt{margin:0 0 5px;font-size:12.5px;font-weight:600;color:var(--faint)}
 .jfrow dd{margin:0;font:650 16.5px/1.25 var(--display);letter-spacing:-.01em;color:var(--text);overflow-wrap:anywhere}
 .jfrow dd.nd{font-weight:500;color:var(--faint)}
+.jpaynote{margin:10px 2px 0;line-height:1.4;max-width:62ch}
 .jdec .jtwo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .jdec .jtwo .btn{margin:0;padding:10px 12px;border-color:var(--line2);font-size:14px;line-height:1.25;white-space:nowrap}
 .jdec .jtwo+.sideact{margin-top:8px}

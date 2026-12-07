@@ -5453,6 +5453,23 @@ for _t, _rx in (("Hiring immediately for all shifts", IMMEDIATE_RX), ("Urgently 
     assert says_so([{"title": "Associate", "desc": _t}], _rx), _t
 
 
+US_PLACE_END = re.compile(r"(?:\bUSA|\bUnited States|\bUS)\s*$|,\s*[A-Z]{2}\s*(?:\d{5})?\s*$")
+LOW_HOURLY = re.compile(r"^\$(\d{1,2}(?:\.\d+)?)(?: ?[-–] ?\$?(\d{1,2}(?:\.\d+)?))? an hour$")
+
+
+def tip_pay_note(j):
+    """One plain line under the facts when a US posting states an hourly rate under the federal minimum of $7.25 (a server's "$2 an
+    hour", 7 Dec 2026: read as the whole pay, it looked like a mistake). It is the base wage of a tipped job in most of these; a posting
+    may also be a part-time or overseas rate, so the line says "usually" and sends the reader to the posting. Empty for anything else."""
+    m = LOW_HOURLY.match((j.get("salary") or "").strip())
+    if not m or not j.get("location") or j.get("remote") or not US_PLACE_END.search(j["location"]): return ""
+    if float(m.group(2) or m.group(1)) >= 7.25: return ""
+    return ('<p class="note jpaynote">Under the US minimum wage of $7.25 an hour: this is usually the base wage of a job where tips make up the rest. '
+            'Read the posting for the full pay.</p>')
+assert tip_pay_note({"salary": "$2 an hour", "location": "Coppell, TX, USA"}) and not tip_pay_note({"salary": "$7.5 an hour", "location": "Dallas, TX, USA"})
+assert not tip_pay_note({"salary": "$4 - $7 an hour", "location": "Remote"}) and not tip_pay_note({"salary": "$5 an hour", "location": "Lagos, Nigeria"}) and not tip_pay_note({"salary": "$65K - $75K", "location": "Portland, OR, USA"})
+
+
 def pay_shown(pay):
     """"$0 - $125 an hour" in a posting means up to $125 an hour; the same figure twice ("$23 - $23 an hour") is that one figure."""
     pay = re.sub(r"^[$]0 *[-–] *", "Up to ", pay)
@@ -5925,6 +5942,7 @@ def job_page(j, active_by_cat):
               # when we last read it on the employer's list (teardown, 26 Nov 2026: the promise is a fresh job, so the page shows the check)
               + ([("Checked", checked_html(j))] if j["active"] and j.get("last_seen") and not j.get("direct") and not j.get("tg") else []))
     facts_row = '<dl class="jfrow">' + "".join(f'<div><dt>{k}</dt><dd{" class=" + chr(34) + "nd" + chr(34) if v == "Not listed" else ""}>{v}</dd></div>' for k, v in facts_) + "</dl>"
+    facts_row += tip_pay_note(j)
     two_ = (f'<div class="jtwo"><a class="btn ghost" href="{P}/resume/?job={j["slug"]}">Tailor my resume</a>'
             f'<a class="btn ghost" href="{P}/tools/cover-letter/?job={j["slug"]}" title="Write a cover letter for this job">Cover letter</a></div>' if j["active"] and not j.get("tg") else "")
     # "Hiring now" only for a fresh opening: a talent pool says so, a posting dated 90+ days ago gives its month (stale())
