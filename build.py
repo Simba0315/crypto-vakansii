@@ -9373,7 +9373,7 @@ def main():
                    '<button class="tab" type="button" data-s="w" aria-pressed="false">Most new this week</button>'
                    '<button class="tab" type="button" data-s="n" aria-pressed="false">A–Z</button></div></div>'
                    + labrow("Hiring in", [f'<a href="{P}/locations/{s_}/companies/">{e(nm_.removeprefix("the "))}</a>' for nm_, s_, _ in sorted(places, key=lambda x: -len(co_in.get(x[1], ()))) if s_ in co_in][:14])
-                   + f'<ul class="tiles" id="clist">{grid}</ul><p class="note" id="cnone" hidden>No company matches.</p>'
+                   + f'<ul class="tiles" id="clist">{grid}</ul><p class="note" id="cnone" hidden>No company matches <b id="cnone-q"></b>. Check the spelling, try the first letters only, or <a id="cnone-a" href="{P}/jobs/">search all jobs for it</a>: that also finds a company named inside a posting.</p>'
                    + (f'<p class="cmore" id="cmore" data-n="{len(co_rest):,}"><button class="tab" type="button" id="cmorebtn" hidden>Show the other {len(co_rest):,} employers</button>'
                       f'<noscript>The list shows the {CO_FIRST} employers with the most open roles. Turn on JavaScript to see the other {len(co_rest):,}, or look a company up in the <a href="{P}/jobs/">job search</a>.</noscript></p>' if co_rest else ""))
          + section("What the marks on company pages mean", '<dl class="qa">' + "".join(f"<div><dt>✓ {e(nm)}</dt><dd>{e(rule)} Today: {k_:,} employers.</dd></div>" for nm, rule, k_ in mk_rows) + "</dl>"

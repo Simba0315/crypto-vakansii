@@ -1434,7 +1434,10 @@
       var hit = (!q || li.getAttribute('data-n').indexOf(q) >= 0) && (!f || li.getAttribute('data-f') === f) && (!h || li.hasAttribute('data-h'));
       li.hidden = !hit; if (hit) shown++;
     });
-    var none = $('cnone'); if (none) none.hidden = shown > 0;
+    var none = $('cnone'); if (none) {
+      none.hidden = shown > 0;
+      if (!none.hidden) { var nq = $('cnone-q'), na = $('cnone-a'), qv = cfilter.value.trim(); if (nq) nq.textContent = qv ? '\u201c' + qv + '\u201d' : 'these filters'; if (na) na.href = na.href.split('?')[0] + (qv ? '?q=' + encodeURIComponent(qv) : ''); }
+    }
   };
   /* The directory shows its first tiles behind one "Show all N employers" button (the tiles block below); filtering or sorting opens the
      whole list, or a match past the first tiles would stay hidden (26 Nov 2026: two buttons stood in a row under the list). */
