@@ -43,7 +43,7 @@ SITES = {
     "Department of Veterans Affairs": "va.gov", "Department of the Army": "army.mil", "Department of the Air Force": "af.mil",
     "Department of the Navy": "navy.mil", "Department of Defense": "defense.gov", "Department of Homeland Security": "dhs.gov",
     "Department of Justice": "justice.gov", "Department of the Interior": "doi.gov", "State of Georgia": "georgia.gov", "State of Oklahoma": "oklahoma.gov",
-    "Capco": "capco.com", "Abercrombie & Fitch": "abercrombie.com", "University of Miami": "miami.edu", "Teleperformance": "tp.com", "TD Bank": "tdbank.com",
+    "Capco": "capco.com", "SIRE Life Sciences": "sire-search.com", "Abercrombie & Fitch": "abercrombie.com", "University of Miami": "miami.edu", "Teleperformance": "tp.com", "TD Bank": "tdbank.com",
     "Rochester Regional Health": "rochesterregional.org", "University of Rochester": "rochester.edu", "Veterinary Emergency Group (VEG)": "veg.com",
     "KBR": "kbr.com", "Micron Technology": "micron.com", "Mondelez International": "mondelezinternational.com", "Papa John's": "papajohns.com",
     "UMass Memorial Health": "ummhealth.org", "Dave & Buster’s": "daveandbusters.com", "Ohio State University": "osu.edu", "ASM Global": "asmglobal.com",
