@@ -6154,7 +6154,10 @@ HC_STRONG = _r(r"\b(?:gastroenterolog|urolog|otolaryngolog|neurolog|nephrolog|en
                r"dietitian|\bphysicians?\b|\bsurgeons?\b|psychiatr|psychologists?\b|phlebotom|\b(?:rn|lpn|lvn|aprn|crna|pmhnp|fnp|cna)\b|\bnurses?\b|nurse practitioner|"
                r"advanced practice (?:provider|clinician|nurse|registered nurse)|\bhome (?:health|care) aides?\b|direct care (?:worker|staff|professional|associate|aide)|\bpsw\b|"
                r"personal (?:support|care) (?:worker|aide|assistant|attendant)|\bcaregivers?\b|certified nursing assistant|medical assistant|dental (?:assistant|hygienist)|"
-               r"pharmacist|veterinarian|sonographer|paramedic|\bemt\b|clinician|neuropsycholog)")
+               r"pharmacist|veterinarian|sonographer|paramedic|\bemt\b|clinician|neuropsycholog|"
+               # left in Other on 8 Dec 2026 (eye clinics and opticians, cancer centres, imaging): 100+ open jobs
+               r"ophthalmic (?:assistant|technician|technologist|scribe)s?\b|optical (?:assistant|dispenser)s?\b|optometr|radiation therap|"
+               r"computed tomography|\bpet(?:/ct)? (?:tech|technologist)s?\b|nuclear med\b|dietician)")
 COUNSELOR = r"^(?=.*\bcounsel+(?:or|ors|ing)\b)"
 NOT_LAW = (r"\bcounsel\b|attorney|\blaw\b|legal|lawyer|paralegal|immigration|compliance")
 MH_CUE = (r"mental|behaviou?ral|substance|addiction|\bsud\b|\baod\b|alcohol|drug|crisis|clinical|licensed|\blpc|\blmhc|\blcsw|\bladc|\blac\b|therap|rehabilitation|"
@@ -6232,7 +6235,8 @@ FIELD_FIX = [
                        r"utility|telecom|fiber|pcb|analog layout|ic layout|mask layout|ic|asic|chip|circuit|analog|rf|nand|memory|physical|silicon|soc|fpga|vlsi|logic|cad|autocad|"
                        r"bim|revit|cable|wire harness|tool(?:ing)?|mold|die|roadway|highway|bridge|geotechnical|instrumentation|controls?|hardware|electromechanical|photonics?)"
                        r"\s+(?:cad\s+)?design(?:er|ers)?\b|\bdesign verification\b|\bdraft(?:er|ers|sman|sperson)\b"), None, ("design",)),
-    ("retail", _r(r"\bflor(?:al|ist)\b|\bcake (?:designer|decorator)s?\b|\bbakery\b"), None, ("design",)),
+    ("retail", _r(r"\bflor(?:al|ist)\b|\bcake (?:designer|decorator)s?\b|\bbakery\b|\bdo(?:ugh)?nut (?:finisher|maker|baker)s?\b"), None, ("design", OTHER[0])),
+    ("supply-chain", _r(r"\bcustoms (?:specialist|associate|broker|coordinator|clerk)s?\b"), None, (OTHER[0],)),
     # "sales" is Sales & Business Development: a shop floor assistant is Retail, sales tax is Finance
     ("retail", _r(r"\bretail sales (?:associate|assistant|advisor|adviser|consultant|specialist|representative|clerk|person|team member)s?\b|"
                   r"\b(?:in-?store|store|boutique|showroom|wireless retail)\s+sales (?:associate|assistant|consultant|specialist|representative|advisor)s?\b|"
@@ -6422,6 +6426,14 @@ def job_field(title, cat):
     return _job_field(title, cat) if title else cat
 
 
+@lru_cache(maxsize=1 << 17)
+def recat(title, dept):
+    """collect.classify as it is today, for a record still filed under Other. A record keeps the field it got when it was read, so the
+    department and late title rules added since (collect.DEPT_CATS, CATS_LATE) never reached the jobs read before them: on 8 Dec 2026
+    80,060 of the 857,310 live jobs (9.3%) were in Other, and today's rules place about four in five of the ones in the local record."""
+    return collect.classify(title, dept)
+
+
 @lru_cache(maxsize=1 << 17)            # titles repeat ("Registered Nurse", one per city): 34 us a title without it, 775,000 jobs a build
 def _job_field(title, cat):
     noise = DESIGN_NOISE if cat == "design" else TITLE_NOISE
@@ -6441,7 +6453,9 @@ for _t, _want in (("Broista - Fort Worth, TX", "retail"), ("Co Manager", "retail
                   ("Auto Damage Trainee (Field)", "finance"), ("Tree Trimmer (Travel Crew)", "manufacturing"), ("Groundworker", "manufacturing"),
                   ("CRA II", "data-research"), ("CRA Officer", "other"), ("Post-Doctoral Fellow - Lab of Dr. Tyagi", "data-research"), ("Analytical Chemist Intern", "data-research"),
                   ("Senior Scrum Master", "engineering"), ("ISSO II", "security"), ("Room Leader (Babies)", "education"), ("Bus Monitor", "education"),
-                  ("Case Manager", "other"), ("Branch Manager", "other"), ("Director", "other")):
+                  ("Case Manager", "other"), ("Branch Manager", "other"), ("Director", "other"),
+                  ("Certified Ophthalmic Assistant", "healthcare"), ("Christmas Casual Optical Assistants", "healthcare"), ("Radiation Therapy Tech", "healthcare"),
+                  ("Cake Decorator PT", "retail"), ("Customs Specialist", "supply-chain"), ("Optical Engineer", "other")):
     assert job_field(_t, "other") == _want, (_t, job_field(_t, "other"))
 for _t, _c, _want in (("Board Certified Behavior Analyst (BCBA)", "data-research", "healthcare"), ("BCBA - Clinic Supervisor", "other", "healthcare"),
                       ("Board Certified Assistant Behavior Analyst (BCaBA)", "data-research", "healthcare"), ("Behaviour Analyst", "data-research", "healthcare"),
@@ -6692,6 +6706,7 @@ def main():
         # "Associate RVP, Provider Sales" was a junior role in the lists and on its page (24 Nov 2026): collect.level() knows
         # "Associate VP" and "Associate Director" but not the regional and managing variants. Mended here, not in collect.py, whose
         # rules hash decides when every record is read again.
+        if (j.get("cat") or OTHER[0]) == OTHER[0] and j["title"]: j["cat"] = recat(j["title"], j.get("dept") or "")
         j["cat"] = job_field(j["title"], j.get("cat"))         # behaviour analysts and technicians: Healthcare, not Data or Manufacturing (ABA_ROLE)
         if j["level"] == "Junior" and ASSOC_SENIOR.match(j["title"]): j["level"] = "Lead"
         elif j["level"] in ("Junior", "Intern") and FOR_JUNIORS.search(j["title"]): j["level"] = ""      # "Early Career & University Recruiter", "Intern Program Coordinator" hire juniors, are not ones

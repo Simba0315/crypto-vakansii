@@ -5388,6 +5388,8 @@ table.adm-log td:last-child{min-width:280px}
   .shot .job .jp.none+.pills .pill.ok::before,.shot .job .jr>.pills:first-child .pill.ok::before{content:none}      /* the home list's dot after the pay, not before a lone mark */
   .jr .jp.none{display:none}
   .job .jr .pills{order:1;flex:1 1 0;min-width:0;flex-wrap:wrap;line-height:22px;max-height:22px;overflow:hidden;gap:0 12px}
+  /* a first mark wider than the room left cannot drop out (nothing to wrap after): it was cut mid-word, "Lead and abov" (8 Dec 2026) */
+  .job .jr .pills>.pill:first-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .job .jr time{order:2;flex:none;margin-left:auto}
 }
 
