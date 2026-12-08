@@ -522,9 +522,9 @@ def places_of(loc):
 
 
 ROLES = [   # (name, slug, pattern matched against the job title)
-    ("Software engineer", "software-engineer", r"software (engineer|developer)|\bswe\b|\bsde\b|member of technical staff"),
+    ("Software engineer", "software-engineer", r"software (engineer|developer)|\bswe\b|\bsde\b|member of technical staff|software development engineer(?! in test)|software dev engineer"),
     ("Backend engineer", "backend-engineer", r"back[- ]?end"), ("Frontend engineer", "frontend-engineer", r"front[- ]?end|\bui (engineer|developer)"),
-    ("Full-stack engineer", "full-stack-engineer", r"full[- ]?stack"), ("Mobile engineer", "mobile-engineer", r"\bios\b|android|mobile (engineer|developer|software)|react native|flutter"),
+    ("Full-stack engineer", "full-stack-engineer", r"full[- ]?stack"), ("Mobile engineer", "mobile-engineer", r"\bios\b|android|mobile (engineer|developer|software)|mobile (?:application|app) (?:engineer|developer)|react native|flutter"),
     ("DevOps engineer", "devops-engineer", r"devops|dev ops|platform engineer|infrastructure engineer|cloud (engineer|architect)"),
     ("Site reliability engineer", "site-reliability-engineer", r"site reliability|\bsre\b"),
     ("Data engineer", "data-engineer", r"data engineer|analytics engineer|data platform"), ("Data scientist", "data-scientist", r"data scien"),
@@ -822,6 +822,17 @@ for _t, _on, _off in (
         ("Maintenance Mechanic", (), ("millwright",)), ("Millwright Supervisor", (), ("millwright",)), ("Surface Maintenance Mechanic (Title 32)", (), ("millwright",)),
         ("Roofer", ("roofer",), ()), ("Roofing Service Tech", ("roofer",), ()), ("Roofing Laborer", ("roofer",), ()),
         ("Roofing Sales Consultant", (), ("roofer",)), ("Commercial Roofing Estimator", (), ("roofer",)), ("Warehouse Roof Loader", (), ("roofer",)),
+        # titles that had no role on the live search of 8 Dec 2026
+        ("Software Development Engineer II", ("software-engineer",), ()), ("Sr. Software Development Engineer", ("software-engineer",), ()),
+        ("Software Development Engineer in Test", (), ("software-engineer",)), ("Mobile Application Developer", ("mobile-engineer",), ()),
+        ("Gastroenterologist", ("physician",), ()), ("Telehealth Endocrinologist (1099), Flexible Schedule", ("physician",), ()),
+        ("Speech Language Pathologist", (), ("physician",)), ("Mammography Technologist - Per Diem", ("radiologic-technologist",), ()),
+        ("Mammography Tech PRN", ("radiologic-technologist",), ()), ("Personal Support Worker (PSW)", ("caregiver",), ()),
+        ("Early Years Practitioner", ("childcare-worker",), ()), ("Qualified Early Years Bank Staff", ("childcare-worker",), ()),
+        ("Early Years Manager", (), ("childcare-worker",)), ("Heavy Mobile Equipment Repairer", ("diesel-mechanic",), ()),
+        ("Emergency Room Technician - PRN Night shift", ("patient-care-technician",), ()), ("ER Technician", ("patient-care-technician",), ()),
+        ("Senior Bridge Engineer", ("civil-engineer",), ()), ("Roadway Engineer II", ("civil-engineer",), ()),
+        ("Resident Engineer (Roads & Bridges)", ("civil-engineer",), ()), ("Resident Engineer - Electrical (Data Centre)", (), ("civil-engineer",)), ("Software Resident Engineer", (), ("civil-engineer",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)
