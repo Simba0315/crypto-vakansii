@@ -49,7 +49,16 @@ SELF = re.compile(
     + r"|" + CO + r" is an? (?:[\w-]+ ){0,3}?" + ROUND + r"[- ](?:stage|funded)\b"
     + r"|" + CO + r" is an? (?:[\w-]+ ){0,3}?start-?up\b" + NOT_CO
     + r"|" + CO + r"\s*\((?:YC|Y Combinator) ?[SWFX]\d{2}\)", re.I)
-SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'(])")
+SENT = re.compile(r"(?<=[.!?])(?<!\b[A-Z]\.)\s+(?=[A-Z0-9“\"'(])|\s+[-•–]\s+(?=[A-Z])")      # sentences ("J.P. Morgan" is not two), and the items of a list written with dashes
+
+
+def _quote(t, m, room=240):
+    """The sentence t, or the part of it around the match m when it is long, cut at whole words and marked with "…"."""
+    if len(t) <= room: return t
+    a = 0 if m.end() <= room - 10 else t.rfind(" ", 0, max(0, m.start() - 40)) + 1
+    b = a + room if a + room < len(t) else len(t)
+    if b < len(t): b = t.rfind(" ", a, b)
+    return ("… " if a else "") + t[a:b].rstrip(",;: ") + (" …" if b < len(t) else "")
 
 
 def listed(texts):
@@ -73,8 +82,9 @@ def startup_sign(company, texts):
             ls = sent.lower()
             if not any(k in ls for k in KEYS): continue
             sent = sent.lstrip(". ")
-            if FIRST.search(sent) or LEAD.search(sent) or name and SELF.search(name.sub("ZZCOZZ", sent)):
-                return sent[:240]
+            t = name.sub("ZZCOZZ", sent) if name else sent
+            m = FIRST.search(sent) or LEAD.search(sent) or name and SELF.search(t)
+            if m: return _quote(t if m.re is SELF else sent, m).replace("ZZCOZZ", n)
     return None
 
 
@@ -113,4 +123,5 @@ assert not startup_sign("Figma", ["Figma Weave is a startup within Figma, and yo
 assert not startup_sign("Cloudflare", ["Cloudflare (NYSE: NET) ... we are backed by leading investors"])
 assert startup_sign("Shield AI", ["Shield AI is a venture-backed defense-tech company.", "<li>FP&A experience in a publicly traded company</li>"])
 assert not startup_sign("Acme", ["Acme is a venture-backed company.", "We are a publicly traded company."])
+assert "Morgan" in startup_sign("Grafana Labs", ["We are a remote company, backed by leading investors including Sequoia Capital, J.P. Morgan and Coatue. We hire."])
 assert funding_stage(["We recently closed $50M in Series C funding.", "Our seed round was led by Sequoia."]) == 3

@@ -9749,6 +9749,18 @@ def main():
                               + f". The {len(act):,} roles listed here were read from there, and “Apply on company site” on each job opens that posting. {SITE} lists the jobs and takes no applications itself."))
                 co_qa.append((f"How do I know a job offer from {c} is real?", f"Check that the role is on {src_q[0]}, where {c} publishes its openings, and apply only there. "
                               "A recruiter who writes from an unrelated address, moves the talk to a messenger at once or asks for money or documents before a contract is a warning sign; the job offer safety page lists the checks."))
+        # a venture-backed startup by its own postings (su_cos, 8 Dec 2026): Wellfound shows the stage on each company page; here the
+        # sentence of its posting that says so, the latest round its postings name, and the list of all startup jobs
+        if act and SU_PAGE and c in su_cos:
+            st_c, why_c = su_stage.get(c), startups.startup_sign(c, su_tx.get(c, ()))
+            head_html += (f'<p class="note">{e(c)} is a venture-backed startup, by its own job postings'
+                          + (f"; the latest funding round they name is {startups.stage_name(st_c)}" if st_c is not None else "")
+                          + f'. More: <a href="{P}/startup-jobs/">{roles(len(su_), "open job")} at venture-backed startups</a>.</p>')
+            if why_c:
+                why_c = why_c.rstrip(". ")
+                co_qa.append((f"Is {c} a startup?", f"Yes, by its own job postings: “{why_c}{'' if why_c.endswith('…') else '.'}”"
+                              + (f" The latest funding round they name is {startups.stage_name(st_c)}." if st_c is not None else "")
+                              + " Funding changes quickly; the company’s own site and press releases have the latest round."))
         if act and (sk_ := SKILL_OF_SLUG.get(slug)):
             head_html += (f'<p class="note">Looking for jobs at other companies that ask for {e(sk_)} skills? See '
                           f'<a href="{P}/skills/{slug}/">{roles(len(by_tag[sk_]), "open job")} that ask for {e(sk_)}</a>.</p>')
