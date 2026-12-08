@@ -38,6 +38,7 @@ import compare_tools                    # AI interview practice tools and cover 
 import trade_training                   # training routes into $25-an-hour work without a degree (BLS Occupational Outlook Handbook)
 import quiz_pages                        # skill self-tests (/skill-tests/)
 import glossary_terms                   # the glossary, one page per term (/glossary/)
+import startups                         # employers whose own postings say they are venture-backed (/startup-jobs/)
 # training, licences and exams of each kind of work for /how-to-become/<role>/: drafted by Claude and read for wrong facts by a second
 # request (ai_fill.py become); a kind of work without an entry keeps the page as it was
 _BM = Path(__file__).with_name("become_more.json")
@@ -451,8 +452,9 @@ KIND_REL = {
     "fair-chance-jobs/": ("no-experience-jobs/", "hiring-immediately/", "government-jobs/", "nonprofit-jobs/"),
     "hybrid/": ("remote/", "work-from-anywhere/", "contract/", "full-time-jobs-near-me/"),
     "work-from-anywhere/": ("hybrid/", "contract/", "part-time/"),
-    "government-jobs/": ("nonprofit-jobs/", "internships/", "contract/", "fair-chance-jobs/", "hybrid/"),
-    "nonprofit-jobs/": ("government-jobs/", "part-time/", "internships/", "fair-chance-jobs/"),
+    "government-jobs/": ("nonprofit-jobs/", "internships/", "contract/", "fair-chance-jobs/", "hybrid/", "startup-jobs/"),
+    "nonprofit-jobs/": ("government-jobs/", "part-time/", "internships/", "fair-chance-jobs/", "startup-jobs/"),
+    "startup-jobs/": ("remote/", "work-from-anywhere/", "hybrid/", "contract/", "nonprofit-jobs/", "government-jobs/"),
 }
 EURO_CC = {"DE", "FR", "NL", "ES", "PT", "IE", "IT", "AT", "BE", "FI", "GR", "LU", "EE", "LV", "LT", "SK", "SI", "MT", "CY", "HR"}      # countries paid in euros
 
@@ -6854,6 +6856,22 @@ def main():
     np_cos = set(np_file.get("companies") or []) | {c for c in companies if NP_NAMES.search(c)} | {j["company"] for j in active if j.get("desc") and says_nonprofit(j["company"], j["desc"])}
     np_ = [j for j in active if j["company"] in np_cos]
     NP_PAGE = len(np_) >= 20
+    # Startup jobs (Wellfound lists "startup jobs" only, studied 7 Dec 2026): employers whose own postings say they are venture-backed, in a
+    # sentence about the company itself (startups.py). startups.json holds those found on 8 Dec; the ones this record shows are added. Left
+    # out: a company whose postings give a stock ticker (listed), universities, hospitals, schools, public bodies and nonprofits.
+    su_file = json.loads((ROOT / "startups.json").read_text()) if (ROOT / "startups.json").exists() else {}
+    su_known, su_tx = set(su_file.get("companies") or []), defaultdict(list)
+    for j in active:      # the strings themselves, not copies: the full record holds hundreds of MB of texts (the runner was OOM-killed on 24 Nov)
+        for t_ in (j.get("desc"), j.get("excerpt")):
+            if t_: su_tx[j["company"]].append(t_)
+    SU_NOT = re.compile(r"\buniversit|\bcollege\b|\bhospital|\bhealth system\b|\bschool\b|\bcounty\b|\bcity of\b|\bstate of\b|\bdepartment of\b", re.I)
+    su_cos = {c for c in su_known | {c for c, t_ in su_tx.items() if c not in su_known and not SU_NOT.search(c) and startups.startup_sign(c, t_)}
+              if c in companies and not SU_NOT.search(c) and not GOV_RX.search(c) and c not in np_cos and not startups.listed(su_tx.get(c, ()))}
+    su_ = [j for j in active if j["company"] in su_cos]
+    su_stage = {c: v for c, v in (su_file.get("stage") or {}).items() if c in su_cos}
+    for c in su_cos:
+        if (v := startups.funding_stage(su_tx.get(c, ()))) is not None and v > su_stage.get(c, -9): su_stage[c] = v
+    SU_PAGE = len(su_) >= 20
     TYPE_NAMES = {"night-shift/": "Night shift jobs", "weekend/": "Weekend jobs", "prn-jobs/": "PRN jobs", "sign-on-bonus-jobs/": "Sign-on bonus jobs",
                   "weekly-pay-jobs/": "Weekly pay jobs", "daily-pay-jobs/": "Daily pay jobs", "summer/": "Summer jobs", "temporary/": "Temporary jobs",
                   "hiring-immediately/": "Jobs hiring immediately", "no-experience-jobs/": "No experience jobs", "fair-chance-jobs/": "Fair chance jobs"}
@@ -6870,6 +6888,7 @@ def main():
     for p_, l_, k_, min_ in (("hybrid/", "Hybrid jobs", sum(1 for j in active if j.get("hybrid")), 20), ("work-from-anywhere/", "Work-from-anywhere jobs", sum(1 for j in remote if j.get("anywhere")), 8),
                              ("remote/", "Remote jobs", len(remote), 1), ("entry-level/", "Entry-level jobs", sum(1 for j in active if j["entry"]), 1),
                              ("government-jobs/", "Government jobs", len(gov_) if GOV_PAGE else 0, 1), ("nonprofit-jobs/", "Nonprofit jobs", len(np_) if NP_PAGE else 0, 1),
+                             ("startup-jobs/", "Startup jobs", len(su_) if SU_PAGE else 0, 1),
                              ("jobs-near-me/", "Jobs near me", len(active), 1), ("full-time-jobs-near-me/", "Full-time jobs near me", et_n["Full-time"], 20),
                              ("part-time-jobs-near-me/", "Part-time jobs near me", et_n["Part-time"], 20)):
         if k_ >= min_: KIND_N[p_] = (l_, k_)
@@ -7061,7 +7080,7 @@ def main():
     write("data/role-skills.json", json.dumps({"date": fdate(TODAY), "roles": [[s_, nm_, n_, [[t, k] for t, k in top_]] for s_, nm_, n_, top_ in ROLE_SKILLS],
                                                "slugs": {t: TAG_SLUG.get(t, slugify(t)) for t in sorted({t for _, _, _, top_ in ROLE_SKILLS for t, _ in top_})}},
                                               ensure_ascii=False, separators=(",", ":")), sitemap=False)
-    TOOLS = tools_pages.build_tools(page, section, crumbs, e, P, FULL, SITE, V, active, CAT, role_skills=ROLE_SKILLS, skill_slug=lambda t: TAG_SLUG.get(t, slugify(t)), every=EVERY)       # [(path, name, one line)]
+    TOOLS = tools_pages.build_tools(page, section, crumbs, e, P, FULL, SITE, V, active, CAT, role_skills=ROLE_SKILLS, skill_slug=lambda t: TAG_SLUG.get(t, slugify(t)), every=EVERY, startup_jobs=len(su_) if SU_PAGE else 0)       # [(path, name, one line)]
     for dpath_, dtext_ in tools_pages.DATA_FILES.items(): write(dpath_, dtext_, sitemap=False)      # figures a tool fetches (the salary checker's groups)
     cats = "".join(f'<li><a href="{P}/jobs/{s}/"><b><u>{e(CAT[s])}</u></b><span class="c">{len(by_cat[s]):,} jobs</span><span class="d">{e(skills_info.plain_cat(s))}</span></a></li>'
                    for s in sorted((s for s in CAT if by_cat[s]), key=lambda s: (s == OTHER[0], -len(by_cat[s]))))
@@ -8676,6 +8695,62 @@ def main():
                            ("Does working at a nonprofit help with student loans?", "In the United States, full-time work for a 501(c)(3) nonprofit or a government employer can count toward Public Service Loan Forgiveness. "
                             "The rules and the forms are on the Federal Student Aid website (studentaid.gov); check your own loans there.")),
                 links=(("jobs/", "Search every job"), ("government-jobs/", "Government jobs") if GOV_PAGE else ("companies/", "All companies")), **kw_n)
+    lap('Startup jobs: the jobs of the venture-backed companies (su_')
+    # Startup jobs: the jobs of the venture-backed companies (su_cos), with the latest funding round their postings name, the startups with
+    # most open jobs, the fields, pay against all jobs, equity, and the same list done from home (/startup-jobs/remote/).
+    if SU_PAGE:
+        row_s, kw_s = list_parts("Startup jobs", su_)
+        su_n = Counter(j["company"] for j in su_)
+        su_by_st = defaultdict(list)
+        for c, k in su_n.most_common(): su_by_st[su_stage.get(c)].append(c)
+        st_order = sorted(v for v in su_by_st if v is not None) + ([None] if None in su_by_st else [])
+        def su_co(c): return f'<a href="{P}/companies/{slugify(c)}/">{e(c)}</a>' if OPEN.get(c) else e(c)
+        st_html = section("Startup jobs [[by funding stage]]", '<div class="tablewrap"><table><tr><th>Latest round named</th><th>Startups</th><th>Open jobs</th><th>Most open jobs</th></tr>'
+                          + "".join(f"<tr><td>{startups.stage_name(v) if v is not None else 'Not named in the postings'}</td><td>{len(su_by_st[v]):,}</td>"
+                                    f"<td>{sum(su_n[c] for c in su_by_st[v]):,}</td><td>{', '.join(su_co(c) for c in su_by_st[v][:3])}</td></tr>" for v in st_order)
+                          + '</table></div><p class="note">The round is the latest one the company’s own postings name (“we raised a $50M Series C”); '
+                          'many postings say who backs the company but not which round. What the shares in an offer could be worth: '
+                          f'<a href="{P}/tools/equity-calculator/">stock options calculator</a> · <a href="{P}/glossary/equity-and-stock-options/">equity and stock options, explained</a>.</p>',
+                          sid="stages", label="By stage")
+        fld_s = Counter(j["cat"] for j in su_ if j["cat"] != OTHER[0]).most_common(10)
+        s_html = (st_html
+                  + section("The startups [[with most open jobs]]", '<ul class="tiles">' + "".join(tile(f"companies/{slugify(c)}/", c, k, True) for c, k in su_n.most_common(15) if OPEN.get(c)) + "</ul>",
+                            sid="employers", label="Startups")
+                  + section("Startup jobs [[by field]]", '<div class="tablewrap"><table><tr><th>Field</th><th>Open startup jobs</th></tr>'
+                            + "".join(f'<tr><td><a href="{P}/jobs/{c}/">{e(CAT[c])}</a></td><td>{k:,}</td></tr>' for c, k in fld_s) + "</table></div>", sid="fields", label="By field"))
+        kw_s = dict(kw_s); kw_s["after"] = s_html + kw_s.get("after", "")
+        pay_s = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in su_ if j.get("usd"))
+        pay_a = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in active if j.get("usd"))
+        eq_s = sum(1 for j in su_ if "Equity" in j.get("perks", []))
+        rem_s = [j for j in su_ if j["remote"]]
+        su_links = (("companies/", "All companies"),) + ((("perks/equity/", "Jobs that offer equity"),) if "Equity" in PERK_OK else ()) + ((("startup-jobs/remote/", "Remote startup jobs"),) if len(rem_s) >= 20 else ())
+        su_first = ("What counts as a startup job here?", f"A job at a company whose own posting says it is venture-backed: that named investors back it, which funding round it raised "
+                    f"(seed, Series A and on), or that it is a startup, in a sentence about the company itself. A company whose postings give a stock ticker is listed on an exchange and is left out. "
+                    f"Today that is {len(su_):,} open jobs at {len(su_n):,} companies.")
+        su_extra = [("Do startups pay less?", (f"The median advertised pay of the {len(pay_s):,} startup jobs that state a yearly range is {money(pay_s[len(pay_s) // 2])}, "
+                                               f"against {money(pay_a[len(pay_a) // 2])} for all jobs here that state one. " if len(pay_s) >= 20 and pay_a else "")
+                     + "The range is usually base pay only: startups often add equity, a share of the company that is worth something only if the company is sold or goes public."
+                     + (f" {eq_s:,} of these postings mention equity." if eq_s else "")),
+                    ("What do seed, Series A and Series B mean?", "The order of a company’s funding rounds. Seed money comes first, to prove the idea; Series A pays for the product and the first team; "
+                     "Series B and later rounds pay for growth, and each is usually larger. A later round means more money in the bank and usually a steadier job; an earlier one, more risk and often more equity.")]
+        if rem_s: su_extra.append(("Can I work for a startup remotely?", f"Yes: {len(rem_s):,} of these {len(su_):,} jobs ({round(100 * len(rem_s) / len(su_))}%) are remote. "
+                                   "Most remote postings still limit the countries or time zones you can work from; the location line says which."))
+        listing("startup-jobs/", "Startup jobs", f"Startup Jobs ({len(su_):,} open): Venture-Backed Companies | {SITE}",
+                f"{roles(len(su_), 'open startup job')} at venture-backed companies, read from their own careers pages: funding stage, pay and who hires. Updated several times a day.", su_,
+                intro_for(su_, "", " at venture-backed startups", row=row_s), trail=(("All jobs", "jobs/"),), more=False,
+                faq="startup jobs", faq_first=su_first, faq_extra=tuple(su_extra), links=su_links, **kw_s)
+        if len(rem_s) >= 20:      # "remote startup jobs" is its own search (Wellfound has the list)
+            rrow_s, rkw_s = list_parts("Remote startup jobs", rem_s)
+            rpay_s = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in rem_s if j.get("usd"))
+            listing("startup-jobs/remote/", "Remote startup jobs", f"Remote Startup Jobs ({len(rem_s):,} open): Venture-Backed Companies | {SITE}",
+                    f"{roles(len(rem_s), 'open remote job')} at venture-backed startups, done from home, read from their own careers pages. Updated several times a day.", rem_s,
+                    intro_for(rem_s, "remote ", " at venture-backed startups", row=rrow_s), trail=(("Startup jobs", "startup-jobs/"), ("Remote", "remote/")), more=False,
+                    faq="remote startup jobs", faq_first=su_first,
+                    faq_extra=tuple([("How much do remote startup jobs pay?", f"The median advertised pay of the {len(rpay_s):,} that state a yearly range is {money(rpay_s[len(rpay_s) // 2])}. "
+                                      "The range is usually base pay; equity often comes on top.")] if len(rpay_s) >= 20 else [])
+                    + (("Where can I work from?", "Most remote postings limit the countries or time zones you can work from; the location line under each job says which. "
+                        "Jobs open to any country are on the work-from-anywhere list."),),
+                    links=(("startup-jobs/", "All startup jobs"), ("remote/", "All remote jobs")), **rkw_s)
     lap('Jobs by level: senior, lead, executive')
     # Jobs by level (hirehi.ru has a page for each level; search check, 18 Nov 2026: "senior level jobs" and "executive jobs" are answered by
     # thin lists of Indeed and ZipRecruiter, and people also ask what counts as senior and what an executive job is). The level comes
@@ -8728,7 +8803,7 @@ def main():
     kinds = "".join(f'<li><a href="{P}/{u}">{e(nm)}</a></li>' for u, nm in (
         ("remote/", "Remote jobs"), ("hybrid/", "Hybrid jobs"), ("work-from-anywhere/", "Work from anywhere"), ("new/", "New in the last 3 days"), ("entry-level/", "Entry-level jobs"), ("senior-jobs/", "Senior-level jobs"), ("lead-jobs/", "Lead and staff jobs"), ("executive-jobs/", "Executive jobs"), ("internships/", "Internships"),
         ("contract/", "Contract jobs"), ("part-time/", "Part-time jobs"), ("with-salary/", "Jobs that state pay"), ("salary/200k/", "Jobs that pay $200K or more"), ("perks/visa-sponsorship/", "Jobs with visa sponsorship"),
-        ("jobs-near-me/", "Jobs near me")) + tuple((p_, h_) for p_, h_, _, _ in HOURS) + ((("government-jobs/", "Government jobs"),) if GOV_PAGE else ()) + ((("nonprofit-jobs/", "Nonprofit jobs"),) if NP_PAGE else ()))
+        ("jobs-near-me/", "Jobs near me")) + tuple((p_, h_) for p_, h_, _, _ in HOURS) + ((("government-jobs/", "Government jobs"),) if GOV_PAGE else ()) + ((("nonprofit-jobs/", "Nonprofit jobs"),) if NP_PAGE else ()) + ((("startup-jobs/", "Startup jobs"),) if SU_PAGE else ()))
     dir_tail = (f'<div class="dirb"><h2><a href="{P}/jobs/"><u>By type of work</u></a></h2><p>How and when the work is done.</p><ul>{kinds}</ul></div>'
                 f'<div class="dirb"><h2><a href="{P}/skills/"><u>By skill or tool</u></a><span>{len(skill_counts)}</span></h2><p>Jobs that ask for a language, a program or a method by name.</p><ul>'
                 + "".join(f'<li data-n="{e(t.lower())}"><a href="{P}/skills/{tslug(t)}/">{e(t)} jobs</a><span>{c:,}</span></li>' for t, c in skill_counts.most_common(14))
@@ -15337,7 +15412,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         gl_rel_[t_] = out_[:6]
     for i, (term, d, tip, links) in enumerate(GT):
         # a link to a list that depends on today's jobs (a perk, a skill, a role, a place) is shown only when that list has a page today
-        links = [(u_, l_) for u_, l_ in links if not u_.startswith(("perks/", "skills/", "roles/", "salaries/", "locations/", "categories/", "remote/", "prn-jobs/", "sign-on-bonus-jobs/")) or u_ in built_]
+        links = [(u_, l_) for u_, l_ in links if not u_.startswith(("perks/", "skills/", "roles/", "salaries/", "locations/", "categories/", "remote/", "prn-jobs/", "sign-on-bonus-jobs/", "startup-jobs/")) or u_ in built_]
         sl = gslug(term)
         fig = gfig.get(term, "")
         prev_, next_ = GT[i - 1], GT[(i + 1) % len(GT)]
@@ -17351,8 +17426,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          [(u_, *KIND_N[u_]) for u_ in ("entry-level/", "internships/", "no-experience-jobs/", "fair-chance-jobs/") if u_ in KIND_N] + [(u_, *KIND_N[u_]) for u_ in SEASON if u_ in KIND_N]),
         ("Where the work is done", "From home, split between home and an office, or from any country.",
          [(u_, *KIND_N[u_]) for u_ in ("remote/", "hybrid/", "work-from-anywhere/") if u_ in KIND_N]),
-        ("Who the employer is, and what it offers", "Public bodies, charities, and employers that help with a visa.",
-         [(u_, *KIND_N[u_]) for u_ in ("government-jobs/", "nonprofit-jobs/") if u_ in KIND_N] + [("perks/visa-sponsorship/", "Visa sponsorship", cl_visa_)]),
+        ("Who the employer is, and what it offers", "Public bodies, charities, venture-backed startups, and employers that help with a visa.",
+         [(u_, *KIND_N[u_]) for u_ in ("government-jobs/", "nonprofit-jobs/", "startup-jobs/") if u_ in KIND_N] + [("perks/visa-sponsorship/", "Visa sponsorship", cl_visa_)]),
         ("How fresh it is", "Posted in the last days, or saying the employer hires at once.",
          [("new/", "New in the last 3 days", sum(1 for j in active if (j["posted"] or "") >= cl_cut_))] + [(u_, *KIND_N[u_]) for u_ in ("hiring-immediately/",) if u_ in KIND_N]),
     ]

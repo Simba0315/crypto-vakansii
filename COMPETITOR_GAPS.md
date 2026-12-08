@@ -251,6 +251,11 @@ Seen there and not here, ranked by fit for a site without accounts:
 Needs data we do not have: response-time badges ("Responds within a day"), funding, stage, valuation, investors, YC, company size,
 Glassdoor ratings, "Employees joined from", founders, company industries.
 
+✅ 8 Dec 2026: funding and stage partly now. A company counts as a startup when its own posting says so in a sentence about itself
+("we're backed by Accel, CRV and Insight", "Mercor ... raised a $750 million Series D"); the latest round named is kept (startups.py,
+startups.json: 65 companies, about 2,800 open jobs in the local record). Pages: /startup-jobs/ (by funding stage, the startups with most
+open jobs, fields, pay against all jobs, equity) and /startup-jobs/remote/. Valuation, investor lists and company size are still not kept.
+
 Their data problems, worth avoiding: titles that say "2027", 13 of 35 San Francisco software engineer jobs older than 60 days (the
 oldest about 4.9 years), "3 -1 years of exp", "27 years" average experience, an "expert" median below "senior", industries such as
 "Babies", "Cron" as a top-paying skill, duplicate hubs (Bangalore/Bengaluru), funding from 2021, "Actively hiring" on 14-19 of 20 cards.

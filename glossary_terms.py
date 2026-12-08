@@ -51,7 +51,7 @@ TERMS = [
     ("Entry-level", "A job for people at the start of a career: internships, graduate roles and junior positions.",
      "Apply even when a posting asks for a year or two of experience: course projects and volunteer work count as proof.", [("entry-level/", "Entry-level jobs"), ("how-to-become/", "How to become…")]),
     ("Equity and stock options", "A share in the company, or the right to buy shares later at a price fixed today. What it is worth depends on what the company turns out to be worth.",
-     "Ask for the number of shares, the strike price, the latest valuation and the vesting schedule, then value it at zero until it is sold.", [("tools/equity-calculator/", "Stock options calculator")]),
+     "Ask for the number of shares, the strike price, the latest valuation and the vesting schedule, then value it at zero until it is sold.", [("tools/equity-calculator/", "Stock options calculator"), ("startup-jobs/", "Jobs at venture-backed startups")]),
     ("Exempt and non-exempt", "In the US, exempt staff are paid a salary with no overtime; non-exempt staff must be paid extra for hours over 40 a week.",
      "If a job lists long hours, check which you are: it decides whether overtime is paid.", [("tools/salary-converter/", "Salary converter")]),
     ("Exit interview", "A conversation with HR after you resign about why you are leaving.",

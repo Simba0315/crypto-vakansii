@@ -225,7 +225,7 @@ def salary_groups(jobs):
 
 # ---------------------------------------------------------------- the section
 
-def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skills=(), skill_slug=None, every="around the clock"):
+def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skills=(), skill_slug=None, every="around the clock", startup_jobs=0):
     """Writes the /tools/ hub and every tool page through page(); returns [(path, name, one_line_description), ...] for linking.
     role_skills: [(role slug, role name, postings, [(skill, postings that name it), …]), …], most postings first; skill_slug(skill) is its page under /skills/."""
     today = datetime.date.today()
@@ -254,6 +254,8 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
         "ai-job-match/": ("Job match, explained", "How jobs are matched to your answers and resume, with the reason for each, beside Jobright and Jobscan."),
         "job-application-tracker/": ("Job application tracker, explained", "Track saved jobs and applications with no sign-up, beside the trackers of other sites."),
     }
+    if startup_jobs:        # /startup-jobs/ exists in this build (build.py, SU_PAGE): the options calculator points to it (8 Dec 2026)
+        SITE_PAGES["startup-jobs/"] = ("Startup jobs", f"{startup_jobs:,} open jobs at venture-backed companies, with the funding round each one named.")
     TOOLS = []          # filled below, in the order they appear on the hub
 
     def tool(slug, group, name, card, title, desc, h1, lead, html, how_title, how, faq, rel, site, ex=None):
@@ -643,7 +645,7 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
            "It is the total number of shares that would exist if every option, warrant and convertible note were turned into shares. Your options divided by the fully diluted share count is the part of the company you would own."),
           ("Is this financial or tax advice?",
            "No. It is arithmetic on the numbers you enter. It leaves out tax, liquidation preferences and the chance that the company never has an exit, so treat the results as rough estimates and speak to a qualified adviser before you exercise options.")],
-         ["compare-offers", "negotiation-email", "salary-checker"], ["jobs/"])
+         ["compare-offers", "negotiation-email", "salary-checker"], ["jobs/"] + (["startup-jobs/"] if startup_jobs else []))
 
     # ------------------------------------------------------------ 7. time zones
     def zone(i, name, start=540, end=1020, hidden=False):
