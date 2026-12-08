@@ -6760,6 +6760,19 @@ def main():
     # the perks read here (BUILD_PERKS), from the full text or the opening lines. Each pattern needs one of its words (BUILD_PERK_KEYS),
     # so a plain test on the lower-cased text comes first: 7.8 s -> 1.7 s on the local sample, the same perks (24 Nov 2026)
     bp_rx = [(nm, re.compile(rx, re.I)) for nm, _, rx in BUILD_PERKS]
+    # "No degree required" also came from "or equivalent experience", which most postings write right after "Bachelor's degree in ...":
+    # the page then said no degree was needed while the text asked for one (ArcherGrey, 8 Dec 2026). The mark stays when the posting says
+    # outright that no degree is needed, or asks for no degree at all; it goes only where a degree is asked for and nothing says it is not
+    nd_say = re.compile(r"no (college |university |formal )?degree (is )?(required|needed|necessary)|degree (is )?not (required|needed|necessary)|(with or )?without a (college |university )?degree", re.I)
+    nd_ask = re.compile(r"\b(?:bachelor'?s?|master'?s?|b\.?s\.?|m\.?s\.?|ph\.?d)\b[^.\n]{0,40}\bdegree\b|\b(?:college|university|four-year|4-year) degree\b|\bdegree in\b|\bundergraduate degree\b", re.I)
+    nd_mended = 0
+    for j in active:
+        if "No degree required" in (j.get("perks") or ()):
+            t_nd = (j.get("desc") or "") + " " + (j.get("excerpt") or "")
+            if nd_ask.search(t_nd) and not nd_say.search(t_nd):
+                j["perks"] = [x for x in j["perks"] if x != "No degree required"]
+                nd_mended += 1
+    print(f"'No degree required' taken off postings that ask for a degree and only say 'or equivalent experience': {nd_mended}")
     for j in active:
         tx_ = (j.get("desc") or "") + " " + (j.get("excerpt") or "")
         low_ = tx_.lower()
