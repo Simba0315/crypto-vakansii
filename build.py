@@ -6339,6 +6339,9 @@ FIELD_FIX = [
      _r(r"\b(?:software|engineer|sales manager|account (?:executive|manager)|recruit|data scien|director of|vice president|patient|artist|designer|developer|analyst)"), (OTHER[0],)),
     ("people", _r(r"\b(?:benefits?|leave|staffing|hr|payroll|onboarding|compensation|workforce|employee relations|people|talent|learning (?:and|&) development|training)\s+"
                   r"(?:(?:&|and)\s+\w+\s+)?(?:specialist|coordinator|manager|partner|assistant|administrator|analyst|lead|generalist|advisor)s?\b"), None, (OTHER[0],)),
+    # absence and leave management (insurers and HR teams: "Absence Management Case Manager", "Leave of Absence Specialist", "Disability Case Manager")
+    ("people", _r(r"\b(?:absence|leaves? of absence|loa|disability|fmla)\s+(?:management\s+)?(?:case\s+)?(?:managers?|specialists?|coordinators?|consultants?|"
+                  r"administrators?|examiners?|analysts?)\b"), None, (OTHER[0],)),
     ("support", _r(r"\bhelp ?desk\b|\bservice desk\b|\bcontact cent(?:er|re)\b|\bcall cent(?:er|re)\b|\bmember services?\b|\bcustomer (?:care|contact|relations)\b|"
                    r"\bclient services?\b|\bpersonal service representative|\bservice representative\b|\btechnical support\b|\bdesktop support\b|\btier [123](?:\.0)?\b"), None, (OTHER[0],)),
     ("engineering", _r(r"^(?:sr\.? |senior |junior |jr\.? |lead )?it (?:specialist|manager|intern|support|technician|analyst|administrator|director|engineer|lead|coordinator|"
@@ -6472,7 +6475,8 @@ for _t, _want in (("Broista - Fort Worth, TX", "retail"), ("Co Manager", "retail
                   ("Senior Scrum Master", "engineering"), ("ISSO II", "security"), ("Room Leader (Babies)", "education"), ("Bus Monitor", "education"),
                   ("Case Manager", "other"), ("Branch Manager", "other"), ("Director", "other"),
                   ("Certified Ophthalmic Assistant", "healthcare"), ("Christmas Casual Optical Assistants", "healthcare"), ("Radiation Therapy Tech", "healthcare"),
-                  ("Cake Decorator PT", "retail"), ("Customs Specialist", "supply-chain"), ("Optical Engineer", "other")):
+                  ("Cake Decorator PT", "retail"), ("Customs Specialist", "supply-chain"), ("Optical Engineer", "other"),
+                  ("Absence Management Case Manager", "people"), ("Leave of Absence Specialist", "people"), ("Disability Case Manager", "people")):
     assert job_field(_t, "other") == _want, (_t, job_field(_t, "other"))
 for _t, _c, _want in (("Board Certified Behavior Analyst (BCBA)", "data-research", "healthcare"), ("BCBA - Clinic Supervisor", "other", "healthcare"),
                       ("Board Certified Assistant Behavior Analyst (BCaBA)", "data-research", "healthcare"), ("Behaviour Analyst", "data-research", "healthcare"),
