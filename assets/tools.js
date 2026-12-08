@@ -2811,7 +2811,11 @@
       if (!D) return idle(out, 'Advertised salaries', 'Loading today’s figures…');
       var what = (v.lvl && v.lvl !== 'none' ? text('lvl') + ' ' : '') + (v.cat ? text('cat') : 'tech') + ' roles' + (v.lvl === 'none' ? ' with no level in the title' : '') + (v.skill ? ' that mention ' + v.skill : '');
       var g = T.salaryGroup(D, v.cat, v.lvl, v.skill), pay = num(v.pay);
-      if (!g) return idle(out, 'Advertised salaries', 'Fewer than ' + (D ? D.min : 20) + ' open postings with a published salary match ' + what + ', so no figure is shown. Remove the skill or pick “Any level” for a larger sample.');
+      if (!g) {
+        // a dead end said "remove the skill": the buttons do it, so the person is one tap from a figure
+        var fixes = (v.skill ? '<button type="button" class="btn ghost" data-undo="skill">Remove the skill</button> ' : '') + (v.lvl ? '<button type="button" class="btn ghost" data-undo="lvl">Any level</button> ' : '') + (v.skill && v.cat ? '<button type="button" class="btn ghost" data-undo="cat">Any category</button>' : '');
+        return board(out, 'Advertised salaries', '', '<p class="tl-big tl-dim">—</p>' + sub(esc('Fewer than ' + (D ? D.min : 20) + ' open postings with a published salary match ' + what + ', so no figure is shown.' + (fixes ? ' Try a wider group:' : ' Pick another category.')) + (fixes ? '<span class="tl-fixes">' + fixes + '</span>' : '')));
+      }
       var lo = g.p10 - (g.p90 - g.p10) * 0.12, hi = g.p90 + (g.p90 - g.p10) * 0.12, at = function (x) { return hi > lo ? Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)) : 50; };
       var bar = '<div class="tl-range" aria-hidden="true"><i style="left:' + plain(at(g.p25), 2) + '%;width:' + plain(at(g.p75) - at(g.p25), 2) + '%"></i><u style="left:' + plain(at(g.median), 2) + '%"></u>' +
         (pay >= 1000 ? '<b style="left:' + plain(at(pay), 2) + '%"><span>you</span></b>' : '') + '</div><div class="tl-scale" aria-hidden="true"><span>' + K(g.p10) + ' · lowest tenth</span><span>top tenth · ' + K(g.p90) + '</span></div>';
@@ -2826,6 +2830,11 @@
         big(K(g.median), 'median') + bar +
         sub(you + 'Sample: ' + esc(fmt(g.n)) + ' open ' + esc(what) + ', each with a published yearly US-dollar range, as of ' + esc(D.date) + '. The typical posting advertises ' + esc(K(g.low)) + ' to ' + esc(K(g.high)) + '.' + (pay > 0 ? '' : ' Enter your salary to see where it sits.')) +
         kv([['Lowest tenth, below', K(g.p10)], ['Middle half', K(g.p25) + ' – ' + K(g.p75)], ['Median', K(g.median)], ['Top tenth, above', K(g.p90)], ['Postings counted', fmt(g.n)]]));
+    });
+    out.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-undo]'); if (!b) return;
+      var el = root.querySelector('[data-k="' + b.getAttribute('data-undo') + '"]'); if (!el) return;
+      el.selectedIndex = 0; el.dispatchEvent(new Event('change', { bubbles: true })); el.dispatchEvent(new Event('input', { bubbles: true }));
     });
     fetch(H.base + '/data/salary-groups.json').then(function (res) { if (!res.ok) throw new Error('salary-groups'); return res.json(); })
       .then(function (data) { D = data; F.draw(); })
