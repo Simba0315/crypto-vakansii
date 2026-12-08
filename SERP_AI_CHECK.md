@@ -1982,3 +1982,17 @@ Prime for cardiovascular technologists, Akumin for nuclear medicine, EyeSouth Pa
 for opticians, COBS Bread, Meijer and Hy-Vee for bakers, EMCOR for millwrights, Simon Roofing for roofers), BLS May 2025 beside it with
 notes (industrial machinery mechanics apart from millwrights, self-employed roofers not counted).
 Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (nuclear medicine, ophthalmic technician, baker, roofer).
+
+## H-1B: "h1b jobs", "h1b sponsorship jobs 2026", "companies that sponsor h1b" → /h1b-jobs/ (8 Dec 2026)
+
+- **Who answers.** h1bvisajobs.com (hundreds of thin tag and location pages), Built In's "28 companies that sponsor H-1B", ZipRecruiter's "H1B Sponsor"
+  search, scale.jobs and university career pages (UW, UTPB) that list sponsor databases: USCIS H-1B Employer Data Hub, DOL OFLC disclosure data,
+  H1B Grader, h1bdata.info, MyVisaJobs. The search engine's own summary names the same databases and the 2026 rule changes.
+- **What they all talk about and we did not:** the $100,000 payment (Proclamation 10973, extended by Proclamation 11069 to 21 Sept 2027; USCIS
+  guidance vacated by D. Mass. on 8 June 2026, stay refused by the First Circuit on 24 July 2026, USCIS complying) and the weighted lottery
+  (DHS final rule of 29 Dec 2025, effective 27 Feb 2026: wage level IV entered four times ... level I once; FY 2027 selections 46.3% top two
+  levels, 17.8% the lowest). Also a DHS proposal of 25 Aug 2026 for a $103,265 fee on every cap-subject petition (not a rule).
+- **Done:** two FAQ answers on /h1b-jobs/ with those facts, dated and sourced from uscis.gov and the Federal Register (the DHS odds of "over
+  61% / over 45%" quoted by blogs were not put in: the rule text could not be opened, only the USCIS compliance guide, which has the weights).
+- **What we have that they do not:** open jobs today at employers with certified LCAs, by field, state and title, with pay; the cap-exempt
+  universities by name.

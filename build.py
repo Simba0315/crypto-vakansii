@@ -8903,6 +8903,19 @@ def main():
             h1b_extra.append(("Which H-1B employers are not subject to the lottery?", "Under USCIS rules, institutions of higher education and their affiliated nonprofits, nonprofit research "
                               "organizations and government research organizations are not subject to the annual cap, so they can file at any time of year. Universities and colleges with "
                               "jobs here include " + ", ".join(cap_x[:3]) + "; ask each whether the role is cap-exempt. Other employers go through the registration, which usually opens in March for jobs starting on October 1 or later."))
+        # the two changes every search for H-1B jobs asks about (checked 8 Dec 2026 on uscis.gov, the H-1B page updated 21 Sept 2026; the
+        # Federal Register: Proclamation 11069, the weighted selection rule 2025-23853 and its USCIS compliance guide, the proposed fee 2026-17324).
+        # Dated on purpose: the payment is in court and the proposed fee is not a rule; re-check them before changing a word.
+        h1b_extra.append(("How does the H-1B lottery pick registrations now?", "By the pay offered, since the fiscal year 2027 season. USCIS enters each person in the draw "
+                          "once for each Department of Labor wage level (OEWS) the offered pay reaches for the job and place: four times at level IV, three times at level III, "
+                          "twice at level II and once at level I (DHS final rule of 29 December 2025). In the FY 2027 selections, offers at the two highest levels made up about "
+                          "46.3% and offers at the lowest level 17.8% (Proclamation 11069). A cap-exempt employer does not go through the draw."))
+        h1b_extra.append(("Is there a $100,000 fee for new H-1B workers?", "A proclamation of 19 September 2025 requires a $100,000 payment with new H-1B petitions for people "
+                          "outside the United States who have no valid H-1B visa, and one of 18 September 2026 extended it to 21 September 2027. It does not apply when someone "
+                          "already in the US is granted a change of status, an extension or an amended petition, nor to H-1B visas issued before. On 8 June 2026 a federal court "
+                          "in Massachusetts vacated USCIS's guidance for collecting the payment, the appeals court refused to pause that order on 24 July 2026, and USCIS says it "
+                          "complies while DHS considers next steps (its H-1B page, updated 21 September 2026). DHS has also proposed a $103,265 fee for every cap-subject petition "
+                          "(25 August 2026): a proposal, not a rule. Check uscis.gov before you count on either."))
         if len(pay_h) >= 20 and pay_a:
             h1b_extra.append(("How much do H-1B jobs pay?", f"The median advertised pay of the {len(pay_h):,} of these jobs that state a yearly range is {money(pay_h[len(pay_h) // 2])}, "
                               f"against {money(pay_a[len(pay_a) // 2])} for all jobs here that state one. An H-1B employer must pay at least the prevailing wage for the job and place, "
