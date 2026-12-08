@@ -3829,6 +3829,33 @@ MOVED_JOB = {}
 GONE_CO = {}
 
 
+CLEAR_RX = re.compile(r"\bsecurity clearance\b|\bts/sci\b|\b(?:top secret|secret|ts|dod|government|federal|active|current|nv[12]|baseline|sc|dv) clearances?\b", re.I)
+# a mention of clearance that asks for none: "does not require a Security Clearance", "No security clearance needed", a form heading
+# ("Work Authorization/Security Clearance In compliance with federal law ..."), "Security Clearance: None / not required / N/A"
+CLEAR_NONE = re.compile(r"(?:\b(?:not|no|without|nor|never|n't)\b[^.;:]{0,40}$)|(?:authori[sz]ation\s*/\s*$)|(?:^[\s:]*(?:none\b|n/?a\b|not\b|no\b|in compliance with|(?:this|the) (?:position|role|job) (?:does not|doesn't|has no)))", re.I)
+
+
+def clearance_asked(j):
+    """False when the posting names a security clearance only to say none is needed or as a form heading (Boeing: "This position does not
+    require a Security Clearance"; Cinema West: "Work Authorization/Security Clearance In compliance with federal law ..."). True when there
+    is no text to read or one mention asks for it: the tag stays unless the text clearly says otherwise."""
+    t_ = re.sub(r"<[^>]+>", " ", (j.get("desc") or "") + " " + (j.get("excerpt") or ""))
+    t_ = html.unescape(t_)
+    found_ = False
+    for m_ in CLEAR_RX.finditer(t_):
+        found_ = True
+        if not CLEAR_NONE.search(t_[max(0, m_.start() - 60):m_.start()]) and not CLEAR_NONE.match(t_[m_.end():m_.end() + 40]):
+            return True
+    return not found_
+
+
+def mend_clearance(j):
+    tags_ = j.get("tags")
+    if tags_ and "Security clearance" in tags_ and not clearance_asked(j):
+        j["tags"] = [t_ for t_ in tags_ if t_ != "Security clearance"]
+        MENDED["clearance_tag_dropped"] += 1
+
+
 def sift(jobs):
     """The records the site lists, before anything else reads them. Leaves out what junk_reason() names, the copies of a placeholder board
     that repeats an employer's own board (the same posting id on both: Paylocity's "ALL JOB POSTINGS" held 47 of Louisiana Cat's 48 jobs),
@@ -3881,6 +3908,7 @@ def sift(jobs):
                 SIFTED["copy"] += 1; continue
             j["title"] = plain
             MENDED["copy_renamed"] += 1
+        mend_clearance(j)
         out.append(j)
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays
