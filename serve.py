@@ -49,6 +49,7 @@ JOB_MAX = int(os.environ.get("HRN_JOB_PAGES") or 24)
 JOB_SLOTS = threading.BoundedSemaphore(JOB_MAX)
 BUSY_N = [0]            # requests answered 503 Busy by a handler (for the log line of report())
 LATEST_ANSWER = {}      # /api/latest: limit -> (when, answer)
+CHECKED_ANSWER = [0.0, None]   # /api/latest?checked=1: (when, answer), kept 5 minutes
 # /api/search?list=1, the rows of the search page: the newest answers, by the search written one way (a few hundred, under 10 MB)
 LIST_CACHE, LIST_LOCK, LIST_TTL, LIST_KEEP = collections.OrderedDict(), threading.Lock(), 60, 400
 LIST_STALE = 1800       # an answer up to 30 minutes old is sent when the search engine fails or is busy, rather than an error (27 Nov 2026)
@@ -228,6 +229,16 @@ class Handler(SimpleHTTPRequestHandler):
         if path == LATEST:
             # The newest open jobs, those live.py found since the last upload first: "found 3 minutes ago" is the real time we saw them
             qs = urllib.parse.parse_qs(self.path.partition("?")[2])
+            if (qs.get("checked") or [""])[0] == "1":
+                # When live.py last read each company's board to the end (its table read_ok), for the build's "re-checked on the employer's
+                # own list in the last 24 hours" (build.py FACTS), which counted only the hourly collector's reads and said 57% while this
+                # server re-reads the boards all day (owner's yes, 8 Dec 2026). Served here because nginx passes only named addresses to
+                # this program and this one is passed already; one answer for 5 minutes, the last 8 days only.
+                if not CHECKED_ANSWER[1] or time.monotonic() - CHECKED_ANSWER[0] > 300:
+                    now_ = time.time()
+                    rows_ = records.live_row("SELECT company, at FROM read_ok WHERE at >= ?", (now_ - 8 * 86400,)) or []
+                    CHECKED_ANSWER[:] = [time.monotonic(), {"at": int(now_), "read_ok": {str(c): int(a) for c, a in rows_ if c and a}}]
+                return self.send_json(200, CHECKED_ANSWER[1], [("Cache-Control", "public, max-age=300")])
             try: limit = max(1, min(int((qs.get("limit") or ["30"])[0]), 100))
             except ValueError: limit = 30
             # every open home page asks once a minute: one answer serves them all for 15 seconds

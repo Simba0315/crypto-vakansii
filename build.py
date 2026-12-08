@@ -6419,6 +6419,23 @@ DESIGN_NOISE = _r(TITLE_NOISE.pattern[4:] + r"|\b\w*(?:promot|emotion)\w*")     
 NOISE_AS = lambda m: " marketing " if "promot" in m.group().lower() else " "    # a promotion is marketing; the rest of the noise is nothing
 
 
+def live_read_ok():
+    """When our server last read each company's board to the end (serve.py /api/latest?checked=1, from live.py's table read_ok), as
+    {company: seconds since 1970}; empty when the live site does not answer (then the figure is this program's own reads only)."""
+    if os.environ.get("HRN_LIVE_CHECKS") == "0": return {}
+    import urllib.request
+    try:
+        req = urllib.request.Request(FULL + "/api/latest?checked=1", headers={"User-Agent": "JobsEveryHourBuild/1.0 (+https://jobseveryhour.com/about/)"})
+        with urllib.request.urlopen(req, timeout=30) as r_:
+            got = json.load(r_).get("read_ok") or {}
+        out = {str(k): float(v) for k, v in got.items() if v}
+        print(f"live checks: {len(out):,} boards read by the server in the last 8 days", flush=True)
+        return out
+    except Exception as x:                  # no answer, an old server program without this answer, a timeout: the build goes on
+        print(f"live checks: none ({type(x).__name__})", flush=True)
+        return {}
+
+
 def job_field(title, cat):
     """The job's field (collect.CATS slug), with the titles a generic word filed in another trade moved to their own (FIELD_FIX,
     TITLE_NOISE). Empty or missing values: no title keeps the field, no field is Other."""
@@ -6771,9 +6788,12 @@ def main():
     def checked_t(j):
         try: return int(datetime.datetime.fromisoformat(str(j.get("checked_at") or "").replace("Z", "+00:00")).timestamp())
         except ValueError: return 0
-    k24_ = sum(1 for j in active if checked_t(j) >= NOW - 86400 or j.get("last_seen") == TODAY)
+    # and the boards our server re-read between builds (live.py, table read_ok, asked of the live site): a board read to the end re-checks
+    # every job on it. Without it the figure counted only this program's own reads (57% on 27 Nov 2026 while the server reads all day).
+    ro_ = live_read_ok()
+    k24_ = sum(1 for j in active if checked_t(j) >= NOW - 86400 or j.get("last_seen") == TODAY or ro_.get(j["company"], 0) >= NOW - 86400)
     d7_ = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    k7_ = sum(1 for j in active if checked_t(j) >= NOW - 7 * 86400 or (j.get("last_seen") or "") >= d7_)
+    k7_ = sum(1 for j in active if checked_t(j) >= NOW - 7 * 86400 or (j.get("last_seen") or "") >= d7_ or ro_.get(j["company"], 0) >= NOW - 7 * 86400)
     # Open more than 90 days, by the employer's own date (AI search teardown, 26 Nov 2026: "26% open 90+ days" counted the iCIMS stand-in
     # dates, two years before the day of reading, and the day we first read a job where a posting had no date). A posting without a date
     # of its own, or whose date is only the day it last changed (posted_from "lastmod", collect.icims_placeholder), says nothing of its
