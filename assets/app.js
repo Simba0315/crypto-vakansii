@@ -548,9 +548,12 @@
       }
     }
     if (!sal.value) {
-      var m = text.match(/(?:\b(?:over|above|from|min(?:imum)?|at least)\s+)?\$?\s?(\d{2,3})\s?k\b\+?|\$\s?(\d{2,3}),?000\b\+?/i);
+      // "80k", "$80,000", "80,000 a year", and a bare "80000" when a word like "over" or "at least" comes before it
+      var yr = '(?:\\s*(?:\\/|\\b(?:an?|per)\\s+)\\s*(?:year|yr|annum)\\b|\\s+(?:yearly|annually)\\b)?';
+      var m = text.match(new RegExp('(?:\\b(?:over|above|from|min(?:imum)?|at least|more than|paying|earning|making|starting at)\\s+)?(?:\\$?\\s?(\\d{2,3})\\s?k\\b|\\$\\s?(\\d{2,3}),?000\\b|\\b(\\d{2,3}),000\\b)\\+?' + yr, 'i'))
+        || text.match(new RegExp('\\b(?:over|above|from|min(?:imum)?|at least|more than|paying|earning|making|starting at)\\s+\\$?\\s?(\\d{2,3})000\\b\\+?' + yr, 'i'));
       if (m) {
-        var want = Number(m[1] || m[2]) * 1000, best = '';
+        var want = Number(m[1] || m[2] || m[3]) * 1000, best = '';
         Array.prototype.forEach.call(sal.options, function (o) { var v = Number(o.value); if (v >= 1000 && v <= want && !o.getAttribute('data-h')) best = o.value; });
         if (best) { sal.value = best; text = text.replace(m[0], ' '); took = true; }
       }
