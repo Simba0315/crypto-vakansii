@@ -309,7 +309,7 @@ renews. `PRODUCTS` in `src/worker.js` is the list (the ids `featured`, `spotligh
 | `extend` | Extend a boost by 30 days | $9 | 30 more days of the Standard boost after the job's boost ends; while it runs or up to 14 days after; once per boost (409 `no_boost`, `extended`) |
 | `urgent` | Urgently hiring badge | $9 | 14 days; a listed job needs the claim |
 | `credits100` … `credits1200` | 100 / 250 / 550 / 1,200 credits | $100 / $250 / $500 / $1,000 | 1 credit = $1, good for 365 days; +10% at $500, +20% at $1,000 |
-| `talent50` | Resume search: 50 contact requests | $199 | the resume database (a request is used only when the person accepts) |
+| `talent50` | Resume search: 50 contact requests | $49 | the resume database (a request is used only when the person accepts) |
 | `plus7` / `plus30` / `plus90` | Plus | $9 / $19 / $39 | 7 / 30 / 90 days of the AI tools (sold only with `PLUS_LIVE=1`) |
 | `ai_resume` / `ai_interview` | One tailored resume / One mock interview | $5 / $9 | a single pass for 30 days: `resume/tailor` once and `letter/cover` once; `interview/questions` once and `interview/feedback` 8 times (sold only with `PLUS_LIVE=1` and `ANTHROPIC_API_KEY`) |
 

@@ -94,9 +94,10 @@ export const PRODUCTS = {
   ai_interview: { name: 'One mock interview', usd: 9, aiPass: 'interview', target: 'none', group: 'ai' },
 };
 /* Contact requests for the resume database (see TALENT_CONSENT): one payment, nothing renews; a request is used only when the person
-   accepts (it comes back on a decline or no answer in TALENT_REQUEST_DAYS). */
+   accepts (it comes back on a decline or no answer in TALENT_REQUEST_DAYS). $49 for 50 (owner, 8 Dec 2026: $199 "очень дорого"): under $1
+   a contact while the database is new, against about $4 at Indeed Smart Sourcing (100 contacts a month for $400-520). */
 export const TALENT_PACKS = {
-  talent50: { name: 'Resume search: 50 contact requests', usd: 199, talentCredits: 50, target: 'none', group: 'employer' },
+  talent50: { name: 'Resume search: 50 contact requests', usd: 49, talentCredits: 50, target: 'none', group: 'employer' },
 };
 Object.assign(PRODUCTS, TALENT_PACKS);
 /* Promo codes (the owner, 25 Nov 2026: "добавь купон 30 процентов на наш сайт", for the deal listed on MicroLaunch: 30% off a Standard

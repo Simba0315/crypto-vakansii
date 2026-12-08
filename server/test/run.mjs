@@ -2814,7 +2814,7 @@ await smtpServer.close();
   let env = newEnv(), r = await call(env, 'GET', '/api/public/products'), P = Object.fromEntries(r.body.products.map((p) => [p.id, p]));
   eq(['featured', 'premium', 'pass', 'spotlight', 'sponsor', 'bump', 'extend', 'urgent', 'credits100', 'credits250', 'credits550', 'credits1200', 'talent50'].map((id) => [id, P[id] && P[id].usd, P[id] && P[id].days]),
     [['featured', 99, 30], ['premium', 249, 30], ['pass', 499, 30], ['spotlight', 299, 30], ['sponsor', 199, 30], ['bump', 5, 30], ['extend', 9, 30], ['urgent', 9, 14], ['credits100', 100, 365], ['credits250', 250, 365],
-      ['credits550', 500, 365], ['credits1200', 1000, 365], ['talent50', 199, 0]], 'Products: the owner’s price list of 15 Nov 2026, each with its days');
+      ['credits550', 500, 365], ['credits1200', 1000, 365], ['talent50', 49, 0]], 'Products: the owner’s price list of 15 Nov 2026, each with its days');
   eq([P.credits550.credits, P.credits1200.credits, P.pass.premium_boosts, P.featured.rerun, P.premium.listed_needs_claim, Object.values(P).some((p) => p.group === 'plus' || p.group === 'ai')],
     [550, 1200, 3, { applies: 10, days: 14 }, true, false], 'Products: +10% and +20% credits, 3 Premium boosts in a pass, the re-run rule; Plus and the AI passes are not listed while not on sale');
   r = await call(newEnv({ PLUS_LIVE: '1', ANTHROPIC_API_KEY: AI_KEY }), 'GET', '/api/public/products');
