@@ -39,7 +39,7 @@ RULES = hashlib.md5(_rules_text().encode()).hexdigest()[:8]
 # Boards read in turn rather than every hour (main): the large lists added once the 1 GB limit of GitHub Pages was gone.
 ROTATING = ("sources_more.json", "sources_ats.json", "sources_gov.json", "sources_jazz.json", "sources_breezy.json", "sources_bamboo.json",
             "sources_paylocity.json", "sources_pinpoint.json", "sources_gem.json", "sources_trakstar.json", "sources_rippling.json",
-            "sources_icims.json", "sources_hn.json", "sources_phenom.json", "sources_oracle.json", "sources_taleo.json")
+            "sources_icims.json", "sources_hn.json", "sources_phenom.json", "sources_oracle.json", "sources_taleo.json", "sources_wp.json")
 # Politeness per hiring system: how many of its boards are read at the same time, and the shortest gap in seconds between two of our
 # requests to it (across all boards; Workday's tenants each have their own address, so there the gap is per board).
 # Workday: 48 boards at a time since 18 Nov 2026 (12 before). Each tenant has its own address and still gets one request every 0.3 s.
@@ -57,10 +57,11 @@ ROTATING = ("sources_more.json", "sources_ats.json", "sources_gov.json", "source
 # Phenom and Oracle (27 Nov 2026): a handful of large employers each, a request per posting's text; Phenom's pages take two or three
 # seconds, so a read of 120 texts is about five minutes, with half a second between requests across all its sites.
 # Taleo (27 Nov 2026): the same, two boards, a request per posting's text (about 1.5 seconds each), half a second apart.
+# WordPress careers sites (8 Dec 2026, fetch_wpjm): each one a small company's own site, so one board at a time and a second between requests.
 ATS_LIMIT = {"usajobs": 2, "workday": 48, "smartrecruiters": 2, "workable": 4, "recruitee": 6, "teamtailor": 6, "personio": 6, "jazzhr": 4,
-             "breezy": 4, "bamboohr": 8, "paylocity": 8, "pinpoint": 4, "gem": 4, "trakstar": 4, "rippling": 4, "icims": 4, "phenom": 2, "oracle": 4, "taleo": 2}
+             "breezy": 4, "bamboohr": 8, "paylocity": 8, "pinpoint": 4, "gem": 4, "trakstar": 4, "rippling": 4, "icims": 4, "phenom": 2, "oracle": 4, "taleo": 2, "wpjm": 1}
 ATS_GAP = {"usajobs": 0.5, "workday": 0.3, "smartrecruiters": 0.5, "workable": 0.25, "recruitee": 0.1, "teamtailor": 0.1, "personio": 0.1, "jazzhr": 0.5,
-           "breezy": 0.3, "bamboohr": 0.3, "paylocity": 0.4, "pinpoint": 0.3, "gem": 0.3, "trakstar": 0.3, "rippling": 0.3, "icims": 0.5, "phenom": 0.5, "oracle": 0.3, "taleo": 0.5}
+           "breezy": 0.3, "bamboohr": 0.3, "paylocity": 0.4, "pinpoint": 0.3, "gem": 0.3, "trakstar": 0.3, "rippling": 0.3, "icims": 0.5, "phenom": 0.5, "oracle": 0.3, "taleo": 0.5, "wpjm": 1.0}
 # Workday and SmartRecruiters list a board's postings without their text, which takes one more request per posting. Only new or
 # changed postings are asked for, at most this many per board in one read (the newest first); the rest wait for the next read.
 # 120 since 18 Nov 2026 (40 before): a board of 1,000 jobs released from hold got 40 texts on each of its reads, and its turn comes
@@ -78,7 +79,7 @@ LIST_MAX = 3000
 SLOW_ATS = {"workday", "smartrecruiters"}     # many requests a board: the hourly run reads them half as often as the other rotating boards
 # JazzHR too: its list is one request a board, but there are thousands of boards on one service, each new posting is a page of its
 # own, and live.py would otherwise read a board that changed in the last day every 10 minutes. Every 8 hours here, hourly in live.py.
-SLOW_ATS |= {"jazzhr", "breezy", "bamboohr", "paylocity", "rippling", "icims", "phenom", "oracle", "taleo"}
+SLOW_ATS |= {"jazzhr", "breezy", "bamboohr", "paylocity", "rippling", "icims", "phenom", "oracle", "taleo", "wpjm"}
 # <<< not rules
 
 # Same-name companies that are not crypto, and trading firms where most roles are not crypto.
@@ -2643,10 +2644,86 @@ def fetch_taleo(src, reuse=None):
     return detail_board(src, reuse, "taleo", list(posts.items()), read)
 
 
+# WordPress careers sites run by the WP Job Manager plugin (8 Dec 2026; sources_wp.json, "token": the site's host, such as
+# www.sire-search.com). SIRE Life Sciences, a recruiter in Leiden, asked on 3 Dec 2026 to have its public vacancies read: the first
+# board of this kind. The plugin's sitemap (job_listing-sitemap.xml, named in the site's sitemap index) lists every published vacancy
+# with the time it last changed; the vacancy's own page carries its JobPosting data for search engines: title, text, date, type, the
+# reference and the address with its country. SIRE's robots.txt (8 Dec 2026) keeps crawlers out of /wp-admin/, /wp-json/, the search
+# and paged lists only. A text is one request, so these boards are read with the slow systems, one request a second.
+# What SIRE asked for, and what this keeps: the link is the vacancy's own page; the place is the job's own with its country (never
+# the recruiter's town); the reference stays, on the job page ("Reference"); no pay is added that
+# the vacancy does not state (the US pay estimate is for US jobs only).
+def wp_place(d):
+    """The places a JobPosting names, with the country written out: "Belfeld, Limburg, Netherlands" (Limburg is a Belgian province too)."""
+    locs = d.get("jobLocation") if isinstance(d.get("jobLocation"), list) else [d.get("jobLocation")]
+    out = []
+    for l in locs[:4]:
+        a = l.get("address") if isinstance(l, dict) else None
+        if not isinstance(a, dict): continue
+        cc = a.get("addressCountry")
+        cc = str((cc.get("name") if isinstance(cc, dict) else cc) or "").strip()
+        cc = COUNTRY_CODES.get(cc.upper(), cc) if cc.upper() != "REM" else ""
+        out.append(", ".join(dict.fromkeys(str(x).strip() for x in (a.get("addressLocality"), a.get("addressRegion"), cc) if x and str(x).strip())))
+    return "; ".join(dict.fromkeys(x for x in out if x))
+
+
+def wp_ref(desc, ref):
+    """The text without a last paragraph that holds the reference alone (SIRE writes it in white, so a reader of its page never sees
+    it, and here it would stand as a bare number). The reference itself goes in the record ("ref") and on the job page."""
+    ref = str(ref or "").strip()
+    if not ref: return desc
+    return re.sub(rf"(?:<p[^>]*>\s*{re.escape(ref)}\s*</p>\s*)+$", "", desc.rstrip()).rstrip()
+
+
+assert wp_place({"jobLocation": {"address": {"addressLocality": "Utrecht", "addressRegion": "Utrecht", "addressCountry": "NL"}}}) == "Utrecht, Netherlands"
+assert wp_place({"jobLocation": [{"address": {"addressLocality": "Belfeld", "addressRegion": "Limburg", "addressCountry": "NL"}}, None]}) == "Belfeld, Limburg, Netherlands"
+assert wp_place({}) == wp_place({"jobLocation": "x"}) == ""
+assert wp_ref('<p>Apply below.</p>\r\n<p style="color: #fff">59614</p>', 59614) == "<p>Apply below.</p>"
+assert wp_ref("<p>Text</p>", "") == "<p>Text</p>" and wp_ref("<p>Ref 7 here</p>", "7") == "<p>Ref 7 here</p>"
+
+
+def fetch_wpjm(src, reuse=None):
+    name, host = src["name"], src["token"].strip("/")
+    path = (src.get("path") or "job").strip("/")
+    polite("wpjm")
+    index = _net.get_text(f"https://{host}/sitemap_index.xml", 60, accept="application/xml", compressed=True) or ""
+    maps = list(dict.fromkeys(re.findall(rf"<loc>\s*(https://{re.escape(host)}/job_listing-sitemap\d*\.xml)\s*</loc>", index))) or [f"https://{host}/job_listing-sitemap.xml"]
+    rx = re.compile(rf"<loc>\s*(https://{re.escape(host)}/{re.escape(path)}/([^<\s/]+)/?)\s*</loc>\s*(?:<lastmod>\s*([^<\s]*)\s*</lastmod>)?", re.I)
+    items = {}
+    for m_ in maps[:20]:
+        polite("wpjm")
+        x = _net.get_text(m_, 60, accept="application/xml", compressed=True)
+        if not x or "<urlset" not in x: return name, None          # a sitemap that did not come would close the jobs it lists
+        for url, slug, mod in rx.findall(x):
+            jid = (re.match(r"(\d+)-", slug) or [None, slug])[1]    # SIRE's addresses start with the vacancy's number: it keeps its record if the title changes
+            items.setdefault(jid, {"url": url, "mod": mod or ""})
+    if not items: return name, None
+
+    def read(jid, raw):
+        page = _net.get_text(raw["url"], 40, accept="text/html", compressed=True) or ""
+        d = jazz_page(page)
+        title, desc = html.unescape(str(d.get("title") or "")).strip(), str(d.get("description") or "")
+        if not title or not strip_html(desc).strip(): return None
+        ident = d.get("identifier")
+        ref = str((ident.get("value") if isinstance(ident, dict) else ident) or "").strip()[:40]
+        desc = wp_ref(desc, ref)
+        text = strip_html(desc)
+        if not english(f"{title}\n{text}"): return "not english"
+        et = d.get("employmentType")
+        et = (et[0] if isinstance(et, list) and et else et) or ""
+        remote = str(d.get("jobLocationType") or "").upper() == "TELECOMMUTE"
+        posted = str(d.get("datePosted") or "") or raw["mod"]
+        rec = parse(name, "wpjm", jid, title, raw["url"], wp_place(d), remote, "", posted[:10], text, jazz_pay(d),
+                    ICIMS_TYPE.get(str(et).upper(), ""), desc, False, posted_at=posted or None)
+        if rec and ref: rec["ref"] = ref                             # shown on the job page ("Reference")
+        return rec
+    return detail_board(src, reuse, "wpjm", list(items.items()), read)
+
+
 _fetch_any = fetch
 READERS = {"usajobs": fetch_usajobs, "jazzhr": fetch_jazzhr, "breezy": fetch_breezy, "bamboohr": fetch_bamboohr, "paylocity": fetch_paylocity,
            "pinpoint": fetch_pinpoint, "gem": fetch_gem, "trakstar": fetch_trakstar, "rippling": fetch_rippling, "icims": fetch_icims,
-           "phenom": fetch_phenom, "oracle": fetch_oracle, "taleo": fetch_taleo}      # the systems read outside fetch_feed
+           "phenom": fetch_phenom, "oracle": fetch_oracle, "taleo": fetch_taleo, "wpjm": fetch_wpjm}      # the systems read outside fetch_feed
 
 
 def in_city(src, got):

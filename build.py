@@ -5722,6 +5722,7 @@ def job_page(j, active_by_cat):
     rows.append(("Category", f'<a href="{P}/jobs/{j["cat"]}/">{e(CAT[j["cat"]])}</a>'))
     if j["level"]: rows.append(("Level", e(LVL_NAME[j["level"]])))
     if j.get("etype"): rows.append(("Type", e(j["etype"])))
+    if j.get("ref"): rows.append(("Reference", e(str(j["ref"]))))      # the employer's own number for the vacancy (SIRE, 8 Dec 2026)
     if j["salary"]:
         ctx = ""            # the comparison with the category median is drawn as a bar above the Apply button
         if j.get("usd") and j["usd"][1] >= 2 * j["usd"][0]:
