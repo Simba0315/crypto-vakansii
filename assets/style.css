@@ -4116,7 +4116,10 @@ main.srch #fwrap .fclear .linkbtn{font-size:14px;font-weight:600}
   main.srch #fwrap:has(.morefilters[open]){flex-wrap:wrap;overflow:visible}
   main.srch #fwrap:has(.morefilters[open])>*,main.srch #fwrap:has(.morefilters[open]) .floc,main.srch #fwrap:has(.morefilters[open]) .f-loc,main.srch #fwrap:has(.morefilters[open]) .filters{flex-shrink:1;flex-wrap:wrap;min-width:0}   /* open panel: wrap inside the screen, never wider than it */
   main.srch #fwrap:has(.morefilters[open])>.morefilters{order:9}
-  main.srch #fwrap .morefilters .mf{grid-template-columns:1fr;padding:16px}
+  main.srch #fwrap .morefilters .mf{grid-template-columns:minmax(0,1fr);padding:16px}
+  main.srch #fwrap .morefilters .fgroup{min-width:0}
+  main.srch #fwrap .morefilters .fgroup .filters label{white-space:normal;height:auto;min-height:44px;padding-top:6px;padding-bottom:6px}   /* a long chip ("Hide old postings ...") wraps instead of running off the card */
+  main.srch #fwrap .morefilters .xin{min-width:0;width:100%;box-sizing:border-box}
   main.srch #fwrap>.fclear{order:10;margin-left:0}
   main.srch #fwrap select{max-width:200px}
   main.srch #fwrap #city{width:130px}
