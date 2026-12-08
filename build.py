@@ -454,7 +454,8 @@ KIND_REL = {
     "work-from-anywhere/": ("hybrid/", "contract/", "part-time/"),
     "government-jobs/": ("nonprofit-jobs/", "internships/", "contract/", "fair-chance-jobs/", "hybrid/", "startup-jobs/"),
     "nonprofit-jobs/": ("government-jobs/", "part-time/", "internships/", "fair-chance-jobs/", "startup-jobs/"),
-    "startup-jobs/": ("remote/", "work-from-anywhere/", "hybrid/", "contract/", "nonprofit-jobs/", "government-jobs/"),
+    "startup-jobs/": ("remote/", "work-from-anywhere/", "hybrid/", "contract/", "nonprofit-jobs/", "government-jobs/", "h1b-jobs/"),
+    "h1b-jobs/": ("startup-jobs/", "remote/", "hybrid/", "contract/", "government-jobs/", "nonprofit-jobs/"),
 }
 EURO_CC = {"DE", "FR", "NL", "ES", "PT", "IE", "IT", "AT", "BE", "FI", "GR", "LU", "EE", "LV", "LT", "SK", "SI", "MT", "CY", "HR"}      # countries paid in euros
 
@@ -6914,6 +6915,13 @@ def main():
     for c in su_cos:
         if (v := startups.funding_stage(su_tx.get(c, ()))) is not None and v > su_stage.get(c, -9): su_stage[c] = v
     SU_PAGE = len(su_) >= 20
+    # H-1B jobs (the 27 Nov 2026 list, item 11, "pages on H-1B visas as Jobright has"; 8 Dec 2026): the US jobs of the employers the
+    # Department of Labor certified H-1B Labor Condition Applications for in the latest fiscal year (data/h1b.json, h1b.py).
+    # /perks/visa-sponsorship/ holds the postings whose own text mentions sponsorship; this list holds every US job of an employer that files.
+    H1B_FY = max((int(y_) for d_ in H1B.values() for y_ in d_["fy"]), default=0)
+    h1b_cos = {c for c in companies if (d_ := H1B.get(slugify(c))) and d_["fy"].get(str(H1B_FY), [0])[0]}
+    h1b_ = [j for j in active if j["company"] in h1b_cos and any(c_ == "US" for c_, _ in countries_of(j["location"] or ""))]
+    H1B_PAGE = len(h1b_) >= 20
     TYPE_NAMES = {"night-shift/": "Night shift jobs", "weekend/": "Weekend jobs", "prn-jobs/": "PRN jobs", "sign-on-bonus-jobs/": "Sign-on bonus jobs",
                   "weekly-pay-jobs/": "Weekly pay jobs", "daily-pay-jobs/": "Daily pay jobs", "summer/": "Summer jobs", "temporary/": "Temporary jobs",
                   "hiring-immediately/": "Jobs hiring immediately", "no-experience-jobs/": "No experience jobs", "fair-chance-jobs/": "Fair chance jobs"}
@@ -6930,7 +6938,7 @@ def main():
     for p_, l_, k_, min_ in (("hybrid/", "Hybrid jobs", sum(1 for j in active if j.get("hybrid")), 20), ("work-from-anywhere/", "Work-from-anywhere jobs", sum(1 for j in remote if j.get("anywhere")), 8),
                              ("remote/", "Remote jobs", len(remote), 1), ("entry-level/", "Entry-level jobs", sum(1 for j in active if j["entry"]), 1),
                              ("government-jobs/", "Government jobs", len(gov_) if GOV_PAGE else 0, 1), ("nonprofit-jobs/", "Nonprofit jobs", len(np_) if NP_PAGE else 0, 1),
-                             ("startup-jobs/", "Startup jobs", len(su_) if SU_PAGE else 0, 1),
+                             ("startup-jobs/", "Startup jobs", len(su_) if SU_PAGE else 0, 1), ("h1b-jobs/", "H-1B jobs", len(h1b_) if H1B_PAGE else 0, 1),
                              ("jobs-near-me/", "Jobs near me", len(active), 1), ("full-time-jobs-near-me/", "Full-time jobs near me", et_n["Full-time"], 20),
                              ("part-time-jobs-near-me/", "Part-time jobs near me", et_n["Part-time"], 20)):
         if k_ >= min_: KIND_N[p_] = (l_, k_)
@@ -8793,6 +8801,83 @@ def main():
                     + (("Where can I work from?", "Most remote postings limit the countries or time zones you can work from; the location line under each job says which. "
                         "Jobs open to any country are on the work-from-anywhere list."),),
                     links=(("startup-jobs/", "All startup jobs"), ("remote/", "All remote jobs")), **rkw_s)
+    lap('H-1B jobs: the US jobs of the employers that file H-1B LCAs (h1b_)')
+    # H-1B jobs: every US job of an employer with certified H-1B LCAs in the latest fiscal year, who files most and for which jobs, where
+    # the filings are, and the questions people ask ("which companies sponsor h1b", "does this company sponsor"). It never says a job will be
+    # sponsored: an LCA is the employer's filing, not a promise (H1B_WHAT); the postings that say it are on /perks/visa-sponsorship/.
+    if H1B_PAGE:
+        row_h, kw_h = list_parts("H-1B jobs", h1b_, proper=True)
+        hn_ = Counter(j["company"] for j in h1b_)
+        fy_s = str(H1B_FY)
+        def h1b_n(c, y): return H1B[slugify(c)]["fy"].get(str(y), [0])[0]
+        cos_h = sorted(hn_, key=lambda c: (-h1b_n(c, H1B_FY), c))
+        def h1b_tr(i, c):
+            d_ = H1B[slugify(c)]
+            r_ = d_["roles"][0] if d_.get("roles") else None
+            m_ = h1b_n(c, H1B_FY - 1)
+            wage_ = (' <span class="note">(' + money(r_[2]) + ")</span>") if r_ and r_[2] else ""
+            return (f'<tr><td>{i}</td><td class="conm">{ava(c, "sm")}<a href="{P}/companies/{slugify(c)}/#h1b">{e(c)}</a></td><td>{h1b_n(c, H1B_FY):,}</td>'
+                    f'<td>{f"{m_:,}" if m_ else "—"}</td><td>{e(r_[0]) if r_ else "—"}{wage_}</td><td><a href="{P}/companies/{slugify(c)}/">{hn_[c]:,}</a></td></tr>')
+        top_h_ = cos_h[:100]
+        tab_h = section("The H-1B sponsors [[hiring now]]", sid="employers", label="Employers",
+                        sub=f"Ranked by certified H-1B Labor Condition Applications in fiscal year {H1B_FY} ({H1B_SPAN.get(fy_s, '')}); the {len(top_h_)} with the most of the {len(cos_h):,} that have US jobs open here.",
+                        inner='<div class="tablewrap"><table><tr><th>#</th><th>Employer</th><th>Certified LCAs, FY' + fy_s + '</th><th>FY' + str(H1B_FY - 1)
+                              + '</th><th>Filed most for (median wage filed)</th><th>Open US jobs here</th></tr>'
+                              + "".join(h1b_tr(i + 1, c) for i, c in enumerate(top_h_)) + "</table></div>"
+                              + f'<p class="note">{e(H1B_WHAT)} Each employer’s page has its own block with the jobs it filed for and the wages listed.</p>')
+        # the jobs these employers file for, added up over the employers with open jobs here (the titles as filed with the Department of Labor)
+        role_n, role_c = Counter(), Counter()
+        for c in cos_h:
+            for r_ in H1B[slugify(c)].get("roles") or ():
+                role_n[r_[0]] += r_[1]; role_c[r_[0]] += 1
+        roles_h = role_n.most_common(15)
+        st_n = Counter()
+        for c in cos_h:
+            for r_ in H1B[slugify(c)].get("cities") or ():
+                if r_[1]: st_n[r_[1]] += r_[2]
+        fld_h = Counter(j["cat"] for j in h1b_ if j["cat"] != OTHER[0]).most_common(10)
+        st_name_ = {v_: " ".join(w_ if w_ == "of" else w_.capitalize() for w_ in k_.split()) for k_, v_ in US_STATE_CODE.items()}
+        h_html = (tab_h
+                  + (section("The jobs H-1B sponsors [[file for most]]", '<div class="tablewrap"><table><tr><th>Job title as filed</th><th>Certified LCAs</th><th>Employers</th></tr>'
+                             + "".join(f"<tr><td>{e(t_)}</td><td>{n_:,}</td><td>{role_c[t_]:,}</td></tr>" for t_, n_ in roles_h)
+                             + "</table></div><p class=\"note\">Added up over the employers above, from the job titles they filed most (up to their top titles each).</p>", sid="roles", label="Jobs filed")
+                     if len(roles_h) >= 5 else "")
+                  + (section("Where H-1B sponsors [[file]]", '<div class="tablewrap"><table><tr><th>State</th><th>Certified LCAs at these employers</th></tr>'
+                             + "".join(f"<tr><td>{e(st_name_.get(s_, s_))}</td><td>{n_:,}</td></tr>" for s_, n_ in st_n.most_common(12))
+                             + "</table></div><p class=\"note\">The place of work each filing names, added up by state over the employers above.</p>", sid="states", label="By state")
+                     if len(st_n) >= 5 else "")
+                  + section("H-1B jobs [[by field]]", '<div class="tablewrap"><table><tr><th>Field</th><th>Open H-1B jobs</th></tr>'
+                            + "".join(f'<tr><td><a href="{P}/jobs/{c}/">{e(CAT[c])}</a></td><td>{k:,}</td></tr>' for c, k in fld_h) + "</table></div>", sid="fields", label="By field")
+                  + f'<p class="note">{h1b_source()}</p>')
+        kw_h = dict(kw_h); kw_h["after"] = h_html + kw_h.get("after", "")
+        visa_n = sum(1 for j in h1b_ if "Visa sponsorship" in j.get("perks", []))
+        pay_h = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in h1b_ if j.get("usd"))
+        pay_a = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in active if j.get("usd"))
+        cap_x = [c for c in cos_h if re.search(r"\buniversity\b|\bcollege\b(?! board)", c, re.I)]     # only names that say so; a for-profit school is not exempt, hence "ask"
+        h1b_first = ("What counts as an H-1B job here?", f"A job in the United States at an employer the US Department of Labor certified H-1B Labor Condition Applications for "
+                     f"in fiscal year {H1B_FY} ({H1B_SPAN.get(fy_s, '')}), from its LCA disclosure data. Today that is {len(h1b_):,} open jobs at {len(cos_h):,} employers. " + H1B_WHAT)
+        h1b_extra = [("Will these employers sponsor my H-1B visa?", "Not for every job. A certified LCA shows that the employer has filed for H-1B workers, new hires or people already on staff; "
+                      "whether it will file for you depends on the role and on the employer. Ask the recruiter early whether this role can be sponsored."
+                      + (f" {visa_n:,} of these postings mention visa sponsorship in their own text; all postings that do are on the visa sponsorship list." if visa_n else "")),
+                     ("Which companies sponsor the most H-1B visas?", "Among the employers with US jobs open here, the Department of Labor certified the most H-1B LCAs in fiscal year "
+                      + f"{H1B_FY} for " + ", ".join(f"{c} ({h1b_n(c, H1B_FY):,})" for c in cos_h[:4]) + f" and {cos_h[4]} ({h1b_n(cos_h[4], H1B_FY):,})." if len(cos_h) >= 5 else None)]
+        if len(roles_h) >= 3:
+            h1b_extra.append(("What jobs do H-1B sponsors file for?", "Mostly " + ", ".join(t_ for t_, _ in roles_h[:4]) + f" and {roles_h[4][0] if len(roles_h) > 4 else roles_h[3][0]}, "
+                              "by the job titles the employers here filed most with the Department of Labor; the table above adds them up."))
+        if len(cap_x) >= 3:
+            h1b_extra.append(("Which H-1B employers are not subject to the lottery?", "Under USCIS rules, institutions of higher education and their affiliated nonprofits, nonprofit research "
+                              "organizations and government research organizations are not subject to the annual cap, so they can file at any time of year. Universities and colleges with "
+                              "jobs here include " + ", ".join(cap_x[:3]) + "; ask each whether the role is cap-exempt. Other employers go through the registration, which usually opens in March for jobs starting on October 1 or later."))
+        if len(pay_h) >= 20 and pay_a:
+            h1b_extra.append(("How much do H-1B jobs pay?", f"The median advertised pay of the {len(pay_h):,} of these jobs that state a yearly range is {money(pay_h[len(pay_h) // 2])}, "
+                              f"against {money(pay_a[len(pay_a) // 2])} for all jobs here that state one. An H-1B employer must pay at least the prevailing wage for the job and place, "
+                              "which the LCA states."))
+        h1b_extra = [x_ for x_ in h1b_extra if x_ and x_[1]]
+        listing("h1b-jobs/", "H-1B jobs", f"H-1B Jobs ({len(h1b_):,} open): Companies That Sponsor H-1B | {SITE}",
+                f"{roles(len(h1b_), 'open US job')} at {len(cos_h):,} employers with certified H-1B filings in fiscal year {H1B_FY}, from Department of Labor records: who files most, for which jobs, where.", h1b_,
+                intro_for(h1b_, "US ", " at employers that file H-1B visas", row=row_h), trail=(("All jobs", "jobs/"),), more=False,
+                faq="H-1B jobs", faq_first=h1b_first, faq_extra=tuple(h1b_extra),
+                links=(("perks/visa-sponsorship/", "Jobs that mention visa sponsorship"), ("companies/", "All companies")), **kw_h)
     lap('Jobs by level: senior, lead, executive')
     # Jobs by level (hirehi.ru has a page for each level; search check, 18 Nov 2026: "senior level jobs" and "executive jobs" are answered by
     # thin lists of Indeed and ZipRecruiter, and people also ask what counts as senior and what an executive job is). The level comes
@@ -8845,7 +8930,8 @@ def main():
     kinds = "".join(f'<li><a href="{P}/{u}">{e(nm)}</a></li>' for u, nm in (
         ("remote/", "Remote jobs"), ("hybrid/", "Hybrid jobs"), ("work-from-anywhere/", "Work from anywhere"), ("new/", "New in the last 3 days"), ("entry-level/", "Entry-level jobs"), ("senior-jobs/", "Senior-level jobs"), ("lead-jobs/", "Lead and staff jobs"), ("executive-jobs/", "Executive jobs"), ("internships/", "Internships"),
         ("contract/", "Contract jobs"), ("part-time/", "Part-time jobs"), ("with-salary/", "Jobs that state pay"), ("salary/200k/", "Jobs that pay $200K or more"), ("perks/visa-sponsorship/", "Jobs with visa sponsorship"),
-        ("jobs-near-me/", "Jobs near me")) + tuple((p_, h_) for p_, h_, _, _ in HOURS) + ((("government-jobs/", "Government jobs"),) if GOV_PAGE else ()) + ((("nonprofit-jobs/", "Nonprofit jobs"),) if NP_PAGE else ()) + ((("startup-jobs/", "Startup jobs"),) if SU_PAGE else ()))
+        ("jobs-near-me/", "Jobs near me")) + tuple((p_, h_) for p_, h_, _, _ in HOURS) + ((("government-jobs/", "Government jobs"),) if GOV_PAGE else ()) + ((("nonprofit-jobs/", "Nonprofit jobs"),) if NP_PAGE else ()) + ((("startup-jobs/", "Startup jobs"),) if SU_PAGE else ())
+        + ((("h1b-jobs/", "H-1B jobs"),) if H1B_PAGE else ()))
     dir_tail = (f'<div class="dirb"><h2><a href="{P}/jobs/"><u>By type of work</u></a></h2><p>How and when the work is done.</p><ul>{kinds}</ul></div>'
                 f'<div class="dirb"><h2><a href="{P}/skills/"><u>By skill or tool</u></a><span>{len(skill_counts)}</span></h2><p>Jobs that ask for a language, a program or a method by name.</p><ul>'
                 + "".join(f'<li data-n="{e(t.lower())}"><a href="{P}/skills/{tslug(t)}/">{e(t)} jobs</a><span>{c:,}</span></li>' for t, c in skill_counts.most_common(14))
@@ -10723,7 +10809,9 @@ def main():
                                 f'<td><a href="{P}/companies/{slugify(c_)}/">{OPEN[c_]:,}</a>' + (f' <span class="note">({spon_[c_]:,} mention sponsorship)</span>' if spon_.get(c_) else "") + "</td></tr>"
                                 for i, (n_, _y, m_, c_) in enumerate(top_h)) + "</table></div>"
                             + f'<p class="note">Ranked among the employers with open jobs on {SITE} today, by the H-1B filings the Department of Labor certified for them. '
-                            + e(H1B_WHAT) + f" Each employer’s page has its own block with the jobs it filed for and the wages listed.</p><p class=\"note\">{h1b_source()}</p>")
+                            + e(H1B_WHAT) + f" Each employer’s page has its own block with the jobs it filed for and the wages listed."
+                            + (f' Every US job of these employers, whether or not the posting mentions a visa: <a href="{P}/h1b-jobs/">{len(h1b_):,} H-1B jobs</a>.' if H1B_PAGE else "")
+                            + f"</p><p class=\"note\">{h1b_source()}</p>")
         out_ += section("How do I find an employer that sponsors a visa?", '<ol class="steps">'
                         "<li><b>Start with postings that say it.</b> The list on this page holds jobs whose text mentions sponsorship. Read the wording: some offer it, and some say it is not available.</li>"
                         "<li><b>Check the employer in the official list for the country.</b> The table below links to the government’s own records.</li>"
@@ -17481,7 +17569,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("Where the work is done", "From home, split between home and an office, or from any country.",
          [(u_, *KIND_N[u_]) for u_ in ("remote/", "hybrid/", "work-from-anywhere/") if u_ in KIND_N]),
         ("Who the employer is, and what it offers", "Public bodies, charities, venture-backed startups, and employers that help with a visa.",
-         [(u_, *KIND_N[u_]) for u_ in ("government-jobs/", "nonprofit-jobs/", "startup-jobs/") if u_ in KIND_N] + [("perks/visa-sponsorship/", "Visa sponsorship", cl_visa_)]),
+         [(u_, *KIND_N[u_]) for u_ in ("government-jobs/", "nonprofit-jobs/", "startup-jobs/") if u_ in KIND_N] + [("perks/visa-sponsorship/", "Visa sponsorship", cl_visa_)]
+         + [(u_, *KIND_N[u_]) for u_ in ("h1b-jobs/",) if u_ in KIND_N]),
         ("How fresh it is", "Posted in the last days, or saying the employer hires at once.",
          [("new/", "New in the last 3 days", sum(1 for j in active if (j["posted"] or "") >= cl_cut_))] + [(u_, *KIND_N[u_]) for u_ in ("hiring-immediately/",) if u_ in KIND_N]),
     ]

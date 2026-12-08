@@ -5588,6 +5588,9 @@ table.adm-log td:last-child{min-width:280px}
   .job>a:has(>.jr>.jp.none+.pills:empty) .js,.shot .job>a:has(>.jr>.jp.none):not(:has(.pill.ok,.pill.sal)) .js{grid-column:2;grid-row:2;margin-top:0}
   .job>a:has(>.jr>.jp.none+.pills:empty)>.jr,.shot .job>a:has(>.jr>.jp.none):not(:has(.pill.ok,.pill.sal))>.jr{grid-column:3;grid-row:2;align-self:baseline}
   .job>a:has(>.jr>.jp.none+.pills:empty)>.jr>.pills,.shot .job>a:has(>.jr>.jp.none):not(:has(.pill.ok,.pill.sal))>.jr>.pills{display:none}
+  /* "Found 3 minutes ago" (added later) had no place of its own here: it fell into the logo's column, which grew to its width and
+     pushed every title right by a different amount (8 Dec 2026, home page on a phone). It goes under the company line. */
+  .job>a:has(>.jr>.jp.none+.pills:empty) .jf,.shot .job>a:has(>.jr>.jp.none):not(:has(.pill.ok,.pill.sal)) .jf{grid-column:2/-1;grid-row:3;margin-top:1px}
 }
 
 /* ---- the menu on a phone or tablet: the page under the open drawer is dimmed, and a tap on it closes the drawer (the tap went through to
