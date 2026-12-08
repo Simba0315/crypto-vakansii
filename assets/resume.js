@@ -312,7 +312,7 @@
       + '<button class="linkbtn" type="button" data-mode="design">Change the design</button></p>'
       + '<p class="note">One page is what most recruiters read: if the sheet runs over, make the text a little smaller under Design or cut older jobs to a line each.</p>'
       + '<p class="rsec-dl"><button class="btn primary" type="button" id="rb-print2">Download PDF</button><button class="btn ghost" type="button" id="rb-doc2">Word</button></p>'
-      + '<p class="note">Both are free, with no account and no watermark. “Download PDF” opens your browser’s print window: choose “Save as PDF”.</p>' + myJobsBox();
+      + '<p class="note">Both are free, with no account and no watermark. “Download PDF” opens your browser’s print window: choose “Save as PDF”.</p>' + myJobsBox() + talentBox();
   };
   /* Design: the templates as small pictures of this resume (or of an example while the form is empty), the colour, the font, the size
      and the paper. Every choice is saved with the resume and changes the page at once. */
@@ -806,6 +806,21 @@
     return '<p class="note rb-myj"><button class="btn ghost sm" type="button" id="rb-myjobs">Save this resume to My jobs</button> '
       + '<span id="rb-myjobs-n">Its skills then count in the “Fits you” marks on job lists. Kept in this browser.</span></p>';
   }
+  /* The resume database (opt-in): shown only once the API says it is on. The tick, with the consent line word for word, is on the
+     account page (#talent); nothing leaves this browser before it. */
+  var talentOn = false;
+  function talentBox() {
+    return '<div class="note rb-talent" id="rb-talent"' + (talentOn ? '' : ' hidden') + '><p><b>Let employers find your resume.</b> Companies with a proved account search the resume database. '
+      + 'Your name and contact details stay hidden until you accept an employer’s request, and you can pause or delete it any time.</p>'
+      + '<p><a class="btn ghost sm" href="' + esc(((window.HRN && window.HRN.base) || '') + '/account/#talent') + '">Let employers find my resume</a> '
+      + '<span>Nothing leaves this browser until you tick the box there.</span></p></div>';
+  }
+  try {
+    fetch(((window.HRN && window.HRN.api) || location.origin) + '/api/public/products').then(function (r) { return r.ok ? r.json() : {}; }).then(function (p) {
+      if (!p || p.talent !== 'on') return;
+      talentOn = true; var el = $('rb-talent'); if (el) el.hidden = false;
+    }, function () {});
+  } catch (e) {}
   function drawSug() { var a = $('rb-tsug'), b = $('rb-ssug'); if (a) a.innerHTML = sugHtml(false); if (b) b.innerHTML = sugHtml(true); }
   function addLine(l) {
     if (!data.exp.length) data.exp.push(emptyOf('exp'));

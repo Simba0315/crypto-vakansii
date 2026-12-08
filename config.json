@@ -141,6 +141,7 @@
   },
   "sponsors": [],
   "api_url": "https://jobseveryhour.com",
+  "talent_db": true,
   "indexnow_key": "da012c9b3f492ce3845d18a66c19d58c",
   "verify": {
     "google": "",

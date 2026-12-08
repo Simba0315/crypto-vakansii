@@ -6029,3 +6029,7 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
 @media(max-width:700px){
   .lline a{display:inline-block;padding:13px 2px;margin:-13px -2px}
 }
+/* the resume database box in the builder's last step, shown once the API says it is on */
+.rb-talent{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.rb-talent p{margin:0 0 8px}.rb-talent p:last-child{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rb-talent .btn{margin-top:0}
