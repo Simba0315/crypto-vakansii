@@ -1279,8 +1279,9 @@
     var q = dirfilter.value.trim().toLowerCase(), shown = 0, qw = q.split(/\s+/);
     // every typed word must be in the name, in any order: "engineer data" finds "Data engineer". The first pass takes a typed word only at the
     // start of a word ("rn" finds "Registered nurse (RN)", not "Kernel engineer"); when nothing matches that way, a second pass takes it anywhere
-    var strict = true, res = null;
-    try { res = qw.map(function (w) { return new RegExp('(^|[^\\p{L}\\p{N}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'u'); }); } catch (e) { res = null; }
+    var strict = true, res = null, alt = '';
+    function mkres() { try { res = qw.map(function (w) { return new RegExp('(^|[^\\p{L}\\p{N}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'u'); }); } catch (e) { res = null; } }
+    mkres();
     function has(t) {
       t = t || '';
       for (var k = 0; k < qw.length; k++) if (strict && res ? !res[k].test(t) : t.indexOf(qw[k]) < 0) return false;
@@ -1319,6 +1320,19 @@
     }
     pass();
     if (q && !shown && res) { strict = false; pass(); }
+    if (q && !shown) {
+      // nothing carries the typed words: try the plural ("nurses") and the other name people use for the same work ("waiter" is a restaurant server,
+      // "software developer" a software engineer), then say which name was used
+      var SYN = { 'software developer': 'software engineer', 'customer service': 'customer support', 'warehouse worker': 'warehouse associate', 'personal assistant': 'administrative assistant', 'uber driver': 'delivery driver',
+        waiter: 'restaurant server', waitress: 'restaurant server', server: 'restaurant server', attorney: 'lawyer', cop: 'police', barber: 'hair stylist', hairdresser: 'hair stylist', babysitter: 'nanny', sysadmin: 'system administrator', realtor: 'real estate', fresher: 'intern', student: 'intern', coder: 'programmer', developer: 'software engineer', dev: 'software engineer' };
+      var one = qw.join(' '), plain = qw.map(function (w) { return w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w; }).join(' ');
+      alt = SYN[one] || SYN[plain] || (plain !== one ? plain : '');
+      if (alt && alt !== one) {
+        qw = alt.split(/\s+/); mkres(); strict = true; pass();
+        if (!shown) { strict = false; pass(); }
+        if (!shown) alt = '';
+      } else alt = '';
+    }
     var none = $('dirnone'); if (none) none.hidden = shown > 0;
     if (none && !none.hidden) none.querySelectorAll('a[href$="/jobs/"], a[href*="/jobs/?q="]').forEach(function (a) {      // the job search link carries the typed word, so one tap searches for it
       a.href = a.href.split('?')[0] + (q ? '?q=' + encodeURIComponent(dirfilter.value.trim()) : '');
@@ -1336,7 +1350,7 @@
         var t = el.getBoundingClientRect().top + window.pageYOffset;
         if (t < firstTop) { firstTop = t; firstHit = el; }
       });
-      stat.appendChild(document.createTextNode(shown + (shown === 1 ? ' match' : ' matches') + ' for “' + dirfilter.value.trim() + '”'));
+      stat.appendChild(document.createTextNode(shown + (shown === 1 ? ' match' : ' matches') + ' for “' + dirfilter.value.trim() + '”' + (alt ? ', shown as “' + alt + '”' : '')));
       if (firstHit && firstHit.getBoundingClientRect().top > window.innerHeight - 120) {
         var go = document.createElement('button'); go.type = 'button'; go.textContent = 'Show them';
         go.addEventListener('click', function () { window.scrollTo({ top: Math.max(0, firstTop - 96), behavior: 'smooth' }); });
