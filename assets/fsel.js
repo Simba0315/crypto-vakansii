@@ -10,6 +10,10 @@
   if (!wrap || !document.querySelector('main.srch')) return;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var open = null;                                   // the panel that is open: { pop, btn, close }
+  // a phone: a menu rises from the bottom over a dimmed page that does not scroll under it (owner, 8 Dec 2026: the Location list had no
+  // title and no way to close it but tapping outside)
+  var dim = document.createElement('div'); dim.className = 'fx-dim'; dim.hidden = true; document.body.appendChild(dim);
+  var head = function (name) { return '<div class="fx-h"><b>' + esc(name) + '</b><button type="button" class="fx-x" aria-label="Close">×</button></div>'; };
 
   function closeOpen() { if (open) open.close(); }
   document.addEventListener('click', function (e) { if (open && !open.pop.contains(e.target) && !open.btn.contains(e.target)) closeOpen(); });
@@ -31,7 +35,8 @@
     var sheet = window.innerWidth < 600;
     pop.classList.toggle('sheet', sheet); pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
     if (!sheet) place(pop, btn);
-    open = { pop: pop, btn: btn, sheet: sheet, close: function () { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); open = null; } };
+    dim.hidden = !sheet; document.documentElement.classList.toggle('fx-lock', sheet);
+    open = { pop: pop, btn: btn, sheet: sheet, close: function () { pop.hidden = true; dim.hidden = true; document.documentElement.classList.remove('fx-lock'); btn.setAttribute('aria-expanded', 'false'); open = null; } };
     if (onOpen) onOpen();
   }
   // arrows, Enter and Esc inside a panel of .fx-o rows
@@ -48,8 +53,9 @@
     var out = '';
     [].forEach.call(sel.children, function (c) {
       if (c.tagName === 'OPTGROUP') {
-        out += '<p class="fx-g">' + esc(c.label) + '</p>';
-        [].forEach.call(c.children, function (o) { out += '<button type="button" class="fx-o" role="option" data-v="' + esc(o.value) + '">' + esc(o.textContent) + '</button>'; });
+        var pp = c.getAttribute('data-pop') ? ' fx-top' : '';
+        out += '<p class="fx-g' + pp + '">' + esc(c.label) + '</p>';
+        [].forEach.call(c.children, function (o) { out += '<button type="button" class="fx-o' + pp + '" role="option" data-v="' + esc(o.value) + '">' + esc(o.textContent) + (o.getAttribute('data-n') ? '<span class="fx-c">' + esc(o.getAttribute('data-n')) + '</span>' : '') + '</button>'; });
       } else out += '<button type="button" class="fx-o" role="option" data-v="' + esc(c.value) + '">' + esc(c.textContent) + '</button>';
     });
     return out;
@@ -76,10 +82,10 @@
     sel.parentNode.insertBefore(btn, sel);
     var pop = makePop(btn, name);
     pop.hidden = true;
-    pop.innerHTML = (searchable ? '<input class="fx-q" type="search" placeholder="Search ' + esc(name.toLowerCase()) + '" aria-label="Search ' + esc(name.toLowerCase()) + '" autocomplete="off">' : '') + '<div class="fx-l" role="listbox" aria-label="' + esc(name) + '">' + rowsHtml(sel) + '</div>';
+    pop.innerHTML = head(name) + (searchable ? '<input class="fx-q" type="search" placeholder="Search ' + esc(name.toLowerCase()) + '" aria-label="Search ' + esc(name.toLowerCase()) + '" autocomplete="off">' : '') + '<div class="fx-l" role="listbox" aria-label="' + esc(name) + '">' + rowsHtml(sel) + '</div>';
     var q = pop.querySelector('.fx-q');
     function pick(b) { sel.value = b.getAttribute('data-v'); sel.dispatchEvent(new Event('change', { bubbles: true })); sync(); closeOpen(); btn.focus(); }
-    pop.addEventListener('click', function (e) { var b = e.target.closest('.fx-o'); if (b) pick(b); });
+    pop.addEventListener('click', function (e) { if (e.target.closest('.fx-x')) { closeOpen(); btn.focus(); return; } var b = e.target.closest('.fx-o'); if (b) pick(b); });
     if (q) q.addEventListener('input', function () { filterRows(pop, q.value); });
     keys(pop, btn, pick);
     btn.addEventListener('click', function () {
@@ -109,7 +115,7 @@
     loc.parentNode.insertBefore(btn, loc);
     var pop = makePop(btn, 'Location');
     pop.hidden = true; pop.classList.add('fx-wide');
-    pop.innerHTML = '<input class="fx-q" type="search" placeholder="City, state or country" aria-label="City, state or country" autocomplete="off">'
+    pop.innerHTML = head('Location') + '<input class="fx-q" type="search" placeholder="City, state or country" aria-label="City, state or country" autocomplete="off">'
       + '<button type="button" class="fx-o fx-city" hidden></button>'
       + '<div class="fx-l" role="listbox" aria-label="Location">' + rowsHtml(loc)
       + (cities.length ? '<p class="fx-g">More places, by name</p>' + cities.map(function (c) { return '<button type="button" class="fx-o" role="option" data-c="' + esc(c) + '" hidden>' + esc(c) + '</button>'; }).join('') : '') + '</div>';
@@ -126,10 +132,11 @@
       }
       sync(); closeOpen(); btn.focus();
     }
-    pop.addEventListener('click', function (e) { var b = e.target.closest('.fx-o'); if (b) pick(b); });
+    pop.addEventListener('click', function (e) { if (e.target.closest('.fx-x')) { closeOpen(); btn.focus(); return; } var b = e.target.closest('.fx-o'); if (b) pick(b); });
     q.addEventListener('input', function () {
       var t = q.value.trim();
       filterRows(pop, t);
+      if (t) [].forEach.call(pop.querySelectorAll('.fx-top'), function (r) { r.hidden = true; });     // while a name is typed, each place once
       var n = 0;
       [].forEach.call(cityRows, function (b) { var hit = t.length > 1 && n < 8 && b.textContent.toLowerCase().indexOf(t.toLowerCase()) > -1; b.hidden = !hit; if (hit) n++; });
       var g = pop.querySelector('.fx-l .fx-g:last-of-type'); if (g && cities.length) g.hidden = !n;
@@ -179,5 +186,23 @@
     window.addEventListener('resize', edge);
     edge();
   });
-  setInterval(function () { syncs.forEach(function (f) { f(); }); }, 500);
+  /* "All filters" (owner, 8 Dec 2026: "не красиво", the rows above it jumped when it opened): a panel over the page, from the right on a
+     computer and from the bottom on a phone, with a title, a close button, and "Show N jobs" with the count of the list under it */
+  var more = wrap.querySelector('.morefilters'), showB = document.getElementById('mf-show');
+  if (more) {
+    var shut = function () { more.open = false; };
+    more.addEventListener('toggle', function () {
+      document.documentElement.classList.toggle('mf-open', more.open);
+      if (more.open) { closeOpen(); var x = more.querySelector('.mf-x'); if (x) x.focus({ preventScroll: true }); }
+    });
+    more.addEventListener('click', function (e) {
+      if (e.target === more || e.target.closest('.mf-x') || e.target.closest('#mf-show')) { if (e.target !== more.querySelector('summary')) { e.preventDefault(); shut(); } }
+      else if (e.target.closest('#mf-clear')) { var c = document.getElementById('fclear'); if (c) c.click(); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && more.open && !open) { shut(); var s = more.querySelector('summary'); if (s) s.focus(); } });
+  }
+  setInterval(function () {
+    syncs.forEach(function (f) { f(); });
+    if (showB) { var c = document.getElementById('count'), m = c && /([\d,]+)\s+jobs?\b/.exec(c.textContent); var t = m ? 'Show ' + m[1] + (m[1] === '1' ? ' job' : ' jobs') : 'Show jobs'; if (showB.textContent !== t) showB.textContent = t; }
+  }, 500);
 })();

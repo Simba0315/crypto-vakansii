@@ -7541,8 +7541,15 @@ def main():
               "US states" if r_[1] == "US" and ", " not in name and slug != "san-francisco" else "Cities"].append((name, slug))
     loc_opts = "".join(f'<optgroup label="{g_}">' + "".join(f'<option value="{sl_}">{flag_t(cc_of(sl_))}{e(nm_.removeprefix("the "))}</option>'
                                                          for nm_, sl_ in sorted(v_, key=lambda x: x[0].removeprefix("the "))) + "</optgroup>" for g_, v_ in grp_l.items() if v_)
+    # the places with the most jobs first (owner, 8 Dec 2026: the Location menu opened on Argentina, Armenia, Australia); data-pop marks the
+    # group the menu hides while a name is typed, data-n the count it shows beside each
+    top_pl = sorted(places, key=lambda p_: -len(p_[2]))[:8]
+    if len(top_pl) >= 4:
+        loc_opts = ('<optgroup label="Most jobs" data-pop="1">' + "".join(f'<option value="{sl_}" data-n="{len(js_):,}">{flag_t(cc_of(sl_))}{e(nm_.removeprefix("the "))}</option>'
+                                                                       for nm_, sl_, js_ in top_pl) + "</optgroup>") + loc_opts
     skill_counts = Counter(t for j in active for t in j["tags"])
-    top_skills = [t for t, _ in skill_counts.most_common(18)]
+    top_skills = [t for t, _ in skill_counts.most_common(30)]          # owner, 8 Dec 2026: "скилов мало а если нужны другие": 30 here, any other by name below
+    skill_list = "".join(f'<option value="{e(t)}">{k:,} open jobs</option>' for t, k in skill_counts.most_common(700) if k >= 5)
     # a chip that is an abbreviation says what it is next to the name (BLS, CRM, SQL...), and every chip carries the plain line as a hover tip
     skill_gloss = {"BLS": "life-support certificate", "CRM": "customer database", "SQL": "databases", "AWS": "Amazon cloud", "Agile": "short work cycles"}
     skill_chips = "".join(f'<button class="chipbtn" type="button" data-skill="{e(t)}" aria-pressed="false"'
@@ -7601,15 +7608,20 @@ def main():
                                 '<div class="filters" style="margin-top:8px"><label hidden title="Also show jobs whose posting does not state pay"><input type="checkbox" id="f-nosal"> Include jobs without pay</label></div>')
               + group("Show only", '<div class="filters"><label title="Jobs done from home or anywhere you choose"><input type="checkbox" id="f-remote"> Remote</label><label title="Part of the week at the employer\u2019s office, the rest from home"><input type="checkbox" id="f-hybrid"> Hybrid</label><label title="Remote jobs open to people in any country: the posting names no country or region"><input type="checkbox" id="f-any"> Work from anywhere</label>'
                                     '<label title="Jobs for people with little or no work experience"><input type="checkbox" id="f-entry"> Entry-level</label><label title="Jobs at companies working with cryptocurrency, blockchain or web3"><input type="checkbox" id="f-crypto"> Crypto &amp; web3</label></div>', "f-work")
-              + '<details class="morefilters"><summary data-n="">All filters</summary><div class="mf">'
-              + group("Search in", '<div class="filters"><label title="Look for your words in the job title only, not in the job text"><input type="checkbox" id="f-ti"> Words in the job title only, not the text</label></div>')
+              + '<details class="morefilters"><summary data-n="">All filters</summary><div class="mf" role="dialog" aria-label="All filters">'
+              # owner, 8 Dec 2026 ("не красиво"): a panel over the page, from the right on a computer and from the bottom on a phone (fsel.js, style.css)
+              '<div class="mf-head"><b>All filters</b><button type="button" class="mf-x" aria-label="Close all filters">×</button></div>'
+              + group("Skills", '<input type="search" id="skill-q" class="xin" list="skill-list" placeholder="Find any skill: Kubernetes, forklift, Spanish…" aria-label="Find a skill" autocomplete="off">'
+                                f'<datalist id="skill-list">{skill_list}</datalist><p class="note skill-hint" id="skill-hint" hidden></p>'
+                                f'<div class="skillbar" id="skills">{skill_chips}</div><p class="note skill-note">The 30 skills open jobs ask for most. Pick several and a job must list them all.</p>')
+              + group("Perk", '<select id="perk" aria-label="Perk"><option value="">Any perk</option>' + "".join(f'<option value="{e(nm)}">{e(nm)}</option>' for nm, _, _ in PERKS) + "</select>")
               + group("Leave out", '<div class="filters"><label title="Talent pools are standing invitations to send a CV, not a specific opening. Untick to see them and old postings too."><input type="checkbox" id="f-real" checked> Hide old postings (open 90+ days) and talent pools (standing CV invitations, not a specific opening)</label></div>'
                                    '<div class="filters"><label title="Jobs you marked Applied in My jobs stay out of the results"><input type="checkbox" id="f-ha"> Hide jobs I already applied to</label></div>'
                                    '<div class="filters xlv"><span class="note">Levels to leave out:</span>' + "".join(f'<label><input type="checkbox" class="f-xl" value="{x}"> {LVL_NAME[x]}</label>' for x in ("Intern", "Junior", "Senior", "Lead")) + '</div>'
                                    '<input type="text" id="xwords" class="xin" placeholder="Title words to leave out, e.g. senior, sales" aria-label="Words to leave out of results" autocomplete="off">'
                                    '<div id="xcos" class="xcos"></div>')
-              + group("Perk", '<select id="perk" aria-label="Perk"><option value="">Any perk</option>' + "".join(f'<option value="{e(nm)}">{e(nm)}</option>' for nm, _, _ in PERKS) + "</select>")
-              + group("Skills", f'<div class="skillbar" id="skills">{skill_chips}</div>')
+              + group("Search in", '<div class="filters"><label title="Look for your words in the job title only, not in the job text"><input type="checkbox" id="f-ti"> Words in the job title only, not the text</label></div>')
+              + '<div class="mf-foot"><button class="linkbtn" type="button" id="mf-clear">Clear all</button><button class="btn primary" type="button" id="mf-show">Show jobs</button></div>'
               + '</div></details><div class="fgroup fclear"><button class="linkbtn" id="fclear" type="button">Clear all</button></div></aside>'
               # the filter menus (fsel.js) run here, as the page is read, not after it (26 Nov 2026): the filters were first drawn as five
               # rows of plain selects and then folded into one bar, and the list and everything under it jumped up 190 px (layout shift

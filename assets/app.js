@@ -51,9 +51,36 @@
   if (xwords) xwords.value = H.mute.w.join(', ');
   var sortTouched = new URLSearchParams(location.search).has('sort');
   var skills = f0.skills.slice();
-  var chips = Array.prototype.slice.call(skillbar.querySelectorAll('.chipbtn'));
-  var paintChips = function () { chips.forEach(function (c) { c.setAttribute('aria-pressed', skills.indexOf(c.getAttribute('data-skill')) >= 0 ? 'true' : 'false'); }); };
+  // the 30 commonest skills are chips; any other comes from the "Find any skill" box (owner, 8 Dec 2026: "а если нужны другие скилы?")
+  // or the address, and gets a chip of its own at the front, so it can be seen and taken off
+  var chipOf = function (s) { return Array.prototype.filter.call(skillbar.querySelectorAll('.chipbtn'), function (c) { return c.getAttribute('data-skill') === s; })[0]; };
+  var addChip = function (s) {
+    if (chipOf(s)) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.setAttribute('data-skill', s); b.textContent = s;
+    skillbar.insertBefore(b, skillbar.firstChild);
+  };
+  var paintChips = function () {
+    skills.forEach(addChip);
+    Array.prototype.forEach.call(skillbar.querySelectorAll('.chipbtn'), function (c) { c.setAttribute('aria-pressed', skills.indexOf(c.getAttribute('data-skill')) >= 0 ? 'true' : 'false'); });
+  };
   paintChips();
+  var skillQ = $('skill-q'), skillHint = $('skill-hint');
+  if (skillQ) {
+    var known = {};
+    if (skillQ.list) Array.prototype.forEach.call(skillQ.list.options, function (o) { known[o.value.toLowerCase()] = o.value; });
+    var skillSay = function (t) { if (skillHint) { skillHint.textContent = t; skillHint.hidden = !t; } };
+    var takeSkill = function () {
+      var t = skillQ.value.trim(); if (!t) return;
+      var s = known[t.toLowerCase()];
+      if (!s) { skillSay('No open job here lists “' + t + '” as a skill. Type it in the search box at the top: it looks in the job text too.'); return; }
+      if (skills.indexOf(s) < 0) { if (skills.length >= 10) { skillSay('Up to 10 skills at once: take one off first.'); return; } skills.push(s); }
+      skillQ.value = ''; skillSay('');
+      paintChips(); run();
+    };
+    skillQ.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); takeSkill(); } });
+    // a name picked from the list arrives whole, without typing (Chrome: insertReplacementText; others: no inputType)
+    skillQ.addEventListener('input', function (e) { skillSay(''); if ((!e.inputType || e.inputType === 'insertReplacementText') && known[skillQ.value.trim().toLowerCase()]) takeSkill(); });
+  }
 
   // The first page with no filter came with the page: the newest roles, in the rows the server answers with (search_engine.row)
   var first = null;
