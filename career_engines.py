@@ -13,7 +13,7 @@ Rules the data follows:
 
 Run `python3 career_engines.py` to check the data.
 """
-READ = "2026-11-25"          # the latest reading; each row has its own date ("read")
+READ = "2026-12-09"          # the latest reading; each row has its own date ("read")
 
 COLS = ("reads", "jobs", "refresh", "closed", "price", "apply")
 COL_NAMES = {"reads": "What it reads", "jobs": "Open jobs it states", "refresh": "How often", "closed": "A closed job", "price": "Price for a job seeker", "apply": "Where “Apply” leads"}
@@ -108,6 +108,17 @@ ENGINES = [
      "apply": "“Apply directly to the hiring team”",
      "also": "“We find jobs from every company we can find.”",
      "sources": [("https://www.careerhound.io/", "home page")]},
+    # 9 Dec 2026: Remote First Jobs (its maker wrote to us about this table); read on its own pages in a browser that day.
+    {"name": "Remote First Jobs", "url": "https://remotefirstjobs.com/", "kind": "site", "read": "2026-12-09",
+     "reads": "“We source jobs directly from 21,000+ company career pages. No intermediaries.”",
+     "jobs": "“20,099 active jobs” (the title of the same page says “50,000+”)",
+     "refresh": "“We track 21,000+ company career pages 24/7”; its questions say its system “checks company websites every day”",
+     "closed": "A closed job we opened was marked “Closed”, had no Apply button and answered 410 Gone",
+     "price": "Free: “completely for free. No account needed and no hidden fees, ever.”",
+     "apply": "“This will take you directly to the company's application page.”",
+     "also": "Remote and flexible jobs; filters for category, benefits and seniority, daily job alerts, saved jobs and a list of your applications.",
+     "sources": [("https://remotefirstjobs.com/", "home page and its questions"),
+                 ("https://remotefirstjobs.com/companies/cloudflare/jobs/senior-systems-engineer-identity-access-management-845172", "a closed job page")]},
     {"name": "Spool Job Search", "url": "https://apify.com/spool/job-search", "kind": "tool", "read": "2026-11-18",
      "reads": "A tool for developers on Apify: “Live Jobs Direct from Company Career Pages”",
      "jobs": "“about 353,000 open roles on any given day”",
@@ -132,7 +143,7 @@ def check():
         assert x["kind"] in ("site", "tool") and x["url"].startswith("https://") and x["sources"], x["name"]
         for k in COLS + ("also",): assert isinstance(x[k], str) and len(x[k]) < 190, (x["name"], k)
         assert x["reads"], x["name"]
-        assert x["read"] in ("2026-11-18", "2026-11-25"), x["name"]
+        assert x["read"] in ("2026-11-18", "2026-11-25", "2026-12-09"), x["name"]
         for u, w in x["sources"]: assert u.startswith("https://") and w, x["name"]
     assert len({x["name"] for x in ENGINES}) == len(ENGINES)
     return len(ENGINES)

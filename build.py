@@ -15551,7 +15551,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               f"Named in answers to this question and not in the table: {ce_not}.")]
     ce_qh, ce_ld = qa_sec("Questions about job search engines", ce_qa)
     page("job-search-engines/", f"Job Search Engines That Read Company Career Pages ({TODAY[:4]}) | {SITE}",
-         f"Job search engines that read jobs straight from company career pages, compared from their own pages on {ce_when}: what each reads, how often, what happens to a closed job, the price.",
+         f"Job search engines that read jobs straight from company career pages, compared from their own pages (latest read {ce_when}): what each reads, how often, what happens to a closed job, the price.",
          crumbs(("Guides", "guides/"), ("Job search engines that read career pages", ""))
          + '<h1>Job search engines that read <span class="hl">company career pages</span></h1>'
          + f'<p class="tldr"><strong>Yes, they exist.</strong> {e(SITE)} reads the public job lists of {m:,} companies on {e(ce_sys_txt)} {EVERY}, lists {n:,} open jobs and marks a job closed when its company takes it down. '
@@ -18501,7 +18501,9 @@ All of them on one page: {FULL}/help/{llm_help}
                  "salary": {"type": "string", "description": "Advertised range as published by the employer, empty if none"}, "posted": {"type": "string", "format": "date"},
                  "url": {"type": "string", "format": "uri", "description": "The job's page; the apply button there leads to the employer's own site"}, "logo": {"type": "string"}}
     write("api/openapi.json", json.dumps({"openapi": "3.1.0", "info": {"title": f"{SITE} jobs API", "version": "1", "description":
-        f"Open jobs collected hourly from employers' official careers pages. Read-only JSON files, no key, CORS enabled. Updated {TODAY}."}, "servers": [{"url": FULL}],
+        f"Open jobs collected from employers' official careers pages and updated several times a day. Read-only JSON files, no key, CORS enabled. Updated {TODAY}. "
+        "Every endpoint is a public GET of a static file: there are no accounts, no per-user data and no write operations, so none needs authentication."}, "servers": [{"url": FULL}],
+        "security": [],
         "paths": {"/api/v1/index.json": {"get": {"operationId": "listFeeds", "summary": "Every feed that exists (skills, categories, locations, companies) with its address and job count",
                                                  "responses": {"200": {"description": "Feed directory", "content": {"application/json": {"schema": {"type": "object"}}}}}}},
                   "/api/v1/latest.json": op("latestJobs", "The newest open jobs"), "/api/v1/remote.json": op("remoteJobs", "The newest remote jobs"),
