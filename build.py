@@ -18442,7 +18442,15 @@ All of them on one page: {FULL}/help/{llm_help}
                "signup": ("account/", "Sign in"), "sign-up": ("account/", "Sign in"), "register": ("account/", "Sign in"),
                "faq": ("help/", "Help"), "blog": ("guides/", "Guides"),
                "saved": ("my-jobs/", "My jobs"), "saved-jobs": ("my-jobs/", "My jobs"),
-               "interview": ("interview-questions/", "Interview questions"), "interview-prep": ("interview-questions/", "Interview questions")}
+               "interview": ("interview-questions/", "Interview questions"), "interview-prep": ("interview-questions/", "Interview questions"),
+               # 9 Dec 2026: more addresses typed from memory that answered "Page not found" (checked on the live site)
+               "cover-letter-templates": ("cover-letter-examples/", "Cover letter examples"), "cover-letter-samples": ("cover-letter-examples/", "Cover letter examples"),
+               "career-advice": ("guides/", "Guides"), "advice": ("guides/", "Guides"), "career-guides": ("guides/", "Guides"), "career-tips": ("guides/", "Guides"),
+               "resume-tips": ("guides/how-to-write-a-resume/", "How to write a resume"), "resume-help": ("guides/how-to-write-a-resume/", "How to write a resume"),
+               "how-to-write-a-resume": ("guides/how-to-write-a-resume/", "How to write a resume"),
+               "interview-tips": ("interview-questions/", "Interview questions"), "interview-help": ("interview-questions/", "Interview questions"),
+               "work-from-home-jobs": ("remote/", "Remote jobs"), "remote-work": ("remote/", "Remote jobs"), "wfh-jobs": ("remote/", "Remote jobs"),
+               "entry-level-jobs": ("entry-level/", "Entry-level jobs"), "career-tools": ("tools/", "Free tools"), "salary-calculator": ("tools/", "Free tools")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
