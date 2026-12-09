@@ -238,7 +238,7 @@
     if (pane && wide.matches) {                      // show the first result next to the list
       var firstRow = list.querySelector('.job > a');
       current = '';
-      if (firstRow) preview(firstRow); else pane.innerHTML = '<p class="pane-empty">No job selected.</p>';
+      if (firstRow) preview(firstRow); else { pane.classList.remove('pane-wait'); pane.removeAttribute('aria-busy'); pane.innerHTML = '<p class="pane-empty">No job selected.</p>'; }
     }
     relax(d);
   };
@@ -433,16 +433,18 @@
     list.querySelectorAll('.job.sel').forEach(function (li) { li.classList.remove('sel'); });
     a.parentNode.classList.add('sel');
     var css = wholeCss();
+    pane.classList.add('pane-wait'); pane.setAttribute('aria-busy', 'true');       // the job that was open stays on screen until the new one arrives: dim it so it is not taken for the selected one
+    var ready = function () { if (current === href) { pane.classList.remove('pane-wait'); pane.removeAttribute('aria-busy'); } };
     fetch(href).then(function (r) { return r.text(); }).then(function (html) { return css.then(function () { return html; }); }).then(function (html) {
       if (current !== href) return;
       var main = new DOMParser().parseFromString(html, 'text/html').querySelector('main');
-      if (!main) return;
+      if (!main) { ready(); return; }
       Array.prototype.forEach.call(main.querySelectorAll('h1'), function (h) {       // one H1 per page: the job's title becomes an H2 in the preview
         var h2 = main.ownerDocument.createElement('h2'); h2.className = 'pane-h'; h2.innerHTML = h.innerHTML; h.replaceWith(h2);
       });
       pane.innerHTML = '<p><a class="pane-open" href="' + href + '">Open full page ↗</a></p>' + main.innerHTML;
-      keepApply(); pane.scrollTop = 0; H.bindJob(pane); H.decorate(list);
-    }).catch(function () { pane.innerHTML = '<p class="pane-empty">Could not load this job. <a href="' + href + '">Open it in a new page</a>.</p>'; });
+      keepApply(); pane.scrollTop = 0; H.bindJob(pane); H.decorate(list); ready();
+    }).catch(function () { ready(); pane.innerHTML = '<p class="pane-empty">Could not load this job. <a href="' + href + '">Open it in a new page</a>.</p>'; });
   };
   // Save a job, or leave it out of your searches, without opening it (2 Dec 2026, after Indeed's result rows): two buttons at the end of a
   // row on hover and keyboard focus. Touch screens keep the rows as they were (style.css, .ract).
