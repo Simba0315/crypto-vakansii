@@ -485,6 +485,17 @@ TIER = 100            # "Best match": every word in the title or the skills coun
 FRESH = [{"weight": 0.3}, {"exp": {"posted": {"origin": "", "scale": "30d", "offset": "7d", "decay": 0.5}}, "weight": 0.7}]
 
 
+def company_first(words, boost):
+    """A search that is exactly an employer's name ("stripe", "capital one", "nvidia") lists that employer's jobs first: "stripe" began
+    with highway striping jobs. company.raw is an exact, case-sensitive keyword, so the usual spellings of the name are tried."""
+    name = " ".join(words).strip()
+    if not name or len(name) < 3: return []
+    names = []
+    for n in (name, name.title(), name.upper(), name[:1].upper() + name[1:]):
+        if n not in names: names.append(n)
+    return [{"constant_score": {"filter": {"terms": {"company.raw": names}}, "boost": boost}}]
+
+
 def in_title(words, fuzzy=False):
     """Every word in the title or the skills: a job about the words, not one whose text mentions them."""
     return {"bool": {"must": must_words(words, fuzzy, ["title^2", "tags"])}}
@@ -503,13 +514,13 @@ def list_body(p, today, fuzzy=False, drop="", count=False):
     if no: q["bool"]["must_not"] = no
     fields = ["title"] if p.get("ti") else FIELDS
     if words and p["sort"] == "rel" and not (count or p.get("count") or p.get("ids")):
-        q["bool"].update(must=must_words(words, fuzzy, fields), should=rank_words(words) + [{"constant_score": {"filter": in_title(words, fuzzy), "boost": TIER}}])
+        q["bool"].update(must=must_words(words, fuzzy, fields), should=rank_words(words) + company_first(words, TIER * 2) + [{"constant_score": {"filter": in_title(words, fuzzy), "boost": TIER}}])
         fresh = json.loads(json.dumps(FRESH)); fresh[1]["exp"]["posted"]["origin"] = today.isoformat()
         q = {"function_score": {"query": q, "functions": fresh, "score_mode": "sum", "boost_mode": "multiply"}}
     elif words and not (count or p.get("count") or p.get("ids")):
         # the words are a filter; the score is 1 for a job with every word in its title or skills and 0 for the rest
         q["bool"]["filter"] = f + must_words(words, fuzzy, fields)
-        q["bool"]["should"] = [{"constant_score": {"filter": in_title(words, fuzzy), "boost": 1}}]
+        q["bool"]["should"] = company_first(words, 2) + [{"constant_score": {"filter": in_title(words, fuzzy), "boost": 1}}]
     elif words:
         q["bool"].update(must=must_words(words, fuzzy, fields), should=rank_words(words))
     if count or p.get("count"): return {"size": 0, "track_total_hits": True, "query": q}
@@ -795,10 +806,12 @@ def _test():
     rb = list_body(P("q=customer+support&sort=rel"), day)["query"]["function_score"]
     assert rb["boost_mode"] == "multiply" and rb["functions"][1]["exp"]["posted"]["origin"] == "2026-11-25" and rb["functions"][0] == {"weight": 0.3}
     assert any(c.get("constant_score", {}).get("boost") == TIER for c in rb["query"]["bool"]["should"])
+    assert company_first(["capital", "one"], 5)[0]["constant_score"]["filter"]["terms"]["company.raw"] == ["capital one", "Capital One", "CAPITAL ONE", "Capital one"]
+    assert any(c.get("constant_score", {}).get("boost") == TIER * 2 for c in rb["query"]["bool"]["should"]) and company_first(["ab"], 5) == []
     # "Newest first" with words: the jobs with the words in the title or the skills come first, then the newest
     nb = list_body(P("q=customer+support"), day)
-    assert nb["sort"][:5] == NEWEST[:4] + ["_score"] and nb["query"]["bool"]["should"][0]["constant_score"]["boost"] == 1
-    assert [m["multi_match"]["fields"] for m in nb["query"]["bool"]["should"][0]["constant_score"]["filter"]["bool"]["must"]] == [["title^2", "tags"]] * 2
+    assert nb["sort"][:5] == NEWEST[:4] + ["_score"] and nb["query"]["bool"]["should"][-1]["constant_score"]["boost"] == 1
+    assert [m["multi_match"]["fields"] for m in nb["query"]["bool"]["should"][-1]["constant_score"]["filter"]["bool"]["must"]] == [["title^2", "tags"]] * 2
     assert "must" not in nb["query"]["bool"] and list_body(P("q=customer+support&sort=sal"), day)["sort"][0] == "_score"
     assert list_body(P("sort=new"), day)["sort"] == NEWEST and list_body(P("q=nurse"), day, count=True)["size"] == 0
     # remote open to my country: not the remote jobs of another part of the world either (Latin America, EMEA, APAC)
