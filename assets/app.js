@@ -610,6 +610,24 @@
     count.parentNode.insertBefore(b, count.nextSibling);
   }).catch(function () {});
   var sp = new URLSearchParams(location.search), wh = sp.get('where');          // the "where" field of the home page search
+  // "Berlin, Germany", "Austin, TX", "Sydney, Australia": a city and what it lies in, as every address is written. The first part is the
+  // place; a later part that is a country or region of the menu narrows it ("Sydney" inside Australia) and any other (a state's letters)
+  // is dropped. Before (9 Dec 2026) the pieces went into the words, so "cook" + "Berlin, Germany" searched for the word "Germany" and
+  // found nothing, and "Sydney, Australia" lost the city.
+  var whParts = wh ? wh.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
+  var placeOf = function (t) {
+    t = (t || '').toLowerCase().replace(/\s+/g, ' ');
+    return places.filter(function (p) { return p.names.indexOf(t) >= 0; })[0] || null;
+  };
+  if (wh && whParts.length > 1 && !loc.value && !city.value) {
+    var first = whParts[0], rest = whParts.slice(1), remoteFirst = /^(?:fully[- ])?remote$/i.test(first);
+    var pFirst = placeOf(first), pRest = null;
+    rest.forEach(function (x) { if (!pRest && placeOf(x)) pRest = placeOf(x); });
+    if (remoteFirst) { fRemote.checked = true; if (pRest) loc.value = pRest.v; }
+    else if (pFirst) loc.value = pFirst.v;
+    else if (pRest && /^[a-z][a-z .'-]{1,38}$/i.test(first)) { loc.value = pRest.v; city.value = first; }
+    wh = loc.value || city.value || remoteFirst ? '' : first;     // a place the menu does not know: its first part is searched as before
+  }
   if (wh) q.value = (q.value + ' in ' + wh).trim();
   // The place as other job sites write it in an address (location=, l=), or a loc= the menu does not have ("Austin, TX"): it was dropped
   // without a word (2 Dec 2026). A place of the menu is chosen there; any other is searched as a city or state the visitor typed.
