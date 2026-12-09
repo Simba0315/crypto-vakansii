@@ -19888,5 +19888,277 @@
     "a": "Give a short, paid task. Ask them to plan a move of ten desks over a weekend, list the vendors and steps, set a simple budget and draft the email to staff. Review how they order the work, flag risks and communicate. Clear, realistic plans matter more than polish."
    }
   ]
+ },
+ "personal-banker": {
+  "look": [
+   {
+    "label": "Background to verify",
+    "text": "Run the background check your bank requires. Federal law bars a person convicted of a crime involving dishonesty, breach of trust or money laundering from working at an insured bank without the FDIC’s consent, with exceptions for some older offenses, and the NCUA applies a similar rule at credit unions. For licensed bankers, also look them up on FINRA’s BrokerCheck."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Role play an account opening: the candidate should ask about the customer’s needs, explain fees and the debit card overdraft choice plainly and recommend one fitting account. Then play a customer disputing a debit card charge and see whether they take the claim at once."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates ask before they recommend, explain fees in plain words, follow identity and consent rules every time and keep in touch with customers after the first visit. Teller, retail or call center experience with steady results and few errors is a good sign."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for candidates who describe opening cards or accounts a customer did not clearly ask for, treat goals as more important than consent, or are vague about identity checks. Steering every customer to the same product is also a concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you explain overdraft coverage for debit card purchases? A customer says a card charge isn’t theirs. What do you do first? Your branch is behind on its card goal. What do you do? Strong answers name the rule and put the customer’s need first."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a personal banker?",
+    "a": "Look for honesty, clear explanations and accuracy with paperwork. Teller, retail and call center experience transfers well. Test an account opening and a complaint in role plays, ask how they handle sales goals, and make sure they pass the background check banks require and any NMLS or FINRA requirement of the role."
+   },
+   {
+    "q": "Should I hire a licensed or an unlicensed personal banker?",
+    "a": "It depends on what the role sells. Deposit accounts and cards need no license. Taking home loan applications needs NMLS registration, and selling mutual funds or variable annuities needs FINRA registration through a broker-dealer. Unlicensed bankers may refer customers to investment staff, but federal rules generally limit their pay for each referral to a nominal one-time fee that does not depend on a sale."
+   }
+  ]
+ },
+ "financial-advisor": {
+  "look": [
+   {
+    "label": "Registrations to verify",
+    "text": "Look the candidate up on FINRA’s BrokerCheck, which shows current registrations, up to ten years of employment history and disclosures such as customer disputes and disciplinary events. Confirm the exams the role needs, and check any CFP certification claim with CFP Board."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short client case, such as a couple ten years from retirement with savings in several accounts. Ask what they would want to know, what they would recommend, which risks and fees they would explain and how they would document why it fits."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates ask about goals and cash needs before products, explain fees and conflicts plainly, keep careful records and can describe how they found clients before. A clean BrokerCheck record and steady progress on exams or the CFP are good signs."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for promised returns, the same product for every client, vague answers about how they are paid, unexplained customer disputes on BrokerCheck, or tips for getting around compliance review. Any of these puts clients and your firm at risk."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you decide whether a client should roll a workplace plan into an IRA? A client wants most of their savings in one stock. What do you do? How do you explain your pay to a new client? Strong answers start with the client and name the costs."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a financial advisor?",
+    "a": "Check registrations and disclosures on BrokerCheck, confirm the exams the role needs and any CFP claim, and test advice with a client case. Look for candidates who ask before they recommend, explain fees and conflicts plainly and keep careful records. For a role that brings in clients, ask how they have found clients before."
+   },
+   {
+    "q": "Which licenses does a financial advisor need?",
+    "a": "It depends on the work. Selling securities needs the SIE and the Series 7 or Series 6 through a sponsoring firm, plus any state law exam, such as the Series 63. Giving investment advice for pay needs state registration as an investment adviser representative, usually with the Series 65, or the Series 66 with the Series 7. Selling insurance needs a state insurance license."
+   }
+  ]
+ },
+ "behavior-analyst": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Look up the candidate in the BACB Certificant Registry, which shows whether BCBA or BCaBA certification is active, and check the state license where your state has one, such as Texas’s licensed behavior analyst. A BCaBA may practice only under a BCBA’s supervision, so confirm who that supervisor will be."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give a short case with background, ABC data and a graph. Ask the candidate to name a likely function, propose a function-based plan with a replacement behavior and say what data they would collect. Then have them give feedback to a technician after a role-played session."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates define behavior in observable terms, choose assessments that fit the client and setting, prefer reinforcement-based plans and change course when the data show no progress. They explain plans to parents in plain words and treat supervision of technicians as a real part of the job."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for plans copied from one client to the next, punishment or restraint suggested before less intrusive options, vague answers about data, or signing off on supervision they did not deliver. Billing for time not spent with a client is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you choose between an indirect assessment, a descriptive assessment and a functional analysis? A plan has shown no progress for six weeks. What do you do? How many supervisees can you serve well? Strong answers name steps, data and limits."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a BCBA?",
+    "a": "Look for active BCBA certification in the BACB registry, a state license where your state requires one, and experience with your clients’ ages and needs. Test function-based planning, data review and supervision skills with a short case, and ask references about report quality, supervision and how the candidate works with families."
+   },
+   {
+    "q": "Can a BCaBA do the same work as a BCBA?",
+    "a": "No. A BCaBA holds an undergraduate-level certification and may provide behavior-analytic services only under the supervision of a BCBA, though a BCaBA may supervise RBTs. A BCBA is an independent practitioner. In Texas, which licenses assistant behavior analysts, the assistant must also follow the certifying body’s supervision rules."
+   }
+  ]
+ },
+ "medication-aide": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check both the nursing assistant listing and the medication aide credential on your state’s registry or license lookup, and confirm the credential is valid in your setting. In Washington, for example, the medication assistant endorsement allows medication tasks only in nursing homes, under an on-site registered nurse."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Watch a mock medication pass with a cart and placebo medications: checking the record and the six rights, identifying the resident, checking vital signs before a medication with limits, watching the resident swallow, recording the dose and counting a controlled drug with a witness."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates stop and ask the nurse when an order is unclear, report their own errors at once, never sign for a dose before it is given, respect a resident’s refusal and know which tasks their state reserves for nurses."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for candidates who offer to give injections, change doses or decide on their own when an as-needed medication is due, who chart doses in advance or who hide errors. Gaps in controlled drug counts at past jobs, or a registry finding of abuse or neglect, are serious concerns."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A resident refuses her morning pills. What do you do? You realize you gave a dose an hour late. Then what? A blood pressure is below the limit on the order. What now? Strong answers name each step, involve the nurse and stay within the aide’s role."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a medication aide?",
+    "a": "Look for an active nursing assistant listing where your state requires one and a medication aide credential valid in your state and setting, then test a mock medication pass. Ask references about accuracy, controlled drug counts, reporting errors and how the aide treats residents. Confirm your nurses can supervise the aide the way your state requires."
+   },
+   {
+    "q": "Can a medication aide work without a nurse on site?",
+    "a": "It depends on the state and setting. Washington requires a designated registered nurse on site and immediately accessible during the medication assistant’s shift, and only in nursing homes. Oregon’s approved curriculum says a CMA must not give medications if the licensed nurse is unavailable to monitor the client. Check your state’s rules before you schedule."
+   }
+  ]
+ },
+ "chaplain": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Ask the certifying body to verify board certification: BCCI issues verification letters on request and says its certificates are ceremonial, not proof of current status. Check the graduate degree, the CPE units and a current endorsement or letter of good standing from the candidate’s faith group."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Role-play a visit with a patient of a different faith, or of no faith, who has just heard bad news. Then ask for a short chart note. Watch for listening more than talking, a clear view of needs and resources, and a note the care team can use."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates follow the patient’s beliefs rather than their own, stay calm at deaths and codes, work easily with nurses and doctors, know when to call community clergy and speak honestly about their limits and self-care. Their CPE evaluations describe growth, not just hours."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for preaching or pressing their own beliefs on patients, sharing health details with community clergy beyond what privacy rules and policy allow, skipped documentation or medical advice. Discomfort caring for people of other faiths, or none, is a serious concern in an interfaith role."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: A patient says they are not religious. How do you begin? A family asks you to pray in a tradition not your own. What do you do? How do you support nurses after a hard death? What goes into your chart note? Strong answers stay patient-led and concrete."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a chaplain?",
+    "a": "Look for a graduate theological degree, four units of Clinical Pastoral Education, a current faith group endorsement and board certification or a plan to earn it. Test interfaith care with a role-play, check charting with a sample note, and ask references about crisis care, teamwork and respect for patients’ own beliefs."
+   },
+   {
+    "q": "Does a hospice need a chaplain?",
+    "a": "Medicare hospice rules make counseling a core service that a hospice must routinely provide, almost entirely through its own employees. The hospice must assess spiritual needs, offer spiritual counseling in line with patients’ and families’ beliefs, help arrange visits by local clergy and include a pastoral or other counselor on its team. Hiring a chaplain is one way to meet these rules."
+   }
+  ]
+ },
+ "podiatrist": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Check the license on the state board’s lookup, the DPM from a CPME-accredited college and the residency certificate, noting PMSR or PMSR/RRA. Verify board status directly with ABFAS or ABPM, since board qualified and board certified are different stages."
+   },
+   {
+    "label": "Scope and privileges",
+    "text": "State law sets what a podiatrist may do, especially at the ankle. New York, for example, requires a separate state privilege for ankle surgery, with an advanced level for procedures such as ankle fracture fixation and fusion. Check that the candidate holds what your state and hospital require."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Walk through short cases: a patient with diabetes and a plantar ulcer, a runner with heel pain, a twisted ankle. Ask for the exam, imaging, diagnosis and plan. For surgeons, review a case log and outcomes, and ask how they choose between conservative care and surgery."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for skipping pulse and sensation checks in patients with diabetes, rushing to surgery before trying conservative care, vague answers about complications, or procedures beyond state scope or privileges. Thin notes are a concern, since records support billing, peer review and patient safety."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you work up a diabetic foot ulcer that probes to bone? When do you X-ray an ankle sprain? What do you do for heel pain that has not improved with weeks of care? How do you handle a postoperative infection? Strong answers name each step."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a podiatrist?",
+    "a": "Look for a DPM from a CPME-accredited college, a three-year CPME-approved residency, an active state license and board status with ABFAS or ABPM that fits the role. Check that surgical training and any state ankle privileges match the work, test clinical judgment with short cases, and ask references about outcomes and patient care."
+   },
+   {
+    "q": "What is the difference between ABFAS and ABPM certification?",
+    "a": "ABFAS, the American Board of Foot and Ankle Surgery, certifies podiatric surgeons in foot surgery and in reconstructive rearfoot and ankle surgery, through qualification exams and then a case review. ABPM, the American Board of Podiatric Medicine, certifies through a two-part exam of knowledge and clinical cases. Both normally require a three-year CPME-approved residency."
+   }
+  ]
+ },
+ "animal-caretaker": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "Most caretaker jobs need no license, and certification is optional. For research facilities, ask for the AALAS certificate and level: ALAT, LAT or LATG. For zoo keepers, check the degree and animal experience. For self-employed sitters, check any business license your state or city requires and their insurance."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Have the candidate leash and walk a dog, describe its body language, clean and disinfect a run with your product at its labeled contact time and fill in a feeding log. For lab roles, watch a mock cage change and ask how they keep clean and dirty areas apart."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong candidates notice small changes, such as a dog skipping a meal or a cat straining in the litter box, and report them at once. They break up play that turns rough before it becomes a fight, ask for help with a frightened animal, keep logs complete and stay calm with worried owners."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for rough handling, punishing animals, skipped logs, guessing at medicines, careless gate and leash habits that let animals escape, or treating cleaning as optional. Hiding a bite, an injury or a missed feeding is a serious concern."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: How do you introduce a new dog to a play group? A boarding dog has not eaten for a day. What do you do? A dog bites you during feeding. What are your next steps? Strong answers name each step and include telling a supervisor."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring an animal caretaker?",
+    "a": "Look for reliable, patient people with real hands-on animal experience from a shelter, kennel, farm or volunteer work, who handle animals calmly and keep good records. Test handling and cleaning on site. For research facilities, AALAS certification shows tested knowledge; for zoos, AZA says most entry-level keeper jobs now require a four-year degree."
+   },
+   {
+    "q": "Does an animal caretaker need a license or certification?",
+    "a": "Most caretaker jobs need no license, and federal job data describe certification as optional. Many states require self-employed animal care workers, such as pet sitters, to hold a business license. In research facilities, AALAS offers ALAT, LAT and LATG certification, each with its own mix of education and lab animal experience."
+   }
+  ]
+ },
+ "butcher": {
+  "look": [
+   {
+    "label": "Credentials to verify",
+    "text": "There is no national butcher license. Check any food handler card your state or city requires and, for managers, food protection manager certification where your food code calls for it. Federal child labor rules bar workers under 18 from running or cleaning power meat saws, grinders and slicers, so assign tasks accordingly."
+   },
+   {
+    "label": "Skills to test",
+    "text": "Give the candidate a primal or subprimal, such as a pork loin, and watch them trim and portion it. Check knife grip and sharpening, band saw setup with the guard adjusted, even thickness, yield and whether they clean as they go."
+   },
+   {
+    "label": "Signs of a strong candidate",
+    "text": "Strong butchers know where each retail cut comes from, keep yield high, sharpen their own knives, use the pusher on the saw every time and keep raw species apart. They fill grinding logs without being reminded and explain cuts to customers clearly."
+   },
+   {
+    "label": "Red flags",
+    "text": "Watch for wearing a glove at the band saw, reaching for meat while the blade moves, feeding a grinder by hand, skipping the grinding log, switching species on dirty equipment or leaving product out of the cooler. Careless knife habits around coworkers are a concern too."
+   },
+   {
+    "label": "Questions that reveal experience",
+    "text": "Ask: What do you write on a grinding log? How do you set up and clean the band saw? When do you wear a mesh glove? A customer wants a boneless roast tied. Walk me through it. Strong answers are specific and safe."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I look for when hiring a butcher?",
+    "a": "Look for clean, even cutting with good yield, safe band saw and grinder habits, food safety knowledge such as cold holding and grinding logs, and friendly counter service. Test skills on a real primal or subprimal and ask meat managers for references. Check any food handler card your state or city requires."
+   },
+   {
+    "q": "Can workers under 18 work in a meat department?",
+    "a": "Yes, but not on the machines. Federal child labor rules bar workers under 18 from operating power-driven meat processing machines such as slicers, saws and choppers, wherever they are used and even on cheese or vegetables, and from cleaning them, including hand-washing their parts. Narrow exceptions exist for some apprentices and student-learners aged 16 or 17."
+   }
+  ]
  }
 }

@@ -833,6 +833,24 @@ for _t, _on, _off in (
         ("Emergency Room Technician - PRN Night shift", ("patient-care-technician",), ()), ("ER Technician", ("patient-care-technician",), ()),
         ("Senior Bridge Engineer", ("civil-engineer",), ()), ("Roadway Engineer II", ("civil-engineer",), ()),
         ("Resident Engineer (Roads & Bridges)", ("civil-engineer",), ()), ("Resident Engineer - Electrical (Data Centre)", (), ("civil-engineer",)), ("Software Resident Engineer", (), ("civil-engineer",)),
+        # the eleventh eight of 8 Dec 2026
+        ("Personal Banker I", ("personal-banker",), ()), ("Relationship Banker Business Specialist", ("personal-banker",), ()), ("Universal Banker", ("personal-banker",), ()),
+        ("Financial Service Representative", ("personal-banker",), ()), ("Entry Level Real Estate Agent - Coldwell Banker", (), ("personal-banker",)),
+        ("Patient Financial Services Representative", (), ("personal-banker",)), ("Investment Banker", (), ("personal-banker",)), ("Corporate & Finance, Mid-Level Banking Associate", (), ("personal-banker",)), ("Personal Banking Associate", ("personal-banker",), ()), ("Bank Teller", (), ("personal-banker",)),
+        ("Financial Advisor Series 7, 65 or 66", ("financial-advisor",), ()), ("Associate Financial Advisor", ("financial-advisor",), ()), ("Senior Wealth Advisor", ("financial-advisor",), ()),
+        ("Patient Financial Advisor", (), ("financial-advisor",)), ("Financial Analyst", (), ("financial-advisor",)), ("Financial Advisor Assistant", (), ("financial-advisor",)),
+        ("Board Certified Behavior Analyst (BCBA)", ("behavior-analyst",), ()), ("BCaBA - In Home", ("behavior-analyst",), ()), ("Licensed Behavior Analyst", ("behavior-analyst",), ()),
+        ("Registered Behavior Technician (RBT)", (), ("behavior-analyst",)), ("BCBA Student Trainee", (), ("behavior-analyst",)), ("BCBA Recruiter", (), ("behavior-analyst",)),
+        ("Certified Medication Aide", ("medication-aide",), ()), ("Medication Technician - Assisted Living", ("medication-aide",), ()), ("Med Tech - Memory Care", ("medication-aide",), ()),
+        ("QMA - Nights", ("medication-aide",), ()), ("Med Tech", (), ("medication-aide",)), ("Medical Technologist (MT/MLS)", (), ("medication-aide",)), ("CMA - Medical Assistant", (), ("medication-aide",)),
+        ("Hospice Chaplain - PRN", ("chaplain",), ()), ("Chaplain Resident (CPE)", ("chaplain",), ()), ("Spiritual Care Provider", ("chaplain",), ()),
+        ("Director of Spiritual Care", (), ("chaplain",)), ("Volunteer Chaplain", (), ("chaplain",)),
+        ("Part-Time Podiatrist, Up to $800 per diem", ("podiatrist",), ()), ("Podiatric Surgeon", ("podiatrist",), ()), ("Podiatry Medical Assistant", (), ("podiatrist",)),
+        ("Animal Care Attendant (Flexible Working Hours)", ("animal-caretaker",), ()), ("Kennel Assistant", ("animal-caretaker",), ()), ("Dog Walker", ("animal-caretaker",), ()),
+        ("Zookeeper", ("animal-caretaker",), ()), ("Animal Care Technician (Research)", ("animal-caretaker",), ()), ("Veterinary Assistant", (), ("animal-caretaker",)),
+        ("Dog Groomer", (), ("animal-caretaker",)), ("Animal Control Officer", (), ("animal-caretaker",)), ("Kennel Manager", (), ("animal-caretaker",)),
+        ("Meat Clerk Part Time", ("butcher",), ()), ("Meat Cutter", ("butcher",), ()), ("Butcher", ("butcher",), ()), ("Meat Department Manager", (), ("butcher",)),
+        ("Meat Buyer", (), ("butcher",)), ("Meat Delivery Driver", (), ("butcher",)),
         ("", (), ("analyst", "nursing"))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)

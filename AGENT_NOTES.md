@@ -923,6 +923,26 @@ plain "maintenance mechanic" stays on maintenance technician; BLS 49-9044, NOTE:
 credential rules, ARRT radiation therapy and nuclear medicine rules, NRC 10 CFR 35, IJCAHPO certification routes and ICA accreditation, ABO-NCLE, FALCPA
 and the FDA Food Code, OSHA 1910.147 and 1926 Subpart M.
 
+Eleventh eight of 9 Dec 2026 (same way; titles counted on all 856,866 open postings of 8 Dec): personal-banker (personal, relationship,
+universal, branch and business bankers, financial service representatives; keeps out Coldwell Banker real estate, patient financial
+services, investment, private, commercial and corporate banking, tellers, managers and mortgage or loan officers; no BLS category of its
+own, so no wage figures), financial-advisor (financial advisors, planners and wealth advisors; keeps out patient financial advisors,
+analysts and advisor assistants; BLS 13-2052), behavior-analyst (BCBA, BCaBA and licensed behavior analysts; keeps out RBTs, student
+trainees, recruiters, clinicians of other kinds and teachers; no BLS category), medication-aide (certified and qualified medication aides,
+med techs only with a care-setting word such as assisted living or memory care, CMA/CMT only with a medication or setting word; keeps out
+medical technologists and CMA medical assistants; BLS 31-1131 with a NOTE: counted with nursing assistants; in HANDS_ON_MORE), chaplain
+(hospice, hospital and military chaplains, CPE residents, spiritual care providers; keeps out directors and volunteers; BLS 21-2011 with a
+NOTE: all clergy), podiatrist (keeps out podiatry assistants; BLS 29-1081; in HANDS_ON_MORE), animal-caretaker (animal care attendants,
+kennel assistants, dog walkers, zookeepers and lab animal technicians; keeps out veterinary assistants, groomers (pet-groomer has its own
+pages), animal control officers and kennel managers; BLS 39-2021), butcher (butchers, meat cutters and meat clerks; keeps out meat
+department managers, buyers and drivers; BLS 51-3021, NOTE: trimmers, slaughterers and packers apart). Texts written by four subagents
+with a sources file per role, each pair then fact-checked by a separate subagent (KIT layout: BRIEF.md, FACTCHECK.md, validate.py).
+Re-read in 2027: CFP Board CE and experience rules (Q4 2027) and 2027 exam windows, state IAR CE adoption, FINRA retake waits (19 Jan
+2027), the CIP/TIN order of 27 Jun 2025, AALAS technician handbook (rev. 2/2026), the FDA Food Code 2026 adoption by state, apprenticeship
+lengths for meat cutters, BACB eligibility from 1 Jan 2027 (two routes; 4 supervision CEUs; new BCaBA hours) and its 2029 and 2032
+steps, Oregon's CMA rule changes and Washington's medication assistant rule (1 Jul 2026), the MACE moving to Credentia, BCCI
+competencies (page of 6/2025), ABPM's alternative pathway for podiatrists (applications 2027 and 2028 only).
+
 ## How-to-become pages for hands-on work (2 Dec 2026)
 
 `roles_info.hands_on(slug)` decides which kinds of work are hands-on: every role in any of `HANDS_ON_FAMILIES` (skilled-trades,

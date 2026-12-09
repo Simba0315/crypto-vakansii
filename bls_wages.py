@@ -129,6 +129,11 @@ OCC = {
     "51-3011": ("Bakers", 236200, 28120, 37160, 49020),
     "49-9044": ("Millwrights", 40330, 46290, 65700, 93600),
     "47-2181": ("Roofers", 135490, 37460, 55440, 81720),
+    # read 8 Dec 2026 for the eleventh eight roles (OEWS May 2025, api.bls.gov OEUN series)
+    "13-2052": ("Personal Financial Advisors", 266800, 50190, 105070, 357020),
+    "21-2011": ("Clergy", 57200, 37860, 60810, 98890),
+    "29-1081": ("Podiatrists", 9680, 66010, 160300, 309670),
+    "51-3021": ("Butchers and Meat Cutters", 136430, 29460, 40140, 58110),
     # read 3 Dec 2026 for the ninth eight roles (OEWS May 2025)
     "25-2021": ("Elementary School Teachers, Except Special Education", 1388390, 47960, 63970, 104340),
     "25-2022": ("Middle School Teachers, Except Special and Career/Technical Education", 620090, 48080, 64370, 102540),
@@ -293,6 +298,7 @@ ROLE = {
     "aircraft-mechanic": "49-3011", "audiologist": "29-1181", "massage-therapist": "31-9011",
     "cardiovascular-technologist": "29-2031", "radiation-therapist": "29-1124", "nuclear-medicine-technologist": "29-2033",
     "ophthalmic-technician": "29-2057", "optician": "29-2081", "baker": "51-3011", "millwright": "49-9044", "roofer": "47-2181",
+    "financial-advisor": "13-2052", "chaplain": "21-2011", "podiatrist": "29-1081", "butcher": "51-3021", "animal-caretaker": "39-2021", "medication-aide": "31-1131",
 }
 
 # what a reader must know about the match
@@ -342,6 +348,10 @@ NOTE = {
     "massage-therapist": "Tips are not in these figures, and the survey counts employees only; self-employed massage therapists are not counted.",
     "millwright": f"These figures are for millwrights; industrial machinery mechanics are counted apart (median ${OCC['49-9041'][3]:,}).",
     "roofer": "The survey counts employees only; self-employed roofers and roofing subcontractors are not in these figures.",
+    "chaplain": "BLS has no category of its own for chaplains: these figures are for all clergy.",
+    "medication-aide": "BLS counts medication aides with nursing assistants: these figures are for all nursing assistants.",
+    "butcher": "These figures are for butchers and meat cutters; meat, poultry and fish trimmers and slaughterers and meat packers are counted apart.",
+    "animal-caretaker": "These figures are for nonfarm animal caretakers, the category that holds kennel, shelter, boarding and zoo workers and pet groomers.",
     "emt-paramedic": f"These figures are for emergency medical technicians; paramedics are counted apart (median ${OCC['29-2043'][3]:,}).",
     "patient-access-representative": "The government has no category for patient access representatives; this is the nearest one, interviewers (except eligibility and loan), whose largest employers are hospitals and doctors' offices.",
     "assembler": "The category counts assemblers and fabricators not counted in a specific group; electrical and electronic assemblers, among others, are counted apart.",

@@ -468,7 +468,7 @@ SUBJECTS = [
          "What brings customers at the lowest cost stays; what cannot show a result goes.",
          "I rank every program by customers per dollar. The bottom third goes first, which is usually sponsorships, and I protect what feeds the pipeline this quarter."),
     ]),
-    ("Accounting and finance questions", dict(fams={"accounting-finance"}, roles=set(), tags=set(), not_roles={"trader", "quant", "fraud-risk", "payments", "insurance", "lending", "bank-teller"}), [
+    ("Accounting and finance questions", dict(fams={"accounting-finance"}, roles=set(), tags=set(), not_roles={"trader", "quant", "fraud-risk", "payments", "insurance", "lending", "bank-teller", "personal-banker", "financial-advisor"}), [
         ("How do the three financial statements link together?", "The foundation of the work.",
          "Net income flows to equity and to the cash flow statement; cash ends on the balance sheet.",
          "Net income from the income statement goes into retained earnings on the balance sheet and is the first line of the cash flow statement. The cash flow statement then explains the change in cash, which is the cash line on the balance sheet."),
@@ -571,7 +571,7 @@ SUBJECTS = [
          'I share them only with people who need them for their work, lock them away or keep them in folders with restricted access, and shred paper copies rather than putting them in the recycling.'),
     ]),
     # medication errors and patient handovers are not the work of social workers and behavior technicians (2 Dec 2026)
-    ("Healthcare and science questions", dict(fams={"science-healthcare"}, roles=set(), tags=set(), not_roles={"social-worker", "behavior-technician", "patient-access-representative", "sterile-processing-technician", "medical-laboratory-scientist", "direct-support-professional", "personal-trainer", "dietary-aide"}), [
+    ("Healthcare and science questions", dict(fams={"science-healthcare"}, roles=set(), tags=set(), not_roles={"social-worker", "behavior-technician", "behavior-analyst", "chaplain", "patient-access-representative", "sterile-processing-technician", "medical-laboratory-scientist", "direct-support-professional", "personal-trainer", "dietary-aide"}), [
         ("How do you set priorities when several people need you at once?", "Judgement under pressure.",
          "By risk to the person, said out loud, with help asked for in time.",
          "The one whose condition can worsen fastest comes first. I tell the others when I will be with them and ask a colleague for help before I am behind, not after."),
@@ -652,7 +652,7 @@ SUBJECTS = [
          "What you saw, whom you told, what changed.",
          "A standard contract had lost its limit on liability in an edit. I checked the last six months of signed contracts, told the general counsel the same day, and we corrected the template and wrote to the four customers affected."),
     ]),
-    ("Retail and hospitality questions", dict(fams={"retail-hospitality"}, roles={"retail"}, tags=set(), not_roles={"hair-stylist", "security-officer", "lifeguard"}), [
+    ("Retail and hospitality questions", dict(fams={"retail-hospitality"}, roles={"retail"}, tags=set(), not_roles={"hair-stylist", "security-officer", "lifeguard", "animal-caretaker"}), [
         ("Tell me about a time you gave a customer more than they expected.", "Service.",
          "A small real example and what came of it.",
          "A guest’s order was wrong at closing time. I remade it myself and added a drink; she came back the next week with three colleagues."),

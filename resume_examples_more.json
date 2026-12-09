@@ -9808,5 +9808,181 @@
   ],
   "entry_title": "Ophthalmic Assistant",
   "tech": false
+ },
+ "personal-banker": {
+  "title": "Personal Banker",
+  "plain": "account opening, needs-based sales, customer identification, card and loan applications, referrals to specialists",
+  "lines": [
+   "Opened about 30 checking and savings accounts a month at a 6-person branch, with no identity verification errors in 2 audits",
+   "Took about 15 card and personal loan applications a month, reaching 115% of the yearly lending goal",
+   "Referred about 90 customers a year to mortgage, business and investment specialists; 40 became their clients",
+   "Resolved about 20 debit card disputes a month within Regulation E deadlines, with no exam findings in 3 years"
+  ],
+  "entry": [
+   "Completed a 6-week bank course on account opening, customer identification and fraud signs",
+   "Balanced a teller drawer on about 200 shifts as a part-time teller at a 4-window branch",
+   "Taught a monthly budgeting workshop to about 25 high school students as a volunteer"
+  ],
+  "senior": [
+   "Led 5 bankers and 4 tellers as assistant branch manager, raising customer survey scores from 82 to 91",
+   "Ran the branch’s small business banking program, growing business deposits by $6M in 2 years",
+   "Coached 7 tellers into banker roles; 5 later passed the SIE and Series 6 and became licensed bankers"
+  ],
+  "entry_title": "Universal Banker",
+  "tech": false
+ },
+ "financial-advisor": {
+  "title": "Financial Advisor",
+  "plain": "financial planning, retirement income planning, investment recommendations, client reviews, best-interest documentation",
+  "lines": [
+   "Served 140 client households with $48M in assets, keeping 96% of them over 3 years",
+   "Brought in $9M in new client assets in a year, 70% of it from client and CPA referrals",
+   "Built about 35 retirement income plans a year and reviewed every plan with the client at least once a year",
+   "Passed 4 compliance reviews in a row with no findings on recommendation records or disclosures"
+  ],
+  "entry": [
+   "Passed the SIE exam and completed 2 CFP education courses during a finance degree",
+   "Prepared 60 client review packets as an intern at an independent advisory firm",
+   "Prepared tax returns for 40 low-income households as a volunteer tax preparer"
+  ],
+  "senior": [
+   "Led a 5-person advisory team serving 400 households and $230M in client assets",
+   "Built the office’s retirement income planning program, used in about 300 client plans a year",
+   "Mentored 6 associate advisors; 5 earned the Series 66 and 3 the CFP certification"
+  ],
+  "entry_title": "Associate Financial Advisor",
+  "tech": false
+ },
+ "behavior-analyst": {
+  "title": "Board Certified Behavior Analyst",
+  "plain": "functional behavior assessment, behavior intervention plans, staff training and supervision, caregiver training, data analysis",
+  "lines": [
+   "Managed a caseload of 12 children with autism, completing assessments and treatment plans within 30 days of intake",
+   "Supervised 8 RBTs delivering about 200 hours of therapy a week, observing each one with a client twice a month",
+   "Reduced a client’s self-injury from about 40 times an hour to under 5 over 4 months with a function-based plan",
+   "Trained 20 parents to run home behavior plans, with 17 meeting the integrity goal on home observations"
+  ],
+  "entry": [
+   "Completed a master’s thesis comparing 2 preference assessment methods with 6 preschool children",
+   "Accrued 2,000 supervised fieldwork hours while working as an RBT with 5 clients in home and clinic settings",
+   "Volunteered 3 hours a week for a year running social skills groups for 10 teens with autism"
+  ],
+  "senior": [
+   "Led 9 BCBAs and 60 RBTs as clinical director across 3 clinics serving about 150 children",
+   "Built a severe behavior program around functional analysis, cutting emergency holds by 70% in 1 year",
+   "Supervised fieldwork for 14 BCBA candidates; 12 passed the BCBA exam on their first attempt"
+  ],
+  "entry_title": "Registered Behavior Technician",
+  "tech": false
+ },
+ "medication-aide": {
+  "title": "Certified Medication Aide",
+  "plain": "medication passes, medication records, vital signs before medications, controlled drug counts, resident safety",
+  "lines": [
+   "Passed medications for 30 residents a shift on a long-term care unit, giving 97% of doses within the scheduled window",
+   "Matched every controlled drug count at shift change for 18 months on a 40-bed unit",
+   "Cut late medication passes from about 12 a week to 3 by reorganizing the cart and the order of rooms",
+   "Reported changes in condition to the charge nurse the same shift, including 3 residents later treated for infection"
+  ],
+  "entry": [
+   "Completed an 80-hour state-approved medication aide course and passed the state exam on the first try",
+   "Gave medications to residents under 1:1 nurse supervision during 24 hours of clinical practice",
+   "Cared for 10 residents a shift as a part-time nursing assistant, 20 hours a week for 6 months"
+  ],
+  "senior": [
+   "Led 5 medication aides as lead CMA on a 60-bed unit, setting pass schedules and covering call-offs",
+   "Ran monthly medication cart audits for 3 units, cutting charting gaps from 20 a month to 4",
+   "Trained 8 new medication aides on the pass routine; all 8 finished orientation with no medication errors"
+  ],
+  "entry_title": "Certified Nursing Assistant",
+  "tech": false
+ },
+ "chaplain": {
+  "title": "Board Certified Chaplain",
+  "plain": "spiritual assessment, crisis and grief support, end-of-life care, interfaith care, family meetings",
+  "lines": [
+   "Provided spiritual care to about 12 patients and families a day across 3 adult intensive care units",
+   "Responded to about 30 codes, trauma alerts and deaths a month, staying with families through the news and viewing",
+   "Completed spiritual assessments within 24 hours for 92% of patients referred by the palliative care team",
+   "Led 40 staff debriefs after hard deaths in 1 year, as requests from nursing units doubled"
+  ],
+  "entry": [
+   "Wrote a master’s thesis on grief rituals in 5 faith traditions, later used to train 20 hospital volunteers",
+   "Completed 4 units of CPE in a 1-year hospital program, visiting about 50 patients a week on 2 units",
+   "Visited about 6 hospice patients a shift as a spiritual care volunteer, 4 hours a week for 2 years"
+  ],
+  "senior": [
+   "Led 9 staff chaplains and 4 CPE students covering 3 hospitals day and night, including on-call coverage",
+   "Built a spiritual screening program for all palliative care referrals, reaching about 2,500 patients a year",
+   "Mentored 6 staff chaplains through BCCI board certification; all 6 were certified at their first interview"
+  ],
+  "entry_title": "Chaplain Resident",
+  "tech": false
+ },
+ "podiatrist": {
+  "title": "Podiatrist",
+  "plain": "foot and ankle surgery, diabetic foot and wound care, heel pain treatment, nail and skin procedures, sports injuries",
+  "lines": [
+   "Saw about 24 patients a day for heel pain, nail care, wounds and injuries in a 3-provider foot and ankle clinic",
+   "Performed about 220 foot and ankle surgeries a year, including bunion correction and ankle fracture fixation",
+   "Healed 68% of diabetic foot ulcers within 12 weeks using offloading, debridement and weekly follow-up",
+   "Cut surgical site infections to under 1% of cases by standardizing skin prep and antibiotic timing"
+  ],
+  "entry": [
+   "Completed a 4-year DPM program and passed APMLE Parts I and II on the first attempt",
+   "Logged about 350 surgical cases as a first-year resident in a 3-year PMSR/RRA program",
+   "Screened about 150 people for foot problems at 6 free diabetes clinics as a student volunteer"
+  ],
+  "senior": [
+   "Led a podiatry section of 6 DPMs and 4 residents across 2 hospitals and 5 clinics",
+   "Built a limb preservation program with vascular surgery, cutting major amputations by 30% over 3 years",
+   "Directed a 3-year CPME-approved residency; all 12 graduates passed their ABFAS qualification exams"
+  ],
+  "entry_title": "Podiatric Resident",
+  "tech": false
+ },
+ "animal-caretaker": {
+  "title": "Animal Care Technician",
+  "plain": "safe animal handling, kennel cleaning and disinfection, feeding and health monitoring, dog play group supervision, record keeping",
+  "lines": [
+   "Cared for up to 40 boarding dogs a shift, keeping feeding, medicine and health logs complete for every animal",
+   "Supervised daycare play groups of 15 dogs, cutting reported scuffles by 30% after regrouping dogs by size and play style",
+   "Cleaned and disinfected 35 runs each morning at labeled contact times, with no kennel cough outbreaks in 2 years",
+   "Spotted and reported about 25 sick animals a year early, including 3 dogs with bloat rushed to the veterinarian in time"
+  ],
+  "entry": [
+   "Completed a 40-hour animal care course covering dog body language, safe handling and kennel disinfection",
+   "Cleaned and fed 20 dogs and cats a shift as a kennel attendant in a first job at a boarding kennel",
+   "Walked and socialized about 12 shelter dogs every Saturday for 1 year as a volunteer"
+  ],
+  "senior": [
+   "Led 8 kennel attendants across 2 shifts, planning care for up to 120 boarding and daycare dogs a day",
+   "Ran the facility’s disease control program, adding isolation steps and logs that cut sick days in boarding by 40%",
+   "Hired and trained 14 attendants in handling and cleaning; 10 stayed past their first year"
+  ],
+  "entry_title": "Kennel Attendant",
+  "tech": false
+ },
+ "butcher": {
+  "title": "Meat Cutter",
+  "plain": "primal and subprimal breakdown, custom cutting and tying, grinding and sausage making, food safety and sanitation, meat case merchandising",
+  "lines": [
+   "Broke down about 40 beef and pork primals a day into retail cuts, raising department yield by 3% in 1 year",
+   "Kept grinding logs complete for every lot of ground beef, with no findings in 4 food safety inspections",
+   "Cut and tied about 60 custom orders a week at the service counter, including holiday roasts and thick-cut steaks",
+   "Reduced product shrink by 15% by tightening case rotation and moving near-date items into planned markdowns"
+  ],
+  "entry": [
+   "Completed a 12-week meat cutting course covering primal cuts, band saw safety and food safety",
+   "Wrapped and priced about 300 packages a shift as a meat clerk in a first grocery store job",
+   "Stocked and cleaned the meat case 16 hours a week as a part-time grocery clerk during high school"
+  ],
+  "senior": [
+   "Led 6 meat cutters and clerks across 2 shifts as meat department manager, cutting overtime hours by 20%",
+   "Ran the department’s food safety program, adding cleaning schedules and temperature logs for 12 cases and coolers",
+   "Trained 9 new hires to cut primals; 5 went on to finish a registered meat cutter apprenticeship"
+  ],
+  "entry_title": "Meat Clerk",
+  "tech": false
  }
 }

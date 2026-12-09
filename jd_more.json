@@ -11691,5 +11691,165 @@
    "Facility management credential from a recognized professional association",
    "Current first aid, CPR and AED certification"
   ]
+ },
+ "personal-banker": {
+  "duties": [
+   "Open checking, savings and certificate of deposit accounts and explain their fees, terms and features",
+   "Verify each new customer’s identity and collect the information the bank’s customer identification program requires",
+   "Take applications for debit and credit cards, personal loans and lines of credit and explain their terms",
+   "Resolve account problems, including disputed card charges, fees and holds, within bank policy and federal rules",
+   "Refer customers to mortgage, small business and investment specialists and follow up after each referral",
+   "Process teller transactions and balance a cash drawer when the branch needs extra help"
+  ],
+  "must": [
+   "High school diploma or equivalent; some banks prefer a degree in business or finance",
+   "Experience in customer service, sales or teller work, or equivalent experience",
+   "Ability to pass a background check, including the federal rule on certain past convictions",
+   "NMLS registration for roles that take home loan applications, and securities licenses for roles that sell investments"
+  ],
+  "nice": [
+   "SIE exam passed, or the Series 6 or 7 and Series 63 for licensed banker roles",
+   "Fluency in a second language spoken by the branch’s customers"
+  ]
+ },
+ "financial-advisor": {
+  "duties": [
+   "Meet with clients to learn their goals, income, savings, time horizon and tolerance for risk",
+   "Recommend investments, insurance and account types that fit each client and document the reasons",
+   "Build retirement, education and other financial plans and update them as clients’ lives change",
+   "Review client accounts at least once a year and rebalance or adjust holdings as plans require",
+   "Explain fees, risks and conflicts of interest clearly and deliver required disclosures",
+   "Find new clients through referrals, seminars and community networking within firm rules"
+  ],
+  "must": [
+   "Bachelor’s degree in finance, economics, business or a related field, or equivalent experience",
+   "SIE and Series 7, plus Series 63 and 65 or Series 66, as required; state rules vary",
+   "Sound knowledge of investments, retirement accounts, insurance and tax basics",
+   "Clear communication and a record of putting the client’s interest first"
+  ],
+  "nice": [
+   "CFP certification or progress toward it",
+   "State insurance license for roles that also sell life insurance or annuities"
+  ]
+ },
+ "behavior-analyst": {
+  "duties": [
+   "Conduct functional behavior assessments, skills assessments and preference assessments and summarize the results in writing",
+   "Write individualized behavior intervention and skill acquisition plans that put positive reinforcement first",
+   "Train and supervise RBTs and BCaBAs, including observation and feedback during client sessions",
+   "Graph and review client data regularly and revise programs when progress stalls",
+   "Train parents, caregivers and teachers to use the plan in daily routines",
+   "Write treatment plans, progress reports and session notes that meet funder, school and BACB requirements"
+  ],
+  "must": [
+   "Active BCBA certification from the Behavior Analyst Certification Board, or BCaBA for assistant roles",
+   "State behavior analyst license where the state requires one",
+   "Master’s degree or higher, as BCBA certification requires",
+   "Working knowledge of the BACB Ethics Code for Behavior Analysts and supervision rules"
+  ],
+  "nice": [
+   "Completed the eight-hour supervision training the BACB requires and experience supervising fieldwork",
+   "Experience with severe problem behavior, school consultation or adult services"
+  ]
+ },
+ "medication-aide": {
+  "duties": [
+   "Give scheduled medications to residents by the routes the order and state rules allow",
+   "Check each medication against the medication administration record using the six rights before giving it",
+   "Take vital signs ordered before certain medications and report readings outside set limits to the nurse",
+   "Record each dose, refusal and missed dose promptly and accurately on the medication record",
+   "Count controlled medications with a nurse or second aide and keep the cart locked and secure",
+   "Report side effects, refusals, errors and changes in condition to the supervising nurse right away"
+  ],
+  "must": [
+   "State medication aide credential for the setting, such as CMA, CMT or medication assistant endorsement",
+   "Active state nursing assistant certification where the state’s medication aide credential requires it",
+   "Knowledge of the tasks your state allows medication aides and those reserved for nurses",
+   "Ability to stand, push a medication cart and work evening, night or weekend shifts"
+  ],
+  "nice": [
+   "Experience in long-term care, assisted living or memory care",
+   "Current CPR or BLS certification"
+  ]
+ },
+ "chaplain": {
+  "duties": [
+   "Complete spiritual assessments of patients and families and build spiritual care plans with the care team",
+   "Provide spiritual and emotional support to patients, families and staff of any faith or none",
+   "Respond to deaths, codes, trauma alerts and other crises and support families through end-of-life decisions",
+   "Lead prayer, rituals, memorial services and worship that fit each person’s own beliefs and wishes",
+   "Arrange visits by community clergy and faith leaders when patients or families ask for them",
+   "Document visits and care in the medical record and protect patient privacy under HIPAA and policy"
+  ],
+  "must": [
+   "Graduate degree in theology, divinity or a related field from an accredited school",
+   "At least four units of Clinical Pastoral Education (CPE), or two for associate-level roles",
+   "Current endorsement or letter of good standing from a recognized faith group",
+   "Board certification (BCC) or eligibility to earn it within the employer’s set time"
+  ],
+  "nice": [
+   "Experience in the role’s setting, such as intensive care, oncology, pediatrics or hospice",
+   "Fluency in a second language spoken by the organization’s patients and families"
+  ]
+ },
+ "podiatrist": {
+  "duties": [
+   "Examine patients’ feet, ankles and lower legs and review histories, X-rays and lab results",
+   "Diagnose and treat heel pain, ingrown toenails, calluses, arthritis, arch problems and sports injuries",
+   "Perform foot and ankle surgery within hospital privileges and the scope state law allows",
+   "Assess and treat diabetic foot ulcers and wounds and work with the care team to prevent amputation",
+   "Prescribe medications, orthotics and footwear and teach patients how to care for their feet",
+   "Refer patients to other physicians when exams suggest diabetes, vascular disease or other conditions"
+  ],
+  "must": [
+   "Doctor of Podiatric Medicine (DPM) degree from a CPME-accredited college of podiatric medicine",
+   "Completion of a CPME-approved podiatric medicine and surgery residency (PMSR)",
+   "Active podiatric license in the state of practice, or eligibility to obtain one before starting",
+   "Board certification by ABFAS or ABPM, or ABFAS board qualification, as the role requires"
+  ],
+  "nice": [
+   "Residency with the added Reconstructive Rearfoot/Ankle (RRA) credential for surgical roles",
+   "Fellowship training or experience in wound care, limb preservation or sports medicine"
+  ]
+ },
+ "animal-caretaker": {
+  "duties": [
+   "Feed and water animals on schedule and prepare special diets and medicines as instructed",
+   "Clean and disinfect cages, runs, kennels and play areas and wash bowls, bedding and laundry",
+   "Exercise, walk and play with animals and supervise dogs in group play",
+   "Watch each animal for changes in appetite, behavior or health and report concerns right away",
+   "Record feeding, weights, medicines, cleaning and incidents accurately in the facility’s logs",
+   "Handle and restrain animals safely and check pets in and out with their owners"
+  ],
+  "must": [
+   "High school diploma or equivalent, or equivalent experience caring for animals",
+   "Ability to lift heavy bags of food, kneel, crawl and stand for long periods",
+   "Availability for early mornings, evenings, weekends and holidays",
+   "Calm, safe handling of the dogs, cats or other animals the facility keeps"
+  ],
+  "nice": [
+   "AALAS ALAT certification for research roles, or a life science degree for zoo roles",
+   "Experience in a shelter, kennel, doggy daycare, zoo or research animal facility"
+  ]
+ },
+ "butcher": {
+  "duties": [
+   "Cut, trim, bone and tie beef, pork, lamb and poultry into retail cuts and roasts",
+   "Grind meat and record suppliers, lots, production times and equipment cleaning on the grinding log",
+   "Weigh, wrap, label and price products and keep the meat case full, fresh and rotated",
+   "Cut special orders and answer customers’ questions about cuts, cooking and storage",
+   "Clean and sanitize band saws, grinders, slicers, knives and work surfaces on schedule",
+   "Receive, inspect and store deliveries and keep product at safe cold temperatures"
+  ],
+  "must": [
+   "High school diploma or equivalent preferred, or equivalent experience in a meat department",
+   "Safe knife, band saw and grinder skills, or willingness to learn under supervision",
+   "Ability to stand for long periods in cold rooms and lift heavy boxes",
+   "Age 18 or older to run power meat saws, grinders and slicers under federal law"
+  ],
+  "nice": [
+   "Food handler card or certified food protection manager credential",
+   "Completed meat cutter apprenticeship, or sausage making, curing or custom cutting experience"
+  ]
  }
 }

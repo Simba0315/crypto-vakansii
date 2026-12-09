@@ -23488,5 +23488,277 @@
     "a": "Most hourly support agents are non-exempt under federal law, so they must get overtime pay for hours over forty in a workweek. Some states, such as California, add daily overtime rules. Salaried admins or developers may be exempt if their duties and pay meet the legal tests, so it depends on the job."
    }
   ]
+ },
+ "personal-banker": {
+  "factors": [
+   {
+    "label": "Securities licenses",
+    "text": "Licensed bankers, registered to sell mutual funds and other investments, often earn more than bankers who handle only deposits, cards and loans. The Series 6 and Series 7 exams require a sponsoring firm, so bankers often take them through their bank’s brokerage affiliate. Ask whether the bank has a licensed banker track."
+   },
+   {
+    "label": "Incentive pay",
+    "text": "Many banks add incentive or bonus pay for new accounts, cards, loans and referrals on top of base pay. Ask how goals are set, what a typical banker earns in incentives, and whether pay depends on accounts staying open and in good standing."
+   },
+   {
+    "label": "Employer and location",
+    "text": "National banks, regional banks, community banks and credit unions set pay differently, and branches in large metro areas or high-wage states usually pay more. Compare base pay, incentives and benefits together, not the title alone."
+   },
+   {
+    "label": "Clients served",
+    "text": "Bankers who serve small business owners or a bank’s premier clients usually earn more than those who serve walk-in customers. Senior or relationship banker titles, assistant branch manager and branch manager are the usual steps up."
+   },
+   {
+    "label": "Languages",
+    "text": "Bankers who speak a language common among the branch’s customers are often in demand, and some banks pay extra for it. Full-time roles usually include benefits such as health coverage and a retirement plan, which part-time roles may not."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a personal banker earn more?",
+    "a": "Pass the securities exams your bank sponsors to become a licensed banker, take on small business or premier clients, and meet incentive goals honestly. Moving to a larger bank or a high-wage area, or up to assistant branch manager or branch manager, also raises pay."
+   },
+   {
+    "q": "Is a personal banker paid hourly or salary?",
+    "a": "It depends on the bank. Many pay personal bankers by the hour and others pay a salary, and most add incentive pay for accounts, loans and referrals. Whether a banker is owed overtime depends on their duties and pay under federal and state law, not on the title, so ask how the role is classified."
+   }
+  ]
+ },
+ "financial-advisor": {
+  "factors": [
+   {
+    "label": "Pay model",
+    "text": "Advisors may earn a salary, commissions on products they sell, fees for advice, or a mix. Salaried roles at banks and service centers pay more steadily, while commission and fee roles depend on the clients an advisor builds. Ask exactly how a role pays before comparing offers."
+   },
+   {
+    "label": "Clients and assets",
+    "text": "Pay usually grows with the number of clients and the money an advisor serves. Building a client base takes years, so new advisors often earn less while they train under senior advisors and learn to find clients."
+   },
+   {
+    "label": "Licenses and credentials",
+    "text": "Advisors registered both as brokers and as investment adviser representatives can offer more services, and the CFP certification can help win clients and senior roles. Firms usually sponsor the FINRA exams a role needs, so ask what a role will pay for."
+   },
+   {
+    "label": "Employer and setting",
+    "text": "Large brokerage firms, banks, insurance companies, independent advisory firms and self-employed practices pay in different ways. Self-employed advisors earn what their practice brings in after costs such as staff, technology and compliance."
+   },
+   {
+    "label": "Clients served and location",
+    "text": "Advisors who serve business owners or wealthy families, often as part of a team, usually earn more. Large metro areas with many high-income households usually pay more than small towns."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do financial advisors get paid?",
+    "a": "In several ways: a salary, commissions on investments or insurance they sell, fees for advice such as a flat fee or a fee based on the assets managed, or a combination. Many earn more as their client base grows. A client can ask any advisor exactly how they are paid and what conflicts that creates."
+   },
+   {
+    "q": "How can a financial advisor earn more?",
+    "a": "Grow the number of clients and the assets you serve, mostly through referrals, add the CFP certification or a second registration, and focus on a group such as business owners or people near retirement. Joining a team that serves wealthier clients, or building your own practice, are other common paths."
+   }
+  ]
+ },
+ "behavior-analyst": {
+  "factors": [
+   {
+    "label": "Certification level",
+    "text": "BCBA work often pays more than BCaBA or RBT work, because a BCBA practices independently, writes treatment plans and supervises others. Many funders and state licensing boards require BCBA certification, so postings for this work often name it."
+   },
+   {
+    "label": "Pay model",
+    "text": "Some employers pay a salary, others pay per billable hour or add bonuses for meeting a billable hours target. Ask how many hours are expected, whether drive time, supervision and report writing count, and what happens to your pay when clients cancel."
+   },
+   {
+    "label": "Work setting",
+    "text": "Clinic and home-based ABA providers, school districts, hospitals and adult disability services each set pay their own way. School jobs may follow a district salary schedule and school calendar, while ABA providers may tie part of pay to billable hours."
+   },
+   {
+    "label": "Supervision and leadership",
+    "text": "Clinical director, regional director and supervisor roles often pay more. Supervising RBTs and BCaBAs and providing fieldwork supervision to future BCBAs build toward them; supervisors must complete the eight-hour supervision training the BACB requires and earn supervision continuing education."
+   },
+   {
+    "label": "Location and license",
+    "text": "Pay follows local demand and the cost of living, so areas short of behavior analysts may pay more. In states that license behavior analysts, you need the state license before you practice there unless an exemption applies, so plan for it when you move or take clients across state lines."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a BCBA earn more?",
+    "a": "Move into a clinical director or supervisor role, take on fieldwork supervision for future BCBAs, or build a specialty, such as severe problem behavior or organizational behavior management, that can lead to consulting work. Compare pay models closely, since a salary with a lower billable hours target can be worth more than a higher rate with a steep one."
+   },
+   {
+    "q": "Are BCBAs paid hourly or salary?",
+    "a": "Both. Some BCBAs at ABA providers are salaried with a billable hours expectation, while others are paid per hour or per session, sometimes as contractors. School districts may hire BCBAs as salaried employees. Whether a salaried BCBA is owed overtime depends on their duties and pay under federal and state law."
+   }
+  ]
+ },
+ "medication-aide": {
+  "factors": [
+   {
+    "label": "Medication aide credential",
+    "text": "The credential is a step up from nursing assistant work; Washington’s lawmakers saw it as a path to career advancement and better pay. Federal wage data count medication aides together with nursing assistants, so compare postings that name the medication aide title, and ask whether the employer pays extra for working the medication cart."
+   },
+   {
+    "label": "Work setting",
+    "text": "Nursing homes, assisted living and other residential care each set pay their own way, and the tasks allowed can differ by setting and state. A credential that is valid in more settings, or a state that lets aides do more, widens your choice of employers."
+   },
+   {
+    "label": "Shift and overtime",
+    "text": "Medication passes run around the clock, so evening, night, weekend and holiday shifts are common, and some employers add a shift differential for them. Extra shifts and overtime can raise total pay a lot in short-staffed buildings."
+   },
+   {
+    "label": "Experience and trust",
+    "text": "Aides with a record of accurate passes and clean controlled drug counts are trusted with harder units, training new aides and lead roles, which may pay more. Keep your credential current, since a lapse can take you off the cart."
+   },
+   {
+    "label": "Path to nursing",
+    "text": "Some aides use the job as a step toward practical or registered nursing, which BLS data show pays more. Oregon, for example, lets nursing students who hold a CNA certificate qualify without the medication aide course, so some people earn while they study."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a medication aide earn more?",
+    "a": "Keep the credential current, pick up evening, night or weekend shifts that carry a differential, and build a record of accurate passes and clean counts that leads to lead or training roles. A bigger raise can come from going on to practical or registered nursing; ask whether your employer offers tuition help or flexible shifts while you study."
+   },
+   {
+    "q": "Do medication aides get paid overtime?",
+    "a": "Hourly aides who are not exempt must get time and a half under federal law for hours over forty in a workweek, or, where a nursing home has a prior agreement for the eight and eighty system, over eight in a day and eighty in fourteen days. Some states add their own rules. Federal law does not require extra pay for nights or weekends, though some employers offer a shift differential."
+   }
+  ]
+ },
+ "chaplain": {
+  "factors": [
+   {
+    "label": "Board certification",
+    "text": "Many hospital chaplain jobs require board certification (BCC) or ask you to earn it within a set time. Being certified opens more jobs and lead roles. It takes a graduate degree, four units of Clinical Pastoral Education, a faith group endorsement and a set number of chaplaincy work hours after CPE."
+   },
+   {
+    "label": "Work setting",
+    "text": "Pay differs between health systems, hospices, the military, prisons, universities and companies, and between nonprofit, government and faith-based employers. Compare an offer with other chaplain jobs in the same kind of setting and area, and count benefits, on-call duty and travel between sites."
+   },
+   {
+    "label": "Specialty and advanced certification",
+    "text": "Skills in palliative care, pediatrics, trauma or behavioral health can lead to specialist chaplain roles. After board certification, the Association of Professional Chaplains offers advanced certification in palliative care and hospice and a military specialty certification, which some employers value."
+   },
+   {
+    "label": "Lead and educator roles",
+    "text": "Lead chaplain, spiritual care manager or director, and CPE educator roles usually pay more than staff jobs. CPE educators need further training and certification as educators. Leading a team, building programs and training students prepare you for these roles."
+   },
+   {
+    "label": "Federal pay data",
+    "text": "The Bureau of Labor Statistics has no separate category for chaplains, so there is no federal wage figure for chaplains alone. Advertised pay for chaplain jobs in your area and setting is the closest guide."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a chaplain earn more?",
+    "a": "Finish four units of CPE and earn board certification, since many hospital jobs ask for it. Build skills in palliative care, trauma or pediatrics, consider advanced certification, and look at lead, manager or CPE educator roles. Comparing settings, such as health systems, hospices and government, can also make a difference."
+   },
+   {
+    "q": "Are chaplains paid hourly or salary?",
+    "a": "Both. Many staff chaplains in hospitals and hospices are salaried, while PRN and on-call chaplains are often paid by the hour. Federal overtime rules name theology among the learned professions, so a salaried chaplain may be exempt from overtime, but that depends on duties, pay and state law."
+   }
+  ]
+ },
+ "podiatrist": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Federal pay data show podiatrists in the federal government and in physicians’ offices earning more than those in offices of podiatry and other health practitioners or in hospitals. Benefits, malpractice coverage and call duties also differ by setting, so compare the whole package."
+   },
+   {
+    "label": "Practice ownership",
+    "text": "Owning a practice can raise income but brings costs and risk: staff, rent, equipment, insurance billing and the business work itself. Employed podiatrists trade some of that upside for a steadier income and fewer business duties. A buy-in to a group sits in between."
+   },
+   {
+    "label": "Surgery and board certification",
+    "text": "Board certification by ABFAS in foot surgery and reconstructive rearfoot and ankle surgery, or by ABPM, opens jobs that require it. Rearfoot and ankle surgery skills, where your state allows them, widen the procedures you can offer. Finishing a residency with the RRA credential helps."
+   },
+   {
+    "label": "Pay model",
+    "text": "Employed podiatrists may get a base salary, a bonus tied to visits or procedures, or both. Ask how productivity is measured, who handles coding and billing, and how much clinic and operating time you will get, since all of these change what you earn."
+   },
+   {
+    "label": "Location and demand",
+    "text": "Pay follows local demand and the cost of living, so compare offers with local postings. Federal projections link demand to an aging population and more diabetes and obesity, so skills in diabetic foot and wound care stay useful in many markets."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a podiatrist earn more?",
+    "a": "Finish a three-year residency, become board certified by ABFAS or ABPM, and build skills in surgery, wound care or limb preservation. Federal data show higher pay in the federal government and physicians’ offices than in podiatry offices and hospitals. Owning or buying into a practice can raise income but adds business risk."
+   },
+   {
+    "q": "Do podiatrists get paid overtime?",
+    "a": "Usually not. Federal overtime rules treat licensed podiatrists who practice as exempt professionals, and the salary test does not apply to them. Residents who already hold the podiatric degree are exempt too. Some employers pay extra for call or added clinic sessions under the contract, so read it closely."
+   }
+  ]
+ },
+ "animal-caretaker": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Federal pay data for animal caretakers rank arts, entertainment and recreation highest among the largest employing industries, ahead of retail trade, other personal services, and professional, scientific and technical services. Compare kennel, shelter, zoo and lab offers side by side."
+   },
+   {
+    "label": "Research certification",
+    "text": "In research animal facilities, AALAS certification as an ALAT, LAT or LATG shows tested knowledge of husbandry, animal health and welfare, and facility work. Each level asks for more lab animal experience and can support a move into technician, senior technician or supervisor roles."
+   },
+   {
+    "label": "Self-employed pet care",
+    "text": "Pet sitters and dog walkers who work for themselves set their own rates but pay their own taxes, insurance and travel costs, and many states require them to hold a business license. Federal wage data leave out self-employed workers, so compare take-home pay with care."
+   },
+   {
+    "label": "Skills and responsibility",
+    "text": "Caretakers who give medicines as instructed, handle large or difficult animals safely, train dogs or lead a shift can move into lead attendant, shelter supervisor, senior keeper or head keeper roles, which can pay more. For zoo keeper jobs, a life science degree widens your options."
+   },
+   {
+    "label": "Location and schedule",
+    "text": "Pay varies by geographic area, and AZA notes that zoos and aquariums in metropolitan areas generally pay more. Night, weekend and holiday shifts at kennels, shelters and stables that run around the clock sometimes carry extra pay, though federal law does not require it."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can an animal caretaker earn more?",
+    "a": "Build skills many caretakers lack: safe handling of difficult animals, giving medicines as instructed, training and careful records. In research facilities, move up through the AALAS ALAT, LAT and LATG levels. Lead and supervisor roles pay more, and self-employed pet sitters can add services, though they must cover their own costs."
+   },
+   {
+    "q": "Do animal caretakers get paid overtime?",
+    "a": "Hourly caretakers who are not exempt must get time and a half for hours over forty in a workweek under federal law. Federal law does not require extra pay for weekends or holidays unless the hours pass forty, though some employers pay more. Some states have their own overtime rules. Self-employed pet sitters set their own rates."
+   }
+  ]
+ },
+ "butcher": {
+  "factors": [
+   {
+    "label": "Cutting skills",
+    "text": "Butchers who break down large cuts with good yield, bone, cut and tie custom orders, make sausage or cure and smoke meats qualify for more roles than those who only wrap and stock. Speed and safety on the band saw and grinder also matter."
+   },
+   {
+    "label": "Work setting",
+    "text": "Federal pay data put butchers and meat cutters just above slaughterers and meat packers and a little above meat, poultry and fish cutters and trimmers. For that whole group, merchant wholesalers of nondurable goods pay the most of the largest employing industries, followed by slaughtering and processing plants, then grocery and specialty food stores."
+   },
+   {
+    "label": "Apprenticeship and training",
+    "text": "The Labor Department lists meat cutter as a registered apprenticeship occupation, which trains apprentices on the job toward full meat cutter work. Food safety training, a food handler card where required, and kosher or halal training for religious diet programs can open more jobs."
+   },
+   {
+    "label": "Lead and manager roles",
+    "text": "Lead cutters, assistant managers and meat department managers can earn more. Ordering, inventory, pricing, scheduling, training new cutters and keeping food safety records prepare a butcher for those roles."
+   },
+   {
+    "label": "Location and shift",
+    "text": "Pay varies by geographic area, and BLS publishes wage estimates for states and metro areas, so compare local rates. Some employers add pay for early, late or weekend shifts, though federal law does not require it."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a butcher earn more?",
+    "a": "Learn to break down whole primals with good yield, cut custom orders, make sausage and run the case and ordering. A registered meat cutter apprenticeship builds those skills. Lead cutter and meat department manager roles pay more, and kosher or halal training can open specialty jobs."
+   },
+   {
+    "q": "Do butchers get paid overtime?",
+    "a": "Hourly butchers and meat cutters who are not exempt must get time and a half for hours over forty in a workweek under federal law. Federal law does not require extra pay for weekends or holidays unless the hours pass forty, though some employers pay more. Some states have their own overtime rules."
+   }
+  ]
  }
 }

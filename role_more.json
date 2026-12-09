@@ -20908,5 +20908,277 @@
     "a": "An office manager focuses on daily operations and people: supplies, visitors, admin tasks and staff requests. A facilities manager focuses more on the building itself, such as heating and cooling, maintenance, leases, large vendor contracts and renovation projects. A facilities manager may also oversee several sites. In smaller companies, one person often does both jobs."
    }
   ]
+ },
+ "personal-banker": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Personal bankers open checking, savings and certificate of deposit accounts, take applications for cards, personal loans and lines of credit, and fix account problems such as fees, holds and disputed charges. They refer customers to mortgage, small business and investment staff, and many also do teller work when the branch is busy."
+   },
+   {
+    "label": "Titles for the same job",
+    "text": "Banks call this work personal banker, relationship banker, universal banker or banking services representative, and some credit unions say financial service or member service representative. BLS has no occupation called personal banker: O*NET lists these titles under new accounts clerks, and personal banker also under securities and financial services sales agents."
+   },
+   {
+    "label": "A typical day",
+    "text": "A day mixes appointments, walk-in customers and phone calls. A banker may open an account and verify the customer’s identity, take a card application, file a disputed debit card charge, review a customer’s accounts for a better fit, then call customers who opened accounts recently to check that everything works."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work with tellers, the branch manager and the specialists they refer customers to: mortgage loan officers, small business bankers and licensed investment staff, who often work for the bank’s brokerage affiliate. Fraud, deposit operations and compliance teams help with unusual cases."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Banks track new accounts, cards, loans and referrals against goals, along with customer survey scores, account opening errors and audit results. Regulators have fined a bank whose employees opened accounts without customers’ consent to hit sales targets, so consent and identity rules matter as much as the numbers."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a personal banker and a bank teller?",
+    "a": "Tellers handle transactions at the window: deposits, withdrawals, check cashing and loan payments. Personal bankers sit down with customers to open accounts, take card and loan applications, solve account problems and refer customers to lenders and investment staff. Universal bankers do both. Personal banker jobs usually come with sales or referral goals."
+   },
+   {
+    "q": "Does a personal banker need a license?",
+    "a": "Not for deposit accounts and cards. A banker who takes home loan applications and offers or negotiates loan terms must register with the NMLS, though an employee who has never registered may handle five or fewer such loans in 12 months without it. A banker who sells securities, such as mutual funds, must be registered through a broker-dealer and pass FINRA exams and any state law exam."
+   }
+  ]
+ },
+ "financial-advisor": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Financial advisors meet clients to learn their goals, explain their services and recommend or choose investments. They help clients plan for retirement, college and other goals, watch accounts and suggest changes. Many also sell insurance or annuities or give tax guidance, and finding new clients takes a large share of their time."
+   },
+   {
+    "label": "Kinds of advisors",
+    "text": "Broker-dealer representatives are usually paid commissions on what they sell, while investment adviser representatives charge fees for advice, and some advisors are both. Financial planners build full plans covering savings, insurance, taxes and estates. Associate advisors support a lead advisor while they earn their licenses."
+   },
+   {
+    "label": "A typical day",
+    "text": "A day may include review meetings with clients, calls to prospects, preparing plans and proposals, rebalancing accounts and paperwork for new accounts and transfers. Advisors usually meet each client at least once a year, and some meetings fall on evenings or weekends."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in offices at brokerage firms, banks, insurance companies and independent advisory firms, and some are self-employed. Advisory firms that manage client money register with state securities regulators when they are small and with the SEC when they are large."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Firms look at new clients and assets brought in, client retention and referrals, revenue and clean compliance reviews. Brokers must follow Regulation Best Interest and investment advisers owe a fiduciary duty, so a record of why each recommendation fits the client matters."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a financial advisor and a financial planner?",
+    "a": "Financial advisor is a broad title for people who recommend or sell investments, which takes FINRA or state registration. A financial planner builds a full plan covering budgets, retirement, insurance, taxes and estates. Many people do both. One planning credential is the CFP certification from CFP Board, whose holders must act as fiduciaries when they give financial advice."
+   },
+   {
+    "q": "Is a financial advisor a fiduciary?",
+    "a": "It depends on the role. Investment advisers owe clients a fiduciary duty, made up of a duty of care and a duty of loyalty, that covers the whole relationship. Brokers follow Regulation Best Interest, which requires each recommendation to be in the retail customer’s best interest without putting the firm’s interest first. CFP professionals must act as fiduciaries whenever they give financial advice."
+   }
+  ]
+ },
+ "behavior-analyst": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Behavior analysts find out why a behavior happens, then write and oversee plans that teach new skills and reduce behavior that causes harm or gets in the way of learning. They train the technicians and caregivers who carry out the plans, review the data and change the plan when progress stalls."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work in applied behavior analysis (ABA) programs for autistic children and others with developmental disabilities, in clinics, homes and schools. Others work in school districts, adult disability services, and organizations that use behavior analysis to improve staff performance, an area called organizational behavior management."
+   },
+   {
+    "label": "A typical day",
+    "text": "A day mixes supervision and paperwork. A BCBA may observe a technician’s session, run part of a skills or functional assessment, meet parents for caregiver training, graph and review data, and write the treatment plans and progress reports that schools and funders ask for."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They lead Registered Behavior Technicians (RBTs) and sometimes assistant behavior analysts (BCaBAs), who work under their supervision. They also work with parents, teachers, speech and occupational therapists, psychologists and doctors, and with insurers and other funders that approve treatment."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at client progress shown in graphed data, plans and reports written on time, supervision that meets BACB rules, accurate notes and billing, and how families are treated. Following the BACB’s Ethics Code for Behavior Analysts and any state license rules is required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a BCBA, a BCaBA and an RBT?",
+    "a": "An RBT holds a paraprofessional certification and helps deliver services, carrying out the plan under close supervision. A BCaBA holds an undergraduate-level certification and practices only under a BCBA’s supervision. A BCBA holds a graduate-level certification and is an independent practitioner who assesses clients, writes the plans and supervises BCaBAs and RBTs."
+   },
+   {
+    "q": "Do behavior analysts need a state license?",
+    "a": "In many states, yes. Texas, for example, requires a license from its Department of Licensing and Regulation to practice applied behavior analysis or use the title unless exempt, and accepts current BCBA certification as proof of education and exam. Where a state has no license, many funders still require BCBA certification."
+   }
+  ]
+ },
+ "medication-aide": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Medication aides give routine medications to residents under a nurse’s supervision. They prepare scheduled doses from the medication cart, check each one against the medication record, watch the resident take it, record it, and report refusals, side effects and changes in condition to the nurse."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many work in nursing homes and other long-term care. Others work in assisted living, programs for people with developmental disabilities and other residential care. State rules decide where: Washington’s medication assistants give medications only in nursing homes, while Maryland trains medication technicians for assisted living, disability and school settings."
+   },
+   {
+    "label": "A typical day",
+    "text": "A shift is built around medication passes at set times. Between passes, aides take vital signs ordered before certain medications, count controlled drugs with a nurse or another aide where the state allows, restock the cart, check expiration dates and finish charting."
+   },
+   {
+    "label": "Who they work with",
+    "text": "They work under registered nurses and licensed practical nurses, who keep responsibility for nursing care, assess residents and make the judgment calls. They also work with nursing assistants, pharmacists, prescribers and residents’ families."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Nurses and managers look at medications given on time and exactly as ordered, complete and accurate records, correct controlled drug counts, a locked and orderly cart, quick reporting of errors and changes, and respect for a resident’s right to refuse."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a CNA and a medication aide?",
+    "a": "A certified nursing assistant gives hands-on personal care. A medication aide is usually a CNA who has finished extra state-approved training and passed an exam to give routine medications under a nurse. In Washington, for example, a CNA earns a medication assistant endorsement after a 100-hour course, 1,000 hours of nursing home work and an exam. Maryland’s medication technicians are an exception: they need no CNA."
+   },
+   {
+    "q": "Can medication aides give injections?",
+    "a": "Not in Washington or Oregon, for example. Washington’s law bars medication assistants from injecting any medication, and Oregon’s board rules bar certified medication aides from intramuscular, subcutaneous and intravenous routes. Rules are set state by state, so check your state’s list of allowed tasks before you accept one."
+   }
+  ]
+ },
+ "chaplain": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Chaplains give spiritual and emotional care to patients, families and staff. In hospitals and hospices they assess spiritual needs, offer prayer, ritual or simply presence, support people through crisis, serious illness, grief and death, and connect patients with their own faith leaders. They record their care in the medical record."
+   },
+   {
+    "label": "Interfaith care",
+    "text": "A professional chaplain serves people of any faith or none. Chaplains are endorsed by their own faith group, but at the bedside they do not preach or try to convert anyone. They follow the patient’s beliefs and wishes, and call in a priest, imam, rabbi or other leader when a patient asks for one."
+   },
+   {
+    "label": "A typical day",
+    "text": "A hospital chaplain visits new admissions and intensive care units, answers referrals, responds to codes, trauma alerts and deaths, joins family meetings and supports staff after hard cases. Hospice chaplains visit patients where they live, including nursing facilities, and help families before and after a death."
+   },
+   {
+    "label": "Where they work",
+    "text": "Many open jobs are in hospitals, health systems and hospices. Chaplains also serve in the military, prisons, colleges and universities, and companies. Medicare rules require hospices to assess each patient’s and family’s spiritual needs and to offer spiritual counseling in line with their beliefs."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at timely visits to referred and high-risk patients, clear spiritual assessments and notes, a calm presence at deaths and crises, good work with nurses, doctors and community clergy, and respect for every patient’s own beliefs. Following the profession’s code of ethics and privacy rules is expected."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does a hospital chaplain do?",
+    "a": "A hospital chaplain visits patients and families to assess and support their spiritual and emotional needs, especially in crisis, serious illness and death. Chaplains pray or lead rituals when asked, help with grief, support staff, join family meetings, connect patients with their own clergy and document their care in the medical record."
+   },
+   {
+    "q": "Can a chaplain help someone who is not religious?",
+    "a": "Yes. Professional chaplains are trained to care for people of any faith or none. The chaplaincy associations describe spirituality as meaning, purpose and connection, which matter to people outside any religion too. A chaplain follows the person’s lead and does not preach or press their own beliefs."
+   }
+  ]
+ },
+ "podiatrist": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Podiatrists are doctors of podiatric medicine (DPM) who diagnose and treat problems of the foot, ankle and lower leg. They examine patients, review X-rays and lab tests, prescribe medicines and orthotics, and perform surgery, such as removing bone spurs or repairing fractures. They refer patients to other doctors when they find problems such as diabetes."
+   },
+   {
+    "label": "Conditions they treat",
+    "text": "Common problems include calluses, ingrown toenails, heel spurs, arch problems and arthritis, plus injuries and foot and leg problems linked to diabetes and obesity. Some podiatrists spend most of their time in surgery, such as foot and ankle reconstruction, while others focus on sports medicine, pediatrics or diabetic foot care."
+   },
+   {
+    "label": "Where they work",
+    "text": "Most work in podiatry offices, other medical offices or hospitals, and some work for the federal government. Some join group practices with physicians and other specialists. Podiatrists who own a practice also spend time on business tasks, such as hiring staff and managing supplies."
+   },
+   {
+    "label": "A typical day",
+    "text": "A clinic day mixes nail and skin care, heel pain, diabetic foot checks, wound care and injuries, with X-rays reviewed between visits. Surgeons also have operating days. Most podiatrists work full time, some more than 40 hours a week, and schedules can include evenings, weekends or emergency call."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at accurate diagnosis, safe surgery with few complications, healed wounds and saved limbs in patients with diabetes, clear notes and how patients rate their care. Staying within the procedures that state law and hospital privileges allow, especially at the ankle, is required."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is a podiatrist a doctor?",
+    "a": "Yes. Podiatrists earn a Doctor of Podiatric Medicine (DPM) degree in a four-year program after college, then complete a three-year residency. Every state requires them to be licensed. They diagnose and treat the foot, ankle and lower leg, prescribe medicines and perform surgery within limits set by state law. They are not MDs or DOs."
+   },
+   {
+    "q": "Can podiatrists do ankle surgery?",
+    "a": "Podiatrists perform foot and ankle surgery, but state law sets the limits. New York, for example, has required a separate state privilege for ankle surgery since 2014, based on residency training and ABFAS status in reconstructive rearfoot and ankle surgery, and the privilege does not cover ankle replacement or pilon fractures."
+   }
+  ]
+ },
+ "animal-caretaker": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Animal caretakers feed and water animals, clean and disinfect cages, runs and kennels, and exercise and play with the animals in their care. They watch each animal for signs of illness or injury, keep records of food, weight and behavior, and tell a supervisor or veterinarian when something seems wrong."
+   },
+   {
+    "label": "Where they work",
+    "text": "Kennels, boarding and doggy daycare centers, animal shelters, zoos, aquariums, stables, pet stores and research laboratories. Pet sitters and dog walkers often work for themselves in clients’ homes and neighborhoods. Federal data count caretakers in research labs with veterinary assistants, apart from kennel, shelter and zoo caretakers."
+   },
+   {
+    "label": "Research animal care",
+    "text": "In research facilities, animal care technicians change cages and bedding, run the cage wash, check food, water and health every day, restrain animals for procedures and keep detailed records. AALAS certifies three technician levels for this work: ALAT, LAT and LATG."
+   },
+   {
+    "label": "Working conditions",
+    "text": "The work is physical: moving and cleaning cages, lifting bags of food, kneeling and walking dogs in all weather. Animals need care every day, so schedules can include evenings, weekends and holidays, and part-time work is common. Bites, scratches and sick or abused animals are part of the job."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Employers look at clean, dry enclosures, animals fed and watered on schedule, sick animals spotted and reported early, complete logs, safe handling with no escapes or fights, and calm, friendly talk with owners, visitors and coworkers."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does an animal caretaker do day to day?",
+    "a": "Most days start with feeding, fresh water and cleaning. Caretakers then exercise and play with the animals, give medicines or special diets as instructed, check each animal for changes in eating, behavior or health, and record what they see. In boarding and daycare they also check pets in and out and talk with owners."
+   },
+   {
+    "q": "What is the difference between an animal caretaker and a veterinary assistant?",
+    "a": "Animal caretakers look after animals’ daily needs in kennels, shelters, daycare centers, zoos and homes. Veterinary assistants work in clinics and animal hospitals under a veterinarian, restraining patients, cleaning instruments and helping with treatments. Federal data count veterinary assistants together with laboratory animal caretakers, apart from kennel, shelter and zoo caretakers."
+   }
+  ]
+ },
+ "butcher": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Butchers and meat cutters cut and trim larger wholesale portions into steaks, chops, roasts and ground meat. They bone, tie and grind, then weigh, wrap, label and price products. In stores they also set up the meat case, cut special orders and answer customers’ questions."
+   },
+   {
+    "label": "Where they work",
+    "text": "Butchers and meat cutters typically work in grocery store meat departments and meat markets. Cutters, trimmers and slaughterers usually work in meat processing plants and slaughterhouses. Federal data count meat, poultry and fish cutters and trimmers, and slaughterers and meat packers, as occupations separate from butchers and meat cutters."
+   },
+   {
+    "label": "Tools of the trade",
+    "text": "Boning and breaking knives, steels and sharpeners, meat band saws, grinders, slicers, tenderizers, scales and wrapping equipment, plus cut-resistant gloves, heavy aprons and nonslip footwear. Walk-in coolers, display cases and thermometers keep product cold."
+   },
+   {
+    "label": "Working conditions",
+    "text": "Butchers spend hours on their feet in cold rooms, often around 40 degrees Fahrenheit, on floors that can be slippery. They lift boxes that may weigh more than 50 pounds. Most work full time, and some work early mornings, late evenings, weekends and holidays."
+   },
+   {
+    "label": "How the work is judged",
+    "text": "Managers look at yield from each piece, neat and even cuts, a full and fresh case, accurate weights, labels and prices, complete grinding logs, cleaned and sanitized equipment, cold product, safe knife and saw habits and friendly help at the counter."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does a butcher do day to day?",
+    "a": "A typical day starts with receiving and checking deliveries, then cutting, grinding and packaging for the case. Butchers fill special orders, answer questions about cuts and cooking, rotate stock, check temperatures and keep records, and clean and sanitize saws, grinders, knives and work surfaces several times a day and at closing."
+   },
+   {
+    "q": "What is the difference between a butcher and a meat clerk?",
+    "a": "In many stores a meat clerk or meat wrapper weighs, wraps, labels and prices meat, stocks the case and serves customers, while a meat cutter or butcher does the cutting, boning and grinding. Federal job data list meat clerk and meat wrapper among the titles of butchers and meat cutters, and clerks can learn to cut over time."
+   }
+  ]
  }
 }

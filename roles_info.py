@@ -1312,6 +1312,38 @@ MORE_ROLES = [
      "millwrights and industrial maintenance mechanics", "installs, aligns, repairs and maintains industrial machinery such as conveyors, pumps, gearboxes and turbines in plants and mills", "nt"),
     ("Roofer", "roofer", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|estimators?|inspectors?|engineer\w*|consultants?|canvass\w*|marketing|office|adjusters?|designers?|drivers?|cdl|warehouse|roofing sales|project managers?)\b).*(?:\broofers?\b|\broofing (?:technicians?|techs?|laborers?|installers?|mechanics?|crew\w*|helpers?|workers?|foreman|journeym[ae]n|apprentices?|service (?:technicians?|techs?)|repair\w*|(?:installation )?subcontractors?)\b|\broof (?:service )?specialists?\b|\broof (?:installers?|technicians?|repair technicians?|mechanics?)\b|\bshinglers?\b)",
      "roofers", "installs, repairs and replaces roofs on homes and commercial buildings, working with shingles, metal and membrane systems", "nt"),
+    # 8 Dec 2026, eleventh part (titles of every open posting that no role took, read from the server's records that day: personal and
+    # relationship bankers 2,877 postings, BCBAs 1,278, financial advisors 602, medication aides 514, animal caretakers 428, chaplains 417,
+    # podiatrists 191, meat cutters 174). Coldwell Banker real estate agents, hospital "patient financial" staff and laboratory "med techs"
+    # are kept out by each rule and held by the checks in build.py.
+    ("Personal banker", "personal-banker", r"^(?!.*\b(?:coldwell|patient|recruit\w*|instructor|trainers?|managers?|directors?|supervisors?|tellers?|investment bank\w*|mortgage|loan officers?|underwriters?|analysts?|engineer\w*|developers?|software|private (?:client )?bank\w*|commercial bank\w*|corporate bank\w*|real estate|realtors?|insurance)\b)"
+     r".*(?:\b(?:personal|relationship|universal|premier|consumer|retail|small business|business|branch) bankers?\b|^bankers?\b|\bbankers? (?:i{1,3}|[1-3])\b|\bfinancial services? (?:representatives?|reps?)\b|"
+     r"\bbranch banking (?:client )?(?:consultants?|associates?|specialists?)\b|\b(?:personal|retail|consumer|universal|community) banking (?:associates?|specialists?|consultants?)\b)",
+     "personal bankers", "opens accounts for customers at a bank or credit union branch, helps with cards, loans and money problems, and refers them to lenders and advisors", "nt"),
+    ("Financial advisor", "financial-advisor", r"^(?!.*\b(?:patient|recruit\w*|instructor|trainers?|analysts?|assistants?|operations|client service|service associates?|support|paraplanners?|engineer\w*|software)\b)"
+     r".*(?:\bfinancial (?:advis[eo]rs?|planners?)\b|\b(?:private )?wealth (?:advis[eo]rs?|planners?)\b|\bcertified financial planners?\b)",
+     "financial advisors", "helps people plan for retirement, college and other goals: reviews their money, recommends investments and insurance, and checks the plan with them over time", "nt"),
+    ("Board certified behavior analyst (BCBA)", "behavior-analyst", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:students?|trainees?|interns?|fieldwork|technicians?|rbts?|registered behavior technicians?)\b)"
+     r".*(?:\bbcbas?\b|\bbcba-d\b|\bbcabas?\b|\bboard certified (?:assistant )?behavio(?:u)?r analysts?\b|\b(?:licensed )?behavio(?:u)?r analysts?\b)",
+     "board certified behavior analysts", "assesses behavior, writes behavior plans, and trains and supervises the technicians who carry them out, most often in ABA therapy for autistic children", "nt"),
+    ("Medication aide", "medication-aide", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:managers?|directors?|supervisors?|coordinators?|pharmacists?|pharmacy|laboratory|lab|medical technologists?|mls|registered nurses?|rn|lpn|lvn)\b)"
+     r".*(?:\b(?:certified |qualified |registered |licensed )?medication (?:aides?|technicians?|techs?|assistants?|administration technicians?)\b|\bmed aides?\b|\bqmaps?\b|\bqmas?\b|"
+     r"\bmed techs?\b(?=.*\b(?:assisted living|memory care|senior|residential|group home|nursing home|long[- ]term|residents?|caregivers?)\b)|"
+     r"\bcm[at]s?\b(?=.*\b(?:medication|assisted living|memory care|senior living|nursing home|long[- ]term care)\b))",
+     "medication aides", "gives residents their routine medications on schedule in nursing homes, assisted living and group homes, under a nurse's direction, and records each dose", "nt"),
+    ("Chaplain", "chaplain", r"^(?!.*\b(?:recruit\w*|instructor|faculty|professor|managers?|directors?|volunteers?)\b).*(?:\bchaplains?\b|\bchaplaincy (?:residents?|interns?|fellows?)\b|"
+     r"\bspiritual care (?:providers?|practitioners?|counselors?|specialists?|coordinators?)\b|\bspiritual counselors?\b)",
+     "chaplains", "gives spiritual and emotional support to patients, families and staff in hospitals, hospices and other places, to people of any faith or none", "nt"),
+    ("Podiatrist", "podiatrist", r"^(?!.*\b(?:recruit\w*|assistants?|medical assistants?|technicians?|scribes?|receptionists?|billers?|coders?|front desk|sales|managers?|marketing)\b)"
+     r".*(?:\bpodiatrists?\b|\bdpm\b|\bpodiatric (?:physicians?|surgeons?|medicine physicians?)\b|\bpodiatric\b.*\bsurgeons?\b|\bpodiatry (?:physicians?|doctors?|residents?|providers?)\b)",
+     "podiatrists", "diagnoses and treats problems of the foot, ankle and lower leg: examines patients, prescribes care, and operates on bones and soft tissue", "nt"),
+    ("Animal caretaker", "animal-caretaker", r"^(?!.*\b(?:managers?|directors?|supervisors?|recruit\w*|instructor|veterinar\w*|vet (?:techs?|technicians?|assistants?)|groomers?|bathers?|trainers?|behaviorists?|sales|account|engineer\w*|scientists?|research associates?|control officers?|coordinators?)\b)"
+     r".*(?:\banimal (?:care|caretakers?|keepers?|attendants?|handlers?)\b|\banimal (?:shelter )?(?:technicians?|techs?)\b|\bkennel\b|\bdog (?:sitters?|walkers?|daycare|handlers?|care)\b|"
+     r"\bpet (?:sitters?|care (?:associates?|attendants?|specialists?|team members?))\b|\bzoo ?keepers?\b|\bshelter (?:attendants?|technicians?|assistants?)\b|\bplaycare\b)",
+     "animal caretakers", "feeds, waters, exercises and cleans up after animals in kennels, shelters, boarding and daycare, research labs and zoos, and watches for signs of illness", "nt"),
+    ("Butcher and meat cutter", "butcher", r"^(?!.*\b(?:managers?|directors?|supervisors?|recruit\w*|instructor|sales|account|engineer\w*|buyers?|merchandisers?|drivers?|inspectors?|quality|maintenance|technicians?)\b)"
+     r".*(?:\bbutchers?\b|\bmeat ?cutters?\b|\bmeat ?cutting\b|\bmeat (?:clerks?|wrappers?|associates?|team members?|department (?:associates?|clerks?|team members?)|counter (?:associates?|clerks?)|market (?:associates?|clerks?))\b)",
+     "butchers and meat cutters", "cuts, trims, grinds and packages beef, pork, poultry and other meat for the case or for customers at a grocery store, meat market or plant", "nt"),
 ]
 
 # Categories: (slug, name, what kind of work it is, role slugs in the order shown). The first 25 role slugs come from ROLES in build.py.
@@ -1370,7 +1402,7 @@ FAMILIES = [
       "erp-specialist", "investigations", "insurance-agent", "accounts-payable", "accounts-receivable", "billing-specialist", "revenue-accountant", "financial-reporting",
       "controller", "cost-accountant", "fund-accountant", "bookkeeper", "senior-accountant", "indirect-tax", "investment-banking", "portfolio-manager", "investor-relations",
       "credit-analyst", "risk-manager", "fraud-analyst", "aml-kyc", "internal-controls", "actuary", "underwriter", "claims-adjuster", "banking-operations",
-      "wealth-management", "mortgage-loan-officer", "finance-manager", "spend-analyst", "stablecoins-tokenization", "prediction-markets", "market-maker", "cfo", "bank-teller"]),
+      "wealth-management", "mortgage-loan-officer", "finance-manager", "spend-analyst", "stablecoins-tokenization", "prediction-markets", "market-maker", "cfo", "bank-teller", "personal-banker", "financial-advisor"]),
     ("legal-compliance", "Legal and compliance", "contracts, regulators and the rules a company must follow",
      ["legal-counsel", "paralegal", "compliance", "privacy", "policy", "security-compliance", "government",
       "aml-kyc", "internal-controls", "contract-manager", "general-counsel", "commercial-counsel", "employment-counsel", "litigation", "intellectual-property",
@@ -1420,7 +1452,7 @@ FAMILIES = [
       "direct-support-professional", "athletic-trainer", "personal-trainer", "dietary-aide",
       "registered-nurse", "physical-therapist", "occupational-therapist", "veterinarian", "dietitian", "psychologist", "dentist",
       "mri-technologist", "ct-technologist", "nurse-anesthetist", "optometrist", "audiologist", "massage-therapist",
-      "cardiovascular-technologist", "radiation-therapist", "nuclear-medicine-technologist", "ophthalmic-technician", "optician"]),
+      "cardiovascular-technologist", "radiation-therapist", "nuclear-medicine-technologist", "ophthalmic-technician", "optician", "behavior-analyst", "medication-aide", "chaplain", "podiatrist"]),
     ("education-training", "Education and training", "teaching people, in classrooms, online or at work",
      ["education", "training", "ai-trainer",
       "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher",
@@ -1429,7 +1461,7 @@ FAMILIES = [
      ["retail", "hospitality", "workplace", "physical-security", "technician",
       "brand-ambassador", "retail-sales-associate", "facilities-manager", "maintenance-technician", "janitor-cleaner", "property-manager", "pharmacy-technician", "barista",
       "chef-cook", "food-service-worker", "hotel-guest-services", "casino", "store-manager", "grocery-associate", "visual-merchandiser", "hair-stylist",
-      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher", "housekeeper", "busser", "pet-groomer", "dietary-aide", "valet", "concierge", "baker"]),
+      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher", "housekeeper", "busser", "pet-groomer", "dietary-aide", "valet", "concierge", "baker", "animal-caretaker", "butcher"]),
     ("languages", "Jobs by language", "work that needs a second language besides English",
      ["bilingual", "german-speaking", "french-speaking", "spanish-speaking", "japanese-speaking", "portuguese-speaking", "chinese-speaking", "italian-speaking", "dutch-speaking", "korean-speaking", "localization",
       "arabic-speaking", "polish-speaking", "turkish-speaking", "russian-speaking", "hebrew-speaking", "thai-speaking", "vietnamese-speaking", "indonesian-speaking",
@@ -1468,7 +1500,7 @@ HANDS_ON_MORE = {"nursing", "licensed-practical-nurse", "nurse-practitioner", "p
                  "personal-trainer", "recreation-worker", "registered-nurse", "physical-therapist", "occupational-therapist",
                  "veterinarian", "dentist", "mri-technologist", "ct-technologist", "nurse-anesthetist", "optometrist", "audiologist",
                  "massage-therapist", "cardiovascular-technologist", "radiation-therapist", "nuclear-medicine-technologist", "ophthalmic-technician",
-                 "optician"}
+                 "optician", "medication-aide", "podiatrist"}
 _FAMS_OF = {}
 for _f, _, _, _slugs in FAMILIES:
     for _s in _slugs: _FAMS_OF.setdefault(_s, set()).add(_f)
@@ -1615,7 +1647,8 @@ PERSON = {
 
 # The last word of a name that is a person ("Software engineer", "Chief of staff" and "Head of product" start with theirs).
 # test() uses it to find the names that are not, so that a new field cannot be added without a person form.
-PERSON_WORDS = ("accountant actuary adjuster administrator advocate agent ambassador analyst animator architect artist assistant associate auditor "
+PERSON_WORDS = ("accountant actuary adjuster administrator advisor advocate agent ambassador analyst animator architect artist assistant associate auditor "
+                "banker butcher caretaker chaplain cutter podiatrist "
                 "barista biller biologist chauffeur chemist cleaner consultant controller cook coordinator counsel counselor courier cryptographer "
                 "cto designer developer dietitian director driver economist editor electrician engineer estimator executive fellow fundraiser "
                 "generalist grad hire inspector instructor intern lawyer lead lecturer liaison machinist manager marketer mechanic merchandiser "

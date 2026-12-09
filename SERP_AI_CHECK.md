@@ -1996,3 +1996,24 @@ Not read: Google's "People also ask", ChatGPT and Perplexity; the other four rol
   61% / over 45%" quoted by blogs were not put in: the rule text could not be opened, only the USCIS compliance guide, which has the weights).
 - **What we have that they do not:** open jobs today at employers with certified LCAs, by field, state and title, with pay; the cap-exempt
   universities by name.
+
+## Eight more: personal banker, financial advisor, behavior analyst (BCBA), medication aide, chaplain, podiatrist, animal caretaker, butcher (9 Dec 2026)
+
+Date: 9 Dec 2026, about 03:05 UTC. Method: web search ("standard", US results), one query per role for four of the eight, read as the
+search tool's summary; official facts are left to the drafts' .sources.md and the fact checks.
+Queries: "personal banker jobs", "BCBA jobs", "medication aide jobs", "butcher meat cutter jobs".
+
+What ranks: Monster, CareerBuilder, ZipRecruiter, Indeed, Teal and iHire listing pages; job description templates (Indeed's hiring pages,
+LinkedIn Talent Solutions, Workable, Betterteam, Breezy, 100hires, SHRM for butchers); banks' own career sites (Citi); for BCBAs also the
+ABAI career center, ABA providers' own Greenhouse and Workable boards and a university's state-by-state job lists; for medication aides
+also Credenza Health and a county's job profile; for butchers the BLS OOH page and O*NET 51-3021 next to the boards.
+What the summarised answers say: personal banker is the entry step of a bank's personal banking path, pay shown hourly, postings ask for
+relationship building and product referrals; BCBA postings ask for a master's degree and active BCBA certification, many are hybrid or
+telehealth, supervision of trainees and paid CEUs are selling points; medication aide postings ask for a state QMA/CMA, some also a CNA,
+most are in nursing homes and senior living; butcher postings ask for experience and knife skills, grocery stores are the common setting,
+BLS expects openings mostly from replacing workers who leave.
+What our pages give: today's open count and advertised pay from our own postings, the employers hiring most, BLS May 2025 beside it with
+notes (personal bankers have no BLS category of their own, chaplains counted with clergy, medication aides with nursing assistants,
+animal caretakers without farm workers, self-employed not counted).
+Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (financial advisor, chaplain, podiatrist, animal
+caretaker).

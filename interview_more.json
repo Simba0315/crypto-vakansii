@@ -64141,5 +64141,621 @@
     "I correct it right away using our chart’s correction process, which keeps the original entry visible with my note, rather than deleting it. If the doctor may already have read it, I tell them, because a wrong-eye pressure can change a glaucoma plan. Then I slow down on that step and read the eye label aloud as I enter each value."
    ]
   ]
+ },
+ "personal-banker": {
+  "heading": "Personal banker questions",
+  "qs": [
+   [
+    "What is the difference between a savings account, a money market account and a certificate of deposit?",
+    "Your knowledge of the deposit products you will open every day.",
+    "Savings: easy access. Money market: may need a minimum deposit, often a higher rate, limited checks or card use. CD: a rate, often fixed, for a set term, with an early withdrawal penalty.",
+    "A savings account pays interest and lets you take money out when you need it. A money market account may need a minimum deposit, tends to pay more and usually allows a limited number of checks or card payments. A certificate of deposit pays a rate, often fixed, for a set term, and taking money out early costs a penalty. I match the choice to when they will need the money."
+   ],
+   [
+    "What do you need from a customer to open a checking account, and why?",
+    "Whether you know the identity rules behind every new account.",
+    "At least name, date of birth, address and an identification number, such as a Social Security number for a U.S. person, then verifying identity under the bank’s procedures.",
+    "Under our customer identification program I need at least the customer’s name, date of birth, address and an identification number, which for a U.S. person is a taxpayer number such as a Social Security number. Then I verify their identity the way our procedures require. I explain that these rules also protect them from someone opening an account in their name."
+   ],
+   [
+    "How do you explain overdraft coverage for debit card purchases to a new customer?",
+    "Whether you know the opt-in rule for ATM and one-time debit card overdraft fees.",
+    "The bank may charge an overdraft fee on these only if the customer opts in after a written notice; the choice is theirs, can be revoked and does not change other account terms.",
+    "I explain that if they don’t opt in, the bank can’t charge an overdraft fee when an ATM withdrawal or everyday debit card purchase overdraws the account. If they opt in, the bank may pay it and charge a fee. I give them the written notice, let them decide without pressure, and tell them they can change their mind at any time."
+   ],
+   [
+    "How do you find out what a customer needs before you recommend anything?",
+    "Your needs-based conversation skills.",
+    "Open questions about how they get paid, pay bills and save, listening, a short summary, then one or two options that fit, with fees explained.",
+    "I ask open questions: how they get paid, how they pay bills, whether they are saving for something and what bothers them about their current bank. Then I sum up what I heard and suggest one or two options that fit, with the fees explained. A customer who leaves with the right account stays; one who leaves with three wrong ones closes them."
+   ],
+   [
+    "How do you keep in touch with customers after they open an account?",
+    "Whether you build relationships beyond the first visit.",
+    "A planned follow-up call soon after opening to check the card, direct deposit and online access, notes on their goals, and contact when there is a real reason.",
+    "I call new customers in the first couple of weeks to check that the debit card arrived, direct deposit is set up and online banking works. Small setup problems are easy to fix early. I note what they mentioned, like saving for a car, and get back in touch when there is a real reason, such as a savings option that fits that goal."
+   ],
+   [
+    "A customer wants to open an account, but the only ID they have is expired. What do you do?",
+    "How you follow identity verification rules while staying helpful.",
+    "Following the bank’s procedures on acceptable documents, checking what other verification the bank allows, and telling the customer exactly what to bring.",
+    "I explain that we have to verify identity before we open an account, and I check what our procedures allow, such as another unexpired document or another verification method. If nothing works today, I tell them exactly what to bring, book a time and keep the application details ready, so the next visit takes minutes."
+   ],
+   [
+    "A customer says a debit card charge on their statement isn’t theirs. What do you do?",
+    "How you handle an error claim under Regulation E.",
+    "Taking the claim at once, even in person or by phone, protecting the card, filing it in the bank’s dispute process and explaining the investigation and provisional credit.",
+    "I take the claim right away, since a report in person or by phone counts, and replace the card if it may be compromised. I file the dispute with the details and dates. I explain that the bank generally has 10 business days to investigate, and if it needs longer it provisionally credits the account. I give them the claim number."
+   ],
+   [
+    "A customer asks which mutual fund to buy for retirement, and you are not licensed. What do you say?",
+    "Whether you stay within what an unlicensed banker may do.",
+    "No investment recommendation, an honest explanation of why, and a warm referral to the bank’s licensed investment staff.",
+    "I tell them I’m not licensed to recommend investments, so I can’t suggest a fund. I can explain our savings accounts and CDs if they want something at the bank, and I set an appointment with our licensed advisor, who can look at their whole situation. I don’t comment on how any fund might perform."
+   ],
+   [
+    "When do you refer a customer to a mortgage loan officer instead of taking the home loan application yourself?",
+    "Whether you know the NMLS registration rule for bank employees.",
+    "Knowing that taking a home loan application and offering or negotiating terms requires NMLS registration, and referring when not registered or when the case needs a specialist.",
+    "If I’m not registered with the NMLS, I don’t take the application or discuss rates and terms. I note the customer’s goal and contact details and introduce them to a registered loan officer. Even when I am registered, I bring in a specialist for harder cases, such as self-employed income or a construction loan."
+   ],
+   [
+    "Your branch is behind on its credit card goal near the end of the month. What do you do?",
+    "Whether you put customer consent and need ahead of a sales target.",
+    "Having more real conversations, offering the card only where it fits, never opening anything without clear consent, and telling the manager honestly about the gap.",
+    "I look for customers who would truly benefit, such as someone paying high interest on a card elsewhere, and offer it in those conversations. Every application is the customer’s own choice, with their consent. I never open anything a customer didn’t clearly ask for: it harms them, and regulators have fined banks for it. If we miss the goal, I say so honestly."
+   ],
+   [
+    "An older customer comes in with a new friend and wants to wire most of their savings. What do you do?",
+    "How you respond to signs of elder financial exploitation or a scam.",
+    "Speaking with the customer alone, asking open questions about the purpose, explaining that wires are hard to recover, and bringing in a manager under the bank’s policy.",
+    "I find a reason to speak with the customer alone and ask what the wire is for and how they know the person. A rushed or secret request to send money to someone met recently fits common scams. I explain that a wire is hard to get back, and I bring in my manager under our elder exploitation policy, which may include delaying it where the law allows."
+   ],
+   [
+    "You notice a coworker opened a credit card for a customer who never asked for one. What do you do?",
+    "Your integrity and willingness to report sales misconduct.",
+    "Reporting it through the bank’s channels, such as the manager or the ethics line, not covering it, and letting the bank close the account and make the customer whole.",
+    "I report it to my manager, or to the ethics line if the manager is involved. Opening a product without the customer’s consent harms them and has led to large fines for banks. I don’t try to fix it quietly myself. The bank needs to close the account, reverse any fees and check whether other customers were affected."
+   ]
+  ]
+ },
+ "financial-advisor": {
+  "heading": "Financial advisor questions",
+  "qs": [
+   [
+    "Which licenses do you hold or plan to get, and what does each let you do?",
+    "Whether you know what each exam and registration allows.",
+    "The SIE as the base, the Series 7 or 6 to sell through a broker-dealer, a state law exam, the Series 65 or 66 for advice, and a state license for insurance.",
+    "I passed the SIE on my own, since it needs no sponsor. With a firm’s sponsorship I would take the Series 7, the general securities representative exam, and the Series 66, which with the Series 7 qualifies me for both brokerage and advisory work under state law. I also plan to get a state life insurance license so I can offer annuities."
+   ],
+   [
+    "How do you assess a client’s tolerance for risk?",
+    "How you match investments to a client’s willingness and ability to take risk.",
+    "Both willingness, from a questionnaire and past behavior, and capacity, from time horizon, income, savings and cash needs, with capacity setting the limit.",
+    "I look at two things. Willingness: a questionnaire plus a talk about what they did in past market drops. Capacity: time horizon, job security, emergency savings and when they need the money. If they want more risk than they can afford, capacity wins, and I show them in dollars what a bad year could do to their plan."
+   ],
+   [
+    "Walk me through how you build a financial plan for a new client.",
+    "Whether you follow a clear planning process.",
+    "Goals first, then gathering facts, analysis, recommendations with trade-offs, putting them in place and reviewing the plan over time.",
+    "First I learn their goals and what matters to them, then gather the facts: income, spending, debts, accounts, insurance, taxes and estate documents. I analyze where they stand, build recommendations with the trade-offs, and present them in plain words. Once they agree, we put them in place and review the plan at least once a year or when their life changes."
+   ],
+   [
+    "How do you explain your fees and how you are paid to a new client?",
+    "Whether you are open about pay and the conflicts it creates.",
+    "Plain figures for what the client pays, how the advisor earns money, the conflicts that come with it, and the firm’s Form CRS relationship summary.",
+    "I put it in plain terms early. If I charge a fee for advice, I show what it comes to in dollars a year. If I earn a commission on a product, I say so and what it costs them. I hand them our Form CRS relationship summary and point out any conflict, such as a product that pays me more than another."
+   ],
+   [
+    "What is the difference between Regulation Best Interest and an investment adviser’s fiduciary duty?",
+    "Whether you know the conduct standards that govern your advice.",
+    "Reg BI covers a broker’s recommendation to a retail customer; the adviser’s duty of care and loyalty covers the whole relationship. Neither allows putting your own interest first.",
+    "Regulation Best Interest applies when I recommend a securities transaction or strategy to a retail customer as a broker: I must act in their best interest at that time, disclose material facts and manage conflicts. As an investment adviser representative, my firm owes a fiduciary duty of care and loyalty that covers the entire relationship, not only single recommendations."
+   ],
+   [
+    "When is a commission account better for a client than a fee-based account?",
+    "Whether you can match the account type to how the client invests.",
+    "A commission account often suits a client who buys and holds with little trading; a fee-based account suits one who wants ongoing advice, monitoring and rebalancing.",
+    "In a commission account the client pays when they buy or sell, so it often costs less for someone who buys a few funds and holds them for years. A fee-based account charges for ongoing advice and management, which fits someone who wants regular reviews and rebalancing. Putting a buy-and-hold client in a fee account can mean paying for service they don’t use."
+   ],
+   [
+    "How do you find new clients when you are starting out?",
+    "Your plan for building a client base within the rules.",
+    "A steady weekly routine of conversations, referrals, workshops and ties with CPAs and attorneys, with all material approved by compliance.",
+    "I set weekly targets for conversations, not sales. I ask satisfied clients for introductions, run free workshops on topics like retirement basics, and build ties with CPAs and estate attorneys who serve the same people. Every letter, post and seminar slide goes through compliance first. I track what works and drop what doesn’t."
+   ],
+   [
+    "A client asks you to promise a return. What do you say?",
+    "Whether you avoid promises you cannot keep.",
+    "Never guaranteeing market returns, explaining which products carry guarantees and what they cost, and focusing on the return the plan actually needs.",
+    "I tell them I can’t promise a return on stocks, bonds or funds, because no one can. If they need certainty for part of their money, I explain options with guarantees, like insured bank deposits or a fixed annuity backed by an insurer, and what they give up for them. Then we look at the return their plan actually needs, which is often lower than they expect."
+   ],
+   [
+    "A 62-year-old client asks whether to roll their workplace retirement plan into an IRA with you. How do you decide?",
+    "Whether you compare options in the client’s interest, not your own.",
+    "Comparing staying in the plan, moving to a new plan, an IRA rollover and cashing out on costs, investments, services and rules, then documenting why.",
+    "I compare the options: leaving it in the plan, moving it to a new employer’s plan, rolling it to an IRA, or cashing out, which has tax consequences. I look at fees, the investments offered, services and any rules that differ, such as on withdrawals. I recommend the rollover only if it is better for them, and I write down why, since I earn more if they move it to me."
+   ],
+   [
+    "What does the CFP certification require of you when you give a client financial advice?",
+    "Whether you know CFP Board’s fiduciary standard and what it means in practice.",
+    "Acting as a fiduciary at all times when giving financial advice: a duty of loyalty, a duty of care and a duty to follow the client’s instructions.",
+    "CFP Board’s standards require me to act as a fiduciary whenever I give financial advice. That means loyalty: the client’s interests come before mine and my firm’s, and I disclose material conflicts. Care: the skill and diligence a careful professional would use for their goals and risk tolerance. And following the client’s reasonable and lawful instructions."
+   ],
+   [
+    "You realize you put a client in a fund share class with higher fees when a cheaper one was available to them. What do you do?",
+    "Your honesty and how you fix a mistake that cost a client money.",
+    "Telling the supervisor and compliance at once, letting the firm correct it and repay the client as it decides, telling the client plainly and checking other accounts.",
+    "I tell my supervisor and compliance right away; I don’t quietly switch it. The firm decides how to fix it, which may mean moving the client to the cheaper class and repaying the extra cost. I tell the client plainly what happened and what we did about it. Then I check my other clients for the same mistake."
+   ],
+   [
+    "A senior advisor tells you to push a product that pays the team more. What do you do?",
+    "Whether you put the client’s interest first under pressure.",
+    "Recommending the product only where it fits, disclosing the conflict, raising concerns with the supervisor or compliance, and knowing firms must address such conflicts.",
+    "I would recommend it only to clients it truly fits, and I would explain the higher pay as a conflict. I would tell the senior advisor where I stand, and if the pressure continued, I would raise it with compliance. Under Regulation Best Interest, firms must have written policies to identify and address conflicts like this one."
+   ]
+  ]
+ },
+ "behavior-analyst": {
+  "heading": "Behavior analyst questions",
+  "qs": [
+   [
+    "What is the difference between a functional behavior assessment and a functional analysis?",
+    "Whether you know the main ways to find the function of a behavior.",
+    "Indirect and descriptive methods describe what happens around a behavior; a functional analysis tests conditions to show function, with safeguards.",
+    "An FBA is the whole process of finding why a behavior happens. It can use interviews and rating scales, and descriptive methods like ABC data in the natural setting. A functional analysis is the experimental part: I arrange test conditions, such as attention, escape and alone, against a play control and compare rates. I run one only with consent and safeguards."
+   ],
+   [
+    "How do you choose how to measure a behavior?",
+    "Whether you match data collection to the behavior and the setting.",
+    "Counts or rate for brief behaviors, duration or latency where time matters, interval or time sampling when counting is not practical, plus an accuracy check.",
+    "I start with a clear, observable definition. For brief behaviors like hitting I count and turn counts into rate. If time matters, like tantrums or slow starts, I record duration or latency. When staff can’t count continuously, I use interval or time sampling and remember it only estimates. Then I check that two people can record it the same way."
+   ],
+   [
+    "What is interobserver agreement, and what do you do when it is low?",
+    "Whether you know how to check that data can be trusted.",
+    "Two observers record independently, agreement is calculated, and low agreement leads to a clearer definition and retraining before data are used.",
+    "Interobserver agreement means two people record the same session on their own and we compare the records. I calculate it for a share of sessions on each program. If agreement is low, I don’t trust the graph yet: I tighten the definition, retrain the staff with examples and non-examples, and check again before making decisions from the data."
+   ],
+   [
+    "A child hits peers to get toys. Walk me through a function-based plan.",
+    "How you turn an assessment into a plan.",
+    "A replacement behavior that gets the same result, changes to the setting, reinforcement for the new behavior and no access to toys through hitting, with data.",
+    "If the data show hitting gets toys, I teach a quick way to ask, like a word, sign or picture card, and prompt it before hitting happens. At first staff honor requests right away, then we build in waiting and sharing. Hitting no longer gets the toy. I track hitting and requests and review the graph each week with the team."
+   ],
+   [
+    "A program has shown no progress for a month. What do you do?",
+    "How you use data to make treatment decisions.",
+    "Watching the program run, checking treatment integrity, prerequisite skills and reinforcers, then changing the plan and recording why.",
+    "First I watch the program being run, because the problem is often how it’s run, not the plan. I check treatment integrity, whether the target is too big a step, whether the learner has the prerequisite skills and whether the reinforcers still work. Then I change one thing, write down why, train the staff and review the data again in a week or two."
+   ],
+   [
+    "How do you train a new RBT to run a program you wrote?",
+    "Your use of behavioral skills training with staff.",
+    "Instructions, modeling, rehearsal and feedback, then checking performance with the client until it meets a set criterion.",
+    "I use behavioral skills training. I explain the program and why it matters, model it, have the RBT rehearse with me in role-play and give specific feedback. Then I watch them run it with the client and keep giving feedback until they meet our integrity criterion. I check again in later observations, because skills drift over time."
+   ],
+   [
+    "How do you plan for skills to last outside therapy sessions?",
+    "Whether you plan for generalization and maintenance from the start.",
+    "Teaching across people, places and materials, using natural reinforcers, training caregivers and probing skills after mastery.",
+    "I plan it from the first day. Once a skill is emerging, we teach it with different people, materials and places, and shift to reinforcers the child gets in daily life. I train parents and teachers to prompt and reinforce it in real routines. After mastery I keep probing the skill every few weeks, and if it slips we add booster sessions."
+   ],
+   [
+    "A parent asks you to add time-out because their child keeps screaming. How do you respond?",
+    "Whether you follow the ethics rules on restrictive procedures.",
+    "Assessing function first, putting reinforcement-based procedures first, and using restrictive ones only when less intrusive means fail or risk demands it.",
+    "I thank them and explain that I first need to know why the screaming happens; if it’s to escape tasks, time-out could make it worse. Our ethics code puts positive reinforcement first and allows restrictive or punishment-based procedures only after less intrusive ones fail or when risk requires it. Any change is put in writing, with consent and any required review."
+   ],
+   [
+    "A family gives you a $50 gift card at the end of treatment. What do you do?",
+    "Whether you know the BACB rule on gifts.",
+    "Declining politely, since the Ethics Code limits gifts to $10 in value, and making sure families hear the rule when services start.",
+    "I thank them warmly but decline, because the BACB Ethics Code doesn’t allow gifts worth more than $10. I should have explained that rule at the start of services, so I check that our intake materials cover it. A card or a drawing from the child is fine, since it’s an occasional thank-you with no financial value."
+   ],
+   [
+    "How many supervisees can you take on, and how do you decide?",
+    "Whether you manage your supervision volume responsibly.",
+    "Weighing caseload, supervisee needs, time and travel, following BACB, license and funder rules, and telling the employer when the limit is reached.",
+    "There’s no single number. I look at my own caseload, how new each supervisee is, travel time and the time I need for observations and feedback. I follow BACB rules, any state license rules and funder policies. When I reach the point where I can’t supervise well, I write that down and tell my manager before I accept anyone else."
+   ],
+   [
+    "What is the difference between negative reinforcement and punishment?",
+    "Whether you can explain core concepts clearly to staff and families.",
+    "Negative reinforcement removes something and makes a behavior more likely; punishment makes a behavior less likely, by adding or removing something.",
+    "Negative reinforcement increases a behavior: after the behavior, something unpleasant is removed, like a child getting a break after asking for one. Punishment decreases a behavior, either by adding something or by removing something. People often mix them up, so with parents I use plain examples and ask them to explain it back to me."
+   ],
+   [
+    "Your manager asks you to bill for a parent training session that was canceled. What do you do?",
+    "Whether you hold firm on accurate billing.",
+    "Refusing, explaining the ethics and legal risk, documenting the request and taking it higher if the pressure continues.",
+    "I say no and explain that billing for a session that didn’t happen is false billing. Our ethics code requires accurate billing, and it can break the law. I write down the conversation and raise it with compliance or leadership. If it kept happening, I would report it through the proper channels rather than go along with it."
+   ]
+  ]
+ },
+ "medication-aide": {
+  "heading": "Medication aide questions",
+  "qs": [
+   [
+    "What are the rights of medication administration, and how do you use them?",
+    "Whether you know the core safety checks of every medication pass.",
+    "Right resident, drug, dose, route, time and documentation, checked against the record, plus checking the package at each step.",
+    "I check the six rights every time: right resident, right drug, right dose, right route, right time and right documentation. I compare the package with the medication record when I take it out, when I remove the dose and when I put it back. If anything doesn’t match, I stop and ask the nurse before I give it."
+   ],
+   [
+    "How do you make sure you have the right resident?",
+    "Your resident identification habits.",
+    "Using the facility’s identification method, such as a photo on the record or a wristband, and never relying on room number or memory alone.",
+    "I use the method our facility sets, usually the photo on the medication record plus asking the resident to say their name when they can. I never go by room number or who is sitting at the table, since residents move and names can be alike. If I can’t confirm who it is, I hold the dose and get the nurse."
+   ],
+   [
+    "A resident refuses her morning medications. What do you do?",
+    "Whether you respect a refusal and report it.",
+    "Respecting the right to refuse, asking why, offering again later if policy allows, never hiding medicine in food without an order, recording and telling the nurse.",
+    "I respect her right to refuse and ask why: maybe the pills are hard to swallow or she feels sick. If our policy allows, I come back a little later and offer again. I never hide medicine in food unless there is an order for it. I record the refusal and her reason and tell the nurse, who decides what happens next."
+   ],
+   [
+    "An order says to hold a blood pressure pill if the reading is below a set limit, and today’s reading is below it. What do you do?",
+    "Whether you follow ordered limits and leave judgment to the nurse.",
+    "Rechecking the reading, holding the dose as ordered, recording it and reporting to the nurse right away instead of deciding alone.",
+    "I recheck the blood pressure to make sure the reading is right. If it’s still below the limit, I don’t give the pill, and I record the reading and that the dose was held, as the order says. Then I tell the nurse right away, because a low reading may mean the resident needs to be assessed."
+   ],
+   [
+    "You realize you gave a resident the wrong dose. What do you do?",
+    "Whether you report your own errors at once.",
+    "Checking the resident, telling the nurse right away, following policy, completing an incident report and never hiding the error or changing the record.",
+    "I check on the resident first, then tell the nurse right away so they can assess the resident and call the prescriber if needed. I follow our policy, fill in a medication error report and help with the documentation. I don’t change or hide anything in the record. Then I think through how it happened so it doesn’t happen again."
+   ],
+   [
+    "A resident asks for something for pain. How do you handle an as-needed medication?",
+    "Whether you know who decides on as-needed doses.",
+    "Reporting the request to the nurse, who judges the need, giving it only as directed and allowed, then recording the dose and the effect.",
+    "Deciding whether someone needs an as-needed dose takes nursing judgment, so I tell the nurse what the resident says about the pain and what I see. If the nurse decides it’s needed and my state and facility allow me to give it, I give it as ordered, record the time and reason, and tell the nurse how the resident responds."
+   ],
+   [
+    "How do you count and sign for controlled medications?",
+    "Your handling of controlled drugs.",
+    "Counting with a second authorized person at set times, matching the count sheet, keeping keys secure and reporting any discrepancy at once without changing records.",
+    "Where my state lets aides handle them, I count controlled drugs with a nurse or another authorized person at each shift change, card by card against the count sheet, and we both sign. The keys stay with me, not in the cart. If the count doesn’t match, we don’t leave or fix the sheet: we tell the nurse in charge right away."
+   ],
+   [
+    "What may a medication aide not do in the state where you work?",
+    "Whether you know the limits of your role.",
+    "Specific limits such as injections, dose calculations, verbal orders and tasks needing nursing judgment, and checking the rules when moving states.",
+    "In Washington, where I trained, medication assistants may not take telephone or verbal orders, calculate doses, inject any medication, do sterile tasks, give medications through a tube, or give Schedule I, II or III controlled drugs, and nothing that needs nursing judgment. If I moved, I would read the new state’s rules first."
+   ],
+   [
+    "A resident has trouble swallowing pills. What do you do?",
+    "Whether you avoid crushing or mixing medications without an order.",
+    "Not crushing or opening anything on their own, telling the nurse, who checks with the pharmacist or prescriber, and following any new order.",
+    "I don’t crush or open anything on my own, because some tablets, like many extended-release ones, must not be crushed. I tell the nurse, who can check with the pharmacist or prescriber about a liquid or another form. If the order allows crushing or mixing in soft food, I follow it exactly and watch the resident swallow."
+   ],
+   [
+    "What do you watch for after you give medications?",
+    "Whether you notice and report changes in a resident.",
+    "Knowing the purpose and common side effects of each drug, watching for changes from the resident’s usual condition and reporting details to the nurse promptly.",
+    "I learn what each resident’s medications are for and their common side effects. After a pass I watch for changes from their usual self: dizziness or falls after blood pressure pills, shakiness or sweating in a diabetic resident, new confusion, rash or upset stomach. I tell the nurse right away with what I saw and when, and record it."
+   ],
+   [
+    "Your medication pass is running late. How do you handle it?",
+    "How you keep a pass safe when time is short.",
+    "Never skipping checks, telling the nurse early, giving time-critical doses first as the nurse directs and following the facility’s timing policy.",
+    "I tell the nurse as soon as I see I’m falling behind, not at the end. I don’t skip any checks to catch up. The nurse helps me decide which doses are time-critical, and those go first. I follow our policy on time windows and record any late dose so the nurse can act on it."
+   ],
+   [
+    "A coworker asks you to sign for medications she gave so she can leave on time. What do you do?",
+    "Whether you keep medication records honest.",
+    "Refusing, since only the person who gave a dose may record it, offering other help, and telling the nurse if it continues.",
+    "I say no. The record shows who gave each medication and when, so only the person who gave it can sign. I offer to help her finish other tasks so she can chart her own passes. If she keeps asking, I tell the nurse. A false record puts residents at risk and can cost both of us our credentials."
+   ]
+  ]
+ },
+ "chaplain": {
+  "heading": "Chaplain questions",
+  "qs": [
+   [
+    "A patient tells you they are not religious and do not need a chaplain. How do you respond?",
+    "Whether you can offer interfaith care to people of no faith.",
+    "Respecting the no, explaining the role in plain words, offering support around meaning, fear or family, and leaving the door open.",
+    "I thank them and say that’s fine, I’m not here to talk religion unless they want to. I explain that I support people of any belief or none with what is hard right now, like fear, family or what matters most. If they still say no, I respect it, leave my name with the nurse and chart that care was offered and declined."
+   ],
+   [
+    "What goes into a spiritual assessment, and how do you chart it?",
+    "Your method for assessing spiritual needs and documenting care.",
+    "Beliefs, practices, sources of meaning and support, signs of distress, needs and resources, a plan, and a short note the team can use.",
+    "I listen for what gives the person meaning and strength, their faith or practices if any, their community, and signs of spiritual distress like guilt, fear or anger at God, and I ask what they want from me. I note needs, resources, a plan and follow-up. My chart note is brief, in plain words, and leaves out private details the team does not need."
+   ],
+   [
+    "You are paged to the trauma bay: a young man has died and his mother is on her way. Walk me through what you do.",
+    "How you handle a sudden death and support a family in crisis.",
+    "Coordinating with the team, a private room, staying with the family during the news, offering viewing and rituals, and helping with next steps.",
+    "I check with the charge nurse and doctor on what is known and who will tell her. I meet her, take her to a private room and stay while the doctor gives the news. I let her react without rushing, ask whom to call and whether she wants to see him or have a prayer or ritual. Later I help with next steps under our decedent care policy, such as the funeral home release."
+   ],
+   [
+    "A family asks you to lead a prayer from a tradition that is not your own. What do you do?",
+    "Whether you can serve people of other faiths with respect and honesty.",
+    "Asking what matters to them, using words they choose, inviting a family member to lead, and calling their own clergy when needed.",
+    "I ask what prayer or words matter to them and who usually leads. Often a family member leads and I stand with them, or I offer a prayer in words they choose, within what my own tradition allows. If they need a rite that only their own clergy can give, I contact a priest, imam, rabbi or other leader for them right away."
+   ],
+   [
+    "A patient asks you, ‘Is God punishing me with this cancer?’ How do you respond?",
+    "How you respond to spiritual distress without imposing your own beliefs.",
+    "Exploring the question and the feelings behind it before answering, drawing on the patient’s own beliefs, and avoiding quick reassurance.",
+    "I don’t rush to answer. I ask what makes them wonder that, and I listen for guilt, fear or anger. Then we explore what their own faith says about suffering and grace, and what has helped them before. If they want my view, I share it gently and briefly. I note the spiritual distress in the chart and follow up."
+   ],
+   [
+    "A family wants ‘everything done’ while the team recommends comfort care. What is your role in the family meeting?",
+    "How you support decision-making as part of the care team.",
+    "Helping the family name their values and beliefs, making sure the team hears them, supporting grief, and not taking over the medical decision.",
+    "Before the meeting I learn what the family believes and hopes for, including any religious views on life support. In the meeting I help them say what their loved one valued and what their faith asks of them, and I make sure the team hears it. I don’t argue medicine. Afterward I stay with them, because these talks bring grief early."
+   ],
+   [
+    "A local pastor calls and asks which members of his church are in the hospital. What can you tell him?",
+    "Whether you know how privacy rules apply to sharing patient information with clergy.",
+    "Under HIPAA the facility directory may give clergy a patient’s name, location, general condition and religion, unless the patient objected, and nothing more without permission.",
+    "Under HIPAA our facility directory can be shared with clergy: name, room, general condition and religious affiliation, unless the patient asked to be left out. I follow our policy and check who is calling. I don’t share diagnoses or other details. If a patient wants their pastor to know more, I help them tell the pastor directly or get their permission."
+   ],
+   [
+    "What do the Medicare hospice rules require for spiritual care?",
+    "Your knowledge of the federal rules hospice chaplains work under.",
+    "Assessing patient and family spiritual needs, counseling in line with their beliefs and wishes, helping arrange visits by local clergy and telling them the service exists.",
+    "Under the hospice conditions of participation, counseling is a core service. The hospice must assess the patient’s and family’s spiritual needs, provide spiritual counseling as they accept it and in line with their beliefs, make reasonable efforts to arrange visits by local clergy, and tell them the service is available. A pastoral or other counselor is part of the interdisciplinary group."
+   ],
+   [
+    "A Catholic patient asks for the anointing of the sick, and you are not a priest. What do you do?",
+    "Whether you know your limits and work well with community clergy.",
+    "Being honest about who can give the rite, calling a priest promptly, keeping the team informed, and offering presence meanwhile if wanted.",
+    "I tell the patient honestly that a priest must give the anointing, and I call our on-call priest or their parish right away, saying how urgent it is. I let the nurse know so the visit isn’t missed. While we wait I offer to pray with them or simply sit with them, if they want that, and I chart the request and when the priest came."
+   ],
+   [
+    "How do you support nurses and doctors after a hard death on the unit?",
+    "Your care for staff, which the profession’s standards of practice include.",
+    "A short check-in or debrief soon after, room to grieve, respect for those who decline, and follow-up or referral to staff support services.",
+    "I offer a brief check-in or debrief when the unit can spare people, sometimes a moment of silence at the bedside. I let people say what was hard without trying to fix it, and I respect those who don’t want to talk. I follow up with anyone who seems shaken and remind them of our employee assistance program if they need more help."
+   ],
+   [
+    "A patient tells you they plan to end their life after discharge and asks you to keep it secret. What do you do?",
+    "Whether you know the limits of confidentiality when someone is at risk.",
+    "No promise of secrecy, staying with the patient, telling the nurse and team at once, following the safety policy and charting it.",
+    "I don’t promise to keep it secret. I tell them I’m glad they told me and that their safety matters, so I need to share this with their nurse and doctor. I stay with them or make sure someone does, alert the team right away and follow our safety policy. Then I chart what they said and keep visiting, because the relationship still matters."
+   ],
+   [
+    "How do you care for yourself in a week with several deaths?",
+    "Whether you can sustain the work, which certifying bodies assess.",
+    "Concrete habits, use of supervision or peer support, noticing signs of strain early and getting help when needed.",
+    "I have routines that work for me: a short pause after each death, a walk outside and my own spiritual practice. I talk with peers and my manager instead of carrying it alone, and I notice early signs, like poor sleep or dreading pages. If they last, I use our employee assistance program or my own counselor. Attending to my own well-being is one of the competencies I was certified on."
+   ]
+  ]
+ },
+ "podiatrist": {
+  "heading": "Podiatrist questions",
+  "qs": [
+   [
+    "Walk me through a comprehensive foot exam for a patient with diabetes.",
+    "Whether you know the core of diabetic foot screening.",
+    "History of ulcers and symptoms, skin, nails and deformity, footwear, pedal pulses, sensation testing, then a risk level and matching follow-up.",
+    "I ask about past ulcers or amputations, numbness, pain and smoking, then look at skin, nails, calluses, deformities and the shoes they wear. I feel the dorsalis pedis and posterior tibial pulses and test sensation with a 10-g monofilament plus a tuning fork or pinprick. I set their risk level, teach daily foot checks and book follow-up to match."
+   ],
+   [
+    "A patient with diabetes has a plantar ulcer, and your probe reaches bone. What next?",
+    "How you work up and manage possible osteomyelitis.",
+    "Treating osteomyelitis as likely: X-rays, labs, MRI if needed, bone culture, checking blood flow, offloading and coordinating antibiotics or surgery.",
+    "A positive probe-to-bone test makes osteomyelitis likely, so I get X-rays and inflammatory markers, and an MRI if the diagnosis is still unclear. I check blood flow and refer to vascular surgery if it is poor. I debride, send bone or deep tissue for culture before antibiotics when I can, offload the foot and plan antibiotics or surgery with infectious disease."
+   ],
+   [
+    "How do you treat an ingrown toenail that keeps coming back?",
+    "Your office procedure skills for a common problem.",
+    "A digital block, partial nail avulsion of the affected border, destroying that part of the matrix, often with phenol, and clear aftercare.",
+    "For a recurrent ingrown border I numb the toe with a digital block, remove the affected strip of nail back to the matrix and destroy that part of the matrix, usually with phenol, so it doesn’t grow back. If it’s infected I treat that too. I explain soaks or dressing care, what drainage is normal and when to call me."
+   ],
+   [
+    "A runner has had heel pain for two months. What is your plan?",
+    "How you diagnose and treat plantar fasciitis step by step.",
+    "History and exam to confirm the diagnosis, ruling out other causes, conservative care first, injections used with care, and surgery only after long failure.",
+    "Pain with the first steps and tenderness where the plantar fascia attaches point to plantar fasciitis, but I rule out nerve entrapment and stress fracture, with X-rays if needed. I start with stretching, supportive shoes, orthotics, activity changes and a night splint. I use steroid injections sparingly because of rupture and fat pad risks. Surgery comes only after months of failed care."
+   ],
+   [
+    "When do you order X-rays for an ankle sprain?",
+    "Whether you use an accepted decision rule instead of imaging everyone.",
+    "Using the Ottawa ankle rules: bone tenderness at the back edge or tip of either malleolus, or not bearing weight for four steps, plus the foot rules.",
+    "I use the Ottawa ankle rules. I X-ray the ankle if there is bone tenderness at the back edge or tip of either malleolus, or if the patient couldn’t bear weight for four steps both right after the injury and in my office. If there is midfoot pain, I check the base of the fifth metatarsal and the navicular, as the foot rules say."
+   ],
+   [
+    "A patient with neuropathy has a warm, red, swollen foot but no wound. What worries you?",
+    "Whether you can recognize acute Charcot neuroarthropathy.",
+    "Suspecting acute Charcot, comparing temperature with the other foot, ruling out infection, gout and a clot, imaging, and offloading right away.",
+    "In a neuropathic foot with intact skin, I worry about acute Charcot. I compare skin temperature with the other foot and look for infection, gout or a blood clot. I get X-rays, and an MRI if they look normal. I don’t wait for proof: I offload right away, often in a total contact cast, and track the temperature difference until the foot settles."
+   ],
+   [
+    "A patient wants bunion surgery, but you can’t feel pedal pulses. What do you do?",
+    "How you screen for vascular risk before elective foot surgery.",
+    "Holding elective surgery, ordering noninvasive vascular studies, referring to vascular surgery when they are abnormal, and planning only with adequate blood flow.",
+    "I don’t book surgery yet. I order noninvasive vascular studies, such as an ankle-brachial index and toe pressures, since stiff, calcified arteries can make the ankle reading falsely normal. If blood flow is poor, I refer to vascular surgery before anything elective. I also review smoking, diabetes control and their goals, because healing problems can outweigh the benefit."
+   ],
+   [
+    "A patient asks for pills for thick, discolored toenails. How do you proceed?",
+    "Whether you confirm a diagnosis and weigh risks before oral antifungals.",
+    "Confirming fungus with a lab test first, setting expectations, checking liver risk and drug interactions, and offering topical care or no treatment.",
+    "Not every thick nail is fungal, so I confirm it first with a nail sample sent for testing. If it’s positive and they want pills, we discuss oral terbinafine, including liver risks, the baseline liver tests its label calls for and drug interactions, and that a clear nail takes months to grow out. Topical treatment or regular debridement are options too."
+   ],
+   [
+    "What can you do at the ankle in the state where you practice?",
+    "Whether you know your state’s scope of practice and stay within it.",
+    "Naming the state’s rules and privileges, the training and board status behind them, hospital privileges, and reading the law before moving states.",
+    "I trained in New York, where ankle surgery needs a separate state privilege. The standard privilege covers soft tissue and bone procedures; the advanced one adds fracture fixation, fusion and arthroscopy. Both depend on residency training and ABFAS status in rearfoot and ankle surgery. Ankle replacement is excluded. Before moving, I read the new state’s law."
+   ],
+   [
+    "A patient calls two days after a bunionectomy with rising pain, redness and a fever. What do you do?",
+    "How you handle a possible postoperative infection.",
+    "Seeing the patient the same day or sending them to emergency care, examining the wound, checking for an abscess or clot, culturing and starting treatment.",
+    "I see them the same day, or send them to the emergency department if I can’t. I take down the dressing and look for drainage, spreading redness or wound breakdown, and check the calf for signs of a clot. I culture any drainage, get labs and X-rays as needed, start antibiotics and drain an abscess if there is one. Then I follow up within days."
+   ],
+   [
+    "How do you choose between custom orthotics and over-the-counter inserts?",
+    "Your judgment on orthotic devices and their cost to the patient.",
+    "Matching the device to the diagnosis and foot, trying prefabricated options for simple problems, custom devices for deformity or failure, and explaining cost.",
+    "For simple arch pain or early plantar fasciitis I often start with a good prefabricated insert and supportive shoes, since many patients improve. I prescribe custom orthotics for marked deformity, a high-risk diabetic foot or when prefabricated devices fail. I capture the foot in the right position and explain the cost, since insurance coverage varies."
+   ],
+   [
+    "A patient with diabetes refuses the below-knee amputation that you and vascular surgery recommend. What do you do?",
+    "How you handle informed refusal and keep caring for the patient.",
+    "Checking understanding and capacity, explaining risks plainly, exploring fears, involving family if wanted, documenting the refusal and offering the best other plan.",
+    "I make sure they understand the infection, the risks of waiting, including sepsis and death, and the options. I ask what scares them most, offer to include family, and ask the team to assess capacity if I doubt it. If they still refuse, I respect it, document our talk, keep treating with the best limb-saving plan available and set close follow-up."
+   ]
+  ]
+ },
+ "animal-caretaker": {
+  "heading": "Animal caretaker questions",
+  "qs": [
+   [
+    "How do you clean and disinfect a dog run between boarders?",
+    "Your cleaning routine and how you stop the spread of disease.",
+    "Removing waste and bedding first, washing with detergent, then using disinfectant at the label’s dilution and contact time, rinsing if the label says so and letting it dry.",
+    "I take the dog out, pick up waste and bedding, then scrub with detergent and rinse, because disinfectant works poorly on dirt. I mix the disinfectant at the label’s dilution, leave it on for the full contact time, rinse if the label says to and let the run dry before the next dog goes in."
+   ],
+   [
+    "A boarding dog has not eaten since it arrived yesterday. What do you do?",
+    "Whether you notice and report changes in an animal’s health.",
+    "Recording it, checking for other signs such as vomiting or lethargy, trying a calm feeding, and telling the supervisor the same day under the facility’s rules.",
+    "I note it in the log and check for anything else: vomiting, diarrhea, lethargy, how much it drinks. Some dogs skip meals from stress, so I try a quiet spot and the owner’s food. I tell my supervisor the same day, because our policy says when to call the owner or a veterinarian, and I keep watching and recording."
+   ],
+   [
+    "How do you read a dog’s body language before you enter its kennel?",
+    "Whether you can spot fear and stress signals and stay safe.",
+    "Naming signs such as a stiff body, hard stare, raised hackles, lip licking, a tucked tail or growling, and changing the approach instead of forcing contact.",
+    "Before I open the door I look at the whole dog. A loose, wiggly body is a good sign. A stiff body, hard stare, raised hackles, growling, lip licking or a tucked tail tells me it is afraid or stressed. Then I slow down, turn sideways, avoid staring at it and ask for help if needed. I never corner a dog."
+   ],
+   [
+    "Two dogs start fighting in a daycare play group. What do you do?",
+    "Whether you can stop a fight without getting bitten.",
+    "Staying calm, using noise, water or a barrier before hands, never reaching near the heads, separating the dogs, checking both for wounds and reporting it.",
+    "I stay calm and use what we keep for it: a loud noise, a spray of water or a board slid between them. If that fails and a second person is there, we each take a dog by the back legs and pull apart. I never reach near the heads. Then I separate them, check both for wounds and write an incident report."
+   ],
+   [
+    "A dog bites your hand during feeding. What are your next steps?",
+    "Whether you know the first steps after an animal bite.",
+    "Securing the dog, washing the wound with soap and water for 15 minutes, telling the supervisor, checking the dog’s rabies vaccine record and talking with a health professional.",
+    "I secure the dog, then wash the bite with soap and water for 15 minutes, as CDC advises. I tell my supervisor, and we check the dog’s rabies vaccine record. I talk with a doctor or the health department the same day and fill in an incident report. The facility reports the bite if state or local law requires it."
+   ],
+   [
+    "How do you keep a sick animal from spreading disease to the others?",
+    "Your isolation and hygiene habits.",
+    "Moving the animal to isolation, caring for it last, wearing gloves and a gown kept in that area, using separate tools and a disinfectant labeled for the suspected germ.",
+    "I tell the supervisor and move the animal to isolation if we have it. I care for healthy animals first and the isolated ones last, wear gloves and a gown that stay in that room and use its own bowls, leashes and tools. I clean with a disinfectant labeled for the suspected disease and wash my hands before I leave."
+   ],
+   [
+    "What do you record on a feeding and health log, and why does it matter?",
+    "Your attention to detail and record keeping.",
+    "Food offered and eaten, water, stool and urine, vomiting, medicines with times, weight and behavior, initialed, so the next shift spots changes early.",
+    "For each animal I record the food offered and how much was eaten, water, stool and urine, any vomiting, medicines given with the time, weight when we check it, and anything unusual in behavior. I initial each entry. The log lets the next shift and the veterinarian see a change early, before it becomes an emergency."
+   ],
+   [
+    "In a research facility, how do you change a mouse cage?",
+    "Your basic laboratory animal husbandry.",
+    "Following the room’s procedures and protective gear, setting up the clean cage first, moving mice gently, checking each mouse and the cage card and reporting problems.",
+    "I put on the protective gear the room requires and work in the change station if the room uses one. I set up a clean cage with bedding, food and water, then move the mice gently, scooping them with a cup or lifting by the base of the tail. I check each mouse and the cage card and report any health problem to the supervisor."
+   ],
+   [
+    "What are the AALAS ALAT, LAT and LATG certifications, and which could you sit for?",
+    "Whether you know the research animal care credentials.",
+    "Three AALAS technician levels, each needing a set mix of education and lab animal work experience, and an honest view of where the candidate stands.",
+    "They are the three AALAS technician levels: assistant laboratory animal technician, laboratory animal technician and laboratory animal technologist. Each needs more lab animal work experience, less with more education. With my high school diploma and a year of paid work in our facility, I am eligible for ALAT and plan to sit for it this spring."
+   ],
+   [
+    "An owner is upset because their dog came home from boarding with a small cut. How do you handle it?",
+    "How you handle owners and own up to problems.",
+    "Listening, checking the log and incident report, telling the owner honestly what is known, offering what policy allows and bringing in the manager.",
+    "I listen first and say I am sorry it happened. I check our log and incident report so I can tell them honestly what we know, and I never guess. I offer what our policy allows, such as having a veterinarian look at it, and bring in my manager. Then I note the talk and what we will change in play groups."
+   ],
+   [
+    "Shelter work can include helping with euthanasia. How do you cope with that?",
+    "Whether you are ready for the hard parts of shelter work.",
+    "Honesty about the emotional load, respect for the animal, following the veterinarian’s lead, and healthy ways to recover such as talking with coworkers.",
+    "It is hard, and I don’t pretend it isn’t. I focus on making the animal’s last minutes calm: a quiet room, gentle handling and following the veterinarian’s lead exactly. Afterward I take a short break, talk with coworkers who understand and think of the animals we placed. If it starts to weigh too much, I use the support our employer offers."
+   ],
+   [
+    "What do you check in a zoo exhibit before you shift the animals out in the morning?",
+    "Your safety routine in a zoo or aquarium.",
+    "Walking the exhibit for hazards and trash, checking barriers and water, then doors and locks per protocol, and counting the animals after shifting.",
+    "Before shifting animals out, I walk the exhibit: no tools, trash or anything a visitor threw in, barriers and mesh intact, water clean and full. Then I check every door and lock, with a second keeper if our protocol requires it, shift the animals, count them and make sure every keeper door is secured before I leave."
+   ]
+  ]
+ },
+ "butcher": {
+  "heading": "Butcher and meat cutter questions",
+  "qs": [
+   [
+    "Walk me through cutting a boneless pork loin into chops and roasts.",
+    "Your basic cutting skill and sense of yield.",
+    "Trimming fat to the store’s spec, portioning even chops by thickness or weight, using the ends for roasts and saving clean trim for grinding or sausage.",
+    "I trim the fat cap to our store’s spec and square up the loin. I cut center chops to an even thickness and check a few on the scale. The ends become small roasts, and clean trim goes to the grind or sausage, so little is wasted. I keep the board and my hands clean as I go."
+   ],
+   [
+    "What do you record on a grinding log, and why?",
+    "Whether you know the federal recordkeeping rule for ground beef.",
+    "Supplier establishment numbers, supplier lot numbers and production dates, source materials including carryover, the time of each lot and cleaning times, kept for a year.",
+    "For each lot of ground beef I record the supplier’s establishment number, the supplier lot numbers and production dates, what went in, including any meat carried over, and the date and time we ground it. I also log when we cleaned and sanitized the grinder. FSIS requires it so outbreaks can be traced, and we keep the logs for one year."
+   ],
+   [
+    "How do you set up and use a meat band saw safely?",
+    "Your band saw safety habits.",
+    "No gloves or jewelry, the guard set to the meat’s thickness, a sharp, tensioned blade, the pusher or fence for small pieces, and no reaching for meat while the blade moves.",
+    "I take off gloves and jewelry, secure loose clothing and hair, check that the blade is sharp and tensioned and adjust the guard to the thickness of the meat. I feed with the pusher or fence, especially on small pieces, and never pull meat off the table until the blade stops. When I walk away, I turn it off and unplug it."
+   ],
+   [
+    "When do you wear a mesh glove, and when do you take it off?",
+    "Whether you match hand protection to the task.",
+    "Wearing a mesh glove on the free hand for knife boning and breakdown, and taking it off before running a band saw or other power equipment.",
+    "I wear a mesh glove on my free hand whenever I bone or break down meat with a knife. I take it off before I run the band saw or any power equipment, because a glove can catch in a moving blade and pull my hand in. OSHA has long said mesh gloves may not be worn on power equipment."
+   ],
+   [
+    "How do you feed and clean a meat grinder?",
+    "Your grinder safety and sanitation.",
+    "Feeding only with the plunger and the tray and throat in place, turning off and unplugging or locking out before taking it apart, and cleaning and sanitizing every part.",
+    "I only run the grinder with the feed tray and throat guard on, and I push meat with the plunger, never my hand. Before cleaning I turn it off and unplug it, keeping the plug where no one else can reach it, or lock it out. I take it apart, wash, rinse and sanitize every part and log the cleaning time on the grinding log."
+   ],
+   [
+    "How do you keep beef, pork, poultry and fish from cross-contaminating each other?",
+    "Your food safety habits with raw species.",
+    "Separate equipment or areas, or cutting at different times, cleaning and sanitizing between species, and keeping raw meat away from ready-to-eat food.",
+    "I use separate equipment when we have it, or cut different species at different times, and I clean and sanitize the saw, grinder and surfaces before switching. Poultry goes last or on its own equipment. In the cooler, raw meat stays apart from ready-to-eat products, and each species is stored so it can’t drip onto another."
+   ],
+   [
+    "What temperature do you hold fresh meat at, and what do you do if the case runs warm?",
+    "Your cold holding knowledge.",
+    "Holding at 41°F or below, as the FDA Food Code sets, checking product with a thermometer, moving it to the cooler, telling the manager and following store policy.",
+    "Fresh meat stays at 41°F or below, the FDA Food Code’s cold holding limit, which our state follows. If the case reads warm, I check the product itself with a probe thermometer, move it to the walk-in, tell my manager and call for service. The manager decides what can still be sold and what is thrown out under store policy."
+   ],
+   [
+    "A customer asks for a boneless beef roast tied for the oven. Walk me through it.",
+    "Your custom cutting and counter service.",
+    "Asking how it will be cooked, suggesting a cut, trimming, cutting close to the weight asked, tying evenly with butcher’s twine, then weighing and labeling.",
+    "I ask how they plan to cook it and how many people it feeds, then suggest a cut, such as a top round. I trim it, cut close to the weight they want and tie it with butcher’s twine about every inch so it holds its shape. I weigh and label it and suggest checking doneness with a meat thermometer."
+   ],
+   [
+    "A coworker cuts their hand badly with a boning knife. What do you do?",
+    "Whether you respond safely to a cut injury.",
+    "Pressure with a clean cloth, calling the manager and 911 for heavy bleeding, clearing knives away, then discarding affected product and cleaning the station.",
+    "I have them press a clean cloth on the cut and raise the hand, and I call the manager, and 911 if the bleeding is heavy. Someone puts the knives away and clears the area. Once they are cared for, we throw out any product the blood touched, clean and sanitize the station and fill in the injury report."
+   ],
+   [
+    "How do you sharpen and care for your knives?",
+    "Your knife skills and safe habits.",
+    "Steeling often to keep the edge straight, sharpening when it dulls, washing and sanitizing after use, safe storage and letting a dropped knife fall.",
+    "I hone on a steel through the day to keep the edge straight, and when steeling no longer brings it back, I sharpen on a stone or our sharpener at a steady angle. A sharp knife needs less force, so it slips less. I wash and sanitize knives right after use, never leave them in a sink, store them in a rack and let a dropped knife fall."
+   ],
+   [
+    "Who may not run the slicer or band saw in our department, and why?",
+    "Whether you know the federal child labor limits on meat machines.",
+    "Workers under 18 may not run or clean power-driven meat slicers, saws or choppers under federal rules, apart from narrow exceptions for some apprentices and student-learners.",
+    "Anyone under 18. Federal child labor rules bar them from running power-driven meat processing machines like slicers, band saws and choppers, even for cheese or vegetables, and from cleaning them, including hand-washing the parts. When I lead a shift, I give younger workers wrapping, stocking and counter tasks instead."
+   ],
+   [
+    "How do you rotate the meat case and decide what to mark down or pull?",
+    "Your stock rotation and quality judgement.",
+    "First in, first out, checking dates, color, odor and packaging, marking down or pulling product by store policy, and never relabeling to stretch a date.",
+    "I put new product behind older product so the oldest sells first, and I check every package for date, color, smell, leaks and swollen packaging. Anything near its date gets marked down under store policy, and anything off gets pulled and logged. I never repackage or relabel product to stretch a date."
+   ]
+  ]
  }
 }
