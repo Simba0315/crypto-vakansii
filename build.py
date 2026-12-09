@@ -1632,7 +1632,7 @@ def abroad_addr(part, land):
     if not land or not 2 <= len(bits) <= 3 or any(not b or re.search(r"[()/|\d&]|\s[-–]|[-–]\s|^(remote|hybrid|on-?site)\b|\b(or|and)\b", b, re.I) for b in bits):
         return out
     rx = next((r for c, _, r, _ in COUNTRIES if c == land), None)
-    if not (bits[-1].upper() == land or (rx and re.fullmatch(f"(?:{rx})", bits[-1], re.I))): return out
+    if not (bits[-1].upper() == land or (rx and re.fullmatch(f"(?:{rx})", bits[-1], re.I)) or MARKUP_LANDS.get(bits[-1].lower(), ("",))[0] == land): return out
     if any(c != land for b in bits[:-1] for c, _ in countries_of(b)): return out
     return {"addressLocality": bits[0], **({"addressRegion": bits[1]} if len(bits) == 3 else {}), "addressCountry": land}
 
@@ -1758,6 +1758,47 @@ REGION_LANDS = [(r"north america|\bnamer\b|\bamer\b|\bnoram\b", ["US", "CA"]), (
                 (r"\bemea\b", _EU + ["IL", "AE", "SA", "TR", "ZA", "NG", "KE"]), (r"\beurope\b|\beu\b|\beea\b", _EU),
                 (r"\bapac\b|asia[- ]pacific", ["IN", "SG", "HK", "JP", "KR", "TW", "AU", "NZ", "MY", "PH", "ID", "TH", "VN"]),
                 (r"\blatam\b|latin america|south america", ["BR", "MX", "AR", "CO", "CL"])]
+# Countries with no page of their own here (COUNTRIES lists those): the JobPosting markup of a job there still needs its country.
+# Search Console, 9 Dec 2026: "Malta", "Senningerberg, Luxembourg", "St. James, Barbados" had no addressCountry (95 of the 485 job pages in its
+# report); on the local record 1,340 of 45,312 jobs with a place had none, about 150 of them in a country COUNTRIES does not list (Malta, Kuwait,
+# Croatia, Slovakia, Luxembourg, Qatar, Bahrain, Iceland...). Only the country's own name as the whole place or its last part counts, and only
+# where countries_of() found nothing, so "Lebanon, NH" or "Panama City, FL" stay American. Used for the markup alone: no new pages.
+MARKUP_LANDS = {n.lower(): (c, names.split("|")[0]) for c, names in (
+    ("LU", "Luxembourg"), ("MT", "Malta"), ("HR", "Croatia"), ("SK", "Slovakia"), ("SI", "Slovenia"), ("IS", "Iceland"), ("AL", "Albania"),
+    ("MK", "North Macedonia|Macedonia"), ("BA", "Bosnia and Herzegovina|Bosnia"), ("XK", "Kosovo"), ("MC", "Monaco"), ("LI", "Liechtenstein"),
+    ("AD", "Andorra"), ("SM", "San Marino"), ("GI", "Gibraltar"), ("IM", "Isle of Man"), ("GG", "Guernsey"),
+    ("KW", "Kuwait"), ("QA", "Qatar"), ("BH", "Bahrain"), ("OM", "Oman"), ("JO", "Jordan"), ("LB", "Lebanon"), ("IQ", "Iraq"), ("PS", "Palestine"),
+    ("LK", "Sri Lanka"), ("NP", "Nepal"), ("KH", "Cambodia"), ("LA", "Laos"), ("MM", "Myanmar"), ("MN", "Mongolia"), ("MO", "Macau|Macao"),
+    ("BN", "Brunei"), ("MV", "Maldives"), ("BT", "Bhutan"), ("TJ", "Tajikistan"), ("TM", "Turkmenistan"), ("TL", "Timor-Leste"),
+    ("MA", "Morocco"), ("TN", "Tunisia"), ("DZ", "Algeria"), ("GH", "Ghana"), ("ET", "Ethiopia"), ("UG", "Uganda"), ("TZ", "Tanzania"),
+    ("RW", "Rwanda"), ("SN", "Senegal"), ("CI", "Côte d'Ivoire|Cote d'Ivoire|Ivory Coast"), ("CM", "Cameroon"), ("ZM", "Zambia"), ("ZW", "Zimbabwe"),
+    ("BW", "Botswana"), ("NA", "Namibia"), ("MZ", "Mozambique"), ("AO", "Angola"), ("MU", "Mauritius"), ("MG", "Madagascar"), ("MW", "Malawi"),
+    ("SS", "South Sudan"), ("SO", "Somalia"), ("CD", "DR Congo|Democratic Republic of the Congo"), ("BJ", "Benin"), ("TG", "Togo"),
+    ("BF", "Burkina Faso"), ("SL", "Sierra Leone"), ("LR", "Liberia"), ("GM", "Gambia|The Gambia"), ("GA", "Gabon"), ("DJ", "Djibouti"),
+    ("SC", "Seychelles"), ("CV", "Cabo Verde|Cape Verde"),
+    ("PE", "Peru"), ("EC", "Ecuador"), ("UY", "Uruguay"), ("PY", "Paraguay"), ("BO", "Bolivia"), ("VE", "Venezuela"), ("GT", "Guatemala"),
+    ("HN", "Honduras"), ("SV", "El Salvador"), ("NI", "Nicaragua"), ("PA", "Panama"), ("DO", "Dominican Republic"), ("JM", "Jamaica"),
+    ("TT", "Trinidad and Tobago|Trinidad"), ("BB", "Barbados"), ("BS", "Bahamas|The Bahamas"), ("BM", "Bermuda"), ("KY", "Cayman Islands"),
+    ("BZ", "Belize"), ("GY", "Guyana"), ("SR", "Suriname"), ("CW", "Curaçao|Curacao"), ("AW", "Aruba"),
+    ("FJ", "Fiji"), ("PG", "Papua New Guinea"), ("GU", "Guam")) for n in names.split("|")}
+MARKUP_NOISE = re.compile(r"\((?:remote|hybrid|on-?site)\)|^(?:remote|hybrid|on-?site)\s*[-–:,]\s*|\s*[-–:,]\s*(?:remote|hybrid|on-?site)$", re.I)
+
+
+def markup_land(part):
+    """[(code, name)] of a place whose whole text or last part is a country in MARKUP_LANDS, else []."""
+    last = re.sub(r"\s+", " ", MARKUP_NOISE.sub("", part.strip()).strip(" ,-–").split(",")[-1]).strip().lower()
+    return [MARKUP_LANDS[last]] if last in MARKUP_LANDS else []
+
+
+def markup_lands(loc):
+    """The MARKUP_LANDS countries of every part of a location line, in order, once each."""
+    out = []
+    for part in re.split(r";|\||•", loc or ""):
+        for c in markup_land(part):
+            if c not in out: out.append(c)
+    return out
+
+
 NOT_A_PLACE = re.compile(r"^(fully |100% )?(remote|remoto|global|worldwide|anywhere|international|multiple locations|hybrid|emea|apac|amer|americas|namer|latam|europe|north america|"
                          r"remote[ ,/–-]+\w+( \w+)?|\w+( \w+)?[ ,/–-]+remote)$", re.I)
 VALID_TO = (datetime.date.fromisoformat(TODAY) + datetime.timedelta(days=30)).isoformat()      # the site is rebuilt hourly; a closed job loses its markup at once
@@ -5726,10 +5767,17 @@ def job_addresses(loc):
     XML feed (job_feed.py: the first one with a country). "Remote", "EMEA" and the like are no address and are left out."""
     out = []
     for part in [x.strip(" ,-–") for x in re.split(r";|\||•", loc or "") if x.strip(" ,-–")][:6]:
-        here = countries_of(part)
+        here = countries_of(part) or markup_land(part)
         if not here and NOT_A_PLACE.match(part): continue
         out.append(postal(part, here))
     return out
+for _place, _want in {"Malta": [("Malta", None, "MT")], "Senningerberg, Luxembourg": [("Senningerberg", None, "LU")], "St. James, Barbados": [("St. James", None, "BB")],
+                      "Sliema, Malta": [("Sliema", None, "MT")], "Lebanon, NH, US": [("Lebanon", "NH", "US")], "Panama City, FL, US": [("Panama City", "FL", "US")],
+                      "Birkirkara, Malta; Limassol, Cyprus": [("Birkirkara", None, "MT"), ("Limassol", None, "CY")], "Kuwait City, Kuwait": [("Kuwait City", None, "KW")]}.items():
+    _got = [(a_.get("addressLocality"), a_.get("addressRegion"), a_.get("addressCountry")) for a_ in job_addresses(_place)]
+    assert _got == _want, (_place, _got)
+assert markup_lands("Remote - Luxembourg") == [("LU", "Luxembourg")] and markup_lands("El Salvador (Remote)") == [("SV", "El Salvador")]
+assert markup_lands("Macedonia; Cayman Islands") == [("MK", "North Macedonia"), ("KY", "Cayman Islands")] and markup_lands("Remote") == []
 
 
 FED_PATH = re.compile(r"Open to: (.+?)\.(?= (?:Security clearance|Travel|Telework|Openings|Applications close))")
@@ -5859,7 +5907,7 @@ def job_page(j, active_by_cat):
             if spots: ld["jobLocation"] = spots[0] if len(spots) == 1 else spots
         if j["remote"]:
             ld["jobLocationType"] = "TELECOMMUTE"
-            lands = (countries_of(j["location"]) or region_lands(j["location"])) if j["location"] else []
+            lands = (countries_of(j["location"]) or markup_lands(j["location"]) or region_lands(j["location"])) if j["location"] else []
             if lands: ld["applicantLocationRequirements"] = [{"@type": "Country", "name": nm} for _, nm in lands][:32] if len(lands) > 1 else {"@type": "Country", "name": lands[0][1]}
         kind_ld = etype_ld(j, full)
         if kind_ld: ld["employmentType"] = kind_ld
