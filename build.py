@@ -1765,7 +1765,7 @@ REGION_LANDS = [(r"north america|\bnamer\b|\bamer\b|\bnoram\b", ["US", "CA"]), (
 # where countries_of() found nothing, so "Lebanon, NH" or "Panama City, FL" stay American. Used for the markup alone: no new pages.
 MARKUP_LANDS = {n.lower(): (c, names.split("|")[0]) for c, names in (
     ("LU", "Luxembourg"), ("MT", "Malta"), ("HR", "Croatia"), ("SK", "Slovakia"), ("SI", "Slovenia"), ("IS", "Iceland"), ("AL", "Albania"),
-    ("MK", "North Macedonia|Macedonia"), ("BA", "Bosnia and Herzegovina|Bosnia"), ("XK", "Kosovo"), ("MC", "Monaco"), ("LI", "Liechtenstein"),
+    ("MK", "North Macedonia|Macedonia|Republic of North Macedonia"), ("BA", "Bosnia and Herzegovina|Bosnia"), ("XK", "Kosovo"), ("MC", "Monaco"), ("LI", "Liechtenstein"),
     ("AD", "Andorra"), ("SM", "San Marino"), ("GI", "Gibraltar"), ("IM", "Isle of Man"), ("GG", "Guernsey"),
     ("KW", "Kuwait"), ("QA", "Qatar"), ("BH", "Bahrain"), ("OM", "Oman"), ("JO", "Jordan"), ("LB", "Lebanon"), ("IQ", "Iraq"), ("PS", "Palestine"),
     ("LK", "Sri Lanka"), ("NP", "Nepal"), ("KH", "Cambodia"), ("LA", "Laos"), ("MM", "Myanmar"), ("MN", "Mongolia"), ("MO", "Macau|Macao"),
@@ -1773,7 +1773,7 @@ MARKUP_LANDS = {n.lower(): (c, names.split("|")[0]) for c, names in (
     ("MA", "Morocco"), ("TN", "Tunisia"), ("DZ", "Algeria"), ("GH", "Ghana"), ("ET", "Ethiopia"), ("UG", "Uganda"), ("TZ", "Tanzania"),
     ("RW", "Rwanda"), ("SN", "Senegal"), ("CI", "Côte d'Ivoire|Cote d'Ivoire|Ivory Coast"), ("CM", "Cameroon"), ("ZM", "Zambia"), ("ZW", "Zimbabwe"),
     ("BW", "Botswana"), ("NA", "Namibia"), ("MZ", "Mozambique"), ("AO", "Angola"), ("MU", "Mauritius"), ("MG", "Madagascar"), ("MW", "Malawi"),
-    ("SS", "South Sudan"), ("SO", "Somalia"), ("CD", "DR Congo|Democratic Republic of the Congo"), ("BJ", "Benin"), ("TG", "Togo"),
+    ("SS", "South Sudan"), ("SO", "Somalia"), ("CD", "DR Congo|Democratic Republic of the Congo"), ("BJ", "Benin|Benin Republic|Republic of Benin"), ("TG", "Togo"),
     ("BF", "Burkina Faso"), ("SL", "Sierra Leone"), ("LR", "Liberia"), ("GM", "Gambia|The Gambia"), ("GA", "Gabon"), ("DJ", "Djibouti"),
     ("SC", "Seychelles"), ("CV", "Cabo Verde|Cape Verde"),
     ("PE", "Peru"), ("EC", "Ecuador"), ("UY", "Uruguay"), ("PY", "Paraguay"), ("BO", "Bolivia"), ("VE", "Venezuela"), ("GT", "Guatemala"),
@@ -1784,10 +1784,62 @@ MARKUP_LANDS = {n.lower(): (c, names.split("|")[0]) for c, names in (
 MARKUP_NOISE = re.compile(r"\((?:remote|hybrid|on-?site)\)|^(?:remote|hybrid|on-?site)\s*[-–:,]\s*|\s*[-–:,]\s*(?:remote|hybrid|on-?site)$", re.I)
 
 
+# Search Console, 9 Dec 2026, after the countries above went live: four of its ten examples still had no addressCountry, written as
+# "Debar, Ohrid, Skopje" (cities only), "CHN - Anhui - Hefei" (Workday's three-letter country code first), "Benin Republic" and
+# "Colegio Terranova, Ecuador, Quito" (the country in the middle). Best-known cities of the MARKUP_LANDS countries, only names that are
+# no US or other well-known place as well ("Lima" alone is Peru; "Lima, OH" is read as Ohio before this list is looked at).
+MARKUP_CITIES = {n: c for c, names in (
+    ("MK", "skopje|ohrid|bitola|tetovo|debar|kumanovo"), ("MT", "valletta|sliema|st julians|st. julians|st julian's|st. julian's|san giljan|birkirkara|msida|gzira|"
+     "marsa|mosta|qormi|san gwann|swieqi|ta' xbiex|ta xbiex|pieta|floriana|mriehel|attard|naxxar|hamrun|paola|zabbar|zejtun|smart city malta"),
+    ("LU", "luxembourg city|ville de luxembourg|esch-sur-alzette|senningerberg|munsbach|bertrange|strassen|leudelange|howald|differdange"),
+    ("HR", "zagreb|rijeka|osijek|zadar"), ("SK", "bratislava|košice|kosice|žilina|zilina"), ("SI", "ljubljana|maribor"), ("IS", "reykjavik|reykjavík"),
+    ("AL", "tirana|tiranë"), ("BA", "sarajevo|banja luka"), ("XK", "pristina|prishtina"), ("KW", "kuwait city"), ("QA", "doha|lusail"),
+    ("BH", "manama"), ("OM", "muscat"), ("JO", "amman"), ("LB", "beirut"), ("IQ", "baghdad|erbil|basra"), ("LK", "colombo"), ("NP", "kathmandu"),
+    ("KH", "phnom penh"), ("LA", "vientiane"), ("MM", "yangon"), ("MN", "ulaanbaatar|ulan bator"), ("BN", "bandar seri begawan"),
+    ("MA", "casablanca|rabat|marrakech|marrakesh|tangier"), ("TN", "tunis"), ("DZ", "algiers"), ("GH", "accra|kumasi"), ("ET", "addis ababa"),
+    ("UG", "kampala"), ("TZ", "dar es salaam|dodoma|arusha|zanzibar"), ("RW", "kigali"), ("SN", "dakar"), ("CI", "abidjan"),
+    ("CM", "douala|yaoundé|yaounde"), ("ZM", "lusaka"), ("ZW", "harare|bulawayo"), ("BW", "gaborone"), ("NA", "windhoek"), ("MZ", "maputo"),
+    ("AO", "luanda"), ("MU", "port louis|ebene|ebène"), ("MG", "antananarivo"), ("MW", "lilongwe|blantyre"), ("BJ", "cotonou|porto-novo"),
+    ("TG", "lomé|lome"), ("BF", "ouagadougou"), ("SL", "freetown"), ("LR", "monrovia"), ("GM", "banjul"), ("GA", "libreville"),
+    ("PE", "lima|arequipa"), ("EC", "quito|guayaquil"), ("UY", "montevideo"), ("PY", "asunción|asuncion"), ("BO", "cochabamba|santa cruz de la sierra"),
+    ("VE", "caracas|maracaibo"), ("GT", "guatemala city|ciudad de guatemala"), ("HN", "tegucigalpa|san pedro sula"), ("SV", "san salvador"),
+    ("NI", "managua"), ("DO", "santo domingo|punta cana"), ("JM", "montego bay"), ("TT", "port of spain|port-of-spain"), ("BB", "bridgetown"),
+    ("BZ", "belize city|belmopan"), ("SR", "paramaribo"), ("CW", "willemstad"), ("AW", "oranjestad"), ("FJ", "suva|nadi"), ("PG", "port moresby"))
+    for n in names.split("|")}
+_MARKUP_NAME = {c: nm for c, nm in MARKUP_LANDS.values()}
+# Workday writes the place as "CHN - Anhui - Hefei": ISO 3166 alpha-3, then region and city. "AND" (Andorra) is left out: it is a word.
+ISO3 = dict(x.split(":") for x in (
+    "ARE:AE ARM:AM ARG:AR AUT:AT AUS:AU AZE:AZ BGD:BD BEL:BE BGR:BG BRA:BR BLR:BY CAN:CA CHE:CH CHL:CL CHN:CN COL:CO CRI:CR CYP:CY CZE:CZ "
+    "DEU:DE DNK:DK EST:EE EGY:EG ESP:ES FIN:FI FRA:FR GBR:GB GEO:GE GRC:GR HKG:HK HUN:HU IDN:ID IRL:IE ISR:IL IND:IN ITA:IT JPN:JP KEN:KE "
+    "KGZ:KG KOR:KR KAZ:KZ LTU:LT LVA:LV MDA:MD MNE:ME MEX:MX MYS:MY NGA:NG NLD:NL NOR:NO NZL:NZ PHL:PH PAK:PK POL:PL PRI:PR PRT:PT ROU:RO "
+    "SRB:RS RUS:RU SAU:SA SWE:SE SGP:SG THA:TH TUR:TR TWN:TW UKR:UA UZB:UZ VNM:VN ZAF:ZA "
+    "LUX:LU MLT:MT HRV:HR SVK:SK SVN:SI ISL:IS ALB:AL MKD:MK BIH:BA MCO:MC LIE:LI SMR:SM GIB:GI KWT:KW QAT:QA BHR:BH OMN:OM JOR:JO LBN:LB "
+    "IRQ:IQ LKA:LK NPL:NP KHM:KH LAO:LA MMR:MM MNG:MN MAC:MO BRN:BN MDV:MV TJK:TJ TKM:TM MAR:MA TUN:TN DZA:DZ GHA:GH ETH:ET UGA:UG TZA:TZ "
+    "RWA:RW SEN:SN CIV:CI CMR:CM ZMB:ZM ZWE:ZW BWA:BW NAM:NA MOZ:MZ AGO:AO MUS:MU MDG:MG MWI:MW BEN:BJ TGO:TG BFA:BF SLE:SL LBR:LR GMB:GM "
+    "GAB:GA PER:PE ECU:EC URY:UY PRY:PY BOL:BO VEN:VE GTM:GT HND:HN SLV:SV NIC:NI PAN:PA DOM:DO JAM:JM TTO:TT BRB:BB BHS:BS BMU:BM CYM:KY "
+    "BLZ:BZ GUY:GY SUR:SR CUW:CW ABW:AW FJI:FJ PNG:PG GUM:GU").split())
+
+
+def land_name(code):
+    """The name this site writes for a country code: COUNTRIES first, then MARKUP_LANDS."""
+    return next((nm for c, nm, _, _ in COUNTRIES if c == code), None) or _MARKUP_NAME.get(code)
+
+
+def iso3_place(part):
+    """'CHN - Anhui - Hefei' -> 'Hefei, Anhui, China'; any other place unchanged. Used for the job posting markup alone."""
+    m = re.fullmatch(r"\s*([A-Z]{3})\s+-\s+([^-–]+?)(?:\s+-\s+([^-–]+?))?\s*", part)
+    if not m or m.group(1) not in ISO3 or not land_name(ISO3[m.group(1)]): return part
+    return ", ".join(x for x in (m.group(3), m.group(2), land_name(ISO3[m.group(1)])) if x)
+
+
 def markup_land(part):
-    """[(code, name)] of a place whose whole text or last part is a country in MARKUP_LANDS, else []."""
-    last = re.sub(r"\s+", " ", MARKUP_NOISE.sub("", part.strip()).strip(" ,-–").split(",")[-1]).strip().lower()
-    return [MARKUP_LANDS[last]] if last in MARKUP_LANDS else []
+    """[(code, name)] of a place whose whole text, last part or one of its parts is a country in MARKUP_LANDS, or whose parts name
+    best-known cities of just one such country ("Debar, Ohrid, Skopje"), else []."""
+    bits = [re.sub(r"\s+", " ", b).strip().lower() for b in MARKUP_NOISE.sub("", iso3_place(part).strip()).strip(" ,-–").split(",") if b.strip()]
+    if not bits: return []
+    if bits[-1] in MARKUP_LANDS: return [MARKUP_LANDS[bits[-1]]]
+    hits = {MARKUP_LANDS[b][0] for b in bits if b in MARKUP_LANDS} | {MARKUP_CITIES[b] for b in bits if b in MARKUP_CITIES}
+    return [(c := hits.pop(), land_name(c))] if len(hits) == 1 else []
 
 
 def markup_lands(loc):
@@ -5767,6 +5819,7 @@ def job_addresses(loc):
     XML feed (job_feed.py: the first one with a country). "Remote", "EMEA" and the like are no address and are left out."""
     out = []
     for part in [x.strip(" ,-–") for x in re.split(r";|\||•", loc or "") if x.strip(" ,-–")][:6]:
+        part = iso3_place(part)
         here = countries_of(part) or markup_land(part)
         if not here and NOT_A_PLACE.match(part): continue
         out.append(postal(part, here))
@@ -5778,6 +5831,12 @@ for _place, _want in {"Malta": [("Malta", None, "MT")], "Senningerberg, Luxembou
     assert _got == _want, (_place, _got)
 assert markup_lands("Remote - Luxembourg") == [("LU", "Luxembourg")] and markup_lands("El Salvador (Remote)") == [("SV", "El Salvador")]
 assert markup_lands("Macedonia; Cayman Islands") == [("MK", "North Macedonia"), ("KY", "Cayman Islands")] and markup_lands("Remote") == []
+for _place, _want in {"CHN - Anhui - Hefei": [("Hefei", "Anhui", "CN")], "MLT - Valletta": [("Valletta", None, "MT")], "Benin Republic": [("Benin Republic", None, "BJ")],
+                      "Colegio Terranova, Ecuador, Quito": [("Colegio Terranova, Ecuador, Quito", None, "EC")], "Debar, Ohrid, Skopje": [("Debar, Ohrid, Skopje", None, "MK")],
+                      "Lima": [("Lima", None, "PE")], "Lima, OH": [("Lima", "OH", "US")], "Skopje, Sofia": [("Skopje, Sofia", None, "BG")]}.items():
+    _got = [(a_.get("addressLocality"), a_.get("addressRegion"), a_.get("addressCountry")) for a_ in job_addresses(_place)]
+    assert _got == _want, (_place, _got)
+assert markup_land("Doha, Lusail") == [("QA", "Qatar")] and markup_land("Amman, Beirut") == [] and iso3_place("AND - Escaldes") == "AND - Escaldes"
 
 
 FED_PATH = re.compile(r"Open to: (.+?)\.(?= (?:Security clearance|Travel|Telework|Openings|Applications close))")
