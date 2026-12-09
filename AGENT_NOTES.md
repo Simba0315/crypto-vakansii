@@ -712,7 +712,13 @@ plain HTML, so the page is readable without the map.
 - What would need the owner's yes on the server (not done): nginx `worker_connections` above 768 and `LimitNOFILE` for hrn-site above 1,024;
   `proxy_cache_use_stale ... updating` and `proxy_cache_background_update on` for /job/ (a kept copy while the next one is drawn); a
   redirect of /job/<slug> to /job/<slug>/ in nginx itself (half the crawler's requests went to serve.py only for that); `limit_conn`
-  per address; a second serve.py process behind nginx (`upstream` with two ports); Cloudflare caching of /job/ for a few minutes.
+  per address; a second serve.py process behind nginx (`upstream` with two ports).
+- Cloudflare caching of /job/ (owner's yes, 9 Dec 2026): Caching → Cache Rules, rule "Job pages: 5 min", URI Full wildcard
+  `https://jobseveryhour.com/job/*`, Eligible for cache, Edge TTL "use cache-control header if present, bypass cache if not", Browser TTL
+  "respect origin". So a job page is kept as long as serve.py says (`public, max-age=300`); a 404 and a 503 (no header or `no-store`)
+  are never kept, nor any other path. Without the Browser TTL setting Cloudflare raised the visitor's copy to 4 hours (`max-age=14400`).
+  Check: two `curl -sI` of one job page give `cf-cache-status: MISS` then `HIT`; `?x=1` is a separate cache entry. A changed page
+  shows within 5 minutes; to see one at once, Caching → Configuration → Purge cache → Custom purge with the URL.
 
 ## The server on 18 Nov 2026: an outage from outside, and the page service's memory
 
