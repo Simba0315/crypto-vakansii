@@ -5395,10 +5395,10 @@ table.adm-log td:last-child{min-width:280px}
    (a closed job's nine skills took four rows and pushed "See open … jobs" under the first screen) ---- */
 @media(max-width:700px){
   .jhero .pills{gap:6px 8px;margin:14px 0 0}
-  .jhero .pills:not(:has(.pill:nth-child(5))) .pill{padding:5px 12px}      /* up to four marks wrap into view (8 Dec 2026: "Employer's own posting" was cut at the edge with nothing to say it could be swiped) */
-  .jhero .pills:has(.pill:nth-child(5)){flex-wrap:nowrap;margin:16px -20px 0;padding:0 20px 2px;overflow-x:auto;scrollbar-width:none;
+  .jhero .pills:not(:has(.pill:nth-child(5))) .pill,.jhero .pills:has(.pill.ok,.pill.fitb) .pill{padding:5px 12px}      /* up to four marks wrap into view (8 Dec 2026: "Employer's own posting" was cut at the edge with nothing to say it could be swiped); 9 Dec: the same with five or more marks, so a job with "New today" or "Employer's own posting" wraps whatever the count; only a row of skills alone (a closed job) scrolls */
+  .jhero .pills:has(.pill:nth-child(5)):not(:has(.pill.ok,.pill.fitb)){flex-wrap:nowrap;margin:16px -20px 0;padding:0 20px 2px;overflow-x:auto;scrollbar-width:none;
     -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-  .jhero .pills:has(.pill:nth-child(5))::-webkit-scrollbar{display:none}
+  .jhero .pills:has(.pill:nth-child(5)):not(:has(.pill.ok,.pill.fitb))::-webkit-scrollbar{display:none}
   .jhero .jhead>*{min-width:0;max-width:100%}      /* the row is wider than the screen: its block keeps the screen's width, so the title wraps */
   .jhero .pill{flex:none;padding:7px 13px;font-size:13.5px}
 }
