@@ -18511,7 +18511,14 @@ All of them on one page: {FULL}/help/{llm_help}
                "how-to-write-a-resume": ("guides/how-to-write-a-resume/", "How to write a resume"),
                "interview-tips": ("interview-questions/", "Interview questions"), "interview-help": ("interview-questions/", "Interview questions"),
                "work-from-home-jobs": ("remote/", "Remote jobs"), "remote-work": ("remote/", "Remote jobs"), "wfh-jobs": ("remote/", "Remote jobs"),
-               "entry-level-jobs": ("entry-level/", "Entry-level jobs"), "career-tools": ("tools/", "Free tools"), "salary-calculator": ("tools/", "Free tools")}
+               "entry-level-jobs": ("entry-level/", "Entry-level jobs"), "career-tools": ("tools/", "Free tools"), "salary-calculator": ("tools/", "Free tools"),
+               # 9 Dec 2026 (evening): the next set of typed-from-memory addresses that answered "Page not found" on the live site
+               "part-time-jobs": ("part-time/", "Part-time jobs"), "cv": ("resume/", "Resume builder"), "cv-templates": ("resume-templates/", "Resume templates"),
+               "cover-letter-builder": ("tools/cover-letter/", "Cover letter writer"), "cover-letter-maker": ("tools/cover-letter/", "Cover letter writer"),
+               "salary-checker": ("tools/salary-checker/", "Salary checker"), "salary-guide": ("salaries/", "Salaries"), "pay": ("salaries/", "Salaries"),
+               "high-paying-jobs": ("salaries/", "Salaries"), "highest-paying-jobs": ("salaries/", "Salaries"),
+               "internship": ("internships/", "Internships"), "freelance": ("contract/", "Contract jobs"), "freelance-jobs": ("contract/", "Contract jobs"),
+               "no-experience": ("entry-level/", "Entry-level jobs"), "near-me": ("jobs/", "Jobs near you"), "fresh": ("new/", "New jobs"), "today": ("new/", "New jobs")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
