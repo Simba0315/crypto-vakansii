@@ -7675,13 +7675,15 @@ def main():
         r_ = rule_l.get(slug)
         grp_l["Parts of the world" if r_ == "region" else "Countries" if isinstance(r_, str) else
               "US states" if r_[1] == "US" and ", " not in name and slug != "san-francisco" else "Cities"].append((name, slug))
-    loc_opts = "".join(f'<optgroup label="{g_}">' + "".join(f'<option value="{sl_}">{flag_t(cc_of(sl_))}{e(nm_.removeprefix("the "))}</option>'
+    # 9 Dec 2026: the "New York, NY" list holds the whole state (every ", NY" town), so the menu says so instead of promising the city only
+    loc_nm = lambda nm_, sl_: "New York (city and state)" if sl_ == "new-york" else nm_.removeprefix("the ")
+    loc_opts = "".join(f'<optgroup label="{g_}">' + "".join(f'<option value="{sl_}">{flag_t(cc_of(sl_))}{e(loc_nm(nm_, sl_))}</option>'
                                                          for nm_, sl_ in sorted(v_, key=lambda x: x[0].removeprefix("the "))) + "</optgroup>" for g_, v_ in grp_l.items() if v_)
     # the places with the most jobs first (owner, 8 Dec 2026: the Location menu opened on Argentina, Armenia, Australia); data-pop marks the
     # group the menu hides while a name is typed, data-n the count it shows beside each
     top_pl = sorted(places, key=lambda p_: -len(p_[2]))[:8]
     if len(top_pl) >= 4:
-        loc_opts = ('<optgroup label="Most jobs" data-pop="1">' + "".join(f'<option value="{sl_}" data-n="{len(js_):,}">{flag_t(cc_of(sl_))}{e(nm_.removeprefix("the "))}</option>'
+        loc_opts = ('<optgroup label="Most jobs" data-pop="1">' + "".join(f'<option value="{sl_}" data-n="{len(js_):,}">{flag_t(cc_of(sl_))}{e(loc_nm(nm_, sl_))}</option>'
                                                                        for nm_, sl_, js_ in top_pl) + "</optgroup>") + loc_opts
     skill_counts = Counter(t for j in active for t in j["tags"])
     top_skills = [t for t, _ in skill_counts.most_common(30)]          # owner, 8 Dec 2026: "скилов мало а если нужны другие": 30 here, any other by name below
