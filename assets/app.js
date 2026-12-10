@@ -510,6 +510,9 @@
     var take = function (rx, fn) { if (rx.test(text)) { text = text.replace(rx, ' '); fn(); took = true; } };
     take(/\b(?:work(?:ing)? from anywhere|anywhere in the world|worldwide)\b/i, function () { fAny.checked = true; fRemote.checked = true; });
     take(/\b(?:fully[- ])?remote(?:ly)?\b/i, function () { fRemote.checked = true; });
+    // "work from home jobs", "wfh", "telecommute": the same wish as Remote. As plain words they listed whatever carried the phrase
+    // (agency posts titled "Work From Home Sales" first); as the Remote filter they list remote jobs, and show a chip to undo
+    take(/\b(?:work(?:ing)? from home|wfh|telecommut(?:e|ing|er))\b/i, function () { fRemote.checked = true; });
     if (fHybrid) take(/\bhybrid\b/i, function () { fHybrid.checked = true; });
     take(/\b(?:(?:near|close to|around) (?:me|my (?:area|location|home))|nearby|in my area)\b/i, function () { wantNear = true; });
     take(/\b(?:entry[- ]level|new[- ]grad(?:uate)?s?|graduate|no experience(?: needed| required)?)\b/i, function () { fEntry.checked = true; });
