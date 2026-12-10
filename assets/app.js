@@ -561,13 +561,17 @@
       }
     }
     take(/\b(?:with|showing|that (?:show|list|state)s?)\s+(?:the\s+)?(?:salary|salaries|pay)(?:\s+(?:listed|stated|shown|included))?\b|\b(?:salary|pay)\s+(?:listed|stated|shown|included)\b/i, function () { if (!sal.value) sal.value = '1'; });
-    if (!loc.value) {
+    // a place typed with "in" / "near" / "at" is the newest thing the visitor said, so it replaces a place chosen earlier (a Texas left
+    // over from the last search must not hide "software engineer in new york"); a bare place name only fills an empty Location
+    var hadLoc = !!loc.value;
+    {
       var hit = null;
       places.forEach(function (p) { p.names.forEach(function (nm) {
         var rx = new RegExp('(?:\\b(?:in|near|at)\\s+)?\\b' + rxEsc(nm) + '\\b', 'i'), mm = text.match(rx);
+        if (mm && hadLoc && !/^(?:in|near|at)\s/i.test(mm[0])) return;
         if (mm && (!hit || mm[0].length > hit.len)) hit = { v: p.v, rx: rx, len: mm[0].length };
       }); });
-      if (hit) { loc.value = hit.v; text = text.replace(hit.rx, ' '); took = true; }
+      if (hit) { if (hadLoc && loc.value !== hit.v) city.value = ''; loc.value = hit.v; text = text.replace(hit.rx, ' '); took = true; }
     }
     if (wantNear && !loc.value && nearGo) nearGo();
     if (!loc.value && !city.value.trim() && cityNames.length) {
