@@ -2937,6 +2937,9 @@
     if (m) {
       var first = m[2].split(/\s+or\s+|,\s*/)[0];
       out.push(m[1] + ', e.g. ' + first, m[1]);
+      // a field too narrow even for the lead-in (a phone's search box shows 17 letters): keep the example, which says what to type
+      var ex = m[2].split(/\s+/);
+      for (var j = Math.min(ex.length, 4); j >= 1; j--) out.push('e.g. ' + ex.slice(0, j).join(' '));
     }
     var parts = t.replace(/…$/, '').split(', ');
     for (var i = parts.length - 1; i >= 1; i--) out.push(parts.slice(0, i).join(', ') + '…');
