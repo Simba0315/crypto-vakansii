@@ -2256,6 +2256,11 @@
           if (ex) { v[el.getAttribute('data-k')] = ex; any = true; }
         });
         if (any) { put(v); render(read(), '', api); api.save(); }
+        else {                                            // nothing was empty, so nothing changed: say why instead of looking broken
+          var lab = x.getAttribute('data-label') || x.textContent; x.setAttribute('data-label', lab);
+          x.textContent = 'Boxes are filled: press Clear first';
+          setTimeout(function () { x.textContent = lab; }, 3500);
+        }
         var go = root.querySelector('#tl-run'); if (go) go.click();
         return;
       }
