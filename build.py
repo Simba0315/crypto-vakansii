@@ -18518,7 +18518,28 @@ All of them on one page: {FULL}/help/{llm_help}
                "salary-checker": ("tools/salary-checker/", "Salary checker"), "salary-guide": ("salaries/", "Salaries"), "pay": ("salaries/", "Salaries"),
                "high-paying-jobs": ("salaries/", "Salaries"), "highest-paying-jobs": ("salaries/", "Salaries"),
                "internship": ("internships/", "Internships"), "freelance": ("contract/", "Contract jobs"), "freelance-jobs": ("contract/", "Contract jobs"),
-               "no-experience": ("entry-level/", "Entry-level jobs"), "near-me": ("jobs/", "Jobs near you"), "fresh": ("new/", "New jobs"), "today": ("new/", "New jobs")}
+               "no-experience": ("entry-level/", "Entry-level jobs"), "near-me": ("jobs/", "Jobs near you"), "fresh": ("new/", "New jobs"), "today": ("new/", "New jobs"),
+               # 10 Dec 2026: the next set of typed-from-memory addresses that answered "Page not found" on the live site
+               "jobs/remote": ("remote/", "Remote jobs"), "jobs/entry-level": ("entry-level/", "Entry-level jobs"), "jobs/part-time": ("part-time/", "Part-time jobs"),
+               "jobs/new": ("new/", "New jobs"), "jobs/senior": ("senior-jobs/", "Senior-level jobs"), "jobs/contract": ("contract/", "Contract jobs"),
+               "jobs/internships": ("internships/", "Internships"), "jobs/hourly": ("jobs-that-pay/", "Jobs by hourly pay"),
+               "new-jobs": ("new/", "New jobs"), "latest-jobs": ("new/", "New jobs"), "newest-jobs": ("new/", "New jobs"),
+               "find-jobs": ("jobs/", "Jobs"), "browse": ("jobs/", "Jobs"), "jobs-by-salary": ("with-salary/", "Jobs with the salary listed"),
+               "salary-by-job": ("salaries/", "Salaries"), "tech-jobs": ("tech/", "Tech jobs"), "crypto-jobs": ("crypto/", "Crypto jobs"), "web3-jobs": ("crypto/", "Crypto jobs"),
+               "resume-review": ("tools/resume-review/", "Resume review"), "resume-checker": ("tools/resume-review/", "Resume review"),
+               "resume-scanner": ("tools/resume-review/", "Resume review"), "ats-resume-checker": ("tools/resume-review/", "Resume review"),
+               "resume-score": ("tools/resume-review/", "Resume review"), "ai-resume": ("resume/", "Resume builder"), "resume-samples": ("resume/examples/", "Resume examples"),
+               "cover-letter-generator": ("tools/cover-letter/", "Cover letter writer"), "ai-cover-letter": ("tools/cover-letter/", "Cover letter writer"),
+               "paycheck-calculator": ("tools/take-home-pay/", "Take-home pay calculator"), "pay-calculator": ("tools/take-home-pay/", "Take-home pay calculator"),
+               "hourly-to-salary": ("tools/salary-converter/", "Salary converter"), "salary-estimator": ("tools/salary-checker/", "Salary checker"),
+               "linkedin-headline": ("tools/linkedin-headline/", "LinkedIn headline writer"),
+               "interviews": ("interview-questions/", "Interview questions"), "interview-questions-and-answers": ("interview-questions/", "Interview questions"),
+               "quiz": ("career-quiz/", "Career quiz"), "job-quiz": ("career-quiz/", "Career quiz"), "jobs-for-you": ("for-you/", "Jobs for you"),
+               "tracker": ("my-jobs/", "My jobs"), "job-tracker": ("my-jobs/", "My jobs"), "application-tracker": ("my-jobs/", "My jobs"),
+               "dashboard": ("account/", "Account"), "profile": ("account/", "Account"), "my-account": ("account/", "Account"),
+               "about-us": ("about/", "About"), "privacy-policy": ("privacy/", "Privacy"), "terms-of-service": ("terms/", "Terms"), "tos": ("terms/", "Terms"),
+               "price": ("pricing/", "Pricing"), "plans": ("pricing/", "Pricing"), "support": ("help/", "Help"), "help-center": ("help/", "Help"),
+               "companies-hiring": ("companies/", "Companies"), "top-companies": ("companies/", "Companies")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
