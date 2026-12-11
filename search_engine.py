@@ -29,6 +29,8 @@ SYNONYMS = [
     "be, backend, back end", "fullstack, full stack", "devops, dev ops", "web3, blockchain, crypto", "postgres, postgresql",
     "react, reactjs", "node, nodejs", "vue, vuejs", "dotnet, net", "csharp, c sharp", "cplusplus, c plus plus",
     "remote, work from home, wfh", "intern, internship", "jr, junior", "sr, senior",
+    # the short words people type: "junior dev" listed 8 jobs, "junior developer" 254 (the client-side search already did this)
+    "dev, developer", "mgr, manager", "rn, registered nurse", "lpn, licensed practical nurse", "hr, human resources",
 ]
 # C++, C# and .NET lose their signs in a word index: they are written as one word on both sides (as in records.SPELL).
 CHAR_MAP = ["c++ => cplusplus", "C++ => cplusplus", "c# => csharp", "C# => csharp", ".net => dotnet", ".NET => dotnet", "f# => fsharp", "F# => fsharp"]
