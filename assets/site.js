@@ -1508,6 +1508,9 @@
     var due = followDue(jobs, Date.now()).length;          // a follow-up whose day has come: a dot on the header's My jobs (drawn over it, nothing moves)
     Array.prototype.forEach.call(document.querySelectorAll('a.hmy'), function (a) {
       a.classList.toggle('due', !!due);
+      var cnt = Object.keys(jobs).length;      // how many jobs are kept: a small number on the header's My jobs, so a tap on "Save job" shows where it went
+      if (cnt) { a.setAttribute('data-n', cnt > 99 ? '99+' : String(cnt)); a.setAttribute('aria-label', 'My jobs: ' + cnt + (cnt === 1 ? ' job kept' : ' jobs kept') + ', saved searches'); }
+      else { a.removeAttribute('data-n'); a.setAttribute('aria-label', 'My jobs: saved jobs and searches'); }
       if (due) a.setAttribute('title', due === 1 ? 'A follow-up is due today' : due + ' follow-ups are due'); else a.removeAttribute('title');
     });
   }
