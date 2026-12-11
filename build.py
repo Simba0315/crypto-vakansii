@@ -3836,7 +3836,13 @@ CO_RENAME = {"United States 7  Zipcar": "Zipcar", "1US0 PerkinElmer U.S": "Perki
              "German Marshall Fund Of The": "German Marshall Fund of the United States", "Haynie and": "Haynie and Company",
              "Asia Pacific Foundation of": "Asia Pacific Foundation of Canada", "Law Society of": "Law Society of Ireland", "Davidson and": "Davidson & Company",
              "Mitchell and": "Mitchell and Company", "Frank Rimerman and": "Frank, Rimerman + Co.", "G C School of": "G C School of Careers",
-             "Integral De": "Integral Group"}
+             "Integral De": "Integral Group",
+             # 11 Dec 2026: four New Mexico employers whose board name was cut at "New" ("YMCA of Central New" over a job in Jemez Springs, NM).
+             # Each one's own postings spell the name out ("Goodwill Industries of New Mexico (GINM)", "Hospice of New Mexico", the job
+             # text of Growing Up New Mexico and of the YMCA's camp) and every job sits in New Mexico. Big Brothers Big Sisters of New and
+             # Mark Pardo Institute of New are left: their postings do not name the rest.
+             "Goodwill Industries of New": "Goodwill Industries of New Mexico", "Hospice of New": "Hospice of New Mexico",
+             "Growing Up New": "Growing Up New Mexico", "YMCA of Central New": "YMCA of Central New Mexico"}
 
 # Records that are not job openings, or not from an employer (teardown, 26 Nov 2026). A recruiter's cold email posted as a job ("TiffanyKnaul",
 # $650K-$900K, first in the home page's "Highest paid") and a recruiter's own list of candidates ("Elyse Murphy Candidates", "Scott Wilson's
