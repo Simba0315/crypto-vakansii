@@ -4234,6 +4234,8 @@ main.srch #fwrap .fx-n{display:none}
 /* links inside tables and in the glossary index: plain ink, the underline only on hover (the rows were a wall of underlines) */
 .tablewrap td a{text-decoration:none;font-weight:500}
 .tablewrap td a:hover{color:var(--ac);text-decoration:underline;text-underline-offset:3px}
+/* a touch screen has no hover, so a name in a table (salaries, rankings, companies) did not look like a link at all: a hairline under it there */
+@media (hover:none){.tablewrap td a:not(.btn){text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}}
 .qa.gl-index dt a{text-decoration:none}
 .qa.gl-index dt a:hover{color:var(--ac);text-decoration:underline;text-underline-offset:3px}
 /* ---- the footer in white (owner, 24 Nov 2026: "низ лучше белым оставить!"): the page's own card colour with a thin line on top, the
