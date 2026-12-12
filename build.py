@@ -7682,7 +7682,8 @@ def main():
         grp_l["Parts of the world" if r_ == "region" else "Countries" if isinstance(r_, str) else
               "US states" if r_[1] == "US" and ", " not in name and slug != "san-francisco" else "Cities"].append((name, slug))
     # 9 Dec 2026: the "New York, NY" list holds the whole state (every ", NY" town), so the menu says so instead of promising the city only
-    loc_nm = lambda nm_, sl_: "New York (city and state)" if sl_ == "new-york" else nm_.removeprefix("the ")
+    loc_nm = lambda nm_, sl_: "New York (city and state)" if sl_ == "new-york" else "Georgia (US state)" if sl_ == "georgia" else nm_.removeprefix("the ")
+    # 12 Dec 2026: the menu has "Georgia (country)" and the US state "Georgia" side by side; the state now says so, as the country does
     loc_opts = "".join(f'<optgroup label="{g_}">' + "".join(f'<option value="{sl_}">{flag_t(cc_of(sl_))}{e(loc_nm(nm_, sl_))}</option>'
                                                          for nm_, sl_ in sorted(v_, key=lambda x: x[0].removeprefix("the "))) + "</optgroup>" for g_, v_ in grp_l.items() if v_)
     # the places with the most jobs first (owner, 8 Dec 2026: the Location menu opened on Argentina, Armenia, Australia); data-pop marks the
