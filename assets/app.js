@@ -533,7 +533,7 @@
       take(/\b(?:posted\s+)?(?:this|in the (?:last|past)|(?:last|past)) month\b|\b(?:posted\s+)?(?:in the )?(?:last|past) 30 days\b/i, function () { age.value = '30'; });
     }
     if (!perk.value) {
-      take(/\b(?:with |offering )?(?:visa sponsorship|sponsor(?:s|ing)? (?:a |your )?(?:visa|h-?1b)s?|h-?1b sponsorship)\b/i, function () { perk.value = 'Visa sponsorship'; });
+      take(/\b(?:with |offering )?(?:(?:h-?1b|us|u\.s\.) )?(?:visa sponsorship|sponsor(?:s|ing)? (?:a |your )?(?:visa|h-?1b)s?|h-?1b (?:visa )?sponsorship|h-?1b visas?)\b/i, function () { perk.value = 'Visa sponsorship'; });
       take(/\b(?:with |offering )?relocation(?: support| assistance| package| help)?\b/i, function () { perk.value = 'Relocation support'; });
       take(/\b(?:with (?:a )?)?(?:4|four)[- ]day (?:work ?)?weeks?\b/i, function () { perk.value = '4-day week'; });
       take(/\b(?:with )?unlimited (?:pto|vacation|paid time off)\b/i, function () { perk.value = 'Unlimited PTO'; });
