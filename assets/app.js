@@ -555,6 +555,16 @@
         if (bestH) { sal.value = bestH; text = text.replace(mh[0], ' '); took = true; }
       }
     }
+    if (!sal.value) {                // "$5,000 a month", "8k per month", "4000 monthly": a month is read as twelve, then the nearest yearly option at or under it
+      var mm_ = text.match(/(?:\b(?:over|above|from|min(?:imum)?|at least|more than|paying|earning|making|starting at)\s+)?(?:\$\s?(\d{1,2}(?:,\d{3}|\d{3})|\d{1,2})\s?(k)?|\b(\d{1,2}(?:,\d{3}|\d{3}))\b|\b(\d{1,2})\s?(k)\b)\+?\s*(?:\/\s*(?:month|mo)\b|\b(?:an?|per|each)\s+month\b|\bmonthly\b)/i);
+      if (mm_) {
+        var amt_ = Number((mm_[1] || mm_[3] || mm_[4] || '').replace(',', ''));
+        if (mm_[2] || mm_[5]) amt_ *= 1000;
+        var wantY = amt_ * 12, bestY = '';
+        if (wantY) Array.prototype.forEach.call(sal.options, function (o) { var v = Number(o.value); if (v >= 1000 && v <= wantY && (!bestY || v > Number(bestY))) bestY = o.value; });   // the hourly options count too: $4,000 a month is about $23 an hour, so "$20/h+"
+        if (bestY) { sal.value = bestY; text = text.replace(mm_[0], ' '); took = true; }
+      }
+    }
     if (!sal.value) {
       // "80k", "$80,000", "80,000 a year", and a bare "80000" when a word like "over" or "at least" comes before it
       var yr = '(?:\\s*(?:\\/|\\b(?:an?|per)\\s+)\\s*(?:year|yr|annum)\\b|\\s+(?:yearly|annually)\\b)?';
