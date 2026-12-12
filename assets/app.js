@@ -513,6 +513,9 @@
     // "work from home jobs", "wfh", "telecommute": the same wish as Remote. As plain words they listed whatever carried the phrase
     // (agency posts titled "Work From Home Sales" first); as the Remote filter they list remote jobs, and show a chip to undo
     take(/\b(?:work(?:ing)? from home|wfh|telecommut(?:e|ing|er))\b/i, function () { fRemote.checked = true; });
+    // "warehouse jobs hiring now": "hiring now" says how the visitor feels, not what the posting says. As plain words it cut 16,631 warehouse
+    // jobs to 1,078 (and with "no experience" to 16, none of them a warehouse job), so the phrase is dropped; every open job is hiring now
+    take(/\b(?:(?:now|currently|actively|urgently|immediately) hiring|hiring (?:now|today|immediately|urgently|asap))\b/i, function () {});
     if (fHybrid) take(/\bhybrid\b/i, function () { fHybrid.checked = true; });
     take(/\b(?:(?:near|close to|around) (?:me|my (?:area|location|home))|nearby|in my area)\b/i, function () { wantNear = true; });
     take(/\b(?:entry[- ]level|new[- ]grad(?:uate)?s?|graduate|no experience(?: needed| required)?)\b/i, function () { fEntry.checked = true; });
