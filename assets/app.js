@@ -573,7 +573,12 @@
       if (m) {
         var want = Number(m[1] || m[2] || m[3]) * 1000, best = '';
         Array.prototype.forEach.call(sal.options, function (o) { var v = Number(o.value); if (v >= 1000 && v <= want && !o.getAttribute('data-h')) best = o.value; });
-        if (best) { sal.value = best; text = text.replace(m[0], ' '); took = true; }
+        if (best) {
+          // a range "100k-150k", "$100k - $150k", "100k to 150k": the lower figure picks the pay filter, and the upper one goes with it (left in,
+          // "-150k" was searched as a word and found nothing)
+          var tail = text.slice(m.index + m[0].length).match(/^\s*(?:-|\u2013|\u2014|to)\s*\$?\s?\d{2,3}(?:\s?k\b|,000\b)\+?(?:\s*(?:\/|\b(?:an?|per)\s+)\s*(?:year|yr|annum)\b|\s+(?:yearly|annually)\b)?/i);
+          sal.value = best; text = text.replace(m[0] + (tail ? tail[0] : ''), ' '); took = true;
+        }
       }
     }
     take(/\b(?:with|showing|that (?:show|list|state)s?)\s+(?:the\s+)?(?:salary|salaries|pay)(?:\s+(?:listed|stated|shown|included))?\b|\b(?:salary|pay)\s+(?:listed|stated|shown|included)\b/i, function () { if (!sal.value) sal.value = '1'; });
