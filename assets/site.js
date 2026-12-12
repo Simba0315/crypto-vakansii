@@ -1324,7 +1324,10 @@
       // nothing carries the typed words: try the plural ("nurses") and the other name people use for the same work ("waiter" is a restaurant server,
       // "software developer" a software engineer), then say which name was used
       var SYN = { 'software developer': 'software engineer', 'customer service': 'customer support', 'warehouse worker': 'warehouse associate', 'personal assistant': 'administrative assistant', 'uber driver': 'delivery driver',
-        waiter: 'restaurant server', waitress: 'restaurant server', server: 'restaurant server', attorney: 'lawyer', cop: 'police', barber: 'hair stylist', hairdresser: 'hair stylist', babysitter: 'nanny', sysadmin: 'system administrator', realtor: 'real estate', fresher: 'intern',
+        waiter: 'restaurant server', waitress: 'restaurant server', server: 'restaurant server', attorney: 'lawyer', cop: 'police', barber: 'hair stylist', hairdresser: 'hair stylist', hairstylist: 'hair stylist', babysitter: 'nanny',
+        // other names for work that the lists carry under one name (found 12 Dec 2026 by typing common job names into /resume/examples/)
+        'web designer': 'designer', sre: 'site reliability', 'ml engineer': 'machine learning', copywriter: 'content writer', 'line cook': 'chef and cook', 'sous chef': 'chef', hostess: 'restaurant host',
+        'assistant manager': 'manager', 'picker packer': 'warehouse associate', 'virtual assistant': 'administrative assistant', firefighter: 'fire protection', fireman: 'fire protection', sysadmin: 'system administrator', realtor: 'real estate', fresher: 'intern',
         // the names people use for the free tools (/tools/): the page names them resume builder, take-home pay calculator, paid time off calculator...
         cv: 'resume', 'cv builder': 'resume builder', 'cv maker': 'resume builder', 'resume maker': 'resume builder', 'resume generator': 'resume builder', 'resume creator': 'resume builder', 'resume checker': 'resume review', 'ats checker': 'resume review', 'resume scanner': 'resume review',
         'cover letter generator': 'cover letter builder', 'cover letter maker': 'cover letter builder', 'cover letter writer': 'cover letter builder', 'resignation letter generator': 'resignation letter builder', 'resignation letter maker': 'resignation letter builder',
