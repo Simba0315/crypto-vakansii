@@ -511,8 +511,9 @@
     take(/\b(?:work(?:ing)? from anywhere|anywhere in the world|worldwide)\b/i, function () { fAny.checked = true; fRemote.checked = true; });
     take(/\b(?:fully[- ])?remote(?:ly)?\b/i, function () { fRemote.checked = true; });
     // "work from home jobs", "wfh", "telecommute": the same wish as Remote. As plain words they listed whatever carried the phrase
-    // (agency posts titled "Work From Home Sales" first); as the Remote filter they list remote jobs, and show a chip to undo
-    take(/\b(?:work(?:ing)? from home|wfh|telecommut(?:e|ing|er))\b/i, function () { fRemote.checked = true; });
+    // (agency posts titled "Work From Home Sales" first); as the Remote filter they list remote jobs, and show a chip to undo.
+    // A bare "from home" counts too: "remote jobs from home" took Remote first and left "from home" behind as two plain words (50 jobs, not hundreds)
+    take(/\b(?:(?:work(?:ing)? )?from home|wfh|telecommut(?:e|ing|er))\b/i, function () { fRemote.checked = true; });
     // "warehouse jobs hiring now": "hiring now" says how the visitor feels, not what the posting says. As plain words it cut 16,631 warehouse
     // jobs to 1,078 (and with "no experience" to 16, none of them a warehouse job), so the phrase is dropped; every open job is hiring now
     take(/\b(?:(?:now|currently|actively|urgently|immediately) hiring|hiring (?:now|today|immediately|urgently|asap))\b/i, function () {});
