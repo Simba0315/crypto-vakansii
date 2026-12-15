@@ -548,6 +548,7 @@
       take(/\b(?:junior|jr\.?)(?=\s)/i, function () { lvl.value = 'Junior'; });
       take(/\b(?:senior|sr\.?)(?=\s)/i, function () { lvl.value = 'Senior'; });
     }
+    var salWas = sal.value;
     if (!sal.value) {                // "$20 an hour", "over $25/hr": the hourly options (data-h, the dollars an hour)
       // also without the dollar sign ("25/hr", "18 an hour") and as a range ("$15-20/hr", "$20 - $25 per hour": the lower figure picks the option, the range goes out of the words)
       var mh = text.match(/(?:\b(?:over|above|from|min(?:imum)?|at least|more than|paying|earning|making|starting at)\s+)?(?:\$\s?(\d{1,3}(?:\.\d{1,2})?)(?:\s?(?:-|–|—|to)\s?\$?\s?\d{1,3}(?:\.\d{1,2})?)?|\b(\d{1,3}(?:\.\d{1,2})?)(?:\s?(?:-|–|—|to)\s?\d{1,3}(?:\.\d{1,2})?)?)\+?\s*(?:\/\s*(?:hour|hr|h)\b|(?:an|per|a)\s+hour\b|hourly\b)\+?/i);
@@ -585,6 +586,10 @@
         }
       }
     }
+    // "react developer remote salary 120k": once an amount from the words has picked the pay filter, a bare "salary" / "salaries" / "wage" /
+    // "paying" beside it only restates it; left in the words it cut 19 jobs from hundreds (only when the amount came from this text, so a
+    // "salary analyst" with no amount is untouched)
+    if (!salWas && sal.value && sal.value !== '1') text = text.replace(/\b(?:annual\s+|yearly\s+|hourly\s+)?(?:salary|salaries|wages?|paying|pays?)\b/gi, ' ');
     take(/\b(?:with|showing|that (?:show|list|state)s?)\s+(?:the\s+)?(?:salary|salaries|pay)(?:\s+(?:listed|stated|shown|included))?\b|\b(?:salary|pay)\s+(?:listed|stated|shown|included)\b/i, function () { if (!sal.value) sal.value = '1'; });
     // a place typed with "in" / "near" / "at" is the newest thing the visitor said, so it replaces a place chosen earlier (a Texas left
     // over from the last search must not hide "software engineer in new york"); a bare place name only fills an empty Location
