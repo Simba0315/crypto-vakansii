@@ -3298,8 +3298,16 @@ def crumbs(*parts):
 
 
 def rss_date(j):
-    try: return "<pubDate>" + format_datetime(datetime.datetime.fromisoformat((j["posted"] or j["first_seen"])[:10]).replace(tzinfo=datetime.timezone.utc)) + "</pubDate>"
+    """The item's date; the exact time of posting where the hiring system gives one (15 Dec 2026), otherwise the start of its day."""
+    t = stamp(j)
+    try: return "<pubDate>" + format_datetime(datetime.datetime.fromtimestamp(t, datetime.timezone.utc)) + "</pubDate>" if t else ""
     except Exception: return ""
+
+
+def api_time(j):
+    """posted_at in the JSON feeds: the exact time of posting in UTC, or "" when only the day is known."""
+    t = exact(j)
+    return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if t else ""
 
 
 def rss(path, title, link, jobs):
@@ -18611,7 +18619,7 @@ All of them on one page: {FULL}/help/{llm_help}
     api_index = []
     def api(path, name, page_path, js, cap=30):
         jobs_ = [{"title": j["title"], "category": CAT[j["cat"]], "company": j["company"], "location": j["location"], "remote": bool(j["remote"]), "salary": j["salary"], "posted": j["posted"],
-                  "url": f"{FULL}/job/{j['slug']}/", "logo": f"{FULL}/logos/{slugify(j['company'])}.png" if slugify(j["company"]) in LOGOS else ""} for j in order(js)[:cap]]
+                  "posted_at": api_time(j), "url": f"{FULL}/job/{j['slug']}/", "logo": f"{FULL}/logos/{slugify(j['company'])}.png" if slugify(j["company"]) in LOGOS else ""} for j in order(js)[:cap]]
         write(f"api/v1/{path}.json", json.dumps({"name": name, "url": f"{FULL}/{page_path}", "site": SITE, "site_url": FULL + "/", "updated": TODAY, "total": len(js), "jobs": jobs_},
                                                 ensure_ascii=False, separators=(",", ":")), sitemap=False)
         api_index.append({"name": name, "feed": f"{FULL}/api/v1/{path}.json", "page": f"{FULL}/{page_path}", "total": len(js)})
@@ -18651,6 +18659,7 @@ All of them on one page: {FULL}/help/{llm_help}
     op = lambda oid, summary, params=None: {"get": {"operationId": oid, "summary": summary, "parameters": params or [], "responses": feed_ref}}
     job_props = {"title": {"type": "string"}, "category": {"type": "string"}, "company": {"type": "string"}, "location": {"type": "string"}, "remote": {"type": "boolean"},
                  "salary": {"type": "string", "description": "Advertised range as published by the employer, empty if none"}, "posted": {"type": "string", "format": "date"},
+                 "posted_at": {"type": "string", "description": "Exact time the employer posted the job, in UTC (ISO 8601), when its hiring system gives one; empty otherwise"},
                  "url": {"type": "string", "format": "uri", "description": "The job's page; the apply button there leads to the employer's own site"}, "logo": {"type": "string"}}
     write("api/openapi.json", json.dumps({"openapi": "3.1.0", "info": {"title": f"{SITE} jobs API", "version": "1", "description":
         f"Open jobs collected from employers' official careers pages and updated several times a day. Read-only JSON files, no key, CORS enabled. Updated {TODAY}. "
