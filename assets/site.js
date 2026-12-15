@@ -3137,3 +3137,63 @@
     if (p && p.google === 'on') Array.prototype.forEach.call(els, function (el) { el.hidden = false; });
   }).catch(function () {});
 })();
+
+/* ---------- "Report a problem with this listing" (15 Dec 2026): on a job page the link opens a short form that goes straight to the
+   server (POST /api/report in server/src/worker.js) instead of a mail program. The mail link stays in the page and in the form, so
+   nothing is lost without the script or when the server does not answer. Two reports from different people, or one saying the job asks
+   for money or for an app to be installed, hold a job posted here for a person to look at. Styles are inline: the per-page CSS cut
+   keeps only selectors found in the page's own HTML. ---------- */
+(function () {
+  var a = document.getElementById('hsign'), api = a ? (a.getAttribute('data-api') || '').replace(/\/+$/, '') : '';
+  if (!api || !window.fetch || !/^\/job\/[a-z0-9-]+\/?$/.test(location.pathname)) return;
+  var REASONS = [['job_not_real', 'The job is closed, fake or not at this company'], ['asks_for_money', 'It asks me to pay for something'],
+    ['asks_to_install', 'It asks me to install an app or software'], ['moved_to_chat', 'They moved me to a chat app (Telegram, WhatsApp)'],
+    ['impersonation', 'Someone pretends to be this company'], ['other', 'Something else']];
+  function el(tag, css, text) { var n = document.createElement(tag); if (css) n.style.cssText = css; if (text) n.textContent = text; return n; }
+  function open(mail) {
+    var d = el('dialog', 'max-width:440px;width:calc(100% - 32px);border:1px solid var(--line2);border-radius:10px;padding:20px;background:var(--card);color:var(--text)');
+    d.setAttribute('aria-labelledby', 'rp-h');
+    var f = el('form'); f.method = 'dialog';
+    var h = el('h2', 'font-size:18px;margin:0 0 6px', 'Report a problem with this job'); h.id = 'rp-h';
+    f.appendChild(h);
+    f.appendChild(el('p', 'margin:0 0 12px;color:var(--muted);font-size:14px', 'A person reads every report. We never share who sent it.'));
+    REASONS.forEach(function (r, i) {
+      var l = el('label', 'display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:15px;cursor:pointer'), x = el('input');
+      x.type = 'radio'; x.name = 'reason'; x.value = r[0]; x.required = true; if (!i) x.style.marginTop = '3px';
+      l.appendChild(x); l.appendChild(document.createTextNode(r[1])); f.appendChild(l);
+    });
+    var t = el('textarea', 'width:100%;box-sizing:border-box;min-height:70px;margin:6px 0 4px;padding:8px;border:1px solid var(--line2);border-radius:6px;font:inherit;font-size:14px;background:var(--bg);color:var(--text)');
+    t.name = 'note'; t.maxLength = 500; t.placeholder = 'What happened? (optional)'; t.setAttribute('aria-label', 'What happened (optional)');
+    f.appendChild(t);
+    var msg = el('p', 'margin:6px 0 10px;font-size:14px;min-height:1em'); msg.setAttribute('role', 'status'); f.appendChild(msg);
+    var row = el('div', 'display:flex;gap:10px;flex-wrap:wrap;align-items:center');
+    var send = el('button', '', 'Send report'); send.type = 'submit'; send.className = 'btn';
+    var close = el('button', 'background:none;border:1px solid var(--line2);border-radius:6px;padding:9px 14px;font:inherit;color:var(--text);cursor:pointer', 'Cancel'); close.type = 'button';
+    var alt = el('a', 'font-size:14px;margin-left:auto', 'Email us instead'); alt.href = mail; alt.rel = 'nofollow';
+    row.appendChild(send); row.appendChild(close); row.appendChild(alt); f.appendChild(row); d.appendChild(f);
+    close.addEventListener('click', function () { d.close(); });
+    d.addEventListener('close', function () { d.remove(); });
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var r = f.querySelector('input[name=reason]:checked');
+      if (!r) { msg.textContent = 'Choose what is wrong with this job.'; return; }
+      send.disabled = true; msg.textContent = 'Sending…';
+      fetch(api + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ job: location.pathname, reason: r.value, note: t.value.trim() }) })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { return { ok: res.ok, b: b }; }); })
+        .then(function (x) {
+          if (x.ok) { f.replaceChildren(h, el('p', 'margin:8px 0 14px;font-size:15px', x.b.message || 'Thank you. A person will look at this job.'), close); close.textContent = 'Close'; close.focus(); return; }
+          send.disabled = false; msg.textContent = (x.b && x.b.message) || 'That did not go through. Try again, or email us instead.';
+        })
+        .catch(function () { send.disabled = false; msg.textContent = 'That did not go through. Try again, or email us instead.'; });
+    });
+    document.body.appendChild(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    var first = f.querySelector('input[name=reason]'); if (first) first.focus();
+  }
+  document.addEventListener('click', function (ev) {
+    var l = ev.target && ev.target.closest && ev.target.closest('a[href^="mailto:"]');
+    if (!l || !/subject=Listing/.test(l.getAttribute('href')) || ev.metaKey || ev.ctrlKey || ev.shiftKey || typeof HTMLDialogElement === 'undefined') return;
+    ev.preventDefault(); open(l.getAttribute('href'));
+  });
+})();
