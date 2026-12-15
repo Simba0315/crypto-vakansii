@@ -1043,10 +1043,14 @@
         });
         return api('POST', '/api/jobs', v).then(function (r) {
           var j = r.job, first = !S.jobs.length && me.domain; H.set('hrn_job_draft', null);
+          var cslug = String(j.company || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
           // the first job makes the company's page: say so, with the way to it (the owner looked for "create a company" and found nothing)
           flash((j.status === 'live' ? '<b>Your job is live:</b> ' + esc(j.title) + '. It is on the site after the next update, within the hour.' :
             '<b>Your job “' + esc(j.title) + '” is saved.</b> A person reads it before it appears, usually within a day; you get an email either way.') +
-            (first ? ' Your company page is ready too: <a href="#company">add your logo and a few lines about ' + esc(j.company || 'the company') + '</a>.' : ''));
+            (first ? ' Your company page is ready too: <a href="#company">add your logo and a few lines about ' + esc(j.company || 'the company') + '</a>.' : '') +
+            // where the jobs can be seen and how to send people there (plan item 1129, 15 Dec 2026): the company's page and its "is hiring" badge
+            (j.status === 'live' && cslug ? ' After the update, all your jobs are at <a href="' + H.base + '/companies/' + cslug + '/">your company’s jobs page</a>; '
+              + 'to send visitors there from your own site, <a href="' + H.base + '/hiring-badge/?company=' + cslug + '">add the free “We’re hiring” badge</a>.' : ''));
           var done = function () { location.hash = '#jobs'; return load(); };
           if (!boost) return done();
           return api('POST', '/api/orders', withPromo({ product: boost, target: { job_id: j.id } })).then(function (o) {
