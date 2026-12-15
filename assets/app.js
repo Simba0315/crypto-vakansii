@@ -554,6 +554,8 @@
       if (mh) {
         var wantH = Number(mh[1] || mh[2]), bestH = '';
         Array.prototype.forEach.call(sal.options, function (o) { var h = Number(o.getAttribute('data-h')); if (h && h <= wantH) bestH = o.value; });
+        // above the top hourly option ($35/h+) the yearly ones fit better: "$50 an hour" is about $104K a year, so $100K+, not $35/h+ (2080 working hours a year)
+        if (wantH > 35) Array.prototype.forEach.call(sal.options, function (o) { var v = Number(o.value); if (!o.getAttribute('data-h') && v >= 50000 && v <= wantH * 2080 && (!bestH || v > Number(bestH))) bestH = o.value; });
         if (bestH) { sal.value = bestH; text = text.replace(mh[0], ' '); took = true; }
       }
     }
