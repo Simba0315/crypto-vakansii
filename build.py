@@ -7754,8 +7754,8 @@ def main():
               # by the hour too (teardown, 26 Nov 2026: "nurse near Dallas from $35 an hour" could not be asked; the list started at $100K): an hourly
               # option is the same pay over a year of 2,080 hours (search_engine.HOURS), so jobs paid by the hour and by the year both answer it
               + group("Salary", '<select id="sal" aria-label="Salary"><option value="">Any salary</option><option value="1">Salary listed</option>'
-                                '<optgroup label="By the hour">' + "".join(f'<option value="{h_ * search_engine.HOURS}" data-h="{h_}">${h_}/h+</option>' for h_ in (15, 20, 25, 35)) + '</optgroup>'
-                                '<optgroup label="By the year"><option value="50000">$50K+</option><option value="75000">$75K+</option><option value="100000">$100K+</option>'      # 29 Nov 2026: the year list began at $100K, so "$60K or more" could not be asked
+                                '<optgroup label="By the hour · top of the range">' + "".join(f'<option value="{h_ * search_engine.HOURS}" data-h="{h_}">${h_}/h+</option>' for h_ in (15, 20, 25, 35)) + '</optgroup>'
+                                '<optgroup label="By the year · top of the range"><option value="50000">$50K+</option><option value="75000">$75K+</option><option value="100000">$100K+</option>'      # 29 Nov 2026: the year list began at $100K, so "$60K or more" could not be asked
                                 '<option value="120000">$120K+</option><option value="150000">$150K+</option><option value="180000">$180K+</option><option value="200000">$200K+</option>'
                                 '<option value="250000">$250K+</option><option value="300000">$300K+</option></optgroup></select>'
                                 '<div class="filters" style="margin-top:8px"><label hidden title="Also show jobs whose posting does not state pay"><input type="checkbox" id="f-nosal"> Include jobs without pay</label></div>')
