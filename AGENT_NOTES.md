@@ -190,6 +190,12 @@ python3 -m http.server 8765 --directory <a folder that contains site/ as crypto-
 
 Push with the deploy key already configured in this clone (`core.sshCommand`). Always `git pull --rebase origin main` first.
 
+Quick build for one small change (15 Dec 2026): the full record is about 3 GB unpacked and its build takes over an hour, longer than a
+3-hourly improvement run can wait (three runs on 15 Dec built for an hour and published nothing). Build on a sample instead:
+`sample_db.py` keeps about one record in K by a hash of its key and writes data/jobs.json in the same shape (its docstring has the
+command). Pages of jobs, companies and places left out of the sample are not built, so check.py reports links to them as broken: run
+build.py and check.py on the sample once before the change and once after it, and publish only if the change adds no new failure.
+
 ## Changelog
 
 `CHANGELOG.md` has one line per scheduled improvement run (newest first) and "Ideas for the owner". Read it before picking the next change.
