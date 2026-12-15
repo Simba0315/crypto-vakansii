@@ -23,6 +23,7 @@ FAQ_H = {
     "highest-paying-jobs": "Questions about the highest-paying jobs", "accept-or-decline-a-job-offer": "Questions about accepting or declining a job offer",
     "job-interview-tips": "Questions about preparing for a job interview", "jobs-for-teens": "Questions about jobs for teens",
     "phone-and-video-interview-tips": "Questions about phone and video interviews", "how-to-find-a-job": "Questions about finding a job fast",
+    "scrape-job-postings": "Questions about scraping job postings",
 }
 
 ARTICLES = []
@@ -76,6 +77,10 @@ def render(a, ctx, e, P):
         # a heading with the article's own key, not a bare "Questions" (owner's page standard: every H2 carries a key or a question; 24 Nov 2026)
         faq_h = a.get("faq_h") or FAQ_H.get(a["slug"]) or "Questions about " + re.split(r"[:,]", a["title"])[0].strip().lower()
         h += f'<h2>{e(faq_h)}</h2><dl class="qa">' + "".join(f"<div><dt>{e(q)}</dt><dd>{e(x)}</dd></div>" for q, x in a["faq"]) + "</dl>"
+    if a.get("cta"):                    # an article for developers ends with its own next step, not "find a job to practise on"
+        t_, u_, x_ = a["cta"]
+        h += f'<div class="adv-jobs"><p>{e(t_)}</p><a class="btn ghost" href="{P}/{u_}">{e(x_.format(n=ctx["n"]))}</a></div>'
+        return h
     h += (f'<div class="adv-jobs"><p>Practice is easier with a real posting in front of you.</p><a class="btn ghost" href="{P}/jobs/">'
           f'Find a job to practise on: {ctx["n"]:,} open now</a></div>')
     return h
@@ -1096,3 +1101,63 @@ ARTICLES += [
              ("What is the difference between hobbies and interests on a resume?", "A hobby is something you do (running, painting); an interest can be something you follow or learn about (history, robotics). On a resume both go under one heading, written specifically.")],
      "more": (("guides/how-to-write-a-resume/", "How to write a resume"), ("guides/resume-with-no-experience/", "Resume with no experience"), ("resume-templates/", "Resume templates"))},
 ]
+
+# For developers (15 Dec 2026): people who search "job scraping", "scrape job postings", "careers page scraper" want to collect jobs
+# themselves. How it is done, from what this site's own collector does (collect.py), and the free API and MCP server for those who
+# would rather not run one. The shares of hiring systems are those of the boards in sources*.json on 15 Dec 2026, rounded.
+ARTICLES += [
+    {"slug": "scrape-job-postings", "cat": "Job data", "published": "2026-12-15",
+     "title": "How to scrape job postings from company career pages",
+     "desc": "How job scraping works: find the hiring system behind a careers page, read its public JSON feed, normalise the fields, notice closed jobs and reposts. Or use a free jobs API.",
+     "lead": "Most careers pages are not built by the company: they are a hiring system (an applicant tracking system, or ATS) with a public feed behind them. "
+             "Reading that feed is faster and far more reliable than scraping the page’s HTML. This is how our own collector does it.",
+     "short": "Find which hiring system the careers page runs on (the Apply link usually says: greenhouse.io, lever.co, ashbyhq.com, myworkdayjobs.com), read that "
+              "system’s public JSON feed for the company instead of the HTML, map its fields to one format, and read every feed again on a schedule: a job that is "
+              "no longer in the feed has closed. If you only need the jobs, a free jobs API saves you the scraper.",
+     "formula_h": "How to scrape job postings, step by step",
+     "formula": [("Find the hiring system.", "Open the careers page and look at where the Apply buttons lead, or at the page’s source. Greenhouse, Lever, Ashby, Workday, "
+                                            "SmartRecruiters, Recruitee, BambooHR, JazzHR and Paylocity each have their own address pattern and a company name or id in it."),
+                 ("Read the public feed, not the page.", "Most of these systems publish the open jobs as JSON for the careers page itself. Greenhouse: "
+                                            "boards-api.greenhouse.io/v1/boards/<company>/jobs?content=true. Lever: api.lever.co/v0/postings/<company>?mode=json. "
+                                            "Ashby: api.ashbyhq.com/posting-api/job-board/<company>. Workday answers a POST to /wday/cxs/<tenant>/<site>/jobs on the "
+                                            "company’s myworkdayjobs.com host. The JSON keeps its shape when the page’s design changes; the HTML does not."),
+                 ("Map every system to one format.", "Title, company, place, remote or not, pay, date posted, the description and the employer’s own Apply link. "
+                                            "Keep pay exactly as written, with its unit (a year, an hour), and leave a field empty rather than guessing it."),
+                 ("Read the same feeds again, politely.", "One request per company feed, spaced out, with a clear User-Agent, and back off when a host answers 429 or 5xx. "
+                                            "A feed that fails today should not close its jobs: keep them until a reading succeeds."),
+                 ("Mark closed jobs.", "A job that is missing from a feed that was read without errors has been closed or filled. Keep the date it closed: "
+                                            "how long jobs stay open is useful data in itself."),
+                 ("Catch reposts and duplicates.", "The same job comes back under a new id or a new address. Compare a normalised key (company, title, place) "
+                                            "and the text of the description before you count it as new.")],
+     "before": [("Which hiring systems the career pages run on", [
+                    "Of the 25,873 company job boards our collector reads, about 26% run on Paylocity, 17% on JazzHR, 16% on BambooHR, 9% each on Greenhouse and Ashby, "
+                    "and 5% on iCIMS; Rippling, Workday, Workable and Breezy have about 3–4% each. Large employers lean to Workday and iCIMS, start-ups to Greenhouse, "
+                    "Lever and Ashby, small businesses to Paylocity, BambooHR and JazzHR.",
+                    "So a scraper that covers six or seven systems reads most company career pages in the United States. The long tail is custom pages, "
+                    "where you are back to parsing HTML, one site at a time."])],
+     "links_h": "Skip the scraper: the same jobs as free data",
+     "links": [("api/", "Free jobs API", "(JSON, no key and no sign-up, open to any website: the newest jobs, and lists by skill, field, place and company)"),
+               ("api/#mcp", "MCP server for AI assistants", "(Claude, Cursor or any MCP client can search the same jobs at https://jobseveryhour.com/mcp)"),
+               ("jobs/", "Search the jobs", "(filters for pay, remote, entry level and visa sponsorship)"),
+               ("methodology/", "How we collect and check jobs", "(where every number and label on the site comes from)")],
+     "mistakes": ["Scraping the HTML of a page that has a JSON feed behind it: it breaks the next time the page is redesigned.",
+                  "Closing every job of a company because one reading failed: a timeout is not a closed job.",
+                  "Counting a repost as a new job: the same role reappears under a new id, and a list full of copies looks bigger than it is.",
+                  "Reading pay without its unit: “$25–30” an hour shown as a yearly salary is wrong by a factor of two thousand.",
+                  "Fast, unlabelled requests from one address: hosts block them, and your jobs stop updating without an error you will notice.",
+                  "Copying job boards instead of employers: their listings are often stale copies of copies, and their terms usually forbid it."],
+     "faq": [("Is it legal to scrape job postings?", "Reading public job feeds that employers publish for their own careers pages is common practice, but the rules depend on "
+                                                  "your country, the site’s terms and what you do with the data. Respect robots.txt and rate limits, do not collect personal "
+                                                  "data, link back to the employer’s own posting, and ask a lawyer for anything commercial."),
+             ("What is the best way to scrape jobs from a careers page?", "Find the hiring system behind it and read that system’s public JSON feed. Only scrape "
+                                                  "the HTML when the company runs its own custom page."),
+             ("How do I know when a job posting is closed?", "Read the feed again: a job that is no longer in a feed that loaded without errors has been "
+                                                  "closed. Most postings do not say when they close."),
+             ("How often should I re-read the feeds?", "Once or twice a day is enough for most uses and keeps your requests light. Busy employers add and "
+                                                  "close jobs daily; small ones change a few times a month."),
+             ("Is there a free jobs API instead?", "Yes: https://jobseveryhour.com/api/ serves our open jobs, read from about 25,000 employers’ own career "
+                                                  "pages, as JSON with no key, and https://jobseveryhour.com/mcp serves them to AI assistants.")],
+     "cta": ("Need the jobs, not a scraper?", "api/", "Use the free jobs API: {n:,} open jobs as JSON"),
+     "more": (("api/", "Free jobs API"), ("methodology/", "How we collect jobs"), ("guides/is-this-job-still-open/", "Is this job still open?"))},
+]
+

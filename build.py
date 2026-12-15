@@ -16304,7 +16304,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          # page's figures), the plain-words line under it for those who came here by mistake.
          khero(crumbs(("API", "")), "For developers", "Free jobs API",
                'Collecting jobs yourself means hundreds of career pages and a scraper that breaks every week. Here is the finished result as plain JSON you can fetch from anywhere: a bot, a newsletter script, a side project. No key, no sign-up, CORS enabled, refreshed several times a day.',
-               f'<p class="kact">{go("api/v1/index.json", "Open the list of every feed")}<a href="{P}/api/openapi.json">OpenAPI description</a><a href="#mcp">MCP connector</a></p>',
+               f'<p class="kact">{go("api/v1/index.json", "Open the list of every feed")}<a href="{P}/api/openapi.json">OpenAPI description</a><a href="#mcp">MCP connector</a><a href="{P}/guides/scrape-job-postings/">Scraping jobs yourself</a></p>',
                after=nums([(f"{n:,}", "open jobs served as JSON"), (f"{m:,}", "employers whose careers pages they come from"), ("Free", "for personal and commercial projects, with a link back")])
                + f'<p class="plain"><b>In plain words:</b> this page is for programmers. An API is a way for a program to read our list of jobs by itself. To show jobs on a website without programming, use the <a href="{P}/widgets/">job widget</a>. To look for a job, use the <a href="{P}/jobs/">search</a>.</p>')
          + section("Free job API endpoints", ttable(["Feed", "Address"], [
