@@ -1499,6 +1499,9 @@
 
   /* ---------- job tracker ---------- */
   var STATUS = [['saved', 'Saved'], ['applied', 'Applied'], ['interview', 'Interviewing'], ['offer', 'Offer'], ['closed', 'Not moving forward']];
+  // the step inside "Interviewing" (15 Dec 2026, plan items 571/1741): kept as r.iv; the status menu stays as it was
+  var STEPS = [['', 'Which step?'], ['screen', 'Recruiter call'], ['tech', 'Technical interview'], ['task', 'Take-home task'], ['team', 'Team or hiring manager'], ['final', 'Final round']];
+  var stepName = function (v) { for (var i = 1; i < STEPS.length; i++) if (STEPS[i][0] === v) return STEPS[i][1]; return ''; };
   var jobs = get('hrn_jobs', null);
   if (!jobs) {
     jobs = {};
@@ -2389,7 +2392,8 @@
           '<div class="main"><a class="tt" href="' + P + '/job/' + encodeURIComponent(k) + '/">' + esc(r.t) + '</a>' + gone + '<span class="js">' + esc(r.c) + ' · added ' + esc(when(r.at)) + since + '</span>' +
           '<input class="nt" type="text" placeholder="Add a note: contact, next step, salary discussed…" value="' + esc(r.note || '') + '" aria-label="Note"></div>' +
           '<div class="ctl"><select aria-label="Status">' + STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (r.st === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') +
-          '</select><button class="unsave" type="button">Remove</button></div></li>';
+          '</select>' + (r.st === 'interview' ? '<select class="iv" aria-label="Interview step">' + STEPS.map(function (x) { return '<option value="' + x[0] + '"' + ((r.iv || '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' : '') +
+          '<button class="unsave" type="button">Remove</button></div></li>';
       }).join('');
       $('mj-empty').hidden = shownKeys.length > 0;
       // the board: one column per stage, as on Indeed's tracker; a card moves by its menu or by dragging it to another column
@@ -2401,7 +2405,7 @@
           var ks = keys.filter(function (k) { return jobs[k].st === s[0]; });
           return '<section class="mj-col" data-col="' + s[0] + '"><h3>' + s[1] + ' <i>' + ks.length + '</i></h3>' + ks.map(function (k) {
             var r = jobs[k], gone = openSet && !openSet[k];
-            return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '"><a class="tt" href="' + P + '/job/' + encodeURIComponent(k) + '/">' + esc(r.t) + '</a><span class="js">' + esc(r.c) + (gone ? ' · closed by the employer' : '') + '</span>' +
+            return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '"><a class="tt" href="' + P + '/job/' + encodeURIComponent(k) + '/">' + esc(r.t) + '</a><span class="js">' + esc(r.c) + (r.st === 'interview' && stepName(r.iv) ? ' · ' + esc(stepName(r.iv)) : '') + (gone ? ' · closed by the employer' : '') + '</span>' +
               '<select aria-label="Move to">' + STATUS.map(function (x) { return '<option value="' + x[0] + '"' + (r.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>';
           }).join('') + (ks.length ? '' : '<p class="note">Nothing here yet.</p>') + '</section>';
         }).join('') + (counts.closed ? '<p class="note mj-closed">' + counts.closed + ' marked “Not moving forward”: switch to the list view to see them.</p>' : '');
@@ -2424,10 +2428,10 @@
       if (t.closest && t.closest('.tab')) { tab = t.closest('.tab').getAttribute('data-tab'); draw(); return; }
       if (t.classList.contains('unsave') && t.closest('.trow') && t.closest('#mj-list')) { delete jobs[t.closest('.trow').getAttribute('data-s')]; store(); draw(); return; }
       if (t.id === 'mj-export') {
-        var rows = [['Title', 'Company', 'Status', 'Added', 'Note', 'Link']].concat(Object.keys(jobs).map(function (k) {
+        var rows = [['Title', 'Company', 'Status', 'Interview step', 'Added', 'Note', 'Link']].concat(Object.keys(jobs).map(function (k) {
           var r = jobs[k], d = new Date(r.at);
           var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-          return [r.t, r.c, r.st, day, r.note || '', location.origin + P + '/job/' + k + '/'];
+          return [r.t, r.c, r.st, r.st === 'interview' ? stepName(r.iv) : '', day, r.note || '', location.origin + P + '/job/' + k + '/'];
         }));
         if (rows.length < 2) return;
         var cell = function (c) { c = String(c); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; };   // a title starting with "=" must not run as a formula
@@ -2449,7 +2453,8 @@
     root.addEventListener('change', function (ev) {
       var row = ev.target.closest && (ev.target.closest('.trow') || ev.target.closest('.mj-card')); if (!row) return;
       var rec = jobs[row.getAttribute('data-s')]; if (!rec) return;
-      if (ev.target.tagName === 'SELECT') { rec.st = ev.target.value; rec.sa = Date.now(); store(); draw(); }
+      if (ev.target.classList.contains('iv')) { rec.iv = ev.target.value; rec.sa = Date.now(); store(); draw(); }
+      else if (ev.target.tagName === 'SELECT') { rec.st = ev.target.value; rec.sa = Date.now(); store(); draw(); }
       else if (ev.target.classList.contains('nt')) { rec.note = ev.target.value; store(); }
     });
     draw();
