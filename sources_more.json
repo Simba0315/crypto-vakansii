@@ -34928,5 +34928,465 @@
 "count": 1,
 "lands": [],
 "added": "2026-11-15"
+},
+{
+"name": "The Farmer's Dog",
+"ats": "greenhouse",
+"token": "thefarmersdog",
+"count": 21,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Rover",
+"ats": "lever",
+"token": "rover",
+"count": 11,
+"lands": [],
+"added": "2026-12-15"
+},
+{
+"name": "Heart + Paw",
+"ats": "greenhouse",
+"token": "heartpaw",
+"count": 54,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Vetcove",
+"ats": "ashby",
+"token": "vetcove",
+"count": 28,
+"lands": [],
+"added": "2026-12-15"
+},
+{
+"name": "Fi",
+"ats": "lever",
+"token": "fi",
+"count": 5,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Pet Vet Hospital and Wellness Center",
+"ats": "greenhouse",
+"token": "petvet",
+"count": 1,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Dutch",
+"ats": "lever",
+"token": "dutch",
+"count": 28,
+"lands": [
+"US",
+"CA"
+],
+"added": "2026-12-15"
+},
+{
+"name": "PetDesk",
+"ats": "lever",
+"token": "petdesk",
+"count": 5,
+"lands": [
+"US",
+"MX"
+],
+"added": "2026-12-15"
+},
+{
+"name": "GoodVets",
+"ats": "greenhouse",
+"token": "goodvets",
+"count": 120,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Nom Nom",
+"ats": "greenhouse",
+"token": "nomnom",
+"count": 8,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Spot & Tango",
+"ats": "greenhouse",
+"token": "spotandtango",
+"count": 12,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Farm Sanctuary",
+"ats": "greenhouse",
+"token": "farmsanctuary",
+"count": 5,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Wagmo",
+"ats": "ashby",
+"token": "wagmo",
+"count": 9,
+"lands": [
+"US",
+"CA"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Faherty",
+"ats": "greenhouse",
+"token": "fahertybrand",
+"count": 112,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "ThirdLove",
+"ats": "greenhouse",
+"token": "thirdlove",
+"count": 12,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Supergoop!",
+"ats": "greenhouse",
+"token": "supergoop",
+"count": 9,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Dr. Squatch",
+"ats": "greenhouse",
+"token": "drsquatch",
+"count": 17,
+"lands": [
+"US",
+"GB"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Rothy's",
+"ats": "ashby",
+"token": "rothys",
+"count": 64,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Aimé Leon Dore",
+"ats": "greenhouse",
+"token": "aimeleondore",
+"count": 11,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "e.l.f. Beauty",
+"ats": "lever",
+"token": "elfbeauty",
+"count": 50,
+"lands": [
+"US",
+"CN",
+"GB"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Thrive Causemetics",
+"ats": "lever",
+"token": "thrivecausemetics",
+"count": 7,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Hot Topic",
+"ats": "lever",
+"token": "hottopic",
+"count": 17,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Béis",
+"ats": "greenhouse",
+"token": "beis",
+"count": 3,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Knix",
+"ats": "lever",
+"token": "knix",
+"count": 25,
+"lands": [
+"CA",
+"GB",
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Veronica Beard",
+"ats": "greenhouse",
+"token": "veronicabeard",
+"count": 76,
+"lands": [
+"US",
+"CA",
+"ES"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Future",
+"ats": "greenhouse",
+"token": "future",
+"count": 9,
+"lands": [],
+"added": "2026-12-15"
+},
+{
+"name": "Zwift",
+"ats": "greenhouse",
+"token": "zwift",
+"count": 7,
+"lands": [
+"US",
+"GB"
+],
+"added": "2026-12-15"
+},
+{
+"name": "REP Fitness",
+"ats": "greenhouse",
+"token": "repfitness",
+"count": 6,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "iFIT",
+"ats": "greenhouse",
+"token": "ifit",
+"count": 22,
+"lands": [
+"US",
+"GB",
+"AU"
+],
+"added": "2026-12-15"
+},
+{
+"name": "EoS Fitness",
+"ats": "greenhouse",
+"token": "eosfitness",
+"count": 2932,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Mindbody",
+"ats": "ashby",
+"token": "mindbody",
+"count": 18,
+"lands": [
+"US",
+"GB",
+"BR"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Fubo",
+"ats": "greenhouse",
+"token": "fubotv",
+"count": 6,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Barstool Sports",
+"ats": "greenhouse",
+"token": "barstoolsports",
+"count": 2,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "TeamSnap",
+"ats": "lever",
+"token": "teamsnap",
+"count": 9,
+"lands": [],
+"added": "2026-12-15"
+},
+{
+"name": "Brooks Running",
+"ats": "lever",
+"token": "brooksrunning",
+"count": 4,
+"lands": [
+"US",
+"NL"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Rumble Boxing",
+"ats": "greenhouse",
+"token": "rumble",
+"count": 1,
+"lands": [
+"CA"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Runna",
+"ats": "ashby",
+"token": "runna",
+"count": 9,
+"lands": [
+"GB"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Cannondale",
+"ats": "greenhouse",
+"token": "cannondale",
+"count": 6,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Aventon",
+"ats": "lever",
+"token": "aventon",
+"count": 8,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Boostlingo",
+"ats": "greenhouse",
+"token": "boostlingo",
+"count": 10,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Appen",
+"ats": "greenhouse",
+"token": "appen",
+"count": 19,
+"lands": [
+"US",
+"GB",
+"IN"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Rev",
+"ats": "ashby",
+"token": "rev",
+"count": 5,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "GLOBO Language Solutions",
+"ats": "ashby",
+"token": "globo",
+"count": 11,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Magna Legal Services",
+"ats": "lever",
+"token": "magnals",
+"count": 23,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Gladia",
+"ats": "ashby",
+"token": "gladia",
+"count": 1,
+"lands": [
+"FR"
+],
+"added": "2026-12-15"
 }
 ]

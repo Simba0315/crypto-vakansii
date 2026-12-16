@@ -4155,5 +4155,9 @@
 {"name": "YOUKNOW Technologies", "ats": "bamboohr", "token": "youknowtech", "count": 3, "titles": 3, "lands": ["ZA"], "added": "2026-11-20"},
 {"name": "Young Scholars Charter School", "ats": "bamboohr", "token": "youngscholars", "count": 3, "titles": 2, "lands": ["US"], "added": "2026-11-20"},
 {"name": "Yuppiechef Online", "ats": "bamboohr", "token": "yuppiechef", "count": 3, "titles": 2, "lands": ["ZA"], "added": "2026-11-20"},
-{"name": "YWCA of St. Joseph", "ats": "bamboohr", "token": "ywcasj", "count": 3, "titles": 3, "lands": ["US"], "added": "2026-11-20"}
+{"name": "YWCA of St. Joseph", "ats": "bamboohr", "token": "ywcasj", "count": 3, "titles": 3, "lands": ["US"], "added": "2026-11-20"},
+{"name": "Wag!", "ats": "bamboohr", "token": "wagwalking", "count": 5, "titles": 5, "lands": ["US"], "added": "2026-12-15"},
+{"name": "Burn Boot Camp", "ats": "bamboohr", "token": "burnbootcamp", "count": 8, "titles": 4, "lands": ["US"], "added": "2026-12-15"},
+{"name": "Eriksen Translations", "ats": "bamboohr", "token": "eriksen", "count": 2, "titles": 2, "lands": [], "added": "2026-12-15"},
+{"name": "West Paw", "ats": "bamboohr", "token": "westpaw", "count": 1, "titles": 1, "lands": ["US"], "added": "2026-12-15"}
 ]

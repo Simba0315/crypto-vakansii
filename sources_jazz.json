@@ -4305,5 +4305,8 @@
 {"name": "YogaSix Wexford", "ats": "jazzhr", "token": "yogasixwexford", "count": 3, "added": "2026-11-19", "released": "2026-11-20"},
 {"name": "YWCA of Lubbock", "ats": "jazzhr", "token": "ywcalubbock", "count": 3, "added": "2026-11-19", "released": "2026-11-20"},
 {"name": "Zoom Drain Phoenix", "ats": "jazzhr", "token": "zoomdrainphoenix", "count": 3, "added": "2026-11-19", "released": "2026-11-20"},
-{"name": "Zoom Drain Rochester", "ats": "jazzhr", "token": "zoomdrainrochester", "count": 3, "added": "2026-11-19", "released": "2026-11-20"}
+{"name": "Zoom Drain Rochester", "ats": "jazzhr", "token": "zoomdrainrochester", "count": 3, "added": "2026-11-19", "released": "2026-11-20"},
+{"name": "Halo Collar", "ats": "jazzhr", "token": "halocollar", "count": 4, "added": "2026-12-15"},
+{"name": "Janji", "ats": "jazzhr", "token": "janji", "count": 1, "added": "2026-12-15"},
+{"name": "American Veterinary Medical Association", "ats": "jazzhr", "token": "avma", "count": 2, "added": "2026-12-15"}
 ]

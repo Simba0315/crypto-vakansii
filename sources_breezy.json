@@ -819,5 +819,8 @@
 {"name": "Support Services", "ats": "breezy", "token": "ssg-cr", "count": 3, "lands": [], "added": "2026-11-20"},
 {"name": "The Refinery", "ats": "breezy", "token": "the-refinery", "count": 3, "lands": ["US"], "added": "2026-11-20"},
 {"name": "Verdes Cannabis", "ats": "breezy", "token": "verdes-cannabis", "count": 3, "lands": ["US"], "added": "2026-11-20"},
-{"name": "Vigilante Coffee", "ats": "breezy", "token": "vigilante-coffee", "count": 3, "lands": ["US"], "added": "2026-11-20"}
+{"name": "Vigilante Coffee", "ats": "breezy", "token": "vigilante-coffee", "count": 3, "lands": ["US"], "added": "2026-11-20"},
+{"name": "Sportradar", "ats": "breezy", "token": "sportradar", "count": 7, "lands": ["US"], "added": "2026-12-15"},
+{"name": "Aviron", "ats": "breezy", "token": "aviron", "count": 2, "lands": ["PH", "US"], "added": "2026-12-15"},
+{"name": "Localize", "ats": "breezy", "token": "localize", "count": 2, "lands": ["US"], "added": "2026-12-15"}
 ]

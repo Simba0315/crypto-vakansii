@@ -23970,5 +23970,25 @@
 "PH"
 ],
 "added": "2026-11-27"
+},
+{
+"name": "Jane Goodall Institute",
+"ats": "recruitee",
+"token": "janegoodall",
+"count": 1,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
+},
+{
+"name": "Hard Rock Digital",
+"ats": "recruitee",
+"token": "hardrockdigital",
+"count": 31,
+"lands": [
+"US"
+],
+"added": "2026-12-15"
 }
 ]

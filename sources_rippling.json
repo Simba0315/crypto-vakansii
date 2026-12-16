@@ -1090,5 +1090,11 @@
 {"name": "WorkSpan", "ats": "rippling", "token": "workspan-inc", "count": 3, "titles": 3, "lands": ["IN", "US"], "added": "2026-11-20"},
 {"name": "Xenter", "ats": "rippling", "token": "xenter", "count": 3, "titles": 2, "lands": ["US"], "added": "2026-11-20"},
 {"name": "Xplor Technologies", "ats": "rippling", "token": "clubessential-holdings-cjb", "count": 3, "titles": 3, "lands": ["US"], "added": "2026-11-20"},
-{"name": "Zeelo", "ats": "rippling", "token": "zeelo-careers", "count": 3, "titles": 3, "lands": ["GB"], "added": "2026-11-20"}
+{"name": "Zeelo", "ats": "rippling", "token": "zeelo-careers", "count": 3, "titles": 3, "lands": ["GB"], "added": "2026-11-20"},
+{"name": "VetnCare", "ats": "rippling", "token": "vetncare", "count": 24, "titles": 13, "lands": ["US"], "added": "2026-12-15"},
+{"name": "Sundays for Dogs", "ats": "rippling", "token": "sundaysfordogs", "count": 1, "titles": 1, "lands": ["US"], "added": "2026-12-15"},
+{"name": "Function of Beauty", "ats": "rippling", "token": "functionofbeauty", "count": 1, "titles": 1, "lands": ["US"], "added": "2026-12-15"},
+{"name": "Petal & Pup", "ats": "rippling", "token": "petalandpup", "count": 3, "titles": 2, "lands": ["AU", "US"], "added": "2026-12-15"},
+{"name": "Therabody", "ats": "rippling", "token": "therabody", "count": 6, "titles": 6, "lands": ["US", "GB", "DE"], "added": "2026-12-15"},
+{"name": "Chicken N Pickle", "ats": "rippling", "token": "chickennpickle", "count": 5, "titles": 5, "lands": ["US"], "added": "2026-12-15"}
 ]

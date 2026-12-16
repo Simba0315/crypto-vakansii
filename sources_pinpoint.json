@@ -127,5 +127,11 @@
 {"name": "Seymour Hotels", "ats": "pinpoint", "token": "seymourhotels", "count": 3, "titles": 3, "lands": [], "added": "2026-11-20"},
 {"name": "Systematica Investments", "ats": "pinpoint", "token": "systematica", "count": 3, "titles": 3, "lands": ["GB"], "added": "2026-11-20"},
 {"name": "The Arch", "ats": "pinpoint", "token": "thearchco", "count": 3, "titles": 3, "lands": ["GB"], "added": "2026-11-20"},
-{"name": "Xeneta", "ats": "pinpoint", "token": "xeneta", "count": 3, "titles": 3, "lands": ["NO", "GB", "DE"], "added": "2026-11-20"}
+{"name": "Xeneta", "ats": "pinpoint", "token": "xeneta", "count": 3, "titles": 3, "lands": ["NO", "GB", "DE"], "added": "2026-11-20"},
+{"name": "BARK", "ats": "pinpoint", "token": "barkbox", "count": 4, "titles": 4, "lands": ["US", "FR"], "added": "2026-12-15"},
+{"name": "Small Door Veterinary", "ats": "pinpoint", "token": "smalldoorvet", "count": 3, "titles": 3, "lands": ["US"], "added": "2026-12-15"},
+{"name": "World Animal Protection", "ats": "pinpoint", "token": "worldanimalprotection", "count": 8, "titles": 2, "lands": ["TH", "PH", "ID"], "added": "2026-12-15"},
+{"name": "Dogs Trust", "ats": "pinpoint", "token": "dogstrust", "count": 11, "titles": 11, "lands": ["GB"], "added": "2026-12-15"},
+{"name": "Puttshack", "ats": "pinpoint", "token": "puttshack", "count": 4, "titles": 4, "lands": ["US"], "added": "2026-12-15"},
+{"name": "DAZN", "ats": "pinpoint", "token": "dazn", "count": 51, "titles": 50, "lands": ["GB", "IN", "US"], "added": "2026-12-15"}
 ]
