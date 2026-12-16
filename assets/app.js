@@ -519,7 +519,8 @@
     take(/\b(?:(?:now|currently|actively|urgently|immediately) hiring|hiring (?:now|today|immediately|urgently|asap))\b/i, function () {});
     if (fHybrid) take(/\bhybrid\b/i, function () { fHybrid.checked = true; });
     take(/\b(?:(?:near|close to|around) (?:me|my (?:area|location|home))|nearby|in my area)\b/i, function () { wantNear = true; });
-    take(/\b(?:entry[- ]level|new[- ]grad(?:uate)?s?|graduate|no experience(?: needed| required)?)\b/i, function () { fEntry.checked = true; });
+    // "graduate scheme / programme / trainee" and "for beginners" mean the same wish; as plain words "scheme finance" and "beginners" found 58 and 17 jobs
+    take(/\b(?:entry[- ]level|new[- ]grad(?:uate)?s?|graduate(?: (?:scheme|programme|program|trainee|trainees))?|(?:for )?beginners?|first[- ]job|no experience(?: needed| required)?)\b/i, function () { fEntry.checked = true; });
     // LinkedIn's search reads a plain sentence ("entry level design jobs in the US", 20 Nov 2026): the same here for the type of work,
     // how recent, the perks and "pay listed", each only when its filter is still empty
     if (!etype.value) {
