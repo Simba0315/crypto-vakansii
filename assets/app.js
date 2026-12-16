@@ -570,6 +570,14 @@
         if (bestY) { sal.value = bestY; text = text.replace(mm_[0], ' '); took = true; }
       }
     }
+    if (!sal.value) {                // "$1,200 a week", "800 per week", "$900/wk": a week is read as fifty-two, then the nearest yearly option at or under it
+      var mw_ = text.match(/(?:\b(?:over|above|from|min(?:imum)?|at least|more than|paying|earning|making|starting at)\s+)?(?:\$\s?(\d{1,2}(?:,\d{3})|\d{2,5})|\b(\d{1,2},\d{3}|\d{3,5})\b)\+?\s*(?:\/\s*(?:week|wk)\b|\b(?:an?|per|each)\s+week\b|\bweekly\b)/i);
+      if (mw_) {
+        var wantW = Number((mw_[1] || mw_[2] || '').replace(',', '')) * 52, bestW = '';
+        if (wantW) Array.prototype.forEach.call(sal.options, function (o) { var v = Number(o.value); if (v >= 1000 && v <= wantW && (!bestW || v > Number(bestW))) bestW = o.value; });
+        if (bestW) { sal.value = bestW; text = text.replace(mw_[0], ' '); took = true; }
+      }
+    }
     if (!sal.value) {
       // "80k", "$80,000", "80,000 a year", and a bare "80000" when a word like "over" or "at least" comes before it
       var yr = '(?:\\s*(?:\\/|\\b(?:an?|per)\\s+)\\s*(?:year|yr|annum)\\b|\\s+(?:yearly|annually)\\b)?';
