@@ -18554,7 +18554,12 @@ All of them on one page: {FULL}/help/{llm_help}
                "dashboard": ("account/", "Account"), "profile": ("account/", "Account"), "my-account": ("account/", "Account"),
                "about-us": ("about/", "About"), "privacy-policy": ("privacy/", "Privacy"), "terms-of-service": ("terms/", "Terms"), "tos": ("terms/", "Terms"),
                "price": ("pricing/", "Pricing"), "plans": ("pricing/", "Pricing"), "support": ("help/", "Help"), "help-center": ("help/", "Help"),
-               "companies-hiring": ("companies/", "Companies"), "top-companies": ("companies/", "Companies")}
+               "companies-hiring": ("companies/", "Companies"), "top-companies": ("companies/", "Companies"),
+               # 16 Dec 2026: addresses that still answered "Page not found" on the live site
+               "cities": ("locations/", "Jobs by place"), "states": ("locations/", "Jobs by place"), "jobs/near-me": ("jobs/", "Jobs near you"),
+               "jobs/internship": ("internships/", "Internships"), "full-time": ("full-time-jobs-near-me/", "Full-time jobs"),
+               "full-time-jobs": ("full-time-jobs-near-me/", "Full-time jobs"), "career-test": ("career-quiz/", "Career quiz"),
+               "applications": ("my-jobs/", "My jobs"), "job-applications": ("my-jobs/", "My jobs")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
