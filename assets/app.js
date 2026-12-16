@@ -621,7 +621,7 @@
       if (cm && cityNames.indexOf(cm[1].trim().toLowerCase()) >= 0) { city.value = cm[1].trim(); text = text.replace(cm[0], ' '); took = true; }
     }
     if (took || /\b(?:jobs?|roles|positions?|vacanc(?:y|ies)|openings?)\b/i.test(text)) {
-      text = text.replace(/\b(?:jobs?|roles|positions?|vacanc(?:y|ies)|openings?)\b/gi, ' ').replace(/\s+(?:in|at|near|for|with|and|paying|that pay)\s*$/i, ' ').replace(/^\s*(?:in|at|near|for|with|and)\s+/i, ' ');
+      text = text.replace(/\b(?:jobs?|roles|positions?|vacanc(?:y|ies)|openings?)\b(?:\s+(?:for|at|with|in)\b)?/gi, ' ').replace(/\s+(?:in|at|near|for|with|and|paying|that pay)\s*$/i, ' ').replace(/^\s*(?:in|at|near|for|with|and)\s+/i, ' ');
       q.value = text.replace(/\s+/g, ' ').trim();
     }
     return took;
