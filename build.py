@@ -981,6 +981,12 @@ def rlow(nm):
     return nm if w in KEEP_CAP or sum(c.isupper() for c in w) >= 2 else nm[0].lower() + nm[1:]
 
 
+def rlow_all(nm):
+    """rlow, and the later words of a Title Case name as well ("Supply Chain & Logistics" -> "supply chain & Logistics" read as a typo):
+    for the line "Email me new supply chain & logistics jobs". Acronyms, proper names (KEEP_CAP) and mixed-case words keep their capitals."""
+    return " ".join(w if i == 0 or w in KEEP_CAP or not (w[:1].isupper() and w[1:].islower()) else w.lower() for i, w in enumerate(rlow(nm).split()))
+
+
 A_SOUND = re.compile(r"(?i)(?:uni(?![nm])|use|usa|usu|ukr|util|eur|one\b|once\b)")      # a vowel letter read as "you" or "w": a university, a user, a European, a one-page
 AN_SOUND = re.compile(r"(?i)(?:hour|honest|honor|heir)")                                  # a silent h: an hourly
 
@@ -3656,7 +3662,7 @@ def list_alert(h1, qs, jobs, compact=False):
         if cat_ not in CAT: cat_ = ""
         if loc_ not in PLACE_TITLE: loc_ = ""
         if not (cat_ or loc_ or rem_): return ""
-        what_ = "new " + ("remote " if rem_ else "") + (rlow(CAT[cat_]) + " " if cat_ else "") + "jobs" + (f" in {PLACE_TITLE[loc_]}" if loc_ else "")
+        what_ = "new " + ("remote " if rem_ else "") + (rlow_all(CAT[cat_]) + " " if cat_ else "") + "jobs" + (f" in {PLACE_TITLE[loc_]}" if loc_ else "")
         return alert_form(what_, cat=cat_, loc=loc_, remote=rem_, compact=True, label=f"Email me {what_}")
     words = unquote(f.get("q") or f.get("skills") or "")
     # every word of an alert must be in the job's title, company or skills, so a long descriptive name of a role ("Sales leader and VP of sales") would catch nothing
