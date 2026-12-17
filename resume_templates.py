@@ -118,6 +118,28 @@ TEMPLATES = [
          order=STD_ORDER, ats="One colour on ordinary text; the layout is the plain single column screening software reads cleanly.",
          suits=[("Sales management", "sales-manager"), ("Account executive", "account-executive"), ("Business analysis", "business-analyst"), ("Finance", "finance-manager")],
          person="hannah", qa=[("What colour is best for a business resume?", "Navy, dark grey or another dark, quiet colour on the name and the headings, with the text in black. Dark colours read well on screen and print clearly in grey.")]),
+    # three more (17 Dec 2026): the traditional education-first page, the combination (skills-first) resume and a plain Arial page
+    dict(id="traditional", name="Traditional", title="Traditional resume template", line="Times New Roman, centred name, education first",
+         about="The format university career offices teach: Times New Roman, a centred name, headings in capitals over a full rule and education at the top. It suits recent graduates, graduate-school applicants and fields such as law, finance, policy and research, where the degree is read first.",
+         level=("entry", "mid"), style=("classic", "simple"), font="Times New Roman throughout", colour="Black (you can colour the rules and headings)",
+         order="Summary, education, experience, projects, certifications, skills, languages",
+         ats="One column of real text in a font every computer has. Education comes first, but each section keeps its standard heading, so screening software files it in the right place.",
+         suits=[("Policy and research", "research-analyst"), ("Finance", "financial-analyst"), ("Consulting", "technology-consultant"), ("Legal", "paralegal")],
+         person="grace", qa=[("Should education go first on a resume?", "Yes when it is your strongest qualification: you graduated in the last two or three years, the degree is required for the job, or you are applying to graduate school. After a few years of work, experience usually goes first; switch to another template then and nothing you wrote is lost.")]),
+    dict(id="hybrid", name="Skills first", title="Combination resume template", line="Skills under the summary, for a career change",
+         about="A combination (hybrid) resume: the skills come right under the summary, before the jobs, so a reader sees what you can do before where you did it. It suits a career change, a return to work after a gap, and jobs where a list of tools or licences is checked first.",
+         level=("entry", "mid"), style=("modern", "colour"), font="Inter throughout", colour="Slate (you can pick another)",
+         order="Summary, skills, experience, projects, certifications, education, languages",
+         ats="Still a reverse-chronological list of jobs with dates, which screening software and recruiters expect; only the skills move up. A purely functional resume without dates is the one that reads badly, and this is not that.",
+         suits=[("Instructional design", "instructional-designer"), ("Recruiting", "recruiter"), ("Human resources", "human-resources"), ("Product management", "product-manager")],
+         person="omar", qa=[("What is a combination resume?", "A resume that leads with a skills section and then lists your jobs in reverse order with dates, as a chronological resume does. It shows transferable skills first without hiding your history, which is why recruiters accept it more readily than a functional resume.")]),
+    dict(id="clean", name="Clean", title="ATS resume template", line="Arial, headings in capitals over a full rule",
+         about="A plain Arial page with headings in capitals over a full grey rule and the dates in grey: as safe for screening software as a resume gets, with a little more structure than Simple. It suits office, operations and support jobs and any application through a large company's careers site.",
+         level=("entry", "mid", "senior"), style=("simple",), font="Arial throughout", colour="Black with grey rules (you can colour the headings)",
+         order=STD_ORDER,
+         ats="Arial, one column, standard headings, no tables, icons or text boxes: the layout applicant tracking systems parse most reliably. The rules are borders drawn by the page, not characters.",
+         suits=[("Office and administration", "office-manager"), ("Operations", "operations-analyst"), ("Logistics", "logistics-coordinator"), ("Executive support", "executive-assistant")],
+         person="lena", qa=[("What is the best resume format for ATS?", "Reverse-chronological, one column, standard headings (Summary, Experience, Education, Skills), a common font such as Arial, and a Word file or a PDF of real text. Use the words of the posting for skills you really have; the template can only keep the text readable.")]),
 ]
 
 # The invented people who fill the pictures. Names, companies and numbers are made up for this site; phone numbers are in the 555-01xx
@@ -224,6 +246,24 @@ PEOPLE = {
         exp=[dict(role="Sales Manager", org="Northstar Software", dates="Jan 2022 – now", text="Lead 9 account executives; new revenue grew from $6M to $9.5M in two years\nBrought forecast accuracy to within 5% for 7 quarters in a row\nHired and coached 5 reps; 4 reached quota in their first year"),
              dict(role="Senior Account Executive", org="Lakes Data Systems", dates="2016 – 2021", text="Closed 38 enterprise deals worth $14M, 120% of quota on average")],
         edu=[dict(what="B.A. in Business", org="University of Minnesota", dates="2015")]),
+    "grace": dict(name="Grace Whitman", title="Policy Research Analyst", email="grace.whitman@example.com", phone="(555) 010-0187", place="Washington, DC", links="linkedin.com/in/grace-whitman-example",
+        summary="Policy analyst with a master's in public policy and three years of research on housing and transport. Writes briefs that decision makers read: two cited in city council votes.",
+        skills="Policy analysis, Survey design, Stata, R, Excel, GIS, Grant writing, Briefings",
+        exp=[dict(role="Policy Research Analyst", org="Capitol Urban Institute", dates="Sep 2023 – now", text="Wrote 9 policy briefs on housing; 2 were cited in city council votes on zoning\nCleaned and analysed a survey of 4,200 renters in Stata and R\nPresented findings to 3 council committees and 2 community boards"),
+             dict(role="Research Assistant", org="Georgetown Policy Lab", dates="Jan 2022 – Aug 2023", text="Built a database of 600 transit projects and their costs, now used by 4 researchers\nCo-wrote a working paper on bus lane travel times")],
+        edu=[dict(what="Master of Public Policy", org="Georgetown University", dates="2023"), dict(what="B.A. in Economics, magna cum laude", org="University of Virginia", dates="2021")]),
+    "omar": dict(name="Omar Haddad", title="Instructional Designer", email="omar.haddad@example.com", phone="(555) 010-0198", place="Raleigh, NC", links="linkedin.com/in/omar-haddad-example",
+        summary="Former middle school science teacher moving into instructional design after eight years of planning lessons for 150 students a year. Builds courses people finish: a staff course with a 92% completion rate.",
+        skills="Instructional design, ADDIE, Articulate Storyline, Rise 360, Learning management systems, Needs analysis, Assessment design, Facilitation",
+        exp=[dict(role="Science Teacher and Curriculum Lead", org="Oak Ridge Middle School", dates="Aug 2017 – now", text="Designed a 6-week online course on lab safety for 40 teachers; 92% completed it\nRewrote the grade 7 science unit plans; average test scores rose 11 points in two years\nTrained 12 colleagues on the school's learning management system"),
+             dict(role="Freelance eLearning Developer", org="Self-employed", dates="Jan 2025 – now", text="Built 3 short Storyline modules for a nonprofit's volunteer onboarding")],
+        edu=[dict(what="B.S. in Biology Education", org="North Carolina State University", dates="2017")], cert=[dict(name="Instructional Design Certificate", org="University extension program", date="2025")]),
+    "lena": dict(name="Lena Park", title="Operations Coordinator", email="lena.park@example.com", phone="(555) 010-0109", place="Dallas, TX", links="linkedin.com/in/lena-park-example",
+        summary="Operations coordinator with five years in distribution and office operations. Keeps schedules, vendors and records in order: on-time shipments up from 88% to 97%.",
+        skills="Scheduling, Vendor management, Inventory control, Excel, NetSuite, Process documentation, Reporting",
+        exp=[dict(role="Operations Coordinator", org="Trinity Supply Co.", dates="Mar 2022 – now", text="Raised on-time shipments from 88% to 97% with a daily carrier check-in\nManaged 14 vendor contracts and cut office supply costs by 18%\nWrote 25 process guides now used to train every new coordinator"),
+             dict(role="Office Assistant", org="Prairie Logistics", dates="Jun 2020 – Feb 2022", text="Kept the schedules of 3 managers and booked travel for a team of 20\nMoved paper delivery records into NetSuite, 6,000 in four months")],
+        edu=[dict(what="B.B.A. in Management", org="University of North Texas", dates="2020")]),
 }
 
 # Every template page answers these, in its own words (the name is put in)
@@ -275,6 +315,11 @@ def _span(n):
     return " ".join(x for x in ((f"{y} yr" + ("s" if y != 1 else "")) if y else "", (f"{m} mo" + ("s" if m != 1 else "")) if m else "") if x)
 
 
+# the order of the sections, as resume.js ORDERS: Student and Traditional put school first, Skills first puts the skills under the summary
+ORDERS = {"std": ["summary", "exp", "proj", "edu", "cert", "skills", "lang", "interests"], "student": ["summary", "edu", "proj", "exp", "skills", "cert", "lang", "interests"],
+          "traditional": ["summary", "edu", "exp", "proj", "cert", "skills", "lang", "interests"], "hybrid": ["summary", "skills", "exp", "proj", "cert", "edu", "lang", "interests"]}
+
+
 def sheet_html(d, tpl):
     """The inner HTML of a sheet (class "rbs tpl-<tpl>"), the same markup as resume.js sheetHtml(), so the gallery shows what the builder makes."""
     contact = " · ".join(e(x) for x in [d.get("email"), d.get("phone"), d.get("place")] + [s.strip() for s in str(d.get("links") or "").split(",")] if x)
@@ -307,7 +352,7 @@ def sheet_html(d, tpl):
          "proj": '<p class="pv-h">Projects</p>' + "" + proj if proj else "", "edu": '<p class="pv-h">Education</p>' + "" + edu if edu else "", "cert": '<p class="pv-h">Certifications</p>' + "" + cert if cert else "",
          "skills": ('<p class="pv-h">Skills</p>' + "" + ('<p class="pv-tags">' + "".join(f"<span>{e(k)}</span>" for k in skills) + "</p>" if tl else "<p>" + " · ".join(e(k) for k in skills) + "</p>")) if skills else "",
          "lang": '<p class="pv-h">Languages</p>' + "<p>" + " · ".join(lang) + "</p>" if lang else "", "interests": f'<p class="pv-h">Interests</p><p>{e(d["interests"])}</p>' if d.get("interests") else ""}
-    order = ["summary", "edu", "proj", "exp", "skills", "cert", "lang", "interests"] if tpl == "student" else ["summary", "exp", "proj", "edu", "cert", "skills", "lang", "interests"]
+    order = ORDERS.get(tpl, ORDERS["std"])
     return (f'<div class="pv-head"><p class="pv-name">{e(d.get("name") or "Your name")}</p>' + (f'<p class="pv-title">{e(d["title"])}</p>' if d.get("title") else "")
             + (f'<p class="pv-contact">{contact}</p>' if contact else "") + "</div>" + "".join(S[k] for k in order))
 
@@ -319,7 +364,7 @@ def sheet(t):
 
 def test(js_text=None):
     ids = [t["id"] for t in TEMPLATES]
-    assert len(ids) == len(set(ids)) == 16, ids
+    assert len(ids) == len(set(ids)) == 19, ids
     assert all(t["person"] in PEOPLE for t in TEMPLATES)
     assert len({t["person"] for t in TEMPLATES}) == len(TEMPLATES), "each template shows a person of its own"
     assert len({t["title"].lower() for t in TEMPLATES}) == len(TEMPLATES), "one search phrase per page"
@@ -333,6 +378,8 @@ def test(js_text=None):
         m = re.search(r"var TPLS = \[(.*?)\];", js_text, re.S)
         js_ids = re.findall(r"'(\w+)'", m.group(1)) if m else []
         assert js_ids == ids, ("assets/resume.js TPLS and resume_templates.TEMPLATES differ", js_ids, ids)
+        for k, v in ORDERS.items():                            # the section order of each template is the same in resume.js
+            assert k + ": [" + ", ".join(f"'{x}'" for x in v) + "]" in js_text, ("resume.js ORDERS differs", k)
     return True
 
 

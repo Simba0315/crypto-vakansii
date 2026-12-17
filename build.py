@@ -15217,7 +15217,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               f'<a href="{P}/free-resume-builders/">All {len(builders_check.BUILDERS)} builders, with the sources</a>.</p>')
     rb_steps = ('<ol class="steps">'
                 f'<li><b>Pick a template.</b> All {RB_N} are one column with standard headings, so screening software reads them. Switch at any time under Design, with the colour, font and size; the text stays.</li>'
-                '<li><b>Fill in the form, or upload your old resume.</b> Start with the job you want: the builder suggests the skills employers ask for in it and lines to start from. A Word or PDF resume is read in your browser, never uploaded. The page updates as you type, with its page count.</li>'
+                '<li><b>Start from scratch, from your old resume or from an example.</b> Paste the text of your old resume and it is sorted into sections, or open a filled-in example for your kind of work and change it line by line. Start with the job you want: the builder suggests the skills employers ask for in it and lines to start from. A Word or PDF resume is read in your browser, never uploaded. The page updates as you type, with its page count.</li>'
                 '<li><b>Read the score.</b> The panel beside the preview gives a score and suggestions while you write.</li>'
                 '<li><b>Download.</b> “Save as PDF” through your browser’s print window, or “Download for Word”. Free, with no watermark and no account.</li></ol>')
     page("resume/", f"100% Free Resume Builder: PDF & Word Download, No Sign-Up | {SITE}",

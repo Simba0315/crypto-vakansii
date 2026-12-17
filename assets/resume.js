@@ -6,7 +6,7 @@
     proj: [], cert: [], lang: [] };
   var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
   // the templates, in the order of the gallery; build.py writes /resume-templates/ and each template's page from the same ids (TPL_NAMES below)
-  var TPLS = ['classic', 'modern', 'simple', 'professional', 'compact', 'executive', 'student', 'creative', 'elegant', 'bold', 'fresh', 'heritage', 'developer', 'timeline', 'minimal', 'accent'];
+  var TPLS = ['classic', 'modern', 'simple', 'professional', 'compact', 'executive', 'student', 'creative', 'elegant', 'bold', 'fresh', 'heritage', 'developer', 'timeline', 'minimal', 'accent', 'traditional', 'hybrid', 'clean'];
   // Design: a colour for the headings (all dark enough to print and read), a font, the paper. '' is the template's own choice.
   var COLS = [['', 'The template’s own'], ['#111111', 'Black'], ['#1f3a68', 'Navy'], ['#2b5d8a', 'Blue'], ['#0f6b6b', 'Teal'], ['#1d5c3a', 'Green'], ['#7a1f2b', 'Burgundy'], ['#4b2a5e', 'Plum'], ['#3b4a5a', 'Slate']];
   var FONTS = [['', 'Template'], ['inter', 'Inter'], ['arial', 'Arial'], ['georgia', 'Georgia'], ['times', 'Times New Roman']];
@@ -101,24 +101,33 @@
         return '<a href="' + g[1] + '" target="_blank" rel="nofollow noopener" data-asksum="1">Write it with ' + g[0] + '</a>'; }).join('') + '</p>'
       + '<p class="note" id="rb-sum-done" hidden>Copied. Paste it in the assistant’s message box (Ctrl+V or ⌘V).</p></div>';
   };
+  // common kinds of work for the start screen: slugs of /resume/examples/ (data/resume-examples.json)
+  var EX_COMMON = [['nursing', 'Registered nurse'], ['software-engineer', 'Software engineer'], ['retail-sales-associate', 'Retail sales'], ['data-analyst', 'Data analyst'],
+    ['project-manager', 'Project manager'], ['warehouse-associate', 'Warehouse'], ['account-executive', 'Sales'], ['marketing-manager', 'Marketing']];
   var drawForm = function () {
     var exp = listOf('exp'), edu = listOf('edu'), empty = !hasContent(data);
     var sec = function (id, inner) { return '<div class="rsec' + (tab === id ? ' on' : '') + '" data-sec="' + id + '">' + inner + nextBtn(id) + '</div>'; };
     var fileIn = '<input type="file" id="rb-file" accept=".docx,.pdf,.txt,.md,.json" hidden>';
     $('rb-form').innerHTML =
-      // two ways in while the builder is empty, as CVMaker opens: your old resume (read here, never uploaded) or a blank form
+      // the start screen while the builder is empty (17 Dec 2026, as Rezi and CVMaker open): three choices, each one click.
+      // Scratch focuses the form; paste opens the box that sorts the text into sections (an upload of PDF or Word is in the same card);
+      // an example fills the form at once with a sample to edit, or with the example of a common kind of work
       sec('contact', '<div class="rb-imp no-print">' + (empty
-        ? '<p><b>Two ways to start</b><span>Bring in the resume you have, or start from nothing. Either way it stays in this browser.</span></p>' +
-          '<div class="rb-ways"><label><b>Upload my resume</b><span>PDF, Word (.docx) or a backup file you saved here. Read in this browser, nothing is uploaded.</span>' + fileIn + '</label>' +
-          '<button type="button" id="rb-scratch"><b>Start from scratch</b><span>Begin with the job you want</span></button></div><p class="rb-imp-a">'
+        ? '<p><b>How do you want to start?</b><span>Pick one. Whichever you choose, the resume stays in this browser: no account, nothing uploaded.</span></p>' +
+          '<div class="rb-ways rb-ways3">' +
+          '<button type="button" id="rb-scratch"><b>Start from scratch</b><span>An empty form, beginning with the job you want</span></button>' +
+          '<div class="rb-way"><button type="button" id="rb-paste"><b>Paste your old resume</b><span>The text is sorted into sections for you to check</span></button>' +
+          '<label class="rb-wayf">or upload a PDF or Word file' + fileIn + '</label></div>' +
+          '<button type="button" id="rb-sample"><b>Start from an example</b><span>A filled-in resume to change line by line</span></button></div>'
         : '<p><b>Already have a resume?</b><span>Word, PDF, text or JSON Resume: it is read in this browser, nothing is uploaded.</span></p>' +
-          '<p class="rb-imp-a"><label class="btn ghost sm">Import a file' + fileIn + '</label>') +
-        '<button class="linkbtn" type="button" id="rb-paste">' + (empty ? 'Or paste the text of your resume' : 'or paste the text') + '</button></p>' +
+          '<p class="rb-imp-a"><label class="btn ghost sm">Import a file' + fileIn + '</label>' +
+          '<button class="linkbtn" type="button" id="rb-paste">or paste the text</button></p>') +
         '<div id="rb-pastebox" hidden><textarea id="rb-pastetext" rows="7" placeholder="Paste the whole resume as text: name, contacts, experience, education, skills"></textarea>' +
         '<p><button class="btn sm" type="button" id="rb-pasteread">Read it</button></p></div>' +
         (impMsg ? '<p class="note rb-impmsg" role="status">' + impMsg + '</p>' : '') +
-        // a third way to start, while the builder is empty (plan item 4.7, 20 Nov 2026): one of the 390 examples for your work
-        (hasContent(data) ? '' : '<p class="rb-imp-a rb-start"><label for="rb-expick">Or start from an example for your work:</label> <input id="rb-expick" list="rb-exlist" placeholder="Type a job, for example nurse" autocomplete="off"><datalist id="rb-exlist"></datalist> <button class="btn ghost sm" type="button" id="rb-exgo">Open it</button></p>') +
+        // the example for your work, while the builder is empty (plan item 4.7, 20 Nov 2026): common kinds of work in one click, any other by name
+        (empty ? '<p class="rb-exq"><span>Or the example for your work:</span>' + EX_COMMON.map(function (x) { return '<button type="button" class="chipbtn" data-exopen="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</p>' +
+          '<p class="rb-imp-a rb-start"><label for="rb-expick">Another job:</label> <input id="rb-expick" list="rb-exlist" placeholder="Type a job, for example nurse" autocomplete="off"><datalist id="rb-exlist"></datalist> <button class="btn ghost sm" type="button" id="rb-exgo">Open it</button></p>' : '') +
         '</div>' +
         // the job you want comes first (CVMaker asks for the desired job title before anything else): it is the headline under the name,
         // and it brings the skills employers ask for in that work and lines to start from, one click each
@@ -298,7 +307,9 @@
     elegant: ['Elegant', 'Serif throughout, centred, thin rules'], bold: ['Bold', 'A large name and heavy headings'],
     fresh: ['Fresh', 'Teal headings on a light band'], heritage: ['Heritage', 'Burgundy and serif, a double rule'],
     developer: ['Developer', 'Monospace type, for engineers'], timeline: ['Timeline', 'Dates and time in each job on the left'],
-    minimal: ['Minimal', 'Light lines and space, for design and product'], accent: ['Accent', 'Navy name and headings, for sales and business'] };
+    minimal: ['Minimal', 'Light lines and space, for design and product'], accent: ['Accent', 'Navy name and headings, for sales and business'],
+    traditional: ['Traditional', 'Times New Roman, centred name, education first'], hybrid: ['Skills first', 'Skills under the summary, for a career change'],
+    clean: ['Clean', 'Arial, headings in capitals over a full rule'] };
   var fmtRow = function () {
     return '<div class="fmtrow"><span>Text size</span><button class="btn ghost sm" type="button" data-fs="-1" aria-label="Smaller text">A−</button><b id="rb-fs">' + sizeNow() + '</b><button class="btn ghost sm" type="button" data-fs="1" aria-label="Larger text">A+</button>'
       + '<span>Spacing</span><button class="btn ghost sm" type="button" data-lh="-0.05" aria-label="Less space between lines">−</button><b id="rb-lh">' + (data.lh || 1.5).toFixed(2) + '</b><button class="btn ghost sm" type="button" data-lh="0.05" aria-label="More space between lines">+</button></div>';
@@ -396,6 +407,8 @@
   };
   /* The sheet's HTML for a resume d in template tpl: the preview, the pictures under Design and the Word file use it (and build.py's
      sheet_html() writes the same markup for the template gallery). '' when there is nothing to show. */
+  var ORDERS = { std: ['summary', 'exp', 'proj', 'edu', 'cert', 'skills', 'lang', 'interests'], student: ['summary', 'edu', 'proj', 'exp', 'skills', 'cert', 'lang', 'interests'],
+    traditional: ['summary', 'edu', 'exp', 'proj', 'cert', 'skills', 'lang', 'interests'], hybrid: ['summary', 'skills', 'exp', 'proj', 'cert', 'edu', 'lang', 'interests'] };
   var sheetHtml = function (d, tpl) {
     var contact = [d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (s) { return s.trim(); })).filter(Boolean).map(esc).join(' · ');
     var tl = tpl === 'timeline', spans = [];
@@ -424,8 +437,9 @@
       proj: proj ? '<h3>Projects</h3>' + proj : '', edu: edu ? '<h3>Education</h3>' + edu : '', cert: cert ? '<h3>Certifications</h3>' + cert : '',
       skills: skills.length ? '<h3>Skills</h3>' + (tl ? '<p class="pv-tags">' + skills.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</p>' : '<p>' + skills.map(esc).join(' · ') + '</p>') : '',
       lang: lang.length ? '<h3>Languages</h3><p>' + lang.join(' · ') + '</p>' : '', interests: d.interests ? '<h3>Interests</h3><p>' + esc(d.interests) + '</p>' : '' };
-    // the Student template puts what a first job is judged by first: school, then projects, then any work
-    var order = tpl === 'student' ? ['summary', 'edu', 'proj', 'exp', 'skills', 'cert', 'lang', 'interests'] : ['summary', 'exp', 'proj', 'edu', 'cert', 'skills', 'lang', 'interests'];
+    // the Student template puts what a first job is judged by first: school, then projects, then any work; Traditional puts school
+    // first as university career offices teach it; Skills first (a combination resume) puts the skills under the summary
+    var order = ORDERS[tpl] || ORDERS.std;
     return '<div class="pv-head"><h2 class="pv-name">' + esc(d.name || 'Your name') + '</h2>' + (d.title ? '<p class="pv-title">' + esc(d.title) + '</p>' : '') +
       (contact ? '<p class="pv-contact">' + contact + '</p>' : '') + '</div>' + order.map(function (k) { return S[k]; }).join('');
   };
@@ -508,13 +522,13 @@
   var wordFile = function () {
     var t = data.tpl, ac = data.col || TAC[t] || '#111111';
     var ff = { inter: 'Inter,Arial,sans-serif', arial: 'Arial,sans-serif', georgia: 'Georgia,serif', times: '"Times New Roman",serif' }[data.font]
-      || (SERIF[t] ? 'Georgia,serif' : t === 'developer' ? 'Consolas,monospace' : t === 'simple' ? 'Arial,sans-serif' : 'Calibri,Arial,sans-serif');
+      || (t === 'traditional' ? '"Times New Roman",serif' : SERIF[t] ? 'Georgia,serif' : t === 'developer' ? 'Consolas,monospace' : t === 'simple' || t === 'clean' ? 'Arial,sans-serif' : 'Calibri,Arial,sans-serif');
     var pt = ((data.fs || 14) * 11 / 14).toFixed(1);          // 14 CSS px on the sheet is 11 pt in Word
     var css = 'body{font-family:' + ff + ';font-size:' + pt + 'pt;line-height:' + (data.lh || 1.4) + ';color:#111}' +
       'h2{font-size:20pt;margin:0;color:' + (/^(accent|professional|fresh|heritage|creative)$/.test(t) ? ac : '#111') + '}' +
       'h3{font-size:10pt;text-transform:uppercase;letter-spacing:1pt;color:' + ac + ';border-bottom:1px solid ' + ac + ';margin:14pt 0 6pt}p{margin:0 0 5pt}ul{margin:3pt 0 0}.pv-top span{color:#555}' +
-      (/^(executive|elegant)$/.test(t) ? '.pv-head p,.pv-head h2{text-align:center}' : '') + (t === 'minimal' ? 'h3{border-bottom-color:#ccc;color:#444;font-weight:normal}' : '') +
-      (t === 'simple' ? 'h3{text-transform:none;letter-spacing:0;border:0;font-size:11pt}' : '') + (t === 'professional' ? 'h3{font-variant:small-caps;text-transform:none;font-size:12pt}' : '');
+      (/^(executive|elegant|traditional)$/.test(t) ? '.pv-head p,.pv-head h2{text-align:center}' : '') + (t === 'minimal' ? 'h3{border-bottom-color:#ccc;color:#444;font-weight:normal}' : '') +
+      (t === 'simple' ? 'h3{text-transform:none;letter-spacing:0;border:0;font-size:11pt}' : '') + (t === 'professional' ? 'h3{font-variant:small-caps;text-transform:none;font-size:12pt}' : '') + (t === 'clean' ? 'h3{color:#111;border-bottom-color:#999}' : '');
     var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Resume</title><style>' + css + '</style></head><body>' +
       sheetHtml(data, t).replace(/<div class="pv-top"><strong>(.*?)<\/strong><span>(.*?)<\/span><\/div>/g, '<p><strong>$1</strong> &nbsp; <span>$2</span></p>')
         .replace(/<div class="pv-item pv-tl"><div class="pv-when">(.*?)<\/div><div class="pv-what">(.*?)<\/div><\/div>/g,
@@ -608,7 +622,12 @@
         else { $('rb-expick').setCustomValidity('No example with these words: try another job.'); $('rb-expick').reportValidity(); setTimeout(function () { $('rb-expick').setCustomValidity(''); }, 2500); }
       });
     }
-    else if (t.id === 'rb-paste') { var pb = $('rb-pastebox'); pb.hidden = !pb.hidden; if (!pb.hidden) $('rb-pastetext').focus(); }
+    else if (t.closest && t.closest('#rb-sample')) openExample(copy(SAMPLE), false);
+    else if (t.getAttribute('data-exopen')) {
+      var exs = t.getAttribute('data-exopen'); t.disabled = true;
+      exList().then(function (all) { if (all[exs]) openExample(copy(all[exs]), false); else location.href = H.base + '/resume/examples/'; }).catch(function () { location.href = H.base + '/resume/examples/' + exs + '/'; });
+    }
+    else if (t.closest && t.closest('#rb-paste')) { var pb = $('rb-pastebox'); pb.hidden = !pb.hidden; if (!pb.hidden) $('rb-pastetext').focus(); }
     else if (t.id === 'rb-pasteread') { var txt = $('rb-pastetext').value; if (txt.trim()) useImport(window.HRNT.parseResume(txt), 'the pasted text'); }
     else if (t.id === 'rb-clear') { H.sure(t, 'Erase this resume from this browser?', 'Erase').then(function (ok) { if (ok) { data = fill({ tpl: data.tpl }); save(); drawForm(); drawPreview(); } }); }
     else if (t.id === 'rb-match') {
@@ -964,19 +983,25 @@
   });
   if (exq) fetch(H.base + '/data/resume-examples.json').then(function (r) { return r.json(); }).then(function (all) {
     var ex = all[exq]; if (!ex) return;
+    openExample(ex, true);
+  }).catch(function () {});
+  // an example opens as the resume being edited, or as another resume when one is in progress; the note says which
+  function openExample(ex, fromLink) {
     var kept = hasContent(data);
     if (kept) {                                             // a resume in progress is never replaced: the example opens as another resume, no question asked
       if (!addResume(Object.assign({ tpl: data.tpl }, ex), (ex.title || 'Example') + ' (example)')) return;
     } else { data = fill(Object.assign({ tpl: data.tpl }, copy(ex))); save(); }
+    if (mode !== 'content') setMode('content');
     redraw();
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (fromLink) try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('.rb-opened'), function (o) { o.remove(); });
     // say what happened and bring the form into view (owner, 15 Nov 2026: "nothing happened" when the example opened below the fold)
     var form = document.getElementById('rb'), note = document.createElement('div');
     note.className = 'banner ok rb-opened'; note.setAttribute('role', 'status');
     note.innerHTML = 'Opened the example: <b>' + H.esc(ex.title || 'resume') + '</b>. Replace the details with yours, then download it.' +
       (kept ? ' Your own resume is kept: pick it in “Your resume”.' : '');
     if (form && form.parentNode) { form.parentNode.insertBefore(note, form); note.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  }).catch(function () {});
+  }
 })();
 
 /* "Save to my account": once signed in (the header keeps the session in this browser), the resume being edited is kept as a version in
