@@ -1,0 +1,64 @@
+name: Search Console record
+# Once a day (17 Dec 2026): what Google shows and indexes of the site, read from the Search Console API (gsc_report.py) with the
+# Indexing API's key and a read-only scope, so the owner and the work can see indexing without a browser. The record is data/gsc/
+# (a file a day and summary.tsv), kept on the data branch in gsc/ (gscstore.sh) and in the Actions cache; nothing reaches the site.
+# When the key cannot read Search Console (the API not enabled in its Cloud project, no access) the run says why in one line and
+# ends green.
+
+on:
+  schedule:
+    - cron: "40 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write     # gscstore.sh pushes the record to the data branch
+
+concurrency:
+  group: gsc-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /gsc_report.py
+            /gscstore.sh
+            /indexing.py
+            /config.json
+          sparse-checkout-cone-mode: false
+      # indexing.yml's record of the job addresses sent to the Indexing API: the sample to inspect is taken from it
+      - name: Restore what the Indexing API was sent
+        uses: actions/cache/restore@v4
+        with:
+          path: data/indexing_sent.json
+          key: indexing-sent-${{ github.run_id }}
+          restore-keys: indexing-sent-
+      - name: Restore the record
+        uses: actions/cache/restore@v4
+        with:
+          path: data/gsc
+          key: gsc-${{ github.run_id }}
+          restore-keys: gsc-
+      - name: The record kept on the data branch
+        continue-on-error: true
+        run: bash gscstore.sh get "$RUNNER_TEMP/gsc-branch"
+      - name: Ask Search Console
+        env:
+          GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
+        run: python3 gsc_report.py --from "$RUNNER_TEMP/gsc-branch"
+      - name: Keep the record on the data branch
+        if: hashFiles('data/gsc/summary.tsv') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash gscstore.sh put data/gsc
+      - name: Keep the record in the cache
+        if: hashFiles('data/gsc/summary.tsv') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/gsc
+          key: gsc-${{ github.run_id }}-${{ github.run_attempt }}

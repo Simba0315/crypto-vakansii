@@ -88,6 +88,7 @@ jobs:
             # the log of daily fingerprints of the open-job list (fingerprint.py, /status/fingerprint/): append-only, never lost
             git show FETCH_HEAD:fingerprints.json > data/fingerprints.json 2>/dev/null || rm -f data/fingerprints.json
             git archive FETCH_HEAD logos 2>/dev/null | tar -x -C data 2>/dev/null || true
+            # gsc/ (the daily Search Console record, gsc.yml) is not restored here: each push below reads the newest one (gscstore.sh get)
             echo "restored $(wc -c < data/jobs.json) bytes"
             echo "PREV_BYTES=$(wc -c < data/jobs.json | tr -d ' ')" >> "$GITHUB_ENV"
             # How old the saved jobs are. A push normally builds from them as they are (a design change reaches the site in minutes);
@@ -128,6 +129,7 @@ jobs:
           [ -s data/placements.json ] && cp data/placements.json "$tmp/placements.json"
           [ -s data/fingerprints.json ] && cp data/fingerprints.json "$tmp/fingerprints.json"
           [ -d data/logos ] && cp -R data/logos "$tmp/logos"
+          bash gscstore.sh get "$tmp/gsc" || echo "the Search Console record (gsc/) could not be read; gsc.yml puts it back from its cache"
           cd "$tmp"
           git init -q -b data
           git config user.name "github-actions[bot]"
@@ -191,6 +193,7 @@ jobs:
           [ -s data/placements.json ] && cp data/placements.json "$tmp/placements.json"
           [ -s data/fingerprints.json ] && cp data/fingerprints.json "$tmp/fingerprints.json"
           [ -d data/logos ] && cp -R data/logos "$tmp/logos"
+          bash gscstore.sh get "$tmp/gsc" || echo "the Search Console record (gsc/) could not be read; gsc.yml puts it back from its cache"
           cd "$tmp"
           git init -q -b data
           git config user.name "github-actions[bot]"
@@ -352,6 +355,7 @@ jobs:
           [ -s data/placements.json ] && cp data/placements.json "$tmp/placements.json"
           [ -s data/fingerprints.json ] && cp data/fingerprints.json "$tmp/fingerprints.json"
           [ -d data/logos ] && cp -R data/logos "$tmp/logos"
+          bash gscstore.sh get "$tmp/gsc" || echo "the Search Console record (gsc/) could not be read; gsc.yml puts it back from its cache"
           cd "$tmp"
           git init -q -b data
           git config user.name "github-actions[bot]"
