@@ -40,7 +40,8 @@
   //       13 salaryHigh, 14 places, 15 crypto, 16 postedInt, 17 search text (lazy), 18 perks, 19 type, 20 anywhere, 21 logo, 22 talent pool,
   //       23 exact posting time in minutes since 1970 (0 when only the day is known or the job is over a week old),
   //       24 country codes of the places the job is in, for the flags, 25 hybrid, 26 "Urgently hiring" badge bought for the job,
-  //       27 'tg' or 'usajobs' for a job not read from the employer's own system, 28 when we first saw it, minutes since 1970 (only in its first week)]
+  //       27 'tg' or 'usajobs' for a job not read from the employer's own system, 28 when we first saw it, minutes since 1970 (only in its first week),
+  //       29 a line of the duties: only in rows from the server (fromApi); data/index.json has none, to keep that file small]
   var cache, headCache;
   function expand(d) {
     var cslug = d.c.map(function (c) { return slugOf(c) || 'job'; });
@@ -66,11 +67,13 @@
   }
   // A row as the server sends it (search_engine.row: /api/search?list=1, and the first page inside /jobs/) -> the row above:
   // [slug, title, company, place, flags, field, level, skills, pay, posted yyyymmdd, top of the pay in USD, places, perks, type,
-  //  exact time in minutes, country codes, has a logo, other postings of the same role, the time we first saw it in minutes]
+  //  exact time in minutes, country codes, has a logo, other postings of the same role, the time we first saw it in minutes,
+  //  a line of the duties (search_engine.summary; 17 Dec 2026), kept as row[29] and shown only in the search page's results (card(.., sum))]
   function fromApi(a) {
     var f = a[4], pi = a[9];
     return [a[0], a[1], a[2], a[3], f & 1, a[5], a[6], a[7], a[8], pi ? MONTHS[Math.floor(pi / 100) % 100 - 1] + ' ' + (pi % 100) : '', a[6] === 'Intern' || a[6] === 'Junior' ? 1 : 0,
-      f & 2 ? 1 : 0, hue(a[2]), a[10], a[11], f & 4 ? 1 : 0, pi, '', a[12], a[13], f & 8 ? 1 : 0, a[16] ? slugOf(a[2]) : '', f & 16 ? 1 : 0, a[14], a[15], f & 32 ? 1 : 0, f & 64 ? 1 : 0, '', a[18] || 0];
+      f & 2 ? 1 : 0, hue(a[2]), a[10], a[11], f & 4 ? 1 : 0, pi, '', a[12], a[13], f & 8 ? 1 : 0, a[16] ? slugOf(a[2]) : '', f & 16 ? 1 : 0, a[14], a[15], f & 32 ? 1 : 0, f & 64 ? 1 : 0, '', a[18] || 0,
+      typeof a[19] === 'string' ? a[19] : ''];
   }
   // The open jobs among these slugs, as rows, from the server (60 to a request): for a page that needs a few jobs, not every job.
   // A slug that is missing from the answer is a job that is closed (or never was).
@@ -333,7 +336,8 @@
   }
   // the same figure twice ("$23 - $23 an hour") is one rate; "$0 - $125" means up to $125 (build.py pay_shown does the same)
   function payShown(p) { return String(p).replace(/^\$0 *[-–] *(?=\S)/, 'Up to ').replace(/^((?:[^\d\s]{1,4} ?)?\d[\d,.]*K?) *[-–] *\1(?=\s|$)/, '$1'); }
-  function card(j, more, badge, noFit) {
+  // sum: also a line of the job's duties under the company (the search page's results, assets/app.js; j[29] from the server)
+  function card(j, more, badge, noFit, sum) {
     if (ROWS && !j.lite) ROWS[j[0]] = j;             // its marks need no request (fitMark); a live row (j.lite) lacks the field and the pay
     // where a job not read from the employer's own hiring system comes from (j[27], data/index.json flags 128 and 256)
     var src = j[27] === 'tg' ? '<span class="pill" title="A post in a public Telegram job channel, not checked with the employer">Telegram post</span>'
@@ -355,7 +359,7 @@
     var tx = j[23] && (!j[16] || Math.abs(j[23] * 60000 - Date.UTC(Math.floor(j[16] / 10000), Math.floor(j[16] / 100) % 100 - 1, j[16] % 100)) < 2 * 864e5) ? j[23] : 0;
     return '<li class="job' + (j[11] ? ' feat' : '') + '"><a href="' + P + '/job/' + j[0] + '/"' + (fw ? ' data-fw="1"' : fb ? ' data-fb="1"' : '') + '>' + avatar(j[2], j[21], false) +
       '<span><span class="jt">' + esc(j[1]) + '</span><span class="js">' + esc(j[2]) + (place ? ' · ' + flags(j[24]) + esc(place) : '') +
-      (more ? ' · +' + more + ' more location' + (more > 1 ? 's' : '') : '') + '</span></span>' +
+      (more ? ' · +' + more + ' more location' + (more > 1 ? 's' : '') : '') + '</span>' + (sum && j[29] ? '<span class="jx">' + esc(j[29]) + '</span>' : '') + '</span>' +
       '<span class="jr"><span class="jp' + (j[8] ? '' : ' none') + '">' + (j[8] ? esc(payShown(j[8]).slice(0, 28)) : '—') + '</span><span class="pills">' + pills + '</span><time' + (tx ? ' data-t="' + tx * 60 + '"' : '') + (ag[1] ? ' class="new"' : '') + '>' + esc(ag[0]) + '</time></span></a></li>';
   }
   // mark cards of jobs the visitor already saved, applied to or opened (works for static and script-built lists)

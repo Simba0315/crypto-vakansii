@@ -171,6 +171,10 @@ p a:hover,.lead a:hover,.note a:hover,dd a:hover{text-decoration-color:var(--tex
 .job.seen .jt{color:var(--muted);font-weight:500}
 .jt{display:block;font-weight:650;font-size:16px;letter-spacing:-.01em;line-height:1.3}
 .js{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+/* a line of the job's duties under the company, in the search page's results only (site.js card(.., sum), 17 Dec 2026): one line, plain
+   text; left out on the narrowest phones, where the row is already three lines tall */
+.jx{display:block;color:var(--faint);font-size:13.5px;line-height:1.4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){.jx{display:none}}
 .jr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .pills{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .pill{font-size:12.5px;font-weight:500;padding:2px 7px;border-radius:3px;background:var(--bg2);color:var(--muted);white-space:nowrap}

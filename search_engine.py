@@ -128,6 +128,77 @@ def role_key(title, place=""):
     return re.sub(r"[^\w+#]+", " ", t.lower()).strip()
 
 
+# One line of what the job is, under the title in the search results (ROADMAP, 17 Dec 2026: the big job sites show a line of the duties
+# in their results; ours showed only the title). Read from the posting's own text: the duties when the text has a heading for them,
+# without the "About us" paragraph, the equal-opportunity statement or a heading word at the start. Kept in the search index's stored
+# document only (not searched), so the list of every job (data/index.json) does not grow; it costs about 7 KB per page of 50 rows.
+SUM_DUTIES = re.compile(r"(?:what you.ll (?:do|be doing)|what you will (?:do|be doing)|responsibilities|duties|the (?:role|job|position|opportunity)|role overview"
+                        r"|position (?:summary|overview)|job summary|your mission|in this role)\s*[:\-–]", re.I)
+SUM_KEYS = ("what you", "responsibilities", "duties", "the role", "the job", "the position", "the opportunity", "role overview", "position summary",
+            "position overview", "job summary", "your mission", "in this role")   # found with str.find first: a regex scan of every posting was too slow
+
+
+def duties_at(t, within=6000):
+    """Where the duties begin after their heading ("Responsibilities:", "What you'll do -"), or -1."""
+    low, at = t[:within].lower(), []
+    for k in SUM_KEYS:
+        i = low.find(k)
+        while i >= 0:
+            at.append(i)
+            i = low.find(k, i + 1)
+    for i in sorted(at):
+        if (m := SUM_DUTIES.match(t, i)): return m.end()
+    return -1
+
+
+SUM_HEAD = re.compile(r"^(?:(?:about (?:us|the (?:company|team|role|job|position|opportunity))|company (?:description|overview|profile)|who we are|"
+                      r"(?:job|position|role) (?:description|summary|overview|details|purpose)|description|overview|summary|the role|the opportunity|"
+                      r"(?:key |main |primary |essential )?(?:responsibilities|duties)(?: and (?:responsibilities|duties))?|what you.ll do|what you will do|"
+                      r"general (?:summary|description)|purpose|introduction)\s*[:\-–.|]?\s+)+", re.I)
+SUM_SKIP = re.compile(r"\bequal (?:employment )?opportunit|\baffirmative action\b|\breasonable accommodation|\bwithout regard to\b|\bdrug[- ]free\b|"
+                      r"\be-?verify\b|\bapply (?:now|today|online)\b|\bclick (?:here|apply)\b|^(?:we are|we're|founded in|our (?:company|mission|team|client)\b|"
+                      r"join (?:us|our)\b|at [A-Z][\w&.' -]{1,40},? we\b|note\b|locations?\b)|https?://|www\.|@[\w-]+\.|\beligible (?:to|for)\b|\bbonus\b|"
+                      r"\b(?:salary|pay|compensation) range\b|\b401\(?k|\bbenefits package\b|\b(?:req(?:uisition)?|job) (?:id|number)\b|\b[A-Z]{2,5}\d{3,}\w*\b", re.I)
+SUM_CAPS = re.compile(r"^(?:[A-Z0-9&'’.,/-]{2,}\s+){1,6}(?=[A-Z][a-z])")        # "ABOUT AIRWALLEX Airwallex is …": a heading in capitals glued on
+SUM_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(])|\s+[•▪●◦·]\s*|\s{2,}")
+
+
+def summary(text, n=140, least=110, company="", duties_only=False):
+    """A plain-text line of at most n characters from a posting (HTML or plain): whole sentences up to about `least` characters,
+    cut at a word with "…" when the first one is longer; "" when nothing readable is left (or, duties_only, when no heading of the
+    duties is found)."""
+    t = (text or "")[:12000]
+    if "<" in t or "&" in t: t = html.unescape(TAGS.sub(" ", t))
+    at = duties_at(t)
+    if at >= 0 and len(t.strip()) - at < 60: at = -1
+    if duties_only and at < 0: return ""
+    if at >= 0: t = t[at:]                                     # the duties, when the posting names them
+    t = re.sub(r"\s+", " ", t[:1500].replace("\xa0", " ")).strip(" :-–•|")   # a few sentences are all the line needs
+    if not t: return ""
+    co = re.compile(re.escape(company.split()[0]) + r"\S*\s+(?:is|was|has been|helps|builds|provides|offers)\b(?!\s+(?:looking|seeking|hiring|searching|recruiting))",
+                    re.I) if company and company.split() else None
+    out, spare, first = "", "", True
+    for s in SUM_SENT.split(t):
+        s = SUM_HEAD.sub("", SUM_CAPS.sub("", s.strip(" :-–•|*#"))).strip()
+        if first and s:            # the excerpt may begin inside a sentence: ", you will lead …" reads as "You will lead …"
+            s = re.sub(r"^[a-z][\w ]{0,24}:\s*", "", re.sub(r"^[^\w\"“(]+", "", s))      # ", in a nutshell: As a …"
+            first = False
+        if len(s) < 25 or s.isupper() or SUM_SKIP.search(s): continue
+        if co and co.match(s):     # "Airwallex is the AI-native …": the company, not the job ("Twilio is looking for …" stays)
+            spare = spare or s
+            continue
+        out = (out + " " + s).strip()
+        if len(out) >= least: break
+    out = out or spare
+    if not out: return ""
+    if len(out) > n:
+        cut = out[:n]
+        sp = cut.rfind(" ")
+        out = (cut[:sp] if sp > n // 2 else cut).rstrip(" ,.;:–-(/&") + "…"
+    out = out[:1].upper() + out[1:]
+    return out if len(out) >= 30 else ""
+
+
 def doc(rec, descr, codes=None, day=""):
     """The searchable part of one job record, and what a row of results shows. codes: place slug -> country code (build.PLACE_CODE),
     for the flags and "remote open to my country"; day: the build's day, which turns the order of the paid Premium jobs."""
@@ -137,9 +208,10 @@ def doc(rec, descr, codes=None, day=""):
     title, company, posted = rec.get("title") or "", rec.get("company") or "", (rec.get("posted") or rec.get("first_seen") or "")[:10]
     places = [p for p in rec.get("places") or [] if isinstance(p, str)]
     premium = bool(rec.get("premium"))
+    body = html.unescape(TAGS.sub(" ", descr or rec.get("excerpt") or ""))
     return {"slug": rec["slug"], "active": bool(rec.get("active")), "remote": bool(rec.get("remote")), "hybrid": bool(rec.get("hybrid")),
             "title": title, "company": company, "tags": rec.get("tags") or [],
-            "place": rec.get("location") or "", "body": html.unescape(TAGS.sub(" ", descr or rec.get("excerpt") or "")),
+            "place": rec.get("location") or "", "body": body,
             "cat": rec.get("cat") or "", "level": rec.get("level") or "", "posted": posted or None,
             "pay_mid": (usd[0] + usd[1]) / 2 if usd else None, "pay_hi": float(usd[1]) if usd else None,
             "salary": rec.get("salary") or "", "has_pay": bool(rec.get("salary")),
@@ -150,6 +222,9 @@ def doc(rec, descr, codes=None, day=""):
             # the order of "Newest first", as build.order(): paid first, then the newest, a bumped job as new as its bump
             "t": int(rec.get("t") or 0), "fs": seen_at(rec), "ts": max(int(rec.get("ts") or 0) or day_start(posted), int(rec.get("bump") or 0)),
             "rot": hashlib.md5(f"{day}-{rec['slug']}".encode()).hexdigest() if premium else "",
+            # the line under the title in the results (summary): stored, not searched (no mapping, and the index is "dynamic": false)
+            "sum": (summary(body, company=company, duties_only=True) if descr else "") or summary(rec.get("excerpt") or "", company=company)
+                   or (summary(body, company=company) if descr else ""),
             "ckey": (company + SEP + (rec.get("rkey") or role_key(title, rec.get("location") or "")))[:2000]}      # the same role posted once per city is one row with "+N more locations"
 
 
@@ -379,7 +454,7 @@ BOOLS = ("ti", "nosal", "real", "remote", "hybrid", "entry", "crypto", "any",
 # what "Nothing fits all of that" offers to drop, one at a time, with the number of jobs left without it
 RELAX = ("q", "cat", "lvl", "loc", "city", "sal", "age", "perk", "etype", "remote", "hybrid", "xl", "entry", "crypto", "any", "real", "skills")
 SRC = ["slug", "title", "company", "place", "remote", "hybrid", "featured", "crypto", "anywhere", "pool", "urgent", "cat", "level", "tags",
-       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "cc"]
+       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "cc", "sum"]
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,199}")
 NEWEST = [{"premium": "desc"}, {"rot": "asc"}, {"pinned": "desc"}, {"featured": "desc"}, {"ts": "desc"}, {"slug": "asc"}]   # build.order()
 WEEK = 7 * 86400
@@ -584,7 +659,8 @@ def row(src, extra=0, logo=False, now=None):
     """One row of results as the page reads it (fromApi() in assets/site.js): [slug, title, company, place, flags, field, level, skills,
     pay as written, posted yyyymmdd, top of the pay range in USD, place slugs, perks, type of work, the exact posting time in minutes
     (only in its first week, else 0), country codes, has a logo, other postings of the same role, the time we first saw it in minutes (only
-    in its first week, else 0; an index loaded before 27 Nov 2026 has none)]. flags as in data/index.json:
+    in its first week, else 0; an index loaded before 27 Nov 2026 has none), a line of the duties (summary; "" from an index loaded
+    before 17 Dec 2026)]. flags as in data/index.json:
     1 remote, 2 featured, 4 crypto, 8 anywhere, 16 talent pool, 32 hybrid, 64 urgently hiring."""
     b = lambda k: int(bool(src.get(k)))
     t, fs, now = int(src.get("t") or 0), int(src.get("fs") or 0), now or int(time.time())
@@ -594,7 +670,7 @@ def row(src, extra=0, logo=False, now=None):
             src.get("cat") or "", src.get("level") or "", list(src.get("tags") or [])[:8], src.get("salary") or "",
             int(posted) if posted.isdigit() else 0, int(src.get("pay_hi") or 0), list(src.get("places") or []), list(src.get("perks") or []),
             src.get("etype") or "", t // 60 if t and now - t < WEEK else 0, list(src.get("cc") or [])[:3], int(bool(logo)), int(extra),
-            fs // 60 if fs and now - fs < WEEK else 0]
+            fs // 60 if fs and now - fs < WEEK else 0, (src.get("sum") or "")[:160]]
 
 
 _READY = {"at": -1e9, "ok": False, "v": 0, "fields": None}
@@ -855,6 +931,18 @@ def _test():
         assert ready() is True and _READY["fields"] is None
     finally:
         call = real_call; _READY.clear(); _READY.update(keep_)
+    # the line of duties in the results (summary): the duties after their heading, no "About us", no EEO line, at most 140 characters
+    d = ("<h2>About us</h2><p>Acme is a leading provider of widgets worldwide.</p><h3>Responsibilities:</h3><ul><li>Build and run the data "
+         "pipelines that feed our pricing models every hour.</li><li>Work with analysts on new features and reports.</li></ul>"
+         "<p>Acme is an equal opportunity employer and considers all applicants without regard to race.</p>")
+    got = summary(d, company="Acme")
+    assert got.startswith("Build and run the data pipelines") and "Acme is" not in got and len(got) <= 141, got
+    long_ = summary("We need you to " + "design, build and operate reliable distributed systems for payments " * 4)
+    assert len(long_) <= 141 and long_.endswith("…") and not long_[:-1].endswith(" "), long_
+    assert summary("ABOUT ACME Acme is the cloud for everyone. You will own onboarding for new customers across the EMEA region.", company="Acme").startswith("You will own onboarding")
+    assert summary(", you will lead technical strategy and mentor the engineers of the payments platform team.").startswith("You will lead")
+    assert summary("<p>Apply now</p>") == "" and summary("") == ""
+    assert len(row({"slug": "a", "sum": "Line"})) == 20 and row({"slug": "a", "sum": "Line"})[19] == "Line" and row({"slug": "a"})[19] == ""
     print("search_engine: query builder checks passed")
 
 

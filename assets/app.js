@@ -227,7 +227,7 @@
     if (!append) { found = []; got = 0; extra = new Map(); }
     d.jobs.forEach(function (a) { var j = H.fromApi(a); rows.push(j); if (keep(j)) { fresh.push(j); if (a[17]) extra.set(j[0], a[17]); } });
     found = found.concat(fresh); got += rows.length; total = d.total || 0;
-    var html = fresh.map(function (j) { return H.card(j, extra.get(j[0]) || 0); }).join('');
+    var html = fresh.map(function (j) { return H.card(j, extra.get(j[0]) || 0, null, false, true); }).join('');   // with the line of duties (17 Dec 2026)
     if (append) list.insertAdjacentHTML('beforeend', html); else list.innerHTML = html;
     list.removeAttribute('aria-busy'); if (down) down.hidden = true; more.disabled = false; more.textContent = 'Show more';
     paintCount();
