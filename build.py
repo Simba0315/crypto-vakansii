@@ -39,6 +39,7 @@ import trade_training                   # training routes into $25-an-hour work 
 import quiz_pages                        # skill self-tests (/skill-tests/)
 import glossary_terms                   # the glossary, one page per term (/glossary/)
 import startups                         # employers whose own postings say they are venture-backed (/startup-jobs/)
+import fingerprint                      # the daily fingerprint of the open-job list (/status/fingerprint/)
 # training, licences and exams of each kind of work for /how-to-become/<role>/: drafted by Claude and read for wrong facts by a second
 # request (ai_fill.py become); a kind of work without an entry keeps the page as it was
 _BM = Path(__file__).with_name("become_more.json")
@@ -14586,8 +14587,68 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              trow(["Median days since posting", f"{ages[len(ages) // 2] if ages else 0}"])])
              + '<p class="note">The posting date is the one the employer’s hiring system reports. We do not reset it when we re-check a job.</p>', label="Age")
          + section("What happens when [[a role closes]]", f'<p>When a posting disappears from the employer’s careers page, it is marked closed at the next reading of that page, usually within hours and at most a day or two later, and moved to the <a href="{P}/archive/">archive</a>, '
-                   f'which holds {len(archived):,} closed roles. A closed job keeps its page and says so at the top. How everything is collected: <a href="{P}/methodology/">methodology</a>.</p>', label="Closed jobs")
+                   f'which holds {len(archived):,} closed roles. A closed job keeps its page and says so at the top. How everything is collected: <a href="{P}/methodology/">methodology</a>. '
+                   f'Each day the whole list of open jobs is also logged as one fingerprint that anyone can check: <a href="{P}/status/fingerprint/">the daily fingerprint</a>.</p>', label="Closed jobs")
          + cite("status/", "Data status"), cls="hub sp status")
+
+    lap('Daily fingerprint of the open-job list (fingerprint.py)')
+    # The daily fingerprint (ROADMAP section 20, 17 Dec 2026): at the first rebuild of each UTC day the open jobs are written as one
+    # sorted plain list and its SHA-256 goes into an append-only history (fingerprint.py says where both are kept between runs).
+    # Anyone can download the day's list, hash it and compare; a day once logged is never changed, so a list rewritten later would not match.
+    fp_dir = ROOT / "data" / "fp"
+    FP_HIST = fingerprint.load(ROOT / "data" / "fingerprints.json", fp_dir / "fingerprints.json")
+    fp_today, fp_gz = fingerprint.daily(FP_HIST, TODAY, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), active, fp_dir)
+    fp_text = fingerprint.save(FP_HIST, ROOT / "data" / "fingerprints.json", fp_dir / "fingerprints.json")
+    write("data/fingerprints.json", fp_text, sitemap=False)
+    fp_name = f"open-jobs-{TODAY}.txt.gz"
+    fp_size = 0
+    if fp_gz:
+        (OUT / "data").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(fp_gz, OUT / "data" / fp_name)
+        fp_size = fp_gz.stat().st_size
+    fp_rows = [FP_HIST[d] for d in sorted(FP_HIST, reverse=True)]
+    fp_at = (fp_today.get("at") or "")[11:16]
+    fp_file_html = (f'<p><a class="btn" href="{P}/data/{fp_name}" download>Download today’s list</a> <code>{fp_name}</code>, '
+                    f'{(f"{fp_size / 1048576:.1f} MB" if fp_size >= 1048576 else f"{max(1, fp_size // 1024):,} KB")} gzipped, {fp_today["count"]:,} lines.</p>' if fp_gz else
+                    '<p class="note">Today’s list file is not on the site at this moment: the copy kept between rebuilds was lost, and a list written now would be a '
+                    'different list from the one logged this morning, so only its fingerprint is shown. The file returns with tomorrow’s first rebuild.</p>')
+    fp_cmd = f"curl -s {FULL}/data/{fp_name} | gunzip | sha256sum"
+    fp_qa = [("What is the daily fingerprint?", f"A SHA-256 hash of the complete list of jobs open on {SITE} at the first rebuild of a UTC day. Each line of the list is a job: its id, "
+              "the address of the posting on the employer’s site, the title and the company. Change one character of one job and the hash is completely different."),
+             ("How can I check it?", "Download the day’s list, unpack it and compute its SHA-256 with any tool (sha256sum on Linux, shasum -a 256 on a Mac, Get-FileHash in PowerShell). "
+              "The result must equal the fingerprint in the table for that day."),
+             ("Why does it matter?", "Every job site says its listings are fresh. A fingerprint logged every day, and never changed afterwards, lets anyone who kept a copy of a list "
+              "prove later what was open on that day: we cannot quietly rewrite the past, add jobs to an old day or hide when a job appeared or closed.")]
+    fp_faq = "".join(f"<details class='faq'><summary>{e(q_)}</summary><p>{e(a_)}</p></details>" for q_, a_ in fp_qa)
+    fp_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in fp_qa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    page("status/fingerprint/", f"Daily Fingerprint of the Open-Job List — check it yourself | {SITE}",
+         f"Every UTC day {SITE} logs a SHA-256 fingerprint of its complete list of open jobs. Download the list, hash it, and compare: the history of past days never changes.",
+         crumbs(("Data status", "status/"), ("Daily fingerprint", "")) + "<h1>The daily fingerprint of the open-job list</h1>"
+         '<p class="lead">Once a day we write down every open job on the site as one plain list and publish its SHA-256 fingerprint. Past days are never changed, '
+         'so the log is a public record of which jobs were open on which day.</p>'
+         '<p class="plain"><b>In plain words:</b> a fingerprint is a 64-character code computed from the whole list. The same list always gives the same code; a list '
+         'with one job added, removed or edited gives a completely different one. If you keep a copy of a day’s list, you can prove later what we showed that day.</p>'
+         + nums([(fdate(TODAY), "today’s fingerprint, logged " + (f"at {fp_at} UTC" if fp_at else "at the first rebuild of the day")), (f'{fp_today["count"]:,}', "open jobs in the list"),
+                 (f"{len(FP_HIST):,}", "days in the log")], src=False)
+         + section("Today’s [[fingerprint]]", f'<p><code style="word-break:break-all">{fp_today["sha256"]}</code></p>' + fp_file_html, label="Today")
+         + section("How to [[check it yourself]]",
+                   '<ol><li>Download today’s list above (or with the command below).</li><li>Unpack it: it is a plain UTF-8 text file.</li>'
+                   '<li>Compute the SHA-256 of the unpacked file and compare it with today’s fingerprint. They must be equal, character for character.</li></ol>'
+                   f'<p>On Linux: <code style="word-break:break-all">{e(fp_cmd)}</code>. On a Mac, use <code>shasum -a 256</code> instead of <code>sha256sum</code>. '
+                   'In Python: <code>hashlib.sha256(gzip.open(path).read()).hexdigest()</code>.</p>'
+                   '<p><b>The format of the list:</b> one line per open job, <code>id</code>, <code>url</code>, <code>title</code> and <code>company</code> separated by a tab. '
+                   'Tabs, line breaks and repeated spaces inside a field become one space and the ends are trimmed; the lines are sorted by their characters '
+                   '(Unicode code point order) and every line, the last one too, ends with a line break. The fingerprint is the SHA-256 of that text, not of the gzipped file.</p>'
+                   '<p class="note">The list is written once, at the first rebuild of each UTC day; later rebuilds that day publish the same file. The site’s pages keep changing '
+                   'during the day as jobs open and close: they are not part of the fingerprint, which describes the list at the moment it was logged.</p>', label="Verify")
+         + section("The log, [[day by day]]", ttable(["Day (UTC)", "Logged at", "Open jobs", "SHA-256 fingerprint"],
+                   [trow([fdate(r_["date"]), e((r_.get("at") or "")[11:16] or "–") + (" UTC" if r_.get("at") else ""), f'{r_["count"]:,}', f'<code style="word-break:break-all">{r_["sha256"]}</code>']) for r_ in fp_rows])
+                   + f'<p class="note">The log only grows: a day, once written, is never computed again or changed. The whole log is also a file: <a href="{P}/data/fingerprints.json">fingerprints.json</a>. '
+                   'Only today’s list is kept on the site, because every day’s list is several megabytes; to be able to check a past day later, save that day’s list '
+                   '(or ask a web archive to save it) while it is up. A day missing from the log is a day on which the site was not rebuilt.</p>', label="Log", sid="log")
+         + section("Questions", fp_faq, label="FAQ")
+         + cite("status/fingerprint/", "Daily fingerprint of the open-job list"), head=fp_ld, cls="hub sp status")
 
     lap('Monthly hiring report: one snapshot per month, updated daily')
     # Monthly hiring report: one snapshot per month, updated daily while the month runs and left untouched afterwards.

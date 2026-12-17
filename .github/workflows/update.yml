@@ -85,6 +85,8 @@ jobs:
             git show FETCH_HEAD:posted.json > data/posted.json 2>/dev/null || rm -f data/posted.json      # what post.py already sent to the channels
             # paid placements, company pages and the logos companies uploaded: a build that does not collect (a push) must still show them
             git show FETCH_HEAD:placements.json > data/placements.json 2>/dev/null || rm -f data/placements.json
+            # the log of daily fingerprints of the open-job list (fingerprint.py, /status/fingerprint/): append-only, never lost
+            git show FETCH_HEAD:fingerprints.json > data/fingerprints.json 2>/dev/null || rm -f data/fingerprints.json
             git archive FETCH_HEAD logos 2>/dev/null | tar -x -C data 2>/dev/null || true
             echo "restored $(wc -c < data/jobs.json) bytes"
             echo "PREV_BYTES=$(wc -c < data/jobs.json | tr -d ' ')" >> "$GITHUB_ENV"
@@ -124,6 +126,7 @@ jobs:
           [ -s data/reports.json ] && cp data/reports.json "$tmp/reports.json"
           [ -s data/posted.json ] && cp data/posted.json "$tmp/posted.json"
           [ -s data/placements.json ] && cp data/placements.json "$tmp/placements.json"
+          [ -s data/fingerprints.json ] && cp data/fingerprints.json "$tmp/fingerprints.json"
           [ -d data/logos ] && cp -R data/logos "$tmp/logos"
           cd "$tmp"
           git init -q -b data
@@ -150,8 +153,23 @@ jobs:
           path: data/lastmod.json
           key: lastmod-${{ github.run_id }}
           restore-keys: lastmod-
+      # The daily fingerprint (fingerprint.py): the log as the last rebuild left it and today's list, gzipped, so every rebuild of a day
+      # publishes the very list whose fingerprint was logged at the first one. The log is also kept on the data branch (fingerprints.json).
+      - name: Restore the daily fingerprint
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: data/fp
+          key: fingerprint-${{ github.run_id }}
+          restore-keys: fingerprint-
       - name: Build site
         run: python3 build.py
+      - name: Keep the daily fingerprint
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: data/fp
+          key: fingerprint-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep the days pages last changed
         continue-on-error: true
         uses: actions/cache/save@v4
@@ -171,6 +189,7 @@ jobs:
           cp data/reports.json "$tmp/reports.json"
           [ -s data/posted.json ] && cp data/posted.json "$tmp/posted.json"
           [ -s data/placements.json ] && cp data/placements.json "$tmp/placements.json"
+          [ -s data/fingerprints.json ] && cp data/fingerprints.json "$tmp/fingerprints.json"
           [ -d data/logos ] && cp -R data/logos "$tmp/logos"
           cd "$tmp"
           git init -q -b data
@@ -331,6 +350,7 @@ jobs:
           [ -s data/reports.json ] && cp data/reports.json "$tmp/reports.json"
           [ -s data/posted.json ] && cp data/posted.json "$tmp/posted.json"
           [ -s data/placements.json ] && cp data/placements.json "$tmp/placements.json"
+          [ -s data/fingerprints.json ] && cp data/fingerprints.json "$tmp/fingerprints.json"
           [ -d data/logos ] && cp -R data/logos "$tmp/logos"
           cd "$tmp"
           git init -q -b data
