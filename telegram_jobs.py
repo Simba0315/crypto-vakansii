@@ -12,7 +12,12 @@ Skipped: posts without a named company ("NDA", "a stable fintech project"), adve
 jobs of a company whose own hiring system we already read (the employer's own feed is the better source). A channel whose owner
 asks is switched off with "off": true in channels_tg.json, and its jobs close at the next run.
 
-A Telegram post never says that the job is filled, so a job stays open TG_DAYS days after its post.
+Closing (17 Dec 2026; before, a job simply stayed open TG_DAYS days): the pages read each run (the newest one, about 20 posts,
+some days in a busy channel) also re-check the open jobs whose posts they cover. A post that is no longer in the feed was deleted,
+and one edited to say "closed", "position filled", "набор закрыт", "вакансия закрыта" and the like is filled: its job closes.
+Once a day up to TG_RECHECK_PAGES older pages are read to reach older open posts; a post older than TG_UNSEEN_DAYS (14) that
+those pages no longer reach cannot be checked, so its job closes. No post is ever fetched on its own. TG_DAYS stays as the
+longest a post that is still there counts as an open job.
 
 English only (the owner, 15 Nov 2026: "the site is international, the jobs must be in English"): a post written in Russian is
 skipped. Measured that day: of 127 jobs posted in 3 days in 29 IT job channels, 1 was in English, and the English channels
@@ -29,7 +34,9 @@ import datetime, html, json, os, re, ssl, sys, time, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-TG_DAYS = int(os.environ.get("HRN_TG_DAYS") or 30)     # how long a post stays an open job (a smaller number for a quick local try)
+TG_DAYS = int(os.environ.get("HRN_TG_DAYS") or 30)     # the longest a post stays an open job, even while it is still in the channel
+TG_UNSEEN_DAYS = 14     # a post older than this that the pages read today no longer reach is closed: it cannot be checked any more
+TG_RECHECK_PAGES = 2    # older pages read at most once a day per channel, only to re-check open posts the newest page does not show
 UA = {"User-Agent": "Mozilla/5.0 (compatible; JobsEveryHour/1.0; +https://jobseveryhour.com/about/)"}
 
 # ---------------------------------------------------------------------------------------------------------------- reading
@@ -78,19 +85,49 @@ def posts_of(page):
     return out
 
 
-def read_channel(ch, since_id=0, oldest=""):
-    """Posts newer than since_id (or, for a channel read for the first time, newer than the date `oldest`), newest pages first."""
-    got, before = [], None
-    for _ in range(12 if not since_id else 6):
+def ids_of(page):
+    """{post id: text} of every post on a t.me/s/ page, photo-only posts included (their text is ""): what the channel still shows."""
+    out = {}
+    for block in page.split('class="tgme_widget_message_wrap')[1:]:
+        if m := re.search(r'data-post="[^"/]+/(\d+)"', block): out[int(m.group(1))] = ""
+    out.update({p["id"]: p["text"] for p in posts_of(page)})
+    return out
+
+
+def read_channel(ch, since_id=0, oldest="", seen=None, want=0, extra=0):
+    """Posts newer than since_id (or, for a channel read for the first time, newer than the date `oldest`), newest pages first.
+    `seen` (a dict, filled in): every post on the pages read, {id: text}, with "lo"/"hi" the range of ids those pages cover, so the
+    caller can tell which of its open posts were deleted or edited. `want`: an older post id to re-check; up to `extra` more pages
+    are read to reach it."""
+    got, before, more = [], None, extra
+    for _ in range((12 if not since_id else 6) + extra):
         page = get(f"https://t.me/s/{ch}" + (f"?before={before}" if before else ""))
         ps = posts_of(page)
+        if seen is not None:
+            ids = ids_of(page)
+            if ids:
+                seen.setdefault("posts", {}).update(ids)
+                seen["hi"] = max(seen.get("hi", 0), max(ids))
+                seen["lo"] = min(seen.get("lo", 10 ** 12), min(ids))
         if not ps: break
         got += [p for p in ps if p["id"] > since_id and (since_id or p["date"][:10] >= oldest)]
         first = min(p["id"] for p in ps)
-        if first <= since_id or (not since_id and min(p["date"][:10] for p in ps if p["date"]) < oldest) or first <= 1: break
+        if first <= 1: break
+        if first <= since_id or (not since_id and min(p["date"][:10] for p in ps if p["date"]) < oldest):
+            if not (want and want < first and more > 0): break
+            more -= 1                                   # one more page only to re-check an older open post
         before = first
         time.sleep(1.0)
     return sorted({p["id"]: p for p in got}.values(), key=lambda p: p["id"])
+
+
+# A post edited to say the job is gone. Whole phrases only: "closed beta" or "Closed-loop" must not close a job.
+CLOSED = re.compile(r"\b(?:this\s+)?(?:position|role|vacancy|job|opening|applications?|hiring|recruitment)\s+(?:is\s+|are\s+|has\s+been\s+|have\s+been\s+|was\s+)?"
+                    r"(?:now\s+)?(?:closed|filled|no longer (?:open|available))\b|\bno longer (?:accepting (?:applications|candidates)|hiring)\b|"
+                    r"\[(?:closed|filled)\]|#(?:closed|filled|закрыт[ао]?)\b|^\W*(?:closed|filled|position filled|job closed|закрыт[ао]?|неактуальн[ао]|"
+                    r"не\s*актуальн[ао])\W*$|(?:вакансия|позиция|набор|при[её]м заявок)\s+(?:уже\s+)?(?:закрыт|не\s*актуальн|неактуальн)|"
+                    r"(?:кандидат|сотрудник|специалист)\s+(?:уже\s+)?найден", re.I | re.M)
+
 
 # ---------------------------------------------------------------------------------------------------------------- parsing
 
@@ -301,7 +338,7 @@ def english(text):
 def jobs_in(post):
     """Every job one post offers: [{title, company, location, remote, hybrid, salary}] (empty for adverts, résumés and the like)."""
     t = post["text"]
-    if not t or SKIP_POST.search(t): return []
+    if not t or SKIP_POST.search(t) or CLOSED.search(t): return []
     if COURSE.search(t) and not JOB_MARK.search(t): return []
     lines = lines_of(t)
     t = "\n".join(lines)
@@ -359,43 +396,93 @@ def channels():
     return [c for c in (json.loads(f.read_text()) if f.exists() else []) if isinstance(c, dict) and c.get("channel")]
 
 
+def recheck(jobs, seen, today, unseen_after):
+    """Closes the open jobs of one channel whose post is gone or now says the job is filled, and marks the rest it could see as
+    checked today; returns {job id: reason} of the closed ones. `seen` is what read_channel saw this run ({} when the channel did not
+    answer: then nothing is judged). A post older than `unseen_after` (a date) that the pages read today did not reach is closed too:
+    it can no longer be checked."""
+    out = {}
+    if not seen.get("posts"): return out
+    lo, hi, posts = seen["lo"], seen["hi"], seen["posts"]
+    per_post = {}
+    for j in jobs: per_post[j.get("tg_post")] = per_post.get(j.get("tg_post"), 0) + 1
+    for j in jobs:
+        pid = int(j.get("tg_post") or 0)
+        if lo <= pid <= hi:
+            if pid not in posts:
+                out[j["id"]] = "deleted"; continue
+            text = posts[pid]
+            m = CLOSED.search(text)
+            if m:
+                # a post of several jobs: only the job whose own line (or the next) says so; a post of one job: anywhere
+                line_no = text[:m.start()].count("\n")
+                lines = text.split("\n")
+                near = " ".join(lines[max(0, line_no - 1):line_no + 1]).lower()
+                if per_post[j.get("tg_post")] == 1 or j["title"].lower() in near:
+                    out[j["id"]] = "filled"; continue
+            j["tg_checked"] = today
+        elif (j.get("tg_checked") or "") < today and (j.get("posted") or today) < unseen_after:
+            out[j["id"]] = "unchecked"
+    return out
+
+
 def collect(db, used_slugs, indexed, stats, norm, slugify, excerpt, classify, level, etype, today, now):
     """Adds and updates Telegram jobs in db (collect.py passes its own helpers so a record looks like every other one)."""
     chans = channels()
     on = {c["channel"].lower(): c for c in chans if not c.get("off")}
     oldest = (datetime.date.fromisoformat(today) - datetime.timedelta(days=TG_DAYS)).isoformat()
-    last = {}
+    unseen_after = (datetime.date.fromisoformat(today) - datetime.timedelta(days=TG_UNSEEN_DAYS)).isoformat()
+    last, open_by = {}, {}
     for j in db.values():
-        if j.get("tg"): last[j["tg"].lower()] = max(last.get(j["tg"].lower(), 0), int(j.get("tg_post") or 0))
+        if j.get("tg"):
+            last[j["tg"].lower()] = max(last.get(j["tg"].lower(), 0), int(j.get("tg_post") or 0))
+            if j.get("active"): open_by.setdefault(j["tg"].lower(), []).append(j)
 
     def read(c):
+        ch = c["channel"].lower()
+        # the oldest open post still worth checking that was not checked today: up to TG_RECHECK_PAGES older pages, once a day
+        want = min((int(j.get("tg_post") or 0) for j in open_by.get(ch, []) if (j.get("posted") or today) >= unseen_after
+                    and (j.get("tg_checked") or "") < today and j.get("tg_tried") != today), default=0)
+        for j in open_by.get(ch, []):
+            if want: j["tg_tried"] = today
+        seen = {}
         try:
-            return c["channel"], read_channel(c["channel"], last.get(c["channel"].lower(), 0), oldest)
+            return c["channel"], read_channel(c["channel"], last.get(ch, 0), oldest, seen, want, TG_RECHECK_PAGES if want else 0), seen
         except Exception as ex:
             print(f"telegram: {c['channel']}: {type(ex).__name__}: {ex}")
-            return c["channel"], None
+            return c["channel"], None, {}
 
     with cf.ThreadPoolExecutor(4) as ex:
         results = list(ex.map(read, on.values()))
-    open_keys = {(j["company"].lower(), j["title"].lower()) for j in db.values() if j.get("active")}
+    open_keys = {(j["company"].lower(), j["title"].lower()): j for j in db.values() if j.get("active")}
     added = failed = 0
-    for ch, posts in results:
+    gone = {}
+    for ch, posts, seen in results:
         if posts is None:
             failed += 1; continue
+        gone.update(recheck(open_by.get(ch.lower(), []), seen, today, unseen_after))
         for p in posts:
             for job in jobs_in(p):
                 if not english(job["title"] + "\n" + job["text"]): continue        # the site is in English: Russian-language posts wait for a Russian section
                 if on.get(ch.lower(), {}).get("remote") and not job["location"]:
                     job.update(location="Remote", remote=True)          # a channel of remote jobs only
                 key = (job["company"].lower(), job["title"].lower())
-                if job["company"].lower() in indexed or key in open_keys: continue
-                open_keys.add(key)
+                if job["company"].lower() in indexed: continue
+                if key in open_keys:
+                    o = open_keys[key]
+                    if o.get("tg") and int(o.get("tg_post") or 0) < p["id"]:
+                        # the channel posted the same job again (perhaps deleting the old post): the job is still open; follow the newer
+                        # post, so it is the one re-checked and the one "Apply" opens
+                        gone.pop(o["id"], None)
+                        o.update(tg=p["channel"], tg_post=p["id"], url=f"https://t.me/{p['channel']}/{p['id']}", tg_checked=today)
+                    continue
                 hint = english_hint(job["title"])
                 j = norm(job["company"], "tg", f"{slugify(ch)}-{p['id']}-{job['k']}", job["title"], f"https://t.me/{p['channel']}/{p['id']}",
                          job["location"], job["remote"], "", p["date"][:10], job["text"], "", "", "", job["hybrid"], p["date"])
                 j.pop("_crypto", None)
                 j.update(cat=classify(hint), level=level(hint), etype=etype(hint), salary=job["salary"], desc="", excerpt=excerpt(job["text"], 300),
-                         crypto=False, tg=p["channel"], tg_post=p["id"], last_seen=today, active=True)
+                         crypto=False, tg=p["channel"], tg_post=p["id"], last_seen=today, tg_checked=today, active=True)
+                open_keys[key] = j
                 if j["id"] in db: continue
                 base = f"{slugify(translit(job['title']))}-{slugify(translit(job['company']))}"
                 slug, i = base, 2
@@ -405,14 +492,16 @@ def collect(db, used_slugs, indexed, stats, norm, slugify, excerpt, classify, le
                 j.update(slug=slug, first_seen=today, first_seen_at=now)
                 db[j["id"]] = j
                 stats["new"] += 1; added += 1
-    closed = 0
+    closed, why = 0, {}
     for j in db.values():
-        if j.get("tg") and j["active"] and ((j.get("posted") or today) < oldest or j["tg"].lower() not in on):
-            j.update(active=False, closed=today); closed += 1; stats["closed"] += 1
-    # last_seen stays the day the post was read (26 Nov 2026): a post is never read again, so "Last checked" on its page and "re-checked
-    # today" on /status/ must not move every hour as if it were (they did, even in a run where the channel did not answer).
+        if not (j.get("tg") and j["active"]): continue
+        reason = gone.get(j["id"]) or ("too old" if (j.get("posted") or today) < oldest else "channel off" if j["tg"].lower() not in on else "")
+        if reason:
+            j.update(active=False, closed=today); closed += 1; stats["closed"] += 1; why[reason] = why.get(reason, 0) + 1
+        elif j.get("tg_checked") == today:
+            j["last_seen"] = today          # "Last checked" moves only on a day the post was really seen again
     live = sum(1 for j in db.values() if j.get("tg") and j["active"])
-    print(f"telegram: {len(on)} channels, {failed} did not answer, {added} new jobs, {closed} closed, {live} open")
+    print(f"telegram: {len(on)} channels, {failed} did not answer, {added} new jobs, {closed} closed" + (f" ({', '.join(f'{v} {k}' for k, v in why.items())})" if why else "") + f", {live} open")
 
 # ---------------------------------------------------------------------------------------------------------------- checks
 
@@ -432,8 +521,59 @@ def _test():
                     ("Зарплата: до 250к руб", "up to ₽250,000 a month"), ("Salary: $120k-150k", "$120K - $150K"), ("ЗП: от 150 000 руб. на руки", "from ₽150,000 a month"),
                     ("Вилка: 2500-3500 USD net", "$2,500 - $3,500 a month"), ("Ставка: 25 $/час", "$25 an hour"), ("Вилка: обсуждается", "")]:
         if pay_of(s) != want: bad += 1; print("PAY", repr(s), "->", repr(pay_of(s)), "want", repr(want))
-    print(f"{len(cases)} posts and 8 pay lines checked, {bad} wrong")
+    for t, want in [("Position filled", True), ("❌ CLOSED", True), ("UPD: the role has been filled, thanks!", True), ("Набор закрыт", True),
+                    ("Вакансия закрыта", True), ("Вакансия уже не актуальна", True), ("#closed", True), ("We are no longer accepting applications", True),
+                    ("Вакансия актуальна", False), ("Closed-loop control engineer", False), ("Work on our closed beta", False),
+                    ("Applications close on 5 January", False), ("We are hiring a Senior Engineer", False)]:
+        if bool(CLOSED.search(t)) != want: bad += 1; print("CLOSED", repr(t), "want", want)
+    bad += _test_recheck()
+    print(f"{len(cases)} posts, 8 pay lines, 13 'closed' lines and the re-check of open posts checked, {bad} wrong")
     return bad
+
+
+def _test_recheck():
+    """collect() against a made-up channel (no network): pages of posts 100-119, 80-99, 60-79 as t.me/s/ serves them."""
+    global get
+    today = "2026-12-17"
+    def day(n): return (datetime.date.fromisoformat(today) - datetime.timedelta(days=n)).isoformat()
+    text = {i: "Some news" for i in range(60, 120)}
+    del text[105]                                                     # deleted
+    text[112] = "Senior Engineer at Acme\n\nUPD: position filled"     # edited
+    def page(ids):
+        return "".join(f'<div class="tgme_widget_message_wrap"><div data-post="chan/{i}"><div class="tgme_widget_message_text js-message_text">'
+                       f'{html.escape(text[i]).replace(chr(10), "<br/>")}</div><time datetime="{day((119 - i) // 3)}T10:00:00+00:00"></time></div>'
+                       for i in ids if i in text)
+    asked = []
+    def fake(url, timeout=25):
+        asked.append(url)
+        b = int(url.split("before=")[1]) if "before=" in url else 120
+        return page(range(max(60, b - 20), b))
+    def job(pid, age, **kw):
+        return dict(id=f"tg-{pid}", tg="chan", tg_post=pid, posted=day(age), company="Acme", title=f"Role {pid}", active=True, **kw)
+    real, get = get, fake
+    real_ch = globals()["channels"]
+    globals()["channels"] = lambda: [{"channel": "chan"}]
+    try:
+        bad = 0
+        db = {j["id"]: j for j in [job(110, 3), job(105, 4), job(112, 2), job(90, 10), job(70, 20), job(64, 31)]}
+        stats = {"new": 0, "closed": 0}
+        collect(db, set(), set(), stats, *[None] * 6, today, today + "T12:00:00Z")
+        want = {"tg-110": True, "tg-105": False, "tg-112": False, "tg-90": True, "tg-70": False, "tg-64": False}
+        for k, v in want.items():
+            if db[k]["active"] != v: bad += 1; print("RECHECK", k, "active", db[k]["active"], "want", v)
+        if db["tg-90"].get("last_seen") != today or db["tg-110"].get("last_seen") != today: bad += 1; print("RECHECK last_seen not moved")
+        if len(asked) != 2: bad += 1; print("RECHECK pages read", asked)
+        asked.clear(); db["tg-90"]["tg_checked"] = ""                 # a second run the same day: no older pages again
+        collect(db, set(), set(), stats, *[None] * 6, today, today)
+        if len(asked) != 1 or not db["tg-90"]["active"]: bad += 1; print("RECHECK second run", asked, db["tg-90"]["active"])
+        def down(url, timeout=25): raise OSError("down")
+        get = down                                                    # a channel that does not answer: nothing closed for it
+        db = {j["id"]: j for j in [job(105, 4), job(70, 20)]}
+        collect(db, set(), set(), stats, *[None] * 6, today, today)
+        if not (db["tg-105"]["active"] and db["tg-70"]["active"]): bad += 1; print("RECHECK closed while the channel was down")
+        return bad
+    finally:
+        get = real; globals()["channels"] = real_ch
 
 
 if __name__ == "__main__":
