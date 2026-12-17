@@ -7739,11 +7739,13 @@ def main():
     city_opts = "".join(f'<option value="{e(c_)}">' for c_, _k in sorted(city_best.values(), key=lambda x: -x[1])[:600])
     # the first page of results, as the server would answer it with no filter: the newest 50 roles, each with its other postings
     same_n, first_rows, seen_ = Counter((j["company"], j["rkey"]) for j in active), [], set()      # one row per role, as the server's (role_key)
+    first_cards = []          # the same rows as real cards in the page (17 Dec 2026), see the list below
     for j in order(active):
         if stale(j): continue                   # the search leaves them out by default (old=1 brings them back); order() puts them last
         if (j["company"], j["rkey"]) in seen_: continue
         seen_.add((j["company"], j["rkey"]))
         first_rows.append(search_engine.row(search_engine.doc(j, "", PLACE_CODE, TODAY), same_n[(j["company"], j["rkey"])] - 1, slugify(j["company"]) in LOGOS, NOW))
+        first_cards.append(card(j, same_n[(j["company"], j["rkey"])] - 1))
         if len(first_rows) == search_engine.PAGE: break
     # v4 (design night, 25 Nov 2026): the trail, a label with today's count, the title and the box open the page as one framed panel
     search = ('<div class="khero shero"><div class="khero-t">' + crumbs(("All jobs", "")) + f'<p class="sec-label">{n:,} open jobs · checked {EVERY}</p>'
@@ -7799,7 +7801,12 @@ def main():
               + '</div></div>'
               # aria-busy in the page: the list keeps the place of its rows from the first paint (style.css draws quiet rows), until
               # app.js shows the first ones; without scripts it is hidden (the noscript list below stands in)
-              '<ul class="jobs" id="results" aria-busy="true"></ul><p><button class="btn" id="more" type="button" hidden>Show more</button></p>'
+              # 17 Dec 2026 (Search Console: /jobs/ "Crawled - currently not indexed", the page had no link to any job in its HTML): the newest
+              # rows of #srch-first come as real cards with their /job/<slug>/ links, drawn by card() as on /remote/. app.js marks the list busy
+              # and, with no filter, replaces it at once (run() -> show(first): list.innerHTML) in the same turn, so no second copy and no flash.
+              # Without aria-busy in the markup the cards also show with scripts off (style.css hides only a busy list then).
+              + (f'<ul class="jobs" id="results">{"".join(first_cards)}</ul>' if first_cards else '<ul class="jobs" id="results" aria-busy="true"></ul>')
+              + '<p><button class="btn" id="more" type="button" hidden>Show more</button></p>'
               # when the search does not answer: say so and offer the lists that need no search (assets/app.js shows it)
               f'<div class="srch-down" id="srch-down" hidden><p class="lead" id="srch-down-t">Search is not answering right now.</p>'
               f'<p class="kact"><a href="{P}/new/">New this week</a><a href="{P}/remote/">Remote jobs</a><a href="{P}/locations/">Jobs by place</a><a href="{P}/companies/">Companies</a></p>'
