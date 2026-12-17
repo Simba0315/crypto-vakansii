@@ -563,6 +563,11 @@
       take(/\b(?:with )?unlimited (?:pto|vacation|paid time off)\b/i, function () { perk.value = 'Unlimited PTO'; });
       take(/\b(?:no (?:college )?degree(?: required| needed)?|without (?:a )?(?:college )?degree)\b/i, function () { perk.value = 'No degree required'; });
       take(/\b(?:with )?(?:paid )?parental leave\b/i, function () { perk.value = 'Parental leave'; });
+      // "startup jobs with equity", "stock options", "learning budget", "home office stipend": the Perk filter has them; as plain words they only matched postings
+      // that repeat the phrase. A bare "equity" is left alone ("equity analyst", "private equity" are job titles).
+      take(/\b(?:(?:with|offering|including) (?:(?:some|company|startup) )?equity|equity (?:compensation|package|grants?)|(?:with |offering )?(?:employee )?stock options)\b/i, function () { perk.value = 'Equity'; });
+      take(/\b(?:with |offering )?(?:learning|education|training|professional development|l&d) (?:budget|stipend|allowance)\b/i, function () { perk.value = 'Learning budget'; });
+      take(/\b(?:with |offering )?(?:home[- ]office|wfh|remote work) (?:stipend|allowance|budget)\b/i, function () { perk.value = 'Home office stipend'; });
       take(/\b(?:with |offering )?tuition (?:reimbursement|assistance|support|benefits?)\b/i, function () { perk.value = 'Tuition assistance'; });
       take(/\b(?:with |offering )?student loan (?:repayment|assistance|help|support|benefits?)\b/i, function () { perk.value = 'Student loan help'; });
     }
