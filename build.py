@@ -18657,7 +18657,13 @@ All of them on one page: {FULL}/help/{llm_help}
                "cities": ("locations/", "Jobs by place"), "states": ("locations/", "Jobs by place"), "jobs/near-me": ("jobs/", "Jobs near you"),
                "jobs/internship": ("internships/", "Internships"), "full-time": ("full-time-jobs-near-me/", "Full-time jobs"),
                "full-time-jobs": ("full-time-jobs-near-me/", "Full-time jobs"), "career-test": ("career-quiz/", "Career quiz"),
-               "applications": ("my-jobs/", "My jobs"), "job-applications": ("my-jobs/", "My jobs")}
+               "applications": ("my-jobs/", "My jobs"), "job-applications": ("my-jobs/", "My jobs"),
+               # 17 Dec 2026: "/jobs/<list>/" typed by analogy with /jobs/remote/ answered "Page not found"
+               "jobs/no-experience": ("no-experience/", "No-experience jobs"), "jobs/hybrid": ("hybrid/", "Hybrid jobs"),
+               "jobs/weekend": ("weekend/", "Weekend jobs"), "jobs/night-shift": ("night-shift/", "Night-shift jobs"),
+               "jobs/work-from-home": ("work-from-home/", "Work-from-home jobs"), "jobs/high-paying": ("high-paying-jobs/", "High-paying jobs"),
+               "jobs/hiring-immediately": ("hiring-immediately/", "Jobs hiring immediately"), "jobs/daily-pay": ("daily-pay-jobs/", "Daily-pay jobs"),
+               "jobs/fair-chance": ("fair-chance-jobs/", "Fair-chance jobs")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
