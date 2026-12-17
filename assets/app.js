@@ -241,6 +241,17 @@
       if (firstRow) preview(firstRow); else { pane.classList.remove('pane-wait'); pane.removeAttribute('aria-busy'); pane.innerHTML = '<p class="pane-empty">No job selected.</p>'; }
     }
     relax(d);
+    pageLink();
+  };
+  // Words that name a ready-made list ("jobs that hire felons"): the search below only matches those words as
+  // plain text, so point to the list that was made for them (17 Dec 2026). Nothing is changed in the search itself.
+  var pageLink = function () {
+    var w = q.value, a = '';
+    if (/\b(?:felons?|felony|fair[- ]chance|second[- ]chance|ban[- ]the[- ]box|ex[- ]?(?:offenders?|convicts?)|criminal (?:record|history|background)|convictions?)\b/i.test(w))
+      a = '<a href="' + H.base + '/fair-chance-jobs/">Fair chance jobs</a>: employers whose postings mention a fair chance law or say they consider people with a record.';
+    if (!a) return;
+    hint.innerHTML = (hint.hidden ? '' : hint.innerHTML + ' ') + 'Looking for a ready-made list? ' + a;
+    hint.hidden = false;
   };
   // The search did not answer (the server is down or busy, or the connection dropped): say so, keep the filters, and offer the lists
   // that need no search. Never the list of every job instead: that was 22 MB.
