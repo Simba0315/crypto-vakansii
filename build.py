@@ -4217,7 +4217,9 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
     if more is None: more = auto_more(path, h1)       # False: the list has no equivalent in the search filters
     if max_pages: rows = rows[:per * max_pages]
     pages = max(1, -(-len(rows) // per))
-    note = ((f'<p class="note">Showing the newest {len(rows):,}. <a href="{P}/jobs/{"?" + more if more else ""}">See all {len(jobs):,} in search</a></p>' if more is not False
+    note = ((f'<p class="note">Showing the newest {len(rows):,} of {total:,}. The <a href="{P}/jobs/">search</a> holds only the jobs that are open; '
+             f'each closed job keeps its own page, listed under its company on the <a href="{P}/companies/">companies</a> pages.</p>' if path == "archive/" else      # the search has no closed jobs, so "See all in search" sent people to open ones
+             f'<p class="note">Showing the newest {len(rows):,}. <a href="{P}/jobs/{"?" + more if more else ""}">See all {len(jobs):,} in search</a></p>' if more is not False
              else f'<p class="note">Showing the newest {len(rows):,} of {total:,}. The <a href="{P}/jobs/">search</a> looks through all of them by title, place and pay.</p>')      # no search filter reproduces this list
             if total > len(rows) else "")
     ld = crumbs_ld(list(trail) + [(h1, "")]) if head_html is None else ""
@@ -10157,7 +10159,7 @@ def main():
         for j in jobs: job_page(j, by_cat)
     # Sections review, batch 5: the page was a heading, one line and a list. Under the line now stand the archive's own figures
     # and the one action (the way back to the jobs that are open), then the list under its heading.
-    wk_ = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+    wk_ = (datetime.date.today() - datetime.timedelta(days=6)).isoformat()      # today and the six days before: 7 days, as on /status/ (days=7 counted 8)
     listing("archive/", "Closed jobs archive", f"Closed Jobs Archive ({len(archived):,}) | {SITE}",
             "Closed jobs at companies: see which roles teams were hiring for and when.", archived,
             "Closed jobs stay here so you can see which roles companies were hiring for in the past.",
@@ -18059,6 +18061,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
               ("What can I use until mentors are listed?", "The resume builder, a resume example for your kind of work, the free tools and the guides. All of them are free and need no account.")]
     men_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in men_qa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    men_addr = MAIL.get("partners") or CFG.get("contact_email", "")
+    men_mail = mail_a("partners", "Mentor application")
     men_apply = ("Mentor application\nName:\nCurrent role and company:\nYears in this kind of work:\nLinkedIn or GitHub profile:\nWhat I can help with (resume, interviews, changing field, pay talks):\n"
                  "Languages:\nTime zone and hours I can offer a week:")
     page("mentors/", f"Career Mentors for Job Seekers: how it will work | {SITE}",
@@ -18069,7 +18073,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          # ("Listen to this posting", "Remind me to follow up") under it. Its id is "become-a-mentor" now.
          khero(crumbs(("Mentors", "")), "Mentors · not open yet", 'A mentor who has done <span class="hl">the job you want</span>',
                'One hour with a person who hires for your kind of role, or was hired for it recently, saves weeks of guessing. That is what this page will offer.',
-               f'<p class="kact">{go("#until", "What you can use today")}' + ('<a href="#become-a-mentor">Apply to be a mentor</a>' if tg else "") + "</p>",
+               f'<p class="kact">{go("#until", "What you can use today")}' + ('<a href="#become-a-mentor">Apply to be a mentor</a>' if (tg or men_mail) else "") + "</p>",
                after='<div class="banner">Not open yet. The first mentors are being selected, so nobody is listed and nothing can be booked or paid for today. Mentors can apply below.</div>')
          + section("What [[a session]] is", '<div class="feats">'
                    '<div class="feat"><h3>Resume read</h3><p>30 minutes. The mentor reads your resume the way a hiring manager does and says what to cut, what to move up and which numbers are missing.</p></div>'
@@ -18083,7 +18087,11 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                    '<li>A real name and a real photo. No stage names, no stock photos.</li><li>You set your own price and hours.</li></ul>'
                    + (f'<p class="flabel">Send this, filled in, on Telegram</p><pre id="men-apply">{e(men_apply)}</pre>'
                       f'<p><button class="btn ghost sm" type="button" data-clip="men-apply" data-raw="1" style="margin-top:0">Copy the form</button> '
-                      f'<a class="btn primary sm" href="https://t.me/{e(tg)}" rel="nofollow noopener">Apply on Telegram</a></p>' if tg else ""), sid="become-a-mentor", label="For mentors")
+                      f'<a class="btn primary sm" href="https://t.me/{e(tg)}" rel="nofollow noopener">Apply on Telegram</a></p>' if tg else
+                      # no Telegram set: the banner promises "Mentors can apply below", so the same form goes by email
+                      f'<p class="flabel">Send this, filled in, by email to {men_mail}</p><pre id="men-apply">{e(men_apply)}</pre>'
+                      f'<p><button class="btn ghost sm" type="button" data-clip="men-apply" data-raw="1" style="margin-top:0">Copy the form</button> '
+                      f'<a class="btn primary sm" href="mailto:{e(men_addr)}?subject={quote("Mentor application")}&amp;body={quote(men_apply)}">Apply by email</a></p>' if men_mail else ""), sid="become-a-mentor", label="For mentors")
          + section("Until mentors [[are listed]]", '<div class="feats">'
                    f'<a class="feat" href="{P}/resume/examples/"><h3>Resume examples</h3><p>A written example for each kind of work, with the skills today’s postings ask for.</p></a>'
                    f'<a class="feat" href="{P}/resume/"><h3>Resume builder</h3><p>One page, plain layout, Word and PDF. Free, nothing to sign up for.</p></a>'
@@ -18273,7 +18281,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
            f'<td style="vertical-align:top"><b style="font-size:14px">Your Name</b><br>Your role, {SITE}<br>'
            f'<a href="{FULL}/" style="color:#15803D;text-decoration:none">jobseveryhour.com</a></td></tr></table>')
     page("media-kit/", f"Media Kit — logos, numbers and descriptions | {SITE}",
-         f"{SITE} media kit: logo files, colors with hex codes, a 50 and a 100-word description, today’s numbers, screenshots, social banners and the press contact.",
+         f"{SITE} media kit: logo files, colors with hex codes, a {wc(bp50)} and a {wc(bp100)}-word description, today’s numbers, screenshots, social banners and the press contact.",
          # Sections review, batch 5: a framed first screen (what the kit holds, the two things a writer comes for, today's
          # numbers as the row every page uses); the table of placements opens on a click; the press contact closes the page as a panel.
          khero(crumbs(("Media kit", "")), "For the press", f"{e(SITE)} media kit",
