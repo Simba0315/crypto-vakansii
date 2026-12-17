@@ -522,6 +522,9 @@
     // "latest nurse jobs", "newest remote jobs", "recently posted": the visitor wants the newest first, which the Sort menu already does; as plain words
     // "newest nurse" listed 117 of 58,113 nurse jobs and "latest nurse" 841 (only postings that contain that word). "new jobs" / "new roles" count too, a bare "new" does not ("new york")
     take(/\b(?:latest|newest|most recent|(?:recently|just|freshly) (?:posted|added|listed)|(?:brand[- ])?new(?=\s+(?:jobs?|roles|positions?|openings?|vacanc(?:y|ies))\b))\b/i, function () { sort.value = 'new'; sortTouched = true; });
+    // "high paying nurse jobs", "best paid developer roles": the visitor wants the best pay first, which the Sort menu's "Highest salary" does; as plain
+    // words "high paying" only found postings that contain those two words, and none of them is about pay
+    take(/\b(?:highest|best|top|high|higher|well)[- ](?:paying|paid|pay|salary|salaries)\b/i, function () { sort.value = 'sal'; sortTouched = true; });
     if (fHybrid) take(/\bhybrid\b/i, function () { fHybrid.checked = true; });
     // "jobs for 16 year olds": postings never say "year olds", so the words found 329 jobs with no link to age; a teenager's age (14-19) asks for the
     // same jobs as "jobs for teens"
