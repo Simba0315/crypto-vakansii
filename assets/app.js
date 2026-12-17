@@ -509,7 +509,9 @@
     var text = ' ' + q.value + ' ', took = false;
     var take = function (rx, fn) { if (rx.test(text)) { text = text.replace(rx, ' '); fn(); took = true; } };
     take(/\b(?:work(?:ing)? from anywhere|anywhere in the world|worldwide)\b/i, function () { fAny.checked = true; fRemote.checked = true; });
-    take(/\b(?:fully[- ])?remote(?:ly)?\b/i, function () { fRemote.checked = true; });
+    // "100% remote", "remote-first", "remote only", "remote friendly", "remote work jobs": the extra word only restates Remote; left in the words it cut the list
+    // to postings that contain it ("100%" or "first" matches almost nothing)
+    take(/\b(?:(?:100\s?%|fully|completely|totally|entirely)[- ])?remote(?:ly)?(?:[- ](?:only|first|based|friendly|work(?=\s+(?:jobs?|roles|positions?|opportunit(?:y|ies)|openings?)\b|\s*$)))?(?!\w)/i, function () { fRemote.checked = true; });
     // "work from home jobs", "wfh", "telecommute": the same wish as Remote. As plain words they listed whatever carried the phrase
     // (agency posts titled "Work From Home Sales" first); as the Remote filter they list remote jobs, and show a chip to undo.
     // "work at home" and "work-from-home" are the same wish. A bare "from home" counts too: "remote jobs from home" took Remote first and left "from home" behind as two plain words (50 jobs, not hundreds)
