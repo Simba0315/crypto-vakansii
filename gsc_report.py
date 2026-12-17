@@ -47,7 +47,7 @@ def hint(code, body):
     """One line for a refusal of Google's API: the owner's to-do when the API is off in the key's Cloud project."""
     try: err = json.loads(body).get("error") or {}
     except ValueError: err = {}
-    msg = (err.get("message") if isinstance(err, dict) else str(err)) or body[:300]
+    msg = " ".join(((err.get("message") if isinstance(err, dict) else str(err)) or body[:300]).split())   # one line
     low = msg.lower()
     if code == 403 and ("has not been used" in low or "is disabled" in low or "service_disabled" in body.lower()):
         return ("the Search Console API is not enabled in the Google Cloud project of the GOOGLE_INDEXING_KEY account "
@@ -68,7 +68,7 @@ def call(bearer, method, path, body=None):
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
-        e.text = e.read()[:2000].decode("utf-8", "replace")
+        e.text = e.read()[:50000].decode("utf-8", "replace")
         raise
 
 
