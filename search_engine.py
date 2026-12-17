@@ -454,7 +454,7 @@ BOOLS = ("ti", "nosal", "real", "remote", "hybrid", "entry", "crypto", "any",
 # what "Nothing fits all of that" offers to drop, one at a time, with the number of jobs left without it
 RELAX = ("q", "cat", "lvl", "loc", "city", "sal", "age", "perk", "etype", "remote", "hybrid", "xl", "entry", "crypto", "any", "real", "skills")
 SRC = ["slug", "title", "company", "place", "remote", "hybrid", "featured", "crypto", "anywhere", "pool", "urgent", "cat", "level", "tags",
-       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "cc", "sum"]
+       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum"]
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,199}")
 NEWEST = [{"premium": "desc"}, {"rot": "asc"}, {"pinned": "desc"}, {"featured": "desc"}, {"ts": "desc"}, {"slug": "asc"}]   # build.order()
 WEEK = 7 * 86400
