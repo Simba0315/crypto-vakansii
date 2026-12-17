@@ -2805,8 +2805,12 @@ def direct_and_paid(db, used_slugs, indexed, stats):
     if exp is None:
         print("placements: API did not answer, keeping what we have"); return
     seen, junk = set(), set()
+    # a company whose page was claimed and verified (exp["claimed"]) may post jobs beyond its hiring system, even though we read that system
+    # too; before 17 Dec 2026 those postings were dropped here like any posting that names an indexed company (ROADMAP: "claimed" list)
+    own = {str(c.get("company") or "").strip().lower() for c in exp.get("claimed") or [] if isinstance(c, dict)} - {""}
     for d in exp["jobs"]:
-        if not isinstance(d, dict) or str(d.get("company", "")).strip().lower() in indexed: continue   # a posting may not pass itself off as an indexed company
+        if not isinstance(d, dict): continue
+        if str(d.get("company", "")).strip().lower() in indexed and str(d.get("company", "")).strip().lower() not in own: continue   # a posting may not pass itself off as an indexed company
         if not_words(d.get("text")):                 # held back, and its page taken down below like a deleted one (25 Nov 2026)
             junk.add(str(d.get("id", ""))); continue
         j = norm(str(d.get("company", "")).strip(), "direct", d.get("id", ""), d.get("title"), d.get("url"), d.get("location"), bool(d.get("remote")), "",
