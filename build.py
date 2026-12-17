@@ -14546,6 +14546,22 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                                + '<p class="note">Counted from our record of every job, open and closed. “First read by us” includes the whole board on the day a new '
                                  'employer or hiring system was added, so it is not the same as hiring; “Posted” is the date the employer gives. A job counts as open '
                                  'at the end of a day when we had read it by then and it had not closed.</p>', label="Journal", sid="journal")
+    # How fresh the data is (17 Dec 2026, SERP check): the newest job's first-seen time and the latest read of an employer's list, both
+    # written by collect.py (first_seen_at, checked_at, UTC). The page is static, so the time is printed in UTC and a small script
+    # adds "N minutes ago" in the reader's browser.
+    def _st_ts(s_):
+        try: return int(datetime.datetime.fromisoformat(str(s_ or "").replace("Z", "+00:00")).timestamp())
+        except ValueError: return 0
+    def _st_time(t_):
+        d_ = datetime.datetime.fromtimestamp(t_, datetime.timezone.utc)
+        return f'<time datetime="{d_.strftime("%Y-%m-%dT%H:%M:%SZ")}" data-ts="{t_}">{fdate(d_.date().isoformat())}, {d_.strftime("%H:%M")} UTC</time>'
+    st_new_ts, st_read_ts = max((_st_ts(j.get("first_seen_at")) for j in active), default=0), max((_st_ts(j.get("checked_at")) for j in active), default=0)
+    st_fresh = [x_ for x_ in ((f"<b>Newest job first seen:</b> {_st_time(st_new_ts)}" if st_new_ts else ""),
+                              (f"<b>Latest read of an employer’s list:</b> {_st_time(st_read_ts)}" if st_read_ts else "")) if x_]
+    fresh_html = ('<p class="note" id="st-fresh">' + "; ".join(st_fresh) + ". Times are as of this page’s last rebuild.</p>"
+                  '<script>(function(p){if(!p)return;[].forEach.call(p.querySelectorAll("time[data-ts]"),function(t){var a=Math.floor(Date.now()/1e3-t.getAttribute("data-ts"));'
+                  'if(a<0)return;var m=Math.floor(a/60),h=Math.floor(m/60),d=Math.floor(h/24),w=m<1?"less than a minute":m<120?m+(m==1?" minute":" minutes"):h<48?h+" hours":d+" days";'
+                  't.insertAdjacentText("afterend"," ("+w+" ago)")})})(document.getElementById("st-fresh"))</script>') if st_fresh else ""
     page("status/", f"Data Status — how fresh the job listings are today | {SITE}",
          f"{CHECK_LINE[0]}. What the latest update of {SITE} did: feeds read, roles re-checked, jobs posted and closed today.",
          # Sections review, batch 5: the day's figures stand right under the opening lines (they were under a paragraph of ten
@@ -14554,7 +14570,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          '<p class="lead">Every job board says it is updated daily. This page shows what our last update actually did: how many roles were re-checked, how many were added and how many closed.</p>'
          '<p class="plain"><b>In plain words:</b> when we last checked the jobs, and how many were added and closed that day, so you can see for yourself that the list is fresh.</p>'
          + nums([(fdate(TODAY), "last update" + (", " + e(ST["time"]) if ST else ""))] + feeds + [(pctf(rechecked, n), "of open jobs re-checked in the last 24 hours"), (f"+{new_today:,}", "posted today (the employer’s date)"),
-                 (f"−{closed_today:,}", "closed today")], src=False) +
+                 (f"−{closed_today:,}", "closed today")], src=False) + fresh_html +
          # the schedule as it is set in .github/workflows/update.yml; change the two together
          '<p class="st-sched"><b>Schedule:</b> a program on our own server reads the employers’ careers pages in turn, around the clock, and the pages that changed '
          'in the last day more often; the figure above is what it and the rebuilds really re-checked in the last 24 hours. When that program falls behind or stops, the '
@@ -14673,7 +14689,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          "How to tell a real job offer from a fake one: seven warning signs, four schemes spreading now, how to check a recruiter, extra checks for crypto hiring, and what to do if you already paid.",
          crumbs(("Safety", "")) + "<h1>How to check that a job offer is real</h1>"
          '<p class="lead">Fake recruiters borrow the names of real companies, hold “interviews” in a chat app and ask for money, documents or wallet access before any contract exists. '
-         f'Ten minutes of checking catches most of it. The US Federal Trade Commission counted <a href="https://www.ftc.gov/business-guidance/blog/2025/09/ftc-takes-steps-stop-deceptive-unfair-labor-market-practices" rel="noopener">over 105,000 reports of job scams in 2024</a>, nearly three times the number in 2020, with reported losses of over $513 million. Last reviewed {fdate(TODAY)}.</p>'
+         f'Ten minutes of checking catches most of it. The US Federal Trade Commission counted <a href="https://www.ftc.gov/business-guidance/blog/2025/09/ftc-takes-steps-stop-deceptive-unfair-labor-market-practices" rel="noopener">over 105,000 reports of job scams in 2024</a>, nearly three times the number in 2020, with reported losses of over $513 million. In 2025, <a href="https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2026/04/reported-losses-scams-social-media-eight-times-higher-2020" rel="noopener nofollow">one in three people who reported losing money to a job or business opportunity scam</a> told the FTC it started on social media. Last reviewed {fdate(TODAY)}.</p>'
          + section("Seven signs that a job offer is a scam", '<ol class="steps">'
                    "<li><b>You are asked to pay.</b> For training, equipment, “verification”, a visa or a deposit. Employers pay you, never the reverse.</li>"
                    "<li><b>Everything happens in a messenger.</b> No video call, no email from the company’s domain, no page on its site.</li>"
@@ -14692,7 +14708,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    "<li>If pay is in tokens, ask for the terms in writing: amount, vesting, and what happens if the token cannot be sold.</li>"
                    "<li>Confirm the team through the project’s official site and channels, not through links the recruiter sends.</li></ul>")
          + section("Four job scams that are spreading now", '<ol class="steps">'
-                   "<li><b>Pay to get paid.</b> You “rate products” or “like videos” for small sums, then are told to deposit money to unlock your earnings. A job that asks you to top up an account is not a job.</li>"
+                   "<li><b>Pay to get paid.</b> You “rate products” or “like videos” for small sums, then are told to deposit money to unlock your earnings. A job that asks you to top up an account is not a job. The FTC estimates that <a href='https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2024/12/paying-get-paid-gamified-job-scams-drive-record-losses' rel='noopener nofollow'>about 20,000 people reported these “task scams” in the first half of 2024</a>, against about 5,000 in all of 2023.</li>"
                    "<li><b>The check that is too big.</b> You receive a check or a transfer for more than agreed and are asked to send the difference back. The first payment later bounces; yours does not.</li>"
                    "<li><b>Forwarding parcels or money.</b> “Receive packages at home and send them on” and “process payments through your account” are how stolen goods and money are moved. The person holding them is the one the police find.</li>"
                    "<li><b>The interview that needs you to install something.</b> A “meeting app”, a “coding test” repository or a script to “fix your microphone” that carries a program stealing passwords and crypto wallets. "
