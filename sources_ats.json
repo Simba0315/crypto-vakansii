@@ -23990,5 +23990,77 @@
 "US"
 ],
 "added": "2026-12-15"
+},
+{
+"name": "Commonwealth Bank",
+"ats": "workday",
+"token": "cba.wd3/CommBank_Careers",
+"count": 122,
+"lands": [
+"AU"
+],
+"added": "2026-12-18"
+},
+{
+"name": "Telstra",
+"ats": "workday",
+"token": "telstra.wd3/Telstra_Careers",
+"count": 115,
+"lands": [
+"AU"
+],
+"added": "2026-12-18"
+},
+{
+"name": "nbn co",
+"ats": "workday",
+"token": "nbn.wd3/nbncareers",
+"count": 56,
+"lands": [
+"AU"
+],
+"added": "2026-12-18"
+},
+{
+"name": "Aussie Broadband",
+"ats": "workday",
+"token": "aussiebroadband.wd3/External",
+"count": 4,
+"lands": [
+"AU"
+],
+"added": "2026-12-18"
+},
+{
+"name": "Rokt",
+"ats": "workable",
+"token": "rokt",
+"count": 11,
+"lands": [
+"US",
+"JP",
+"AU"
+],
+"added": "2026-12-18"
+},
+{
+"name": "Employment Hero",
+"ats": "workable",
+"token": "employment-hero",
+"count": 1,
+"lands": [
+"AU"
+],
+"added": "2026-12-18"
+},
+{
+"name": "Propeller Aero",
+"ats": "workable",
+"token": "propeller",
+"count": 22,
+"lands": [
+"AU"
+],
+"added": "2026-12-18"
 }
 ]

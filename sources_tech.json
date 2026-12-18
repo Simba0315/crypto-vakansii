@@ -4471,5 +4471,222 @@
   "token": "industrialelectricmanufacturing",
   "count": 127,
   "added": "2026-11-14"
+ },
+ {
+  "name": "Silicon Quantum Computing",
+  "ats": "greenhouse",
+  "token": "sqc",
+  "count": 13,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "hipages",
+  "ats": "greenhouse",
+  "token": "hipagesgroup",
+  "count": 5,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Prospa",
+  "ats": "greenhouse",
+  "token": "prospa",
+  "count": 7,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Quantium",
+  "ats": "greenhouse",
+  "token": "quantium",
+  "count": 22,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Enboarder",
+  "ats": "greenhouse",
+  "token": "enboarder",
+  "count": 5,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Nearmap",
+  "ats": "greenhouse",
+  "token": "nearmap",
+  "count": 26,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Airlock Digital",
+  "ats": "greenhouse",
+  "token": "airlockdigital",
+  "count": 13,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Go1",
+  "ats": "greenhouse",
+  "token": "go1au",
+  "count": 1,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "AEMO",
+  "ats": "greenhouse",
+  "token": "australianenergymarketoperator",
+  "count": 2,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Deputy",
+  "ats": "lever",
+  "token": "deputy",
+  "count": 1,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Megaport",
+  "ats": "lever",
+  "token": "megaport",
+  "count": 64,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Mable",
+  "ats": "lever",
+  "token": "mable",
+  "count": 14,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Q-CTRL",
+  "ats": "lever",
+  "token": "q-ctrl",
+  "count": 27,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Kasada",
+  "ats": "lever",
+  "token": "kasada",
+  "count": 6,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Wisr",
+  "ats": "lever",
+  "token": "wisr",
+  "count": 1,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "MYOB",
+  "ats": "lever",
+  "token": "myob-2",
+  "count": 14,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Chargefox",
+  "ats": "lever",
+  "token": "AustralianMotoringServices",
+  "count": 9,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Kogan.com",
+  "ats": "lever",
+  "token": "kogan",
+  "count": 19,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Plenti",
+  "ats": "lever",
+  "token": "plenti",
+  "count": 5,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Constantinople",
+  "ats": "lever",
+  "token": "cxnpl",
+  "count": 8,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Procreate",
+  "ats": "lever",
+  "token": "procreate",
+  "count": 9,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "RecordPoint",
+  "ats": "lever",
+  "token": "recordpoint",
+  "count": 3,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Coates Group",
+  "ats": "lever",
+  "token": "coatesgroup",
+  "count": 14,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Secure Code Warrior",
+  "ats": "lever",
+  "token": "securecodewarrior",
+  "count": 2,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "PEXA",
+  "ats": "lever",
+  "token": "pexa",
+  "count": 2,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Zeller",
+  "ats": "lever",
+  "token": "Zeller",
+  "count": 20,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Objective Corporation",
+  "ats": "lever",
+  "token": "objective",
+  "count": 10,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Airtasker",
+  "ats": "ashby",
+  "token": "airtasker",
+  "count": 6,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Relevance AI",
+  "ats": "ashby",
+  "token": "relevanceai",
+  "count": 1,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "Morse Micro",
+  "ats": "ashby",
+  "token": "morse-micro",
+  "count": 5,
+  "added": "2026-12-18"
+ },
+ {
+  "name": "UpGuard",
+  "ats": "ashby",
+  "token": "upguard",
+  "count": 13,
+  "added": "2026-12-18"
  }
 ]
