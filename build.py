@@ -18670,7 +18670,18 @@ All of them on one page: {FULL}/help/{llm_help}
                "jobs/today": ("new/", "New jobs"), "jobs/seasonal": ("temporary/", "Temporary and seasonal jobs"),
                "jobs/student": ("internships/", "Internships"), "jobs/visa-sponsorship": ("h1b-jobs/", "Visa sponsorship jobs"),
                "jobs/no-degree": ("no-experience-jobs/", "No experience jobs"), "alert": ("jobs/#alert-search-h", "Email me new jobs"),
-               "post": ("post-a-job/", "Post a job"), "employer": ("post-a-job/", "Post a job")}
+               "post": ("post-a-job/", "Post a job"), "employer": ("post-a-job/", "Post a job"),
+               # 18 Dec 2026 (evening): more addresses typed from memory that answered "Page not found" on the live site
+               "jobs/freelance": ("freelance-jobs/", "Freelance jobs"), "jobs/temporary": ("temporary/", "Temporary and seasonal jobs"),
+               "jobs/summer": ("summer/", "Summer jobs and internships"), "jobs/graduate": ("entry-level/", "Entry-level jobs"),
+               "jobs/part_time": ("part-time/", "Part-time jobs"), "jobs/parttime": ("part-time/", "Part-time jobs"),
+               "jobs/h1b": ("h1b-jobs/", "Visa sponsorship jobs"), "h1b": ("h1b-jobs/", "Visa sponsorship jobs"),
+               "visa": ("h1b-jobs/", "Visa sponsorship jobs"), "sponsorship": ("h1b-jobs/", "Visa sponsorship jobs"),
+               "jobs/search": ("jobs/", "Jobs"), "companies/search": ("companies/", "Companies"), "careers": ("jobs/", "Jobs"),
+               "resume/builder": ("resume/", "Resume builder"), "resume/templates": ("resume-templates/", "Resume templates"),
+               "resume/checker": ("tools/resume-review/", "Resume review"), "resume/ats": ("tools/resume-review/", "Resume review"),
+               "ats": ("tools/resume-review/", "Resume review"), "ats-checker": ("tools/resume-review/", "Resume review"),
+               "tools/resume": ("tools/resume-match/", "Resume match"), "salaries/calculator": ("tools/salary-checker/", "Salary checker")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
