@@ -254,6 +254,10 @@
     if (/\b(?:weekends?(?: only| shifts?| jobs?| work)?|saturday|sunday)\b/i.test(w)) more_.push('<a href="' + H.base + '/weekend/">Weekend jobs</a>: postings that mention weekend work.');
     if (/\b(?:night[- ]?shifts?|nights|overnight|graveyard|third[- ]shift|3rd shift)\b/i.test(w)) more_.push('<a href="' + H.base + '/night-shift/">Night shift jobs</a>: postings that mention night or overnight work.');
     if (/\b(?:daily pay|same[- ]day pay|paid daily|day[- ]of pay|instant pay|get paid (?:today|daily))\b/i.test(w)) more_.push('<a href="' + H.base + '/daily-pay-jobs/">Daily pay jobs</a>: postings that mention daily or same-day pay.');
+    // weekly pay, sign-on bonus and PRN / per diem have ready lists as well (18 Dec 2026); a weekly amount ("$900 a week") is already read as pay
+    if (/\b(?:weekly pay|paid weekly|pay(?:s|ing)? weekly|weekly paychecks?|get paid weekly)\b/i.test(w)) more_.push('<a href="' + H.base + '/weekly-pay-jobs/">Weekly pay jobs</a>: postings that mention weekly pay.');
+    if (/\b(?:sign[- ]?on bonus(?:es)?|signing bonus(?:es)?|hiring bonus(?:es)?)\b/i.test(w)) more_.push('<a href="' + H.base + '/sign-on-bonus-jobs/">Jobs with a sign-on bonus</a>: postings that offer one.');
+    if (/\b(?:prn|per[- ]diem)\b/i.test(w)) more_.push('<a href="' + H.base + '/prn-jobs/">PRN and per diem jobs</a>: work paid by the shift or by the day.');
     if (more_.length) a = (a ? a + ' ' : '') + more_.join(' ');
     if (!a) return;
     hint.innerHTML = (hint.hidden ? '' : hint.innerHTML + ' ') + 'Looking for a ready-made list? ' + a;
