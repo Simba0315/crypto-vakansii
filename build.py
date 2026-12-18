@@ -18663,7 +18663,14 @@ All of them on one page: {FULL}/help/{llm_help}
                "jobs/weekend": ("weekend/", "Weekend jobs"), "jobs/night-shift": ("night-shift/", "Night-shift jobs"),
                "jobs/work-from-home": ("work-from-home/", "Work-from-home jobs"), "jobs/high-paying": ("high-paying-jobs/", "High-paying jobs"),
                "jobs/hiring-immediately": ("hiring-immediately/", "Jobs hiring immediately"), "jobs/daily-pay": ("daily-pay-jobs/", "Daily-pay jobs"),
-               "jobs/fair-chance": ("fair-chance-jobs/", "Fair-chance jobs")}
+               "jobs/fair-chance": ("fair-chance-jobs/", "Fair-chance jobs"),
+               # 18 Dec 2026: more "/jobs/<list>/" and short addresses that answered "Page not found"
+               "jobs/full-time": ("full-time-jobs-near-me/", "Full-time jobs"), "jobs/junior": ("entry-level/", "Entry-level jobs"),
+               "jobs/entry": ("entry-level/", "Entry-level jobs"), "jobs/urgent": ("hiring-immediately/", "Jobs hiring immediately"),
+               "jobs/today": ("new/", "New jobs"), "jobs/seasonal": ("temporary/", "Temporary and seasonal jobs"),
+               "jobs/student": ("internships/", "Internships"), "jobs/visa-sponsorship": ("h1b-jobs/", "Visa sponsorship jobs"),
+               "jobs/no-degree": ("no-experience-jobs/", "No experience jobs"), "alert": ("jobs/#alert-search-h", "Email me new jobs"),
+               "post": ("post-a-job/", "Post a job"), "employer": ("post-a-job/", "Post a job")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
