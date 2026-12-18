@@ -258,6 +258,10 @@
     if (/\b(?:weekly pay|paid weekly|pay(?:s|ing)? weekly|weekly paychecks?|get paid weekly)\b/i.test(w)) more_.push('<a href="' + H.base + '/weekly-pay-jobs/">Weekly pay jobs</a>: postings that mention weekly pay.');
     if (/\b(?:sign[- ]?on bonus(?:es)?|signing bonus(?:es)?|hiring bonus(?:es)?)\b/i.test(w)) more_.push('<a href="' + H.base + '/sign-on-bonus-jobs/">Jobs with a sign-on bonus</a>: postings that offer one.');
     if (/\b(?:prn|per[- ]diem)\b/i.test(w)) more_.push('<a href="' + H.base + '/prn-jobs/">PRN and per diem jobs</a>: work paid by the shift or by the day.');
+    // summer, temporary / seasonal, government and nonprofit work have ready lists too (18 Dec 2026)
+    if (/\b(?:summer(?: jobs?| work| internships?)?|seasonal|holiday (?:jobs?|work|hiring)|temp(?:orary)?(?: jobs?| work| roles?))\b/i.test(w)) more_.push('<a href="' + H.base + '/summer/">Summer jobs and internships</a> and <a href="' + H.base + '/temporary/">Temporary and seasonal jobs</a>: ready-made lists.');
+    if (/\b(?:government|federal|public sector|civil service)\b/i.test(w)) more_.push('<a href="' + H.base + '/government-jobs/">Government jobs</a>: public-sector postings.');
+    if (/\b(?:non[- ]?profits?|charity|ngo)(?: jobs?| work| careers?| hiring)?\b/i.test(w)) more_.push('<a href="' + H.base + '/nonprofit-jobs/">Nonprofit jobs</a>: postings from nonprofit employers.');
     if (more_.length) a = (a ? a + ' ' : '') + more_.join(' ');
     if (!a) return;
     hint.innerHTML = (hint.hidden ? '' : hint.innerHTML + ' ') + 'Looking for a ready-made list? ' + a;
