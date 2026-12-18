@@ -3321,9 +3321,9 @@ main.about .about-grid.three>div::before{content:counter(ab);display:grid;place-
 main.about .about-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 main.about .kcontact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px 48px;align-items:start}
 main.about .kcontact h2.h2s{margin:0 0 10px;font-size:21px;line-height:1.2;letter-spacing:-.02em}
-main.about .kcontact p{margin:0;font-size:15.5px;line-height:1.55;color:var(--muted)}
+main.about .kcontact p{margin:0;overflow-wrap:anywhere;font-size:15.5px;line-height:1.55;color:var(--muted)}
 main.about .kcontact .tablewrap{margin:0;border-radius:18px}
-@media(max-width:900px){main.about .about-grid.three,main.about .about-grid.two,main.about .kcontact{grid-template-columns:1fr}}
+@media(max-width:900px){main.about .about-grid.three,main.about .about-grid.two,main.about .kcontact{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
   main.about>.sec-label,main.about .khero+.sec-label{margin-top:44px}
   main.about .kcontact .tablewrap{overflow:visible;border:0;background:none;box-shadow:none}
