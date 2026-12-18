@@ -249,6 +249,12 @@
     var w = q.value, a = '';
     if (/\b(?:felons?|felony|fair[- ]chance|second[- ]chance|ban[- ]the[- ]box|ex[- ]?(?:offenders?|convicts?)|criminal (?:record|history|background)|convictions?)\b/i.test(w))
       a = '<a href="' + H.base + '/fair-chance-jobs/">Fair chance jobs</a>: employers whose postings mention a fair chance law or say they consider people with a record.';
+    // weekend, night and same-day-pay work have ready lists too (18 Dec 2026): the pointer names the list, the search still runs on the words
+    var more_ = [];
+    if (/\b(?:weekends?(?: only| shifts?| jobs?| work)?|saturday|sunday)\b/i.test(w)) more_.push('<a href="' + H.base + '/weekend/">Weekend jobs</a>: postings that mention weekend work.');
+    if (/\b(?:night[- ]?shifts?|nights|overnight|graveyard|third[- ]shift|3rd shift)\b/i.test(w)) more_.push('<a href="' + H.base + '/night-shift/">Night shift jobs</a>: postings that mention night or overnight work.');
+    if (/\b(?:daily pay|same[- ]day pay|paid daily|day[- ]of pay|instant pay|get paid (?:today|daily))\b/i.test(w)) more_.push('<a href="' + H.base + '/daily-pay-jobs/">Daily pay jobs</a>: postings that mention daily or same-day pay.');
+    if (more_.length) a = (a ? a + ' ' : '') + more_.join(' ');
     if (!a) return;
     hint.innerHTML = (hint.hidden ? '' : hint.innerHTML + ' ') + 'Looking for a ready-made list? ' + a;
     hint.hidden = false;
