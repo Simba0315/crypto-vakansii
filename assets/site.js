@@ -686,7 +686,7 @@
   }
   if (fitMine()) fitReady();
   window.HRN = { fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, fitMine: fitMine, fitReady: fitReady, h1bSeed: h1bSeed, cvList: cvList, cvPrimary: cvPrimary, cvSave: cvSave, cvSkillsOf: cvSkillsOf,
-    fitTest: fitTest, readPosting: readPosting, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, get: get, set: set, esc: esc, today: today, base: P };
+    fitTest: fitTest, readPosting: readPosting, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, payShown: payShown, get: get, set: set, esc: esc, today: today, base: P };
 
   /* ---------- the search page, for a visitor without answers: one quiet line above the count (not on every card) ---------- */
   if ($('search') && $('results') && !fitMine()) {
@@ -2875,7 +2875,7 @@
     box.innerHTML = '<div class="swcard" id="swcard" tabindex="0">' +
       (f[1] ? '<p class="swfit"><b>' + f[0] + ' of ' + f[1] + '</b> of your answers fit</p>' : '') +
       '<h2><a href="' + P + '/job/' + j[0] + '/">' + esc(j[1]) + '</a></h2><p class="swco">' + esc(j[2]) + (j[3] ? ' · ' + esc(j[3]) : '') + '</p>' +
-      '<p class="swpay">' + (j[8] ? esc(payShown(j[8])) : 'Pay not stated') + '</p><p class="pills">' + pills + '</p>' +
+      '<p class="swpay">' + (j[8] ? esc(H.payShown(j[8])) : 'Pay not stated') + '</p><p class="pills">' + pills + '</p>' +
       (j[7].length ? '<p class="swtags">' + j[7].slice(0, 8).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</p>' : '') +
       '<p class="swact"><button class="btn ghost" type="button" data-sw="pass">← Pass</button><a class="btn ghost" href="' + P + '/job/' + j[0] + '/">Open</a><button class="btn primary" type="button" data-sw="save">Save →</button></p>' +
       '<p class="note">' + (queue.length - i - 1).toLocaleString('en-US') + ' more after this one.</p></div>';
