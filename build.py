@@ -16405,7 +16405,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              trow(["By category", f"<code>{FULL}/api/v1/categories/engineering.json</code>"]), trow(["By location", f"<code>{FULL}/api/v1/locations/europe.json</code>"]),
              trow(["By company", f"<code>{FULL}/api/v1/companies/stripe.json</code>"])]), label="Addresses")
          + section("MCP connector for [[AI assistants]]", mcp_html, sid="mcp", label="For AI assistants")
-         + '<div class="sp2 api2">' + section("What the job API returns", f'<pre><code>{e(sample)}</code></pre><p class="note">Skill, category, location, latest and remote feeds hold the 30 newest matching jobs and the total count; a company feed holds all of that company’s open jobs. The slugs are the same as in the page addresses.</p>')
+         + '<div class="sp2 api2">' + section("What the job API returns", f'<pre><code>{e(sample)}</code></pre><p class="note">Skill, category, location, latest and remote feeds hold the 30 newest matching jobs and the total count; a company feed holds all of that company’s open jobs, and <code>{FULL}/api/v1/lists/australia-everyday.json</code> every everyday job in Australia (hospitality, retail, customer service and entry level, up to 1,000). Each job’s <code>id</code> never changes while it is listed. The slugs are the same as in the page addresses.</p>')
          + "<div>" + section("Job API example in JavaScript", f"<pre><code>{e(js_example)}</code></pre>")
          + section("Fair use of the free job API", '<p>Free for personal and commercial projects. Two requests: link back to the job page or to this site wherever you show the data, and fetch each feed no more than once an hour (it changes once an hour).</p>'
                    f'<p>Also available: <a href="{P}/feed.xml">RSS feeds</a>, CSV downloads on the <a href="{P}/trends/">trends page</a>, a ready-made <a href="{P}/widgets/">widget</a>, '
@@ -18727,7 +18727,7 @@ All of them on one page: {FULL}/help/{llm_help}
     # Public JSON feeds (used by the widget and documented on /api/)
     api_index = []
     def api(path, name, page_path, js, cap=30):
-        jobs_ = [{"title": j["title"], "category": CAT[j["cat"]], "company": j["company"], "location": j["location"], "remote": bool(j["remote"]), "salary": j["salary"], "posted": j["posted"],
+        jobs_ = [{"id": j["slug"], "title": j["title"], "category": CAT[j["cat"]], "company": j["company"], "location": j["location"], "remote": bool(j["remote"]), "salary": j["salary"], "posted": j["posted"],
                   "posted_at": api_time(j), "url": f"{FULL}/job/{j['slug']}/", "logo": f"{FULL}/logos/{slugify(j['company'])}.png" if slugify(j["company"]) in LOGOS else ""} for j in order(js)[:cap]]
         write(f"api/v1/{path}.json", json.dumps({"name": name, "url": f"{FULL}/{page_path}", "site": SITE, "site_url": FULL + "/", "updated": TODAY, "total": len(js), "jobs": jobs_},
                                                 ensure_ascii=False, separators=(",", ":")), sitemap=False)
@@ -18762,11 +18762,15 @@ All of them on one page: {FULL}/help/{llm_help}
             ("lists/visa-sponsorship", "Jobs with visa sponsorship", "perks/visa-sponsorship/", [j for j in active if "Visa sponsorship" in j.get("perks", [])]),
             ("lists/remote-entry-level", "Remote entry-level jobs", "remote/entry-level/", [j for j in active if j["remote"] and j["entry"] and not is_intern_(j)])):
         api(path_l, name_l, page_l, js_l, cap=300)
+    # Everyday jobs in Australia, all of them in one feed (18 Dec 2026, for Backpacker X, a site for working-holiday travellers): shops,
+    # cafes, hotels, housekeeping, customer service and any entry-level job, where the place feeds hold only the 30 newest. Up to 1,000.
+    api("lists/australia-everyday", "Everyday jobs in Australia: hospitality, retail, customer service and entry level", "locations/australia/",
+        [j for j in active if "australia" in j["places"] and (j["cat"] in ("retail", "support") or j["entry"])], cap=1000)
     write("api/v1/index.json", json.dumps({"site": SITE, "updated": TODAY, "feeds": api_index}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     feed_ref = {"200": {"description": "A list of open jobs, newest first", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Feed"}}}}, "404": {"description": "No such feed"}}
     slug_param = lambda what: [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string"}, "description": f"Lowercase {what} slug as listed in /api/v1/index.json, for example {'python' if what == 'skill' else 'stripe' if what == 'company' else 'engineering' if what == 'category' else 'europe'}"}]
     op = lambda oid, summary, params=None: {"get": {"operationId": oid, "summary": summary, "parameters": params or [], "responses": feed_ref}}
-    job_props = {"title": {"type": "string"}, "category": {"type": "string"}, "company": {"type": "string"}, "location": {"type": "string"}, "remote": {"type": "boolean"},
+    job_props = {"id": {"type": "string", "description": "The job's permanent id: it never changes while the job is listed, and the job page is /job/{id}/"}, "title": {"type": "string"}, "category": {"type": "string"}, "company": {"type": "string"}, "location": {"type": "string"}, "remote": {"type": "boolean"},
                  "salary": {"type": "string", "description": "Advertised range as published by the employer, empty if none"}, "posted": {"type": "string", "format": "date"},
                  "posted_at": {"type": "string", "description": "Exact time the employer posted the job, in UTC (ISO 8601), when its hiring system gives one; empty otherwise"},
                  "url": {"type": "string", "format": "uri", "description": "The job's page; the apply button there leads to the employer's own site"}, "logo": {"type": "string"}}
