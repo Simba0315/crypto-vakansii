@@ -268,6 +268,8 @@
     if (/\b(?:retired|retirees?|retirement|over 50|over 55|over 60|older workers?)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/retirees/">Jobs for retirees and people over 50</a>.');
     if (/\b(?:college|university|uni) students?\b|\bstudent jobs?\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/college-students/">Jobs for college students</a>: work that fits around classes.');
     if (/\b(?:stay[- ]at[- ]home|sahm|work(?:ing)? (?:mom|mum|mother|dad|parent)s?|mom|mum|mothers?|single parents?)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/stay-at-home-parents/">Jobs for stay-at-home parents</a>: remote and part-time work.');
+    // "typing jobs" is searched as the word "typing", which the posting text matches as "Type III Driver"; the data entry list is what the reader means (19 Dec 2026)
+    if (/\b(?:typing|typist|typists|data[- ]entry|transcription|transcriber)\b/i.test(w)) more_.push('<a href="' + H.base + '/roles/data-entry/">Data entry jobs</a>: typing and keying work, with what it pays and which skills it asks for.');
     if (/\b(?:career gap|employment gap|returning to work|return to work|back to work|re-?entry|after (?:a )?break)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/returning-to-work/">Jobs for returning to work after a career gap</a>.');
     if (more_.length) a = (a ? a + ' ' : '') + more_.join(' ');
     if (!a) return;
