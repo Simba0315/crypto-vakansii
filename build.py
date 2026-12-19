@@ -18689,7 +18689,14 @@ All of them on one page: {FULL}/help/{llm_help}
                "jobs/usa": ("locations/united-states/", "Jobs in the United States"), "jobs/us": ("locations/united-states/", "Jobs in the United States"),
                "jobs/uk": ("locations/united-kingdom/", "Jobs in the United Kingdom"), "jobs/canada": ("locations/canada/", "Jobs in Canada"),
                "jobs/india": ("locations/india/", "Jobs in India"), "jobs/germany": ("locations/germany/", "Jobs in Germany"),
-               "jobs/australia": ("locations/australia/", "Jobs in Australia")}
+               "jobs/australia": ("locations/australia/", "Jobs in Australia"),
+               # 19 Dec 2026 (morning): more addresses typed from memory that answered "Page not found" on the live site
+               "jobs/nearby": ("near-me/", "Jobs near you"), "countries": ("locations/", "Jobs by place"),
+               "jobs/new-today": ("new/", "New jobs"), "jobs/latest": ("new/", "New jobs"), "jobs/recent": ("new/", "New jobs"),
+               "jobs/best": ("high-paying-jobs/", "High-paying jobs"), "jobs/paid": ("high-paying-jobs/", "High-paying jobs"),
+               "subscribe": ("jobs/#alert-search-h", "Email me new jobs"), "newsletter": ("jobs/#alert-search-h", "Email me new jobs"),
+               "jobs/easy-apply": ("no-experience/", "No-experience jobs"), "companies/top": ("companies/", "Companies"),
+               "resume-check": ("tools/resume-review/", "Resume review"), "articles": ("guides/", "Guides")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
