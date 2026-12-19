@@ -18690,6 +18690,14 @@ All of them on one page: {FULL}/help/{llm_help}
                "jobs/uk": ("locations/united-kingdom/", "Jobs in the United Kingdom"), "jobs/canada": ("locations/canada/", "Jobs in Canada"),
                "jobs/india": ("locations/india/", "Jobs in India"), "jobs/germany": ("locations/germany/", "Jobs in Germany"),
                "jobs/australia": ("locations/australia/", "Jobs in Australia"),
+               # 19 Dec 2026 (midday): "/jobs/<page>/" and short names for pages that exist, typed by analogy
+               "jobs-map": ("map/", "Jobs map"), "job-map": ("map/", "Jobs map"), "map-jobs": ("map/", "Jobs map"), "jobs/map": ("map/", "Jobs map"),
+               "jobs/saved": ("my-jobs/", "My jobs"), "jobs/tracker": ("my-jobs/", "My jobs"),
+               "jobs/alerts": ("alerts/", "Job alerts"), "jobs/alert": ("alerts/", "Job alerts"),
+               "job-alerts": ("alerts/", "Job alerts"), "email-alerts": ("alerts/", "Job alerts"), "saved-searches": ("alerts/", "Job alerts"),
+               "jobs/companies": ("companies/", "Companies"), "jobs/salaries": ("salaries/", "Salaries"), "jobs/resume": ("resume/", "Resume builder"),
+               "jobs/for-you": ("for-you/", "Jobs for you"), "jobs/categories": ("categories/", "Job categories"),
+               "jobs/locations": ("locations/", "Jobs by place"), "jobs/roles": ("roles/", "Roles A to Z"), "jobs/skills": ("skills/", "Skills"),
                # 19 Dec 2026 (morning): more addresses typed from memory that answered "Page not found" on the live site
                "jobs/nearby": ("near-me/", "Jobs near you"), "countries": ("locations/", "Jobs by place"),
                "jobs/new-today": ("new/", "New jobs"), "jobs/latest": ("new/", "New jobs"), "jobs/recent": ("new/", "New jobs"),
