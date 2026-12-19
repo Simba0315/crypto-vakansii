@@ -18719,12 +18719,37 @@ All of them on one page: {FULL}/help/{llm_help}
     # 2026) or capitals typed by hand. The page server answers such an address with this page; the script below sends the visitor on to
     # the same address without the trailing marks, in lower case and with its closing slash. It runs once: the mended address is clean,
     # so if that one does not exist either, this page simply stays. Search engines still get the 404 status.
+    # 19 Dec 2026 (owner: "no address may say Page not found"): when the mended address is clean but still no page, the visitor is never
+    # left on "Page not found". The address is read as words: "/sales-jobs/", "/jobs/data-entry/", "/graphic-design-jobs-near-me/" or
+    # "/nurse-jobs-in-texas/" go straight to the list of that name (a top list, /jobs/, /categories/, /roles/, /skills/ or /locations/,
+    # or a GUESSED hand-over); anything else opens the job search for those words (/jobs/?q=...). Files (.png, .xml...), /api/, /data/
+    # and /assets/ keep the plain page. Search engines still get the 404 status: only a visitor's browser moves on.
+    nf_pre = ["", "jobs/", "categories/", "roles/", "skills/", "locations/"]
+    nf_map = {}
+    for d_ in sorted(OUT.iterdir()):
+        if d_.is_dir() and (d_ / "index.html").exists() and len(d_.name) <= 48: nf_map.setdefault(d_.name, 0)
+    for i_, pre_ in enumerate(nf_pre[1:], 1):
+        if (OUT / pre_).is_dir():
+            for d_ in sorted((OUT / pre_).iterdir()):
+                if d_.is_dir() and (d_ / "index.html").exists() and len(d_.name) <= 48: nf_map.setdefault(d_.name, i_)
+    for old_, (to_, _n) in GUESSED.items(): nf_map.setdefault(old_.replace("/", "-"), to_)
     nf_fix = ('<script>(function(){var r=location.pathname,p;try{p=decodeURIComponent(r)}catch(e){p=r}'
-              'var q=p.replace(/[\\s:;.,!?)\\]}>\'"\u00ab\u00bb\u201c\u201d\u2018\u2019*|\\\\]+$/,"").toLowerCase();'
+              'var q=p.replace(/[\\s:;.,!?)\\]}>\'"«»“”‘’*|\\\\]+$/,"").toLowerCase();'
               'if(q.slice(-1)!=="/"&&!/\\.[a-z0-9]{2,5}$/.test(q))q+="/";'
-              'if(q!==p)location.replace(encodeURI(q)+location.search+location.hash)})()</script>')
-    page("404.html", f"Page not found | {SITE}", "This page does not exist: the address may have changed or the job may have been renamed. Search open jobs by title, skill or company instead.",
-         f'<div class="nf"><p class="sec-label">404</p><h1>Page not found</h1><p class="lead">The address may have changed, or the job may have been renamed. Search for it here:</p>'
+              'if(q!==p){location.replace(encodeURI(q)+location.search+location.hash);return}'
+              'var B=' + json.dumps(P) + ',M=' + json.dumps(nf_map, separators=(",", ":")) + ',X=' + json.dumps(nf_pre) + ';'
+              'var s=q.slice(B.length).replace(/^\\/+|\\/+$/g,"");'
+              'if(!s||/^(api|data|assets)\\//.test(s)||/\\.[a-z0-9]{2,5}$/.test(s))return;'
+              'function to(k){var v=M.hasOwnProperty(k)?M[k]:null;return v===null?null:(typeof v==="number"?X[v]+k+"/":v)}'
+              'var g=s.split("/"),c=[s.replace(/\\//g,"-"),g[g.length-1]],o=[];'
+              'c.forEach(function(k){k=k.replace(/_/g,"-");var a=k.replace(/^(?:jobs?|careers?)-(?:in|for|at|near)-/,"").replace(/^(?:jobs?|careers?)-/,"")'
+              '.replace(/-(?:jobs?|careers?|positions|openings|vacancies|work|hiring)(?:-.*)?$/,"").replace(/-near-me$/,"");'
+              '[k,a,a.replace(/s$/,""),a+"s",a+"er",a.replace(/ing$/,"er")].forEach(function(x){if(x&&o.indexOf(x)<0)o.push(x)})});'
+              'for(var i=0;i<o.length;i++){var t=to(o[i]);if(t){location.replace(B+"/"+t);return}}'
+              'var w=s.replace(/[-_\\/+.]+/g," ").replace(/\\b(jobs?|careers?|near|me|www|html?|php|index|hiring|now|vacancies|openings|positions|in|for|at|the|a|an|of)\\b/g," ").replace(/\\s+/g," ").trim();'
+              'location.replace(B+"/jobs/"+(w?"?q="+encodeURIComponent(w):""))})()</script>')
+    page("404.html", f"Search open jobs | {SITE}", "This address has no page of its own. Search open jobs by title, skill or company instead.",
+         f'<div class="nf"><h1>Search open jobs</h1><p class="lead">This address has no page of its own. Find the job you were looking for here:</p>'
          f'<form class="searchbar wide" action="{P}/jobs/" method="get">{ICON_SEARCH}<input type="search" name="q" placeholder="Customer service, nurse, data analyst…" aria-label="Search jobs"><button class="btn primary">Search</button></form>'
          f'<p class="nf-k">Or start from</p><div class="nf-links">' + "".join(f'<a href="{P}/{u}">{t}</a>' for u, t in (("jobs/", "All jobs"), ("new/", "New this week"),
          ("remote/", "Remote jobs"), ("companies/", "Companies"), ("salaries/", "Salaries"), ("resume/", "Resume builder"), ("help/", "Help"))) + "</div></div>", head=nf_fix, sitemap=False, cls="sp nfp")
