@@ -18696,7 +18696,13 @@ All of them on one page: {FULL}/help/{llm_help}
                "jobs/best": ("high-paying-jobs/", "High-paying jobs"), "jobs/paid": ("high-paying-jobs/", "High-paying jobs"),
                "subscribe": ("jobs/#alert-search-h", "Email me new jobs"), "newsletter": ("jobs/#alert-search-h", "Email me new jobs"),
                "jobs/easy-apply": ("no-experience/", "No-experience jobs"), "companies/top": ("companies/", "Companies"),
-               "resume-check": ("tools/resume-review/", "Resume review"), "articles": ("guides/", "Guides")}
+               "resume-check": ("tools/resume-review/", "Resume review"), "articles": ("guides/", "Guides"),
+               # 19 Dec 2026: the weekend list lives at /weekend/; the common ways of typing it answered "Page not found"
+               "weekend-jobs": ("weekend/", "Weekend jobs"), "weekend-jobs-near-me": ("weekend/", "Weekend jobs"),
+               "weekend-only-jobs": ("weekend/", "Weekend jobs"), "part-time-weekend-jobs": ("weekend/", "Weekend jobs"),
+               "jobs/weekend-jobs": ("weekend/", "Weekend jobs"), "jobs/weekends": ("weekend/", "Weekend jobs"),
+               "saturday-jobs": ("weekend/", "Weekend jobs"), "sunday-jobs": ("weekend/", "Weekend jobs"),
+               "night-shift-jobs": ("night-shift/", "Night-shift jobs")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
