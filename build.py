@@ -18702,7 +18702,9 @@ All of them on one page: {FULL}/help/{llm_help}
                "weekend-only-jobs": ("weekend/", "Weekend jobs"), "part-time-weekend-jobs": ("weekend/", "Weekend jobs"),
                "jobs/weekend-jobs": ("weekend/", "Weekend jobs"), "jobs/weekends": ("weekend/", "Weekend jobs"),
                "saturday-jobs": ("weekend/", "Weekend jobs"), "sunday-jobs": ("weekend/", "Weekend jobs"),
-               "night-shift-jobs": ("night-shift/", "Night-shift jobs")}
+               "night-shift-jobs": ("night-shift/", "Night-shift jobs"),
+               # 19 Dec 2026: sales, data entry and graphic design lists exist under /categories/ and /roles/; the short addresses answered "Page not found"
+               "sales": ("categories/sales/", "Sales jobs"), "sales-jobs": ("categories/sales/", "Sales jobs"), "jobs/sales": ("categories/sales/", "Sales jobs"), "data-entry": ("roles/data-entry/", "Data entry jobs"), "data-entry-jobs": ("roles/data-entry/", "Data entry jobs"), "jobs/data-entry": ("roles/data-entry/", "Data entry jobs"), "remote-data-entry-jobs": ("roles/data-entry/", "Data entry jobs"), "graphic-design": ("roles/graphic-designer/", "Graphic design jobs"), "graphic-design-jobs": ("roles/graphic-designer/", "Graphic design jobs"), "jobs/graphic-design": ("roles/graphic-designer/", "Graphic design jobs"), "graphic-designer-jobs": ("roles/graphic-designer/", "Graphic design jobs"), "design": ("jobs/design/", "Design jobs"), "design-jobs": ("jobs/design/", "Design jobs")}
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
