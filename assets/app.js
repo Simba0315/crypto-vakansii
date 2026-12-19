@@ -262,6 +262,13 @@
     if (/\b(?:summer(?: jobs?| work| internships?)?|seasonal|holiday (?:jobs?|work|hiring)|temp(?:orary)?(?: jobs?| work| roles?))\b/i.test(w)) more_.push('<a href="' + H.base + '/summer/">Summer jobs and internships</a> and <a href="' + H.base + '/temporary/">Temporary and seasonal jobs</a>: ready-made lists.');
     if (/\b(?:government|federal|public sector|civil service)\b/i.test(w)) more_.push('<a href="' + H.base + '/government-jobs/">Government jobs</a>: public-sector postings.');
     if (/\b(?:non[- ]?profits?|charity|ngo)(?: jobs?| work| careers?| hiring)?\b/i.test(w)) more_.push('<a href="' + H.base + '/nonprofit-jobs/">Nonprofit jobs</a>: postings from nonprofit employers.');
+    // people-first lists (19 Dec 2026): "veteran", "retired", "college student", "stay at home mom", "career gap" are searched as plain words,
+    // but the site has a list written for each of these readers
+    if (/\b(?:veterans?|military|ex[- ]military)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/veterans/">Jobs for veterans</a>: kinds of work that fit military experience.');
+    if (/\b(?:retired|retirees?|retirement|over 50|over 55|over 60|older workers?)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/retirees/">Jobs for retirees and people over 50</a>.');
+    if (/\b(?:college|university|uni) students?\b|\bstudent jobs?\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/college-students/">Jobs for college students</a>: work that fits around classes.');
+    if (/\b(?:stay[- ]at[- ]home|sahm|work(?:ing)? (?:mom|mum|mother|dad|parent)s?|mom|mum|mothers?|single parents?)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/stay-at-home-parents/">Jobs for stay-at-home parents</a>: remote and part-time work.');
+    if (/\b(?:career gap|employment gap|returning to work|return to work|back to work|re-?entry|after (?:a )?break)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/returning-to-work/">Jobs for returning to work after a career gap</a>.');
     if (more_.length) a = (a ? a + ' ' : '') + more_.join(' ');
     if (!a) return;
     hint.innerHTML = (hint.hidden ? '' : hint.innerHTML + ' ') + 'Looking for a ready-made list? ' + a;
