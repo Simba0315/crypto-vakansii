@@ -2957,6 +2957,7 @@
       // a field too narrow even for the lead-in (a phone's search box shows 17 letters): keep the example, which says what to type
       var ex = m[2].split(/\s+/);
       for (var j = Math.min(ex.length, 4); j >= 1; j--) out.push('e.g. ' + ex.slice(0, j).join(' '));
+      out.push(m[1].split(',')[0] + '…');      // last resort on a 360 px phone, where even "e.g. remote" was cut at the edge (19 Dec 2026)
     }
     var parts = t.replace(/…$/, '').split(', ');
     for (var i = parts.length - 1; i >= 1; i--) out.push(parts.slice(0, i).join(', ') + '…');
@@ -2969,11 +2970,12 @@
     if (!full || room < 60) return;
     if (!inp.getAttribute('data-ph')) inp.setAttribute('data-ph', full);
     var cs = getComputedStyle(inp), pick = full;
+    room = Math.min(room, inp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));   // the box the text really has (a search field keeps more room back than its content box says)
     if (full.length * parseFloat(cs.fontSize) * 0.62 > room) {        // may not fit: measure the wordings
       if (!cv) cv = document.createElement('canvas').getContext('2d');
       cv.font = cs.font;
       var v = variants(full); pick = v[v.length - 1];
-      for (var i = 0; i < v.length; i++) if (cv.measureText(v[i]).width <= room) { pick = v[i]; break; }
+      for (var i = 0; i < v.length; i++) if (cv.measureText(v[i]).width <= room - 3) { pick = v[i]; break; }
     }
     if (inp.getAttribute('placeholder') !== pick) inp.setAttribute('placeholder', pick);
   }
