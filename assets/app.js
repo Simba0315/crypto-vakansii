@@ -631,6 +631,9 @@
         if (bestW) { sal.value = bestW; text = text.replace(mw_[0], ' '); took = true; }
       }
     }
+    // "401k", "401(k)", "403b": a retirement plan, not a $401K pay; set aside while the pay is read, put back after
+    var planKeep = [];
+    text = text.replace(/\b(?:401|403|457)\s?\(?[kb]\)?(?![\w])/gi, function (x) { planKeep.push(x); return ' \u0001' + (planKeep.length - 1) + '\u0001 '; });
     if (!sal.value) {
       // "80k", "$80,000", "80,000 a year", and a bare "80000" when a word like "over", "at least" or "salary" comes before it
       var yr = '(?:\\s*(?:\\/|\\b(?:an?|per)\\s+)\\s*(?:year|yr|annum)\\b|\\s+(?:yearly|annually)\\b)?';
@@ -647,6 +650,7 @@
         }
       }
     }
+    text = text.replace(/ ?\u0001(\d+)\u0001 ?/g, function (x, i) { return ' ' + planKeep[Number(i)] + ' '; });
     // "react developer remote salary 120k": once an amount from the words has picked the pay filter, a bare "salary" / "salaries" / "wage" /
     // "paying" beside it only restates it; left in the words it cut 19 jobs from hundreds (only when the amount came from this text, so a
     // "salary analyst" with no amount is untouched)
