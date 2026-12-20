@@ -563,6 +563,8 @@
     // "jobs for 16 year olds": postings never say "year olds", so the words found 329 jobs with no link to age; a teenager's age (14-19) asks for the
     // same jobs as "jobs for teens"
     take(/\b(?:aged? )?(?:1[4-9])[- ]?(?:years?[- ]?olds?|yrs?[- ]?olds?|y\/o)(?= |$)/i, function () { text += ' teens '; });
+    // "under 18 jobs", "jobs for under 16s", "17 and under": the same wish; as plain words "under 18" matched 5,559 unrelated postings
+    take(/\b(?:(?:aged? )?under[- ](?:1[5-9]|eighteen)s?|1[4-7] (?:and|or) (?:under|younger))(?!\w|\s*(?:hours?|hrs?|h\b|min|%|\/))/i, function () { text += ' teens '; });
     take(/\b(?:(?:near|close to|around) (?:me|my (?:area|location|home))|nearby|in my area)\b/i, function () { wantNear = true; });
     // "graduate scheme / programme / trainee" and "for beginners" mean the same wish; as plain words "scheme finance" and "beginners" found 58 and 17 jobs
     take(/\b(?:entry[- ]level|new[- ]grad(?:uate)?s?|graduate(?: (?:scheme|programme|program|trainee|trainees))?|(?:for )?beginners?|first[- ]job|no experience(?: needed| required)?)\b/i, function () { fEntry.checked = true; });
