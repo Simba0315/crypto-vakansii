@@ -270,6 +270,11 @@
     if (/\b(?:stay[- ]at[- ]home|sahm|work(?:ing)? (?:mom|mum|mother|dad|parent)s?|moms?|mums?|mothers?|dads?|(?:single|busy|new) (?:parents?|moms?|mums?|dads?))\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/stay-at-home-parents/">Jobs for stay-at-home parents</a>: remote and part-time work.');
     // "typing jobs" is searched as the word "typing", which the posting text matches as "Type III Driver"; the data entry list is what the reader means (19 Dec 2026)
     if (/\b(?:typing|typist|typists|data[- ]entry|transcription|transcriber)\b/i.test(w)) more_.push('<a href="' + H.base + '/roles/data-entry/">Data entry jobs</a>: typing and keying work, with what it pays and which skills it asks for.');
+    // more people-first lists (20 Dec 2026): "career change" found "AI Change Manager", "introvert jobs" found nothing; each of these has a list written for the reader
+    if (/\b(?:career chang(?:e|ers?|ing)|chang(?:e|ing) careers?|switch(?:ing)? careers?|new career)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/career-changers/">Jobs for career changers</a>: kinds of work that take skills from another field.');
+    if (/\b(?:introverts?|introverted|quiet jobs?)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/introverts/">Jobs for introverts</a>: kinds of work with little small talk.');
+    if (/\b(?:work(?:ing)? alone|solo work|(?:former|ex|retired|leaving) teachers?|teachers? (?:leaving|changing|looking))\b/i.test(w)) more_.push((/teacher/i.test(w) ? '<a href="' + H.base + '/jobs-for/former-teachers/">Jobs for former teachers</a>' : '<a href="' + H.base + '/jobs-for/working-alone/">Jobs where you work alone</a>') + '.');
+    if (/\b(?:recent|new|fresh) (?:grads?|graduates?)\b|\bgraduate jobs?\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/recent-graduates/">Jobs for recent graduates</a>: kinds of work that hire without experience.');
     if (/\b(?:career gap|employment gap|returning to work|return to work|back to work|re-?entry|after (?:a )?break)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/returning-to-work/">Jobs for returning to work after a career gap</a>.');
     if (more_.length) a = (a ? a + ' ' : '') + more_.join(' ');
     if (!a) return;
