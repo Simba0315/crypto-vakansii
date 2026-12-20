@@ -1337,6 +1337,16 @@
         'cover letter generator': 'cover letter builder', 'cover letter maker': 'cover letter builder', 'cover letter writer': 'cover letter builder', 'resignation letter generator': 'resignation letter builder', 'resignation letter maker': 'resignation letter builder',
         'recommendation letter': 'letter of recommendation', 'rejection letter': 'rejection email', 'job tracker': 'application tracker', 'paycheck calculator': 'take-home pay', paycheck: 'take-home pay', 'tax calculator': 'take-home pay', 'net salary': 'take-home pay', 'salary after tax': 'take-home pay',
         'pto calculator': 'paid time off', pto: 'paid time off', '401k': '401(k)', '401k calculator': '401(k) match', 'hourly to salary': 'salary converter', 'hourly rate calculator': 'salary converter', 'wage calculator': 'salary converter', timezone: 'time zone', 'timezone converter': 'time zone', student: 'intern', coder: 'programmer', developer: 'software engineer', dev: 'software engineer', swe: 'software engineer', 'dev ops': 'devops',
+        // found 20 Dec 2026 on the live /salaries/ and /resume/examples/: everyday job names that matched nothing (each is shown with a "shown as" note)
+        cashier: 'retail sales associate', 'customer service rep': 'customer support', 'customer service representative': 'customer support', csr: 'customer support',
+        'call center agent': 'call center representative', 'call centre agent': 'call center representative', 'bus driver': 'driver and chauffeur',
+        housekeeper: 'janitor and cleaner', custodian: 'janitor and cleaner', groundskeeper: 'janitor and cleaner', caregiver: 'home health aide', 'front desk': 'receptionist',
+        'forklift operator': 'warehouse associate', loader: 'warehouse associate', stocker: 'warehouse associate', mover: 'warehouse associate', baker: 'chef and cook',
+        'software tester': 'qa engineer', 'content creator': 'content writer', translator: 'translation', interpreter: 'translation', videographer: 'video',
+        auditor: 'audit', cpa: 'accountant', 'legal secretary': 'paralegal', 'paralegal assistant': 'paralegal', 'supply chain analyst': 'supply chain', 'inventory clerk': 'inventory',
+        'seo specialist': 'seo', 'teaching assistant': 'teacher assistant', host: 'restaurant host', 'event planner': 'events manager', mason: 'construction',
+        'solar installer': 'solar', lineman: 'electrician', 'electrical lineman': 'electrician', 'yoga instructor': 'fitness', 'personal trainer': 'fitness',
+        surgeon: 'physician', radiologist: 'physician', 'loss prevention': 'security guard', pastor: 'chaplain', sdr: 'sales development', bdr: 'business development',
         // found 17 Dec 2026: common names that matched nothing on /resume/examples/ (each is shown with a "shown as" note)
         'ux designer': 'product designer', 'ui designer': 'product designer', 'ui ux designer': 'product designer', 'ux ui designer': 'product designer', 'ux/ui designer': 'product designer', 'data analyst': 'analyst', barista: 'food service', dishwasher: 'food service', tutor: 'teacher' };
       var one = qw.join(' '), plain = qw.map(function (w) { return w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w; }).join(' ');
