@@ -563,6 +563,9 @@
     // "jobs for 16 year olds": postings never say "year olds", so the words found 329 jobs with no link to age; a teenager's age (14-19) asks for the
     // same jobs as "jobs for teens"
     take(/\b(?:aged? )?(?:1[4-9])[- ]?(?:years?[- ]?olds?|yrs?[- ]?olds?|y\/o)(?= |$)/i, function () { text += ' teens '; });
+    // "teenager jobs", "jobs for teenagers", "teenage jobs", "teen jobs", "high schoolers": the same wish as "teens" (471 jobs), but as plain words they
+    // found 51, 20, 215 and 125; a teenager's own words now ask for the same list
+    take(/\b(?:teen|teenagers?|teenaged?|(?:high[- ]?)schoolers?)\b/i, function () { text += ' teens '; });
     // "under 18 jobs", "jobs for under 16s", "17 and under": the same wish; as plain words "under 18" matched 5,559 unrelated postings
     take(/\b(?:(?:aged? )?under[- ](?:1[5-9]|eighteen)s?|1[4-7] (?:and|or) (?:under|younger))(?!\w|\s*(?:hours?|hrs?|h\b|min|%|\/))/i, function () { text += ' teens '; });
     take(/\b(?:(?:near|close to|around) (?:me|my (?:area|location|home))|nearby|in my area)\b/i, function () { wantNear = true; });
