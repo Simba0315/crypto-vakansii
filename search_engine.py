@@ -31,6 +31,8 @@ SYNONYMS = [
     "remote, work from home, wfh", "intern, internship", "jr, junior", "sr, senior",
     # the short words people type: "junior dev" listed 8 jobs, "junior developer" 254 (the client-side search already did this)
     "dev, developer", "mgr, manager", "rn, registered nurse", "lpn, licensed practical nurse", "hr, human resources",
+    # 20 Dec 2026: "sde" found 75 jobs, "software development engineer" 19,383; "csr" 848 against 23,645; "tpm" 747 against 20,597
+    "sde, software development engineer", "csr, customer service representative", "tpm, technical program manager", "np, nurse practitioner",
 ]
 # C++, C# and .NET lose their signs in a word index: they are written as one word on both sides (as in records.SPELL).
 CHAR_MAP = ["c++ => cplusplus", "C++ => cplusplus", "c# => csharp", "C# => csharp", ".net => dotnet", ".NET => dotnet", "f# => fsharp", "F# => fsharp"]

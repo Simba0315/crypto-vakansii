@@ -166,7 +166,7 @@
     dev: ['developer', 'engineer', 'dev'], developer: ['developer', 'engineer'], programmer: ['developer', 'engineer', 'programmer'], coder: ['developer', 'engineer'],
     ios: ['ios', 'swift'], android: ['android', 'kotlin'], web3: ['web3', 'crypto', 'blockchain', 'defi'], crypto: ['crypto', 'blockchain', 'web3', 'defi'], blockchain: ['blockchain', 'crypto', 'web3'],
     nurse: ['nurse', 'nursing', 'rn '], accountant: ['accountant', 'accounting'], lawyer: ['lawyer', 'counsel', 'attorney', 'legal'], attorney: ['attorney', 'counsel', 'lawyer'],
-    copywriter: ['copywriter', 'writer'], sales: ['sales', 'account executive', 'business development'], bdr: ['business development', 'bdr'], sdr: ['sales development', 'sdr'], mgr: ['manager', 'mgr'], rn: ['registered nurse', ' rn', 'rn '], lpn: ['licensed practical nurse', 'lpn'] };
+    copywriter: ['copywriter', 'writer'], sales: ['sales', 'account executive', 'business development'], bdr: ['business development', 'bdr'], sdr: ['sales development', 'sdr'], sde: ['software development engineer', 'sde'], csr: ['customer service rep', 'csr'], tpm: ['technical program manager', ' tpm ', ' tpm,', ' tpm-', '(tpm)'], np: ['nurse practitioner', ' np ', ' np,', ' np-', '(np)'], cna: ['certified nursing assistant', ' cna ', ' cna,', ' cna-', '(cna)', ' cna/'], mgr: ['manager', 'mgr'], rn: ['registered nurse', ' rn', 'rn '], lpn: ['licensed practical nurse', 'lpn'] };
   var EXEC = /\b(director|vp|svp|evp|vice president|head of|chief|cto|ceo|cfo|coo|cmo|cpo|ciso|cro)\b/i;      // "Director and above" in the level list
   function match(j, f) {
     if (mute.c[j[2]]) return false;
