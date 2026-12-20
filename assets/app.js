@@ -308,7 +308,7 @@
       var hid = [perk].filter(function (el) { return el.value; }).length + [oldOn, fTi].filter(function (el) { return el && el.checked; }).length + (xlOf().length ? 1 : 0) + skills.length;
       if (mfs) mfs.setAttribute('data-n', hid ? String(hid) : '');
     }
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);       // keep #alert-search-h (site.js jumps to it once the list has settled)
     if (qs) H.set('hrn_lastq', { qs: qs, label: describe() });
     saveBtn.textContent = 'Save this search'; saveBtn.disabled = false;
     paintApplied();

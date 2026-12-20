@@ -2766,6 +2766,19 @@
 /* "Email me new jobs" on the search page jumps to the alert form: put the cursor in the email field, so the visitor can type at once
    (on a phone the keyboard opens), instead of finding the field after the jump. */
 (function () {
+  // A link to /jobs/#alert-search-h (the Email alerts menu entry, /alerts/, /job-alerts/ ...) landed at the top of the page: the alert form is
+  // below a long list, and the browser's own jump ran before the list was drawn (and the search page rewrote the address without the #).
+  // Jump again once the list has settled, unless the visitor has started to scroll or touch the page themselves.
+  if (location.hash === '#alert-search-h') {
+    var mine = false;
+    ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, function () { mine = true; }, { passive: true, once: true }); });
+    var hop = function () {
+      var t = document.getElementById('alert-search-h');
+      if (!t || mine) return;
+      t.scrollIntoView();
+    };
+    [300, 1200, 3000].forEach(function (ms) { setTimeout(hop, ms); });
+  }
   var a = document.getElementById('alert-jump');
   if (!a) return;
   a.addEventListener('click', function () {
