@@ -6397,7 +6397,7 @@ main.kp.home>.sec,main.kp.home>.sec:first-child{margin-top:62px}
 .pane .jv-co{margin-bottom:14px}
 .pane .jv-f{--fg:16px;margin-top:22px}
 .pane .jact{margin-top:20px}.pane .jact .btn.go{min-width:0;flex:1 1 240px}.pane .jact .sideact .btn{min-height:56px;padding:0 16px;font-size:14.5px}
-.pane .jv .life{order:5;grid-template-columns:74px minmax(0,1fr);gap:0 16px;justify-items:start;align-items:center;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--line);text-align:left}
+.pane .jv .life{order:5;align-self:stretch;grid-template-columns:74px minmax(0,1fr);gap:0 16px;justify-items:start;align-items:center;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--line);text-align:left}
 .pane .lf-r{grid-area:1/1/span 3/auto;width:74px}.pane .lf-r path{stroke-width:6.4}
 .pane .lf-n{grid-area:auto/2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 7px}.pane .lf-n b{font-size:20px}.pane .lf-n span{font-size:14.5px}
 .pane .lf-h,.pane .lf-c{grid-column:2;padding-top:3px}
@@ -6408,4 +6408,117 @@ main.kp.home>.sec,main.kp.home>.sec:first-child{margin-top:62px}
   .jv~.cols .jdec .paybar{margin-top:0;padding-top:0;border-top:0}
   .jv~.cols .jdec .jtwo{margin-top:18px}
   .jv~.cols .jdec>.jtwo:first-child{margin-top:0}
+}
+/* ===== Search, 21 Dec 2026 =====
+   The first job stood 783 px down on a computer and below the second screen on a phone. The panel holds only the search: the box and the
+   six menus are one card, the quick filters one line under it. The title, the count, the sort and the two buttons head the results, the
+   jobs start in the first screen. The newest first is broken by the hour (.sx-hr, a clock face), a row's age has the 60-day ring of the
+   job's own page beside it (--o, days open). */
+main.srch .shero{margin:12px 0 0;padding:16px 24px 0;border-radius:26px 26px 0 0;overflow:visible}
+main.srch .shero .khero-t{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 24px}
+main.srch .shero .crumbs{margin:0;padding:0;min-height:0}
+main.srch .shero .sec-label{margin:0;padding:0;background:none;color:var(--muted);font-size:13px;font-weight:550}
+main.srch .shero .sec-label span{white-space:pre}
+main.srch .shero .sec-label::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:var(--brand)}
+main.srch .shero .searchbar.wide{grid-column:1/-1;margin:12px 0 0;padding:7px 7px 7px 22px;border:1px solid var(--line2);border-bottom:0;border-radius:20px 20px 0 0;background:var(--card);box-shadow:none}
+main.srch .shero .searchbar.wide:focus-within{border-color:var(--line2);box-shadow:inset 0 -2px 0 var(--brand)}
+main.srch .shero .searchbar.wide input[type=search]{padding:11px 8px;font-size:17px;font-weight:550}
+main.srch .shero .searchbar.wide .btn{min-height:46px;padding:0 26px;border-radius:999px}
+main.srch .shero+#ftoggle+.sgrid>#fwrap{margin:0 0 22px;padding:0 24px 16px;gap:12px 8px;border-radius:0 0 26px 26px;background:var(--bg2)}
+main.srch #fwrap .fx-row{display:contents}
+main.srch #fwrap .fx-row>.fx-bar{border-radius:0 0 20px 20px;box-shadow:none}
+main.srch #fwrap .fx-row>.fx-bar .fx{height:56px}
+main.srch #fwrap .fx-row>.fx-chips{flex:1 1 0;min-width:0;gap:7px}
+main.srch #fwrap .fx-chips .filters{gap:7px}
+main.srch #fwrap .fx-chips label,main.srch #fwrap .fx-chips #f-rc-w,main.srch #fwrap #f-fresh-w{position:relative;display:inline-flex;align-items:center;gap:6px;height:36px;min-height:36px;margin:0;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13.5px;font-weight:550;white-space:nowrap;cursor:pointer}
+main.srch #fwrap .fx-chips label[hidden],main.srch #fwrap .fx-chips #f-rc-w[hidden]{display:none}
+main.srch #fwrap #f-fresh-w input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+main.srch #fwrap .fx-chips label:hover{border-color:var(--text)}
+main.srch #fwrap .fx-chips label:has(input:focus-visible){box-shadow:0 0 0 3px var(--hl);border-color:var(--text)}
+/* a filter the visitor picked is a filled pill; the two that are on by themselves are quieter: a green tick */
+main.srch #fwrap .fx-chips #f-rc-w:has(input:checked),main.srch #fwrap #f-fresh-w:has(input:checked){background:var(--green-soft);border-color:transparent;color:var(--green)}
+main.srch #fwrap .fx-chips #f-rc-w:has(input:checked)::before,main.srch #fwrap #f-fresh-w:has(input:checked)::before{content:"✓";font-size:12px;font-weight:700}
+main.srch #fwrap>.morefilters{margin-left:auto;align-self:flex-start}
+main.srch #fwrap.has-on>.fclear{display:none}      /* "Clear all" stands beside the chosen filters, in the head of the results */
+/* the head of the results */
+main.srch .sx-h{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 20px;margin:0 0 14px}
+main.srch .sx-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;min-width:0}
+main.srch .sx-t .h1s{margin:0;font:700 30px/1.15 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
+main.srch .sx-t #count{margin:0;font-size:17px;font-weight:550;line-height:1.4;color:var(--muted)}
+main.srch .sx-h .rtools{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+main.srch .sx-h .rtools .btn{margin:0;min-height:38px;white-space:nowrap}
+main.srch .sx-made{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0}
+main.srch .sx-made:has(>:not([hidden])){margin-top:10px}
+main.srch .sx-made .applied{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0}
+main.srch .sx-made .applied[hidden]{display:none}
+main.srch .sx-made .achip{display:inline-flex;align-items:center;gap:8px;min-height:34px;margin:0;padding:0 8px 0 13px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:13.5px;font-weight:600;color:var(--text);text-decoration:none}
+main.srch .sx-made .achip:hover{border-color:var(--text)}
+main.srch .sx-made .achip span{display:grid;place-items:center;width:18px;height:18px;margin:0;border-radius:50%;background:var(--bg2);color:var(--muted);font-size:14px;line-height:1;text-decoration:none}
+main.srch .sx-made .achip:hover span{background:var(--text);color:var(--bg)}
+main.srch .sx-made .applied .linkbtn{margin:0 0 0 5px;font-size:14px;font-weight:600}
+main.srch .sx-made .lastq{margin:0;font-size:14px;color:var(--muted);text-decoration:none}
+main.srch .sx-made .lastq b{font-weight:600;color:var(--text);text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:4px}
+main.srch .sx-made .nearbtn{font-size:14px;font-weight:600}
+main.srch .srch-promise{display:block;margin:18px 0 0}
+/* the hour: a clock face whose hand stands at it */
+main.srch .jobs>.sx-hr{display:flex;align-items:center;gap:9px;padding:13px 16px 11px;border-top:1px solid var(--line);background:var(--bg2);font-size:14px;line-height:1.3;color:var(--muted)}
+main.srch .jobs>.sx-hr:first-child{border-top:0;border-radius:17px 17px 0 0}
+main.srch .sx-hr b{font-weight:650;color:var(--text)}
+main.srch .sx-hr svg{flex:none;fill:var(--card);stroke:var(--text);stroke-width:1.7;stroke-linecap:round}
+main.srch .sx-hr svg circle{stroke:var(--brand);stroke-width:2}
+main.srch .sx-hr i{flex:none;width:8px;height:8px;margin:0 7px;border-radius:50%;background:var(--faint)}
+main.srch .jobs>.sx-hr+.job{border-top:0}
+/* the age as a small dial: the filled part is the days open, of the same 60 as the ring on the job's own page */
+main.srch #results .job time{--o:0;display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
+main.srch #results .job time[style]::after{content:"";flex:none;box-sizing:border-box;width:15px;height:15px;border:1.5px solid;border-radius:50%;
+  background:conic-gradient(currentColor calc(var(--o)*6deg + 14deg),transparent 0) content-box;padding:1.5px}
+main.srch #results .job.sel>a{box-shadow:inset 3px 0 0 var(--brand)}
+main.srch .pane>p:first-child:has(.pane-open),main.srch .pane>.pbar+p:has(.pane-open){position:absolute;z-index:1;top:26px;right:30px;margin:0}
+main.srch .pane .jv-co{padding-right:130px}
+main.srch .sx-ask{border-top:1px solid var(--line)}
+main.srch .sx-ask a{display:flex;align-items:center;gap:12px;padding:13px 16px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none}
+main.srch .sx-ask a:hover{background:var(--bg2)}
+main.srch .sx-ask span{text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:4px}
+main.srch .sx-ask i{flex:none;width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--brand) 82%,var(--line2) 0);-webkit-mask:radial-gradient(closest-side,transparent 66%,#000 69%);mask:radial-gradient(closest-side,transparent 66%,#000 69%)}
+@media(max-width:1239px){main.srch .sx-h{grid-template-columns:minmax(0,1fr)}main.srch .sx-h .rtools{margin-top:10px}}
+@media(max-width:860px){
+  main.srch .shero{margin:0;padding:10px 0 0;border-radius:0;background:none}
+  main.srch .shero .crumbs{font-size:13px}
+  main.srch .shero .sec-label{font-size:12.5px}
+  main.srch .shero .sec-label span{display:none}
+  main.srch .shero .searchbar.wide{margin-top:8px;padding:5px 5px 5px 14px;border-bottom:1px solid var(--line2);border-radius:18px}
+  main.srch .shero .searchbar.wide:focus-within{border-color:var(--text);box-shadow:none}
+  main.srch .shero .searchbar.wide input[type=search]{padding:10px 4px;font-size:16.5px}
+  main.srch .shero .searchbar.wide .btn{position:relative;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:13px;font-size:0}
+  main.srch .shero .searchbar.wide .btn::before{content:"";position:absolute;inset:0;background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.6'/%3E%3Cpath d='m20 20-4.2-4.2'/%3E%3C/svg%3E") center/21px no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.6'/%3E%3Cpath d='m20 20-4.2-4.2'/%3E%3C/svg%3E") center/21px no-repeat}
+  main.srch .shero .searchbar.wide>svg:first-child{display:none}
+  /* one line of filters: "All filters" stays, the rest scrolls beside it */
+  main.srch .shero+#ftoggle+.sgrid>#fwrap{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:10px 0 16px;padding:0;border:0;border-radius:0;background:none;overflow:visible}
+  main.srch #fwrap>.morefilters{order:0;flex:none;margin:0}
+  main.srch #fwrap .fx-row{order:1;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:7px;margin:0 -20px 0 0;padding:2px 20px 2px 0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent)}
+  main.srch #fwrap .fx-row.at-end{-webkit-mask-image:none;mask-image:none}
+  main.srch #fwrap .fx-row::-webkit-scrollbar{display:none}
+  main.srch #fwrap .fx-row>.fx-bar,main.srch #fwrap .fx-row>.fx-chips,main.srch #fwrap .fx-chips>.f-work,main.srch #fwrap .fx-chips>.f-work>.filters{display:contents}
+  main.srch #fwrap .fx-row>.fx-bar>.fgroup,main.srch #fwrap .fx-row>.fx-bar>.fgroup.f-loc{flex:none;min-width:0;background:none}
+  main.srch #fwrap .fx-row>.fx-bar .fx{display:inline-flex;flex-direction:row;align-items:center;width:auto;height:42px;padding:0 32px 0 14px;border:1px solid var(--line2);border-radius:999px;background-color:var(--card);background-position:right 11px center}
+  main.srch #fwrap .fx-row>.fx-bar .fx-loc{padding-left:34px;background-position:left 12px center,right 11px center}
+  main.srch #fwrap .fx-row .fx .fx-k{font-size:14px;font-weight:600;letter-spacing:0;line-height:1.2;color:var(--text)}
+  main.srch #fwrap .fx-row .fx .fx-v{max-width:46vw;font-size:14px}
+  main.srch #fwrap .fx-row .fx:not(.on) .fx-v,main.srch #fwrap .fx-row .fx.on .fx-k{display:none}
+  main.srch #fwrap .fx-row .fx.on{border-color:var(--text);background-color:var(--card)}
+  main.srch #fwrap .fx-row>.fx-chips label,main.srch #fwrap .fx-row>.fx-chips #f-rc-w,main.srch #fwrap .fx-row>.fx-chips #f-fresh-w{flex:none;height:42px;min-height:42px;border-color:var(--line2);font-size:14px}
+  main.srch #fwrap .fx-row>.fx-bar>.f-loc{order:-3}main.srch #fwrap .fx-chips label:has(#f-remote){order:-2}
+  main.srch #fwrap .fx-row>.fx-bar>.fgroup:has(#sal){order:-1}main.srch #fwrap .fx-row>.fx-bar>.fgroup:has(#age){order:-1}
+  main.srch #fwrap .morefilters summary{height:42px;min-height:42px;padding:0 13px;font-size:0;gap:0;border-color:var(--line2)}
+  main.srch #fwrap .morefilters summary::before{width:19px;height:19px}
+  main.srch #fwrap .morefilters summary:not([data-n=""])::after{margin-left:7px}
+  main.srch .sx-h{margin:0 0 12px}
+  main.srch .sx-t .h1s{font-size:24px}
+  main.srch .sx-t #count{font-size:16px}
+  main.srch .sx-h .rtools{margin:10px -20px 0 0;padding:0 20px 0 0;overflow-x:auto;scrollbar-width:none}
+  main.srch .sx-h .rtools::-webkit-scrollbar{display:none}
+  main.srch .sx-h .rtools>*{flex:none;min-height:42px}
 }

@@ -21,11 +21,14 @@
   var rcQ = new URLSearchParams(location.search).get('rc') || '', rcOff = rcQ === '0', rcSaid = /^[A-Za-z]{2}$/.test(rcQ);
   var fRc = $('f-rc'), rcCC = rcSaid ? rcQ.toUpperCase() : (H.get('hrn_cc', '') || ''), rcName = rcSaid ? '' : (H.get('hrn_ccn', '') || '');
   if (fRc) { fRc.checked = !!rcCC && !rcOff; if (rcCC) $('f-rc-w').hidden = false; if (rcName) $('f-rc-l').textContent = 'Remote open to ' + rcName; }
+  // The head of the results (21 Dec 2026): what is listed in words and how many (h1, #count), the sort and the two buttons, and one line
+  // (#sx-made) for what the visitor chose: each filter with a cross, the last search, the visitor's country.
+  var made = $('sx-made'), h1 = $('sx-h1'), h1Was = h1 ? h1.textContent : '', titleWas = document.title;
   var lastQ = H.get('hrn_lastq', null);
-  if (lastQ && lastQ.qs && !location.search) {          // back on the search page with no filters: one tap brings the last search back
-    var lq = document.createElement('p'); lq.className = 'lastq note';
-    lq.innerHTML = 'Continue your last search: <a href="?' + H.esc(lastQ.qs) + '">' + H.esc(lastQ.label || 'your filters') + '</a>';
-    var cnt0 = $('count'); if (cnt0 && cnt0.parentNode) cnt0.parentNode.insertBefore(lq, cnt0);
+  if (made && lastQ && lastQ.qs && !location.search) {          // back on the search page with no filters: one tap brings the last search back
+    var lq = document.createElement('a'); lq.className = 'lastq'; lq.href = '?' + lastQ.qs;
+    lq.innerHTML = 'Your last search: <b>' + H.esc(lastQ.label || 'your filters') + '</b>';
+    made.appendChild(lq);
   }
   var fReal = $('f-real'), fTi = $('f-ti'), fNosal = $('f-nosal'), xwords = $('xwords'), xcos = $('xcos'), fHybrid = $('f-hybrid');
   var xlBoxes = Array.prototype.slice.call(document.querySelectorAll('.f-xl'));
@@ -132,6 +135,26 @@
     if (skills.length) parts.push(skills.join(' + '));
     return parts.join(' · ') || 'All jobs';
   };
+  // The heading says the search in plain words ("Remote nurse in Texas"); with nothing chosen it is the page's own, "All jobs". The words
+  // stay as typed (a capital at the start of an all-lower-case search); the tab says them too, with the count, so two searches open in
+  // two tabs can be told apart.
+  var headline = function () {
+    var w = q.value.trim(), flag = function (t) {           // the menu's name of a place, as it stands after "in"
+      return t.replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, '').replace(/\s*\((?!country).*\)$/, '').replace(/^(?=United |Netherlands|Philippines|Czech Republic|Dominican Republic|San Francisco Bay|Middle East|UAE\b|UK\b|US\b)/, 'the ');
+    };
+    var where = city.value.trim() || (loc.value ? flag(text(loc)) : ''), pre = [];
+    if (fRemote.checked || fAny.checked) pre.push('remote'); else if (fHybrid && fHybrid.checked) pre.push('hybrid');
+    if (etype.value) pre.push(etype.value.toLowerCase());
+    if (lvl.value) pre.push(lvl.value === 'Lead' || lvl.value === 'Exec' ? text(lvl).toLowerCase() : lvl.value.toLowerCase()); else if (fEntry.checked) pre.push('entry-level');
+    if (fCrypto.checked) pre.push('crypto');
+    var t = (pre.length ? pre.join(' ') + ' ' : '') + (w || (cat.value ? (pre.length ? text(cat).toLowerCase() : text(cat)) + ' jobs' : 'jobs')) + (where ? ' in ' + where : '');
+    return t === 'jobs' ? '' : t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  var paintHead = function () {
+    var t = headline();
+    if (h1 && h1.textContent !== (t || h1Was)) h1.textContent = t || h1Was;
+    document.title = t ? t + (total ? ': ' + total.toLocaleString('en-US') + ' open' : '') + ' | Jobs Every Hour' : titleWas;
+  };
   // what the visitor keeps out of every list, in this browser: companies and title words go to the server with the search; jobs marked
   // "Not interested" and, when asked, jobs already applied to are taken out of the rows here
   var muted = function () { return Object.keys(H.mute.c).length > 0 || H.mute.w.length > 0; };
@@ -204,21 +227,47 @@
   });
   var paintCount = function () {
     // Nothing found: when the search words are the only thing chosen there is no filter to remove, so say what to try instead
-    var onlyWords = q.value.trim() && applied.querySelectorAll('.achip').length === 1 && applied.querySelector('[data-rm="q"]');
+    var onlyWords = q.value.trim() && !applied.querySelector('.achip');
     count.textContent = total ? total.toLocaleString('en-US') + (total === 1 ? ' job' : ' jobs') :
       (onlyWords ? 'No jobs match “' + q.value.trim() + '”. Check the spelling, or try fewer or different words.' : 'No jobs match. Try removing a filter.');
-    // The list leaves out roles open 90+ days and talent pools unless asked; the figure above the list is then lower than the
-    // site's total, so say it here, next to the number, and give the way back in one tap (it was only in "All filters")
-    if (total && fReal && fReal.checked) {
-      count.appendChild(document.createTextNode(' · fresh openings only. '));
-      var more90 = document.createElement('button'); more90.type = 'button'; more90.className = 'linkbtn'; more90.setAttribute('data-old', '1');
-      more90.textContent = 'Include roles open 90+ days';
-      count.appendChild(more90);
-    }
+    paintHead();
   };
-  count.addEventListener('click', function (ev) {
-    if (ev.target.getAttribute && ev.target.getAttribute('data-old') && fReal) { fReal.checked = false; run(); }
-  });
+  // The list leaves out roles open 90+ days and talent pools unless asked; the figure is then lower than the site's total. The chip
+  // "Last 90 days only" among the quick filters says it and takes it off in one tap (it was a sentence beside the count until 21 Dec 2026).
+  var fFresh = $('f-fresh');
+  if (fFresh && fReal) {
+    fFresh.checked = fReal.checked;
+    fFresh.addEventListener('change', function () { fReal.checked = fFresh.checked; run(); });
+  }
+  // The newest first, broken by the hour they were posted (21 Dec 2026): a small clock face whose hand stands at that hour of the visitor's
+  // day, then the hour in words; older jobs by the day. Only where the order is the time (no words typed: with words the jobs that have
+  // them in the title come first) and only over jobs whose time is known.
+  var FACE = function (h) {
+    var a = (h % 12) * Math.PI / 6;
+    return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10.4"/><path d="M12 12L' + (12 + 5.4 * Math.sin(a)).toFixed(1) + ' ' + (12 - 5.4 * Math.cos(a)).toFixed(1) + 'M12 12V4.6"/></svg>';
+  };
+  var hourOf = function (j) {                 // [key, html] of the group a job stands in; null when its time is not known
+    var now = new Date(), day = j[16], exact = j[23] ? new Date(j[23] * 60000) : null, dayN = day ? Date.UTC(Math.floor(day / 10000), Math.floor(day / 100) % 100 - 1, day % 100) : 0;
+    if (exact && dayN && Math.abs(exact - dayN) >= 2 * 864e5) exact = null;             // a time far from the employer's own day (site.js card)
+    if (exact && now - exact < 864e5 && now >= exact) {
+      var s = new Date(exact); s.setMinutes(0, 0, 0);
+      var at = s.toLocaleTimeString('en-US', { hour: 'numeric' }), here = s.getHours() === now.getHours() && s.getDate() === now.getDate();
+      return ['h' + s.getDate() + '-' + s.getHours(), FACE(s.getHours()) + (here ? '<b>This hour</b><span>since ' + at + '</span>' : '<b>' + at + '</b><span>' + (s.getDate() === now.getDate() ? 'today' : 'yesterday') + '</span>')];
+    }
+    if (!dayN) return null;
+    var d = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - dayN) / 864e5);
+    return d <= 0 ? ['d0', '<i></i><b>Today</b><span>hour not given</span>'] : d === 1 ? ['d1', '<i></i><b>Yesterday</b><span>hour not given</span>'] : d < 7 ? ['d' + d, '<i></i><b>' + d + ' days ago</b>'] : d < 31 ? ['w' + Math.floor(d / 7), '<i></i><b>' + (d < 14 ? 'Last week' : Math.floor(d / 7) + ' weeks ago') + '</b>'] : ['m', '<i></i><b>Over a month ago</b>'];
+  };
+  var lastHour = '', shown = 0;
+  // days since the posting for the small ring beside a row's age: the same 60-day dial as on the job's own page
+  var openFor = function (j) {
+    var d = j[16]; if (!d) return -1;
+    return Math.max(0, Math.min(60, Math.round((Date.now() - Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100)) / 864e5)));
+  };
+  // For a visitor who has not answered the questions of "For you": one line among the results, after the third (it stood above them)
+  var askFit = function () {
+    return '<li class="sx-ask"><a href="' + H.base + '/for-you/"><i aria-hidden="true"></i><span>See how well each job fits you: answer 6 questions</span></a></li>';
+  };
   // rows of an answer into the list: a new list, or the next page under the rows already there ("Show more")
   var show = function (d, append) {
     clearTimeout(slow);
@@ -227,7 +276,15 @@
     if (!append) { found = []; got = 0; extra = new Map(); }
     d.jobs.forEach(function (a) { var j = H.fromApi(a); rows.push(j); if (keep(j)) { fresh.push(j); if (a[17]) extra.set(j[0], a[17]); } });
     found = found.concat(fresh); got += rows.length; total = d.total || 0;
-    var html = fresh.map(function (j) { return H.card(j, extra.get(j[0]) || 0, null, false, true); }).join('');   // with the line of duties (17 Dec 2026)
+    if (!append) { lastHour = ''; shown = 0; }
+    var byHour = sort.value === 'new' && !q.value.trim(), mineToo = H.fitMine && H.fitMine();
+    var html = fresh.map(function (j) {
+      var g = byHour && !j[11] ? hourOf(j) : null, head = g && g[0] !== lastHour ? '<li class="sx-hr">' + g[1] + '</li>' : '', o = openFor(j);
+      if (g) lastHour = g[0];
+      var row = H.card(j, extra.get(j[0]) || 0, null, false, true);                 // with the line of duties (17 Dec 2026)
+      if (o >= 0) row = row.replace('<time', '<time style="--o:' + o + '"');
+      return head + row + (++shown === 3 && !mineToo ? askFit() : '');
+    }).join('');
     if (append) list.insertAdjacentHTML('beforeend', html); else list.innerHTML = html;
     list.removeAttribute('aria-busy'); if (down) down.hidden = true; more.disabled = false; more.textContent = 'Show more';
     paintCount();
@@ -326,7 +383,9 @@
   // Nothing found: say which single filter stands in the way and how many jobs appear without it, one click each (the server counts them).
   var hint = document.createElement('p'); hint.className = 'relax'; hint.hidden = true; list.parentNode.insertBefore(hint, list);
   // Applied filters as chips: one click on a chip removes that filter; "Clear all" removes every one.
-  var applied = document.createElement('p'); applied.className = 'applied'; applied.hidden = true; list.parentNode.insertBefore(applied, hint);
+  // (21 Dec 2026) they stand in the head of the results; the words typed are not repeated there: the box above holds them.
+  var applied = document.createElement('p'); applied.className = 'applied'; applied.hidden = true;
+  if (made) made.insertBefore(applied, made.firstChild); else list.parentNode.insertBefore(applied, hint);
   var paintApplied = function () {
     var items = [];
     if (q.value.trim()) items.push(['q', '“' + q.value.trim() + '”']);
@@ -335,9 +394,13 @@
     [['remote', fRemote, fRc && fRc.checked && rcCC && rcName ? 'Remote, open to ' + rcName : 'Remote'], ['hybrid', fHybrid, 'Hybrid'], ['entry', fEntry, 'Entry-level'], ['crypto', fCrypto, 'Crypto'], ['any', fAny, 'Work from anywhere'], ['old', oldOn, 'With roles open 90+ days']].forEach(function (x) { if (x[1] && x[1].checked) items.push([x[0], x[2]]); });
     if (xlOf().length) items.push(['xl', 'No ' + xlOf().join(', ').toLowerCase()]);
     skills.forEach(function (s) { items.push(['skill:' + s, s]); });
-    applied.innerHTML = items.map(function (x) { return '<button class="achip" type="button" data-rm="' + H.esc(x[0]) + '" aria-label="Remove filter: ' + H.esc(x[1]) + '">' + H.esc(x[1]) + '<span aria-hidden="true">×</span></button>'; }).join('') +
-      (items.length > 1 ? '<button class="linkbtn" type="button" data-rm="*">Clear all</button>' : '');
-    applied.hidden = !items.length;
+    var said = items.filter(function (x) { return x[0] !== 'q' && x[0] !== 'old'; });
+    if (fFresh && fReal) fFresh.checked = fReal.checked;
+    applied.innerHTML = said.map(function (x) { return '<button class="achip" type="button" data-rm="' + H.esc(x[0]) + '" aria-label="Remove filter: ' + H.esc(x[1]) + '">' + H.esc(x[1]) + '<span aria-hidden="true">×</span></button>'; }).join('') +
+      (said.length > 1 || (said.length && q.value.trim()) ? '<button class="linkbtn" type="button" data-rm="*">Clear all</button>' : '');
+    applied.hidden = !said.length;
+    if (made && lq) lq.hidden = !!items.length;
+    paintHead();
     // The email alert below the list keeps only words, field, place, remote and pay. Say which search it will send, and which chosen
     // filters it cannot keep, so a person who picked "Senior" is not promised senior jobs only.
     var af = document.querySelector('form[data-alert-search]');
@@ -721,7 +784,7 @@
     if (wantNear && !loc.value) { nearGo(); run(); }       // "near me" was typed before the country was known
     b.hidden = !!loc.value;
     loc.addEventListener('change', function () { b.hidden = !!loc.value; });
-    count.parentNode.insertBefore(b, count.nextSibling);
+    if (made) made.appendChild(b); else count.parentNode.insertBefore(b, count.nextSibling);
   }).catch(function () {});
   var sp = new URLSearchParams(location.search), wh = sp.get('where');          // the "where" field of the home page search
   // "Berlin, Germany", "Austin, TX", "Sydney, Australia": a city and what it lies in, as every address is written. The first part is the

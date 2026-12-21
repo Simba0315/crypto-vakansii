@@ -7865,8 +7865,10 @@ def main():
         first_cards.append(card(j, same_n[(j["company"], j["rkey"])] - 1))
         if len(first_rows) == search_engine.PAGE: break
     # v4 (design night, 25 Nov 2026): the trail, a label with today's count, the title and the box open the page as one framed panel
-    search = ('<div class="khero shero"><div class="khero-t">' + crumbs(("All jobs", "")) + f'<p class="sec-label">{n:,} open jobs · checked {EVERY}</p>'
-              '<h1 class="h1s">All jobs</h1>'          # "job search" is the home page's query; this page is the full list with filters (one page per query, 18 Nov 2026)
+    # 21 Dec 2026 (the owner: "a raw, unfinished site"): the first job stood 783 px down on a computer and below the second screen on a
+    # phone. The panel now holds only the search (the box and the menus are one card); the title moved to the head of the results, where
+    # app.js writes what is listed ("Nurse in Texas, 4,120 jobs"); the promises stand under the list.
+    search = ('<div class="khero shero"><div class="khero-t">' + crumbs(("All jobs", "")) + f'<p class="sec-label">{n:,} open jobs<span> · checked {EVERY}</span></p>'
               f'<form class="searchbar wide" id="qform">{ICON_SEARCH}<input type="search" id="q" list="sugg" placeholder="A title, or a sentence, e.g. remote nurse jobs this week" aria-label="Search jobs" autocomplete="off"><button class="btn primary">Search</button></form></div></div>'
               '<button class="btn ghost sm" id="ftoggle" type="button" aria-expanded="false">Filters</button>'
               '<div class="sgrid haspane" id="search"><aside id="fwrap" aria-label="Filters">'
@@ -7908,14 +7910,13 @@ def main():
               # rows of plain selects and then folded into one bar, and the list and everything under it jumped up 190 px (layout shift
               # 0.45 on a phone, most of the page's PageSpeed loss). The script needs only what is above this point.
               + '<script>' + (ROOT / "assets" / "fsel.js").read_text(encoding="utf-8").replace("</", "<\\/") + '</script>'
-              '<div><p class="note srch-promise">Every job opens on the employer’s own page · no account, no phone number · closed jobs leave the list when the employer takes them down · '
-              f'<a href="{P}/promise/">what we never do</a></p>'
-              '<div class="rbar"><p class="note" id="count">Loading…</p><div class="rtools">'
+              # "job search" is the home page's query; this page is the full list with filters (one page per query, 18 Nov 2026)
+              '<div class="sx-h"><div class="sx-t"><h1 class="h1s" id="sx-h1">All jobs</h1><p class="note" id="count">Loading…</p></div><div class="rtools">'
               '<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="rel">Best match</option><option value="sal">Highest salary</option></select>'
               '<button class="btn ghost sm" id="save-search" type="button">Save this search</button>'
               # the alert form stands under the list, which can be screens long: one link takes a visitor to it (the form reads the current search)
               + ('<a class="btn ghost sm" id="alert-jump" href="#alert-search-h">Email me new jobs</a>' if CFG["api_url"] else '')
-              + '</div></div>'
+              + '</div><div class="sx-made" id="sx-made"></div></div><div class="sres">'
               # aria-busy in the page: the list keeps the place of its rows from the first paint (style.css draws quiet rows), until
               # app.js shows the first ones; without scripts it is hidden (the noscript list below stands in)
               # 17 Dec 2026 (Search Console: /jobs/ "Crawled - currently not indexed", the page had no link to any job in its HTML): the newest
@@ -7924,6 +7925,8 @@ def main():
               # Without aria-busy in the markup the cards also show with scripts off (style.css hides only a busy list then).
               + (f'<ul class="jobs" id="results">{"".join(first_cards)}</ul>' if first_cards else '<ul class="jobs" id="results" aria-busy="true"></ul>')
               + '<p><button class="btn" id="more" type="button" hidden>Show more</button></p>'
+              '<p class="note srch-promise">Every job opens on the employer’s own page · no account, no phone number · closed jobs leave the list when the employer takes them down · '
+              f'<a href="{P}/promise/">what we never do</a></p>'
               # when the search does not answer: say so and offer the lists that need no search (assets/app.js shows it)
               f'<div class="srch-down" id="srch-down" hidden><p class="lead" id="srch-down-t">Search is not answering right now.</p>'
               f'<p class="kact"><a href="{P}/new/">New this week</a><a href="{P}/remote/">Remote jobs</a><a href="{P}/locations/">Jobs by place</a><a href="{P}/companies/">Companies</a></p>'

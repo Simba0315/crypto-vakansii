@@ -176,11 +176,22 @@
   // overflowed the cell and the card; as a chip at the start of this row (shown only while a salary is chosen) it fits and is seen on a phone
   var nosal = document.getElementById('f-nosal'), nosalBox = nosal && nosal.closest('.filters');
   if (nosalBox) { nosalBox.style.marginTop = '0'; chips.appendChild(nosalBox); }
-  if (rc) chips.appendChild(rc);
   if (work) chips.appendChild(work);
-  if (chips.children.length) wrap.insertBefore(chips, bar.nextSibling);
+  if (rc) chips.appendChild(rc);
+  // "Last 90 days only" (21 Dec 2026): on by default, so it is seen among the chips and not only in "All filters" (app.js ties the two)
+  var real = document.getElementById('f-real');
+  if (real) {
+    var fr = document.createElement('label'); fr.className = 'check'; fr.id = 'f-fresh-w'; fr.title = 'Leaves out roles open 90 days or more and talent pools (standing invitations, not a specific opening)';
+    fr.innerHTML = '<input type="checkbox" id="f-fresh"' + (real.checked ? ' checked' : '') + '> <span>Last 90 days only</span>';
+    chips.appendChild(fr);
+  }
+  // the bar and the chips in one box: two rows on a computer, one row that scrolls sideways on a phone, beside "All filters" (style.css)
+  var row = document.createElement('div'); row.className = 'fx-row';
+  wrap.insertBefore(row, wrap.firstChild);
+  if (bar.children.length) row.appendChild(bar);
+  if (chips.children.length) row.appendChild(chips);
   // a row that scrolls sideways on a phone fades at its right edge while there is more to the right (style.css); at the end, no fade
-  [bar, chips].forEach(function (row) {
+  [bar, chips, row].forEach(function (row) {
     function edge() { row.classList.toggle('at-end', row.scrollLeft + row.clientWidth >= row.scrollWidth - 4); }
     row.addEventListener('scroll', edge, { passive: true });
     window.addEventListener('resize', edge);

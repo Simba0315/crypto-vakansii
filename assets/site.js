@@ -688,11 +688,7 @@
   window.HRN = { fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, fitMine: fitMine, fitReady: fitReady, h1bSeed: h1bSeed, cvList: cvList, cvPrimary: cvPrimary, cvSave: cvSave, cvSkillsOf: cvSkillsOf,
     fitTest: fitTest, readPosting: readPosting, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, payShown: payShown, get: get, set: set, esc: esc, today: today, base: P };
 
-  /* ---------- the search page, for a visitor without answers: one quiet line above the count (not on every card) ---------- */
-  if ($('search') && $('results') && !fitMine()) {
-    var rbar0 = $('count') && $('count').closest ? $('count').closest('.rbar') : null;
-    if (rbar0) { var ask0 = document.createElement('p'); ask0.className = 'note fitask'; ask0.innerHTML = '<a href="' + P + '/for-you/">See how well each job fits you: answer 5 questions</a>'; rbar0.parentNode.insertBefore(ask0, rbar0); }
-  }
+  /* (the search page's own line for a visitor without answers stands among the results since 21 Dec 2026: assets/app.js, askFit) */
 
   /* ---------- "Save this list" on a list page: the list goes into My jobs as the search that gives the same jobs, and My jobs counts
      the jobs posted since the last look. A second press takes it out again. Nothing is sent anywhere. ---------- */
