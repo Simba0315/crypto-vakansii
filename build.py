@@ -1667,10 +1667,12 @@ def own_dollars(j):
 def bonus_as_pay(j):
     """True when an hourly rate of $100 or more is really the bonus the posting names. 21 Dec 2026: "Licensed Nail Technician - Signing Bonus!"
     stood first in the search by pay at $500 an hour; its employer typed the bonus into the pay field, and its text says "a one-time sign-on bonus
-    in the gross amount of $500.00". A doctor's hour can cost that much, so those are left alone."""
+    in the gross amount of $500.00". A doctor's hour can cost that much, so those are left alone, and so is an amount the posting itself calls the
+    pay of an hour ("a yearly bonus. Rate: $150 an hour")."""
     m = re.fullmatch(r"\$(\d[\d,]*)(?:\.00)? an hour", (j.get("salary") or "").strip())
     if not m or int(m.group(1).replace(",", "")) < 100 or DOCTOR_RX.search(j.get("title") or ""): return False
     text = html.unescape(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or "")))
+    if re.search(rf"\${m.group(1)}(?:\.00)?\s?(?:(?:/|per\b|an?\b)\s?(?:hour|hr\b|session|visit|class|lesson)|hourly)", text, re.I): return False
     return bool(re.search(rf"\bbonus\b[^$]{{0,80}}\${m.group(1)}(?![\d,]|\.\d*[1-9])|\${m.group(1)}(?:\.00)? (?:(?!an?\b|per\b|hour)[\w-]+ ){{0,4}}bonus\b", text, re.I))
 
 
@@ -1729,7 +1731,8 @@ _spa = "1. Sign-On Bonus Amount The Company agrees to pay Employee a one-time si
 assert [bonus_as_pay({"title": t_, "salary": p_, "desc": d_}) for t_, p_, d_ in (
     ("Licensed Nail Technician - Signing Bonus!", "$500 an hour", _spa), ("Licensed Nail Technician - Signing Bonus!", "$50 an hour", _spa), ("Warehouse Associate", "$500 an hour", "A $500 referral bonus is paid after 60 days."),
     ("Cardiothoracic Surgeon", "$375 an hour", "plus a $375 bonus"), ("AFSIM Engineer", "$120 - $250 an hour", "a bonus of $250"), ("Management Consultant", "$245 an hour", "Pay is $245 an hour. A $2,450 bonus is paid."),
-    ("Violin Teacher", "$150 an hour", "You will earn $150 an hour with a yearly bonus."))] == [True, False, True, False, False, False, False]
+    ("Violin Teacher", "$150 an hour", "You will earn $150 an hour with a yearly bonus."), ("Attorney", "$150 an hour", "The package includes a yearly bonus. Rate: $150 an hour."), ("Nurse Anesthetist", "$200 an hour", "Sign-on bonus available. Pay: $200/hr, W2."),
+    ("Psychologist", "$110 an hour", "a performance bonus and $110 per session"), ("Barber", "$1,000 an hour", "a sign-on bonus of $1,000 after 90 days"))] == [True, False, True, False, False, False, False, False, False, False, True]
 read_pay(_j := {"id": "paylocity-x-1", "title": "Licensed Nail Technician - Signing Bonus!", "location": "Acworth, GA, USA", "salary": "$500 an hour", "desc": _spa})
 assert not (_j["salary"] or _j["usd"] or _j["usd_h"])
 
@@ -3461,7 +3464,7 @@ martin mary matt matthew maureen megan melanie melissa michael michele michelle 
 oscar pablo pam pamela patricia patrick paul paula peggy peter phil philip phillip phyllis rachel ralph ramon randy raymond rebecca regina renee ricardo richard rick rita robert roberta roger
 ronald rosa roy russell ruth ryan sam samantha samuel sandra sara sarah scott sean sergio shannon sharon shawn sheila shelby sherry shirley sofia sophia stacey stacy stanley stephanie stephen
 steve steven stuart susan suzanne sylvia tamara tammy tanya tara ted teresa terri terry theresa thomas tiffany tim timothy tina todd tom tony tracey tracy travis tyler valerie vanessa veronica
-vicki vincent vivian walter wanda wayne wendy whitney william yolanda yvonne zachary""".split())      # none that is also a job (Porter, Cook, Dean) or a town (Charlotte, Austin)
+vicki vincent vivian walter wanda wayne wendy whitney william yolanda yvonne zachary""".split())      # none that is also a job (Porter, Cook, Dean); some are towns too (Eugene, Tyler, Regina): junk_reason() asks the job's place
 LOGIN_RX = re.compile(r"([A-Z][a-z]+)(?!(?:Group|Tech|Labs?|Media|Health|Care|Soft|Works?|Corp|Studios?|Homes?|Foods?|Law|Bank|Capital|Digital|Energy|Partners|Systems|Solutions|Connect(?:ive)?)$)[A-Z][a-z]{2,15}"
                       r"|([a-z]+)[._][a-z]{2,15}")
 
@@ -3513,15 +3516,19 @@ def job_marks(j):
     return text_marks(j.get("title") or "", j.get("location") or "", j.get("company") or "", (j.get("excerpt") or j.get("desc") or "")[:800])
 
 
-def once(jobs, had=()):
+def once(jobs, had=(), ranked=False):
     """The jobs without those that repeat one before them (job_marks), in the same order; for pairs, the job is the first of each. Of one employer it also
     drops the same pay under a title that only adds words: "Endodontist" and "Endodontist Limited-Time Incentive Package", both $500K - $700K at
-    Archway Dental Partners, were the 4th and 5th of "Highest paid right now". Nothing is merged or deleted: this only fills short lists."""
+    Archway Dental Partners, were the 4th and 5th of "Highest paid right now". Nothing is merged or deleted: this only fills short lists.
+    ranked: a list by pay (best_paid), often of one kind of work, where many titles are the same. There two employers with one title in one town are two
+    vacancies unless they state the same pay too: Roboflow's "Research Scientist" ($250K - $450K, San Francisco) hid OpenAI's ($250K - $445K)."""
     had, by_co = set(had), defaultdict(list)
     for x in jobs:
         j = x[0] if isinstance(x, tuple) else x
         marks, words, pay = job_marks(j), title_mark(j.get("title") or "")[1], j.get("salary") or ""
-        mine = by_co[dedupe.company_key(j.get("company") or "")]
+        co = dedupe.company_key(j.get("company") or "")
+        if ranked: marks = {m_ for m in marks for m_ in (((*m, "employer", co), (*m, "pay", pay)) if m[0] == "at" else (m,))}
+        mine = by_co[co]
         if marks & had or pay and words and any(p_ == pay and (w_ <= words or words <= w_) for w_, p_ in mine): continue
         had |= marks
         mine.append((words, pay))
@@ -3538,6 +3545,11 @@ assert [j_["location"] for j_, _ in once([(_en, 1), (dict(_en, title="Endodontis
 assert len(list(once([dict(title="Registered Nurse", company="A", location="Dallas, TX"), dict(title="Registered Nurse", company="B", location="Houston, TX"), dict(title="Senior Registered Nurse", company="C", location="Dallas, TX"),
                       dict(title="Registered Nurse II", company="C", location="Dallas, TX"), dict(title="Registered Nurse (m/f/d)", company="D", location="Dallas, TX, United States")]))) == 4      # the last is the first again
 assert len(list(once([dict(title="Research Engineer, Discovery", company="Anthropic", location="San Francisco, CA", salary="$350K - $850K"), dict(title="Research Engineer, Virtual Collaborator", company="Anthropic", location="San Francisco, CA", salary="$350K - $850K")]))) == 2
+_rs = [dict(title="Research Scientist", company="Roboflow", location="San Francisco", salary="$250K - $450K"), dict(title="Research Scientist", company="OpenAI", location="San Francisco", salary="$250K - $445K"),      # two vacancies
+       dict(title="Research Scientist", company="OpenAI", location="San Francisco, CA", salary="$245K - $440K"), dict(title="Research Scientist", company="OpenAI", location="San Francisco", salary="$240K - $430K")]          # the last is the second again
+assert [j_["salary"] for j_ in once(_rs, ranked=True)] == ["$250K - $450K", "$250K - $445K", "$245K - $440K"] and len(list(once(_rs))) == 2
+assert [j_["company"] for j_ in once([_ip, dict(_ip, company="Hylton-Rodic Law PLLC"), dict(_ip, company="Epiarx", location="Reston, VA")], ranked=True)] == ["HRL & Epiarx", "Epiarx"]            # the same pay too: one vacancy under two names
+assert len(list(once([_en, dict(_en, title="Endodontist Limited-Time Incentive Package", location="Fairfield County, CT, USA")], ranked=True))) == 1
 
 
 # The kind of work a title names, for the order of the home window (the owner, 15 Nov and 18 Dec: IT and office vacancies first, everything else after).
@@ -3546,8 +3558,13 @@ NOT_IT = re.compile(r"\b(?:sales|account (?:exec\w*|managers?|directors?|managem
                     r"market(?:ing|ers?)|copywriters?|nurses?|nursing|rn|clinical|patients?|medical|physicians?|surg\w+|pharma\w*|dental|veterinar\w*|therap\w+|teachers?|instructors?|instructional|tutors?|professors?|faculty|lecturers?|"
                     r"curriculum|trainers?|mechanical|civil|structural|electrical|chemical|process|manufactur\w*|industrial|plant|production|maintenance|constructi\w+|facilit(?:y|ies)|hvac|plumbing|geotechnical|environmental|"
                     r"transportation|traffic|water|wastewater|highway|bridge|roadway|nuclear|(?<!data )mining|petroleum|marine|naval|aircraft|avionics|propulsion|optical|welding|tooling|packaging|field service|interior|floral|kitchen|landscape|"
-                    r"fashion|apparel|footwear|jewel\w+|textile|lighting|furniture|exhibit|set|costume|tattoo|hair|nail|food|beverage|restaurant|store|retail|warehouse|driver|security (?:officers?|guards?|agents?|escorts?|supervisors?|monitors?|"
-                    r"screeners?)|data (?:entry|collect\w+|annotat\w+|label\w+)|annotators?|estimators?|insurance|loan|mortgage|real estate|property|land|housing)\b", re.I)
+                    r"fashion|apparel|footwear|jewel\w+|textile|lighting|furniture|exhibit|set|costume|tattoo|hair|nail|food|beverage|restaurant|store|retail|(?<!data )warehouse|driver|"
+                    r"(?<!information )(?<!cyber )(?<!it )security (?:officers?|guards?|agents?|escorts?|supervisors?|monitors?|screeners?)|data (?:entry|collect\w+|annotat\w+|label\w+)|annotators?|estimators?|insurance|loan|mortgage|real estate|property|land|housing|"
+                    # machine shops and building controls ("CNC Programmer": about 300 open jobs on 21 Dec 2026), alarms, leaks and dogs ("Leak Detection Technician"), care ("Threat Assessment Social Worker")
+                    r"cnc|cmm|plc|machinists?|machining|lathe|(?:cam|cad|laser|robot(?:ics?)?|mill|machine|tool(?:path)?|swiss|controls?|automation|weld(?:ing)?|bas|fitness|youth|music|recreation) programmers?|"
+                    r"(?:leak|fire|gas|smoke|fall|metal|explosives?|canine|k-?9|dog) detection|detection (?:dogs?|canines?|k-?9|handlers?|inspectors?|technicians?|installers?|officers?)|threat assess\w*|case ?workers?|social workers?)\b", re.I)
+# an occupation that is IT whatever it is done for, when it is what the title begins with: "Software Engineer, Real Estate", "Data Scientist, Marketing", "Product Designer, Marketplace & Retail"
+PLAIN_IT = re.compile(r"\b(?:software|front[- ]?end|back[- ]?end|full[- ]?stack|machine learning|devops|site reliability) (?:\w+ )?(?:engineers?|developers?)\b|\bdata (?:scientists?|engineers?)\b|\bproduct designers?\b", re.I)
 IT_WORK = re.compile(
     r"\bsoftware\b|\bfirmware\b|\bfull[- ]?stack\b|\bfront[- ]?end\b|\bback[- ]?end\b|\bweb (?:developer|engineer|designer|administrator|master)|\bwebmaster\b|\b(?:ios|android|mobile(?: app\w*)?|react(?: native)?|flutter) (?:engineer|developer|lead|architect)|"
     r"(?<!business )(?<!content )(?<!course )(?<!community )(?<!client )(?<!product )(?<!menu )(?<!recipe )(?<!training )(?<!market )(?<!program )(?<!franchise )\bdevelopers?\b(?! (?:relations|marketing))|\bdeveloper (?:relations|advocate|experience)\b|\bprogrammers?\b|"
@@ -3558,7 +3575,7 @@ IT_WORK = re.compile(
     r"\b(?:ai|ml|genai)\b(?! train)(?=.*\b(?:engineer\w*|scientists?|research\w*|developers?|architects?|lead|manager|specialist|analyst|intern|director|consultant|head)\b)|\b(?:engineer\w*|scientists?|research\w*|developers?|architects?)\b.{0,40}\b(?:ai|ml|genai)\b|"
     r"\bengineering (?:managers?|leads?|directors?)\b(?=.*\b(?:software|platform|data|ai|ml|cloud|web|mobile|infra\w*|products?|api|agentic|security|search|payments?|growth|developer)\b)|\bdistinguished engineers?\b|"
     r"\bresearch engineers?\b|\bmember of (?:the )?technical staff\b|\bcyber\w*|\binfo(?:rmation)?[- ]?sec(?:urity)?\b|\bapp(?:lication)?[- ]?sec(?:urity)?\b|\b(?:cloud|network|product|it|offensive|enterprise|corporate) security\b|"
-    r"\bsecurity (?:engineer\w*|analysts?|architects?|researchers?|operations (?:center|analyst|engineer))\b|\bpen(?:etration)?[- ]?test\w*|\bred team\b|\b(?:threat|vulnerability|detection)\b|\bisso\b|\bissm\b|\bciso\b|\bidentity (?:and|&) access\b|\biam\b|"
+    r"\bsecurity (?:engineer\w*|analysts?|architects?|researchers?|operations (?:center|analyst|engineer))\b|\bsoc analysts?\b|\bpen(?:etration)?[- ]?test\w*|\bred team\b|\b(?:threat|vulnerability|detections?)\b|\bisso\b|\bissm\b|\bciso\b|\bidentity (?:and|&) access\b|\biam\b|"
     r"\bI\.?T\.? (?:\w+ )?(?:support|specialist|technician|administrator|admin|manager|director|analyst|engineer|network|security|operations|coordinator|consultant|lead|project|program|systems|infrastructure|service|asset|auditor|help|generalist|supervisor|officer)|"
     r"\binformation technology\b|\binformation systems?\b|\bhelp ?desk\b|\bservice desk\b|\bdesktop (?:support|engineer|technician)|\btechnical support\b|\bdata cent(?:er|re) (?:technician|engineer|operations)|"
     r"\bproduct (?:managers?|management|owners?|designers?|design|directors?|leads?|analysts?)\b|\b(?:head|director|vp|vice president),? (?:of )?product\b(?! (?:learning|marketing|support|operations|counsel|training|development|sales|partnerships))|"
@@ -3583,6 +3600,8 @@ def desk_rank(title, cat):
     """0 for IT, data, AI, security, cloud, product and design, 1 for the other work done at a desk (marketing, finance, operations, HR, law, account
     management), 2 for every other field: the order of the home window."""
     if IT_WORK.search(title) and not NOT_IT.search(title): return 0
+    head = re.split(r"\s*[,(|:;]| [-–—] ", title)[0]
+    if PLAIN_IT.search(head) and not NOT_IT.search(head): return 0
     if NOT_DESK.search(title): return 2
     return 1 if cat in DESK_CATS or DESK_WORK.search(title) else 2
 
@@ -3590,12 +3609,17 @@ def desk_rank(title, cat):
 # titles of the live site on 21 Dec 2026 and of the record, with their fields
 for _w, _ts in ((0, (("Middle to Senior Data Analyst", "data-research"), ("Mr D - Senior Cloud Security Engineer", "security"), ("SDET- III", "engineering"), ("Information Technology Specialist", "other"), ("Product Designer, Safeguards", "design"),
                      ("Member of Technical Staff, Agent Product", "engineering"), ("Engineering Manager, User Platform", "engineering"), ("Technical Support Engineer I", "engineering"), ("Manager, IT Network", "other"), ("Sr Product Manager, Employee Experience", "product"),
-                     ("Senior Full Stack Engineer, Data Mining", "engineering"), ("Account CTO", "engineering"), ("Senior AI transformation lead (Central)", "other"), ("Business Systems Analyst", "data-research"))),
+                     ("Senior Full Stack Engineer, Data Mining", "engineering"), ("Account CTO", "engineering"), ("Senior AI transformation lead (Central)", "other"), ("Business Systems Analyst", "data-research"),
+                     ("Software Engineer, Real Estate", "engineering"), ("Staff Data Scientist - Marketing", "data-research"), ("Senior Product Designer, Marketplace & Retail", "design"), ("Staff Machine Learning Engineer (TLM), Driver Understanding", "engineering"),
+                     ("Chief Information Security Officer", "security"), ("SOC Analyst II (Night Shift)", "security"), ("Data Warehouse Developer", "engineering"), ("SAS Programmer", "engineering"), ("Detections Engineer", "engineering"), ("Threat Intelligence Analyst", "security"))),
                 (1, (("Senior GL Accountant", "finance"), ("Tax Manager", "finance"), ("Marketing Coordinator/Manager", "marketing"), ("Enterprise Account Executive (West)", "sales-bd"), ("Senior Fire Attorney", "compliance-legal"), ("Junior Technical Writer", "other"),
-                     ("People & Culture Business Partner", "other"), ("Sales Engineer - Public Sector", "engineering"), ("CRM Accountant", "finance"), ("IP Prosecution Assistant / Junior IP Prosecution Specialist", "compliance-legal"), ("Senior Recruiter - Enterprise", "people"))),
+                     ("People & Culture Business Partner", "other"), ("Sales Engineer - Public Sector", "engineering"), ("CRM Accountant", "finance"), ("IP Prosecution Assistant / Junior IP Prosecution Specialist", "compliance-legal"), ("Senior Recruiter - Enterprise", "people"),
+                     ("Technical Recruiter, Software Engineers", "people"), ("Software Sales Engineer", "sales-bd"), ("Product Manager, Footwear", "product"))),
                 (2, (("Memory Care Care Partner (NOC)", "other"), ("Counter", "other"), ("In store Lead Generator (ID Falls)", "sales-bd"), ("Dental Assistant", "healthcare"), ("WAREHOUSE LUMPER 2nd shift", "supply-chain"), ("Case Manager: Community Housing Programs", "marketing"),
                      ("Registered Counsellor - NZ", "compliance-legal"), ("Army Substance Abuse Program Manager", "operations"), ("Seasonal Retail Sales Associate, San Mateo", "sales-bd"), ("Security Officer - Overnight", "security"), ("Mechanical Engineer, HVAC (Facilities)", "engineering"),
-                     ("Level II Security Systems Technician", "security"), ("Sr. Manager, Power Plant Operations - Memphis", "operations"), ("Senior Product Developer, Footwear", "other")))):
+                     ("Level II Security Systems Technician", "security"), ("Sr. Manager, Power Plant Operations - Memphis", "operations"), ("Senior Product Developer, Footwear", "other"),
+                     ("CNC Programmer", "engineering"), ("CMM Programmer", "engineering"), ("Robot Programmer", "engineering"), ("Programmer - CNC Mill", "engineering"), ("HVAC Programmer (Starbase)", "engineering"), ("Systems Engineer, HVAC Controls", "engineering"),
+                     ("Leak Detection Technician", "manufacturing"), ("Fire Detection Inspector", "manufacturing"), ("K9 Explosive Detection Handler", "other"), ("Threat Assessment Social Worker", "security"), ("Corporate Security Officer", "security")))):
     for _t, _c in _ts: assert desk_rank(_t, _c) == _w, (_t, _c, desk_rank(_t, _c), _w)
 
 ROLE_WORD = re.compile(r"\b(?:engineer(?:ing)?|developer|programmer|architect|analyst|scientist|research(?:er)?|manager|director|lead|leader|head|officer|specialist|coordinator|co-ordinator|administrator|admin|assistant|associate|consultant|designer|writer|editor|producer|artist|animator|"
@@ -3603,7 +3627,7 @@ ROLE_WORD = re.compile(r"\b(?:engineer(?:ing)?|developer|programmer|architect|an
                        r"veterinarian|intern(?:ship)?|co-?op|apprentice(?:ship)?|trainee|fellow(?:ship)?|president|[se]?vp|ceo|cfo|cto|coo|cio|ciso|cmo|partner|planner|scheduler|buyer|strategist|advisor|adviser|agent|clerk|trainer|teacher|tutor|instructor|professor|lecturer|driver|cook|chef|"
                        r"server|barista|cashier|mechanic|electrician|plumber|welder|machinist|carpenter|installer|supervisor|superintendent|foreman|estimator|inspector|tester|sdet|sre|dba|devops|owner|scrum master|trader|underwriter|adjuster|examiner|investigator|teller|banker|broker|"
                        r"treasurer|economist|statistician|actuary|translator|interpreter|linguist|librarian|curator|photographer|videographer|copywriter|merchandiser|stylist|receptionist|secretary|caregiver|aide|guard|custodian|janitor|housekeeper|worker|laborer|handler|picker|packer|"
-                       r"loader|assembler|fabricator|counselor|psychologist|psychiatrist|coach|host|bartender|marketer|evangelist|advocate|staff|expert|mentor|dispatcher|appraiser|surveyor|pilot|firefighter|paramedic|emt)s?\b", re.I)
+                       r"loader|assembler|fabricator|generalist|illustrator|counselor|psychologist|psychiatrist|coach|host|bartender|marketer|evangelist|advocate|staff|expert|mentor|dispatcher|appraiser|surveyor|pilot|firefighter|paramedic|emt)s?\b", re.I)
 FOREIGN_TITLE = re.compile(r"\b(?:für|und|pour|para|voor|zur|zum|dans|chez|ing[ée]nieur\w*|d[ée]veloppeu\w*|gerente|analista|ingenier[oa]|t[ée]cnic[oa]|desenvolvedor\w*|engenheir\w+|stagiaire|werkstudent\w*|praktik\w+|ausbildung|\w*mitarbeiter\w*|\w*leiter\w*|h/f|f/h)\b", re.I)
 
 
@@ -3619,7 +3643,7 @@ def window_title(t):
 
 
 assert all(window_title(t_) for t_ in ("Senior GL Accountant", "SDET- III", "Mr D - Senior Cloud Security Engineer", "Marketing Coordinator/Manager", "IP Prosecution Assistant / Junior IP Prosecution Specialist", "Software Engineer (m/w/d)", "Team Lead", "RN Manager",
-                                       "Café Manager", "401k Plan Administrator", "2nd Shift Supervisor"))
+                                       "Café Manager", "401k Plan Administrator", "2nd Shift Supervisor", "Human Resources Generalist", "Senior Illustrator"))
 assert not any(window_title(t_) for t_ in ("Manila External", "テクニカルプロジェクトマネージャー（PlayStation製造システム開発） / Technical Project Manager", "影音企劃｜Video Producer", "Personnel Specialist -أخصائي شؤون عاملين", "206. Middle QE (Quality Engineer)", "WAREHOUSE ASSOCIATE - 2nd SHIFT",
                                            "Kasir Bengkel - Honda Jambi", "Growth", "Beth", "Front Desk/Host (Do Not Apply)", "[Expression of Interest] Research Manager", "Consultant Fonctionnel SAP H/F", "Analista Data Engineer", "Talent Community Manager Pool: Talent Community"))
 
@@ -3724,7 +3748,8 @@ TOP_WORK = re.compile(r"\bresearch (?:engineers?|scientists?|managers?|leads?)\b
                       r"\b(?:staff|principal|distinguished)\b[^,;|]{0,40}\b(?:engineers?|scientists?|architects?|developers?|designers?|researchers?)\b|\bquant(?:itative)?\b|\btraders?\b|\bportfolio managers?\b|"
                       r"(?<!business )(?<!channel )(?<!people )(?<!talent )(?<!hr )(?<!client )(?<!solutions )(?<!success )(?<!delivery )(?<!care )(?<!account )(?<!sales )\bpartners?\b(?!(?: \w+)? (?:managers?|marketing|success|sales|engineers?|development|enablement|operations|account|director|lead)\b)|"
                       r"\bchief (?!of staff)\w+|\b(?:ceo|cfo|cto|coo|cio|ciso|cmo)\b|\b[se]?vps?\b|\bvice president\b|(?<!vice )\bpresident\b|\bgeneral counsel\b", re.I)
-SUPPORT_WORK = re.compile(r"\b(?:analysts?|coordinators?|specialists?|assistants?|representatives?|reps?|clerks?|administrators?|technicians?|agents?|receptionists?|recruiters?|sourcers?|bookkeepers?|accountants?|tellers?|associate(?! (?:vice president|director|partner|general counsel|physician|professor|dean)))\b", re.I)
+SUPPORT_WORK = re.compile(r"\b(?:analysts?|coordinators?|specialists?|assistants?(?! (?:general counsel|vice president|director|professor|dean))|representatives?|reps?|clerks?|administrators?|technicians?|"
+                          r"agents?(?! (?:\w+[- ])?(?:engineer\w*|research\w*|scientists?|developers?|architects?|product|platform|training))|receptionists?|recruiters?|sourcers?|bookkeepers?|accountants?|tellers?|associate(?! (?:vice president|director|partner|general counsel|physician|professor|dean)))\b", re.I)
 SELLS = re.compile(r"\b(?:sales|account (?:executives?|managers?|directors?)|business development|partnerships?|revenue|go[- ]to[- ]market|gtm)\b", re.I)
 SOLD_PAY = re.compile(r"\b(?:commissions?|uncapped|ote|on[- ]target earnings|1099)\b", re.I)
 
@@ -3766,7 +3791,7 @@ def best_paid(jobs, tops, mid=False):
             if pay_leads(j, tops): yield j, j["usd"]
             else: behind.append((j, j["usd"]))
         yield from behind
-    return once(line())
+    return once(line(), ranked=True)
 
 
 # the best paid postings of the live site on 21 Dec 2026 (seven days and all dates) and of the record; tops: the record's, in thousands
@@ -3775,11 +3800,13 @@ for _w, _rows in ((True, (("Breast Imaging Radiologist, Denver, Colorado", "Toge
                           ("Staff+ Security Engineer, Public Sector", "Anthropic", "security", 485, 625), ("Cardiac Surgeon (Cardiothoracic Surgeon)", "Allina Health", "healthcare", 630, 900), ("Research Engineer, Visual Knowledge Work", "Anthropic", "engineering", 350, 850),
                           ("Chief Executive Officer (Heritage Medical Associates)", "Nonprofit HR", "operations", 435, 652), ("Vice President of Enterprise Sales, East", "Okta", "sales-bd", 560, 840), ("Senior/Staff Software Engineer, Agent", "Openart", "engineering", 300, 600),
                           ("Principal Software Engineer", "Lambda", "engineering", 399, 590), ("Software Engineer, Model Serving Platform (Performance)", "OpenAI", "engineering", 401, 510), ("Quantitative Trader", "Jump", "finance", 250, 600), ("Partner, Litigation", "A law firm", "compliance-legal", 400, 900),
-                          ("Data Analyst", "Acme", "data-research", 180, 240), ("Engineering Manager, GPU (ML Accelerator)", "Anthropic", "engineering", 500, 850), ("Head of Wealth Strategies", "Grimes & Company", "finance", 300, 480))),
+                          ("Data Analyst", "Acme", "data-research", 180, 240), ("Engineering Manager, GPU (ML Accelerator)", "Anthropic", "engineering", 500, 850), ("Head of Wealth Strategies", "Grimes & Company", "finance", 300, 480),
+                          ("Agent Post-Training Research", "OpenAI", "engineering", 380, 500), ("Assistant General Counsel, Employment", "Nuro", "compliance-legal", 235, 352))),
                   (False, (("National Account Manager", "Profit Recovery Partners", "sales-bd", 300, 800), ("Head of Partnerships", "Advantage HQ", "sales-bd", 290, 850), ("Senior Director of Partnerships", "Advantage HQ", "sales-bd", 290, 850), ("Beth", "Business Contract Technologies", "other", 650, 900),
                            ("Customer Service Operations Analyst", "Instructure", "support", 600, 815), ("CX Insights Analyst", "Instructure", "data-research", 525, 640), ("Account Executive (uncapped commission)", "Acme", "sales-bd", 200, 300), ("Security Engineer", "Mercor", "security", 200, 500),
                            ("Warehouse Associate", "Acme", "supply-chain", 360, 420), ("Registered Nurse", "Acme", "healthcare", 700, 900), ("HR Business Partner", "Acme", "people", 400, 700), ("Channel Partner Manager", "Acme", "sales-bd", 400, 750), ("Executive Assistant to the CEO", "Acme", "operations", 400, 600),
-                           ("Territory Sales Representative", "Acme", "sales-bd", 300, 400), ("Regional VP Sales", "Acme", "sales-bd", 200, 650)))):
+                           ("Territory Sales Representative", "Acme", "sales-bd", 300, 400), ("Regional VP Sales", "Acme", "sales-bd", 200, 650), ("Insurance Agent", "Acme", "sales-bd", 300, 500), ("Agent Training Specialist", "Acme", "support", 300, 400),
+                           ("Assistant to the General Counsel", "Acme", "operations", 300, 400)))):
     for _t, _c, _f, _lo, _hi in _rows: assert pay_leads({"title": _t, "company": _c, "cat": _f, "usd": (_lo * 1000, _hi * 1000)}, _tops) is _w, (_t, _lo, _hi, _w)
 assert [j_["title"] for j_, _ in best_paid([dict(title=t_, company=c_, cat=f_, usd=(a_ * 1000, b_ * 1000), location="X") for t_, c_, f_, a_, b_ in (("National Account Manager", "A", "sales-bd", 300, 800), ("Endodontist", "B", "healthcare", 500, 700),
                                             ("Radiologist", "C", "healthcare", 600, 775), ("Endodontist", "D", "healthcare", 500, 700))], _tops, mid=True)] == ["Radiologist", "Endodontist", "National Account Manager"]
@@ -4466,7 +4493,7 @@ TEST_TITLE = re.compile(r"(?i)^\W*(?:test(?:ing)?|dummy|fake|template|placeholde
                         r"|\bdo not (?:use|post)\b|\bfor testing (?:purposes|only)\b|\btesting purposes\b|\btest(?:ing)? only\b|\bplease ignore\b|\bplaceholder\b"
                         r"|\btest\b.*\bdo not apply\b"
                         # 21 Dec 2026: the same said in other words; "Front Desk/Host (Do Not Apply)" names a job and stays (out of the short lists: window_title)
-                        r"|\btest posting\b|\bignore (?:this|me)\b|^\W*do not apply(?:\W*$|\s*[-–:)])")
+                        r"|\btest posting\b|(?<!n't )(?<!n’t )(?<!not )(?<!never )\bignore (?:this|me)\b|^\W*do not apply(?:\W*$|\s*[-–:)])")
 SANDBOX_MIN = 3         # a board with at least this many test postings, a third or more of its open ones, is a hiring system's sandbox
 # Boards named as a hiring system's sandbox or staging copy (sources*.json on 27 Nov 2026): Gem's demo boards ("Y Combinator [Sandbox]",
 # "Webflow ATS Sandbox", "Cartwheel [Sandbox]", each with the same six jobs: CFO, Data Scientist ... Software Engineering Intern), "PROSE -
@@ -4538,7 +4565,8 @@ def junk_reason(j):
     # most postings, and "TiffanyKnaul" kept only that one (live, 26 Nov 2026); the others need a second
     hits_ = [i for i, rx in enumerate(COLD_EMAIL) if rx.search(text)]
     if 0 in hits_ or len(hits_) >= 2: return "cold_email"
-    if login_name(t) or t.lower() in GIVEN_NAMES: return "candidates"       # "TiffanyKnaul", "Beth": a person, not a job, whatever the text says
+    # "TiffanyKnaul", "Beth": a person, not a job, whatever the text says; "Eugene" for a job in Eugene, OR is the town
+    if login_name(t) or t.lower() in GIVEN_NAMES and not re.search(rf"\b{re.escape(t)}\b", j.get("location") or "", re.I): return "candidates"
     return ""
 
 
@@ -4695,7 +4723,10 @@ assert not any(junk_reason({"company": "X", "title": t}) for t in (
     "Template Specialist", "Test Engineer", "Test Technician", "Testing Coordinator", "Test & Evaluation Engineer", "Test Engineer, Systems Test",
     "Test Conductor / Principal Test Conductor - 20772", "Software Development Engineer in Test", "QA Tester", "Front Desk/Host (Do Not Apply)",
     "Elementary School Teacher - 4th Grade (Apply directly to Skyview Academy - DO NOT APPLY ONLINE WITH DCSD)", "Substance Use Counselor", "Test-Engineer",
-    "Unavailable", "Testing Evergreen", "Physician (MD/DO)", "Test Kitchen Manager", "Penetration Test Lead", "Test Prep Instructor", "Test Proctor", "Flight Test Engineer", "Job Posting Specialist"))
+    "Unavailable", "Testing Evergreen", "Physician (MD/DO)", "Test Kitchen Manager", "Penetration Test Lead", "Test Prep Instructor", "Test Proctor", "Flight Test Engineer", "Job Posting Specialist",
+    "Don't ignore this: Drivers Needed", "Warehouse Associate - do not ignore this opportunity", "You can’t ignore this offer, Sales Representative"))
+# a title that is only a first name is a person, unless it is the town the job is in
+assert [junk_reason({"company": "X", "title": t, "location": l}) for t, l in (("Eugene", "Eugene, OR"), ("Tyler", "4501 S Broadway, Tyler, Texas"), ("REGINA", "Regina, SK, Canada"), ("Eugene", "Portland, OR"), ("Beth", "Bethesda, MD"), ("Tyler", ""), ("Tyler", None))] == [""] * 3 + ["candidates"] * 4
 assert sandbox(["Example of pdf resume", "Test Job", "Test job for EEOC", "Test Job EEOC", "Test job sensitive question", "Test job with correct answer",
                 "Ferret Dentist", "Assistant Chef", "QA Tester", "Quality Assurance Tester", "Veteran Disability Job", "Job with every question",
                 "Shawang 1101 Test", "Testing 2000 error to see if it changes job to offsite apply"])
@@ -8160,7 +8191,7 @@ def main():
     def paid_since(days_):
         since_ = (datetime.date.today() - datetime.timedelta(days=days_)).isoformat()
         return diverse_pairs(best_paid((j for j in active if j["usd"] and (j["posted"] or j.get("first_seen") or "") >= since_ and pay_leads(j, PAY_TOPS)), PAY_TOPS, mid=True), 8, 1)
-    paid_days, top_paid = next(((d_, t_) for d_ in (7, 14, 30, 90) if len(t_ := paid_since(d_)) >= 8), (0, paid_since(36500)))
+    paid_days, top_paid = next((d_, t_) for d_ in (7, 14, 30, 90, 0) if len(t_ := paid_since(d_ or 36500)) >= 8 or not d_)       # 0: all dates, read only when no window has eight
     pay_max = max((u[1] for _, u in top_paid), default=1) or 1
     paid_board = '<ol class="payrank">' + "".join(
         f'<li><a href="{P}/job/{j["slug"]}/"><span class="pr-n">{i}</span>{ava(j["company"])}'

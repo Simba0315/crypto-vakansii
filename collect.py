@@ -1148,7 +1148,7 @@ DOLLAR_CODES = {"USD": "$", "US": "$", "CAD": "CA$", "CA": "CA$", "C": "CA$", "C
                 "AR": "ARS ", "CLP": "CLP ", "COP": "COP ", "COL": "COP ", "UYU": "UYU ", "DOP": "DOP ", "RD": "DOP ", "JMD": "JMD ", "J": "JMD ", "TTD": "TTD ", "TT": "TTD ", "XCD": "XCD ", "EC": "XCD "}
 _CODE3 = "|".join(k for k in DOLLAR_CODES if len(k) == 3 and k not in ("MEX", "COL"))            # "$50,000 COL adjustment" is the cost of living
 DOLLAR_BEFORE = re.compile(rf"(?:(?<![A-Za-z])([A-Za-z]{{1,3}})|\b({_CODE3})\s)$")          # "MX" of "MX$600K", "COP" of "COP $4,000,000"
-DOLLAR_AFTER = re.compile(rf"(?<=[\d.kK\s])({_CODE3})\b(?!\s?\$?\d)")                       # "CAD" of "$60,000 CAD" and of "$60K - $80K CAD"
+DOLLAR_AFTER = re.compile(rf"(?<=[\d.kK\s(])({_CODE3})\b(?!\s?\$?\d)")                      # "CAD" of "$60,000 CAD", of "$60K - $80K CAD" and of "$60,000 (CAD)"
 OWN_LAND = re.compile(r"\bcanad|\bontario\b|\bbritish columbia\b|\bqu[eé]bec\b|\balberta\b|\bmanitoba\b|\bsaskatchewan\b|\bnova scotia\b|toronto|vancouver|montr[eé]al|ottawa|calgary|"
                       r"waterloo|,\s?(?-i:ON|BC|QC|AB|MB|SK|NS|NB)\b|\baustralia\b|\bsydney\b|\bmelbourne\b|\bbrisbane\b|new zealand|auckland|singapore|hong kong|\btaiwan\b|taipei|"
                       r"(?<!new )\bm[eé]xico\b|guadalajara|monterrey|\bbra[sz]il\b|s[aã]o paulo|rio de janeiro|\bargentina\b|buenos aires|\bchile\b|\bcolombia\b|bogot[aá]|medell[ií]n|"
@@ -1159,6 +1159,7 @@ FEED_SAYS_MONEY = {"ashby", "greenhouse", "lever", "recruitee", "pinpoint", "rip
 def dollar_said(s, at, sym):
     """The sign of a pay text whose money sign stands at `at`: for a bare "$" the letters before it or the code after the figures say
     whose it is ("MX$600K", "R$ 130,000", "$60,000 CAD"); sym when neither does."""
+    if sym == "CA$" and re.search(r"(?<![A-Za-z])EC$", s[:at + 1], re.I): return "XCD "          # tidy_pay finds the "C$" of "EC$5,000"
     if sym != "$" or s[at:at + 1] != "$": return sym
     m = DOLLAR_BEFORE.search(s[:at])
     code = ((m.group(1) or m.group(2)) if m else "").upper()
@@ -1169,14 +1170,14 @@ def dollar_said(s, at, sym):
 
 def money_said(text, pay):
     """The sign of the money a posting's own words put next to the first figure of `pay` (as tidy_pay writes it): "US$", "CA$", "MXN " ...
-    or "" when the text does not hold the figure or names no currency beside it."""
+    or "" when the text does not hold the figure or names no currency beside it. "We raised US$25 million" says nothing of "$25 an hour"."""
     m = re.search(r"(\d[\d,]*(?:\.\d+)?)(K?)", pay or "")
     if not m or not text: return ""
     n = m.group(1).replace(",", "")
     if m.group(2):                                    # "110K" is 110,000 or a rounded 109,600
         fig = "|".join(rf"{k}(?:[., ]?\d{{3}}(?!\d)|(?:\.\d+)?\s?[kK]\b)" for k in (n, str(int(float(n)) - 1)))
     else: fig = "".join(d + (",?" if i and i % 3 == 0 else "") for i, d in zip(range(len(n) - 1, -1, -1), n)) if n.isdigit() else re.escape(n)
-    for f in re.finditer(rf"(?<![\d.,])(?:{fig})(?!\d)", text):
+    for f in re.finditer(rf"(?<![\d.,])(?:{fig})(?!\d|(?:\.\d+)?\s?(?i:[mb]n?|mm|million|billion|percent)\b|\s?%)", text):
         before = re.search(rf"(?:(?<![A-Za-z])([A-Za-z]{{1,3}})\$\s?|\b({_CODE3})\s?\$?\s?)$", text[max(0, f.start() - 8):f.start()])      # not the "a" of "a $85,000 salary"
         code = ((before.group(1) or before.group(2)) if before else "").upper()
         if code not in DOLLAR_CODES:                  # the code after the figure or after the whole range: "$123,000—$197,000 USD"
@@ -2367,6 +2368,7 @@ for _t, _w in (("MX$600K - MX$815K", "MXN 600K - MXN 815K"), ("MX$525K – MX$64
                ("R$110,000 – R$120,000 / year", "BRL 110K - BRL 120K"), ("R$95,000 / year", "BRL 95K"), ("NZ$150K - NZ$180K", "NZD 150K - NZD 180K"), ("HK$600K - HK$840K", "HKD 600K - HKD 840K"),
                ("NT$602,000 - NT$840,000", "TWD 602K - TWD 840K"), ("AU$100,000 - AU$130,000", "A$100K - A$130K"), ("S$90,000 - S$110,000", "SGD 90K - SGD 110K"),
                ("$60,000 CAD", "CA$60K"), ("$60K - $80K AUD", "A$60K - A$80K"), ("$25 - $32 CAD per hour", "CA$25 - CA$32 an hour"), ("RD$45,000 per month", "DOP 45,000 a month"),
+               ("EC$5,000 per month", "XCD 5,000 a month"), ("C$90,000", "CA$90K"), ("$60,000 - $80,000 (CAD)", "CA$60K - CA$80K"), ("$25 - $30/hour (AUD)", "A$25 - A$30 an hour"), ("$152,000 - $239,000 (USD)", "$152K - $239K"),
                # these stay as they were
                ("$95K - $105K", "$95K - $105K"), ("US$ 60,000", "$60K"), ("$152,000 - $239,000 USD", "$152K - $239K"), ("100000 - 120000 USD", "$100K - $120K"), ("CA$131K - CA$181K", "CA$131K - CA$181K"),
                ("A$124K - A$180K", "A$124K - A$180K"), ("SGD 100K - SGD 120K", "SGD 100K - SGD 120K"), ("$50,000 COL adjustment", "$50K"), ("MAX $80,000", "$80K"), ("$38 - $55 an hour", "$38 - $55 an hour"),
@@ -2381,6 +2383,9 @@ for _a, _w in ((("$95K - $105K", "ashby", "$95K - $105K", "", "Mexico City"), "U
                # nothing says whose dollar it is: the build decides (own_dollars)
                (("$25 - $30 an hour", "bamboohr", "$25 - $30 an hour", "a $25 an hour job", "Langley, BC, Canada"), "$25 - $30 an hour"),
                (("$200 an hour", "jazzhr", "200 USD per hour", "", "Taipei, Taiwan"), "$200 an hour"),
+               # what a company raised or sells is not the pay, even when the figure is the same
+               (("$25 - $30 an hour", "bamboohr", "$25 - $30 an hour", "We raised US$25 million, US$25M in all, in a US$25.5bn market. Pay: $25 - $30 an hour.", "Toronto, ON"), "$25 - $30 an hour"),
+               (("$25 - $30 an hour", "bamboohr", "$25 - $30 an hour", "We raised US$25 million. Pay: CAD $25 - $30 an hour.", "Toronto, ON"), "CA$25 - CA$30 an hour"),
                # not a land with its own dollar, or a US place that shares its name
                (("$95K - $105K", "ashby", "$95K - $105K", "", "Austin, TX"), "$95K - $105K"), (("$30 an hour", "ashby", "$30 an hour", "", "Jamaica, NY"), "$30 an hour"),
                (("$80K", "ashby", "$80K", "", "Santa Fe, New Mexico"), "$80K"), (("$80K", "lever", "80000 - 80000 USD", "", "Vancouver, WA"), "$80K"), (("$90K", "ashby", "$90K", "", "Remote"), "$90K")):
