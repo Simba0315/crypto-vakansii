@@ -34,6 +34,7 @@ import resignation_pages                # a resignation letter per situation (/r
 import resume_words                     # stronger words for an overused resume verb (/resume-words/)
 import compare_sites                    # sourced facts for "Jobs Every Hour vs <job site>" (/vs/)
 import builders_check                   # what a free user of each resume builder can download (/free-resume-builders/)
+import resume_start                     # the first screen and the workbench of the resume builder
 import resume_templates                 # the builder's templates: /resume-templates/ and a page for each
 import compare_tools                    # AI interview practice tools and cover letter generators, read on their own pages
 import trade_training                   # training routes into $25-an-hour work without a degree (BLS Occupational Outlook Handbook)
@@ -15331,13 +15332,13 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              ("Do I need to sign up to make a resume here?", "No. You type in the form, the page updates as you go, and you download. Nothing leaves your browser; the draft is kept in this browser so you can come back to it."),
              ("Will an applicant tracking system read this resume?", "The templates are single-column text with standard headings and no tables, icons or text boxes, which is what screening software reads best. "
               "Match it to a posting with the resume match checker before you apply."),
-             ("Can I download my resume as a PDF and as a Word file?", "Yes, both, free. “Save as PDF” opens your browser’s print window, where you choose “Save as PDF”; “Download for Word” gives a file that Word, Google Docs and Pages open. "
+             ("Can I download my resume as a PDF and as a Word file?", "Yes, both, free. “Download PDF” opens your browser’s print window, where you choose “Save as PDF”; “Word” gives a file that Word, Google Docs and Pages open. "
               "There is no watermark and no limit on downloads."),
              ("What is a red flag on a resume?", "What makes a reader stop: typos, dates that leave a gap with no word about it, a list of duties with no result or number, several pages for a few years of work, "
               "and a layout that screening software scrambles. The free resume review on this site checks the dates, the wording, the numbers and the length."),
              ("What is the 7-second rule for a resume?", "The idea that a recruiter’s first look lasts only a few seconds; it comes from an eye-tracking study by Ladders (2018), which measured about 7.4 seconds. "
               "So the top third of the page has to carry your job title, your years of experience and your strongest result."),
-             ("Can I make a resume on my phone?", "Yes. The form and the preview work on a phone, and “Save as PDF” uses the phone’s own print window. The draft stays in that browser, so finish it on the device you started on.")]
+             ("Can I make a resume on my phone?", "Yes. The form and the page work on a phone, with “See the page” and “Download PDF” always at hand at the bottom of the screen; the download uses the phone’s own print window. The draft stays in that browser, so finish it on the device you started on.")]
     rb_qa.insert(1, ("What is the catch? How is this resume builder free?", "There is none at the download. Nothing on this site is sold: job seekers and employers use it for free. "
               "The builder, the PDF and the Word file are free and stay free.") if FREE else
              ("What is the catch? How is this resume builder free?", "There is none at the download. Job seekers pay nothing here: the paid plans are for employers who boost a job post, "
@@ -15366,34 +15367,21 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               + f'</tbody></table></div><p class="note">Read on each builder’s own pricing and help pages on {", ".join(_rb_day(d_) for d_ in _rb_days[:-1])} and {_rb_day(_rb_days[-1])}. '
               f'<a href="{P}/free-resume-builders/">All {len(builders_check.BUILDERS)} builders, with the sources</a>.</p>')
     rb_steps = ('<ol class="steps">'
-                f'<li><b>Pick a template.</b> All {RB_N} are one column with standard headings, so screening software reads them. Switch at any time under Design, with the colour, font and size; the text stays.</li>'
-                '<li><b>Start from scratch, from your old resume or from an example.</b> Paste the text of your old resume and it is sorted into sections, or open a filled-in example for your kind of work and change it line by line. Start with the job you want: the builder suggests the skills employers ask for in it and lines to start from. A Word or PDF resume is read in your browser, never uploaded. The page updates as you type, with its page count.</li>'
-                '<li><b>Read the score.</b> The panel beside the preview gives a score and suggestions while you write.</li>'
-                '<li><b>Download.</b> “Save as PDF” through your browser’s print window, or “Download for Word”. Free, with no watermark and no account.</li></ol>')
+                f'<li><b>Pick a template.</b> All {RB_N} are one column with standard headings, so screening software reads them. Switch at any time with the arrows over the page; the colour, font and size are under Design, and the text stays.</li>'
+                '<li><b>Start with the job you want, your old resume or a blank page.</b> Type the job, and the page opens with an example for that work in grey: you type over it, and what you leave grey never prints. Or give it your old resume: a Word or PDF file is read in your browser, never uploaded, and pasted text is sorted into sections. The builder suggests the skills employers ask for in that job and lines to start from.</li>'
+                '<li><b>See what software reads.</b> The panel beside the page lists what a program finds on it (name, title, contact, jobs and years, education, skills), gives a score and says what to fix while you write.</li>'
+                '<li><b>Download.</b> A PDF through your browser’s print window (choose “Save as PDF”), or a Word file. Free, with no watermark and no account.</li></ol>')
+    rb_links = '<p class="lact">' + "".join(f'<a href="{P}/{h_}">{e(t_)}</a>' for h_, t_ in (("resume-templates/", f"All {RB_N} templates"), ("resume/examples/", "Examples by job"),
+        ("guides/how-to-write-a-resume/", "How to write a resume"), ("guides/employment-gap/", "Explaining a gap"))) + "</p>"
+    rb_plain = (f'<div class="rs-plain no-print"><p>{RB_TPLS.capitalize()} plain templates that applicant tracking systems read cleanly '
+        '(two-column layouts with icons can come out as scrambled text), and the PDF and the Word file are free, where many builders charge for the download. '
+        'Fill in the form, watch the page update, download. No account; nothing leaves this browser.</p>'
+        '<p><b>In plain words:</b> many employers first run every resume through a program, called an applicant tracking system, that reads the text and sorts the applications. Fancy layouts with columns and icons can turn into jumbled text for that program, so these templates keep one plain column that both the program and a person can read.</p></div>')
     page("resume/", f"100% Free Resume Builder: PDF & Word Download, No Sign-Up | {SITE}",
          f"Build an ATS-friendly resume in your browser: {RB_TPLS} templates, free PDF and Word download, no account. Nothing is uploaded, and one click matches it to open jobs.",
-         # v4, pass 2 (26 Nov 2026): the heading, the paragraph and the action are the framed panel the other pages open with (two weights,
-         # the label pill); the panel stays out of the printed resume like the rest of the page around the preview
-         '<div class="khero phero rbhero no-print"><div class="khero-t">' + crumbs(("Resume builder", "")) + '<p class="sec-label">Resume builder</p>'
-         f'<h1>Free resume builder that <span class="hl">screening software can read</span></h1><p class="lead">{RB_TPLS.capitalize()} plain templates that applicant tracking systems read cleanly '
-         '(two-column layouts with icons can come out as scrambled text), and the PDF and the Word file are free, where many builders charge for the download. '
-         'Fill in the form, watch the page update, download. No account; nothing leaves this browser.</p>'
-         '<p class="plain"><b>In plain words:</b> many employers first run every resume through a program, called an applicant tracking system, that reads the text and sorts the applications. Fancy layouts with columns and icons can turn into jumbled text for that program, so these templates keep one plain column that both the program and a person can read.</p>'
-         # Sections review, batch 5: the builder is the page's first screen. Above it stand the heading, one paragraph and the one
-         # action (on a phone it jumps to the form, not to the row of download buttons); the bar of downloads is the top of the
-         # tool; the notes and the Plus line moved under the tool. The action row is "no-print": it used to print into the PDF.
-         + act_row("#rb-app", "Start your resume", [("resume-templates/", f"All {RB_N} templates"), ("resume/examples/", "Examples by job"), ("guides/how-to-write-a-resume/", "How to write a resume"), ("guides/employment-gap/", "Explaining a gap")]) + "</div></div>"
-         '<div id="rb"><div class="rb-actions"><button class="btn" id="rb-print" type="button">Save as PDF — free</button><button class="btn ghost" id="rb-doc" type="button">Download for Word</button><button class="btn ghost" id="rb-json" type="button" title="Saves a small backup file (JSON, the open JSON Resume format) that you can open here again later; other tools and AI assistants can read it too">Save backup file</button>'
-         '<label class="wl rb-tplpick">Template<select id="rb-tpl">' + "".join(f'<option value="{t_["id"]}">{e(t_["name"])}</option>' for t_ in resume_templates.TEMPLATES) + '</select></label>'
-         '<button class="btn ghost" id="rb-match" type="button">Match jobs to this resume</button><button class="btn ghost" id="rb-clear" type="button">Start over</button></div>'
-         '<p class="note no-print rb-hint">“Save as PDF” opens your browser’s print window: choose “Save as PDF” as the printer. “Save backup file” keeps your resume as a small file on your computer; to continue later, open it with “Upload my resume” or “Import a file” in the first step of the form.</p>'
-         # Content and Design (27 Nov 2026, as CVMaker splits its builder): the form in steps, or the template, colour, font, size and paper;
-         # the sheet is a real Letter or A4 page with a page count, page arrows and zoom (resume.js paginate)
-         '<div class="rgrid app" id="rb-app"><div class="rb-left no-print"><div id="rb-set" class="rb-set"></div><div id="rb-mode" class="rb-mode" role="tablist" aria-label="Content or design"></div>'
-         '<div id="rb-tabs" class="rb-tabs" role="navigation" aria-label="Resume sections"></div><div id="rb-form"></div><div id="rb-design" role="tabpanel" aria-label="Design" hidden></div></div>'
-         '<div class="rb-mid"><div id="rb-pvbar" class="rb-pvbar no-print" role="toolbar" aria-label="Pages and zoom"></div><div class="rb-pbox" id="rb-pbox"><div id="rb-preview" aria-live="polite"></div></div></div>'
-         '<aside class="rb-side no-print" aria-label="Score and suggestions"><div id="rb-check" class="rbc" aria-live="polite" hidden></div></aside></div>'
-         '<div id="rb-demand" class="no-print" aria-live="polite"></div>'
+         # 21 Dec 2026 (owner: "just an ordinary resume section"): the page opens with the product, one question and a real sheet with what
+         # software reads on it; the workbench takes the screen when the visitor starts (resume_start.py). Everything here is "no-print".
+         resume_start.html(P, RB_TPLS, RB_N, resume_templates, crumbs(("Resume builder", "")), rb_links, rb_plain) + resume_start.bench(P, resume_templates.TEMPLATES)
          + (f'<p class="rb-plus no-print"><b>Check it before you send it</b><span>a review with a score · your resume against one posting, word by word · a cover letter for that posting</span><a href="{P}/tools/">See the free tools</a></p>' if FREE else
             f'<p class="rb-plus no-print"><b>With Plus, AI writes it with you</b><span>bullet points from your notes · a summary · the resume reworded for one posting · a review with a score</span><a href="{P}/plus/">See what Plus adds</a></p>')
          + f'<div class="rb-notes no-print"><p class="note">Not sure how to start? <a href="{P}/resume/examples/">Open a resume example for your kind of work</a> and replace it line by line.</p>'
@@ -15409,7 +15397,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    + '</table></div>', label="No catch")
          + section("Free PDF download: [[this builder and others]]", '<p>Many builders are free to write in and ask for payment at the download, often through a low-priced trial. This is what their own pages said.</p>' + rb_cmp, label="Compared")
          + section("Questions about [[this resume builder]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in rb_qa) + "</dl>", label="Questions") + "</div>"
-         + f'<script src="{P}/tools.js?v={V}" defer></script><script src="{P}/resume.js?v={V}" defer></script>', head=rb_ld + f'<link rel="stylesheet" href="{P}/resume.css?v={V}">', cls="sp rbp")
+         + f'<script src="{P}/tools.js?v={V}" defer></script><script src="{P}/resume.js?v={V}" defer></script>', head=rb_ld + f'<link rel="stylesheet" href="{P}/resume.css?v={V}">' + resume_start.HEAD, cls="sp rbp")
 
     lap('Resume templates: the gallery and a page for each')
     # The template gallery (27 Nov 2026; the owner: take from CVMaker what works, its /resume-templates/ brings most of its US visits).

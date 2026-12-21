@@ -956,7 +956,7 @@
       return { name: (p[0] || '').trim(), org: (p[1] || '').trim(), date: date };
     }).filter(function (x) { return x.name; });
   }
-  var ROLE_WORD = /\b(engineer|developer|analyst|manager|designer|lead|director|specialist|consultant|intern|head|officer|scientist|architect|administrator|coordinator|associate|representative|executive|assistant|founder|owner|researcher|writer|editor|accountant|recruiter|technician|programmer|tester|support|agent|advisor|adviser|partner|vp|cto|ceo|cfo|coo)\b/i;
+  var ROLE_WORD = /\b(engineer|developer|analyst|manager|designer|lead|director|specialist|consultant|intern|head|officer|scientist|architect|administrator|coordinator|associate|representative|executive|assistant|founder|owner|researcher|writer|editor|accountant|recruiter|technician|programmer|tester|support|agent|advisor|adviser|partner|vp|cto|ceo|cfo|coo|nurse|rn|lpn|cna|operator|driver|teacher|tutor|instructor|professor|cashier|clerk|electrician|mechanic|plumber|welder|carpenter|machinist|installer|inspector|cook|chef|server|barista|bartender|host|hostess|worker|laborer|loader|picker|packer|stocker|therapist|pharmacist|physician|dentist|hygienist|phlebotomist|caregiver|aide|housekeeper|janitor|custodian|guard|supervisor|foreman|secretary|receptionist|bookkeeper|paralegal|attorney|lawyer|buyer|planner|dispatcher|trainer|coach|superintendent)\b/i;
   var DEGREE = /\b(bachelor|master|b\.?\s?sc|m\.?\s?sc|b\.?a\.?|m\.?a\.?|mba|ph\.?d|doctor|diploma|degree|associate|certificate|bsc|msc|b\.?eng|m\.?eng|b\.?s\.?|m\.?s\.?|a\.?a\.?|high school|ged)\b/i;
   function headingOf(line) {
     var s = line.toLowerCase().replace(/[:：]$/, '').replace(/\s+/g, ' ').trim();
@@ -984,6 +984,11 @@
         else if ((sch = s.match(/^((?:[^,]*\b(?:university|college|school|institute|academy)\b)[^,]*),\s*(.+)$/i)) && DEGREE.test(sch[2])) p = [sch[2], sch[1]];
       }
       if (edu && p.length === 2 && !DEGREE.test(p[0]) && DEGREE.test(p[1])) p = [p[1], p[0]];
+      if (!edu && p.length === 1 && !cur.role && !cur.org) {      // "Warehouse Lead, Buckeye Freight, Columbus, OH": the title, then the company (split where only the left side names a kind of work)
+        var cm = s.split(/,\s+/), k = 1;
+        while (k < cm.length && !(ROLE_WORD.test(cm.slice(0, k).join(', ')) !== ROLE_WORD.test(cm.slice(k).join(', ')))) k++;
+        if (k < cm.length) p = [cm.slice(0, k).join(', '), cm.slice(k).join(', ')];
+      }
       if (!edu && p.length === 2 && ROLE_WORD.test(p[1]) && !ROLE_WORD.test(p[0])) p = [p[1], p[0]];      // "Acme — Data Analyst": the company came first
       if (edu && p.length === 1 && !cur.what && !DEGREE.test(s) && !cur.org) { cur.org = s; return; }
       if (p.length === 2 && !cur[A] && !cur.org) { cur[A] = p[0]; cur.org = p[1]; }

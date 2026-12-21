@@ -104,40 +104,31 @@
   // common kinds of work for the start screen: slugs of /resume/examples/ (data/resume-examples.json)
   var EX_COMMON = [['nursing', 'Registered nurse'], ['software-engineer', 'Software engineer'], ['retail-sales-associate', 'Retail sales'], ['data-analyst', 'Data analyst'],
     ['project-manager', 'Project manager'], ['warehouse-associate', 'Warehouse'], ['account-executive', 'Sales'], ['marketing-manager', 'Marketing']];
+  // a text box is as high as its text, so no line of a job is hidden in it
+  var growAll = function () { Array.prototype.forEach.call(document.querySelectorAll('#rb-form .rsec.on textarea[data-f],#rb-form .rsec.on textarea[data-k]'), function (t) { if (t.scrollHeight > t.clientHeight + 2) t.style.height = Math.min(t.scrollHeight + 4, 420) + 'px'; }); };
   var drawForm = function () {
-    var exp = listOf('exp'), edu = listOf('edu'), empty = !hasContent(data);
-    var sec = function (id, inner) { return '<div class="rsec' + (tab === id ? ' on' : '') + '" data-sec="' + id + '">' + inner + nextBtn(id) + '</div>'; };
+    var exp = listOf('exp'), edu = listOf('edu');
+    var sec = function (id, inner, after) { return '<div class="rsec' + (tab === id ? ' on' : '') + '" data-sec="' + id + '">' + inner + nextBtn(id) + (after || '') + '</div>'; };
     var fileIn = '<input type="file" id="rb-file" accept=".docx,.pdf,.txt,.md,.json" hidden>';
     $('rb-form').innerHTML =
-      // the start screen while the builder is empty (17 Dec 2026, as Rezi and CVMaker open): three choices, each one click.
-      // Scratch focuses the form; paste opens the box that sorts the text into sections (an upload of PDF or Word is in the same card);
-      // an example fills the form at once with a sample to edit, or with the example of a common kind of work
-      sec('contact', '<div class="rb-imp no-print">' + (empty
-        ? '<p><b>How do you want to start?</b><span>Pick one. Whichever you choose, the resume stays in this browser: no account, nothing uploaded.</span></p>' +
-          '<div class="rb-ways rb-ways3">' +
-          '<button type="button" id="rb-scratch"><b>Start from scratch</b><span>An empty form, beginning with the job you want</span></button>' +
-          '<div class="rb-way"><button type="button" id="rb-paste"><b>Paste your old resume</b><span>The text is sorted into sections for you to check</span></button>' +
-          '<label class="rb-wayf">or upload a PDF or Word file' + fileIn + '</label></div>' +
-          '<button type="button" id="rb-sample"><b>Start from an example</b><span>A filled-in resume to change line by line</span></button></div>'
-        : '<p><b>Already have a resume?</b><span>Word, PDF, text or JSON Resume: it is read in this browser, nothing is uploaded.</span></p>' +
-          '<p class="rb-imp-a"><label class="btn ghost sm">Import a file' + fileIn + '</label>' +
-          '<button class="linkbtn" type="button" id="rb-paste">or paste the text</button></p>') +
-        '<div id="rb-pastebox" hidden><textarea id="rb-pastetext" rows="7" placeholder="Paste the whole resume as text: name, contacts, experience, education, skills"></textarea>' +
-        '<p><button class="btn sm" type="button" id="rb-pasteread">Read it</button></p></div>' +
-        (impMsg ? '<p class="note rb-impmsg" role="status">' + impMsg + '</p>' : '') +
-        // the example for your work, while the builder is empty (plan item 4.7, 20 Nov 2026): common kinds of work in one click, any other by name
-        (empty ? '<p class="rb-exq"><span>Or the example for your work:</span>' + EX_COMMON.map(function (x) { return '<button type="button" class="chipbtn" data-exopen="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</p>' +
-          '<p class="rb-imp-a rb-start"><label for="rb-expick">Another job:</label> <input id="rb-expick" list="rb-exlist" placeholder="Type a job, for example nurse" autocomplete="off"><datalist id="rb-exlist"></datalist> <button class="btn ghost sm" type="button" id="rb-exgo">Open it</button></p>' : '') +
-        '</div>' +
+      // the first screen of the page asks how to start (21 Dec 2026), so the first step is only the fields; the other ways in are folded under them
+      sec('contact', (impMsg ? '<p class="note rb-impmsg" role="status">' + impMsg + '</p>' : '') +
         // the job you want comes first (CVMaker asks for the desired job title before anything else): it is the headline under the name,
-        // and it brings the skills employers ask for in that work and lines to start from, one click each
-        '<span class="flabel">The job you want</span>' + field('Target job title (the headline under your name)', 'title', 'text', 'SEO Specialist') +
-        '<div id="rb-tsug" class="rb-tsug no-print" aria-live="polite">' + sugHtml(false) + '</div>' +
-        '<span class="flabel">About you</span>' + field('Full name', 'name', 'text', 'Alex Morgan') +
+        // and it brings the example, the skills employers ask for in that work and lines to start from
+        field('Target job title (the headline under your name)', 'title', 'text', 'SEO Specialist') + field('Full name', 'name', 'text', 'Alex Morgan') +
         '<div class="rrow">' + field('Email', 'email', 'text', 'you@example.com') + field('Phone', 'phone', 'text', '+1 555 010 0199') + '</div>' +
-        '<div class="rrow">' + field('Location', 'place', 'text', 'Berlin, Germany · open to remote') + field('Links', 'links', 'text', 'github.com/you, linkedin.com/in/you') + '</div>') +
+        '<div class="rrow">' + field('Location', 'place', 'text', 'Berlin, open to remote') + field('Links', 'links', 'text', 'github.com/you') + '</div>',
+      '<details class="rb-imp no-print"' + (pasteOpen ? ' open' : '') + '><summary>Bring in an old resume, or open an example</summary>' +
+        '<p><b>Already have a resume?</b><span>Word, PDF, text or JSON Resume: it is read in this browser, nothing is uploaded.</span></p>' +
+        '<p class="rb-imp-a"><label class="btn ghost sm">Import a file' + fileIn + '</label>' +
+        '<button class="linkbtn" type="button" id="rb-paste">or paste the text</button></p>' +
+        '<div id="rb-pastebox"' + (pasteOpen ? '' : ' hidden') + '><textarea id="rb-pastetext" rows="7" placeholder="Paste the whole resume as text: name, contacts, experience, education, skills"></textarea>' +
+        '<p><button class="btn sm" type="button" id="rb-pasteread">Read it</button></p></div>' +
+        // the example for your work, filled in (plan item 4.7, 20 Nov 2026): common kinds of work in one click, any other by name
+        '<p class="rb-exq"><span>Open a filled-in example to change line by line:</span>' + EX_COMMON.map(function (x) { return '<button type="button" class="chipbtn" data-exopen="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</p>' +
+        '<p class="rb-imp-a rb-start"><label for="rb-expick">Another job:</label> <input id="rb-expick" list="rb-exlist" placeholder="Type a job, for example nurse" autocomplete="off"><datalist id="rb-exlist"></datalist> <button class="btn ghost sm" type="button" id="rb-exgo">Open it</button></p></details>') +
       sec('summary', field('Summary', 'summary', 'area', 'Two or three sentences: what you do, for how long, and what you are best at.') + '<p class="note rb-sumc" id="rb-sumc">' + sumCount() + '</p>' + sumAI()) +
-      sec('experience', '<span class="flabel">Experience</span>' + exp) +
+      sec('experience', '<span class="flabel">Experience</span>' + exp + '<div id="rb-tsug" class="rb-tsug no-print" aria-live="polite">' + sugHtml(false) + '</div>') +
       sec('education', '<span class="flabel">Education</span>' + edu) +
       sec('skills', '<span class="flabel">Skills</span>' + field('Comma-separated', 'skills', 'text', 'Python, PostgreSQL, AWS, Kubernetes') +
         '<div id="rb-ssug" class="rb-tsug no-print" aria-live="polite">' + sugHtml(true) + '</div>') +
@@ -147,11 +138,11 @@
         + '<span class="flabel">Interests</span>' + field('Two to four, each specific (optional)', 'interests', 'text', 'Volunteer soccer coach, two seasons · Half-marathons, three finished')
         + '<datalist id="rb-levels"><option value="Native"><option value="Fluent"><option value="Professional"><option value="Conversational"><option value="Basic"><option value="C2"><option value="C1"><option value="B2"><option value="B1"><option value="A2"></datalist>') +
       sec('finish', finishUp());
-    drawTabs(); drawSet(); drawMode(); needSug();
+    drawTabs(); drawSet(); drawMode(); needSug(); growAll();
   };
   /* ---- Import an old resume, as resumai and Rezi offer it: a Word file is unzipped here (the browser's own DecompressionStream), a PDF
      is read with pdf.js, loaded only when a PDF is chosen; the text goes through HRNT.parseResume. Nothing leaves the browser. ---- */
-  var impMsg = '';
+  var impMsg = '', pasteOpen = false;
   var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
   var docxXml = function (buf) {
     var v = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1, i, dec = new TextDecoder();
@@ -215,6 +206,7 @@
       return;
     }
     if (hasContent(data) && !addResume({ tpl: data.tpl })) return;
+    setGhost('', null); pasteOpen = false;
     ['name', 'title', 'email', 'phone', 'place', 'links', 'summary', 'skills'].forEach(function (k) { data[k] = r[k] || ''; });
     data.exp = r.exp.length ? r.exp.map(function (x) { return { role: x.role || '', org: x.org || '', dates: x.dates || '', text: x.text || '' }; }) : copy(blank.exp);
     data.edu = r.edu.length ? r.edu.map(function (x) { return { what: x.what || '', org: x.org || '', dates: x.dates || '' }; }) : copy(blank.edu);
@@ -275,7 +267,7 @@
   root.addEventListener('change', function (ev) { if (ev.target.id === 'rb-file' && ev.target.files && ev.target.files[0]) readFile(ev.target.files[0]); });
 
   /* Tabs, as Rezi lays its builder out: one section at a time, a "next" button, and "Finish up" with the templates and the format. */
-  var TABS = [['contact', 'Contact'], ['summary', 'Summary'], ['experience', 'Experience'], ['education', 'Education'], ['skills', 'Skills'], ['more', 'Projects & more'], ['finish', 'Finish up']];
+  var TABS = [['contact', 'Contact'], ['summary', 'Summary'], ['experience', 'Experience'], ['education', 'Education'], ['skills', 'Skills'], ['more', 'More', 'Projects & more'], ['finish', 'Finish up']];
   var tab = H.get('hrn_rb_tab', 'contact');
   if (!TABS.some(function (t) { return t[0] === tab; })) tab = 'contact';
   var filled = function (id) {
@@ -286,16 +278,16 @@
   };
   var drawTabs = function () {
     var nav = $('rb-tabs'); if (!nav) return;
-    nav.innerHTML = TABS.map(function (t, i) { return '<button type="button" data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + (filled(t[0]) ? ' done' : '') + '"><i>' + (filled(t[0]) ? '✓' : i + 1) + '</i>' + t[1] + '</button>'; }).join('');
+    nav.innerHTML = TABS.map(function (t, i) { return '<button type="button" data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + (filled(t[0]) ? ' done' : '') + '"' + (t[2] ? ' title="Projects, certificates, languages, interests"' : '') + '><i>' + (filled(t[0]) ? '✓' : i + 1) + '</i>' + t[1] + '</button>'; }).join('');
   };
   var nextBtn = function (id) {
     var i = TABS.map(function (t) { return t[0]; }).indexOf(id);
-    return i < TABS.length - 1 ? '<p class="rsec-next"><button class="btn sm" type="button" data-tab="' + TABS[i + 1][0] + '">Next: ' + TABS[i + 1][1] + ' →</button></p>' : '';
+    return i < TABS.length - 1 ? '<p class="rsec-next"><button class="btn sm" type="button" data-tab="' + TABS[i + 1][0] + '">Next: ' + (TABS[i + 1][2] || TABS[i + 1][1]) + ' →</button></p>' : '';
   };
   var setTab = function (id) {
     tab = id; H.set('hrn_rb_tab', id);
     Array.prototype.forEach.call(document.querySelectorAll('#rb-form .rsec'), function (el) { el.classList.toggle('on', el.getAttribute('data-sec') === id); });
-    drawTabs();
+    drawTabs(); growAll();
     var left = document.querySelector('.rb-left'); if (left && left.getBoundingClientRect().top < 0) left.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   /* The templates: a name and one line each. build.py reads this list (the count in the page copy, and a check that every template has
@@ -415,7 +407,7 @@
     var exp = d.exp.filter(function (x) { return x.role || x.org || x.text; }).map(function (x) {
       if (tl) {
         var n = months(x.dates); spans.push(range(x.dates));
-        return '<div class="pv-item pv-tl"><div class="pv-when">' + esc(x.dates) + (n ? '<span>' + span(n) + '</span>' : '') + '</div><div class="pv-what">'
+        return '<div class="pv-item pv-tl"><div class="pv-when">' + esc(x.dates) + (n ? '<span' + (String(x.dates).indexOf('\u0001') >= 0 ? ' class="gh"' : '') + '>' + span(n) + '</span>' : '') + '</div><div class="pv-what">'
           + (x.org ? '<strong>' + esc(x.org) + '</strong>' : '') + (x.role ? '<b>' + esc(x.role) + '</b>' : '') + ulOf(x.text) + '</div></div>';
       }
       return '<div class="pv-item"><div class="pv-top"><strong>' + esc(x.role) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.dates) + '</span></div>' + ulOf(x.text) + '</div>';
@@ -443,12 +435,58 @@
     return '<div class="pv-head"><h2 class="pv-name">' + esc(d.name || 'Your name') + '</h2>' + (d.title ? '<p class="pv-title">' + esc(d.title) + '</p>' : '') +
       (contact ? '<p class="pv-contact">' + contact + '</p>' : '') + '</div>' + order.map(function (k) { return S[k]; }).join('');
   };
+  /* The grey example (21 Dec 2026): every empty part of the sheet shows our example for the job the visitor typed on the first screen, or
+     words that say what goes there, and turns black as it is typed over. It is never saved, scored, copied, printed or put in the Word
+     file: only the preview is drawn with it. The marks \u0001 and \u0002 travel through esc() untouched and become the grey spans. */
+  var PLAIN = { name: 'Your name', title: 'The job you want', email: 'you@example.com', phone: '(555) 010-0100', place: 'City, state', links: '', summary: 'Two or three lines: what you do, for how long, and what you are best at.',
+    skills: 'A skill the posting names, Another one, A tool you use', interests: '', exp: [{ role: 'Your latest job title', org: 'Company', dates: 'Jan 2023 – now', text: 'What you did and what came of it, with a number\nOne result on each line, a verb first' }],
+    edu: [{ what: 'Degree or course', org: 'School', dates: '2022' }], proj: [], cert: [], lang: [] };
+  var ghost = null, ghostKey = H.get('hrn_rb_ghost', ''), bare = false;
+  var setGhost = function (key, ex) { ghostKey = key; ghost = ex; H.set('hrn_rb_ghost', key); };
+  var gw = function (t) { return '\u0001' + t + '\u0002'; };
+  var gwList = function (t, sep, out) { return String(t || '').split(sep).map(function (x) { return x.trim(); }).filter(Boolean).map(gw).join(out); };
+  var withGhost = function (d, g) {
+    var o = copy(d), some = function (k, f) { return o[k].some(function (x) { return f.some(function (n) { return x[n]; }); }); };
+    ['name', 'title', 'summary'].forEach(function (k) { if (!o[k] && g[k]) o[k] = gw(g[k]); });
+    if (!o.email && !o.phone && !o.place && !o.links) { ['email', 'phone', 'place'].forEach(function (k) { if (g[k]) o[k] = gw(g[k]); }); o.links = gwList(g.links, ',', ','); }
+    if (!o.skills) o.skills = gwList(g.skills, ',', ',');
+    var all = function (k, x) { var r = {}; LISTS[k].f.forEach(function (f) { r[f[0]] = x[f[0]] ? gw(x[f[0]]) : ''; }); if (LISTS[k].text) r.text = gwList(x.text, '\n', '\n'); return r; };
+    ['exp', 'edu'].forEach(function (k) {
+      if (!some(k, LISTS[k].f.map(function (f) { return f[0]; }).concat('text'))) { o[k] = (g[k] || []).map(function (x) { return all(k, x); }); return; }
+      o[k].forEach(function (x, i) {                       // a job that is begun: only what it still lacks
+        var m = (g[k] || [])[i]; if (!m || !LISTS[k].f.concat([['text']]).some(function (f) { return x[f[0]]; })) return;
+        var a = all(k, m); Object.keys(a).forEach(function (n) { if (!x[n] && a[n]) x[n] = a[n]; });
+      });
+    });
+    ['proj', 'cert', 'lang'].forEach(function (k) { if (!o[k].length && (g[k] || []).length) o[k] = g[k].map(function (x) { return all(k, x); }); });
+    return o;
+  };
+  var drawGhost = function (pv, g) {
+    pv.innerHTML = sheetHtml(withGhost(data, g), data.tpl).replace(/\u0001/g, '<span class="gh">').replace(/\u0002/g, '</span>');
+    Array.prototype.forEach.call(pv.querySelectorAll('h3'), function (h) {          // a heading is grey while everything under it is
+      var real = false;
+      for (var n = h.nextElementSibling; n && n.tagName !== 'H3' && !real; n = n.nextElementSibling) {
+        var c = n.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('.gh'), function (x) { x.remove(); });
+        real = /[^\s·,()]/.test(c.textContent);
+      }
+      h.classList.toggle('gh', !real);
+    });
+  };
   var drawPreview = function () {
-    $('rb-preview').innerHTML = sheetHtml(data, data.tpl)
-      // the empty sheet: one sentence and one way out (an example to start from), not a blank box with a grey line
-      || '<div class="pane-empty"><p>Start typing on the left. Your resume appears here.</p><p class="no-print"><a class="btn ghost sm" href="' + H.base + '/resume/examples/">Open an example to start from</a></p></div>';
+    var pv = $('rb-preview'), g = bare ? null : ghost || (sheetHtml(data, data.tpl) ? null : PLAIN);
+    if (g) drawGhost(pv, g); else pv.innerHTML = sheetHtml(data, data.tpl);
+    var left = !!pv.querySelector('.gh'), note = $('rb-gh');
+    if (note) {
+      note.hidden = !left;
+      if (left) note.innerHTML = ghost && ghost !== PLAIN ? 'Grey text is our <b>' + esc(ghost.title) + '</b> example. It never prints. <button class="linkbtn" type="button" data-gh="use">Use it as my text</button> <button class="linkbtn" type="button" data-gh="off">Hide it</button>'
+        : 'Grey text shows what goes where. It never prints.' + (ghost ? ' <button class="linkbtn" type="button" data-gh="off">Hide it</button>' : '');
+    }
     applyTpl(); paginate();
   };
+  // the browser's print window and "Save as PDF" get the sheet without a grey word, however the printing was started
+  window.addEventListener('beforeprint', function () { bare = true; drawPreview0 ? drawPreview0() : drawPreview(); });
+  window.addEventListener('afterprint', function () { bare = false; drawPreview0 ? drawPreview0() : drawPreview(); });
+  var drawPreview0 = null;               // the drawing alone, without the score that follows a change
   /* The sheet is a real page: Letter or A4 with half-inch margins (the PDF gets the same through @page), zoomed to fit the column or as
      the visitor sets it. The page count is measured on the sheet itself, and a dashed line shows where each next page starts. */
   var zoomPref = H.get('hrn_rb_zoom', 'fit'), ZOOMS = [0.35, 0.5, 0.65, 0.8, 1, 1.25], pageAt = 1, nPages = 1;
@@ -471,8 +509,9 @@
     Array.prototype.forEach.call(pv.querySelectorAll('.pv-break'), function (x) { x.remove(); });
     pv.style.zoom = 1; pv.style.width = pp[0] + 'px'; pv.style.minHeight = '';
     var pe0 = pv.querySelector('.pane-empty'); if (pe0) pe0.style.zoom = '';
-    nPages = Math.max(1, Math.ceil((pv.scrollHeight - 2 * MARGIN - 2) / CH));
-    pv.style.minHeight = (nPages * CH + 2 * MARGIN) + 'px';
+    var pagesNow = function () { return Math.max(1, Math.ceil((pv.scrollHeight - 2 * MARGIN - 2) / CH)); }, shown = pagesNow();
+    pv.classList.add('nogh'); nPages = pagesNow(); pv.classList.remove('nogh');        // the grey example does not count as a page of the resume
+    pv.style.minHeight = (Math.max(nPages, shown) * CH + 2 * MARGIN) + 'px';
     for (var k = 1; k < nPages; k++) {
       var b = document.createElement('div'); b.className = 'pv-break no-print'; b.setAttribute('aria-hidden', 'true');
       b.style.top = (MARGIN + k * CH) + 'px'; b.innerHTML = '<span>Page ' + (k + 1) + ' starts here</span>'; pv.appendChild(b);
@@ -488,9 +527,9 @@
   var drawBar = function () {
     var bar = $('rb-pvbar'); if (!bar) return;
     pageAt = Math.max(1, Math.min(pageAt, nPages));
-    bar.innerHTML = '<span class="grp"><button type="button" data-pg="-1" aria-label="Previous page"' + (pageAt <= 1 ? ' disabled' : '') + '>‹</button>'
+    bar.innerHTML = (nPages > 1 ? '<span class="grp"><button type="button" data-pg="-1" aria-label="Previous page"' + (pageAt <= 1 ? ' disabled' : '') + '>‹</button>'
       + '<span>Page <b>' + pageAt + '</b> of ' + nPages + '</span><button type="button" data-pg="1" aria-label="Next page"' + (pageAt >= nPages ? ' disabled' : '') + '>›</button></span>'
-      + (nPages > 1 ? '<span class="over">' + nPages + ' pages: shorten older jobs, or make the text smaller under Design</span>' : '<span>Fits on one page · ' + PAPER[paperOf(data)][2] + '</span>')
+      + '<span class="over">' + nPages + ' pages: shorten older jobs, or make the text smaller under Design</span>' : '<span>One page, ' + PAPER[paperOf(data)][2] + '</span>')
       + '<span class="grp"><button type="button" data-zoom="-1" aria-label="Zoom out">−</button><b>' + Math.round(zoomNow() * 100) + '%</b>'
       + '<button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="fit"' + (zoomPref === 'fit' ? ' aria-pressed="true"' : '') + '>Fit</button></span>';
   };
@@ -600,7 +639,7 @@
     else if (t.getAttribute('data-pg')) goPage(Number(t.getAttribute('data-pg')));
     else if (t.getAttribute('data-addline') != null && sugLines[+t.getAttribute('data-addline')]) addLine(sugLines[+t.getAttribute('data-addline')]);
     else if (t.closest && t.closest('#rb-scratch')) { var ti = document.querySelector('#rb-form [data-k="title"]'); if (ti) ti.focus(); }
-    else if (t.id === 'rb-print' || t.id === 'rb-print2' || t.id === 'rb-print3') window.print();
+    else if (/^rb-print[234]?$/.test(t.id)) window.print();
     else if (t.id === 'rb-doc2' || t.id === 'rb-doc3') wordFile();
     else if (t.id === 'rb-doc') wordFile();
     else if (t.id === 'rb-myjobs') {
@@ -627,9 +666,13 @@
       var exs = t.getAttribute('data-exopen'); t.disabled = true;
       exList().then(function (all) { if (all[exs]) openExample(copy(all[exs]), false); else location.href = H.base + '/resume/examples/'; }).catch(function () { location.href = H.base + '/resume/examples/' + exs + '/'; });
     }
-    else if (t.closest && t.closest('#rb-paste')) { var pb = $('rb-pastebox'); pb.hidden = !pb.hidden; if (!pb.hidden) $('rb-pastetext').focus(); }
+    else if (t.closest && t.closest('#rb-paste')) { var pb = $('rb-pastebox'); pb.hidden = !pb.hidden; pasteOpen = !pb.hidden; if (!pb.hidden) $('rb-pastetext').focus(); }
+    else if (t.getAttribute('data-flip')) { data.tpl = TPLS[(TPLS.indexOf(data.tpl) + Number(t.getAttribute('data-flip')) + TPLS.length) % TPLS.length]; save(); drawPreview(); restyleDesign(); }
+    else if (t.getAttribute('data-gh') === 'off') { setGhost('', null); drawPreview(); }
+    else if (t.getAttribute('data-gh') === 'use') { var gx = ghost; if (gx) { var o_ = copy(gx); Object.keys(blank).forEach(function (k) { var mine_ = Array.isArray(data[k]) ? data[k].filter(function (x) { return Object.keys(x).some(function (n) { return x[n]; }); }) : data[k]; if (mine_ && mine_.length) o_[k] = copy(mine_); }); o_.tpl = data.tpl; ['col', 'font', 'paper', 'fs', 'lh'].forEach(function (k) { if (data[k] != null) o_[k] = data[k]; }); data = fill(o_); setGhost('', null); save(); drawForm(); drawPreview(); drawDemand(); } }
+    else if (t.getAttribute('data-dock')) { var toPage = t.getAttribute('data-dock') === 'page', to_ = toPage ? $('rb-pbox') : document.querySelector('.rb-left'); if (to_) to_.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (t.id === 'rb-pasteread') { var txt = $('rb-pastetext').value; if (txt.trim()) useImport(window.HRNT.parseResume(txt), 'the pasted text'); }
-    else if (t.id === 'rb-clear') { H.sure(t, 'Erase this resume from this browser?', 'Erase').then(function (ok) { if (ok) { data = fill({ tpl: data.tpl }); save(); drawForm(); drawPreview(); } }); }
+    else if (t.id === 'rb-clear') { H.sure(t, 'Erase this resume from this browser?', 'Erase').then(function (ok) { if (ok) { data = fill({ tpl: data.tpl }); setGhost('', null); impMsg = ''; pasteOpen = false; save(); setTab('contact'); drawForm(); drawPreview(); drawDemand(); if (rs) { openBench(false); window.scrollTo(0, 0); } } }); }
     else if (t.id === 'rb-match') {
       var text = [data.title, data.summary, data.skills].concat(data.exp.map(function (x) { return x.role + ' ' + x.text; }), data.proj.map(function (x) { return x.name + ' ' + x.text; })).join('\n');
       t.textContent = 'Matching…';
@@ -646,11 +689,12 @@
      out of 10 with the first fixes, and a pasted posting (or ?job=<slug> from a job page here) gives the match and the missing
      skills, each one button away from the skills line. The same checks as the tools, so the numbers agree. */
   var chk = $('rb-check'), jd = H.get('hrn_rb_target', ''), jdTitle = '', skillPats = null, ctimer;
-  var asText = function () {
-    var L = [data.name, data.title, [data.email, data.phone, data.place, data.links].filter(Boolean).join(' · '), ''];
-    if (data.summary) L.push('Summary', data.summary, '');
-    if (data.skills) L.push('Skills', data.skills, '');
-    var ex = data.exp.filter(function (x) { return x.role || x.org || x.text; });
+  var asText = function (of) {
+    var d = of || data;
+    var L = [d.name, d.title, [d.email, d.phone, d.place, d.links].filter(Boolean).join(' · '), ''];
+    if (d.summary) L.push('Summary', d.summary, '');
+    if (d.skills) L.push('Skills', d.skills, '');
+    var ex = d.exp.filter(function (x) { return x.role || x.org || x.text; });
     if (ex.length) {
       L.push('Experience');
       ex.forEach(function (x) {
@@ -659,26 +703,52 @@
       });
       L.push('');
     }
-    var ed = data.edu.filter(function (x) { return x.what || x.org; });
+    var ed = d.edu.filter(function (x) { return x.what || x.org; });
     if (ed.length) { L.push('Education'); ed.forEach(function (x) { L.push([x.what, x.org, x.dates].filter(Boolean).join(', ')); }); }
-    var pj = data.proj.filter(function (x) { return x.name || x.text; });
+    var pj = d.proj.filter(function (x) { return x.name || x.text; });
     if (pj.length) { L.push('', 'Projects'); pj.forEach(function (x) { L.push([x.name, x.link].filter(Boolean).join(', ')); linesOf(x.text).forEach(function (l) { L.push('- ' + l); }); }); }
-    var ce = data.cert.filter(function (x) { return x.name; });
+    var ce = d.cert.filter(function (x) { return x.name; });
     if (ce.length) { L.push('', 'Certifications'); ce.forEach(function (x) { L.push([x.name, x.org, x.date].filter(Boolean).join(', ')); }); }
-    var la = data.lang.filter(function (x) { return x.name; });
+    var la = d.lang.filter(function (x) { return x.name; });
     if (la.length) L.push('', 'Languages: ' + la.map(function (x) { return x.name + (x.level ? ' (' + x.level + ')' : ''); }).join(', '));
-    if (data.interests) L.push('', 'Interests: ' + data.interests);
+    if (d.interests) L.push('', 'Interests: ' + d.interests);
     return L.join('\n');
+  };
+  // the score on the site's clock face: sixty ticks, as many of them dark as the score has sixtieths
+  var ringSvg = function (v) {
+    var d = ['', ''];
+    for (var i = 0; i < 60; i++) {
+      var a = i * Math.PI / 30, on_ = i < Math.round(v * 0.6) ? 1 : 0, r0 = i % 5 ? 47 : 44;
+      d[on_] += 'M' + (60 + r0 * Math.sin(a)).toFixed(1) + ' ' + (60 - r0 * Math.cos(a)).toFixed(1) + 'L' + (60 + 55 * Math.sin(a)).toFixed(1) + ' ' + (60 - 55 * Math.cos(a)).toFixed(1);
+    }
+    return '<svg viewBox="0 0 120 120" aria-hidden="true"><path class="r0" d="' + d[0] + '"/><path class="r1" d="' + d[1] + '"/></svg>';
+  };
+  /* What software reads on the page (21 Dec 2026): the text of the resume goes through the same parser that reads an uploaded one, and the
+     list says what it found, so a line it cannot place is seen here and not at the employer. */
+  var readRows = function (r) {
+    var ex = r.exp || [], rs_ = ex.map(function (x) { return range(x.dates); }).filter(Boolean), n = union(rs_), sk = String(r.skills || '').split(',').filter(function (x) { return x.trim(); }).length;
+    var con = [['email', r.email], ['phone', r.phone], ['city', r.place], ['link', r.links]].filter(function (x) { return x[1]; }).map(function (x) { return x[0]; }).join(', ');
+    return [['Name', r.name], ['Job title', r.title], ['Contact', con ? con.charAt(0).toUpperCase() + con.slice(1) : ''],
+      ['Experience', ex.length ? ex.length + (ex.length === 1 ? ' job' : ' jobs') + (n ? ', ' + span(n) : ', no dates') : ''], ['Education', (r.edu || []).length ? r.edu[0].what || r.edu[0].org : ''], ['Skills', sk ? sk + (sk === 1 ? ' skill' : ' skills') : '']];
+  };
+  var drawReads = function (text) {
+    var el = $('rb-reads'), T = window.HRNT; if (!el || !T || !T.parseResume) return;
+    var found = T.parseResume(text) || {};
+    if (!data.name) { found.title = found.title || data.title; found.name = ''; }          // with no name yet the first line is the job title, and a parser would take it for one
+    var rows = readRows(found), got = rows.filter(function (x) { return x[1]; }).length;
+    el.innerHTML = '<p class="rbc-h"><b>What software reads</b> ' + got + ' of ' + rows.length + '</p><ul>' + rows.map(function (x) {
+      return '<li class="' + (x[1] ? 'ok' : '') + '"><span>' + x[0] + '</span><b>' + (x[1] ? esc(cutText(x[1], 60)) : 'not there yet') + '</b></li>'; }).join('') + '</ul>';
+    el.hidden = false;
   };
   var drawCheck = function () {
     var T = window.HRNT;
     if (!chk || !T) return;
     var text = asText(), r = T.resumeReview(text), html = '<div class="rbc-score">';
+    drawReads(text);
     if (r.error) html += '<p class="rbc-h"><b>Resume score</b> starts at 80 words</p><p class="note">You have ' + r.words + (r.words === 1 ? ' word' : ' words') + ' so far. Add your jobs, one result for each, and your score appears here.</p>';
     else {
-      var v = Math.round(r.score * 10), col = v >= 85 ? 'var(--ac)' : v >= 65 ? '#d4a017' : '#d9534f', len = Math.PI * 80;
-      html += '<div class="gauge"><svg viewBox="0 0 200 112" aria-hidden="true"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>'
-        + '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="' + col + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (len * v / 100).toFixed(1) + ' ' + len.toFixed(1) + '"/></svg>'
+      var v = Math.round(r.score * 10);
+      html += '<div class="gauge ring' + (v >= 75 ? '' : v >= 50 ? ' mid' : ' low') + '">' + ringSvg(v)
         + '<p><b>' + v + '</b><span>' + (v >= 90 ? 'Excellent' : v >= 75 ? 'Good' : v >= 50 ? 'Fair' : 'Needs work') + '</span></p></div>'
         + '<ul class="gcat">' + r.checks.map(function (c) { var p = c.max ? Math.round(100 * c.points / c.max) : 0; return '<li><span>' + esc(c.name) + '</span><i><em style="width:' + p + '%"></em></i><b>' + p + '</b></li>'; }).join('') + '</ul>'
         + (r.fixes.length ? '<ol class="rbc-fix">' + r.fixes.slice(0, 3).map(function (f) { return '<li><b>' + esc(f.t) + '</b> ' + esc(f.d || '') + '</li>'; }).join('') + '</ol>' : '<p class="note">Nothing important to fix.</p>');
@@ -789,7 +859,7 @@
   function sugHtml(skillsOnly) {
     if (!roleSk || !sugEx) return '';
     var title = String(data.title || '');
-    if (title.replace(/\s/g, '').length < 3) return skillsOnly ? '' : '<p class="note">Type the job you want: the skills employers ask for in it and lines to start from appear here.</p>';
+    if (title.replace(/\s/g, '').length < 3) return '<p class="note">Type the job you want in the first step: ' + (skillsOnly ? 'the skills employers ask for in it' : 'lines to start from') + ' appear here.</p>';
     var rs = bestOf(title, roleSk), ex = bestOf(title, Object.keys(sugEx).map(function (k) { return [k, sugEx[k].title || '', 0]; }));
     if (!ex && rs && sugEx[rs.key]) ex = { key: rs.key, name: sugEx[rs.key].title || rs.name };
     if (!rs && !ex) return skillsOnly ? '' : '<p class="note">No suggestions for “' + esc(title) + '” yet. Try the usual name of the job, for example “Data Analyst” or “Registered Nurse”.</p>';
@@ -802,7 +872,7 @@
     });
     var low = function (n) { return String(n).replace(/\b([A-Z])([a-z]+)\b/g, function (m) { return m.toLowerCase(); }); };      // "SEO Manager" -> "SEO manager"
     var ch = chips(list.slice(0, 12)), out = '';
-    if (ch) out += '<p><b>Skills employers ask for in ' + esc(low(rs ? rs.name : ex.name)) + ' jobs</b>'
+    if (ch && skillsOnly) out += '<p><b>Skills employers ask for in ' + esc(low(rs ? rs.name : ex.name)) + ' jobs</b>'
       + (rs ? ' <span class="note">(counted in ' + Number(rs.w).toLocaleString('en-US') + ' open postings)</span>' : '') + '. Add the ones you have:</p><p class="rbc-add">' + ch + '</p>';
     if (!skillsOnly && ex) {
       var mine = {};
@@ -869,7 +939,7 @@
     fetch(H.base + '/data/skills.json').then(function (r) { return r.json(); }).then(function (p) { skillPats = window.HRNT.compilePats(p); drawCheck(); }).catch(function () {});
   };
   if (chk) {
-    var drawPreview0 = drawPreview, ptimer;
+    var ptimer; drawPreview0 = drawPreview;
     drawPreview = function () { drawPreview0(); drawTabs(); clearTimeout(ptimer); ptimer = setTimeout(drawCheck, 500); };      // any change to the resume (typing, an example, a skill added) updates the score
     var start = function () { if (!window.HRNT) return setTimeout(start, 150); needPats(); drawCheck(); };
     start();
@@ -981,6 +1051,83 @@
     var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
     if (f) { ev.preventDefault(); if (mode !== 'content') setMode('content'); setTab('contact'); readFile(f); }
   });
+  /* The first screen (21 Dec 2026, resume_start.py): the job you want, an old resume or a blank page; a sheet beside them that is read
+     as an employer's software reads it, and the templates on a shelf. The workbench opens when the visitor starts (html.rb-on; a line in
+     the page's head sets it before the first paint for a resume that is already in this browser). */
+  function openBench(yes) { document.documentElement.classList.toggle('rb-on', yes); if (yes) { paginate(); drawBar(); } }
+  var rs = $('rs');
+  if (ghostKey) {
+    if (ghostKey === 'blank') ghost = PLAIN;
+    else exList().then(function (all) { if (ghostKey && all[ghostKey]) { ghost = all[ghostKey]; drawPreview(); } }).catch(function () {});
+  }
+  openBench(!rs || hasContent(data) || !!data.title || !!exq || TPLS.indexOf(tq) >= 0 || /[?&]job=/.test(location.search) || location.hash === '#rb-app');
+  if (ghostKey === 'blank') drawPreview();
+  if (rs) (function () {
+    var paper = $('rs-paper'), row = $('rs-row'), who = null, note = $('rs-note'), jobIn = $('rs-job');
+    try { who = JSON.parse($('rs-who').textContent); } catch (e) {}
+    if (who) who = fill(copy(who));
+    var begin = function (focus) {
+      openBench(true); if (mode !== 'content') setMode('content'); setTab('contact'); drawForm(); drawPreview(); window.scrollTo(0, 0);
+      var f = document.querySelector('#rb-form ' + focus); if (f) f.focus({ preventScroll: true });
+    };
+    // the list is what the parser found in the text of this sheet; the marks light each part as the line passes it, and its row in the list
+    var T = window.HRNT;
+    if (who && T && T.parseResume) readRows(T.parseResume(asText(who)) || {}).forEach(function (x, i) { var li = $('rs-read').children[i]; if (li) { li.lastChild.textContent = x[1] ? cutText(x[1], 40) : 'not found'; li.classList.toggle('no', !x[1]); } });
+    var read = function (still) {
+      var sheet = paper.querySelector('.rbs'), rows = $('rs-read').children, at = 3, last = {};
+      var line = paper.querySelector('.rs-line'); if (line) line.remove();
+      var H0 = paper.getBoundingClientRect();
+      Array.prototype.forEach.call(sheet.querySelectorAll('.pv-name,.pv-title,.pv-contact,h3,.pv-h,.pv-top strong,.pv-top span,.pv-tl .pv-when,.pv-tl strong,.pv-tl b,h3+p,.pv-h+p'), function (el) {
+        var k = el.className === 'pv-name' ? 0 : el.className === 'pv-title' ? 1 : el.className === 'pv-contact' ? 2 : -1;
+        if (el.tagName === 'H3' || el.className === 'pv-h') { at = /^exp/i.test(el.textContent) ? 3 : /^edu/i.test(el.textContent) ? 4 : /^skill/i.test(el.textContent) ? 5 : -1; return; }
+        if (k < 0) k = (el.tagName === 'P') === (at === 5) ? at : -1;
+        if (k < 0 || !el.textContent.trim()) return;
+        var m = document.createElement('mark'), y = (el.getBoundingClientRect().top - H0.top) / (H0.height || 1);
+        while (el.firstChild) m.appendChild(el.firstChild);
+        el.appendChild(m); m.style.setProperty('--d', (0.4 + 2.2 * y).toFixed(2) + 's'); last[k] = Math.max(last[k] || 0, 0.4 + 2.2 * y);
+      });
+      Array.prototype.forEach.call(rows, function (li, i) { li.style.setProperty('--d', ((last[i] || 0) + 0.15).toFixed(2) + 's'); });
+      if (!still) { line = document.createElement('i'); line.className = 'rs-line'; paper.appendChild(line); }
+      rs.classList.remove('go', 'still'); void rs.offsetWidth; rs.classList.add(still ? 'still' : 'go');
+    };
+    var look = function (t) {
+      if (!who) return;
+      paper.innerHTML = '<div class="rbs tpl-' + t + '" aria-hidden="true">' + sheetHtml(who, t).replace(/<(\/?)h[23]\b/g, function (m, c) { return '<' + c + 'p'; }).replace(/<p>(Summary|Experience|Projects|Education|Certifications|Skills|Languages|Interests)/g, '<p class="pv-h">$1') + '</div>';
+      document.documentElement.classList.remove('rs-wait'); read(true);
+      Array.prototype.forEach.call(row.children, function (a) { a.classList.toggle('on', a.getAttribute('data-look') === t); });
+    };
+    // the look on the shelf is the one the resume starts with, until the visitor has a resume of their own here
+    var shown = (row.querySelector('.on') || row.firstChild).getAttribute('data-look');
+    if (!H.get('hrn_resume', null)) { data.tpl = shown; applyTpl(); }
+    if (who && data.tpl !== shown) look(data.tpl);
+    var first = function () { (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { document.documentElement.classList.remove('rs-wait'); read(rs.classList.contains('still')); }); };
+    if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); first(); } }, { threshold: 0.3 }); io.observe(paper); } else first();
+    row.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('[data-look]'); if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || !who) return;
+      ev.preventDefault(); data.tpl = a.getAttribute('data-look'); save(); applyTpl(); look(data.tpl);
+    });
+    // the small sheets on the shelf are drawn when the page has nothing better to do
+    var minis = function () { if (who) Array.prototype.forEach.call(row.children, function (a) { var t = a.getAttribute('data-look'); a.firstChild.innerHTML = '<div class="rbs tpl-' + t + '" aria-hidden="true">' + sheetHtml(who, t).replace(/<(\/?)h2\b/g, '<$1p') + '</div>'; }); };
+    if (window.requestIdleCallback) requestIdleCallback(minis, { timeout: 1200 }); else setTimeout(minis, 300);
+    jobIn.addEventListener('focus', function () { if (!$('rs-jobs').options.length) exList().then(function (all) { $('rs-jobs').innerHTML = Object.keys(all).map(function (k) { return '<option value="' + esc(all[k].title || k) + '">'; }).join(''); }).catch(function () {}); });
+    $('rs-ask').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var t = jobIn.value.replace(/\s+/g, ' ').trim();
+      if (!t) { note.textContent = 'Type the job first, or start with a blank page.'; note.className = 'bad'; jobIn.focus(); return; }
+      data.title = t.charAt(0).toUpperCase() + t.slice(1); save();
+      exList().catch(function () { return {}; }).then(function (all) {
+        var b = bestOf(t, Object.keys(all).map(function (k) { return [k, all[k].title || '', 0]; }));
+        setGhost(b ? b.key : 'blank', b ? all[b.key] : PLAIN); begin('[data-k="name"]');
+      });
+    });
+    $('rs-blank').addEventListener('click', function () { setGhost('blank', PLAIN); begin('[data-k="title"]'); });
+    $('rs-text').addEventListener('click', function () { pasteOpen = true; begin('#rb-pastetext'); });
+    $('rs-file').addEventListener('change', function () { var f = this.files && this.files[0]; if (f) { begin('[data-k="name"]'); readFile(f); } });
+    // a file dropped on the first screen starts the same way
+    rs.addEventListener('dragover', function (ev) { if (ev.dataTransfer && [].indexOf.call(ev.dataTransfer.types || [], 'Files') >= 0) { ev.preventDefault(); rs.classList.add('drag'); } });
+    rs.addEventListener('dragleave', function (ev) { if (!rs.contains(ev.relatedTarget)) rs.classList.remove('drag'); });
+    rs.addEventListener('drop', function (ev) { var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; rs.classList.remove('drag'); if (f) { ev.preventDefault(); begin('[data-k="name"]'); readFile(f); } });
+  })();
   if (exq) fetch(H.base + '/data/resume-examples.json').then(function (r) { return r.json(); }).then(function (all) {
     var ex = all[exq]; if (!ex) return;
     openExample(ex, true);
@@ -988,6 +1135,7 @@
   // an example opens as the resume being edited, or as another resume when one is in progress; the note says which
   function openExample(ex, fromLink) {
     var kept = hasContent(data);
+    setGhost('', null); openBench(true);
     if (kept) {                                             // a resume in progress is never replaced: the example opens as another resume, no question asked
       if (!addResume(Object.assign({ tpl: data.tpl }, ex), (ex.title || 'Example') + ' (example)')) return;
     } else { data = fill(Object.assign({ tpl: data.tpl }, copy(ex))); save(); }
