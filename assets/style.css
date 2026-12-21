@@ -6666,6 +6666,11 @@ main.lp .jobs .job time[style]::after{content:"";flex:none;box-sizing:border-box
 .phero .lact{margin:16px 0 0}
 .khero+.sec,main.kw .khero+.sec{margin-top:40px}
 @media(max-width:1000px){.khero,.phero{padding:15px 22px 20px}.khero .khero-t>.sec-label{right:22px}}
+@media(min-width:701px) and (max-width:1000px){      /* four or five figures share one line of a tablet instead of leaving one of them alone under it */
+  .khero .nums:not(:has(>div:nth-child(6))),.phero .nums:not(:has(>div:nth-child(6))){--fg:15px;flex-wrap:nowrap}
+  .khero .nums:not(:has(>div:nth-child(6)))>div{min-width:min-content}
+  .khero .nums:has(>div:nth-child(6)){display:grid}
+}
 @media(max-width:700px){
   .khero,.phero{margin:10px 0 0;padding:0;border-radius:0;background:none}
   .khero .crumbs{margin:-4px 0 1px;font-size:12.5px}
@@ -6735,6 +6740,8 @@ main.dh .dh-p .ld-c i{background-image:radial-gradient(circle at 50% 50%,current
 .tablewrap .plt td.pl-c{width:33%;min-width:170px;padding-top:0;padding-bottom:0}
 .tablewrap .plt td.pl-c+td{white-space:nowrap;color:var(--muted)}
 @media(min-width:1001px){.tablewrap .dirt.plt td:nth-child(2){min-width:250px}}
+/* two tables side by side leave the axis half the width: every second figure, so they never touch */
+.duo .pl-x u:nth-last-child(even):not(:first-child:nth-last-child(2)){display:none}
 /* the largest fields as rows of dots */
 .frows{display:grid;margin:0 -8px}
 .frows a{display:grid;grid-template-columns:minmax(0,1fr) 126px 62px;align-items:center;gap:12px;min-height:27px;padding:0 8px;border-radius:8px;font-size:14px;line-height:1.25;color:var(--text);text-decoration:none}
@@ -6806,10 +6813,11 @@ main.dh .dirb li:last-child{border-bottom:0}
   /* the pay table on a phone and a tablet: the name and the median, under them the line, and what stands behind it */
   .tablewrap .plt,.tablewrap .plt tbody{display:block}
   .tablewrap .plt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:11px 16px 9px;border-bottom:1px solid var(--line)}
-  .tablewrap .plt tr:first-child{display:none}
+  .tablewrap .plt tr:first-child,.tablewrap .plt.dirt td:first-child{display:none}
   .tablewrap .plt tr.xr,.tablewrap .plt tr[hidden]{display:none}
   main:has(#salall:checked) .plt tr.xr:not([hidden]),main:has(#dirfilter:not(:placeholder-shown)) .plt tr.xr:not([hidden]){display:grid}
   .tablewrap .plt td,.tablewrap .plt.dirt td{width:auto;padding:0;border:0}
+  .tablewrap .plt td:has(+.pl-c){text-align:right}
   .tablewrap .plt td.pl-c,.tablewrap .plt.dirt td.pl-c{grid-column:1/-1;width:auto;min-width:0;order:3}
   .tablewrap .plt td.pl-c+td{order:4;font-size:13px}
   .tablewrap .plt td.pl-c+td:last-child{grid-column:1/-1}
@@ -6825,6 +6833,7 @@ main.dh .dirb li:last-child{border-bottom:0}
   main.dh .dhead h1{grid-column:1/-1;font-size:27px}
   main.dh .dhead .lead{grid-column:1/-1;order:4;margin:13px 0 0;font-size:14.5px;line-height:1.45}
   main.dh .dhead .lfacts,main.dh .dhead.wm .lfacts,main.dh .dhead:has(.pland) .lfacts{--fg:12px;grid-column:1/-1;grid-row:auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:8px 0;margin:9px 0 0 calc(-1px - var(--fg));clip-path:inset(-4px 0 -4px calc(1px + var(--fg)))}
+  main.dh .dhead .lfacts:has(>div:nth-child(5):last-child){display:grid;grid-template-columns:repeat(3,auto);justify-content:start}      /* five figures: three and two */
   main.dh .lfacts>div{display:block;border-left:1px solid var(--line2)}
   main.dh .lfacts dt{margin:0 0 2px;font-size:12.5px;text-transform:none}
   main.dh .lfacts dd,main.dh .dhead.wm .lfacts dd,main.dh .dhead:has(.pland) .lfacts dd{font-size:16.5px}
@@ -6861,3 +6870,4 @@ main.dh .dirb li:last-child{border-bottom:0}
   .world{width:100%}
   main.hub #clist{grid-template-columns:minmax(0,1fr)}
 }
+@media(min-width:701px) and (max-width:860px){main.dh .dhead:not(:has(.pland)) .lfacts:has(>div:nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,auto);justify-content:start}}      /* four figures beside a picture: two and two */

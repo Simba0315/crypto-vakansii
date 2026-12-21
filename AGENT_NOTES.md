@@ -494,7 +494,22 @@ idea every new block follows: time is drawn. What we know better than others is 
 - A row without a logo shows the line icon of its field of work, not a letter: `ava()` in build.py, `avatar()` in site.js, one file of
   icons `/fields.svg` (`fields_svg()`, from `ICON` and `SLUG_ICON`). A new category of jobs needs an entry in `SLUG_ICON`; when a drawing
   changes, raise the number in `FIELDS_SVG` and in site.js `fieldIcon`.
+- Directories (`main.dh .dhead`, `hub_head()` in build.py: /companies/, /salaries/, /categories/, /roles/, /locations/): one low panel with
+  the heading, the numbers, a picture in dots drawn from the page's own counts and the box to type into in its foot; the list starts right
+  under it. Pictures: `beat()` (jobs by day), `pay_land()` (a column for every $10,000), `field_rows()`, `world_pic()` (`geo_cities.WORLD`).
+  `pay_dots()` with `pay_axis()` is the pay of a table row on one axis for the whole table; at 900 px and under the row is a card.
+- Every other page: `.khero` / `.phero`, styled once at the end of style.css; `frame_first()` puts a bare heading into the same block.
+- A headline's green end (`.hl`, `h2.tw b`) is the owner's wish of 27 Nov: keep it, and never let it split a name (`two_weight()`).
 - Do not put a `<nav>` inside the page body, and do not add boxes above the first job of a list (check.py counts them).
+
+## Which field and which kind of work a job belongs to (21 Dec 2026)
+
+- `collect.CATS` gives the first answer and must not change (any change of the rules in collect.py makes the collector read every job again).
+  Mend a field in build.py: `FIELD_FIX`, then `FIELD_MORE`, one row `(the field it belongs to, pattern, exceptions or None, (the fields it
+  stands in,))`, and add the title to the table of checks under it. A rule must not send a job back to where another rule took it from.
+- Kinds of work: `roles_info.MORE_ROLES` holds the pattern of a title, `roles_info.ROLE_NOT` the titles that hold the word and are other work.
+  Both also run in the browser on /for-you/ (`role_js()`), so use only what JavaScript understands: no `(?i:…)`, no possessive repeats.
+  Put `\b` before a short word: `it manager` was found inside "credit manager".
 
 ## Resume examples (`resume_examples.py`, `/resume/examples/`)
 

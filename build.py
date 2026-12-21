@@ -3070,6 +3070,8 @@ def two_weight(h):
     if ": " in h:                                     # "Software Engineer pay: job postings and government figures"
         a_, b_ = h.split(": ", 1)
         return f"<b>{a_}</b>: {b_}"
+    m_ = re.match(r"(.+?)(,? side by side)$", h)
+    if m_: return f"<b>{m_.group(1)}</b>{m_.group(2)}"      # "Built In and Jobs Every Hour, side by side": the names stay whole
     m_ = TW_SPLIT.match(h)
     if m_ and len(m_.group(2).split()) == 1 and len(m_.group(1).split()) >= 3:       # "Software engineer salary by level": the subject is first
         head_, link_ = m_.group(1).rstrip().rsplit(" ", 1)
@@ -3078,6 +3080,9 @@ def two_weight(h):
     if m_ and len(m_.group(2).split()) <= 6: return f"{m_.group(1)}<b>{m_.group(2)}</b>"
     first, rest = h.split(" ", 1)
     return f"{first} <b>{rest}</b>"
+
+
+assert two_weight("Built In and Jobs Every Hour, side by side") == "<b>Built In and Jobs Every Hour</b>, side by side"
 
 
 def sec_labels(path, body):
