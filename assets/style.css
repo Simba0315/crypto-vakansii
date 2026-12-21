@@ -6252,7 +6252,12 @@ main.kp.home>.sec{margin-top:100px}main.kp.home>.sec:first-child{margin-top:84px
 .dy.dy .hstats{grid-template-columns:1fr 1fr;gap:22px 0}.dy.dy .hstats>div{padding-left:14px}
 main.kp.home>.sec,main.kp.home>.sec:first-child{margin-top:62px}
 }
-@media(max-width:640px){.flds{grid-template-columns:minmax(0,1fr)}.flds p a{padding:4px 0}}
+.showall.flds-all{display:none}
+@media(max-width:640px){.flds{grid-template-columns:minmax(0,1fr)}.flds p a{padding:4px 0}
+#p-cat:not(:has(#fldsall:checked)) .flds>li:nth-child(n+9){display:none}
+#p-cat:not(:has(#fldsall:checked))>.showall.flds-all{display:block;margin:14px 0 0}
+.flds-all .btn{width:100%;min-height:50px}
+.flds-all input:focus-visible+.btn{outline:3px solid var(--brand);outline-offset:2px}}
 
 /* ===== The job page, 21 Dec 2026: the first screen answers what a reader asks before the text: who hires and where, the pay, how to apply, and
    how fresh the posting is (.life, dial.life: a dot a day, green for the days it has been open, pale for the days until half of similar jobs are

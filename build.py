@@ -7737,6 +7737,8 @@ def main():
               '<input type="radio" name="dir" id="dir-loc"><label for="dir-loc">By location</label>'
               '<input type="radio" name="dir" id="dir-co"><label for="dir-co">By company</label>'
               '<div class="tabp" id="p-cat"><ul class="flds">' + "".join(field_row(*f) for f in home_fields) + "</ul>"
+              # on a phone the list opens with its first eight fields; all of them are in the page
+              + f'<p class="showall flds-all"><input type="checkbox" id="fldsall" class="sr-only"><label class="btn ghost" for="fldsall">Show all {len(home_fields)} fields</label></p>'
               + f'<p class="fld-k">Each dot is {dot_jobs:,} open jobs. A job can count in two fields.</p>'
               + f'<p class="tabmore"><a href="{P}/categories/">All {len(fam_rows)} fields and {len(by_role)} kinds of work</a></p></div>'
               '<div class="tabp" id="p-role"><ul class="tiles">' + "".join(tile(f"roles/{s_}/", nm, k_) for nm, s_, k_ in ROLE_TOP) + f'</ul><p class="tabmore"><a href="{P}/categories/">All {len(by_role)} roles, by category</a></p></div>'
