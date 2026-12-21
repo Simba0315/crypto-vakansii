@@ -617,7 +617,7 @@
     var salWas = sal.value;
     if (!sal.value) {                // "$20 an hour", "over $25/hr": the hourly options (data-h, the dollars an hour)
       // also without the dollar sign ("25/hr", "18 an hour") and as a range ("$15-20/hr", "$20 - $25 per hour": the lower figure picks the option, the range goes out of the words)
-      var mh = text.match(/(?:\b(?:over|above|from|min(?:imum)?|at least|more than|paying|earning|making|starting at)\s+)?(?:\$\s?(\d{1,3}(?:\.\d{1,2})?)(?:\s?(?:-|–|—|to)\s?\$?\s?\d{1,3}(?:\.\d{1,2})?)?|\b(\d{1,3}(?:\.\d{1,2})?)(?:\s?(?:-|–|—|to)\s?\d{1,3}(?:\.\d{1,2})?)?)\+?\s*(?:\/\s*(?:hour|hr|h)\b|(?:an|per|a)\s+hour\b|hourly\b)\+?/i);
+      var mh = text.match(/(?:\b(?:over|above|from|min(?:imum)?|at least|more than|paying|earning|making|starting at)\s+)?(?:\$\s?(\d{1,3}(?:\.\d{1,2})?)(?:\s?(?:-|–|—|to)\s?\$?\s?\d{1,3}(?:\.\d{1,2})?)?|\b(\d{1,3}(?:\.\d{1,2})?)(?:\s?(?:-|–|—|to)\s?\d{1,3}(?:\.\d{1,2})?)?)\+?(?:\s?(?:dollars?|bucks|usd)\b)?\s*(?:\/\s*(?:hour|hr|h)\b|(?:an|per|a)\s+hour\b|hourly\b)\+?/i);
       if (mh) {
         var wantH = Number(mh[1] || mh[2]), bestH = '';
         Array.prototype.forEach.call(sal.options, function (o) { var h = Number(o.getAttribute('data-h')); if (h && h <= wantH) bestH = o.value; });
