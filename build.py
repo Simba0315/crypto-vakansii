@@ -5,7 +5,7 @@ Closed jobs keep their pages forever (archive); only the JobPosting markup and t
 import contextlib, datetime, hashlib, html, io, json, math, os, re, shutil, time
 from urllib.parse import quote, unquote, urlparse
 from collections import Counter, defaultdict
-from functools import lru_cache
+from functools import lru_cache, partial
 from itertools import chain, islice
 from email.utils import format_datetime
 from pathlib import Path
@@ -3308,7 +3308,18 @@ def h1b_pill(j, link=False):
             else f'<span class="pill fitb h1b" title="{e(tip)}">H-1B sponsor</span>')
 
 
-def card(j, extra=0):
+DUTY = {}
+
+
+def duty(j):
+    """The line of a job's duties under its row in a list, the search's own (search_engine.duties); read once a build."""
+    if j["slug"] not in DUTY: DUTY[j["slug"]] = search_engine.duties(j, html.unescape(search_engine.TAGS.sub(" ", j["desc"])) if j.get("desc") else "")
+    return DUTY[j["slug"]]
+
+
+def card(j, extra=0, full=False):
+    """One row of a list. full: the rows of a list page (21 Dec 2026), with the line of duties under the company and the days the posting has
+    been open as a small ring beside its age (--o, of the 60 days of the ring on the job's own page), as in the search's results."""
     b = [x_ for x_ in (new_mark(j), h1b_pill(j)) if x_]       # the marks first, as site.js draws them (two at most)
     # where a job not read from the employer's own hiring system comes from (teardown, 26 Nov 2026: "only from employers' own pages")
     if j.get("tg"): b.append('<span class="pill" title="A post in a public Telegram job channel, not checked with the employer">Telegram post</span>')
@@ -3323,9 +3334,11 @@ def card(j, extra=0):
     loc = j["location"] if len(j["location"]) <= 60 else j["location"][:57].rstrip(" ,;") + "…"
     sub = e(j["company"]) + (f" · {loc_flags(j['location'])}{e(loc)}" if loc else "") + (f" · +{extra} more location{'s' if extra > 1 else ''}" if extra else "")
     label, fresh = age(j["posted"])
+    line = f'<span class="jx">{e(du_)}</span>' if full and j["active"] and (du_ := duty(j)) else ""
+    ring = f' style="--o:{min(60, max(0, (NOW - search_engine.day_start(j["posted"])) // 86400))}"' if full and j["active"] and j["posted"] else ""
     return (f'<li class="job{" feat" if j["featured"] else ""}"><a href="{P}/job/{j["slug"]}/">{ava(j["company"], cat=j.get("cat") or "")}'
-            f'<span><span class="jt">{e(j["title"])}</span><span class="js">{sub}</span></span>'
-            f'<span class="jr"><span class="jp{"" if j["salary"] else " none"}">{e(pay_shown(j["salary"])[:PAY_CUT]) if j["salary"] else "—"}</span><span class="pills">{"".join(b)}</span><time {when(j)}{" class=\"new\"" if fresh and j["active"] else ""}>{label}</time></span></a></li>')
+            f'<span><span class="jt">{e(j["title"])}</span><span class="js">{sub}</span>{line}</span>'
+            f'<span class="jr"><span class="jp{"" if j["salary"] else " none"}">{e(pay_shown(j["salary"])[:PAY_CUT]) if j["salary"] else "—"}</span><span class="pills">{"".join(b)}</span><time {when(j)}{ring}{" class=\"new\"" if fresh and j["active"] else ""}>{label}</time></span></a></li>')
 
 
 def eg(html):
@@ -4327,14 +4340,111 @@ def alert_line(block, label="Email me new jobs from this list"):
                       sal=int(hid.get("sal") or 0) if (hid.get("sal") or "").isdigit() else 0, compact=True, label=label)
 
 
-def list_line(jobs, what="open"):
-    """The one line under a list's heading: how many are open, how many are new this week, when they were checked."""
-    k_ = sum(1 for j in jobs if j.get("active", True))
-    if not k_: return f"<b>{len(jobs):,}</b> closed jobs, kept for reference"
-    week_ = HUB["week"] or (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    new_ = sum(1 for j in jobs if j.get("active", True) and (j["posted"] or "") >= week_)
-    return (f"<b>{k_:,}</b> {what} · {new_:,} new this week · checked {fdate(TODAY, False)} · "
-            f'<a href="{P}/methodology/">How we check</a>')
+# The head of a list (21 Dec 2026; the owner on the design: "raw, unfinished", and "look a hundred years ahead"). The home page shows the last
+# 24 hours as dots on a clock face, a job's page its own days as a ring of dots; a list shows the last 14 days as columns of dots, one a day,
+# this week's in green, with the numbers beside them. The list below is broken by the same days, and a column leads to its day. The first job
+# stands higher than before (computer 432 -> about 380 px, phone 671 -> about 400): the email form and "Save this list" are one line, and on a
+# phone two buttons, the first of which opens the form.
+STRIP, STRIP_DOTS = 14, 8
+SAVE_NOTE = '<span class="lsave-n">My jobs then shows how many are new each time you come back. No account, no email.</span>'
+
+
+def filed(j):
+    """The UTC day a list files a job under: read from the clock order() sorts by, so the days of a list never go back and forth."""
+    t = min(max(j.get("ts") or stamp(j), j.get("bump") or 0), NOW)
+    return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat()
+
+
+def day_dots(jobs):
+    """({day: (jobs, dots)} for the last 14 days, the jobs one dot stands for); {} when there is too little to draw. One day far above the
+    others (an employer that put up everything at once) does not flatten them: its column ends at the top and carries its number."""
+    t0 = datetime.date.fromisoformat(TODAY)
+    n = Counter(filed(j) for j in jobs if j.get("active", True))
+    days = [(t0 - datetime.timedelta(days=i)).isoformat() for i in range(STRIP - 1, -1, -1)]
+    vals = sorted(n[d] for d in days)
+    if sum(vals) < 5 or not vals[-2]: return {}, 1
+    top = vals[-1] if vals[-1] <= 3 * vals[-2] else vals[-2]
+    k = next((k for k in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000) if top / k <= STRIP_DOTS), 10000)
+    return {d: (n[d], min(STRIP_DOTS, max(1, round(n[d] / k))) if n[d] else 0) for d in days}, k
+
+
+def day_strip(jobs, here=None):
+    """The last 14 days of a list as columns of dots. here: {day: the id of its place in the list below}, where the column leads."""
+    dots, k = day_dots(jobs)
+    if not dots: return ""
+    here, week = here or {}, HUB["week"] or (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+    top, cols = max(dots, key=lambda d: (dots[d][0], d)), []
+    for d, (v, n_) in dots.items():
+        dt = datetime.date.fromisoformat(d)
+        tip = f"{dt:%a}, {fdate(d, False)}: {v:,} job{'' if v == 1 else 's'}"
+        cls = " ".join(x_ for x_ in ("w" if d >= week else "", "now" if d == TODAY else "") if x_)
+        wd = f"{dt:%a}"[0]
+        inner = (f"<em>{v:,}</em>" if d == top else "") + (f'<i style="--n:{n_}"></i>' if n_ else "<i></i>") + f"<b>{wd}</b>"
+        c_ = f' class="{cls}"' if cls else ""
+        cols.append(f'<a{c_} href="#{here[d]}" title="{tip}" aria-label="{tip}">{inner}</a>' if v and d in here else f'<span{c_} title="{tip}">{inner}</span>')
+    said = ", ".join(f"{fdate(d, False)} {v:,}" for d, (v, _) in dots.items() if v)
+    role = "group" if "<a" in "".join(cols) else "img"
+    unit = "each dot is one job" if k == 1 else f"each dot is {k:,} jobs"
+    return (f'<div class="ldays"><div class="ld-c" role="{role}" aria-label="Open jobs by the day they were posted: {said}">{"".join(cols)}</div>'
+            f'<p class="ld-n"><span class="lw">By day posted, {fdate(min(dots), False)} to {fdate(max(dots), False)}; </span>{unit}</p></div>')
+
+
+def day_rows(chunk, jobs):
+    """(the rows of one page of a list, {day: the id of its place}). The newest first is broken where the page holds more than one stretch: by
+    the day in the last week when its days hold three rows and more, else the week as one, then the week before, the weeks up to a month
+    back and the rest. Paid places stay on top without a line, and what order() puts last (stale postings, boards that post the same jobs
+    again every week) stands under its own."""
+    t0, dots = datetime.date.fromisoformat(TODAY), day_dots(jobs)[0]
+    paid = lambda j: j.get("premium") or j.get("pinned") or j["featured"]
+    last_ = lambda j: stale(j) or j["company"] in CHURN
+    rows = [(j, x, "" if paid(j) else "last" if last_(j) else filed(j)) for j, x in chunk]
+    days = [d for _, _, d in rows if d and d != "last"]
+    ago = lambda k: (t0 - datetime.timedelta(days=k)).isoformat()
+    week = [d for d in days if d >= ago(7)]
+    by_day = len(week) >= 3 * len(set(week))
+    said = lambda a_, b_: f"{fdate(a_, False)} to {fdate(b_, False)}"
+
+    def place(d):
+        """(the id, the words, what stands beside the number) of the stretch a day belongs to."""
+        if d >= ago(7): return ("d" + d[5:7] + d[8:], f"{datetime.date.fromisoformat(d):%A}, {fdate(d, False)}", "") if by_day else ("w0", said(ago(7), ago(0)), ", new this week")
+        if d >= ago(14): return "w1", said(ago(14), ago(8)), ", the week before"
+        if d >= ago(35): return "w2", said(ago(35), ago(15)), ""
+        return "w3", "Before " + fdate(ago(35), False), ""
+
+    split = len({place(d)[0] for d in days}) > 1
+    n, total = Counter(filed(j) for j in jobs if not paid(j) and not last_(j)), Counter()
+    for d, v in n.items(): total[place(d)[0]] += v
+    out, here, at = [], {}, None
+    for j, x, d in rows:
+        if d == "last" and at != "last" and days:
+            out.append('<li class="lday"><b>Open for a long time, or posted again every week</b></li>'); at = "last"
+        elif split and d and d != "last":
+            id_, words, note = place(d)
+            if id_ != at:
+                v, n_ = total[id_], dots.get(d, (0, 0))[1] if id_[0] == "d" else 0
+                mini = f'<i style="--n:{n_}"></i>' if n_ else ""
+                out.append(f'<li class="lday" id="{id_}"><b>{words}</b><span>{v:,} job{"" if v == 1 else "s"}{note}</span>{mini}</li>'); at = id_
+            here[d] = id_
+        out.append(card(j, x, True))
+    ids = set(here.values())      # the column of a day whose own rows are not on this page leads to its stretch
+    if split: here.update({d: place(d)[0] for d in dots if d not in here and n.get(d) and place(d)[0] in ids})
+    return "".join(out), here
+
+
+def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_html="", line=""):
+    """The first block of a list: the trail and when the list was checked; the heading (h1_html: with a flag or a logo) and its numbers; the
+    last 14 days. pay: a range as the titles write it (title_pay). line: one sentence in place of the numbers."""
+    act = sum(1 for j in jobs if j.get("active", True))
+    week = HUB["week"] or (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+    new_ = sum(1 for j in jobs if j.get("active", True) and (j["posted"] or "") >= week)
+    pay = pay.strip(", ")
+    cells = ([(what, f"{act:,}", ""), ("New this week", f"{new_:,}", ' class="g"' if new_ else "")]
+             + ([("Typical pay", e(pay) if pay.endswith("an hour") else e(pay) + "<small> a year</small>", ' title="The middle half of the pay these postings state"')] if pay else [])
+             if act else [("Closed jobs, kept for reference", f"{len(jobs):,}", "")] if jobs else [])
+    facts = (f'<p class="lline">{line}</p>' if line else '<dl class="lfacts">' + "".join(f"<div{a_}><dt>{t_}</dt><dd>{v_}</dd></div>" for t_, v_, a_ in cells) + "</dl>" if cells else "")
+    seen = f'<p class="lline lchk">Checked {fdate(TODAY, False)} <a href="{P}/methodology/">How we check</a></p>' if act or line else ""
+    return (f'<div class="lhead{" long" if len(h1) > 30 else ""}"><div class="lh-top">{crumbs(*trail, (name or h1, ""))}{seen}</div><div class="lh-t">{h1_html or f"<h1>{e(h1)}</h1>"}{facts}</div>'
+            f'{day_strip(jobs, here) if act else ""}</div>')
 
 
 def list_narrow(qs, jobs):
@@ -4377,8 +4487,9 @@ def alert_form(what, cat="", loc="", search=False, q="", remote=False, sal=0, co
         lab_ = label or f"Email me {what}"
         # "Email me jobs like this" does not say which jobs: the note under the field names them (the job's field and place, not its title)
         sends_ = f"You get {e(what)}. " if label and what.lower() not in label.lower() else ""
+        lab_h = e(lab_).replace(" from this list", '<span class="lw"> from this list</span>')      # a phone's narrow button drops the tail (style.css)
         return (f'<form class="alertf alert1" method="post" action="{e(CFG["api_url"])}/api/alerts" data-alert{" data-alert-search" if search else ""} data-what="{e(what)}" aria-label="{e(lab_)}">'
-                f'<label class="alert1-l" for="{uid}-e">{e(lab_)}</label><span class="alert1-f"><input id="{uid}-e" type="email" name="email" required autocomplete="email" maxlength="254" placeholder="Your email">'
+                f'<label class="alert1-l" for="{uid}-e">{lab_h}</label><span class="alert1-f"><input id="{uid}-e" type="email" name="email" required autocomplete="email" maxlength="254" placeholder="Your email">'
                 f'<select name="freq" aria-label="How often"><option value="weekly">Weekly</option><option value="daily">Daily</option></select>'
                 '<button class="btn ghost" type="submit">Email me</button></span>'
                 '<p class="alertf-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>'
@@ -4969,7 +5080,8 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
     else: alert_top = words_alert(path, jobs) or (list_alert(h1, more, jobs, compact=True) if more and head_html is None else "")
     for n in range(1, pages + 1):
         chunk = rows[(n - 1) * per:n * per]
-        if head_html is not None: top = head_html
+        rows_, here_ = day_rows(chunk, jobs)
+        if head_html is not None: top = head_html(here_ if n == 1 else None) if callable(head_html) else head_html
         elif n == 1:
             # The first screen of a list as one framed panel, as on the key pages (owner, 17 and 19 Nov 2026: dLocal's way of building a
             # page, "the design of every page"): the trail, a small label, the heading with its key word marked, the opening paragraph,
@@ -4977,16 +5089,18 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
             # Track "one button" (26 Nov 2026; design critic: the first job stood at 1,064 to 5,736 px, under a paragraph, four big numbers,
             # charts and 36 cards of definitions): the trail, the heading, one line, the ways to narrow, the alert line, then the jobs. The
             # opening paragraph, the figures, the charts and the cards follow the list; every word is still in the page. check.py keeps it so.
-            top = ('<div class="lhead">' + crumbs(*trail, (h1, "")) + f"<h1>{path_fl(path)}{e(h1)}</h1>" + f'<p class="lline">{list_line(jobs)}</p></div>'
-                   + list_narrow(more, jobs))
+            # 21 Dec 2026: the head is list_head(), and the ways to narrow stand beside the list's own heading, right above the jobs.
+            top = list_head(trail, h1, jobs, "" if path == "archive/" else title_pay(path, "", jobs), here_, h1_html=f"<h1>{path_fl(path)}{e(h1)}</h1>")
         else: top = crumbs(*trail, (h1, "")) + f"<h1>{path_fl(path)}{e(h1)}</h1>"
         if n > 1: top = top.replace("</h1>", f", page {n}</h1>", 1)        # page 2 and later do not repeat the first page's heading word for word (one page per query, 18 Nov 2026)
-        the_list = ((f'<div class="sec-head lst" id="list"><h2>{e(list_title)}</h2></div>' if list_title and n == 1 and chunk else "")
-                    + (f'<ul class="jobs"{live if n == 1 else ""}>{"".join(card(j, x) for j, x in chunk)}</ul>' if chunk else '<p class="lead">Nothing here today. The list is rebuilt several times a day.</p>')
+        own_ = f'<div class="sec-head lst" id="list"><h2>{e(list_title)}</h2></div>' if list_title and n == 1 and chunk else ""
+        slim_ = list_narrow(more, jobs) if n == 1 and head_html is None else ""
+        the_list = ((f'<div class="lsec">{own_}{slim_}</div>' if own_ or slim_ else "")
+                    + (f'<ul class="jobs"{live if n == 1 else ""}>{rows_}</ul>' if chunk else '<p class="lead">Nothing here today. The list is rebuilt several times a day.</p>')
                     + pager_html(path, n, pages) + note)
         if n == 1:
             save_ = act_html or (f'<button class="btn ghost sm" type="button" data-save-list="{e(more)}" data-label="{e(h1)}">Save this list</button>'
-                                 '<span class="lsave-n">My jobs then shows how many are new each time you come back. No account, no email.</span>' if more else "")
+                                 + SAVE_NOTE if more else "")
             lalert = f'<div class="lalert">{alert_top}{save_}</div>' if alert_top or save_ else ""
             rss_ = "".join(f'<a href="{P}/{u}">{e(t)}</a>' for u, t in links) + (f'<a href="{P}/{path}feed.xml">RSS feed</a>' if feed else "")
             intro_ = ((f'<p class="lead">{intro}</p>' if intro and head_html is None else "") + (hub_stats(jobs, stats == "rest") if stats else "")
@@ -5901,7 +6015,6 @@ def intern_hub(path, h1, yr, ej):
                                 + [f'<a href="{P}/{p_}">{e(d_["h1"])}</a>' for p_, d_ in SEASON.items() if d_["kind"] in ("swe", "ng")])
     ld = crumbs_ld([("All jobs", "jobs/"), (h1, "")])
     # the jobs first, as on every list (track "one button", 26 Nov 2026): the trail, the heading and one line; the opening after the jobs
-    top = '<div class="lhead">' + crumbs(("All jobs", "jobs/"), (h1, "")) + f"<h1>{e(h1)}{e(yr)}</h1>" + f'<p class="lline">{list_line(ej)}</p></div>'
     rows = collapse(order(ej))
     per = 100
     shown = rows[:per * LIST_PAGES]
@@ -5910,15 +6023,17 @@ def intern_hub(path, h1, yr, ej):
     rss(f"{path}feed.xml", f"{h1} — {SITE}", path, order(ej))
     for n in range(1, pages + 1):
         chunk = shown[(n - 1) * per:n * per]
-        body = top if n == 1 else crumbs(("All jobs", "jobs/"), (h1, "")) + f"<h1>{e(h1)}, page {n}</h1>"
-        the_list = f'<ul class="jobs">{"".join(card(j, x) for j, x in chunk)}</ul>' + pager_html(path, n, pages) + note
+        rows_, here_ = day_rows(chunk, ej)
+        body = (list_head([("All jobs", "jobs/")], h1, ej, title_pay(path, "", ej), here_, h1_html=f"<h1>{e(h1)}{e(yr)}</h1>") if n == 1
+                else crumbs(("All jobs", "jobs/"), (h1, "")) + f"<h1>{e(h1)}, page {n}</h1>")
+        the_list = f'<ul class="jobs">{rows_}</ul>' + pager_html(path, n, pages) + note
         # sections review, batch 4: the order of every reviewed list (figures, the action, a row of links, the pictures, the jobs). The
         # table of seasons and the chart stand side by side above the list on a wide screen and under it on a phone, where the list
         # used to start on the third screen.
         # the same row of filters as the other lists (20 Nov 2026: the internship hub had none; its own builder skipped listing())
         # and the same line for an email (21 Dec 2026: LIST_WORDS had this page, listing() alone put the line in, and this page does not use it)
-        if n == 1: body += (list_narrow("etype=Internship", ej) + f'<div class="lalert">{words_alert(path, ej)}<button class="btn ghost sm" type="button" data-save-list="etype=Internship" data-label="{e(h1)}">Save this list</button></div>'
-                            + the_list + f'<div class="lintro"><p class="lead">{plain}</p>{hub_stats(ej, True)}<p class="lact"><a href="{P}/{path}feed.xml">RSS feed</a></p></div>'
+        if n == 1: body += (f'<div class="lalert">{words_alert(path, ej)}<button class="btn ghost sm" type="button" data-save-list="etype=Internship" data-label="{e(h1)}">Save this list</button>{SAVE_NOTE}</div>'
+                            + f'<div class="lsec">{list_narrow("etype=Internship", ej)}</div>' + the_list + f'<div class="lintro"><p class="lead">{plain}</p>{hub_stats(ej, True)}<p class="lact"><a href="{P}/{path}feed.xml">RSS feed</a></p></div>'
                             + '<div class="lpics lafter">' + seas + glance + pay_note + "</div>" + links + it_pay + tail + kind_row(path) + own)
         else: body += the_list
         title = f"{h1}{yr} ({k:,} open, {MONTH_YEAR}) | {SITE}"
@@ -10845,12 +10960,11 @@ def main():
                                 '<p class="rel chips">' + "".join(f'<a href="{P}/companies/{slugify(o)}/">{e(o)}<b>{OPEN[o]:,}</b></a>' for o in near_) + "</p>"
                                 '<p class="note">Employers whose open jobs are mostly in the same field, with about as many open roles; the number is their open jobs today.</p>', sid="near")
         # design, step 3 (19 Nov 2026): the company's first screen in the same framed panel as the lists and the key pages
-        wk7_c = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-        c_line = (f"<b>{len(act):,}</b> open role{'s' if len(act) != 1 else ''} · {sum(1 for j in act if (j['posted'] or '') >= wk7_c):,} new this week · checked {fdate(TODAY, False)}"
-                  if act else f"No open roles today · {len(arc):,} closed, kept below")
-        # track "one button" (26 Nov 2026): the logo, the heading and one line above the jobs; the rest of the old panel follows the list
-        top_c = ('<div class="lhead chead">' + crumbs(("Companies", "companies/"), (c, ""))
-                 + f'<div class="jhead cohead">{ava(c, "lg")}<div><h1>Jobs at {e(c)}</h1><p class="lline">{c_line}</p></div></div></div>')
+        # 21 Dec 2026: list_head(), the same first block as every list, with the company's mark beside its name
+        pay_h = sorted((lo + hi) / 2 for j in act if j["usd"] for lo, hi in [j["usd"]])
+        top_c = partial(list_head, [("Companies", "companies/")], f"Jobs at {c}", act or js, f"{money(pay_h[len(pay_h) // 4])}–{money(pay_h[3 * len(pay_h) // 4])}" if len(pay_h) >= 5 else "",
+                        name=c, what="Open roles", h1_html=f'<div class="jhead cohead">{ava(c, "lg")}<h1>Jobs at {e(c)}</h1></div>',
+                        line="" if act else f"No open roles today · {len(arc):,} closed, kept below")
         follow_c = f'<button class="btn ghost sm" id="follow" type="button" data-slug="{slug}" data-name="{e(c)}">Follow {e(c)}</button>'
         head_html = (f'<div class="lintro cintro"><div class="cintro-t"><div class="cintro-h"><div><p class="lead">{lead}</p>'
                      # the badge a Company spotlight buys, and the mark of a page the company keeps itself

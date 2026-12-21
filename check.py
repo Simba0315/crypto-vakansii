@@ -138,6 +138,8 @@ LIST_FIRST = re.compile(r"^(?:(?:locations|categories|roles|skills|companies|job
                         r"(?:remote|entry-level|new|part-time|internships|with-salary|contract|hybrid|work-from-anywhere|tech)/|internships/[a-z0-9-]+/|new-grad/(?:[a-z0-9-]+/)?)index\.html$")
 BEFORE_OK = [re.compile(x_, re.S) for x_ in (r'<div class="crumbs">.*?</div>', r"<h1[\s>].*?</h1>", r'<p class="lline">.*?</p>', r'<div class="sec-head lst"[^>]*>.*?</div>',
              r'<span class="lsave-n">.*?</span>',
+             # 21 Dec 2026, list_head() and day_rows() in build.py: the numbers beside the heading, the last 14 days as dots, the first day's line
+             r'<dl class="lfacts">.*?</dl>', r'<div class="ldays">.*?</p></div>', r'<li class="lday"[^>]*>.*?</li>', r'<p class="lline lchk">.*?</p>',
              r'<div class="pillrow lnarrow".*?</div>', r'<form class="alertf alert1".*?</form>', r'<button[^>]*(?:data-save-list|id="follow")[^>]*>.*?</button>',
              r'<span class="ava[^"]*"[^>]*>.*?</span>', r"<!--.*?-->")]
 

@@ -868,7 +868,7 @@
       var have = shown();
       if (have.slugs[it.slug] || have.names[it.company + '\n' + it.title]) return next();
       var li = row(it), ts = +li.getAttribute('data-ts'), rows = Array.prototype.slice.call(ul.children), at = null;
-      for (var i = 0; i < rows.length; i++) { if (rows[i].classList.contains('feat') || rows[i].classList.contains('lv-out')) continue; if (rowTs(rows[i]) < ts) { at = rows[i]; break; } }
+      for (var i = 0; i < rows.length; i++) { if (rows[i].classList.contains('feat') || rows[i].classList.contains('lday') || rows[i].classList.contains('lv-out')) continue; if (rowTs(rows[i]) < ts) { at = rows[i]; break; } }
       if (!at) return next();                                 // older than every row here: it belongs on a later page
       if (!calm && !still) { li.classList.add('lv-in'); li.addEventListener('animationend', function (e) { if (e.target === li) li.classList.remove('lv-in'); }); }
       ul.insertBefore(li, at);
@@ -2887,6 +2887,8 @@
 (function () {
   var forms = document.querySelectorAll('form[data-alert]');
   for (var i = 0; i < forms.length; i++) (function (f) {
+    // on a phone a list shows only the button "Email me new jobs" (style.css, "Lists"); once pressed, the form stays open
+    if (f.closest('.lalert')) f.addEventListener('focusin', function () { f.closest('.lalert').classList.add('open'); });
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (f.hasAttribute('data-alert-search')) {

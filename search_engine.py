@@ -14,6 +14,7 @@ What Lucene adds over FTS5: search that forgives typos ("pyhton" finds Python), 
 and a phrase in the title ranked first.
 """
 import datetime, hashlib, html, json, os, re, sqlite3, sys, time, urllib.error, urllib.request
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -161,44 +162,56 @@ SUM_HEAD = re.compile(r"^(?:(?:about (?:us|the (?:company|team|role|job|position
                       r"(?:key |main |primary |essential )?(?:responsibilities|duties)(?: and (?:responsibilities|duties))?|what you.ll do|what you will do|"
                       r"general (?:summary|description)|purpose|introduction)\s*[:\-–.|]?\s+)+", re.I)
 SUM_SKIP = re.compile(r"\bequal (?:employment )?opportunit|\baffirmative action\b|\breasonable accommodation|\bwithout regard to\b|\bdrug[- ]free\b|"
-                      r"\be-?verify\b|\bapply (?:now|today|online)\b|\bclick (?:here|apply)\b|^(?:we are|we're|founded in|our (?:company|mission|team|client)\b|"
+                      r"\be-?verify\b|\bapply (?:now|today|online)\b|\bclick (?:here|apply)\b|^please\b|\bbase (?:salary|pay)\b|"
+                      r"^(?:we(?: are|['’]re)(?! (?:(?:currently|now|also|actively) )?(?:looking|seeking|hiring|searching|recruiting))|founded in|our (?:company|mission|team|client)\b|"
                       r"join (?:us|our)\b|at [A-Z][\w&.' -]{1,40},? we\b|note\b|locations?\b)|https?://|www\.|@[\w-]+\.|\beligible (?:to|for)\b|\bbonus\b|"
                       # what the applicant is asked to do, thanks and wishes, papers: "We look forward to hearing from you!" stood under a job (21 Dec 2026)
                       r"\bhear(?:ing)? from you\b|\blook(?:ing)? forward to (?:meet|receiv|review|your)|\bthank(?:s| you) for\b|\b(?:do not|don.t) hesitate\b|"
                       r"\bplease (?:apply|submit|send|note|visit|contact|e-?mail|include|see|review|read|refer|be advised)\b|\bcover letter\b|\bapplication (?:instructions|deadline|process)\b|"
                       r"\bwork authori[sz]ation\b|\blegally authori[sz]ed\b|\bsponsorship\b|^to travel\b|^interested in\b[^.]*\?|"
                       r"\b(?:salary|pay|compensation) range\b|\b401\(?k|\bbenefits package\b|\b(?:req(?:uisition)?|job) (?:id|number)\b|\b[A-Z]{2,5}\d{3,}\w*\b", re.I)
+# a sentence about the work itself. A posting without a heading for the duties opens with its company ("Software is being rewritten in real
+# time", "Avatars are core to our mission"): the line of the row begins at the first sentence that says what the person does (21 Dec 2026)
+SUM_WORK = re.compile(r"\byou(?:['’]ll| will|['’]re going to|['’]ll be)\b|\bin (?:this|the) (?:role|position)\b|\bthis (?:role|position|person|job|is an? (?:\w+[ -]){0,4}(?:role|position|job))\b|\bresponsib(?:le|ilities)\b|"
+                      r"\b(?:we are|we['’]re|is|are) (?:(?:currently|now|also|actively) )?(?:looking|seeking|hiring|searching|recruiting)\b|\bseeks an?\b|\bas (?:an?|the|our) (?-i:[A-Z])|"
+                      r"\byour (?:role|mission|job|responsibilities)\b|\bthe (?:ideal|successful|right) candidate\b|\breport(?:s|ing)? (?:directly )?to\b", re.I)
+SUM_IS = re.compile(r"\S*\s+(?:is|was|has been|helps|builds|provides|offers)\b(?!\s+(?:looking|seeking|hiring|searching|recruiting))", re.I)      # after the company's name
 SUM_CAPS = re.compile(r"^(?:[A-Z0-9&'’.,/-]{2,}\s+){1,6}(?=[A-Z][a-z])")        # "ABOUT AIRWALLEX Airwallex is …": a heading in capitals glued on
 SUM_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(])|\s+[•▪●◦·]\s*|\s{2,}")
 
 
-def summary(text, n=140, least=110, company="", duties_only=False):
+def summary(text, n=140, least=110, company="", duties_only=False, work_only=False, title=""):
     """A plain-text line of at most n characters from a posting (HTML or plain): whole sentences up to about `least` characters,
     cut at a word with "…" when the first one is longer; "" when nothing readable is left (or, duties_only, when no heading of the
-    duties is found)."""
+    duties is found; work_only: when no sentence speaks of the work itself, see SUM_WORK, and the line begins at the first that does)."""
     t = (text or "")[:12000]
     if "<" in t or "&" in t: t = html.unescape(TAGS.sub(" ", t))
     at = duties_at(t)
     if at >= 0 and len(t.strip()) - at < 60: at = -1
     if duties_only and at < 0: return ""
     if at >= 0: t = t[at:]                                     # the duties, when the posting names them
-    t = re.sub(r"\s+", " ", t[:1500].replace("\xa0", " ")).strip(" :-–•|")   # a few sentences are all the line needs
+    t = re.sub(r"\s+", " ", t[:2400 if work_only else 1500].replace("\xa0", " ")).strip(" :-–•|")   # a few sentences are all the line needs
     if not t: return ""
-    co = re.compile(re.escape(company.split()[0]) + r"\S*\s+(?:is|was|has been|helps|builds|provides|offers)\b(?!\s+(?:looking|seeking|hiring|searching|recruiting))",
-                    re.I) if company and company.split() else None
-    out, spare, first = "", "", True
+    co = company.split()[0].lower() if company and company.split() else ""
+    # a heading glued to its first sentence: "About Zip Zip is the AI platform …", "Enterprise Account Executive We are looking for …"
+    heads = [f"{a} {x}" for x in {company.strip().lower(), co} if x for a in ("about", "about the", "sobre", "sobre a", "sobre o")] + ([title.strip().lower()] if len(title.strip()) > 5 else [])
+    out, spare, first, begun = "", "", True, not work_only
     for s in SUM_SENT.split(t):
         s = SUM_HEAD.sub("", SUM_CAPS.sub("", s.strip(" :-–•|*#"))).strip()
+        low = s[:120].lower()
+        for h in heads:
+            if low.startswith(h) and (rest := s[len(h):].lstrip(" :-–.|"))[:1].isupper() and s[len(h)] in " :-–.|": s, low = rest, rest[:120].lower()
         if first and s:            # the excerpt may begin inside a sentence: ", you will lead …" reads as "You will lead …"
             s = re.sub(r"^[a-z][\w ]{0,24}:\s*", "", re.sub(r"^[^\w\"“(]+", "", s))      # ", in a nutshell: As a …"
             first = False
-        if len(s) < 25 or s.isupper() or SUM_SKIP.search(s): continue
-        if co and co.match(s):     # "Airwallex is the AI-native …": the company, not the job ("Twilio is looking for …" stays)
+        if len(s) < 25 or s.isupper() or (not begun and not SUM_WORK.search(s)) or SUM_SKIP.search(s): continue
+        if co and low.startswith(co) and SUM_IS.match(s, len(co)):     # "Airwallex is the AI-native …": the company, not the job ("Twilio is looking for …" stays)
             spare = spare or s
             continue
+        begun = True
         out = (out + " " + s).strip()
         if len(out) >= least: break
-    out = out or spare
+    out = out or ("" if work_only else spare)
     if not out: return ""
     if len(out) > n:
         cut = out[:n]
@@ -206,6 +219,15 @@ def summary(text, n=140, least=110, company="", duties_only=False):
         out = (cut[:sp] if sp > n // 2 else cut).rstrip(" ,.;:–-(/&") + "…"
     out = out[:1].upper() + out[1:]
     return out if len(out) >= 30 else ""
+
+
+def duties(rec, body):
+    """The line of one job: its duties when the text has a heading for them, else what its opening lines or its text say of the work, else the
+    opening lines as they stand. body: the full text as plain words, "" when we hold none. The search's rows (doc) and the ready-made lists
+    (build.card) show the same line."""
+    say = partial(summary, company=rec.get("company") or "", title=rec.get("title") or "")
+    lead = rec.get("excerpt") or ""
+    return (say(body, duties_only=True) if body else "") or say(body or lead, work_only=True) or say(lead) or (say(body) if body else "")
 
 
 def doc(rec, descr, codes=None, day=""):
@@ -232,8 +254,7 @@ def doc(rec, descr, codes=None, day=""):
             "t": int(rec.get("t") or 0), "fs": seen_at(rec), "ts": max(int(rec.get("ts") or 0) or day_start(posted), int(rec.get("bump") or 0)),
             "rot": hashlib.md5(f"{day}-{rec['slug']}".encode()).hexdigest() if premium else "",
             # the line under the title in the results (summary): stored, not searched (no mapping, and the index is "dynamic": false)
-            "sum": (summary(body, company=company, duties_only=True) if descr else "") or summary(rec.get("excerpt") or "", company=company)
-                   or (summary(body, company=company) if descr else ""),
+            "sum": duties(rec, body if descr else ""),
             "ckey": (company + SEP + (rec.get("rkey") or role_key(title, rec.get("location") or "")))[:2000]}      # the same role posted once per city is one row with "+N more locations"
 
 
@@ -1010,6 +1031,12 @@ def _test():
     assert summary("We look forward to hearing from you! You will plan the menus and order the food for a hotel of 200 rooms, five days a week.").startswith("You will plan the menus")
     assert summary("If this is the job - that you have been looking for, please apply. Supervises the nursing staff and keeps the care plans of forty residents up to date.").startswith("Supervises the nursing")
     assert summary("Duties: design and build the payment pages of the shop together with two other engineers and a designer.").startswith("Design and build")
+    # the line begins at the first sentence about the work, also when only the full text has one; the opening lines stay when nothing speaks of it
+    snyk = "Software is being rewritten in real time. AI agents write more code than people do. "
+    assert duties({"company": "Snyk", "title": "Researcher", "excerpt": snyk}, snyk + "In this role you will study how agents write unsafe code, and publish what you find for the whole field.").startswith("In this role you will study")
+    assert duties({"company": "Snyk", "title": "Researcher", "excerpt": snyk}, "").startswith("Software is being rewritten")
+    assert duties({"company": "Zip", "title": "Account Executive", "excerpt": "About Zip Zip is the AI platform for buying. Account Executive We’re looking for a seller who opens new accounts in the central states."}, "").startswith("We’re looking for a seller")
+    assert duties({"company": "Acme", "title": "Deal Desk", "excerpt": "Please rea d more about our benefits here . For US based candidates, the base salary range is shown. The Deal Desk prices every large contract and keeps its terms in order."}, "").startswith("The Deal Desk prices")
     assert len(row({"slug": "a", "sum": "Line"})) == 20 and row({"slug": "a", "sum": "Line"})[19] == "Line" and row({"slug": "a"})[19] == ""
     print("search_engine: query builder checks passed")
 

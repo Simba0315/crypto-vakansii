@@ -6544,3 +6544,112 @@ main.srch .sx-ask i{flex:none;width:22px;height:22px;border-radius:50%;backgroun
   main.srch .sx-h .rtools::-webkit-scrollbar{display:none}
   main.srch .sx-h .rtools>*{flex:none;min-height:42px}
 }
+
+/* ===== Lists and company pages, 21 Dec 2026 =====
+   One panel: the trail and the day of the check, the heading and its numbers, the last 14 days as columns of dots (list_head and day_strip in
+   build.py; the same dots as the dial of the home page and the ring of a job), and in its foot the email line with "Save this list". The ways
+   to narrow stand beside the list's own heading. The list is broken by the day (.lday), and a column leads to its day. */
+main.lp .lhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 44px;margin:12px 0 0;padding:15px 28px 15px;border-radius:26px;background:var(--bg2)}
+main.lp .lhead:has(+.lalert){border-radius:26px 26px 0 0}
+main.lp .lh-top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 20px}
+main.lp .lh-top .crumbs{margin:0;padding:0;min-height:0}
+main.lp .lh-top .lchk{margin:0;font-size:13px;white-space:nowrap}
+main.lp .lchk::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:var(--brand)}
+main.lp .lchk a{margin-left:6px}
+main.lp .lh-t{min-width:0;align-self:center}
+main.lp .lhead h1{max-width:26ch;font-size:clamp(28px,3.3vw,42px);line-height:1.08}
+main.lp .lhead.long h1{max-width:36ch;font-size:clamp(25px,2.6vw,33px);line-height:1.12}
+main.lp .lhead .cohead{display:flex;align-items:center;gap:16px;margin:0}
+main.lp .lhead .cohead h1{margin:0;min-width:0;overflow-wrap:anywhere}
+main.lp .lhead .cohead .ava.lg{flex:none;width:60px;height:60px;border:1px solid var(--line);border-radius:16px;background:#fff}
+main.lp .lhead .cohead .ava.lg:not(.has){background:var(--card);color:var(--muted)}
+main.lp .lhead .cohead .ava.lg img{padding:8px;border-radius:16px}
+.lfacts{--fg:22px;display:flex;flex-wrap:wrap;gap:12px 0;margin:14px 0 0 calc(-1px - var(--fg));padding:0;clip-path:inset(-4px 0 -4px calc(1px + var(--fg)))}      /* the line at the start of a row is cut off */
+.lfacts>div{min-width:0;padding:0 var(--fg);border-left:1px solid var(--line2)}
+.lfacts dt{margin:0 0 4px;font-size:13px;font-weight:500;line-height:1.3;color:var(--muted)}
+.lfacts dd{margin:0;font:650 20px/1.15 var(--display);letter-spacing:-.02em;color:var(--text)}
+.lfacts .g dd{color:var(--green)}
+.lfacts dd small{font:500 13.5px/1 "Public Sans","Public Sans Fallback",system-ui,sans-serif;letter-spacing:0;color:var(--muted)}
+/* the 14 days: --n dots in a column, drawn by one repeated gradient */
+.ldays{--p:8px;--c:23px}
+.ld-c{display:grid;grid-template-columns:repeat(14,var(--c));height:calc(var(--p)*8 + 34px)}
+.ld-c>*{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;border-radius:8px;color:var(--faint);text-decoration:none}
+.ld-c i{flex:none;width:var(--p);height:calc(var(--n)*var(--p));background:radial-gradient(circle at 50% 50%,currentColor 2.75px,transparent 3.25px) 0 100%/var(--p) var(--p) repeat-y}
+.ld-c i:not([style]){height:2px;margin-bottom:2px;border-radius:1px;background:var(--line2)}
+.ld-c .w i[style]{color:var(--brand)}
+.ld-c b{margin:5px 0 3px;font:500 11.5px/1 "Public Sans","Public Sans Fallback",system-ui,sans-serif;color:var(--muted)}
+.ld-c .now b{font-weight:800;color:var(--text)}
+.ld-c em{margin:0 0 3px;font:600 11.5px/1 "Public Sans","Public Sans Fallback",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.ld-c a:hover,.ld-c a:focus-visible{background:var(--card);box-shadow:0 0 0 1px var(--line2)}
+.ld-c a:hover b,.ld-c a:hover em{color:var(--text)}
+.ld-n{margin:4px 0 0;font-size:12.5px;line-height:1.35;text-align:right;color:var(--muted)}
+/* the foot of the panel */
+main.lp .lalert{position:relative;margin:14px 0 0}
+main.lp .lhead+.lalert{flex-wrap:nowrap;gap:10px 16px;margin:0;padding:9px 28px;border:0;border-top:1px solid var(--line);border-radius:0 0 26px 26px;background:var(--bg2)}
+main.lp .lhead+.lalert .alertf{flex:1 1 0;flex-wrap:wrap}
+main.lp .lhead+.lalert .alert1-f{flex:0 1 390px}
+main.lp .lhead+.lalert .alert1-f input[type=email]{background:var(--card)}
+main.lp .lhead+.lalert .alert1-f select{background-color:var(--card)}
+main.lp .lhead+.lalert .alert1-n{flex:1 1 170px;margin:0;line-height:1.35}
+main.lp .lalert>.btn.ghost{flex:none;min-height:42px;padding:0 18px;border-radius:999px;background:var(--card);font-size:14.5px}
+main.lp .lalert .alertf~.lsave-n{position:absolute;z-index:3;right:28px;top:calc(100% - 6px);width:250px;padding:10px 13px;border-radius:12px;background:var(--text);color:var(--bg);font-size:13px;line-height:1.4;opacity:0;visibility:hidden;transition:opacity .15s}
+main.lp .lalert .alertf~.btn:hover+.lsave-n,main.lp .lalert .alertf~.btn:focus-visible+.lsave-n{opacity:1;visibility:visible}
+/* the list's own heading and the ways to narrow it */
+main.lp .lsec{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin:17px 0 10px}
+main.lp .lsec:empty{display:none}
+main.lp .lsec .sec-head.lst{margin:0}
+main.lp .lsec .lnarrow{margin:0}
+main.lp .lalert+ul.jobs,main.lp .lhead+ul.jobs{margin-top:16px}
+/* the days of the list */
+main.lp .jobs>.lday{display:flex;align-items:center;gap:10px;padding:11px 18px;border-top:1px solid var(--line);background:var(--bg2);font-size:14px;line-height:1.3;color:var(--muted);scroll-margin-top:74px}
+main.lp .jobs>.lday:first-child{border-top:0;border-radius:17px 17px 0 0}
+main.lp .jobs>.lday+.job{border-top:0}
+main.lp .lday b{font-weight:650;color:var(--text)}
+main.lp .lday i{flex:none;width:calc(var(--n)*8px);height:8px;margin-left:auto;background:radial-gradient(circle at 50% 50%,var(--brand) 2.75px,transparent 3.25px) 0 50%/8px 8px repeat-x}
+main.lp .jobs>.lday:target{box-shadow:inset 3px 0 0 var(--brand)}
+main.lp .jobs .job time{--o:0;display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
+main.lp .jobs .job time[style]::after{content:"";flex:none;box-sizing:border-box;width:15px;height:15px;border:1.5px solid;border-radius:50%;
+  background:conic-gradient(currentColor calc(var(--o)*6deg + 14deg),transparent 0) content-box;padding:1.5px}
+@media(max-width:1000px){main.lp .lhead{gap:10px 28px;padding:16px 22px 18px}.ldays{--c:19px}main.lp .lhead+.lalert{flex-wrap:wrap;padding:11px 22px}}
+@media(max-width:700px){
+  main.lp .lhead,main.lp .lhead:has(+.lalert){grid-template-columns:auto minmax(0,1fr);align-items:end;gap:6px 18px;margin:10px 0 0;padding:0;border-radius:0;background:none}
+  main.lp .lh-top,main.lp .lh-t,.ldays{display:contents}
+  main.lp .lh-top .crumbs{grid-column:1/-1;font-size:12.5px}
+  /* the last line of the block: when the list was checked, and at its end what a dot is */
+  main.lp .lh-top .lchk{grid-column:1/-1;grid-row:4;justify-self:start;font-size:12.5px}
+  main.lp .lhead h1,main.lp .lhead .cohead{grid-column:1/-1;grid-row:2}
+  main.lp .lhead .lline:not(.lchk){grid-column:1/-1;grid-row:3}
+  .lfacts{grid-column:1;grid-row:3}
+  .ld-c{grid-column:2;grid-row:3}
+  main.lp .lhead h1{max-width:none;font-size:28px;line-height:1.12}
+  main.lp .lhead .cohead{gap:12px}
+  main.lp .lhead .cohead .ava.lg{width:48px;height:48px;border-radius:14px}
+  main.lp .lhead .cohead .ava.lg img{padding:6px}
+  .lfacts{--fg:0px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-end;gap:5px;align-self:end;margin:4px 0 2px;clip-path:none}
+  .lfacts>div{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:6px;border:0}
+  .lfacts dt{margin:0;font-size:13.5px;text-transform:lowercase;white-space:nowrap}
+  .lfacts dd{font-size:17px;white-space:nowrap}
+  .lfacts dd small{display:none}
+  .ld-c{--p:6px;grid-template-columns:repeat(14,minmax(0,1fr));height:calc(var(--p)*8 + 30px);margin-top:4px}
+  .ld-c i{background-image:radial-gradient(circle at 50% 50%,currentColor 2.1px,transparent 2.6px)}
+  .ld-c b,.ld-c em{font-size:10.5px}
+  .ld-n{grid-column:1/-1;grid-row:4;justify-self:end;margin:0;font-size:12.5px;line-height:1.5}
+  .ld-n .lw{display:none}
+  main.lp .lhead+.lalert{flex-wrap:nowrap;align-items:stretch;gap:8px;margin:12px 0 0;padding:0;border:0;border-radius:0;background:none}
+  main.lp .lalert .alert1-l{display:flex;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  main.lp .lalert .alert1-l::before{content:"";flex:none;width:19px;height:19px;margin-right:8px;background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m4 7.5 8 6 8-6'/%3E%3C/svg%3E") center/19px no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m4 7.5 8 6 8-6'/%3E%3C/svg%3E") center/19px no-repeat}
+  main.lp .lalert .lw{display:none}
+  main.lp .lalert>.btn.ghost{min-height:44px;padding:0 16px}
+  main.lp .lalert:not(.open) .alertf:not(:focus-within) :is(.alert1-f,.alert1-n){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  main.lp .lalert.open,main.lp .lalert:has(.alertf:focus-within){flex-wrap:wrap}
+  main.lp .lalert.open .alertf,main.lp .lalert .alertf:focus-within{flex:1 1 100%}
+  main.lp .lhead+.lalert .alert1-f{flex:1 1 100%;max-width:none}
+  main.lp .lhead+.lalert .alert1-f input[type=email]{font-size:16px}
+  main.lp .lalert .alertf~.lsave-n{right:0;top:calc(100% + 6px)}
+  main.lp .lsec{display:block;margin:18px 0 10px}
+  main.lp .lsec .lnarrow{margin:8px -20px 0;padding:0 20px}
+  main.lp .lsec .lnarrow>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  main.lp .jobs>.lday{padding:10px 14px}
+}
