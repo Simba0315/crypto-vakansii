@@ -6730,6 +6730,7 @@ main.dh .dh-p .ld-c i{background-image:radial-gradient(circle at 50% 50%,current
 .pland>span:last-child b{left:auto;right:0;transform:none}
 .pland b a{color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .pland b a:hover{color:var(--text);text-decoration-color:var(--brand)}
+@media(pointer:coarse){.pland b a{position:relative}.pland b a::after{content:"";position:absolute;inset:-12px -3px -14px}}      /* the pay labels were 12 px high: a finger needs about 36 px */
 .pland>span:hover{background:var(--card);box-shadow:0 0 0 1px var(--line2)}
 /* pay on a line: the middle half of the postings in dots, the median as a large one; one axis for the whole table */
 .pl{position:relative;display:block;height:44px;background:linear-gradient(90deg,transparent calc(100% - 1px),var(--line) 0) 0 0/var(--g,25%) 100%}
