@@ -142,12 +142,16 @@
     var w = q.value.trim(), flag = function (t) {           // the menu's name of a place, as it stands after "in"
       return t.replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, '').replace(/\s*\((?!country).*\)$/, '').replace(/^(?=United |Netherlands|Philippines|Czech Republic|Dominican Republic|San Francisco Bay|Middle East|UAE\b|UK\b|US\b)/, 'the ');
     };
-    var where = city.value.trim() || (loc.value ? flag(text(loc)) : ''), pre = [];
-    if (fRemote.checked || fAny.checked) pre.push('remote'); else if (fHybrid && fHybrid.checked) pre.push('hybrid');
-    if (etype.value) pre.push(etype.value.toLowerCase());
-    if (lvl.value) pre.push(lvl.value === 'Lead' || lvl.value === 'Exec' ? text(lvl).toLowerCase() : lvl.value.toLowerCase()); else if (fEntry.checked) pre.push('entry-level');
-    if (fCrypto.checked) pre.push('crypto');
-    var t = (pre.length ? pre.join(' ') + ' ' : '') + (w || (cat.value ? (pre.length ? text(cat).toLowerCase() : text(cat)) + ' jobs' : 'jobs')) + (where ? ' in ' + where : '');
+    var where = city.value.trim() || (loc.value ? flag(text(loc)) : ''), pre = [], tail = '', noun = 'jobs';
+    var put = function (x) { if (!new RegExp('\\b' + x + '\\b', 'i').test(w)) pre.push(x); };       // a word the visitor typed is not said twice
+    if (fRemote.checked || fAny.checked) put('remote'); else if (fHybrid && fHybrid.checked) put('hybrid');
+    if (etype.value === 'Internship' || lvl.value === 'Intern') noun = 'internships';
+    if (etype.value && etype.value !== 'Internship') put(etype.value.toLowerCase());
+    if (lvl.value === 'Lead' || lvl.value === 'Exec') tail = ', ' + text(lvl).toLowerCase(); else if (lvl.value && lvl.value !== 'Intern') put(lvl.value.toLowerCase()); else if (fEntry.checked) put('entry-level');
+    if (fCrypto.checked) put('crypto');
+    var field = cat.value ? (pre.length ? text(cat).replace(/\b[A-Z][a-z]+/g, function (x) { return x.toLowerCase(); }) : text(cat)) + ' ' : '';
+    var what = !w ? field + noun : noun === 'jobs' || /\bintern(?:s|ships?)?\b/i.test(w) ? w : w + ' internships';
+    var t = (pre.length ? pre.join(' ') + ' ' : '') + what + (where ? ' in ' + where : '') + tail;
     return t === 'jobs' ? '' : t.charAt(0).toUpperCase() + t.slice(1);
   };
   var paintHead = function () {
@@ -285,6 +289,7 @@
       if (o >= 0) row = row.replace('<time', '<time style="--o:' + o + '"');
       return head + row + (++shown === 3 && !mineToo ? askFit() : '');
     }).join('');
+    if (!append) { var lz = 0; html = html.replace(/ loading="lazy"/g, function (m) { return lz++ < 5 ? '' : m; }); }        // the logos of the first screen at once
     if (append) list.insertAdjacentHTML('beforeend', html); else list.innerHTML = html;
     list.removeAttribute('aria-busy'); if (down) down.hidden = true; more.disabled = false; more.textContent = 'Show more';
     paintCount();

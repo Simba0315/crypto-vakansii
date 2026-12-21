@@ -6460,6 +6460,8 @@ main.srch .sx-made .lastq{margin:0;font-size:14px;color:var(--muted);text-decora
 main.srch .sx-made .lastq b{font-weight:600;color:var(--text);text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:4px}
 main.srch .sx-made .nearbtn{font-size:14px;font-weight:600}
 main.srch .srch-promise{display:block;margin:18px 0 0}
+main.srch .sres>.relax:not([hidden]){display:block;margin:0 0 14px;padding:14px 18px;border-color:var(--line);font-size:15px}
+main.srch .sres>.relax .linkbtn[data-drop]{display:block;margin-top:6px;font-size:15px}
 /* the hour: a clock face whose hand stands at it */
 main.srch .jobs>.sx-hr{display:flex;align-items:center;gap:9px;padding:13px 16px 11px;border-top:1px solid var(--line);background:var(--bg2);font-size:14px;line-height:1.3;color:var(--muted)}
 main.srch .jobs>.sx-hr:first-child{border-top:0;border-radius:17px 17px 0 0}
@@ -6496,7 +6498,7 @@ main.srch .sx-ask i{flex:none;width:22px;height:22px;border-radius:50%;backgroun
   main.srch .shero .searchbar.wide>svg:first-child{display:none}
   /* one line of filters: "All filters" stays, the rest scrolls beside it */
   main.srch .shero+#ftoggle+.sgrid>#fwrap{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:10px 0 16px;padding:0;border:0;border-radius:0;background:none;overflow:visible}
-  main.srch #fwrap>.morefilters{order:0;flex:none;margin:0}
+  main.srch #fwrap>.morefilters{order:0;flex:none;align-self:center;margin:0}
   main.srch #fwrap .fx-row{order:1;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:7px;margin:0 -20px 0 0;padding:2px 20px 2px 0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
     -webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent)}
   main.srch #fwrap .fx-row.at-end{-webkit-mask-image:none;mask-image:none}
