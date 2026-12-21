@@ -262,10 +262,11 @@
     if (/\b(?:summer(?: jobs?| work| internships?)?|seasonal|holiday (?:jobs?|work|hiring)|temp(?:orary)?(?: jobs?| work| roles?))\b/i.test(w)) more_.push('<a href="' + H.base + '/summer/">Summer jobs and internships</a> and <a href="' + H.base + '/temporary/">Temporary and seasonal jobs</a>: ready-made lists.');
     if (/\b(?:government|federal|public sector|civil service)\b/i.test(w)) more_.push('<a href="' + H.base + '/government-jobs/">Government jobs</a>: public-sector postings.');
     if (/\b(?:non[- ]?profits?|charity|ngo)(?: jobs?| work| careers?| hiring)?\b/i.test(w)) more_.push('<a href="' + H.base + '/nonprofit-jobs/">Nonprofit jobs</a>: postings from nonprofit employers.');
+    // 21 Dec 2026: "jobs for seniors" found 87,750 postings for senior engineers and managers; "over 45", "55+", "senior citizens" are the same wish as "over 50"
     // people-first lists (19 Dec 2026): "veteran", "retired", "college student", "stay at home mom", "career gap" are searched as plain words,
     // but the site has a list written for each of these readers
     if (/\b(?:veterans?|military|ex[- ]military)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/veterans/">Jobs for veterans</a>: kinds of work that fit military experience.');
-    if (/\b(?:retired|retirees?|retirement|over 50|over 55|over 60|older workers?)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/retirees/">Jobs for retirees and people over 50</a>.');
+    if (/\b(?:retired|retirees?|retirement|over 5\d(?!\s*(?:hours?|hrs?|k\b|%|\/))|over (?:6\d|70)(?!\s*(?:hours?|hrs?|k\b|%|\/))|older (?:workers?|adults?|people)|senior citizens?|seniors)\b|(?<!\w)(?:4[5-9]|5\d|6\d)\+(?!\w|\s*(?:hours?|hrs?|%|k\b|years?|yrs?))/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/retirees/">Jobs for retirees and people over 50</a>.');
     if (/\b(?:college|university|uni) students?\b|\bstudent jobs?\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/college-students/">Jobs for college students</a>: work that fits around classes.');
     if (/\b(?:stay[- ]at[- ]home|sahm|work(?:ing)? (?:mom|mum|mother|dad|parent)s?|moms?|mums?|mothers?|dads?|(?:single|busy|new) (?:parents?|moms?|mums?|dads?))\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/stay-at-home-parents/">Jobs for stay-at-home parents</a>: remote and part-time work.');
     // "typing jobs" is searched as the word "typing", which the posting text matches as "Type III Driver"; the data entry list is what the reader means (19 Dec 2026)
