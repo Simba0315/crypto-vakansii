@@ -3440,6 +3440,39 @@ def diverse_pairs(pairs, k, per=2):
     return out
 
 
+# A person's login or first name where a job title or an employer's name belongs: "TiffanyKnaul" and "Beth" were the TITLES of two letters a
+# recruiter (Business Contract Technologies) posted as jobs at $650K - $900K. No employer among the 25,637 of 21 Dec 2026 is named so (FrankCrum
+# and JeffreyGroup are real), but a hiring system can fill the name in from the account of whoever opened the board.
+GIVEN_NAMES = frozenset("""aaron adam alan albert alejandro alex alexander alexis alice alicia alison allison alyssa amanda amy andrea andrew andy angela anita ann anna anne annette
+anthony antonio arthur ashley barbara becky ben benjamin bernard beth bethany betty beverly bob bonnie brad bradley brandon brenda brendan brent brett brian brittany bruce bryan
+caitlin carl carla carlos carmen carol caroline carolyn carrie catherine cathy cheryl chris christina christine christopher cindy claire claudia colleen connie corey craig cynthia
+dan dana daniel danielle danny darlene darren dave david deanna debbie deborah debra denise dennis derek diana diane donald donna doris dorothy doug douglas dylan
+ed eddie edgar eduardo edward eileen elaine elizabeth ellen emily emma eric erica erik erin ethan eugene evan evelyn felicia fernando francisco fred gabriel gail gary geoffrey george
+gerald gina gloria greg gregory hannah harold harry heather heidi helen henry holly howard ian isaac isabella ivan jacob jaclyn jacqueline jaime james jamie jane janet janice jared
+jason javier jay jean jeff jeffrey jen jenna jennifer jenny jeremy jerry jesse jessica jill jim jimmy joan joann joanna joe joel john johnny jon jonathan jose joseph josh joshua joyce juan
+judith judy julian julie justin karen karl kate katelyn katherine kathleen kathryn kathy katie kayla keith kelly kelsey ken kenneth kevin kim kimberly kristen kristin kristina kristy kyle
+larry laura lauren lawrence leah lee leonard leslie liam linda lindsay lindsey lisa lois lori louis lucas lucy luis luke lynn marcia marcus margaret maria marie marilyn mario marissa martha
+martin mary matt matthew maureen megan melanie melissa michael michele michelle miguel mike mitchell molly monica nancy natalie natasha nathan nicholas nick nicole noah nora norma olivia
+oscar pablo pam pamela patricia patrick paul paula peggy peter phil philip phillip phyllis rachel ralph ramon randy raymond rebecca regina renee ricardo richard rick rita robert roberta roger
+ronald rosa roy russell ruth ryan sam samantha samuel sandra sara sarah scott sean sergio shannon sharon shawn sheila shelby sherry shirley sofia sophia stacey stacy stanley stephanie stephen
+steve steven stuart susan suzanne sylvia tamara tammy tanya tara ted teresa terri terry theresa thomas tiffany tim timothy tina todd tom tony tracey tracy travis tyler valerie vanessa veronica
+vicki vincent vivian walter wanda wayne wendy whitney william yolanda yvonne zachary""".split())      # none that is also a job (Porter, Cook, Dean) or a town (Charlotte, Austin)
+LOGIN_RX = re.compile(r"([A-Z][a-z]+)(?!(?:Group|Tech|Labs?|Media|Health|Care|Soft|Works?|Corp|Studios?|Homes?|Foods?|Law|Bank|Capital|Digital|Energy|Partners|Systems|Solutions|Connect(?:ive)?)$)[A-Z][a-z]{2,15}"
+                      r"|([a-z]+)[._][a-z]{2,15}")
+
+
+def login_name(s):
+    """True for a person's login: a first name glued to a surname ("TiffanyKnaul"), joined by a dot ("tiffany.knaul"), or an address of e-mail."""
+    s = (s or "").strip()
+    m = LOGIN_RX.fullmatch(s)
+    return (m.group(1) or m.group(2)).lower() in GIVEN_NAMES if m else bool(re.fullmatch(r"[\w.+-]+@[\w-]+\.[\w.]+", s))
+
+
+assert [login_name(x_) for x_ in ("TiffanyKnaul", "tiffany.knaul", "recruiter@example.com", "JohnSmith")] == [True] * 4
+assert not any(login_name(x_) for x_ in ("Beth", "FrankCrum", "JeffreyGroup", "EdConnective", "ClickHouse", "GitLab", "LawnStarter", "MrBeast", "HubSpot", "takealot.com", "tawk.to", "kris@work", "Engineering @ Codified",
+                                         "John Deere", "Michael Kors", "JustPark", "MaxTech", "Account Executive", ""))
+
+
 def collapse(jobs):
     """The same role posted once per city becomes one row: [(job, number of extra postings)]. The role is the title without the store,
     mall or town an employer appends at each address (search_engine.role_key, the search's own rows: "+N more locations")."""
@@ -4093,7 +4126,9 @@ TEST_TITLE = re.compile(r"(?i)^\W*(?:test(?:ing)?|dummy|fake|template|placeholde
                         r"|^\W*(?:test|template)(?:\s+[-–]\s|\s*[:|]\s)"
                         r"|^\W*(?:an? )?(?:example|sample) of\b"
                         r"|\bdo not (?:use|post)\b|\bfor testing (?:purposes|only)\b|\btesting purposes\b|\btest(?:ing)? only\b|\bplease ignore\b|\bplaceholder\b"
-                        r"|\btest\b.*\bdo not apply\b")
+                        r"|\btest\b.*\bdo not apply\b"
+                        # 21 Dec 2026: the same said in other words; "Front Desk/Host (Do Not Apply)" names a job and stays (out of the short lists: window_title)
+                        r"|\btest posting\b|\bignore (?:this|me)\b|^\W*do not apply(?:\W*$|\s*[-–:)])")
 SANDBOX_MIN = 3         # a board with at least this many test postings, a third or more of its open ones, is a hiring system's sandbox
 # Boards named as a hiring system's sandbox or staging copy (sources*.json on 27 Nov 2026): Gem's demo boards ("Y Combinator [Sandbox]",
 # "Webflow ATS Sandbox", "Cartwheel [Sandbox]", each with the same six jobs: CFO, Data Scientist ... Software Engineering Intern), "PROSE -
@@ -4165,6 +4200,7 @@ def junk_reason(j):
     # most postings, and "TiffanyKnaul" kept only that one (live, 26 Nov 2026); the others need a second
     hits_ = [i for i, rx in enumerate(COLD_EMAIL) if rx.search(text)]
     if 0 in hits_ or len(hits_) >= 2: return "cold_email"
+    if login_name(t) or t.lower() in GIVEN_NAMES: return "candidates"       # "TiffanyKnaul", "Beth": a person, not a job, whatever the text says
     return ""
 
 
@@ -4301,6 +4337,8 @@ _sift_test()
 
 assert junk_reason({"company": "Business Contract Technologies", "title": "TiffanyKnaul", "excerpt": "We are currently partnered with a boutique restructuring and turnaround advisory firm that is seeking someone with a profile very similar to yours. Would you have time for a brief conversation tomorrow or later this week?"}) == "cold_email"
 assert [junk_reason({"company": "X", "title": t}) for t in ("Elyse Murphy Candidates", "Michelle’s candidates", "Rebecca's Candidate", "Scott Wilson's Candidates")] == ["candidates"] * 4
+assert [junk_reason({"company": "Business Contract Technologies", "title": t}) for t in ("TiffanyKnaul", "Beth", " beth ", "tiffany.knaul")] == ["candidates"] * 4
+assert not any(junk_reason({"company": "X", "title": t}) for t in ("Porter", "Cook", "Dean", "Baker", "Counsel", "Barista", "CEO", "Recruiter", "BizDev", "Beth Israel Nurse", "JavaScript", "DevOps"))
 assert not any(junk_reason({"company": "X", "title": t}) for t in ("Astronaut Candidate", "CPA Candidate", "Candidate Experience Coordinator", "General Laborer - Apprentice Candidate", "Senior Recruiter"))
 assert junk_reason({"company": "Z. Do Not Use", "title": "Groundskeeper"}) == "" and junk_reason({"company": "DO NOT USE", "title": "Lifeguard"}) == "placeholder" and junk_reason({"company": "Test", "title": "Electrician"}) == "placeholder"
 assert [junk_reason({"company": c, "title": "Chef"}) for c in ("Home Chef (Internal Employees)", "Internal Job Board", "Connected Internal Job Board", "Acorn Health - Internal",
@@ -4312,13 +4350,14 @@ assert all(junk_reason({"company": "X", "title": t}) == "test_posting" for t in 
     "Example of pdf resume", "Test", "TEST", "test", "Sample Job", "Demo Job", "Template Job", "Template", "Test Req - Do Not Apply", "Test - do not apply",
     "DUMMY TEST JOB - DO NOT POST", ": For testing purposes only (DO NOT APPLY)", "DO NOT USE Generic Faculty and Administrative Application",
     "TEMPLATE - Hair Stylist / Colorist", "TEST - Loan Originator - Dallas TX (do not use)", "Digital Designer (Test Job)", "Predictive Index TEST Job - DO NOT APPLY",
-    "Test Portal - DO Not Apply", "Test Job EEOC", "Test job with correct answer", "Test create from template job"))
+    "Test Portal - DO Not Apply", "Test Job EEOC", "Test job with correct answer", "Test create from template job",
+    "(TEST JOB) DO NOT USE", "Test Posting", "Accountant - test posting", "Please disregard, test posting", "Ignore this", "Nurse (ignore this posting)", "DO NOT APPLY", "Do not apply - internal"))
 assert not any(junk_reason({"company": "X", "title": t}) for t in (
     "Sample Coordinator", "Sample Management Technician", "Sample Login Technician", "Demo Technician", "Demo Engineer", "Demo General Application",
     "Template Specialist", "Test Engineer", "Test Technician", "Testing Coordinator", "Test & Evaluation Engineer", "Test Engineer, Systems Test",
     "Test Conductor / Principal Test Conductor - 20772", "Software Development Engineer in Test", "QA Tester", "Front Desk/Host (Do Not Apply)",
     "Elementary School Teacher - 4th Grade (Apply directly to Skyview Academy - DO NOT APPLY ONLINE WITH DCSD)", "Substance Use Counselor", "Test-Engineer",
-    "Unavailable", "Testing Evergreen", "Physician (MD/DO)"))
+    "Unavailable", "Testing Evergreen", "Physician (MD/DO)", "Test Kitchen Manager", "Penetration Test Lead", "Test Prep Instructor", "Test Proctor", "Flight Test Engineer", "Job Posting Specialist"))
 assert sandbox(["Example of pdf resume", "Test Job", "Test job for EEOC", "Test Job EEOC", "Test job sensitive question", "Test job with correct answer",
                 "Ferret Dentist", "Assistant Chef", "QA Tester", "Quality Assurance Tester", "Veteran Disability Job", "Job with every question",
                 "Shawang 1101 Test", "Testing 2000 error to see if it changes job to offsite apply"])

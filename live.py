@@ -192,7 +192,7 @@ class Live:
                 if bare: textless.add(jid)
         con.close()
         self.known, self.by_co, self.slugs, self.idx, self.stamp, self.textless = known, by_co, slugs, idx, st, textless
-        dropped = 0
+        dropped, junk, today = 0, 0, datetime.date.today().isoformat()
         for jid, slug, closed in self.con.execute("SELECT id, slug, closed FROM live").fetchall():
             if jid in known and closed and jid in still_open:
                 continue                                         # we saw it close; the hourly record has not yet: keep it closed
@@ -211,12 +211,20 @@ class Live:
                     self.con.execute("DELETE FROM live WHERE id = ?", (jid,))
                     dropped += 1
                     continue
+                if build.junk_reason(r):
+                    # Not a job (a test posting, a person's name as the title). The hourly record leaves these out (build.sift), so an entry taken here before the
+                    # rule existed was never replaced by the record's and stayed open for good: "(TEST JOB) DO NOT USE" (posted in March), "Beth" and "TiffanyKnaul"
+                    # at $650K - $900K were still at the head of the search by pay on 21 Dec 2026. apply() does not take them again: its own test sees them now.
+                    self.con.execute("DELETE FROM live WHERE id = ?", (jid,))
+                    if not closed: self.search_put({"slug": slug}, "", today)
+                    junk += 1
+                    continue
                 self.slugs.add(slug)
                 idx.add(slug, r.get("company") or "", r["title"], r.get("location") or "", bool(r.get("remote")), r.get("url") or "", {"id": jid})
         idx.done()
         if self.write:
             try:
-                copied, today = self.texts.take_from(JOBS_DB), datetime.date.today().isoformat()
+                copied = self.texts.take_from(JOBS_DB)
                 if self.pruned != today:
                     gone = self.texts.prune(still_open | {i for (i,) in self.con.execute("SELECT id FROM live WHERE closed = ''")})
                     self.pruned = today
@@ -226,7 +234,7 @@ class Live:
                 log(f"texts: {type(ex).__name__}: {ex}")
         del still_open
         give_back()
-        log(f"hourly record: {len(known):,} jobs, {idx.size:,} open; {dropped} live entries now in it")
+        log(f"hourly record: {len(known):,} jobs, {idx.size:,} open; {dropped} live entries now in it" + (f", {junk} that are not jobs taken out" if junk else ""))
         return True
 
     def resync_search(self):

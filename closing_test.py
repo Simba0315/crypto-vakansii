@@ -171,7 +171,14 @@ rows = [("greenhouse-old-9", "old-9", "Old", {"slug": "old-9", "id": "greenhouse
         ("greenhouse-acme-2", "a-2", "Acme", {"slug": "a-2", "id": "greenhouse-acme-2", "company": "Acme", "closed_only": True}, "2026-11-25"),  # closed here, open in the record
         ("greenhouse-acme-3", "a-3", "Acme", {"slug": "a-3", "id": "greenhouse-acme-3", "company": "Acme", "closed_only": True}, "2026-11-25"),  # the record closed it too
         ("ashby-new-1", "new-1", "New", {"title": "Designer", "company": "New", "location": "Paris", "remote": True, "url": "https://y/1"}, ""),   # found here
-        ("ashby-odd-1", "odd-1", "Odd", "not json", ""), ("ashby-odd-2", "odd-2", "Odd", ["a", "list"], "")]
+        ("ashby-odd-1", "odd-1", "Odd", "not json", ""), ("ashby-odd-2", "odd-2", "Odd", ["a", "list"], ""),
+        # taken before build.junk_reason knew them, and never in the hourly record: open in the search for good until 21 Dec 2026
+        ("icims-ars-7", "test-job-do-not-use-ars", "ARS-Rescue Rooter", {"slug": "test-job-do-not-use-ars", "title": "(TEST JOB) DO NOT USE", "company": "ARS-Rescue Rooter", "location": "Austin, TX", "url": "https://z/7"}, ""),
+        ("jazzhr-bct-1", "beth-bct", "Business Contract Technologies", {"slug": "beth-bct", "title": "Beth", "company": "Business Contract Technologies", "location": "Remote", "url": "https://z/1"}, ""),
+        ("jazzhr-bct-2", "tiffanyknaul-bct", "Business Contract Technologies", {"slug": "tiffanyknaul-bct", "title": "TiffanyKnaul", "company": "Business Contract Technologies", "location": "Remote", "url": "https://z/2"}, ""),
+        ("icims-ars-8", "penetration-test-lead-ars", "ARS-Rescue Rooter", {"slug": "penetration-test-lead-ars", "title": "Penetration Test Lead", "company": "ARS-Rescue Rooter", "location": "Austin, TX", "url": "https://z/8"}, "")]
+taken_out = []
+lv.search_put = lambda rec, descr, closed="": taken_out.append(rec["slug"]) if closed else None
 for jid, slug, co, rec, closed in rows:
     lv.con.execute("INSERT INTO live VALUES (?,?,?,?,?,?,?)", (jid, slug, co, rec if isinstance(rec, str) else json.dumps(rec), "", 0, closed))
 try:
@@ -180,7 +187,8 @@ except Exception as ex:
     did = f"{type(ex).__name__}: {ex}"
 ok(did is True, f"reload with odd live rows works: {did}")
 left = {jid for (jid,) in lv.con.execute("SELECT id FROM live")}
-ok(left == {"greenhouse-acme-2", "ashby-new-1"}, f"kept: the closing the record has not caught up with, and the job found here; got {sorted(left)}")
+ok(left == {"greenhouse-acme-2", "ashby-new-1", "icims-ars-8"}, f"kept: the closing the record has not caught up with, and the jobs found here; got {sorted(left)}")
+ok(taken_out == ["test-job-do-not-use-ars", "beth-bct", "tiffanyknaul-bct"], f"test postings and people's names as titles leave the live store and the search; got {taken_out}")
 ok("new-1" in lv.slugs and lv.by_co.get("Acme") == {"greenhouse-acme-1", "greenhouse-acme-2"}, "the job found here keeps its address; the record's open jobs are known")
 ok(lv.reload() is False, "the same record is not read twice")
 

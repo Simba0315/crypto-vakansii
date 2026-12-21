@@ -88,6 +88,8 @@ The owner, 2026-11-13: "it must say when a job was added 30 minutes ago or 20 mi
   (CANDIDATE_LIST), hiring-system placeholders as employer names (PLACEHOLDER_CO: "DO NOT USE", "Default", "Test"; a placeholder board
   that repeats an employer's own board loses its copies by posting id; the ones whose employer we found are renamed in CO_RENAME) and ATS
   copies ("Copy of …"). live.py asks `junk_reason()` of every new job. The build prints what it left out ("left out as not jobs").
+  Test postings (TEST_TITLE) and titles that are a person's login or first name go the same way. Such an entry never reaches the hourly
+  record, so live.py `reload()` also drops the ones its own store took before a rule existed (21 Dec 2026: they stayed open for good).
 - CHURN: a company that, in 14 days, posted and closed at least 100 jobs and half its open count (Bjakcareer). Its jobs sort after the
   fresh ones, it gets no "Actively hiring" or "Few old postings" mark, it is not in the home logos or "hiring the most", and its page
   says "Reposts often" with the two numbers.
