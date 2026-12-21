@@ -6834,6 +6834,7 @@ main.dh .dirb li:last-child{border-bottom:0}
   main.dh .dhead .lead{grid-column:1/-1;order:4;margin:13px 0 0;font-size:14.5px;line-height:1.45}
   main.dh .dhead .lfacts,main.dh .dhead.wm .lfacts,main.dh .dhead:has(.pland) .lfacts{--fg:12px;grid-column:1/-1;grid-row:auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:8px 0;margin:9px 0 0 calc(-1px - var(--fg));clip-path:inset(-4px 0 -4px calc(1px + var(--fg)))}
   main.dh .dhead .lfacts:has(>div:nth-child(5):last-child){display:grid;grid-template-columns:repeat(3,auto);justify-content:start}      /* five figures: three and two */
+  main.dh .dh-f .tab:not(#ch1b){padding:8px 11px;font-size:13.5px}      /* the three orders of the list fit in one line */
   main.dh .lfacts>div{display:block;border-left:1px solid var(--line2)}
   main.dh .lfacts dt{margin:0 0 2px;font-size:12.5px;text-transform:none}
   main.dh .lfacts dd,main.dh .dhead.wm .lfacts dd,main.dh .dhead:has(.pland) .lfacts dd{font-size:16.5px}
