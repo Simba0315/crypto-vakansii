@@ -1549,7 +1549,8 @@ OWN_DOLLAR = {"CA": ("CA$", 1.44, .8), "AU": ("A$", 1.55, .8), "NZ": ("NZD ", 1.
               "TW": ("TWD ", 31, .35), "AR": ("ARS ", 1400, .3), "CL": ("CLP ", 930, .35), "CO": ("COP ", 3900, .25), "UY": ("UYU ", 40, .35), "DO": ("DOP ", 62, .2),
               "JM": ("JMD ", 160, .2), "TT": ("TTD ", 6.8, .35)}
 OWN_DOLLAR_NAMED = (("UY", re.compile(r"\buruguay\b|\bmontevideo\b", re.I)), ("DO", re.compile(r"\bdominican republic\b|\bsanto domingo\b", re.I)),
-                    ("JM", re.compile(r"\bjamaica\b", re.I)), ("TT", re.compile(r"\btrinidad\b", re.I)))      # no pages of their own on the site: not in COUNTRIES
+                    ("JM", re.compile(r"\bjamaica\b", re.I)), ("TT", re.compile(r"\btrinidad\b", re.I)),      # no pages of their own on the site: not in COUNTRIES
+                    ("MX", re.compile(r"\bcdmx\b|\bzapopan\b|\bquer[eé]taro\b|\btijuana\b", re.I)), ("TW", re.compile(r"\bhsinchu\b|\bkaohsiung\b|\btaichung\b", re.I)))      # towns COUNTRIES does not know
 DOLLAR_LANDS = set(OWN_DOLLAR)
 NEAR_PAR = {"CA", "AU", "NZ", "SG"}                # one US dollar buys less than two of theirs: the amount cannot tell the two apart
 LAND_WRITTEN = {c_: re.compile(rx_ + (r"|,\s?(?-i:ON|BC|QC|AB|MB|SK|NS|NB)\b" if c_ == "CA" else ""), re.I) for c_, _, rx_, _ in COUNTRIES if c_ in NEAR_PAR}
@@ -1607,9 +1608,11 @@ assert sane_pay("$152K - $239K") == "$152K - $239K" and sane_pay("SEK 554K - SEK
 FIELD_PAY = {"engineering": 140, "security": 130, "product": 140, "data-research": 120, "design": 105, "marketing": 85, "sales-bd": 90, "support": 50, "finance": 85, "operations": 65,
              "people": 80, "compliance-legal": 110, "healthcare": 75, "manufacturing": 50, "supply-chain": 50, "retail": 35, "education": 55, "consulting": 100}
 GRADE_PAY = {"Intern": .45, "Junior": .7, "Senior": 1.3, "Lead": 1.7}
-DOCTOR_RX = re.compile(r"\b(?:physicians?(?! (?:assistants?|associates?|liaisons?|recruit\w+|relations|practice|office|services|billing|coders?|coding|schedul\w+|advisors?))|surgeons?|medical doctors?|"
+DOCTOR_RX = re.compile(r"\b(?:physicians?(?! (?:assistants?|associates?|liaisons?|recruit\w+|relations|practice|office|services|billing|coders?|coding|schedul\w+|advisors?))|(?:neuro)?surgeons?|medical (?:doctors?|directors?)|"
                        r"psychiatrists?|(?:neuro)?radiologists?|an(?:a)?esthesiologists?|(?:electro)?cardiologists?|gastroenterologists?|dermatologists?|urologists?|neurologists?|(?:hematologist[/ -]*)?oncologists?|"
-                       r"(?<!speech )(?<!language )pathologists?|obstetricians?|gyn(?:a)?ecologists?|ophthalmologists?|hospitalists?|nocturnists?|endodontists?|orthodontists?|periodontists?|"
+                       r"(?<!speech )(?<!language )pathologists?|obstetricians?|(?:uro)?gyn(?:a)?ecologists?|ophthalmologists?|hospitalists?|nocturnists?|"
+                       r"intensivists?|internists?|(?:neo|peri)natologists?|pulmonologists?|nephrologists?|rheumatologists?|endocrinologists?|hematologists?|hepatologists?|physiatrists?|allergists?|"
+                       r"pa?ediatricians?|geriatricians?|otolaryngologists?|(?:oto)?rhinologists?|podiatrists?|breast imagers?|endodontists?|orthodontists?|periodontists?|"
                        r"prosthodontists?|dentists?)\b", re.I)
 WORK_PAY = ((DOCTOR_RX, 300), (re.compile(r"\bAI[- ](?:train\w*|tutors?|evaluat\w+)\b|\bfreelance\b|\bexperts?\b", re.I), 120),       # hourly projects for experts, paid in US dollars
             (re.compile(r"\baccount executives?\b|\bsales (?:engineers?|directors?)\b", re.I), 180), (re.compile(r"\bcustomer success\b", re.I), 95),
@@ -1618,8 +1621,15 @@ WORK_PAY = ((DOCTOR_RX, 300), (re.compile(r"\bAI[- ](?:train\w*|tutors?|evaluat\
 HEAD_RX = re.compile(r"\b(?:directors?|head of|vice president|[se]?vp|chief(?! of staff))\b", re.I)                          # at least 200, whatever the field
 
 
+# "Taiwan, Province of China" (the ISO name, which many hiring systems print) and "Hong Kong SAR, China" name one land, not two
+ONE_LAND = re.compile(r"\b(taiwan|hong kong)(?:[\s,(]+(?:s\.?a\.?r\.?\)?|province of|republic of))?[\s,(]+china\b", re.I)
+
+
 def own_dollar_lands(loc):
     """The countries of OWN_DOLLAR a place names, in its order, when it names no country with another money (no US town either); else []."""
+    low = loc.lower()
+    if "china" in low: loc = ONE_LAND.sub(r"\1", loc)
+    if "port of spain" in low: loc = "Trinidad"                  # read as Spain
     lands = [c for c, _ in countries_of(loc)]
     lands += [c for c, rx in OWN_DOLLAR_NAMED if c not in lands and rx.search(loc)]
     return lands if lands and all(c in OWN_DOLLAR for c in lands) else []
@@ -1702,6 +1712,10 @@ for _id, _t, _loc, _cat, _lv, _pay, _want in (
         ("ashby-sardine", "Enterprise Business Development Representative", "Brazil", "sales-bd", "", "$130K - $190K", "BRL 130K - BRL 190K"),
         ("breezy-marex", "Quality Control Analyst (VN3044)", "São Paulo, Brazil", "data-research", "", "$110K - $120K", "BRL 110K - BRL 120K"),
         ("breezy-amazingtalker", "Accounting Assistant", "New Taipei City, Taiwan", "finance", "", "$560K - $700K", "TWD 560K - TWD 700K"),
+        ("breezy-amazingtalker", "Video Producer", "New Taipei City, Taiwan, Province of China", "marketing", "", "$602K - $840K", "TWD 602K - TWD 840K"),      # first by pay in Marketing
+        ("workable-x", "Accountant", "Central, Hong Kong SAR, China", "finance", "", "$25,000 - $35,000 a month", "HKD 25,000 - HKD 35,000 a month"),
+        ("workable-x", "Contador", "CDMX", "finance", "", "$20,000 - $25,000 a month", "MXN 20,000 - MXN 25,000 a month"),
+        ("workable-x", "Accountant", "Port of Spain, Trinidad and Tobago", "finance", "", "$12,000 - $15,000 a month", "TTD 12,000 - TTD 15,000 a month"),
         ("bamboohr-itel", "Customer Service Sales Specialist - Car Rental B21", "Kingston, Jamaica", "sales-bd", "", "$475 an hour", "JMD 475 an hour"),
         ("bamboohr-openroad", "Sales Executive - Porsche Centre Langley", "Langley, British Columbia, Canada", "sales-bd", "", "$180K - $300K", "CA$180K - CA$300K"),
         ("bamboohr-buildsafe", "Scaffolders", "Yatala, Queensland, Australia", "manufacturing", "", "$60 an hour", "A$60 an hour"),
@@ -1720,6 +1734,7 @@ for _id, _t, _loc, _cat, _lv, _pay, _want in (
         ("ashby-meridial", "Carioca Dialect Specialist - Freelance AI Trainer Project", "Brazil", "education", "", "$65 an hour", "US$65 an hour"),
         ("usajobs-justice", "Criminal Investigator - Special Agent", "Mexico City", "compliance-legal", "", "$76K - $118K", "US$76K - US$118K"),
         # not touched: a US place, a place in both, a wide place, a town that is in the US too, pay that already names its money
+        ("workable-x", "Accountant", "Hong Kong; Shanghai, China", "finance", "", "$40K - $60K", "$40K - $60K"), ("workable-x", "Shift Leader", "Tijuana Flats, Orlando, FL", "retail", "", "$40K - $45K", "$40K - $45K"),
         ("ashby-x", "Nurse", "Jamaica, NY", "healthcare", "", "$90K - $110K", "$90K - $110K"), ("ashby-x", "Cook", "Las Cruces, New Mexico", "retail", "", "$38K - $45K", "$38K - $45K"),
         ("greenhouse-gitlab", "Director of Engineering", "Remote, Canada; Remote, United States", "engineering", "Lead", "$230K - $346K", "$230K - $346K"),
         ("ashby-hercules", "AI-native Growth Hacker", "Remote - North America / Western Europe / Australia", "marketing", "", "$100K - $200K", "$100K - $200K"),
@@ -3792,15 +3807,22 @@ def home_feed(jobs, limit=30, now=None):
 # $300K - $800K, whose own text says "$120,000 base + uncapped commission": what a seller could earn, not what the job pays.
 TOP_WORK = re.compile(r"\bresearch (?:engineers?|scientists?|managers?|leads?)\b|\b(?:ai|ml|machine learning) researchers?\b|^researchers?\b|\btechnical staff\b|"
                       r"\b(?:staff|principal|distinguished)\b[^,;|]{0,40}\b(?:engineers?|scientists?|architects?|developers?|designers?|researchers?)\b|\bquant(?:itative)?\b|\btraders?\b|\bportfolio managers?\b|"
-                      r"(?<!business )(?<!channel )(?<!people )(?<!talent )(?<!hr )(?<!client )(?<!solutions )(?<!success )(?<!delivery )(?<!care )(?<!account )(?<!sales )\bpartners?\b(?!(?: \w+)? (?:managers?|marketing|success|sales|engineers?|development|enablement|operations|account|director|lead)\b)|"
+                      r"(?<!business )(?<!channel )(?<!people )(?<!talent )(?<!hr )(?<!client )(?<!solutions )(?<!success )(?<!delivery )(?<!\bcare )(?<!account )(?<!sales )\bpartners?\b(?!(?: \w+)? (?:managers?|marketing|success|sales|engineers?|development|enablement|operations|account|director|lead)\b)|"
                       r"\bchief (?!of staff)\w+|\b(?:ceo|cfo|cto|coo|cio|ciso|cmo)\b|\b[se]?vps?\b|\bvice president\b|(?<!vice )\bpresident\b|\bgeneral counsel\b", re.I)
 SUPPORT_WORK = re.compile(r"\b(?:analysts?|coordinators?|specialists?|assistants?(?! (?:general counsel|vice president|director|professor|dean))|representatives?|reps?|clerks?|administrators?|technicians?|"
-                          r"agents?(?! (?:\w+[- ])?(?:engineer\w*|research\w*|scientists?|developers?|architects?|product|platform|training))|receptionists?|recruiters?|sourcers?|bookkeepers?|accountants?|tellers?|associate(?! (?:vice president|director|partner|general counsel|physician|professor|dean)))\b", re.I)
-SELLS = re.compile(r"\b(?:sales|account (?:executives?|managers?|directors?)|business development|partnerships?|revenue|go[- ]to[- ]market|gtm)\b", re.I)
-SOLD_PAY = re.compile(r"\b(?:commissions?|uncapped|ote|on[- ]target earnings|1099)\b", re.I)
+                          r"agents?(?! (?:\w+[- ])?(?:engineer\w*|research\w*|scientists?|developers?|architects?|product|platform|training))|receptionists?|recruiters?|sourcers?|bookkeepers?|accountants?|tellers?|associate(?! (?:vice president|director|partner|chief|general counsel|physician|professor|dean)))\b", re.I)
+SELLS = re.compile(r"\b(?:sales|account (?:executives?|managers?|directors?)|business development|partnerships?|revenue|go[- ]to[- ]market|gtm|(?:mortgage|loan) (?:loan )?(?:officers?|originators?|consultants?|bankers?)|realtors?|real estate agents?|brokers?(?![- ]dealers?)|"
+                   r"(?:comfort|financial|wealth|insurance|investment|client|relationship|trust) advis[oe]rs?)\b", re.I)
+SOLD_PAY = re.compile(r"\b(?:commissions?|uncapped|ote|on[- ]target earnings|1099|owner[- ]operators?)\b", re.I)      # an owner operator's figure is the truck's takings
 
 
-PAY_FLOOR = {"engineering": 560000, "security": 560000, "data-research": 560000, "product": 560000, "design": 450000}      # what the best paying AI companies state for ordinary roles there
+# Up to where a stated range is believed in a field, whatever the field's own level: what OpenAI, Anthropic, Notion, law firms and hospitals state for ordinary work
+# there. 21 Dec 2026, 927 of the best paid live postings in 14 fields: with 1.5 times the field's level alone, 182 of them went to the end of the lists, all but a few of
+# them plain salaries ("Corporate Development, Deal Lead" at Anthropic, $325K - $425K; "Enterprise Solutions Consultant" at Notion, $360K - $400K). Selling, shop, kitchen
+# and care work keep that level.
+PAY_FLOOR = {"engineering": 560000, "security": 560000, "data-research": 560000, "product": 560000, "design": 500000}
+OFFICE_FLOOR = {**PAY_FLOOR, "other": 500000, "finance": 450000, "compliance-legal": 450000, "marketing": 450000, "operations": 450000, "people": 450000, "consulting": 450000,
+                "education": 400000, "supply-chain": 400000, "manufacturing": 390000, "support": 350000}
 
 
 def field_tops(jobs):
@@ -3813,19 +3835,23 @@ def field_tops(jobs):
 
 def pay_leads(j, tops):
     """True when a posting's yearly pay may lead a list of the best paid jobs. Out: a title that is a person, an employer not named (nameless), pay on commission, and
-    a top over twice the bottom, which is a hope and not a salary; doctors, researchers, senior engineers, traders and partners may state a range up to three times
-    wide. Then the top is held against the field's (field_tops): no ceiling for that top-paid work and for vice presidents and chiefs; up to 2.2 times the field's top for directors, heads,
-    engineering managers and lawyers; 1.5 times for other work, and for support work (analysts, coordinators, assistants) never over $350K, so that a slip in a pay field does not lead."""
-    u, t = j.get("usd"), j.get("title") or ""
+    a top over twice the bottom, which is a hope and not a salary. Ordinary office work may state 2.4 times (OpenAI, Pinterest, Toast, Sierra and Figma write such bands,
+    and none of the 237 in the November record is an estimate with commission), doctors, researchers, senior engineers, traders and partners three times. Then the top is held against the
+    field's (field_tops): no ceiling for that top-paid work and for vice presidents and chiefs; up to 2.2 times the field's top, or $600K, for directors, heads, engineering
+    managers and lawyers; 1.5 times, or OFFICE_FLOOR, for other work, and for support work (analysts, coordinators, assistants) never over $350K, so that a slip in a pay
+    field does not lead."""
+    u, t, c = j.get("usd"), j.get("title") or "", j.get("cat")
     if not u or login_name(t) or t.strip().lower() in GIVEN_NAMES or nameless(j) or SOLD_PAY.search(t): return False
-    helps = bool(SUPPORT_WORK.search(re.split(r"\s*[,(|:]| [-–—] ", t)[0]))              # "Software Engineer, Agent" is not an agent
+    head, sells = re.split(r"\s*[,(|:]| [-–—] ", t)[0], bool(SELLS.search(t))
+    helps = bool(SUPPORT_WORK.search(head))              # "Software Engineer, Agent" is not an agent
+    if helps and c == "compliance-legal" and u[0] >= 180000 and re.search(r"\bassociates?\b", head, re.I): helps = False      # a law firm's associate is a lawyer
     high = bool(DOCTOR_RX.search(t)) or bool(TOP_WORK.search(t)) and not helps
-    if u[1] > (3 if high and not SELLS.search(t) else 2) * u[0]: return False
+    if u[1] > (2 if sells or helps and not high else 3 if high else 2.4 if OFFICE_FLOOR.get(c, 0) >= 450000 else 2) * u[0]: return False
     if high: return True
-    top = tops.get(j.get("cat"), 200000)
+    top = tops.get(c, 200000)
     if helps: return u[1] <= min(350000, max(200000, 1.5 * top))
-    if HEAD_RX.search(t) or re.search(r"\b(?:counsel|attorneys?|lawyers?|general managers?|engineering managers?)\b", t, re.I): return u[1] <= max(400000, 2.2 * top)
-    return u[1] <= max(PAY_FLOOR.get(j.get("cat"), 250000), 1.5 * top)
+    if HEAD_RX.search(t) or re.search(r"\b(?:counsel|attorneys?|lawyers?|general managers?|engineering managers?)\b", t, re.I): return u[1] <= max(400000 if sells or c == "sales-bd" else 600000, 2.2 * top)
+    return u[1] <= max((PAY_FLOOR if sells else OFFICE_FLOOR).get(c, 250000), 1.5 * top)
 
 
 def best_paid(jobs, tops, mid=False):
@@ -3847,12 +3873,20 @@ for _w, _rows in ((True, (("Breast Imaging Radiologist, Denver, Colorado", "Toge
                           ("Chief Executive Officer (Heritage Medical Associates)", "Nonprofit HR", "operations", 435, 652), ("Vice President of Enterprise Sales, East", "Okta", "sales-bd", 560, 840), ("Senior/Staff Software Engineer, Agent", "Openart", "engineering", 300, 600),
                           ("Principal Software Engineer", "Lambda", "engineering", 399, 590), ("Software Engineer, Model Serving Platform (Performance)", "OpenAI", "engineering", 401, 510), ("Quantitative Trader", "Jump", "finance", 250, 600), ("Partner, Litigation", "A law firm", "compliance-legal", 400, 900),
                           ("Data Analyst", "Acme", "data-research", 180, 240), ("Engineering Manager, GPU (ML Accelerator)", "Anthropic", "engineering", 500, 850), ("Head of Wealth Strategies", "Grimes & Company", "finance", 300, 480),
-                          ("Agent Post-Training Research", "OpenAI", "engineering", 380, 500), ("Assistant General Counsel, Employment", "Nuro", "compliance-legal", 235, 352))),
+                          ("Agent Post-Training Research", "OpenAI", "engineering", 380, 500), ("Assistant General Counsel, Employment", "Nuro", "compliance-legal", 235, 352),
+                          ("Software Engineer, Delivery / CD", "OpenAI", "engineering", 230, 490), ("Director of Product Management, Safety", "Pinterest", "operations", 229, 471), ("Corporate Development, Deal Lead", "Anthropic", "finance", 325, 425),
+                          ("Enterprise Solutions Consultant (New York, NY)", "Notion", "consulting", 360, 400), ("Customer Success Lead", "Perplexity", "support", 265, 320), ("Director, Next Horizon Fund, U.S. Program", "Gates Foundation", "other", 335, 519),
+                          ("Breast Imager", "HMFP", "other", 460, 520), ("Pulmonologist Opportunity in Kankakee", "Prime Healthcare", "other", 400, 500), ("Gastroenterology Medical Director", "Prime Healthcare", "healthcare", 720, 810), ("Neurosurgeon", "Acme", "healthcare", 700, 900),
+                          ("Healthcare Partner, Managed Care Consulting", "Guidehouse", "consulting", 310, 520), ("Corporate M&A Associate (Chicago)", "DLA Piper", "compliance-legal", 260, 420), ("Associate Chief Medical Information Officer, ACMIO", "Sutter Health", "operations", 284, 454),
+                          ("Principal Product Manager - Nvidia Technology Partnerships", "Lambda", "product", 338, 500), ("Director of Strategic Sales, Housing", "Eliseai", "sales-bd", 550, 600), ("General Dentist", "ProSmile", "healthcare", 225, 400), ("Vice President, Broker-Dealer Compliance", "Acme", "compliance-legal", 200, 500))),
                   (False, (("National Account Manager", "Profit Recovery Partners", "sales-bd", 300, 800), ("Head of Partnerships", "Advantage HQ", "sales-bd", 290, 850), ("Senior Director of Partnerships", "Advantage HQ", "sales-bd", 290, 850), ("Beth", "Business Contract Technologies", "other", 650, 900),
                            ("Customer Service Operations Analyst", "Instructure", "support", 600, 815), ("CX Insights Analyst", "Instructure", "data-research", 525, 640), ("Account Executive (uncapped commission)", "Acme", "sales-bd", 200, 300), ("Security Engineer", "Mercor", "security", 200, 500),
                            ("Warehouse Associate", "Acme", "supply-chain", 360, 420), ("Registered Nurse", "Acme", "healthcare", 700, 900), ("HR Business Partner", "Acme", "people", 400, 700), ("Channel Partner Manager", "Acme", "sales-bd", 400, 750), ("Executive Assistant to the CEO", "Acme", "operations", 400, 600),
                            ("Territory Sales Representative", "Acme", "sales-bd", 300, 400), ("Regional VP Sales", "Acme", "sales-bd", 200, 650), ("Insurance Agent", "Acme", "sales-bd", 300, 500), ("Agent Training Specialist", "Acme", "support", 300, 400),
-                           ("Assistant to the General Counsel", "Acme", "operations", 300, 400)))):
+                           ("Assistant to the General Counsel", "Acme", "operations", 300, 400), ("CDL-A OTR Owner Operator", "Trimac Transportation", "supply-chain", 380, 450), ("CDL-A Regional Owner Operator Chemicals", "Trimac Transportation", "supply-chain", 270, 338),
+                           ("Kitchen & Bath Installer", "MTM", "manufacturing", 350, 450), ("Comfort Advisor", "Just Right Plumbing, Heating & Cooling", "consulting", 300, 500), ("Loan Originator (Real Estate Investment Lending)", "New Silver", "finance", 250, 500),
+                           ("Senior Wealth Advisor ($200,000 - $500,000+)", "Guerra Wealth Advisors", "finance", 200, 500), ("Plumbing Sales Advisor / Estimator (Urgent Hire)", "TRIO Heating, Air & Plumbing", "retail", 220, 400), ("Care Partner", "Acme", "healthcare", 400, 600),
+                           ("Principal, Competitive Intelligence", "IQVIA", "marketing", 144, 400), ("Emp to Own in Ft. Lauderdale, FL", "MDVIP", "other", 200, 500), ("Compliance Associate", "Acme", "compliance-legal", 90, 400)))):
     for _t, _c, _f, _lo, _hi in _rows: assert pay_leads({"title": _t, "company": _c, "cat": _f, "usd": (_lo * 1000, _hi * 1000)}, _tops) is _w, (_t, _lo, _hi, _w)
 assert [j_["title"] for j_, _ in best_paid([dict(title=t_, company=c_, cat=f_, usd=(a_ * 1000, b_ * 1000), location="X") for t_, c_, f_, a_, b_ in (("National Account Manager", "A", "sales-bd", 300, 800), ("Endodontist", "B", "healthcare", 500, 700),
                                             ("Radiologist", "C", "healthcare", 600, 775), ("Endodontist", "D", "healthcare", 500, 700))], _tops, mid=True)] == ["Radiologist", "Endodontist", "National Account Manager"]
