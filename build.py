@@ -2579,10 +2579,13 @@ def cut_words(t, room):
     return t + "…"
 
 
-def job_title(title, company, suffix=""):
+JOB_TITLE_MAX = 100
+
+
+def job_title(title, company, suffix="", limit=70):
     """The page title of a job, "<title> at <company>": the company must survive. A long title is cut with an ellipsis before the word
     "at" (20 Nov 2026: about one job page in thirty ended on "at", "and" or "of" because the whole line was cut at 70 characters)."""
-    limit, joint = 70 - len(suffix), " at "
+    limit, joint = limit - len(suffix), " at "
     if len(title) + len(joint) + len(company) <= limit: return title + joint + company
     room = limit - len(joint) - len(company)
     if room >= 14:
@@ -2597,6 +2600,53 @@ def job_title(title, company, suffix=""):
         if room >= 28: return cut_words(title, room) + joint + company
     t = cut_words(title, max(30, limit // 2))
     return t + joint + cut_words(company, limit - len(joint) - len(t))
+
+
+def short_place(loc):
+    """A location line as a searcher says it, for the page title: "Store 5102 - Kissimmee, FL 34744" -> "Kissimmee, FL", "Sachse, Texas,
+    United States" -> "Sachse, TX", "Bangalore, Karnataka, India" -> "Bangalore, India". A line it cannot read comes back tidied, as is."""
+    t = re.split(r";|\||•", loc or "")[0]
+    t = " ".join(re.sub(r"\s*\([^)]*\)", "", t).split()).strip(" ,-–")
+    t = re.sub(r",?\s*(?:United States(?: of America)?|USA|U\.S\.A?\.?|US)$", "", t).strip(" ,-–") or t
+    t = re.sub(r"(?<=[A-Za-z])\s+\d{5}(?:-\d{4})?$", "", t)
+    t = re.sub(r"^(?:store|location|site|unit|branch|shop)\s*#?\s*\d+\s*[-–:,]\s*", "", t, flags=re.I)
+    bits = [b.strip() for b in t.split(",") if b.strip()]
+    if len(bits) >= 2:
+        code = US_STATE_CODE.get(bits[-1].lower()) or (bits[-1] if re.fullmatch(r"[A-Z]{2}", bits[-1]) else "")
+        town = bits[-2] if code else bits[0]
+        town = re.sub(r"^\w+:\s*\d+\s+", "", town.split(" - ")[-1]).strip() or town      # "JD: 00841 Auburn", "Magnolia - Magnolia"
+        if town.isupper() and len(town) > 3: town = town.title()
+        return f"{town}, {code or bits[-1]}"
+    return t
+
+
+def job_page_title(title, company, location, active=True):
+    """The <title> of a job page: "<title> at <company> (<town, state>)". 21 Dec 2026: 190 of 300 sampled open jobs had no place in the
+    title (it was added only when everything fitted 65 characters), so 1,143 Wawa pages were all "Customer Service Associate at Wawa".
+    Indeed ("Sales Associate - Winston-Salem, NC") and LinkedIn ("... at BoxLunch — Winston-Salem, NC") always name the town. Now the
+    place is there, and a line may run to JOB_TITLE_MAX characters before a word of the job's name gives way: a search page shows the
+    first 60 or so, but the whole line is read, and neither the name nor the town is lost."""
+    end = "" if active else " (closed)"
+    place = short_place(location)
+    if len(place) > 34: place = ""
+    if place and place.split(",")[0].lower() in title.lower():      # "Broista – Palmdale, CA": already named, unless the cut took it
+        t = job_title(title, company, end, JOB_TITLE_MAX) + end
+        if place.split(",")[0].lower() in t.lower(): return t
+    if place:
+        # a chain's shops in one town: the shop's number tells their pages apart, where it fits
+        shop = re.match(r"\s*(store|location|site|unit|branch|shop)\s*#?\s*(\d+)\s*[-–:,]", location or "", re.I)
+        more = f", {shop.group(1).capitalize()} {shop.group(2)}" if shop else ""
+        if len(title) + len(company) + len(place) + len(more) + len(end) + 7 > JOB_TITLE_MAX: more = ""
+        end = f" ({place}{more})" + end
+    return job_title(title, company, end, JOB_TITLE_MAX) + end
+
+
+assert short_place("Store 5102 - Kissimmee, FL 34744") == "Kissimmee, FL" and short_place("Sachse, Texas, United States") == "Sachse, TX"
+assert short_place("CYPRESS, TX, USA") == "Cypress, TX" and short_place("Bangalore, Karnataka, India") == "Bangalore, India"
+assert short_place("Princeton, New Jersey") == "Princeton, NJ" and short_place("Munich, DE") == "Munich, DE" and short_place("Remote") == "Remote"
+assert short_place("") == "" and job_page_title("Customer Service Associate", "Wawa", "Store 5102 - Kissimmee, FL 34744") == "Customer Service Associate at Wawa (Kissimmee, FL, Store 5102)"
+assert job_page_title("Broista – Palmdale, CA", "Dutch Bros", "Palmdale, CA") == "Broista – Palmdale, CA at Dutch Bros"
+assert job_page_title("Dermatologist", "Berman Skin Institute", "Los Altos, California, United States", False) == "Dermatologist at Berman Skin Institute (Los Altos, CA) (closed)"
 
 
 def fit_desc(d, tail=True):
@@ -2830,7 +2880,7 @@ def page(path, title, desc, body, head="", sitemap=True, hero="", compact=False,
     own (a job page that repeats an earlier one, same_text_jobs)."""
     url = f"{FULL}/{canon or path}"
     body = sec_labels(path, frame_first(path, with_toc(path, body)))
-    title, desc = fit_title(title), fit_desc(desc, desc_tail)
+    title, desc = title if path.startswith("job/") else fit_title(title), fit_desc(desc, desc_tail)     # a job's line is fitted by job_page_title
     if '"BreadcrumbList"' not in head:                 # every page with a visible trail carries the same trail as markup
         m_ = CRUMB_RX.search(body)
         if m_:
@@ -6166,13 +6216,7 @@ def job_page(j, active_by_cat):
             + f'{like_}{paybar}{thline}</div>{help_box}'
             + f'<div class="jcard jfacts"><p class="jcard-h">At a glance</p><dl class="meta">{meta}</dl></div><div class="jfoot">{side_rest}</div>{stick}</aside></div>'
             + (f'<div class="mbar off"><a class="btn primary" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}</a></div>' if j["active"] else ""))
-    title = job_title(j["title"], j["company"], " (closed)" if not j["active"] else "")
-    place_ = re.split(r";|\||•", j["location"])[0].strip(" ,-–") if j["location"] else ""
-    place_ = re.sub(r"\s*\([^)]*\)", "", place_).strip(" ,-–")       # "… at LiveKit (United Kingdom (Remote))" had a bracket in a bracket
-    # the place only when " (closed)" still fits after it: page() cuts a title past 70 characters, and a closed job whose title and place
-    # filled 62 to 65 characters lost its "(closed)" (QA 25 Nov 2026: "Sales Executive - Mining at dmg events (Cape Town, South Africa)")
-    if place_ and place_.lower() not in title.lower() and len(title) + len(place_) + 3 <= (65 if j["active"] else 56): title += f" ({place_})"
-    if not j["active"]: title += " (closed)"
+    title = job_page_title(j["title"], j["company"], j["location"], j["active"])
     # the search line of a job: what a searcher compares first, the pay, then the place of work and the skills (24 Nov 2026: it read
     # "… — London. Engineering role. Apply on the company site." on every job); fit_desc drops whole sentences from the end when it is long
     desc = job_desc(j)          # the pay, the employer's date, where, the level, the employer's other roles nearby (27 Nov 2026)
