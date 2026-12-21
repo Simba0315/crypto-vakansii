@@ -1,0 +1,12 @@
+{
+  "icims": {
+    "name": "iCIMS",
+    "since": "2026-12-17T16:00:00Z",
+    "what": "took all its products offline on December 17 while it looks into a possible security incident",
+    "back": "2026-12-24",
+    "back_text": "iCIMS expects access to start coming back on December 24 or 25.",
+    "status": "https://icimsstatuspage.statuspage.io/",
+    "as_of": "2026-12-20",
+    "page": "insights/icims-outage/"
+  }
+}

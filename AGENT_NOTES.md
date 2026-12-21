@@ -1059,3 +1059,18 @@ every state, so a city named with another state stays off.
   better in parts (a few states at a time) and only after the update has settled.
 - search_engine: a state is a place filter in the words ("nurse colorado", "warehouse new mexico"), never the City box's town
   (`US_STATE_PLACES`).
+
+## Hiring systems that are off, Workday's pace, jobs found by the server (21 Dec 2026)
+
+- **A system offline for everyone** (`live.py: offline`): when none of a system's boards was read for two hours, five of their addresses are
+  looked up; none of them in the DNS means the system is off for every visitor (a system that only refuses us still has its addresses). Table
+  `down` in live.db; `records.live_downs()` gives it to the job pages, `/api/latest?checked=1` (`down`, `back`) to the build. `outages.json` holds what
+  the system itself says (since when, until when, its status page): written by hand from the status page, never guessed; without an entry
+  the note says only that the pages are offline. `down_note()` is the note, `outage_page()` the page /insights/icims-outage/, built while jobs
+  of that system are open here. When iCIMS is back for all, keep the page: it turns into the record of the outage.
+- **Workday** (`net.WORKDAY`, `live.py: Listing`): one pace for all requests to `*.myworkdayjobs.com`. Do not raise it by adding threads or by asking
+  its sites from another program at the same time: the requests are counted together. `collect.py`'s Workday reader lies inside the
+  "rules" (a change there parses every posting again), so the short reading is done around it: `wd_post` ends the list at the first page
+  without a new posting. A short reading closes nothing; the whole one, once a day, does.
+- **live_take.py** brings the server's finds into the record at the end of `collect.main` (off: `HRN_TAKE_LIVE=0`; at most `HRN_TAKE_MAX` new
+  jobs a run). `python3 live_take.py` counts what the live site would give.

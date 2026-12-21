@@ -129,6 +129,50 @@ def live_checked_at(company):
         return 0
 
 
+def live_rows(after="", limit=400, most=3_000_000):
+    """The rows of live.py's store after the given id: {"rows": [...], "next": the last id, "" when there are no more}. An open job comes with
+    its record and its text, a closed one with its day, one that its board lists again (table again) with again: 1. At most `most` characters."""
+    got = live_row("SELECT id, company, rec, descr, closed FROM live WHERE id > ? ORDER BY id LIMIT ?", (after, limit)) or []
+    out, size, last = [], 0, ""
+    for jid, company, rec, descr, closed in got:
+        if size > most: break
+        last = jid
+        if closed: out.append({"id": jid, "company": company, "closed": closed}); size += 90; continue
+        try: j = json.loads(rec)
+        except (TypeError, ValueError): continue
+        if not isinstance(j, dict) or j.get("closed_only") or not j.get("title"): continue
+        out.append({"id": jid, "company": company, "rec": j, "desc": descr or texts.get(jid) or ""})
+        size += len(rec) + len(out[-1]["desc"])
+    more = last if last and (len(got) == limit or last != got[-1][0]) else ""
+    if not after: out += [{"id": jid, "company": company, "again": 1} for jid, company in live_row("SELECT id, company FROM again", ()) or []]
+    return {"rows": out, "next": more}
+
+
+DOWN_KEPT = [0.0, []]
+
+
+def live_downs():
+    """live.py's table down, kept a minute: [(hiring system, offline since, back at or 0)], in seconds since 1970."""
+    if time.monotonic() - DOWN_KEPT[0] > 60 or not DOWN_KEPT[0]:
+        DOWN_KEPT[:] = [time.monotonic(), [(a, s, b or 0) for a, s, b in live_row("SELECT ats, since, back FROM down", ()) or [] if a and s]]
+    return DOWN_KEPT[1]
+
+
+def live_down():
+    """{hiring system: since when} for those live.py finds offline for everyone at the moment."""
+    return {a: s for a, s, b in live_downs() if not b}
+
+
+def live_back():
+    """{hiring system: when it answered again} for those that were offline for everyone and are back."""
+    return {a: b for a, _, b in live_downs() if b}
+
+
+def live_pace():
+    """[[Workday data centre, requests, refusals, seconds between two requests, when kept]] since live.py started (its table pace)."""
+    return [list(r) for r in live_row("SELECT node, asked, refused, gap, CAST(at AS INTEGER) FROM pace ORDER BY asked DESC", ()) or []]
+
+
 def live_checked(company):
     """The day live.py last read the company's board to the end, or "" (live_checked_at)."""
     try:
@@ -441,6 +485,7 @@ class Store:
         if text: j["desc"] = text
         if live and live[0][2] and j.get("active"):      # live.py saw it leave its board: closed now, not at the next upload
             j.update(active=False, closed=live[0][2])
+        at = 0
         if self.live and j.get("active") and not j.get("tg"):
             # live.py read the company's whole board later than the hourly record did, and this job was on it (one that had left it
             # would be closed just above): "Last checked" is that day, not the day of the last full rebuild
@@ -453,15 +498,18 @@ class Store:
             # and the time of that reading, which the page shows as "checked 12 minutes ago" (teardown, 26 Nov 2026)
             if at and datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") > str(j.get("checked_at") or ""):
                 j["checked_at"] = datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        down, back = (live_down(), live_back()) if self.live else ({}, {})
         with self.lock:
             b, out = self.b, {}
             if self.live:
                 b.NOW = int(time.time())
                 b.TODAY = datetime.date.today().isoformat()
                 b.VALID_TO = (datetime.date.today() + datetime.timedelta(days=30)).isoformat()
+                b.DOWN, b.BACK, b.READ_AT = down, back, {j.get("company"): at}      # the note on a job whose employer's site is offline (build.down_note)
             else:
                 b.NOW, b.TODAY = self.when["now"], self.when["today"]
                 b.VALID_TO = (datetime.date.fromisoformat(b.TODAY) + datetime.timedelta(days=30)).isoformat()
+                b.DOWN = b.known_outages()
             if hasattr(b, "STALE_DAY"):                  # "Hiring now" or "Posted Jan 2023" as of the day the page is drawn (build.stale)
                 b.STALE_DAY = (datetime.date.fromisoformat(b.TODAY) - datetime.timedelta(days=b.LONG_OPEN)).isoformat()
             keep = b.write

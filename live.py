@@ -42,7 +42,7 @@ def give_back():
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
-import build, collect, dedupe, search_engine, texts     # noqa: E402
+import build, collect, dedupe, net, search_engine, texts     # noqa: E402
 import threading                                        # noqa: E402
 
 JOBS_DB = ROOT / "data" / "jobs.db"
@@ -104,13 +104,75 @@ collect.DETAILS = PerRead(NEW_DETAILS + TEXTS_SLOW)
 WORKERS = int(os.environ.get("HRN_LIVE_WORKERS") or 48)
 # Boards of these systems read at once here, at most: their reads take long (a request per posting's text), and without a cap they
 # can hold every thread while the quick boards of the other systems wait (the loop keeps WORKERS * 2 reads queued, WORKERS run).
-LIVE_CAP = {"workday": WORKERS // 2, "smartrecruiters": 2, "jazzhr": 4, "breezy": 4, "bamboohr": 8, "paylocity": 8, "rippling": 4, "icims": 4,
+LIVE_CAP = {"workday": 8, "smartrecruiters": 2, "jazzhr": 4, "breezy": 4, "bamboohr": 8, "paylocity": 8, "rippling": 4, "icims": 4,
             "phenom": 2, "oracle": 4, "taleo": 2, "wpjm": 1}
 # And these systems together at most HEAVY_MAX of the reads queued, so at most that many threads: a third of the threads is always
 # free for the quick boards. (20 Nov 2026: the caps above added up to 40 of 36 threads; the slow boards held every thread, and
 # 1,800 Greenhouse and 1,800 Ashby boards were read seven or eight hours late instead of every hour.)
 HEAVY = {"workday", "smartrecruiters", "jazzhr", "breezy", "bamboohr", "paylocity", "rippling", "icims", "usajobs", "phenom", "oracle", "taleo", "wpjm"}
 HEAVY_MAX = WORKERS * 2 // 3
+# Workday (21 Dec 2026). Each of its data centres counts all our requests together, whichever customer's address they go to, and refuses a
+# reader that is too quick (net.WORKDAY keeps the pace each allows): the requests are what is scarce, not the threads, so no more than WD_NODE
+# boards of one data centre are read at once and none while it refuses. And a board is read in two ways. Whole, every page of its list, once in
+# WD_FULL (a board of WD_SMALL jobs every time, one of WD_LARGE every second day): that is where a job that left the board is seen. In between
+# only its newest pages: the list is newest first, so the reading ends at the first page with nothing new on it. One request then says
+# whether anything changed at all: no new posting on the first page and the same total as at the last reading means the same board.
+WD_FULL, WD_SMALL, WD_LARGE, WD_NODE = 24 * HOUR, 100, 1000, 2
+WD_DETAILS = 120                                                 # posting pages one read may ask for (each read already costs its list)
+WD_TWICE, WD_PASSED = 2, 30 * 86400                              # a posting whose page gave no job twice (it is not in English) is not asked for again for a month
+TECH = ("engineering", "data-research", "security", "product", "design")       # the owner's order (18 Dec 2026): tech employers first
+
+
+class Listing:
+    """One read of a Workday board, as its list pages come in (wd_post): what is new on them, and whether the reading may stop early."""
+
+    def __init__(self, name, have, whole, total):
+        self.prefix, self.have, self.whole, self.was = f"workday-{collect.slugify(name)}-", have, whole, total
+        self.total, self.fresh, self.cut, self.read = None, 0, False, set()          # read: the postings whose own page came (wd_get)
+
+    def id(self, p):
+        """The id collect.fetch_feed gives this posting."""
+        tail = str(p.get("externalPath") or "").rstrip("/").rsplit("/", 1)[-1]
+        return self.prefix + (tail.rsplit("_", 1)[-1] if "_" in tail else collect.slugify(tail)[:40])
+
+    def page(self, offset, d):
+        """The answer as the reader gets it: unchanged, or the end of the list when nothing on this page is new."""
+        posts = [p for p in d["jobPostings"] if isinstance(p, dict)]
+        if offset == 0: self.total = int(d.get("total") or 0)
+        fresh = sum(1 for p in posts if p.get("externalPath") and not self.have(self.id(p)))
+        self.fresh += fresh
+        if self.whole or fresh or offset + len(posts) >= (self.total or 0): return d
+        if offset == 0 and self.was is not None and self.total != self.was and self.total <= WD_SMALL * 5:
+            self.whole = True                                     # nothing new, another total: jobs left a board that is quick to read whole
+            return d
+        self.cut = True
+        return dict(d, total=len(posts)) if offset == 0 else dict(d, jobPostings=[])
+
+    def same(self):
+        """Cut at the first page, with nothing new and the total of the last reading: the board is as it was."""
+        return self.cut and not self.fresh and self.total == self.was
+
+
+LISTING = threading.local()
+
+
+def wd_node(src):
+    """The data centre of a Workday board: wd5 for nvidia.wd5/NVIDIAExternalCareerSite."""
+    return src["token"].split("/")[0].rsplit(".", 1)[-1].lower()
+
+
+def wd_post(url, data, timeout=30, **k):
+    d, w = net.post_json(url, data, timeout, **k), getattr(LISTING, "now", None)
+    return w.page(data.get("offset") or 0, d) if w is not None and isinstance(d, dict) and isinstance(d.get("jobPostings"), list) else d
+
+
+def wd_get(url, timeout=30):
+    d, w = net.get_json(url, timeout), getattr(LISTING, "now", None)
+    if w is not None and isinstance(d, dict): w.read.add(w.id({"externalPath": url}))
+    return d
+
+
+collect.post_json, collect.get_json = wd_post, wd_get
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS live (id TEXT PRIMARY KEY, slug TEXT UNIQUE, company TEXT, rec TEXT, descr TEXT, seen_at REAL, closed TEXT DEFAULT '');
 -- one company's rows, asked for four times a board read (skip_known, apply). Without it every one of those read the whole table:
@@ -124,6 +186,14 @@ CREATE TABLE IF NOT EXISTS boards (key TEXT PRIMARY KEY, next_due REAL, last_cha
 -- this day as "Last checked" when it is later than the hourly record's (records.Store.page; 26 Nov 2026: the pages showed the day of
 -- the last full rebuild, one to eight days back for 70% of the open jobs, while this program read the boards around the clock)
 CREATE TABLE IF NOT EXISTS read_ok (company TEXT PRIMARY KEY, at REAL);
+-- how each of Workday's data centres answers (net.WORKDAY): requests and refusals since this program started, seconds between two requests
+CREATE TABLE IF NOT EXISTS pace (node TEXT PRIMARY KEY, asked INTEGER, refused INTEGER, gap REAL, at REAL);
+-- Workday postings that were asked for and gave no job (not in English): how often, and when last (Listing, WD_TWICE)
+CREATE TABLE IF NOT EXISTS passed (id TEXT PRIMARY KEY, n INTEGER, at REAL);
+-- jobs the hourly record holds as closed that their board lists again: the next hourly run opens them (records.live_rows, live_take.py)
+CREATE TABLE IF NOT EXISTS again (id TEXT PRIMARY KEY, company TEXT, at REAL);
+-- a hiring system that is offline for everyone (offline()): since when, when last looked at, and when it came back (0 while it is off)
+CREATE TABLE IF NOT EXISTS down (ats TEXT PRIMARY KEY, since REAL, at REAL, back REAL DEFAULT 0);
 """
 
 
@@ -132,6 +202,26 @@ def log(*a):
 
 
 DIRECT_EVERY = 120          # seconds between reads of the jobs employers posted on the site itself
+
+# 21 Dec 2026: iCIMS had taken all its products offline on 17 Dec at 16:00 UTC (a possible security incident, its status page says). For
+# four days 1,248 employers' boards failed here one by one, nobody was told, and "Apply" on some 135,000 jobs led to an address that does
+# not exist. A system whose boards have no address left in the DNS is offline for every visitor, not refusing us: the pages of its jobs
+# say so (build.down_note), and when it answers again its boards are read at once instead of after their six hours of waiting.
+OFF_AFTER, OFF_EVERY, OFF_ASK = 2 * HOUR, 600, 5           # none of its boards read for this long; looked at this often; this many addresses
+BOARD_HOST = {"icims": "{}.icims.com", "jazzhr": "{}.applytojob.com", "bamboohr": "{}.bamboohr.com", "breezy": "{}.breezy.hr", "pinpoint": "{}.pinpointhq.com",
+              "teamtailor": "{}.teamtailor.com", "recruitee": "{}.recruitee.com", "workday": "{}.myworkdayjobs.com", "greenhouse": "boards-api.greenhouse.io",
+              "ashby": "api.ashbyhq.com", "lever": "api.lever.co", "smartrecruiters": "api.smartrecruiters.com", "paylocity": "recruiting.paylocity.com"}
+
+
+def has_address(host):
+    """True when the name has an address, False when it has none, None when the name service itself did not answer (nothing is known then)."""
+    import socket
+    try:
+        return bool(socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP))
+    except socket.gaierror as ex:
+        return None if ex.errno == socket.EAI_AGAIN else False
+    except OSError:
+        return None
 
 
 def sources():
@@ -158,11 +248,15 @@ class Live:
         self.write = write
         self.con = sqlite3.connect(LIVE_DB if write else ":memory:", isolation_level=None)
         self.con.executescript(SCHEMA)
+        for col in ("full_at REAL DEFAULT 0", "total INTEGER"):   # Workday: when the board was last read whole, and Workday's own count of its jobs then
+            try: self.con.execute(f"ALTER TABLE boards ADD COLUMN {col}")
+            except sqlite3.OperationalError: pass                 # it is there already
         self.con.execute("PRAGMA journal_mode=WAL")
         self.con.execute("PRAGMA synchronous=NORMAL")     # in WAL mode still safe from corruption; a power cut may lose the last few rows, read again
         self.stamp, self.alias, self.idx = None, None, None
         self.known, self.by_co, self.slugs = {}, {}, set()
         self.texts = texts.Keeper(texts.DB if write else ":memory:")
+        self.tech = {}                                         # company: the share of its open jobs in tech (TECH)
         self.textless, self.pruned = set(), ""                 # open jobs whose text the hourly record lacks; the day texts were last pruned
         self.big = set()                                         # boards being read now with the larger text budget (TEXTS_BIG)
 
@@ -191,6 +285,8 @@ class Live:
                 by_co.setdefault(company, set()).add(jid)
                 idx.add(slug, company, title or "", location or "", bool(remote), url or "", {"id": jid})
                 if bare: textless.add(jid)
+        try: self.tech = {c: t / n for c, n, t in con.execute(f"SELECT company, count(*), sum(cat IN ({', '.join('?' * len(TECH))})) FROM jobs WHERE active GROUP BY company", TECH) if t}
+        except sqlite3.Error: self.tech = {}
         con.close()
         self.known, self.by_co, self.slugs, self.idx, self.stamp, self.textless = known, by_co, slugs, idx, st, textless
         dropped, junk, today = 0, 0, datetime.date.today().isoformat()
@@ -224,6 +320,8 @@ class Live:
                 self.slugs.add(slug)
                 idx.add(slug, r.get("company") or "", r["title"], r.get("location") or "", bool(r.get("remote")), r.get("url") or "", {"id": jid})
         idx.done()
+        if self.write:                                          # the new record has these open again, or they are gone from it
+            self.con.executemany("DELETE FROM again WHERE id = ?", [(i,) for (i,) in self.con.execute("SELECT id FROM again").fetchall() if i in still_open or i not in known])
         if self.write:
             try:
                 copied = self.texts.take_from(JOBS_DB)
@@ -293,6 +391,13 @@ class Live:
         need = (self.open_ids(src) & self.textless) | {jid for (jid,) in self.con.execute(
             f"SELECT id FROM live WHERE company = ? AND closed = '' AND {texts.BYTES}(descr) = 0", (name,))}
         if need: need -= self.texts.have(name)
+        w, order = None, []                                       # order: the postings new to the site, as the list has them
+        if src.get("ats") == "workday":
+            key, now, pre = f"workday:{src['token']}", time.time(), f"workday-{collect.slugify(name)}-"
+            full_at, total = self.con.execute("SELECT full_at, total FROM boards WHERE key = ?", (key,)).fetchone() or (0, None)
+            passed = {i for (i,) in self.con.execute("SELECT id FROM passed WHERE id > ? AND id < ? AND n >= ? AND at > ?", (pre, pre + "~", WD_TWICE, now - WD_PASSED))}
+            whole = total is None or total <= WD_SMALL or now - (full_at or 0) >= WD_FULL * (2 if total >= WD_LARGE else 1)
+            w = Listing(name, lambda i: i in known or i in live_ids or i in passed, whole, total)
         budget, asked = TEXTS_SLOW if src.get("ats") in SLOW else TEXTS_LIST, {}
         big = src.get("ats") in SLOW and len(need) > TEXTS_BACKLOG and len(self.big) < BIG_AT_ONCE
         if big: budget = TEXTS_BIG; self.big.add(name)
@@ -303,8 +408,13 @@ class Live:
                 if n < 2 and (n or len(asked) < budget):
                     asked[jid] = n + 1
                     return None
-            return {"id": jid, "title": "-", "url": "-"} if jid in known or jid in live_ids else None
-        reuse.details = NEW_DETAILS + TEXTS_BIG if big else None          # read by timed(), in the thread that reads the board
+            if jid in known or jid in live_ids: return {"id": jid, "title": "-", "url": "-"}
+            if w is not None:
+                if jid in passed: return {"id": jid, "title": "", "url": ""}      # apply() leaves it out
+                if h is not None: order.append(jid)
+            return None
+        reuse.details = (WD_DETAILS if w is not None else NEW_DETAILS) + (TEXTS_BIG if big else TEXTS_SLOW) if big or w is not None else None      # read by timed(), in the thread that reads the board
+        reuse.listing, reuse.order = w, order
         return reuse
 
     def open_ids(self, src):
@@ -328,13 +438,15 @@ class Live:
         self.slugs.add(slug)
         return slug
 
-    def apply(self, src, jobs):
-        """What one read of a board changes: new jobs in, gone jobs closed. Returns (new, closed, duplicates skipped)."""
+    def apply(self, src, jobs, part=False):
+        """What one read of a board changes: new jobs in, gone jobs closed. Returns (new, closed, duplicates skipped). part: only the newest
+        pages of the board were read (Listing), so a job that is not among them may well be on it: nothing is closed."""
         name, now = src["name"], time.time()
         today = datetime.date.today().isoformat()
         live_ids = {jid for (jid,) in self.con.execute("SELECT id FROM live WHERE company = ? AND closed = ''", (name,))}
         shut = {jid for (jid,) in self.con.execute("SELECT id FROM live WHERE company = ? AND closed != ''", (name,))}     # closed on an earlier read
-        seen, new, dup, back, keep = set(), 0, 0, [], []        # keep: texts to store, in one transaction at the end
+        seen, new, dup, back, keep, again = set(), 0, 0, [], [], []        # keep: texts to store, in one transaction at the end
+        listed = self.open_ids(src)                              # open in the hourly record
         box = build.sandbox(j.get("title") for j in jobs)       # a hiring system's sandbox (build.sift leaves out all its postings, 27 Nov 2026)
         for j in jobs:
             j.pop("_crypto", None)
@@ -343,6 +455,7 @@ class Live:
             if j["id"] in shut and j["id"] in self.known:
                 back.append(j["id"]); continue          # we closed it and the board lists it again
             if j["id"] in self.known or j["id"] in live_ids:
+                if j["id"] not in listed and j["id"] not in live_ids: again.append((j["id"], name, now))
                 if j.get("desc"): keep.append((j["id"], name, j["desc"]))      # a text skip_known asked for
                 continue
             # not a job, or not an employer's name (build.sift, teardown 26 Nov 2026): the hourly record leaves these out, so they would
@@ -372,11 +485,13 @@ class Live:
             new += 1
         if keep and self.write: self.texts.put_many(keep)
         if back: self.reopen(name, back)
+        if again and self.write: self.con.executemany("INSERT OR IGNORE INTO again VALUES (?, ?, ?)", again)
         closed = 0
         # without the ones already closed here: after every new hourly record they are "open" in it again until it catches up, and
         # closing them a second time only repeats the work (one board was "closed" 1,548 jobs at a time, three times, on 17 Nov 2026)
         was_open = (self.open_ids(src) | live_ids) - shut
-        if jobs or len(was_open) < 20:                              # a board that suddenly shows nothing waits for the hourly collector
+        if part: pass
+        elif jobs or len(was_open) < 20:                            # a board that suddenly shows nothing waits for the hourly collector
             for jid in was_open - seen:
                 slug = self.known.get(jid) or (self.con.execute("SELECT slug FROM live WHERE id = ?", (jid,)).fetchone() or [None])[0]
                 if not slug: continue
@@ -441,7 +556,11 @@ class Live:
             if rows[k][0] <= now: out.append((rows[k][0], s))
         self.late = sum(1 for nd, _ in out if nd < now - HOUR)
         # the longest overdue first: in the order of the sources file, the boards at its end waited whenever the threads were short
-        return [s for _, s in sorted(out, key=lambda x: x[0])]
+        out.sort(key=lambda x: x[0])
+        # and in Workday's places in that order the employers the site has no job of first, then tech employers, by their share of tech jobs
+        first = lambda s: self.tech.get(s["name"], 0) if self.by_co.get(s["name"]) else 1
+        wd = iter(sorted((x for x in out if x[1]["ats"] == "workday"), key=lambda x: x[0] - 2 * 86400 * first(x[1])))
+        return [next(wd)[1] if s["ats"] == "workday" else s for _, s in out]
 
     def done(self, src, ok, changed):
         k, now = f"{src['ats']}:{src['token']}", time.time()
@@ -456,6 +575,49 @@ class Live:
             wait = max(wait, getattr(self, "per_system", {}).get(src["ats"], 0) * collect.ATS_GAP.get(src["ats"], 0) * 2)
         self.con.execute("UPDATE boards SET next_due = ?, last_change = ?, fails = ? WHERE key = ?", (now + wait, last_change, fails, k))
 
+    def pace(self, start=False):
+        """Keeps the pace each Workday data centre allows (table pace: serve.py shows it, and a restart goes on from there)."""
+        if not self.write: return
+        if start:
+            for node, gap in self.con.execute("SELECT node, gap FROM pace WHERE at > ?", (time.time() - 2 * 86400,)):
+                p = net.WORKDAY.of(node); p.gap = min(p.most, max(p.least, gap))
+            return
+        self.con.executemany("INSERT OR REPLACE INTO pace VALUES (?, ?, ?, ?, ?)", [(*x, time.time()) for x in net.WORKDAY.state()])
+
+    def workday_read(self, src, reuse, jobs):
+        """After a read of a Workday board: what is kept about it for the next one. Returns whether only its newest pages were read."""
+        w, now = reuse.listing, time.time()
+        self.con.execute("UPDATE boards SET total = ?" + ("" if w.cut else ", full_at = ?") + " WHERE key = ?",
+                         (w.total if w.same() or not w.cut else w.was, *(() if w.cut else (now,)), f"workday:{src['token']}"))
+        if w.same(): self.con.execute("INSERT OR REPLACE INTO read_ok VALUES (?, ?)", (src["name"], now))
+        got = {j["id"] for j in jobs}
+        gave_none = [(i, now) for i in reuse.order if i in w.read and i not in got]         # its page came and holds no job for us; a page that did not come says nothing
+        if gave_none: self.con.executemany("INSERT INTO passed VALUES (?, 1, ?) ON CONFLICT (id) DO UPDATE SET n = n + 1, at = excluded.at", gave_none)
+        return w.cut
+
+    def offline(self, srcs, look=has_address, now=None):
+        """Which hiring systems are offline for everyone: no board of the system read for OFF_AFTER, and none of OFF_ASK of their
+        addresses exists. One address that exists ends it: the system is back, and its boards are due within the next half hour."""
+        now, by = now or time.time(), {}
+        for s in srcs:
+            if s["ats"] in BOARD_HOST: by.setdefault(s["ats"], []).append(s)
+        read = {c: at for c, at in self.con.execute("SELECT company, at FROM read_ok")}
+        was = {a: (since, back) for a, since, back in self.con.execute("SELECT ats, since, back FROM down")}
+        for ats, xs in by.items():
+            last = max((read.get(s["name"]) or 0 for s in xs), default=0)
+            gone = ats in was and not was[ats][1]
+            if not gone and (len(xs) < 20 or not last or now - last < OFF_AFTER): continue
+            step = max(1, len(xs) // OFF_ASK)
+            said = [look(BOARD_HOST[ats].format(str(s["token"]).split("/")[0])) for s in xs[::step][:OFF_ASK]]
+            if any(said):
+                if gone:
+                    self.con.execute("UPDATE down SET back = ?, at = ? WHERE ats = ?", (now, now, ats))
+                    self.con.execute("UPDATE boards SET fails = 0, next_due = ? + abs(random() % 1800) WHERE key LIKE ?", (now, ats + ":%"))
+                    log(f"{ats}: back online, its {len(xs):,} boards are read again within the half hour")
+            elif None not in said:
+                if not gone: log(f"{ats}: offline for everyone: its {len(xs):,} boards have no address, none read for {(now - last) / 3600:.0f} hours")
+                self.con.execute("INSERT OR REPLACE INTO down VALUES (?, ?, ?, 0)", (ats, was[ats][0] if gone else last, now))
+
     def run(self):
         srcs, srcs_at = sources(), time.time()
         self.per_system = collections.Counter(s["ats"] for s in srcs)
@@ -463,18 +625,25 @@ class Live:
         tally, tally_at = [0, 0, 0, 0, 0], time.time()          # boards read, failed, new jobs, closed, duplicates skipped
         took = {}                                               # system: [reads, seconds], for the five-minute line
         direct_at, direct_seen = 0, set()                       # jobs posted on the site itself: read every DIRECT_EVERY seconds
+        self.pace(start=True)
+        off_at = 0                                              # hiring systems that are offline for everyone: looked at every OFF_EVERY seconds
         with cf.ThreadPoolExecutor(WORKERS) as ex:
-            running = {}
+            running, reading = {}, {}                           # reading: {company: skip_known's answers} for the Workday boards being read
             while True:
                 if time.time() - tally_at >= 300:
                     log(f"last 5 min: {tally[0]} boards read, {tally[1]} did not answer, +{tally[2]} new, {tally[3]} closed, {tally[4]} duplicates skipped;"
                         f" {getattr(self, 'late', 0):,} boards more than an hour late; thread time: {thread_time(took)}")
                     tally, tally_at, took = [0, 0, 0, 0, 0], time.time(), {}
+                    self.pace()
                     give_back()
                 if self.reload(): srcs = sources()
                 if time.time() - srcs_at > 600: srcs, srcs_at = sources(), time.time()
                 self.per_system = collections.Counter(s["ats"] for s in srcs)
                 self.resync_search()
+                if time.time() - off_at >= OFF_EVERY:
+                    off_at = time.time()
+                    try: self.offline(srcs)
+                    except Exception as err: log(f"offline systems: not looked at ({type(err).__name__}: {err})")
                 if time.time() - direct_at >= DIRECT_EVERY:
                     direct_at = time.time()
                     try: posted = self.direct({s["name"].lower() for s in srcs})
@@ -489,27 +658,32 @@ class Live:
                 per_ats = {}
                 for s in running.values(): per_ats[s["ats"]] = per_ats.get(s["ats"], 0) + 1
                 heavy = sum(n for a, n in per_ats.items() if a in HEAVY)
+                nodes = collections.Counter(wd_node(s) for s in running.values() if s["ats"] == "workday")
                 for s in self.due(srcs):
                     if len(running) >= WORKERS * 2: break
                     if f"{s['ats']}:{s['token']}" in busy: continue
                     # no more boards of one system than it allows at once: the others would only hold workers while they wait
                     if per_ats.get(s["ats"], 0) >= min(collect.ATS_LIMIT.get(s["ats"], WORKERS * 2), LIVE_CAP.get(s["ats"], WORKERS * 2)): continue
+                    if s["ats"] == "workday" and (nodes[wd_node(s)] >= WD_NODE or net.WORKDAY.paused(wd_node(s))): continue
                     if s["ats"] in HEAVY:
                         if heavy >= HEAVY_MAX: continue
                         heavy += 1
+                    if s["ats"] == "workday": nodes[wd_node(s)] += 1
                     per_ats[s["ats"]] = per_ats.get(s["ats"], 0) + 1
-                    running[ex.submit(timed, s, self.skip_known(s))] = s
+                    reuse = self.skip_known(s)
+                    running[ex.submit(timed, s, reuse)] = s
+                    if getattr(reuse, "listing", None) is not None: reading[s["name"]] = reuse
                 if not running:
                     time.sleep(2); continue
                 finished, _ = cf.wait(running, timeout=5, return_when=cf.FIRST_COMPLETED)
                 for fut in finished:
                     s = running.pop(fut)
-                    self.big.discard(s["name"])
+                    self.big.discard(s["name"]); wd = reading.pop(s["name"], None)
                     (_, jobs), secs = fut.result()
                     t = took.setdefault(s["ats"], [0, 0.0]); t[0] += 1; t[1] += secs
                     if jobs is None:
                         self.done(s, False, False); tally[1] += 1; continue
-                    new, closed, dup = self.apply(s, jobs)
+                    new, closed, dup = self.apply(s, jobs, part=bool(wd and self.workday_read(s, wd, jobs)))
                     tally = [tally[0] + 1, tally[1], tally[2] + new, tally[3] + closed, tally[4] + dup]
                     self.done(s, True, bool(new or closed))
                     if new or closed: log(f"{s['name']}: +{new} new, {closed} closed" + (f", {dup} duplicates skipped" if dup else ""))
@@ -519,7 +693,9 @@ def timed(src, reuse):
     """collect.fetch, and how many seconds it held its thread."""
     t = time.time()
     if isinstance(collect.DETAILS, PerRead): collect.DETAILS.set(getattr(reuse, "details", None))
-    return collect.fetch(src, reuse), time.time() - t
+    LISTING.now = getattr(reuse, "listing", None)
+    try: return collect.fetch(src, reuse), time.time() - t
+    finally: LISTING.now = None
 
 
 def thread_time(took):
@@ -555,9 +731,71 @@ def watch(seen):
             log("the code changed: restarting"); os._exit(3)
 
 
+def workday_test():
+    """A Workday board read again and again: whole at first, then only its newest pages, with a made-up careers site instead of the network."""
+    asked, silent = [], set()
+    page_of = lambda i: {"title": f"Engineer {i}", "externalPath": f"/job/Austin/Engineer-{i}_R{i}", "locationsText": "Austin, TX", "postedOn": "Posted Today"}
+    board = [page_of(i) for i in range(900, 0, -1)]
+    def post(url, data, timeout=30, **k):
+        asked.append(data["offset"])
+        return {"total": len(board), "jobPostings": board[data["offset"]:data["offset"] + 20]}
+    def get(url, timeout=30, **k):
+        asked.append(url.rsplit("_", 1)[-1])
+        n = int(url.rsplit("_R", 1)[-1])
+        if n in silent: return None
+        text = "Nous recherchons une personne motivée pour rejoindre notre équipe et travailler avec nos clients dans toute la France, vous serez responsable de la qualité " * 5 if n == 77777 else \
+            "You will build the systems our customers use every day, and you will work with the whole team on them from our office. " * 8
+        return {"jobPostingInfo": {"title": "Ingénieur logiciel" if n == 77777 else f"Engineer {n}", "jobDescription": f"<p>{text}</p>", "location": "Austin, TX", "startDate": "2026-12-20",
+                                   "externalUrl": f"https://acme.wd1.myworkdayjobs.com/jobs/{n}"}}
+    keep = net.post_json, net.get_json, collect.ATS_GAP
+    net.post_json, net.get_json, collect.ATS_GAP = post, get, {}
+    try:
+        lv, src = Live(write=False), {"name": "Acme", "ats": "workday", "token": "acme.wd1/jobs"}
+        lv.idx = dedupe.Index(lambda loc: set()); lv.write = True; lv.texts.put_many = lambda rows: None
+        lv.known = {f"workday-acme-R{i}": f"engineer-{i}-acme" for i in range(1, 881)}; lv.by_co["Acme"] = set(lv.known)
+        lv.con.execute("INSERT INTO boards (key, next_due) VALUES ('workday:acme.wd1/jobs', 0)")
+        def read():
+            asked.clear()
+            reuse = lv.skip_known(src)
+            (_, jobs), _ = timed(src, reuse)
+            assert jobs is not None
+            part = lv.workday_read(src, reuse, jobs)
+            return part, lv.apply(src, jobs, part)[:2], len([a for a in asked if isinstance(a, int)]), [a for a in asked if not isinstance(a, int)]
+        assert read() == (False, (20, 0), 45, [f"R{i}" for i in range(900, 880, -1)])                        # whole, the twenty new postings read
+        lv.con.execute("DELETE FROM read_ok")
+        assert read() == (True, (0, 0), 1, []) and lv.con.execute("SELECT count(*) FROM read_ok").fetchone()[0] == 1     # as it was: one request, and it counts as a check
+        board.insert(0, page_of(901)); lv.con.execute("DELETE FROM read_ok")
+        assert read() == (True, (1, 0), 2, ["R901"]) and not lv.con.execute("SELECT count(*) FROM read_ok").fetchone()[0]  # a new one: its page, one page more, nothing closed
+        del board[500]                                                                                       # one leaves far down: seen at the next whole reading
+        assert read()[:2] == (True, (0, 0))
+        lv.con.execute("UPDATE boards SET full_at = ?", (time.time() - WD_FULL - 1,))
+        assert read()[:3] == (False, (0, 1), 45)
+        board.insert(0, page_of(77777))                                                                      # in French: asked for twice, then never
+        assert [read()[3] for _ in range(3)] == [["R77777"], ["R77777"], []]
+        assert read()[:3] == (True, (0, 0), 1)
+        del board[200:]; lv.con.execute("UPDATE boards SET total = 201")
+        assert read()[:3] == (False, (0, 701), 10)                                                           # a small board with another total is read whole at once
+        board.insert(0, page_of(1002)); silent.add(1002)                                                     # its page does not come: asked for on every read
+        assert [read()[3] for _ in range(4)] == [["R1002"]] * 4
+        silent.clear(); assert read()[1] == (1, 0)
+        lv.by_co.update({"Shop": {"a"}, "Soft": {"b"}}); lv.tech = {"Soft": 0.9}
+        srcs = [{"name": n, "ats": a, "token": n} for n, a in (("Quick", "greenhouse"), ("Shop", "workday"), ("Late", "greenhouse"), ("Soft", "workday"), ("None", "workday"))]
+        for i, s in enumerate(srcs): lv.con.execute("INSERT INTO boards (key, next_due) VALUES (?, ?)", (f"{s['ats']}:{s['token']}", time.time() - 9000 + i))
+        assert [s["name"] for s in lv.due(srcs)] == ["Quick", "None", "Late", "Soft", "Shop"]
+        assert wd_node(src) == "wd1" and wd_node({"token": "nvidia.wd5/NVIDIAExternalCareerSite"}) == "wd5"
+        kept, net.WORKDAY = net.WORKDAY, net.Paces(gap=2.0, least=1.0, most=8.0)
+        try:
+            net.WORKDAY.of("wd5").turn(); net.WORKDAY.of("wd5").refuse(); lv.pace()
+            net.WORKDAY = net.Paces(gap=2.0, least=1.0, most=8.0); lv.pace(start=True)                        # started again: as slow as before
+            assert net.WORKDAY.of("wd5").gap == 3.0 and not net.WORKDAY.paused("wd5") and net.WORKDAY.of("wd1").gap == 2.0
+        finally: net.WORKDAY = kept
+    finally: net.post_json, net.get_json, collect.ATS_GAP = keep
+
+
 def test():
     """The scheduler, with boards that answer at once and nothing written: the slow systems together never hold more than HEAVY_MAX
     threads, the quick boards are all read while the slow ones are busy, and the longest overdue board goes first."""
+    workday_test()                                               # first: the rest puts stand-ins in the place of collect's functions
     global sources
     # one board per company name, the one collect.main reads (it takes a name once, in the order of its files)
     got, taken, want = sources(), set(), {}
@@ -590,7 +828,7 @@ def test():
     def go():
         lv = Live(write=False)                                  # sqlite3 objects stay in the thread that made them
         lv.reload = lambda: False; lv.resync_search = lambda: None; lv.direct = lambda idx: None
-        lv.apply = lambda s, jobs: (0, 0, 0); lv.skip_known = lambda s: None
+        lv.apply = lambda s, jobs, part=False: (0, 0, 0); lv.skip_known = lambda s: None
         t = time.time()
         for i, s in enumerate(srcs):                            # all overdue; the Greenhouse boards, last in the file, the longest
             late = 7200 + i * 10 if s["ats"] == "greenhouse" else 600 + i
@@ -627,14 +865,30 @@ def test():
     lv.by_co.update({"Big": set(lv.textless) - {"workday-small-1"}, "Small": {"workday-small-1"}})
     lv.known = dict.fromkeys(lv.textless, 1)
     r = lv.skip_known({"name": "Big", "ats": "workday", "token": "big"})
-    assert r.details == NEW_DETAILS + TEXTS_BIG and lv.big == {"Big"}
+    assert r.details == WD_DETAILS + TEXTS_BIG and lv.big == {"Big"}
     assert sum(r(f"workday-big-{i}") is None for i in range(TEXTS_BACKLOG + 1)) == TEXTS_BIG
     r = lv.skip_known({"name": "Small", "ats": "workday", "token": "small"})
-    assert r.details is None and lv.big == {"Big"}
+    assert r.details == WD_DETAILS + TEXTS_SLOW and lv.big == {"Big"}
+    assert lv.skip_known({"name": "Other", "ats": "jazzhr", "token": "other"}).details is None
     lv.big = {f"b{i}" for i in range(BIG_AT_ONCE)}
-    assert lv.skip_known({"name": "Big", "ats": "workday", "token": "big"}).details is None     # six at once at most
+    assert lv.skip_known({"name": "Big", "ats": "workday", "token": "big"}).details == WD_DETAILS + TEXTS_SLOW     # six at once at most
     assert thread_time({"workday": [2, 80.0], "greenhouse": [10, 20.0]}) == "workday 80% (2 reads, 40 s each), greenhouse 20% (10 reads, 2 s each)"
     assert thread_time({}) == "none"
+    # a system offline for everyone: noted once none of its boards was read for two hours and none has an address; back at the first address
+    off = Live(write=False)
+    srcs_off = [{"name": f"I{i}", "ats": "icims", "token": f"careers-{i}"} for i in range(30)] + [{"name": f"B{i}", "ats": "breezy", "token": f"b{i}"} for i in range(30)]
+    t_ = time.time()
+    off.con.executemany("INSERT INTO read_ok VALUES (?, ?)", [(f"I{i}", t_ - 4 * 86400 + i) for i in range(30)] + [(f"B{i}", t_ - 60) for i in range(30)])
+    off.con.executemany("INSERT INTO boards (key, next_due, fails) VALUES (?, ?, 7)", [(f"icims:careers-{i}", t_ + 6 * HOUR) for i in range(30)])
+    rows = lambda: off.con.execute("SELECT ats, since, back FROM down").fetchall()
+    off.offline(srcs_off, look=lambda h: None); assert rows() == []                                     # the name service did not answer: nothing is known
+    off.offline(srcs_off, look=lambda h: h.startswith("careers-0")); assert rows() == []                # one address is there: it is only refusing us
+    asked_ = []
+    off.offline(srcs_off, look=lambda h: asked_.append(h)); assert all(h.endswith(".icims.com") for h in asked_), asked_      # Breezy was read a minute ago
+    off.offline(srcs_off, look=lambda h: False); assert rows() == [("icims", t_ - 4 * 86400 + 29, 0)], rows()
+    off.offline(srcs_off, look=lambda h: False); assert rows()[0][1] == t_ - 4 * 86400 + 29              # still off: since the same moment
+    off.offline(srcs_off, look=lambda h: True)
+    assert rows()[0][2] and off.con.execute("SELECT max(next_due) - ?, max(fails) FROM boards WHERE key LIKE 'icims:%'", (t_,)).fetchone()[0] < 2000
     print(f"live.py: all checks passed (slow reads at once at most {max_heavy[0]} of {WORKERS} threads)")
 
 

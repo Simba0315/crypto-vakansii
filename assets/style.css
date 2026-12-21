@@ -6872,3 +6872,31 @@ main.dh .dirb li:last-child{border-bottom:0}
   main.hub #clist{grid-template-columns:minmax(0,1fr)}
 }
 @media(min-width:701px) and (max-width:860px){main.dh .dhead:not(:has(.pland)) .lfacts:has(>div:nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,auto);justify-content:start}}      /* four figures beside a picture: two and two */
+
+/* --- 21 Dec 2026: the employer's application site is offline for everyone (build.down_note, live.offline) ---
+   The note stands above the buttons, in ink on a pale ground, and Save takes the lead: Apply leads to an address that does not open now. */
+.jv .banner.down,.cintro+.banner.down,.banner.down{margin:24px 0 0;padding:16px 20px;border-radius:16px;font-size:15.5px;line-height:1.5;font-weight:500;color:var(--text)}
+.banner.down b{display:block;font-size:16.5px;color:var(--amber)}
+.banner.down a{text-decoration:underline;text-underline-offset:3px;font-weight:600;white-space:nowrap}
+main>.banner.down{margin:16px 0 26px}
+.jact.off .sideact{order:-1}
+.jact.off #save{border-color:var(--text);background:var(--text);color:var(--bg)}
+.jact.off .btn.go{border:1px solid var(--line2);background:var(--card);color:var(--text)}
+/* the page about it: the employers as dots, green once the site answers; the advice in two columns; the days beside how we know */
+.odots{width:min(400px,40vw)}
+.odots>p{margin:0 0 12px;font-size:15px}
+.odots>p b{font:700 34px/1 var(--display);letter-spacing:-.02em;margin-right:4px}
+.odots>span{display:grid;grid-template-columns:repeat(26,1fr);gap:5px}
+.odots i{aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--amber) 42%,transparent)}
+.odots i.on{background:var(--brand)}
+.odots>.note{margin:12px 0 0;font-size:13px}
+.steps.wide{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 72px;margin:0}
+.steps.wide li{padding:16px 0 16px 38px;line-height:1.5}
+.steps.wide li::before{top:16px;border-radius:50%}
+.oknow{padding:26px 30px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.oknow h3{margin:0 0 10px;font-size:20px}
+.oknow p{margin:0 0 12px}
+.oknow .note{margin:0}
+.oline{margin:18px 0 0}
+.oline .pill{margin-right:8px}
+@media(max-width:900px){.odots{width:100%}.steps.wide{grid-template-columns:minmax(0,1fr)}}

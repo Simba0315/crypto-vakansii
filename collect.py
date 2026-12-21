@@ -45,6 +45,10 @@ ROTATING = ("sources_more.json", "sources_ats.json", "sources_gov.json", "source
 # Workday: 48 boards at a time since 18 Nov 2026 (12 before). Each tenant has its own address and still gets one request every 0.3 s.
 # With 134 released boards read on every run (a list of up to 50 pages and 120 texts each, at about a second and a half a request),
 # 12 at a time took 54 minutes of a run and 24 at a time about 25; the run's limit is 55.
+# 8 since 21 Dec 2026: Workday does count one visitor's requests over its customers, in each of its data centres, and refused most of ours (the
+# hourly run got no answer from 100 of its 125 boards), so net.WORKDAY keeps a pace for each data centre and more boards at a time would only
+# wait for it. Our server reads Workday around the clock at that pace (live.py, Listing); what it finds comes into the record at the end of
+# this run (live_take.py), so here Workday gets WORKDAY_MINUTES of the run, for the postings whose text or pay changed, and the rest waits.
 # JazzHR (19 Nov 2026): every customer's board is a subdomain of applytojob.com, one service, so 4 boards at a time and at most four
 # requests a second in all; its pages take a second or two to answer, so in practice it is two or three a second.
 # Breezy and BambooHR (19 Nov 2026): one service each as well (every board a subdomain), so the same care as JazzHR.
@@ -58,10 +62,11 @@ ROTATING = ("sources_more.json", "sources_ats.json", "sources_gov.json", "source
 # seconds, so a read of 120 texts is about five minutes, with half a second between requests across all its sites.
 # Taleo (27 Nov 2026): the same, two boards, a request per posting's text (about 1.5 seconds each), half a second apart.
 # WordPress careers sites (8 Dec 2026, fetch_wpjm): each one a small company's own site, so one board at a time and a second between requests.
-ATS_LIMIT = {"usajobs": 2, "workday": 48, "smartrecruiters": 2, "workable": 4, "recruitee": 6, "teamtailor": 6, "personio": 6, "jazzhr": 4,
+ATS_LIMIT = {"usajobs": 2, "workday": 8, "smartrecruiters": 2, "workable": 4, "recruitee": 6, "teamtailor": 6, "personio": 6, "jazzhr": 4,
              "breezy": 4, "bamboohr": 8, "paylocity": 8, "pinpoint": 4, "gem": 4, "trakstar": 4, "rippling": 4, "icims": 4, "phenom": 2, "oracle": 4, "taleo": 2, "wpjm": 1}
 ATS_GAP = {"usajobs": 0.5, "workday": 0.3, "smartrecruiters": 0.5, "workable": 0.25, "recruitee": 0.1, "teamtailor": 0.1, "personio": 0.1, "jazzhr": 0.5,
            "breezy": 0.3, "bamboohr": 0.3, "paylocity": 0.4, "pinpoint": 0.3, "gem": 0.3, "trakstar": 0.3, "rippling": 0.3, "icims": 0.5, "phenom": 0.5, "oracle": 0.3, "taleo": 0.5, "wpjm": 1.0}
+WORKDAY_MINUTES = float(os.environ.get("HRN_WORKDAY_MINUTES") or 12)
 # Workday and SmartRecruiters list a board's postings without their text, which takes one more request per posting. Only new or
 # changed postings are asked for, at most this many per board in one read (the newest first); the rest wait for the next read.
 # 120 since 18 Nov 2026 (40 before): a board of 1,000 jobs released from hold got 40 texts on each of its reads, and its turn comes
@@ -3187,10 +3192,14 @@ def main():
     # started: such a board keeps its jobs as they are, like one resting this hour, and has its turn in a later run.
     t0 = time.time()
     stop_at, late = t0 + float(os.environ.get("HRN_COLLECT_MINUTES") or 40) * 60, set()
+    _net.WORKDAY.deadline = time.monotonic() + WORKDAY_MINUTES * 60
     def read(s):
-        if s["name"] not in hourly and time.time() > stop_at:
+        wd = s["ats"] == "workday"
+        if s["name"] not in hourly and time.time() > stop_at or wd and time.monotonic() > _net.WORKDAY.deadline:
             late.add(s["name"]); return s["name"], None
-        return fetch(s, None if s["crypto"] else reuse)
+        got = fetch(s, None if s["crypto"] else reuse)
+        if wd and got[1] is None and time.monotonic() > _net.WORKDAY.deadline: late.add(s["name"])       # its time ran out in the middle: not a failure
+        return got
     # Reading is waiting for answers, 32 boards at a time (20 before 15 Nov 2026); parsing a posting that changed is CPU work, done in
     # one worker process per CPU (parse). Before 15 Nov a run was mostly parsing, on one CPU, with every posting parsed every hour.
     global PARSE
@@ -3272,6 +3281,13 @@ def main():
             old.update(active=False, closed=TODAY); stats["closed"] += 1
     DATA.parent.mkdir(exist_ok=True)
     direct_and_paid(db, used_slugs, {s["name"].lower() for s in sources}, stats)
+    if os.environ.get("HRN_TAKE_LIVE", "1") != "0":              # what our server found and closed since the last run (live_take.py, 21 Dec 2026)
+        try:
+            import live_take
+            live_take.take(db, used_slugs, known, {name for name, jobs in results if jobs is not None and name not in late}, stats,
+                           live_take.asker(json.loads((ROOT / "config.json").read_text())["base_url"].rstrip("/")), TODAY, DESC_SINCE)
+        except Exception as ex:                                     # never a reason to stop the hourly run
+            print(f"found by the server: not taken this run ({type(ex).__name__}: {ex})")
     if os.environ.get("HRN_TELEGRAM", "1") != "0":                 # jobs from public Telegram job channels (telegram_jobs.py)
         try:
             import telegram_jobs
@@ -3281,6 +3297,7 @@ def main():
             print(f"telegram: skipped this run: {type(ex).__name__}: {ex}")
     save_db(db)
     active = sum(j["active"] for j in db.values())
+    print("Workday: " + ("; ".join(f"{n_} {a_:,} requests, {r_} refused, one every {g_} s at the end" for n_, a_, r_, g_ in _net.WORKDAY.state()) or "nothing asked"))
     print(f"read {len(sources) - len(late)} boards in {read_s:.0f} s ({len(resting)} resting this hour, {len(late)} left for a later run); {stats['parsed']} postings parsed, the rest unchanged "
           f"since the last run; {not_en} left out as not in English")
     print(f"active {active}, archived {len(db) - active}, new {stats['new']}, closed {stats['closed']}")

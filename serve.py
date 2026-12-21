@@ -247,8 +247,12 @@ class Handler(SimpleHTTPRequestHandler):
                 if not CHECKED_ANSWER[1] or time.monotonic() - CHECKED_ANSWER[0] > 300:
                     now_ = time.time()
                     rows_ = records.live_row("SELECT company, at FROM read_ok WHERE at >= ?", (now_ - 8 * 86400,)) or []
-                    CHECKED_ANSWER[:] = [time.monotonic(), {"at": int(now_), "read_ok": {str(c): int(a) for c, a in rows_ if c and a}}]
+                    CHECKED_ANSWER[:] = [time.monotonic(), {"at": int(now_), "read_ok": {str(c): int(a) for c, a in rows_ if c and a}, "down": {a: int(s_) for a, s_ in records.live_down().items()}, "back": {a: int(b_) for a, b_ in records.live_back().items()}, "pace": records.live_pace()}]
                 return self.send_json(200, CHECKED_ANSWER[1], [("Cache-Control", "public, max-age=300")])
+            if (qs.get("found") or [""])[0] == "1":
+                # What live.py found and closed since the last upload, for the hourly record (live_take.py). The same jobs stand on their own
+                # pages and in the search; here with their text, a few hundred at a time, in the order of their ids.
+                return self.send_json(200, records.live_rows((qs.get("after") or [""])[0][:300]), [("Cache-Control", "no-store")])
             try: limit = max(1, min(int((qs.get("limit") or ["30"])[0]), 100))
             except ValueError: limit = 30
             # every open home page asks once a minute: one answer serves them all for 15 seconds
@@ -461,7 +465,7 @@ def report(server):
         seen = now_
 
 
-CODE = [ROOT / f for f in ("build.py", "records.py", "serve.py", "search_engine.py", "dedupe.py", "config.json", "texts.py")]
+CODE = [ROOT / f for f in ("build.py", "records.py", "serve.py", "search_engine.py", "dedupe.py", "config.json", "texts.py", "outages.json") if (ROOT / f).exists()]
 
 
 def watch(seen):

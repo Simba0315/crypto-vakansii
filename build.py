@@ -4538,7 +4538,15 @@ def day_rows(chunk, jobs):
     return "".join(out), here
 
 
-def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_html="", line=""):
+def checked_day(company, jobs):
+    """The day the company's own list was last read: by our server (READ_AT), or by the run whose reading its jobs carry. An employer whose
+    site has been closed to us for a week says so, instead of the day of the build (21 Dec 2026: 477 Workday boards, all of iCIMS)."""
+    day = max((str(j.get("checked_at") or j.get("last_seen") or "")[:10] for j in jobs), default="")
+    if READ_AT.get(company): day = max(day, datetime.datetime.fromtimestamp(READ_AT[company], datetime.timezone.utc).date().isoformat())
+    return day if day and day < TODAY else TODAY
+
+
+def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_html="", line="", checked=""):
     """The first block of a list: the trail and when the list was checked; the heading (h1_html: with a flag or a logo) and its numbers; the
     last 14 days. pay: a range as the titles write it (title_pay). line: one sentence in place of the numbers."""
     act = sum(1 for j in jobs if j.get("active", True))
@@ -4552,7 +4560,7 @@ def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_h
              + ([("Typical pay", e(pay) if pay.endswith("an hour") else e(pay) + "<small> a year</small>", ' title="The middle half of the pay these postings state"')] if pay else [])
              if act else [("Closed jobs, kept for reference", f"{len(jobs):,}", "")] if jobs else [])
     facts = (f'<p class="lline">{line}</p>' if line else '<dl class="lfacts">' + "".join(f"<div{a_}><dt>{t_}</dt><dd>{v_}</dd></div>" for t_, v_, a_ in cells) + "</dl>" if cells else "")
-    seen = f'<p class="lline lchk">Checked {fdate(TODAY, False)} <a href="{P}/methodology/">How we check</a></p>' if act or line else ""
+    seen = f'<p class="lline lchk">Checked {fdate(checked or TODAY, False)} <a href="{P}/methodology/">How we check</a></p>' if act or line else ""
     return (f'<div class="lhead{" long" if len(h1) > 30 else ""}"><div class="lh-top">{crumbs(*trail, (name or h1, ""))}{seen}</div><div class="lh-t">{h1_html or f"<h1>{e(h1)}</h1>"}{facts}</div>'
             f'{day_strip(jobs, here) if act else ""}</div>')
 
@@ -5274,7 +5282,7 @@ def title_pay(path, title, jobs):
 
 
 def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", feed=False, head_html=None, after="", max_pages=None, more=None, faq=None, hub="", accent=None, list_title="", faq_first=None, live="", faq_extra=(),
-            stats=False, pics="", tail="", links=(), index_min=None, below="", act_html=""):
+            stats=False, pics="", tail="", links=(), index_min=None, below="", act_html="", warn=""):
     """A page that is a list of jobs. The order on its first page (sections review, 17 Nov 2026): the trail, the heading, one
     paragraph, the row of the list's own numbers (`stats`), the main action with `links` beside it, then `extra` (rows of links
     that narrow the list), `pics` (charts: above the list on wide screens, under it on phones, where the list must come first),
@@ -5338,7 +5346,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
             rss_ = "".join(f'<a href="{P}/{u}">{e(t)}</a>' for u, t in links) + (f'<a href="{P}/{path}feed.xml">RSS feed</a>' if feed else "")
             intro_ = ((f'<p class="lead">{intro}</p>' if intro and head_html is None else "") + (hub_stats(jobs, stats == "rest") if stats else "")
                       + (f'<p class="lact">{rss_}</p>' if rss_ else ""))
-            body = (top + lalert + the_list + below + (f'<div class="lintro">{intro_}</div>' if intro_ else "") + (f'<div class="lpics lafter">{pics}</div>' if pics else "")
+            body = (top + lalert + warn + the_list + below + (f'<div class="lintro">{intro_}</div>' if intro_ else "") + (f'<div class="lpics lafter">{pics}</div>' if pics else "")
                     + extra + hub + after + kind_row(path) + faq_html + tail)      # questions after what the page shows
         else: body = top + the_list
         if n == 1:
@@ -7275,6 +7283,7 @@ def job_page(j, active_by_cat):
             + (f'<div class="jask-r"><p class="jask-h">It offers</p><div class="pills">{"".join(offers_)}</div></div>' if offers_ else ""))
     if ask_: ask_ = f'<div class="jask">{ask_}</div>'
     dec_ = f'{paybar}{thline}{two_}{like_}'
+    off_ = down_note(j) if j["active"] else ""
     at_ = f'<span class="jv-at"><i> · </i>{e(j["location"])}</span>' if j["location"] else ""
     body = (f'<div class="jv{"" if j["active"] else " shut"}">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], ""))
             + f'<div class="jv-g"><div class="jhead"><div class="jv-co">{ava(j["company"], "lg", j["cat"])}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>{at_}</span></div>'
@@ -7282,7 +7291,7 @@ def job_page(j, active_by_cat):
             # the visitor's clock shows "New today" before the first paint (new_mark), so the row of marks never moves after it
             + ('<script>(function(s){if(s){var a=Date.now()/1e3-s.getAttribute("data-seen");s.hidden=!(a<=86400&&a>=-3600)}})(document.getElementById("jnew"))</script>'
                if pills and 'id="jnew"' in pills[0] else "")
-            + f'</div>{ring_}</div>{facts_row}<div class="jact">{apply_btn}{sideact}</div>{goes_}'
+            + f'</div>{ring_}</div>{facts_row}{off_}<div class="jact{" off" if off_ else ""}">{apply_btn}{sideact}</div>{goes_}'
             + ('<p class="note" id="apply-hint" hidden>Applied? Press “Mark as applied” to keep track of it in My jobs.</p>' if j["active"] else "") + f"{banner}</div>"
             + (f'<p class="jcover"><img src="{e(j["cover"])}" alt="{e(j["company"])}" width="1200" height="400" style="height:auto"></p>' if j.get("cover") and j["active"] else "")
             # the posting on a white sheet; beside it the pay on its scale and what it leaves after tax, Tailor my resume and Cover letter, the
@@ -7983,6 +7992,122 @@ DESIGN_NOISE = _r(TITLE_NOISE.pattern[4:] + r"|\b\w*(?:promot|emotion)\w*")     
 NOISE_AS = lambda m: " marketing " if "promot" in m.group().lower() else " "    # a promotion is marketing; the rest of the noise is nothing
 
 
+# Hiring systems that are offline for everyone at the moment (live.py finds them: none of the system's boards has an address): {system: since,
+# in seconds}. The server sets it for the page it draws, the build takes it from the server's answer (live_read_ok). What is known about an
+# outage beyond that (who said what, when access returns) is written by hand in outages.json, each with its source; without an entry there
+# the note says only what we see ourselves. The note goes by itself once the system answers again (21 Dec 2026, iCIMS).
+DOWN, BACK, DOWN_ASKED = {}, {}, []                # BACK: {system: when it answered again}; DOWN_ASKED: when the server said all this
+READ_AT = {}                       # {company: when our server last read its board to the end} (live_read_ok; for a page drawn by the server, its own company)
+BACK_DAYS = 10                     # an employer whose site has not answered yet this many days after its system came back is no longer the outage
+OUTAGES = json.loads((ROOT / "outages.json").read_text(encoding="utf-8")) if (ROOT / "outages.json").exists() else {}
+
+
+def known_outages():
+    """The outages of outages.json whose day of return has not come, for a build that could not ask the server."""
+    return {a_: datetime.datetime.fromisoformat(o["since"].replace("Z", "+00:00")).timestamp() for a_, o in OUTAGES.items() if TODAY <= (o.get("back") or "")}
+
+
+def still_shut(ats, company):
+    """The system is back (BACK) but this employer's own site has not answered our server since: systems come back customer by customer."""
+    return ats in BACK and 0 <= NOW - BACK[ats] < BACK_DAYS * 86400 and (READ_AT.get(company) or 0) < BACK[ats]
+
+
+def down_note(j, many=False):
+    """The note on a job (or, many, on the page of its company) whose employer's application site cannot be opened by anyone right now, or "". """
+    ats = str(j.get("id") or "").split("-", 1)[0]           # an id begins with the hiring system the job was read from
+    if ats not in DOWN and not still_shut(ats, j["company"]): return ""
+    o = OUTAGES.get(ats) or {}
+    name = o.get("name") or SOURCE_NAME.get(ats, ats.title())
+    if ats not in DOWN:
+        return (f'<div class="banner down" role="note"><b>{e(name)} is coming back online, employer by employer.</b> '
+                f'{e(j["company"])} has not answered our server yet, so the Apply button may not open. Save the job and try again in a few hours. '
+                + (f'<a href="{P}/{o["page"]}">Who is back</a>' if o.get("page") else "") + "</div>")
+    since = datetime.datetime.fromtimestamp(DOWN[ats], datetime.timezone.utc)
+    what = o.get("what") or f"has not answered anyone since {since.strftime('%B')} {since.day}"
+    # after the day the system named, the sentence about it would be old news: the note then says only that it is still offline
+    back = o.get("back_text", "") if TODAY <= (o.get("back") or "") else ""
+    more = (f'<a href="{P}/{o["page"]}">What to do meanwhile</a>' if o.get("page") else
+            f'<a href="{e(o["status"])}" rel="nofollow noopener" target="_blank">Its status page</a>' if o.get("status") else "")
+    return (f'<div class="banner down" role="note"><b>{"This employer’s job pages are" if many else "The employer’s application site is"} offline right now, for everyone.</b> '
+            f'{"They run" if many else "It runs"} on {e(name)}, which {e(what)}. {e(back)} '
+            f'{"" if many else "The Apply button may not open until then: save the job and come back to it. "}{more}</div>')
+
+
+def outage_page(active):
+    """/insights/icims-outage/ (21 Dec 2026): what is offline, whom it touches, what an applicant can do meanwhile. Every figure is counted here
+    from the open jobs, every statement about iCIMS is its own, from its status page. Once our server sees the system answer (BACK) the page
+    says so and stays as the record of the outage."""
+    ats, o = "icims", OUTAGES.get("icims")
+    if not o: return False
+    off, js = ats in DOWN, [j for j in active if str(j.get("id") or "").startswith(ats + "-")]
+    by = Counter(j["company"] for j in js)
+    if not by: return False
+    since = datetime.datetime.fromisoformat(o["since"].replace("Z", "+00:00")).timestamp()
+    ok_ = sum(1 for c_ in by if (READ_AT.get(c_) or 0) > since)          # employers whose site our server has read again
+    n, m, st = len(by), len(js), f'<a href="{e(o["status"])}" rel="nofollow noopener" target="_blank">iCIMS status page</a>'
+    top = by.most_common()
+    seen_ = datetime.datetime.fromtimestamp(DOWN_ASKED[0], datetime.timezone.utc).strftime(f"%b {int(TODAY[8:])}, %H:%M UTC") if DOWN_ASKED and DOWN_ASKED[0] else fdate(TODAY, False)
+    back = datetime.datetime.fromtimestamp(BACK[ats], datetime.timezone.utc) if ats in BACK else None
+    state = "Coming back" if ok_ < n * .9 else f"Back since {back.strftime('%b')} {back.day}" if back else "Answering again"
+    k_ = dot_size(n, 160)
+    lit = min(-(-n // k_), -(-ok_ // k_))
+    pic = (f'<div class="odots" role="img" aria-label="{ok_:,} of {n:,} careers sites answer"><p><b>{ok_:,}</b> of {n:,} careers sites answer</p><span>'
+           + '<i class="on"></i>' * lit + "<i></i>" * (-(-n // k_) - lit) + f'</span><p class="note">{"One dot is one employer" if k_ == 1 else f"One dot is {k_} employers"}. Green: the site answers our server again.</p></div>')
+    h1 = (f'iCIMS outage: <span class="hl">{n:,} employers’ job pages</span> are offline' if off else
+          f'iCIMS is coming back: <span class="hl">{ok_:,} of {n:,} employers’ sites</span> answer again' if ok_ < n * .9 else f'The iCIMS outage of December 2026: <span class="hl">{n:,} employers</span>, day by day')
+    lead = (f"iCIMS runs the careers sites of these employers. It {o['what']}. Until access returns nobody can open their job pages or apply there, from any browser. "
+            "Here is who is affected, what iCIMS says, and what you can do now." if off else
+            f"iCIMS runs the careers sites of these employers. It {o['what']}. Our server saw the first of them answer again" + (f" on {back.strftime('%B')} {back.day} at {back.strftime('%H:%M')} UTC." if back else ".")
+            + " This page keeps the record.")
+    cells = [("Employers", f"{n:,}", ""), ("Open jobs", f"{m:,}", ""), ("Offline since" if off else "Went offline", "Dec 17", "")] + ([] if off else [("Now", state, "")]) + [("We last looked", seen_, "")]
+    # who is affected, by field: the same jobs, so that a reader finds the kind of work that can still be applied for elsewhere
+    cats = [(c_, k_) for c_, k_ in Counter(j["cat"] for j in js if j["cat"] in CAT and j["cat"] != OTHER[0]).most_common(6)]
+    elsewhere = Counter(j["cat"] for j in active if not str(j.get("id") or "").startswith(ats + "-"))
+    lis = lambda xs: "".join(f'<li><b>{e(t_)}{"" if t_.endswith("?") else "."}</b> {e(x_)}</li>' for t_, x_ in xs)
+    steps = [("Save the job here", "Its page on this site stays open with the full text, and My jobs keeps it for you. The Apply button leads to the same address once iCIMS is back."),
+             ("Do not worry about losing time", "Nobody else can apply through iCIMS either. If the posting names a deadline that falls in these days, write to the employer’s recruiting team through the contact page of its own website and keep a copy."),
+             ("Already applied?", "Your application is inside iCIMS, where nobody can look at the moment. Wait until the site opens again and check its status there before you send it a second time."),
+             ("An interview this week?", "Confirm it with the recruiter by phone or email. iCIMS lists its messaging and video interviews among the products that are off."),
+             ("Be careful with messages about it", "iCIMS cannot confirm yet whether data was accessed. Nobody needs your password, your card or a fee to “restore” an application. If you used the same password on an iCIMS careers site and elsewhere, change it elsewhere now."),
+             ("Apply where it works", "Employers on other hiring systems take applications as usual. The links below open jobs of the same kinds.")]
+    log_ = [("December 17, 15:59 UTC (10:59 AM ET)", "The last iCIMS careers site answers our server. None has since."),
+            ("December 17, 11 AM ET", "iCIMS takes all its products offline: applicant tracking, careers sites, text messages, video interviews and the rest. It is looking into a possible security incident that involves another company’s sign-in service."),
+            ("December 18", "iCIMS expects access to return in the week of December 21."),
+            ("December 19, 5 PM ET", "iCIMS names the days, December 24 or 25, calls them its best estimate, and says it will not restore access until it is confident the systems are secure. It cannot confirm yet whether data was accessed."),
+            ("December 20, 10 PM ET", "iCIMS says it is still on track for those days.")]
+    if back: log_.append((f"{back.strftime('%B')} {back.day}, {back.strftime('%H:%M')} UTC", "The first iCIMS careers site answers our server again."))
+    qa = [("Is iCIMS down right now?", (f"Yes. None of the {n:,} iCIMS careers sites we follow had an address on the internet when we last looked ({seen_})." if off else
+                                        "No. iCIMS careers sites answer our server again.") + " Our server looks every ten minutes, and this page is rebuilt several times a day."),
+          ("When will iCIMS be back?", o["back_text"] + " It calls this an estimate that can change." if off else (f"It came back on {back.strftime('%B')} {back.day}, 2026." if back else "It is answering again.")),
+          ("Can I still apply for a job whose page is on iCIMS?", "Not through its careers site while iCIMS is off. Save the job, or write to the employer directly through its own website. Jobs on other hiring systems are not affected."),
+          ("Was applicants’ data stolen?", "That is not known. iCIMS says it cannot confirm yet whether any data was accessed, that its investigators are working on it, and that it will tell the customers affected, if there are any."),
+          ("Which employers use iCIMS?", "Among those we follow, the largest by open jobs are " + ", ".join(c_ for c_, _ in top[:8]) + f". The full list of {n:,} is above.")]
+    qh, qld = qa_sec("Questions about the [[iCIMS outage]]", qa, label="Short answers", sid="questions")
+    desc = (f"iCIMS took its hiring systems offline on December 17, 2026. {n:,} employers with {m:,} open jobs " + ("are affected: the full list, what iCIMS says, when it should be back and what applicants can do." if off else
+            "were affected: the full list, who answers again, and what happened day by day."))
+    ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "NewsArticle", "headline": f"iCIMS outage: {n:,} employers’ careers sites offline since December 17, 2026", "description": desc,
+        "datePublished": "2026-12-21", "dateModified": TODAY, "mainEntityOfPage": f"{FULL}/{o['page']}", "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"},
+        "publisher": {"@type": "Organization", "name": SITE, "url": f"{FULL}/", "logo": {"@type": "ImageObject", "url": f"{FULL}/icon-512.png"}}}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    title = f"iCIMS Outage: {n:,} Employers Affected, When It Is Back" if off else f"iCIMS Outage of December 2026: {n:,} Employers Affected"
+    page(o["page"], title if len(title) + len(SITE) > 62 else f"{title} | {SITE}", desc,
+         hub_head((("Insights", "insights/"), ("iCIMS outage", "")), h1, lead, cells, pic,
+                  '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type an employer to see whether it is affected" aria-label="Find an employer"></p>')
+         + '<p class="lead" id="dirnone" hidden>Not on the list: this employer’s jobs are not on iCIMS, or we do not follow it. <a href="' + P + '/jobs/">Search all open jobs</a>.</p>'
+         + (section("What to do [[while it is off]]", f'<ol class="steps wide">{lis(steps)}</ol>', sid="now", label="For applicants")
+            + section("The same work, [[open to apply today]]", '<ul class="tiles">' + "".join(tile(f"jobs/{c_}/", f"{CAT[c_]} jobs", elsewhere[c_]) for c_, _ in cats) + "</ul>",
+                      ("jobs/", "All open jobs"), sid="elsewhere", sub="Counted without the employers that are offline.", label="Meanwhile") if off else "")
+         + section(f"All [[{n:,} employers]] affected", '<ul class="tiles" id="rolelist">' + "".join(tile(f"companies/{slugify(c_)}/", c_, k_, True).replace("<li>", f'<li data-n="{e(c_.lower())}">', 1) for c_, k_ in top) + "</ul>",
+                   sid="employers", sub="The number is how many of their jobs were open when iCIMS went off.", label="The list")
+         + section("What happened, [[in order]]", f'<div class="ktwo"><ol class="steps">{lis(log_)}</ol><div class="oknow"><h3>How we know</h3><p>Our server reads the careers sites of these employers all day. When a site fails, we ask whether its address still exists. For iCIMS not one of {n:,} did, from any place we asked, '
+                   "so it is not one employer closing its page and not our connection.</p><p>We keep their jobs listed, marked with a note, because an outage does not mean that the hiring stopped.</p>"
+                   f'<p class="note">The statements are iCIMS’s own, from the {st}, read on {fdate(o["as_of"])}. The time in UTC is from our server. <a href="{P}/methodology/">How we check jobs</a></p></div></div>',
+                   sid="log", label="The record")
+         + qh + cite(o["page"], "iCIMS outage: the employers affected",
+                     f"The iCIMS outage that began on December 17, 2026 took the careers sites of {n:,} employers with {m:,} open jobs offline, by the count of {SITE}."),
+         head=ld + qld, cls="hub dh")
+    return True
+
+
 def live_read_ok():
     """When our server last read each company's board to the end (serve.py /api/latest?checked=1, from live.py's table read_ok), as
     {company: seconds since 1970}; empty when the live site does not answer (then the figure is this program's own reads only)."""
@@ -7991,12 +8116,22 @@ def live_read_ok():
     try:
         req = urllib.request.Request(FULL + "/api/latest?checked=1", headers={"User-Agent": "JobsEveryHourBuild/1.0 (+https://jobseveryhour.com/about/)"})
         with urllib.request.urlopen(req, timeout=30) as r_:
-            got = json.load(r_).get("read_ok") or {}
+            all_ = json.load(r_)
+        got = all_.get("read_ok") or {}
+        DOWN.clear(); BACK.clear(); DOWN_ASKED.clear()
+        if "down" in all_:
+            DOWN.update({str(k): float(v) for k, v in all_["down"].items() if v})
+            BACK.update({str(k): float(v) for k, v in (all_.get("back") or {}).items() if v})
+            DOWN_ASKED.append(float(all_.get("at") or 0))
+        else: DOWN.update(known_outages())      # a server program from before 21 Dec 2026
+        if DOWN: print("offline for everyone: " + ", ".join(sorted(DOWN)), flush=True)
         out = {str(k): float(v) for k, v in got.items() if v}
+        READ_AT.clear(); READ_AT.update(out)
         print(f"live checks: {len(out):,} boards read by the server in the last 8 days", flush=True)
         return out
     except Exception as x:                  # no answer, an old server program without this answer, a timeout: the build goes on
         print(f"live checks: none ({type(x).__name__})", flush=True)
+        DOWN.clear(); DOWN.update(known_outages())
         return {}
 
 
@@ -11521,7 +11656,7 @@ def main():
         # 21 Dec 2026: list_head(), the same first block as every list, with the company's mark beside its name
         pay_h = sorted((lo + hi) / 2 for j in act if j["usd"] for lo, hi in [j["usd"]])
         top_c = partial(list_head, [("Companies", "companies/")], f"Jobs at {c}", act or js, f"{money(pay_h[len(pay_h) // 4])}–{money(pay_h[3 * len(pay_h) // 4])}" if len(pay_h) >= 5 else "",
-                        name=c, what="Open roles", h1_html=f'<div class="jhead cohead">{ava(c, "lg")}<h1>Jobs at {e(c)}</h1></div>',
+                        name=c, what="Open roles", checked=checked_day(c, act or js), h1_html=f'<div class="jhead cohead">{ava(c, "lg")}<h1>Jobs at {e(c)}</h1></div>',
                         line="" if act else f"No open roles today · {len(arc):,} closed, kept below")
         follow_c = f'<button class="btn ghost sm" id="follow" type="button" data-slug="{slug}" data-name="{e(c)}">Follow {e(c)}</button>'
         head_html = (f'<div class="lintro cintro"><div class="cintro-t"><div class="cintro-h"><div><p class="lead">{lead}</p>'
@@ -11617,7 +11752,7 @@ def main():
                           f'<a href="{P}/skills/{slug}/">{roles(len(by_tag[sk_]), "open job")} that ask for {e(sk_)}</a>.</p>')
         listing(f"companies/{slug}/", f"Jobs at {c}", f"{c} Careers: {roles(len(act), 'Open Job')}, Pay & Hiring ({datetime.date.fromisoformat(TODAY).strftime('%b %Y')}) | {SITE}",
                 f"All jobs at {c}: {len(act):,} open" + (f" and {len(arc):,} closed" if arc else "") + f", {new7_:,} added this week. Pay by field, locations and remote roles, from its own careers page.",
-                act, head_html=top_c, below=head_html, act_html=follow_c if act else "", after=overview + (alert_form(f"new jobs at {c}", q=c) if act else ""), tail=closed + embed, faq=f"jobs at {c}", feed=True, faq_extra=co_qa,
+                act, head_html=top_c, warn=down_note(act[0], many=True) if act and down_note(act[-1]) else "", below=head_html, act_html=follow_c if act else "", after=overview + (alert_form(f"new jobs at {c}", q=c) if act else ""), tail=closed + embed, faq=f"jobs at {c}", feed=True, faq_extra=co_qa,
                 index_min=INDEX_MIN_CO)
         # the page lists the company's closed jobs too: a closing changes it as much as a new job
         if arc: PAGE_MOD[f"companies/{slug}/"] = max([PAGE_MOD.get(f"companies/{slug}/", "")] + [(j.get("closed") or "")[:10] for j in arc])
@@ -13055,10 +13190,12 @@ def main():
     fam_bars = '<div class="hbars">' + "".join(
         f'<a href="{P}/{u}"><span class="hn">{e(fn)}</span><span class="hb"><i style="width:{max(2, round(100 * k / max(x[2] for x in INS_FAM)))}%"></i></span><span class="hc">{k:,} jobs</span></a>'
         for u, fn, k in sorted(INS_FAM, key=lambda x: -x[2])) + "</div>" if INS_FAM else ""
+    out_now = outage_page(active) and "icims" in DOWN
     page("insights/", f"Job Market in Charts: rankings from {n:,} open jobs — {month} | {SITE}",
          "The job market in pictures: where the jobs are, what they pay, who is hiring in each field, which skills pay most. Charts and rankings counted from today’s open postings.",
          crumbs(("Insights", "")) + f'<h1>The job market <span class="hl">in pictures</span></h1>'
          f'<p class="lead">Charts and rankings counted from {n:,} open jobs at {m:,} employers, redrawn each time the jobs are read again. Every chart links to the list behind it.</p>'
+         + (f'<p class="oline"><span class="pill">Now</span> <a href="{P}/{OUTAGES["icims"]["page"]}">iCIMS is offline: which employers are affected and when it is back</a></p>' if out_now else "")
          + market_pics
          + section("[[Rankings]] from today’s postings", '<div class="tgrid">' + "".join(icard(u, t, d) for u, t, d in INS)
                    + f'<a class="tcard" href="{P}/trends/"><span class="tprev wide" aria-hidden="true"><span class="big">{n:,}<small>open jobs</small></span>'
