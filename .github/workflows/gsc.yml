@@ -26,6 +26,7 @@ jobs:
         with:
           sparse-checkout: |
             /gsc_report.py
+            /sitemap_submit.py
             /gscstore.sh
             /indexing.py
             /config.json
@@ -46,6 +47,12 @@ jobs:
       - name: The record kept on the data branch
         continue-on-error: true
         run: bash gscstore.sh get "$RUNNER_TEMP/gsc-branch"
+      # the index and every sitemap file it names, submitted every day (21 Dec 2026: the index alone showed 0 pages for weeks)
+      - name: Submit the sitemaps
+        continue-on-error: true
+        env:
+          GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
+        run: python3 sitemap_submit.py
       - name: Ask Search Console
         env:
           GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
