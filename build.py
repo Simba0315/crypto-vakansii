@@ -11009,7 +11009,7 @@ def main():
                         if (cl_ := CLAIMED.get(c)) and (cl_.get("about") or cl_.get("website") or cl_.get("locations")) else "") + "</div>"
                      + '<p class="note">Follow adds a “new roles” count for this company to My jobs, in this browser. No account, no email.</p>'
                      + (f'<p class="note cosrc">Official source: {e(c)} publishes these jobs on <a href="{e(src_[1])}" rel="nofollow noopener">{e(src_[0])}</a>'
-                        + (f" (its hiring system, {e(src_[2])})" if src_[2] else "") + ". Every job below opens its posting there; you apply on that site.</p>" if (src_ := official_source(act)) else "")
+                        + (f" (its hiring system, {e(src_[2])})" if src_[2] else "") + ". Every job here opens its posting there; you apply on that site.</p>" if (src_ := official_source(act)) else "")
                      # the line the employers' FAQ promises (employer teardown, 26 Nov 2026: "Company pages carry 'Is this your job? Boost it'", and
                      # none did). It opens the employer side of the account on "Company page", with the company's name in the claim form.
                      + ((f'<p class="note coemp"><b>Is this your company?</b> <a href="{P}/account/?as=employer&amp;claim={quote(c)}#company">Claim this page</a> free '

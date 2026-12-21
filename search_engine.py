@@ -158,7 +158,7 @@ def duties_at(t, within=6000):
 
 
 SUM_HEAD = re.compile(r"^(?:(?:about (?:us|the (?:company|team|role|job|position|opportunity))|company (?:description|overview|profile)|who we are|"
-                      r"(?:job|position|role) (?:description|summary|overview|details|purpose)|description|overview|summary|the role|the opportunity|"
+                      r"(?:job|position|role) (?:description|summary|overview|details|purpose)|description|overview|summary|(?:the|your) role(?:, in a nutshell)?|the opportunity|"
                       r"(?:key |main |primary |essential )?(?:responsibilities|duties)(?: and (?:responsibilities|duties))?|what you.ll do|what you will do|"
                       r"general (?:summary|description)|purpose|introduction)\s*[:\-–.|]?\s+)+", re.I)
 SUM_SKIP = re.compile(r"\bequal (?:employment )?opportunit|\baffirmative action\b|\breasonable accommodation|\bwithout regard to\b|\bdrug[- ]free\b|"
@@ -167,6 +167,7 @@ SUM_SKIP = re.compile(r"\bequal (?:employment )?opportunit|\baffirmative action\
                       r"join (?:us|our)\b|at [A-Z][\w&.' -]{1,40},? we\b|note\b|locations?\b)|https?://|www\.|@[\w-]+\.|\beligible (?:to|for)\b|\bbonus\b|"
                       # what the applicant is asked to do, thanks and wishes, papers: "We look forward to hearing from you!" stood under a job (21 Dec 2026)
                       r"\bhear(?:ing)? from you\b|\blook(?:ing)? forward to (?:meet|receiv|review|your)|\bthank(?:s| you) for\b|\b(?:do not|don.t) hesitate\b|"
+                      r"\bjoin us[.!]?$|\bwe(?:['’]ve| have)? raised\b|\braised (?:over |more than |nearly )?\$|\bseries [a-f]\b|\bbacked by\b|"
                       r"\bplease (?:apply|submit|send|note|visit|contact|e-?mail|include|see|review|read|refer|be advised)\b|\bcover letter\b|\bapplication (?:instructions|deadline|process)\b|"
                       r"\bwork authori[sz]ation\b|\blegally authori[sz]ed\b|\bsponsorship\b|^to travel\b|^interested in\b[^.]*\?|"
                       r"\b(?:salary|pay|compensation) range\b|\b401\(?k|\bbenefits package\b|\b(?:req(?:uisition)?|job) (?:id|number)\b|\b[A-Z]{2,5}\d{3,}\w*\b", re.I)
@@ -177,7 +178,7 @@ SUM_WORK = re.compile(r"\byou(?:['’]ll| will|['’]re going to|['’]ll be)\b|
                       r"\byour (?:role|mission|job|responsibilities)\b|\bthe (?:ideal|successful|right) candidate\b|\breport(?:s|ing)? (?:directly )?to\b", re.I)
 SUM_IS = re.compile(r"\S*\s+(?:is|was|has been|helps|builds|provides|offers)\b(?!\s+(?:looking|seeking|hiring|searching|recruiting))", re.I)      # after the company's name
 SUM_CAPS = re.compile(r"^(?:[A-Z0-9&'’.,/-]{2,}\s+){1,6}(?=[A-Z][a-z])")        # "ABOUT AIRWALLEX Airwallex is …": a heading in capitals glued on
-SUM_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(])|\s+[•▪●◦·]\s*|\s{2,}")
+SUM_SENT = re.compile(r"(?<=[.!?])(?<!\b[SJDM]r\.)(?<!\bMs\.)(?<!\bSt\.)(?<!\bvs\.)(?<!\bInc\.)(?<!\bU\.S\.)(?<!\be\.g\.)(?<!\bi\.e\.)\s+(?=[A-Z0-9\"“(*])|\s+[•▪●◦·]\s*|\s{2,}")
 
 
 def summary(text, n=140, least=110, company="", duties_only=False, work_only=False, title=""):
@@ -1036,6 +1037,8 @@ def _test():
     assert duties({"company": "Snyk", "title": "Researcher", "excerpt": snyk}, snyk + "In this role you will study how agents write unsafe code, and publish what you find for the whole field.").startswith("In this role you will study")
     assert duties({"company": "Snyk", "title": "Researcher", "excerpt": snyk}, "").startswith("Software is being rewritten")
     assert duties({"company": "Zip", "title": "Account Executive", "excerpt": "About Zip Zip is the AI platform for buying. Account Executive We’re looking for a seller who opens new accounts in the central states."}, "").startswith("We’re looking for a seller")
+    assert duties({"company": "Chainguard", "title": "Sr. Growth Operations Manager", "excerpt": "The role, in a nutshell: We're hiring a Sr. Growth Operations Manager to own the systems and data behind our growth team."}, "").startswith("We're hiring a Sr. Growth")
+    assert duties({"company": "Unstructured", "title": "AI Engineer", "excerpt": "In just two years, we've raised over $65M from world-class investors. We turn documents into data that models can read, for banks."}, "").startswith("We turn documents")
     assert duties({"company": "Acme", "title": "Deal Desk", "excerpt": "Please rea d more about our benefits here . For US based candidates, the base salary range is shown. The Deal Desk prices every large contract and keeps its terms in order."}, "").startswith("The Deal Desk prices")
     assert len(row({"slug": "a", "sum": "Line"})) == 20 and row({"slug": "a", "sum": "Line"})[19] == "Line" and row({"slug": "a"})[19] == ""
     print("search_engine: query builder checks passed")
