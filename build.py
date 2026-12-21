@@ -3878,9 +3878,10 @@ NOT_EMPLOYER = re.compile(r"careers?\s*$|\bjobs?\b|\bcareer (?:hub|opportunities
 FOR_CLIENTS = {"Weekday AI", "D2B", "Hunt St", "Scale Army", "CrewBloom", "MultiplyMii", "Avomind", "Pragmatike", "Onhires", "Urrly", "Clera", "Laborup", "Workana",
                "Tradesmen International", "MedElite Group, LLC."}
 # large employers people know whose logo we do not hold: they count as if we did. Without them /jobs/healthcare/ lost Kaiser Permanente (2,191 jobs)
-# and Baylor Scott & White (1,837) to WVU Medicine and Highmark Health, for want of an image file (review, 21 Dec 2026, live counts)
-KNOWN = {"Kaiser Permanente", "Baylor Scott & White Health", "Northwell Health", "Banner Health", "Providence", "Tenet Healthcare", "Jefferson Health", "Beth Israel Lahey Health",
-         "UT Southwestern Medical Center", "Department of the Air Force", "Department of the Navy", "Cushman & Wakefield", "Ace Hardware", "DICK'S Sporting Goods"}
+# and Baylor Scott & White (1,837) for want of an image file (review, 21 Dec 2026, live counts). Beth Israel Lahey Health is known around Boston
+# and stays at a third: with 906 different titles to 903 it took the third place there from Kaiser Permanente
+KNOWN = {"Kaiser Permanente", "Baylor Scott & White Health", "Northwell Health", "Banner Health", "Providence", "Tenet Healthcare", "Jefferson Health", "UT Southwestern Medical Center",
+         "Department of the Air Force", "Department of the Navy", "Cushman & Wakefield", "Ace Hardware", "DICK'S Sporting Goods"}
 NAME_WEIGHT = {}            # company -> what one of its jobs counts for here; filled as lists ask, once the counts above are in
 
 
@@ -3914,10 +3915,11 @@ assert at_employers(_l) == " at NVIDIA, CrowdStrike and Veeva" and employers_nam
 OPEN.update({"BoxLunch": 4645, "Lowe's": 894}); KINDS.update({"BoxLunch": 6, "Lowe's": 120})
 assert employers_named([{"company": "BoxLunch"}] * 900 + [{"company": "Lowe's"}] * 40 + [{"company": "Corner Bakery Diner"}] * 9) == ["Lowe's", "Corner Bakery Diner", "BoxLunch"]
 assert at_employers([{"company": "BoxLunch"}] * 4) == " at BoxLunch" and at_employers([{"company": "Bjakcareer"}, {"company": "C9 Staff"}, {"company": ""}]) == ""       # a chain is named when a list has nobody else; a board is not
-_n = {"Department of Veterans Affairs": (3653, 923, 2772), "Kaiser Permanente": (2852, 1183, 2191), "Baylor Scott & White Health": (2103, 1239, 1837), "WVU Medicine": (1904, 982, 1429),
-      "Kaiser Dental Group": (1500, 1400, 1450)}          # healthcare, live; the last one is made up: a look-alike with no logo stays behind
+_n = {"Department of Veterans Affairs": (3653, 569, 2772), "Kaiser Permanente": (2852, 903, 2191), "Baylor Scott & White Health": (2103, 1117, 1837), "CenterWell": (1881, 218, 1737),
+      "Tenet Healthcare": (1888, 546, 1661), "Beth Israel Lahey Health": (2000, 906, 1470), "WVU Medicine": (1904, 928, 1429), "Enhabit Home Health & Hospice": (1602, 91, 1397),
+      "Kaiser Dental Group": (1500, 1400, 1450)}          # /jobs/healthcare/, live (titles over 1,500 jobs estimated); the last one is made up: a look-alike with no logo stays behind
 OPEN.update({c: v[0] for c, v in _n.items()}); KINDS.update({c: v[1] for c, v in _n.items()})
-assert employers_named([{"company": c} for c, v in _n.items() for _ in range(v[2])], 5) == ["Baylor Scott & White Health", "Kaiser Permanente", "WVU Medicine", "Department of Veterans Affairs", "Kaiser Dental Group"]
+assert employers_named([{"company": c} for c, v in _n.items() for _ in range(v[2])], 6) == ["Baylor Scott & White Health", "WVU Medicine", "Kaiser Permanente", "Department of Veterans Affairs", "Tenet Healthcare", "Kaiser Dental Group"]
 for _c, _w in (("Jellyfishcareers", 1), ("Greenlitecareers", 1), ("MACNY's Job Board", 1), ("Third-Party Job Posts", 1), ("HireHawk", 1), ("VirtuHire", 1), ("Crisp Recruit", 1), ("Sustainable Talent", 1),
                ("Altius Search Group", 1), ("Envision Employment Solutions", 1), ("Allpro Staffnet", 1), ("Virtual Staff 365", 1), ("Winning Assistants", 1), ("NASCAR Employees Please", 1),
                ("University of New Hampshire", 0), ("The Wealshire", 0), ("Berkshire Grey", 0), ("Staffbase", 0), ("Catalent", 0), ("United Talent Agency", 0), ("Talkspace", 0), ("Jobber", 0),
