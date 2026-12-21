@@ -4404,7 +4404,7 @@ def day_strip(jobs, here=None):
     for d, (v, n_) in dots.items():
         dt = datetime.date.fromisoformat(d)
         tip = f"{dt:%a}, {fdate(d, False)}: {v:,} job{'' if v == 1 else 's'}"
-        cls = " ".join(x_ for x_ in ("w" if d >= week else "", "now" if d == TODAY else "") if x_)
+        cls = " ".join(x_ for x_ in ("w" if d >= week else "", "now" if d == TODAY else "", "cut" if v > k * (STRIP_DOTS + .5) else "") if x_)   # cut: the column is higher than it is drawn
         wd = f"{dt:%a}"[0]
         inner = (f"<em>{v:,}</em>" if d == top else "") + (f'<i style="--n:{n_}"></i>' if n_ else "<i></i>") + f"<b>{wd}</b>"
         c_ = f' class="{cls}"' if cls else ""
@@ -4465,6 +4465,9 @@ def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_h
     week = HUB["week"] or (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     new_ = sum(1 for j in jobs if j.get("active", True) and (j["posted"] or "") >= week)
     pay = pay.strip(", ")
+    # "$240K–$245K" beside postings that all say "$180K - $310K" reads as a mistake: a middle this narrow is one number
+    m_ = re.fullmatch(r"([$£€])([\d,]+)(K?)–\1([\d,]+)\3( an hour)?", pay)
+    if m_ and (hi_ := int(m_[4].replace(",", ""))) <= (lo_ := int(m_[2].replace(",", ""))) * 1.1: pay = f"about {m_[1]}{round((lo_ + hi_) / 2):,}{m_[3]}{m_[5] or ''}"
     cells = ([(what, f"{act:,}", ""), ("New this week", f"{new_:,}", ' class="g"' if new_ else "")]
              + ([("Typical pay", e(pay) if pay.endswith("an hour") else e(pay) + "<small> a year</small>", ' title="The middle half of the pay these postings state"')] if pay else [])
              if act else [("Closed jobs, kept for reference", f"{len(jobs):,}", "")] if jobs else [])

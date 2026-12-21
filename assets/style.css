@@ -6577,6 +6577,7 @@ main.lp .lhead .cohead .ava.lg img{padding:8px;border-radius:16px}
 .ld-c i{flex:none;width:var(--p);height:calc(var(--n)*var(--p));background:radial-gradient(circle at 50% 50%,currentColor 2.75px,transparent 3.25px) 0 100%/var(--p) var(--p) repeat-y}
 .ld-c i:not([style]){height:2px;margin-bottom:2px;border-radius:1px;background:var(--line2)}
 .ld-c .w i[style]{color:var(--brand)}
+.ld-c .cut i{-webkit-mask:linear-gradient(transparent,#000 calc(var(--p)*3));mask:linear-gradient(transparent,#000 calc(var(--p)*3))}
 .ld-c b{margin:5px 0 3px;font:500 11.5px/1 "Public Sans","Public Sans Fallback",system-ui,sans-serif;color:var(--muted)}
 .ld-c .now b{font-weight:800;color:var(--text)}
 .ld-c em{margin:0 0 3px;font:600 11.5px/1 "Public Sans","Public Sans Fallback",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}

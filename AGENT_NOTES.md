@@ -466,7 +466,7 @@ that is not the employer's own hiring system must be labelled as such and kept o
 - New components must follow this look: cards with a 12–16px radius, one green accent, large type, a picture or a product
   view before text. `DESIGN_STUDY.md` describes the earlier direction; where they differ, this section wins.
 
-## The look since 21 Dec 2026: the dial and the dots (home, search, job page, resume)
+## The look since 21 Dec 2026: the dial and the dots (home, search, lists, companies, job page, resume)
 
 The owner, many times and last on 21 Dec 2026: a design like nobody else's, "a hundred years ahead", not one more white job board. The
 idea every new block follows: time is drawn. What we know better than others is WHEN each job appeared and how long it has been open.
@@ -482,6 +482,12 @@ idea every new block follows: time is drawn. What we know better than others is 
 - Search (`.shero`, `.sx-*` at the end of style.css; app.js, fsel.js): the first job stands in the first screen, on a phone too. The
   heading says in words what was asked (`headline()` in app.js), the newest are broken by the hour (`.sx-hr`), the age of a job has a
   small clock face (`time[style*="--o"]::after`, one degree step a day), chosen filters are chips (`.achip`).
+- Lists and company pages (`main.lp .lhead`): one head for all, `list_head()`: the trail and "Checked …", the heading with its numbers, the
+  last 14 days as dots (`day_dots()`, `day_strip()`), then the email form and "Save this list" in one line. `day_rows()` breaks the list by
+  the same days (`filed()` reads the clock `order()` sorts by, so the days never go back and forth), and a column leads to its day. One day
+  far above the others does not flatten them: its column is cut, fades at the top and carries its number. `card(j, full=True)` adds the
+  line "what the person does" (`duty()`, `search_engine.duties`): the duties of the posting first, a sentence about the work next, never
+  a sentence about the company while there is another.
 - Job page (`.jv`, `job_page`, `job_ring`): what, how much and how old in the first screen; pay in large type; Apply under the title.
 - Resume (`resume_start.py`, resume.js, resume.css `.rbp`): the page opens with the job you want and a real sheet, then the workbench.
 - A row without a logo shows the line icon of its field of work, not a letter: `ava()` in build.py, `avatar()` in site.js, one file of
