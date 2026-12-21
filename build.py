@@ -30,6 +30,7 @@ import remote_pages                     # the best companies for remote jobs, an
 import resume_examples
 import skills_info                      # what each skill is, in plain words, and its group
 import geo_cities                       # where the cities in postings are, for the jobs map
+import whereis                          # the country and state of a place whose posting does not write it
 import metros                           # the towns of each US metro area (US Census Bureau), for the place pages and the search
 import search_engine                    # a row of results, the same here (the first page of /jobs/) as from the server
 import resignation_pages                # a resignation letter per situation (/resignation-letters/)
@@ -133,19 +134,19 @@ MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 # in the United States, "Porto Alegre, Brazil" out of Portugal and "Dublin, CA" out of Ireland.
 COUNTRIES = [   # (ISO code, name, the country written out, well-known cities)
     # "43 New Scotland Avenue, Albany, NY" is a street in New York (data teardown, 26 Nov 2026: an Albany nurse stood on the UK pages)
-    ("GB", "United Kingdom", r"united kingdom|\buk\b|\bu\.k\.|(?<!new )england|(?<!new )scotland|(?<!south )\bwales\b|great britain", r"\blondon\b(?!, on\b)|manchester|edinburgh|\bbristol\b|cambridge, uk|\bleeds\b|glasgow|belfast"),
-    ("CA", "Canada", r"\bcanada\b|\bontario\b|british columbia|\bquebec\b|\balberta\b|\bmanitoba\b|\bsaskatchewan\b|\bnova scotia\b", r"toronto|vancouver|montr[eé]al|ottawa|calgary|waterloo"),
-    ("DE", "Germany", r"\bgermany\b|deutschland", r"\bberlin\b|munich|münchen|frankfurt|hamburg|cologne|stuttgart|düsseldorf"),
-    ("FR", "France", r"\bfrance\b", r"\bparis\b|\blyon\b"), ("IE", "Ireland", r"(?<!northern )\bireland\b", r"\bdublin\b|\bcork\b"),
-    ("NL", "Netherlands", r"netherlands|\bholland\b", r"amsterdam|rotterdam|utrecht|eindhoven"), ("ES", "Spain", r"\bspain\b|españa", r"barcelona|\bmadrid\b|valencia"),
-    ("PT", "Portugal", r"\bportugal\b", r"lisbon|lisboa|\bporto\b(?! alegre| seguro| velho)"), ("PL", "Poland", r"\bpoland\b", r"warsaw|krak[oó]w|wroc[lł]aw|gda[nń]sk"),
-    ("SE", "Sweden", r"\bsweden\b", r"stockholm|gothenburg"), ("CH", "Switzerland", r"switzerland", r"zurich|zürich|\bgeneva\b|\bzug\b|lausanne"),
-    ("AT", "Austria", r"\baustria\b", r"\bvienna\b"), ("IT", "Italy", r"\bitaly\b", r"\bmilan\b|\brome\b"), ("DK", "Denmark", r"\bdenmark\b", r"copenhagen"),
+    ("GB", "United Kingdom", r"united kingdom|\buk\b|\bu\.k\.|(?<!new )\bengland\b|(?<!new )\bscotland\b|(?<!south )(?<!prince of )\bwales\b|great britain", r"(?<!new )london(?!, on\b)|manchester|edinburgh|bristol|cambridge, uk|leeds|glasgow|belfast"),
+    ("CA", "Canada", r"(?<!la )\bcanada\b|\bontario\b|british columbia|\bqu[eé]bec\b|\balberta\b|\bmanitoba\b|\bsaskatchewan\b|\bnova scotia\b", r"toronto|vancouver|montr[eé]al|ottawa|calgary|waterloo"),
+    ("DE", "Germany", r"\bgermany\b|deutschland", r"(?<!new )berlin|munich|münchen|frankfurt|(?<!new )hamburg|cologne|stuttgart|düsseldorf"),
+    ("FR", "France", r"(?<!kehoe-)\bfrance\b", r"(?<!new )paris|lyon"), ("IE", "Ireland", r"(?<!northern )\bireland\b", r"(?<!new )(?<!east )dublin|cork"),
+    ("NL", "Netherlands", r"netherlands|(?<!new )\bholland\b", r"amsterdam|rotterdam|utrecht|eindhoven"), ("ES", "Spain", r"\bspain\b|españa", r"barcelona|\bmadrid\b|valencia"),
+    ("PT", "Portugal", r"\bportugal\b", r"lisbon|lisboa|\bporto\b(?! alegre| seguro| velho)"), ("PL", "Poland", r"\bpoland\b", r"warsaw|krak[oó]w|wroc[lł]aw\w*|gda[nń]sk"),
+    ("SE", "Sweden", r"\bsweden\b", r"stockholms?|gothenburg"), ("CH", "Switzerland", r"switzerland", r"zurich|zürich|\bgeneva\b|\bzug\b|lausanne"),
+    ("AT", "Austria", r"\baustria\b", r"\bvienna\b"), ("IT", "Italy", r"(?<!little )\bitaly\b", r"(?<!new )milan|(?<!new )rome"), ("DK", "Denmark", r"\bdenmark\b", r"copenhagen"),
     ("NO", "Norway", r"\bnorway\b", r"\boslo\b"), ("FI", "Finland", r"\bfinland\b", r"helsinki"), ("BE", "Belgium", r"\bbelgium\b", r"brussels"),
     ("CZ", "Czechia", r"czech", r"\bprague\b"), ("RO", "Romania", r"\bromania\b", r"bucharest|\bcluj\b"), ("UA", "Ukraine", r"\bukraine\b", r"\bkyiv\b"),
     ("EE", "Estonia", r"\bestonia\b", r"tallinn"), ("LT", "Lithuania", r"lithuania", r"vilnius"), ("GR", "Greece", r"\bgreece\b", r"\bathens\b"),
     ("BG", "Bulgaria", r"\bbulgaria\b", r"\bsofia\b"), ("HU", "Hungary", r"\bhungary\b", r"budapest"), ("RS", "Serbia", r"\bserbia\b", r"belgrade|novi sad"),
-    ("RU", "Russia", r"\brussia\b|russian federation", r"\bmoscow\b|saint petersburg|st\.? petersburg|novosibirsk|yekaterinburg|\bkazan\b|nizhny novgorod|innopolis"),
+    ("RU", "Russia", r"\brussia\b|russian federation", r"moscow|saint petersburg|novosibirsk|yekaterinburg|\bkazan\b|nizhny novgorod|innopolis"),
     ("BY", "Belarus", r"\bbelarus\b", r"\bminsk\b"), ("KZ", "Kazakhstan", r"kazakhstan", r"almaty|astana"),
     ("UZ", "Uzbekistan", r"uzbekistan", r"tashkent"), ("KG", "Kyrgyzstan", r"kyrgyzstan", r"bishkek"), ("AM", "Armenia", r"\barmenia\b", r"yerevan"),
     ("GE", "Georgia (country)", r"georgia \(country\)|sakartvelo", r"tbilisi|batumi"), ("AZ", "Azerbaijan", r"azerbaijan", r"\bbaku\b"),
@@ -153,29 +154,39 @@ COUNTRIES = [   # (ISO code, name, the country written out, well-known cities)
     ("LV", "Latvia", r"\blatvia\b", r"\briga\b"), ("MD", "Moldova", r"moldova", r"chisinau|chi[șs]in[ăa]u"),
     ("IN", "India", r"\bindia\b", r"bangalore|bengaluru|mumbai|hyderabad|\bpune\b|\bdelhi\b|gurgaon|gurugram|chennai|\bnoida\b"),
     ("SG", "Singapore", r"singapore", r""), ("HK", "Hong Kong", r"hong kong", r""), ("JP", "Japan", r"\bjapan\b", r"\btokyo\b|\bosaka\b"),
-    ("KR", "South Korea", r"\bkorea\b", r"\bseoul\b"), ("TW", "Taiwan", r"\btaiwan\b", r"taipei"), ("CN", "China", r"\bchina\b", r"shanghai|beijing|shenzhen"),
-    ("AU", "Australia", r"\baustralia\b", r"\bsydney\b|\bmelbourne\b|\bbrisbane\b|\bperth\b"), ("NZ", "New Zealand", r"new zealand", r"auckland|wellington"),
-    ("BR", "Brazil", r"\bbrazil\b|\bbrasil\b", r"s[ãa]o paulo|rio de janeiro"), ("MX", "Mexico", r"(?<!new )\bm[eé]xico\b", r"guadalajara|monterrey"),
-    ("AR", "Argentina", r"argentina", r"buenos aires"), ("CO", "Colombia", r"\bcolombia\b", r"bogot[aá]|medell[ií]n"), ("CL", "Chile", r"\bchile\b", r"santiago"),
-    ("IL", "Israel", r"\bisrael\b", r"tel aviv"), ("AE", "United Arab Emirates", r"\buae\b|united arab emirates", r"\bdubai\b|abu dhabi"),
-    ("SA", "Saudi Arabia", r"saudi", r"riyadh|king abdullah|jeddah"), ("TR", "Türkiye", r"\bturkey\b|türkiye", r"istanbul"),
+    ("KR", "South Korea", r"\bkorea\b", r"\bseoul\b"), ("TW", "Taiwan", r"\btaiwan\b", r"taipei"), ("CN", "China", r"\bchina\b(?! lake| grove| spring)", r"shanghai|beijing|shenzhen"),
+    ("AU", "Australia", r"\baustralia\b", r"sydney|(?<!west )melbourne|brisbane|perth"), ("NZ", "New Zealand", r"new zealand", r"auckland|wellington"),
+    ("BR", "Brazil", r"\bbrazil\b|\bbrasil\b", r"s[ãa]o paulo|rio de janeiro"), ("MX", "Mexico", r"(?<!new )\bm[eé]xico\b|\bbaja california\b", r"guadalajara|monterrey"),
+    ("AR", "Argentina", r"argentina", r"buenos aires"), ("CO", "Colombia", r"(?<!district of )\bcolombia\b", r"bogot[aá]|medell[ií]n"), ("CL", "Chile", r"\bchile\b", r"santiago(?! canyon| de quer[eé]taro| de los caballeros| de compostela)"),
+    ("IL", "Israel", r"(?<!beth )(?<!temple )(?<!congregation )(?<!adath )\bisrael\b(?! deaconess)", r"tel[ -]?aviv|tlv"), ("AE", "United Arab Emirates", r"\buae\b|united arab emirates", r"\bdubai\b|abu dhabi"),
+    ("SA", "Saudi Arabia", r"saudi", r"riyadh|king abdullah|jeddah"), ("TR", "Türkiye", r"\bturkey\b(?! creek| plant| hill| run| point| farm)|türkiye", r"istanbul"),
     ("MY", "Malaysia", r"malaysia", r"kuala lumpur"), ("PH", "Philippines", r"philippines", r"\bmanila\b"), ("ID", "Indonesia", r"indonesia", r"jakarta"),
     ("TH", "Thailand", r"thailand", r"bangkok"), ("VN", "Vietnam", r"vietnam", r"ho chi minh|hanoi|da nang"),
     ("ZA", "South Africa", r"south africa", r"cape town|johannesburg"), ("NG", "Nigeria", r"nigeria", r"\blagos\b"), ("KE", "Kenya", r"\bkenya\b", r"nairobi"),
     # 26 Nov 2026 (data teardown): "Karachi 5, Sindh, Pakistan", "CR, Heredia, VIRTUAL" and "Aguadilla, Puerto Rico" stood on no place page
     ("PK", "Pakistan", r"\bpakistan\b", r"karachi|lahore|islamabad|rawalpindi"), ("BD", "Bangladesh", r"bangladesh", r"\bdhaka\b"),
-    ("EG", "Egypt", r"\begypt\b", r"\bcairo\b(?!,? (?:ga|il|ny|georgia|illinois)\b)"), ("CR", "Costa Rica", r"costa rica", r"\bheredia\b|\bescaz[uú]\b|san jos[eé],? cr\b"),
-    ("PR", "Puerto Rico", r"puerto rico", r"\bsan juan\b(?! capistrano|,? (?:tx|texas)\b)|aguadilla|\bponce\b|mayag[uü]ez|bayam[oó]n|\bcaguas\b|guaynabo"),
+    ("EG", "Egypt", r"\begypt\b", r"\bcairo\b(?!,? (?:ga|il|ny|georgia|illinois)\b)"), ("CR", "Costa Rica", r"costa rica", r"heredia|escaz[uú]|san jos[eé],? cr"),
+    ("PR", "Puerto Rico", r"puerto rico", r"san juan(?! capistrano|,? (?:tx|texas)\b)|aguadilla|ponce|mayag[uü]ez|bayam[oó]n|caguas|guaynabo"),
 ]
 US_NAME = r"united states|\busa\b|\bu\.s\.(a\.)?|(?-i:\bUS\b)(?! ?\$)"
-US_STATES = (r"alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|\bgeorgia\b(?! \(country\))|hawaii|idaho|illinois|\bindiana\b|\biowa\b|kansas|kentucky|louisiana|"
+US_STATES = (r"alabama|alaska|arizona|arkansas|(?<!baja )california|colorado|connecticut|delaware|florida|\bgeorgia\b(?! \(country\))|hawaii|idaho|illinois|\bindiana\b|\biowa\b|kansas|kentucky|louisiana|"
              r"\bmaine\b|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|"
-             r"\bohio\b|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|\btexas\b|\butah\b|vermont|virginia|\bwashington\b|wisconsin|wyoming|district of columbia")
+             r"\bohio\b|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|\btexas\b|\butah\b|vermont|virginia\b(?! water)|\bwashington\b|wisconsin|wyoming|district of columbia")
 US_ABBR = re.compile(r"(?:,|-|–|\()\s?(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b")
-US_CITY = (r"\bnyc\b|\bsf\b|san francisco|bay area|seattle|boston|chicago|\baustin\b|denver|atlanta|los angeles|\bmiami\b|\bdallas\b|houston|san diego|palo alto|mountain view|san jose|"
+US_CITY = (r"\bnyc\b|\bsf\b|san francisco|bay area|seattle|boston|chicago|\baustin\b|denver|atlanta|los angeles|\bmiami\b|\bdallas\b|houston|san diego|palo alto|mountain view|san jose(?!,? (?:cr|costa rica)\b)|\bst\.? petersburg\b|"
            r"sunnyvale|santa clara|philadelphia|pittsburgh|\bphoenix\b|raleigh|salt lake|menlo park|redwood city|brooklyn|manhattan")
 CA_PROVINCE = re.compile(r",\s?(ON|BC|QC|AB|MB|SK|NS|NB)\b")
 _geo_cache = {}
+OTHER_LANDS = set()                        # the countries of MARKUP_LANDS (below), for countries_of()
+# 22 Dec 2026, read against every open job (859,276): what follows a name says whether it is the country or city at all. "France Avenue",
+# "5 Canada Square, London" and "Leeds Wellington Place" are streets; every city is read as a whole word ("Pottawatomie" is not Ottawa)
+_STREET = (r"(?! (?:avenue|ave|road|rd|street|boulevard|blvd|drive|dr|lane|ln|turnpike|tpke|pike|highway|hwy|parkway|pkwy|square|sq|place|terrace|crescent|court|ct)\b)(?! st\.?\s*(?:$|[,;)\-–\d]))")
+CITY_RX = {c: re.compile(rf"\b(?:{city})\b{_STREET}", re.I) for c, _, _, city in COUNTRIES if city}
+LAND_RX = {c: re.compile(rf"(?:{rx}){_STREET}", re.I) for c, _, rx, _ in COUNTRIES}
+# countries that are also towns of the United States: "Holland, MI", "South Holland IL", "China Lake, CA", "Lake Wales FL", "Mexico Missouri"
+TOWN_LANDS = {"NL", "MX", "CN", "TR", "GB", "GR", "PL", "DK", "NO", "SE", "BR", "IT", "EG", "FR", "BE", "FI", "IE", "CH", "CA"}
+_ST2 = "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC"
+IN_STATE = re.compile(rf"(?: [A-Z][a-z]+){{0,2}}(?:,\s?| | - )(?:({_ST2})\b|(?i:{US_STATES}))")
 
 
 # Workday writes one place with two countries: "New Taipei City, Taiwan, Province of China", "Hong Kong SAR, China", "Macau SAR, China"
@@ -186,8 +197,8 @@ def countries_of(loc):
     """Every country a location line names: [(ISO code, name), ...] in the order the parts are written."""
     if loc in _geo_cache: return _geo_cache[loc]
     found, asked = [], loc
-    if re.search(r"china", loc, re.I): loc = ONE_LAND.sub(r"\1", loc)            # 21 Dec 2026: jobs in Taipei and Hong Kong stood under China's flag too
-    loc = re.sub(r"\bport of spain\b", "Port-of-S.", loc, flags=re.I)           # the capital of Trinidad, not Spain
+    if re.search(r"china", loc, re.I): loc = re.sub(r"\bchina\s*[-–,>]\s*(?=(?:hong kong|taiwan|taipei|maca[uo])\b)", "", ONE_LAND.sub(r"\1", loc), flags=re.I)      # 21 Dec 2026: jobs in Taipei and Hong Kong stood under China's flag too
+    loc = re.sub(r"\bport of spain\b", "Port-of-S.", loc.replace("_", " "), flags=re.I)           # the capital of Trinidad, not Spain
     parts = re.split(r";|\||/| or | and |•", loc)
     # "Serbia; Georgia; Armenia": a bare "Georgia" among other countries is the country, not the US state (data teardown, 26 Nov 2026:
     # a relocation internship for the Caucasus and the Balkans stood on the United States pages)
@@ -200,28 +211,52 @@ def countries_of(loc):
         # page that Google shows at 5th for "entry level jobs" in Ireland. Written as "Dublin, OH", the rules below read them.
         # "AZ - Tucson", "VA - Richmond - Glen Allen" the same since 2 Dec 2026 (PNC, CVS Health, CarMax: 60 of 9,000 open jobs taken at random
         # were on no place page for it), but for DE, which is also Germany's code and is on far more postings than Delaware
-        m_st = re.match(r"\s*([A-Z]{2})(?:-|(?<!DE) - )(?=[A-Z][a-z])", part)
+        whole, m_st = part, re.match(r"\s*([A-Z]{2})(?:-|(?<!DE) - )(?=[A-Z][a-z])", part)
         if m_st and US_ABBR.search(", " + m_st.group(1)): part = part[m_st.end():] + ", " + m_st.group(1)
         m_st = re.search(r"(?<=[a-z)]) ([A-Z]{2})\s*$", part)            # "Dublin OH", "IL049 - Elwood (Joliet) IL"
         if m_st and US_ABBR.search(", " + m_st.group(1)): part = part[:m_st.start()] + ", " + m_st.group(1)
-        named = [(c, nm) for c, nm, rx, _ in COUNTRIES if re.search(rx, part, re.I)]
-        province = bool(CA_PROVINCE.search(part))
+        america, state = re.search(US_NAME, part, re.I), re.search(US_STATES, part, re.I)
+        named, letters, towns = [], True, set()                 # letters: whether two letters may be a US state or a Canadian province here
+        for c, nm, _, city in COUNTRIES:
+            if not (m := LAND_RX[c].search(part)): continue
+            before, after = part[:m.start()], part[m.end():]
+            # a town before it ("Toronto, Ontario, CA", "Milano, Italy, MI") makes it the country; a street, a US state or nothing does not
+            last = re.search(r"([^,]*),\s*$", before)
+            alone = not last or bool(re.search(rf"\d|\b(?:st|street|ave|avenue|rd|road|blvd|dr|drive|hwy|suite|ste|floor|building|{US_STATES})\b", last[1], re.I))
+            st = IN_STATE.match(after) if alone and (c in TOWN_LANDS or c == "CA") else None
+            if st and st[1] == "OR" and "," not in st[0]: st = None                                                       # "Poland OR Romania"
+            if c == "CA":
+                if m[0].lower() == "ontario" and not before and re.match(r"\s*CA ?- ?Ontario\b(?!.*\bremote\b)", whole, re.I) and not CITY_RX["CA"].search(part): continue                 # "CA-Ontario-Med Prod #4551", but "CA-Ontario-Toronto"
+                if m[0].lower() == "ontario" and america and re.search(r"\bCA\s?[-,:]\s?$", before): continue                 # "US - CA - Ontario"
+                if m[0].lower() == "ontario" and (st and not CITY_RX["CA"].search(before) and not re.match(r",? CA,? [A-Z]\d[A-Z]", after) or re.match(r",? CA,? \d{5}\b", after)): continue      # Ontario in California, New York, Ohio
+                if st and before.lower().endswith("little "): continue                                                     # Little Canada, Minnesota
+            elif c == "GB" and re.search(r"united kingdom|\bu\.?k\b|great britain", part, re.I): pass                       # "Washington, England, United Kingdom"
+            elif st and st[1] != c or c in TOWN_LANDS and re.match(rf"(?:\(?(?i:{US_NAME})\)?)?[\s,:-]*(?:(?:{_ST2})[\s:-]+|(?i:{US_STATES})[\s,:-]+)(?:(?:North|South|East|West|Lake|New) )?$", before): continue      # "Holland, MI", "USA:MI:Holland"
+            elif c in TOWN_LANDS and c != "MX" and alone and not (city and CITY_RX[c].search(part)): towns.add(c)
+            named.append((c, nm))
+            near = re.search(rf"(?:^|[,\s(-])({_ST2}|ON|BC|QC|AB|MB|SK|NS|NB)[\s,(-]+$", before) or re.match(rf"[\s,(-]+({_ST2}|SK|NS|NB|AB|MB)\b", after)
+            if near: letters = c == "CA" and near[1] in ("ON", "BC", "QC", "AB", "MB", "SK", "NS", "NB")                  # "Perth, WA, Australia", "Pyeongtaek, SK, Korea": a region of that country
+            if letters and (x := US_ABBR.search(part)) and (x[1] == c or c == "AU" and x[1] == "WA" or city and re.search(rf"\b(?:{city})[\s,(-]+{x[1]}\b", part, re.I)): letters = False      # "Field - India - IN", "Edinburgh, SC"
+            if state and not america and re.search(rf"(?:{US_STATES}),? $", before, re.I) and c in ("GB", "MX"): state = None                                       # "Washington, United Kingdom"
+        province = letters and bool(CA_PROVINCE.search(part))
         if province and ("CA", "Canada") not in named: named.append(("CA", "Canada"))
-        us = bool(re.search(US_NAME, part, re.I) or re.search(US_STATES, part, re.I) or (US_ABBR.search(part) and not province))
-        abbr = US_ABBR.search(part) if us and not (re.search(US_NAME, part, re.I) or re.search(US_STATES, part, re.I)) else None
+        us = bool(america or state or letters and US_ABBR.search(part) and not province)
+        abbr = US_ABBR.search(part) if us and not (america or state) else None
         # "Tel Aviv - IL", "Munich, DE", "Bengaluru, IN": the two letters are the country's code next to one of its cities, not a US state
-        abroad = [(c, nm) for c, nm, _, city in COUNTRIES if abbr and c == abbr.group(1) and city and re.search(city, part, re.I)]
+        abroad = [(c, nm) for c, nm, _, city in COUNTRIES if abbr and c == abbr.group(1) and city and CITY_RX[c].search(part)]
         if abroad: named, us = [x for x in named if x != ("US", "United States")] + [x for x in abroad if x not in named], False
         # "Tbilisi, Georgia": the state's name is also a country's; a city of that country decides (a Tbilisi job showed the US flag,
         # fact check of the pages, 21 Nov 2026)
-        if us and not abbr and not re.search(US_NAME, part, re.I) and re.search(r"\bgeorgia\b", part, re.I) and re.search(r"tbilisi|batumi|kutaisi", part, re.I):
+        if us and not abbr and not america and re.search(r"\bgeorgia\b", part, re.I) and re.search(r"tbilisi|batumi|kutaisi", part, re.I):
             named, us = [x for x in named if x != ("US", "United States")] + [("GE", "Georgia (country)")], False
         # "Erie PA, 16502, 232 West 25th St": a state's two letters and a ZIP code of that state ("Rostock, MV 18055" has neither)
         us = us or not named and any(collect.zip_state(z_) == st_ for st_, z_ in re.findall(r"\b([A-Z]{2}),? (\d{5})\b", part))
+        if (state or abbr) and towns: named = [x for x in named if x[0] not in towns]         # "Holland Hospital, Zeeland, MI", "Rochester, New York (Greece Ridge Mall)"
         if us: named.append(("US", "United States"))
         if not named:                                           # nothing written out: fall back to cities everyone knows
-            named = [(c, nm) for c, nm, _, city in COUNTRIES if city and re.search(city, part, re.I)]
+            named = [(c, nm) for c, nm, _, city in COUNTRIES if city and CITY_RX[c].search(part)]
             if re.search(US_CITY, part, re.I): named.append(("US", "United States"))
+            if len(named) == 1 and "," in part and part.rsplit(",", 1)[1].strip().lower() in OTHER_LANDS: named = []              # "San Juan, Trinidad and Tobago"; "Houston, Greater Georgetown, Demerara, Guyana"
         # "Kernersville - 27284": a US ZIP code alone, when nothing else names a place (a five-digit code with a city of another
         # country, "10115 Berlin", is read by the cities above first)
         if not named and not found and re.fullmatch(r"[A-Za-z .'-]{3,40}\s*[-,]?\s*\d{5}(?:-\d{4})?\s*", part.strip() + " "): named = [("US", "United States")]
@@ -240,7 +275,19 @@ for _l, _w in (("43 New Scotland Avenue Albany, NY 12208", ["US"]), ("Serbia; Ge
                ("IN - Bangalore", ["IN"]), ("Natrona Heights PA, 15065, 1301 Carlisle Street", ["US"]), ("4842 Main St The Colony TX 75056", ["US"]),
                ("Rostock, MV 18055", []), ("Winnipeg, Manitoba", ["CA"]), ("San Juan Capistrano, CA", ["US"]), ("Cairo, GA", ["US"]), ("Georgia", ["US"]), ("Savannah, Georgia", ["US"]),
                ("New Taipei City, Taiwan, Province of China", ["TW"]), ("Hong Kong SAR, China", ["HK"]), ("Hong Kong; Shenzhen, China", ["HK", "CN"]),
-               ("Shanghai, China", ["CN"]), ("Port of Spain, Trinidad and Tobago", []), ("Madrid, Spain", ["ES"])):
+               ("Shanghai, China", ["CN"]), ("Port of Spain, Trinidad and Tobago", []), ("Madrid, Spain", ["ES"]),
+               # 22 Dec 2026, from the full record: towns of America named like a country, regions of other countries that look like a US state,
+               # streets, hospitals and counties with a city's name in them (3,290 open jobs were read wrong)
+               ("Holland, MI", ["US"]), ("South Holland IL", ["US"]), ("New Holland, PA, USA", ["US"]), ("USA:MI:Holland:3435 W Shore Drive:RET/RET", ["US"]), ("Turkey, TX, US", ["US"]),
+               ("China Lake, California", ["US"]), ("USA - Pennsylvania - North Wales (Upper Gwynedd)", ["US"]), ("Lake Wales, FL", ["US"]), ("Mexico, MO, USA", ["US"]), ("Greece, NY", ["US"]),
+               ("DT: 03088 Rochester, New York (Greece Ridge Mall)", ["US"]), ("Ontario, CA", ["US"]), ("5600 E Airport Dr, Ontario, CA 91761", ["US"]), ("Ontario, California", ["US"]), ("Ontario, OR, USA", ["US"]),
+               ("CA-Ontario-Med Prod #4551", ["US"]), ("US - CA - Ontario", ["US"]), ("CA-Ontario-Toronto", ["CA"]), ("Toronto, Ontario, CA", ["CA"]), ("Remote (Quebec, CA)", ["CA"]), ("Laval, Québec", ["CA"]), ("Canada, CA", ["CA"]),
+               ("Perth, WA, Australia", ["AU"]), ("Australia - Remote, WA", ["AU"]), ("Milan, MI, Italy", ["IT"]), ("Bogota, DC, Colombia", ["CO"]), ("DE-Germany-Remote", ["DE"]), ("Pyeongtaek, SK, Korea (South)", ["KR"]),
+               ("United Kingdom, Edinburgh, SC, Freer", ["GB"]), ("Washington, England, United Kingdom", ["GB"]), ("Tijuana, Baja California, Mexico", ["MX"]), ("Mexicali, Baja California", ["MX"]), ("San Jose, CR", ["CR"]),
+               ("GBR-London-5 Canada Square", ["GB"]), ("Leeds Wellington Place", ["GB"]), ("Toronto - 380 Wellington Street West", ["CA"]), ("US - Edina, MN (7171 France Avenue S)", ["US"]), ("China - Hong Kong", ["HK"]),
+               ("Beth Israel Deaconess Medical Center", []), ("Israel", ["IL"]), ("TLV Office", ["IL"]), ("Pottawatomie County", []), ("St. Petersburg/Tampa, FL", ["US"]), ("Saint Petersburg, Russia", ["RU"]), ("West Melbourne", []),
+               ("United States & Canada", ["CA", "US"]), ("La Canada Flintridge", []), ("Poland OR Romania", ["PL", "RO"]), ("NYC, US or London, UK", ["US", "GB"]), ("Remote - USA, Poland", ["PL", "US"]), ("New York, NY - London, UK", ["GB", "US"]),
+               ("Panama City, FL", ["US"]), ("Ottawa, IL", ["US"]), ("Paris, TX", ["US"]), ("Moscow, ID", ["US"]), ("Rome, GA", ["US"]), ("Vancouver, WA", ["US"]), ("Vancouver, BC", ["CA"]), ("Athens", ["GR"])):
     assert [c_ for c_, _ in countries_of(_l)] == _w, (_l, countries_of(_l))
 
 
@@ -263,7 +310,7 @@ def fl(code):
 
 def loc_flags(loc, limit=3):
     """Flags of the countries a location line names (the owner's rule: a country is never shown without its flag)."""
-    return "".join(fl(c) for c, _ in countries_of(loc)[:limit]) if loc else ""
+    return "".join(fl(c) for c, _ in (countries_of(loc) or markup_lands(loc))[:limit]) if loc else ""
 
 
 REGIONS = {"europe": ({"GB", "DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "CH", "AT", "IT", "DK", "NO", "FI", "BE", "CZ", "RO", "UA", "EE", "LT", "GR", "BG", "HU", "RS", "LV", "CY", "ME", "MD"}, r"\beurope\b|\bemea\b|\beu\b"),
@@ -1883,7 +1930,11 @@ def us_street_addr(part):
     """streetAddress, addressLocality, addressRegion and postalCode of a US place that is written as an address with a ZIP code, or None."""
     toks = [t.strip() for t in re.split(r",|\s[-–]\s", part) if t.strip()]
     zi = next((i for i, t in enumerate(toks) if ZIP_TOK.match(t)), None)
-    if zi is None: return None
+    if zi is None:                              # with no ZIP code: a street, its town and state ("Store 744, N Perry Rd, Plainfield, IN", 22 Dec 2026)
+        if toks and re.fullmatch(US_NAME, toks[-1], re.I): toks.pop()
+        if len(toks) < 3 or toks[-1] not in US_ST or not CITY_TOK.match(toks[-2]) or NOT_CITY.search(toks[-2]): return None
+        street = [t for t in toks[:-2] if STREET_TOK.match(t) or STREET_TOK.match("1 " + t)]
+        return {"streetAddress": street[-1], "addressLocality": toks[-2], "addressRegion": toks[-1], "addressCountry": "US"} if street else None
     st, zip_ = ZIP_TOK.match(toks[zi]).groups()
     k = zi - 1
     if not st and k >= 0 and toks[k] in US_ST: st, k = toks[k], k - 1
@@ -1895,9 +1946,11 @@ def us_street_addr(part):
     return {**({"streetAddress": street} if street else {}), "addressLocality": city, "addressRegion": st, "postalCode": zip_, "addressCountry": "US"}
 for _place, _want in {"Main Campus - Pavilion A - 777 Bannock Street, Denver, CO 80204": ("777 Bannock Street", "Denver", "CO", "80204"),
                       "Minneapolis, MN, 55401": (None, "Minneapolis", "MN", "55401"), "Pittsburgh PA, 15212, 320 E N Ave.": ("320 E N Ave.", "Pittsburgh", "PA", "15212"),
-                      "43 New Scotland Avenue Albany, NY 12208": None, "Atlanta_30360": None, "Denver, CO": None}.items():
+                      "43 New Scotland Avenue Albany, NY 12208": None, "Atlanta_30360": None, "Denver, CO": None, "Denver, CO, United States": None,
+                      "433 E. Moorestown Road, Wind Gap, PA, United States": ("433 E. Moorestown Road", "Wind Gap", "PA", None), "Hibiscus Blvd, Melbourne, FL": ("Hibiscus Blvd", "Melbourne", "FL", None),
+                      "Store 744, N Perry Rd, Plainfield, IN": ("N Perry Rd", "Plainfield", "IN", None), "Strong Memorial Hospital, Rochester, NY": None}.items():
     _got = us_street_addr(_place)
-    assert (_got and (_got.get("streetAddress"), _got["addressLocality"], _got["addressRegion"], _got["postalCode"])) == _want or (_got is None and _want is None), (_place, _got)
+    assert (_got and (_got.get("streetAddress"), _got["addressLocality"], _got["addressRegion"], _got.get("postalCode"))) == _want or (_got is None and _want is None), (_place, _got)
 
 
 def brief_place(loc, n=40):
@@ -2002,18 +2055,28 @@ MARKUP_LANDS = {n.lower(): (c, names.split("|")[0]) for c, names in (
     ("AD", "Andorra"), ("SM", "San Marino"), ("GI", "Gibraltar"), ("IM", "Isle of Man"), ("GG", "Guernsey"),
     ("KW", "Kuwait"), ("QA", "Qatar"), ("BH", "Bahrain"), ("OM", "Oman"), ("JO", "Jordan"), ("LB", "Lebanon"), ("IQ", "Iraq"), ("PS", "Palestine"),
     ("LK", "Sri Lanka"), ("NP", "Nepal"), ("KH", "Cambodia"), ("LA", "Laos"), ("MM", "Myanmar"), ("MN", "Mongolia"), ("MO", "Macau|Macao"),
-    ("BN", "Brunei"), ("MV", "Maldives"), ("BT", "Bhutan"), ("TJ", "Tajikistan"), ("TM", "Turkmenistan"), ("TL", "Timor-Leste"),
+    ("BN", "Brunei"), ("MV", "Maldives"), ("BT", "Bhutan"), ("TJ", "Tajikistan"), ("TM", "Turkmenistan"), ("TL", "Timor-Leste|East Timor"),
     ("MA", "Morocco"), ("TN", "Tunisia"), ("DZ", "Algeria"), ("GH", "Ghana"), ("ET", "Ethiopia"), ("UG", "Uganda"), ("TZ", "Tanzania"),
     ("RW", "Rwanda"), ("SN", "Senegal"), ("CI", "Côte d'Ivoire|Cote d'Ivoire|Ivory Coast"), ("CM", "Cameroon"), ("ZM", "Zambia"), ("ZW", "Zimbabwe"),
     ("BW", "Botswana"), ("NA", "Namibia"), ("MZ", "Mozambique"), ("AO", "Angola"), ("MU", "Mauritius"), ("MG", "Madagascar"), ("MW", "Malawi"),
-    ("SS", "South Sudan"), ("SO", "Somalia"), ("CD", "DR Congo|Democratic Republic of the Congo"), ("BJ", "Benin|Benin Republic|Republic of Benin"), ("TG", "Togo"),
+    ("SS", "South Sudan"), ("SO", "Somalia"), ("CD", "DR Congo|Democratic Republic of the Congo|Congo, Democratic Republic of the"), ("BJ", "Benin|Benin Republic|Republic of Benin"), ("TG", "Togo"),
     ("BF", "Burkina Faso"), ("SL", "Sierra Leone"), ("LR", "Liberia"), ("GM", "Gambia|The Gambia"), ("GA", "Gabon"), ("DJ", "Djibouti"),
     ("SC", "Seychelles"), ("CV", "Cabo Verde|Cape Verde"),
     ("PE", "Peru"), ("EC", "Ecuador"), ("UY", "Uruguay"), ("PY", "Paraguay"), ("BO", "Bolivia"), ("VE", "Venezuela"), ("GT", "Guatemala"),
     ("HN", "Honduras"), ("SV", "El Salvador"), ("NI", "Nicaragua"), ("PA", "Panama"), ("DO", "Dominican Republic"), ("JM", "Jamaica"),
     ("TT", "Trinidad and Tobago|Trinidad"), ("BB", "Barbados"), ("BS", "Bahamas|The Bahamas"), ("BM", "Bermuda"), ("KY", "Cayman Islands"),
     ("BZ", "Belize"), ("GY", "Guyana"), ("SR", "Suriname"), ("CW", "Curaçao|Curacao"), ("AW", "Aruba"),
-    ("FJ", "Fiji"), ("PG", "Papua New Guinea"), ("GU", "Guam")) for n in names.split("|")}
+    ("FJ", "Fiji"), ("PG", "Papua New Guinea"), ("GU", "Guam"),
+    # 22 Dec 2026, places still without a country in the full record (whereis.py)
+    ("LC", "Saint Lucia|St. Lucia"), ("VC", "Saint Vincent and the Grenadines|St. Vincent and the Grenadines"), ("KN", "Saint Kitts and Nevis"), ("AG", "Antigua and Barbuda|Antigua"),
+    ("GD", "Grenada"), ("DM", "Dominica"), ("HT", "Haiti"), ("CU", "Cuba"), ("VI", "U.S. Virgin Islands|US Virgin Islands|Virgin Islands"), ("VG", "British Virgin Islands"),
+    ("TC", "Turks and Caicos Islands|Turks and Caicos"), ("SX", "Sint Maarten"), ("MP", "Northern Mariana Islands"), ("AS", "American Samoa"),
+    ("SY", "Syria|Syrian Arab Republic"), ("YE", "Yemen"), ("LY", "Libya"), ("IR", "Iran"), ("AF", "Afghanistan"), ("SD", "Sudan"), ("ML", "Mali"), ("NE", "Niger"), ("TD", "Chad"),
+    ("GN", "Guinea"), ("CG", "Republic of the Congo|Congo"), ("BI", "Burundi"), ("LS", "Lesotho"), ("SZ", "Eswatini|Swaziland"), ("MR", "Mauritania"), ("CF", "Central African Republic"),
+    ("JE", "Jersey"), ("FO", "Faroe Islands"), ("GL", "Greenland"), ("PW", "Palau"), ("NC", "New Caledonia"), ("SB", "Solomon Islands"), ("VU", "Vanuatu"), ("WS", "Samoa"), ("TO", "Tonga"),
+    ("AQ", "Antarctica"), ("IO", "British Indian Ocean Territory")) for n in names.split("|")}
+OTHER_LANDS.update(MARKUP_LANDS); _geo_cache.clear()
+assert not countries_of("San Juan, Trinidad and Tobago") and countries_of("San Juan") == [("PR", "Puerto Rico")]
 MARKUP_NOISE = re.compile(r"\((?:remote|hybrid|on-?site)\)|^(?:remote|hybrid|on-?site)\s*[-–:,]\s*|\s*[-–:,]\s*(?:remote|hybrid|on-?site)$", re.I)
 
 
@@ -4789,7 +4852,7 @@ NOT_EMPLOYER = re.compile(r"careers?\s*$|\bjobs?\b|\bcareer (?:hub|opportunities
                           r"\bhir(?:e|es|ed|ing)\b|^hir(?:e|ing)|(?-i:(?<=[a-z])(?:Hire|HIRE)\b)|\btalent\b(?! agency)|\bsearch (?:group|partners|firm|associates)\b|"
                           r"\bemployment (?:solutions|services|agency)\b|\bworkforce (?:solutions|services)\b|\bassistants\b|\bemployees (?:please|current|only)\b", re.I)
 # firms that hire for other companies and whose name does not say so: the name in the posting is not the employer's
-FOR_CLIENTS = {"Weekday AI", "D2B", "Hunt St", "Scale Army", "CrewBloom", "MultiplyMii", "Avomind", "Pragmatike", "Onhires", "Urrly", "Clera", "Laborup", "Workana",
+FOR_CLIENTS = {"Weekday AI", "Strategic HR", "D2B", "Hunt St", "Scale Army", "CrewBloom", "MultiplyMii", "Avomind", "Pragmatike", "Onhires", "Urrly", "Clera", "Laborup", "Workana",
                "Tradesmen International", "MedElite Group, LLC.", "Bamboo Works", "Maleda Tech", "Global Pacific Support", "We Clone You", "Angel City VA", "Valatam",
                "Elevate and Delegate", "Gramian Consulting Group", "Silver"}
 # sales agencies that look for self-employed agents paid by commission ("1099, commission-only position", "Entrepreneurs Wanted. No Startup Costs."),
@@ -7476,6 +7539,24 @@ for _loc, _want in (("Cary,North Carolina,United States", "Cary, North Carolina,
     assert tidy_location(_loc) == _want, (_loc, tidy_location(_loc))
 
 
+whereis.setup({**globals(), "zip_state": collect.zip_state, "US_STATE_NAMES": collect.US_STATE_NAMES, "icims_city": collect.icims_city})
+
+
+def clean_place(loc):
+    """A place as written, without what is no place in it: "Remote- USA", "Dublin-Dublin, UNAVAILABLE, IE": a dash glued to the word before it
+    and a hiring system's placeholder (24 Nov 2026), which was the whole place of thousands of jobs, or stood first in it (collect.known_place)."""
+    if not loc or loc.lower() in {"n/a", "na", "none", "tbd", "-", "null", "not specified"}: return ""
+    return tidy_location(re.sub(r"(?<=[A-Za-z])- (?=\w)", " - ", collect.known_place(loc)))
+
+
+def set_place(j):
+    """The job's place as the site shows it, with the country or US state its employer left out (whereis.py). A country without pages of its
+    own here (Malta, Ecuador) goes into j["lands"], for the flag in the lists and "remote open to my country". For the build and live.py."""
+    j["location"] = whereis.fix(j.get("company") or "", clean_place(j.get("location")))
+    j.pop("lands", None)
+    if j["location"] and not countries_of(j["location"]) and (more := markup_lands(j["location"])): j["lands"] = [c for c, _ in more[:3]]
+
+
 ASSOC_SENIOR = re.compile(r"(?i)associate (?:rvp|avp|svp|evp|regional vice president|area vice president|managing director|general manager|head|dean|chief)\b")
 def associate_not_junior(j):
     """A title is junior in collect.level() when it starts with "Associate", and in most firms it is; but "Associate Account Executive Manager" (Plaid,
@@ -8504,6 +8585,8 @@ def main():
     boost = defaultdict(dict)
     for b in PAID.get("boosts", []):
         if b.get("until", "") >= TODAY: boost[b.get("slug")][b.get("kind")] = b
+    # What our own jobs say about the towns and the employers of the day, for set_place() below and, as a file, for the server (live.py)
+    whereis.relearn({(j["company"], clean_place(j.get("location"))) for j in jobs if j["active"] and j.get("location")})
     for j in jobs:
         # What the account sold for this job, each with its last day: a Standard boost ("featured"), a Premium boost (a turn in the top
         # of its lists, the cover picture), the "Urgently hiring" badge, and a bump, which sorts the job as if it was posted when the
@@ -8519,10 +8602,7 @@ def main():
         if FREE:       # nothing paid shows while everything is free: no mark, no place above the others, no badge, bump or cover
             j["premium"] = j["pinned"] = j["featured"] = j["urgent"] = False
             j["bump"], j["cover"] = 0, ""
-        if j["location"].lower() in {"n/a", "na", "none", "tbd", "-", "null", "not specified"}: j["location"] = ""
-        # "Remote- USA", "Dublin-Dublin, UNAVAILABLE, IE": a dash glued to the word before it and a hiring system's placeholder (24 Nov 2026),
-        # which was the whole place of thousands of jobs, or stood first in it (collect.known_place, 2 Dec 2026)
-        j["location"] = tidy_location(re.sub(r"(?<=[A-Za-z])- (?=\w)", " - ", collect.known_place(j["location"])))
+        set_place(j)
         j["title"] = tidy_job_title(calm_title(j["title"]))
         # "Associate RVP, Provider Sales" was a junior role in the lists and on its page (24 Nov 2026): collect.level() knows
         # "Associate VP" and "Associate Director" but not the regional and managing variants. Mended here, not in collect.py, whose

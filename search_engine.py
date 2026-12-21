@@ -247,7 +247,7 @@ def doc(rec, descr, codes=None, day=""):
             "cat": rec.get("cat") or "", "level": rec.get("level") or "", "posted": posted or None,
             "pay_mid": (usd[0] + usd[1]) / 2 if usd else None, "pay_hi": float(usd[1]) if usd else None,
             "salary": rec.get("salary") or "", "has_pay": bool(rec.get("salary")),
-            "places": places, "cc": list(dict.fromkeys(c for c in ((codes or {}).get(p) for p in places) if c)),
+            "places": places, "cc": list(dict.fromkeys(c for c in ((codes or {}).get(p) for p in places) if c)) or rec.get("lands") or [],
             "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "etype": rec.get("etype") or "",
             "crypto": bool(rec.get("crypto")), "anywhere": bool(rec.get("anywhere")), "pool": bool(rec.get("pool")), "exec": bool(EXEC.search(title)),
             "featured": bool(rec.get("featured")), "urgent": bool(rec.get("urgent")), "premium": premium, "pinned": bool(rec.get("pinned")),

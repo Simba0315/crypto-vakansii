@@ -469,6 +469,7 @@ class Live:
             # otherwise come back here as "new" on every read; a placeholder board known to be an employer's takes the employer's name
             if box or build.junk_reason(j): continue
             j["company"] = build.CO_RENAME.get(j["company"], j["company"])
+            build.set_place(j)                   # "Vero Beach" is "Vero Beach, FL" (whereis.py), as in the build's records
             if build.COPY_OF.match(j["title"]): j["title"] = build.COPY_OF.sub("", j["title"]).strip() or j["title"]
             ats = j["id"].split("-", 1)[0]
             if any(m.get("id") != j["id"] and (m.get("id", "").split("-", 1)[0] != ats or m["why"] == "the same link to apply")
@@ -735,7 +736,7 @@ def once(n):
     print(f"{len(srcs)} boards in {time.time() - t0:.0f} s: {tot[0]} new, {tot[1]} closed, {tot[2]} duplicates skipped")
 
 
-CODE = [ROOT / f for f in ("live.py", "collect.py", "net.py", "build.py", "dedupe.py", "search_engine.py", "texts.py")]
+CODE = [ROOT / f for f in ("live.py", "collect.py", "net.py", "build.py", "whereis.py", "places_known.json", "dedupe.py", "search_engine.py", "texts.py")]
 
 
 def watch(seen):

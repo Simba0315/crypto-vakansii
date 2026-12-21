@@ -1079,6 +1079,11 @@ every state, so a city named with another state stays off.
 
 ## Employers' names, remote ranking, companies without open jobs (22 Dec 2026)
 
+- **Places without a country** (`whereis.py`, 22 Dec 2026): `build.set_place(j)` is the only way a job's place is cleaned, in the build and in
+  live.py; it writes the country or US state after a place whose posting leaves it out. The tables (`places_known.json`: towns, towns of several
+  countries, employers' own countries) are learned from all open jobs at every full build and go to the server with the upload; the file in git is a small seed
+  for test builds. `HOME`, `WHERE`, `MORE` and `NO_HOME` in the module hold what was looked up by hand. `python3 whereis.py --test` after any change, and
+  `countries_of()` has its samples as asserts beside it. A place read twice must stay the same (live_take.py brings places the server already completed).
 - **Names** (`company_names.json`: {name in the sources file: name the site shows}; read into `CO_RENAME` in build.py, which also holds the older,
   commented cases). Most names of boards were made from the board's address ("Goteleport", "Withclutch", "Claylabs"); the new ones are what the
   employer writes in its own postings, or what the hiring system says of the board (Ashby: `"organization":{"name":…,"publicWebsite":…,"isDemoOrg":…}` in the

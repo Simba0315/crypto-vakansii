@@ -95,7 +95,7 @@ def brief_card(j):
     co = build.slugify(j["company"])
     late = lambda v: min(v or 0, max(int(time.time()), 0))       # an employer's clock ahead of ours (Workday, 21 Dec 2026) is not the future
     b.update({"t": late(j.get("t")), "ts": late(j.get("ts")), "cat": j.get("cat") or "", "level": j.get("level") or "", "tags": list(j.get("tags") or [])[:3],
-              "cc": [c for c, _ in build.countries_of(b["location"])[:3]] if b["location"] else [],
+              "cc": [c for c, _ in (build.countries_of(b["location"]) or build.markup_lands(b["location"]))[:3]] if b["location"] else [],
               "logo": co if co in build.LOGOS else "", "pool": bool(j.get("pool")), "featured": bool(j.get("featured")), "urgent": bool(j.get("urgent")),
               "anywhere": bool(j.get("anywhere")), "hybrid": bool(j.get("hybrid"))})
     return b
