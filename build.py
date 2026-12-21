@@ -7530,7 +7530,10 @@ def main():
     lap('The hero shows the product instead of describing it: the sea')
     # The hero shows the product instead of describing it: the search, four numbers, then a framed window with today's jobs and
     # three doors beside it (the owner asked, many times, for the look of the sites he sends: light, large, the product on show).
-    shot_rows = "".join(card(j) for j in diverse(order(specific), 7, 1))
+    # "Latest jobs" speaks for the whole site, so it takes the jobs serve.py puts there live (front_page: desk work, a logo, a readable title);
+    # a build with too few of them (a sample, a bad day of the collector) fills up from all the jobs
+    front_ = [j for j in specific if front_page(j)]
+    shot_rows = "".join(card(j) for j in diverse(order(front_ if len({j["company"] for j in front_}) >= 7 else specific), 7, 1))
     lap('Tabs over the same window: each tab is a real link (works wi')
     # Tabs over the same window: each tab is a real link (works without scripts) and a script swaps the list in place.
     SHOT_MORE = {"remote": "See all remote jobs", "with-salary": "See all jobs with pay listed", "entry-level": "See all entry-level jobs"}

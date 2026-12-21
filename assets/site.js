@@ -806,7 +806,7 @@
     var pull = function () {
       if (document.visibilityState === 'hidden') return;
       last = Date.now();
-      fetch(P + '/api/latest?limit=30', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
+      fetch(P + '/api/latest?' + (home ? 'home=1&' : '') + 'limit=30', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
         var jobs = (d && d.jobs) || [];
         jobs = jobs.filter(function (o) { return o && o.slug && o.title && o.company && !(home && o.pool) && !(since && (o.posted || '') < since); });
         jobs.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });     // oldest first: each one goes in above the last, so the newest ends on top
