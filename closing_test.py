@@ -191,6 +191,11 @@ ok(left == {"greenhouse-acme-2", "ashby-new-1", "icims-ars-8"}, f"kept: the clos
 ok(taken_out == ["test-job-do-not-use-ars", "beth-bct", "tiffanyknaul-bct"], f"test postings and people's names as titles leave the live store and the search; got {taken_out}")
 ok("new-1" in lv.slugs and lv.by_co.get("Acme") == {"greenhouse-acme-1", "greenhouse-acme-2"}, "the job found here keeps its address; the record's open jobs are known")
 ok(lv.reload() is False, "the same record is not read twice")
+asked, real_reason = [], live.build.junk_reason
+live.build.junk_reason = lambda r: asked.append(r.get("slug")) or real_reason(r)
+os.utime(jdb, ns=(1, 1))
+ok(lv.reload() is True and not asked, f"a new record: the live entries are not asked again whether they are jobs; asked {asked}")
+live.build.junk_reason = real_reason
 
 if "--live" in sys.argv:
     for src, want in (({"ats": "ashby", "token": "klaviyo"}, True), ({"ats": "greenhouse", "token": "headoutcareers"}, True),

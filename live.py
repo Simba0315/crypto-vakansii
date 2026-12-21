@@ -172,6 +172,7 @@ class Live:
         duplicate index. Live entries the hourly record now has are dropped (its address wins)."""
         st = JOBS_DB.stat().st_mtime_ns
         if st == self.stamp: return False
+        first = self.stamp is None                       # this program has just started, perhaps with newer rules (build.junk_reason below)
         # The old tables go first: built beside them, the new ones doubled what this program needed at every upload. Nothing reads them
         # meanwhile (apply runs in this same thread), and if reading the file fails the program stops and systemd starts it again.
         self.known, self.by_co, self.slugs, self.idx, self.stamp, self.textless = {}, {}, set(), None, None, set()
@@ -211,10 +212,11 @@ class Live:
                     self.con.execute("DELETE FROM live WHERE id = ?", (jid,))
                     dropped += 1
                     continue
-                if build.junk_reason(r):
+                if first and build.junk_reason(r):
                     # Not a job (a test posting, a person's name as the title). The hourly record leaves these out (build.sift), so an entry taken here before the
                     # rule existed was never replaced by the record's and stayed open for good: "(TEST JOB) DO NOT USE" (posted in March), "Beth" and "TiffanyKnaul"
-                    # at $650K - $900K were still at the head of the search by pay on 21 Dec 2026. apply() does not take them again: its own test sees them now.
+                    # at $650K - $900K were still at the head of the search by pay on 21 Dec 2026. Asked once a start (58,000 entries, some seconds): a new rule
+                    # comes with a restart, and apply() asks the same of every job it takes after that.
                     self.con.execute("DELETE FROM live WHERE id = ?", (jid,))
                     if not closed: self.search_put({"slug": slug}, "", today)
                     junk += 1
