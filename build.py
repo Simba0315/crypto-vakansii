@@ -11812,12 +11812,17 @@ def main():
     lap('Apps: the iPhone and iPad app and the browser extension, eac')
     # Apps (3 Dec 2026): the iPhone and iPad app (App Store, live since 2 Dec 2026) and the browser extension (Chrome Web Store, Edge
     # Add-ons, Firefox Add-ons, 1.0.3) had no link anywhere on the site. This page says what each one does and links to its store page.
-    # The Mac version (in Apple's review) is added here once anyone can install it, not before. The store addresses were opened on
-    # 3 Dec 2026; the app's own texts are ios-app/store/listing.md.
+    # A version is added here once anyone can install it, not before. The store addresses were opened on 3 Dec 2026, the Mac App Store,
+    # the Microsoft Store and the WordPress plugin on 21 Dec 2026 (each answered 200 with our app; until then this page told people on a
+    # Mac or a PC to use the extension). What each block says is what the store page itself says. The add-on for Opera waits: it has no
+    # public page yet.
     # The Android app is in a closed test on Google Play: a personal developer account may publish only after 12 testers keep it
     # for 14 days (owner, 3 Dec 2026: «Да все разрешаю» to a testers group and this block). Anyone joins in three steps with one
     # Google account: the Google group (anyone can join, members hidden, no posts), Google's opt-in page, then the app's Play page.
     ios_url = "https://apps.apple.com/us/app/job-search-jobseveryhour/id6841787075"
+    mac_url = ios_url + "?platform=mac"
+    win_url = "https://apps.microsoft.com/detail/9NL8ZR18GJN4"
+    wp_url = "https://wordpress.org/plugins/jobseveryhour-job-listings/"
     and_group = "https://groups.google.com/g/jobseveryhour-android-testers"
     and_optin = "https://play.google.com/apps/testing/com.jobseveryhour.app"
     and_play = "https://play.google.com/store/apps/details?id=com.jobseveryhour.app"
@@ -11830,43 +11835,73 @@ def main():
                 "<b>Saved jobs, also offline.</b> One tap saves a job on your phone; its title, company, place and pay can be read without a connection.",
                 "<b>Alerts without an account.</b> Save a search and your iPhone checks it in the background. iOS decides when the checks run, so alerts are not instant.",
                 "<b>No account, no ads, no tracking</b> across other apps and websites. Saved jobs and alerts stay on your phone."]
+    mac_gets = [f"<b>Search {n_app:,} open jobs</b> by title, skill or company, with a city or a state, or remote only.",
+                "<b>Alerts without an account.</b> The app checks your saved searches every 30 minutes while it is open and when you come back to it; Command-R on the Alerts screen checks at once.",
+                "<b>Saved jobs, also offline.</b> One click saves a job on your Mac; its title, company, place and pay can be read without a connection.",
+                "<b>No account, no ads, no tracking</b> across other apps and websites."]
+    win_gets = [f"<b>The whole site as an app:</b> {n_app:,} open jobs with every filter, and the pay when the employer publishes it.",
+                "<b>Saved jobs and the ones you applied to</b> stay on your computer.",
+                "<b>New jobs by email,</b> weekly or daily, if you ask for them. You can stop them any time.",
+                "<b>The free resume builder</b> with PDF and Word files, the salary pages and the interview questions."]
+    wp_gets = ["<b>A block, a shortcode and an Elementor widget,</b> and a classic widget for sidebars.",
+               "<b>Four layouts:</b> a list, cards, a table and a short list, in your theme’s own fonts and colors.",
+               "<b>Filters:</b> remote only, pay stated, entry-level, posted in the last days, one company or one field of work.",
+               "<b>A search form</b> for your visitors: a keyword, a place, remote only.",
+               "<b>No cookies and no tracking:</b> your server reads the list, not your visitors’ browsers."]
     ext_gets = ["<b>The toolbar button:</b> type a job title, skill or company, add a place, tick “Remote only” and search.",
                 "<b>Right-click a word</b> on any page and choose “Search jobs for …”.",
                 "<b>The address bar:</b> type <code>jobs</code>, a space and what you are looking for, then press Enter.",
                 "<b>One click</b> to the newest, remote, part-time and entry-level jobs, the resume builder and the salary pages.",
                 "<b>It collects no data</b> and cannot read the pages you visit: it only opens this site in a new tab when you search."]
-    apps_qa = [(f"Are the {SITE} apps free?", "Yes. The iPhone and iPad app and the browser extension are free, with no account, no ads and nothing to buy inside them."),
-               ("Are the jobs in the app the same as on the site?", f"Yes. The app and the extension search the same {n_app:,} open jobs as this site, read from employers’ own careers pages. "
+    apps_qa = [(f"Are the {SITE} apps free?", "Yes. The app for iPhone, iPad and Mac and the browser extension are free, with no account, no ads and nothing to buy inside them. "
+                                               "The Windows app and the WordPress plugin are free too, and neither asks for an account."),
+               ("Are the jobs in the app the same as on the site?", f"Yes. The apps and the extension search the same {n_app:,} open jobs as this site, read from employers’ own careers pages. "
                                                                      "Apply always leads to the employer’s own application page."),
                ("Which iPhones and iPads can run the app?", "Any iPhone or iPad with iOS or iPadOS 17 or later."),
                ("Is there an Android app?", "Yes, in a closed test on Google Play that anyone can join: join the JobsEveryHour Android testers group on Google Groups, open the test page "
                                             "on Google Play and tap “Become a tester”, then install the app from Google Play. Use the same Google account for all three steps. "
                                             "Until the app is public, you can also open jobseveryhour.com in Chrome, tap the ⋮ menu, then “Add to Home screen”."),
-               ("Can I use it on a Mac or a Windows PC?", "Yes: add the extension to Chrome, Edge or Firefox, or use the site itself. Both need nothing to sign up for."),
+               ("Can I use it on a Mac or a Windows PC?", "Yes. On a Mac with macOS 14 or later, install the app from the Mac App Store; on a Windows PC, install it from the Microsoft Store. "
+                                                          "The extension for Chrome, Edge and Firefox and the site itself work on both. None of them needs a sign-up."),
+               ("Is there a WordPress plugin?", "Yes: JobsEveryHour Job Listings, free on WordPress.org. It shows a list of open jobs on your own site by keyword and place, as a block, "
+                                                "a shortcode or a widget, and needs WordPress 6.3 or later. On other sites the free job widget does the same."),
                ("What does the app ask for?", "Nothing to sign up for. It asks to send notifications only when you create an alert, and it works without them."),
-               ("How do I tell you about a problem in the app?", "Write to partners@jobseveryhour.com with your iPhone model and what you tapped. The App Store page also takes ratings and reviews.")]
+               ("How do I tell you about a problem in the app?", "Write to partners@jobseveryhour.com with your phone or computer and what you pressed. The store pages also take ratings and reviews.")]
     apps_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [
         {"@type": "MobileApplication", "name": "Job Search · JobsEveryHour", "operatingSystem": "iOS 17.0 or later, iPadOS 17.0 or later",
          "applicationCategory": "BusinessApplication", "url": f"{FULL}/apps/", "downloadUrl": ios_url, "installUrl": ios_url,
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}},
+        *({"@type": "SoftwareApplication", "name": nm_, "operatingSystem": os_, "applicationCategory": "BusinessApplication", "url": f"{FULL}/apps/#{id_}", "installUrl": u_,
+           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}}
+          for nm_, os_, id_, u_ in (("Job Search · JobsEveryHour for Mac", "macOS 14.0 or later", "mac", mac_url), ("JobsEveryHour: Job Search & Remote Jobs", "Windows", "windows", win_url),
+                                    ("JobsEveryHour Job Listings", "WordPress 6.3 or later", "wordpress", wp_url))),
         {"@type": "SoftwareApplication", "name": f"{SITE} browser extension", "operatingSystem": "Chrome, Microsoft Edge, Firefox",
          "applicationCategory": "BrowserApplication", "url": f"{FULL}/apps/#extension", "installUrl": [u_ for _, _, u_ in ext_stores],
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in apps_qa]}]},
         ensure_ascii=False).replace("</", "<\\/") + "</script>")
     store_a = lambda u_, t_: f'<a href="{u_}" rel="noopener" target="_blank">{e(t_)}</a>'
-    page("apps/", f"Job Search App for iPhone and iPad, and a Browser Extension | {SITE}",
-         f"The free {SITE} app for iPhone and iPad and the extension for Chrome, Edge and Firefox: {n_app:,} open jobs, alerts without an account, no ads.",
-         khero(crumbs(("Apps", "")), "Apps", 'Job search apps for <span class="hl">iPhone, iPad and your browser</span>',
-               f'The same {n_app:,} open jobs as this site, read from employers’ own careers pages, in a free app for iPhone and iPad and in an extension for Chrome, Edge and Firefox. '
-               'Neither one needs an account, and Apply always opens the employer’s own page.',
-               f'<p class="kact">{go(ios_url, "Get the iPhone app")}<a href="#extension">Add the extension to your browser</a> <a href="#android">Test the Android app</a></p>',
-               after='<p class="plain"><b>In plain words:</b> the app is this job search on your phone, with saved jobs and alerts kept on the phone itself. '
-                     f'The extension is a search box in your browser’s toolbar. Neither is needed: <a href="{P}/jobs/">the job search</a> works in any browser.</p>')
+    page("apps/", f"Job Search App for iPhone, iPad, Mac, Windows + Browser Extension | {SITE}",
+         f"Free job search app for iPhone, iPad, Mac and Windows, and an extension for Chrome, Edge and Firefox: {n_app:,} open jobs, alerts, no account, no ad trackers.",
+         khero(crumbs(("Apps", "")), "Apps", 'Job search apps for <span class="hl">iPhone, iPad, Mac, Windows and your browser</span>',
+               f'The same {n_app:,} open jobs as this site, read from employers’ own careers pages, in free apps for iPhone, iPad, Mac and Windows and in an extension for Chrome, Edge and Firefox. '
+               'None of them needs an account, and Apply always opens the employer’s own page.',
+               f'<p class="kact">{go(ios_url, "Get the iPhone app")}<a href="#mac">Get the Mac app</a> <a href="#windows">Get the Windows app</a> <a href="#extension">Add the extension to your browser</a> '
+               '<a href="#android">Test the Android app</a></p>',
+               after='<p class="plain"><b>In plain words:</b> the app is this job search on your phone or computer, with saved jobs and alerts kept on the device itself. '
+                     f'The extension is a search box in your browser’s toolbar. None of them is needed: <a href="{P}/jobs/">the job search</a> works in any browser.</p>')
          + kcta("iPhone and iPad", f"The {SITE} app, [[free on the App Store]]",
                 "Search, read the whole posting, save jobs for later and get alerts about new ones, on iPhone and iPad with iOS 17 or later. "
                 "The resume builder and the salary pages open from the app’s Tools tab.",
                 go(ios_url, "Open on the App Store"), ios_gets, sid="iphone")
+         + kcta("Mac", f"The {SITE} app [[for\u00a0Mac]]",
+                "The same search in a window of its own, on a Mac with macOS 14 or later: read the whole posting, save jobs for later and let the app watch a search for you. "
+                "The resume builder and the salary pages open in your browser from the Tools tab.",
+                go(mac_url, "Open on the Mac App Store"), mac_gets, sid="mac")
+         + kcta("Windows", f"The {SITE} app [[for\u00a0Windows]]",
+                "This site as an app on your PC, from the Microsoft Store: its own window without the browser’s tabs and address bar. "
+                "Searching and applying need no account.",
+                go(win_url, "Open in the Microsoft Store"), win_gets, sid="windows")
          + kcta("Chrome, Edge and Firefox", f"The {SITE} [[browser extension]]",
                 "A job search box in your browser’s toolbar, in the right-click menu and in the address bar. Each search opens the results here, in a new tab.",
                 " · ".join(store_a(u_, f"Add to {b_}") for b_, _, u_ in ext_stores), ext_gets, sid="extension")
@@ -11878,13 +11913,21 @@ def main():
                  f"<b>2. Open</b> {store_a(and_optin, 'the test page on Google Play')} and tap “Become a tester”.",
                  f"<b>3. Install</b> {store_a(and_play, 'the app from Google Play')} and keep it for 14 days. Feedback goes through its Google Play page."],
                 sid="android")
+         + kcta("WordPress", "A [[WordPress plugin]] for your own site",
+                "JobsEveryHour Job Listings puts a live list of open jobs on a page of your site: choose a keyword and a place, and the list keeps itself up to date. "
+                f'It is made for career blogs, schools and local news. On any other site the <a href="{P}/widgets/">job widget</a> does the same.',
+                go(wp_url, "Open on WordPress.org"), wp_gets, sid="wordpress")
          + section(f"Which {SITE} app [[fits you]]", '<div class="about-grid three">'
                    f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On an iPhone or iPad</h3><p>{store_a(ios_url, "The app")} keeps your saved jobs and alerts on the device and checks the alerts by itself.</p></div>'
                    '<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On an Android phone</h3><p>The app is in a closed test on Google Play that <a href="#android">anyone can join</a>. Until it is out, open this site in Chrome and choose “Add to Home screen” in the ⋮ menu.</p></div>'
-                   f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On a Mac or a PC</h3><p><a href="#extension">The extension</a> puts the search in your browser’s toolbar; <a href="{P}/jobs/">the site</a> does the rest.</p></div></div>',
+                   f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On a Mac</h3><p>{store_a(mac_url, "The Mac app")} keeps your saved jobs on the Mac and checks your alerts every 30 minutes while it is open. It needs macOS 14 or later.</p></div>'
+                   f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On a Windows PC</h3><p>{store_a(win_url, "The Windows app")} opens this site in a window of its own, from the Microsoft Store.</p></div>'
+                   f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">In your browser</h3><p><a href="#extension">The extension</a> puts the search in the toolbar of Chrome, Edge or Firefox; <a href="{P}/jobs/">the site</a> does the rest.</p></div>'
+                   f'<div><h3 class="h2s" style="margin:0 0 8px;font-size:19px">On your own website</h3><p>{store_a(wp_url, "The WordPress plugin")} shows live job lists on your pages; <a href="{P}/widgets/">the job widget</a> does it on any other site.</p></div></div>',
                    label="Choose")
          + section("Questions about [[the apps]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in apps_qa) + "</dl>", label="Questions")
-         + f'<p class="note">The store pages: {store_a(ios_url, "App Store")}, ' + ", ".join(store_a(u_, s_) for _, s_, u_ in ext_stores)
+         + f'<p class="note">The store pages: {store_a(ios_url, "App Store")}, {store_a(mac_url, "Mac App Store")}, {store_a(win_url, "Microsoft Store")}, ' + ", ".join(store_a(u_, s_) for _, s_, u_ in ext_stores)
+         + f', {store_a(wp_url, "WordPress.org")}'
          + f'. For programs there is the <a href="{P}/api/">free API</a>; for websites, the <a href="{P}/widgets/">job widget</a>.</p>',
          head=apps_ld + '<meta name="apple-itunes-app" content="app-id=6841787075">', cls="kp sp apps")
 
@@ -16337,8 +16380,9 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("wordpress", "WordPress", "script",
          ["Open the page or post in the editor and press the plus sign where the jobs should appear.", "Choose the <b>Custom HTML</b> block and paste the code below.",
           "Press Preview to see the list, then Update or Publish.", "For a sidebar or footer, go to Appearance → Widgets and add a <b>Custom HTML</b> widget with the same code."],
-         "No plugin is needed. On WordPress.com plans that remove scripts, and for users who are not allowed to post unfiltered HTML, use the iframe version further down.",
-         [("Do I need a plugin to show jobs on WordPress?", "No. The widget is two lines of HTML that go into a Custom HTML block or widget. There is nothing to install or update."),
+         "No plugin is needed. If you would rather have one, <a href=\"https://wordpress.org/plugins/jobseveryhour-job-listings/\" rel=\"noopener\" target=\"_blank\">JobsEveryHour Job Listings</a> is free on WordPress.org: a block, a shortcode and an "
+         "Elementor widget. On WordPress.com plans that remove scripts, and for users who are not allowed to post unfiltered HTML, use the iframe version further down.",
+         [("Do I need a plugin to show jobs on WordPress?", "No. The widget is two lines of HTML that go into a Custom HTML block or widget. There is nothing to install or update. If you prefer a plugin, JobsEveryHour Job Listings is free on WordPress.org."),
           ("The block shows only a link. What went wrong?", "WordPress removed the script. That happens on WordPress.com plans without custom code and for user roles that cannot post unfiltered HTML. Use the iframe version instead.")]),
         ("webflow", "Webflow", "script",
          ["In the Designer open the Add panel and drag a <b>Code Embed</b> element to where the jobs should appear.", "Paste the code below and save the embed.",
@@ -18582,7 +18626,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          '<p class="sec-label">Contacts</p><div class="kcontact"><div>'
          f'<h2 class="h2s" id="contact">How to contact {e(SITE)}</h2><p>' + (f"Write to us: {contact}." if contact else "Contact details will be published on this page shortly.")
          + f' For corrections or removal of a listing, see the <a href="{P}/terms/">terms</a>. Communities, bootcamps and career services: <a href="{P}/partners/">partner with us</a>. '
-           f'Investors: <a href="{P}/investors/">the facts for investors and partners</a>. Press: logos and figures in the <a href="{P}/media-kit/">media kit</a>. On a phone or in a browser toolbar: <a href="{P}/apps/">the iPhone app and the browser extension</a>.</p></div>'
+           f'Investors: <a href="{P}/investors/">the facts for investors and partners</a>. Press: logos and figures in the <a href="{P}/media-kit/">media kit</a>. On a phone, a Mac, a Windows PC or in a browser toolbar: <a href="{P}/apps/">the iPhone, Mac and Windows apps and the browser extension</a>.</p></div>'
          + ('<div class="tablewrap"><table><tr><th>About</th><th>Address</th></tr>'
             + "".join(f"<tr><td>{what}</td><td>{mail_a(k)}</td></tr>" for k, what in [
                 ("jobs", "Posting, correcting or removing a job"), ("partners", "Widgets, the API, job channels and communities"),
@@ -18636,7 +18680,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("job-application-tracker/", "Job application tracker", "save jobs, mark them applied, interview or offer, add notes, export to CSV; no sign-up"),
         ("interview-practice/", "Interview practice out loud", "each likely question of a kind of work read aloud, the spoken answer timed and checked in the browser"),
         ("career-quiz/", "Career quiz", "seven questions; the three fields of work that fit, with today's open jobs and median pay"),
-        ("apps/", "Apps", "the free iPhone and iPad app on the App Store and the browser extension for Chrome, Edge and Firefox; no account, no ads")) if u in URLS)
+        ("apps/", "Apps", "the free apps for iPhone, iPad and Mac (App Store) and for Windows (Microsoft Store), the browser extension for Chrome, Edge and Firefox, and a WordPress plugin that shows job lists on your own site; no account")) if u in URLS)
     llm_visa = (f"\n- [Jobs with visa sponsorship]({FULL}/perks/visa-sponsorship/): postings that mention it, by country and city"
                 + (f"; company pages show the employer's certified H-1B filings from the US Department of Labor ({FULL}/methodology/#h1b)" if H1B else "")
                 if "perks/visa-sponsorship/" in URLS else "")
