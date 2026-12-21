@@ -173,6 +173,7 @@
     company: 'M4 21V5l8-2v18M12 9h8v12M3 21h18M8 8v.01M8 12v.01M8 16v.01M16 13v.01M16 17v.01', team: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a7 7 0 0 1 14 0v1M16 3.6a4 4 0 0 1 0 7.8M22 21v-1a7 7 0 0 0-4-6.3',
     find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', billing: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', arrow: 'M5 12h14M13 6l6 6-6 6',
     lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+    mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6',
     check: 'M5 12l4 4 10-10', shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z' };
   var icon = function (k, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + (IC[k] || IC.overview) + '"/></svg>'; };
   // the one main action of a block: a pill with an arrow in a circle (DESIGN_STUDY.md, "dLocal and Ashby", 6)
@@ -360,6 +361,19 @@
   }
   var nums = function (list) { return '<div class="acc-nums">' + list.map(function (x) { return '<a href="' + x[2] + '"><b>' + Number(x[0]).toLocaleString('en-US') + '</b><span>' + x[1] + '</span></a>'; }).join('') + '</div>'; };
 
+  /* Your tools (21 Dec 2026): the letter, the checks and the practice for the same job search stood elsewhere on the site, with no way to
+     them from the account. Six links to pages that exist and work in the browser; nothing is asked of the server. */
+  var TOOLS = [['mail', 'tools/cover-letter/', 'Cover letter', 'Fill in a few facts, pick a tone and get a short letter to edit.'],
+    ['resumes', 'tools/resume-review/', 'Resume check', 'A score out of 10, and what to fix so hiring software can read it.'],
+    ['find', 'tools/resume-match/', 'Resume against a job', 'Paste both and see which skills and words are missing.'],
+    ['mic', 'interview-practice/', 'Interview practice', 'Questions for your kind of work, read aloud, with a timer.'],
+    ['credits', 'tools/salary-checker/', 'Salary check', 'Your pay or an offer beside what open postings advertise.'],
+    ['check', 'my-jobs/', 'Application tracker', 'Where each application stands and which ones have gone quiet.']];
+  function toolsPart() {
+    return part('Your <b>tools</b>', '<p class="acc-sub">What you paste into them stays in your browser. <a href="' + esc(D.site) + '/tools/">See all the tools</a></p><ul class="acc-steps acc-tools">' +
+      TOOLS.map(function (x) { return '<li><a href="' + esc(D.site) + '/' + x[1] + '">' + icon(x[0]) + '<b>' + x[2] + '</b><span>' + x[3] + '</span><i class="acc-arr">' + icon('arrow') + '</i></a></li>'; }).join('') + '</ul>', 'tools', 'Free');
+  }
+
   /* ---------- the first screen: what needs you, your own numbers, what to do next ---------- */
   function overview() {
     var emp = ROLE === 'employer', ups = [], steps = [], soon = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), row;
@@ -406,7 +420,7 @@
         emp ? go('#post', 'Post a job') : go(esc(D.site) + '/jobs/', 'Search jobs')) + (emp ? '' : seekPick()) + row + '</div>' +
       (ups.length ? part('What needs <b>you</b>', '<ul class="acc-ups">' + ups.slice(0, 12).join('') + '</ul>', 'ups', 'Now') : '') +
       (steps.length ? part('Next <b>steps</b>', '<ul class="acc-steps">' + steps.map(function (x) { return '<li><a href="' + x[2] + '"><b>' + x[0] + '</b><span>' + x[1] + '</span><i class="acc-arr">' + icon('arrow') + '</i></a></li>'; }).join('') + '</ul>', '', 'To do') : '') +
-      (emp ? '' : '<div id="acc-fit" hidden></div>');
+      (emp ? '' : toolsPart() + '<div id="acc-fit" hidden></div>');      // the jobs come in a moment later, under the tools, so no row moves away from a finger
   }
   /* the job seeker's status for employers (LinkedIn's "Open to work", hh.ru's "ищу работу"): only with a server that keeps it (me.seeking)
      and the resume database on, because only employers who search the database see it */
@@ -424,8 +438,8 @@
   function fillFit() {
     var box = document.getElementById('acc-fit'); if (!box) return;
     var p = H.get('hrn_profile', null) || {}, cats = p.cats || [], skills = p.skills || [], pay = Number(p.pay) || 0;
-    if (!cats.length && !skills.length && !p.where && !pay) {
-      box.innerHTML = part('Jobs that <b>fit you</b>', '<p class="acc-sub">Answer five questions on <a href="' + esc(D.site) + '/for-you/">For you</a>: the newest jobs that fit your answers then show here.</p>', '', 'For you');
+    if (!cats.length && !skills.length && !p.where && !pay && !p.etype) {
+      box.innerHTML = part('Jobs that <b>fit you</b>', '<p class="acc-sub">Answer six questions on <a href="' + esc(D.site) + '/for-you/">For you</a>: the newest jobs that fit your answers then show here.</p>', '', 'For you');
       box.hidden = false; return;
     }
     H.listOf(H.fitQuery(p)).then(function (got) {      // asked of the server (the list of every job, 22 MB, was downloaded for this until 25 Nov 2026)

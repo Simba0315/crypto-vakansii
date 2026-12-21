@@ -342,11 +342,15 @@ listed in llms.txt; a slug is an address, so never change or drop one. The open 
 
 ## "For you": the match by answers (`/for-you/`)
 
-Five plain questions (kind of work, experience, where, pay, skills), answered with buttons; the markup is in `build.py` (`FY_WORK`,
+Six plain questions (kind of work, experience, where, job type, pay, skills), answered with buttons; the markup is in `build.py` (`FY_WORK`,
 `ask()`), the logic in `assets/site.js` (`judge()`): a job that contradicts an answer is left out, a job that agrees gets a tick,
 a posting that is silent on the point gets a question mark and is listed after the full fits. Nothing is sent anywhere; the answers
 live in `hrn_profile` in the browser. This page is the free half of the planned paid "Plus" (`ROADMAP.md` section 33), so keep it
 free and never put a login in front of it. When the index gains a field, add it to `fitOf()` and to the reasons shown.
+Job type (21 Dec 2026, optional) takes the four values of the search's own "Job type" (`etype`, `j[19]`), one choice. About six postings in
+ten do not say theirs: For you keeps them with a question mark, the lists asked of the server (`fitQuery()`) hold only jobs that state it.
+Night shift and weekends are not asked, because the search has no filter for them. A text that states the number of questions stands in
+`build.py`, `site.js`, `account.js`, `help_pages.py`, `advice_pages.py` and `tools_pages.py`: search for "six questions" and "six answers".
 
 Since 27 Nov 2026 the rules are one shared function for the whole site (`site.js`: `fitAnswers()` reads the profile, `fitOf()` gives each
 answer a tick 1, a question mark 0 or a cross -1 with its reason; For you leaves out a job with a cross, the cards and the job page show
@@ -564,7 +568,9 @@ left out as companies already read under another board or name).
 - Job alerts (`server/src/alerts.js`, `server/alerts.mjs`, `hrn-alerts.timer` hourly): double opt-in, at most 20 jobs a letter, one-click
   unsubscribe (RFC 8058 headers), no images or tracking, matching the search page's own filters against `data/jobs.db`. The form is
   `alert_form()` in `build.py` (search, category and location pages) and a small block at the end of `assets/site.js`; it is shown only when
-  `config.json` `api_url` is set. Keep the form small: its look belongs to the design work, its rules to `server/`.
+  `config.json` `api_url` is set. Keep the form small: its look belongs to the design work, its rules to `server/`. A list whose own
+  filter the alert server does not know (/entry-level/, /internships/, /part-time/ ...) gets words only its jobs carry: `LIST_WORDS`,
+  with how they were measured. /contract/, /government-jobs/, /startup-jobs/ and /hybrid/ have no such words and no form.
 - Employers: before a job is posted the worker asks `serve.py`'s `/api/check-duplicate`; a duplicate is refused with where it is and an
   offer to claim the company page. "Claim your company page" (`/api/claims`) verifies at once when `logos.json` knows the company's site
   and it is the account's domain, otherwise the owner decides (`/api/admin/claims`). Claimed companies get views and clicks per job page.

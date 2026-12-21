@@ -1423,7 +1423,7 @@ sv = T.severance({ salary: '52000', years: '3' });
 near('severance: default two weeks a year', sv.weeks, 6);
 eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: negative years', T.severance({ salary: '50000', years: '-1' }), null); eq('severance: absurd years', T.severance({ salary: '50000', years: '80' }), null);
 
-/* the visitor's fit on every job (assets/site.js: fitAnswers, fitOf, fitNew, fitBadges): the rules of For you, the job page and the cards.
+/* the visitor's fit on every job (assets/site.js: fitAnswers, fitOf, fitQuery, fitTest, fitNew, fitBadges): the rules of For you, the job page and the cards.
    site.js is one browser script, so the functions are cut out of it by name, as fresh_test.js does. */
 {
   const siteJs = path.join(path.dirname(path.resolve(process.argv[2])), 'site.js');
@@ -1434,12 +1434,12 @@ eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: ne
     const end = src.indexOf('\n  }\n', at);
     return src.slice(at + 1, end + 4);
   };
-  const F = new Function(['fitPlace', 'fitCat', 'fitAnswers', 'fitOf', 'fitNew', 'fitBadges', 'askApplied', 'followDue'].map(cut).join('\n') +
-    '\nreturn { fitPlace: fitPlace, fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, askApplied: askApplied, followDue: followDue };')();
+  const F = new Function(['fitQuery', 'fitTest', 'fitPlace', 'fitCat', 'fitAnswers', 'fitOf', 'fitNew', 'fitBadges', 'askApplied', 'followDue'].map(cut).join('\n') +
+    '\nreturn { fitQuery: fitQuery, fitTest: fitTest, fitPlace: fitPlace, fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, askApplied: askApplied, followDue: followDue };')();
   // a row as site.js keeps it: [0 slug, 1 title, 2 company, 3 place, 4 remote, 5 field, 6 level, 7 skills, 8 pay text, ... 13 top of the pay in USD,
-  // 14 place slugs, ... 16 posted yyyymmdd, ... 20 remote anywhere, ... 25 hybrid, ... 28 first seen, minutes since 1970]
+  // 14 place slugs, ... 16 posted yyyymmdd, ... 19 job type, 20 remote anywhere, ... 25 hybrid, ... 28 first seen, minutes since 1970]
   const row = (o) => { const j = []; j[0] = 'a-job'; j[1] = o.title || 'Data Analyst'; j[2] = o.co || 'Acme'; j[3] = ''; j[4] = o.remote ? 1 : 0; j[5] = o.cat || 'data-research';
-    j[6] = o.level || ''; j[7] = o.tags || []; j[8] = o.pay || ''; j[13] = o.hi || 0; j[14] = o.places || []; j[16] = o.posted || 0; j[20] = o.anywhere ? 1 : 0; j[25] = o.hybrid ? 1 : 0;
+    j[6] = o.level || ''; j[7] = o.tags || []; j[8] = o.pay || ''; j[13] = o.hi || 0; j[14] = o.places || []; j[16] = o.posted || 0; j[19] = o.type || ''; j[20] = o.anywhere ? 1 : 0; j[25] = o.hybrid ? 1 : 0;
     j[28] = o.seen || 0; return j; };
   const states = (w) => w.bits.map((b) => b[2] + ':' + b[0]).join(' ');
   const prof = { cats: ['data-research'], exp: '1', where: 'remote', whereSet: true, place: 'US', pl: ['united-states', '', 'United States'], pay: 100000, paySet: true, skills: ['Python', 'SQL'] };
@@ -1472,6 +1472,23 @@ eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: ne
   eq('fit: a picked job title matches by its pattern', F.fitOf(row({ title: 'Registered Nurse - ICU', cat: 'healthcare' }), F.fitAnswers({ roles: ['Nurse'], rolePat: { Nurse: '\\bnurs' } })).bits[0], [1, 'Nurse', 'work']);
   eq('fit: hybrid wanted, on site job', F.fitOf(row({}), F.fitAnswers({ where: 'hybrid' })).bits[0], [-1, 'On site, you want hybrid', 'place']);
   eq('fit: skipping an answer (For you: "change one answer")', F.fitAnswers(prof, { skip: 'pay' }).n, 4);
+  // question 4, the job type (21 Dec 2026): the four values of the search's "Job type"; most postings do not say, and get a question mark
+  const six = Object.assign({}, prof, { etype: 'Full-time' }), good = { remote: 1, anywhere: 1, hi: 140000, pay: '$110,000 - $140,000', tags: ['Python'] };
+  const A6 = F.fitAnswers(six), typeOf = (type, want) => F.fitOf(row({ type }), F.fitAnswers({ etype: want })).bits[0];
+  eq('fit: six answers counted', A6.n, 6);
+  w = F.fitOf(row(Object.assign({ type: 'Full-time' }, good)), A6);
+  eq('fit: every one of the six met, in the order of the questions', [w.ok, w.n, w.no, states(w)], [6, 6, 0, 'work:1 level:1 place:1 etype:1 pay:1 skills:1']);
+  eq('fit: the type asked for', typeOf('Full-time', 'Full-time'), [1, 'Full-time', 'etype']);
+  eq('fit: another type is a cross (For you leaves the job out)', [typeOf('Contract', 'Full-time'), typeOf('Full-time', 'Internship')],
+    [[-1, 'Contract, you want full-time', 'etype'], [-1, 'Full-time, you want an internship', 'etype']]);
+  eq('fit: a posting that does not say its type is a question mark', [typeOf('', 'Part-time'), typeOf('', 'Contract')],
+    [[0, 'Does not say if it is part-time', 'etype'], [0, 'Does not say if it is contract work', 'etype']]);
+  eq('fit: the type is not judged for a visitor who skipped the question', [states(F.fitOf(row(Object.assign({ type: 'Contract' }, good)), A)), F.fitAnswers(six, { skip: 'etype' }).n],
+    ['work:1 level:1 place:1 pay:1 skills:1', 5]);
+  eq('fit: the answers as a list’s address', [F.fitQuery(six), F.fitQuery(prof), F.fitQuery({ etype: 'Part-time' }), F.fitQuery({})],
+    ['np=1&cat=data-research&remote=1&etype=Full-time&sal=100000&nosal=1&sk=Python%2CSQL', 'np=1&cat=data-research&remote=1&sal=100000&nosal=1&sk=Python%2CSQL', 'np=1&etype=Part-time', null]);
+  eq('fit: the same answers as a test of a row: the type stated, as the search does it', ['Part-time', 'Full-time', ''].map((t) => F.fitTest({ etype: 'Part-time' })(row({ type: t }))), [true, false, false]);
+  eq('fit: no answers, no test', F.fitTest({}), null);
   // New today: first seen by us in the last 24 hours, and the employer dates it that day or the day before
   const now = Date.UTC(2026, 10, 27, 15, 0), min = (t) => Math.floor(t / 60000);
   eq('new today: seen 3 h ago, posted today', F.fitNew(row({ posted: 20261127, seen: min(now - 3 * 36e5) }), now), true);

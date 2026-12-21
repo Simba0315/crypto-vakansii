@@ -114,8 +114,8 @@ sees everything. All eight created by the owner on 15 Nov 2026; `config.json` `e
 
 | Address | For | Where it appears |
 |---|---|---|
-| support@ | job seekers' questions, everything else | ✅ exists; footer, about, safety |
-| jobs@ | employers: posting a job, a wrong listing, removing a job | post-a-job, terms, about |
+| support@ | job seekers' questions; employers: posting a job, a wrong listing, removing a job; everything else | ✅ exists; footer, about, safety, post-a-job, terms |
+| jobs@ | not shown on the site since 21 Dec 2026: employers write to support@, which is read | nowhere |
 | partners@ | Telegram channels, sites with our widget, list sites, API users | partners, about |
 | press@ | journalists: data requests, quotes, interviews | media kit, about |
 | privacy@ | data requests (GDPR / CCPA: see, export, delete) | privacy, about |

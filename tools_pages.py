@@ -2804,16 +2804,16 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
     # the resume builder, the match by answers and the application tracker are tools too; a visitor who opens "Tools" must find them first
     PREV["resume"] = ('<span class="ln"><b>Your name</b> · Data analyst</span><span class="sk" style="width:92%"></span><span class="sk h" style="width:46%"></span>'
                       '<span class="sk" style="width:86%"></span><span class="sk" style="width:74%"></span><span class="ln">Saved as <b>Word</b>, <b>PDF</b> or plain text</span>')
-    PREV["for-you"] = ex + '<span class="big">61<small>jobs fit all 5 answers</small></span><span class="mt"><i style="width:100%"></i></span><span class="ln">Work · experience · place · <b>pay</b> · skills</span>'
+    PREV["for-you"] = ex + '<span class="big">61<small>jobs fit all 6 answers</small></span><span class="mt"><i style="width:100%"></i></span><span class="ln">Work · level · place · type · <b>pay</b> · skills</span>'
     PREV["my-jobs"] = (ex + '<span class="rw"><span>Saved</span><span class="mt"><i style="width:100%"></i></span><b>9</b></span><span class="rw"><span>Applied</span><span class="mt"><i style="width:66%"></i></span><b>6</b></span>'
                        '<span class="rw"><span>Interview</span><span class="mt"><i style="width:22%"></i></span><b>2</b></span><span class="ln">A reminder when an application goes quiet</span>')
     TILE_TEXT = {
         "resume/": ("resume/", "Resume builder", "Type your experience once and get a clean one-column resume that screening software reads correctly. Download it as Word or PDF.", "resume"),
-        "for-you/": ("for-you/", "Jobs that fit you", "Answer five questions about the work, the place and the pay you want, and see the open jobs that fit, with the reason next to each.", "for-you"),
+        "for-you/": ("for-you/", "Jobs that fit you", "Answer six questions about the work, the place and the pay you want, and see the open jobs that fit, with the reason next to each.", "for-you"),
         "my-jobs/": ("my-jobs/", "Application tracker", "Save jobs, mark where each application stands and keep notes. Kept in your browser, with a backup file you can download.", "my-jobs"),
     }
     TILES["resume/"] = tile("resume/", "Resume builder", "Type your experience once and get a clean one-column resume that screening software reads correctly. Download it as Word or PDF.", "resume")
-    TILES["for-you/"] = tile("for-you/", "Jobs that fit you", "Answer five questions about the work, the place and the pay you want, and see the open jobs that fit, with the reason next to each.", "for-you")
+    TILES["for-you/"] = tile("for-you/", "Jobs that fit you", "Answer six questions about the work, the place and the pay you want, and see the open jobs that fit, with the reason next to each.", "for-you")
     TILES["my-jobs/"] = tile("my-jobs/", "Application tracker", "Save jobs, mark where each application stands and keep notes. Kept in your browser, with a backup file you can download.", "my-jobs")
 
     # ------------------------------------------------------------ the hub
