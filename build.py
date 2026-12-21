@@ -18717,6 +18717,11 @@ All of them on one page: {FULL}/help/{llm_help}
     # pay-level lists /salary/100k/ ...; /locations/<place>/skills/ holds one list per skill). Each such address now hands over to the
     # page that lists them: /salaries/, or the place's own page, which has the skills block.
     GUESSED.setdefault("salary", ("salaries/", "Salaries"))
+    # 21 Dec 2026 (morning): "site map" and cover letter example addresses typed from memory answered "Page not found"
+    for g_ in ("sitemap", "site-map", "all-pages", "a-z", "index"):
+        GUESSED.setdefault(g_, ("categories/", "All categories and roles"))
+    GUESSED.setdefault("resume/cover-letter-examples", ("cover-letter-examples/", "Cover letter examples"))
+    GUESSED.setdefault("resume/cover-letters-examples", ("cover-letter-examples/", "Cover letter examples"))
     if (OUT / "locations").is_dir():
         for d_ in sorted((OUT / "locations").iterdir()):
             if (d_ / "index.html").exists() and (d_ / "skills").is_dir():
