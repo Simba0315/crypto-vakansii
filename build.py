@@ -1436,6 +1436,9 @@ PULSE = {}         # company -> (opened in 7 days, closed in 7 days, label)
 # has open. Its jobs come after the others in every list, it gets no "Actively hiring" or "Few old postings" mark, and it is not named
 # among the companies hiring most; its page says "Reposts often" with the two numbers.
 CHURN, CHURN_MIN = set(), 100
+# What employers_named() knows of a company with KINDS_MIN open jobs or more, counted once per build in main(): how many different job
+# titles it has open, and whether it puts one remote job up again for every town (under a tenth as many titles as jobs, most of them remote)
+KINDS, SAME_AD, KINDS_MIN = {}, set(), 100
 FACTS = {}                  # what the site says about itself, counted once per build in main() (open jobs, companies, re-checked in 24 h ...)
 CHECK_LINE = [""]           # "61% of open jobs were re-checked on the employer's own list in the last 24 hours"
 SOURCE_LINE = [""]          # where the jobs come from, with the USAJOBS and Telegram counts
@@ -3858,6 +3861,63 @@ def plural_role(noun):
     return head_ + pw_ + tail_
 
 
+# ---- The employers a description names (21 Dec 2026) --------------------------------------------------------------------------------
+# Google's line for /remote/ read "70,909 remote jobs at Bjakcareer, Veeva and Gotham Enterprises Ltd": simply the three names with the
+# most postings. Bjakcareer takes its jobs down and puts them up again, Gotham has 610 remote postings of 38 titles (one counselor job
+# for every state), and the next in line, Weekday AI and D2B, write "this role is for one of our clients". Nobody searching for remote work knows
+# them, while NVIDIA (424 remote jobs), CrowdStrike (277) and GitLab (218) stood further down. Every description that names employers takes
+# them from employers_named() now: jobs in the list, but no more than the company's different titles (KINDS); twice as much for a
+# company in the S&P 500, the Nasdaq-100, or Wikipedia's lists of unicorns and Y Combinator startups (company_lists.json), a third for one
+# whose logo we do not hold, a tenth for a chain with one title in every shop; never a careers board, a recruiter, or one of CHURN or SAME_AD.
+LISTED = {c for v in json.loads((ROOT / "company_lists.json").read_text(encoding="utf-8")).values() for c in v["rows"]} if (ROOT / "company_lists.json").exists() else set()
+NOT_EMPLOYER = re.compile(r"careers?\s*$|\bjobs?\b|\bcareer (?:hub|opportunities|page|here)\b|\brecruit(?:ment|ing|ers?|s)?\b|(?<!faculty )\bstaff(?:ing|net)?\b|"
+                          r"\bhir(?:e|es|ed|ing)\b|^hir(?:e|ing)|(?-i:(?<=[a-z])(?:Hire|HIRE)\b)|\btalent\b(?! agency)|\bsearch (?:group|partners|firm|associates)\b|"
+                          r"\bemployment (?:solutions|services|agency)\b|\bworkforce (?:solutions|services)\b|\bassistants\b|\bemployees (?:please|current|only)\b", re.I)
+# firms that hire for other companies and whose name does not say so: the name in the posting is not the employer's
+FOR_CLIENTS = {"Weekday AI", "D2B", "Hunt St", "Scale Army", "CrewBloom", "MultiplyMii", "Avomind", "Pragmatike", "Onhires", "Urrly", "Clera", "Laborup", "Workana",
+               "Tradesmen International", "MedElite Group, LLC."}
+NAME_WEIGHT = {}            # company -> what one of its jobs counts for here; filled as lists ask, once the counts above are in
+
+
+def name_weight(c):
+    w = NAME_WEIGHT.get(c)
+    if w is None:
+        w = NAME_WEIGHT[c] = 0 if c in CHURN or c in SAME_AD or c in FOR_CLIENTS or NOT_EMPLOYER.search(c) else (
+            (2 if c in LISTED else 1) * (1 if slugify(c) in LOGOS else .3) * (.1 if KINDS.get(c, OPEN[c]) * 10 < OPEN[c] else 1))
+    return w
+
+
+def employers_named(jobs, n=3):
+    """Up to n employers of these jobs that people know, for a description ("... open now at NVIDIA, CrowdStrike and Veeva"). It does not
+    say they have the most jobs: the page itself gives the ranking with its numbers. [] when every name is one of those never given."""
+    top = [(min(k, KINDS.get(c, k)) * name_weight(c), k, c) for c, k in Counter(j["company"] for j in jobs if j.get("company")).most_common(60)]
+    return [c for w, _, c in sorted((x for x in top if x[0]), key=lambda x: (-x[0], -x[1], x[2]))[:n]]
+
+
+def at_employers(jobs, n=3):
+    """" at NVIDIA, CrowdStrike and Veeva", " at Stripe", or "" when there is no name to give."""
+    names = employers_named(jobs, n)
+    return (" at " + (", ".join(names[:-1]) + " and " if len(names) > 1 else "") + names[-1]) if names else ""
+
+
+# the live counts of 21 Dec 2026: open jobs, different titles, jobs in the list
+_n = {"Bjakcareer": (1542, 98, 1159), "Veeva": (872, 177, 706), "Gotham Enterprises Ltd": (800, 53, 610), "Weekday AI": (956, 795, 521), "Lilt Production": (462, 31, 462),
+      "NVIDIA": (1884, 762, 424), "Allstate": (421, 5, 420), "D2B": (419, 319, 411), "CrowdStrike": (452, 185, 277), "Samsara": (309, 128, 269)}
+OPEN.update({c: v[0] for c, v in _n.items()}); KINDS.update({c: v[1] for c, v in _n.items()}); CHURN.add("Bjakcareer"); SAME_AD.update(("Gotham Enterprises Ltd", "Lilt Production", "Allstate"))
+_l = [{"company": c} for c, v in _n.items() for _ in range(v[2])]
+assert at_employers(_l) == " at NVIDIA, CrowdStrike and Veeva" and employers_named(_l, 9) == ["NVIDIA", "CrowdStrike", "Veeva", "Samsara"], employers_named(_l, 9)
+OPEN.update({"BoxLunch": 4645, "Lowe's": 894}); KINDS.update({"BoxLunch": 6, "Lowe's": 120})
+assert employers_named([{"company": "BoxLunch"}] * 900 + [{"company": "Lowe's"}] * 40 + [{"company": "Corner Bakery Diner"}] * 9) == ["Lowe's", "Corner Bakery Diner", "BoxLunch"]
+assert at_employers([{"company": "BoxLunch"}] * 4) == " at BoxLunch" and at_employers([{"company": "Bjakcareer"}, {"company": "C9 Staff"}, {"company": ""}]) == ""       # a chain is named when a list has nobody else; a board is not
+for _c, _w in (("Jellyfishcareers", 1), ("Greenlitecareers", 1), ("MACNY's Job Board", 1), ("Third-Party Job Posts", 1), ("HireHawk", 1), ("VirtuHire", 1), ("Crisp Recruit", 1), ("Sustainable Talent", 1),
+               ("Altius Search Group", 1), ("Envision Employment Solutions", 1), ("Allpro Staffnet", 1), ("Virtual Staff 365", 1), ("Winning Assistants", 1), ("NASCAR Employees Please", 1),
+               ("University of New Hampshire", 0), ("The Wealshire", 0), ("Berkshire Grey", 0), ("Staffbase", 0), ("Catalent", 0), ("United Talent Agency", 0), ("Talkspace", 0), ("Jobber", 0),
+               ("Mayo Employees Federal Credit Union", 0), ("Career Academy of South Bend", 0), ("Jewish Family & Career Services", 0), ("Keuka College Faculty Staff", 0), ("Qube Research & Technologies", 0)):
+    assert bool(NOT_EMPLOYER.search(_c)) == bool(_w), _c
+for _d in (OPEN, KINDS, CHURN, SAME_AD, NAME_WEIGHT): _d.clear()
+del _n, _l, _c, _w, _d
+
+
 def tidy_list_desc(desc, jobs):
     """The meta description of a list page, as Google shows it under the title (24 Nov 2026). Search Console: the location pages stand at
     positions 5 to 9 for "entry level jobs", "virtual assistant jobs", "work from home jobs" and "marketing jobs" (searchers in Dublin,
@@ -3865,10 +3925,7 @@ def tidy_list_desc(desc, jobs):
     hourly. Collected from … updated every hour": a placeholder left unfilled and the same promise twice. Now the companies are named
     and the line leads with what was searched: "Entry-level jobs in Dublin: 83 open now at Designer Group, Stripe and Google." The
     closing sentence about the hourly check is added once, by fit_desc."""
-    if " at companies" in desc and jobs:
-        top = [c for c, _ in Counter(j.get("company", "") for j in jobs if j.get("company")).most_common(3)]
-        if top:
-            desc = desc.replace(" at companies", " at " + (top[0] if len(top) == 1 else ", ".join(top[:-1]) + " and " + top[-1]), 1)
+    if " at companies" in desc and jobs: desc = desc.replace(" at companies", at_employers(jobs), 1)
     m_ = re.match(r"^([\d,]+) open roles?: (.+?) at (.+?)\.(.*)$", desc)
     if m_:
         desc = f"{m_.group(2)}: {m_.group(1)} open now at {m_.group(3)}.{m_.group(4)}"
@@ -4223,9 +4280,7 @@ def place_desc(name, js, rr):
     """The search line of a country, region or city page (24 Nov 2026). It read "21 jobs in Lithuania. Startups and established companies
     hiring now.": the same words on every place, nothing a searcher could not guess. Now it names the employers and the work hiring most,
     as the top results for "jobs in <place>" do (Indeed: "Apply to Software Engineer, Analyst ...")."""
-    top = [c for c, _ in Counter(j.get("company", "") for j in js if j.get("company")).most_common(3)]
-    who = (" at " + (top[0] if len(top) == 1 else ", ".join(top[:-1]) + " and " + top[-1])) if top else ""
-    d_ = f"Jobs in {name}: {len(js):,} open now{who}."
+    d_ = f"Jobs in {name}: {len(js):,} open now{at_employers(js)}."
     if len(rr) >= 3:
         d_ += f" Most openings: {rlow(rr[0][2])}, {rlow(rr[1][2])} and {rlow(rr[2][2])}."
     return d_
@@ -4236,8 +4291,7 @@ def role_desc(name, rj, span, what):
     pages. A person in this job leads a company's or region's sales organisation and answers…": 32 of these lines were cut inside a word
     and none named an employer or a wage. The top results for "<work> jobs" (Indeed, LinkedIn, Glassdoor) open with the count, the
     employers and the pay, so the line does too; the plain-English meaning follows when it fits (fit_desc keeps whole sentences)."""
-    top = [c for c, _ in Counter(j.get("company", "") for j in rj if j.get("company")).most_common(3)]
-    who = (" at " + (top[0] if len(top) == 1 else ", ".join(top[:-1]) + " and " + top[-1])) if top else ""
+    who = at_employers(rj)
     pay = f", most paying {span[2:]}{'' if 'hour' in span else ' a year'}" if span else ""          # pay_span()
     head = f"{name[:1].upper() + name[1:]} jobs: {len(rj):,} open now{who}{pay}."
     if len(head) > 150 and pay: head = f"{name[:1].upper() + name[1:]} jobs: {len(rj):,} open now{who}."
@@ -5163,9 +5217,7 @@ HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the posti
 
 def lead_desc(h1, js, more):
     """"Weekend jobs: 9,881 open now at A, B and C. <what the page answers>" for a list's meta description."""
-    top = [c_ for c_, _ in Counter(j["company"] for j in js).most_common(3)]
-    who = (", ".join(top[:-1]) + " and " + top[-1]) if len(top) > 1 else "".join(top)
-    return f"{h1}: {len(js):,} open now at {who}. {more}"
+    return f"{h1}: {len(js):,} open now{at_employers(js)}. {more}"
 NO_WORDS = re.compile(r"(?!x)x")          # matches nothing: the lists with no words to take out first
 
 
@@ -7070,6 +7122,14 @@ def main():
         for s_ in set(j["places"]): by_place_[s_].append(j)
     places = [(name, slug, by_place_[slug]) for name, slug, rx in PLACES if len(by_place_.get(slug, ())) >= 5]
     OPEN.update(Counter(j["company"] for j in active))
+    kinds_, rem_k = defaultdict(set), Counter()         # employers_named(): the names a list's description may give
+    for j in active:
+        if OPEN[j["company"]] >= KINDS_MIN:
+            kinds_[j["company"]].add(short_title(j["title"]).lower())
+            rem_k[j["company"]] += bool(j["remote"])
+    KINDS.update({c: len(v) for c, v in kinds_.items()})
+    SAME_AD.update(c for c, k in KINDS.items() if k * 10 < OPEN[c] and rem_k[c] * 2 > OPEN[c])
+    print(f"one remote job put up for every town, never named in a description (SAME_AD): {len(SAME_AD):,}: " + ", ".join(sorted(SAME_AD, key=lambda c: (-OPEN[c], c))[:10]))
     # the perks read here (BUILD_PERKS), from the full text or the opening lines. Each pattern needs one of its words (BUILD_PERK_KEYS),
     # so a plain test on the lower-cased text comes first: 7.8 s -> 1.7 s on the local sample, the same perks (24 Nov 2026)
     bp_rx = [(nm, re.compile(rx, re.I)) for nm, _, rx in BUILD_PERKS]
@@ -8190,8 +8250,7 @@ def main():
     def place_desc_l(lab_d, js_d, path_d, new_d, extra_d=""):
         """The line under the title: what was searched, the count, three employers, the week's new jobs, then the pay or the extra
         sentence, then what a click gives, as long as it fits in 160 characters."""
-        top_ = [c_ for c_, _ in Counter(j["company"] for j in js_d if j.get("company")).most_common(3)]
-        head_ = f"{lab_d}: {len(js_d):,} open now" + (f" at {and_(top_)}" if top_ else "") + (f", {new_d:,} posted this week" if new_d else "") + "."
+        head_ = f"{lab_d}: {len(js_d):,} open now{at_employers(js_d)}" + (f", {new_d:,} posted this week" if new_d else "") + "."
         pay_ = title_pay(path_d, "", js_d)
         extra_d = extra_d or (f" Most pay {pay_[2:]}{'' if 'hour' in pay_ else ' a year'}." if pay_ else "")
         for x_ in (extra_d, ""):
@@ -8704,7 +8763,7 @@ def main():
     listing("entry-level/", "Entry-level jobs & internships", f"Entry Level Jobs ({len(jr):,} open) | {SITE}",
             # 22 Nov: position 5.7 for "entry level jobs" with 0 clicks; the old line said nothing a searcher could act on. 26 Nov: the words
             # people type first ("Entry Level Jobs", as Indeed, Monster and ZipRecruiter title theirs), the count, and listing() adds the pay range
-            (f"Entry level jobs: {len(jr):,} open now at " + (lambda t_: ", ".join(t_[:-1]) + " and " + t_[-1] if len(t_) > 1 else "".join(t_))([c_ for c_, _ in Counter(j["company"] for j in jr).most_common(3)])
+            (f"Entry level jobs: {len(jr):,} open now{at_employers(jr)}"
              + (f", {new_e7:,} posted this week." if new_e7 else ".") + f" {len(intern_e):,} internships and {len(jr) - len(intern_e):,} junior and graduate roles."), jr,      # "Many need no experience" was not counted anywhere (24 Nov 2026); fit_desc adds the closing sentence
             intro_for(jr, "entry-level ", row=True), stats="rest",
             extra=labrow("Narrow by", [f'<a href="{P}/internships/">Internships</a>', f'<a href="{P}/remote/entry-level/">Remote entry-level jobs</a>']
@@ -9360,10 +9419,9 @@ def main():
         lead = (f"<strong>{n_:,} {e(q_)}</strong> are open today, each read from the employer’s own careers page and re-checked around the clock. "
                 + (f"The most openings are for {and_([f'{e(rlow(nm))} ({c:,})' for _, nm, c in tops_])}, and {ent_:,} of all {e(q_)} here {'is' if ent_ == 1 else 'are'} open to beginners. " if len(tops_) >= 2 else "")
                 + f"The field covers {e(fd)}.")
-        top_co = [c for c, _ in co_.most_common(3)]
         # the search line: the longest of these that fits 160 characters (fit_desc would otherwise drop the end of a sentence)
         kd_ = " ".join(w if i_ == 0 or w.isupper() else w.lower() for i_, w in enumerate(kj_.split()))       # "Software development jobs", "IT jobs"
-        base_ = f"{kd_}: {n_:,} open now" + (f" at {and_(top_co)}." if top_co else ".")
+        base_ = f"{kd_}: {n_:,} open now{at_employers(js_)}."
         rem_t, ent_t = f"{100 * rem_ / max(1, n_):.0f}% remote", (f" {ent_:,} take beginners." if ent_ else "")
         r3_, r2_ = and_([rlow(nm) for _, nm, _ in tops_]) if tops_ else "", and_([rlow(nm) for _, nm, _ in tops_[:2]]) if tops_ else ""
         cands_ = ([f"{base_} Most hiring: {r3_}; {rem_t}.{ent_t}", f"{base_} Most hiring: {r3_}; {rem_t}.", f"{base_} Most hiring: {r2_}; {rem_t}.{ent_t}",
