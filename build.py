@@ -19019,8 +19019,14 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     parts += [("sitemaps/pages.xml" if i == 0 else f"sitemaps/pages-{i // 40000 + 1}.xml", page_urls[i:i + 40000]) for i in range(0, max(len(page_urls), 1), 40000)]
     parts += [(f"sitemaps/jobs-{i // 20000 + 1}.xml", job_urls[i:i + 20000]) for i in range(0, len(job_urls), 20000)]
     for name, urls in parts: write(name, urlset(urls), sitemap=False)
+    # 21 Dec 2026: Search Console showed sitemap.xml "Success" with 0 pages found for weeks, the files of sitemaps/ never listed under
+    # it, while the same files submitted one by one were read at once (880, 40,000, 20,000 ...). By the sitemap rules a file may only
+    # list addresses in its own folder or below, and sitemaps/jobs-1.xml lists /job/... So the files the index names now sit at the
+    # site root (sitemap-core.xml, sitemap-jobs-1.xml ...), with the same addresses; the sitemaps/ copies stay for whoever has them.
+    root_name = lambda n: "sitemap-" + n.split("/", 1)[1]
+    for name, urls in parts: write(root_name(name), urlset(urls), sitemap=False)
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-          + "".join(f"<sitemap><loc>{FULL}/{name}</loc><lastmod>{max([job_mod.get(u, TODAY) for u in urls] or [TODAY])}</lastmod></sitemap>" for name, urls in parts if urls)
+          + "".join(f"<sitemap><loc>{FULL}/{root_name(name)}</loc><lastmod>{max([job_mod.get(u, TODAY) for u in urls] or [TODAY])}</lastmod></sitemap>" for name, urls in parts if urls)
           + "</sitemapindex>", sitemap=False)
     print(f"sitemaps: {len(core_urls):,} main pages, {len(page_urls):,} other pages, {len(job_urls):,} job pages")
     n_closed_ = sum(1 for j in jobs if not j.get("active") and job_indexable(j))

@@ -211,6 +211,11 @@ if (SITE / "sitemap.xml").is_file():
             if rel_.startswith("job/") and f"{rel_}index.html" not in in_sample_: continue
             if rel_ in not_for_map: fails["sitemaps"]["lists a noindex or canonicalised page"] += 1
             elif not rel_.startswith("job/") and not exists(f"{P}/{rel_}"): fails["sitemaps"]["lists a page that does not exist"] += 1
+    # the index names files at the site root that exist (21 Dec 2026: files in sitemaps/ named by the index were never read by Google)
+    for loc_ in re.findall(r"<loc>([^<]+)</loc>", (SITE / "sitemap.xml").read_text(encoding="utf-8")):
+        rel_ = loc_[len(FULL) + 1:]
+        if "/" in rel_: fails["sitemaps"]["the index names a file below the root"] += 1
+        elif not (SITE / rel_).is_file(): fails["sitemaps"]["the index names a file that is missing"] += 1
     if any(k_ > 1 for k_ in listed_.values()): fails["sitemaps"]["lists an address twice"] += sum(1 for k_ in listed_.values() if k_ > 1)
     # robots.txt (27 Nov 2026: the query addresses of the tool and search pages are disallowed for "User-agent: *"): no sitemap names an
     # address it disallows, the pages themselves stay open, and the AI assistants' group allows everything, as Google reads the rules
