@@ -335,7 +335,7 @@
     }).join('');
   }
   // the same figure twice ("$23 - $23 an hour") is one rate; "$0 - $125" means up to $125 (build.py pay_shown does the same)
-  function payShown(p) { return String(p).replace(/^\$0 *[-–] *(?=\S)/, 'Up to ').replace(/^((?:[^\d\s]{1,4} ?)?\d[\d,.]*K?) *[-–] *\1(?=\s|$)/, '$1'); }
+  function payShown(p) { return String(p).replace(/^\$0 *[-–] *(?=\S)/, 'Up to ').replace(/^((?:[^\d\s]{1,4} ?)?\d[\d,.]*K?) *[-–] *\1(?=\s|$)/, '$1').replace(/^([A-Z]{3} )(\d[\d,.]*K?) *[-–] *\1(?=\d)/, '$1$2 - '); }
   // sum: also a line of the job's duties under the company (the search page's results, assets/app.js; j[29] from the server)
   function card(j, more, badge, noFit, sum) {
     if (ROWS && !j.lite) ROWS[j[0]] = j;             // its marks need no request (fitMark); a live row (j.lite) lacks the field and the pay
@@ -360,7 +360,7 @@
     return '<li class="job' + (j[11] ? ' feat' : '') + '"><a href="' + P + '/job/' + j[0] + '/"' + (fw ? ' data-fw="1"' : fb ? ' data-fb="1"' : '') + '>' + avatar(j[2], j[21], false) +
       '<span><span class="jt">' + esc(j[1]) + '</span><span class="js">' + esc(j[2]) + (place ? ' · ' + flags(j[24]) + esc(place) : '') +
       (more ? ' · +' + more + ' more location' + (more > 1 ? 's' : '') : '') + '</span>' + (sum && j[29] ? '<span class="jx">' + esc(j[29]) + '</span>' : '') + '</span>' +
-      '<span class="jr"><span class="jp' + (j[8] ? '' : ' none') + '">' + (j[8] ? esc(payShown(j[8]).slice(0, 28)) : '—') + '</span><span class="pills">' + pills + '</span><time' + (tx ? ' data-t="' + tx * 60 + '"' : '') + (ag[1] ? ' class="new"' : '') + '>' + esc(ag[0]) + '</time></span></a></li>';
+      '<span class="jr"><span class="jp' + (j[8] ? '' : ' none') + '">' + (j[8] ? esc(payShown(j[8]).slice(0, 32)) : '—') + '</span><span class="pills">' + pills + '</span><time' + (tx ? ' data-t="' + tx * 60 + '"' : '') + (ag[1] ? ' class="new"' : '') + '>' + esc(ag[0]) + '</time></span></a></li>';
   }
   // mark cards of jobs the visitor already saved, applied to or opened (works for static and script-built lists)
   function decorate(scope) {

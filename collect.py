@@ -1137,6 +1137,82 @@ def years_asked(text):
     return min(vals) if vals else 0
 
 
+# >>> not rules (21 Dec 2026: whose dollar a pay is in. No posting is parsed again for this: Ashby's and Breezy's lists hold the pay, so
+# add() and detail_board() mend the records already stored, and build.own_dollars() reads the others)
+# "Customer Service Operations Analyst", Instructure, Mexico, stood first in the home page's "Highest paid right now" with "$600K-$815K".
+# Ashby says "MX$600K - MX$815K": tidy_pay kept the "$" and lost the letters before it, as it did in "R$110,000", "NT$602,000", "HK$",
+# "NZ$" and "S$", and lost a code written after the figures ("$60,000 CAD"). Read on the feeds the same day: Ashby writes US dollars as
+# "$" and every other money with its letters; Breezy and BambooHR hold what the employer typed.
+DOLLAR_CODES = {"USD": "$", "US": "$", "CAD": "CA$", "CA": "CA$", "C": "CA$", "CDN": "CA$", "AUD": "A$", "AU": "A$", "A": "A$", "NZD": "NZD ", "NZ": "NZD ", "SGD": "SGD ", "SG": "SGD ",
+                "S": "SGD ", "HKD": "HKD ", "HK": "HKD ", "MXN": "MXN ", "MX": "MXN ", "MEX": "MXN ", "BRL": "BRL ", "R": "BRL ", "TWD": "TWD ", "NTD": "TWD ", "NT": "TWD ", "ARS": "ARS ",
+                "AR": "ARS ", "CLP": "CLP ", "COP": "COP ", "COL": "COP ", "UYU": "UYU ", "DOP": "DOP ", "RD": "DOP ", "JMD": "JMD ", "J": "JMD ", "TTD": "TTD ", "TT": "TTD ", "XCD": "XCD ", "EC": "XCD "}
+_CODE3 = "|".join(k for k in DOLLAR_CODES if len(k) == 3 and k not in ("MEX", "COL"))            # "$50,000 COL adjustment" is the cost of living
+DOLLAR_BEFORE = re.compile(rf"(?:(?<![A-Za-z])([A-Za-z]{{1,3}})|\b({_CODE3})\s)$")          # "MX" of "MX$600K", "COP" of "COP $4,000,000"
+DOLLAR_AFTER = re.compile(rf"(?<=[\d.kK\s])({_CODE3})\b(?!\s?\$?\d)")                       # "CAD" of "$60,000 CAD" and of "$60K - $80K CAD"
+OWN_LAND = re.compile(r"\bcanad|\bontario\b|\bbritish columbia\b|\bqu[eé]bec\b|\balberta\b|\bmanitoba\b|\bsaskatchewan\b|\bnova scotia\b|toronto|vancouver|montr[eé]al|ottawa|calgary|"
+                      r"waterloo|,\s?(?-i:ON|BC|QC|AB|MB|SK|NS|NB)\b|\baustralia\b|\bsydney\b|\bmelbourne\b|\bbrisbane\b|new zealand|auckland|singapore|hong kong|\btaiwan\b|taipei|"
+                      r"(?<!new )\bm[eé]xico\b|guadalajara|monterrey|\bbra[sz]il\b|s[aã]o paulo|rio de janeiro|\bargentina\b|buenos aires|\bchile\b|\bcolombia\b|bogot[aá]|medell[ií]n|"
+                      r"\buruguay\b|montevideo|\bjamaica\b|\btrinidad\b|dominican republic", re.I)       # the lands that write their own money with "$" (and Brazil)
+FEED_SAYS_MONEY = {"ashby", "greenhouse", "lever", "recruitee", "pinpoint", "rippling", "usajobs"}      # their feeds name the currency: a bare "$" is US dollars
+
+
+def dollar_said(s, at, sym):
+    """The sign of a pay text whose money sign stands at `at`: for a bare "$" the letters before it or the code after the figures say
+    whose it is ("MX$600K", "R$ 130,000", "$60,000 CAD"); sym when neither does."""
+    if sym != "$" or s[at:at + 1] != "$": return sym
+    m = DOLLAR_BEFORE.search(s[:at])
+    code = ((m.group(1) or m.group(2)) if m else "").upper()
+    if code in DOLLAR_CODES: return DOLLAR_CODES[code]
+    m = DOLLAR_AFTER.search(s, at)
+    return DOLLAR_CODES[m.group(1).upper()] if m else sym
+
+
+def money_said(text, pay):
+    """The sign of the money a posting's own words put next to the first figure of `pay` (as tidy_pay writes it): "US$", "CA$", "MXN " ...
+    or "" when the text does not hold the figure or names no currency beside it."""
+    m = re.search(r"(\d[\d,]*(?:\.\d+)?)(K?)", pay or "")
+    if not m or not text: return ""
+    n = m.group(1).replace(",", "")
+    if m.group(2):                                    # "110K" is 110,000 or a rounded 109,600
+        fig = "|".join(rf"{k}(?:[., ]?\d{{3}}(?!\d)|(?:\.\d+)?\s?[kK]\b)" for k in (n, str(int(float(n)) - 1)))
+    else: fig = "".join(d + (",?" if i and i % 3 == 0 else "") for i, d in zip(range(len(n) - 1, -1, -1), n)) if n.isdigit() else re.escape(n)
+    for f in re.finditer(rf"(?<![\d.,])(?:{fig})(?!\d)", text):
+        before = re.search(rf"(?:(?<![A-Za-z])([A-Za-z]{{1,3}})\$\s?|\b({_CODE3})\s?\$?\s?)$", text[max(0, f.start() - 8):f.start()])      # not the "a" of "a $85,000 salary"
+        code = ((before.group(1) or before.group(2)) if before else "").upper()
+        if code not in DOLLAR_CODES:                  # the code after the figure or after the whole range: "$123,000—$197,000 USD"
+            after = re.match(rf"[\d.,]*\s?[kK]?\s?(?:(?:-|–|—|to|and)\s?(?:[A-Za-z]{{0,3}}\$)?\s?[\d.,]+\s?[kK]?\s?)?\(?({_CODE3})\b", text[f.end():f.end() + 48])
+            code = after.group(1).upper() if after else ""
+        if code in DOLLAR_CODES: return "US$" if DOLLAR_CODES[code] == "$" else DOLLAR_CODES[code]
+    return ""
+
+
+def said_pay(pay, ats, said, text, place):
+    """A new record's pay with the currency its posting names, where the place writes its own money with "$" (OWN_LAND): "US$95K - US$105K"
+    for a job in Mexico City paid in US dollars, "TWD 602K - TWD 840K" for a text that says "NT$ 602,000 - 840,000". said: the feed's own
+    pay field; text: the posting. A bare "$" stays when nothing says whose it is (build.own_dollars() decides then)."""
+    if not str(pay or "").startswith(("$", "CA$", "A$")) or not OWN_LAND.search(place or "") or IN_US.search(place or ""): return pay
+    if tidy_pay(said):                                # the figure is the feed's
+        if not pay.startswith("$"): return pay
+        if ats in FEED_SAYS_MONEY or ats in ("bamboohr", "breezy") and re.search(r"\bUSD\b|\bUS\$", said): return pay.replace("$", "US$")
+    sign = money_said(text, pay)
+    return re.sub(r"(?:CA|A)?\$", sign, pay) if sign else pay
+
+
+def ashby_pay(j):
+    """The pay in an entry of Ashby's list, as fetch_feed reads it."""
+    comp = (j.get("compensation") if isinstance(j, dict) else None) or {}
+    return comp.get("scrapeableCompensationSalarySummary") or comp.get("compensationTierSummary") or ""
+
+
+def mend_pay(rec, ats, said):
+    """A stored record of a posting that has not changed, read before 21 Dec 2026: a pay with a bare "$" is written again from what the
+    board's list says of it (no request: the list holds the pay). A stand-in without a pay (live.py) stays as it is."""
+    if rec and str(rec.get("salary") or "").startswith("$") and (pay := tidy_pay(said)):
+        rec["salary"] = said_pay(pay, ats, said, "", rec.get("location") or "")
+    return rec
+
+
+# <<< not rules
 def tidy_pay(s):
     """One short, consistent pay string from whatever the feed gave: "$152K - $239K" for a year, "$38 - $55 an hour" otherwise.
     Returns "" when the text is not a usable figure (no numbers, an amount too small to be yearly with no unit, an absurd value)."""
@@ -1152,6 +1228,9 @@ def tidy_pay(s):
     if hi < lo: return ""
     code = cur.group(0).upper()
     sym = PAY_SYM.get(code, code + " ")
+# >>> not rules (21 Dec 2026)
+    sym = dollar_said(s, cur.start(), sym)
+# <<< not rules
     if unit:
         return (f"{sym}{lo:,.0f} - {sym}{hi:,.0f} {unit}" if hi > lo else f"{sym}{lo:,.0f} {unit}")[:40]
     if lo < 15000 or (lo + hi) / 2 > 900000: return ""        # too small to be a yearly salary with no unit, or not a plausible one
@@ -1264,6 +1343,18 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     }
 
 
+# >>> not rules (21 Dec 2026: the currency a posting names, for the records made from now on; see said_pay)
+_norm = norm
+
+
+def norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary="", *a, **k):      # noqa: F811
+    """A posting's record (the function above), its pay with the currency the posting names."""
+    rec = _norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary, *a, **k)
+    rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"])
+    return rec
+
+
+# <<< not rules
 _gate = {a: threading.Semaphore(n) for a, n in ATS_LIMIT.items()}
 _next_at, _next_lock = defaultdict(float), threading.Lock()
 
@@ -1373,6 +1464,9 @@ def fetch_feed(src, reuse=None):
             rec = make()
             if rec is None: return
             rec["h"] = h
+# >>> not rules (21 Dec 2026: "MX$600K" was stored as "$600K")
+        elif ats == "ashby": mend_pay(rec, ats, ashby_pay(raw))
+# <<< not rules
         out.append(rec)
 
     def details_from(posts, ident, raw_of, read):
@@ -1819,10 +1913,10 @@ def detail_board(src, reuse, ats, items, read, again=lambda rec: False):
     for jid, raw in items:
         full_id = f"{ats}-{slugify(name)}-{jid}"
         if reuse and (rec := reuse(full_id, fingerprint(raw))) is not None and not again(rec):
-            out.append(rec); continue
+            out.append(mend_pay(rec, ats, raw.get("pay") or "")); continue             # Breezy's list holds the pay ("R$110,000", 21 Dec 2026)
         old, rh = (reuse(full_id) if reuse else None), raw_hash(raw)
         if old is not None and old.get("rh", rh) == rh and not REREAD and not again(old):
-            old["rh"] = rh; out.append(old); continue
+            old["rh"] = rh; out.append(mend_pay(old, ats, raw.get("pay") or "")); continue
         wait.append((2 if old is not None and again(old) else old is not None, jid, raw, rh, full_id))
     asked = 0
     for rank, jid, raw, rh, full_id in sorted(wait, key=lambda w: w[0]):
@@ -2266,6 +2360,34 @@ assert workday_place("Tiszaujvaros", {"country": {"descriptor": "Hungary"}}) == 
 assert workday_place("Tbilisi, Georgia", {"country": {"descriptor": "Georgia"}}) == "Tbilisi, Georgia" and workday_place("Evendale", {}) == workday_place("Evendale", {"country": None}) == "Evendale"
 assert landless({"location": "Evendale"}) and landless({"location": "IL - Schaumburg (60194); Remote"}) and not landless({"location": "Evendale", "land": 1})
 assert not any(landless(r) for r in ({"location": "Dallas, TX"}, {"location": "Norfolk VA"}, {"location": ""}, {"id": "x", "title": "-"}, None))
+
+
+# whose dollar a pay is in (dollar_said, said_pay): the words of real postings, read on their boards on 21 Dec 2026
+for _t, _w in (("MX$600K - MX$815K", "MXN 600K - MXN 815K"), ("MX$525K – MX$640K • Offers Equity", "MXN 525K - MXN 640K"), ("R$393.8K - R$574.3K", "BRL 394K - BRL 574K"),
+               ("R$110,000 – R$120,000 / year", "BRL 110K - BRL 120K"), ("R$95,000 / year", "BRL 95K"), ("NZ$150K - NZ$180K", "NZD 150K - NZD 180K"), ("HK$600K - HK$840K", "HKD 600K - HKD 840K"),
+               ("NT$602,000 - NT$840,000", "TWD 602K - TWD 840K"), ("AU$100,000 - AU$130,000", "A$100K - A$130K"), ("S$90,000 - S$110,000", "SGD 90K - SGD 110K"),
+               ("$60,000 CAD", "CA$60K"), ("$60K - $80K AUD", "A$60K - A$80K"), ("$25 - $32 CAD per hour", "CA$25 - CA$32 an hour"), ("RD$45,000 per month", "DOP 45,000 a month"),
+               # these stay as they were
+               ("$95K - $105K", "$95K - $105K"), ("US$ 60,000", "$60K"), ("$152,000 - $239,000 USD", "$152K - $239K"), ("100000 - 120000 USD", "$100K - $120K"), ("CA$131K - CA$181K", "CA$131K - CA$181K"),
+               ("A$124K - A$180K", "A$124K - A$180K"), ("SGD 100K - SGD 120K", "SGD 100K - SGD 120K"), ("$50,000 COL adjustment", "$50K"), ("MAX $80,000", "$80K"), ("$38 - $55 an hour", "$38 - $55 an hour"),
+               ("£45,000 - £55,000", "£45K - £55K")):
+    assert tidy_pay(_t) == _w, (_t, tidy_pay(_t), _w)
+for _a, _w in ((("$95K - $105K", "ashby", "$95K - $105K", "", "Mexico City"), "US$95K - US$105K"), (("$560K - $675K", "ashby", "$560K - $675K", "", "Toronto"), "US$560K - US$675K"),
+               (("$123K - $197K", "greenhouse", "123000 - 197000 USD", "", "Remote - Canada"), "US$123K - US$197K"),
+               (("$602K - $840K", "breezy", "", "We pay NT$ 602,000 - 840,000 a year", "New Taipei City, Taiwan"), "TWD 602K - TWD 840K"),
+               (("$100K - $130K", "breezy", "$100,000 - $130,000", "Salary: AUD $100,000 - $130,000 plus super", "Melbourne, Australia"), "A$100K - A$130K"),
+               (("CA$131K - CA$181K", "ashby", "", "is between $131,000 USD and $181,000 USD.. This role", "Toronto, ON"), "US$131K - US$181K"),
+               (("CA$110K - CA$125K", "workday", "", "The range is $109,600 to $125,000 for a $90,000 role", "Toronto, ON"), "CA$110K - CA$125K"),
+               # nothing says whose dollar it is: the build decides (own_dollars)
+               (("$25 - $30 an hour", "bamboohr", "$25 - $30 an hour", "a $25 an hour job", "Langley, BC, Canada"), "$25 - $30 an hour"),
+               (("$200 an hour", "jazzhr", "200 USD per hour", "", "Taipei, Taiwan"), "$200 an hour"),
+               # not a land with its own dollar, or a US place that shares its name
+               (("$95K - $105K", "ashby", "$95K - $105K", "", "Austin, TX"), "$95K - $105K"), (("$30 an hour", "ashby", "$30 an hour", "", "Jamaica, NY"), "$30 an hour"),
+               (("$80K", "ashby", "$80K", "", "Santa Fe, New Mexico"), "$80K"), (("$80K", "lever", "80000 - 80000 USD", "", "Vancouver, WA"), "$80K"), (("$90K", "ashby", "$90K", "", "Remote"), "$90K")):
+    assert said_pay(*_a) == _w, (_a, said_pay(*_a), _w)
+assert mend_pay({"salary": "$600K - $815K", "location": "Mexico"}, "ashby", "MX$600K - MX$815K") == {"salary": "MXN 600K - MXN 815K", "location": "Mexico"}
+assert mend_pay({"salary": "$110K - $120K", "location": "São Paulo, Brazil"}, "breezy", "R$110,000 – R$120,000 / year")["salary"] == "BRL 110K - BRL 120K"
+assert mend_pay({"id": "x", "title": "-", "url": "-"}, "ashby", "MX$600K") == {"id": "x", "title": "-", "url": "-"} and mend_pay({"salary": "$90K", "location": "Austin, TX"}, "ashby", "")["salary"] == "$90K"
 
 
 def zip_state(z):

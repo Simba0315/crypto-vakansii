@@ -29,7 +29,7 @@ const S = new Function('document', 'Date', 'P', "var MONTHS = ['Jan','Feb','Mar'
   // "New today" and "H-1B sponsor" for every visitor (1 Dec 2026): the employers' list stands in, and asking for it is counted
   'var H1BS = {}, h1bAll = false, h1bAsked = 0; function fitMine() { return null; } function h1bLoad() { h1bAsked++; }' +
   ['esc', 'slugOf', 'hue', 'avatar', 'expand', 'ageOf', 'ago', 'freshen', 'flag', 'flags', 'have', 'skillFit', 'tagPills', 'h1bOf', 'h1bSeed', 'fitNew', 'fitBadges', 'fitPill', 'payShown', 'card'].map(cut).join('\n') +
-  '\nreturn { ago: ago, freshen: freshen, expand: expand, card: card, h1bSeed: h1bSeed, h1bAll: function () { h1bAll = true; }, asked: function () { return h1bAsked; } };')(doc, Clock, '');
+  '\nreturn { ago: ago, freshen: freshen, expand: expand, card: card, payShown: payShown, h1bSeed: h1bSeed, h1bAll: function () { h1bAll = true; }, asked: function () { return h1bAsked; } };')(doc, Clock, '');
 const now = () => Math.floor(clock / 1000);
 
 /* ago(): the words */
@@ -125,6 +125,11 @@ eq('New today: hidden once 24 hours have passed', nw.hidden, true);
 const behind = Object.assign(el({ 'data-seen': now() + 2 * 3600 }, 'New today'), { hidden: true, title: '' });
 S.freshen({ querySelectorAll: (sel) => (sel === '.fitb.nw[data-seen]' ? [behind] : []) });
 eq('New today: a clock two hours behind shows nothing', behind.hidden, true);
+
+/* the pay as a card shows it: the same words as build.py pay_shown (21 Dec 2026: Mexican pesos stood on cards as dollars) */
+[['$152K - $239K', '$152K - $239K'], ['$23 - $23 an hour', '$23 an hour'], ['$0 - $125 an hour', 'Up to $125 an hour'], ['MXN 600K - MXN 815K', 'MXN 600K - 815K'],
+  ['MXN 100,000 - MXN 120,000 a month', 'MXN 100,000 - 120,000 a month'], ['CA$90K - CA$110K', 'CA$90K - CA$110K'], ['US$95K - US$105K', 'US$95K - US$105K'], ['BRL 95K', 'BRL 95K']]
+  .forEach((x) => eq('pay: ' + x[0], S.payShown(x[0]), x[1]));
 
 /* skills on your resume / to grow: the resume made in the builder marks a job's skills */
 const R = new Function('esc', "var mySkills = ['SQL'], cvText = 'backend engineer\\nbuilt a payments api in python on aws\\ngo-to-market with c++ and node.js', cvSkillsLine = { python: 1, r: 1 }, haveMemo = {}, knowsSkills = true;" +

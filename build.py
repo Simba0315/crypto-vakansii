@@ -2,7 +2,7 @@
 
 Closed jobs keep their pages forever (archive); only the JobPosting markup and the apply button are removed.
 """
-import contextlib, datetime, hashlib, html, io, json, os, re, shutil, time
+import contextlib, datetime, hashlib, html, io, json, math, os, re, shutil, time
 from urllib.parse import quote, unquote, urlparse
 from collections import Counter, defaultdict
 from functools import lru_cache
@@ -1191,13 +1191,15 @@ MINI_FOOT = (f'<footer class="mini"><div class="wrap"><p class="fine"><span clas
              ("salaries/", "Salaries"), ("post-a-job/", "Post a job"), ("about/", "About"), ("about/#contact", "Contact"), ("methodology/", "How it works"),
              ("methodology/#editorial-policy", "Editorial policy"), ("privacy/", "Privacy"), ("terms/", "Terms")))
              + '</p></div></footer>')
-SAL_BAD = re.compile(r"CA\$|C\$|A\$|AU\$|S\$|SG\$|HK\$|NZ\$|CAD|AUD|SGD|EUR|GBP|CHF|JPY|INR|€|£|¥|₹", re.I)
+# money that is not US dollars: any "$" with letters before it but "US$" (until 21 Dec 2026 the "S$" of this list caught "US$" as well)
+SAL_BAD = re.compile(r"(?<!\bUS)(?<=[A-Z])\$|CAD|AUD|SGD|EUR|GBP|CHF|JPY|INR|€|£|¥|₹", re.I)
 SAL_NUM = re.compile(r"(\d[\d,\. ]*\d|\d)\s?([kK])?")
+NOT_YEARLY = re.compile(r"hour|/hr|per hr|month|/\s?mo\b|week|\bday\b|daily", re.I)       # "$100,000 - $120,000 a month" (Mexican pesos) was read as a year's pay
 
 
 def usd_range(s):
     """Annual USD (low, high) from a salary string, or None if it is not a plain US-dollar yearly range."""
-    if not s or SAL_BAD.search(s) or ("$" not in s and "USD" not in s.upper()) or re.search(r"hour|/hr|per hr|hourly", s, re.I):
+    if not s or SAL_BAD.search(s) or ("$" not in s and "USD" not in s.upper()) or NOT_YEARLY.search(s):
         return None
     vals = []
     for num, k in SAL_NUM.findall(s):
@@ -1236,6 +1238,11 @@ def usd_hourly(s):
     if not vals: return None
     lo, hi = vals[0], vals[1] if len(vals) > 1 else vals[0]
     return (lo, hi) if 7 <= lo <= hi <= 500 else None
+
+
+assert usd_range("$152K - $239K") == (152000, 239000) and usd_range("US$95K - US$105K") == (95000, 105000) and usd_hourly("US$18 - US$20 an hour") == (18, 20)
+assert not any(usd_range(x_) or usd_hourly(x_) for x_ in ("MXN 600K - MXN 815K", "CA$90K - CA$110K", "A$124K - A$180K", "S$90K - S$110K", "HK$600K - HK$840K", "R$394K - R$574K", "NT$602K - NT$840K",
+                                                          "$100,000 - $120,000 a month", "JMD 475 an hour", "CA$25 - CA$32 an hour", "£45K - £55K"))
 
 
 # Export-control and clearance wording in a posting ("must be a U.S. person as defined by ITAR", "U.S. citizenship is required",
@@ -1527,7 +1534,22 @@ PAY_CUR = {"$": "USD", "US$": "USD", "CA$": "CAD", "A$": "AUD", "£": "GBP", "�
 PAY_UNIT = {"an hour": "HOUR", "a day": "DAY", "a week": "WEEK", "a month": "MONTH"}
 _PC = r"US\$|CA\$|A\$|\$|£|€|[A-Z]{3} "
 PAY_LD_RX = re.compile(rf"^({_PC})(\d[\d,]*(?:\.\d+)?)(K?)(?: ?[-–] ?(?:{_PC})?(\d[\d,]*(?:\.\d+)?)(K?))?(?: (an hour|a day|a week|a month))?$")
-DOLLAR_LANDS = {"CA", "AU", "NZ", "SG", "HK", "MX", "AR", "CL", "CO", "TW"}       # a bare "$" there may be the local dollar or peso
+# The countries that write their own money with "$" (Brazil "R$"), so a bare "$" on a job there may be the local dollar, peso or real: how the
+# site writes that money, how much of it one US dollar buys, and about what part of a US wage the same work earns there. The first seven rates
+# are the European Central Bank's of 18 Dec 2026, as our own /data/fx.json gives them; the bank quotes none for the others, so those are round.
+# The two numbers only say which reading of a figure is the likely one (own_dollars): no converted amount is shown anywhere.
+OWN_DOLLAR = {"CA": ("CA$", 1.44, .8), "AU": ("A$", 1.55, .8), "NZ": ("NZD ", 1.87, .65), "SG": ("SGD ", 1.3, .8), "HK": ("HKD ", 7.84, .65), "MX": ("MXN ", 20, .3), "BR": ("BRL ", 5.68, .35),
+              "TW": ("TWD ", 31, .35), "AR": ("ARS ", 1400, .3), "CL": ("CLP ", 930, .35), "CO": ("COP ", 3900, .25), "UY": ("UYU ", 40, .35), "DO": ("DOP ", 62, .2),
+              "JM": ("JMD ", 160, .2), "TT": ("TTD ", 6.8, .35)}
+OWN_DOLLAR_NAMED = (("UY", re.compile(r"\buruguay\b|\bmontevideo\b", re.I)), ("DO", re.compile(r"\bdominican republic\b|\bsanto domingo\b", re.I)),
+                    ("JM", re.compile(r"\bjamaica\b", re.I)), ("TT", re.compile(r"\btrinidad\b", re.I)))      # no pages of their own on the site: not in COUNTRIES
+DOLLAR_LANDS = set(OWN_DOLLAR)
+NEAR_PAR = {"CA", "AU", "NZ", "SG"}                # one US dollar buys less than two of theirs: the amount cannot tell the two apart
+LAND_WRITTEN = {c_: re.compile(rx_ + (r"|,\s?(?-i:ON|BC|QC|AB|MB|SK|NS|NB)\b" if c_ == "CA" else ""), re.I) for c_, _, rx_, _ in COUNTRIES if c_ in NEAR_PAR}
+# ... and the towns that name their country by themselves. Not Melbourne ("240061 Melbourne Central" is a tyre shop in Florida), Vancouver or Wellington
+LAND_TOWN = {"CA": re.compile(r"\b(?:toronto|montr[eé]al|ottawa|calgary|edmonton|winnipeg|mississauga)\b", re.I), "AU": re.compile(r"\b(?:sydney|brisbane|adelaide)\b", re.I),
+             "NZ": re.compile(r"\bauckland\b", re.I), "SG": re.compile(r"singapore", re.I)}
+WIDE_PLACE = re.compile(r"\bnorth america\b|\b(?:the )?americas\b|\beurope\b|\bemea\b|\bapac\b|\basia\b|\bworldwide\b|\bglobal\b|\banywhere\b|\binternational\b", re.I)
 
 
 def pay_ld(j):
@@ -1571,6 +1593,143 @@ def sane_pay(s):
     return s
 assert sane_pay("$90K - $1,100K") == sane_pay("$100K - $1,500K") == sane_pay("$50K - $1,000K") == sane_pay("$0 - $125 an hour") == sane_pay("$850K - $950K") == ""
 assert sane_pay("$152K - $239K") == "$152K - $239K" and sane_pay("SEK 554K - SEK 1,025K") == "SEK 554K - SEK 1,025K" and sane_pay("$38 - $55 an hour") == "$38 - $55 an hour" and sane_pay("") == ""
+
+
+# About what a year of a field's work pays in the United States, in thousands of dollars, and how the grade moves it. Round figures set by hand
+# for one question only, own_dollars(): is "$600K - $815K" for an operations analyst in Mexico a sum of dollars or of pesos?
+FIELD_PAY = {"engineering": 140, "security": 130, "product": 140, "data-research": 120, "design": 105, "marketing": 85, "sales-bd": 90, "support": 50, "finance": 85, "operations": 65,
+             "people": 80, "compliance-legal": 110, "healthcare": 75, "manufacturing": 50, "supply-chain": 50, "retail": 35, "education": 55, "consulting": 100}
+GRADE_PAY = {"Intern": .45, "Junior": .7, "Senior": 1.3, "Lead": 1.7}
+DOCTOR_RX = re.compile(r"\b(?:physicians?(?! (?:assistants?|associates?|liaisons?|recruit\w+|relations|practice|office|services|billing|coders?|coding|schedul\w+|advisors?))|surgeons?|medical doctors?|"
+                       r"psychiatrists?|(?:neuro)?radiologists?|an(?:a)?esthesiologists?|(?:electro)?cardiologists?|gastroenterologists?|dermatologists?|urologists?|neurologists?|(?:hematologist[/ -]*)?oncologists?|"
+                       r"(?<!speech )(?<!language )pathologists?|obstetricians?|gyn(?:a)?ecologists?|ophthalmologists?|hospitalists?|nocturnists?|endodontists?|orthodontists?|periodontists?|"
+                       r"prosthodontists?|dentists?)\b", re.I)
+WORK_PAY = ((DOCTOR_RX, 300), (re.compile(r"\bAI[- ](?:train\w*|tutors?|evaluat\w+)\b|\bfreelance\b|\bexperts?\b", re.I), 120),       # hourly projects for experts, paid in US dollars
+            (re.compile(r"\baccount executives?\b|\bsales (?:engineers?|directors?)\b", re.I), 180), (re.compile(r"\bcustomer success\b", re.I), 95),
+            (re.compile(r"\b(?:quality|operations|onboarding|kyc|aml|business|procurement|support) analysts?\b|\bquality control\b", re.I), 75),
+            (re.compile(r"\b(?:virtual assistants?|receptionists?|data entry|customer (?:service|care|support|experience) (?:rep\w*|agents?|specialists?|associates?))\b", re.I), 42))
+HEAD_RX = re.compile(r"\b(?:directors?|head of|vice president|[se]?vp|chief(?! of staff))\b", re.I)                          # at least 200, whatever the field
+
+
+def own_dollar_lands(loc):
+    """The countries of OWN_DOLLAR a place names, in its order, when it names no country with another money (no US town either); else []."""
+    lands = [c for c, _ in countries_of(loc)]
+    lands += [c for c, rx in OWN_DOLLAR_NAMED if c not in lands and rx.search(loc)]
+    return lands if lands and all(c in OWN_DOLLAR for c in lands) else []
+
+
+def own_dollars(j):
+    """The pay of a posting, with its money named where a bare "$" may be the money of the job's own country: "MXN 600K - MXN 815K",
+    "CA$90K - CA$110K", or "US$95K - US$105K" for US dollars. Any other pay comes back as it is. (21 Dec 2026, the owner: two Mexican salaries of
+    Instructure, MX$600K - MX$815K in the posting, stood first and sixth in "Highest paid right now" as US dollars.) How it decides, in turn:
+    1. USAJOBS pays in US dollars wherever the office is.
+    2. The posting's own words beside the figure ("NT$ 602,000", "$123,000 - $197,000 USD"; collect.money_said).
+    3. Canada, Australia, New Zealand, Singapore, whose dollars are near the US one. A feed that names the currency (Ashby, Greenhouse, Lever ...)
+       was always stored with "CA$", "A$" or "SGD" for the local money, so its bare "$" is US dollars; two exceptions: Ashby's "NZ$" lost its
+       letters, and an hourly rate read from the text of a job in a town alone was never checked ("The Galeries, Sydney"). Any other bare "$"
+       is what an employer typed: the country's own dollar, when the place says the country or a town that can only be there.
+    4. Elsewhere a US dollar buys 6 to 3,900 of the local money, so the amount decides: a year of it is held against what the work earns (FIELD_PAY,
+       WORK_PAY, the grade), once as US dollars (remote work paid in dollars earns about 0.7 of the US level) and once as local money at the
+       local wage, and the nearer reading wins. An hourly rate or a feed that names its currency is taken as US dollars unless the local reading
+       is nearer by a factor of two: pay there is quoted by the month or the year, and by the hour mostly by employers from the US."""
+    pay = (j.get("salary") or "").strip()
+    if not pay.startswith("$") or not j.get("location"): return j.get("salary") or ""
+    lands = own_dollar_lands(j["location"])
+    m = PAY_LD_RX.match(pay) if lands else None
+    if not m: return pay
+    ats = str(j.get("id") or "").split("-", 1)[0]
+    if ats == "usajobs": return pay.replace("$", "US$")
+    said = collect.money_said(html.unescape(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or ""))), pay)
+    if said: return pay.replace("$", said)
+    named = ats in collect.FEED_SAYS_MONEY
+    weak, hourly = [c for c in lands if c not in NEAR_PAR], m.group(6) == "an hour"
+    if not weak:
+        if WIDE_PLACE.search(j["location"]): return pay            # "Remote - North America / Western Europe / Australia"
+        written = next((c for c in lands if LAND_WRITTEN[c].search(j["location"])), "")
+        if named and (written or not hourly) and not (ats == "ashby" and lands[0] == "NZ"): return pay.replace("$", "US$")
+        land = written or next((c for c in lands if LAND_TOWN[c].search(j["location"])), "")
+        return pay.replace("$", OWN_DOLLAR[land][0]) if land else pay
+    num = lambda v, k: float(v.replace(",", "")) * (1000 if k else 1)
+    lo = num(m.group(2), m.group(3))
+    hi = num(m.group(4), m.group(5)) if m.group(4) else lo
+    year = (lo + hi) / 2 * {"an hour": 2080, "a day": 260, "a week": 52, "a month": 12}.get(m.group(6) or "", 1) / 1000
+    title = j.get("title") or ""
+    work = next((k for rx, k in WORK_PAY if rx.search(title)), FIELD_PAY.get(j.get("cat") or "", 60)) * GRADE_PAY.get(j.get("level") or "", 1)
+    if HEAD_RX.search(title): work = max(work, 200)
+    off = lambda x, usual: abs(math.log(max(x, .001) / usual))
+    near, land = min((off(year / OWN_DOLLAR[c][1], work * OWN_DOLLAR[c][2]), c) for c in weak)
+    if hourly or named and ats != "ashby": near += .7
+    return pay.replace("$", OWN_DOLLAR[land][0] if near < off(year, work * .7) else "US$")
+
+
+def bonus_as_pay(j):
+    """True when an hourly rate of $100 or more is really the bonus the posting names. 21 Dec 2026: "Licensed Nail Technician - Signing Bonus!"
+    stood first in the search by pay at $500 an hour; its employer typed the bonus into the pay field, and its text says "a one-time sign-on bonus
+    in the gross amount of $500.00". A doctor's hour can cost that much, so those are left alone."""
+    m = re.fullmatch(r"\$(\d[\d,]*)(?:\.00)? an hour", (j.get("salary") or "").strip())
+    if not m or int(m.group(1).replace(",", "")) < 100 or DOCTOR_RX.search(j.get("title") or ""): return False
+    text = html.unescape(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or "")))
+    return bool(re.search(rf"\bbonus\b[^$]{{0,80}}\${m.group(1)}(?![\d,]|\.\d*[1-9])|\${m.group(1)}(?:\.00)? (?:(?!an?\b|per\b|hour)[\w-]+ ){{0,4}}bonus\b", text, re.I))
+
+
+def read_pay(j):
+    """What a record says of its pay, set the same way by the build, the server's job pages and live.py: the text with its money named
+    (own_dollars), emptied when it cannot be one person's pay (sane_pay); "usd", the same by the year in US dollars, and "usd_h", by the hour, which
+    every ranking, median and pay filter reads. Pay in another money has neither, like pounds and euros."""
+    j["salary"] = "" if bonus_as_pay(j) else sane_pay(own_dollars(j))
+    j["usd"] = usd_range(j["salary"])
+    j["usd_h"] = None if j["usd"] else usd_hourly(j["salary"])
+
+
+# the rows of the site's own search on 21 Dec 2026 (highest pay first, per country), and what their boards say where that was read:
+# MX$ (Instructure, Bonterra, Oyster, Delinea by the month), R$ (Oscilar, Sardine; Marex on Breezy: "R$110,000 - R$120,000 / year"), NT$ (AmazingTalker)
+for _id, _t, _loc, _cat, _lv, _pay, _want in (
+        ("ashby-instructure", "Customer Service Operations Analyst", "Mexico", "support", "", "$600K - $815K", "MXN 600K - MXN 815K"),
+        ("ashby-instructure", "CX Insights Analyst", "Mexico", "data-research", "", "$525K - $640K", "MXN 525K - MXN 640K"),
+        ("ashby-bonterra", "Procurement Specialist", "Remote - Mexico", "supply-chain", "", "$566K - $750K", "MXN 566K - MXN 750K"),
+        ("ashby-bonterra", "Tax Staff Accountant", "Remote - Mexico", "finance", "", "$340K - $425K", "MXN 340K - MXN 425K"),
+        ("ashby-delinea", "Salesforce Developer QTC", "Mexico City", "engineering", "", "$100,000 - $120,000 a month", "MXN 100,000 - MXN 120,000 a month"),
+        ("ashby-oscilar", "Sr. Data Analyst - Fraud/AML", "Brazil - Remote", "data-research", "Senior", "$306K - $366K", "BRL 306K - BRL 366K"),
+        ("ashby-sardine", "Enterprise Business Development Representative", "Brazil", "sales-bd", "", "$130K - $190K", "BRL 130K - BRL 190K"),
+        ("breezy-marex", "Quality Control Analyst (VN3044)", "São Paulo, Brazil", "data-research", "", "$110K - $120K", "BRL 110K - BRL 120K"),
+        ("breezy-amazingtalker", "Accounting Assistant", "New Taipei City, Taiwan", "finance", "", "$560K - $700K", "TWD 560K - TWD 700K"),
+        ("bamboohr-itel", "Customer Service Sales Specialist - Car Rental B21", "Kingston, Jamaica", "sales-bd", "", "$475 an hour", "JMD 475 an hour"),
+        ("bamboohr-openroad", "Sales Executive - Porsche Centre Langley", "Langley, British Columbia, Canada", "sales-bd", "", "$180K - $300K", "CA$180K - CA$300K"),
+        ("bamboohr-buildsafe", "Scaffolders", "Yatala, Queensland, Australia", "manufacturing", "", "$60 an hour", "A$60 an hour"),
+        ("bamboohr-central-kids", "Kaiako", "Rotorua, New Zealand", "education", "", "$55K - $95K", "NZD 55K - NZD 95K"),
+        ("ashby-auror", "(Senior) Product Manager", "Auror Auckland Office", "product", "Senior", "$140K - $170K", "NZD 140K - NZD 170K"),
+        ("greenhouse-mejuri", "3IC (Retail) (Full-time)", "The Galeries, Sydney", "retail", "", "$31 - $34 an hour", "A$31 - A$34 an hour"),
+        # US dollars, said by the feed or by the amount
+        ("ashby-delinea", "Senior Software Engineer - JIT Proxy", "Mexico City", "engineering", "Senior", "$95K - $105K", "US$95K - US$105K"),
+        ("ashby-clickhouse", "Enterprise Account Executive - Mexico", "Mexico City", "sales-bd", "", "$250K - $300K", "US$250K - US$300K"),
+        ("ashby-airwallex", "Senior GRC Specialist", "MX - Mexico City", "engineering", "Senior", "$120K - $185K", "US$120K - US$185K"),
+        ("ashby-cohere", "VP of Sales - Public Sector", "Toronto", "sales-bd", "Lead", "$560K - $675K", "US$560K - US$675K"),
+        ("ashby-kraken", "Senior Director of Product - P2P Marketplace & Platform", "Hong Kong", "other", "Lead", "$134K - $299K", "US$134K - US$299K"),
+        ("greenhouse-gitlab", "Customer Success LATAM", "Remote, Brazil; Remote, Mexico", "support", "", "$94K - $158K", "US$94K - US$158K"),
+        ("breezy-lawnstarter", "Bilingual Customer Service Representative", "Bucaramanga, Santander, Colombia", "support", "", "$7 an hour", "US$7 an hour"),
+        ("breezy-weekday", "Medical Doctor / Physician (Mexico Only)", "Mexico", "healthcare", "", "$110 an hour", "US$110 an hour"),
+        ("ashby-meridial", "Carioca Dialect Specialist - Freelance AI Trainer Project", "Brazil", "education", "", "$65 an hour", "US$65 an hour"),
+        ("usajobs-justice", "Criminal Investigator - Special Agent", "Mexico City", "compliance-legal", "", "$76K - $118K", "US$76K - US$118K"),
+        # not touched: a US place, a place in both, a wide place, a town that is in the US too, pay that already names its money
+        ("ashby-x", "Nurse", "Jamaica, NY", "healthcare", "", "$90K - $110K", "$90K - $110K"), ("ashby-x", "Cook", "Las Cruces, New Mexico", "retail", "", "$38K - $45K", "$38K - $45K"),
+        ("greenhouse-gitlab", "Director of Engineering", "Remote, Canada; Remote, United States", "engineering", "Lead", "$230K - $346K", "$230K - $346K"),
+        ("ashby-hercules", "AI-native Growth Hacker", "Remote - North America / Western Europe / Australia", "marketing", "", "$100K - $200K", "$100K - $200K"),
+        ("icims-bridgestone", "Automotive Lead Technician", "240061 Melbourne Central", "manufacturing", "Lead", "$25.13 - $52.04 an hour", "$25.13 - $52.04 an hour"),
+        ("greenhouse-airbnb", "Manager", "Mexico City", "other", "", "MXN 600K - MXN 815K", "MXN 600K - MXN 815K"), ("lever-x", "Analyst", "London", "finance", "", "£45K - £55K", "£45K - £55K")):
+    _j = {"id": _id + "-1", "title": _t, "location": _loc, "cat": _cat, "level": _lv, "salary": _pay}
+    assert own_dollars(_j) == _want, (_t, _loc, own_dollars(_j), _want)
+    read_pay(_j)
+    assert _j["salary"] == _want and bool(_j["usd"] or _j["usd_h"]) == (_want.startswith(("$", "US$"))) and own_dollars(_j) == _want, _j
+assert own_dollars({"id": "breezy-x-1", "title": "Tutor", "location": "Taipei, Taiwan", "salary": "$30K - $40K", "desc": "<p>Pay: US$30,000 - US$40,000</p>"}) == "US$30K - US$40K"
+assert own_dollars({"id": "breezy-x-1", "title": "Manager", "location": "Melbourne, Australia", "salary": "$100K - $130K", "desc": "<p>$100,000 - $130,000 USD a year</p>"}) == "US$100K - US$130K"
+assert [pay_ld(dict(salary=x_, location="Mexico"))["currency"] for x_ in ("MXN 600K - MXN 815K", "US$95K - US$105K", "MXN 100,000 - MXN 120,000 a month")] == ["MXN", "USD", "MXN"]
+_spa = "1. Sign-On Bonus Amount The Company agrees to pay Employee a one-time sign-on bonus in the gross amount of $500.00 (subject to applicable taxes). The $500 sign-on bonus will be payable after 90 days"
+assert [bonus_as_pay({"title": t_, "salary": p_, "desc": d_}) for t_, p_, d_ in (
+    ("Licensed Nail Technician - Signing Bonus!", "$500 an hour", _spa), ("Licensed Nail Technician - Signing Bonus!", "$50 an hour", _spa), ("Warehouse Associate", "$500 an hour", "A $500 referral bonus is paid after 60 days."),
+    ("Cardiothoracic Surgeon", "$375 an hour", "plus a $375 bonus"), ("AFSIM Engineer", "$120 - $250 an hour", "a bonus of $250"), ("Management Consultant", "$245 an hour", "Pay is $245 an hour. A $2,450 bonus is paid."),
+    ("Violin Teacher", "$150 an hour", "You will earn $150 an hour with a yearly bonus."))] == [True, False, True, False, False, False, False]
+read_pay(_j := {"id": "paylocity-x-1", "title": "Licensed Nail Technician - Signing Bonus!", "location": "Acworth, GA, USA", "salary": "$500 an hour", "desc": _spa})
+assert not (_j["salary"] or _j["usd"] or _j["usd_h"])
 
 
 US_STATE_CODE = dict(zip([x.replace("_", " ") for x in "alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois "
@@ -3133,7 +3292,7 @@ def card(j, extra=0):
     label, fresh = age(j["posted"])
     return (f'<li class="job{" feat" if j["featured"] else ""}"><a href="{P}/job/{j["slug"]}/">{ava(j["company"])}'
             f'<span><span class="jt">{e(j["title"])}</span><span class="js">{sub}</span></span>'
-            f'<span class="jr"><span class="jp{"" if j["salary"] else " none"}">{e(pay_shown(j["salary"])[:28]) if j["salary"] else "—"}</span><span class="pills">{"".join(b)}</span><time {when(j)}{" class=\"new\"" if fresh and j["active"] else ""}>{label}</time></span></a></li>')
+            f'<span class="jr"><span class="jp{"" if j["salary"] else " none"}">{e(pay_shown(j["salary"])[:PAY_CUT]) if j["salary"] else "—"}</span><span class="pills">{"".join(b)}</span><time {when(j)}{" class=\"new\"" if fresh and j["active"] else ""}>{label}</time></span></a></li>')
 
 
 def eg(html):
@@ -5697,9 +5856,17 @@ assert not tip_pay_note({"salary": "$4 - $7 an hour", "location": "Remote"}) and
 
 
 def pay_shown(pay):
-    """"$0 - $125 an hour" in a posting means up to $125 an hour; the same figure twice ("$23 - $23 an hour") is that one figure."""
+    """"$0 - $125 an hour" in a posting means up to $125 an hour; the same figure twice ("$23 - $23 an hour") is that one figure; a money
+    written as its code is named once: "MXN 100,000 - 120,000 a month"."""
     pay = re.sub(r"^[$]0 *[-–] *", "Up to ", pay)
-    return re.sub(r"^((?:[^\d\s]{1,4} ?)?\d[\d,.]*K?) *[-–] *\1(?=\s|$)", r"\1", pay)      # "$23 - $23 an hour" is one rate: "$23 an hour"
+    pay = re.sub(r"^((?:[^\d\s]{1,4} ?)?\d[\d,.]*K?) *[-–] *\1(?=\s|$)", r"\1", pay)      # "$23 - $23 an hour" is one rate: "$23 an hour"
+    return re.sub(r"^([A-Z]{3} )(\d[\d,.]*K?) *[-–] *\1(?=\d)", r"\1\2 - ", pay)
+
+
+assert [pay_shown(x_) for x_ in ("MXN 600K - MXN 815K", "MXN 100,000 - MXN 120,000 a month", "SEK 554K - SEK 1,025K", "SGD 90K - SGD 90K", "$0 - $125 an hour", "$23 - $23 an hour", "US$95K - US$105K",
+                                 "CA$25 - CA$32 an hour", "$152K - $239K", "BRL 95K")] == ["MXN 600K - 815K", "MXN 100,000 - 120,000 a month", "SEK 554K - 1,025K", "SGD 90K", "Up to $125 an hour",
+                                 "$23 an hour", "US$95K - US$105K", "CA$25 - CA$32 an hour", "$152K - $239K", "BRL 95K"]
+PAY_CUT = 32            # letters of pay a row of a list shows (28 until 21 Dec 2026, which cut "a month" off "MXN 100,000 - 120,000 a month"); site.js card() says the same
 
 
 def intro_for(jobs, pre="", post="", hub=False, row=False):
@@ -5937,7 +6104,7 @@ def fed_note(j):
 
 def job_page(j, active_by_cat):
     canonical = f"{FULL}/job/{j['slug']}/"
-    j["salary"] = sane_pay(j.get("salary"))         # a record written before 25 Nov 2026, or a job live.py found, may hold an impossible range
+    read_pay(j)         # a record written before 25 Nov 2026 may hold an impossible range, one before 21 Dec 2026 pesos that read as dollars
     # the full description comes from the collector already reduced to a few plain tags; anything else falls back to the excerpt
     full = page_desc(j)
     # a US-dollar estimate only makes sense for US roles, and intern pay is not comparable with salaried roles
@@ -6940,10 +7107,8 @@ def main():
         elif j["level"] == "Lead" and LEVEL_STAFF.search(j["title"]) and not LEVEL_LEAD.search(j["title"]): j["level"] = ""
         j["entry"] = j["level"] in ("Junior", "Intern")
         j["pool"] = bool(POOL_RX.search(j["title"]))
-        j["salary"] = sane_pay(j["salary"])
-        j["usd"] = usd_range(j["salary"])
+        read_pay(j)            # the pay with its money named, and the same in US dollars by the year or by the hour (own_dollars, sane_pay)
         j["rkey"] = search_engine.role_key(j["title"], j["location"])      # one row per role in every list (collapse)
-        j["usd_h"] = None if j["usd"] else usd_hourly(j["salary"])      # an hourly rate in US dollars: the search's pay filter reads it (search_engine.doc)
         # "Remote" from the hiring system, where the posting's own text asks for days in the office (collect.says_hybrid; records read before
         # 26 Nov 2026 were not checked, and only the last 14 days keep their text)
         if j["remote"] and j["active"] and (j.get("desc") or j.get("excerpt")) and collect.says_hybrid(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or ""))):
