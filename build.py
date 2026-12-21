@@ -4739,7 +4739,9 @@ def alert_form(what, cat="", loc="", search=False, q="", remote=False, sal=0, co
             '<button class="btn primary" type="submit">Email me new jobs</button></div>'
             '<p class="alertf-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>'
             f'{hid}<p class="note" role="status" aria-live="polite" data-alert-out></p>'
-            f'<p class="note">We keep your address and this search until you unsubscribe, and a note of each letter for 30 days. <a href="{P}/privacy/#alerts">How alerts handle your address</a></p></form>')
+            f'<p class="note">We keep your address and this search until you unsubscribe, and a note of each letter for 30 days. <a href="{P}/privacy/#alerts">How alerts handle your address</a></p>'
+            # on the search page the form stands under a list that can be screens long and "Email me new jobs" jumps down to it: a way back up
+            + ('<p class="note"><a href="#sx-h1">Back to the search and the results</a></p>' if search else "") + '</form>')
 
 
 if CFG["api_url"]:
