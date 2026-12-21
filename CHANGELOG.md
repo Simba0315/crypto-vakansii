@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-21 13:10 UTC — Home page on phones: the “Data status” link under the job counts was only 22 px high and hard to tap; its tap area is now 44 px high, with no change to text, links or spacing. Pages: / (assets/style.css, phone width only).
 - 2026-12-21 09:55 UTC — /jobs/ and every search box that sends its words there: a pay written with a word for the money (“20 dollars an hour”, “nurse 30 dollars per hour”, “25 usd/hr”, “20 bucks an hour”) was searched as plain words and listed unrelated postings; it now picks the matching hourly pay filter, like “$20 an hour” already did. Nothing removed. Pages: /jobs/ and the search boxes (assets/app.js).
 - 2026-12-21 06:55 UTC — /jobs/ and every search box that sends its words there: “hiring immediately”, “urgently hiring” and “nurse hiring now” silently dropped the phrase (every open job is hiring), so the box came back empty with all 648,420 jobs and no word why; above the list there is now a one-line note saying so, with a “Show the newest first” button that sets Sort to Newest first. The search itself is unchanged. Nothing removed. Pages: /jobs/ (assets/app.js).
 - 2026-12-21 03:55 UTC — /sitemap/, /site-map/, /all-pages/, /a-z/, /index/ and /resume/cover-letter-examples/ answered “Page not found” on the live site; each now hands the visitor over to /categories/ or /cover-letter-examples/. Nothing removed; hand-over pages are noindex and not in the sitemaps. Pages: those addresses (build.py).

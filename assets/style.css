@@ -6105,3 +6105,4 @@ main.srch #fwrap .morefilters .mf .fgroup:has(+ .mf-foot){border-bottom:0}
 @media (max-width:600px){main.srch #fwrap .morefilters .mf #skill-q,main.srch #fwrap .morefilters .mf select{font-size:16px}}
 /* the one-line email alert on a phone: the field shared one row with the frequency menu and the button and was left 34-90 px wide ("Your em"); the field now has the whole row and the menu and button share the next one (18 Dec 2026) */
 @media (max-width:480px){.alert1-f,.jdec .alert1-f{flex-wrap:wrap}.alert1-f input[type=email],.jdec .alert1-f input[type=email]{flex:1 1 100%;width:100%}.alert1-f select,.jdec .alert1-f select{flex:0 0 auto;padding:0 10px}.alertf.alert1 .alert1-f .btn,.jdec .alertf.alert1 .alert1-f .btn{flex:1 1 0;min-width:0}}
+@media (max-width:640px){main.home .pulse a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;margin-top:-10px;margin-bottom:-10px}}
