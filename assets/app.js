@@ -277,6 +277,8 @@
     if (/\b(?:recent|new|fresh) (?:grads?|graduates?)\b|\bgraduate jobs?\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/recent-graduates/">Jobs for recent graduates</a>: kinds of work that hire without experience.');
     if (/\b(?:career gap|employment gap|returning to work|return to work|back to work|re-?entry|after (?:a )?break)\b/i.test(w)) more_.push('<a href="' + H.base + '/jobs-for/returning-to-work/">Jobs for returning to work after a career gap</a>.');
     if (more_.length) a = (a ? a + ' ' : '') + more_.join(' ');
+    // "hiring now" is dropped from the words (every open job is hiring), which left an empty box and every job with no word why (21 Dec 2026)
+    if (noteNow && sort.value !== 'new') { hint.innerHTML = (hint.hidden ? '' : hint.innerHTML + ' ') + 'Every job here is open now, so “hiring now” is not searched. <button class="linkbtn" type="button" data-newest="1">Show the newest first</button>'; hint.hidden = false; }
     if (!a) return;
     hint.innerHTML = (hint.hidden ? '' : hint.innerHTML + ' ') + 'Looking for a ready-made list? ' + a;
     hint.hidden = false;
@@ -383,6 +385,7 @@
   };
   hint.addEventListener('click', function (ev) {
     var fixQ = ev.target.getAttribute && ev.target.getAttribute('data-q');
+    if (ev.target.getAttribute && ev.target.getAttribute('data-newest')) { sort.value = 'new'; sortTouched = true; run(); return; }
     if (fixQ) { q.value = fixQ; run(); return; }
     var k = ev.target.getAttribute && ev.target.getAttribute('data-drop'); if (!k) return;
     var boxes = { remote: fRemote, hybrid: fHybrid, entry: fEntry, crypto: fCrypto, any: fAny, real: fReal }, sels = { cat: cat, lvl: lvl, loc: loc, city: city, sal: sal, age: age, perk: perk, etype: etype };
@@ -543,10 +546,12 @@
   var rxEsc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
   // the cities in today's postings (the build counts them into the City box's suggestions)
   var cityNames = Array.prototype.map.call(($('city-list') || { options: [] }).options, function (o) { return o.value.toLowerCase(); });
+  var noteNow = false;                       // "hiring now" was typed and dropped: say so above the list (21 Dec 2026)
   var wantNear = false, nearGo = null;       // "jobs near me" typed in the box: the visitor's country (from the time zone), not the word "me"
   var smart = function () {
     var text = ' ' + q.value + ' ', took = false;
     var take = function (rx, fn) { if (rx.test(text)) { text = text.replace(rx, ' '); fn(); took = true; } };
+    if (q.value.trim()) noteNow = false;
     take(/\b(?:work(?:ing)? from anywhere|anywhere in the world|worldwide)\b/i, function () { fAny.checked = true; fRemote.checked = true; });
     // "100% remote", "remote-first", "remote only", "remote friendly", "remote work jobs": the extra word only restates Remote; left in the words it cut the list
     // to postings that contain it ("100%" or "first" matches almost nothing)
@@ -557,7 +562,7 @@
     take(/\b(?:(?:work(?:ing)?[- ])?from[- ]home|work(?:ing)?[- ]at[- ]home|wfh|telecommut(?:e|ing|er))\b/i, function () { fRemote.checked = true; });
     // "warehouse jobs hiring now": "hiring now" says how the visitor feels, not what the posting says. As plain words it cut 16,631 warehouse
     // jobs to 1,078 (and with "no experience" to 16, none of them a warehouse job), so the phrase is dropped; every open job is hiring now
-    take(/\b(?:(?:now|currently|actively|urgently|immediately) hiring|hiring (?:now|today|immediately|urgently|asap))\b/i, function () {});
+    take(/\b(?:(?:now|currently|actively|urgently|immediately) hiring|hiring (?:now|today|immediately|urgently|asap))\b/i, function () { noteNow = true; });
     // "latest nurse jobs", "newest remote jobs", "recently posted": the visitor wants the newest first, which the Sort menu already does; as plain words
     // "newest nurse" listed 117 of 58,113 nurse jobs and "latest nurse" 841 (only postings that contain that word). "new jobs" / "new roles" count too, a bare "new" does not ("new york")
     take(/\b(?:latest|newest|most recent|(?:recently|just|freshly) (?:posted|added|listed)|(?:brand[- ])?new(?=\s+(?:jobs?|roles|positions?|openings?|vacanc(?:y|ies))\b))\b/i, function () { sort.value = 'new'; sortTouched = true; });
