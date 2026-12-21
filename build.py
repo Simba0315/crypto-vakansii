@@ -11108,13 +11108,13 @@ def main():
          f'<p class="note mj-sync" id="mj-sync">Keep your jobs on every device: <a href="{P}/account/?sso=google">Continue with Google</a>, free.</p>'
          + mj_part("Four steps to [[the jobs that fit you]]", "Get set up", '<p class="note mj-setup-n" id="mj-setup-n"></p><ol class="setup" id="mj-setup-list">'
                    + "".join(f'<li data-step="{k_}"><a href="{P}/{u_}"><i aria-hidden="true"></i><span><b>{t_}</b><span>{d_}</span></span></a></li>' for k_, u_, t_, d_ in (
-                       ("answers", "for-you/", "Answer the five questions", "Every job then shows how well it fits you"),
+                       ("answers", "for-you/", "Answer the six questions", "Every job then shows how well it fits you"),
                        ("resume", "my-jobs/#resumes", "Add a resume", "Its skills count in every match"),
                        ("alert", "jobs/#alert-search-h", "Turn on an email alert", "New jobs for a search, daily or weekly"),
                        ("save", "jobs/", "Save a job", "It waits here, with where you stand"))) + "</ol>", "mj-setup")
          + '<div class="mj-two mj-me">'
          + mj_part("Your job match [[profile]]", "Profile", '<div id="mj-prof">'
-                   f'<p class="note">Answer five questions on <a href="{P}/for-you/">For you</a> (the work, your level, where, the pay you need, your skills) and every job here shows how well it fits you.</p></div>', "profile")
+                   f'<p class="note">Answer six questions on <a href="{P}/for-you/">For you</a> (the work, your level, where, full-time or part-time, the pay you need, your skills) and every job here shows how well it fits you.</p></div>', "profile")
          + mj_part("Your saved [[resumes]]", "Resumes", '<div id="mj-cvs">'
                    f'<p class="note">Keep up to five resumes in this browser, each for a kind of job. The skills of the primary one count in every match. Paste one in the <a href="{P}/tools/resume-match/">resume match checker</a> to start.</p></div>', "resumes")
          + '</div>'
@@ -11937,7 +11937,7 @@ def main():
     ahead_cards = list(FUTURE) + [
         ("Ask the employer yourself, in one click", "On a job page, “Check with the employer right now” makes your own browser ask the employer’s hiring system whether the job is still there. You do not have to take our word for it.", "jobs/",
          ex_ + '<span class="big">Still open<small>14:02</small></span><span class="ln">Confirmed to <b>your browser</b> by the employer’s system</span>'),
-        ("Alerts with no email and no account", "Answer the five questions and press “Tell me when new jobs fit”. This browser tells you. Nothing about you is stored anywhere else.", "for-you/",
+        ("Alerts with no email and no account", "Answer the six questions and press “Tell me when new jobs fit”. This browser tells you. Nothing about you is stored anywhere else.", "for-you/",
          ex_ + '<span class="ln"><b>3 new jobs fit your answers</b></span><span class="ln">Data Analyst at Example Co and 2 more</span><span class="sk" style="width:60%"></span>'),
         ("Say it instead of typing it", "The microphone in the search bar listens: “remote design jobs paying over 100 thousand”. The search reads the place, the pay and the level out of plain words.", "jobs/",
          '<span class="ln">“remote data analyst jobs over 100k”</span><span class="rw"><span>Remote</span><span class="mt"><i style="width:100%"></i></span><b>yes</b></span><span class="rw"><span>Pay</span><span class="mt"><i style="width:60%"></i></span><b>$100K+</b></span>'),
@@ -11952,7 +11952,7 @@ def main():
         ("Send your criteria, not your resume", "“Copy a link to these answers” makes a link that opens today’s jobs for your criteria. Send it to a friend who hears of openings, or to a recruiter, without giving away who you are.", "for-you/",
          '<span class="ln"><b>…/for-you/#a=</b>eyJjIjpbImRhdGEi…</span><span class="ln">Opens the same list on any device</span>'),
         ("Your job market as one picture", "“Save the result as a picture” draws your answers and what the market offers for them today: how many jobs fit, what they pay, who is hiring.", "for-you/",
-         ex_ + '<span class="big">61<small>jobs fit all 5 answers</small></span><span class="ln">Half pay up to <b>$203K</b> or more</span>'),
+         ex_ + '<span class="big">61<small>jobs fit all 6 answers</small></span><span class="ln">Half pay up to <b>$203K</b> or more</span>'),
         ("A resume that knows what is in demand", "While you type in the resume builder, it shows how many open jobs ask for each skill you mention and how many jobs fit the resume as it stands.", "resume/",
          ex_ + '<span class="rw"><span>Python</span><span class="mt"><i style="width:100%"></i></span><b>8,341</b></span><span class="rw"><span>SQL</span><span class="mt"><i style="width:52%"></i></span><b>4,254</b></span><span class="ln">1,240 jobs ask for three of your skills</span>'),
     ]
@@ -14119,7 +14119,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
           + ("<h2>What remote jobs advertise as pay</h2><p>The median of the yearly ranges stated in remote postings, where at least 30 postings in the field state one.</p>"
              + bars_([(f["fn"], f["rmed"], money(f["rmed"]), f'categories/{f["fs"]}/remote/') for f in rem_pay]) if rem_pay else "")
           + f"<h2>Remote does not mean “from any country”</h2><p>Most remote jobs are open in some countries only: the employer must be able to hire you where you live. Of the {len(remote):,} remote jobs here, "
-            f"{len(aw):,} name no country at all. Those are on the <a href=\"{P}/work-from-anywhere/\">work-from-anywhere list</a>. For the rest, the <a href=\"{P}/for-you/\">match by five answers</a> asks for your country and leaves out the jobs that do not hire there.</p>",
+            f"{len(aw):,} name no country at all. Those are on the <a href=\"{P}/work-from-anywhere/\">work-from-anywhere list</a>. For the rest, the <a href=\"{P}/for-you/\">match by six answers</a> asks for your country and leaves out the jobs that do not hire there.</p>",
           '' + mini([(f["fn"], f["rem"] / f["n"], f'{pc_(f["rem"], f["n"])}%') for f in by_rem]),
           (("remote/", "All remote jobs"), ("insights/highest-paying-remote-jobs/", "The 40 best paid remote jobs"), ("guides/who-states-the-pay/", "Who states the pay")))
 
@@ -14176,7 +14176,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
           "<h2>Internships and junior roles, field by field</h2><p>The number of open jobs whose title says intern, junior, graduate or the like.</p>"
           + bars_([(f["fn"], f["ent"], f'{f["ent"]:,} jobs', f'categories/{f["fs"]}/entry-level/' if f["ent"] >= 20 else f'categories/{f["fs"]}/') for f in by_ent])
           + "<h2>Employers with the most entry-level jobs</h2>" + bars_([(c, k, f"{k:,} jobs", f"companies/{slugify(c)}/") for c, k in entry_co[:10] if k])
-          + f"<h2>Jobs that do not say “junior”</h2><p>A posting with no level in the title is usually a mid-level one, but not always: read how many years it asks for. In the <a href=\"{P}/for-you/\">match by five answers</a>, “I am starting out” lists the entry-level jobs first "
+          + f"<h2>Jobs that do not say “junior”</h2><p>A posting with no level in the title is usually a mid-level one, but not always: read how many years it asks for. In the <a href=\"{P}/for-you/\">match by six answers</a>, “I am starting out” lists the entry-level jobs first "
             f"and then the ones that name no level, each marked as such. Kinds of work that often take beginners: sales development, customer support, and AI training and data annotation.</p>",
           '' + mini([(f["fn"], f["ent"], f'{f["ent"]:,}') for f in by_ent]),
           (("entry-level/", "All entry-level jobs"), ("internships/", "Internships"), ("categories/internships-entry-level/", "Internships and first jobs")))
@@ -15171,8 +15171,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          "<h2 class='h2s'>Removing a listing</h2><p>" + (f"Employers who want a listing or company page removed can write to {mail_a("jobs")}. It is taken down at the next update." if contact
                                                         else "Employers who want a listing or company page removed can ask through the contact details on the employers page.") + "</p>", cls="sp docp")
 
-    lap('For you: five plain questions; the answers stay in the brows')
-    # For you: five plain questions; the answers stay in the browser and every open job is checked against them
+    lap('For you: six plain questions; the answers stay in the brows')
+    # For you: six plain questions; the answers stay in the browser and every open job is checked against them
     FY_WORK = [("engineering", "Building software", "developers, testers, DevOps"), ("data-research", "Working with data", "analysts, data scientists, researchers"),
                ("design", "Design", "how a product looks and works"), ("product", "Planning the product", "product and program managers"),
                ("sales-bd", "Sales", "finding customers and partners"), ("marketing", "Marketing", "making a product known"),
@@ -15191,6 +15191,11 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               + fy_opt(2, "Many years", "senior and staff roles") + fy_opt(3, "I lead people", "lead, manager, director"))
     # "Hybrid" as its own answer (plan item 4.24, 20 Nov 2026: the quiz offered only home or office, and hybrid hid inside "office")
     fy_where = fy_opt("remote", "From home", "remote roles") + fy_opt("hybrid", "Hybrid", "some days at home") + fy_opt("office", "At an office", "on site or hybrid") + fy_opt("", "Either", "")
+    # The kind of employment (21 Dec 2026): the search's own "Job type" and its four values, one choice, as there. The hours (night shift,
+    # weekends) are not asked: the search has no filter for them, only the /night-shift/ and /weekend/ lists.
+    fy_etype = (fy_opt("Full-time", "Full-time", "a full working week") + fy_opt("Part-time", "Part-time", "fewer hours a week")
+                + fy_opt("Contract", "Contract", "temporary and freelance work too") + fy_opt("Internship", "Internship", "for students and graduates"))
+    pct_type = round(100 * sum(bool(j.get("etype")) for j in active) / max(1, n))
     code_slug_all = {rule: slug for _, slug, rule in PLACES if isinstance(rule, str) and rule != "region"}
     fy_places = "".join(f'<option value="{c_}" data-s="{code_slug_all.get(c_, "")}" data-r="{region_of.get(c_, "")}">{flag_of(c_)} {e(nm_)}</option>'
                         for c_, nm_ in sorted([("US", "United States")] + [(c_, nm_) for c_, nm_, _, _ in COUNTRIES if c_ != "US"], key=lambda x: x[1]))
@@ -15228,7 +15233,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in fy_qa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     page("for-you/", f"Jobs That Match Your Skills and Pay | {SITE}",
          f"Jobs picked for you: say the work, your level, where you live and the pay you need, and {n:,} open jobs are sorted by fit, each with the reason.",
-         crumbs(("For you", "")) + f'<h1>Answer five questions and see the jobs that <span class="hl">fit you</span></h1>'
+         crumbs(("For you", "")) + f'<h1>Answer six questions and see the jobs that <span class="hl">fit you</span></h1>'
          f'<p class="lead">Reading {n:,} postings to find the twenty worth applying to takes days. Say what work you want, how much experience you have, where you live and what you need to earn. '
          'Every open job is checked against your answers, and next to each one you see what fits and what does not.</p>'
          '<p class="plain"><b>In plain words:</b> this page is a short form. Nothing you answer leaves your browser, there is no account, and you can skip any question.</p>'
@@ -15240,10 +15245,12 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          + ask(3, "Where do you want to work?", "", f'<div class="opts one" id="fy-where">{fy_where}</div>'
                f'<label class="ask-l" for="fy-place">Your country</label><select id="fy-place"><option value="">Any country</option>{fy_places}</select>'
                '<p class="ask-h" id="fy-place-note">Remote roles are often open to some countries only, so the country matters for them too.</p>')
-         + ask(4, "How much do you need to earn?", "In US dollars a year, before tax. Jobs that pay less are left out.", f'<div class="opts one pay" id="fy-pay">{fy_pay}</div>'
+         + ask(4, "Full-time, part-time or another type?", f"Optional. Pick one, or skip it if any type is fine. About {pct_type}% of postings name their type; a job that names none stays in the list with a question mark.",
+               f'<div class="opts one" id="fy-etype">{fy_etype}</div>')
+         + ask(5, "How much do you need to earn?", "In US dollars a year, before tax. Jobs that pay less are left out.", f'<div class="opts one pay" id="fy-pay">{fy_pay}</div>'
                '<label class="ask-l" for="fy-pay-in">Or type your own figure</label><span class="payin">$<input type="number" id="fy-pay-in" min="0" max="2000000" step="5000" inputmode="numeric" placeholder="120000"> a year</span>'
                '<label class="check"><input type="checkbox" id="fy-nopay"> Hide jobs that do not state pay</label><p class="ask-h" id="fy-pay-note"></p>')
-         + ask(5, "What can you do?", "Optional. These are tools and skills that postings ask for by name. If the names mean nothing to you, skip this question.",
+         + ask(6, "What can you do?", "Optional. These are tools and skills that postings ask for by name. If the names mean nothing to you, skip this question.",
                f'<div id="fy-skills">{fy_skill_find}<div class="skillbar">{fy_top}</div>'
                f'<details class="scan"><summary>All {len(skill_counts)} skills, in groups</summary>{fy_all}</details></div>'
                '<details class="scan"><summary>Paste your resume and have the skills found for you</summary>'
@@ -15320,7 +15327,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          + f'<p class="note cmpl">More: <a href="{P}/tools/resume-match/">resume match checker</a> · <a href="{P}/tools/resume-review/">resume checker</a> · <a href="{P}/ai-job-match/">job match</a> · '
            f'<a href="{P}/job-application-tracker/">application tracker</a> · <a href="{P}/tools/">all tools</a></p>', head=rt_ld)
 
-    # 2. AI job match: the five answers of /for-you/, run on today's postings for one example
+    # 2. AI job match: the six answers of /for-you/, run on today's postings for one example
     lp_cat = Counter(j["cat"] for j in active if j["remote"] and j["usd"] and j["cat"] != OTHER[0]).most_common(1)
     lp_cat = lp_cat[0][0] if lp_cat else None
     lp_floor = 120000
@@ -15332,27 +15339,27 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              f'{len(lp_ok):,} state pay that reaches ${lp_floor:,} and get a tick for pay' + (f", most at {e(', '.join(lp_cos))}" if lp_cos else "") + f'; {len(lp_q):,} state no pay and get a question mark. '
              'Next to each job you see which answers it meets.</p>') if lp_cat else ""
     jm_rows = [
-        (f'<a href="{P}/for-you/">{e(SITE)}</a>', "Your five answers (work, level, place, pay, skills); rules, not AI", "No", "Free", f"{n:,} from {m:,} companies’ careers pages"),
+        (f'<a href="{P}/for-you/">{e(SITE)}</a>', "Your six answers (work, level, place, job type, pay, skills); rules, not AI", "No", "Free", f"{n:,} from {m:,} companies’ careers pages"),
         (lp_vs("jobright", "Jobright"), "AI: matched jobs, a resume tailored to each, autofill of applications", "Yes, to apply", "Basic free; Premium $30 a month (June 2025)", "8,000,000+ it states"),
         (lp_vs("jobscan", "Jobscan"), "AI Job Match ranks jobs by fit to your resume", "Yes", "Free to start; Premium unlocks every Top Match job", "From Greenhouse, Lever, Workable and 20+ systems"),
         (lp_vs("hiringcafe", "HiringCafe"), "Talent Agent looks for jobs for you every day", "No, to open jobs", "Free", "Over 5 million it states"),
     ]
     jm_qa = [
-        ("What is AI job match?", "A tool that compares jobs with your resume or answers and puts the closest fits first. Jobright and Jobscan use AI for it; the free match here uses five answers and plain rules, "
+        ("What is AI job match?", "A tool that compares jobs with your resume or answers and puts the closest fits first. Jobright and Jobscan use AI for it; the free match here uses six answers and plain rules, "
          "and shows next to every job which answers it meets, so you can see why it was picked."),
-        ("Is there a free job match?", f"Yes. Answer five questions on For you and {n:,} open jobs are sorted by fit, free and with no account. Jobscan’s AI Job Match is free to start with a sign-up; "
+        ("Is there a free job match?", f"Yes. Answer six questions on For you and {n:,} open jobs are sorted by fit, free and with no account. Jobscan’s AI Job Match is free to start with a sign-up; "
          "HiringCafe’s Talent Agent is free."),
         ("Does it read my resume?", "Only if you paste it: the skills are found in your browser and nothing is uploaded. You can also pick skills by hand or skip the question."),
         ("Why do some jobs have a question mark?", "The posting does not say: most often it states no pay. Such jobs stay in the list, below the ones that meet the answer, unless you hide them."),
     ]
     jm_qh, jm_ld = qa_sec("Questions about job matching", jm_qa, label="Questions", sid="questions")
     page("ai-job-match/", f"AI Job Match: Jobs Matched to Your Resume, Free ({TODAY[:4]}) | {SITE}",
-         f"Job match, free: answer five questions or paste your resume and {n:,} open jobs are sorted by fit, the reason shown next to each. No account and no AI.",
+         f"Job match, free: answer six questions or paste your resume and {n:,} open jobs are sorted by fit, the reason shown next to each. No account and no AI.",
          crumbs(("Tools", "tools/"), ("Job match", "")) + '<h1>AI job match, <span class="hl">and a free match that shows why</span></h1>'
-         f'<p class="tldr"><strong>Answer five questions (the work, your level, where, the pay you need, your skills) and {n:,} open jobs are sorted by how well they fit, with a tick or a question mark for each answer.</strong> '
+         f'<p class="tldr"><strong>Answer six questions (the work, your level, where, full-time or part-time, the pay you need, your skills) and {n:,} open jobs are sorted by how well they fit, with a tick or a question mark for each answer.</strong> '
          'It is free, needs no account and keeps your answers in your browser. It uses plain rules rather than AI, so every match shows its reason; Jobright and Jobscan match with AI after a sign-up.</p>'
          + act_row("for-you/", "Match me with jobs", [("#example", "A real example"), ("#compare", "Compared"), ("swipe/", "Swipe through jobs")], note="Free, no account.")
-         + section("How job matching works, on [[today’s jobs]]", '<ol class="steps"><li>Pick the kind of work, your experience and where you want to work.</li><li>Say the pay you need, and add your skills or paste your resume.</li>'
+         + section("How job matching works, on [[today’s jobs]]", '<ol class="steps"><li>Pick the kind of work, your experience, where you want to work and full-time or part-time.</li><li>Say the pay you need, and add your skills or paste your resume.</li>'
                    '<li>Every open job is checked against each answer: a tick when it meets it, a question mark when the posting does not say, left out when it contradicts it.</li></ol>' + jm_ex, sid="example", label="Example")
          + section("Job matching tools [[compared]]", lp_table(["Tool", "How it matches", "Account", "Price", "Jobs it searches"], jm_rows)
                    + f'<p class="note">From each tool’s own pages, read {lp_when}; the full comparisons are linked from each name.</p>', sid="compare", label="Compared")
@@ -16938,15 +16945,15 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     ]
     pcard_html = '<div class="tgrid five">' + "".join(f'<div class="tcard"><span class="tprev" aria-hidden="true">{scr}</span><span class="tbody"><b>{e(t_)}</b><span>{e(d_)}</span></span></div>' for t_, d_, scr in pcards) + "</div>"
     free_now = "".join(f'<li><a href="{P}/{u}">{e(t_)}</a><span>free</span></li>' for u, t_ in (
-        ("jobs/", "Every job and the link to apply, the moment we have it"), ("for-you/", "Matching by five answers, with the reason next to each job"), ("categories/", f"Browsing by {len(fam_rows)} fields and {len(by_role)} kinds of work"),
+        ("jobs/", "Every job and the link to apply, the moment we have it"), ("for-you/", "Matching by six answers, with the reason next to each job"), ("categories/", f"Browsing by {len(fam_rows)} fields and {len(by_role)} kinds of work"),
         ("salaries/", "Salary data from the pay ranges employers publish"), ("resume/", "Resume builder with Word and PDF"), ("tools/", "Every tool: resume match, pay calculators, letters, offer check"),
         ("my-jobs/", "Application tracker with reminders")) + ((("account/", "Job alerts by email and saved jobs on every device, with a free account"),) if api_on else ()))
     alerts_free = ("Job alerts by email, with a free account" if api_on else "Alerts in this browser, no account needed")
     saved_free = ("Saved jobs on every device, with a free account" if api_on else "Application tracker in this browser")
     tiers = ('<div class="tiers two">'
              '<div class="tier"><p class="tn">Free</p><p class="tp">$0</p><p class="td">Everything you need to find a job and apply. No card.</p>'
-             f'<a class="btn ghost" href="{P}/for-you/">Start with five questions</a>'
-             + tick(["Every job and the link to apply", f"Search, {len(fam_rows)} fields of work, salary data", "Matching by five answers, with reasons", alerts_free, saved_free,
+             f'<a class="btn ghost" href="{P}/for-you/">Start with six questions</a>'
+             + tick(["Every job and the link to apply", f"Search, {len(fam_rows)} fields of work, salary data", "Matching by six answers, with reasons", alerts_free, saved_free,
                      f"Resume builder: {RB_N} templates, PDF and Word", "Resume review and resume match by rules", "Letter templates: cover, thank-you, resignation", "Offer check and a letter for negotiating"]) + "</div>"
              '<div class="tier best"><p class="tn">Plus</p>'
              + (f'<p class="tp">{e(best_plan["price"])}<small> for {e(best_plan["name"])} · {per_day(best_plan)}</small></p>' if best_plan else '<p class="tp">Plus</p>')
@@ -16958,7 +16965,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              '</div>')
     seek_pt = ptable([("Free", "<b>$0</b>", "No card; an account only for alerts and sync", False),
                       ("Plus", (f'from <b>{e(plans_[0]["price"])}</b>' if plans_ else "Plus"), "One payment. Nothing renews", True)], [
-        ("Jobs",), ("Every job and the link to apply", True, True), ("Search, filters, categories, salary data", True, True), ("Matching by five answers, with reasons", True, True),
+        ("Jobs",), ("Every job and the link to apply", True, True), ("Search, filters, categories, salary data", True, True), ("Matching by six answers, with reasons", True, True),
         ("Job alerts by email", "With a free account" if api_on else "~Opening with free accounts", "With a free account" if api_on else "~Opening with free accounts"),
         ("Saved jobs and applications", "On every device, with an account" if api_on else "~In this browser", "On every device, with an account" if api_on else "~In this browser"),
         ("Resume",), (f"Resume builder, {RB_N} templates, PDF and Word", True, True), (f"Resume examples for {len(rex_data)} kinds of work", True, True),
@@ -16999,7 +17006,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          + section("Free and Plus, [[side by side]]", tiers + kmore("Every line of Free and Plus", seek_pt)
                    + f'<p class="note">Hiring? Posting a job is free and a boost is {e(price_of("Standard boost"))} for 30 days: employers have their own table on the <a href="{P}/pricing/#employers">pricing page</a>.</p>', label="Free or Plus")
          + section("Plus against Teal+, Jobright Turbo [[and others]]", seek_vs + seek_sum + kmore("Every plan and pass against what others charge, with the sources", seek_cmp), label="Compare")
-         + kpanel(section("What stays free, [[for everyone]]", f'<div class="dir free"><div class="dirb"><ul>{free_now}</ul></div></div><p class="kact">{go("for-you/", "Start with five questions")}</p>', sid="free", label="Free"), "soft")
+         + kpanel(section("What stays free, [[for everyone]]", f'<div class="dir free"><div class="dirb"><ul>{free_now}</ul></div></div><p class="kact">{go("for-you/", "Start with six questions")}</p>', sid="free", label="Free"), "soft")
          + section("Questions [[about Plus]]", faq_html(plus_qa), label="Questions"), head=faq_ld(plus_qa), cls="kp sell")
 
     lap('---- /post-a-job/')
@@ -17222,7 +17229,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
            '<p class="note">“Recommended by us” is our advice for an active search, not a count of sales.</p>'
            f'<h3 class="cmp-h">Free and Plus, line by line</h3>{seek_pt}<h3 class="cmp-h">Plus against Teal+ and Jobright Turbo</h3>{seek_vs}{seek_sum}'
            + kmore("What the same things cost elsewhere, product by product, with the sources", seek_cmp)
-           + f'<p class="kact">{go("for-you/", "Start free with five questions")}<a href="{P}/plus/">See Plus</a></p></section>'
+           + f'<p class="kact">{go("for-you/", "Start free with six questions")}<a href="{P}/plus/">See Plus</a></p></section>'
          + '<section class="sec hsec" id="for-employers"><div class="sec-head"><div class="sec-ttl"><p class="sec-label">Employers</p><h2 class="tw">Plans for companies <b>hiring</b></h2></div>'
            f'<p class="sec-sub">Posting a job is free. A boost keeps it above the free ones for 30 days.</p><a href="{P}/post-a-job/">See how a boost looks</a></div>'
            + (f'<p class="note kwait">Posting a standard listing is open in the employer account. {PAY_WAIT}</p>' if app_url else
@@ -17256,7 +17263,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              khero(crumbs(("Plus", "")), "Plus · not offered now", 'Plus is not offered now. <span class="hl">The tools are free</span>',
                    'The paid plan for job seekers is not offered, and nothing on this site can be bought. Everything below works today, free and with no card.',
                    f'<p class="kact">{go("tools/", "See the free tools")}<a href="#free">What is free</a></p>')
-             + kpanel(section("What you can use, [[free today]]", f'<div class="dir free"><div class="dirb"><ul>{free_now}</ul></div></div><p class="kact">{go("for-you/", "Start with five questions")}</p>',
+             + kpanel(section("What you can use, [[free today]]", f'<div class="dir free"><div class="dirb"><ul>{free_now}</ul></div></div><p class="kact">{go("for-you/", "Start with six questions")}</p>',
                               sid="free", label="Free"), "soft")
              + section("Help with your resume, [[free]]", free_li(tools_free), ("tools/", "Every free tool"), label="Resume help")
              + section("Questions [[about Plus]]", faq_html(free_plus_qa), label="Questions"), head=faq_ld(free_plus_qa), cls="kp sell")
@@ -17306,7 +17313,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              head=faq_ld(free_pj_qa), cls="kp sell")
 
         lap('---- /pricing/ while everything is free')
-        free_seekers = [("jobs/", f"Every job and the link to apply: {n:,} open jobs, applied for on the employer’s own page"), ("for-you/", "Jobs for you: five answers, with the reason next to each job"),
+        free_seekers = [("jobs/", f"Every job and the link to apply: {n:,} open jobs, applied for on the employer’s own page"), ("for-you/", "Jobs for you: six answers, with the reason next to each job"),
                         (("account/", "Job alerts by email and saved jobs on every device, with a free account") if api_on else ("my-jobs/", "Alerts and saved jobs in this browser, no account needed")),
                         ("my-jobs/", "Application tracker with reminders"), ("salaries/", "Salary data from the pay ranges employers publish")] + tools_free + [("tools/", "Every tool: pay calculators, letters, offer check")]
         free_employers = ([("account/?as=employer#post", "Posting a job: 30 days in the lists and in search, its own page, checked before it goes live")] if app_url else [("post-a-job/", "Posting a job: 30 days in the lists and in search, its own page")]) + (
@@ -17326,7 +17333,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                    'and companies hiring post jobs for free.',
                    f'<p class="kact">{go("jobs/", "Find a job")}<a href="{P}/post-a-job/">Post a job free</a></p>',
                    after=nums([("Free", "Job search, alerts and the resume builder"), ("Free", "Posting a job for 30 days"), (f"{n:,}", "open jobs, free to apply to")], src=False))
-             + section("Free for people [[looking for work]]", free_li(free_seekers) + f'<p class="kact">{go("for-you/", "Start free with five questions")}</p>', sid="for-seekers", label="Job seekers")
+             + section("Free for people [[looking for work]]", free_li(free_seekers) + f'<p class="kact">{go("for-you/", "Start free with six questions")}</p>', sid="for-seekers", label="Job seekers")
              + section("Free for companies [[hiring]]", free_li(free_employers) + f'<p class="kact">{go("post-a-job/", "Post a job free")}<a href="{P}/post-a-job/#how">How posting works</a></p>',
                        sid="for-employers", label="Employers")
              + section("Questions about [[what is free]]", faq_html(free_price_qa), label="Questions"), head=faq_ld(free_price_qa), cls="kp sell")
@@ -18676,7 +18683,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     # the pages added on 25-26 Nov 2026 (perfect-page standard: llms.txt names every main section), each only where this build wrote it
     llm_more = "".join(f"\n- [{nm}]({FULL}/{u}): {what}" for u, nm, what in (
         ("resume-tailor/", "Resume tailor", "paste a job description and a resume to see the skills and words the resume is missing; no account, nothing uploaded"),
-        ("ai-job-match/", "Job match", "answer five questions or paste a resume, and the open jobs are sorted by fit with the reason beside each; no account"),
+        ("ai-job-match/", "Job match", "answer six questions or paste a resume, and the open jobs are sorted by fit with the reason beside each; no account"),
         ("job-application-tracker/", "Job application tracker", "save jobs, mark them applied, interview or offer, add notes, export to CSV; no sign-up"),
         ("interview-practice/", "Interview practice out loud", "each likely question of a kind of work read aloud, the spoken answer timed and checked in the browser"),
         ("career-quiz/", "Career quiz", "seven questions; the three fields of work that fit, with today's open jobs and median pay"),
@@ -19118,7 +19125,7 @@ e.respondWith(fetch(r).then(function(res){{if(res.ok){{var copy=res.clone();cach
 function fit(){{return caches.open('hrn-profile').then(function(c){{return c.match(B+'/__profile').then(function(r){{return r&&r.json();}}).then(function(st){{if(!st)return;
 return fetch(B+'/data/head.json',{{cache:'no-store'}}).then(function(r){{return r.json();}}).then(function(d){{var A=st.A||{{}},n=0,first='';
 d.r.forEach(function(r){{var t=r[14]||0;if(!t||t*60000<=st.seen)return;if(A.cats&&A.cats.length&&A.cats.indexOf(d.k[r[5]])<0)return;if(A.where==='remote'&&!(r[4]&1))return;if(A.where==='hybrid'&&!(r[4]&32))return;if(A.where==='office'&&(r[4]&1))return;
-if(A.pay&&!(r[10]>=A.pay))return;if(A.exp==='0'&&r[6]!==1&&r[6]!==2)return;n++;if(!first)first=r[1]+' at '+d.c[r[2]];}});
+if(A.etype&&d.e[r[13]||0]!==A.etype)return;if(A.pay&&!(r[10]>=A.pay))return;if(A.exp==='0'&&r[6]!==1&&r[6]!==2)return;n++;if(!first)first=r[1]+' at '+d.c[r[2]];}});
 if(!n)return;st.seen=Date.now();return c.put(B+'/__profile',new Response(JSON.stringify(st))).then(function(){{
 return self.registration.showNotification(n+(n===1?' new job fits':' new jobs fit')+' your answers',{{body:first+(n>1?' and '+(n-1)+' more':''),tag:'hrn-fit',data:B+'/for-you/'}});}});}});}});}}).catch(function(){{}});}}
 self.addEventListener('periodicsync',function(e){{if(e.tag==='hrn-fit')e.waitUntil(fit());}});

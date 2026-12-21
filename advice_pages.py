@@ -834,7 +834,7 @@ ARTICLES += [
                                                            "Tell only people who will not repeat it."])],
      "links_h": "Tools for each step of a fast job search",
      "links": [("resume/", "Resume builder", "(free, one clean page that software can read)"),
-               ("for-you/", "For you: jobs that match your answers", "(five questions, nothing leaves your browser)"),
+               ("for-you/", "For you: jobs that match your answers", "(six questions, nothing leaves your browser)"),
                ("jobs/", "Search all open jobs", "(each one shows its age)"),
                ("guides/follow-up-after-applying/", "How to follow up after applying", "")],
      "mistakes": ["Sending one resume to every posting without changing a line.", "Applying only to listings that have been open for months.", "Not writing down where you applied, then forgetting to follow up.",

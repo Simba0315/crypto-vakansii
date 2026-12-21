@@ -329,11 +329,15 @@ listed in llms.txt; a slug is an address, so never change or drop one. The open 
 
 ## "For you": the match by answers (`/for-you/`)
 
-Five plain questions (kind of work, experience, where, pay, skills), answered with buttons; the markup is in `build.py` (`FY_WORK`,
+Six plain questions (kind of work, experience, where, job type, pay, skills), answered with buttons; the markup is in `build.py` (`FY_WORK`,
 `ask()`), the logic in `assets/site.js` (`judge()`): a job that contradicts an answer is left out, a job that agrees gets a tick,
 a posting that is silent on the point gets a question mark and is listed after the full fits. Nothing is sent anywhere; the answers
 live in `hrn_profile` in the browser. This page is the free half of the planned paid "Plus" (`ROADMAP.md` section 33), so keep it
 free and never put a login in front of it. When the index gains a field, add it to `fitOf()` and to the reasons shown.
+Job type (21 Dec 2026, optional) takes the four values of the search's own "Job type" (`etype`, `j[19]`), one choice. About six postings in
+ten do not say theirs: For you keeps them with a question mark, the lists asked of the server (`fitQuery()`) hold only jobs that state it.
+Night shift and weekends are not asked, because the search has no filter for them. A text that states the number of questions stands in
+`build.py`, `site.js`, `account.js`, `help_pages.py`, `advice_pages.py` and `tools_pages.py`: search for "six questions" and "six answers".
 
 Since 27 Nov 2026 the rules are one shared function for the whole site (`site.js`: `fitAnswers()` reads the profile, `fitOf()` gives each
 answer a tick 1, a question mark 0 or a cross -1 with its reason; For you leaves out a job with a cross, the cards and the job page show

@@ -96,9 +96,10 @@
   function fitQuery(p) {
     p = p || {};
     var cats = p.cats || [], skills = p.skills || [], pay = Number(p.pay) || 0, out = ['np=1'];
-    if (!cats.length && !skills.length && !p.where && !pay) return null;
+    if (!cats.length && !skills.length && !p.where && !pay && !p.etype) return null;
     if (cats.length) out.push('cat=' + encodeURIComponent(cats.slice().sort().join(',')));
     if (p.where === 'remote') out.push('remote=1'); else if (p.where === 'hybrid') out.push('hybrid=1'); else if (p.where === 'office') out.push('onsite=1');
+    if (p.etype) out.push('etype=' + encodeURIComponent(p.etype));       // the search's "Job type": jobs that state this one
     if (pay >= 1000) out.push('sal=' + pay, 'nosal=1');                  // a job that does not say its pay stays in, as in fitTest()
     if (skills.length) out.push('sk=' + encodeURIComponent(skills.slice().sort().join(',')));
     return out.join('&');
@@ -456,10 +457,11 @@
   function fitTest(p) {
     p = p || {};
     var cats = p.cats || [], skills = p.skills || [], pay = Number(p.pay) || 0;
-    if (!cats.length && !skills.length && !p.where && !pay) return null;
+    if (!cats.length && !skills.length && !p.where && !pay && !p.etype) return null;
     return function (j) {
       if (j[22] || (cats.length && cats.indexOf(j[5]) < 0)) return false;
       if ((p.where === 'remote' && !j[4]) || (p.where === 'hybrid' && !j[25]) || (p.where === 'office' && j[4])) return false;
+      if (p.etype && j[19] !== p.etype) return false;
       if (pay && j[13] && j[13] < pay) return false;
       return !skills.length || j[7].some(function (t) { return skills.indexOf(t) >= 0; });
     };
@@ -468,8 +470,9 @@
      on For you). One profile, kept in this browser and never sent anywhere:
        hrn_profile  the For you answers: cats (kinds of work; catN their names), roles (job titles; rolePat their patterns), exp ('0' starting
                     out, '1' a few years, '2' many years, '3' leads people), where ('remote', 'hybrid', 'office' or ''), place (a country code;
-                    pl = [its place slug, its region, its name]; placeGuess when it came from the time zone), pay (US dollars a year), nopay
-                    (hide jobs without pay), skills (picked by hand, or found in a resume pasted on For you)
+                    pl = [its place slug, its region, its name]; placeGuess when it came from the time zone), etype (the search's job
+                    types: 'Full-time', 'Part-time', 'Contract', 'Internship' or ''), pay (US dollars a year), nopay (hide jobs without
+                    pay), skills (picked by hand, or found in a resume pasted on For you)
        hrn_resumes  up to five saved resumes, [{id, name, title (the job it is for), text, skills, primary, at}]: the skills of the primary
                     one count as the visitor's skills too (My jobs, the resume match checker, For you)
      fitAnswers() turns them into the answers the rules read; fitOf() is the rules, the same for For you, the job page, every card and Swipe:
@@ -496,9 +499,9 @@
     var A = { cats: skip === 'work' ? [] : cats, roles: skip === 'work' ? [] : roles, rx: rx, names: o.names || p.catN || {},
       exp: skip === 'exp' || exp === '' ? '' : Number(exp), where: skip === 'where' ? '' : where || '',
       slug: skip === 'where' || skip === 'country' || !pl ? '' : pl.s || '', reg: pl ? pl.r || '' : '', cname: pl ? pl.n || '' : '',
-      pay: skip === 'pay' ? 0 : pay, nopay: skip === 'pay' ? false : !!p.nopay, skills: skip === 'skills' ? [] : skills, set: has,
+      etype: skip === 'etype' ? '' : p.etype || '', pay: skip === 'pay' ? 0 : pay, nopay: skip === 'pay' ? false : !!p.nopay, skills: skip === 'skills' ? [] : skills, set: has,
       lv: { Intern: -1, Junior: 0, '': 1, Senior: 2, Lead: 3 }, regs: { europe: 1, 'asia-pacific': 1, 'latin-america': 1, africa: 1 } };
-    A.n = (A.cats.length || A.roles.length ? 1 : 0) + (A.exp !== '' ? 1 : 0) + (A.where || A.slug ? 1 : 0) + (A.pay || A.nopay ? 1 : 0) + (A.skills.length ? 1 : 0);
+    A.n = (A.cats.length || A.roles.length ? 1 : 0) + (A.exp !== '' ? 1 : 0) + (A.where || A.slug ? 1 : 0) + (A.etype ? 1 : 0) + (A.pay || A.nopay ? 1 : 0) + (A.skills.length ? 1 : 0);
     return A;
   }
   function fitOf(j, A) {           // one job against the answers: {ok, half, no, n, s (For you sorts by it), bits: [[1|0|-1, reason, question]], hit: skills you have}
@@ -535,6 +538,12 @@
         : A.where === 'office' ? (j[4] ? 'Remote, you want an office' : 'Not in ' + A.cname)
         : j[4] ? 'Remote, but not open to ' + A.cname : 'Not in ' + A.cname];
       put(res[0], res[1], 'place');
+    }
+    if (A.etype) {                 // about six postings in ten do not say: a question mark, never a guess
+      var et = { Contract: 'contract work', Internship: 'an internship' }[A.etype] || A.etype.toLowerCase();
+      if (!j[19]) put(0, 'Does not say if it is ' + et, 'etype');
+      else if (j[19] === A.etype) put(1, j[19], 'etype');
+      else put(-1, j[19] + ', you want ' + et, 'etype');
     }
     if (A.pay || A.nopay) {
       if (j[13]) {
@@ -691,7 +700,7 @@
   /* ---------- the search page, for a visitor without answers: one quiet line above the count (not on every card) ---------- */
   if ($('search') && $('results') && !fitMine()) {
     var rbar0 = $('count') && $('count').closest ? $('count').closest('.rbar') : null;
-    if (rbar0) { var ask0 = document.createElement('p'); ask0.className = 'note fitask'; ask0.innerHTML = '<a href="' + P + '/for-you/">See how well each job fits you: answer 5 questions</a>'; rbar0.parentNode.insertBefore(ask0, rbar0); }
+    if (rbar0) { var ask0 = document.createElement('p'); ask0.className = 'note fitask'; ask0.innerHTML = '<a href="' + P + '/for-you/">See how well each job fits you: answer 6 questions</a>'; rbar0.parentNode.insertBefore(ask0, rbar0); }
   }
 
   /* ---------- "Save this list" on a list page: the list goes into My jobs as the search that gives the same jobs, and My jobs counts
@@ -1028,7 +1037,7 @@
       '/jobs/': [{ search: 1 }, [
         [['Search', [['/jobs/', 'All jobs', 'search', 'Every open job, with filters'], ['/remote/', 'Remote jobs', 'home', 'Work from home, by country'],
           ['/jobs-near-me/', 'Jobs near me', 'pin', 'Open jobs in your city'], ['/new/', 'New jobs', 'clock', 'Posted in the last 3 days']]],
-         ['For you', [['/for-you/', 'Jobs that fit you', 'target', 'Five questions, your matches'], ['/my-jobs/', 'My jobs', 'mark', 'Saved jobs and applications']]]],
+         ['For you', [['/for-you/', 'Jobs that fit you', 'target', 'Six questions, your matches'], ['/my-jobs/', 'My jobs', 'mark', 'Saved jobs and applications']]]],
         [['Schedule and type', [['/jobs/?etype=Full-time', 'Full-time', 'bag'], ['/part-time/', 'Part-time', 'half'], ['/hybrid/', 'Hybrid', 'swap'],
           ['/work-from-anywhere/', 'Work from anywhere', 'globe'], ['/contract/', 'Contract', 'doc'], ['/temporary/', 'Temporary, seasonal', 'cal'],
           ['/night-shift/', 'Night shift', 'moon'], ['/weekend/', 'Weekend', 'sun']]]],
@@ -1961,7 +1970,7 @@
     }
   }
 
-  /* ---------- For you: five plain questions; every open job is checked against the answers ---------- */
+  /* ---------- For you: six plain questions; every open job is checked against the answers ---------- */
   var fy = $('fy-root');
   if (fy) {
     // the answers stay in this browser; an older profile (one category, a level name, "remote only") is carried over
@@ -1975,10 +1984,11 @@
     if (profile.exp == null) profile.exp = { Intern: '0', Junior: '0', Senior: '2', Lead: '3' }[profile.lvl] || '';
     if (profile.where == null) profile.where = profile.remote ? 'remote' : '';
     if (profile.pay == null) profile.pay = profile.sal > 1 ? profile.sal : 0;
+    if (profile.etype == null) profile.etype = '';
     var chips = Array.prototype.slice.call(fy.querySelectorAll('#fy-skills .chipbtn'));
     var place = $('fy-place'), payIn = $('fy-pay-in'), noPay = $('fy-nopay'), list = $('fy-list'), count = $('fy-count'), more = $('fy-more'), jump = $('fy-jump');
     var payNote = $('fy-pay-note'), gap = $('fy-gap'), scanned = [];
-    // the skills of the primary saved resume (My jobs) count as answers to question 5 too: said under the question, with where to change it
+    // the skills of the primary saved resume (My jobs) count as answers to question 6 too: said under the question, with where to change it
     (function () {
       var pri = cvPrimary(), box = $('fy-skills');
       if (!pri || !(pri.skills || []).length || !box) return;
@@ -1995,11 +2005,11 @@
     try {
       if (location.hash.indexOf('#a=') === 0) {
         var got = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
-        profile = { skills: got.s || [], cats: got.c || [], exp: got.e == null ? '' : String(got.e), where: got.w || '', whereSet: !!got.w, place: got.p || '', placeSet: true, pay: got.y || 0, paySet: !!got.y, nopay: !!got.n };
+        profile = { skills: got.s || [], cats: got.c || [], exp: got.e == null ? '' : String(got.e), where: got.w || '', whereSet: !!got.w, place: got.p || '', placeSet: true, etype: ['Full-time', 'Part-time', 'Contract', 'Internship'].indexOf(got.t) >= 0 ? got.t : '', pay: got.y || 0, paySet: !!got.y, nopay: !!got.n };
         fromLink = true;
       }
     } catch (e) {}
-    var DROP = { work: 'Any kind of work', exp: 'Any experience', where: 'Home or office, any country', country: 'Any country', pay: 'Any pay', skills: 'Without the skills' };
+    var DROP = { work: 'Any kind of work', exp: 'Any experience', where: 'Home or office, any country', country: 'Any country', etype: 'Any job type', pay: 'Any pay', skills: 'Without the skills' };
     var nf = function (x) { return Number(x).toLocaleString('en-US'); };
     var kfmt = function (v) { return '$' + (v >= 1000 ? Math.round(v / 1000) + 'K' : v); };
     var jobsWord = function (k) { return nf(k) + (k === 1 ? ' job' : ' jobs'); };
@@ -2011,6 +2021,7 @@
       press('fy-work', function (v) { return profile.cats.indexOf(v) >= 0; });
       press('fy-exp', function (v) { return String(profile.exp) === v && v !== ''; });
       press('fy-where', function (v) { return (profile.where || '') === v && (v !== '' || profile.whereSet); });
+      press('fy-etype', function (v) { return profile.etype === v; });
       press('fy-pay', function (v) { return Number(v) === (profile.pay || 0) && (Number(v) > 0 || profile.paySet); });
       place.value = profile.place || '';
       noPay.checked = !!profile.nopay;
@@ -2086,9 +2097,9 @@
       }
       if (!bigOk && !heavyOk()) {
         // a phone: scoring every job against every answer needs the list of every job (22 MB), so it waits for a tap; meanwhile the
-        // server lists the newest jobs in the visitor's fields, place and pay (fitQuery)
+        // server lists the newest jobs in the visitor's fields, place, job type and pay (fitQuery)
         why = new Map(); nFull = 0; gap.hidden = true;
-        count.innerHTML = '<p class="fy-n">Your answers are saved.</p><p class="note">Below: the newest jobs in your fields, place and pay. To score every open job against all your answers, ' +
+        count.innerHTML = '<p class="fy-n">Your answers are saved.</p><p class="note">Below: the newest jobs in your fields, place, job type and pay. To score every open job against all your answers, ' +
           'this page downloads the whole list (about 22 MB), so on a phone it waits for you. <button class="btn sm" type="button" id="fy-all">Check every open job</button></p>';
         var fq = fitQuery(profile);
         (fq ? listOf(fq) : listOf('np=1')).then(function (g) {
@@ -2126,7 +2137,7 @@
         var tips = '';
         if (nFull < 10 && asked > 1) {
           var opts = [];
-          ['work', 'exp', 'country', 'where', 'pay', 'skills'].forEach(function (q) {
+          ['work', 'exp', 'country', 'where', 'etype', 'pay', 'skills'].forEach(function (q) {
             var B = answers(q); if (q === 'country' ? !(A.slug && A.where) : B.n === asked) return;
             var c = 0; all.forEach(function (j) { var w = judge(j, B); if (w && w.ok === B.n) c++; });
             if (c > nFull) opts.push([q, c]);
@@ -2134,7 +2145,7 @@
           opts.sort(function (a, b) { return b[1] - a[1]; });
           if (opts.length) tips = '<p class="flabel">Change one answer and more jobs fit</p><p class="fy-tips">' + opts.slice(0, 3).map(function (o) { return '<button class="chipbtn" type="button" data-drop="' + o[0] + '">' + DROP[o[0]] + ': ' + jobsWord(o[1]) + '</button>'; }).join('') + '</p>';
         }
-        var full = profile.cats.length <= 1 && !profile.skills.length ? '<a href="' + P + '/jobs/?' + [profile.cats[0] ? 'cat=' + profile.cats[0] : '', profile.where === 'remote' ? 'remote' : profile.where === 'hybrid' ? 'hybrid=1' : '', A.slug ? 'loc=' + A.slug : '', A.pay ? 'sal=' + A.pay + (A.nopay ? '' : '&nosal') : ''].filter(Boolean).join('&') + '">Open the same in the full search</a>' : '';
+        var full = profile.cats.length <= 1 && !profile.skills.length ? '<a href="' + P + '/jobs/?' + [profile.cats[0] ? 'cat=' + profile.cats[0] : '', profile.where === 'remote' ? 'remote' : profile.where === 'hybrid' ? 'hybrid=1' : '', A.slug ? 'loc=' + A.slug : '', A.etype ? 'etype=' + A.etype : '', A.pay ? 'sal=' + A.pay + (A.nopay ? '' : '&nosal') : ''].filter(Boolean).join('&') + '">Open the same in the full search</a>' : '';
         fresh = {}; var nNew = 0;
         if (seen0 && seen0 < today8 && !fromLink) found.slice(0, nFull).forEach(function (j) { if ((j[16] || 0) > seen0) { fresh[j[0]] = 1; nNew++; } });
         if (nNew) head += ' · <b>' + nf(nNew) + ' new</b> since your last visit on ' + dayOf(seen0);
@@ -2142,12 +2153,12 @@
         count.innerHTML = '<p class="fy-n">' + head + '</p>' + (sub ? '<p class="note">' + sub + '</p>' : '') + tips + (full ? '<p class="note">' + full + '</p>' : '');
         if (jump) { jump.hidden = false; jump.textContent = (nFull ? jobsWord(nFull) + ' fit' : jobsWord(found.length) + ' fit in part') + ' · show the list'; }
         render();
-        // question 4: what the jobs that fit the other answers pay, so the figure asked for can be a realistic one
-        var hi = []; var B4 = answers('pay'), fitOther = 0;
-        all.forEach(function (j) { var w = judge(j, B4); if (w && w.ok === B4.n) { fitOther++; if (j[13]) hi.push(j[13]); } });
+        // question 5: what the jobs that fit the other answers pay, so the figure asked for can be a realistic one
+        var hi = []; var B5 = answers('pay'), fitOther = 0;
+        all.forEach(function (j) { var w = judge(j, B5); if (w && w.ok === B5.n) { fitOther++; if (j[13]) hi.push(j[13]); } });
         hi.sort(function (a, b) { return a - b; });
         payNote.textContent = hi.length >= 15 ? 'Of the ' + jobsWord(fitOther) + ' that fit your other answers, ' + nf(hi.length) + ' state pay in US dollars. Half of those go up to ' + kfmt(hi[Math.floor(hi.length / 2)]) + ' or more.' : '';
-        // question 5: which single skill would add the most jobs you do not match yet
+        // question 6: which single skill would add the most jobs you do not match yet
         var gain = {};
         if (profile.skills.length) all.forEach(function (j) {
           var w = why.get(j[0]); if (!w || w.ok === asked) return;
@@ -2166,7 +2177,7 @@
       var t = ev.target, opt = t.closest && t.closest('.opt'), c = t.closest && t.closest('#fy-skills .chipbtn');
       if (t.id !== 'fy-share' && t.id !== 'fy-pic' && t.id !== 'fy-alert' && t.id !== 'fy-more') fromLink = false;
       if (t.id === 'fy-share') {
-        var o = { c: profile.cats, e: profile.exp, w: profile.where, p: profile.place, y: profile.pay, n: profile.nopay ? 1 : 0, s: profile.skills };
+        var o = { c: profile.cats, e: profile.exp, w: profile.where, p: profile.place, t: profile.etype || '', y: profile.pay, n: profile.nopay ? 1 : 0, s: profile.skills };
         var url = location.origin + P + '/for-you/#a=' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
         var ok = function () { tell('Link copied. Whoever opens it sees today’s jobs for the same answers: a friend, a recruiter, or you on another device.'); };
         if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { tell(url); }); else tell(url);
@@ -2183,7 +2194,7 @@
         g.font = '800 150px system-ui, sans-serif'; g.fillText(nf(nFull || found.length), 70, 270);
         g.font = '500 36px system-ui, sans-serif'; g.fillText((nFull ? 'open jobs fit all ' + asked + ' of my answers' : 'open jobs fit my answers in part'), 76, 326);
         g.fillStyle = '#55534c'; g.font = '500 28px system-ui, sans-serif';
-        var lines = [profile.cats.length ? 'Work: ' + profile.cats.map(function (c) { return catName[c] || c; }).join(', ') : '', profile.where === 'remote' ? 'From home' : profile.where === 'hybrid' ? 'Hybrid' : profile.where === 'office' ? 'At an office' : '',
+        var lines = [profile.cats.length ? 'Work: ' + profile.cats.map(function (c) { return catName[c] || c; }).join(', ') : '', [profile.where === 'remote' ? 'From home' : profile.where === 'hybrid' ? 'Hybrid' : profile.where === 'office' ? 'At an office' : '', profile.etype].filter(Boolean).join(' · '),
           profile.pay ? 'Pay from ' + kfmt(profile.pay) + ' a year' : '', profile.skills.length ? 'Skills: ' + profile.skills.slice(0, 5).join(', ') : ''].filter(Boolean);
         lines.forEach(function (ln, i) { g.fillText(ln.slice(0, 70), 76, 392 + i * 40); });
         g.fillStyle = '#121110'; g.font = '600 28px system-ui, sans-serif';
@@ -2212,6 +2223,7 @@
         if (box === 'fy-work') { var i = profile.cats.indexOf(v); if (i >= 0) profile.cats.splice(i, 1); else profile.cats.push(v); }
         else if (box === 'fy-exp') profile.exp = on ? '' : v;
         else if (box === 'fy-where') { profile.where = on ? '' : v; profile.whereSet = !on; }
+        else if (box === 'fy-etype') profile.etype = on ? '' : v;
         else if (box === 'fy-pay') { profile.pay = on ? 0 : Number(v); profile.paySet = !on; }
         run(); return;
       }
@@ -2221,13 +2233,14 @@
       if (t.getAttribute('data-drop')) {
         var q = t.getAttribute('data-drop');
         if (q === 'work') profile.cats = []; else if (q === 'exp') profile.exp = ''; else if (q === 'country') { profile.place = ''; profile.placeSet = true; profile.placeGuess = false; } else if (q === 'where') { profile.where = ''; profile.whereSet = false; profile.place = ''; profile.placeSet = true; profile.placeGuess = false; }
+        else if (q === 'etype') profile.etype = '';
         else if (q === 'pay') { profile.pay = 0; profile.paySet = false; profile.nopay = false; } else profile.skills = [];
         run(); return;
       }
       if (t.id === 'fy-clear' || t.id === 'fy-example') {
         var txt = $('fy-text'), sn = $('fy-scan-note');
-        profile = { skills: [], cats: [], roles: [], exp: '', where: '', place: '', pay: 0, nopay: false };
-        if (t.id === 'fy-example') profile = { skills: ['Python', 'SQL'].filter(function (s) { return chips.some(function (c) { return c.getAttribute('data-skill') === s; }); }), cats: ['data-research'], exp: '1', where: 'remote', whereSet: true, place: '', pay: 100000, paySet: true, nopay: false };
+        profile = { skills: [], cats: [], roles: [], exp: '', where: '', place: '', etype: '', pay: 0, nopay: false };
+        if (t.id === 'fy-example') profile = { skills: ['Python', 'SQL'].filter(function (s) { return chips.some(function (c) { return c.getAttribute('data-skill') === s; }); }), cats: ['data-research'], exp: '1', where: 'remote', whereSet: true, place: '', etype: '', pay: 100000, paySet: true, nopay: false };
         if (txt) txt.value = ''; if (sn) sn.textContent = '';
         run(); return;
       }
@@ -2255,7 +2268,7 @@
     // alerts without an account: the answers are kept where the service worker can read them, and an open tab checks every 20 minutes
     var keepForWorker = function () {
       if (!window.caches) return;
-      caches.open('hrn-profile').then(function (c) { return c.put(P + '/__profile', new Response(JSON.stringify({ A: { cats: profile.cats, where: profile.where, pay: profile.pay, exp: profile.exp }, seen: profile.alert || Date.now() }))); }).catch(function () {});
+      caches.open('hrn-profile').then(function (c) { return c.put(P + '/__profile', new Response(JSON.stringify({ A: { cats: profile.cats, where: profile.where, etype: profile.etype, pay: profile.pay, exp: profile.exp }, seen: profile.alert || Date.now() }))); }).catch(function () {});
     };
     var watch = function () {
       if (!profile.alert || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -2304,24 +2317,26 @@
     var drawMe = function () {
       var p = get('hrn_profile', null) || {}, cvs = cvList(), pri = cvPrimary(), A = fitAnswers(p, { extra: pri ? pri.skills : [] }), own = fitAnswers(p);
       // 1. the checklist: each step is one click away and ticks itself
+      // (five answers of the six are enough: the job type and the skills are optional questions)
       var steps = { answers: A.n >= 5, resume: cvs.length > 0, alert: !!get('hrn_alert_on', null), save: Object.keys(get('hrn_jobs', {}) || {}).length > 0 }, done = 0;
       var sec = $('mj-setup');
       if (sec) {
         Array.prototype.forEach.call(sec.querySelectorAll('li[data-step]'), function (li) {
           var k = li.getAttribute('data-step'); li.classList.toggle('done', !!steps[k]); if (steps[k]) done++;
-          if (k === 'answers') { var s = li.querySelector('b + span'); if (s) s.textContent = A.n && A.n < 5 ? A.n + ' of 5 answered: finish the rest' : 'Every job then shows how well it fits you'; }
+          if (k === 'answers') { var s = li.querySelector('b + span'); if (s) s.textContent = A.n && A.n < 5 ? A.n + ' of 6 answered: finish the rest' : 'Every job then shows how well it fits you'; }
         });
         var n = $('mj-setup-n'); if (n) n.textContent = done + ' of 4 done';
         sec.hidden = done === 4;
       }
-      // 2. the profile: the five answers in words, change them on For you, or clear them
+      // 2. the profile: the six answers in words, change them on For you, or clear them
       if (!own.n) {
-        mjProf.innerHTML = '<p>No answers yet. Five questions, about a minute, and every job here shows how well it fits you: on each card and on the job’s page.</p>' +
-          '<p class="mj-act"><a class="btn primary sm" href="' + P + '/for-you/">Answer 5 questions</a></p>';
+        mjProf.innerHTML = '<p>No answers yet. Six questions, about a minute, and every job here shows how well it fits you: on each card and on the job’s page.</p>' +
+          '<p class="mj-act"><a class="btn primary sm" href="' + P + '/for-you/">Answer 6 questions</a></p>';
       } else {
         var cn = p.catN || {}, work = own.cats.map(function (c) { return cn[c] || fitCat(c); }).concat(own.roles);
         var rowsP = [['Work', work.join(', ')], ['Level', own.exp === '' ? '' : EXPN[String(own.exp)] || ''],
           ['Place', own.where || own.slug ? (WHERE[own.where] || 'Home or office') + (own.cname ? ', ' + own.cname : '') : ''],
+          ['Type', own.etype],
           ['Pay', own.pay ? kfmt0(own.pay) + ' a year or more' + (own.nopay ? ', pay stated' : '') : own.nopay ? 'Jobs that state pay' : ''],
           ['Skills', (p.skills || []).slice(0, 8).join(', ') + ((p.skills || []).length > 8 ? ' and ' + (p.skills.length - 8) + ' more' : '') + (pri && pri.skills && pri.skills.length ? ((p.skills || []).length ? ' · ' : '') + pri.skills.length + ' from your resume' : '')]];
         mjProf.innerHTML = '<dl class="mj-dl">' + rowsP.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd' + (r[1] ? '' : ' class="nd"') + '>' + esc(r[1] || 'Not answered') + '</dd></div>'; }).join('') + '</dl>' +
@@ -2357,7 +2372,7 @@
     document.addEventListener('click', function (ev) {
       var t = ev.target, li = t.closest && t.closest('.cvl li');
       if (t.id === 'mj-prof-clear') {
-        sure(t, 'Clear your five answers from this browser? Your saved resumes stay.', 'Clear my answers').then(function (ok) {
+        sure(t, 'Clear your six answers from this browser? Your saved resumes stay.', 'Clear my answers').then(function (ok) {
           if (!ok) return;
           try { localStorage.removeItem('hrn_profile'); } catch (e) {}
           drawMe();
@@ -2702,20 +2717,20 @@
 /* job page: how this job fits the visitor (rewritten 27 Nov 2026 on the rules of For you, HRN.fitOf; it had its own copy of them). Its marks
    (Fits you 4/5, New today, H-1B sponsor), each answer with a tick, a question mark or a cross and the reason, and the posting's skills as
    "you have" and "missing", with the resume checker one click away when some are missing. The card is drawn at once, a row per answer, and
-   filled when this job's row comes from our server, so it keeps its height. Without a profile: one quiet line that asks for the five answers. */
+   filled when this job's row comes from our server, so it keeps its height. Without a profile: one quiet line that asks for the six answers. */
 (function () {
   var H = window.HRN, save = document.getElementById('save'), help = document.querySelector('.rmbox') || document.getElementById('apply');
   if (!H || !save || !help || !H.fitMine) return;
   var me = H.fitMine(), slug = save.getAttribute('data-slug'), P = H.base, esc = H.esc;
   if (!me) {
     var ask = document.createElement('p'); ask.className = 'note fitask';
-    ask.innerHTML = '<a href="' + P + '/for-you/">See how well each job fits you: answer 5 questions</a>';
+    ask.innerHTML = '<a href="' + P + '/for-you/">See how well each job fits you: answer 6 questions</a>';
     help.parentNode.insertBefore(ask, help.nextSibling);
     return;
   }
   var A = me.A, tagsEl = document.getElementById('match'), tags = tagsEl ? (tagsEl.getAttribute('data-tags') || '').split('|').filter(Boolean) : [];
-  var LBL = { work: 'Work', level: 'Level', place: 'Place', pay: 'Pay', skills: 'Skills' }, SIGN = { '1': 'y', '0': 'q', '-1': 'n' };
-  var asked = [A.cats.length || A.roles.length ? 'work' : '', A.exp !== '' ? 'level' : '', A.where || A.slug ? 'place' : '', A.pay || A.nopay ? 'pay' : '', A.skills.length ? 'skills' : ''].filter(Boolean);
+  var LBL = { work: 'Work', level: 'Level', place: 'Place', etype: 'Type', pay: 'Pay', skills: 'Skills' }, SIGN = { '1': 'y', '0': 'q', '-1': 'n' };
+  var asked = [A.cats.length || A.roles.length ? 'work' : '', A.exp !== '' ? 'level' : '', A.where || A.slug ? 'place' : '', A.etype ? 'etype' : '', A.pay || A.nopay ? 'pay' : '', A.skills.length ? 'skills' : ''].filter(Boolean);
   var rowsHtml = function (bits) {
     return bits.map(function (b) { return '<li class="' + (SIGN[b[0]] || 'q') + '"><b>' + LBL[b[2]] + '</b><span>' + esc(b[1]) + '</span></li>'; }).join('');
   };
@@ -2731,7 +2746,7 @@
   box.className = 'jcard jfit'; box.id = 'fit'; box.setAttribute('aria-live', 'polite');
   box.innerHTML = '<p class="jcard-h">How this job fits you</p><p class="fit-top"><span class="pill fitb wait">Checking…</span></p>' +
     '<ul class="fit-rows">' + rowsHtml(asked.map(function (q) { return [0, '…', q]; })).replace(/class="q"/g, 'class="w"') + '</ul>' + chips(tags) +
-    '<p class="fit-more"><a href="' + P + '/for-you/">' + (asked.length < 5 ? 'Answer the other ' + (5 - asked.length) + (5 - asked.length === 1 ? ' question' : ' questions') : 'Change your answers') + '</a>' +
+    '<p class="fit-more"><a href="' + P + '/for-you/">' + (asked.length < 5 ? 'Answer the other ' + (6 - asked.length) + ' questions' : 'Change your answers') + '</a>' +
     (me.cv ? ' · skills from your resume “' + esc(me.cv.name || 'Primary') + '”, <a href="' + P + '/my-jobs/#resumes">My jobs</a>' : '') + '</p>';
   var dec = document.querySelector('.jdec');
   if (dec && dec.parentNode) dec.parentNode.insertBefore(box, dec.nextSibling); else help.parentNode.insertBefore(box, help.nextSibling);

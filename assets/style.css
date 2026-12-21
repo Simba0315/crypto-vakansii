@@ -5834,7 +5834,7 @@ main.about>.sec-label{margin-bottom:16px}
   .job .jr:has(>.jp:not(.none))>.pills:has(>.fitb.h1b),.job .jr:has(>.jp:not(.none))>.pills:has(>.fitb.nw:not([hidden])){order:3;flex-basis:100%;max-height:22px}
   .shot .job .jr:has(>.jp:not(.none))>.pills:has(>.fitb.h1b),.shot .job .jr:has(>.jp:not(.none))>.pills:has(>.fitb.nw:not([hidden])){order:1;flex-basis:0}
 }
-/* the quiet line that asks for the five answers (the search page and a job page, for a visitor without them) */
+/* the quiet line that asks for the six answers (the search page and a job page, for a visitor without them) */
 .fitask{margin:0 0 10px;font-size:14px}
 .fitask a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .fitask a:hover{color:var(--text)}

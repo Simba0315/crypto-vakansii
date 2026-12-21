@@ -438,8 +438,8 @@
   function fillFit() {
     var box = document.getElementById('acc-fit'); if (!box) return;
     var p = H.get('hrn_profile', null) || {}, cats = p.cats || [], skills = p.skills || [], pay = Number(p.pay) || 0;
-    if (!cats.length && !skills.length && !p.where && !pay) {
-      box.innerHTML = part('Jobs that <b>fit you</b>', '<p class="acc-sub">Answer five questions on <a href="' + esc(D.site) + '/for-you/">For you</a>: the newest jobs that fit your answers then show here.</p>', '', 'For you');
+    if (!cats.length && !skills.length && !p.where && !pay && !p.etype) {
+      box.innerHTML = part('Jobs that <b>fit you</b>', '<p class="acc-sub">Answer six questions on <a href="' + esc(D.site) + '/for-you/">For you</a>: the newest jobs that fit your answers then show here.</p>', '', 'For you');
       box.hidden = false; return;
     }
     H.listOf(H.fitQuery(p)).then(function (got) {      // asked of the server (the list of every job, 22 MB, was downloaded for this until 25 Nov 2026)

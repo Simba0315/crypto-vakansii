@@ -111,10 +111,10 @@ def groups(c):
           ["where-do-the-jobs-come-from", "why-did-a-job-i-saved-disappear-from-the-lists", "how-do-i-know-a-job-is-real", "how-many-jobs-are-on-jobs-every-hour"],
           fig=True),
         x("how-can-i-be-told-about-new-jobs", "How can I be told about new jobs?",
-          "On the “For you” page answer the five questions and press “Tell me when new jobs fit”. Your browser will notify you. No email is needed.",
+          "On the “For you” page answer the six questions and press “Tell me when new jobs fit”. Your browser will notify you. No email is needed.",
           ["New jobs can also come by email, free: enter your address in the “Email me” form on the search page or above a list of jobs, choose "
            "daily or weekly, and open the link we send to confirm. A letter holds at most 20 jobs, and every letter can be stopped in one click." if API else ""],
-          [("for-you/", "Jobs for you: five questions"), ("jobs/", "Search jobs"), ("privacy/#alerts", "How email alerts handle your address")],
+          [("for-you/", "Jobs for you: six questions"), ("jobs/", "Search jobs"), ("privacy/#alerts", "How email alerts handle your address")],
           ["do-i-need-an-account", "where-is-my-data-kept-and-how-do-i-delete-it", "how-fresh-are-the-jobs", "can-i-search-by-voice-or-by-plain-words"]),
         x("can-i-search-by-voice-or-by-plain-words", "Can I search by voice or by plain words?",
           "Yes. Type or say something like “remote design jobs paying over 100 thousand”: the search reads the place, the pay and the level out of it.",
@@ -168,7 +168,7 @@ def groups(c):
           "No. The calculators are arithmetic, the checkers count words and patterns, and the letter writers are templates." if FREE else
           "The free tools do not: calculators are arithmetic, checkers count words and patterns, letter writers are templates. AI writing is part of the paid plan, Plus.",
           ["Nothing you type into a tool is sent to an AI service, and the same text gives the same result each time. The job match on the “For you” "
-           "page works the same way: it compares your five answers with what each posting states and shows the reason beside each job." if FREE else
+           "page works the same way: it compares your six answers with what each posting states and shows the reason beside each job." if FREE else
            "The free tools read your text inside your browser."],
           [("tools/", "Every free tool"), ("for-you/", "Jobs for you"), ("tools/resume-review/", "Resume review")],
           ["what-does-the-resume-review-check", "is-my-resume-uploaded-anywhere", "is-the-resume-builder-free"])])
