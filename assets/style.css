@@ -6901,3 +6901,42 @@ main>.banner.down{margin:16px 0 26px}
 .oline{margin:18px 0 0}
 .oline .pill{margin-right:8px}
 @media(max-width:900px){.odots{width:100%}.steps.wide{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== The best companies for remote jobs and the share of remote jobs, 22 Dec 2026 (remote_pages.py) ===== */
+main.rkp .rk-co{display:inline-flex;align-items:center;gap:10px;vertical-align:middle;font-weight:650;line-height:1.25}
+main.rkp .rk-co .ava{flex:none}
+main.rkp .rk-s{display:inline-grid;grid-template-columns:auto 84px;align-items:center;gap:10px}
+main.rkp .rk-s b{min-width:1.5em;font:650 17px/1 var(--display);text-align:right}
+main.rkp .rk-s i{height:6px;border-radius:3px;background:linear-gradient(to right,var(--brand) calc(var(--v)*1%),var(--line2) 0)}
+main.rkp .rkt small{display:block;margin-top:2px;font-size:13px;font-weight:400;white-space:nowrap;color:var(--muted)}
+main.rkp .rk-ot td:nth-child(2){white-space:nowrap}
+main.rkp .rkt .rk-up{color:var(--green)}
+main.rkp .rkt td:first-child strong{font:650 16px/1 var(--display)}
+.rf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 44px}
+.rf-c h3{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:56px;margin:0;padding:0 0 10px;border-bottom:1px solid var(--line2);font:650 18px/1.25 var(--display)}
+.rf-c h3 a{color:var(--text)}
+.rf-c h3 span{flex:none;font:400 13px/1.2 "Public Sans","Public Sans Fallback",system-ui,sans-serif;color:var(--muted)}
+.rf-c ol{margin:0;padding:0;list-style:none}
+.rf-c li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:46px;margin:0;border-bottom:1px solid var(--line)}
+.rf-c li a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--text)}
+.rf-c li>span:last-child{font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.rwk>p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.rwk>div{display:flex;align-items:stretch;gap:8px;height:176px}
+.rwk span{display:flex;flex:1;flex-direction:column;justify-content:flex-end;min-width:0;text-align:center}
+.rwk b{margin:0 0 6px;font:650 14px/1 var(--display)}
+.rwk i{height:calc(var(--h)*.7);border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--brand) 38%,var(--card))}
+.rwk span:last-child i{background:var(--brand)}
+.rwk small{margin:7px 0 0;font-size:12px;white-space:nowrap;color:var(--muted)}
+main.dh .dh-p:has(>.rwk){width:430px}
+@media (max-width:1100px){.rf{grid-template-columns:repeat(2,minmax(0,1fr))}main.dh .dh-p:has(>.rwk){width:340px}.rwk small{font-size:11px}}
+@media (max-width:760px){
+  .rf{grid-template-columns:minmax(0,1fr);gap:26px}
+  .rf-c h3{min-height:0}
+  main.dh .dh-p:has(>.rwk){order:2;grid-column:1/-1;width:auto;margin:14px 0 0}
+  main.rkp .rk-s{grid-template-columns:auto 64px}
+  main.rkp .rkt small{display:inline;margin:0 0 0 4px}
+  main.rkp .rkt.rk1 td:first-child small{position:absolute;top:22px;left:0}
+  /* a sentence in a table card reads from the left, under its label */
+  .tablewrap .rkt.rk-ot td:nth-child(3){display:block;text-align:left;line-height:1.45}
+  .rkt.rk-ot td:nth-child(3)::before{display:block;margin:0 0 2px;max-width:none}
+}

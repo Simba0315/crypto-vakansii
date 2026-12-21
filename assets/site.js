@@ -275,6 +275,8 @@
     // shown while that time is under 24 hours old by this visitor's clock (fitNew's rule), with the hours in its tip; hidden after
     Array.prototype.forEach.call((scope || document).querySelectorAll('.fitb.nw[data-seen]'), function (el) {
       var a = now - Number(el.getAttribute('data-seen')), on = a <= 86400 && a >= -3600, hrs = Math.round(a / 3600);
+      var t = on && el.closest && el.closest('li') && el.closest('li').querySelector('time');       // "New today" never stands beside "2d" (22 Dec 2026)
+      if (t && OLD_DAY.test(t.getAttribute('data-day') || t.textContent.trim())) on = false;
       if (el.hidden === on) el.hidden = !on;
       if (on) el.title = 'We first saw it on the employer’s careers page ' + (hrs < 1 ? 'within the hour' : hrs === 1 ? 'an hour ago' : hrs + ' hours ago') + '. How many people applied is not known.';
     });
@@ -575,11 +577,13 @@
   function fitNew(j, now) {        // "New today · apply early": we first saw it on the employer's list in the last 24 hours (j[28]), and the employer dates it that day or the day before
     var seen = (j[28] || 0) * 60000, d = j[16] || 0;
     if (!seen || !d || now - seen > 864e5 || seen - now > 36e5) return false;
-    var day = Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100);
+    var day = Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100), n = new Date(now);
+    if (new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) > 1.5 * 864e5) return false;   // the row says "2d" (ageOf)
     return seen - day < 2 * 864e5 && day - seen < 864e5;
   }
   function fitBadges(j, A, h1b, now, max) {   // the marks of a job, best first: [class, text, tip]. A card shows two at most (Fits you, New today, H-1B sponsor)
     var out = [], w, h = h1b && h1b[j[2]];
+    if (h && j[24] && j[24].length && j[24].length < 3 && j[24].indexOf('US') < 0 && j[24].indexOf('PR') < 0) h = null;     // a US visa says nothing about a job in Madrid (build.py h1b_pill)
     if (A && A.n >= 2) {
       w = fitOf(j, A);
       out.push([w.no ? 'fitb no' : w.ok === w.n ? 'fitb all' : 'fitb', 'Fits you ' + w.ok + '/' + w.n,

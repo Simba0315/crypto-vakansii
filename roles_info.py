@@ -262,7 +262,9 @@ MORE_ROLES = [
     ("Optics and photonics", "optics", r"optic|photonic|laser|lidar", "optics and photonics engineers", "designs lenses, lasers and light sensors for cameras, satellites and chips"),
     ("Materials and process engineer", "materials-engineer", r"materials? (engineer|scientist)|metallurg|composites?|chemical engineer|process (engineer|development|technician)|equipment engineer|semiconductor",
      "materials and process engineers", "chooses the materials a product is made of and designs the steps that make it"),
-    ("Robotics and autonomy", "robotics", r"robotic|autonomy|controls? engineer|motion planning|self-driving|autonomous|mechatronic",
+    # 22 Dec 2026: "controls? engineer" brought plant automation here ("SCADA/Controls Engineer", "Instrumentation & Controls Engineer") and even "Project
+    # Controls Engineer", who keeps a budget; they have a page of their own (controls-engineer). Guidance and flight control of craft stay.
+    ("Robotics and autonomy", "robotics", r"robotic|autonomy|autonomous|self-driving|motion planning|mechatronic|humanoid|\bgnc\b|guidance,? navigation|flight controls? engineer|robot (?:software|perception|learning|control)",
      "robotics and autonomy engineers", "builds machines that sense the world and move by themselves, from warehouse robots to self-driving cars"),
     ("Manufacturing and quality", "manufacturing", r"manufacturing|production (engineer|technician|operator|supervisor|manager|planner|associate|lead)|industrial engineer|quality (engineer|technician|inspector|manager|specialist)|assembl(y|er)|machinist|\bcnc\b|weld",
      "manufacturing and quality staff", "turns a design into products made in numbers, and checks that each one is built right"),

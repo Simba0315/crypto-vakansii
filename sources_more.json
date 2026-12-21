@@ -35388,5 +35388,17 @@
 "FR"
 ],
 "added": "2026-12-15"
+},
+{
+"name": "General Assembly",
+"ats": "greenhouse",
+"token": "generalassembly",
+"count": 20,
+"lands": [
+"US",
+"SG",
+"BH"
+],
+"added": "2026-12-22"
 }
 ]

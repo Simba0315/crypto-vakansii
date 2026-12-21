@@ -419,9 +419,16 @@ class Live:
 
     def open_ids(self, src):
         """The company's open jobs in the hourly record, also under the name it had before it was renamed (src["was"]): the record
-        takes the new name only at its next collecting run."""
+        takes the new name only at its next collecting run. The build writes some names another way than the sources file does
+        (build.CO_RENAME: "Goteleport" is Teleport there, 22 Dec 2026), and one such name can gather several boards, so under it only
+        the jobs of this board count, by the start of their ids: another board's jobs are not on this one and would be closed."""
         ids = self.by_co.get(src["name"], set())
-        return ids | self.by_co[src["was"]] if src.get("was") in self.by_co else ids
+        if src.get("was") in self.by_co: ids = ids | self.by_co[src["was"]]
+        shown = build.CO_RENAME.get(src["name"])
+        if shown and shown != src["name"] and self.by_co.get(shown):
+            pre = f"{src.get('ats')}-{collect.slugify(src['name'])}-"
+            ids = ids | {i for i in self.by_co[shown] if i.startswith(pre)}
+        return ids
 
     def rename(self, old, new):
         """A company renamed in its sources file ("was": the old name; 20 Nov 2026, names given in capitals): its live rows and kept
@@ -500,7 +507,7 @@ class Live:
                         self.con.execute("INSERT OR REPLACE INTO live VALUES (?,?,?,?,?,?,?)",
                                          (jid, slug, name, json.dumps({"slug": slug, "id": jid, "company": name, "closed_only": True}), "", now, today))
                 self.search_put({"slug": slug}, "", today)
-                for nm in (name, src.get("was")): self.by_co.get(nm, set()).discard(jid)
+                for nm in (name, src.get("was"), build.CO_RENAME.get(name)): self.by_co.get(nm, set()).discard(jid)
                 closed += 1
             if self.write: self.con.execute("INSERT OR REPLACE INTO read_ok VALUES (?, ?)", (name, now))
         return new, closed, dup
@@ -558,7 +565,8 @@ class Live:
         # the longest overdue first: in the order of the sources file, the boards at its end waited whenever the threads were short
         out.sort(key=lambda x: x[0])
         # and in Workday's places in that order the employers the site has no job of first, then tech employers, by their share of tech jobs
-        first = lambda s: self.tech.get(s["name"], 0) if self.by_co.get(s["name"]) else 1
+        shown = lambda s: s["name"] if s["name"] in self.by_co else build.CO_RENAME.get(s["name"], s["name"])      # as the record writes it
+        first = lambda s: self.tech.get(shown(s), 0) if self.by_co.get(shown(s)) else 1
         wd = iter(sorted((x for x in out if x[1]["ats"] == "workday"), key=lambda x: x[0] - 2 * 86400 * first(x[1])))
         return [next(wd)[1] if s["ats"] == "workday" else s for _, s in out]
 
@@ -861,6 +869,12 @@ def test():
     r = lv.skip_known(src)
     assert r("paylocity-arc-1") is not None and lv.open_ids(src) == {"paylocity-arc-2"}
     assert lv.con.execute("SELECT company, json_extract(rec, '$.company') FROM live").fetchone() == ("ARC of Carroll County",) * 2
+    # a name the build writes another way can gather several boards (22 Dec 2026): each board answers for its own jobs only
+    two = {"Acme US Jobs": "Acme Corp", "Acme Intl Jobs": "Acme Corp"}
+    build.CO_RENAME.update(two)
+    lv.by_co["Acme Corp"] = {"paylocity-acme-us-jobs-1", "paylocity-acme-intl-jobs-2"}
+    assert [lv.open_ids({"name": n_, "ats": "paylocity", "token": "a"}) for n_ in two] == [{"paylocity-acme-us-jobs-1"}, {"paylocity-acme-intl-jobs-2"}]
+    for n_ in two: del build.CO_RENAME[n_]
     d = PerRead(30)
     assert 29 < d and not 30 < d and d == 30 and int(d) == 30
     d.set(60); assert 59 < d and not 60 < d

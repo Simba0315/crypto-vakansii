@@ -333,6 +333,7 @@ class Handler(SimpleHTTPRequestHandler):
                                         "deepest": search_engine.DEEPEST}, [("Cache-Control", "public, max-age=300")])
         if (qs.get("hours") or [""])[0] == "1": return self.send_day()
         p = search_engine.params(qs)
+        if p["co"]: p["co"] = build.CO_RENAME.get(p["co"], p["co"])          # a company followed under a name we have mended since
         key = json.dumps(p, sort_keys=True, ensure_ascii=False)
         now = time.monotonic()
         with LIST_LOCK:

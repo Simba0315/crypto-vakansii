@@ -283,7 +283,10 @@ ALIAS = {
     "braze": ["braze"],
 }
 # Our names that match a DOL name or trade name but are not that employer (namesakes, franchisees filing under the brand).
-NOT_THIS = {"aamco-transmissions-and-total-car-care", "1-800-got-junk", "precision-door-service", "avanta-dental", "mega-saver", "hanover-park",
+NOT_THIS = {   # 22 Dec 2026: the filings of another company of the same name (graphite.dev, The Wonderful Company, the law firm Benesch, the Indian
+            # Persistent Systems, Westminster of Salt Lake City), seen by comparing the states of the filings with the states of our jobs
+            "graphite", "wonderful", "benesch", "persistent-systems", "westminster-college",
+            "aamco-transmissions-and-total-car-care", "1-800-got-junk", "precision-door-service", "avanta-dental", "mega-saver", "hanover-park",
             "summit-products", "amp-americas", "mercury", "motive", "software", "smartly", "gentex", "hex", "the-paramount", "zebra", "greif",
             "st-luke-s-hospital", "st-lukes-hospital", "nory", "nory-co", "christ-presbyterian-church", "christ-presbyterian-academy", "hansen",
             "community-health-care", "community-health-system", "family-health-care", "signature-health", "community-partners", "sequoia-services", "american-leadership-academy", "compass-health-network",

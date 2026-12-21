@@ -119,10 +119,12 @@ def live_row(sql, args):
         con.close()
 
 
-def live_checked_at(company):
+def live_checked_at(company, was=()):
     """When live.py last read the company's board to the end (live.py, table read_ok), in seconds since 1970, or 0 when it has not, or
-    there is no live store."""
-    got = live_row("SELECT at FROM read_ok WHERE company = ?", (company or "",))
+    there is no live store. was: the names its boards stand under in the sources files, where the build writes the name another way
+    (build.CO_WAS); of several boards the one read longest ago counts."""
+    names = [company or "", *was]
+    got = live_row(f"SELECT MIN(at) FROM read_ok WHERE at > 0 AND company IN ({','.join('?' * len(names))})", names)
     try:
         return float(got[0][0]) if got and got[0][0] else 0
     except (TypeError, ValueError):
@@ -489,7 +491,9 @@ class Store:
         if self.live and j.get("active") and not j.get("tg"):
             # live.py read the company's whole board later than the hourly record did, and this job was on it (one that had left it
             # would be closed just above): "Last checked" is that day, not the day of the last full rebuild
-            at = live_checked_at(j.get("company"))
+            was = self.b.CO_WAS.get(j.get("company"), [])
+            own = [n for n in was if f"-{self.b.slugify(n)}-" in str(j.get("id"))]          # of an employer's several boards, the job's own
+            at = live_checked_at("" if own else j.get("company"), own or was)
             try:
                 day = datetime.date.fromtimestamp(at).isoformat() if at else ""
             except (ValueError, OverflowError, OSError):

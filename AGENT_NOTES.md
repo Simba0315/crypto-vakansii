@@ -1076,3 +1076,23 @@ every state, so a city named with another state stays off.
   without a new posting. A short reading closes nothing; the whole one, once a day, does.
 - **live_take.py** brings the server's finds into the record at the end of `collect.main` (off: `HRN_TAKE_LIVE=0`; at most `HRN_TAKE_MAX` new
   jobs a run). `python3 live_take.py` counts what the live site would give.
+
+## Employers' names, remote ranking, companies without open jobs (22 Dec 2026)
+
+- **Names** (`company_names.json`: {name in the sources file: name the site shows}; read into `CO_RENAME` in build.py, which also holds the older,
+  commented cases). Most names of boards were made from the board's address ("Goteleport", "Withclutch", "Claylabs"); the new ones are what the
+  employer writes in its own postings, or what the hiring system says of the board (Ashby: `"organization":{"name":…,"publicWebsite":…,"isDemoOrg":…}` in the
+  page of the board; Paylocity: `hiringOrganization` in a posting). Never guess one, and look at both boards before two names become one: Jellyfish
+  the agency is not Jellyfish the software company, Providence Healthcare (Vancouver) is not Providence Health Care (Indiana).
+  The sources files keep the old name, because `collect.py`, live.db and the ids of the jobs hang on it; the job's address never changes, the
+  company's does and the old address forwards. What reads a name from the sources or from live.db must go through `CO_RENAME` (`live_read_ok`,
+  `Live.open_ids`) or `CO_WAS`, the way back (`records.live_checked_at`). A logo is found by the slug of the shown name: copy the file, do not move it.
+- **Boards that are not an employer's**: `SANDBOX_CO` (a hiring system's demo boards: "HappyDance [Partnership] (Integration)", "TestBox (Buffer2)"), `DOUBTFUL_CO`
+  (boards whose every posting is a clerk's job at a high pay, no site, no address: Online River, Seeto Realty, Kynygroup Org). `doubtful_boards()` prints new
+  suspects in the build's log ("boards to look at"); a person reads them before a name goes on the list.
+- **`remote_pages.py`** makes /remote/companies/ (the ranking, its badge `badge/remote/<slug>.svg`) and /how-many-jobs-are-remote/ (with `data/remote-share.csv`).
+  Points: different remote jobs 30, share remote 30, pay stated 20, where one may live 10, fresh 10; at least ten remote jobs of different names, and no
+  staffing firms, resellers or boards that repeat one ad (`name_weight`). The figures of others on the second page (`OTHERS`) carry a link and a date: read the source
+  again before changing one. On the small sample `HRN_REMOTE_LEAST=3` is needed, else both pages stay out.
+- **A company with nothing open** keeps its page: what it had, "Email me the next job at …", and jobs at other employers like the ones
+  it had (`like_jobs`), never an empty list.

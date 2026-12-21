@@ -2,7 +2,7 @@
 
 Closed jobs keep their pages forever (archive); only the JobPosting markup and the apply button are removed.
 """
-import contextlib, datetime, hashlib, html, io, json, math, os, re, shutil, time
+import contextlib, datetime, hashlib, heapq, html, io, json, math, os, re, shutil, time
 from urllib.parse import quote, unquote, urlparse
 from collections import Counter, defaultdict
 from functools import lru_cache, partial
@@ -26,6 +26,7 @@ import dial                             # the last 24 hours as a clock face, on 
 import brand                            # the brand: three directions, the logo files, the colours (brand.py, /brand/)
 import roles_info
 import fields_info                      # what each field page answers besides its jobs (/categories/<field>/)
+import remote_pages                     # the best companies for remote jobs, and how many jobs are remote
 import resume_examples
 import skills_info                      # what each skill is, in plain words, and its group
 import geo_cities                       # where the cities in postings are, for the jobs map
@@ -3349,6 +3350,7 @@ def new_mark(j, full=False):
     except ValueError:
         return ""
     if not (fs - day < 2 * 86400 and day - fs < 86400): return ""
+    if age(d_)[0] not in ("Today", "1d"): return ""        # never beside "2d" in the same line: the UTC day turned since we saw it (22 Dec 2026)
     txt = "New today · apply early" if full else 'New today<span class="fx"> · apply early</span>'      # a card's narrow line drops the tail (style.css)
     id_ = ' id="jnew"' if full else ""
     return f'<span class="pill fitb nw"{id_} data-seen="{fs}" title="{NEW_TIP}" hidden>{txt}</span>'
@@ -3368,6 +3370,8 @@ def h1b_pill(j, link=False):
     """"H-1B sponsor" on an open job of an employer with certified H-1B filings; on the job page it leads to the visa sponsorship jobs."""
     tip = h1b_tip(j["company"]) if j.get("active") else ""
     if not tip: return ""
+    lands = {c_ for c_, _ in countries_of(j.get("location") or "")}
+    if lands and not lands & {"US", "PR"}: return ""           # a US visa says nothing about a job in Madrid (22 Dec 2026); site.js fitBadges, the same
     return (f'<a class="pill fitb h1b" href="{P}/perks/visa-sponsorship/" title="{e(tip)}">H-1B sponsor</a>' if link
             else f'<span class="pill fitb h1b" title="{e(tip)}">H-1B sponsor</span>')
 
@@ -4724,7 +4728,7 @@ def alert_form(what, cat="", loc="", search=False, q="", remote=False, sal=0, co
         lab_ = label or f"Email me {what}"
         # "Email me jobs like this" does not say which jobs: the note under the field names them (the job's field and place, not its title)
         sends_ = f"You get {e(what)}. " if label and what.lower() not in label.lower() else ""
-        lab_h = e(lab_).replace(" from this list", '<span class="lw"> from this list</span>')      # a phone's narrow button drops the tail (style.css)
+        lab_h = re.sub(r"(?: from this list|(?<=the next job) at .+)$", lambda m_: f'<span class="lw">{m_.group(0)}</span>', e(lab_))      # a phone's narrow button drops the tail (style.css)
         return (f'<form class="alertf alert1" method="post" action="{e(CFG["api_url"])}/api/alerts" data-alert{" data-alert-search" if search else ""} data-what="{e(what)}" aria-label="{e(lab_)}">'
                 f'<label class="alert1-l" for="{uid}-e">{lab_h}</label><span class="alert1-f"><input id="{uid}-e" type="email" name="email" required autocomplete="email" maxlength="254" placeholder="Your email">'
                 f'<select name="freq" aria-label="How often"><option value="weekly">Weekly</option><option value="daily">Daily</option></select>'
@@ -4784,7 +4788,11 @@ NOT_EMPLOYER = re.compile(r"careers?\s*$|\bjobs?\b|\bcareer (?:hub|opportunities
                           r"\bemployment (?:solutions|services|agency)\b|\bworkforce (?:solutions|services)\b|\bassistants\b|\bemployees (?:please|current|only)\b", re.I)
 # firms that hire for other companies and whose name does not say so: the name in the posting is not the employer's
 FOR_CLIENTS = {"Weekday AI", "D2B", "Hunt St", "Scale Army", "CrewBloom", "MultiplyMii", "Avomind", "Pragmatike", "Onhires", "Urrly", "Clera", "Laborup", "Workana",
-               "Tradesmen International", "MedElite Group, LLC."}
+               "Tradesmen International", "MedElite Group, LLC.", "Bamboo Works", "Maleda Tech", "Global Pacific Support", "We Clone You", "Angel City VA", "Valatam",
+               "Elevate and Delegate", "Gramian Consulting Group", "Silver"}
+# sales agencies that look for self-employed agents paid by commission ("1099, commission-only position", "Entrepreneurs Wanted. No Startup Costs."),
+# each with one text under dozens of titles: 176, 147 and 61 "remote jobs" (read 22 Dec 2026). They stay in the lists and are never named as an employer
+AGENTS_ONLY = {"Griffin Agency", "Choate Agency", "Capistrano Agency", "American Income Life", "Never Ending Travels", "Nuvant Consulting"}
 # large employers people know whose logo we do not hold: they count as if we did. Without them /jobs/healthcare/ lost Kaiser Permanente (2,191 jobs)
 # and Baylor Scott & White (1,837) for want of an image file (review, 21 Dec 2026, live counts). Beth Israel Lahey Health is known around Boston
 # and stays at a third: with 906 different titles to 903 it took the third place there from Kaiser Permanente
@@ -4796,7 +4804,7 @@ NAME_WEIGHT = {}            # company -> what one of its jobs counts for here; f
 def name_weight(c):
     w = NAME_WEIGHT.get(c)
     if w is None:
-        w = NAME_WEIGHT[c] = 0 if c in CHURN or c in SAME_AD or c in FOR_CLIENTS or NOT_EMPLOYER.search(c) else (
+        w = NAME_WEIGHT[c] = 0 if c in CHURN or c in SAME_AD or c in FOR_CLIENTS or c in AGENTS_ONLY or NOT_EMPLOYER.search(c) else (
             (2 if c in LISTED else 1) * (1 if c in KNOWN or slugify(c) in LOGOS else .3) * (.1 if KINDS.get(c, OPEN[c]) * 10 < OPEN[c] else 1))
     return w
 
@@ -4940,6 +4948,20 @@ CO_RENAME = {"United States 7  Zipcar": "Zipcar", "1US0 PerkinElmer U.S": "Perki
              # Mark Pardo Institute of New are left: their postings do not name the rest.
              "Goodwill Industries of New": "Goodwill Industries of New Mexico", "Hospice of New": "Hospice of New Mexico",
              "Growing Up New": "Growing Up New Mexico", "YMCA of Central New": "YMCA of Central New Mexico"}
+# 22 Dec 2026: names of boards written as the employer writes itself (company_names.json: {name in the sources file: name shown}). Many were
+# made from the board's address ("Goteleport", "Withclutch"), some are not the employer's at all ("GmbH", "Actively Hiring"). Taken from the
+# employers' own postings and from what the hiring system says of the board, each read before it went on the list (AGENT_NOTES.md, "Employers' names").
+CO_RENAME.update(json.loads((ROOT / "company_names.json").read_text(encoding="utf-8")) if (ROOT / "company_names.json").exists() else {})
+CO_WAS = {}                                        # the way back: the name shown -> the names its boards stand under in the sources files and live.db
+for o_, n_ in CO_RENAME.items(): CO_WAS.setdefault(n_, []).append(o_)
+assert not [n_ for n_ in CO_WAS if CO_RENAME.get(n_, n_) != n_], [n_ for n_ in CO_WAS if CO_RENAME.get(n_, n_) != n_]       # a name mended twice leads to the last one at once
+# what is kept by an employer's name or by its slug goes with it: its site, its H-1B filings, the lists it is on, its logo (copied in main() from the old file)
+for s_ in (LISTED, FOR_CLIENTS, AGENTS_ONLY, KNOWN): s_ |= {CO_RENAME[c_] for c_ in s_ if c_ in CO_RENAME}
+for o_, n_ in CO_RENAME.items():
+    if o_ in LOGO_SITE: LOGO_SITE.setdefault(n_, LOGO_SITE[o_])
+    if slugify(o_) != slugify(n_) and slugify(o_) in H1B: H1B.setdefault(slugify(n_), H1B[slugify(o_)]); del H1B[slugify(o_)]
+LOGO_AS = {slugify(n_): slugify(o_) for o_, n_ in CO_RENAME.items() if slugify(o_) in LOGOS and slugify(n_) not in LOGOS}
+LOGOS |= set(LOGO_AS)
 
 # Records that are not job openings, or not from an employer (teardown, 26 Nov 2026). A recruiter's cold email posted as a job ("TiffanyKnaul",
 # $650K-$900K, first in the home page's "Highest paid") and a recruiter's own list of candidates ("Elyse Murphy Candidates", "Scott Wilson's
@@ -4968,14 +4990,21 @@ TEST_TITLE = re.compile(r"(?i)^\W*(?:test(?:ing)?|dummy|fake|template|placeholde
                         r"|\bdo not (?:use|post)\b|\bfor testing (?:purposes|only)\b|\btesting purposes\b|\btest(?:ing)? only\b|\bplease ignore\b|\bplaceholder\b"
                         r"|\btest\b.*\bdo not apply\b"
                         # 21 Dec 2026: the same said in other words; "Front Desk/Host (Do Not Apply)" names a job and stays (out of the short lists: window_title)
-                        r"|\btest posting\b|(?<!n't )(?<!n’t )(?<!not )(?<!never )\bignore (?:this|me)\b|^\W*do not apply(?:\W*$|\s*[-–:)])")
+                        r"|\btest posting\b|(?<!n't )(?<!n’t )(?<!not )(?<!never )\bignore (?:this|me)\b|^\W*do not apply(?:\W*$|\s*[-–:)])"
+                        r"|\bthis is a test\W*$")           # "SME - THIS IS A TEST" (22 Dec 2026, on a university's own board)
+# 22 Dec 2026, the texts of the 183,268 postings of the open feed read for test records: what a demo board writes instead of a text, and the two ways
+# in which a posting says that nobody can apply to it ("NOTICE OF FILING - Please do not apply to this position as it has been filled").
+DEMO_TEXT = re.compile(r"\*{2,}\s*DEMO JOB POST\s*\*{2,}")
+FILLED_TEXT = re.compile(r"(?i)\bdo not apply (?:to|for) this (?:position|job|role) as it has been filled\b|\bannounce that this (?:position|job|role) has been filled\b")
 SANDBOX_MIN = 3         # a board with at least this many test postings, a third or more of its open ones, is a hiring system's sandbox
 # Boards named as a hiring system's sandbox or staging copy (sources*.json on 27 Nov 2026): Gem's demo boards ("Y Combinator [Sandbox]",
 # "Webflow ATS Sandbox", "Cartwheel [Sandbox]", each with the same six jobs: CFO, Data Scientist ... Software Engineering Intern), "PROSE -
 # Sandbox", "myInterview - Staging" ("Testing close and re-open jobs"), "NCC 2024 - Test 1" ("testjob42"), "ats_sandbox_yello.co", and Gem's
-# own test company "Oats Testing" (106 open: "Adam Oats Test Job (Copy) (Copy)", "Brad bug bash perms"). Not "Sandbox Mutual Insurance",
+# own test company "Oats Testing" (106 open: "Adam Oats Test Job (Copy) (Copy)", "Brad bug bash perms"). 22 Dec 2026: "Gem (Smb)" ("Demo Job"),
+# "HappyDance [Partnership] (Integration)" (every text is "***DEMO JOB POST***") and "TestBox (Buffer2)", a seller of demo copies of programs,
+# whose twelve jobs were made within ninety seconds. Not "Sandbox Mutual Insurance",
 # "SandboxAQ", "Learning Sandbox", "The Sandbox" or a testing laboratory ("Atlantic Testing Laboratories", "Inspired Testing").
-SANDBOX_CO = re.compile(r"(?i)[\[(]\s*sandbox\s*[\])]|\bats sandbox$|hr sandbox$|^(?:[a-z]+_)*sandbox_|\s[-–]\s*(?:sandbox|staging)$|\s[-–]\s*test \d+$|^oats testing$")
+SANDBOX_CO = re.compile(r"(?i)^gem \((?:smb|oats|gabs)\)$|\[partnership\] \(integration\)$|\(buffer ?\d*\)$|[\[(]\s*sandbox\s*[\])]|\bats sandbox$|hr sandbox$|^(?:[a-z]+_)*sandbox_|\s[-–]\s*(?:sandbox|staging)$|\s[-–]\s*test \d+$|^oats testing$")
 # A title the hiring system did not give ("Unavailable": 135 open iCIMS jobs on 27 Nov 2026, 120 of them at S&B Engineers and Constructors);
 # iCIMS writes the real one in the posting's address (/jobs/14717/project-expeditor/job), which is read instead. The record's slug stays.
 LOST_TITLE = re.compile(r"(?i)^\W*(?:unavailable|untitled|no title|n/?a|null|none)\W*$")
@@ -5025,17 +5054,45 @@ def sandbox(titles):
 INTERNAL_CO = re.compile(r"(?i)\(internal employees\)$|\binternal job board$|\s-\sinternal$")
 
 
+# A board that puts up jobs in the name of a business which does not hire for them (22 Dec 2026, found while the best remote employers were counted).
+# "Online River" is a shop that sells hole punches and key tags; the Pinpoint board under its name put up 86 remote jobs in one day ("WFH Fast
+# Typist", $28 - $32 an hour, "Clark Typist", "Staff Accountant with Security Clearance") whose benefits speak of "the County's medical insurance",
+# copied from a county's own posting. "Seeto Realty": "Data Entry Online" under a mortgage firm's text with the name put in, and a posting that
+# begins "Certainly! Here's a comprehensive job description". "Kynygroup Org": data entry at $140K - $150K a year, a site with a contact form and
+# nothing else. Such boards collect documents and bank details from people who look for work at home, so none of their postings is listed.
+# doubtful_boards() names the next ones to look at in the log of the build.
+DOUBTFUL_CO = {"Online River", "Seeto Realty", "Kynygroup Org"}
+CLERK_T = re.compile(r"(?i)\bdata (?:entry|inputt?ing|typist)\b|\btypists?\b|\btyping\b|\btranscri(?:ber|ption)\b|\bproofread(?:er|ing)\b|\b(?:office|administrative|virtual|personal) assistant\b|\bpayroll clerk\b|\bpackage (?:handler|inspector)\b.*\bhome\b")
+CLERK_NOT = re.compile(r"(?i)\b(?:lead|manager|supervisor|director|engineer|scientist|medical|pharmacy|pharmacist|nurse|legal|clinical|senior|sr|executive|bilingual|dental|healthcare)\b")
+
+
+def doubtful_boards(active):
+    """[(company, postings of this kind, open jobs, an example)]: remote clerk and typing jobs at pay far above the trade's (from $27 an hour or $62K a
+    year; the middle for US data entry keyers is about $19), three or more of them, or one where the board has fewer than fifteen jobs, all remote.
+    For a person to look at: nothing is left out until its name stands in DOUBTFUL_CO."""
+    by, out = defaultdict(list), []
+    for j in active: by[j.get("company") or ""].append(j)
+    for c, js in by.items():
+        high = lambda s: "$" in s and (float((re.search(r"\d+(?:\.\d+)?", s) or ["0"])[0]) >= 27 if "hour" in s else (usd_range(s) or (0, 0))[0] >= 62000)
+        odd = [j for j in js if j.get("remote") and high(j.get("salary") or "") and CLERK_T.search(j.get("title") or "") and not CLERK_NOT.search(j.get("title") or "")]
+        if len(odd) >= 3 or (odd and len(js) < 15 and all(j.get("remote") for j in js)): out.append((c, len(odd), len(js), f'{odd[0]["title"]}, {odd[0]["salary"]}'))
+    return sorted(out, key=lambda x: -x[1])
+
+
 def junk_reason(j):
     """Why a record is not a job to list (one of SIFTED's keys), or "" for a job. A cold email needs two of COLD_EMAIL's phrases: one alone
     can be an ordinary sentence. live.py asks the same of every job it finds, so a record left out here never comes back from the server."""
     co = j.get("company") or ""
     if PLACEHOLDER_CO.search(co) and co not in CO_RENAME: return "placeholder"
     if INTERNAL_CO.search(co): return "internal"
+    if co in DOUBTFUL_CO: return "doubtful"
     t = (j.get("title") or "").strip()
     if any(rx.search(t) for rx in CANDIDATE_LIST): return "candidates"
     if TEST_TITLE.search(t): return "test_posting"
     if SANDBOX_CO.search(co): return "sandbox"
     text = (j.get("excerpt") or "") + " " + (j.get("desc") or "")
+    if DEMO_TEXT.search(text): return "test_posting"
+    if FILLED_TEXT.search(text): return "filled"
     # the first phrase alone is enough (a recruiter speaking about the reader's profile): the record keeps only the opening lines of
     # most postings, and "TiffanyKnaul" kept only that one (live, 26 Nov 2026); the others need a second
     hits_ = [i for i, rx in enumerate(COLD_EMAIL) if rx.search(text)]
@@ -5181,6 +5238,12 @@ assert [junk_reason({"company": "X", "title": t}) for t in ("Elyse Murphy Candid
 assert [junk_reason({"company": "Business Contract Technologies", "title": t}) for t in ("TiffanyKnaul", "Beth", " beth ", "tiffany.knaul")] == ["candidates"] * 4
 assert not any(junk_reason({"company": "X", "title": t}) for t in ("Porter", "Cook", "Dean", "Baker", "Counsel", "Barista", "CEO", "Recruiter", "BizDev", "Beth Israel Nurse", "JavaScript", "DevOps"))
 assert not any(junk_reason({"company": "X", "title": t}) for t in ("Astronaut Candidate", "CPA Candidate", "Candidate Experience Coordinator", "General Laborer - Apprentice Candidate", "Senior Recruiter"))
+assert [junk_reason({"company": c, "title": "Office Assistant"}) for c in ("Online River", "Riverside Online")] == ["doubtful", ""]
+_j = lambda c, t, pay="$28 - $32 an hour", usd=(58240, 66560), rem=True: {"company": c, "title": t, "salary": pay, "usd": usd, "remote": rem}
+assert doubtful_boards([_j("Fake", t) for t in ("WFH Fast Typist", "Remote Data Entry Clerk", "Proofreader Remote")] + [_j("Kyny", "Data Entry Specialist", "$140K - $150K", (140000, 150000))]
+                       + [_j("CareTria", "Pharmacy Technician - Data Entry", "$39 an hour", (81000, 81000)), _j("Bank", "Executive Assistant", "$90K", (90000, 90000)), _j("Law", "Typist", rem=False)]
+                       + [_j("Brault", "Data Entry Clerk", "$16 - $18 an hour", (33280, 37440))]) == [("Fake", 3, 3, "WFH Fast Typist, $28 - $32 an hour"), ("Kyny", 1, 1, "Data Entry Specialist, $140K - $150K")]
+del _j
 assert junk_reason({"company": "Z. Do Not Use", "title": "Groundskeeper"}) == "" and junk_reason({"company": "DO NOT USE", "title": "Lifeguard"}) == "placeholder" and junk_reason({"company": "Test", "title": "Electrician"}) == "placeholder"
 assert [junk_reason({"company": c, "title": "Chef"}) for c in ("Home Chef (Internal Employees)", "Internal Job Board", "Connected Internal Job Board", "Acorn Health - Internal",
                                                                 "Internal Medicine Associates", "Indiana Internal Medicine Consultants", "Home Chef")] == ["internal"] * 4 + [""] * 3
@@ -5207,9 +5270,11 @@ assert sandbox(["Example of pdf resume", "Test Job", "Test job for EEOC", "Test 
                 "Shawang 1101 Test", "Testing 2000 error to see if it changes job to offsite apply"])
 assert all(SANDBOX_CO.search(c) for c in ("Y Combinator [Sandbox]", "Gem (Gabs) [Sandbox]", "OneTrust LLC [Sandbox]", "Webflow ATS Sandbox", "HumiHR Sandbox", "PROSE - Sandbox",
                                            "Mayweather Boxing + Fitness - Sandbox", "myInterview - Staging", "NCC 2024 - Test 1", "ats_sandbox_yello.co",
-                                           "integration_sandbox_brighthire.ai", "sandbox_schonfeld.com", "Oats Testing"))
+                                           "integration_sandbox_brighthire.ai", "sandbox_schonfeld.com", "Oats Testing", "Gem (Smb)", "HappyDance [Partnership] (Integration)", "TestBox (Buffer2)"))
 assert not any(SANDBOX_CO.search(c) for c in ("Sandbox Mutual Insurance", "Sandboxaq", "SandboxAQ", "Learning Sandbox", "The Sandbox", "Sandbox VR", "Inspired Testing",
-                                              "Atlantic Testing Laboratories", "Creative Testing Solutions", "ALLWEST Testing and Engineering", "Altius Test Prep"))
+                                              "Atlantic Testing Laboratories", "Creative Testing Solutions", "ALLWEST Testing and Engineering", "Altius Test Prep", "KSA Integration", "Integration Innovation", "Buffer", "WT Partnership", "Gem", "TestBox"))
+assert [junk_reason({"company": "Acme", "title": t_, "excerpt": x_}) for t_, x_ in (("SME - THIS IS A TEST", ""), ("CFO", "***DEMO JOB POST***"), ("Assistant Professor", "NOTICE OF FILING - Please do not apply to this position as it has been filled."),
+                                                                                  ("Test Engineer", "This is a test engineering role."), ("Clerk", "Open until this position is filled."))] == ["test_posting", "test_posting", "filled", "", ""]
 assert not sandbox(["Test"] * 6 + ["Analyst"] * 161) and not sandbox(["Test", "Consultant", "Senior Consultant"]) and not sandbox(["Sample Job", "Digital Designer (Test Job)"])
 
 
@@ -5282,7 +5347,7 @@ def title_pay(path, title, jobs):
 
 
 def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", feed=False, head_html=None, after="", max_pages=None, more=None, faq=None, hub="", accent=None, list_title="", faq_first=None, live="", faq_extra=(),
-            stats=False, pics="", tail="", links=(), index_min=None, below="", act_html="", warn=""):
+            stats=False, pics="", tail="", links=(), index_min=None, below="", act_html="", warn="", empty="", alert_label=""):
     """A page that is a list of jobs. The order on its first page (sections review, 17 Nov 2026): the trail, the heading, one
     paragraph, the row of the list's own numbers (`stats`), the main action with `links` beside it, then `extra` (rows of links
     that narrow the list), `pics` (charts: above the list on wide screens, under it on phones, where the list must come first),
@@ -5317,7 +5382,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
     # the alert in one line right above the jobs (track "one button", 26 Nov 2026: a list page had it, if at all, under 60 rows and the
     # questions): the block a page passed becomes that line, or the list's own search makes one
     m_al = ALERT_BLOCK.search(after)
-    if m_al: alert_top, after = alert_line(m_al.group(0)), after[:m_al.start()] + after[m_al.end():]
+    if m_al: alert_top, after = alert_line(m_al.group(0), *([alert_label] if alert_label else [])), after[:m_al.start()] + after[m_al.end():]
     else: alert_top = words_alert(path, jobs) or (list_alert(h1, more, jobs, compact=True) if more and head_html is None else "")
     for n in range(1, pages + 1):
         chunk = rows[(n - 1) * per:n * per]
@@ -5337,7 +5402,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
         own_ = f'<div class="sec-head lst" id="list"><h2>{e(list_title)}</h2></div>' if list_title and n == 1 and chunk else ""
         slim_ = list_narrow(more, jobs) if n == 1 and head_html is None else ""
         the_list = ((f'<div class="lsec">{own_}{slim_}</div>' if own_ or slim_ else "")
-                    + (f'<ul class="jobs"{live if n == 1 else ""}>{rows_}</ul>' if chunk else '<p class="lead">Nothing here today. The list is rebuilt several times a day.</p>')
+                    + (f'<ul class="jobs"{live if n == 1 else ""}>{rows_}</ul>' if chunk else empty or '<p class="lead">Nothing here today. The list is rebuilt several times a day.</p>')
                     + pager_html(path, n, pages) + note)
         if n == 1:
             save_ = act_html or (f'<button class="btn ghost sm" type="button" data-save-list="{e(more)}" data-label="{e(h1)}">Save this list</button>'
@@ -8125,7 +8190,11 @@ def live_read_ok():
             DOWN_ASKED.append(float(all_.get("at") or 0))
         else: DOWN.update(known_outages())      # a server program from before 21 Dec 2026
         if DOWN: print("offline for everyone: " + ", ".join(sorted(DOWN)), flush=True)
-        out = {str(k): float(v) for k, v in got.items() if v}
+        # by the name the pages use (CO_RENAME); an employer with several boards: the one read longest ago, so nothing is said to be fresher than it is
+        out = {}
+        for k, v in got.items():
+            nm = CO_RENAME.get(str(k), str(k))
+            if v: out[nm] = min(out.get(nm, float(v)), float(v))
         READ_AT.clear(); READ_AT.update(out)
         print(f"live checks: {len(out):,} boards read by the server in the last 8 days", flush=True)
         return out
@@ -8414,6 +8483,7 @@ def main():
         if ENTITY_TEXT.search(j_.get("excerpt") or ""): j_["excerpt"] = html.unescape(j_["excerpt"])      # plain text: an entity in it is the same slip
         if j_.get("excerpt"): j_["excerpt"] = collect.whole_start(j_["excerpt"])                          # excerpts taken before 21 Dec 2026 could begin with a comma
     jobs = sift(jobs)                            # cold emails, candidate lists, placeholder boards, test postings, sandboxes and ATS copies (sift, junk_reason)
+    if (doubt_ := doubtful_boards(j_ for j_ in jobs if j_.get("active"))): print("boards to look at (remote clerk jobs at unusual pay): " + "; ".join(f"{c_} {k_} of {n_} ({x_})" for c_, k_, n_, x_ in doubt_[:12]))
     print("left out as not jobs or not employers: " + (", ".join(f"{k} {v:,}" for k, v in SIFTED.most_common()) or "none")
           + "; mended: " + (", ".join(f"{k} {v:,}" for k, v in MENDED.most_common()) or "none")
           + f"; {len(MOVED_JOB):,} addresses of copies left out hand over (301) to the posting they copy")
@@ -8595,6 +8665,18 @@ def main():
         cl14_ = sum(1 for j in js if not j["active"] and (j.get("closed") or "") >= wk14) if op14_ else 0
         if min(op14_, cl14_) >= max(CHURN_MIN, OPEN[c] / 2): CHURN.add(c)
     print(f"boards that repost most of their jobs every week (CHURN): {len(CHURN):,}, {sum(OPEN[c] for c in CHURN):,} open jobs: " + ", ".join(sorted(CHURN, key=lambda c: -OPEN[c])[:10]))
+    # The best companies for remote jobs (remote_pages.py, 22 Dec 2026). Counted here, because an employer's own page, its job pages and the lists of
+    # the remote section name its place. Left out: names name_weight() never gives, and employers whose hiring system is offline.
+    rem_of, off_co = defaultdict(list), set()
+    for j in active: rem_of[j["company"]].append(j)
+    off_co.update(c for c, js in rem_of.items() if down_note(js[0]))
+    REM_RANKED, REM_LEFT = remote_pages.rank(rem_of, lambda c: name_weight(c) > 0 and c not in off_co, lru_cache(maxsize=None)(lambda s_: bool(places_of(s_))), countries_of,
+                                             (datetime.date.today() - datetime.timedelta(days=remote_pages.FRESH)).isoformat())
+    REM_N = min(remote_pages.TOP, len(REM_RANKED)) if len(REM_RANKED) >= remote_pages.FEW else 0          # 0: no page today, no link to it
+    REM_PLACE = {c: i_ for i_, (_, c, _, _) in enumerate(REM_RANKED[:REM_N], 1)}
+    REM_SHARE = remote_pages.share_counts(active, [j for j in jobs if not j["active"]], countries_of, TODAY,
+                                          lru_cache(maxsize=None)(lambda d_: (datetime.date.fromisoformat(d_) - datetime.timedelta(days=datetime.date.fromisoformat(d_).weekday())).isoformat()))
+    print(f"best remote employers: {len(REM_RANKED):,} compared, {REM_LEFT:,} left out; first: " + ", ".join(f"{c} {s_}" for s_, c, _, _ in REM_RANKED[:8]))
     spans = defaultdict(list)
     for j in archived:
         try:
@@ -8670,14 +8752,14 @@ def main():
     gov_ = [j for j in active if j["id"].startswith("usajobs-") or GOV_RX.search(j["company"])]
     GOV_PAGE = len(gov_) >= 20
     np_file = json.loads((ROOT / "nonprofits.json").read_text()) if (ROOT / "nonprofits.json").exists() else {}
-    np_cos = set(np_file.get("companies") or []) | {c for c in companies if NP_NAMES.search(c)} | {j["company"] for j in active if j.get("desc") and says_nonprofit(j["company"], j["desc"])}
+    np_cos = {CO_RENAME.get(c, c) for c in np_file.get("companies") or []} | {c for c in companies if NP_NAMES.search(c)} | {j["company"] for j in active if j.get("desc") and says_nonprofit(j["company"], j["desc"])}
     np_ = [j for j in active if j["company"] in np_cos]
     NP_PAGE = len(np_) >= 20
     # Startup jobs (Wellfound lists "startup jobs" only, studied 7 Dec 2026): employers whose own postings say they are venture-backed, in a
     # sentence about the company itself (startups.py). startups.json holds those found on 8 Dec; the ones this record shows are added. Left
     # out: a company whose postings give a stock ticker (listed), universities, hospitals, schools, public bodies and nonprofits.
     su_file = json.loads((ROOT / "startups.json").read_text()) if (ROOT / "startups.json").exists() else {}
-    su_known, su_tx = set(su_file.get("companies") or []), defaultdict(list)
+    su_known, su_tx = {CO_RENAME.get(c, c) for c in su_file.get("companies") or []}, defaultdict(list)
     for j in active:      # the strings themselves, not copies: the full record holds hundreds of MB of texts (the runner was OOM-killed on 24 Nov)
         for t_ in (j.get("desc"), j.get("excerpt")):
             if t_: su_tx[j["company"]].append(t_)
@@ -8685,7 +8767,7 @@ def main():
     su_cos = {c for c in su_known | {c for c, t_ in su_tx.items() if c not in su_known and not SU_NOT.search(c) and startups.startup_sign(c, t_)}
               if c in companies and not SU_NOT.search(c) and not GOV_RX.search(c) and c not in np_cos and not startups.listed(su_tx.get(c, ()))}
     su_ = [j for j in active if j["company"] in su_cos]
-    su_stage = {c: v for c, v in (su_file.get("stage") or {}).items() if c in su_cos}
+    su_stage = {c_: v for c, v in (su_file.get("stage") or {}).items() if (c_ := CO_RENAME.get(c, c)) in su_cos}
     for c in su_cos:
         if (v := startups.funding_stage(su_tx.get(c, ()))) is not None and v > su_stage.get(c, -9): su_stage[c] = v
     SU_PAGE = len(su_) >= 20
@@ -9874,8 +9956,9 @@ def main():
     rkinds = [f'<a href="{P}/{u}">{e(nm)}</a>' for u, nm in (
         ("work-from-anywhere/", "Open to any country"), ("remote/map/", "By country, on a world map"), ("remote/time-zones/", "By time zone"), ("remote/new/", "Posted in the last 3 days"), ("remote/entry-level/", "Entry-level"), ("remote/full-time/", "Full-time"),
         ("remote/part-time/", "Part-time"), ("remote/contract/", "Contract"), ("salary/100k/remote/", "Paying $100K or more"), ("salary/200k/remote/", "Paying $200K or more"),
-        ("insights/highest-paying-remote-jobs/", "The 40 best paid"), ("insights/companies-hiring-remotely/", "Companies with the most remote roles"))
-        if not u.startswith("remote/") or (u == "remote/time-zones/" and len(tz_jobs) >= 30) or u in rem_et or u in {c_[0] for c_ in combos} or u == "remote/map/"]      # a remote list with too few jobs today has no page: no link to it (the world map is made below whenever there are remote jobs)
+        ("insights/highest-paying-remote-jobs/", "The 40 best paid"), ("remote/companies/", f"The {REM_N} best companies"), ("insights/companies-hiring-remotely/", "Companies with the most remote roles"),
+        ("how-many-jobs-are-remote/", "How many jobs are remote"))
+        if not u.startswith("remote/") or (u == "remote/companies/" and REM_N) or (u == "remote/time-zones/" and len(tz_jobs) >= 30) or u in rem_et or u in {c_[0] for c_ in combos} or u == "remote/map/"]      # a remote list with too few jobs today has no page: no link to it (the world map is made below whenever there are remote jobs)
     # 25 Nov 2026, Search Console: /hybrid/ was "Discovered, not indexed" with links only from the footer; /remote/ is indexed
     if sum(1 for j in active if j.get("hybrid")) >= 20: rkinds.insert(1, f'<a href="{P}/hybrid/">Hybrid: some days at home</a>')
     remote_more = (section("Remote jobs by field", f'<ul class="tiles">{rfams}</ul>', ("categories/", "All categories")) if rfams else "")
@@ -11261,7 +11344,8 @@ def main():
                 if sum(1 for j in act_ if (j["posted"] or j["first_seen"])[:10] <= day90) < len(act_) / 4 and c not in CHURN: f_ += 1
         return a_, p_, f_
     mk_a, mk_p, mk_f = mk_counts()
-    mk_rows = [("Actively hiring", "Posted at least 3 roles in the last 7 days, and did not close and repost most of its jobs in them.", mk_a),
+    mk_rows = [*([("Remote employer", f"One of the {REM_N} best companies for remote jobs, by a count of its own open postings: how many remote roles, their share, the pay, where one may live.", REM_N)] if REM_N else []),
+               ("Actively hiring", "Posted at least 3 roles in the last 7 days, and did not close and repost most of its jobs in them.", mk_a),
                ("States the pay", "At least half of its open roles state the pay (employers with 5 open roles or more).", mk_p),
                ("Few old postings", f"Fewer than a quarter of its open roles were posted {LONG_OPEN} days ago or more (employers with 5 open roles or more).", mk_f),
                ("Files H-1B", "The US Department of Labor certified at least one of its Labor Condition Applications for H-1B workers in fiscal year 2025 or 2026 "
@@ -11298,10 +11382,11 @@ def main():
     LIST_OWN["nasdaq-100"] = LIST_OWN["sp-500"]
     try: lists_data = json.load(open("company_lists.json", encoding="utf-8"))
     except (OSError, ValueError): lists_data = {}
+    for d_ in lists_data.values(): d_["rows"] = {CO_RENAME.get(c_, c_): v_ for c_, v_ in (d_.get("rows") or {}).items()}
     CO_SHORT = {"remote-first": "Remote-first", "hiring-worldwide": "Hiring in 8+ countries", "ai-hiring": "Hiring for AI roles",
                 "beginner-friendly": "Hiring beginners", "pay-transparent": "State the pay"}
     LIST_OK = {f"companies/{l_[0]}/" for l_ in CO_LISTS if sum(1 for c in ((lists_data.get(l_[0]) or {}).get("rows") or {}) if co_open.get(c)) >= 5}
-    type_hits = {t_[0]: sorted(((c, v) for c, v in co_act.items() if t_[4](v)), key=lambda kv: -len(kv[1])) for t_ in TYPES}
+    type_hits = {t_[0]: sorted(((c, v) for c, v in co_act.items() if t_[4](v)), key=lambda kv: (name_weight(kv[0]) == 0, -len(kv[1]))) for t_ in TYPES}      # recruiters and boards that repost everything stand last
     ALL_LISTS = ([(t_[0], CO_SHORT.get(t_[0], t_[1])) for t_ in TYPES if len(type_hits[t_[0]]) >= 5]
                  + [(l_[0], l_[4]) for l_ in CO_LISTS if f"companies/{l_[0]}/" in LIST_OK])
     def lists_nav(cur):
@@ -11486,6 +11571,25 @@ def main():
         if len(cs_) < 2: return []
         lo_ = max(0, min(co_pos[c_] - 6, len(cs_) - 13))
         return [x for x in cs_[lo_:lo_ + 13] if x != c_][:12]
+    # The page of a company with no open job (22 Dec 2026: two sentences that said the same thing, an empty line and "Closed 1" above nothing). It
+    # answers what such a visitor can do now: a letter when the company posts again, "Follow", and open jobs at other employers like the ones it
+    # had: among the newest of the same field, by the words of the title, then the place, remote work and the stated pay; one job an employer.
+    LIKE_DROP = {"and", "the", "for", "with", "senior", "junior", "staff", "principal", "lead", "level", "intern", "internship", "remote", "hybrid", "part", "time", "full"}
+    like_words = lambda t_: set(re.findall(r"[a-z][a-z+#]{2,}", t_.lower())) - LIKE_DROP
+    like_in = {k_: [(j, like_words(j["title"]), set(j["places"])) for j in heapq.nlargest(300, (j for j in v_ if not stale(j)), key=lambda j: j["posted"] or "")]
+               for k_, v_ in by_cat.items()}
+    title_words = {w_ for v_ in like_in.values() for _, ws_, _ in v_ for w_ in ws_}
+
+    def like_jobs(c, had, n=6):
+        """Open jobs at other employers like the closed ones (had) of company c, the most alike first."""
+        best = {}
+        for o_ in had[:3]:
+            ow_, op_ = like_words(o_["title"]), set(places_of(o_["location"])) if o_["location"] else set()
+            for j, w_, p_ in like_in.get(o_["cat"], ()):
+                s_ = (4 * len(ow_ & w_) / len(ow_) if ow_ else 0) + (1.5 if op_ & p_ else 0) + (0.75 if bool(j["remote"]) == bool(o_["remote"]) else 0) + (0.5 if j["salary"] else 0)
+                if j["company"] != c and s_ > best.get(j["company"], (0,))[0]: best[j["company"]] = (s_, j)
+        return [j for _, j in sorted(best.values(), key=lambda x: -x[0])[:n]]
+
     for c, js in companies.items():
         slug = slugify(c)
         act, arc = order([j for j in js if j["active"]]), order([j for j in js if not j["active"]])
@@ -11514,6 +11618,7 @@ def main():
             if pay_s >= len(act) / 2: tb_.append(("States the pay", f"{round(100 * pay_s / len(act))}% of its open roles state it"))
             if old5 < len(act) / 4 and c not in CHURN: tb_.append(("Few old postings", f"{round(100 * old5 / len(act))}% open {LONG_OPEN} days or more"))
         if (h1b_m := h1b_mark(slug)): tb_.append(h1b_m)        # certified H-1B filings (data/h1b.json), with the year and the count
+        if c in REM_PLACE: tb_.insert(0, ("Remote employer", f"No. {REM_PLACE[c]} of the {REM_N} best for remote jobs"))
         TB[c] = tb_
         tbadges = ('<p class="tbadges">' + "".join(f'<span class="tb" title="{e(why)}"><b>✓ {e(nm)}</b> {e(why)}</span>' for nm, why in tb_)
                    + f'<a class="tapl" href="{P}/companies/#marks">What the marks mean</a></p>') if tb_ else ""
@@ -11523,13 +11628,16 @@ def main():
                         f'and posted {sum(1 for j in js if (j["posted"] or "") >= wk14_):,}.</p>')
         if CO_IN.get(c):
             tbadges += '<p class="note colist">Listed in: ' + " · ".join(f'<a href="{P}/companies/{l_}/">{e(n_)}</a>' for l_, n_ in CO_IN[c]) + "</p>"
+        if c in REM_PLACE: tbadges += f'<p class="note colist"><a href="{P}/remote/companies/#ranking">The {REM_N} best companies for remote jobs</a>: {e(c)} is No. {REM_PLACE[c]}</p>'
         cats_txt = [e(name) for name, _ in top_cats if name != OTHER[1]]
         # the first sentence answers "is X hiring?" in words (what a search snippet or an AI assistant quotes); the row of figures has the rest
         lead = (((f"{e(c)} has {roles(len(act), 'open role')} right now" + (f", {rem_c:,} of them remote" if rem_c else "") + ". ")
                  + (f"Most are in {', '.join(cats_txt[:-1]) + ' and ' + cats_txt[-1] if len(cats_txt) > 1 else cats_txt[0]}. " if cats_txt else "")
                  + (f"{e(c)} posted these roles here itself; each apply link was checked when the role was published." if all(j.get("direct") for j in act)
                     else f"Every role here is read from {e(c)}’s own careers page and was checked on {fdate(TODAY, False)}.")) if act else
-                ("No open roles right now. Past openings are below."
+                ((f"The last opening of {e(c)} here closed on {fdate(max(x_['closed'] for x_ in arc if x_.get('closed')))}. " if any(x_.get("closed") for x_ in arc) else "")
+                 + (f"We read its careers page on {fdate(checked_day(c, js), False)}; the next job it posts will stand on this page."
+                    if time.time() - READ_AT.get(c, 0) < 7 * 86400 else "Its past openings are below.")
                  + (f' {e(c)} is part of <a href="{P}/companies/{slugify(CO_PARENT[c])}/">{e(CO_PARENT[c])}</a>, which has {roles(OPEN[CO_PARENT[c]], "open role")} today.'
                     if OPEN.get(CO_PARENT.get(c, ""), 0) else "")))
         closed = section(f"Closed jobs at {c}", f'<ul class="jobs">{"".join(card(j) for j in arc[:200])}</ul>', sid="closed") if arc else ""
@@ -11681,9 +11789,9 @@ def main():
                          + "</p>") if CFG["api_url"] and act and c not in CLAIMED else "")
                      + (f'<dl class="nums">{"".join(chips)}</dl>' if act else "") + tbadges + "</div>"
                      # a <div>, not a <nav>: the phone menu's styles caught the <nav> and stood the links in a tall sticky column
-                     + '<div class="anch" role="navigation" aria-label="On this page">' + (f'<a href="#jobs">Jobs <b>{len(act):,}</b></a>' if act else "")
+                     + (('<div class="anch" role="navigation" aria-label="On this page">' + (f'<a href="#jobs">Jobs <b>{len(act):,}</b></a>' if act else "")
                      + ('<a href="#pay">Pay</a>' if pay_rows else "") + ('<a href="#h1b">H-1B</a>' if h1b_years(slug) else "") + ('<a href="#stack">Tech stack</a>' if stack else "") + ('<a href="#where">Locations</a>' if where else "") + ('<a href="#similar">Similar companies</a>' if sim else "")
-                     + (f'<a href="#closed">Closed <b>{len(arc):,}</b></a>' if arc else "") + '</div><div id="jobs"></div>')
+                     + (f'<a href="#closed">Closed <b>{len(arc):,}</b></a>' if arc else "") + '</div>') if act else "") + '<div id="jobs"></div>')
         wk7 = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
         new7_ = sum(1 for j in act if (j["posted"] or "") >= wk7)
         shut7_ = sum(1 for j in arc if (j.get("closed") or "") >= wk7)
@@ -11750,9 +11858,20 @@ def main():
         if act and (sk_ := SKILL_OF_SLUG.get(slug)):
             head_html += (f'<p class="note">Looking for jobs at other companies that ask for {e(sk_)} skills? See '
                           f'<a href="{P}/skills/{slug}/">{roles(len(by_tag[sk_]), "open job")} that ask for {e(sk_)}</a>.</p>')
-        listing(f"companies/{slug}/", f"Jobs at {c}", f"{c} Careers: {roles(len(act), 'Open Job')}, Pay & Hiring ({datetime.date.fromisoformat(TODAY).strftime('%b %Y')}) | {SITE}",
+        # with no open job: jobs like the ones it had, at other employers. The letter only when its name is not an everyday word of titles
+        # ("Front" would bring every "Front Desk" job): the letters look for the name in titles and skills too (server/src/alerts.js)
+        like_c = like_jobs(c, arc) if not act and arc else []
+        mail_c = bool(act) or bool(set(re.findall(r"[a-z0-9+#]+", c.lower())) - title_words)
+        cat_c = Counter(j["cat"] for j in arc).most_common(1)[0][0] if like_c else ""
+        empty_c = ((f'<div class="lsec"><div class="sec-head lst" id="list"><h2>Open now at other employers, like the jobs {e(c)} had</h2>'
+                    + (f'<a class="more" href="{P}/jobs/{cat_c}/">All {e(rlow_all(CAT[cat_c]))} jobs</a>' if cat_c in CAT and cat_c != OTHER[0] else "") + "</div></div>"
+                    + f'<ul class="jobs">{"".join(card(j, full=True) for j in like_c)}</ul>') if like_c else "")
+        listing(f"companies/{slug}/", f"Jobs at {c}", (f"{c} Careers: {roles(len(act), 'Open Job')}, Pay & Hiring" if act else f"{c} Careers: No Open Jobs Today")
+                + f" ({datetime.date.fromisoformat(TODAY).strftime('%b %Y')}) | {SITE}",
+                f"{c} has no open job here today. " + ("Get a letter when it posts one" if mail_c else "Follow it to hear of the next one") + f", and see {'its past opening' if len(arc) == 1 else f'its {len(arc):,} past openings'} and open jobs like {'it' if len(arc) == 1 else 'them'} at other employers." if not act else
                 f"All jobs at {c}: {len(act):,} open" + (f" and {len(arc):,} closed" if arc else "") + f", {new7_:,} added this week. Pay by field, locations and remote roles, from its own careers page.",
-                act, head_html=top_c, warn=down_note(act[0], many=True) if act and down_note(act[-1]) else "", below=head_html, act_html=follow_c if act else "", after=overview + (alert_form(f"new jobs at {c}", q=c) if act else ""), tail=closed + embed, faq=f"jobs at {c}", feed=True, faq_extra=co_qa,
+                act, head_html=top_c, warn=down_note(act[0], many=True) if act and down_note(act[-1]) else "", below=head_html, act_html=follow_c, empty=empty_c, alert_label="" if act else f"Email me the next job at {c}",
+                after=overview + (alert_form(f"new jobs at {c}", q=c) if mail_c else ""), tail=closed + embed, faq=f"jobs at {c}", feed=True, faq_extra=co_qa,
                 index_min=INDEX_MIN_CO)
         # the page lists the company's closed jobs too: a closing changes it as much as a new job
         if arc: PAGE_MOD[f"companies/{slug}/"] = max([PAGE_MOD.get(f"companies/{slug}/", "")] + [(j.get("closed") or "")[:10] for j in arc])
@@ -12888,9 +13007,9 @@ def main():
              + '<p class="note">Salary figures are the ranges employers advertise in US dollars, not verified pay.</p>' + tail + cite(f"insights/{slug}/", f"{h1}, {month}"), head=head_ld, cls="ins")
         return (f"insights/{slug}/", h1, desc)
     sal_by_tag = sorted(((t, median([(lo + hi) / 2 for _, (lo, hi) in g]), len(g)) for t, g in g_tag.items() if len(g) >= 30), key=lambda x: -x[1])
-    remote_co = sorted(((c, sum(j["remote"] for j in js if j["active"]), sum(j["active"] for j in js)) for c, js in companies.items()), key=lambda x: -x[1])
+    remote_co = sorted(((c, sum(j["remote"] for j in js if j["active"]), sum(j["active"] for j in js)) for c, js in companies.items()), key=lambda x: (name_weight(x[0]) == 0, -x[1]))      # 22 Dec 2026: Bjakcareer and Gotham Enterprises, who put the same ads up again, stood first
     entry_co = sorted(((c, sum(1 for j in js if j["active"] and j["entry"])) for c, js in companies.items()), key=lambda x: -x[1])
-    week_co = sorted(((c, sum(1 for j in js if j["active"] and (j["posted"] or "") >= week), sum(j["active"] for j in js)) for c, js in companies.items()), key=lambda x: -x[1])
+    week_co = sorted(((c, sum(1 for j in js if j["active"] and (j["posted"] or "") >= week), sum(j["active"] for j in js)) for c, js in companies.items()), key=lambda x: (name_weight(x[0]) == 0, -x[1]))
     week_tag = sorted(((t, sum(1 for j in js if (j["posted"] or "") >= week), len(js)) for t, js in by_tag.items()), key=lambda x: -x[1])
     rank = lambda i: f"<strong>{i + 1}</strong>"
     cl = lambda c: f'<a href="{P}/companies/{slugify(c)}/">{e(c)}</a>'
@@ -12904,8 +13023,8 @@ def main():
                 [trow([rank(i), tl(t), f"{len(js):,}", pctf(len(js), n), f"{sum(1 for j in js if (j['posted'] or '') >= week):,}"]) for i, (t, js) in enumerate(sorted(by_tag.items(), key=lambda kv: -len(kv[1]))[:30])],
                 ("skills/", "Browse jobs by skill")),
         insight("companies-hiring-remotely", "Companies hiring the most remote workers", "The companies with the most open remote roles right now and how remote-friendly each one is.",
-                "Companies ranked by the number of open remote roles.", ["#", "Company", "Remote roles", "Share of its roles"],
-                [trow([rank(i), cl(c), f"{r_:,}", pctf(r_, a_)]) for i, (c, r_, a_) in enumerate(x for x in remote_co[:30] if x[1])], ("remote/", "All remote jobs")),
+                "Companies ranked by the number of open remote roles, without recruiters and employers that put the same ads up again every week.", ["#", "Company", "Remote roles", "Share of its roles"],
+                [trow([rank(i), cl(c), f"{r_:,}", pctf(r_, a_)]) for i, (c, r_, a_) in enumerate(x for x in remote_co[:30] if x[1])], ("remote/companies/", f"The {REM_N} best remote employers") if REM_N else ("remote/", "All remote jobs")),
         insight("companies-hiring-entry-level", "Companies hiring interns and juniors", "The companies with the most open internships and junior roles right now.",
                 "Companies ranked by open internships and junior roles.", ["#", "Company", "Entry-level roles"],
                 [trow([rank(i), cl(c), f"{k:,}"]) for i, (c, k) in enumerate(x for x in entry_co[:30] if x[1])], ("entry-level/", "All entry-level jobs")),
@@ -13191,6 +13310,11 @@ def main():
         f'<a href="{P}/{u}"><span class="hn">{e(fn)}</span><span class="hb"><i style="width:{max(2, round(100 * k / max(x[2] for x in INS_FAM)))}%"></i></span><span class="hc">{k:,} jobs</span></a>'
         for u, fn, k in sorted(INS_FAM, key=lambda x: -x[2])) + "</div>" if INS_FAM else ""
     out_now = outage_page(active) and "icims" in DOWN
+    if REM_N:
+        INS_PREV["remote/companies/"] = [(c, s_, str(s_), "") for s_, c, _, _ in REM_RANKED[:4]]
+        INS.insert(0, ("remote/companies/", f"The {REM_N} best companies for remote jobs", "Ranked by their own open postings: how many remote roles, their share, the pay, where one may live."))
+    INS_PREV["how-many-jobs-are-remote/"] = [(CAT_Q.get(k_, CAT[k_]), b_ / a_, f"{100 * b_ / a_:.0f}%", "") for k_, (a_, b_, _, _) in sorted(REM_SHARE["cat"].items(), key=lambda kv: -kv[1][1] / kv[1][0]) if k_ in CAT and k_ != OTHER[0] and a_ >= min(300, n // 60)][:4]
+    INS.insert(1, ("how-many-jobs-are-remote/", "How many jobs are remote", "The share today, by month, by field, by country and by level, beside the figures others give."))
     page("insights/", f"Job Market in Charts: rankings from {n:,} open jobs — {month} | {SITE}",
          "The job market in pictures: where the jobs are, what they pay, who is hiring in each field, which skills pay most. Charts and rankings counted from today’s open postings.",
          crumbs(("Insights", "")) + f'<h1>The job market <span class="hl">in pictures</span></h1>'
@@ -16383,6 +16507,22 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              + (section("Median advertised salary by category", ttable(["Category", "Median salary", "Roles counted"], [trow([e(a), f"<strong>{money(b)}</strong>", f"{c_:,}"]) for a, b, c_ in R["pay"]])
                         + '<p class="note">Medians of the midpoints of advertised yearly US-dollar ranges. Advertised, not verified pay.</p>') if R["pay"] else "") + "</div>"
              + cite(f"reports/{k}/", f"Hiring report, {mlabel(k)}"), cls="hub sp report")
+    # The best companies for remote jobs and the share of remote jobs (remote_pages.py, 22 Dec 2026). The snapshot of the month keeps the places, so that next
+    # month's list can show who moved.
+    prev_ym = next((k for k in rep_months if k < ym and REPORTS[k].get("remote_places")), "")
+    ctry_ = {"US": "United States", **{code_: nm_ for code_, nm_, _, _ in COUNTRIES}}
+    slug_of_cc = {rule_: slug_ for _, slug_, rule_ in PLACES if isinstance(rule_, str) and rule_ != "region"}
+    urls_ = set(URLS)
+    REM_X = dict(e=e, P=P, FULL=FULL, SITE=SITE, slugify=slugify, ava=ava, section=section, trow=trow, ttable=ttable, kmore=kmore, qa_sec=qa_sec, hub_head=hub_head, tile=tile, cite=cite, page=page, write=write,
+                 badge_svg=badge_svg, badge_w=badge_w, bars=bars_, money=money, median=median, fdate=fdate, month=month, mon=datetime.date.fromisoformat(TODAY).strftime("%b %Y"), day=fdate(TODAY), today=TODAY,
+                 employers=m, cat_name=lambda k: CAT.get(k, "Other work"), country_name=lambda k: ctry_.get(k, k), cat_ok={k for k in CAT if k != OTHER[0]}, has=lambda u: u in urls_ or (u == "remote/companies/" and bool(REM_N)),
+                 field_pages={k for k in CAT if f"remote/{k}/" in urls_}, place_page=lambda k: (lambda u: u if u in COMBO_PATHS else "")(f"locations/{slug_of_cc.get(k, '-')}/remote/"),
+                 ld=lambda d_: '<script type="application/ld+json">' + json.dumps(d_, ensure_ascii=False).replace("</", "<\\/") + "</script>",
+                 least_week=min(500, n // 60), least_cat=min(300, n // 60), least_place=min(1000, n // 60), least_level=min(300, n // 100))
+    if REM_N:
+        REPORTS[ym]["remote_places"] = remote_pages.companies_page(REM_X, REM_RANKED, REM_LEFT, REPORTS[prev_ym]["remote_places"] if prev_ym else None)
+        rep_file.write_text(json.dumps(REPORTS, ensure_ascii=False))
+    remote_pages.share_page(REM_X, REM_SHARE, [(k, mlabel(k), REPORTS[k]["open"], REPORTS[k]["remote"], k == ym) for k in rep_months])
     page("reports/", f"Hiring Reports by Month — jobs, pay, skills | {SITE}",
          "Monthly hiring reports built from live job postings: open roles, remote share, advertised pay, most requested skills and biggest employers. Free to quote.",
          crumbs(("Hiring reports", "")) + "<h1>Hiring reports, month by month</h1>"
@@ -16404,6 +16544,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                        ("how-long-job-postings-stay-open/", "How long job postings stay open", "Closings as we see them, open jobs by age, entry-level jobs and the map.", "Read the study"),
                        ("salaries/explorer/", "Salary explorer", "Pay by role, place, skill and level, with the bands and the counts behind them.", "Open the explorer"),
                        ("jobs-that-pay/", "Jobs by hourly pay", "Open jobs from $20 to $100 an hour or more, with each rate a week, a month and a year.", "See the rates"),
+                       ("how-many-jobs-are-remote/", "How many jobs are remote", "The share of remote jobs by month, field, country and level, beside the figures others give.", "See the share"),
+                       *([("remote/companies/", f"The {REM_N} best companies for remote jobs", "Ranked by their own open postings, with the formula.", "See the ranking")] if REM_N else []),
                        ("insights/", "Rankings", "Who hires the most, which skills are asked for, where the pay is highest.", "See the rankings")))
                    + "</div>", label="More to quote"), cls="hub sp reports")
 
@@ -20478,6 +20620,9 @@ All of them on one page: {FULL}/help/{llm_help}
     if (ROOT / "assets" / "logos").exists(): shutil.copytree(ROOT / "assets" / "logos", OUT / "logos")
     for f_ in (ROOT / "data" / "logos").glob("*.png"):                  # a company's own upload stands in place of the logo we held for it
         (OUT / "logos").mkdir(exist_ok=True); shutil.copyfile(f_, OUT / "logos" / f_.name)
+    for new_, old_ in LOGO_AS.items():                                  # an employer whose name was mended: its logo under the new address too, the old one stays
+        for d_ in (OUT / "logos", OUT / "logos" / "s"):
+            if (d_ / f"{old_}.png").exists() and not (d_ / f"{new_}.png").exists(): shutil.copyfile(d_ / f"{old_}.png", d_ / f"{new_}.png")
     small_logos()
 
     lap('Public JSON feeds (used by the widget and documented on /api')
@@ -20685,7 +20830,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     # and the guides (25 Nov 2026: 23 of 26 were "URL unknown to Google" while they sat among 10,500 addresses in pages.xml)
     is_core = lambda u: (u == "" or (u.count("/") == 1 and "." not in u) or re.fullmatch(r"(jobs|roles|guides|resume-templates)/[a-z0-9-]+/", u) is not None
                          or u in SEASON                     # the season and class pages (season_sets), like the hubs beside them
-                         or u == "remote/map/"              # the remote jobs world map (4 Dec 2026), a hub of every country
+                         or u in ("remote/map/", "remote/companies/")              # the remote jobs world map (4 Dec 2026), a hub of every country; the best remote employers
                          or (u.startswith("locations/") and u.count("/") == 2 and u.split("/")[1] in countryish))
     core_urls = [u for u in URLS if not u.startswith("job/") and is_core(u)]
     # A sitemap may hold at most 50,000 addresses (sitemaps.org; Google refuses a bigger file). pages.xml alone held 80,256 on 25 Nov
