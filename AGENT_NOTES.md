@@ -103,7 +103,7 @@ The owner, 2026-11-13: "it must say when a job was added 30 minutes ago or 20 mi
   (`serve.newest`, `build.home_feed`) and orders with site.js `homePick()`, the twin of `build.home_pick()`: change both, HOME_CASE beside
   the Python one is the test of both (fresh_test.js). `once()` drops a vacancy that repeats one already in the list, `twin()` the page's own
   job among the similar ones. Lists of the best paid go through `best_paid()`: ranges that read as a commission estimate, or far above
-  the field, do not lead (`pay_leads`). The home page's first six field cards are HOME_FIELDS; /categories/ stays by size.
+  the field, do not lead (`pay_leads`). The home page's list of fields begins with HOME_FIELDS; /categories/ stays by size.
 - iCIMS: many careers sites write datePosted as the moment of the request minus two years (`collect.icims_placeholder`); such a posting
   takes the sitemap's lastmod day, `posted_from: "lastmod"`, and its page says "Last updated", not "Posted". Records read before the
   check are mended at their board's next read.
@@ -461,6 +461,29 @@ that is not the employer's own hiring system must be labelled as such and kept o
   menu styles catch it.
 - New components must follow this look: cards with a 12–16px radius, one green accent, large type, a picture or a product
   view before text. `DESIGN_STUDY.md` describes the earlier direction; where they differ, this section wins.
+
+## The look since 21 Dec 2026: the dial and the dots (home, search, job page, resume)
+
+The owner, many times and last on 21 Dec 2026: a design like nobody else's, "a hundred years ahead", not one more white job board. The
+idea every new block follows: time is drawn. What we know better than others is WHEN each job appeared and how long it has been open.
+
+- `dial.py` draws it: `svg()` the 24-hour dial of the home page (96 quarters of an hour, a dot is a job or a round number of jobs),
+  `life()` the ring of 60 dots on a job page (days open against how long the employer's jobs usually stay). `python3 dial.py` tests it.
+  `assets/day.js` keeps the dial live: `/api/search?list=1&hours=1` (serve.py `send_day`, search_engine.py `day`, 96 counts, kept 45 s),
+  and an hour picked on it lists its jobs with `seen=<start second>` (one job a company, desk work and logos first). A job counts as new
+  only when its employer posted it in the last three days (`NEWS`), so the old list of a company just added is not "new jobs". The field
+  `fs` must be in the index (`has("fs")`): until the first load after a deploy both answer 503 and the page keeps what the build drew.
+- Home (`.dy`): the words and the search beside the dial, the window of seven jobs right under them, four doors, four numbers, logos.
+  The fields are one list (`home_fields`, `.flds`) with dots (`.fdots`), tech and office work first; a phone opens it with eight.
+- Search (`.shero`, `.sx-*` at the end of style.css; app.js, fsel.js): the first job stands in the first screen, on a phone too. The
+  heading says in words what was asked (`headline()` in app.js), the newest are broken by the hour (`.sx-hr`), the age of a job has a
+  small clock face (`time[style*="--o"]::after`, one degree step a day), chosen filters are chips (`.achip`).
+- Job page (`.jv`, `job_page`, `job_ring`): what, how much and how old in the first screen; pay in large type; Apply under the title.
+- Resume (`resume_start.py`, resume.js, resume.css `.rbp`): the page opens with the job you want and a real sheet, then the workbench.
+- A row without a logo shows the line icon of its field of work, not a letter: `ava()` in build.py, `avatar()` in site.js, one file of
+  icons `/fields.svg` (`fields_svg()`, from `ICON` and `SLUG_ICON`). A new category of jobs needs an entry in `SLUG_ICON`; when a drawing
+  changes, raise the number in `FIELDS_SVG` and in site.js `fieldIcon`.
+- Do not put a `<nav>` inside the page body, and do not add boxes above the first job of a list (check.py counts them).
 
 ## Resume examples (`resume_examples.py`, `/resume/examples/`)
 

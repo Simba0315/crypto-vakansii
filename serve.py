@@ -89,12 +89,12 @@ def brief(j):
 
 def brief_card(j):
     """brief() plus what a row in a list of jobs shows: t, the exact posting time in seconds (0 when the employer gave only the day), ts,
-    the time lists sort by (t, or the start of the posting day: build.stamp), the level, the first skills, the flags of the place, the
-    logo, and whether it is a standing "talent pool" posting (the home window leaves those out)."""
+    the time lists sort by (t, or the start of the posting day: build.stamp), the field (its icon stands where a logo is missing), the level, the first skills, the
+    flags of the place, the logo, and whether it is a standing "talent pool" posting (the home window leaves those out)."""
     b = brief(j)
     co = build.slugify(j["company"])
     late = lambda v: min(v or 0, max(int(time.time()), 0))       # an employer's clock ahead of ours (Workday, 21 Dec 2026) is not the future
-    b.update({"t": late(j.get("t")), "ts": late(j.get("ts")), "level": j.get("level") or "", "tags": list(j.get("tags") or [])[:3],
+    b.update({"t": late(j.get("t")), "ts": late(j.get("ts")), "cat": j.get("cat") or "", "level": j.get("level") or "", "tags": list(j.get("tags") or [])[:3],
               "cc": [c for c, _ in build.countries_of(b["location"])[:3]] if b["location"] else [],
               "logo": co if co in build.LOGOS else "", "pool": bool(j.get("pool")), "featured": bool(j.get("featured")), "urgent": bool(j.get("urgent")),
               "anywhere": bool(j.get("anywhere")), "hybrid": bool(j.get("hybrid"))})

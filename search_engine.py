@@ -151,7 +151,8 @@ def duties_at(t, within=6000):
             at.append(i)
             i = low.find(k, i + 1)
     for i in sorted(at):
-        if (m := SUM_DUTIES.match(t, i)): return m.end()
+        # "If this is the job - that you have been looking for, please apply" (21 Dec 2026): a dash inside a sentence is no heading
+        if (m := SUM_DUTIES.match(t, i)) and (t[m.end() - 1] == ":" or not re.match(r"\s*[a-z]", t[m.end():m.end() + 4])): return m.end()
     return -1
 
 
@@ -162,6 +163,10 @@ SUM_HEAD = re.compile(r"^(?:(?:about (?:us|the (?:company|team|role|job|position
 SUM_SKIP = re.compile(r"\bequal (?:employment )?opportunit|\baffirmative action\b|\breasonable accommodation|\bwithout regard to\b|\bdrug[- ]free\b|"
                       r"\be-?verify\b|\bapply (?:now|today|online)\b|\bclick (?:here|apply)\b|^(?:we are|we're|founded in|our (?:company|mission|team|client)\b|"
                       r"join (?:us|our)\b|at [A-Z][\w&.' -]{1,40},? we\b|note\b|locations?\b)|https?://|www\.|@[\w-]+\.|\beligible (?:to|for)\b|\bbonus\b|"
+                      # what the applicant is asked to do, thanks and wishes, papers: "We look forward to hearing from you!" stood under a job (21 Dec 2026)
+                      r"\bhear(?:ing)? from you\b|\blook(?:ing)? forward to (?:meet|receiv|review|your)|\bthank(?:s| you) for\b|\b(?:do not|don.t) hesitate\b|"
+                      r"\bplease (?:apply|submit|send|note|visit|contact|e-?mail|include|see|review|read|refer|be advised)\b|\bcover letter\b|\bapplication (?:instructions|deadline|process)\b|"
+                      r"\bwork authori[sz]ation\b|\blegally authori[sz]ed\b|\bsponsorship\b|^to travel\b|^interested in\b[^.]*\?|"
                       r"\b(?:salary|pay|compensation) range\b|\b401\(?k|\bbenefits package\b|\b(?:req(?:uisition)?|job) (?:id|number)\b|\b[A-Z]{2,5}\d{3,}\w*\b", re.I)
 SUM_CAPS = re.compile(r"^(?:[A-Z0-9&'’.,/-]{2,}\s+){1,6}(?=[A-Z][a-z])")        # "ABOUT AIRWALLEX Airwallex is …": a heading in capitals glued on
 SUM_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(])|\s+[•▪●◦·]\s*|\s{2,}")
@@ -1002,6 +1007,9 @@ def _test():
     assert summary("ABOUT ACME Acme is the cloud for everyone. You will own onboarding for new customers across the EMEA region.", company="Acme").startswith("You will own onboarding")
     assert summary(", you will lead technical strategy and mentor the engineers of the payments platform team.").startswith("You will lead")
     assert summary("<p>Apply now</p>") == "" and summary("") == ""
+    assert summary("We look forward to hearing from you! You will plan the menus and order the food for a hotel of 200 rooms, five days a week.").startswith("You will plan the menus")
+    assert summary("If this is the job - that you have been looking for, please apply. Supervises the nursing staff and keeps the care plans of forty residents up to date.").startswith("Supervises the nursing")
+    assert summary("Duties: design and build the payment pages of the shop together with two other engineers and a designer.").startswith("Design and build")
     assert len(row({"slug": "a", "sum": "Line"})) == 20 and row({"slug": "a", "sum": "Line"})[19] == "Line" and row({"slug": "a"})[19] == ""
     print("search_engine: query builder checks passed")
 

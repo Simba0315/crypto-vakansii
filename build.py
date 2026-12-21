@@ -2518,18 +2518,23 @@ def cut_files():
           + ", ".join(f"{k_} {s_ // 1024} KB" for s_, k_ in sizes[-3:]))
 
 
-def ava(name, cls=""):
-    """Company avatar: the real logo when we have one, with the coloured initial underneath as a fallback. The small copy of the logo
-    (small_logos) except in the large square."""
-    letter = next((c for c in name if c.isalnum()), "?").upper()
+CO_FIELD = {}          # company -> the field it hires for most, among its open jobs (main); a company named without a job takes its icon from here
+
+
+def ava(name, cls="", cat=""):
+    """The square at the start of a row: the company's logo when we have one, otherwise the line icon of the field of work (cat, or the field the company hires
+    for most). 21 Dec 2026: it was the first letter of the name, which the owner asked three times to take away: three employers of four have no logo we can
+    show, and a column of letters says nothing about the jobs. The small copy of the logo (small_logos) except in the large square."""
     slug = slugify(name)
+    cls_ = f'ava{" " + cls if cls else ""}'
+    if slug not in LOGOS: return f'<span class="{cls_}" aria-hidden="true">{field_icon(cat or CO_FIELD.get(name, ""))}</span>'
     # width and height as the file is (72 px copy, 96 px original): the square fixes the size on screen, the attributes satisfy
     # Lighthouse's "image elements do not have explicit width and height" (13,251 of 16,874 images in a sample, 24 Nov 2026)
     px_ = 96 if "lg" in cls else LOGO_S
     # the large square opens a job or company page, in the first screen: loaded at once, not lazily (QA 25 Nov 2026: on a phone the
     # framed panel showed an empty white square until the logo arrived)
-    img = f'<img src="{P}/logos/{"" if "lg" in cls else "s/"}{slug}.png" alt="{e(name)} logo" title="{e(name)} logo" width="{px_}" height="{px_}"{"" if "lg" in cls else ' loading="lazy"'}>' if slug in LOGOS else ""
-    return f'<span class="ava{" " + cls if cls else ""}{" has" if img else ""}" aria-hidden="true">{e(letter)}{img}</span>'      # no hue: the logo covers the square, and a square without a logo is hidden
+    return (f'<span class="{cls_} has" aria-hidden="true"><img src="{P}/logos/{"" if "lg" in cls else "s/"}{slug}.png" alt="{e(name)} logo" title="{e(name)} logo" width="{px_}" height="{px_}"'
+            f'{"" if "lg" in cls else ' loading="lazy"'}></span>')
 
 
 IMG_NO_TITLE = re.compile(r'<img\b(?![^>]*\btitle=)[^>]*\balt="([^"]+)"[^>]*>')
@@ -3237,6 +3242,23 @@ def icon(slug):
     return f'<span class="fic"><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[name]}</svg></span>' if name else ""
 
 
+# The same icons for the squares of rows without a logo (ava, assets/site.js avatar): one file, asked for once and kept, with a drawing for every field a job can
+# have (collect.CATS) and "other". The number after the question mark goes up when a drawing changes, here and in site.js: browsers keep the file for a month.
+FIELDS_SVG = "/fields.svg?1"
+
+
+def field_icon(cat):
+    return f'<svg><use href="{P}{FIELDS_SVG}#{cat if cat in CAT else OTHER[0]}"/></svg>'
+
+
+def fields_svg():
+    return ('<svg xmlns="http://www.w3.org/2000/svg">' + "".join(f'<symbol id="{s_}" viewBox="0 0 24 24">{ICON["case" if s_ == OTHER[0] else SLUG_ICON[s_]]}</symbol>' for s_ in [c_[0] for c_ in CATS] + [OTHER[0]])
+            + "</svg>")
+
+
+assert all(c_[0] in SLUG_ICON for c_ in CATS) and FIELDS_SVG in (ROOT / "assets" / "site.js").read_text(encoding="utf-8"), "a field without an icon, or site.js asks for another file of icons"
+
+
 def path_icon(path):
     m = PATH_FIELD.match(path)
     return icon(m.group(1)) if m else ""
@@ -3301,7 +3323,7 @@ def card(j, extra=0):
     loc = j["location"] if len(j["location"]) <= 60 else j["location"][:57].rstrip(" ,;") + "…"
     sub = e(j["company"]) + (f" · {loc_flags(j['location'])}{e(loc)}" if loc else "") + (f" · +{extra} more location{'s' if extra > 1 else ''}" if extra else "")
     label, fresh = age(j["posted"])
-    return (f'<li class="job{" feat" if j["featured"] else ""}"><a href="{P}/job/{j["slug"]}/">{ava(j["company"])}'
+    return (f'<li class="job{" feat" if j["featured"] else ""}"><a href="{P}/job/{j["slug"]}/">{ava(j["company"], cat=j.get("cat") or "")}'
             f'<span><span class="jt">{e(j["title"])}</span><span class="js">{sub}</span></span>'
             f'<span class="jr"><span class="jp{"" if j["salary"] else " none"}">{e(pay_shown(j["salary"])[:PAY_CUT]) if j["salary"] else "—"}</span><span class="pills">{"".join(b)}</span><time {when(j)}{" class=\"new\"" if fresh and j["active"] else ""}>{label}</time></span></a></li>')
 
@@ -6905,7 +6927,7 @@ def job_page(j, active_by_cat):
     dec_ = f'{paybar}{thline}{two_}{like_}'
     at_ = f'<span class="jv-at"><i> · </i>{e(j["location"])}</span>' if j["location"] else ""
     body = (f'<div class="jv{"" if j["active"] else " shut"}">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], ""))
-            + f'<div class="jv-g"><div class="jhead"><div class="jv-co">{ava(j["company"], "lg")}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>{at_}</span></div>'
+            + f'<div class="jv-g"><div class="jhead"><div class="jv-co">{ava(j["company"], "lg", j["cat"])}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>{at_}</span></div>'
             + f'{eyebrow}<h1>{e(j["title"])}</h1>' + (f'<div class="pills">{"".join(pills)}</div>' if pills else "")
             # the visitor's clock shows "New today" before the first paint (new_mark), so the row of marks never moves after it
             + ('<script>(function(s){if(s){var a=Date.now()/1e3-s.getAttribute("data-seen");s.hidden=!(a<=86400&&a>=-3600)}})(document.getElementById("jnew"))</script>'
@@ -7901,6 +7923,8 @@ def main():
                              if not (d_["kind"] in ("ng", "ngswe") and x_ == "summer/"))
     KIND_REL["summer/"] = tuple(KIND_REL["summer/"]) + tuple(q_ for q_, d_ in SEASON.items() if d_.get("season") == "summer" and q_ not in KIND_REL["summer/"])     # /internships/ and /entry-level/ get a "By season" row
     comp_items = sorted(companies.items(), key=lambda kv: -sum(j["active"] for j in kv[1]))
+    CO_FIELD.clear()
+    CO_FIELD.update((c_, Counter(j["cat"] for j in js_ if j["active"] or not any(x["active"] for x in js_)).most_common(1)[0][0]) for c_, js_ in comp_items if slugify(c_) not in LOGOS and js_)
     SPONSORS = [] if FREE else [sp for sp in CFG.get("sponsors", []) + PAID.get("sponsors", []) if sp.get("until", "") >= TODAY and sp.get("company") in companies]
     spot_cos = [sp["company"] for sp in SPONSORS if sp.get("slot") in ("home", "spotlight", "companies")]
     # company pages kept by the companies themselves in the account: a few lines about the company, its site and the places it hires in
@@ -8129,7 +8153,7 @@ def main():
         note_li = lambda i: f'<li><i>{i + 1}</i><span><b>{notes_a[i][0]}</b> {notes_a[i][1]}</span></li>'
         anatomy = section("What [[every listing]] tells you",
                    '<div class="anat"><ol class="anat-n">' + "".join(note_li(i) for i in range(3)) + "</ol>"
-                   f'<a class="anat-card" href="{P}/job/{aj["slug"]}/"><span class="ac-h">{ava(aj["company"])}<span><b>{e(aj["title"])}</b><span>{e(aj["company"])} · {e(brief_place(aj["location"]))}</span></span></span>'
+                   f'<a class="anat-card" href="{P}/job/{aj["slug"]}/"><span class="ac-h">{ava(aj["company"], cat=aj["cat"])}<span><b>{e(aj["title"])}</b><span>{e(aj["company"])} · {e(brief_place(aj["location"]))}</span></span></span>'
                    '<span class="ac-rows">' + "".join(f'<span class="ac-r"><i>{i + 1}</i><span class="k">{k}</span><span class="v">{v}</span></span>' for i, (k, v) in enumerate(rows_a)) + "</span>"
                    '<span class="ac-b">Apply on company site</span></a>'
                    '<ol class="anat-n" start="4">' + "".join(note_li(i) for i in range(3, 6)) + "</ol></div>",
@@ -8341,7 +8365,7 @@ def main():
     paid_days, top_paid = next(((d_, t_) for d_ in (7, 14, 30, 90) if len(t_ := paid_since(d_)) >= 8), (0, paid_since(36500)))
     pay_max = max((u[1] for _, u in top_paid), default=1) or 1
     paid_board = '<ol class="payrank">' + "".join(
-        f'<li><a href="{P}/job/{j["slug"]}/"><span class="pr-n">{i}</span>{ava(j["company"])}'
+        f'<li><a href="{P}/job/{j["slug"]}/"><span class="pr-n">{i}</span>{ava(j["company"], cat=j["cat"])}'
         f'<span class="pr-t"><b>{e(j["title"])}</b><span>{e(j["company"])}{" · " + loc_flags(j["location"]) + e(brief_place(j["location"], 48)) if j["location"] else ""}</span></span>'
         f'<span class="pr-p"><b>{e(money(u[0]))}–{e(money(u[1]))}</b><span class="pr-b" aria-hidden="true"><i style="left:{100 * u[0] / pay_max:.1f}%;width:{max(2, 100 * (u[1] - u[0]) / pay_max):.1f}%"></i></span></span></a></li>'
         for i, (j, u) in enumerate(top_paid, 1)) + "</ol>"
@@ -19751,6 +19775,7 @@ return self.registration.showNotification(n+(n===1?' new job fits':' new jobs fi
 self.addEventListener('periodicsync',function(e){{if(e.tag==='hrn-fit')e.waitUntil(fit());}});
 self.addEventListener('notificationclick',function(e){{e.notification.close();e.waitUntil(clients.openWindow(e.notification.data||B+'/'));}});
 """, encoding="utf-8")
+    write("fields.svg", fields_svg(), sitemap=False)
     write("favicon.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">{MARK}</svg>', sitemap=False)
     if (ROOT / "assets" / "brand" / "favicon.ico").exists():        # made by "python3 og.py --icons"; asked for by name by browsers and Googlebot
         shutil.copyfile(ROOT / "assets" / "brand" / "favicon.ico", OUT / "favicon.ico")

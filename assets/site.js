@@ -15,18 +15,22 @@
   function today() { return dateInt(new Date()); }
   function since(days) { var d = new Date(); d.setDate(d.getDate() - days); return dateInt(d); }
   function slugOf(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); }
-  // avatar markup: the company logo. Without a logo the square is not shown at all (the owner asked for no letter squares);
-  // the letter stays in the markup only as a fallback for styles that are switched off
-  function avatar(company, logo, guess) {
-    var letter = (String(company).match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase();
-    // the small copy of the logo (build.small_logos: 72 px, 1 to 2 KB) for these 28 to 42 px squares
-    var img = logo ? '<img src="' + P + '/logos/s/' + logo + '.png" alt="' + esc(company) + ' logo" title="' + esc(company) + ' logo" width="72" height="72" loading="lazy">' : guess ? '<img src="' + P + '/logos/s/' + slugOf(company) + '.png" alt="' + esc(company) + ' logo" title="' + esc(company) + ' logo" width="72" height="72" loading="lazy" onerror="this.remove()">' : '';
-    return '<span class="ava' + (logo || guess ? ' has' : '') + '" style="--h:' + hue(company) + '" aria-hidden="true">' + esc(letter) + img + '</span>';
+  // The square at the start of a row (build.py ava): the company's logo, or the line icon of the job's field of work out of /fields.svg (21 Dec 2026; it was the
+  // first letter of the name). guess: we do not know whether there is a logo, so it is asked for, and dropLogo puts the icon there when there is none.
+  function fieldIcon(cat) { return '<svg><use href="' + P + '/fields.svg?1#' + (/^[a-z-]+$/.test(cat || '') ? cat : 'other') + '"/></svg>'; }
+  function avatar(company, logo, guess, cat) {
+    // the small copy of the logo (build.small_logos: 72 px, 1 to 2 KB) for these 28 to 44 px squares
+    var src = logo || (guess ? slugOf(company) : ''), alt = esc(company) + ' logo';
+    if (!src) return '<span class="ava" aria-hidden="true">' + fieldIcon(cat) + '</span>';
+    return '<span class="ava has"' + (cat ? ' data-f="' + esc(cat) + '"' : '') + ' aria-hidden="true"><img src="' + P + '/logos/s/' + src + '.png" alt="' + alt + '" title="' + alt + '" width="72" height="72" loading="lazy"></span>';
   }
   function hue(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360; return h; }
   var $ = function (id) { return document.getElementById(id); };
-  // a logo that fails to load must never leave an empty square: fall back to the company's initial
-  function dropLogo(img) { var box = img.parentNode; if (box && box.classList && box.classList.contains('ava')) { box.classList.remove('has'); img.remove(); } }
+  // a logo that fails to load must never leave an empty square: the icon of the field takes its place
+  function dropLogo(img) {
+    var box = img.parentNode;
+    if (box && box.classList && box.classList.contains('ava')) { box.classList.remove('has'); img.remove(); if (!box.querySelector('svg')) box.innerHTML = fieldIcon(box.getAttribute('data-f')); }
+  }
   document.addEventListener('error', function (ev) { if (ev.target && ev.target.tagName === 'IMG') dropLogo(ev.target); }, true);
   Array.prototype.forEach.call(document.querySelectorAll('.ava img'), function (img) { if (img.complete && !img.naturalWidth) dropLogo(img); });
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -358,7 +362,7 @@
     var ag = ageOf(j[16]);
     // the exact time only when it falls on the employer's day or the day next to it (build.exact says why)
     var tx = j[23] && (!j[16] || Math.abs(j[23] * 60000 - Date.UTC(Math.floor(j[16] / 10000), Math.floor(j[16] / 100) % 100 - 1, j[16] % 100)) < 2 * 864e5) ? j[23] : 0;
-    return '<li class="job' + (j[11] ? ' feat' : '') + '"><a href="' + P + '/job/' + j[0] + '/"' + (fw ? ' data-fw="1"' : fb ? ' data-fb="1"' : '') + '>' + avatar(j[2], j[21], false) +
+    return '<li class="job' + (j[11] ? ' feat' : '') + '"><a href="' + P + '/job/' + j[0] + '/"' + (fw ? ' data-fw="1"' : fb ? ' data-fb="1"' : '') + '>' + avatar(j[2], j[21], false, j[5]) +
       '<span><span class="jt">' + esc(j[1]) + '</span><span class="js">' + esc(j[2]) + (place ? ' · ' + flags(j[24]) + esc(place) : '') +
       (more ? ' · +' + more + ' more location' + (more > 1 ? 's' : '') : '') + '</span>' + (sum && j[29] ? '<span class="jx">' + esc(j[29]) + '</span>' : '') + '</span>' +
       '<span class="jr"><span class="jp' + (j[8] ? '' : ' none') + '">' + (j[8] ? esc(payShown(j[8]).slice(0, 32)) : '—') + '</span><span class="pills">' + pills + '</span><time' + (tx ? ' data-t="' + tx * 60 + '"' : '') + (ag[1] ? ' class="new"' : '') + '>' + esc(ag[0]) + '</time></span></a></li>';
@@ -782,7 +786,7 @@
     };
     var row = function (o) {
       var p = isoDay(o.posted), j = [];                       // the same row as every list: card() reads these places of a job
-      j[0] = o.slug; j[1] = o.title; j[2] = o.company; j[3] = o.location || ''; j[4] = o.remote ? 1 : 0; j[6] = o.level || '';
+      j[0] = o.slug; j[1] = o.title; j[2] = o.company; j[3] = o.location || ''; j[4] = o.remote ? 1 : 0; j[5] = o.cat || ''; j[6] = o.level || '';
       j[7] = o.tags || []; j[8] = o.salary || ''; j[11] = o.featured ? 1 : 0; j[16] = p ? p[0] * 10000 + p[1] * 100 + p[2] : 0;
       j[20] = o.anywhere ? 1 : 0; j[25] = o.hybrid ? 1 : 0; j[26] = o.urgent ? 1 : 0;
       j[21] = o.logo || ''; j[23] = o.t && Date.now() / 1000 - o.t < 7 * 86400 ? Math.floor(o.t / 60) : 0; j[24] = o.cc || []; j.lite = 1;
@@ -1528,7 +1532,7 @@
         li.setAttribute('data-n', r[0].toLowerCase()); li.setAttribute('data-o', r[2]); li.setAttribute('data-w', r[3]); li.setAttribute('data-f', r[4]);
         a.className = 'tile'; a.href = P + '/companies/' + r[1] + '/';
         av.className = 'ava sm' + (r[5] ? ' has' : ''); av.setAttribute('aria-hidden', 'true');
-        av.appendChild(document.createTextNode((r[0].match(/[A-Za-z0-9\u00C0-\uFFFF]/) || ['?'])[0].toUpperCase()));
+        if (!r[5]) av.innerHTML = fieldIcon(r[4]);
         if (r[5]) { var im = document.createElement('img'); im.src = P + '/logos/s/' + r[1] + '.png'; im.alt = im.title = r[0] + ' logo'; im.width = im.height = 72; im.loading = 'lazy'; av.appendChild(im); }
         nm.className = 'n'; nm.textContent = r[0];
         a.appendChild(av); a.appendChild(nm);
