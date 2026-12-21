@@ -50,7 +50,26 @@ def svg(bins, start, now):
                f'<path class="wdg" d=""/>{ticks()}<g class="tz"><g class="dts">{d}</g><path class="ds" d=""/><g class="hnd" transform="rotate({hand:.2f} 300 300)"><path class="arc" d="M{C + 296 * math.sin(-math.pi / 12):.1f} {C - 296 * math.cos(math.pi / 12):.1f}A296 296 0 0 1 300 4"/><path d="M300 176V22"/><circle cx="300" cy="4" r="9"/></g></g></svg>')
 
 
+# ---- The age of a posting (21 Dec 2026), at the top of a job page: a ring of 60 dots, a dot a day, clockwise from the top like the minutes of a
+# clock. Green: the days it has been open. Pale: the days until half of similar postings are closed. The words stand beside the picture.
+LIFE = 60
+
+
+def life(days, half=0, state=""):
+    """The ring as SVG. days: how long the posting has been open; half: the median life of similar ones in days, 0 when not known;
+    state: "" for an open job, "old" for one open far longer than most (every dot, in the warning colour), "off" for a closed one."""
+    at = lambda i, r: (100 + r * math.sin(i / LIFE * 2 * math.pi), 100 - r * math.cos(i / LIFE * 2 * math.pi))
+    run = lambda cls, a, b: f'<path class="{cls}" d="{"".join("M%.1f %.1fh0" % at(i, 88) for i in range(a, b))}"/>' if b > a else ""
+    on = min(LIFE, max(1, days)); pale = max(on, min(LIFE, half)) if state == "" else on
+    x, y = at(on - 1, 88)
+    return (f'<svg class="{state or "on"}" viewBox="0 0 200 200" aria-hidden="true">{run("lr", pale, LIFE)}{run("lh", on, pale)}{run("ld", 0, on)}'
+            + (f'<circle class="ln" cx="{x:.1f}" cy="{y:.1f}" r="5.2"/>' if state == "" else "") + '</svg>')
+
+
 def _test():
+    a = life(1, 39)
+    assert a.count("h0") == LIFE and a.count("<path") == 3 and 'cx="100.0" cy="12.0"' in a and life(0) == life(1)
+    assert life(200, 39, "old").count("<path") == 1 and "<circle" not in life(12, 0, "off") and life(70, 66).count("<path") == 1
     now = 1797830000
     start, bins, last = bins_of([now, now - 60, now - 3600, now - 86400 * 2, now + 5], now)
     assert start % BIN == 0 and start + BINS * BIN > now and sum(bins) == 3 and last == now

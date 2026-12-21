@@ -2737,7 +2737,11 @@
   if (dec && dec.parentNode) dec.parentNode.insertBefore(box, dec.nextSibling); else help.parentNode.insertBefore(box, help.nextSibling);
   // on a phone the card stands after the posting; a line under Apply gives the marks and leads to it
   var line = null;
-  if (dec) { line = document.createElement('a'); line.className = 'fit1'; line.href = '#fit'; line.innerHTML = '<span class="pill fitb wait">Checking how this job fits you…</span>'; dec.appendChild(line); }
+  var act = document.querySelector('.jv .jact');
+  if (act || dec) {
+    line = document.createElement('a'); line.className = 'fit1'; line.href = '#fit'; line.innerHTML = '<span class="pill fitb wait">Checking how this job fits you…</span>';
+    if (act) act.parentNode.insertBefore(line, act.nextSibling); else dec.appendChild(line);
+  }
   Promise.all([H.fitReady(), H.rowsOf([slug])]).then(function (a) {
     var m2 = a[0], j = a[1][0];
     if (!m2 || !j) throw new Error('no row');

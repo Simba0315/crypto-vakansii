@@ -5953,6 +5953,30 @@ def fed_note(j):
             'If that is not you, read “Who may apply” on USAJOBS before you spend time on it.</p>')
 
 
+def job_ring(j, days_open):
+    """The age of a posting as a picture and a few words (dial.life): how long it has been open, how long similar ones stay open, when we last
+    read it on the employer's list. "" when the employer gives no date of posting (days_open None) or a closed job has no dates."""
+    def year(iso): return iso[:4] != TODAY[:4]
+    if not j["active"]:
+        try:
+            n_ = (datetime.date.fromisoformat(j["closed"][:10]) - datetime.date.fromisoformat(j["posted"][:10])).days
+        except (KeyError, TypeError, ValueError):
+            return ""
+        if n_ < 0: return ""
+        return (f'<figure class="life off"><div class="lf-r">{dial.life(n_, 0, "off")}</div><figcaption><p class="lf-n"><b>Closed</b><span>{fdate(j["closed"], year(j["closed"]))}</span></p>'
+                f'<p class="lf-h">It was open for {"less than a day" if n_ < 1 else open_for(n_)}.</p></figcaption></figure>')
+    if days_open is None: return ""
+    half, old = CLOSE_DAYS.get(j["cat"], 0), days_open >= LONG_OPEN
+    kind = f'{e(CAT[j["cat"]])} jobs' if j["cat"] != OTHER[0] else "similar jobs"
+    big, sub_ = ("Today", "posted") if days_open == 0 else (open_for(days_open), f'open, since {fdate(j["posted"], year(j["posted"]))}')
+    life_ = ("A standing invitation to apply: it may stay up all year." if j.get("pool") else
+             "Most jobs close much sooner. Ask if the seat is still being filled." if old else
+             f"Half of {kind} close within {half} days." if half and days_open <= half else f"Half of {kind} are closed by day {half}: this one is past it." if half else "")
+    read_ = (f'<p class="lf-c"><i></i><span>Checked {checked_html(j)}</span></p>' if j.get("last_seen") and not j.get("direct") and not j.get("tg") else "")
+    return (f'<figure class="life{" old" if old else ""}"><div class="lf-r">{dial.life(days_open, half, "old" if old else "")}</div><figcaption><p class="lf-n"><b>{big}</b><span>{sub_}</span></p>'
+            + (f'<p class="lf-h">{life_}</p>' if life_ else "") + f"{read_}</figcaption></figure>")
+
+
 def job_page(j, active_by_cat):
     canonical = f"{FULL}/job/{j['slug']}/"
     j["salary"] = sane_pay(j.get("salary"))         # a record written before 25 Nov 2026, or a job live.py found, may hold an impossible range
@@ -6036,11 +6060,13 @@ def job_page(j, active_by_cat):
     if j.get("urgent"): pills.append('<span class="pill urg">Urgently hiring</span>')
     # (a closed job says so in its label, its facts row and its banner; the "Closed" pill was a fourth time)
     # v4: the pay, the workplace and the level are in the facts row under the title now, not repeated as pills
-    if days_open >= LONG_OPEN: pills.append(f'<span class="pill warn">Open {days_open} days</span>')
+    # (how long it has been open stands in the ring beside the title: job_ring)
     if j["pool"]: pills.append('<span class="pill warn">Talent pool</span>')
-    pills += [(f'<a class="pill perk" href="{P}/perks/{PERK_SLUG[x]}/">{e(x)}</a>' if x in PERK_OK else f'<span class="pill perk">{e(x)}</span>') for x in j.get("perks", []) if x in PERK_SLUG]
+    # what it offers and the skills it names stand at the top of the posting (21 Dec 2026): under the title their chips filled the first screen
+    # of a phone, and the pay and the Apply button were below them
+    offers_ = [(f'<a class="pill perk" href="{P}/perks/{PERK_SLUG[x]}/">{e(x)}</a>' if x in PERK_OK else f'<span class="pill perk">{e(x)}</span>') for x in j.get("perks", []) if x in PERK_SLUG]
     # a skill with a plain line (skills_info) says what it is on hover, so HIPAA, EHR or CDL is not a riddle to a newcomer
-    pills += [f'<a class="pill" href="{P}/skills/{TAG_SLUG.get(t, slugify(t))}/"' + (f' title="{e(t)}: {e(skills_info.plain(t))} Open jobs that ask for it."' if skills_info.plain(t) else "") + f'>{e(t)}</a>' for t in j["tags"]]
+    skills_ = [f'<a class="pill" href="{P}/skills/{TAG_SLUG.get(t, slugify(t))}/"' + (f' title="{e(t)}: {e(skills_info.plain(t))} Open jobs that ask for it."' if skills_info.plain(t) else "") + f'>{e(t)}</a>' for t in j["tags"]]
     head, micro = "", ""
     if j["active"]:
         org = {"@type": "Organization", "name": j["company"]}
@@ -6071,11 +6097,10 @@ def job_page(j, active_by_cat):
         elif full: head, micro = "", microdata(ld)          # description is marked up in place, see microdata()
         else: head, micro = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>", ""
         host_ = re.sub(r"^www\.", "", re.sub(r"^https?://([^/?#]+).*$", r"\1", j["url"] or "")).lower()
-        # v4 (design night, 25 Nov 2026): the Apply button is the pill with its arrow in a circle (go()), and the side column is three
-        # cards: the decision (pay, Apply, Save), the help before applying, the facts. site.js adds its tools next to the hint and the
-        # resume box, in the second card, because it inserts them beside those elements wherever they stand.
-        apply_btn = (f'<a class="btn primary lg go" id="apply" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}<i aria-hidden="true"></i></a>'
-                     + (f'<p class="note goes">Opens <b>{e(host_)}</b></p>' if host_ and "/" not in host_ and " " not in host_ else "") + fed_note(j))
+        # the Apply button is the pill with its arrow in a circle (go()); it stands under the title (21 Dec 2026), and the side column holds the
+        # pay on its scale, the help before applying and the facts. site.js adds its tools to the help card.
+        apply_btn = (f'<a class="btn primary lg go" id="apply" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}<i aria-hidden="true"></i></a>')
+        goes_ = (f'<p class="note goes">Opens <b>{e(host_)}</b> in a new tab</p>' if host_ and "/" not in host_ and " " not in host_ else "") + fed_note(j)
         # Rezi's best-converting box, done our way: no account, the posting goes straight into the checker
         # "Prepare to apply" (27 Nov 2026, was "Before you apply"): the resume check, and site.js adds the live check with the employer,
         # listen, remind me, the skills in plain words, how well it fits and ask an AI to it
@@ -6085,7 +6110,7 @@ def job_page(j, active_by_cat):
     else:
         apply_btn = (f'<a class="btn primary lg go" href="{P}/jobs/">Search the open jobs<i aria-hidden="true"></i></a>' if j["cat"] == OTHER[0] else
                      f'<a class="btn primary lg go" href="{P}/jobs/{j["cat"]}/">See open {e(CAT[j["cat"]])} jobs<i aria-hidden="true"></i></a>')
-        help_box = ""
+        help_box = goes_ = ""
         banner = f'<div class="banner">This job closed{" on " + fdate(j["closed"]) if j.get("closed") else ""}. The page stays here for reference; open roles of the same kind are one click away.</div>'
     head += crumbs_ld([(CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], "")])
     same = [x for x in SIM["comp"].get((j["company"], j["cat"]), []) if x["id"] != j["id"]][:1]
@@ -6144,7 +6169,7 @@ def job_page(j, active_by_cat):
         mid_ = (lo_ + hi_) / 2
         verdict = "above" if mid_ > med_ * 1.05 else "below" if mid_ < med_ * 0.95 else "close to"
         paybar = (f'<div class="paybar"><p class="pb-h"><b>{e(pay_shown(j["salary"]))}</b><span>stated in the posting</span></p>'
-                  f'<div class="pb-t" aria-hidden="true"><i style="left:{pos_(lo_):.1f}%;width:{max(1.5, pos_(hi_) - pos_(lo_)):.1f}%" data-tip="Stated in the posting · {e(pay_shown(j["salary"]))}"></i>'
+                  f'<div class="pb-t" aria-hidden="true"><span class="pb-d"><i style="left:{pos_(lo_):.1f}%;width:{max(2.5, pos_(hi_) - pos_(lo_)):.1f}%" data-tip="Stated in the posting · {e(pay_shown(j["salary"]))}"></i></span>'
                   f'<u style="left:{pos_(med_):.1f}%" data-tip="Median for {e(of_)} · {money(med_)}"></u><em class="pb-m{pb_edge(pos_(med_))}" style="left:{pos_(med_):.1f}%">median</em></div>'
                   f'<p class="pb-s">The middle of this range is {verdict} the median for {e(of_)}, {money(med_)} (the mark on the line).</p></div>')
     # Pay stated by the hour (26 Nov 2026): the bar above only reads yearly ranges, so nursing, retail, warehouse and care postings,
@@ -6158,7 +6183,7 @@ def job_page(j, active_by_cat):
         verdict = "above" if mid_ > med_ * 1.05 else "below" if mid_ < med_ * 0.95 else "close to"
         year_ = f"${mid_ * 2080 / 1000:,.0f}K"
         paybar = (f'<div class="paybar"><p class="pb-h"><b>{e(pay_shown(j["salary"]))}</b><span>stated in the posting</span></p>'
-                  f'<div class="pb-t" aria-hidden="true"><i style="left:{pos_(lo_):.1f}%;width:{max(1.5, pos_(hi_) - pos_(lo_)):.1f}%" data-tip="Stated in the posting · {e(pay_shown(j["salary"]))}"></i>'
+                  f'<div class="pb-t" aria-hidden="true"><span class="pb-d"><i style="left:{pos_(lo_):.1f}%;width:{max(2.5, pos_(hi_) - pos_(lo_)):.1f}%" data-tip="Stated in the posting · {e(pay_shown(j["salary"]))}"></i></span>'
                   f'<u style="left:{pos_(med_):.1f}%" data-tip="Median hourly rate for {e(of_)} · ${med_:,.2f}"></u><em class="pb-m{pb_edge(pos_(med_))}" style="left:{pos_(med_):.1f}%">median</em></div>'
                   f'<p class="pb-s">The middle of this range is {verdict} the median hourly rate for {e(of_)}, ${med_:,.2f} (the mark on the line). '
                   f'At 40 hours a week all year, {"$%.2f" % mid_} an hour comes to about {year_} a year before tax.</p></div>')
@@ -6181,7 +6206,6 @@ def job_page(j, active_by_cat):
                  f'<p class="note"><a href="{P}/safety/">How to check that a job offer is real</a>'
                  + (f' · <a href="mailto:{e(MAIL["abuse"])}?subject={e(quote("Listing: " + j["title"] + " at " + j["company"] + " (" + FULL + "/job/" + j["slug"] + "/)"))}" rel="nofollow">Report a problem with this listing</a>' if MAIL.get("abuse")
                     else f' · <a href="https://t.me/{e(CFG["contact_telegram"])}" rel="nofollow noopener">Report a problem with this listing</a>' if CFG.get("contact_telegram") else "") + "</p>") if j["active"] else "") + glance
-    loc = f" · {e(j['location'])}" if j["location"] else ""
     # v4: the first screen is one framed panel (the trail, a label, the logo, the title, the pills), as the hubs and the key pages open;
     # the posting is a white sheet; the side column is cards; once those have scrolled away a small card with Apply stays in view.
     # the facts row (v4, the owner's backlog): pay, workplace, level, type, date posted and how long it has been open, under the title
@@ -6194,13 +6218,15 @@ def job_page(j, active_by_cat):
     # only the facts the posting gives (the owner's helper, 26 Nov 2026: "Not stated" under Level and Type on half the jobs read as an
     # unfinished row): a missing workplace, level or type leaves its cell out and the others widen; with no level word in the title the
     # years of experience the posting asks for stand in its place. Pay stays: "Not listed" is itself the answer to the first question.
-    facts_ = ([("Pay", e(pay_shown(j["salary"])) if j["salary"] else "Not listed")] + ([("Workplace", wp_)] if wp_ != "Not stated" else [])
+    ring_ = job_ring(j, days_open if days_known else None)
+    pay_c = e(pay_shown(j["salary"])) if j["salary"] else "Not listed" + (f' <small>others pay {fam_said(fam_est)}</small>' if fam_est else "")
+    facts_ = ([("Pay", pay_c)] + ([("Workplace", wp_)] if wp_ != "Not stated" else [])
               + ([("Level", e(LVL_NAME[j["level"]]))] if j["level"] else [("Experience", f'{j["years"]}+ years')] if j.get("years") else [])
               + ([("Type", e(j["etype"]))] if j.get("etype") else []) + ([("Updated" if j.get("posted_from") == "lastmod" else "Posted", "Today" if today_ else posted_)] if posted_ else [])
-              + ([("Open for" if j["active"] else "Status", open_)] if open_ else [])
+              + ([("Open for" if j["active"] else "Status", open_)] if open_ and not ring_ else [])
               # when we last read it on the employer's list (teardown, 26 Nov 2026: the promise is a fresh job, so the page shows the check)
-              + ([("Checked", checked_html(j))] if j["active"] and j.get("last_seen") and not j.get("direct") and not j.get("tg") else []))
-    facts_row = '<dl class="jfrow">' + "".join(f'<div><dt>{k}</dt><dd{" class=" + chr(34) + "nd" + chr(34) if v == "Not listed" else ""}>{v}</dd></div>' for k, v in facts_) + "</dl>"
+              + ([("Checked", checked_html(j))] if j["active"] and j.get("last_seen") and not j.get("direct") and not j.get("tg") and not ring_ else []))
+    facts_row = '<dl class="jv-f">' + "".join(f'<div><dt>{k}</dt><dd{" class=" + chr(34) + "nd" + chr(34) if v.startswith("Not listed") else ""}>{v}</dd></div>' for k, v in facts_) + "</dl>"
     facts_row += tip_pay_note(j)
     two_ = (f'<div class="jtwo"><a class="btn ghost" href="{P}/resume/?job={j["slug"]}">Tailor my resume</a>'
             f'<a class="btn ghost" href="{P}/tools/cover-letter/?job={j["slug"]}" title="Write a cover letter for this job">Cover letter</a></div>' if j["active"] and not j.get("tg") else "")
@@ -6216,23 +6242,30 @@ def job_page(j, active_by_cat):
              if not j.get("tg") else "")
     sideact = save_btn.split("</div>", 1)[0] + "</div>" if '<div class="sideact">' in save_btn else ""
     side_rest = save_btn.split("</div>", 1)[1] if '<div class="sideact">' in save_btn else save_btn
-    stick = (f'<div class="jstick off"><p><b>{e(j["title"])}</b><span>{e(j["company"])}</span></p><a class="btn primary go" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">'
-             f'{"Open the post" if j.get("tg") else "Apply"}<i aria-hidden="true"></i></a></div>' if j["active"] and j["url"] else "")
-    body = (f'<div class="khero jhero"><div class="khero-t">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], ""))
-            + f'<div class="jhead">{ava(j["company"], "lg")}<div>{eyebrow}<h1>{e(j["title"])}</h1><span class="js"><a href="{comp_url}">{e(j["company"])}</a>{loc}</span>'
-            + f'<div class="pills">{"".join(pills)}</div>'
+    stick = (f'<div class="jstick off"><p><b>{e(j["title"])}</b><span>{e(j["company"])}{" · " + e(pay_shown(j["salary"])) if j["salary"] else ""}</span></p>'
+             f'<a class="btn primary go" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post" if j.get("tg") else "Apply"}<i aria-hidden="true"></i></a></div>' if j["active"] and j["url"] else "")
+    # The first screen (21 Dec 2026): who hires and where, the title, its marks, the pay and the facts, Apply and Save, with the ring of the
+    # posting's age beside them; on a phone the ring stands under the buttons, small, with its words at its side.
+    ask_ = ((f'<div class="jask-r"><p class="jask-h">{"Skill" if len(skills_) == 1 else "Skills"} it names</p><div class="pills">{"".join(skills_)}</div>' if skills_ else "")
+            + (f'<p class="note" id="match" data-tags="{e("|".join(j["tags"]))}" hidden></p>' if j["tags"] and j["active"] else "") + ("</div>" if skills_ else "")
+            + (f'<div class="jask-r"><p class="jask-h">It offers</p><div class="pills">{"".join(offers_)}</div></div>' if offers_ else ""))
+    if ask_: ask_ = f'<div class="jask">{ask_}</div>'
+    dec_ = f'{paybar}{thline}{two_}{like_}'
+    at_ = f'<span class="jv-at"><i> · </i>{e(j["location"])}</span>' if j["location"] else ""
+    body = (f'<div class="jv{"" if j["active"] else " shut"}">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], ""))
+            + f'<div class="jv-g"><div class="jhead"><div class="jv-co">{ava(j["company"], "lg")}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>{at_}</span></div>'
+            + f'{eyebrow}<h1>{e(j["title"])}</h1>' + (f'<div class="pills">{"".join(pills)}</div>' if pills else "")
             # the visitor's clock shows "New today" before the first paint (new_mark), so the row of marks never moves after it
             + ('<script>(function(s){if(s){var a=Date.now()/1e3-s.getAttribute("data-seen");s.hidden=!(a<=86400&&a>=-3600)}})(document.getElementById("jnew"))</script>'
                if pills and 'id="jnew"' in pills[0] else "")
-            + (f'<p class="note" id="match" data-tags="{e("|".join(j["tags"]))}" hidden></p>' if j["tags"] and j["active"] else "") + f"</div></div>{facts_row}</div>{banner}</div>"
+            + f'</div>{ring_}</div>{facts_row}<div class="jact">{apply_btn}{sideact}</div>{goes_}'
+            + ('<p class="note" id="apply-hint" hidden>Applied? Press “Mark as applied” to keep track of it in My jobs.</p>' if j["active"] else "") + f"{banner}</div>"
             + (f'<p class="jcover"><img src="{e(j["cover"])}" alt="{e(j["company"])}" width="1200" height="400" style="height:auto"></p>' if j.get("cover") and j["active"] else "")
-            # Apply first in its card (27 Nov 2026; design critic: it began at 849 px of a 900 px screen, under the pay and the tax): Apply,
-            # then Save and Mark as applied, Tailor my resume and Cover letter, the alert for jobs like this one, then the pay on its scale and
-            # what it leaves after tax. Every action stays in sight.
-            + f'<div class="cols"><article><div class="jpost">{about}</div>{sim}</article><aside class="side jside"><div class="jcard jdec">{apply_btn}{sideact}{two_}'
-            + ('<p class="note" id="apply-hint" hidden>Applied? Press “Mark as applied” to keep track of it in My jobs.</p>' if j["active"] else "")
-            + f'{like_}{paybar}{thline}</div>{help_box}'
-            + f'<div class="jcard jfacts"><p class="jcard-h">At a glance</p><dl class="meta">{meta}</dl></div><div class="jfoot">{side_rest}</div>{stick}</aside></div>'
+            # the posting on a white sheet; beside it the pay on its scale and what it leaves after tax, Tailor my resume and Cover letter, the
+            # alert for jobs like this one, the help before applying, the facts. The column scrolls with the posting and then stays (style.css).
+            + f'<div class="cols"><article><div class="jpost">{ask_}{about}</div></article><aside class="side jside">'
+            + (f'<div class="jcard jdec">{dec_}</div>' if dec_ else "") + help_box
+            + f'<div class="jcard jfacts"><p class="jcard-h">At a glance</p><dl class="meta">{meta}</dl></div><div class="jfoot">{side_rest}</div>{stick}</aside></div>{sim}'
             + (f'<div class="mbar off"><a class="btn primary" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}</a></div>' if j["active"] else ""))
     title = job_page_title(j["title"], j["company"], j["location"], j["active"])
     # the search line of a job: what a searcher compares first, the pay, then the place of work and the skills (24 Nov 2026: it read
