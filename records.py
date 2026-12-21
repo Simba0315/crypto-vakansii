@@ -100,6 +100,7 @@ def index(con):
     con.execute("INSERT INTO jobs_fts (jobs_fts) VALUES ('optimize')")
 
 
+LOOK = 500            # how many of the newest jobs of each store Store.latest(pick=) looks through
 LIVE_DB = Path(os.environ.get("HRN_LIVE_DB") or Path(__file__).parent.parent / "live.db")     # live.py: jobs seen since the last upload
 
 
@@ -375,13 +376,17 @@ class Store:
         got = live_row("SELECT to_slug FROM moved WHERE slug = ?", (slug,))
         return got[0][0] if got else None
 
-    def latest(self, limit=30):
-        """The newest open jobs, those found live first: [record], newest first by the time we first saw them."""
-        rows = [json.loads(r) for (r,) in (live_row("SELECT rec FROM live WHERE closed = '' ORDER BY seen_at DESC LIMIT ?", (limit,)) or [])]
+    def latest(self, limit=30, pick=None):
+        """The newest open jobs, those found live first: [record], newest first by the time we first saw them. pick(record): only the jobs
+        it says yes to, looked for among the newest LOOK of each store."""
+        look, now = (LOOK if pick else limit), int(time.time())
+        rows = [json.loads(r) for (r,) in (live_row("SELECT rec FROM live WHERE closed = '' ORDER BY seen_at DESC LIMIT ?", (look,)) or [])]
         rows = [r for r in rows if not r.get("closed_only")]
         with self.reading() as con:
-            rows += [json.loads(r) for (r,) in con.execute("SELECT rec FROM jobs WHERE active = 1 ORDER BY first_seen DESC, rowid DESC LIMIT ?", (limit,))]
-        rows.sort(key=lambda r: (r.get("ts") or 0, r.get("first_seen_at") or ""), reverse=True)    # newest posting first; a job we only now noticed but posted in August is not "new"
+            rows += [json.loads(r) for (r,) in con.execute("SELECT rec FROM jobs WHERE active = 1 ORDER BY first_seen DESC, rowid DESC LIMIT ?", (look,))]
+        if pick: rows = [r for r in rows if pick(r)]
+        # newest posting first; a job we only now noticed but posted in August is not "new". A posting time ahead of the clock counts as now
+        rows.sort(key=lambda r: (min(r.get("ts") or 0, now), r.get("first_seen_at") or ""), reverse=True)
         seen, out = set(), []
         for r in rows:
             if r["slug"] not in seen: seen.add(r["slug"]); out.append(r)

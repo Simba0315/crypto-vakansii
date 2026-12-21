@@ -49,6 +49,7 @@ JOB_MAX = int(os.environ.get("HRN_JOB_PAGES") or 24)
 JOB_SLOTS = threading.BoundedSemaphore(JOB_MAX)
 BUSY_N = [0]            # requests answered 503 Busy by a handler (for the log line of report())
 LATEST_ANSWER = {}      # /api/latest: limit -> (when, answer)
+DAY_ANSWER = [0.0, None]       # /api/search?list=1&hours=1: (when, answer), kept 45 seconds
 CHECKED_ANSWER = [0.0, None]   # /api/latest?checked=1: (when, answer), kept 5 minutes
 # /api/search?list=1, the rows of the search page: the newest answers, by the search written one way (a few hundred, under 10 MB)
 LIST_CACHE, LIST_LOCK, LIST_TTL, LIST_KEEP = collections.OrderedDict(), threading.Lock(), 60, 400
@@ -92,7 +93,8 @@ def brief_card(j):
     logo, and whether it is a standing "talent pool" posting (the home window leaves those out)."""
     b = brief(j)
     co = build.slugify(j["company"])
-    b.update({"t": j.get("t") or 0, "ts": j.get("ts") or 0, "level": j.get("level") or "", "tags": list(j.get("tags") or [])[:3],
+    late = lambda v: min(v or 0, max(int(time.time()), 0))       # an employer's clock ahead of ours (Workday, 21 Dec 2026) is not the future
+    b.update({"t": late(j.get("t")), "ts": late(j.get("ts")), "level": j.get("level") or "", "tags": list(j.get("tags") or [])[:3],
               "cc": [c for c, _ in build.countries_of(b["location"])[:3]] if b["location"] else [],
               "logo": co if co in build.LOGOS else "", "pool": bool(j.get("pool")), "featured": bool(j.get("featured")), "urgent": bool(j.get("urgent")),
               "anywhere": bool(j.get("anywhere")), "hybrid": bool(j.get("hybrid"))})
@@ -241,6 +243,14 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(200, CHECKED_ANSWER[1], [("Cache-Control", "public, max-age=300")])
             try: limit = max(1, min(int((qs.get("limit") or ["30"])[0]), 100))
             except ValueError: limit = 30
+            if (qs.get("home") or [""])[0] == "1":
+                # The window on the home page: the newest jobs that speak for the site (build.front_page: work at a desk, tech first, the
+                # employer's logo, a title in Latin letters). It took whatever came last (21 Dec 2026): letters in place of logos, a title in Japanese,
+                # and a job whose employer's clock ran six hours ahead at the top all morning.
+                hit = LATEST_ANSWER.get("home")
+                if not hit or time.monotonic() - hit[0] > 15:
+                    hit = LATEST_ANSWER["home"] = (time.monotonic(), [brief_card(j) for j in STORE.latest(24, build.front_page)])
+                return self.send_json(200, {"jobs": hit[1][:limit]}, [("Cache-Control", "public, max-age=20"), ("Access-Control-Allow-Origin", "*")])
             # every open home page asks once a minute: one answer serves them all for 15 seconds
             hit = LATEST_ANSWER.get(limit)
             if not hit or time.monotonic() - hit[0] > 15:
@@ -316,6 +326,7 @@ class Handler(SimpleHTTPRequestHandler):
         if search_engine.too_deep(qs):
             return self.send_json(400, {"error": f"only the first {search_engine.DEEPEST:,} matches can be listed; add a filter or a place to see the rest",
                                         "deepest": search_engine.DEEPEST}, [("Cache-Control", "public, max-age=300")])
+        if (qs.get("hours") or [""])[0] == "1": return self.send_day()
         p = search_engine.params(qs)
         key = json.dumps(p, sort_keys=True, ensure_ascii=False)
         now = time.monotonic()
@@ -331,12 +342,16 @@ class Handler(SimpleHTTPRequestHandler):
         # answer to the same search is sent if it is under LIST_STALE old.
         if not search_engine.ready():
             return self.list_stale(key) or self.send_json(503, {"error": "search is being reloaded; try again in a few minutes"}, [("Cache-Control", "no-store"), ("Retry-After", "60")])
+        if p["seen"] and not search_engine.has("fs"):            # an index loaded before the hour could be asked for: not every job instead
+            return self.send_json(503, {"error": "not known yet; try again after the next update"}, [("Cache-Control", "no-store"), ("Retry-After", "600")])
         try:
-            got = search_engine.listing(p)
+            got = search_engine.listing({**p, "limit": search_engine.PAGE} if p["seen"] else p)
         except (OSError, ValueError, KeyError) as err:
             self.log_error("list %s: %r", key[:200], err)
             return self.list_stale(key) or self.send_json(503, {"error": "search engine unavailable"}, [("Cache-Control", "no-store"), ("Retry-After", "30")])
         stamp = int(time.time())
+        if p["seen"]:                                            # one hour of the dial: the employers whose logo we have come first
+            got["hits"] = sorted(got["hits"], key=lambda h: build.slugify(h[0].get("company") or "") not in build.LOGOS)[:p["limit"]]
         body = json.dumps({"total": got["total"], "offset": p["offset"], "more": got["more"], "fuzzy": got["fuzzy"], "exact": got["exact"],
                            "without": got["without"], **({"sum": got["sum"]} if "sum" in got else {}),
                            "jobs": [search_engine.row(src, extra, build.slugify(src.get("company") or "") in build.LOGOS, stamp) for src, extra in got["hits"]]},
@@ -346,6 +361,22 @@ class Handler(SimpleHTTPRequestHandler):
             LIST_CACHE.move_to_end(key)
             while len(LIST_CACHE) > LIST_KEEP: LIST_CACHE.popitem(last=False)
         return self.send(200, body, "application/json; charset=utf-8", LIST_HEADERS)
+
+    def send_day(self):
+        """/api/search?list=1&hours=1: when the jobs of the last 24 hours were first seen, 96 counts of a quarter of an hour, for the dial
+        on the home page (search_engine.day). Every open home page asks once a minute: one answer a minute serves them all."""
+        hit = DAY_ANSWER[1]
+        if not hit or time.monotonic() - DAY_ANSWER[0] > 45:
+            try:
+                got = search_engine.day() if search_engine.ready() else None
+            except (OSError, ValueError, KeyError, TypeError) as err:
+                self.log_error("day: %r", err)
+                got = None
+            if got: DAY_ANSWER[:] = [time.monotonic(), got]
+            elif hit and time.monotonic() - DAY_ANSWER[0] > 900: hit = None      # an answer over 15 minutes old says nothing about the hour
+            hit = got or hit
+        if not hit: return self.send_json(503, {"error": "not known yet; try again after the next update"}, [("Cache-Control", "no-store"), ("Retry-After", "600")])
+        return self.send_json(200, hit, [("Cache-Control", "public, max-age=30"), ("Access-Control-Allow-Origin", "*")])
 
     def list_stale(self, key):
         """The last answer to this search, when it is under LIST_STALE seconds old: sent (kept 30 s by nginx and browsers) instead of an

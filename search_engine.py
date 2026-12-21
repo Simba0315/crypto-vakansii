@@ -50,7 +50,9 @@ SETTINGS = {
     # _meta.v: what the index can answer. 2 (25 Nov 2026): every filter of the search page and the fields a row of results shows, so
     # the page asks the server instead of downloading every job (22 MB). serve.py answers a list only from an index of this version.
     # The text of the posting is searched but not kept in _source: nothing reads it back, and it was most of the index on disk.
-    "mappings": {"dynamic": "false", "_meta": {"v": 2}, "_source": {"excludes": ["body"]}, "properties": {
+    # 3 (21 Dec 2026): fs, the second we first saw a job, can be searched and counted: the dial of the home page (day) and the list of
+    # one hour (seen=). An index loaded before that has no such field: both say so (has) instead of answering with every job.
+    "mappings": {"dynamic": "false", "_meta": {"v": 3}, "_source": {"excludes": ["body"]}, "properties": {
         "slug": {"type": "keyword"}, "active": {"type": "boolean"}, "remote": {"type": "boolean"}, "hybrid": {"type": "boolean"},
         "title": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
         "company": {"type": "text", "analyzer": "job", "search_analyzer": "job_search", "fields": {"raw": {"type": "keyword"}}},
@@ -62,7 +64,7 @@ SETTINGS = {
         "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "perks": {"type": "keyword"}, "etype": {"type": "keyword"},
         "crypto": {"type": "boolean"}, "anywhere": {"type": "boolean"}, "pool": {"type": "boolean"}, "exec": {"type": "boolean"},
         "featured": {"type": "boolean"}, "premium": {"type": "boolean"}, "pinned": {"type": "boolean"},
-        "ts": {"type": "long"}, "rot": {"type": "keyword"}, "ckey": {"type": "keyword"}}},
+        "ts": {"type": "long"}, "fs": {"type": "long"}, "rot": {"type": "keyword"}, "ckey": {"type": "keyword"}}},
 }
 VERSION = SETTINGS["mappings"]["_meta"]["v"]
 FIELDS = ["title^10", "company^5", "tags^4", "place^3", "body"]
@@ -491,6 +493,8 @@ def params(qs):
     p["ids"] = [s for s in listed("ids", 60, 200) if SLUG.fullmatch(s)]
     p["sk"] = listed("sk", 30, 60)                                   # any of these skills (For you), where skills= needs all of them
     p["co"] = one("co")[:120]                                        # one company, by its name as written (companies followed)
+    seen = int(one("seen")) if one("seen").isdigit() and len(one("seen")) < 12 else 0
+    p["seen"] = seen - seen % BIN if seen > 1_600_000_000 else 0     # the jobs we first saw in the hour that starts at this second (the dial)
     after = num("after"); p["after"] = after if 20000101 <= after <= 30001231 else 0     # posted after this day, yyyymmdd (saved searches)
     return p
 
@@ -554,10 +558,48 @@ def list_filters(p, today, drop="", said_remote=False, read=None):
     if p.get("co"): f.append({"term": {"company.raw": p["co"]}})
     if p.get("after"):
         a = str(p["after"]); f.append({"range": {"posted": {"gt": f"{a[:4]}-{a[4:6]}-{a[6:]}"}}})
+    if p.get("seen"): f += [{"range": {"fs": {"gte": p["seen"], "lt": p["seen"] + 3600}}}, {"range": {"posted": {"gte": (today - datetime.timedelta(days=NEWS)).isoformat()}}}]
     if p.get("xc"): no.append({"terms": {"company.raw": p["xc"]}})
     no += [{"match_phrase": {"title": w}} for w in p.get("xw") or []]
     if p.get("ids"): f.append({"terms": {"slug": p["ids"]}})
     return f, no
+
+
+# The dial on the home page (21 Dec 2026): the jobs first seen in each quarter of an hour of the last day. A job counts only when the
+# employer posted it in the last NEWS days, so the old list of a company we have just begun to read is not "new jobs".
+BIN, BINS, NEWS = 900, 96, 3
+# work done at a desk: these fields stand first where a few jobs speak for the whole site (the owner: "IT first")
+DESK = ("engineering", "data-research", "product", "design", "security", "finance", "marketing", "people", "compliance-legal", "sales-bd", "support", "operations")
+
+
+def has(field):
+    """Does the index in use know this field? (_READY["fields"] is None when it is of this version: it has them all.)"""
+    return _READY.get("fields") is None or field in _READY["fields"]
+
+
+def day_body(now):
+    """The request for the dial: open jobs first seen in the last BINS quarters of an hour, counted by quarter."""
+    start = (now // BIN + 1) * BIN - BINS * BIN
+    since = (datetime.datetime.fromtimestamp(now, datetime.timezone.utc).date() - datetime.timedelta(days=NEWS)).isoformat()
+    return start, {"size": 0, "track_total_hits": True, "query": {"bool": {
+        "filter": [{"term": {"active": True}}, {"range": {"fs": {"gte": start, "lte": now}}}, {"range": {"posted": {"gte": since}}}],
+        "must_not": [{"term": {"pool": True}}]}},
+        "aggs": {"h": {"histogram": {"field": "fs", "interval": BIN, "min_doc_count": 1}}, "last": {"max": {"field": "fs"}}}}
+
+
+def day(now=None, timeout=2.5):
+    """{"now", "start", "total", "last", "bins": [96 counts]}: when the jobs of the last 24 hours were first seen. None when the index in
+    use cannot tell (loaded before fs could be searched). Raises OSError as listing() does."""
+    if not URL: raise OSError("HRN_OPENSEARCH is not set")
+    if not has("fs"): return None
+    now = int(now or time.time())
+    start, body = day_body(now)
+    r = call("POST", f"/{ALIAS}/_search", body, timeout=timeout)
+    bins = [0] * BINS
+    for b in r["aggregations"]["h"]["buckets"]:
+        i = (int(b["key"]) - start) // BIN
+        if 0 <= i < BINS: bins[i] += b["doc_count"]
+    return {"now": now, "start": start, "total": sum(bins), "last": int((r["aggregations"]["last"] or {}).get("value") or 0), "bins": bins}
 
 
 TIER = 100            # "Best match": every word in the title or the skills counts this much more than any other match
@@ -610,6 +652,10 @@ def list_body(p, today, fuzzy=False, drop="", count=False):
             NEWEST[:4] + ["_score"] + NEWEST[4:] if words else NEWEST)
     body = {"size": p["limit"], "from": p["offset"], "_source": SRC, "track_total_hits": True, "query": q, "sort": sort,
             "collapse": {"field": "ckey", "inner_hits": {"name": "same", "size": 0}}}     # one row per role, "+N more locations"
+    if p.get("seen") and "bool" in body["query"]:                # one hour of the dial: one job of each company, office and tech work first, the newest first
+        body["collapse"] = {"field": "company.raw"}
+        body["sort"] = ["_score", {"fs": "desc"}, {"slug": "asc"}]
+        body["query"]["bool"]["should"] = [{"constant_score": {"filter": {"terms": {"cat": list(DESK)}}, "boost": 1}}]
     if p.get("sum") and not p["offset"]:
         body["aggs"] = {"remote": {"filter": {"term": {"remote": True}}}, "pay": {"filter": {"term": {"has_pay": True}}},
                         "fresh": {"filter": {"range": {"posted": {"gte": (today - datetime.timedelta(days=7)).isoformat()}}}},
@@ -834,6 +880,18 @@ def _test():
     assert r[:4] == ["nurse-acme", "Director of Nursing", "Acme", "Austin, TX"] and r[4] == 1 | 64 and r[9] == 20261120 and r[10] == 120000
     assert r[14] == 1795000000 // 60 and r[15] == ["US"] and r[16] == 1 and r[17] == 2
     assert row(d, now=1795000000 + 8 * 86400)[14] == 0              # an exact time only in the posting's first week
+    # the dial: the hour asked for starts on a quarter, one job a company, desk work first; an index without fs says so
+    assert P("seen=1797830000")["seen"] == 1797829200 and P("seen=12")["seen"] == 0 and P("seen=x")["seen"] == 0 and P("q=nurse")["seen"] == 0
+    hb = list_body(P("seen=1797830000&limit=24"), day)
+    assert hb["collapse"] == {"field": "company.raw"} and hb["sort"][0] == "_score" and {"range": {"fs": {"gte": 1797829200, "lt": 1797832800}}} in hb["query"]["bool"]["filter"]
+    st_, db = day_body(1797830000)
+    assert st_ % BIN == 0 and st_ + BINS * BIN > 1797830000 >= st_ + (BINS - 1) * BIN and db["size"] == 0 and db["aggs"]["h"]["histogram"]["interval"] == BIN
+    keep_f = _READY.get("fields")
+    try:
+        _READY["fields"] = {"slug", "ts"}; assert not has("fs") and has("ts")
+        _READY["fields"] = None; assert has("fs")
+    finally:
+        _READY["fields"] = keep_f
     f, no = list_filters(P("np=1&onsite=1&sk=Go,Rust&co=Acme&after=20261120"), day)
     assert '{"terms": {"tags.raw": ["Go", "Rust"]}}' in flat(f) and '{"term": {"company.raw": "Acme"}}' in flat(f) and '"gt": "2026-11-20"' in flat(f)
     assert '{"term": {"pool": true}}' in flat(no) and '{"term": {"remote": true}}' in flat(no) and P("after=123")["after"] == 0

@@ -21,6 +21,7 @@ BUILD_PERK_KEYS = {"Tuition assistance": ("tuition", "education", "college", "un
 PERKS = list(PERKS) + BUILD_PERKS
 import bls_wages                        # US government wage figures beside advertised pay (/salaries/<role>/)
 import tools_pages                      # the free tools section: /tools/ and one page per tool
+import dial                             # the last 24 hours as a clock face, on the home page
 import brand                            # the brand: three directions, the logo files, the colours (brand.py, /brand/)
 import roles_info
 import fields_info                      # what each field page answers besides its jobs (/categories/<field>/)
@@ -1182,7 +1183,7 @@ def org_json(description):
             "description": description, "foundingDate": "2026-11", "founder": {"@type": "Person", "name": FOUNDER, "jobTitle": "Founder"},
             "contactPoint": [{"@type": "ContactPoint", "contactType": t_, "email": a_} for t_, a_ in (("customer support", CFG.get("contact_email", "")), ("press", mail_.get("press", ""))) if a_],
             "sameAs": ORG_SAME_AS}
-V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ("style.css", "site.js", "app.js", "account.js", "tools.js", "tools.css", "resume.js", "resume.css", "widget.js", "widgets.js", "map.js", "remotemap.js", "explorer.js", "fsel.js"))).hexdigest()[:8]   # cache-busting version
+V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ("style.css", "site.js", "app.js", "account.js", "tools.js", "tools.css", "resume.js", "resume.css", "widget.js", "widgets.js", "map.js", "remotemap.js", "explorer.js", "fsel.js", "day.js"))).hexdigest()[:8]   # cache-busting version
 VC = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ("compare.js", "compare.css"))).hexdigest()[:8]     # the comparison table's own files (/vs/compare/)
 # a job page's short footer; the dots between the links are their own spans, so on a phone the links can stand as a row of 44 px taps
 # without a dot left at the start of a line (26 Nov 2026)
@@ -2988,7 +2989,11 @@ def exact(j):
         if day and abs((datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date() - datetime.date.fromisoformat(day)).days) > 1: return 0
     except (ValueError, OverflowError, OSError):
         return 0
-    return t
+    # Some employers' clocks give their own local time as UTC (Workday, 21 Dec 2026: a posting we read at 04:57 said 10:40 the same day), so
+    # the job stood first in every list for hours, "just now". A posting cannot be later than our reading of it: then that is its time.
+    seen = search_engine.seen_at(j)
+    if seen and seen < t <= seen + 36 * 3600: return seen
+    return t if t <= time.time() + 60 else 0
 
 
 def stamp(j):
@@ -2997,6 +3002,18 @@ def stamp(j):
         return exact(j) or int(datetime.datetime.fromisoformat((j["posted"] or j["first_seen"])[:10] + "T00:00:00+00:00").timestamp())
     except Exception:
         return 0
+
+
+NOT_LATIN = re.compile(r"[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f\u20a0-\u20bf\u2100-\u2122]")
+NO_FRONT = re.compile(r"\btest\s+(?:job|posting|req)|do\s+not\s+(?:use|apply)|\bdummy\b", re.I)
+
+
+def front_page(j):
+    """May this job stand in the window of the home page, where a few jobs speak for the whole site? Work done at a desk (the owner: "IT
+    first"), an employer whose logo we have, a title a reader of the page can read. serve.py asks it too, for the live list."""
+    t, co = j.get("title") or "", j.get("company") or ""
+    return bool(j.get("cat") in search_engine.DESK and not j.get("pool") and not j.get("tg") and slugify(co) in LOGOS and co not in CHURN
+                and 4 < len(t) <= 80 and not NOT_LATIN.search(t + co) and not NO_FRONT.search(t))
 
 
 def checked_html(j):
@@ -7527,8 +7544,18 @@ def main():
     rem_n = sum(1 for j in active if j["remote"])
     paid_n = sum(1 for j in active if j["salary"])
     say_chips = (f'<a href="{P}/hiring-immediately/">Hiring immediately</a>' if len(imm_jobs) >= 20 else "") + (f'<a href="{P}/no-experience-jobs/">No experience</a>' if len(noexp_jobs) >= 20 else "")
-    hero = (f'<section class="hero v2"><div class="wrap">'
-            f'<p class="stamp"><i></i>Jobs hiring now · <b>{n:,}</b> open, checked {fdate(TODAY, False)} <span class="wide-only"> · <b>{fresh3:,}</b> new in 3 days</span></p>'
+    # The dial (21 Dec 2026): the new jobs of the last 24 hours at the quarter of an hour we first saw them. A job counts when its employer
+    # posted it in the last three days, as on the server (search_engine.day): the old list of a company just added is not "new jobs".
+    dial_since = (datetime.datetime.fromtimestamp(NOW, datetime.timezone.utc).date() - datetime.timedelta(days=search_engine.NEWS)).isoformat()
+    dial_start, dial_bins, dial_last = dial.bins_of([search_engine.seen_at(j) for j in active if not j.get("pool") and (j["posted"] or "")[:10] >= dial_since], NOW)
+    dial_k, dial_svg = dial.svg(dial_bins, dial_start, NOW)
+    dial_html = (f'<div class="dy-r"><figure class="dial" id="dial">{dial_svg}<figcaption class="dial-c"><b>{sum(dial_bins):,}</b><span>new jobs in the last 24 hours</span>'
+                 + (f'<em><i></i>last one <time data-ck="{dial_last}">{fdate(TODAY, False)}</time></em>' if dial_last else "") + '</figcaption></figure>'
+                 f'<p class="dial-k">{"Each dot is a job" if dial_k == 1 else f"Each dot is {dial_k} jobs"}. Pick an hour to see them.</p></div>')
+    # The first screen (21 Dec 2026; the owner: the site looks raw and like every other job board): the words and the search beside the
+    # dial, the list right under them across the page, the four doors and the four numbers under the list. All the links stay.
+    hero = (f'<section class="dy"><div class="dy-top"><div class="dy-l">'
+            f'<p class="stamp"><i></i><b>{n:,}</b> jobs open now, checked {fdate(TODAY, False)}</p>'
             # the words people type ("job search": the home pages of Indeed, LinkedIn, ZipRecruiter and Monster stand first for it) are the heading;
             # the sentence after it says what the site is in the form an answer engine quotes ("X is a job search engine that reads ...")
             f'<h1>Job search without <span class="hl">ghost jobs</span></h1>'
@@ -7536,20 +7563,18 @@ def main():
             f'<form class="searchbar two" action="{P}/jobs/" method="get">{ICON_SEARCH}<input type="search" name="q" placeholder="Software engineer, data analyst, customer service…" aria-label="What: job title, skill or company">'
             f'<span class="sb-sep" aria-hidden="true"></span><input type="search" name="where" placeholder="City, country or remote" aria-label="Where: city, country or remote"><button class="btn primary">Search jobs</button></form>'
             f'<p class="popular"><a class="pop-tech" href="{P}/tech/">Tech jobs</a>{hero_chips}<a href="{P}/remote/">Remote</a><a href="{P}/new/">New this week</a><a href="{P}/with-salary/">Salary listed</a>'
-            f'<a href="{P}/entry-level/">Entry-level</a><a href="{P}/part-time/">Part-time</a>{say_chips}<a href="{P}/jobs-near-me/">Jobs near me</a><a href="{P}/categories/">All categories</a><a href="{P}/locations/">By country</a></p>'
-            f'<p class="near" id="near" hidden></p>'
-            f'<div class="hstats"><div><b>{n:,}</b><span>open jobs today</span></div><div><b>{m:,}</b><span>companies, read {EVERY}</span></div>'
-            f'<div><b>{rem_n:,}</b><span>can be done from home</span></div><div><b>{len(by_role)}</b><span>kinds of work</span></div></div></div>'
-            f'<div class="wrap"><div class="shot"><div class="shot-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'
-            f'<div class="shot-tabs" id="shot-tabs">{shot_nav}</div></div>'
-            f'<div class="shot-body"><div id="shot-panels">{shot_panels}<p class="shot-more"><a class="btn" id="shot-more" href="{P}/jobs/">See all {n:,} jobs</a></p></div>'
-            f'<aside class="shot-side">'
+            f'<a href="{P}/entry-level/">Entry-level</a><a href="{P}/part-time/">Part-time</a>{say_chips}<a href="{P}/jobs-near-me/">Jobs near me</a><a href="{P}/categories/">All categories</a><a href="{P}/locations/">By country</a></p></div>'
+            f'{dial_html}<p class="near" id="near" hidden></p></div>'
+            f'<div class="shot"><div class="shot-bar"><div class="shot-tabs" id="shot-tabs">{shot_nav}</div><a class="dy-all" id="shot-more" href="{P}/jobs/">See all {n:,} jobs</a></div>'
+            f'<div class="shot-body"><div id="shot-panels">{shot_panels}</div></div></div>'
+            f'<div class="dy-doors">'
             f'<a class="scard" href="{P}/for-you/"><b>Not sure what to search for?</b><span>Answer five questions and see the jobs that fit you, each with the reasons.</span><em>Find my fit</em></a>'
             f'<a class="scard" href="{P}/resume/"><b>Resume builder</b><span>{RB_TPLS.capitalize()} templates, PDF and Word, and an example resume for your kind of work.</span><em>Build a resume</em></a>'
             f'<a class="scard" href="{P}/salaries/"><b>What jobs pay</b><span>{paid_n:,} postings state the pay. See the median for your work.</span><em>Check salaries</em></a>'
-            f'<a class="scard" href="{P}/tools/"><b>{len(TOOLS) + len(tools_pages.EXTRA)} free tools</b><span>Resume review, offer check, letters, interview answers.</span><em>Open the tools</em></a>'
-            f'</aside></div></div></div>'
-            f'<div class="wrap0 hero-logos"><p>Read from the career pages of</p><div class="logorow">'
+            f'<a class="scard" href="{P}/tools/"><b>{len(TOOLS) + len(tools_pages.EXTRA)} free tools</b><span>Resume review, offer check, letters, interview answers.</span><em>Open the tools</em></a></div>'
+            f'<div class="hstats"><div><b>{n:,}</b><span>open jobs today</span></div><div><b>{m:,}</b><span>companies, read {EVERY}</span></div>'
+            f'<div><b>{rem_n:,}</b><span>can be done from home</span></div><div><b>{len(by_role)}</b><span>kinds of work</span></div></div>'
+            f'<div class="hero-logos"><p>Read from the career pages of</p><div class="logorow">'
             + "".join(f'<a href="{P}/companies/{slugify(c)}/" title="{e(c)}: {sum(j["active"] for j in js):,} open roles">{ava(c)}<span>{e(c)}</span></a>' for c, js in logo_cos)
             + f'<a class="more" href="{P}/companies/">and {m - len(logo_cos):,} more</a></div></div></section>')
     plus_band = ""
@@ -7659,13 +7684,23 @@ def main():
         f'<a class="tcard" href="{P}/{u}"><span class="tprev" aria-hidden="true">{scr}</span><span class="tbody"><b>{e(t_)}</b><span>{e(d_)}</span><i><u>{GO.get(u, "Open")}</u></i></span></a>' for t_, d_, u, scr in FUTURE[:3]) + "</div>")
     co12 = Counter(j["company"] for j in active if j["company"] not in CHURN).most_common(12)
     n_tools = len(TOOLS) + len(tools_pages.EXTRA)
+    # All the fields in one list (21 Dec 2026; it was six boxes and nineteen tiles): the name, its open jobs as a number and as dots, the
+    # same dots as on the dial, and the four titles with the most jobs. Tech and office work first (the owner, three times), then by size.
+    FIELD_FIRST = ("software-development", "data-analytics", "ai-machine-learning", "cloud-devops-it", "security", "product-project", "design-creative",
+                   "marketing-communications", "sales", "accounting-finance", "hr-recruiting", "legal-compliance", "customer-service", "operations-administration", "leadership")
+    home_fields = sorted(fam_show, key=lambda f: FIELD_FIRST.index(f[0]) if f[0] in FIELD_FIRST else len(FIELD_FIRST))
+    dot_jobs = next((k_ for k_ in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 2500, 3000, 4000, 5000, 10000, 20000) if max([len(f[4]) for f in home_fields] or [0]) / k_ <= 45), 50000)
+    def field_row(fs, fn, fd, live, js_):
+        top4 = sorted(live, key=lambda x: -x[2])[:4]
+        return (f'<li><h3><a href="{P}/categories/{fs}/">{e(fn)}</a><span>{len(js_):,}</span></h3><i class="fdots" style="--n:{max(1, round(len(js_) / dot_jobs))}"></i><p>'
+                + " ".join(f'<a href="{P}/roles/{s_}/">{e(nm)}</a>' for s_, nm, _ in top4) + "</p></li>")
     browse = ('<div class="tabs2 ktabs">'
               '<input type="radio" name="dir" id="dir-cat" checked><label for="dir-cat">By field</label>'
               '<input type="radio" name="dir" id="dir-role"><label for="dir-role">By role</label>'
               '<input type="radio" name="dir" id="dir-loc"><label for="dir-loc">By location</label>'
               '<input type="radio" name="dir" id="dir-co"><label for="dir-co">By company</label>'
-              '<div class="tabp" id="p-cat"><div class="dir six">' + "".join(dir_block(*f, top=4, tag="h3") for f in fam_show[:6]) + "</div>"
-              + ((f'<h3 class="tgroup">{len(fam_show) - 6} more fields</h3><ul class="tiles">' + "".join(tile(f"categories/{fs}/", fn, len(js_)) for fs, fn, _, _, js_ in fam_show[6:]) + "</ul>") if len(fam_show) > 6 else "")
+              '<div class="tabp" id="p-cat"><ul class="flds">' + "".join(field_row(*f) for f in home_fields) + "</ul>"
+              + f'<p class="fld-k">Each dot is {dot_jobs:,} open jobs. A job can count in two fields.</p>'
               + f'<p class="tabmore"><a href="{P}/categories/">All {len(fam_rows)} fields and {len(by_role)} kinds of work</a></p></div>'
               '<div class="tabp" id="p-role"><ul class="tiles">' + "".join(tile(f"roles/{s_}/", nm, k_) for nm, s_, k_ in ROLE_TOP) + f'</ul><p class="tabmore"><a href="{P}/categories/">All {len(by_role)} roles, by category</a></p></div>'
               + f'<div class="tabp" id="p-loc">{place_top}<p class="tabmore"><a href="{P}/locations/">All {len(places)} locations</a></p></div>'
@@ -7719,7 +7754,8 @@ def main():
             + section("[[Free tools]], no sign-up", free_tabs, ("tools/", f"All {n_tools} tools"), sub="Nothing to sign up for: the tools work in your browser and send us nothing.", label="Free")
             + plus_band + band
             + section("Where the jobs come from and [[how the site works]]", faq_html
-                      + f'<p class="note">More: <a href="{P}/guides/how-we-check-jobs-every-hour/">how the check works</a> · <a href="{P}/job-search-engines/">job search engines that read company career pages, compared</a></p>', sid="faq", label="Questions"))
+                      + f'<p class="note">More: <a href="{P}/guides/how-we-check-jobs-every-hour/">how the check works</a> · <a href="{P}/job-search-engines/">job search engines that read company career pages, compared</a></p>', sid="faq", label="Questions")
+            + f'<script src="{P}/day.js?v={V}" defer></script>')
     home_desc = f"Job search without ghost jobs: {n:,} jobs hiring now at {m:,} companies, read from their own career pages {EVERY}. " + (f"{new_today:,} posted today" if new_today >= 100 else f"{FACTS['posted_7d']:,} new in 7 days")       # early in the day "0 posted today" read as a dead site (5 Dec 2026); check.py allows 170 + ". Free, no account."
     if len(home_desc) > 165: home_desc = home_desc.removesuffix(" Remote and salary filters.")
     page("", f"Job Search: {n:,} Jobs Hiring Now, Checked Around the Clock | {SITE}",
@@ -18933,7 +18969,7 @@ All of them on one page: {FULL}/help/{llm_help}
     csv_out("categories", ["category", "open_roles", "remote_roles", "median_advertised_salary_usd", "source"],
             [[CAT[cs], len(by_cat[cs]), sum(j["remote"] for j in by_cat[cs]), medn(by_cat[cs]), f"{FULL}/jobs/{cs}/"] for cs in CAT if by_cat[cs]])
     csv_out("locations", ["location", "open_roles", "source"], [[name.removeprefix("the "), len(js), f"{FULL}/locations/{slug}/"] for name, slug, js in places])
-    for f in ("app.js", "embed.js", "site.js", "widget.js", "widgets.js", "resume.js", "account.js", "admin.js", "stats.js", "fsel.js", "map.js", "remotemap.js", "explorer.js", "compare.js"):
+    for f in ("app.js", "embed.js", "site.js", "widget.js", "widgets.js", "resume.js", "account.js", "admin.js", "stats.js", "fsel.js", "map.js", "remotemap.js", "explorer.js", "compare.js", "day.js"):
         shutil.copy(ROOT / "assets" / f, OUT / f)
     (OUT / "style.css").write_text(mincss((ROOT / "assets" / "style.css").read_text(encoding="utf-8")), encoding="utf-8")
     # The home page carried the styles it uses in the page itself since 20 Nov 2026 (PageSpeed, phone: Speed Index 4.2 s with the first
