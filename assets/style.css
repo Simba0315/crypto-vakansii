@@ -2009,7 +2009,8 @@ footer .logo img{height:28px}
 @media(min-width:861px) and (max-width:1100px){#fwrap{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* every company gets a square: its own logo, or the line icon of the field of work on a quiet tile (owner, 15 Nov 2026: "some with a
    picture, some without, it looks like a bug"; until 21 Dec 2026 the tile held the first letter of the name, and he asked to take the letters away) */
-.ava>svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ava>svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ava.sm>svg{width:62%;height:62%}
 .ava.lg>svg{width:46%;height:46%}
 .ava:not(.has):not(.keep){visibility:visible;background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
 .tiles .ava:not(.has),.logorow .ava:not(.has),.chead .ava:not(.has),.anat .ava:not(.has),.board .ava:not(.has){display:inline-flex}
@@ -2997,6 +2998,7 @@ main.kp a.btn{text-decoration:none}
 
 /* ---- the one action of a block: a pill with its arrow in a circle; a plain link may stand beside it ---- */
 .btn.go{gap:12px;padding:7px 7px 7px 22px;font-size:15.5px;line-height:1.2}
+@media(max-width:700px){.btn.go{white-space:normal;text-align:left}}        /* "See open Customer Service & Support jobs" ran out of its button on a phone (21 Dec 2026) */
 .btn.go i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--btn-ink);color:var(--btn);font-style:normal}
 .btn.go i::before{content:"\2192";font-size:16px;line-height:1}
 .btn.go:hover i{color:var(--btn-h)}
@@ -3601,7 +3603,7 @@ main.rbp .pane-empty p{margin:0}
 main.rbp .pane-empty .btn{margin:0;border-color:#c9c5b8;background:#fff;color:#121110}
 main.rbp .pane-empty .btn:hover{border-color:#121110;background:#fff;color:#121110}
 /* "opened the example": a quiet line with a tick, not a green band */
-main.rbp .rb-opened{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:12px 16px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--text);font-weight:400}
+main.rbp .rb-opened{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;scroll-margin-top:76px;padding:12px 16px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--text);font-weight:400}
 main.rbp .rb-opened::before{content:"✓";flex:none;font-weight:700;color:var(--ac)}
 /* what the open jobs ask for: a card under the tool, the bars beside the next skills */
 main.rbp #rb-demand{margin:28px 0 0}

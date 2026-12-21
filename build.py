@@ -3253,7 +3253,7 @@ def field_icon(cat):
 
 def fields_svg():
     return ('<svg xmlns="http://www.w3.org/2000/svg">' + "".join(f'<symbol id="{s_}" viewBox="0 0 24 24">{ICON["case" if s_ == OTHER[0] else SLUG_ICON[s_]]}</symbol>' for s_ in [c_[0] for c_ in CATS] + [OTHER[0]])
-            + "</svg>")
+            + '<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></symbol></svg>')          # a saved search in My jobs
 
 
 assert all(c_[0] in SLUG_ICON for c_ in CATS) and FIELDS_SVG in (ROOT / "assets" / "site.js").read_text(encoding="utf-8"), "a field without an icon, or site.js asks for another file of icons"
@@ -7051,6 +7051,14 @@ for _loc, _want in (("Cary,North Carolina,United States", "Cary, North Carolina,
 
 
 ASSOC_SENIOR = re.compile(r"(?i)associate (?:rvp|avp|svp|evp|regional vice president|area vice president|managing director|general manager|head|dean|chief)\b")
+def associate_not_junior(j):
+    """A title is junior in collect.level() when it starts with "Associate", and in most firms it is; but "Associate Account Executive Manager" (Plaid,
+    $266K - $360K, five years asked) and "Associate Counsel" (four years asked) stood among the entry-level jobs (21 Dec 2026). One that asks for three
+    years or more, or pays from $150,000, is for nobody's first job. A title that says junior, entry level or new grad in words keeps its level."""
+    if j.get("level") != "Junior" or not re.match(r"(?i)associate\b", j.get("title") or "") or re.search(r"(?i)\bjunior\b|\bjr\b|entry[- ]level|new grad|\bgraduate\b|early[- ]career", j["title"]): return False
+    return (j.get("years") or 0) >= 3 or bool((u := usd_range(j.get("salary") or "")) and u[0] >= 150000)
+
+
 # Behaviour analysts and technicians (ABA therapy, mostly for autistic children: BCBA, BCaBA, RBT) are clinical work, but collect.CATS
 # files a title by its first generic word: "analyst" put "Board Certified Behavior Analyst (BCBA)" in Data & Research, "technician" put
 # "Registered Behavior Technician (RBT)" in Manufacturing & Trades, and a bare "BCBA" fell to Other (QA 25 Nov 2026; on the live site
@@ -7587,7 +7595,12 @@ def tidy_job_title(t):
     for rx in REQ_CODE: t2 = rx.sub("", t2)
     t2 = re.sub(r"\s*\|\s*", ", ", t2).strip(" ,-–")
     t2 = re.sub(r"(?<=[A-Za-z])- (?=\w)", " - ", t2)            # "Provider Sales- West": a dash glued to the word before it
+    t2 = re.sub(r"([(\[]) +| +(?=[)\],])", r"\1", t2)           # "Service Advisor, Goose Island ( 2nd Shift )" (21 Dec 2026)
     return t2 if len(t2) >= 3 else t
+
+
+assert tidy_job_title("Service Advisor, Goose Island ( 2nd Shift )") == "Service Advisor, Goose Island (2nd Shift)" and tidy_job_title("Engineer , Payments") == "Engineer, Payments"
+assert tidy_job_title("Barista (Part Time)") == "Barista (Part Time)" and tidy_job_title("Provider Sales- West") == "Provider Sales - West"
 
 
 LAPS, LAP_NOW = [], [time.time(), "start: reading the record"]
@@ -7613,6 +7626,7 @@ def main():
     for j_ in jobs:                              # a feed that escaped its text twice ("Health &amp;amp; Safety") showed a literal "&amp;" on the page
         if "&amp;" in (j_.get("desc") or ""): j_["desc"] = DOUBLE_ESC.sub(r"&\1;", j_["desc"])
         if ENTITY_TEXT.search(j_.get("excerpt") or ""): j_["excerpt"] = html.unescape(j_["excerpt"])      # plain text: an entity in it is the same slip
+        if j_.get("excerpt"): j_["excerpt"] = collect.whole_start(j_["excerpt"])                          # excerpts taken before 21 Dec 2026 could begin with a comma
     jobs = sift(jobs)                            # cold emails, candidate lists, placeholder boards, test postings, sandboxes and ATS copies (sift, junk_reason)
     print("left out as not jobs or not employers: " + (", ".join(f"{k} {v:,}" for k, v in SIFTED.most_common()) or "none")
           + "; mended: " + (", ".join(f"{k} {v:,}" for k, v in MENDED.most_common()) or "none")
@@ -7661,6 +7675,7 @@ def main():
         elif j["level"] in ("Junior", "Intern") and FOR_JUNIORS.search(j["title"]): j["level"] = ""      # "Early Career & University Recruiter", "Intern Program Coordinator" hire juniors, are not ones
         # "Entry Level Marketing Lead" is entry level, and a staff physician or the teaching staff are no grade at all (data teardown, 26 Nov 2026:
         # collect.level() read "lead" and "staff" as Lead)
+        elif associate_not_junior(j): j["level"] = ""
         elif j["level"] == "Lead" and LEVEL_ENTRY.search(j["title"]): j["level"] = "Junior"
         elif j["level"] == "Lead" and LEVEL_STAFF.search(j["title"]) and not LEVEL_LEAD.search(j["title"]): j["level"] = ""
         j["entry"] = j["level"] in ("Junior", "Intern")

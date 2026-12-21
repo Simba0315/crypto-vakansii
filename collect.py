@@ -966,10 +966,20 @@ def clean_html(raw, limit=12000):
     return out if len(re.sub(r"<[^>]+>", "", out)) >= 200 else ""
 
 
+def whole_start(s):
+    """The excerpt starts after the words that name the role, so it could begin inside a sentence: ", you will lead ..." (GL Accountant at Adyen, 21 Dec 2026)
+    now reads "You will lead ...". A word written its own way ("iOS") is left alone."""
+    t = re.sub(r"^[^\w\"“'‘(\[$€£#@¿¡]+", "", s or "")
+    return t[:1].upper() + t[1:] if re.match(r"[^\W\d_A-Z]+\b", t) and t[:1].islower() and not re.match(r"[a-z]+[A-Z]", t) else t
+
+
+assert whole_start(", you will lead") == "You will lead" and whole_start(". We are") == "We are" and whole_start("iOS engineers") == "iOS engineers" and whole_start("“Best” place") == "“Best” place" and whole_start("") == "" and whole_start("$20 an hour") == "$20 an hour"
+
+
 def excerpt(text, n=420):
     m = ROLE_MARKERS.search(text)
     body = text[m.end():] if m and len(text) - m.end() > 200 else text
-    body = re.sub(r"\s+", " ", body).strip(" :-•\n")
+    body = whole_start(re.sub(r"\s+", " ", body).strip(" :-•\n"))
     if len(body) <= n:
         return body
     cut = body[:n]

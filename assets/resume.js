@@ -977,7 +977,7 @@
         if (!d) return;
         var blocks = [].map.call(d.querySelectorAll('h2,h3,h4,p,li'), function (x) { return x.textContent.trim(); }).filter(Boolean);
         jd = blocks.length ? blocks.join('\n') : d.textContent.trim(); jdTitle = h1 ? h1.textContent.trim() : '';
-        H.set('hrn_rb_target', jd); drawCheck();
+        var co = doc.querySelector('.jhead .js a'); H.set('hrn_rb_target', jd); drawCheck(); aimAt(jdTitle, slug, co ? co.textContent.trim() : '');
       }).catch(function () {});
     }
   }
@@ -1027,6 +1027,29 @@
   document.getElementById('rb').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(drawDemand, 900); });
   setTimeout(drawDemand, 600);
 
+  /* The quiet line above the form that says what has just happened: a template taken, an example opened, a job to aim at. One line at a time. */
+  function told(html) {
+    Array.prototype.forEach.call(document.querySelectorAll('.rb-opened'), function (o) { o.remove(); });
+    var form = document.getElementById('rb'), n = document.createElement('div');
+    n.className = 'banner ok rb-opened'; n.setAttribute('role', 'status'); n.innerHTML = '<span>' + html + '</span>';
+    if (form && form.parentNode) form.parentNode.insertBefore(n, form);
+    return n;
+  }
+  /* "Tailor my resume" on a job page: the line above the form names the job, and an empty resume starts at its title with the nearest example in grey
+     (21 Dec 2026: the page opened blank, with the job only in the last panel on the right). */
+  function aimAt(title, slug, at) {
+    if (!title) return;
+    var mine = hasContent(data);
+    told('For this job: <a href="' + H.base + '/job/' + slug + '/"><b>' + esc(title) + '</b></a>' + (at ? ' at ' + esc(at) : '') + '. ' + (mine ? 'Its match with your resume is under “Target job”.' : 'Fill in the form or bring in an old resume, and the match shows under “Target job”.'));
+    if (mine || data.title) return;
+    var t = title.replace(/\s*[(\[|].*$/, '').replace(/\s+[-–—]\s.*$/, '').replace(/,.*$/, '').trim();
+    if (t.length < 3 || t.length > 60) t = title.slice(0, 60);
+    data.title = t; save(); drawForm(); drawPreview();
+    exList().then(function (all) {
+      var b = bestOf(t, Object.keys(all).map(function (k) { return [k, all[k].title || '', 0]; }));
+      if (b && !hasContent(data)) { setGhost(b.key, all[b.key]); drawPreview(); }
+    }).catch(function () {});
+  }
   /* An example from /resume/examples/<role>/ opens here: ?example=<role>. A resume that is already in this browser is replaced
      only if the visitor agrees. */
   var exq = ''; try { exq = new URLSearchParams(location.search).get('example') || ''; } catch (e) {}
@@ -1035,11 +1058,8 @@
   if (TPLS.indexOf(tq) >= 0) {
     data.tpl = tq; save(); applyTpl(); drawPreview(); restyleDesign();
     if (!exq) try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    var tn = document.createElement('div'), rbf = document.getElementById('rb');
-    tn.className = 'banner ok rb-opened'; tn.setAttribute('role', 'status');
-    tn.innerHTML = 'Template: <b>' + esc(TPL_NAMES[tq][0]) + '</b>. ' + (hasContent(data) ? 'Your resume is shown in it.' : 'Fill in the form; the page takes its look as you type.')
-      + ' Change the template, colour or font any time under Design.';
-    if (rbf && rbf.parentNode) rbf.parentNode.insertBefore(tn, rbf);
+    told('Template: <b>' + esc(TPL_NAMES[tq][0]) + '</b>. ' + (hasContent(data) ? 'Your resume is shown in it.' : 'Fill in the form; the page takes its look as you type.')
+      + ' Change the template, colour or font any time under Design.');
   }
   /* A file dropped anywhere on the builder is read like "Upload my resume". */
   var dragN = 0;
@@ -1129,7 +1149,7 @@
     rs.addEventListener('drop', function (ev) { var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; rs.classList.remove('drag'); if (f) { ev.preventDefault(); begin('[data-k="name"]'); readFile(f); } });
   })();
   if (exq) fetch(H.base + '/data/resume-examples.json').then(function (r) { return r.json(); }).then(function (all) {
-    var ex = all[exq]; if (!ex) return;
+    var ex = all[exq]; if (!ex) { openBench(!rs || hasContent(data) || !!data.title); return; }          // no such example: the first screen, where a job can be typed
     openExample(ex, true);
   }).catch(function () {});
   // an example opens as the resume being edited, or as another resume when one is in progress; the note says which
@@ -1142,13 +1162,9 @@
     if (mode !== 'content') setMode('content');
     redraw();
     if (fromLink) try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    Array.prototype.forEach.call(document.querySelectorAll('.rb-opened'), function (o) { o.remove(); });
     // say what happened and bring the form into view (owner, 15 Nov 2026: "nothing happened" when the example opened below the fold)
-    var form = document.getElementById('rb'), note = document.createElement('div');
-    note.className = 'banner ok rb-opened'; note.setAttribute('role', 'status');
-    note.innerHTML = 'Opened the example: <b>' + H.esc(ex.title || 'resume') + '</b>. Replace the details with yours, then download it.' +
-      (kept ? ' Your own resume is kept: pick it in “Your resume”.' : '');
-    if (form && form.parentNode) { form.parentNode.insertBefore(note, form); note.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    told('Opened the example: <b>' + H.esc(ex.title || 'resume') + '</b>. Replace the details with yours, then download it.' +
+      (kept ? ' Your own resume is kept: pick it in “Your resume”.' : '')).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 })();
 

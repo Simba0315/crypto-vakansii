@@ -2038,7 +2038,7 @@
       var html = seenList.map(function (j) {
         return '<li class="job"><a href="' + P + '/job/' + encodeURIComponent(j.s) + '/">' + avatar(j.c, j.l ? slugOf(j.c) : '', false) + '<span><span class="jt">' + esc(j.t) + '</span><span class="js">' + esc(j.c) + ' · viewed recently</span></span></a></li>';
       }).join('');
-      if (lastSearch) html += '<li class="job"><a href="' + P + '/jobs/?' + esc(lastSearch.qs) + '"><span class="ava keep" aria-hidden="true">⌕</span><span><span class="jt">' + esc(lastSearch.label) + '</span><span class="js">Your saved search</span></span></a></li>';
+      if (lastSearch) html += '<li class="job"><a href="' + P + '/jobs/?' + esc(lastSearch.qs) + '"><span class="ava" aria-hidden="true">' + fieldIcon('search') + '</span><span><span class="jt">' + esc(lastSearch.label) + '</span><span class="js">Your saved search</span></span></a></li>';
       $('home-recent-list').innerHTML = html; recent.hidden = false;
     }
   }
@@ -2617,7 +2617,7 @@
       $('ss-list').innerHTML = searches.map(function (s, i) {
         var fresh = '', n = counts ? counts[i] : null;
         if (n != null) fresh = n ? '<span class="pill ok">' + n.toLocaleString('en-US') + ' new</span>' : '<span class="pill">No new jobs</span>';
-        return '<li class="trow" data-i="' + i + '"><span class="ava keep" aria-hidden="true">⌕</span><div class="main"><a class="tt ss-open" href="' + P + '/jobs/?' + esc(s.qs) + '">' + esc(s.label) + '</a>' +
+        return '<li class="trow" data-i="' + i + '"><span class="ava" aria-hidden="true">' + fieldIcon('search') + '</span><div class="main"><a class="tt ss-open" href="' + P + '/jobs/?' + esc(s.qs) + '">' + esc(s.label) + '</a>' +
           '<span class="js">Saved search</span></div><div class="ctl">' + fresh + '<button class="unsave ss-del" type="button">Remove</button></div></li>';
       }).join('');
     };

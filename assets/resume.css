@@ -271,6 +271,7 @@ a.tg-pic:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(0,0,0,.08),0
 main.rbp.rbp{--dots:radial-gradient(circle at 50% 50%,var(--line2) 1.1px,transparent 1.7px) 0 0/20px 20px}
 #rb{display:none}
 .rb-on #rb{display:block}
+.rb-on main.rbp.rbp .rb-opened{margin:16px 0 0}
 .rb-on main.rbp.rbp .rs,.rb-on main.rbp.rbp .rs-shelf,.rb-on main.rbp.rbp .rs-plain{display:none}
 .rs{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:0 52px;align-items:center;margin:22px 0 0}
 .rs .crumbs{margin:0 0 26px}

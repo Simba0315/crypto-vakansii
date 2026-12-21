@@ -28,7 +28,7 @@ const S = new Function('document', 'Date', 'P', "var MONTHS = ['Jan','Feb','Mar'
   'var ROWS = null, fitMemo = false;' +            // card()'s fit marks (27 Nov 2026): no visitor profile here
   // "New today" and "H-1B sponsor" for every visitor (1 Dec 2026): the employers' list stands in, and asking for it is counted
   'var H1BS = {}, h1bAll = false, h1bAsked = 0; function fitMine() { return null; } function h1bLoad() { h1bAsked++; }' +
-  ['esc', 'slugOf', 'hue', 'avatar', 'expand', 'ageOf', 'ago', 'freshen', 'flag', 'flags', 'have', 'skillFit', 'tagPills', 'h1bOf', 'h1bSeed', 'fitNew', 'fitBadges', 'fitPill', 'payShown', 'card'].map(cut).join('\n') +
+  ['esc', 'slugOf', 'hue', 'fieldIcon', 'avatar', 'expand', 'ageOf', 'ago', 'freshen', 'flag', 'flags', 'have', 'skillFit', 'tagPills', 'h1bOf', 'h1bSeed', 'fitNew', 'fitBadges', 'fitPill', 'payShown', 'card'].map(cut).join('\n') +
   '\nreturn { ago: ago, freshen: freshen, expand: expand, card: card, payShown: payShown, h1bSeed: h1bSeed, h1bAll: function () { h1bAll = true; }, asked: function () { return h1bAsked; } };')(doc, Clock, '');
 const now = () => Math.floor(clock / 1000);
 
