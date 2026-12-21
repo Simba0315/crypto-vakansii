@@ -6822,7 +6822,7 @@ def job_page(j, active_by_cat):
     about = tldr + ((f'<div itemscope itemtype="https://schema.org/JobPosting">{micro}{about_h}<div class="prose desc" itemprop="description">{full}</div></div>'
                      if micro else f'{about_h}<div class="prose desc">{full}</div>')
                     + f'<p class="note">The employer’s own description, as published on {e(j["company"])}’s careers page.</p>' if full else
-                    f'{about_h}<div class="prose"><p>{e(j["excerpt"])}</p></div><p class="note">'
+                    f'{about_h}<div class="prose"><p>{e(collect.whole_start(j["excerpt"]))}</p></div><p class="note">'
                     + ("A few lines of the post. The whole post, with the contact to apply, is in the Telegram channel.</p>" if j.get("tg") else f"The opening lines of the posting. The rest is on {e(j['company'])}’s careers page.</p>")
                     if j["excerpt"] else "")
     if FACT.get(j["company"]):

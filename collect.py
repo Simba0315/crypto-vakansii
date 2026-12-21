@@ -966,6 +966,7 @@ def clean_html(raw, limit=12000):
     return out if len(re.sub(r"<[^>]+>", "", out)) >= 200 else ""
 
 
+# >>> not rules (21 Dec 2026: how the text is shown, asked by build.py; no posting is parsed again for it)
 def whole_start(s):
     """The excerpt starts after the words that name the role, so it could begin inside a sentence: ", you will lead ..." (GL Accountant at Adyen, 21 Dec 2026)
     now reads "You will lead ...". A word written its own way ("iOS") is left alone."""
@@ -974,12 +975,11 @@ def whole_start(s):
 
 
 assert whole_start(", you will lead") == "You will lead" and whole_start(". We are") == "We are" and whole_start("iOS engineers") == "iOS engineers" and whole_start("“Best” place") == "“Best” place" and whole_start("") == "" and whole_start("$20 an hour") == "$20 an hour"
-
-
+# <<< not rules
 def excerpt(text, n=420):
     m = ROLE_MARKERS.search(text)
     body = text[m.end():] if m and len(text) - m.end() > 200 else text
-    body = whole_start(re.sub(r"\s+", " ", body).strip(" :-•\n"))
+    body = re.sub(r"\s+", " ", body).strip(" :-•\n")
     if len(body) <= n:
         return body
     cut = body[:n]
