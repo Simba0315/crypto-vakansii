@@ -71,6 +71,7 @@ def save(path, jobs, b):
         "now": b.NOW, "today": b.TODAY, "v": b.V,
         "sim_cat": {c: [x["slug"] for x in xs] for c, xs in b.SIM["cat"].items()},
         "sim_comp": {key(k): [x["slug"] for x in xs] for k, xs in b.SIM["comp"].items()},
+        "churn": sorted(getattr(b, "CHURN", ())),      # boards that repost most of their jobs every week: not in the home window's live rows either
         "open": dict(b.OPEN), "fact": b.FACT, "tb": b.TB, "catmed": b.CATMED, "est": {key(k): v for k, v in b.EST.items()},
         "close_days": b.CLOSE_DAYS, "co_close": b.CO_CLOSE, "repost": {key(k): v for k, v in b.REPOST.items()}, "perk_ok": sorted(b.PERK_OK),
         # 25 Nov 2026 (records_test found them): the count of open jobs the header's jobs menu shows (nav data-n) and the median
@@ -100,7 +101,6 @@ def index(con):
     con.execute("INSERT INTO jobs_fts (jobs_fts) VALUES ('optimize')")
 
 
-LOOK = 500            # how many of the newest jobs of each store Store.latest(pick=) looks through
 LIVE_DB = Path(os.environ.get("HRN_LIVE_DB") or Path(__file__).parent.parent / "live.db")     # live.py: jobs seen since the last upload
 
 
@@ -295,6 +295,7 @@ class Store:
             cards.update((s, json.loads(r)) for s, r in con.execute(f"SELECT slug, rec FROM jobs WHERE slug IN ({','.join('?' * len(part))})", part))
         new = {"SIM": {"cat": {c: [cards[s] for s in xs if s in cards] for c, xs in ctx["sim_cat"].items()},
                        "comp": Cards(con, {tup(k): xs for k, xs in ctx.pop("sim_comp").items()})},
+               "CHURN": set(ctx.get("churn", ())),      # absent in a store built before 21 Dec 2026
                "OPEN": collections.Counter(ctx["open"]), "FACT": ctx["fact"], "CATMED": ctx["catmed"], "CLOSE_DAYS": ctx["close_days"],
                "CO_CLOSE": {c: tuple(v) for c, v in ctx.get("co_close", {}).items()},   # how long each employer's closed roles stayed open (absent before 21 Nov)
                "TB": ctx.get("tb", {}),                 # the employers' trust marks (absent in a store built before 15 Nov)
@@ -376,15 +377,13 @@ class Store:
         got = live_row("SELECT to_slug FROM moved WHERE slug = ?", (slug,))
         return got[0][0] if got else None
 
-    def latest(self, limit=30, pick=None):
-        """The newest open jobs, those found live first: [record], newest first by the time we first saw them. pick(record): only the jobs
-        it says yes to, looked for among the newest LOOK of each store."""
-        look, now = (LOOK if pick else limit), int(time.time())
-        rows = [json.loads(r) for (r,) in (live_row("SELECT rec FROM live WHERE closed = '' ORDER BY seen_at DESC LIMIT ?", (look,)) or [])]
+    def latest(self, limit=30):
+        """The newest open jobs, those found live first: [record], newest first by the time we first saw them."""
+        now = int(time.time())
+        rows = [json.loads(r) for (r,) in (live_row("SELECT rec FROM live WHERE closed = '' ORDER BY seen_at DESC LIMIT ?", (limit,)) or [])]
         rows = [r for r in rows if not r.get("closed_only")]
         with self.reading() as con:
-            rows += [json.loads(r) for (r,) in con.execute("SELECT rec FROM jobs WHERE active = 1 ORDER BY first_seen DESC, rowid DESC LIMIT ?", (look,))]
-        if pick: rows = [r for r in rows if pick(r)]
+            rows += [json.loads(r) for (r,) in con.execute("SELECT rec FROM jobs WHERE active = 1 ORDER BY first_seen DESC, rowid DESC LIMIT ?", (limit,))]
         # newest posting first; a job we only now noticed but posted in August is not "new". A posting time ahead of the clock counts as now
         rows.sort(key=lambda r: (min(r.get("ts") or 0, now), r.get("first_seen_at") or ""), reverse=True)
         seen, out = set(), []

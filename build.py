@@ -2,10 +2,11 @@
 
 Closed jobs keep their pages forever (archive); only the JobPosting markup and the apply button are removed.
 """
-import contextlib, datetime, hashlib, html, io, json, os, re, shutil, time
+import contextlib, datetime, hashlib, html, io, json, math, os, re, shutil, time
 from urllib.parse import quote, unquote, urlparse
 from collections import Counter, defaultdict
 from functools import lru_cache
+from itertools import chain, islice
 from email.utils import format_datetime
 from pathlib import Path
 from collect import CATS, OTHER, PERKS, SKILLS, slugify
@@ -42,6 +43,7 @@ import quiz_pages                        # skill self-tests (/skill-tests/)
 import glossary_terms                   # the glossary, one page per term (/glossary/)
 import startups                         # employers whose own postings say they are venture-backed (/startup-jobs/)
 import fingerprint                      # the daily fingerprint of the open-job list (/status/fingerprint/)
+import dedupe                           # when two titles are the same one (dedupe.title_key), for the short lists
 # training, licences and exams of each kind of work for /how-to-become/<role>/: drafted by Claude and read for wrong facts by a second
 # request (ai_fill.py become); a kind of work without an entry keeps the page as it was
 _BM = Path(__file__).with_name("become_more.json")
@@ -1193,13 +1195,15 @@ MINI_FOOT = (f'<footer class="mini"><div class="wrap"><p class="fine"><span clas
              ("salaries/", "Salaries"), ("post-a-job/", "Post a job"), ("about/", "About"), ("about/#contact", "Contact"), ("methodology/", "How it works"),
              ("methodology/#editorial-policy", "Editorial policy"), ("privacy/", "Privacy"), ("terms/", "Terms")))
              + '</p></div></footer>')
-SAL_BAD = re.compile(r"CA\$|C\$|A\$|AU\$|S\$|SG\$|HK\$|NZ\$|CAD|AUD|SGD|EUR|GBP|CHF|JPY|INR|€|£|¥|₹", re.I)
+# money that is not US dollars: any "$" with letters before it but "US$" (until 21 Dec 2026 the "S$" of this list caught "US$" as well)
+SAL_BAD = re.compile(r"(?<!\bUS)(?<=[A-Z])\$|CAD|AUD|SGD|EUR|GBP|CHF|JPY|INR|€|£|¥|₹", re.I)
 SAL_NUM = re.compile(r"(\d[\d,\. ]*\d|\d)\s?([kK])?")
+NOT_YEARLY = re.compile(r"hour|/hr|per hr|month|/\s?mo\b|week|\bday\b|daily", re.I)       # "$100,000 - $120,000 a month" (Mexican pesos) was read as a year's pay
 
 
 def usd_range(s):
     """Annual USD (low, high) from a salary string, or None if it is not a plain US-dollar yearly range."""
-    if not s or SAL_BAD.search(s) or ("$" not in s and "USD" not in s.upper()) or re.search(r"hour|/hr|per hr|hourly", s, re.I):
+    if not s or SAL_BAD.search(s) or ("$" not in s and "USD" not in s.upper()) or NOT_YEARLY.search(s):
         return None
     vals = []
     for num, k in SAL_NUM.findall(s):
@@ -1238,6 +1242,11 @@ def usd_hourly(s):
     if not vals: return None
     lo, hi = vals[0], vals[1] if len(vals) > 1 else vals[0]
     return (lo, hi) if 7 <= lo <= hi <= 500 else None
+
+
+assert usd_range("$152K - $239K") == (152000, 239000) and usd_range("US$95K - US$105K") == (95000, 105000) and usd_hourly("US$18 - US$20 an hour") == (18, 20)
+assert not any(usd_range(x_) or usd_hourly(x_) for x_ in ("MXN 600K - MXN 815K", "CA$90K - CA$110K", "A$124K - A$180K", "S$90K - S$110K", "HK$600K - HK$840K", "R$394K - R$574K", "NT$602K - NT$840K",
+                                                          "$100,000 - $120,000 a month", "JMD 475 an hour", "CA$25 - CA$32 an hour", "£45K - £55K"))
 
 
 # Export-control and clearance wording in a posting ("must be a U.S. person as defined by ITAR", "U.S. citizenship is required",
@@ -1529,7 +1538,22 @@ PAY_CUR = {"$": "USD", "US$": "USD", "CA$": "CAD", "A$": "AUD", "£": "GBP", "�
 PAY_UNIT = {"an hour": "HOUR", "a day": "DAY", "a week": "WEEK", "a month": "MONTH"}
 _PC = r"US\$|CA\$|A\$|\$|£|€|[A-Z]{3} "
 PAY_LD_RX = re.compile(rf"^({_PC})(\d[\d,]*(?:\.\d+)?)(K?)(?: ?[-–] ?(?:{_PC})?(\d[\d,]*(?:\.\d+)?)(K?))?(?: (an hour|a day|a week|a month))?$")
-DOLLAR_LANDS = {"CA", "AU", "NZ", "SG", "HK", "MX", "AR", "CL", "CO", "TW"}       # a bare "$" there may be the local dollar or peso
+# The countries that write their own money with "$" (Brazil "R$"), so a bare "$" on a job there may be the local dollar, peso or real: how the
+# site writes that money, how much of it one US dollar buys, and about what part of a US wage the same work earns there. The first seven rates
+# are the European Central Bank's of 18 Dec 2026, as our own /data/fx.json gives them; the bank quotes none for the others, so those are round.
+# The two numbers only say which reading of a figure is the likely one (own_dollars): no converted amount is shown anywhere.
+OWN_DOLLAR = {"CA": ("CA$", 1.44, .8), "AU": ("A$", 1.55, .8), "NZ": ("NZD ", 1.87, .65), "SG": ("SGD ", 1.3, .8), "HK": ("HKD ", 7.84, .65), "MX": ("MXN ", 20, .3), "BR": ("BRL ", 5.68, .35),
+              "TW": ("TWD ", 31, .35), "AR": ("ARS ", 1400, .3), "CL": ("CLP ", 930, .35), "CO": ("COP ", 3900, .25), "UY": ("UYU ", 40, .35), "DO": ("DOP ", 62, .2),
+              "JM": ("JMD ", 160, .2), "TT": ("TTD ", 6.8, .35)}
+OWN_DOLLAR_NAMED = (("UY", re.compile(r"\buruguay\b|\bmontevideo\b", re.I)), ("DO", re.compile(r"\bdominican republic\b|\bsanto domingo\b", re.I)),
+                    ("JM", re.compile(r"\bjamaica\b", re.I)), ("TT", re.compile(r"\btrinidad\b", re.I)))      # no pages of their own on the site: not in COUNTRIES
+DOLLAR_LANDS = set(OWN_DOLLAR)
+NEAR_PAR = {"CA", "AU", "NZ", "SG"}                # one US dollar buys less than two of theirs: the amount cannot tell the two apart
+LAND_WRITTEN = {c_: re.compile(rx_ + (r"|,\s?(?-i:ON|BC|QC|AB|MB|SK|NS|NB)\b" if c_ == "CA" else ""), re.I) for c_, _, rx_, _ in COUNTRIES if c_ in NEAR_PAR}
+# ... and the towns that name their country by themselves. Not Melbourne ("240061 Melbourne Central" is a tyre shop in Florida), Vancouver or Wellington
+LAND_TOWN = {"CA": re.compile(r"\b(?:toronto|montr[eé]al|ottawa|calgary|edmonton|winnipeg|mississauga)\b", re.I), "AU": re.compile(r"\b(?:sydney|brisbane|adelaide)\b", re.I),
+             "NZ": re.compile(r"\bauckland\b", re.I), "SG": re.compile(r"singapore", re.I)}
+WIDE_PLACE = re.compile(r"\bnorth america\b|\b(?:the )?americas\b|\beurope\b|\bemea\b|\bapac\b|\basia\b|\bworldwide\b|\bglobal\b|\banywhere\b|\binternational\b", re.I)
 
 
 def pay_ld(j):
@@ -1573,6 +1597,143 @@ def sane_pay(s):
     return s
 assert sane_pay("$90K - $1,100K") == sane_pay("$100K - $1,500K") == sane_pay("$50K - $1,000K") == sane_pay("$0 - $125 an hour") == sane_pay("$850K - $950K") == ""
 assert sane_pay("$152K - $239K") == "$152K - $239K" and sane_pay("SEK 554K - SEK 1,025K") == "SEK 554K - SEK 1,025K" and sane_pay("$38 - $55 an hour") == "$38 - $55 an hour" and sane_pay("") == ""
+
+
+# About what a year of a field's work pays in the United States, in thousands of dollars, and how the grade moves it. Round figures set by hand
+# for one question only, own_dollars(): is "$600K - $815K" for an operations analyst in Mexico a sum of dollars or of pesos?
+FIELD_PAY = {"engineering": 140, "security": 130, "product": 140, "data-research": 120, "design": 105, "marketing": 85, "sales-bd": 90, "support": 50, "finance": 85, "operations": 65,
+             "people": 80, "compliance-legal": 110, "healthcare": 75, "manufacturing": 50, "supply-chain": 50, "retail": 35, "education": 55, "consulting": 100}
+GRADE_PAY = {"Intern": .45, "Junior": .7, "Senior": 1.3, "Lead": 1.7}
+DOCTOR_RX = re.compile(r"\b(?:physicians?(?! (?:assistants?|associates?|liaisons?|recruit\w+|relations|practice|office|services|billing|coders?|coding|schedul\w+|advisors?))|surgeons?|medical doctors?|"
+                       r"psychiatrists?|(?:neuro)?radiologists?|an(?:a)?esthesiologists?|(?:electro)?cardiologists?|gastroenterologists?|dermatologists?|urologists?|neurologists?|(?:hematologist[/ -]*)?oncologists?|"
+                       r"(?<!speech )(?<!language )pathologists?|obstetricians?|gyn(?:a)?ecologists?|ophthalmologists?|hospitalists?|nocturnists?|endodontists?|orthodontists?|periodontists?|"
+                       r"prosthodontists?|dentists?)\b", re.I)
+WORK_PAY = ((DOCTOR_RX, 300), (re.compile(r"\bAI[- ](?:train\w*|tutors?|evaluat\w+)\b|\bfreelance\b|\bexperts?\b", re.I), 120),       # hourly projects for experts, paid in US dollars
+            (re.compile(r"\baccount executives?\b|\bsales (?:engineers?|directors?)\b", re.I), 180), (re.compile(r"\bcustomer success\b", re.I), 95),
+            (re.compile(r"\b(?:quality|operations|onboarding|kyc|aml|business|procurement|support) analysts?\b|\bquality control\b", re.I), 75),
+            (re.compile(r"\b(?:virtual assistants?|receptionists?|data entry|customer (?:service|care|support|experience) (?:rep\w*|agents?|specialists?|associates?))\b", re.I), 42))
+HEAD_RX = re.compile(r"\b(?:directors?|head of|vice president|[se]?vp|chief(?! of staff))\b", re.I)                          # at least 200, whatever the field
+
+
+def own_dollar_lands(loc):
+    """The countries of OWN_DOLLAR a place names, in its order, when it names no country with another money (no US town either); else []."""
+    lands = [c for c, _ in countries_of(loc)]
+    lands += [c for c, rx in OWN_DOLLAR_NAMED if c not in lands and rx.search(loc)]
+    return lands if lands and all(c in OWN_DOLLAR for c in lands) else []
+
+
+def own_dollars(j):
+    """The pay of a posting, with its money named where a bare "$" may be the money of the job's own country: "MXN 600K - MXN 815K",
+    "CA$90K - CA$110K", or "US$95K - US$105K" for US dollars. Any other pay comes back as it is. (21 Dec 2026, the owner: two Mexican salaries of
+    Instructure, MX$600K - MX$815K in the posting, stood first and sixth in "Highest paid right now" as US dollars.) How it decides, in turn:
+    1. USAJOBS pays in US dollars wherever the office is.
+    2. The posting's own words beside the figure ("NT$ 602,000", "$123,000 - $197,000 USD"; collect.money_said).
+    3. Canada, Australia, New Zealand, Singapore, whose dollars are near the US one. A feed that names the currency (Ashby, Greenhouse, Lever ...)
+       was always stored with "CA$", "A$" or "SGD" for the local money, so its bare "$" is US dollars; two exceptions: Ashby's "NZ$" lost its
+       letters, and an hourly rate read from the text of a job in a town alone was never checked ("The Galeries, Sydney"). Any other bare "$"
+       is what an employer typed: the country's own dollar, when the place says the country or a town that can only be there.
+    4. Elsewhere a US dollar buys 6 to 3,900 of the local money, so the amount decides: a year of it is held against what the work earns (FIELD_PAY,
+       WORK_PAY, the grade), once as US dollars (remote work paid in dollars earns about 0.7 of the US level) and once as local money at the
+       local wage, and the nearer reading wins. An hourly rate or a feed that names its currency is taken as US dollars unless the local reading
+       is nearer by a factor of two: pay there is quoted by the month or the year, and by the hour mostly by employers from the US."""
+    pay = (j.get("salary") or "").strip()
+    if not pay.startswith("$") or not j.get("location"): return j.get("salary") or ""
+    lands = own_dollar_lands(j["location"])
+    m = PAY_LD_RX.match(pay) if lands else None
+    if not m: return pay
+    ats = str(j.get("id") or "").split("-", 1)[0]
+    if ats == "usajobs": return pay.replace("$", "US$")
+    said = collect.money_said(html.unescape(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or ""))), pay)
+    if said: return pay.replace("$", said)
+    named = ats in collect.FEED_SAYS_MONEY
+    weak, hourly = [c for c in lands if c not in NEAR_PAR], m.group(6) == "an hour"
+    if not weak:
+        if WIDE_PLACE.search(j["location"]): return pay            # "Remote - North America / Western Europe / Australia"
+        written = next((c for c in lands if LAND_WRITTEN[c].search(j["location"])), "")
+        if named and (written or not hourly) and not (ats == "ashby" and lands[0] == "NZ"): return pay.replace("$", "US$")
+        land = written or next((c for c in lands if LAND_TOWN[c].search(j["location"])), "")
+        return pay.replace("$", OWN_DOLLAR[land][0]) if land else pay
+    num = lambda v, k: float(v.replace(",", "")) * (1000 if k else 1)
+    lo = num(m.group(2), m.group(3))
+    hi = num(m.group(4), m.group(5)) if m.group(4) else lo
+    year = (lo + hi) / 2 * {"an hour": 2080, "a day": 260, "a week": 52, "a month": 12}.get(m.group(6) or "", 1) / 1000
+    title = j.get("title") or ""
+    work = next((k for rx, k in WORK_PAY if rx.search(title)), FIELD_PAY.get(j.get("cat") or "", 60)) * GRADE_PAY.get(j.get("level") or "", 1)
+    if HEAD_RX.search(title): work = max(work, 200)
+    off = lambda x, usual: abs(math.log(max(x, .001) / usual))
+    near, land = min((off(year / OWN_DOLLAR[c][1], work * OWN_DOLLAR[c][2]), c) for c in weak)
+    if hourly or named and ats != "ashby": near += .7
+    return pay.replace("$", OWN_DOLLAR[land][0] if near < off(year, work * .7) else "US$")
+
+
+def bonus_as_pay(j):
+    """True when an hourly rate of $100 or more is really the bonus the posting names. 21 Dec 2026: "Licensed Nail Technician - Signing Bonus!"
+    stood first in the search by pay at $500 an hour; its employer typed the bonus into the pay field, and its text says "a one-time sign-on bonus
+    in the gross amount of $500.00". A doctor's hour can cost that much, so those are left alone."""
+    m = re.fullmatch(r"\$(\d[\d,]*)(?:\.00)? an hour", (j.get("salary") or "").strip())
+    if not m or int(m.group(1).replace(",", "")) < 100 or DOCTOR_RX.search(j.get("title") or ""): return False
+    text = html.unescape(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or "")))
+    return bool(re.search(rf"\bbonus\b[^$]{{0,80}}\${m.group(1)}(?![\d,]|\.\d*[1-9])|\${m.group(1)}(?:\.00)? (?:(?!an?\b|per\b|hour)[\w-]+ ){{0,4}}bonus\b", text, re.I))
+
+
+def read_pay(j):
+    """What a record says of its pay, set the same way by the build, the server's job pages and live.py: the text with its money named
+    (own_dollars), emptied when it cannot be one person's pay (sane_pay); "usd", the same by the year in US dollars, and "usd_h", by the hour, which
+    every ranking, median and pay filter reads. Pay in another money has neither, like pounds and euros."""
+    j["salary"] = "" if bonus_as_pay(j) else sane_pay(own_dollars(j))
+    j["usd"] = usd_range(j["salary"])
+    j["usd_h"] = None if j["usd"] else usd_hourly(j["salary"])
+
+
+# the rows of the site's own search on 21 Dec 2026 (highest pay first, per country), and what their boards say where that was read:
+# MX$ (Instructure, Bonterra, Oyster, Delinea by the month), R$ (Oscilar, Sardine; Marex on Breezy: "R$110,000 - R$120,000 / year"), NT$ (AmazingTalker)
+for _id, _t, _loc, _cat, _lv, _pay, _want in (
+        ("ashby-instructure", "Customer Service Operations Analyst", "Mexico", "support", "", "$600K - $815K", "MXN 600K - MXN 815K"),
+        ("ashby-instructure", "CX Insights Analyst", "Mexico", "data-research", "", "$525K - $640K", "MXN 525K - MXN 640K"),
+        ("ashby-bonterra", "Procurement Specialist", "Remote - Mexico", "supply-chain", "", "$566K - $750K", "MXN 566K - MXN 750K"),
+        ("ashby-bonterra", "Tax Staff Accountant", "Remote - Mexico", "finance", "", "$340K - $425K", "MXN 340K - MXN 425K"),
+        ("ashby-delinea", "Salesforce Developer QTC", "Mexico City", "engineering", "", "$100,000 - $120,000 a month", "MXN 100,000 - MXN 120,000 a month"),
+        ("ashby-oscilar", "Sr. Data Analyst - Fraud/AML", "Brazil - Remote", "data-research", "Senior", "$306K - $366K", "BRL 306K - BRL 366K"),
+        ("ashby-sardine", "Enterprise Business Development Representative", "Brazil", "sales-bd", "", "$130K - $190K", "BRL 130K - BRL 190K"),
+        ("breezy-marex", "Quality Control Analyst (VN3044)", "São Paulo, Brazil", "data-research", "", "$110K - $120K", "BRL 110K - BRL 120K"),
+        ("breezy-amazingtalker", "Accounting Assistant", "New Taipei City, Taiwan", "finance", "", "$560K - $700K", "TWD 560K - TWD 700K"),
+        ("bamboohr-itel", "Customer Service Sales Specialist - Car Rental B21", "Kingston, Jamaica", "sales-bd", "", "$475 an hour", "JMD 475 an hour"),
+        ("bamboohr-openroad", "Sales Executive - Porsche Centre Langley", "Langley, British Columbia, Canada", "sales-bd", "", "$180K - $300K", "CA$180K - CA$300K"),
+        ("bamboohr-buildsafe", "Scaffolders", "Yatala, Queensland, Australia", "manufacturing", "", "$60 an hour", "A$60 an hour"),
+        ("bamboohr-central-kids", "Kaiako", "Rotorua, New Zealand", "education", "", "$55K - $95K", "NZD 55K - NZD 95K"),
+        ("ashby-auror", "(Senior) Product Manager", "Auror Auckland Office", "product", "Senior", "$140K - $170K", "NZD 140K - NZD 170K"),
+        ("greenhouse-mejuri", "3IC (Retail) (Full-time)", "The Galeries, Sydney", "retail", "", "$31 - $34 an hour", "A$31 - A$34 an hour"),
+        # US dollars, said by the feed or by the amount
+        ("ashby-delinea", "Senior Software Engineer - JIT Proxy", "Mexico City", "engineering", "Senior", "$95K - $105K", "US$95K - US$105K"),
+        ("ashby-clickhouse", "Enterprise Account Executive - Mexico", "Mexico City", "sales-bd", "", "$250K - $300K", "US$250K - US$300K"),
+        ("ashby-airwallex", "Senior GRC Specialist", "MX - Mexico City", "engineering", "Senior", "$120K - $185K", "US$120K - US$185K"),
+        ("ashby-cohere", "VP of Sales - Public Sector", "Toronto", "sales-bd", "Lead", "$560K - $675K", "US$560K - US$675K"),
+        ("ashby-kraken", "Senior Director of Product - P2P Marketplace & Platform", "Hong Kong", "other", "Lead", "$134K - $299K", "US$134K - US$299K"),
+        ("greenhouse-gitlab", "Customer Success LATAM", "Remote, Brazil; Remote, Mexico", "support", "", "$94K - $158K", "US$94K - US$158K"),
+        ("breezy-lawnstarter", "Bilingual Customer Service Representative", "Bucaramanga, Santander, Colombia", "support", "", "$7 an hour", "US$7 an hour"),
+        ("breezy-weekday", "Medical Doctor / Physician (Mexico Only)", "Mexico", "healthcare", "", "$110 an hour", "US$110 an hour"),
+        ("ashby-meridial", "Carioca Dialect Specialist - Freelance AI Trainer Project", "Brazil", "education", "", "$65 an hour", "US$65 an hour"),
+        ("usajobs-justice", "Criminal Investigator - Special Agent", "Mexico City", "compliance-legal", "", "$76K - $118K", "US$76K - US$118K"),
+        # not touched: a US place, a place in both, a wide place, a town that is in the US too, pay that already names its money
+        ("ashby-x", "Nurse", "Jamaica, NY", "healthcare", "", "$90K - $110K", "$90K - $110K"), ("ashby-x", "Cook", "Las Cruces, New Mexico", "retail", "", "$38K - $45K", "$38K - $45K"),
+        ("greenhouse-gitlab", "Director of Engineering", "Remote, Canada; Remote, United States", "engineering", "Lead", "$230K - $346K", "$230K - $346K"),
+        ("ashby-hercules", "AI-native Growth Hacker", "Remote - North America / Western Europe / Australia", "marketing", "", "$100K - $200K", "$100K - $200K"),
+        ("icims-bridgestone", "Automotive Lead Technician", "240061 Melbourne Central", "manufacturing", "Lead", "$25.13 - $52.04 an hour", "$25.13 - $52.04 an hour"),
+        ("greenhouse-airbnb", "Manager", "Mexico City", "other", "", "MXN 600K - MXN 815K", "MXN 600K - MXN 815K"), ("lever-x", "Analyst", "London", "finance", "", "£45K - £55K", "£45K - £55K")):
+    _j = {"id": _id + "-1", "title": _t, "location": _loc, "cat": _cat, "level": _lv, "salary": _pay}
+    assert own_dollars(_j) == _want, (_t, _loc, own_dollars(_j), _want)
+    read_pay(_j)
+    assert _j["salary"] == _want and bool(_j["usd"] or _j["usd_h"]) == (_want.startswith(("$", "US$"))) and own_dollars(_j) == _want, _j
+assert own_dollars({"id": "breezy-x-1", "title": "Tutor", "location": "Taipei, Taiwan", "salary": "$30K - $40K", "desc": "<p>Pay: US$30,000 - US$40,000</p>"}) == "US$30K - US$40K"
+assert own_dollars({"id": "breezy-x-1", "title": "Manager", "location": "Melbourne, Australia", "salary": "$100K - $130K", "desc": "<p>$100,000 - $130,000 USD a year</p>"}) == "US$100K - US$130K"
+assert [pay_ld(dict(salary=x_, location="Mexico"))["currency"] for x_ in ("MXN 600K - MXN 815K", "US$95K - US$105K", "MXN 100,000 - MXN 120,000 a month")] == ["MXN", "USD", "MXN"]
+_spa = "1. Sign-On Bonus Amount The Company agrees to pay Employee a one-time sign-on bonus in the gross amount of $500.00 (subject to applicable taxes). The $500 sign-on bonus will be payable after 90 days"
+assert [bonus_as_pay({"title": t_, "salary": p_, "desc": d_}) for t_, p_, d_ in (
+    ("Licensed Nail Technician - Signing Bonus!", "$500 an hour", _spa), ("Licensed Nail Technician - Signing Bonus!", "$50 an hour", _spa), ("Warehouse Associate", "$500 an hour", "A $500 referral bonus is paid after 60 days."),
+    ("Cardiothoracic Surgeon", "$375 an hour", "plus a $375 bonus"), ("AFSIM Engineer", "$120 - $250 an hour", "a bonus of $250"), ("Management Consultant", "$245 an hour", "Pay is $245 an hour. A $2,450 bonus is paid."),
+    ("Violin Teacher", "$150 an hour", "You will earn $150 an hour with a yearly bonus."))] == [True, False, True, False, False, False, False]
+read_pay(_j := {"id": "paylocity-x-1", "title": "Licensed Nail Technician - Signing Bonus!", "location": "Acworth, GA, USA", "salary": "$500 an hour", "desc": _spa})
+assert not (_j["salary"] or _j["usd"] or _j["usd_h"])
 
 
 US_STATE_CODE = dict(zip([x.replace("_", " ") for x in "alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois "
@@ -3005,18 +3166,6 @@ def stamp(j):
         return 0
 
 
-NOT_LATIN = re.compile(r"[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f\u20a0-\u20bf\u2100-\u2122]")
-NO_FRONT = re.compile(r"\btest\s+(?:job|posting|req)|do\s+not\s+(?:use|apply)|\bdummy\b", re.I)
-
-
-def front_page(j):
-    """May this job stand in the window of the home page, where a few jobs speak for the whole site? Work done at a desk (the owner: "IT
-    first"), an employer whose logo we have, a title a reader of the page can read. serve.py asks it too, for the live list."""
-    t, co = j.get("title") or "", j.get("company") or ""
-    return bool(j.get("cat") in search_engine.DESK and not j.get("pool") and not j.get("tg") and slugify(co) in LOGOS and co not in CHURN
-                and 4 < len(t) <= 80 and not NOT_LATIN.search(t + co) and not NO_FRONT.search(t))
-
-
 def checked_html(j):
     """When we last read a job on the employer's own list. The file says "Nov 26, 14:03 UTC"; site.js (freshen, data-ck) turns it into
     "12 minutes ago" while it is under a day old. Only the day when the record has no time of the reading (before 26 Nov 2026)."""
@@ -3151,7 +3300,7 @@ def card(j, extra=0):
     label, fresh = age(j["posted"])
     return (f'<li class="job{" feat" if j["featured"] else ""}"><a href="{P}/job/{j["slug"]}/">{ava(j["company"])}'
             f'<span><span class="jt">{e(j["title"])}</span><span class="js">{sub}</span></span>'
-            f'<span class="jr"><span class="jp{"" if j["salary"] else " none"}">{e(pay_shown(j["salary"])[:28]) if j["salary"] else "—"}</span><span class="pills">{"".join(b)}</span><time {when(j)}{" class=\"new\"" if fresh and j["active"] else ""}>{label}</time></span></a></li>')
+            f'<span class="jr"><span class="jp{"" if j["salary"] else " none"}">{e(pay_shown(j["salary"])[:PAY_CUT]) if j["salary"] else "—"}</span><span class="pills">{"".join(b)}</span><time {when(j)}{" class=\"new\"" if fresh and j["active"] else ""}>{label}</time></span></a></li>')
 
 
 def eg(html):
@@ -3297,6 +3446,377 @@ def diverse_pairs(pairs, k, per=2):
             seen[j["company"]] += 1; out.append((j, r))
             if len(out) == k: break
     return out
+
+
+# ---- short lists (21 Dec 2026, the owner on the home page): the window of seven jobs, "Highest paid right now", the similar jobs under a posting.
+# What may stand in them, in which order, and never the same vacancy twice. Every job stays in all the long lists.
+
+# A person's login or first name where a job title or an employer's name belongs: "TiffanyKnaul" and "Beth" were the TITLES of two letters a
+# recruiter (Business Contract Technologies) posted as jobs at $650K - $900K. No employer among the 25,637 of 21 Dec 2026 is named so (FrankCrum
+# and JeffreyGroup are real), but a hiring system can fill the name in from the account of whoever opened the board.
+GIVEN_NAMES = frozenset("""aaron adam alan albert alejandro alex alexander alexis alice alicia alison allison alyssa amanda amy andrea andrew andy angela anita ann anna anne annette
+anthony antonio arthur ashley barbara becky ben benjamin bernard beth bethany betty beverly bob bonnie brad bradley brandon brenda brendan brent brett brian brittany bruce bryan
+caitlin carl carla carlos carmen carol caroline carolyn carrie catherine cathy cheryl chris christina christine christopher cindy claire claudia colleen connie corey craig cynthia
+dan dana daniel danielle danny darlene darren dave david deanna debbie deborah debra denise dennis derek diana diane donald donna doris dorothy doug douglas dylan
+ed eddie edgar eduardo edward eileen elaine elizabeth ellen emily emma eric erica erik erin ethan eugene evan evelyn felicia fernando francisco fred gabriel gail gary geoffrey george
+gerald gina gloria greg gregory hannah harold harry heather heidi helen henry holly howard ian isaac isabella ivan jacob jaclyn jacqueline jaime james jamie jane janet janice jared
+jason javier jay jean jeff jeffrey jen jenna jennifer jenny jeremy jerry jesse jessica jill jim jimmy joan joann joanna joe joel john johnny jon jonathan jose joseph josh joshua joyce juan
+judith judy julian julie justin karen karl kate katelyn katherine kathleen kathryn kathy katie kayla keith kelly kelsey ken kenneth kevin kim kimberly kristen kristin kristina kristy kyle
+larry laura lauren lawrence leah lee leonard leslie liam linda lindsay lindsey lisa lois lori louis lucas lucy luis luke lynn marcia marcus margaret maria marie marilyn mario marissa martha
+martin mary matt matthew maureen megan melanie melissa michael michele michelle miguel mike mitchell molly monica nancy natalie natasha nathan nicholas nick nicole noah nora norma olivia
+oscar pablo pam pamela patricia patrick paul paula peggy peter phil philip phillip phyllis rachel ralph ramon randy raymond rebecca regina renee ricardo richard rick rita robert roberta roger
+ronald rosa roy russell ruth ryan sam samantha samuel sandra sara sarah scott sean sergio shannon sharon shawn sheila shelby sherry shirley sofia sophia stacey stacy stanley stephanie stephen
+steve steven stuart susan suzanne sylvia tamara tammy tanya tara ted teresa terri terry theresa thomas tiffany tim timothy tina todd tom tony tracey tracy travis tyler valerie vanessa veronica
+vicki vincent vivian walter wanda wayne wendy whitney william yolanda yvonne zachary""".split())      # none that is also a job (Porter, Cook, Dean) or a town (Charlotte, Austin)
+LOGIN_RX = re.compile(r"([A-Z][a-z]+)(?!(?:Group|Tech|Labs?|Media|Health|Care|Soft|Works?|Corp|Studios?|Homes?|Foods?|Law|Bank|Capital|Digital|Energy|Partners|Systems|Solutions|Connect(?:ive)?)$)[A-Z][a-z]{2,15}"
+                      r"|([a-z]+)[._][a-z]{2,15}")
+
+
+def login_name(s):
+    """True for a person's login: a first name glued to a surname ("TiffanyKnaul"), joined by a dot ("tiffany.knaul"), or an address of e-mail."""
+    s = (s or "").strip()
+    m = LOGIN_RX.fullmatch(s)
+    return (m.group(1) or m.group(2)).lower() in GIVEN_NAMES if m else bool(re.fullmatch(r"[\w.+-]+@[\w-]+\.[\w.]+", s))
+
+
+assert [login_name(x_) for x_ in ("TiffanyKnaul", "tiffany.knaul", "recruiter@example.com", "JohnSmith")] == [True] * 4
+assert not any(login_name(x_) for x_ in ("Beth", "FrankCrum", "JeffreyGroup", "EdConnective", "ClickHouse", "GitLab", "LawnStarter", "MrBeast", "HubSpot", "takealot.com", "tawk.to", "kris@work", "Engineering @ Codified",
+                                         "John Deere", "Michael Kors", "JustPark", "MaxTech", "Account Executive", ""))
+
+
+def nameless(j):
+    """True when the employer's name is a person's login (login_name) that the posting itself never uses: who hires is not known, so the job stays out of
+    rankings and short lists. SamCart (a company) is written in its own postings; a recruiter's login is not. When the employer is found, CO_RENAME names it:
+    reading the name out of the text by rule was right for 608 of 742 postings tried (21 Dec 2026), too few to print."""
+    return login_name(j.get("company")) and j["company"] not in (j.get("excerpt") or "") + (j.get("desc") or "")
+
+
+assert nameless({"company": "TiffanyKnaul", "excerpt": "Our client is a law firm in Boston."}) and not nameless({"company": "SamCart", "excerpt": "SamCart is a checkout platform."}) and not nameless({"company": "Alan"})
+
+PLACE_BARE = re.compile(r"\b(?:united states(?: of america)?|usa|us|remote|hybrid|on-?site)\b")
+
+
+@lru_cache(maxsize=4096)
+def title_mark(t):
+    """(the title as dedupe compares it, its words), kept: the similar jobs of every job page ask for the same few hundred titles."""
+    return dedupe.title_key(t) or t.strip().lower(), frozenset(dedupe.title_words(t))
+
+
+@lru_cache(maxsize=2048)
+def text_marks(title, place, company, text):
+    place = " ".join(re.findall(r"[^\W_]+", PLACE_BARE.sub(" ", dedupe.ascii_lower(place) or place.lower())))
+    own = set(re.findall(r"[a-z0-9]+", dedupe.ascii_lower(company)))
+    said = [w_ for w_ in re.findall(r"[a-z0-9]+", dedupe.ascii_lower(html.unescape(TAG_RX.sub(" ", text)))) if w_ not in own]
+    key = title_mark(title)[0]
+    return frozenset({("at", key, place)} | ({("opens", key, " ".join(said[:40]))} if len(said) >= 15 else set()))
+
+
+def job_marks(j):
+    """The marks by which a short list knows a vacancy it already shows, whatever name stands over it: the same title (dedupe.title_key: "Sr." is Senior,
+    "(m/w/d)" and "(Remote, US)" are dropped) in the same place, or the same title over the same opening words, the employer's own name left out.
+    21 Dec 2026: "IP Prosecution Assistant / Junior IP Prosecution Specialist" in Washington stood twice in the home window, posted by "HRL & Epiarx" and by
+    "Hylton-Rodic Law PLLC". Opening words alone are not enough: an employer begins many different postings with the same lines about itself."""
+    return text_marks(j.get("title") or "", j.get("location") or "", j.get("company") or "", (j.get("excerpt") or j.get("desc") or "")[:800])
+
+
+def once(jobs, had=()):
+    """The jobs without those that repeat one before them (job_marks), in the same order; for pairs, the job is the first of each. Of one employer it also
+    drops the same pay under a title that only adds words: "Endodontist" and "Endodontist Limited-Time Incentive Package", both $500K - $700K at
+    Archway Dental Partners, were the 4th and 5th of "Highest paid right now". Nothing is merged or deleted: this only fills short lists."""
+    had, by_co = set(had), defaultdict(list)
+    for x in jobs:
+        j = x[0] if isinstance(x, tuple) else x
+        marks, words, pay = job_marks(j), title_mark(j.get("title") or "")[1], j.get("salary") or ""
+        mine = by_co[dedupe.company_key(j.get("company") or "")]
+        if marks & had or pay and words and any(p_ == pay and (w_ <= words or words <= w_) for w_, p_ in mine): continue
+        had |= marks
+        mine.append((words, pay))
+        yield x
+
+
+_ip = dict(title="IP Prosecution Assistant / Junior IP Prosecution Specialist", company="HRL & Epiarx", location="Washington, DC, USA", salary="$28 - $38 an hour")
+_en = dict(title="Endodontist", company="Archway Dental Partners", location="DANBURY, CT, USA", salary="$500K - $700K")
+_op = "We are a boutique firm that files and prosecutes patents for inventors and universities, and we are growing our team of paralegals in the capital this winter."
+assert [j_["company"] for j_ in once([_ip, dict(_ip, company="Hylton-Rodic Law PLLC"), dict(_ip, title="Patent Attorney")])] == ["HRL & Epiarx", "HRL & Epiarx"]
+assert len(list(once([_ip, dict(_ip, company="Hylton-Rodic Law PLLC", location="Remote", excerpt=_op), dict(_ip, company="Epiarx", location="Reston, VA", excerpt=_op)]))) == 2      # the same text in two places
+assert [j_["location"] for j_, _ in once([(_en, 1), (dict(_en, title="Endodontist Limited-Time Incentive Package", location="Fairfield County, CT, USA"), 2), (dict(_en, title="Oral Surgeon-Traveling", location="Guilford, CT, USA"), 3)])] == [
+    "DANBURY, CT, USA", "Guilford, CT, USA"]
+assert len(list(once([dict(title="Registered Nurse", company="A", location="Dallas, TX"), dict(title="Registered Nurse", company="B", location="Houston, TX"), dict(title="Senior Registered Nurse", company="C", location="Dallas, TX"),
+                      dict(title="Registered Nurse II", company="C", location="Dallas, TX"), dict(title="Registered Nurse (m/f/d)", company="D", location="Dallas, TX, United States")]))) == 4      # the last is the first again
+assert len(list(once([dict(title="Research Engineer, Discovery", company="Anthropic", location="San Francisco, CA", salary="$350K - $850K"), dict(title="Research Engineer, Virtual Collaborator", company="Anthropic", location="San Francisco, CA", salary="$350K - $850K")]))) == 2
+
+
+# The kind of work a title names, for the order of the home window (the owner, 15 Nov and 18 Dec: IT and office vacancies first, everything else after).
+# NOT_IT: work that shares a word with IT ("Security Officer", "Data Entry", "Mechanical Design Engineer", "Account Executive, Cloud").
+NOT_IT = re.compile(r"\b(?:sales|account (?:exec\w*|managers?|directors?|management)|business develop\w+|partnerships?|partner (?:manager|marketing|success)|counsel|attorneys?|lawyers?|paralegals?|recruit\w*|sourcers?|talent|"
+                    r"market(?:ing|ers?)|copywriters?|nurses?|nursing|rn|clinical|patients?|medical|physicians?|surg\w+|pharma\w*|dental|veterinar\w*|therap\w+|teachers?|instructors?|instructional|tutors?|professors?|faculty|lecturers?|"
+                    r"curriculum|trainers?|mechanical|civil|structural|electrical|chemical|process|manufactur\w*|industrial|plant|production|maintenance|constructi\w+|facilit(?:y|ies)|hvac|plumbing|geotechnical|environmental|"
+                    r"transportation|traffic|water|wastewater|highway|bridge|roadway|nuclear|(?<!data )mining|petroleum|marine|naval|aircraft|avionics|propulsion|optical|welding|tooling|packaging|field service|interior|floral|kitchen|landscape|"
+                    r"fashion|apparel|footwear|jewel\w+|textile|lighting|furniture|exhibit|set|costume|tattoo|hair|nail|food|beverage|restaurant|store|retail|warehouse|driver|security (?:officers?|guards?|agents?|escorts?|supervisors?|monitors?|"
+                    r"screeners?)|data (?:entry|collect\w+|annotat\w+|label\w+)|annotators?|estimators?|insurance|loan|mortgage|real estate|property|land|housing)\b", re.I)
+IT_WORK = re.compile(
+    r"\bsoftware\b|\bfirmware\b|\bfull[- ]?stack\b|\bfront[- ]?end\b|\bback[- ]?end\b|\bweb (?:developer|engineer|designer|administrator|master)|\bwebmaster\b|\b(?:ios|android|mobile(?: app\w*)?|react(?: native)?|flutter) (?:engineer|developer|lead|architect)|"
+    r"(?<!business )(?<!content )(?<!course )(?<!community )(?<!client )(?<!product )(?<!menu )(?<!recipe )(?<!training )(?<!market )(?<!program )(?<!franchise )\bdevelopers?\b(?! (?:relations|marketing))|\bdeveloper (?:relations|advocate|experience)\b|\bprogrammers?\b|"
+    r"\bdev[- ]?(?:sec[- ]?)?ops\b|\bmlops\b|\bsite reliability\b|\bsre\b|\b(?:platform|infrastructure|cloud|kubernetes|linux|unix|network(?:ing)?|systems?|database|integrations?|storage|api|search|solutions?|application|telecom\w*|voip|embedded|robotics|"
+    r"observability|payments|growth|product|test automation|automation test|tools) (?:\w+ )?(?:engineer(?:ing)?|architects?|administrators?|sysadmin)\b|\bsys(?:tems? )?admin\w*|\bdba\b|\bdatabases?\b|"
+    r"\bdata(?: \w+){0,2} (?:engineers?|scientists?|analysts?|architects?|modelers?|stewards?|governance|leads?|managers?|platform|warehouse|science|analytics)\b|\bdata (?:science|engineering|analytics|platform|governance|infrastructure)\b|"
+    r"\banalytics (?:engineer|manager|lead|analyst)|\bbusiness intelligence\b|\bbi (?:analyst|developer|engineer|manager|lead)\b|\bmachine learning\b|\bdeep learning\b|\bcomputer vision\b|\bnlp\b|\bllms?\b|\bartificial intelligence\b|"
+    r"\b(?:ai|ml|genai)\b(?! train)(?=.*\b(?:engineer\w*|scientists?|research\w*|developers?|architects?|lead|manager|specialist|analyst|intern|director|consultant|head)\b)|\b(?:engineer\w*|scientists?|research\w*|developers?|architects?)\b.{0,40}\b(?:ai|ml|genai)\b|"
+    r"\bengineering (?:managers?|leads?|directors?)\b(?=.*\b(?:software|platform|data|ai|ml|cloud|web|mobile|infra\w*|products?|api|agentic|security|search|payments?|growth|developer)\b)|\bdistinguished engineers?\b|"
+    r"\bresearch engineers?\b|\bmember of (?:the )?technical staff\b|\bcyber\w*|\binfo(?:rmation)?[- ]?sec(?:urity)?\b|\bapp(?:lication)?[- ]?sec(?:urity)?\b|\b(?:cloud|network|product|it|offensive|enterprise|corporate) security\b|"
+    r"\bsecurity (?:engineer\w*|analysts?|architects?|researchers?|operations (?:center|analyst|engineer))\b|\bpen(?:etration)?[- ]?test\w*|\bred team\b|\b(?:threat|vulnerability|detection)\b|\bisso\b|\bissm\b|\bciso\b|\bidentity (?:and|&) access\b|\biam\b|"
+    r"\bI\.?T\.? (?:\w+ )?(?:support|specialist|technician|administrator|admin|manager|director|analyst|engineer|network|security|operations|coordinator|consultant|lead|project|program|systems|infrastructure|service|asset|auditor|help|generalist|supervisor|officer)|"
+    r"\binformation technology\b|\binformation systems?\b|\bhelp ?desk\b|\bservice desk\b|\bdesktop (?:support|engineer|technician)|\btechnical support\b|\bdata cent(?:er|re) (?:technician|engineer|operations)|"
+    r"\bproduct (?:managers?|management|owners?|designers?|design|directors?|leads?|analysts?)\b|\b(?:head|director|vp|vice president),? (?:of )?product\b(?! (?:learning|marketing|support|operations|counsel|training|development|sales|partnerships))|"
+    r"\btechnical (?:program|project|product) manager|\bscrum master\b|\bagile coach\b|"
+    r"\b(?:ux|ui)\b|\buser (?:experience|interface)\b|\b(?:graphic|visual|interaction|motion|brand|digital|game|level|concept|3d|web|service|experience) (?:designers?|design|artists?|animators?)\b|\b(?:art|creative|design) directors?\b|\bdesign (?:lead|manager|systems?)\b|"
+    r"\bqa (?:\w+ )?(?:engineer|analyst|tester|automation|lead)|\bsdet\b|\b(?:salesforce|servicenow|netsuite|sap|workday|oracle|dynamics|erp|crm|hris) (?:\w+ )?(?:admin\w*|developer|engineer|architect|consultant|analyst|specialist|manager|lead)|"
+    r"\bbusiness systems? analyst|\bsystems analyst|\b(?:blockchain|smart contract|web3|solidity|protocol) (?:engineer|developer)|\b(?:enterprise|solutions?|technical|software|cloud|data) architects?\b|\bforward deployed\b|\bcto\b|"
+    r"\bchief (?:technology|information|data|product) officer|\btech(?:nical)? lead\b", re.I)
+# office work: the fields that sit at a desk, titles of theirs the field "other" or "sales" holds, and hands-on work those fields hold too ("Store Operations Manager")
+DESK_CATS = {"marketing", "finance", "operations", "people", "compliance-legal", "consulting", "product", "design", "data-research"}
+DESK_WORK = re.compile(r"\b(?:account executives?|account (?:managers?|directors?)|business development (?:managers?|directors?|representatives?|associates?|leads?)|sales (?:development|operations|enablement|engineers?|directors?|managers?)|partnerships?|"
+                       r"partner managers?|customer success|revenue operations|technical writers?|writers?|editors?|human resources|hr|people (?:&|and) culture|business partners?|executive assistants?|administrative assistants?|"
+                       r"office (?:managers?|administrators?|coordinators?|assistants?)|chief of staff|project (?:managers?|coordinators?)|business analysts?|contracts? (?:managers?|administrators?|specialists?)|procurement|buyers?|strategy)\b", re.I)
+NOT_DESK = re.compile(r"\b(?:store|restaurant|retail|shop|kitchen|nurses?|nursing|rn|clinical|patients?|clinic|physicians?|warehouse|plant|production|maintenance|drivers?|route|crew|shift|field|cook|chef|server|cashier|teller|janitor\w*|custodi\w+|housekeep\w*|front desk|"
+                      r"hotel|spa|salon|fitness|gym|pool|lab(?:oratory)?|biolog\w*|chemist\w*|technicians?|operators?|assemblers?|installers?|inspectors?|teachers?|instructors?|ambassadors?|canvassers?|in[- ]store|part[- ]time|seasonal|volunteer|"
+                      r"constructi\w+|site|yard|dock|loader|packer|picker|mechanic\w*|electric\w*|plumb\w*|welder|guard|officer|caregiver|aide|dental|veterinar\w*|pharmac\w*|therap\w+|counsell?ors?|social (?:workers?|services?)|case managers?|"
+                      r"substance abuse|behaviou?ral|resident(?:ial)?|leasing|community manager|property|athletic|coach|camp)\b", re.I)
+
+
+@lru_cache(maxsize=20000)
+def desk_rank(title, cat):
+    """0 for IT, data, AI, security, cloud, product and design, 1 for the other work done at a desk (marketing, finance, operations, HR, law, account
+    management), 2 for every other field: the order of the home window."""
+    if IT_WORK.search(title) and not NOT_IT.search(title): return 0
+    if NOT_DESK.search(title): return 2
+    return 1 if cat in DESK_CATS or DESK_WORK.search(title) else 2
+
+
+# titles of the live site on 21 Dec 2026 and of the record, with their fields
+for _w, _ts in ((0, (("Middle to Senior Data Analyst", "data-research"), ("Mr D - Senior Cloud Security Engineer", "security"), ("SDET- III", "engineering"), ("Information Technology Specialist", "other"), ("Product Designer, Safeguards", "design"),
+                     ("Member of Technical Staff, Agent Product", "engineering"), ("Engineering Manager, User Platform", "engineering"), ("Technical Support Engineer I", "engineering"), ("Manager, IT Network", "other"), ("Sr Product Manager, Employee Experience", "product"),
+                     ("Senior Full Stack Engineer, Data Mining", "engineering"), ("Account CTO", "engineering"), ("Senior AI transformation lead (Central)", "other"), ("Business Systems Analyst", "data-research"))),
+                (1, (("Senior GL Accountant", "finance"), ("Tax Manager", "finance"), ("Marketing Coordinator/Manager", "marketing"), ("Enterprise Account Executive (West)", "sales-bd"), ("Senior Fire Attorney", "compliance-legal"), ("Junior Technical Writer", "other"),
+                     ("People & Culture Business Partner", "other"), ("Sales Engineer - Public Sector", "engineering"), ("CRM Accountant", "finance"), ("IP Prosecution Assistant / Junior IP Prosecution Specialist", "compliance-legal"), ("Senior Recruiter - Enterprise", "people"))),
+                (2, (("Memory Care Care Partner (NOC)", "other"), ("Counter", "other"), ("In store Lead Generator (ID Falls)", "sales-bd"), ("Dental Assistant", "healthcare"), ("WAREHOUSE LUMPER 2nd shift", "supply-chain"), ("Case Manager: Community Housing Programs", "marketing"),
+                     ("Registered Counsellor - NZ", "compliance-legal"), ("Army Substance Abuse Program Manager", "operations"), ("Seasonal Retail Sales Associate, San Mateo", "sales-bd"), ("Security Officer - Overnight", "security"), ("Mechanical Engineer, HVAC (Facilities)", "engineering"),
+                     ("Level II Security Systems Technician", "security"), ("Sr. Manager, Power Plant Operations - Memphis", "operations"), ("Senior Product Developer, Footwear", "other")))):
+    for _t, _c in _ts: assert desk_rank(_t, _c) == _w, (_t, _c, desk_rank(_t, _c), _w)
+
+ROLE_WORD = re.compile(r"\b(?:engineer(?:ing)?|developer|programmer|architect|analyst|scientist|research(?:er)?|manager|director|lead|leader|head|officer|specialist|coordinator|co-ordinator|administrator|admin|assistant|associate|consultant|designer|writer|editor|producer|artist|animator|"
+                       r"representative|rep|executive|recruiter|sourcer|accountant|auditor|controller|comptroller|bookkeeper|counsel|attorney|lawyer|solicitor|paralegal|technician|technologist|operator|nurse|rn|lpn|cna|therapist|physician|surgeon|dentist|hygienist|pharmacist|"
+                       r"veterinarian|intern(?:ship)?|co-?op|apprentice(?:ship)?|trainee|fellow(?:ship)?|president|[se]?vp|ceo|cfo|cto|coo|cio|ciso|cmo|partner|planner|scheduler|buyer|strategist|advisor|adviser|agent|clerk|trainer|teacher|tutor|instructor|professor|lecturer|driver|cook|chef|"
+                       r"server|barista|cashier|mechanic|electrician|plumber|welder|machinist|carpenter|installer|supervisor|superintendent|foreman|estimator|inspector|tester|sdet|sre|dba|devops|owner|scrum master|trader|underwriter|adjuster|examiner|investigator|teller|banker|broker|"
+                       r"treasurer|economist|statistician|actuary|translator|interpreter|linguist|librarian|curator|photographer|videographer|copywriter|merchandiser|stylist|receptionist|secretary|caregiver|aide|guard|custodian|janitor|housekeeper|worker|laborer|handler|picker|packer|"
+                       r"loader|assembler|fabricator|counselor|psychologist|psychiatrist|coach|host|bartender|marketer|evangelist|advocate|staff|expert|mentor|dispatcher|appraiser|surveyor|pilot|firefighter|paramedic|emt)s?\b", re.I)
+FOREIGN_TITLE = re.compile(r"\b(?:für|und|pour|para|voor|zur|zum|dans|chez|ing[ée]nieur\w*|d[ée]veloppeu\w*|gerente|analista|ingenier[oa]|t[ée]cnic[oa]|desenvolvedor\w*|engenheir\w+|stagiaire|werkstudent\w*|praktik\w+|ausbildung|\w*mitarbeiter\w*|\w*leiter\w*|h/f|f/h)\b", re.I)
+
+
+@lru_cache(maxsize=20000)
+def window_title(t):
+    """True for a title a visitor reads at a glance in a window of seven rows: English words that name a job. Not one with other letters ("影音企劃｜Video
+    Producer"), one that names no job ("Manila External"), a list number in front ("206. Middle QE"), all capitals, or a note not to apply. Such jobs stay in
+    every other list."""
+    letters = [ch for ch in t if ch.isalpha()]
+    return bool(5 <= len(t) <= 90 and ROLE_WORD.search(t) and sum(ord(ch) > 0x24F and not 0x1E00 <= ord(ch) <= 0x1EFF for ch in letters) < 2 and not FOREIGN_TITLE.search(t)
+                and not re.match(r"\W*\d+\.\s", t) and not (len(letters) >= 12 and sum(ch.isupper() for ch in letters) > .7 * len(letters))
+                and not re.search(r"\bdo not apply\b|\binternal (?:only|applicants?|candidates?)\b|\bexpression of interest\b|\btalent (?:pool|community|network)\b|\bgeneral application\b", t, re.I))
+
+
+assert all(window_title(t_) for t_ in ("Senior GL Accountant", "SDET- III", "Mr D - Senior Cloud Security Engineer", "Marketing Coordinator/Manager", "IP Prosecution Assistant / Junior IP Prosecution Specialist", "Software Engineer (m/w/d)", "Team Lead", "RN Manager",
+                                       "Café Manager", "401k Plan Administrator", "2nd Shift Supervisor"))
+assert not any(window_title(t_) for t_ in ("Manila External", "テクニカルプロジェクトマネージャー（PlayStation製造システム開発） / Technical Project Manager", "影音企劃｜Video Producer", "Personnel Specialist -أخصائي شؤون عاملين", "206. Middle QE (Quality Engineer)", "WAREHOUSE ASSOCIATE - 2nd SHIFT",
+                                           "Kasir Bengkel - Honda Jambi", "Growth", "Beth", "Front Desk/Host (Do Not Apply)", "[Expression of Interest] Research Manager", "Consultant Fonctionnel SAP H/F", "Analista Data Engineer", "Talent Community Manager Pool: Talent Community"))
+
+HOME_MIX, HOME_FRESH, HOME_POOL = (4, 2, 1), 3 * 86400, 600        # of seven rows: IT, other desk work, everything else; "fresh" is three days; the newest jobs the live refresh chooses from
+
+
+def home_row(j):
+    """What the order of the home window reads of a job, or None for one that does not belong in it: slug, employer, desk_rank (g), when it was posted (ts; an employer's clock
+    ahead of ours counts as now), whether it states its pay, and its marks (job_marks) as short codes, which the page and assets/site.js compare. Seven rows speak for the
+    whole site, so they are of employers whose logo we have (the owner, 15 Nov: some rows with a picture and some without look like a bug)."""
+    if j.get("pool") or j.get("tg") or stale(j) or j.get("company") in CHURN or slugify(j["company"]) not in LOGOS or nameless(j) or not window_title(j.get("title") or ""): return None
+    return {"slug": j["slug"], "co": j["company"], "g": desk_rank(j["title"], j.get("cat") or ""), "ts": min(int(j.get("ts") or stamp(j)), int(time.time())), "pay": bool(j.get("salary")),
+            "k": sorted(hashlib.md5("|".join(m_).encode()).hexdigest()[:8] for m_ in job_marks(j))}
+
+
+def home_pick(rows, k=7, mix=HOME_MIX, now=None, lead=()):
+    """The k of these rows (home_row) the home window shows, in its order. First IT, then other desk work, then everything else, at most mix of each; inside a group the
+    newest hour first, in the same hour a job that states its pay, then the newest; one job an employer, no vacancy twice. A place a thin group leaves open goes to
+    the next best row, and jobs over three days old come after all fresh ones. lead: paid rows above these, whose employers and vacancies are not repeated.
+    assets/site.js homePick() is the same function for the jobs that arrive while the page is open; fresh_test.js runs it on HOME_CASE."""
+    old = (now or NOW) - HOME_FRESH
+    key = lambda r: (r["ts"] < old, r["g"], -(r["ts"] // 3600), not r["pay"], -r["ts"], r["slug"])
+    rows, out, n = sorted(rows, key=key), [], Counter()
+    cos, had = {r["co"] for r in lead}, {m_ for r in lead for m_ in r["k"]}
+    for wide in (False, True):
+        for r in rows:
+            if len(out) == k: break
+            if r["co"] in cos or had & set(r["k"]) or not wide and (r["ts"] < old or n[r["g"]] >= mix[r["g"]]): continue
+            out.append(r); cos.add(r["co"]); had |= set(r["k"]); n[r["g"]] += 1
+    return sorted(out, key=key)
+
+
+# one list for this function and for its twin in assets/site.js (fresh_test.js reads it from here): slug, employer, g, ts in seconds before "now", pay, marks
+HOME_CASE = {"now": 1797840000, "rows": [["care-partner", "Bruceville", 2, 600, 1, ["a1"]], ["accountant", "Cloudflare", 1, 700, 0, ["b1"]], ["swe-old", "Acme", 0, 200000, 1, ["c1"]], ["swe-new", "Acme", 0, 5000, 0, ["c2"]],
+             ["data-pay", "Flodesk", 0, 5200, 1, ["d1"]], ["sec", "Takealot", 0, 90000, 0, ["e1"]], ["ip-1", "HRL", 1, 800, 1, ["f1"]], ["ip-2", "Hylton", 1, 900, 1, ["f1", "f2"]], ["cook", "Diner", 2, 100, 1, ["g1"]], ["pm", "Agoda", 0, 100000, 0, ["h1"]],
+             ["designer", "Figma", 0, 120000, 1, ["i1"]], ["swe-stale", "Older", 0, 900000, 1, ["j1"]], ["tax", "SoundHound", 1, 4000, 1, ["k1"]]],
+             "want": {"7": ["data-pay", "swe-new", "sec", "pm", "ip-1", "accountant", "cook"], "9": ["data-pay", "swe-new", "sec", "pm", "designer", "ip-1", "accountant", "tax", "cook"], "3": ["data-pay", "swe-new", "sec"]}}
+_hr = [dict(zip(("slug", "co", "g", "ts", "pay", "k"), (r_[0], r_[1], r_[2], HOME_CASE["now"] - r_[3], bool(r_[4]), r_[5]))) for r_ in HOME_CASE["rows"]]
+for _k, _w in HOME_CASE["want"].items(): assert [r_["slug"] for r_ in home_pick(_hr, int(_k), now=HOME_CASE["now"])] == _w, (_k, [r_["slug"] for r_ in home_pick(_hr, int(_k), now=HOME_CASE["now"])])
+assert [r_["slug"] for r_ in home_pick([r_ for r_ in _hr if r_["g"]], 7, now=HOME_CASE["now"])] == ["ip-1", "accountant", "tax", "cook", "care-partner"]         # no IT at all: the others fill the window
+assert [r_["slug"] for r_ in home_pick(_hr, 6, now=HOME_CASE["now"], lead=[_hr[4]])][:2] == ["swe-new", "sec"]
+
+
+def home_window(jobs, k=7):
+    """[(job, its home_row)]: the rows of one tab of the home window. Paid places lead as in every list (order()); a sample too small to fill the window by
+    the rules is filled with its newest other jobs."""
+    seq, rows, n = order(jobs), {}, Counter()
+    lead = [(j, home_row(j) or {"slug": j["slug"], "co": j["company"], "g": 2, "ts": int(j.get("ts") or stamp(j)), "pay": bool(j.get("salary")), "k": []}) for j in diverse([j for j in seq[:50] if j.get("featured")], k, 1)]
+    for i_, j in enumerate(seq):
+        if i_ >= 6000 or n[0] >= 40 and n[1] >= 20 and n[2] >= 10: break
+        if not j.get("featured") and (r := home_row(j)): rows[r["slug"]] = (j, r); n[r["g"]] += 1
+    out = lead + [rows[r["slug"]] for r in home_pick([r for _, r in rows.values()], k - len(lead), lead=[r for _, r in lead])]
+    if len(out) < k:
+        have = {j["slug"] for j, _ in out}
+        out += [(j, {"slug": j["slug"], "co": j["company"], "g": 2, "ts": int(j.get("ts") or stamp(j)), "pay": bool(j.get("salary")), "k": []}) for j in diverse(seq, 3 * k, 1) if j["slug"] not in have][:k - len(out)]
+    return out
+
+
+HOME_FIELDS = ("software-development", "data-analytics", "ai-machine-learning", "cloud-devops-it", "security", "product-project", "design-creative",
+               "marketing-communications", "sales", "accounting-finance", "hr-recruiting", "legal-compliance", "customer-service", "operations-administration", "leadership")
+
+
+def home_fields(fams):
+    """The fields of the home page's list of fields in the order it shows them: these first, then all the others by open jobs (the owner, 15 Nov and 18 Dec: IT and office
+    first). By size alone the list began with healthcare, hardware, retail and operations. fams: (slug, name, text, roles, jobs), as in main(); none is left out, and a field
+    with no jobs today gives its place to the next one. On a phone the list opens with the first eight. /categories/ keeps its order by size."""
+    by = sorted(fams, key=lambda f: -len(f[4]))
+    first = [f for s_ in HOME_FIELDS for f in by if f[0] == s_]
+    return first + [f for f in by if f not in first]
+
+
+# the live counts of 21 Dec 2026, in thousands
+_f = [(s_, "", "", [], range(n_)) for s_, n_ in (("software-development", 62), ("ai-machine-learning", 17), ("data-analytics", 28), ("cloud-devops-it", 31), ("security", 21), ("product-project", 44), ("design-creative", 8), ("sales", 98), ("science-healthcare", 172),
+                                                 ("hardware-engineering", 157), ("retail-hospitality", 136), ("operations-administration", 111), ("skilled-trades", 92))]
+assert [f_[0] for f_ in home_fields(_f)] == [s_ for s_ in HOME_FIELDS if s_ in {f_[0] for f_ in _f}] + ["science-healthcare", "hardware-engineering", "retail-hospitality", "skilled-trades"]
+assert [f_[0] for f_ in home_fields([f_ for f_ in _f if f_[0] != "design-creative"])][5:8] == ["product-project", "sales", "operations-administration"] and set(HOME_FIELDS) <= {f_[0] for f_ in roles_info.FAMILIES}
+
+
+def said_new(today, week):
+    """(how many, when): how many jobs employers posted, in words that are true and useful at any hour: today's, or the last 7 days' while the day (UTC) has under a hundred.
+    21 Dec 2026, a Monday: the first line of the home page said "1,034 new in 3 days" beside 59,698 in 7 days on the status page. Both were right: the three days
+    were a Saturday (872), a Sunday (155) and the first hours of the Monday (7), when employers hardly post. So that line states the 7 days now, which always hold one
+    whole working week, and "7 posted today" waits until there is something to say."""
+    return (f"{today:,}", "today") if today >= 100 else (f"{week:,}", "in the last 7 days")
+
+
+assert said_new(7, 59698) == ("59,698", "in the last 7 days") and said_new(1210, 59698) == ("1,210", "today")
+
+
+def home_card(j, r):
+    """A row of the home window's first tab, with what assets/site.js homePick() reads of it: the group, the marks and the time it sorts by."""
+    return card(j).replace("<li ", f'<li data-g="{r["g"]}" data-k="{" ".join(r["k"])}" data-ts="{r["ts"]}" ', 1)
+
+
+def home_feed(jobs, limit=30, now=None):
+    """The rows the home window's live refresh may take (/api/latest?home=1), of the newest jobs it is given: [(job, its home_row)], each group in the window's own share."""
+    rows = {r["slug"]: (j, r) for j in jobs if (r := home_row(j))}
+    return [rows[r["slug"]] for r in home_pick([r for _, r in rows.values()], limit, tuple(math.ceil(limit * m_ / sum(HOME_MIX)) for m_ in HOME_MIX), now)]
+
+
+# "Highest paid right now" and the other lists of best paid jobs: which figures may stand at their head. 21 Dec 2026: the eighth was a "National Account Manager" at
+# $300K - $800K, whose own text says "$120,000 base + uncapped commission": what a seller could earn, not what the job pays.
+TOP_WORK = re.compile(r"\bresearch (?:engineers?|scientists?|managers?|leads?)\b|\b(?:ai|ml|machine learning) researchers?\b|^researchers?\b|\btechnical staff\b|"
+                      r"\b(?:staff|principal|distinguished)\b[^,;|]{0,40}\b(?:engineers?|scientists?|architects?|developers?|designers?|researchers?)\b|\bquant(?:itative)?\b|\btraders?\b|\bportfolio managers?\b|"
+                      r"(?<!business )(?<!channel )(?<!people )(?<!talent )(?<!hr )(?<!client )(?<!solutions )(?<!success )(?<!delivery )(?<!care )(?<!account )(?<!sales )\bpartners?\b(?!(?: \w+)? (?:managers?|marketing|success|sales|engineers?|development|enablement|operations|account|director|lead)\b)|"
+                      r"\bchief (?!of staff)\w+|\b(?:ceo|cfo|cto|coo|cio|ciso|cmo)\b|\b[se]?vps?\b|\bvice president\b|(?<!vice )\bpresident\b|\bgeneral counsel\b", re.I)
+SUPPORT_WORK = re.compile(r"\b(?:analysts?|coordinators?|specialists?|assistants?|representatives?|reps?|clerks?|administrators?|technicians?|agents?|receptionists?|recruiters?|sourcers?|bookkeepers?|accountants?|tellers?|associate(?! (?:vice president|director|partner|general counsel|physician|professor|dean)))\b", re.I)
+SELLS = re.compile(r"\b(?:sales|account (?:executives?|managers?|directors?)|business development|partnerships?|revenue|go[- ]to[- ]market|gtm)\b", re.I)
+SOLD_PAY = re.compile(r"\b(?:commissions?|uncapped|ote|on[- ]target earnings|1099)\b", re.I)
+
+
+PAY_FLOOR = {"engineering": 560000, "security": 560000, "data-research": 560000, "product": 560000, "design": 450000}      # what the best paying AI companies state for ordinary roles there
+
+
+def field_tops(jobs):
+    """{field: the pay that 19 of 20 of its postings stay under (the top of their range)}, in dollars a year, for fields with 200 postings or more that state it."""
+    by = defaultdict(list)
+    for j in jobs:
+        if j.get("usd"): by[j.get("cat")].append(j["usd"][1])
+    return {c_: sorted(v_)[int(.95 * len(v_))] for c_, v_ in by.items() if len(v_) >= 200}
+
+
+def pay_leads(j, tops):
+    """True when a posting's yearly pay may lead a list of the best paid jobs. Out: a title that is a person, an employer not named (nameless), pay on commission, and
+    a top over twice the bottom, which is a hope and not a salary; doctors, researchers, senior engineers, traders and partners may state a range up to three times
+    wide. Then the top is held against the field's (field_tops): no ceiling for that top-paid work and for vice presidents and chiefs; up to 2.2 times the field's top for directors, heads,
+    engineering managers and lawyers; 1.5 times for other work, and for support work (analysts, coordinators, assistants) never over $350K, so that a slip in a pay field does not lead."""
+    u, t = j.get("usd"), j.get("title") or ""
+    if not u or login_name(t) or t.strip().lower() in GIVEN_NAMES or nameless(j) or SOLD_PAY.search(t): return False
+    helps = bool(SUPPORT_WORK.search(re.split(r"\s*[,(|:]| [-–—] ", t)[0]))              # "Software Engineer, Agent" is not an agent
+    high = bool(DOCTOR_RX.search(t)) or bool(TOP_WORK.search(t)) and not helps
+    if u[1] > (3 if high and not SELLS.search(t) else 2) * u[0]: return False
+    if high: return True
+    top = tops.get(j.get("cat"), 200000)
+    if helps: return u[1] <= min(350000, max(200000, 1.5 * top))
+    if HEAD_RX.search(t) or re.search(r"\b(?:counsel|attorneys?|lawyers?|general managers?|engineering managers?)\b", t, re.I): return u[1] <= max(400000, 2.2 * top)
+    return u[1] <= max(PAY_FLOOR.get(j.get("cat"), 250000), 1.5 * top)
+
+
+def best_paid(jobs, tops, mid=False):
+    """(job, its yearly pay), the best paid first, by the top of the range or by its middle: those that may lead (pay_leads) before the others, which follow in the
+    same order, and no vacancy twice (once). A generator: a list of 20 reads only the head of the record."""
+    def line():
+        behind = []
+        for j in sorted((j for j in jobs if j.get("usd")), key=lambda j: -(j["usd"][0] + j["usd"][1] if mid else j["usd"][1])):
+            if pay_leads(j, tops): yield j, j["usd"]
+            else: behind.append((j, j["usd"]))
+        yield from behind
+    return once(line())
+
+
+# the best paid postings of the live site on 21 Dec 2026 (seven days and all dates) and of the record; tops: the record's, in thousands
+_tops = {"engineering": 405000, "security": 445000, "sales-bd": 280000, "healthcare": 260000, "support": 120000, "data-research": 300000, "operations": 180000, "finance": 220000, "other": 200000, "supply-chain": 130000}
+for _w, _rows in ((True, (("Breast Imaging Radiologist, Denver, Colorado", "Together Women's Health", "healthcare", 600, 775), ("Staff+ Research Engineer, RL Data", "Anthropic", "engineering", 500, 850), ("Endodontist", "Archway Dental Partners", "healthcare", 500, 700),
+                          ("Staff+ Security Engineer, Public Sector", "Anthropic", "security", 485, 625), ("Cardiac Surgeon (Cardiothoracic Surgeon)", "Allina Health", "healthcare", 630, 900), ("Research Engineer, Visual Knowledge Work", "Anthropic", "engineering", 350, 850),
+                          ("Chief Executive Officer (Heritage Medical Associates)", "Nonprofit HR", "operations", 435, 652), ("Vice President of Enterprise Sales, East", "Okta", "sales-bd", 560, 840), ("Senior/Staff Software Engineer, Agent", "Openart", "engineering", 300, 600),
+                          ("Principal Software Engineer", "Lambda", "engineering", 399, 590), ("Software Engineer, Model Serving Platform (Performance)", "OpenAI", "engineering", 401, 510), ("Quantitative Trader", "Jump", "finance", 250, 600), ("Partner, Litigation", "A law firm", "compliance-legal", 400, 900),
+                          ("Data Analyst", "Acme", "data-research", 180, 240), ("Engineering Manager, GPU (ML Accelerator)", "Anthropic", "engineering", 500, 850), ("Head of Wealth Strategies", "Grimes & Company", "finance", 300, 480))),
+                  (False, (("National Account Manager", "Profit Recovery Partners", "sales-bd", 300, 800), ("Head of Partnerships", "Advantage HQ", "sales-bd", 290, 850), ("Senior Director of Partnerships", "Advantage HQ", "sales-bd", 290, 850), ("Beth", "Business Contract Technologies", "other", 650, 900),
+                           ("Customer Service Operations Analyst", "Instructure", "support", 600, 815), ("CX Insights Analyst", "Instructure", "data-research", 525, 640), ("Account Executive (uncapped commission)", "Acme", "sales-bd", 200, 300), ("Security Engineer", "Mercor", "security", 200, 500),
+                           ("Warehouse Associate", "Acme", "supply-chain", 360, 420), ("Registered Nurse", "Acme", "healthcare", 700, 900), ("HR Business Partner", "Acme", "people", 400, 700), ("Channel Partner Manager", "Acme", "sales-bd", 400, 750), ("Executive Assistant to the CEO", "Acme", "operations", 400, 600),
+                           ("Territory Sales Representative", "Acme", "sales-bd", 300, 400), ("Regional VP Sales", "Acme", "sales-bd", 200, 650)))):
+    for _t, _c, _f, _lo, _hi in _rows: assert pay_leads({"title": _t, "company": _c, "cat": _f, "usd": (_lo * 1000, _hi * 1000)}, _tops) is _w, (_t, _lo, _hi, _w)
+assert [j_["title"] for j_, _ in best_paid([dict(title=t_, company=c_, cat=f_, usd=(a_ * 1000, b_ * 1000), location="X") for t_, c_, f_, a_, b_ in (("National Account Manager", "A", "sales-bd", 300, 800), ("Endodontist", "B", "healthcare", 500, 700),
+                                            ("Radiologist", "C", "healthcare", 600, 775), ("Endodontist", "D", "healthcare", 500, 700))], _tops, mid=True)] == ["Radiologist", "Endodontist", "National Account Manager"]
+
+
+def twin(a, b):
+    """True when two postings are one vacancy: one employer's with the same title in the same place, or two employers' with the same title and the same opening words,
+    or the same title, place, pay and day of posting ("HRL & Epiarx" and "Hylton-Rodic Law PLLC"). A title and a town alone are not enough between two employers:
+    two hospitals in Dallas each look for a registered nurse."""
+    if title_mark(a.get("title") or "")[0] != title_mark(b.get("title") or "")[0]: return False        # nearly always: a job page asks this of a dozen jobs
+    both = job_marks(a) & job_marks(b)
+    if not both: return False
+    same_co = dedupe.company_key(a.get("company") or "") == dedupe.company_key(b.get("company") or "")
+    if any(m_[0] == "opens" for m_ in both) and not same_co: return True
+    return any(m_[0] == "at" for m_ in both) and (same_co or (a.get("salary") or "", (a.get("posted") or "")[:10]) == (b.get("salary") or "", (b.get("posted") or "")[:10]))
+
+
+_rn = dict(title="Registered Nurse", company="Parkland", location="Dallas, TX", salary="$40 an hour", posted="2026-12-18")
+assert twin(dict(_ip, posted="2026-12-18"), dict(_ip, company="Hylton-Rodic Law PLLC", posted="2026-12-18")) and twin(_rn, dict(_rn, salary="", posted="2026-12-01")) and twin(dict(_ip, excerpt=_op), dict(_ip, company="Epiarx", location="Reston, VA", excerpt=_op))
+assert not twin(_rn, dict(_rn, company="Baylor", salary="$44 an hour")) and not twin(_rn, dict(_rn, location="Houston, TX")) and not twin(_rn, dict(_rn, title="Charge Nurse"))
+
+
+def similar_jobs(j):
+    """The jobs under a posting ("More like this"): for an open one, one more from the same employer and the newest of the same field from others, three in all; for a closed one
+    five of the same field, so the page still leads somewhere. Never the page's own vacancy under another name, never one vacancy twice (21 Dec 2026)."""
+    others = (x for x in SIM["cat"].get(j["cat"], []) if x["id"] != j["id"] and x["company"] != j["company"] and not twin(x, j))
+    if not j["active"]: return list(islice(once(others), 5))
+    own = (x for x in SIM["comp"].get((j["company"], j["cat"]), []) if x["id"] != j["id"] and not twin(x, j))
+    return list(islice(once(chain(islice(own, 1), others)), 3))
 
 
 def collapse(jobs):
@@ -3952,7 +4472,9 @@ TEST_TITLE = re.compile(r"(?i)^\W*(?:test(?:ing)?|dummy|fake|template|placeholde
                         r"|^\W*(?:test|template)(?:\s+[-–]\s|\s*[:|]\s)"
                         r"|^\W*(?:an? )?(?:example|sample) of\b"
                         r"|\bdo not (?:use|post)\b|\bfor testing (?:purposes|only)\b|\btesting purposes\b|\btest(?:ing)? only\b|\bplease ignore\b|\bplaceholder\b"
-                        r"|\btest\b.*\bdo not apply\b")
+                        r"|\btest\b.*\bdo not apply\b"
+                        # 21 Dec 2026: the same said in other words; "Front Desk/Host (Do Not Apply)" names a job and stays (out of the short lists: window_title)
+                        r"|\btest posting\b|\bignore (?:this|me)\b|^\W*do not apply(?:\W*$|\s*[-–:)])")
 SANDBOX_MIN = 3         # a board with at least this many test postings, a third or more of its open ones, is a hiring system's sandbox
 # Boards named as a hiring system's sandbox or staging copy (sources*.json on 27 Nov 2026): Gem's demo boards ("Y Combinator [Sandbox]",
 # "Webflow ATS Sandbox", "Cartwheel [Sandbox]", each with the same six jobs: CFO, Data Scientist ... Software Engineering Intern), "PROSE -
@@ -4024,6 +4546,7 @@ def junk_reason(j):
     # most postings, and "TiffanyKnaul" kept only that one (live, 26 Nov 2026); the others need a second
     hits_ = [i for i, rx in enumerate(COLD_EMAIL) if rx.search(text)]
     if 0 in hits_ or len(hits_) >= 2: return "cold_email"
+    if login_name(t) or t.lower() in GIVEN_NAMES: return "candidates"       # "TiffanyKnaul", "Beth": a person, not a job, whatever the text says
     return ""
 
 
@@ -4160,6 +4683,8 @@ _sift_test()
 
 assert junk_reason({"company": "Business Contract Technologies", "title": "TiffanyKnaul", "excerpt": "We are currently partnered with a boutique restructuring and turnaround advisory firm that is seeking someone with a profile very similar to yours. Would you have time for a brief conversation tomorrow or later this week?"}) == "cold_email"
 assert [junk_reason({"company": "X", "title": t}) for t in ("Elyse Murphy Candidates", "Michelle’s candidates", "Rebecca's Candidate", "Scott Wilson's Candidates")] == ["candidates"] * 4
+assert [junk_reason({"company": "Business Contract Technologies", "title": t}) for t in ("TiffanyKnaul", "Beth", " beth ", "tiffany.knaul")] == ["candidates"] * 4
+assert not any(junk_reason({"company": "X", "title": t}) for t in ("Porter", "Cook", "Dean", "Baker", "Counsel", "Barista", "CEO", "Recruiter", "BizDev", "Beth Israel Nurse", "JavaScript", "DevOps"))
 assert not any(junk_reason({"company": "X", "title": t}) for t in ("Astronaut Candidate", "CPA Candidate", "Candidate Experience Coordinator", "General Laborer - Apprentice Candidate", "Senior Recruiter"))
 assert junk_reason({"company": "Z. Do Not Use", "title": "Groundskeeper"}) == "" and junk_reason({"company": "DO NOT USE", "title": "Lifeguard"}) == "placeholder" and junk_reason({"company": "Test", "title": "Electrician"}) == "placeholder"
 assert [junk_reason({"company": c, "title": "Chef"}) for c in ("Home Chef (Internal Employees)", "Internal Job Board", "Connected Internal Job Board", "Acorn Health - Internal",
@@ -4171,13 +4696,14 @@ assert all(junk_reason({"company": "X", "title": t}) == "test_posting" for t in 
     "Example of pdf resume", "Test", "TEST", "test", "Sample Job", "Demo Job", "Template Job", "Template", "Test Req - Do Not Apply", "Test - do not apply",
     "DUMMY TEST JOB - DO NOT POST", ": For testing purposes only (DO NOT APPLY)", "DO NOT USE Generic Faculty and Administrative Application",
     "TEMPLATE - Hair Stylist / Colorist", "TEST - Loan Originator - Dallas TX (do not use)", "Digital Designer (Test Job)", "Predictive Index TEST Job - DO NOT APPLY",
-    "Test Portal - DO Not Apply", "Test Job EEOC", "Test job with correct answer", "Test create from template job"))
+    "Test Portal - DO Not Apply", "Test Job EEOC", "Test job with correct answer", "Test create from template job",
+    "(TEST JOB) DO NOT USE", "Test Posting", "Accountant - test posting", "Please disregard, test posting", "Ignore this", "Nurse (ignore this posting)", "DO NOT APPLY", "Do not apply - internal"))
 assert not any(junk_reason({"company": "X", "title": t}) for t in (
     "Sample Coordinator", "Sample Management Technician", "Sample Login Technician", "Demo Technician", "Demo Engineer", "Demo General Application",
     "Template Specialist", "Test Engineer", "Test Technician", "Testing Coordinator", "Test & Evaluation Engineer", "Test Engineer, Systems Test",
     "Test Conductor / Principal Test Conductor - 20772", "Software Development Engineer in Test", "QA Tester", "Front Desk/Host (Do Not Apply)",
     "Elementary School Teacher - 4th Grade (Apply directly to Skyview Academy - DO NOT APPLY ONLINE WITH DCSD)", "Substance Use Counselor", "Test-Engineer",
-    "Unavailable", "Testing Evergreen", "Physician (MD/DO)"))
+    "Unavailable", "Testing Evergreen", "Physician (MD/DO)", "Test Kitchen Manager", "Penetration Test Lead", "Test Prep Instructor", "Test Proctor", "Flight Test Engineer", "Job Posting Specialist"))
 assert sandbox(["Example of pdf resume", "Test Job", "Test job for EEOC", "Test Job EEOC", "Test job sensitive question", "Test job with correct answer",
                 "Ferret Dentist", "Assistant Chef", "QA Tester", "Quality Assurance Tester", "Veteran Disability Job", "Job with every question",
                 "Shawang 1101 Test", "Testing 2000 error to see if it changes job to offsite apply"])
@@ -5715,9 +6241,17 @@ assert not tip_pay_note({"salary": "$4 - $7 an hour", "location": "Remote"}) and
 
 
 def pay_shown(pay):
-    """"$0 - $125 an hour" in a posting means up to $125 an hour; the same figure twice ("$23 - $23 an hour") is that one figure."""
+    """"$0 - $125 an hour" in a posting means up to $125 an hour; the same figure twice ("$23 - $23 an hour") is that one figure; a money
+    written as its code is named once: "MXN 100,000 - 120,000 a month"."""
     pay = re.sub(r"^[$]0 *[-–] *", "Up to ", pay)
-    return re.sub(r"^((?:[^\d\s]{1,4} ?)?\d[\d,.]*K?) *[-–] *\1(?=\s|$)", r"\1", pay)      # "$23 - $23 an hour" is one rate: "$23 an hour"
+    pay = re.sub(r"^((?:[^\d\s]{1,4} ?)?\d[\d,.]*K?) *[-–] *\1(?=\s|$)", r"\1", pay)      # "$23 - $23 an hour" is one rate: "$23 an hour"
+    return re.sub(r"^([A-Z]{3} )(\d[\d,.]*K?) *[-–] *\1(?=\d)", r"\1\2 - ", pay)
+
+
+assert [pay_shown(x_) for x_ in ("MXN 600K - MXN 815K", "MXN 100,000 - MXN 120,000 a month", "SEK 554K - SEK 1,025K", "SGD 90K - SGD 90K", "$0 - $125 an hour", "$23 - $23 an hour", "US$95K - US$105K",
+                                 "CA$25 - CA$32 an hour", "$152K - $239K", "BRL 95K")] == ["MXN 600K - 815K", "MXN 100,000 - 120,000 a month", "SEK 554K - 1,025K", "SGD 90K", "Up to $125 an hour",
+                                 "$23 an hour", "US$95K - US$105K", "CA$25 - CA$32 an hour", "$152K - $239K", "BRL 95K"]
+PAY_CUT = 32            # letters of pay a row of a list shows (28 until 21 Dec 2026, which cut "a month" off "MXN 100,000 - 120,000 a month"); site.js card() says the same
 
 
 def intro_for(jobs, pre="", post="", hub=False, row=False):
@@ -5979,7 +6513,7 @@ def job_ring(j, days_open):
 
 def job_page(j, active_by_cat):
     canonical = f"{FULL}/job/{j['slug']}/"
-    j["salary"] = sane_pay(j.get("salary"))         # a record written before 25 Nov 2026, or a job live.py found, may hold an impossible range
+    read_pay(j)         # a record written before 25 Nov 2026 may hold an impossible range, one before 21 Dec 2026 pesos that read as dollars
     # the full description comes from the collector already reduced to a few plain tags; anything else falls back to the excerpt
     full = page_desc(j)
     # a US-dollar estimate only makes sense for US roles, and intern pay is not comparable with salaried roles
@@ -6113,10 +6647,7 @@ def job_page(j, active_by_cat):
         help_box = goes_ = ""
         banner = f'<div class="banner">This job closed{" on " + fdate(j["closed"]) if j.get("closed") else ""}. The page stays here for reference; open roles of the same kind are one click away.</div>'
     head += crumbs_ld([(CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], "")])
-    same = [x for x in SIM["comp"].get((j["company"], j["cat"]), []) if x["id"] != j["id"]][:1]
-    rest = [x for x in SIM["cat"].get(j["cat"], []) if x["id"] != j["id"] and x["company"] != j["company"]][:3 - len(same)]
-    # a closed job (v4, the owner's backlog): five open jobs of the same kind, so the page still leads somewhere; open jobs keep three
-    similar = same + rest if j["active"] else [x for x in SIM["cat"].get(j["cat"], []) if x["company"] != j["company"]][:5]
+    similar = similar_jobs(j)
     other_ = j["cat"] == OTHER[0]                    # "Other" is no kind of work to name: "Open Other jobs" read badly
     sim = (section(f"Similar [[{CAT[j['cat']]} jobs]]" if j["active"] else "Open jobs [[like this one]]" if other_ else f"Open [[{CAT[j['cat']]} jobs]] like this one",
                    f'<ul class="jobs">{"".join(card(x) for x in similar)}</ul>', ("jobs/", "All open jobs") if other_ else (f"jobs/{j['cat']}/", f"All {CAT[j['cat']]} jobs"),
@@ -6991,10 +7522,8 @@ def main():
         elif j["level"] == "Lead" and LEVEL_STAFF.search(j["title"]) and not LEVEL_LEAD.search(j["title"]): j["level"] = ""
         j["entry"] = j["level"] in ("Junior", "Intern")
         j["pool"] = bool(POOL_RX.search(j["title"]))
-        j["salary"] = sane_pay(j["salary"])
-        j["usd"] = usd_range(j["salary"])
+        read_pay(j)            # the pay with its money named, and the same in US dollars by the year or by the hour (own_dollars, sane_pay)
         j["rkey"] = search_engine.role_key(j["title"], j["location"])      # one row per role in every list (collapse)
-        j["usd_h"] = None if j["usd"] else usd_hourly(j["salary"])      # an hourly rate in US dollars: the search's pay filter reads it (search_engine.doc)
         # "Remote" from the hiring system, where the posting's own text asks for days in the office (collect.says_hybrid; records read before
         # 26 Nov 2026 were not checked, and only the last 14 days keep their text)
         if j["remote"] and j["active"] and (j.get("desc") or j.get("excerpt")) and collect.says_hybrid(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or ""))):
@@ -7255,7 +7784,7 @@ def main():
         return ('<p class="sponsor"><span class="sponsor-l">Sponsored</span>' + "".join(
             f'<a href="{P}/companies/{slugify(c)}/">{ava(c)}<b>{e(c)}</b><span>{roles(OPEN[c], "open role")}</span></a>' for c in cs_) + "</p>") if cs_ else ""
     for s in CAT:
-        SIM["cat"][s] = diverse(order(by_cat[s]), 12)
+        SIM["cat"][s] = diverse(once(order(by_cat[s])), 12)
     by_comp_cat = defaultdict(list)
     for j in order(active):
         if len(by_comp_cat[(j["company"], j["cat"])]) < 4: by_comp_cat[(j["company"], j["cat"])].append(j)
@@ -7283,7 +7812,8 @@ def main():
                 if j["id"] not in seen_: seen_.add(j["id"]); js_.append(j)
         if live: fam_rows.append((fs, fn, fd, live, js_))
     set_cat_home(fam_rows, by_role)
-    fam_show = sorted(fam_rows, key=lambda f: -len(f[4]))      # by open jobs, so the order follows the jobs as sources grow (owner, 15 Nov: "IT first")
+    fam_show = sorted(fam_rows, key=lambda f: -len(f[4]))      # /categories/: by open jobs, so the order follows the jobs as sources grow
+    flds_home = home_fields(fam_rows)                          # the home page: tech and office work first, then by open jobs
     # The footer's four biggest fields link the page that answers their search (25 Nov 2026: "Sales & Business Development" went to
     # /jobs/sales-bd/, whose canonical is /categories/sales/, on every page). one_page_per_query() decides that only once every page is
     # written, so the same test is made here, on the titles the two pages carry (listing() below); no page is written before this.
@@ -7439,7 +7969,6 @@ def main():
                 ("Parts of the world", [x for x in p_sorted if RULE_[x[1]] == "region"], 4)]
     place_top = "".join(f'<h3 class="tgroup">{t_}</h3><ul class="tiles">' + "".join(tile(f"locations/{slug}/", name.removeprefix("the "), len(js)) for name, slug, js in xs[:k_]) + "</ul>"
                         for t_, xs, k_ in p_groups if xs)
-    fresh3 = sum(1 for j in active if age(j["posted"])[1])
     logo_cos = [(c, js) for c, js in comp_items if slugify(c) in LOGOS and c not in CHURN][:10]
     # v4 (design night, 25 Nov 2026): dLocal's strip of customer logos under the first panel, done with the companies whose jobs we list
     def logo_strip(lead):
@@ -7554,8 +8083,9 @@ def main():
         pass
     new_today_h = sum(1 for j in active if (j["posted"] or "")[:10] == TODAY)
     closed_today_h = sum(1 for j in archived if j.get("closed") == TODAY)
+    new_n, new_when = said_new(new_today_h, WEEKNEW)
     pulse = (f'<p class="pulse"><b>Today so far</b><span>{FACTS["checked_24h"]:,} re-checked in 24 hours</span>'
-             f'<span>{new_today_h:,} posted today</span><span>{closed_today_h:,} closed by employers (their pages stay, marked closed)</span><a href="{P}/status/">Data status</a></p>')
+             f'<span>{new_n} posted {new_when}</span><span>{closed_today_h:,} closed by employers (their pages stay, marked closed)</span><a href="{P}/status/">Data status</a></p>')
     board_rows = "".join(
         f'<a href="{P}/job/{j["slug"]}/"><time class="ba" {when(j)}>{age(j["posted"])[0]}</time><span><span class="bt">{e(j["title"])}</span>'
         f'<span class="bc">{e(j["company"])}{" · " + e(brief_place(j["location"])) if j["location"] else ""}</span></span>'
@@ -7563,10 +8093,9 @@ def main():
     lap('The hero shows the product instead of describing it: the sea')
     # The hero shows the product instead of describing it: the search, four numbers, then a framed window with today's jobs and
     # three doors beside it (the owner asked, many times, for the look of the sites he sends: light, large, the product on show).
-    # "Latest jobs" speaks for the whole site, so it takes the jobs serve.py puts there live (front_page: desk work, a logo, a readable title);
-    # a build with too few of them (a sample, a bad day of the collector) fills up from all the jobs
-    front_ = [j for j in specific if front_page(j)]
-    shot_rows = "".join(card(j) for j in diverse(order(front_ if len({j["company"] for j in front_}) >= 7 else specific), 7, 1))
+    # The order of the rows (the owner, 15 Nov and 18 Dec: IT and office vacancies first, everything else after): home_window(), for all four tabs.
+    # The first tab's rows carry what the live refresh compares (data-g, data-k, data-ts), so a job that arrives later goes where this build would put it.
+    shot_rows = "".join(home_card(j, r_) for j, r_ in home_window(specific))
     lap('Tabs over the same window: each tab is a real link (works wi')
     # Tabs over the same window: each tab is a real link (works without scripts) and a script swaps the list in place.
     SHOT_MORE = {"remote": "See all remote jobs", "with-salary": "See all jobs with pay listed", "entry-level": "See all entry-level jobs"}
@@ -7575,7 +8104,7 @@ def main():
                                ("With salary", "with-salary", [j for j in specific if j["salary"]]),
                                ("Entry-level", "entry-level", [j for j in specific if j["entry"]])):
         if len(pool_) >= 7:
-            shot_tabs.append((lab_, href_, "".join(card(j) for j in diverse(order(pool_), 7, 1))))
+            shot_tabs.append((lab_, href_, "".join(card(j) for j, _ in home_window(pool_))))
     shot_nav = "".join(f'<a{" class=on" if i_ == 0 else ""} href="{P}/{h_}/" data-tab="{i_}" data-more="{SHOT_MORE.get(h_, "")}">{l_}</a>' for i_, (l_, h_, _) in enumerate(shot_tabs))
     shot_panels = "".join(f'<ul class="jobs" data-panel="{i_}"{" data-live=home" if i_ == 0 else " hidden"}>{r_}</ul>' for i_, (_, _, r_) in enumerate(shot_tabs))   # "Latest jobs" takes new jobs live (site.js)
     rem_n = sum(1 for j in active if j["remote"])
@@ -7661,8 +8190,8 @@ def main():
             "Few remote postings here state that much; the remote jobs page shows pay by kind of work."),
            ("What’s the easiest job to get right now?", ("The kinds of work with the largest share of junior roles and internships today: " + ", ".join(f"{k_} ({100 * sh_:.0f}%, {c_:,} roles)" for sh_, k_, c_ in ent_rank)
             + ". The entry-level page lists them all.") if ent_rank else "The entry-level page lists junior roles and internships."),
-           ("What is the best way to find a job immediately?", f"Start with the newest postings and apply on the employer’s own page. {new_today:,} jobs were posted today and {fresh3:,} in the last three days: "
-            "the New jobs list shows them newest first, and the Entry-level list holds the roles that ask for little or no experience."),
+           ("What is the best way to find a job immediately?", f"Start with the newest postings and apply on the employer’s own page. {WEEKNEW:,} jobs were posted in the last 7 days: "
+            "the New jobs list starts with the newest, and the Entry-level list holds the roles that ask for little or no experience."),
            ("Where do the jobs come from?", "Straight from the official careers pages of companies. Every listing links to the original posting, and you apply on the employer's own site."),
            ("How often is the site updated?", "Around the clock: " + CHECK_LINE[0] + ". New roles are added. A role the company has closed keeps its page at the same address, marked as closed, and leaves the lists of open jobs."),
            ("Is it free?", "Yes. Searching, saving jobs, tracking your applications and applying are free, and so is posting a job. Nothing on this site is sold." if FREE else
@@ -7675,9 +8204,11 @@ def main():
     # "Highest paid right now": postings of the last seven days (owner, 14 Nov 2026), ranked by the middle of the range, not its top
     # (25 Nov 2026: a "$90K–$1,100K" desk job led the list; such ranges are now dropped by sane_pay and usd_range)
     # A week with fewer than eight such postings (a local sample, a quiet week) widens the window step by step rather than show a gap.
+    # 21 Dec 2026: no pay in another money (read_pay), no commission range, nothing far above what the field pays (pay_leads), no vacancy twice, one job an employer
+    PAY_TOPS = field_tops(active)
     def paid_since(days_):
         since_ = (datetime.date.today() - datetime.timedelta(days=days_)).isoformat()
-        return diverse_pairs(sorted(((j, j["usd"]) for j in active if j["usd"] and (j["posted"] or j.get("first_seen") or "") >= since_), key=lambda x: -(x[1][0] + x[1][1])), 8)
+        return diverse_pairs(best_paid((j for j in active if j["usd"] and (j["posted"] or j.get("first_seen") or "") >= since_ and pay_leads(j, PAY_TOPS)), PAY_TOPS, mid=True), 8, 1)
     paid_days, top_paid = next(((d_, t_) for d_ in (7, 14, 30, 90) if len(t_ := paid_since(d_)) >= 8), (0, paid_since(36500)))
     pay_max = max((u[1] for _, u in top_paid), default=1) or 1
     paid_board = '<ol class="payrank">' + "".join(
@@ -7722,11 +8253,8 @@ def main():
     co12 = Counter(j["company"] for j in active if j["company"] not in CHURN).most_common(12)
     n_tools = len(TOOLS) + len(tools_pages.EXTRA)
     # All the fields in one list (21 Dec 2026; it was six boxes and nineteen tiles): the name, its open jobs as a number and as dots, the
-    # same dots as on the dial, and the four titles with the most jobs. Tech and office work first (the owner, three times), then by size.
-    FIELD_FIRST = ("software-development", "data-analytics", "ai-machine-learning", "cloud-devops-it", "security", "product-project", "design-creative",
-                   "marketing-communications", "sales", "accounting-finance", "hr-recruiting", "legal-compliance", "customer-service", "operations-administration", "leadership")
-    home_fields = sorted(fam_show, key=lambda f: FIELD_FIRST.index(f[0]) if f[0] in FIELD_FIRST else len(FIELD_FIRST))
-    dot_jobs = next((k_ for k_ in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 2500, 3000, 4000, 5000, 10000, 20000) if max([len(f[4]) for f in home_fields] or [0]) / k_ <= 45), 50000)
+    # same dots as on the dial, and the four titles with the most jobs. Tech and office work first (home_fields), then by size.
+    dot_jobs = next((k_ for k_ in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 2500, 3000, 4000, 5000, 10000, 20000) if max([len(f[4]) for f in flds_home] or [0]) / k_ <= 45), 50000)
     def field_row(fs, fn, fd, live, js_):
         top4 = sorted(live, key=lambda x: -x[2])[:4]
         return (f'<li><h3><a href="{P}/categories/{fs}/">{e(fn)}</a><span>{len(js_):,}</span></h3><i class="fdots" style="--n:{max(1, round(len(js_) / dot_jobs))}"></i><p>'
@@ -7736,9 +8264,9 @@ def main():
               '<input type="radio" name="dir" id="dir-role"><label for="dir-role">By role</label>'
               '<input type="radio" name="dir" id="dir-loc"><label for="dir-loc">By location</label>'
               '<input type="radio" name="dir" id="dir-co"><label for="dir-co">By company</label>'
-              '<div class="tabp" id="p-cat"><ul class="flds">' + "".join(field_row(*f) for f in home_fields) + "</ul>"
+              '<div class="tabp" id="p-cat"><ul class="flds">' + "".join(field_row(*f) for f in flds_home) + "</ul>"
               # on a phone the list opens with its first eight fields; all of them are in the page
-              + f'<p class="showall flds-all"><input type="checkbox" id="fldsall" class="sr-only"><label class="btn ghost" for="fldsall">Show all {len(home_fields)} fields</label></p>'
+              + f'<p class="showall flds-all"><input type="checkbox" id="fldsall" class="sr-only"><label class="btn ghost" for="fldsall">Show all {len(flds_home)} fields</label></p>'
               + f'<p class="fld-k">Each dot is {dot_jobs:,} open jobs. A job can count in two fields.</p>'
               + f'<p class="tabmore"><a href="{P}/categories/">All {len(fam_rows)} fields and {len(by_role)} kinds of work</a></p></div>'
               '<div class="tabp" id="p-role"><ul class="tiles">' + "".join(tile(f"roles/{s_}/", nm, k_) for nm, s_, k_ in ROLE_TOP) + f'</ul><p class="tabmore"><a href="{P}/categories/">All {len(by_role)} roles, by category</a></p></div>'
@@ -7749,7 +8277,7 @@ def main():
               + f'<p class="tabmore"><a href="{P}/companies/">All {m:,} companies</a></p></div></div>')
     ghost = ('<div class="ktwo"><ol class="steps">'
              f'<li><b>Straight from the source.</b> {SOURCE_LINE[0]}.</li>'
-             f'<li><b>Checked {EVERY}.</b> {CHECK_LINE[0]}. A job the employer takes down leaves the list at the next check: {closed_today:,} so far today; employers posted {FACTS["posted_today"]:,} today.</li>'
+             f'<li><b>Checked {EVERY}.</b> {CHECK_LINE[0]}. A job the employer takes down leaves the list at the next check: {closed_today:,} so far today; employers posted {new_n} {new_when}.</li>'
              f'<li><b>Old postings are marked.</b> {old90:,} open jobs were posted {LONG_OPEN} or more days ago; their pages say so.</li>'
              '<li><b>Reposts are shown.</b> When a company reposts a role it closed, the job page says when the earlier posting closed.</li>'
              f'<li><b>Scam signs are listed.</b> Requests for money, chat apps or software installs: <a href="{P}/safety/">how to check an offer</a>.</li>'
@@ -7788,7 +8316,7 @@ def main():
             + kpanel(section("The job market [[today]]", market_pics + pulse, ("insights/", "All rankings and charts"), sub="Counted from the open jobs on every update.", label="Market"))
             + anatomy
             + section("[[Highest paid]] right now", paid_board, ("salaries/", "Salary data"), label="Pay",
-                      sub=(f"Jobs posted in the last {paid_days} days" if paid_days else "Open jobs") + " that state a yearly pay in US dollars, by the middle of the range. The bar shows the range against the top one.")
+                      sub=(f"Jobs posted in the last {paid_days} days" if paid_days else "Open jobs") + " that state a yearly pay in US dollars, by the middle of the range, one from each employer. Very wide ranges, mostly commission estimates, are left out. The bar shows the range against the top one.")
             + kpanel(section("How ghost jobs are [[kept out]]", ghost, ("promise/", "What we will never do"), sub="Five rules every listing passes, and four habits of job sites you will not meet here.", label="No ghost jobs"), "card")
             + section("[[Free tools]], no sign-up", free_tabs, ("tools/", f"All {n_tools} tools"), sub="Nothing to sign up for: the tools work in your browser and send us nothing.", label="Free")
             + plus_band + band
@@ -10056,7 +10584,7 @@ def main():
                         f'<td>{money(mid_) if mid_ else "—"}</td><td class="pcell">{bar}</td></tr>')
             overview += section(f"Pay by field at {c}", sid="pay", inner='<div class="tablewrap"><table><tr><th>Field</th><th>Postings with pay</th><th>Lowest to highest advertised</th><th>Median</th><th>Spread</th></tr>'
                                 + "".join(pay_row(k, v) for k, v in pay_rows) + "</table></div>"
-                                f'<p class="note">Pay ranges that {e(c)} printed in its open postings, converted to US dollars. A field needs 3 postings with pay to appear and 15 for a median. The line shows where the range sits; the tick marks the median.</p>')
+                                f'<p class="note">Pay ranges in US dollars that {e(c)} printed in its open postings; pay in another currency is not counted. A field needs 3 postings with pay to appear and 15 for a median. The line shows where the range sits; the tick marks the median.</p>')
         # 26 Nov 2026, ChatGPT (temporary chat, search on) "stripe careers: is Stripe hiring right now, how do I apply and what does it pay?":
         # it cited this site for the count (about 770 open) and answered the pay with a table of named postings and their ranges, from the
         # company's own job pages. The field medians above say where pay sits; this names the jobs, as the answer did, up to ten titles.
@@ -10095,7 +10623,7 @@ def main():
             overview += section(f"Same role, different place: [[pay at {c}]]", sid="places", label="Pay by place",
                                 inner='<div class="tablewrap"><table><tr><th>Role</th><th>Middle of the advertised pay in each place</th><th>Highest above lowest</th></tr>'
                                 + "".join(gap_row(g_) for g_ in gaps_[:6]) + "</table></div>"
-                                f'<p class="note">Counted from the open postings of {e(c)} that print a pay range, converted to US dollars: the middle of each range, then the middle of those in one place. '
+                                f'<p class="note">Counted from the open postings of {e(c)} that print a pay range in US dollars: the middle of each range, then the middle of those in one place. '
                                 'A role appears when it is posted with pay in two or more places and the places differ by at least 10%. Postings of one role can differ in level or team, so read the gap as a hint to check the posting, not as a rule of the employer.</p>')
         overview += h1b_block(c, slug)          # H-1B filings from the Department of Labor's disclosure data, after the pay the postings state
         # Hiring week by week, as LinkedIn shows a company's growth beside its jobs (20 Nov 2026): the roles it opened each week (by the
@@ -10382,7 +10910,6 @@ def main():
         g_cat[CAT[j["cat"]]].append((j, r)); g_comp[j["company"]].append((j, r))
         for t in j["tags"]: g_tag[t].append((j, r))
     cat_slug = {v: k for k, v in CAT.items()}
-    best = sorted(paid, key=lambda x: -x[1][1])
     def level_rows(group, minimum=15):  # (level, name, median, lower quarter, upper quarter, postings) per seniority level with enough postings
         rows_ = []
         for lv, name in ((k, LVL_NAME[k]) for k in ("Intern", "Junior", "Senior", "Lead", "")):
@@ -10488,8 +11015,8 @@ def main():
          + section("Salary [[by company]]", table(g_comp, lambda k: f"companies/{slugify(k)}/", 8), label="By company") + "</div>"
          + section(f"Every salary page, [[A to Z]]", '<p class="rel" style="margin:0">' + "".join(f'<a href="{P}/salaries/{s_}/">{e(n_)} salary</a>'
                    for s_, n_ in sorted(SAL_ALL.items(), key=lambda kv: kv[1].lower())) + "</p>", label="A to Z", sub=f"All {len(SAL_ALL)} pages: kinds of work, fields and skills.")
-         + section("Highest-paying [[open roles]]", f'<ul class="jobs">{"".join(card(j) for j, _ in diverse_pairs(best, 30))}</ul>', ("with-salary/", "All jobs with salary"), label="Open now",
-                   sub="The open roles with the highest advertised pay, at most two from one employer.")
+         + section("Highest-paying [[open roles]]", f'<ul class="jobs">{"".join(card(j) for j, _ in diverse_pairs(best_paid((j for j, _ in paid), PAY_TOPS), 30))}</ul>', ("with-salary/", "All jobs with salary"), label="Open now",
+                   sub="The open roles with the highest advertised pay, at most two from one employer. Very wide ranges, mostly commission estimates, come after the others.")
          + cite("salaries/", "Salaries from live job postings",
                 f"Job postings that state pay advertise a median of {money(median([(lo + hi) / 2 for _, (lo, hi) in paid]))} a year; {100 - SALPCT}% of open postings state no pay at all. "
                 f"Counted from {len(paid):,} open postings, {MONTH_YEAR}.")
@@ -10568,7 +11095,7 @@ def main():
                       (money(mean_), "average advertised salary"), (money(pct(.9)), "or more in the top tenth of postings")])
         stats += f'<p class="note fx" data-usd="{round(median(mids))}" hidden></p>'      # site.js: the median in the visitor's currency
         pics = f'<div class="pics two">{pay_pic(mids, f"What {label} postings pay")}{level_pic(group)}</div>'
-        top_jobs = diverse_pairs(sorted(group, key=lambda x: -x[1][1]), 20)
+        top_jobs = diverse_pairs(best_paid((j for j, _ in group), PAY_TOPS), 20)
         # People type "average <job> salary" and writers quote the answer: the page states it in words, as questions, and for search engines.
         best_c = sorted(((median([(lo + hi) / 2 for _, (lo, hi) in v]), k) for k, v in comp.items() if len(v) >= 3), reverse=True)[:3]
         sal_qa = [(f"What is the average {label} salary?", f"{money(mean_)} a year on average and {money(median(mids))} at the median, across {len(mids):,} open {label} postings that state pay "
@@ -11650,11 +12177,11 @@ def main():
                 ["#", "Company", "Open roles", "Remote", "Median advertised pay", "Newest role"],
                 [trow([rank(i), cl(c), f"{len(v):,}", f"{sum(j['remote'] for j in v):,}", pay_(v), newest_(v)]) for i, (c, v) in enumerate(top_)], (f"categories/{fs}/", f"All {low_f} jobs"))
         INS_FAM.append((f"insights/companies-hiring-{fs}/", fn, len(js_)))
-    rich_remote = diverse_pairs(sorted(((j, j["usd"]) for j in remote if j["usd"]), key=lambda x: -x[1][1]), 40)
+    rich_remote = diverse_pairs(best_paid((j for j in remote if j["usd"]), PAY_TOPS), 40)
     if len(rich_remote) >= 15:
         INS.append(insight("highest-paying-remote-jobs", "Highest-paying remote jobs right now", "The 40 remote jobs with the highest advertised pay among open postings today, at most two per employer.",
-                           "Remote roles ranked by the top of the pay range the employer states, at most two from one employer.", ["#", "Role", "Company", "Advertised pay", "Posted"],
-                           [trow([rank(i), f'<a href="{P}/job/{j["slug"]}/">{e(j["title"][:70])}</a>', cl(j["company"]), f"<strong>{e(j['salary'][:28])}</strong>", fdate(j["posted"] or j["first_seen"], False)])
+                           "Remote roles ranked by the top of the pay range the employer states, at most two from one employer. Very wide ranges, mostly commission estimates, come after the others.", ["#", "Role", "Company", "Advertised pay", "Posted"],
+                           [trow([rank(i), f'<a href="{P}/job/{j["slug"]}/">{e(j["title"][:70])}</a>', cl(j["company"]), f"<strong>{e(pay_shown(j['salary'])[:PAY_CUT])}</strong>", fdate(j["posted"] or j["first_seen"], False)])
                             for i, (j, _) in enumerate(rich_remote)], ("salary/200k/remote/", "Remote jobs that pay $200K or more"), chart=(1, 3)))
     aw_co = Counter(j["company"] for j in active if j.get("anywhere") and j["remote"]).most_common(30)
     if len(aw_co) >= 5:

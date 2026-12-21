@@ -172,6 +172,7 @@ class Live:
         duplicate index. Live entries the hourly record now has are dropped (its address wins)."""
         st = JOBS_DB.stat().st_mtime_ns
         if st == self.stamp: return False
+        first = self.stamp is None                       # this program has just started, perhaps with newer rules (build.junk_reason below)
         # The old tables go first: built beside them, the new ones doubled what this program needed at every upload. Nothing reads them
         # meanwhile (apply runs in this same thread), and if reading the file fails the program stops and systemd starts it again.
         self.known, self.by_co, self.slugs, self.idx, self.stamp, self.textless = {}, {}, set(), None, None, set()
@@ -192,7 +193,7 @@ class Live:
                 if bare: textless.add(jid)
         con.close()
         self.known, self.by_co, self.slugs, self.idx, self.stamp, self.textless = known, by_co, slugs, idx, st, textless
-        dropped = 0
+        dropped, junk, today = 0, 0, datetime.date.today().isoformat()
         for jid, slug, closed in self.con.execute("SELECT id, slug, closed FROM live").fetchall():
             if jid in known and closed and jid in still_open:
                 continue                                         # we saw it close; the hourly record has not yet: keep it closed
@@ -211,12 +212,21 @@ class Live:
                     self.con.execute("DELETE FROM live WHERE id = ?", (jid,))
                     dropped += 1
                     continue
+                if first and build.junk_reason(r):
+                    # Not a job (a test posting, a person's name as the title). The hourly record leaves these out (build.sift), so an entry taken here before the
+                    # rule existed was never replaced by the record's and stayed open for good: "(TEST JOB) DO NOT USE" (posted in March), "Beth" and "TiffanyKnaul"
+                    # at $650K - $900K were still at the head of the search by pay on 21 Dec 2026. Asked once a start (58,000 entries, some seconds): a new rule
+                    # comes with a restart, and apply() asks the same of every job it takes after that.
+                    self.con.execute("DELETE FROM live WHERE id = ?", (jid,))
+                    if not closed: self.search_put({"slug": slug}, "", today)
+                    junk += 1
+                    continue
                 self.slugs.add(slug)
                 idx.add(slug, r.get("company") or "", r["title"], r.get("location") or "", bool(r.get("remote")), r.get("url") or "", {"id": jid})
         idx.done()
         if self.write:
             try:
-                copied, today = self.texts.take_from(JOBS_DB), datetime.date.today().isoformat()
+                copied = self.texts.take_from(JOBS_DB)
                 if self.pruned != today:
                     gone = self.texts.prune(still_open | {i for (i,) in self.con.execute("SELECT id FROM live WHERE closed = ''")})
                     self.pruned = today
@@ -226,7 +236,7 @@ class Live:
                 log(f"texts: {type(ex).__name__}: {ex}")
         del still_open
         give_back()
-        log(f"hourly record: {len(known):,} jobs, {idx.size:,} open; {dropped} live entries now in it")
+        log(f"hourly record: {len(known):,} jobs, {idx.size:,} open; {dropped} live entries now in it" + (f", {junk} that are not jobs taken out" if junk else ""))
         return True
 
     def resync_search(self):
@@ -346,11 +356,13 @@ class Live:
                 dup += 1; continue          # the same job from another source (or the same link): two postings on one board are two jobs
             desc = j.pop("desc", "") or ""
             if desc: keep.append((j["id"], name, desc))       # kept beyond the live entry, which the next record replaces
-            j["salary"] = build.sane_pay(j.get("salary"))       # no "$90K - $1,100K" in a live entry either (25 Nov 2026)
             j["cat"] = build.job_field(j["title"], j.get("cat"))   # the field as the build mends it (build.FIELD_FIX: "Patient Care Technician" is Healthcare)
+            said = dict(j, desc=desc)
+            build.read_pay(said)                 # no "$90K - $1,100K" in a live entry either (25 Nov 2026), and no pesos read as dollars (21 Dec 2026)
+            j.update(salary=said["salary"], usd=said["usd"], usd_h=said["usd_h"])
             j.update(slug=self.slug_for(j), crypto=bool(src.get("crypto")), first_seen=today, first_seen_at=collect.utc_now(), checked_at=collect.utc_now(), last_seen=today,
                      active=True, pinned=False, featured=False, entry=j["level"] in ("Junior", "Intern"), pool=bool(build.POOL_RX.search(j["title"])),
-                     usd=build.usd_range(j["salary"]), places=build.places_of(j["location"]) if j["location"] else [], live=True)
+                     places=build.places_of(j["location"]) if j["location"] else [], live=True)
             j["t"], j["ts"] = build.exact(j), build.stamp(j)
             if self.write:
                 self.con.execute("INSERT OR REPLACE INTO live VALUES (?,?,?,?,?,?, '')",

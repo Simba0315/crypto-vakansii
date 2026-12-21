@@ -29,7 +29,7 @@ const S = new Function('document', 'Date', 'P', "var MONTHS = ['Jan','Feb','Mar'
   // "New today" and "H-1B sponsor" for every visitor (1 Dec 2026): the employers' list stands in, and asking for it is counted
   'var H1BS = {}, h1bAll = false, h1bAsked = 0; function fitMine() { return null; } function h1bLoad() { h1bAsked++; }' +
   ['esc', 'slugOf', 'hue', 'avatar', 'expand', 'ageOf', 'ago', 'freshen', 'flag', 'flags', 'have', 'skillFit', 'tagPills', 'h1bOf', 'h1bSeed', 'fitNew', 'fitBadges', 'fitPill', 'payShown', 'card'].map(cut).join('\n') +
-  '\nreturn { ago: ago, freshen: freshen, expand: expand, card: card, h1bSeed: h1bSeed, h1bAll: function () { h1bAll = true; }, asked: function () { return h1bAsked; } };')(doc, Clock, '');
+  '\nreturn { ago: ago, freshen: freshen, expand: expand, card: card, payShown: payShown, h1bSeed: h1bSeed, h1bAll: function () { h1bAll = true; }, asked: function () { return h1bAsked; } };')(doc, Clock, '');
 const now = () => Math.floor(clock / 1000);
 
 /* ago(): the words */
@@ -125,6 +125,23 @@ eq('New today: hidden once 24 hours have passed', nw.hidden, true);
 const behind = Object.assign(el({ 'data-seen': now() + 2 * 3600 }, 'New today'), { hidden: true, title: '' });
 S.freshen({ querySelectorAll: (sel) => (sel === '.fitb.nw[data-seen]' ? [behind] : []) });
 eq('New today: a clock two hours behind shows nothing', behind.hidden, true);
+
+/* the pay as a card shows it: the same words as build.py pay_shown (21 Dec 2026: Mexican pesos stood on cards as dollars) */
+[['$152K - $239K', '$152K - $239K'], ['$23 - $23 an hour', '$23 an hour'], ['$0 - $125 an hour', 'Up to $125 an hour'], ['MXN 600K - MXN 815K', 'MXN 600K - 815K'],
+  ['MXN 100,000 - MXN 120,000 a month', 'MXN 100,000 - 120,000 a month'], ['CA$90K - CA$110K', 'CA$90K - CA$110K'], ['US$95K - US$105K', 'US$95K - US$105K'], ['BRL 95K', 'BRL 95K']]
+  .forEach((x) => eq('pay: ' + x[0], S.payShown(x[0]), x[1]));
+
+/* the order of the home page's window (21 Dec 2026: IT and office vacancies first): homePick() gives the rows build.py home_pick() gives, on the list written
+   beside that function (HOME_CASE), so the live refresh never changes the order the page was built with */
+const homePick = new Function(cut('homePick') + '\nreturn homePick;')();
+const HC = JSON.parse((/\nHOME_CASE = (\{[\s\S]*?\})\n_hr = /.exec(fs.readFileSync(path.join(__dirname, 'build.py'), 'utf8')) || [])[1]);
+const hrows = HC.rows.map((r) => ({ slug: r[0], co: r[1], g: r[2], ts: HC.now - r[3], pay: !!r[4], k: r[5] })), slugsOf = (rows) => rows.map((r) => r.slug);
+Object.keys(HC.want).forEach((k) => eq('home window: ' + k + ' rows as build.py picks them', slugsOf(homePick(hrows, +k, HC.now)), HC.want[k]));
+eq('home window: the same rows in any order of arrival', slugsOf(homePick(hrows.slice().reverse(), 7, HC.now)), HC.want[7]);
+eq('home window: no IT at all, the others fill it', slugsOf(homePick(hrows.filter((r) => r.g), 7, HC.now)), ['ip-1', 'accountant', 'tax', 'cook', 'care-partner']);
+eq('home window: a paid place above keeps its employer out of the rows', slugsOf(homePick(hrows, 6, HC.now, [hrows[4]])).slice(0, 2), ['swe-new', 'sec']);
+const late = { slug: 'late', co: 'Newest', g: 2, ts: HC.now, pay: true, k: ['z1'] };
+eq('home window: a job of another field that has just come in does not take the top', slugsOf(homePick(hrows.concat([late]), 7, HC.now)), ['data-pay', 'swe-new', 'sec', 'pm', 'ip-1', 'accountant', 'late']);
 
 /* skills on your resume / to grow: the resume made in the builder marks a job's skills */
 const R = new Function('esc', "var mySkills = ['SQL'], cvText = 'backend engineer\\nbuilt a payments api in python on aws\\ngo-to-market with c++ and node.js', cvSkillsLine = { python: 1, r: 1 }, haveMemo = {}, knowsSkills = true;" +

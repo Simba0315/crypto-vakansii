@@ -48,7 +48,7 @@ DUP = {"idx": None, "stamp": None, "busy": False}
 JOB_MAX = int(os.environ.get("HRN_JOB_PAGES") or 24)
 JOB_SLOTS = threading.BoundedSemaphore(JOB_MAX)
 BUSY_N = [0]            # requests answered 503 Busy by a handler (for the log line of report())
-LATEST_ANSWER = {}      # /api/latest: limit -> (when, answer)
+LATEST_ANSWER = {}      # /api/latest: (limit, for the home window or not) -> (when, answer)
 DAY_ANSWER = [0.0, None]       # /api/search?list=1&hours=1: (when, answer), kept 45 seconds
 CHECKED_ANSWER = [0.0, None]   # /api/latest?checked=1: (when, answer), kept 5 minutes
 # /api/search?list=1, the rows of the search page: the newest answers, by the search written one way (a few hundred, under 10 MB)
@@ -99,6 +99,14 @@ def brief_card(j):
               "logo": co if co in build.LOGOS else "", "pool": bool(j.get("pool")), "featured": bool(j.get("featured")), "urgent": bool(j.get("urgent")),
               "anywhere": bool(j.get("anywhere")), "hybrid": bool(j.get("hybrid"))})
     return b
+
+
+def newest(limit, home=False):
+    """The rows of /api/latest: the newest open jobs, or with home=1 those of the build.HOME_POOL newest that may stand in the home page's window, with what
+    its order compares: the group (g: IT, other desk work, the rest) and the marks of the vacancy (k). 21 Dec 2026: the plain newest 30 replaced the window's
+    rows within a second of the page opening, whatever order the build had given them, so it began with a care partner and an accountant."""
+    if not home: return [brief_card(j) for j in STORE.latest(limit)]
+    return [{**brief_card(j), "g": r["g"], "k": r["k"]} for j, r in build.home_feed(STORE.latest(build.HOME_POOL), limit, int(time.time()))]
 
 
 # ---- MCP: the connector an AI assistant (Claude, ChatGPT and others) adds by its address, then searches our jobs in plain words. ----
@@ -243,18 +251,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(200, CHECKED_ANSWER[1], [("Cache-Control", "public, max-age=300")])
             try: limit = max(1, min(int((qs.get("limit") or ["30"])[0]), 100))
             except ValueError: limit = 30
-            if (qs.get("home") or [""])[0] == "1":
-                # The window on the home page: the newest jobs that speak for the site (build.front_page: work at a desk, tech first, the
-                # employer's logo, a title in Latin letters). It took whatever came last (21 Dec 2026): letters in place of logos, a title in Japanese,
-                # and a job whose employer's clock ran six hours ahead at the top all morning.
-                hit = LATEST_ANSWER.get("home")
-                if not hit or time.monotonic() - hit[0] > 15:
-                    hit = LATEST_ANSWER["home"] = (time.monotonic(), [brief_card(j) for j in STORE.latest(24, build.front_page)])
-                return self.send_json(200, {"jobs": hit[1][:limit]}, [("Cache-Control", "public, max-age=20"), ("Access-Control-Allow-Origin", "*")])
             # every open home page asks once a minute: one answer serves them all for 15 seconds
-            hit = LATEST_ANSWER.get(limit)
+            home = (qs.get("home") or [""])[0] == "1"
+            hit = LATEST_ANSWER.get((limit, home))
             if not hit or time.monotonic() - hit[0] > 15:
-                hit = LATEST_ANSWER[limit] = (time.monotonic(), [brief_card(j) for j in STORE.latest(limit)])
+                hit = LATEST_ANSWER[(limit, home)] = (time.monotonic(), newest(limit, home))
             return self.send_json(200, {"jobs": hit[1]}, [("Cache-Control", "public, max-age=20"), ("Access-Control-Allow-Origin", "*")])
         if path == DUPE:
             qs = urllib.parse.parse_qs(self.path.partition("?")[2])
