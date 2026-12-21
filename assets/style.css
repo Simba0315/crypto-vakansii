@@ -2333,8 +2333,8 @@ main.lp .jobs+.note{margin-top:14px}
 .sec-head h2.tw b{font-weight:700}
 .hsec .sec-sub{flex:1 1 280px;max-width:44ch;margin:0 0 5px;font-size:15.5px;line-height:1.45;color:var(--muted);opacity:1}
 .hsec>.sec-head>a{flex:none;margin:0 0 3px auto}
-main.hub .sec{margin-top:88px}
-main.hub .hsec+.sec:not(.hsec){margin-top:76px}
+main.hub .sec{margin-top:66px}
+main.hub .hsec+.sec:not(.hsec){margin-top:60px}
 @media(max-width:700px){
   main.hub .sec{margin-top:56px}
   .hsec>.sec-head{gap:10px 16px;margin-bottom:18px}
@@ -2986,7 +2986,7 @@ main.ins .lact{margin:16px 0 22px}
    accent: a dot, a line under a link, a tick. Buttons are ink on paper and paper on ink. */
 
 /* ---- air and section headers ---- */
-main.kp .sec{margin-top:clamp(72px,9.2vw,128px)}
+main.kp .sec{margin-top:clamp(52px,5.8vw,84px)}
 main.kp .hsec>.sec-head{margin-bottom:34px}
 main.kp .hsec .sec-sub{font-size:16px}
 main.kp .sec-head h2.tw{font-size:clamp(28px,3.5vw,44px);line-height:1.06}
@@ -3017,7 +3017,7 @@ main.kp a.btn{text-decoration:none}
 .khero .nums+.nums-src{margin:10px 0 0}
 .khero .ptrust{margin:34px 0 0}
 .khero .banner{margin:30px 0 0;padding:14px 18px;border-radius:14px;font-size:15px}
-main.kp .khero+.sec{margin-top:clamp(64px,7vw,96px)}
+main.kp .khero+.sec{margin-top:clamp(40px,4vw,56px)}
 /* lists: the same framed first screen, a little tighter, so the first jobs stay near the top */
 .lhero,.phero,.chero{padding:32px 44px 36px}
 .chero .jhead.cohead{margin:0}
@@ -4154,7 +4154,7 @@ main.srch #fwrap>.fgroup{display:flex;align-items:center;gap:8px}
    Light theme only: the dark tokens and the dark surfaces keep their own rules. */
 :root{--bg:#fafaf9;--line:#e8e6e0;--line2:#d8d5cc;--radius:16px}
 h1{font-weight:700;letter-spacing:-.03em;line-height:1.08}
-.sec{margin-top:88px}
+.sec{margin-top:66px}
 .sec-head h2{letter-spacing:-.028em}
 /* the label over a section title: coloured text, no pill and no dot */
 .sec-label{padding:0;border:0;background:none;border-radius:0;gap:0;font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--ac)}
@@ -4370,14 +4370,6 @@ main.home #faq>.sec-head{z-index:2;background:var(--bg)}
 .sec-label::before{display:none}
 .kpanel.ink .sec-label{background:rgba(255,255,255,.08);color:var(--pop)}
 
-
-/* ---- every first-screen panel carries the brand's ring, drawn very faint in its corner (the "o" of the clock wordmark), so the
-   panels read as one family the way dLocal's heroes carry their own graphic; the content stands above it ---- */
-.khero{position:relative;overflow:hidden;isolation:isolate}
-.khero::after{content:"";position:absolute;z-index:-1;right:-120px;top:-150px;width:420px;height:420px;border-radius:50%;
-  border:46px solid color-mix(in srgb,var(--brand) 9%,transparent);pointer-events:none}
-.khero::before{content:"";position:absolute;z-index:-1;right:62px;top:42px;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--brand) 30%,transparent);pointer-events:none}
-@media (max-width:700px){.khero::after{right:-200px;top:-210px;width:300px;height:300px;border-width:36px}.khero::before{display:none}}
 
 /* ---- section titles on every page: the two-weight heading (sec_labels) a little smaller on list pages, and the section's one link
    is a pill with its arrow in a circle, as on the key pages (it was a pill with a plain arrow) ---- */
@@ -4640,7 +4632,7 @@ main.kp .tier.best .tsoon{border-color:var(--line2);color:var(--muted)}
 .klogos .logorow a:hover{color:var(--text)}
 .klogos .ava img{filter:grayscale(1);opacity:.8;transition:filter .2s,opacity .2s}
 .klogos a:hover .ava img{filter:none;opacity:1}
-.klogos+.sec{margin-top:clamp(64px,7vw,96px)}
+.klogos+.sec{margin-top:clamp(48px,5vw,72px)}
 @media (max-width:700px){.klogos .logorow{gap:12px 20px}.klogos .logorow a span{font-size:14px}}
 /* the companies directory (/companies/): names broke inside words ("Depart ment", "Teleperf ormance") in four narrow columns beside
    the +N mark and the count; three columns, names wrap between words and keep two lines */
@@ -5448,14 +5440,6 @@ table.adm-log td:last-child{min-width:280px}
   /* a company's row: the name has the line to itself and the marks go under it (names broke inside words: "Departm of…",
      "Abercroml & Fitch", "Universit of Miami") */
   main.hub #clist{padding:4px 18px}
-  main.hub #clist .tile{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:8px;row-gap:3px;align-items:center;padding:12px 0}
-  main.hub #clist .tile .ava{grid-column:1;grid-row:1/3;margin-right:4px}
-  main.hub #clist .tile .n{grid-column:2/4;grid-row:1}
-  main.hub #clist .tile .c{grid-column:4;grid-row:1/3}
-  main.hub #clist .tile .h1bt{grid-column:2;grid-row:2;justify-self:start}
-  main.hub #clist .tile .up{grid-column:3;grid-row:2;justify-self:start}
-  main.hub #clist .tile:not(:has(.h1bt)) .up{grid-column:2}
-  main.hub #clist .tile:not(:has(.h1bt)):not(:has(.up)) .n{grid-row:1/3}
 }
 
 /* ---- /jobs/ with "All filters" open: the five filters stay one row that scrolls sideways, as when the panel is closed (they wrapped
@@ -5781,9 +5765,9 @@ main.about>.sec-label{margin-bottom:16px}
   main.rbp .rbhero .sec-label,main.nfp .nf .sec-label,main.widgets #wb>.sec-label,.jhero .sec-label{margin:0 0 12px}
   main.about>.sec-label{margin-bottom:12px}
 }
-.khero::after,.hero.v2>.wrap:first-child::after,main.nfp .nf::after{right:-120px;top:-150px;width:420px;height:420px;border:36px solid color-mix(in srgb,var(--brand) 6%,transparent)}
-.khero::before,.hero.v2>.wrap:first-child::before,main.nfp .nf::before{right:86px;top:56px;width:8px;height:8px;background:color-mix(in srgb,var(--brand) 30%,transparent)}
-@media(max-width:700px){.khero::after,.hero.v2>.wrap:first-child::after,main.nfp .nf::after{right:-200px;top:-210px;width:300px;height:300px;border-width:24px}}
+.hero.v2>.wrap:first-child::after,main.nfp .nf::after{right:-120px;top:-150px;width:420px;height:420px;border:36px solid color-mix(in srgb,var(--brand) 6%,transparent)}
+.hero.v2>.wrap:first-child::before,main.nfp .nf::before{right:86px;top:56px;width:8px;height:8px;background:color-mix(in srgb,var(--brand) 30%,transparent)}
+@media(max-width:700px){.hero.v2>.wrap:first-child::after,main.nfp .nf::after{right:-200px;top:-210px;width:300px;height:300px;border-width:24px}}
 
 /* ---- the green marker is back under the ending words (owner, 27 Nov 2026, after the pairs above: «там же ты зеленым раньше
    выделял… концовку зеленую ты делал. щас такого нету»). The design night of 25 Nov had turned the marker under a panel heading's
@@ -6655,4 +6639,225 @@ main.lp .jobs .job time[style]::after{content:"";flex:none;box-sizing:border-box
   main.lp .lsec .lnarrow{margin:8px -20px 0;padding:0 20px}
   main.lp .lsec .lnarrow>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   main.lp .jobs>.lday{padding:10px 14px}
+}
+
+/* ===== The first block of every other page, 21 Dec 2026 =====
+   The panels of 17 to 26 Nov opened a page with a trail, a label, a 46 to 56 px heading, a paragraph and a row of framed figures, a ring behind them:
+   on a laptop nothing the visitor came for stood on the first screen. Now they are the block the lists and the job page open with: the trail and the label
+   in one line, the heading, the paragraph, the figures in one line without boxes. The directories (hub_head in build.py) add a picture in dots drawn from
+   their own counts, and the box to type into stands in the foot of the panel. */
+.khero,.phero{position:relative;margin:12px 0 0;padding:15px 28px 22px;border-radius:26px}
+.khero .crumbs{margin:-6px 0 6px;padding:0;min-height:0}
+.khero-t:has(>.sec-label)>.crumbs{padding-right:170px}
+.khero .khero-t>.sec-label{position:absolute;top:15px;right:28px;margin:0;padding:0;border:0;border-radius:0;background:none;font-size:13px;font-weight:500;line-height:1.55;color:var(--muted)}
+.khero .khero-t>.sec-label::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:var(--brand)}
+.khero h1,.phero h1{max-width:30ch;margin:0 0 10px;font-size:clamp(28px,3.3vw,42px);line-height:1.08}
+.khero .lead{max-width:76ch;font-size:17px;line-height:1.5}
+.khero .nums,.phero .nums{--fg:22px;display:flex;flex-wrap:wrap;gap:12px 0;margin:16px 0 0 calc(-1px - var(--fg));padding:0;border:0;border-radius:0;background:none;box-shadow:none;clip-path:inset(-4px 0 -4px calc(1px + var(--fg)))}
+.khero .nums>div,.has-toc .khero .nums>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3px;min-width:0;padding:0 var(--fg);border:0;border-left:1px solid var(--line2);background:none}
+.khero .nums dt{max-width:21ch;margin:0;font-size:13px;font-weight:500;line-height:1.3;color:var(--muted)}
+.has-toc .khero .nums{--fg:15px}
+.khero .nums dd,.has-toc .khero .nums dd{margin:0;font:650 20px/1.15 var(--display);letter-spacing:-.02em;color:var(--text)}
+.khero .nums+.nums-src,.phero .nums-src{margin:10px 0 0;font-size:13px}
+.khero .kact{margin-top:18px}
+.phero .stamp{margin:12px 0 0}
+.phero .plain{margin:14px 0 0;max-width:80ch}
+.phero .adv-short{margin:16px 0 14px;padding:16px 22px 18px}
+.phero .lact{margin:16px 0 0}
+.khero+.sec,main.kw .khero+.sec{margin-top:40px}
+@media(max-width:1000px){.khero,.phero{padding:15px 22px 20px}.khero .khero-t>.sec-label{right:22px}}
+@media(max-width:700px){
+  .khero,.phero{margin:10px 0 0;padding:0;border-radius:0;background:none}
+  .khero .crumbs{margin:-4px 0 1px;font-size:12.5px}
+  .khero-t:has(>.sec-label)>.crumbs{padding-right:0}
+  .khero .khero-t>.sec-label{display:none}      /* the trail over the heading says the same word */
+  .khero h1,.phero h1{max-width:none;margin:0 0 8px;font-size:28px;line-height:1.12}
+  .khero .lead{font-size:16px}
+  .khero .nums,.phero .nums,.has-toc .khero .nums{--fg:0px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 18px;margin:14px 0 0;clip-path:none}
+  .khero .nums>div,.has-toc .khero .nums>div{border:0}
+  .khero .nums dt{max-width:none}
+  .khero .nums dt{font-size:12.5px}
+  .khero .nums dd,.has-toc .khero .nums dd{font-size:17px}
+  .khero+.sec,main.kw .khero+.sec{margin-top:30px}
+}
+
+/* ---- the directories: what the page counts on the left, the picture of it on the right, the box to type into in the foot ---- */
+main.dh .dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 44px;padding-bottom:16px}
+main.dh .dhead:has(>.dh-f){padding-bottom:0}
+main.dh .dhead .lh-top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 20px}
+main.dh .dhead .lh-top .crumbs{margin:0}
+main.dh .dhead .lchk{margin:0;font-size:13px;white-space:nowrap}
+main.dh .dhead .lchk::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:var(--brand)}
+main.dh .dhead .lchk a{margin-left:6px}
+main.dh .dh-t{min-width:0;align-self:center;padding:4px 0 8px}
+main.dh .dhead h1{max-width:none;margin:0;font-size:clamp(28px,2.9vw,38px)}
+main.dh .dhead .lead{margin:14px 0 0;font-size:16px;color:var(--muted)}
+main.dh .lfacts dt a{color:inherit}
+main.dh .dhead .lfacts{--fg:18px}
+main.dh .dhead.wm .lfacts,main.dh .dhead:has(.pland) .lfacts{--fg:14px}
+main.dh .dh-p:has(>.world){width:min(500px,42vw)}
+main.dh .dh-p{min-width:0}
+main.dh .dh-f{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:10px -28px 0;padding:10px 28px;border-top:1px solid var(--line)}
+main.dh .dh-f .dirfind{flex:1 1 320px;max-width:440px;margin:0}
+main.dh .dh-f .dirfind input,main.dh .dh-f #cfilter{min-height:46px;padding-top:10px;padding-bottom:10px;background-color:var(--card);box-shadow:none;font-size:15.5px}
+main.dh .dh-f .cbar{flex:1 1 100%;gap:10px 14px;margin:0}
+main.dh .dh-f #cfilter{flex:1 1 220px;max-width:none}
+main.dh .dh-f #cfield,main.dh .dh-f #ch1b{min-height:46px}
+main.dh .dh-f #dirstat{margin:0;padding:0;font-size:14px;color:var(--muted)}
+main.dh .dh-f .lact{margin:0 0 0 auto}
+main.dh .sec{margin-top:60px}
+main.dh .dhead+.sec,main.dh .dhead+#dirnone+.sec{margin-top:26px}
+main.dh #dirnone{margin:18px 0 0}
+main.dh .dhead~.sec:nth-of-type(1)>.sec-head .sec-label{display:none}
+main.dh .dhead~.sec:nth-of-type(1)>.sec-head{margin-bottom:14px}
+main.dh .dhead~.sec:nth-of-type(1)>.sec-head h2{max-width:none;font-size:clamp(22px,2.3vw,29px)}
+main.dh .dh-p .ldays{--p:10px;--c:26px}
+main.dh .dh-p .ld-c i{background-image:radial-gradient(circle at 50% 50%,currentColor 3.5px,transparent 4px)}
+/* pay as a landscape: a column for every $10,000 a year, --n dots high */
+.pland{--p:10px;--c:16px;position:relative;display:grid;grid-template-columns:repeat(29,var(--c));height:calc(var(--p)*10 + 36px);padding-bottom:19px}
+.pland>span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;border-radius:6px;color:var(--faint)}
+.pland i{flex:none;width:var(--p);height:calc(var(--n)*var(--p));background:radial-gradient(circle at 50% 50%,currentColor 3.5px,transparent 4px) 0 100%/var(--p) var(--p) repeat-y}
+.pland i:not([style]){height:2px;border-radius:1px;background:var(--line2)}
+.pland .w i[style]{color:var(--brand)}
+.pland em{margin:0 0 4px;font:700 13px/1 "Public Sans","Public Sans Fallback",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+.pland b{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font:500 11.5px/1.2 "Public Sans","Public Sans Fallback",system-ui,sans-serif;white-space:nowrap;color:var(--muted)}
+.pland>span:last-child b{left:auto;right:0;transform:none}
+.pland b a{color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.pland b a:hover{color:var(--text);text-decoration-color:var(--brand)}
+.pland>span:hover{background:var(--card);box-shadow:0 0 0 1px var(--line2)}
+/* pay on a line: the middle half of the postings in dots, the median as a large one; one axis for the whole table */
+.pl{position:relative;display:block;height:44px;background:linear-gradient(90deg,transparent calc(100% - 1px),var(--line) 0) 0 0/var(--g,25%) 100%}
+.pl::before{content:"";position:absolute;left:calc(var(--a)*1%);width:calc((var(--b) - var(--a))*1%);top:50%;height:6px;margin-top:-3px;background:radial-gradient(circle at 3.5px 3px,var(--brand) 2.1px,transparent 2.6px) 0 0/7px 6px repeat-x;opacity:.6}
+.pl::after{content:"";position:absolute;left:calc(var(--m)*1%);top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--card)}
+.pl-x{position:relative;display:block;height:1.4em}
+.pl-x u{position:absolute;left:calc(var(--m)*1%);transform:translateX(-50%);text-decoration:none;white-space:nowrap}
+.tablewrap .plt td,.tablewrap .plt th{padding-top:9px;padding-bottom:9px}
+.tablewrap .plt td.pl-c{width:33%;min-width:170px;padding-top:0;padding-bottom:0}
+.tablewrap .plt td.pl-c+td{white-space:nowrap;color:var(--muted)}
+@media(min-width:1001px){.tablewrap .dirt.plt td:nth-child(2){min-width:250px}}
+/* the largest fields as rows of dots */
+.frows{display:grid;margin:0 -8px}
+.frows a{display:grid;grid-template-columns:minmax(0,1fr) 126px 62px;align-items:center;gap:12px;min-height:27px;padding:0 8px;border-radius:8px;font-size:14px;line-height:1.25;color:var(--text);text-decoration:none}
+.frows a:hover{background:var(--card);box-shadow:0 0 0 1px var(--line2)}
+.frows span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frows i{height:6px;width:calc(var(--n)*7px);background:radial-gradient(circle at 3.5px 3px,var(--brand) 2.5px,transparent 2.9px) 0 0/7px 6px repeat-x}
+.frows b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+main.dh .dh-p:has(>.frows){width:430px}
+/* the world in dots */
+.world{display:block;width:min(500px,42vw);height:auto;overflow:visible}
+.world path{fill:none;stroke:var(--brand);stroke-linecap:round;stroke-dasharray:0 1}
+.world .wl{stroke:var(--faint);stroke-width:.54;opacity:.55}
+.world .w1{stroke-width:.66;opacity:.75}
+.world .w2{stroke-width:.86}
+.world .w3{stroke-width:1.2}
+.world .w4{stroke-width:1.75}
+.world circle{fill:none;stroke:var(--brand);stroke-width:.22;transform-box:fill-box;transform-origin:center;opacity:.8}
+@media(prefers-reduced-motion:no-preference){.world circle{animation:wring 3.6s ease-out calc(var(--i)*.6s) infinite}}
+@keyframes wring{0%{transform:scale(.5);opacity:0}25%{opacity:.9}100%{transform:scale(2.1);opacity:0}}
+/* a company in the directory: its name, what is new and its field, the open jobs, and the last 14 days in dots */
+main.hub #clist{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 34px}
+main.hub #clist .cot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;align-items:center;gap:3px 12px;padding:11px 0}
+main.hub #clist .cot .ava{grid-column:1;grid-row:1/3}
+main.hub #clist .cot .n{grid-column:2;grid-row:1;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+main.hub #clist .cot .h1bt{margin-left:7px;vertical-align:1px}
+main.hub #clist .cot .cs{grid-column:2;grid-row:2;overflow:hidden;font-size:13px;font-weight:400;line-height:1.3;white-space:nowrap;text-overflow:ellipsis;color:var(--muted)}
+main.hub #clist .cot .cs b{font-weight:600;color:var(--green)}
+main.hub #clist .cot .c{grid-column:3;grid-row:1;justify-self:end;padding:0;border-radius:0;background:none;font:650 14.5px/1.3 var(--display);color:var(--text)}
+.beat{display:block;grid-column:3;grid-row:2;justify-self:end;width:56px;height:16px}
+.beat path{fill:none;stroke:var(--faint);stroke-width:3;stroke-linecap:round;stroke-dasharray:0 4}
+.beat path+path{stroke:var(--brand)}
+.tile .n .fl{margin-right:.55em}
+/* the directory of fields and of places: no boxes, a hairline over each, the dots of its open jobs under the name */
+main.dh .dir{column-gap:40px;margin-top:0}
+main.dh .dirb{margin:0;padding:16px 0 20px;border:0;border-top:1px solid var(--line2);border-radius:0;background:none}
+main.dh .dirb h2,main.dh .dirb h3{font-size:18.5px;line-height:1.25}
+main.dh .dirb h2 u,main.dh .dirb h3 u{text-decoration:none}
+main.dh .dirb h2 a:hover u,main.dh .dirb h3 a:hover u{background:none;color:var(--text);text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:4px}
+main.dh .dirb h2 span,main.dh .dirb h3 span{font:650 15px/1.3 var(--display);color:var(--text)}
+main.dh .dirb .fdots{margin:9px 0 7px}
+main.dh .dirb li a{padding:7px 0;font-size:15px}
+main.dh .dirb li:last-child{border-bottom:0}
+@media(max-width:1180px){
+  main.dh .dhead{column-gap:28px}
+  main.dh .dhead .lfacts{--fg:13px}
+  main.dh .dhead.wm .lfacts,main.dh .dhead:has(.pland) .lfacts{--fg:10px}
+  main.dh .dhead.wm .lfacts dd,main.dh .dhead:has(.pland) .lfacts dd{font-size:18px}
+  main.dh .dh-p:has(>.world),.world{width:39vw}
+  .pland{--p:9px;--c:12px}
+  main.dh .dhead:has(.pland) .lfacts dd small{display:none}
+  .pland i{background-image:radial-gradient(circle at 50% 50%,currentColor 3px,transparent 3.5px)}
+}
+@media(max-width:1000px){
+  main.dh .dhead{gap:10px 28px}
+  main.dh .dh-f{margin:10px -22px 0;padding:10px 22px}
+  .pland{--p:8px;--c:12px}
+  .pland i{background-image:radial-gradient(circle at 50% 50%,currentColor 2.75px,transparent 3.25px)}
+  main.dh .dh-p .ldays{--p:8px;--c:20px}
+  main.dh .dh-p .ld-c i{background-image:radial-gradient(circle at 50% 50%,currentColor 2.75px,transparent 3.25px)}
+  main.dh .dh-p:has(>.frows){width:340px}
+  .frows a{grid-template-columns:minmax(0,1fr) 126px 54px;gap:8px;font-size:13.5px}
+  main.hub #clist{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* the pay picture needs the width: it goes under the text */
+  main.dh .dhead:has(.pland){grid-template-columns:minmax(0,1fr)}
+  main.dh .dhead:has(.pland) .dh-p{grid-column:1/-1}
+  .pland{--c:auto;grid-template-columns:repeat(29,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  /* the pay table on a phone and a tablet: the name and the median, under them the line, and what stands behind it */
+  .tablewrap .plt,.tablewrap .plt tbody{display:block}
+  .tablewrap .plt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:11px 16px 9px;border-bottom:1px solid var(--line)}
+  .tablewrap .plt tr:first-child{display:none}
+  .tablewrap .plt tr.xr,.tablewrap .plt tr[hidden]{display:none}
+  main:has(#salall:checked) .plt tr.xr:not([hidden]),main:has(#dirfilter:not(:placeholder-shown)) .plt tr.xr:not([hidden]){display:grid}
+  .tablewrap .plt td,.tablewrap .plt.dirt td{width:auto;padding:0;border:0}
+  .tablewrap .plt td.pl-c,.tablewrap .plt.dirt td.pl-c{grid-column:1/-1;width:auto;min-width:0;order:3}
+  .tablewrap .plt td.pl-c+td{order:4;font-size:13px}
+  .tablewrap .plt td.pl-c+td:last-child{grid-column:1/-1}
+  .tablewrap .plt.dirt td.pl-c+td+td{order:5;font-size:13px;text-align:right;color:var(--muted)}
+  .tablewrap .plt td.pl-c+td:last-child::after,.tablewrap .plt.dirt td.pl-c+td+td::after{content:" postings"}
+  .pl{height:26px}
+}
+@media(max-width:700px){
+  main.dh .dhead,main.dh .dhead:has(>.dh-f){grid-template-columns:minmax(0,1fr);gap:0 16px;align-items:end;padding:0}
+  main.dh .dhead .lh-top{gap:0 14px;margin:0 0 5px}
+  main.dh .dhead .lh-top .crumbs,main.dh .dhead .lchk{font-size:12.5px}
+  main.dh .dh-t{display:contents}
+  main.dh .dhead h1{grid-column:1/-1;font-size:27px}
+  main.dh .dhead .lead{grid-column:1/-1;order:4;margin:13px 0 0;font-size:14.5px;line-height:1.45}
+  main.dh .dhead .lfacts,main.dh .dhead.wm .lfacts,main.dh .dhead:has(.pland) .lfacts{--fg:12px;grid-column:1/-1;grid-row:auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:8px 0;margin:9px 0 0 calc(-1px - var(--fg));clip-path:inset(-4px 0 -4px calc(1px + var(--fg)))}
+  main.dh .lfacts>div{display:block;border-left:1px solid var(--line2)}
+  main.dh .lfacts dt{margin:0 0 2px;font-size:12.5px;text-transform:none}
+  main.dh .lfacts dd,main.dh .dhead.wm .lfacts dd,main.dh .dhead:has(.pland) .lfacts dd{font-size:16.5px}
+  main.dh .dh-p,main.dh .dh-p:has(>.frows),main.dh .dh-p:has(>.world){order:2;grid-column:1/-1;width:auto;margin:14px 0 0}
+  main.dh .dh-p .ld-n{margin:5px 0 0;font-size:12.5px;text-align:left}
+  main.dh .dh-p .ld-n .lw{display:inline}
+  /* the days stand beside the figures, as on a list */
+  main.dh .dhead:has(.ldays){grid-template-columns:auto minmax(0,1fr)}
+  main.dh .dhead:has(.ldays) .lfacts{--fg:0px;grid-column:1;flex-direction:column;flex-wrap:nowrap;gap:4px;margin:8px 0 0;clip-path:none}
+  main.dh .dhead:has(.ldays) .lfacts>div{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:6px;border:0}
+  main.dh .dhead:has(.ldays) .lfacts dt{margin:0;font-size:13px;text-transform:lowercase;white-space:nowrap}
+  main.dh .dh-p:has(>.ldays){grid-column:2;margin:8px 0 0}
+  main.dh .dh-p .ldays{--p:7px;display:block}
+  main.dh .dh-p .ld-c{height:calc(var(--p)*8 + 30px);margin:0}
+  main.dh .dh-p .ld-c i{background-image:radial-gradient(circle at 50% 50%,currentColor 2.4px,transparent 2.9px)}
+  main.dh .dh-p .ldays .ld-n{text-align:right}
+  main.dh .dh-p .ldays .ld-n .lw{display:none}
+  main.dh .dh-f{order:3;gap:9px;margin:13px 0 0;padding:0;border:0}
+  main.dh .dh-f .cbar{gap:9px}
+  main.dh .dh-f #cfield{flex:1 1 170px}
+  main.dh .dh-f #ch1b{flex:none}
+  main.dh .dh-f .dirfind{flex:1 1 100%;max-width:none}
+  main.dh .dh-f .dirfind input,main.dh .dh-f #cfilter{min-height:48px;font-size:16px}
+  main.dh .dh-f .lact{margin:0}
+  main.dh .sec{margin-top:44px}
+  main.dh .sec-head p{font-size:14.5px;line-height:1.45}
+  main.dh .dhead+.sec,main.dh .dhead+#dirnone+.sec{margin-top:22px}
+  .pland{--p:7px;--c:auto;grid-template-columns:repeat(29,minmax(0,1fr))}
+  .pland i{background-image:radial-gradient(circle at 50% 50%,currentColor 2.4px,transparent 2.9px)}
+  .pland b{font-size:11px}
+  .frows{margin:0}
+  .frows a{grid-template-columns:minmax(0,1fr) 108px 58px;min-height:34px;padding:0;font-size:14.5px}
+  .frows i{width:calc(var(--n)*6px);background-size:6px 6px;background-image:radial-gradient(circle at 3px 3px,var(--brand) 2.2px,transparent 2.6px)}
+  .world{width:100%}
+  main.hub #clist{grid-template-columns:minmax(0,1fr)}
 }

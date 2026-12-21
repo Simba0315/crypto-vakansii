@@ -1517,7 +1517,16 @@
   /* ---------- companies page: quick filter ---------- */
   var cfilter = $('cfilter'), cfield = $('cfield'), clist = $('clist'), cmore = $('cmore'), cmorebtn = $('cmorebtn');
   /* The page carries the employers with the most open roles; the rest are data/company-directory.json, added to the list the first time
-     a visitor types, picks a field, sorts or presses the button. rows: [name, slug, open roles, posted in 7 days, field, has a logo, ([H-1B filings, fiscal year] when it files H-1B)]. */
+     a visitor types, picks a field, sorts or presses the button. rows: [name, slug, open roles, posted in 7 days, field, has a logo, [H-1B filings, fiscal year] or 0, the last 14 days].
+     The tile is build.py co_tile(): the name, what is new this week and the field, the open jobs, and the days as dots (beat()). */
+  var beat = function (code) {
+    if (!code) return '';
+    var d = ['', ''];
+    for (var i = 0; i < 14; i++) if (code.charAt(i) > '0') d[i < 7 ? 0 : 1] += 'M' + (4 * i + 2) + ' 14v-' + (4 * (code.charAt(i) - 1) || '') + '.1';
+    return '<svg class="beat" viewBox="0 0 56 16" aria-hidden="true"><path d="' + d[0] + '"/><path d="' + d[1] + '"/></svg>';
+  };
+  var cfname = {};
+  if (cfield) [].forEach.call(cfield.options, function (o) { cfname[o.value] = o.value ? o.textContent.replace(/ \([\d,]+\)$/, '') : ''; });
   var cstate = cmore ? 'idle' : 'done', cwaiting = [];
   var cload = function (then) {
     if (cstate === 'done') { if (then) then(); return; }
@@ -1530,15 +1539,18 @@
       rows.forEach(function (r) {
         var li = document.createElement('li'), a = document.createElement('a'), av = document.createElement('span'), nm = document.createElement('span'), c = document.createElement('span');
         li.setAttribute('data-n', r[0].toLowerCase()); li.setAttribute('data-o', r[2]); li.setAttribute('data-w', r[3]); li.setAttribute('data-f', r[4]);
-        a.className = 'tile'; a.href = P + '/companies/' + r[1] + '/';
+        a.className = 'tile cot'; a.href = P + '/companies/' + r[1] + '/';
         av.className = 'ava sm' + (r[5] ? ' has' : ''); av.setAttribute('aria-hidden', 'true');
         if (!r[5]) av.innerHTML = fieldIcon(r[4]);
         if (r[5]) { var im = document.createElement('img'); im.src = P + '/logos/s/' + r[1] + '.png'; im.alt = im.title = r[0] + ' logo'; im.width = im.height = 72; im.loading = 'lazy'; av.appendChild(im); }
         nm.className = 'n'; nm.textContent = r[0];
         a.appendChild(av); a.appendChild(nm);
-        if (r[6]) { var hb = document.createElement('span'); hb.className = 'h1bt'; hb.title = 'Files H-1B: ' + r[6][0].toLocaleString('en-US') + ' certified H-1B ' + (r[6][0] === 1 ? 'filing' : 'filings') + ' (LCAs) in fiscal year ' + r[6][1]; hb.textContent = 'H-1B'; a.appendChild(hb); li.setAttribute('data-h', '1'); }
-        if (r[3]) { var up = document.createElement('span'); up.className = 'up'; up.title = r[3] + ' posted in the last 7 days'; up.textContent = '+' + r[3]; a.appendChild(up); }
+        if (r[6]) { var hb = document.createElement('span'); hb.className = 'h1bt'; hb.title = 'Files H-1B: ' + r[6][0].toLocaleString('en-US') + ' certified H-1B ' + (r[6][0] === 1 ? 'filing' : 'filings') + ' (LCAs) in fiscal year ' + r[6][1]; hb.textContent = 'H-1B'; nm.appendChild(hb); li.setAttribute('data-h', '1'); }
+        var cs = document.createElement('span'); cs.className = 'cs';
+        if (r[3]) { var up = document.createElement('b'); up.title = r[3] + ' posted in the last 7 days'; up.textContent = '+' + r[3].toLocaleString('en-US') + ' this week'; cs.appendChild(up); }
+        cs.appendChild(document.createTextNode((r[3] ? ' ' : '') + (r[4] === 'other' ? '' : cfname[r[4]] || ''))); a.appendChild(cs);
         c.className = 'c'; c.textContent = r[2].toLocaleString('en-US'); a.appendChild(c);
+        a.insertAdjacentHTML('beforeend', beat(r[7]));
         li.appendChild(a); frag.appendChild(li);
       });
       clist.appendChild(frag);
@@ -3179,7 +3191,8 @@
     var items = ul.children;
     if (items.length <= 15 || ul.closest('[data-dirg]') || ul.classList.contains('cut')) return;
     ul.classList.add('cut');
-    for (var i = 12; i < items.length; i++) items[i].classList.add('cut-x');
+    // a directory may open with more on a wide screen (data-first)
+    for (var i = innerWidth > 700 && +ul.getAttribute('data-first') || 12; i < items.length; i++) items[i].classList.add('cut-x');
     var b = document.createElement('button');
     /* The companies directory carries the first employers in the page and loads the rest on demand (#cmore): one button opens both. */
     var cm = ul.id === 'clist' ? document.getElementById('cmore') : null;

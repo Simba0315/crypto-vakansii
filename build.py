@@ -177,10 +177,16 @@ CA_PROVINCE = re.compile(r",\s?(ON|BC|QC|AB|MB|SK|NS|NB)\b")
 _geo_cache = {}
 
 
+# Workday writes one place with two countries: "New Taipei City, Taiwan, Province of China", "Hong Kong SAR, China", "Macau SAR, China"
+ONE_LAND = re.compile(r"\b(taiwan|hong kong|maca[uo])(?:[\s,(]+(?:s\.?a\.?r\.?\)?|province of|republic of))?[\s,(]+china\b", re.I)
+
+
 def countries_of(loc):
     """Every country a location line names: [(ISO code, name), ...] in the order the parts are written."""
     if loc in _geo_cache: return _geo_cache[loc]
-    found = []
+    found, asked = [], loc
+    if re.search(r"china", loc, re.I): loc = ONE_LAND.sub(r"\1", loc)            # 21 Dec 2026: jobs in Taipei and Hong Kong stood under China's flag too
+    loc = re.sub(r"\bport of spain\b", "Port-of-S.", loc, flags=re.I)           # the capital of Trinidad, not Spain
     parts = re.split(r";|\||/| or | and |•", loc)
     # "Serbia; Georgia; Armenia": a bare "Georgia" among other countries is the country, not the US state (data teardown, 26 Nov 2026:
     # a relocation internship for the Caucasus and the Balkans stood on the United States pages)
@@ -219,7 +225,7 @@ def countries_of(loc):
         # country, "10115 Berlin", is read by the cities above first)
         if not named and not found and re.fullmatch(r"[A-Za-z .'-]{3,40}\s*[-,]?\s*\d{5}(?:-\d{4})?\s*", part.strip() + " "): named = [("US", "United States")]
         found += [x for x in named if x not in found]
-    _geo_cache[loc] = found
+    _geo_cache[asked] = found
     return found
 
 
@@ -231,7 +237,9 @@ for _l, _w in (("43 New Scotland Avenue Albany, NY 12208", ["US"]), ("Serbia; Ge
                ("IL049 - Elwood (Joliet) IL", ["US"]), ("Kernersville - 27284", ["US"]), ("Edinburgh, Scotland", ["GB"]), ("Dhaka, Bangladesh", ["BD"]),
                ("AZ - Tucson", ["US"]), ("VA - Richmond - Glen Allen", ["US"]), ("IL - Schaumburg (60194)", ["US"]), ("SA - Abha", []), ("DE - Siegen", []),
                ("IN - Bangalore", ["IN"]), ("Natrona Heights PA, 15065, 1301 Carlisle Street", ["US"]), ("4842 Main St The Colony TX 75056", ["US"]),
-               ("Rostock, MV 18055", []), ("Winnipeg, Manitoba", ["CA"]), ("San Juan Capistrano, CA", ["US"]), ("Cairo, GA", ["US"]), ("Georgia", ["US"]), ("Savannah, Georgia", ["US"])):
+               ("Rostock, MV 18055", []), ("Winnipeg, Manitoba", ["CA"]), ("San Juan Capistrano, CA", ["US"]), ("Cairo, GA", ["US"]), ("Georgia", ["US"]), ("Savannah, Georgia", ["US"]),
+               ("New Taipei City, Taiwan, Province of China", ["TW"]), ("Hong Kong SAR, China", ["HK"]), ("Hong Kong; Shenzhen, China", ["HK", "CN"]),
+               ("Shanghai, China", ["CN"]), ("Port of Spain, Trinidad and Tobago", []), ("Madrid, Spain", ["ES"])):
     assert [c_ for c_, _ in countries_of(_l)] == _w, (_l, countries_of(_l))
 
 
@@ -536,8 +544,8 @@ ROLES = [   # (name, slug, pattern matched against the job title)
     ("Data analyst", "data-analyst", r"data analyst|business intelligence|\bbi (analyst|developer|engineer)|analytics analyst|product analyst"),
     ("Machine learning engineer", "machine-learning-engineer", r"machine learning|\bml\b|deep learning|\bmle\b|\bai (engineer|researcher|scientist)|(ai|ml|applied|nlp|vision) research|research (scientist|engineer),? (ai|ml|machine|deep|nlp|vision|llm)"),
     ("Cybersecurity", "cybersecurity", r"security (engineer|analyst|architect|researcher|operations)|appsec|infosec|penetration|cyber|threat|detection (and|&) response"),
-    ("QA engineer", "qa-engineer", r"\bqa\b|quality assurance|\bsdet\b|software (development )?engineer in test|test automation|automation (test|qa)|software test"),
-    ("Embedded engineer", "embedded-engineer", r"embedded (software |systems |firmware |linux |c )?(engineer|developer)|firmware"), ("Blockchain engineer", "blockchain-engineer", r"blockchain|smart contract|solidity|protocol engineer"),
+    ("QA engineer", "qa-engineer", r"\bqa\b(?!\s*[\/&]\s*(?:qc|ra)\b|\s+sorter)|quality assurance (?:\(qa\) )?(?:senior )?(?:engineer|analyst|tester|automation)|software quality assurance|\bsdet\b|software (?:development )?engineer in test|test automation|automation (?:test|qa)|software test"),
+    ("Embedded engineer", "embedded-engineer", r"embedded (software |systems |firmware |linux |c )?(engineer|developer)|firmware"), ("Blockchain engineer", "blockchain-engineer", r"^(?!.*\b(?:investigators?|coach|writer|editor|journalist|teacher|tutor|lawyer|bd|business development|country lead|risk|crimes?)\b).*(?:blockchain|smart contract|solidity|protocol engineer)"),
     ("Engineering manager", "engineering-manager", r"engineering manager|head of engineering|director,? (of )?engineering|vp,? (of )?engineering"),
     ("Product manager", "product-manager", r"product manager|product owner|product lead\b|(head of|director,? (of )?|vp,? (of )?)product(?! (design|marketing|security|operations|engineering|sales|analytics|counsel|partnerships))"),
     ("Product designer", "product-designer", r"product designer|ux designer|ui designer|ux/ui|ui/ux|user experience|design lead|interaction designer"),
@@ -562,7 +570,11 @@ ROLE_OWN |= {r[0] for r in roles_info.MORE_ROLES}
 ROLE_NT = {r[0] for r in roles_info.MORE_ROLES if len(r) > 5}       # fields of work whose word also sits in engineering and sales titles
 NOT_TECH = re.compile(roles_info.NOT_TECH, re.I)
 ROLE_RX = {nm: re.compile(rx, re.I) for nm, _, rx in ROLES}
-role_hit = lambda nm, rx, title: bool(ROLE_RX[nm].search(title)) and (nm in ROLE_OWN or not ROLE_OTHER.search(title)) and not (nm in ROLE_NT and NOT_TECH.search(title))
+ROLE_NOT = {nm: re.compile(roles_info.ROLE_NOT[s_], re.I) for nm, s_, _ in ROLES if s_ in roles_info.ROLE_NOT}
+assert len({s_ for _, s_, _ in ROLES} & set(roles_info.ROLE_NOT)) == len(roles_info.ROLE_NOT), set(roles_info.ROLE_NOT) - {s_ for _, s_, _ in ROLES}
+role_hit = lambda nm, rx, title: (bool(ROLE_RX[nm].search(title)) and (nm in ROLE_OWN or not ROLE_OTHER.search(title)) and not (nm in ROLE_NT and NOT_TECH.search(title))
+                                  and not (nm in ROLE_NOT and ROLE_NOT[nm].search(title)))
+role_js = lambda nm: f"^(?!.*(?:{ROLE_NOT[nm].pattern})).*(?:{ROLE_RX[nm].pattern})" if nm in ROLE_NOT else ROLE_RX[nm].pattern       # both rules as one, for the browser
 _role_of = {s_: nm for nm, s_, _ in ROLES}
 # Role pages that a generic word filled with another trade (audit of the live site, 26 Nov 2026; the patterns are in roles_info.py):
 # (title, role pages it is on, role pages it must not be on)
@@ -856,7 +868,37 @@ for _t, _on, _off in (
         ("Dog Groomer", (), ("animal-caretaker",)), ("Animal Control Officer", (), ("animal-caretaker",)), ("Kennel Manager", (), ("animal-caretaker",)),
         ("Meat Clerk Part Time", ("butcher",), ()), ("Meat Cutter", ("butcher",), ()), ("Butcher", ("butcher",), ()), ("Meat Department Manager", (), ("butcher",)),
         ("Meat Buyer", (), ("butcher",)), ("Meat Delivery Driver", (), ("butcher",)),
-        ("", (), ("analyst", "nursing"))):
+        ("", (), ("analyst", "nursing")),
+        # the live titles of every role page, read on 21 Dec 2026: what a word of the pattern also means (roles_info.ROLE_NOT)
+        ("Ruby on Rails Developer", ("ruby-developer",), ()), ("Senior Software Engineer (Ruby)", ("ruby-developer",), ()), ("Physician - J.W. Ruby Memorial Hospital", (), ("ruby-developer",)),
+        ("Customer Care Specialist I (Rails)", (), ("ruby-developer",)), ("Senior Java Engineer", ("java-developer",), ()), ("Barista at Bongo Java Coffee Shop", (), ("java-developer",)),
+        ("Marketing & Sales Specialist (East Java & Bali)", (), ("java-developer",)), ("Senior Software Engineer (Go)", ("go-developer",), ()), ("Backend Developer Python/Go", ("go-developer",), ()),
+        ("Consultor Comercial Externo, Goiânia/GO", (), ("go-developer",)), ("Software Engineer, Go-To-Market Systems", (), ("go-developer",)), ("Rust Engineer", ("rust-developer",), ()),
+        ("Rust Proof Technician", (), ("rust-developer",)), ("Senior Swift Engineer", ("ios-developer",), ()), ("Concierge - The Swift at Petworth", (), ("ios-developer",)),
+        ("Android Police - News Writer", (), ("android-developer",)), ("Oracle APEX Developer", (), ("salesforce",)), ("Salesforce Apex Developer", ("salesforce",), ()),
+        ("Software Engineer, Infrastructure", ("cloud-engineer",), ()), ("Software Engineer, Product Infrastructure", ("cloud-engineer",), ()), ("Professional Engineer, Water Infrastructure", (), ("cloud-engineer",)),
+        ("Senior Product Manager, AI Infrastructure", (), ("cloud-engineer",)), ("Maintenance Technician (AWS Heat Treat)", (), ("cloud-engineer",)), ("Memory Care Partner (NOC)", (), ("network-engineer",)),
+        ("OTC Derivatives Trader", ("trader",), ()), ("OTC Specialist - Collections", (), ("trader",)), ("Trader Joe's Crew Member", (), ("trader",)),
+        ("Assistant Credit Manager", (), ("system-administrator",)), ("Internal Audit Manager", ("audit",), ("system-administrator",)), ("IT Manager", ("system-administrator",), ()),
+        ("Credit Specialist", (), ("help-desk",)), ("IT Specialist", ("help-desk",), ()), ("Credit Risk Analyst", (), ("security-compliance",)), ("IT Risk Analyst", ("security-compliance",), ()),
+        ("Warehouse Team Lead", (), ("tech-lead",)), ("Engineering Team Lead", ("tech-lead",), ()), ("Quality Assurance Technician, Poultry", (), ("qa-engineer",)), ("Senior QA Engineer", ("qa-engineer",), ()),
+        ("Campus Safety Officer", (), ("intern", "ehs")), ("Campus Recruiting Intern", ("intern",), ()), ("Security Analyst", (), ("business-analyst",)), ("Business Analyst, Cybersecurity", ("business-analyst",), ()),
+        ("Community Manager - Affordable Housing", (), ("community-manager",)), ("Community Manager", ("community-manager",), ()), ("Makeup Artist", (), ("game-artist",)), ("UX: CDL-A Local Driver", (), ("ux-designer",)),
+        ("Class A CDL Driver *$32/hr + 5K Sign On Bonus!*", (), ("human-resources",)), ("HR Business Partner", ("human-resources",), ()), ("Workers' Compensation Attorney", (), ("compensation-benefits",)),
+        ("Consultor de Vendas - Curitiba/PR", (), ("public-relations", "communications")), ("Collision Estimator", (), ("construction",)), ("Construction Estimator", ("construction",), ()),
+        ("Correctional Counselor", (), ("mental-health", "healthcare")), ("Pest Controller", (), ("accounting",)), ("Paralegal - Insurance Defense", (), ("government",)),
+        ("Production Supervisor - Blending", (), ("lending",)), ("Scientist, Translational Biology", (), ("localization",)),
+        ("Interior Designer", (), ("automotive-engineer",)), ("Automotive Interior Engineer", ("automotive-engineer",), ()), ("In-Store Lead Generator", (), ("power-systems",)),
+        ("Cybersecurity SME", (), ("smb-account-executive",)), ("SMB Account Executive", ("smb-account-executive",), ()), ("Cybersecurity Analyst - Journeyman", (), ("electrician",)),
+        ("Journeyman Electrician", ("electrician",), ()), ("Security Supervisor, DC - North East, MD", (), ("physician",)), ("Family Medicine Physician (MD/DO)", ("physician",), ()),
+        ("Resident Services Coordinator", (), ("fellowship-residency",)), ("Bartender - Michael Jordan's Steak House", (), ("arabic-speaking",)), ("Arabic Speaking Customer Support Agent", ("arabic-speaking",), ()),
+        ("Chief Information Security Officer (CISO)", (), ("russian-speaking",)), ("Obstetrician/Gynecologist (OB/GYN)", (), ("biologist", "environmental-engineer")), ("Biology Teacher", (), ("biologist",)),
+        ("Admission Specialist", (), ("mission-operations",)), ("Personal Trainer", (), ("corporate-trainer",)), ("Document Controller", (), ("controller",)), ("Sales Counselor", (), ("commercial-counsel",)),
+        ("Social Media Specialist", (), ("chat-support",)), ("Live Chat Support Agent", ("chat-support",), ()), ("Security Concierge / Guard", (), ("hotel-guest-services", "hospitality")),
+        ("Call Center Manager", (), ("store-manager",)), ("Store Manager", ("store-manager",), ()), ("TD: CDL-A Hazmat Tanker Driver", (), ("logistics-coordinator", "freight-forwarding")),
+        ("HVAC Inside Sales Associate", (), ("hvac-technician", "retail-sales-associate")), ("HVAC Technician", ("hvac-technician",), ()), ("Telecommunications Mechanic", (), ("mechanic",)),
+        ("Diesel Mechanic", ("mechanic",), ()), ("Inspector General", (), ("quality-inspector",)), ("Chief Administrative Officer", (), ("administrative-assistant",)),
+        ("Marketing Graduate Programme", (), ("university-recruiter",)), ("University Recruiter", ("university-recruiter",), ()), ("Creative Production Manager", (), ("production-supervisor",))):
     for s_ in _on: assert role_hit(_role_of[s_], None, _t), (_t, s_)
     for s_ in _off: assert not role_hit(_role_of[s_], None, _t), (_t, s_)
 
@@ -1622,7 +1664,6 @@ HEAD_RX = re.compile(r"\b(?:directors?|head of|vice president|[se]?vp|chief(?! o
 
 
 # "Taiwan, Province of China" (the ISO name, which many hiring systems print) and "Hong Kong SAR, China" name one land, not two
-ONE_LAND = re.compile(r"\b(taiwan|hong kong)(?:[\s,(]+(?:s\.?a\.?r\.?\)?|province of|republic of))?[\s,(]+china\b", re.I)
 
 
 def own_dollar_lands(loc):
@@ -4509,6 +4550,125 @@ def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_h
     seen = f'<p class="lline lchk">Checked {fdate(TODAY, False)} <a href="{P}/methodology/">How we check</a></p>' if act or line else ""
     return (f'<div class="lhead{" long" if len(h1) > 30 else ""}"><div class="lh-top">{crumbs(*trail, (name or h1, ""))}{seen}</div><div class="lh-t">{h1_html or f"<h1>{e(h1)}</h1>"}{facts}</div>'
             f'{day_strip(jobs, here) if act else ""}</div>')
+
+
+# The directories (/companies/, /salaries/, /categories/, /locations/; 21 Dec 2026, the same day and the same hand as the lists). They opened with a
+# framed heading, a paragraph and four boxes of figures, and what the visitor came for began under the first screen. Now: the trail and the day of
+# the check, the heading, the figures in one line, the paragraph; beside them a picture drawn with dots from the page's own counts; in the foot the
+# box to type into; then the directory itself.
+def hub_head(trail, h1, lead, cells, pic="", foot="", cls=""):
+    """The first block of a directory. h1, lead: markup; cells: [(label, value, attributes)]; pic: day_strip(), pay_land(), field_rows() or world_pic()."""
+    facts = '<dl class="lfacts">' + "".join(f"<div{a_}><dt>{t_}</dt><dd>{v_}</dd></div>" for t_, v_, a_ in cells) + "</dl>"
+    top = f'<div class="lh-top">{crumbs(*trail)}<p class="lline lchk">Checked {fdate(TODAY, False)} <a href="{P}/methodology/">How we check</a></p></div>'
+    return (f'<div class="khero phero dhead{" " + cls if cls else ""}">{top}<div class="dh-t"><h1>{h1}</h1>{facts}<p class="lead">{lead}</p></div>'
+            + (f'<div class="dh-p">{pic}</div>' if pic else "") + (f'<div class="dh-f">{foot}</div>' if foot else "") + "</div>")
+
+
+def dot_size(top, most):
+    """How many jobs one dot stands for, so that the largest of a picture has at most `most` dots."""
+    return next((a_ * 10 ** z_ for z_ in range(7) for a_ in (1, 2, 3, 4, 5, 6, 8) if top / (a_ * 10 ** z_) <= most + .5), 10 ** 7)
+
+
+assert dot_size(47, 8) == 6 and dot_size(8, 8) == 1 and dot_size(13637, 8) == 2000 and dot_size(171995, 18) == 10000 and dot_size(140, 10) == 20
+
+PAY_FROM, PAY_TO, PAY_STEP, PAY_DOTS = 20, 300, 10, 10        # thousands of US dollars a year; the last column holds everything above
+
+
+def pay_land(mids, links=()):
+    """The pay that postings state, as columns of dots: a column for every $10,000 of the middle of the yearly range, the middle half of the postings in
+    green, the median named over its own column. mids: sorted. links: the yearly figures, in thousands, that have a page of their own (/salary/100k/)."""
+    if len(mids) < 40: return ""
+    at = lambda v: min(max(int(v // 1000) // PAY_STEP * PAY_STEP, PAY_FROM), PAY_TO)
+    q = lambda p_: mids[min(len(mids) - 1, int(len(mids) * p_))]
+    n, md, lo, hi = Counter(map(at, mids)), at(median(mids)), at(q(.25)), at(q(.75))
+    k, cols = dot_size(max(n.values()), PAY_DOTS), []
+    for v in range(PAY_FROM, PAY_TO + 1, PAY_STEP):
+        band = "Under $30K" if v == PAY_FROM else f"${v}K or more" if v == PAY_TO else f"${v}K to ${v + PAY_STEP}K"
+        cls = " ".join(x_ for x_ in ("w" if lo <= v <= hi else "", "md" if v == md else "") if x_)
+        lab = f"${v}K" + ("+" if v == PAY_TO else "") if v % 50 == 0 else ""
+        if lab and v in links: lab = f'<a href="{P}/salary/{v}k/" title="Jobs that pay ${v}K or more">{lab}</a>'
+        tip = f"{band} · {n[v]:,} posting{'' if n[v] == 1 else 's'}" + (" · the median is here" if v == md else "")
+        cols.append("<span" + (f' class="{cls}"' if cls else "") + f' data-tip="{tip}">' + (f"<em>{money(median(mids))}</em>" if v == md else "")
+                    + (f'<i style="--n:{max(1, round(n[v] / k))}"></i>' if n[v] else "<i></i>") + (f"<b>{lab}</b>" if lab else "") + "</span>")
+    said = f"Postings by yearly pay: half of them between {money(q(.25))} and {money(q(.75))}, the median {money(median(mids))}"
+    unit = "each dot is one posting" if k == 1 else f"each dot is {k:,} postings"
+    return (f'<div class="pland" role="group" aria-label="{said}">{"".join(cols)}</div>'
+            f'<p class="ld-n"><span class="lw">Yearly pay, the middle half of the postings in green; </span>{unit}</p>')
+
+
+def pay_dots(mids, top):
+    """Pay on a line from nothing to `top` dollars: the middle half of the postings as a row of dots, the median as a large one. mids: sorted."""
+    q = lambda p_: mids[min(len(mids) - 1, int(len(mids) * p_))]
+    pc = lambda v: round(min(100, 100 * v / top), 1)
+    a, b, m = q(.25), q(.75), median(mids)
+    return f'<i class="pl" style="--a:{pc(a):g};--b:{pc(b):g};--m:{pc(m):g}"></i>'
+
+
+def pay_axis(top):
+    """The figures that stand over a column of pay_dots()."""
+    step = 100000 if top > 260000 else 50000
+    return '<span class="pl-x">' + "".join(f'<u style="--m:{round(100 * v / top, 1):g}">${v // 1000}K</u>' for v in range(step, int(top), step)) + "</span>"
+
+
+def pay_top(values):
+    """Where the lines of pay_dots() end: a round figure that holds nearly all the upper quarters."""
+    vs = sorted(values)
+    return max(100000, -(-int(vs[int((len(vs) - 1) * .97)] if vs else 0) // 50000) * 50000)
+
+
+assert pay_top([90000, 120000, 246000]) == 150000 and pay_top([246000] * 9) == 250000 and pay_top([]) == 100000 and "--m:50" in pay_dots([50000, 100000, 100000, 150000], 200000)
+
+
+def field_rows(rows, note="Most open jobs"):
+    """The largest fields as rows of dots. rows: [(address, name, jobs)]."""
+    k = dot_size(max([r_[2] for r_ in rows] or [1]), 18)
+    return ('<div class="frows">' + "".join(f'<a href="{P}/{u_}"><span>{e(nm_)}</span><i style="--n:{max(1, round(c_ / k))}"></i><b>{c_:,}</b></a>' for u_, nm_, c_ in rows)
+            + f'</div><p class="ld-n"><span class="lw">{note}; </span>{"each dot is one job" if k == 1 else f"each dot is {k:,} jobs"}</p>')
+
+
+def world_land():
+    """geo_cities.WORLD as one line of an SVG: every run of land is a stroke whose round dashes are the dots."""
+    return "".join(f"M{m.start()} {r}h{len(m[0]) - 1 or ''}.1" for r, row in enumerate(geo_cities.WORLD) for m in re.finditer("#+", row))
+
+
+def world_pic(points, fresh=()):
+    """The world in dots, lit where the open jobs are. points: [(latitude, longitude, jobs)]; fresh: [(latitude, longitude)], the places that ring."""
+    lit = Counter()
+    for la, lo, n in points:
+        at = geo_cities.world_dot(la, lo)
+        if at and n: lit[at] += n
+    if not lit: return ""
+    top = max(lit.values())
+    # four sizes of light, by how a place compares with the largest one
+    size = lambda n: 4 if n >= top * .25 else 3 if n >= top * .04 else 2 if n >= top * .006 else 1
+    by = defaultdict(list)
+    for at, n in lit.items(): by[size(n)].append(at)
+    path = lambda xs: "".join(f"M{c} {r}h.01" for c, r in sorted(xs))
+    w, h = max(map(len, geo_cities.WORLD)), len(geo_cities.WORLD)
+    rings = list(dict.fromkeys(filter(None, (geo_cities.world_dot(la, lo) for la, lo in fresh))))[:6]
+    return (f'<svg class="world" viewBox="-1.5 -1.5 {w + 2} {h + 2}" role="img" aria-label="The world drawn in dots; the green ones are cities and countries with open jobs">'
+            f'<path class="wl" d="{world_land()}"/>' + "".join(f'<path class="w{s_}" d="{path(by[s_])}"/>' for s_ in (1, 2, 3, 4) if by[s_])
+            + "".join(f'<circle cx="{c}" cy="{r}" r="1.6" style="--i:{i_}"/>' for i_, (c, r) in enumerate(rings)) + "</svg>")
+
+
+BEAT_DOTS = 4         # the most dots in a day of a company's line of days
+
+
+def beat_code(days):
+    """A company's last 14 days as 14 digits from 0 to BEAT_DOTS, on its own scale; "" when it posted nothing in them. days: jobs by day, oldest first."""
+    top = max(days, default=0)
+    return "".join(str(min(BEAT_DOTS, max(1, math.ceil(v * BEAT_DOTS / max(top, BEAT_DOTS)))) if v else 0) for v in days) if top else ""
+
+
+def beat(code):
+    """The line drawn: a stroke for every day, whose round dashes are its dots; the first half of the days, then this week's (assets/site.js beat() draws the same)."""
+    if not code: return ""
+    d = ["".join(f"M{4 * i_ + 2} 14v-{4 * (int(c) - 1) or ''}.1" for i_, c in enumerate(code) if c != "0" and i_ in part) for part in (range(7), range(7, 14))]
+    return f'<svg class="beat" viewBox="0 0 56 16" aria-hidden="true"><path d="{d[0]}"/><path d="{d[1]}"/></svg>'
+
+
+assert beat_code([0] * 14) == "" and beat_code([0] * 13 + [1]) == "0" * 13 + "1" and beat_code([0, 40, 10, 1] + [0] * 10) == "04110000000000" and beat_code([1, 2, 3, 4]) == "1234"
+assert beat("10000000000003").count("M") == 2 and 'd="M2 14v-.1"' in beat("10000000000003") and "M54 14v-8.1" in beat("10000000000003")
 
 
 def list_narrow(qs, jobs):
@@ -7401,7 +7561,7 @@ FIELD_FIX = [
      None, ("healthcare",)),
     ("supply-chain", _r(r"\b(?:medical|pharmacy|lab(?:oratory)?|specimen|clinical) (?:couriers?|drivers?|delivery drivers?)\b|\bcouriers?\b|\bdrivers?\b"),
      _r(r"\bemt\b|paramedic|ambulance|caregiver|\bcna\b|\baide\b|nurse|phlebotom|home (?:care|health)"), ("healthcare",)),
-    ("retail", _r(r"\b(?:cooks?|chefs?|dishwashers?|dietary aides?|food service|servers?|cafeteria|kitchen|housekeep\w*)\b"),
+    ("retail", _r(r"\b(?:cooks?|chefs?|dishwashers?|food service|servers?|cafeteria|kitchen|housekeep\w*)\b"),
      _r(r"cook county|cook children|\b(?:lcsw|lcpc|lpc|therapist|clinician|counsel\w*|nurse|rn|physician|psych\w*|caregiver)\b"), ("healthcare",)),
     ("sales-bd", _r(r"\b(?:territory|device|sales)\s+(?:reps?|representatives?)\b|\bterritory (?:managers?|specialists?)\b"), None, ("healthcare",)),
     # Manufacturing by "technician", "operator", "production": an education technician, a bus operator, a forklift driver, a TV production assistant
@@ -7439,7 +7599,7 @@ FIELD_FIX = [
     ("retail", _r(r"\bsales (?:associates?|assistants?|advisors?|floor)\b|\bathlete advisor\b|\bkey ?holders?\b"),
      _r(r"\b(?:inside|enterprise|account|business|b2b|saas|software|insurance|financial|bank|banking|outside|territory|solutions|technical|regional|equity|institutional|fx|"
         r"development|automotive|auto|car|vehicle|rv|boat|wholesale|counter|trade|industrial|commercial|medical|pharma|wealth|mortgage|real estate|travel|cruise|b2c|telesales|"
-        r"phone|call|remote|virtual|investment|loan|route|junk|solar|energy|security|media|advertising|digital|internet|wireless (?:b2b|business))\b"), ("sales-bd",)),
+        r"phone|call|remote|virtual|investment|loan|route|junk|solar|energy|security|media|advertising|digital|internet|scaled|wireless (?:b2b|business))\b"), ("sales-bd",)),
     ("healthcare", _r(r"\bpatients?\b|\bsurgical\b|\bsurgery\b|\bmed(?:ical)? assistant|\bhca\b|\bunit secretary|\b(?:registration|admitting|unit|ward|medical records?) clerk|"
                       r"\bregistrar\b.*\b(?:surgery|hospital|clinic|ambulatory|emergency|patient)\b|\bmental health\b|\bpmhnp\b|\bnuclear medicine|\borthodont|\blab aide\b|\brehab\b|"
                       r"\bresidency program|\b(?:rn|nurse|clinical|behavioral|medical|social work|mental health|hospital|hospice|home health) case manag|\bcase manag\w*\b.*\b(?:dhs|okdhs|health|medical|clinical|behavioral|patient|hospice)\b|\bhospital\b|\bhealth ?care\b|\bvirtual care\b|\bclinic\b|\bmedic(?:al|ine)\b|\bwellness (?:coach|nurse|coordinator)|"
@@ -7530,7 +7690,282 @@ FIELD_FIX = [
     ("education", _r(r"\bearly years\b|^room leaders?\b|\b(?:gymnastics|swim|dance|cheer|ninja)[a-z &]{0,20}\b(?:coach|instructor|teacher)(?:es|s)?\b|"
                      r"\b(?:school )?bus (?:monitor|attendant|aide)s?\b"), None, (OTHER[0],)),
 ]
-FIELD_FIX = [(to, rx, no, frozenset(frm)) for to, rx, no, frm in FIELD_FIX]
+# 21 Dec 2026: the newest 2,000 live titles of every field were read (38,000), and these rules move what stood in another trade: lorry drivers
+# in Design ("UX:" is the ad code of a haulage company), dentists in Marketing ("growth"), safety advisers in Consulting. They follow the
+# rules above, and job_field goes on from the field a rule gave, so "Makeup Artist" goes from Other to Design ("artist") to Retail.
+# (the field, what the title says, unless it says, the fields it is taken from)
+FIELD_MORE = [
+    # Design by "ux", "design", "creative", "motion"
+    ("supply-chain", r"\bcdl\b|\b(?:truck|delivery) driv(?:er|ers|ing)\b", None, ("design",)),
+    ("education", r"\b(?:lecturers?|instructors?|teachers?|professors?|tutors?|adjunct|(?:pre-?)?educators?)\b|\bcounsel+ors?\b|\bagentic designers?\b|\bpgdip\b|\bcamp commotion\b|"
+                  r"\b(?:theat(?:re|er)|summer|day) camp\b", r"\bproducer\b|\bai tutor\b", ("design",)),
+    ("manufacturing", r"\bdesign[- ]build\b|\bdesign\s?(?:/|&|,|and)\s?(?:and\s)?construction\b|\bconstruction\s?(?:/|&|and)\s?design\b|\bdesign manager\W{1,5}construction\b|"
+                      r"\bvirtual design (?:manager|coordinator|engineer)\b|\bdesign integration\b|\bfacilit(?:y|ies) (?:planning (?:and|&) )?design\b",
+     r"\b(?:interior|graphic|visual|product|brand|ux|ui) design", ("design",)),
+    ("engineering", r"\bdesigner\s?[-–,(/]\s?(?:mechanical|electrical|substation|civil|structural|piping|hvac|plumbing|mep|roadway|bridge|transmission|instrumentation|controls?|pcb)\b|"
+                    r"\b(?:mechanical|mech|electrical|civil|structural|transportation|vessel|manufacturing equipment|database) (?:project )?design\b|\bengrg?\b|"
+                    r"\b(?:network|(?<!business )process|composites?|analy[sz]er|marine|naval) designers?\b|^(?:senior |sr\.? |junior )?technology designers?\b|\bdesign technicians?\b|"
+                    r"\bdesign technology (?:manager|coordinator)s?\b|\bdesign (?:lead|group manager)\b.*\b(?:engine|structures?|powertrain|chassis)\b|"
+                    r"\bdesign (?:validation|assurance|controls)\b|\bip verification\b|\bfatigue analysis\b", None, ("design",)),
+    ("people", r"\borgani[sz]ation(?:al)? design\b|\bglobal benefits\b|\bhr (?:process|program|product) design\b", None, ("design",)),
+    ("marketing", r"\bcopy ?writ(?:er|ers|ing)\b", r"\bcreative director\b|\bux\b", ("design",)),
+    ("marketing", r"\bcreative strateg(?:ist|ists|y)\b", None, ("design",)),
+    ("operations", r"\b(?:admin(?:istrative)?|executive) assistants?\b", None, ("design",)),
+    ("retail", r"\bmake-?\s?up artists?\b|\bdesign district\b|\bdesigner outlet\b|\bkitchen manager\b|^design specialist-\S|^design consultants?,? (?:full|part)[- ]time\b", None, ("design", "other")),
+    ("consulting", r"\bsolutions? design(?:er|ers)?\b", None, ("design",)),
+    ("supply-chain", r"\bscm\b|협력사", None, ("design",)),
+    # Engineering by "developer", "qa", "engineer", "architect", "programmer"
+    ("sales-bd", r"\bbusiness developers?\b", None, ("engineering",)),
+    ("manufacturing", r"\(qa\)\s*(?:technicians?|techs?|inspectors?)\b|\bqa supervisors?\b|\bshift engineers?\b|\bskilled engineers?\b|\bengineer(?:ing)? prevent(?:ive|ative) maint|"
+                      r"\bb1(?:\.\d)?\s?/\s?b2\b|\b(?:cnc|cmm|cam|mastercam)(?: laser| machine| mill\w*| lathe)? programmers?\b|"
+                      r"\b(?:equipment|diesel|aircraft|maintenance|truck|fleet|hvac|elevator) mechanics?\b|\bengineering operations? technicians?\b", None, ("engineering",)),
+    ("compliance-legal", r"\bfinancial crimes?\b|\bqa\s?(?:&|/|and|und)\s?ra\b|\bra\s?(?:&|/|and|und)\s?qa\b", r"\b(?:engineer\w*|developer|architect|software)\b", ("engineering",)),
+    ("education", r"\badjunct\b|\b(?:instructors?|lecturers?|professors?)\b", r"\bengineer\b", ("engineering",)),
+    ("design", r"\blandscape architect\w*", None, ("engineering",)),
+    # Healthcare by "counselor", "medical", "emt", "dental"
+    ("education", r"\bkids? counsel+ors?\b|\bcounsel+ors? \((?:ages? \d|seasonal)|\b(?:camp|woodworking|archery|crafts?|swim\w*|ropes course|cabin)\b[^,]*\bcounsel+ors?\b|"
+                  r"\benglish as a second language\b|\badjunct\b|\binstructors? of\b|"
+                  r"\b(?:nursing|dental hygiene|dental assisting|clinical skills|medical assisting|phlebotomy|cna) (?:instructors?|faculty)\b", None, ("healthcare",)),
+    ("retail", r"\bfitness (?:counsel+ors?|coach(?:es)?)\b", None, ("healthcare",)),
+    ("finance", r"\bunderwrit(?:er|ers|ing)\b", None, ("healthcare",)),
+    ("security", r"\bfire ?fighters?\b", None, ("healthcare",)),
+    # Marketing by "community", "communications", "growth", "brand", "content", "ambassador"
+    ("healthcare", r"\bcase (?:managers?|aides?|workers?|management)\b|\bcare coordinators?\b|\bcommunity[- ]based (?:services|therapists?|case|clinical|care)\b|\bcommunity drop-?in\b|"
+                   r"\bcancer support community\b|\bmobile response\b|\bdoulas?\b|\bhealth promotions?\b|\bpopulation health\b",
+     r"\b(?:marketing|marketer|brand|sales|content|seo)\b", ("marketing",)),
+    ("healthcare", r"\bdentists?\b|\bphysical therapists?\b|\bvet(?:erinary)? (?:clinic|hospital)\b", None, ("marketing", "sales-bd")),
+    ("engineering", r"\btelecommunications?\b|\bvoice\s?(?:/|and|&)\s?data\b|\bmessage text format\b",
+     r"\b(?:marketing|sales|brand|content|media|pr|mechanic|technician|installer|cable|construction|operator)\b", ("marketing",)),
+    ("operations", r"\b(?:tele)?communications? (?:operators?|dispatchers?)\b", None, ("marketing",)),
+    ("manufacturing", r"\blabou?rers?\b|\bground ?hands?\b|\binstall(?:ation)? crew\b|\bmaintenance (?:technicians?|techs?|mechanics?|supervisors?)\b", None, ("marketing",)),
+    ("sales-bd", r"\bexecutiv[oa](?:\(a\))? de (?:contas|vendas|neg[oó]cios)\b|\b(?:consultor|supervisor|gerente|coordenador|assessor)\w*(?:\(a\))? de vendas\b|\b(?:sdr|bdr)s?\b|"
+                 r"\bleasing ambassadors?\b", None, ("marketing", "other")),
+    ("compliance-legal", r"\b(?:non-?)?contentious\b|\blegal services\b", None, ("marketing",)),
+    ("education", r"\blibrary assistants?\b|\bcamp (?:leaders?|helpers?|coordinators?|counsel+ors?)\b", None, ("marketing",)),
+    ("retail", r"\bfood service\b|\brecreation (?:assistant|aide?)s?\b", None, ("marketing",)),
+    ("finance", r"\bbranch ambassadors?\b|\bsocial insurance\b", None, ("marketing", "other")),
+    ("support", r"\b(?:call|contact) cent(?:er|re)\b", r"\b(?:marketing|marketer|brand|content|campaign)\b", ("marketing",)),
+    ("product", r"\bdirector,? (?:of )?product\b|\bproduct ops\b|\bproduct management\b", r"\b(?:marketing|communications)\b", ("marketing",)),
+    ("operations", r"\b(?:assistant|associate|multi-?site|area|centrali[sz]ed) community (?:directors?|managers?)\b|"
+                   r"\bcommunity managers?\b.*\b(?:lihtc|hud|tax credit|section 8|multi[- ]?site|multifamily)\b", None, ("marketing",)),
+    ("data-research", r"\b(?:photo\w*|video|image|speech|voice|audio) (?:data )?collection\b", None, ("marketing",)),
+    # Product by the department or by a word inside a word
+    ("data-research", r"^language lead\b|\btranscriptionists?\b|^(?:head|director|vp|vice president),? (?:of )?(?:business intelligence|(?:customer|consumer|user) insights|analytics)\b",
+     None, ("product",)),
+    ("manufacturing", r"\bhead of production\b|\bplant managers?\b", None, ("product",)),
+    ("design", r"\bhead of product design\b", None, ("product",)),
+    ("security", r"\bincident responders?\b|\bdfir\b", None, ("product",)),
+    ("engineering", r"\bscrum masters?\b|\bsystem test\b|\bprogrammes techniques\b", r"\bproduct (?:owner|manager)\b", ("product",)),
+    ("marketing", r"\be-?\s?commerce managers?\b|\btechnical writers?\b", None, ("product",)),
+    ("marketing", r"\beditors?\b", r"\bproduct\b", ("product",)),
+    # Sales by "sales", "partnership", "institutional" or the department
+    ("finance", r"\brevenue cycle\b|\bpatient accounts?\b|\bunderwriters?\b|\bloan collateral\b|\bfinancial analysts?\b", r"\b(?:account executive|business development)\b", ("sales-bd",)),
+    ("healthcare", r"\bprimary care physicians?\b", None, ("sales-bd",)),
+    ("supply-chain", r"\bdemand plan(?:ning|ners?)\b|\bmaterials? handling\b", r"\b(?:sales|account)\b", ("sales-bd",)),
+    ("manufacturing", r"\boutside service\b|\b(?:inside|outside) commercial techs?\b", None, ("sales-bd", "other")),
+    ("retail", r"\blot (?:associate|attendant|porter)s?\b", None, ("sales-bd",)),
+    ("marketing", r"^(?:senior |sr\.? )?events? managers?\b|\bcompetitive intelligence\b|\bcommunications (?:specialist|manager)s?\b", None, ("sales-bd",)),
+    ("operations", r"\binstitutional studio\b", None, ("sales-bd",)),
+    # Supply Chain by "planner", "fleet", "warehouse"
+    ("operations", r"\b(?:strategic|transition|effects) planners?\b", None, ("supply-chain",)),
+    ("manufacturing", r"\basbestos\b|\bwash ?bay\b|\btruck wash\b", None, ("supply-chain",)),
+    ("retail", r"^retail (?:sales )?associates?\b|\bmerchandis\w+ planners?\b", None, ("supply-chain",)),
+    # Consulting by "advisor", "consultant", "solutions specialist" inside "resolutions specialist"
+    ("manufacturing", r"\b(?:hse|ehs|qhse|hseq|sheq|h&s|whs|ohs)\b|\b(?:health (?:and|&) safety|safety)\s+(?:advis[oe]rs?|consultants?)\b|\baerial applications? specialists?\b",
+     r"\btrust (?:&|and) safety\b", ("consulting",)),
+    ("healthcare", r"\blactation\b|\bnutrition(?:al|ist)? consultants?\b|\bmental health consultants?\b|\bbehaviou?r(?:al)? (?:specialist )?consultants?\b|"
+                   r"\bconsultant (?:in )?(?:critical care|emergency medicine|psychiatr\w*|ana?esth\w*|radiolog\w*|cardiolog\w*|dermatolog\w*|paediatric\w*|obstetric\w*|oncolog\w*|orthopa?edic\w*)\b|"
+                   r"\b(?:hiv|tb|tuberculosis|malaria|ghs)\b.*\badvis[oe]r\b|\badvis[oe]r\b.*\b(?:hiv|tb|tuberculosis|malaria|ghs)\b|"
+                   r"\bpractice managers?\b.*\b(?:digestive|surg\w*|ortho\w*|cardio\w*|clinic\w*|medical|dental|pediatric\w*|dermatolog\w*|oncolog\w*)\b", None, ("consulting",)),
+    ("finance", r"\bclaims? advis[oe]rs?\b|\btrust advis[oe]rs?\b|\bwealth advisory\b|\b(?:branch|virtual|member) experience (?:consultants?|advis[oe]rs?)\b", None, ("consulting",)),
+    ("sales-bd", r"\binsurance (?:advis[oe]rs?|consultants?)\b|\b(?:comfort|moving|drain) (?:advis[oe]rs?|consultants?)\b|\balliances\b|\bpartner engagement managers?\b|\bbdr\b", None, ("consulting",)),
+    ("support", r"\bresolutions? (?:specialist|manager|lead|consultant)s?\b", r"\b(?:claims?|loan|denials?|revenue cycle|liability|litigation)\b", ("consulting",)),
+    ("support", r"(?<!professional )(?<!patient )\bservice consultants?\b|\bparts? (?:counter\w*(?: person)?\s+)?advis[oe]rs?\b", None, ("consulting",)),
+    ("people", r"\bpeople (?:advis[oe]rs?|consultants?)\b|\b(?:team member|employee|associate|labou?r|colleague) relations\b|"
+               r"\borgani[sz]ation(?:al)? (?:development|effectiveness) consultants?\b", None, ("consulting",)),
+    ("education", r"\bresident advis[oe]rs? \(ra\)|\bpre-?(?:law|med|health) advis[oe]rs?\b|\bvocational consultants?\b|\bsubject matter expert \(sme\) advis[oe]r\b|\blearning coach\b",
+     None, ("consulting",)),
+    ("marketing", r"\bdemand gen(?:eration)?\b", None, ("consulting",)),
+    ("security", r"\b(?:splunk|soar|siem)\b.*\b(?:sme|subject matter expert)\b", None, ("consulting", "other")),
+    ("engineering", r"\b(?:kubernetes|linux|aws|azure|cisco|vmware|it network|networks)\b.*\b(?:sme|subject matter expert)\b", None, ("consulting", "other")),
+    ("data-research", r"\bai evaluators?\b", None, ("consulting", "other")),
+    ("operations", r"\bcredentialing\b", None, ("consulting",)),
+    # what no rule knew ("Other")
+    ("education", r"\b(?:football|volleyball|basketball|baseball|softball|soccer|lacrosse|hockey|wrestling|tennis|golf|track|cross[- ]country|rowing|rugby|varsity|jv|athletics?|swim\w*)\b.*"
+                  r"\bcoach(?:es)?\b", None, ("other",)),
+    ("education", r"\bchild ?care\b|\bafter[- ]?care\b|\bextended day\b|\bgrades? (?:k|\d)|\bsy ?\d\d|\bprincipal 20\d\d|\bgalleries\b|\beducators?\b|\bapprenticeship\b", None, ("other",)),
+    ("retail", r"\bwait(?:er|ress)(?:es|s)?\b|\bfood expeditors?\b|\bexpeditor \(expo\)|\bbreakfast (?:attendant|host|cook)s?\b|\breservationists?\b|"
+               r"\breservations? (?:assistant|agent|coordinator)s?\b|\bcleaners?\b|\benvironmental (?:services?|svcs?) (?:tech\w*|aide?|attendant|associate|worker)s?\b|"
+               r"\benvironmental services \(|\brecreation (?:assistant|aide?|attendant)s?\b", None, ("other",)),
+    ("supply-chain", r"\bcdl\b|\btruck driving\b|\bdrivers\b|\byard (?:jockeys?|spotters?|hostlers?|load\w*|attendants?|workers?)\b|\bintermodal\b|\bdeck ?hands?\b|\bair traffic control|"
+                     r"\bparts (?:runner|assistant|associate|clerk|picker)s?\b|\bpurcha\w*ers?\b|\bmaterials? leads?\b|"
+                     r"\bcategory managers?\b.*\b(?:equipment|indirect|procurement|sourcing|mro|capex|logistics|packaging|raw materials?)\b|운송|배송", None, ("other",)),
+    ("manufacturing", r"\bsanitation\b|\blabou?rers?\b|\bsprayers?\b|\bdeburr|\bwinders?\b|\b(?:wire|metal|fabric|foam|glass|steel) cutters?\b|\bfinishers?\b|\bsanding\b|\bsanders?\b|"
+                      r"\bbrewers?\b|\bsyrup maker\b|\boverhaul\b|\bgarment repair\b|\bquality (?:systems?|techs?)\b|\b(?:final|receiving|incoming|in-process) inspection\b|"
+                      r"\boccupational (?:safety|health)\b|\bcapataz\b|\bobras? civil(?:es)?\b|\bmantenimiento\b|\bsoldador(?:es|a)?\b|\belectricista\b|\bestimation\b", None, ("other",)),
+    ("security", r"\b(?:asset|property|loss|executive|close|personal) protection\b|\bloss prevention\b|\bemergency manage(?:rs?|ment)\b", None, ("other",)),
+    ("data-research", r"\bproject contributor\b|\bannotat(?:ion|ors?|ing)\b|\bgeologists?\b|\bgeophysicists?\b|\bhydrologists?\b|\bgis\b|\bgeospatial\b|\beconomic assistants?\b|"
+                      r"\bphysics experts?\b|\binsights managers?\b", None, ("other",)),
+    ("healthcare", r"\b(?:pre-?|prior[- ])authori[sz]ations?\b|\butili[sz]ation (?:review|management)\b|(?<!employment )\bauthori[sz]ation (?:representative|specialist|coordinator)s?\b|"
+                   r"(?<!library )\baccess services\b|\brelease of information\b|\bpta\b|\bcota\b|\btherapy\b|\brehabilitation aides?\b|\brad techs?\b|\bpolysomnograph\w*|"
+                   r"\bmedication (?:assistant|aide|technician)s?\b|\b(?:cosmetic|aesthetic) injectors?\b|\bprimary care\b|\bflow ?cytometry\b|\blab(?:oratory)? assistants?\b|"
+                   r"\bemergency department\b|\bcare management\b|\bchaplain(?:cy)? residen(?:t|cy)\b|\bprosthetics?\b|\bresident (?:care|aide)s?\b|\bcompanions?\b|\bshared living\b|"
+                   r"\bresidential (?:house managers?|programs?|services)\b|\bprotective services (?:workers?|specialists?)\b|\bchild welfare\b|\bmobile crisis\b|\bpeer navigators?\b|"
+                   r"\bresource family\b|\bvictim (?:assistance|services|advocate|witness)\b|\bviolence interrupters?\b|\bfamily (?:readiness|services)\b|"
+                   r"\b(?:shelter|housing|outreach|adults?|youth)\b.*\bcase managers?\b|\bcase managers?\b.*\b(?:foster care|suicide prevention|incarceration)\b|"
+                   r"\bintake (?:specialist|assessor|coordinator)s?\b|\bactivit(?:y|ies) (?:assistant|aide)s?\b|\blife enrichment\b", None, ("other",)),
+    ("engineering", r"\binformation technology\b|\bit specialists?\b|\bdrafters?\b|\baerodynamicists?\b|\bagile coach(?:es)?\b|\bconfiguration management\b|^ast,|\bautomations? specialists?\b",
+     None, ("other",)),
+    ("sales-bd", r"\baccount directors?\b|lead generators?\b|\balliances\b|\bdesenvolvimento de neg[oó]cios\b|\bdesarrollo de negocios?\b", r"\bcyber\b", ("other",)),
+    ("marketing", r"(?<!court )\breporters?\b|\beditorial\b|\badvertising\b|\bcrm specialists?\b|\bdigital strategists?\b|\bevents? assistants?\b|\bphilanthrop\w*|"
+                  r"\bdonor (?:engagement|relations|stewardship|communications)\b|\bfundrais\w*|\bmajor gifts?\b", r"\bincident\b", ("other",)),
+    ("finance", r"\bcapital markets?\b|\badjusters?\b|\bbranch experience\b|會計|会计|財務|财务", None, ("other",)),
+    ("people", r"\bpersonnel (?:specialist|assistant|officer|manager|coordinator|clerk)s?\b|\bleadership development\b", None, ("other",)),
+    ("compliance-legal", r"\bconveyanc\w*|컴플라이언스|법무|준법|\bfoia\b|\bgovernment information specialists?\b", None, ("other",)),
+    ("product", r"\bproduct management\b", None, ("other",)),
+    ("operations", r"\badminstrat\w*|\bproject co-ordinators?\b|\brecords management\b|\brealty (?:specialist|officer)s?\b|\breal estate (?:development|transaction|project|portfolio|rep)\b",
+     None, ("other",)),
+    ("consulting", r"\bfunctional (?:leads?|sap|consultants?|analysts?)\b|\bsap\b", None, ("other",)),
+    ("support", r"\bcustomer excellence\b|\btechnical success\b", None, ("other",)),
+    # Support by "support", "service representative"
+    ("operations", r"\badmini?strative support\b|\badminstrative support\b|^(?:part[- ]time )?receptionists?\b|(?<!ad )(?<!ta )(?<!deal )\boperations support\b|"
+                   r"\b(?:management|program|office|corporate) support\b",
+     r"\b(?:treasury|billing|customer|legal|patient|medical|intelligence|maintenance|data analysis|production|hr|call center|engineers?|technical|desktop|software|it|endpoint|device|network|"
+     r"microsoft)\b", ("support",)),
+    ("healthcare", r"\b(?:respiratory|nutritional|perioperative|periop|imaging|hospital|hospice|memory) support\b|\bsurgical\b|\bsurgery scheduling\b|\bbehaviou?r(?:al)? support\b|"
+                   r"\bimaging specialists?\b|\bsterile proc\w*\b|\b(?:ed|er|or|icu) support tech\w*\b|\btms tech\w*\b|\b(?:lpn|rn|cna)s?\b|\b(?:unit|ward|admitting) (?:clerk|secretary)\b|"
+                   r"\bcardiac\b|\bpatient care assistants?\b|\boperating room\b|\brad(?:iology)? imaging\b|\bsocial workers?\b|\bdietary aides?\b|\bchild life\b|"
+                   r"\b(?:resident|teen|youth|shelter) support\b|\bsupport(?:ive|ed) (?:housing|apartments?|living)\b|\bpeer (?:program|specialist|advocate)\b|\badvocacy and support services\b",
+     r"\b(?:customer|technical|product|sales|engineers?|success|software|property managers?)\b", ("support",)),
+    ("finance", r"\b(?:accounts? (?:receivable|payable)|accounting|treasury|financ(?:e|ial)|billing|loan|credit)\b.*\bsupport\b",
+     r"\b(?:customer|client|tech(?:nical)?|product|cx|tier|n[123]|financial support|payroll support|systems?|applications?|software|erp|it|engineers?|desk)\b", ("support",)),
+    ("manufacturing", r"\bmechanics?\b|\b(?:equipment )?maintenance (?:technicians?|& operations support)\b|\bstarship\b", None, ("support",)),
+    ("supply-chain", r"\blogisticians?\b|\blogistics support\b|\bfleet (?:reliability|readiness|support)\b|\broute service rep\w*\b|\bjunk removal\b", None, ("support",)),
+    ("education", r"\bearly learning\b|\bacademic (?:advising|support)\b|\bdoctoral programs?\b|\b(?:learning|classroom|instructional) support\b", None, ("support",)),
+    ("compliance-legal", r"\blegal (?:support|assistant|secretary)\b", None, ("support",)),
+    ("people", r"(?<!\d )(?<![\d/-])\bhr\b|\bhuman resources? support\b|\bpeople operations\b", None, ("support",)),
+    ("retail", r"\bushers?\b", None, ("support",)),
+    ("marketing", r"\bad op(?:eration)?s\b|\btechnical editors?\b", None, ("support",)),
+    ("sales-bd", r"\bproposals? managers?\b|\bcommercial (?:vp|vice president|svp)\b|\bleasing\b", None, ("support",)),
+    # Data & Research by "analyst", "strategy", "data" (of "data center"), "scientist"
+    ("operations", r"\bstrategy\s*(?:&|and|,|/)\s*(?:business )?op(?:eration)?s\b|\bop(?:eration)?s\s*(?:&|and|,|/)\s*strategy\b", r"\b(?:analysts?|product strategy)\b", ("data-research",)),
+    ("operations", r"^(?:(?:supervisory|senior|sr\.?|lead|jr\.?|junior|mid-?level|principal|county)\s+)*(?:management(?:\s+(?:and|&)\s+program)?|(?:project|program)(?:/(?:project|program))?)\s+analysts?\b|"
+                   r"\bdata ?cent(?:er|re) operations\b(?!.*\banalysts?\b)", None, ("data-research",)),
+    ("finance", r"\bcredit (?:strategy|ratings?|review)\b|\bcollections? strategy\b|\bretirement plan\b|\bdeposit (?:operations|processing)\b|\btravel (?:&|and) expense\b|\border[- ]to[- ]cash\b|"
+                r"\botc process\b|\bactuarial\b|\bpayments? analysts?\b|\bclaims? analysts?\b|\bcash management\b|\bcmbs\b|\bfunds? ratings\b", r"\bscientists?\b", ("data-research",)),
+    ("marketing", r"\banalyst relations\b|\bmedia\b.*\bstrategy\b|\b(?:aeo|geo|seo)\b.*\bstrategy\b|\bevents? planners?\b", None, ("data-research",)),
+    ("manufacturing", r"\b(?:superintendents?|forem[ae]n)\b|\bconstruction coordinators?\b|\bqc analysts?\b|(?<!data )\bquality control\b|"
+                      r"\bdata ?cent(?:er|re)s?\b.*\b(?:construction|commissioning|estimat(?:or|ing)|quality|mep|project executive)\b|"
+                      r"\b(?:construction|commissioning|estimat(?:or|ing)|quality|mep)\b.*\bdata ?cent(?:er|re)s?\b", r"\b(?:instructors?|school|district)\b", ("data-research",)),
+    ("security", r"\bcounter-?intelligence\b|\bdfir\b|\bforensic (?:and malware )?analysts?\b|\bdigital forensics?\b|\battack sensing\b|\bnetwork (?:defense|intrusion)\b|"
+                 r"\bvulnerability & exposure\b|\bgrc analysts?\b", None, ("data-research",)),
+    ("supply-chain", r"\bsourcing manager\b|\bsupply chain strategy\b|\binventory (?:control|management)\b|\bdata ?cent(?:er|re) (?:warehouse|logistics|inventory)\b", None, ("data-research",)),
+    ("product", r"\bproduct (?:management )?strategy\b(?!\s*(?:&|and)\s*(?:op|analytic))", None, ("data-research",)),
+    ("people", r"\b(?:people|talent|ta|workforce)\b.{0,20}\bstrategy\b|\bhrbp\b|\bcompensation strategy\b", None, ("data-research",)),
+    ("healthcare", r"\bmed(?:ical)? lab (?:scientist|tech\w*)\b", None, ("data-research",)),
+    ("sales-bd", r"\b(?:go[- ]to[- ]market|gtm|deal|client)\b.{0,12}\bstrategy\b|\bproposals? (?:and|&) capture\b", r"\bop(?:eration)?s\b|\banalysts?\b.*\bstrategy\b", ("data-research",)),
+    ("consulting", r"\b(?:consultancy|solutions? consultants?|managing consultants?|implementation analysts?|strategy consult(?:ant|ing))\b", r"\bconstruction\b", ("data-research",)),
+    ("engineering", r"\binformation technology specialist\b|^(?:(?:senior|sr\.?|jr\.?|junior|lead|intern,?)\s+)*it (?:operations|systems?|infrastructure|specialist|analyst)\b", None, ("data-research",)),
+    # Operations by "office" (inside "officer"), "administrat", "supervisor", "coordinator", "operations"
+    ("healthcare", r"\btherapy program directors?\b|\bfamily therapists?\b|\baba (?:supervisor|program)\b|\bpsychometric raters?\b|\bpeer specialists?\b|\bmilieu\b|"
+                   r"\bpatient (?:care|services?|access|advocate|liaison)\b|\bmedication access\b|\bcase manag\w+ (?:i{1,3}|iv)\b|\blead case managers?\b|\bhealth information\b|"
+                   r"\bmedical records?\b|\bmsw\b", r"\b(?:reimbursement|revenue cycle)\b", ("operations",)),
+    ("manufacturing", r"\bsuperintendents?\b|\brepairers?\b|\banlagen?mechaniker|\bdrain (?:cleaning )?service\b|\bfield operators?\b|\bfood safety\b|\bmaintenance (?:&|and) repair\b|"
+                      r"\bauto glass\b|\bsurvey (?:office )?technicians?\b|\b(?:billet|foundry|plant) operatives?\b|\bcarpenters?\b|\belectricians?\b|\brobotic cell operators?\b|\bfabrication\b|"
+                      r"\blabou?rers?\b|\bgeneral labou?r\b", r"\b(?:school|district)\b", ("operations",)),
+    ("retail", r"\bsushi\b|\bsteak ?house\b|\bbar (?:&|and) grill\b|\bkitchen (?:porter|assistant|administrator)s?\b|\binn\b|\bguest experience\b|\bbox office\b|\boffice clean(?:er|ers|ing)\b|"
+               r"\benvironmental (?:svcs|services) supervisor\b|\bsupervisor,? environmental (?:svcs|services)\b|\bbussers?\b|\bbar ?backs?\b|\bpizza\b|\bfood (?:&|and) beverage\b", None, ("operations",)),
+    ("marketing", r"\bmedia plann(?:er|ing)\b|\bdemand gen(?:eration)?\b|^(?:(?:senior|sr\.?|web|digital)\s+)*producers?\b(?!.*\b(?:insurance|lines|agency|benefits)\b)|"
+                  r"\bevents? (?:coordinators?|supervisors?|services coordinators?|and knowledge)\b|\bworkplace events manager\b|\btrade shows?\b|\bconsumer insights\b|"
+                  r"\bmajor (?:donors?|gifts?) officers?\b|\bgift officers?\b|\bplanned gifts?\b", None, ("operations",)),
+    ("engineering", r"\bas/?400\b|\biseries\b|^it ops\b|\binfrastructure operations\b|\bcloud monitoring\b|\bbim (?:coordinator|manager|specialist|modeler)s?\b|\bflight dynamic\w*",
+     r"\belectricians?\b", ("operations",)),
+    ("supply-chain", r"\bsupplier specialists?\b|\b(?:air|ocean|sea) (?:import|export|freight)\b|\bstores clerks?\b|\bcouriers?\b|\bdispatch coordinators?\b|\bpurchasing (?:agent|officer)s?\b|"
+                     r"\bcommodity managers?\b", None, ("operations",)),
+    ("sales-bd", r"\bchannels? (?:and|&) alliances?\b|\bsdr\b", None, ("operations",)),
+    ("security", r"\bcbp\b|\bcustoms and border\b|\bschool resource officers?\b|\bclose protection\b|\bimmigration officers?\b", None, ("operations",)),
+    ("finance", r"\breimbursement (?:manager|operations|specialist)\b|\b(?:recovery|budget|accounts?|investment|settlement) officers?\b|\bloan (?:processors?|admin\w*|operations|funding|documentation)\b|"
+                r"\bfund admin\w*\b|\bsecurities\b|\bmortgage collections\b|\brevenue cycle\b|\bclaims\b|\bappraisers?\b", None, ("operations",)),
+    ("support", r"\b(?:contact|call) cent(?:er|re)\b|\bcustomer care\b", None, ("operations",)),
+    ("education", r"\bsupervisor,? schools\b|\blearn[- ]to[- ]swim\b", None, ("operations",)),
+    # Manufacturing & Trades by "technician", "operator", "production", "automotive"
+    ("healthcare", r"(?<!environmental )(?<!safety )(?<!occupational )\bhealth tech(?:nician)?s?\b|\b(?:gi|endoscop(?:y|ic)|aba|psych|critical care|intermediate care|therapy) tech(?:nician)?s?\b|"
+                   r"\bsocial services?\b|\bspecimen\b|\banimal care\b", None, ("manufacturing",)),
+    ("supply-chain", r"(?<!power )(?<!water )\b(?:supply(?: chain)?|supply distribution|ordering|warehouse|inventory(?: control)?|shipping(?:\s*(?:/|and|&)\s*receiving)?) (?:tech(?:nician)?|operator)s?\b|"
+                     r"\bmotor vehicle operators?\b|\bfork lift\b|\btransportation drivers?\b", r"\b(?:mechanics?|repairer?s?|cook)\b", ("manufacturing",)),
+    ("finance", r"\b(?:military )?pay(?:roll)? tech(?:nician)?s?\b", None, ("manufacturing",)),
+    ("consulting", r"\bsap\b.*\bconsultants?\b", None, ("manufacturing",)),
+    ("marketing", r"\bdigital production (?:manager|director|lead|coordinator)\b", None, ("manufacturing",)),
+    ("design", r"\blead artists?\b|\bvisuali[sz]ation artists?\b", None, ("manufacturing",)),
+    ("support", r"\btier [1-3] tech\w*|\bcomputer repair\b|\bserviceberater\b|\bbdc\b|\bit (?:field|service|asset|support|supoprt) tech\w*", None, ("manufacturing",)),
+    ("retail", r"\bcleaning (?:team )?operatives?\b|\bhousekeeping\b|\bevs (?:tech\w*|aide|worker|attendant|associate|supervisor)s?\b|\benvironmental services? (?:technician|worker)s?\b", None, ("manufacturing",)),
+    ("engineering", r"\bcomputer operators?\b", None, ("manufacturing",)),
+    # HR by "hr" of "12 hr", "talent", "recruit"
+    ("healthcare", r"\b(?:rn|lpn|cna|hca|nurses?|physicians?|surgeons?|neurologists?|psychiatrists?|caregivers?|dsp|certified or tech|mri tech\w*|ultrasound|medication aides?|"
+                   r"(?:occupational|physical|respiratory|speech) therap\w*|life enrichment)\b",
+     r"\b(?:recruit(?:er|ers|ing)|sourcers?|talent|staffing|hiring|onboarding|benefits|training|human resources?|superintendent|physician compensation|"
+     r"hr (?:business|manager|director|partner|generalist|specialist|coordinator|assistant|consulting)|(?:nurse|nursing|physician|provider|clinical|medical|services) recruitment|"
+     r"recruitment (?:and|coordinator|specialist|manager|consultant|officer|partner|associate|assistant|lead|director))\b", ("people",)),
+    ("sales-bd", r"\bbanco de talentos\b.*\b(?:comercial|contas|vendas)\b|\bhead of sales?\b(?!.*\b(?:recruit|talent))", None, ("people",)),
+    ("education", r"(?<!werk )(?<!working )\bstudent (?:recruitment|enrol\w*)\b", None, ("people",)),
+    ("finance", r"\bbookkeep", r"\brecruit", ("people",)),
+    ("manufacturing", r"\bestimators?\b", r"\brecruit", ("people",)),
+    ("engineering", r"\btechnical lead\b", r"\b(?:recruit\w*|hris|workday|hr|people)\b", ("people",)),
+    ("marketing", r"\bambassador program\b|\bmembership recruitment\b", None, ("people",)),
+    ("security", r"\b(?:asset protection|loss prevention)\b", r"\brecruit", ("people",)),
+    # Compliance & Legal by "audit", "risk", "investigat", "compliance", "attorney (represented)"
+    ("finance", r"\bclaims?\b", r"\b(?:counsel|lawyers?|solicitors?|paralegals?|legal|litigation|compliance|clinical|investigators?|siu|copyright|small claims)\b|\battorneys?\b(?! represented)",
+     ("compliance-legal",)),
+    ("finance", r"\b(?:accountants?|accounting|tax)\b", r"\b(?:attorneys?|counsel|lawyers?|legal|malpractice|paralegals?|sox|internal audit)\b", ("compliance-legal",)),
+    ("finance", r"\b(?:credit|market|liquidity|counterparty)\b.*\brisk\b|\brisk\b.*\b(?:credit|liquidity|counterparty)\b|\b(?:otc|derivatives?|securities|trade)\b.*\bsettlements?\b",
+     r"\b(?:attorneys?|counsel|lawyers?|legal|paralegals?|compliance|conduct)\b", ("compliance-legal",)),
+    ("security", r"\bcriminal investigat(?:or|ors|ion|ions|ive)\b|\bspecial agents?\b|\bchild exploitation\b", None, ("compliance-legal",)),
+    ("people", r"(?<!\d )(?<![\d/-])\bhr\b|\bhuman resources?\b|\bemployee relations\b", r"\b(?:attorneys?|counsel|lawyers?|legal|paralegals?)\b", ("compliance-legal",)),
+    ("manufacturing", r"\b(?:heavy )?equipment operators?\b|\bforem[ae]n\b|\bmaintenance (?:compliance )?technicians?\b|\bgmp\b|\behs\b|\bworkplace safety\b", None, ("compliance-legal",)),
+    ("education", r"\b(?:instructors?|professors?|lecturers?|adjunct)\b|\boffice of (?:the )?registrar\b", None, ("compliance-legal",)),
+    ("consulting", r"\b(?:implementation|solutions?|functional|techno-?functional) consultants?\b|\bsap\b.*\bconsultants?\b", None, ("compliance-legal",)),
+    ("retail", r"^hospitali?t\w*\b", r"\b(?:counsel|attorney|legal|compliance|risk|audit)\b", ("compliance-legal",)),
+    ("healthcare", r"\bpharmacy (?:\w+ )?tech(?:nician)?s?\b|^(?:(?:senior|sr\.?|lead|certified)\s+)*coders?\b|\brisk adjustment\b.*\bcoders?\b|\bmedical (?:records? )?cod(?:er|ers|ing)\b", None, ("compliance-legal",)),
+    ("data-research", r"\b(?:business intelligence|business analysts?|quantitative analysts?|data analysts?)\b", r"\b(?:aml|anti-money|kyc|compliance|regulatory|sox|legal)\b", ("compliance-legal",)),
+    ("supply-chain", r"\b(?:vendor relations|transport (?:and|&) compliance|supplier contracts?|director of transportation)\b", r"\b(?:attorneys?|counsel|litigation|lawyers?|legal|paralegals?)\b", ("compliance-legal",)),
+    ("sales-bd", r"\baccount partners?\b|\bpersonal risk advis[oe]rs?\b", None, ("compliance-legal",)),
+    # Security by the thing sold, built or taught, and by "SoC" the chip
+    ("sales-bd", r"\bpre-?\s?sales\b|\bsales engineer(?:ing|s)?\b|\bstrategic accounts?\b", None, ("security",)),
+    ("engineering", r"\bsocs?\b.*\b(?:verification|rtl|physical design|micro-?architect\w*|silicon|asic|dft|power (?:engineer|analysis))\b|"
+                    r"\b(?:verification|rtl|physical design|micro-?architect\w*|silicon|asic|dft|power (?:engineer|analysis))\b.*\bsocs?\b", r"\b(?:security|cyber\w*|analyst|threat|incident|siem)\b", ("security",)),
+    ("engineering", r"\bsite reliability\b.*\bsecurity clearance\b|\b(?:windows|linux|unix|network|systems?|database) administrators?\b.*\bnational security\b", None, ("security",)),
+    ("marketing", r"\bmarketing\b", None, ("security",)),
+    ("education", r"\b(?:graduate|executive) education\b", None, ("security",)),
+    ("compliance-legal", r"\bsoc ?[12]\b(?=.*\b(?:audit\w*|compliance|manager|report\w*)\b)", None, ("security",)),
+    ("design", r"\bproduct design(?:er|ers)?\b", None, ("security",)),
+    ("manufacturing", r"\bsecurity installers?\b|\belectronic security (?:systems? )?(?:technician|installer)s?\b|\bsecurity systems? technicians?\b", None, ("security",)),
+    # Education by "trainer", "admission", "youth", "campus", "student", "school"
+    ("healthcare", r"\badmissions? and dispositions?\b|\b(?:er|acute|hospital|inpatient|detox|hospice|patient)\b.*\badmissions?\b|\badmissions?\b.*\b(?:acute|inpatient|detox|hospice|hospital|dispositions?)\b|"
+                   r"\bathletic trainers?\b|\byouth (?:rehabilitation|peer|care|intervention|residential|shelter|housing|substance)\b|\b(?:child (?:and|&) )youth care\b|"
+                   r"\bresidential (?:youth|care)\b|\bcase ?workers?\b", None, ("education",)),
+    ("manufacturing", r"\blabou?rers?\b", None, ("education",)),
+    ("retail", r"\b(?:dog|pet|doggy|puppy|canine)\b.*\bday ?care\b", None, ("education",)),
+    ("retail", r"\bpersonal (?:fitness )?train(?:er|ers|ing)\b", r"\b(?:assessor|teacher|tutor|lecturer|instructor)\b", ("education",)),
+    ("security", r"\bcampus (?:safety|security|police)\b", None, ("education",)),
+    ("supply-chain", r"\b(?:bus|van|shuttle|truck) drivers?\b", r"\b(?:instructors?|trainers?|teachers?)\b", ("education",)),
+    ("compliance-legal", r"\blaw clerks?\b", None, ("education",)),
+    ("marketing", r"\bpublic affairs (?:specialist|officer|manager|coordinator|assistant|intern|director|student)s?\b", None, ("education",)),
+    ("sales-bd", r"\b(?:revenue|gtm|go[- ]to[- ]market|channel|partner|commercial) enablement\b|\bgtm trainers?\b", None, ("education",)),
+    ("data-research", r"\b(?:director|manager|head|lead) (?:of )?analytics\b", None, ("education",)),
+    # Finance by "bank", "trading", "controller", "finance"
+    ("healthcare", r"\bblood bank\b|\bbank (?:scrub|nurse|staff nurse|hca|healthcare|support worker|carer|practitioner|day care|activities)\b", None, ("finance",)),
+    ("retail", r"\bcleaners?\b|\btrading team (?:manager|leader)s?\b", None, ("finance",)),
+    ("security", r"\bciso\b|\bchief information security\b|\bcctv\b", None, ("finance",)),
+    ("manufacturing", r"\belectric(?:al)? power controllers?\b|\bpest controllers?\b|\bquality controllers?\b|\bproduction scheduler/controllers?\b|\bplant operators?\b", None, ("finance",)),
+    ("operations", r"\b(?:administrative|executive|personal) assistants? to\b|^receptionists?\b", None, ("finance",)),
+    ("supply-chain", r"\bpurchasing\b", r"\b(?:financ\w*|account\w*|payables?|surety|underwrit\w*|card)\b", ("finance",)),
+    ("marketing", r"\bmedia investments?\b", None, ("finance",)),
+    # Retail by "store", "restaurant", "shift lead"
+    ("sales-bd", r"\b(?:sdr|bdr)s?\b|\bscaled sales\b|\blead generat(?:or|ors|ion)\b", None, ("retail",)),
+    ("consulting", r"\bonboarding consultants?\b", None, ("retail",)),
+    ("healthcare", r"\bresidential shift (?:lead|leader|supervisor|manager)s?\b|\bcn (?:i{1,3}|iv)\b", None, ("retail",)),
+]
+FIELD_FIX = [(to, rx, no, frozenset(frm)) for to, rx, no, frm in FIELD_FIX] + [(to, _r(rx), _r(no) if no else None, frozenset(frm)) for to, rx, no, frm in FIELD_MORE]
 FIX_OF = {c_: [(to, rx, no) for to, rx, no, frm in FIELD_FIX if c_ in frm] for c_ in {c_ for *_, frm in FIELD_FIX for c_ in frm}}     # the rules for each field, in order
 # A title also lands in the wrong field by words that are not the job: the pay ("$18/HR" is "hr", HR & Recruiting), a VA incentive
 # ("Physician - Recruitment Incentive/EDRP": "recruit"), a programme ("Data Center Technician (Early Talent)": "talent"), a Puerto Rico
@@ -7582,9 +8017,11 @@ def _job_field(title, cat):
         clean = re.sub(r"\s{2,}", " ", noise.sub(NOISE_AS, title)).strip()
         if clean and collect.classify_title(title) == cat and collect.classify_title(clean) != cat:
             return job_field(clean, collect.classify(clean))
-    for to, rx, no in FIX_OF.get(cat, ()):
-        if rx.search(title) and not (no is not None and no.search(title)): return to
-    return cat
+    been = {cat}
+    while True:                     # a rule's answer is read by the rules of that field too, so a second reading of a record changes nothing
+        to = next((to for to, rx, no in FIX_OF.get(cat, ()) if rx.search(title) and not (no is not None and no.search(title))), cat)
+        if to in been: return cat
+        been.add(to); cat = to
 
 
 for _t, _want in (("Broista - Fort Worth, TX", "retail"), ("Co Manager", "retail"), ("Team Member", "retail"), ("Team Member - Production", "other"),
@@ -7610,6 +8047,30 @@ for _t, _c, _want in (("Board Certified Behavior Analyst (BCBA)", "data-research
                       ("Senior FEA Analyst – Nuclear Fuel Behavior & Operations", "data-research", "data-research"), ("Fraud Behavior Analyst", "data-research", "data-research"),
                       ("Maintenance Technician", "manufacturing", "manufacturing"), ("School BCBA", "education", "education"), ("Behavior Analyst", "", "healthcare"),
                       ("", "data-research", "data-research"), (None, None, "other")):
+    assert job_field(_t, _c) == _want, (_t, _c, job_field(_t, _c))
+# FIELD_MORE, 21 Dec 2026: live titles, (title, the field it stood in, the field it must have)
+for _t, _c, _want in (
+        ("UX: CDL-A Local Driver", "design", "supply-chain"), ("Makeup Artist", "other", "retail"), ("Associate Dentist - Mentorship & Partnership", "sales-bd", "healthcare"),
+        ("Health & Safety Advisor", "consulting", "manufacturing"), ("Kids Counselor (Seasonal)", "compliance-legal", "education"), ("Head of Production", "product", "manufacturing"),
+        ("Administrative Support Specialist", "support", "operations"), ("Teen Support Specialist - Weekends Required", "support", "healthcare"),
+        ("Accounts Receivable Support Representative", "support", "finance"), ("Junk Removal Specialist", "support", "supply-chain"), ("Legal Support Specialist", "support", "compliance-legal"),
+        ("Technical Support Specialist", "support", "support"), ("Customer Support Representative", "support", "support"), ("Product Support Engineer", "support", "support"),
+        ("Strategy & Operations Manager", "data-research", "operations"), ("Management and Program Analyst", "data-research", "operations"), ("Retirement Plan Analyst", "data-research", "finance"),
+        ("Commissioning Lead - Data Centers", "data-research", "manufacturing"), ("Quality Control Analyst", "data-research", "manufacturing"), ("Digital Forensic Analyst", "data-research", "security"),
+        ("Principal, Product Strategy", "data-research", "product"), ("Med Lab Scientist I", "data-research", "healthcare"), ("Senior Data Scientist", "data-research", "data-research"),
+        ("Data Quality Analyst", "data-research", "data-research"), ("Therapy Program Director", "operations", "healthcare"), ("Superintendent", "operations", "manufacturing"),
+        ("Superintendent of Schools, District 5", "operations", "operations"), ("Sushi Team Leader", "operations", "retail"), ("Loan Processor", "operations", "finance"),
+        ("Supervisory CBP Officer", "operations", "security"), ("Call Center Operations Manager", "operations", "support"), ("Operations Manager", "operations", "operations"),
+        ("GI Technician - PRN", "manufacturing", "healthcare"), ("Motor Vehicle Operator", "manufacturing", "supply-chain"), ("Environmental Services Technician", "manufacturing", "retail"),
+        ("Environmental Health Technician", "manufacturing", "manufacturing"), ("Forklift Mechanic", "manufacturing", "manufacturing"), ("Senior Bookkeeper", "people", "finance"),
+        ("Temporary RN - Med Surg (36 Hr / Days)", "people", "healthcare"), ("Physician Recruiter", "people", "people"), ("Motor Claims Handler", "compliance-legal", "finance"),
+        ("Senior Credit Risk Analyst", "compliance-legal", "finance"), ("Compliance Counsel, Credit Risk", "compliance-legal", "compliance-legal"), ("Criminal Investigator", "compliance-legal", "security"),
+        ("Senior EHS Manager", "compliance-legal", "manufacturing"), ("Tax Attorney", "compliance-legal", "compliance-legal"), ("Security Engineer (PreSales)", "security", "sales-bd"),
+        ("SoC Design Verification Engineer", "security", "engineering"), ("SOC Analyst", "security", "security"), ("SOC 2 Senior Auditor", "security", "compliance-legal"),
+        ("Security Systems Technician", "security", "manufacturing"), ("Youth Care Worker - 2nd Shift", "education", "healthcare"), ("Youth Soccer Coach", "education", "education"),
+        ("Dog Daycare - Playroom Attendant", "education", "retail"), ("Partner Enablement Manager", "education", "sales-bd"), ("Learning Enablement Manager", "education", "education"),
+        ("Blood Bank Supervisor", "finance", "healthcare"), ("Bank Teller", "finance", "finance"), ("Pest Controller", "finance", "manufacturing"), ("Financial Controller", "finance", "finance"),
+        ("In-Store Lead Generator", "retail", "sales-bd"), ("Scaled Sales Associate", "retail", "sales-bd"), ("Sales Associate", "sales-bd", "retail"), ("Store Manager", "retail", "retail")):
     assert job_field(_t, _c) == _want, (_t, _c, job_field(_t, _c))
 # Real titles from the live site (26 Nov 2026) for every rule above: (title, field the rules gave, field it must have). Each rule has
 # titles it moves and titles of the same words it must leave where they are.
@@ -8182,8 +8643,9 @@ def main():
     CHIP_OTHER = ["account-executive", "customer-support", "sales-representative", "marketing-manager", "project-manager", "recruiter", "accounting", "operations-manager"]
     by_n = lambda slugs: sorted((s_ for s_ in slugs if s_ in by_role), key=lambda s_: -len(by_role[s_][1]))
     hero_chips = "".join(f'<a href="{P}/roles/{s_}/">{e(by_role[s_][0][0].upper() + by_role[s_][0][1:])}</a>' for s_ in by_n(CHIP_TECH)[:3] + by_n(CHIP_OTHER)[:2])
+    dir_dot = dot_size(max([len(f_[4]) for f_ in fam_rows] or [0]), 40)       # the open jobs one dot of a field stands for, the same for every field
     def dir_block(fs, fn, fd, live, js_, top=None, tag="h2"):
-        return (f'<div class="dirb"><{tag}><a href="{P}/categories/{fs}/">{icon(fs)}<u>{e(fn)}</u></a><span>{len(js_):,}</span></{tag}><p>{e(fd[0].upper() + fd[1:])}.</p><ul>'
+        return (f'<div class="dirb"><{tag}><a href="{P}/categories/{fs}/">{icon(fs)}<u>{e(fn)}</u></a><span>{len(js_):,}</span></{tag}><i class="fdots" style="--n:{max(1, round(len(js_) / dir_dot))}"></i><p>{e(fd[0].upper() + fd[1:])}.</p><ul>'
                 + "".join(f'<li data-n="{e(nm.lower())}"><a href="{P}/roles/{s_}/">{e(nm)}</a><span>{c:,}</span></li>' for s_, nm, c in (live if top is None else live[:top]))
                 + (f'<li class="more"><a href="{P}/categories/{fs}/">All {len(live)} in {e(rlow(fn))}</a></li>' if top is not None and len(live) > top else "") + "</ul></div>")
     ROLE_TOP = sorted(((nm, s_, len(ROLE_JOBS[s_])) for nm, s_, _ in ROLES if s_ in ROLE_BASE), key=lambda x: -x[2])
@@ -10193,8 +10655,7 @@ def main():
                 pics=mini_pics(tech_js), hub=section("Tech categories", '<div class="dir">' + "".join(dir_block(*f, top=6, tag="h3") for f in tech_fams) + "</div>"),
                 list_title="Newest tech jobs", faq="tech jobs")
     dir_html = '<div class="dir" id="dir">' + "".join(dir_block(*f) for f in fam_show) + dir_tail + "</div>"
-    dir_filter = ('<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job, for example nurse, lawyer or designer" aria-label="Find a category"></p>'
-                  '<p class="lead" id="dirnone" hidden>No category with these words. Try the <a href="' + P + '/jobs/">job search</a>: it looks through every title.</p>')
+    dir_filter = ('<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job, for example nurse, lawyer or designer" aria-label="Find a category"></p>')
     dir_qa = [("How are jobs sorted into categories?", "By the job title. Each kind of work has a list of the titles employers use for it, and a posting whose title matches is listed there. A posting can sit in two categories when its title belongs to both, for example a staff backend engineer."),
               ("Are these only technology jobs?", f"No. The employers are mostly technology, finance, health, space and consumer companies, and they hire for every kind of work: {len(fam_rows)} fields here, from software and data to sales, accounting, law, nursing, warehouses and shops."),
               ("Why is a category missing?", "A kind of work gets a page when at least 20 open jobs match it. Smaller ones are still found through the search."),
@@ -10216,17 +10677,18 @@ def main():
     dir_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in dir_qa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     dir_faq = section("Questions about the categories", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in dir_qa) + "</dl>")
-    # both hubs (sections review, 17 Nov 2026): the page's own numbers under the paragraph, the box to type a job into, then the
-    # directory under a section header (a label, a two-weight headline, one line of text, one button)
-    hub_nums = nums([(f"{n:,}", "open jobs today"), (f"{len(fam_rows):,}", "fields of work"), (f"{len(by_role):,}", "kinds of work with open jobs"),
-                     (f"{WEEKNEW:,}", "jobs posted in the last 7 days")])
+    # both hubs: the page's own numbers beside the largest fields (or roles) drawn in dots, the box to type a job into, then the directory
+    # under a section header (a label, a two-weight headline, one line of text, one button)
+    hub_cells = [("Open jobs", f"{n:,}", ""), ("Fields", f"{len(fam_rows):,}", ""), ("Kinds of work", f"{len(by_role):,}", ""), ("New this week", f"{WEEKNEW:,}", ' class="g"')]
     page("categories/", f"List of Job Categories: {len(fam_rows)} Fields, {len(by_role)} Job Titles | {SITE}",
          f"Browse {n:,} open jobs by category: {len(fam_rows)} fields and {len(by_role)} kinds of work, from software and data to sales, finance, law, healthcare and the factory floor. Each has its own page.",
-         crumbs(("Categories", "")) + '<h1>Browse all job <span class="hl">categories</span></h1>'
-         f'<p class="lead">{n:,} open jobs, sorted into {len(fam_rows)} fields and {len(by_role)} kinds of work. Pick a field to read what the work is and see who is hiring, or go straight to a kind of work.</p>' + hub_nums + dir_filter
+         hub_head((("Categories", ""),), 'Browse all job <span class="hl">categories</span>',
+                  f'{n:,} open jobs, sorted into {len(fam_rows)} fields and {len(by_role)} kinds of work. Pick a field to read what the work is and see who is hiring, or go straight to a kind of work.',
+                  hub_cells, field_rows([(f"categories/{f_[0]}/", f_[1], len(f_[4])) for f_ in fam_show[:7]]), dir_filter)
+         + '<p class="lead" id="dirnone" hidden>No category with these words. Try the <a href="' + P + '/jobs/">job search</a>: it looks through every title.</p>'
          + section(f"[[{len(fam_rows)} fields]] and the kinds of work in each", dir_html, ("roles/", "All roles, A to Z"), sid="fields",
                    sub="The number next to each name is how many jobs are open today.", label="Directory")
-         + fam_tab_html + dir_faq, head=dir_ld, cls="hub")
+         + fam_tab_html + dir_faq, head=dir_ld, cls="hub dh")
     role_top = sorted(((len(js_), s_, nm) for s_, (nm, js_) in by_role.items() if s_ not in BROAD), reverse=True)[:12]
     # Google US "list of roles" (Search Console 11 at 22), 24 Nov 2026 night: BLS's A-Z index, O*NET's 1,016 occupations, Wikipedia; People
     # also ask "What are different types of job roles?" and "What are 20 different professions?", answered from today's fields and roles
@@ -10238,15 +10700,16 @@ def main():
         ("How many job titles are there?", f"This list has {len(by_role)} kinds of work with jobs open today, each gathering the title variants employers use. "
          "The US Department of Labor's O*NET database describes 1,016 occupations; many of them rarely post jobs online.")])
     page("roles/", f"List of Jobs A to Z: {len(by_role)} Job Titles with Open Roles | {SITE}", f"Every kind of work with open jobs, A to Z: {len(by_role)} job titles, each with remote, entry-level, city and salary pages.",
-         crumbs(("Categories", "categories/"), ("All roles", "")) + '<h1>All roles, <span class="hl">A to Z</span></h1><p class="lead">Job titles differ from company to company, so each role here gathers the variants employers use.</p>'
-         + hub_nums
-         + '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job, for example nurse, accountant or designer" aria-label="Find a role"></p>'
-         '<p class="lead" id="dirnone" hidden>No role with these words. Try the <a href="' + P + '/jobs/">job search</a>: it looks through every title.</p>'
+         hub_head((("Categories", "categories/"), ("All roles", "")), 'All roles, <span class="hl">A to Z</span>',
+                  "Job titles differ from company to company, so each role here gathers the variants employers use.",
+                  hub_cells, field_rows([(f"roles/{s_}/", nm, k_) for k_, s_, nm in role_top[:7]], "The roles with the most open jobs"),
+                  '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job, for example nurse, accountant or designer" aria-label="Find a role"></p>')
+         + '<p class="lead" id="dirnone" hidden>No role with these words. Try the <a href="' + P + '/jobs/">job search</a>: it looks through every title.</p>'
          + section("The roles with the [[most open jobs]]", '<ul class="tiles hsc">' + "".join(tile(f"roles/{s_}/", nm, k_) for k_, s_, nm in role_top) + "</ul>", ("jobs/", "Search every title"), sid="top",
                    sub="Counted today from the job titles employers wrote.", label="Most hiring")
          + section(f"All [[{len(by_role)} roles]], A to Z", '<ul class="tiles" id="rolelist">' + "".join(tile(f"roles/{s_}/", nm, len(js_)).replace("<li>", f'<li data-n="{e(nm.lower())}">', 1) for s_, (nm, js_) in sorted(by_role.items(), key=lambda kv: kv[1][0].lower())) + "</ul>",
                    ("categories/", "The same roles by field"), sid="all", sub="The number on each tile is how many jobs are open today.", label="A to Z")
-         + roles_qa[0], head=roles_qa[1], cls="hub")
+         + roles_qa[0], head=roles_qa[1], cls="hub dh")
     ent_ok = lambda js_: sum(1 for j in js_ if j.get("entry")) >= 20       # a field's entry-level list exists from 20 (the version loop below)
 
     def field_parts(fs, fn, fd, live, js_, F_=None, ent_url=None):
@@ -10562,6 +11025,11 @@ def main():
              + section(f"Questions about companies in {short}", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in qa_) + "</dl>"),
              head=ld_, cls="hub")
     rule_of = {slug: rule for _, slug, rule in PLACES}
+    city_seen = {}
+    def city_key(loc):
+        """The city a location line names (geo_cities.py), read once for every different line: this page and the map ask for all of them."""
+        if loc not in city_seen: city_seen[loc] = geo_cities.city_of(loc)
+        return city_seen[loc]
     WORLD = (("North America", {"US", "CA"}), ("Europe", REGIONS["europe"][0]), ("Asia-Pacific", REGIONS["asia-pacific"][0]), ("Latin America", REGIONS["latin-america"][0]))
     def world(code): return next((nm for nm, codes in WORLD if code in codes), "Middle East and Africa")
     lrow = lambda name, slug, js: (f'<li data-n="{e(name.lower())}"><a href="{P}/locations/{slug}/">{pfl(slug)}{e(name.removeprefix("the "))}</a><span>{len(js):,} jobs'
@@ -10578,20 +11046,30 @@ def main():
     ltop = "".join(tile(f"locations/{slug}/", name.removeprefix("the "), len(js)) for name, slug, js in sorted((x for g in lorder[:5] for x in lgroups.get(g, [])), key=lambda x: -len(x[2]))[:8])
     n_city = len(lgroups.get('US states and cities', [])) + len(lgroups.get('Cities in other countries', []))
     n_state = sum(1 for _, slug_, _ in lgroups.get('US states and cities', []) if slug_ in US_STATE_PLACES)      # a state is not a city (4 Dec 2026: 49 of the "93 Cities")
+    # The world in dots: a light for every city the postings name, for every US state and for every country, by its open jobs
+    city_n, city_new, state_code = Counter(), Counter(), {sl_: c_ for _, sl_, c_, _ in STATE_PAGES} | {"california": "CA", "texas": "TX", "florida": "FL"}
+    for j in active:
+        if ck_ := city_key(j["location"] or ""):
+            city_n[ck_] += 1
+            if (j["posted"] or "") >= HUB["week"]: city_new[ck_] += 1
+    lit_ = ([(*geo_cities.CITIES[k_][2:], c_) for k_, c_ in city_n.items()] + [(*geo_cities.STATE_AT[state_code[sl_]], len(js_)) for _, sl_, js_ in places if sl_ in state_code]
+            + [(*geo_cities.COUNTRY_AT[rule_of[sl_]], len(js_)) for _, sl_, js_ in places if isinstance(rule_of.get(sl_), str) and rule_of[sl_] in geo_cities.COUNTRY_AT and rule_of[sl_] != "US"])
     # the hub (sections review, 17 Nov 2026): the page's own numbers, then the box to type a place into, then the eight largest
     # countries and the whole directory under section headers. While something is typed the eight tiles step aside (style.css).
     page("locations/", f"Jobs by Country: {n_ctry} Countries, {n_state} US States, {n_city - n_state} Cities | {SITE}",
          f"Choose a country: open jobs in {n_ctry} countries, each with the number that can be done from home. Also by part of the world, US state and city.",
-         crumbs(("Locations", "")) + f'<h1>Jobs by country: <span class="hl">choose yours</span></h1>'
-         f'<p class="lead">Open jobs in {n_ctry} countries, counted today. Pick a country or a city to see its jobs. Jobs that are not tied to one country are under <a href="{P}/work-from-anywhere/">work from anywhere</a>.</p>'
-         + nums([(f"{n_ctry:,}", "countries with open jobs"), (f"{n_city:,}", "states and cities"), (f"{n:,}", "open jobs today"),
-                 (f"{len(remote):,}", f'can be done <a href="{P}/remote/">from home</a>')])
-         + '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a country or a city, for example Germany or Austin" aria-label="Find a place"></p>'
-         f'<p class="lead" id="dirnone" hidden>No such place in today’s jobs. Try <a href="{P}/remote/">remote jobs</a> or the <a href="{P}/jobs/">search</a>.</p>'
+         hub_head((("Locations", ""),), 'Jobs by country: <span class="hl">choose yours</span>',
+                  f'Open jobs in {n_ctry} countries, counted today. Pick a country or a city to see its jobs. Jobs that are not tied to one country are under <a href="{P}/work-from-anywhere/">work from anywhere</a>.',
+                  [("Countries", f"{n_ctry:,}", ""), ("States and cities", f"{n_city:,}", ""), ("Open jobs", f"{n:,}", ""), ("New this week", f"{WEEKNEW:,}", ' class="g"'),
+                   (f'<a href="{P}/remote/">From home</a>', f"{len(remote):,}", "")],
+                  world_pic(lit_, [geo_cities.CITIES[k_][2:] for k_, _ in city_new.most_common(6)])
+                  + f'<p class="ld-n"><span class="lw">Open jobs by city, US state and country; the rings are where the most came this week. </span><a href="{P}/map/">Open the map</a></p>',
+                  '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a country or a city, for example Germany or Austin" aria-label="Find a place"></p>', "wm")
+         + f'<p class="lead" id="dirnone" hidden>No such place in today’s jobs. Try <a href="{P}/remote/">remote jobs</a> or the <a href="{P}/jobs/">search</a>.</p>'
          + section("Where the [[most jobs]] are", f'<ul class="tiles hsc">{ltop}</ul>', ("work-from-anywhere/", "Jobs open to any country"), sid="top",
                    sub="The eight countries with the most open jobs today.", label="Largest")
          + section("Every country and city, [[by part of the world]]", ldir, ("map/", "See them on the map"), sid="all",
-                   sub="A job that lists several places appears in each of them.", label="All places"), cls="hub")
+                   sub="A job that lists several places appears in each of them.", label="All places"), cls="hub dh")
 
     lap('Companies (+ per-company data for the embeddable widget)')
     # Companies (+ per-company data for the embeddable widget)
@@ -10602,13 +11080,20 @@ def main():
         n, w = sum(j["active"] for j in js), fresh_n[c]
         f_ = (Counter(j["cat"] for j in js if j["active"]).most_common(1) or [("", 0)])[0][0]     # the field it hires for most: the directory's field filter
         return n, w, f_
+    # the last 14 days of every company as dots (beat()): who is hiring this week, and whose postings have been up for a while
+    co_day = {(datetime.date.fromisoformat(TODAY) - datetime.timedelta(days=13 - i_)).isoformat(): i_ for i_ in range(14)}
+    def co_beat(js):
+        v_ = [0] * 14
+        for j in js:
+            if j["active"] and (i_ := co_day.get(filed(j))) is not None: v_[i_] += 1
+        return beat_code(v_)
     def co_tile(c, js):
         n, w, f_ = co_parts(c, js)
-        up = f'<span class="up" title="{w:,} posted in the last 7 days">+{w:,}</span>' if w else ""
+        up = f'<b title="{w:,} posted in the last 7 days">+{w:,} this week</b> ' if w else ""
         hy_ = h1b_years(slugify(c))         # the "Files H-1B" mark (data/h1b.json); the tile's title says the year and the count
         hb = f'<span class="h1bt" title="{e(h1b_mark(slugify(c))[0] + ": " + h1b_mark(slugify(c))[1])}">H-1B</span>' if hy_ else ""
-        return (f'<li data-n="{e(c.lower())}" data-o="{n}" data-w="{w}" data-f="{f_}"{" data-h=1" if hy_ else ""}><a class="tile" href="{P}/companies/{slugify(c)}/">{ava(c, "sm")}'
-                f'<span class="n">{e(c)}</span>{hb}{up}<span class="c">{n:,}</span></a></li>')
+        return (f'<li data-n="{e(c.lower())}" data-o="{n}" data-w="{w}" data-f="{f_}"{" data-h=1" if hy_ else ""}><a class="tile cot" href="{P}/companies/{slugify(c)}/">{ava(c, "sm")}'
+                f'<span class="n">{e(c)}{hb}</span><span class="cs">{up}{e(CAT.get(f_, "")) if f_ != OTHER[0] else ""}</span><span class="c">{n:,}</span>{beat(co_beat(js))}</a></li>')
     # The directory holds every employer with an open role (the count above equals the tiles). The page itself carries the CO_FIRST with the most
     # open roles; the others are the file data/company-directory.json, which assets/site.js adds to the list when a visitor types, sorts,
     # picks a field or presses the button. Before, all 14,000 tiles sat in the page (3.7 MB on a one-in-sixteen sample), so a phone
@@ -10616,8 +11101,8 @@ def main():
     CO_FIRST = 500
     co_rows = [(c, js) for c, js in comp_items if any(j["active"] for j in js)]
     grid = "".join(co_tile(c, js) for c, js in co_rows[:CO_FIRST])
-    co_rest = [[c, slugify(c), *co_parts(c, js)[:2], co_parts(c, js)[2], 1 if slugify(c) in LOGOS else 0]
-               + ([[h1b_years(slugify(c))[0][1], h1b_years(slugify(c))[0][0]]] if h1b_years(slugify(c)) else []) for c, js in co_rows[CO_FIRST:]]       # [7]: [H-1B filings, fiscal year]
+    co_rest = [[c, slugify(c), *co_parts(c, js), 1 if slugify(c) in LOGOS else 0, [h1b_years(slugify(c))[0][1], h1b_years(slugify(c))[0][0]] if h1b_years(slugify(c)) else 0, co_beat(js)]
+               for c, js in co_rows[CO_FIRST:]]       # [6]: [H-1B filings, fiscal year] or 0; [7]: the days, "" when nothing was posted in 14 days
     write("data/company-directory.json", json.dumps(co_rest, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     co_field_n = Counter((Counter(j["cat"] for j in js if j["active"]).most_common(1) or [("", 0)])[0][0] for _, js in comp_items)
     co_field_sel = ('<select id="cfield" aria-label="The field a company hires for most"><option value="">Every field</option>'
@@ -10814,27 +11299,27 @@ def main():
     if top_new: co_lead += f" {names(top_new)} posted the most new ones in the last 7 days."
     page("companies/", f"Companies Hiring Now ({MONTH_YEAR}): {m:,} employers | {SITE}",
          f"Companies hiring now: {m:,} employers with open roles today" + (f", led by {', '.join(c for c, _ in top_open[:2])} and {top_open[2][0]}" if len(top_open) > 2 else "") + ", from startups to public companies in every field, each read from its own careers page.",      # it named four fields only (24 Nov 2026)
-         crumbs(("Companies", "")) + f'<h1>Companies <span class="hl">hiring now</span>, {MONTH_YEAR}</h1><p class="lead">{co_lead}</p>'
-         + nums([(f"{m:,}", "employers with open roles"), (f"{n:,}", "open jobs today"),
-                 (f"{sum(1 for k_ in fresh_n.values() if k_):,}", "employers posted new roles in the last 7 days"), (f"{WEEKNEW:,}", "roles posted in the last 7 days")])
+         hub_head((("Companies", ""),), f'Companies <span class="hl">hiring now</span>, {MONTH_YEAR}', co_lead,
+                  [("Employers", f"{m:,}", ""), ("Open jobs", f"{n:,}", ""), ("New this week", f"{WEEKNEW:,}", ' class="g"'),
+                   ("With new jobs", f"{sum(1 for k_ in fresh_n.values() if k_):,}", ' title="Employers that posted at least one job in the last 7 days"')], day_strip(active),
+                  '<div class="cbar"><input type="search" id="cfilter" placeholder="Find a company" aria-label="Find a company by name">' + co_field_sel
+                  + '<button class="tab" type="button" id="ch1b" aria-pressed="false" title="Only employers with certified H-1B filings in fiscal year 2025 or 2026" hidden>Files H-1B</button>'
+                  '<div class="tabs csort" id="csort" role="group" aria-label="Sort companies" hidden>'
+                  '<button class="tab" type="button" data-s="o" aria-pressed="true">Most open jobs</button>'
+                  '<button class="tab" type="button" data-s="w" aria-pressed="false">Most new this week</button>'
+                  '<button class="tab" type="button" data-s="n" aria-pressed="false">A–Z</button></div></div>')
+         + section(f"All [[{m:,} employers]], most open jobs first", sid="all", label="Directory",
+                   sub="Dots: the jobs of the last 14 days, this week’s in green. H-1B: certified filings in fiscal year 2025 or 2026.",
+                   inner=f'<ul class="tiles" id="clist" data-first="24">{grid}</ul><p class="note" id="cnone" hidden>No company matches <b id="cnone-q"></b>. Check the spelling, try the first letters only, or <a id="cnone-a" href="{P}/jobs/">search all jobs for it</a>: that also finds a company named inside a posting.</p>'
+                   + (f'<p class="cmore" id="cmore" data-n="{len(co_rest):,}"><button class="tab" type="button" id="cmorebtn" hidden>Show the other {len(co_rest):,} employers</button>'
+                      f'<noscript>The list shows the {CO_FIRST} employers with the most open roles. Turn on JavaScript to see the other {len(co_rest):,}, or look a company up in the <a href="{P}/jobs/">job search</a>.</noscript></p>' if co_rest else "")
+                   + labrow("Hiring in", [f'<a href="{P}/locations/{s_}/companies/">{e(nm_.removeprefix("the "))}</a>' for nm_, s_, _ in sorted(places, key=lambda x: -len(co_in.get(x[1], ()))) if s_ in co_in][:14]))
          + co_types_html
          + (section("Featured employers", spot_tiles(spot_cos)) if spot_cos else "")
-         + section(f"All [[{m:,} employers]], most open roles first", sid="all", label="Directory",
-                   sub="The +N mark on a tile is the number of roles that company posted in the last 7 days; H-1B marks an employer with certified H-1B filings in fiscal year 2025 or 2026.",
-                   inner='<div class="cbar"><input type="search" id="cfilter" placeholder="Filter companies by name" aria-label="Filter companies">' + co_field_sel
-                   + '<button class="tab" type="button" id="ch1b" aria-pressed="false" title="Only employers with certified H-1B filings in fiscal year 2025 or 2026" hidden>Files H-1B</button>' +
-                   '<div class="tabs csort" id="csort" role="group" aria-label="Sort companies" hidden>'
-                   '<button class="tab" type="button" data-s="o" aria-pressed="true">Most open roles</button>'
-                   '<button class="tab" type="button" data-s="w" aria-pressed="false">Most new this week</button>'
-                   '<button class="tab" type="button" data-s="n" aria-pressed="false">A–Z</button></div></div>'
-                   + labrow("Hiring in", [f'<a href="{P}/locations/{s_}/companies/">{e(nm_.removeprefix("the "))}</a>' for nm_, s_, _ in sorted(places, key=lambda x: -len(co_in.get(x[1], ()))) if s_ in co_in][:14])
-                   + f'<ul class="tiles" id="clist">{grid}</ul><p class="note" id="cnone" hidden>No company matches <b id="cnone-q"></b>. Check the spelling, try the first letters only, or <a id="cnone-a" href="{P}/jobs/">search all jobs for it</a>: that also finds a company named inside a posting.</p>'
-                   + (f'<p class="cmore" id="cmore" data-n="{len(co_rest):,}"><button class="tab" type="button" id="cmorebtn" hidden>Show the other {len(co_rest):,} employers</button>'
-                      f'<noscript>The list shows the {CO_FIRST} employers with the most open roles. Turn on JavaScript to see the other {len(co_rest):,}, or look a company up in the <a href="{P}/jobs/">job search</a>.</noscript></p>' if co_rest else ""))
          + section("What the marks on company pages mean", '<dl class="qa">' + "".join(f"<div><dt>✓ {e(nm)}</dt><dd>{e(rule)} Today: {k_:,} employers.</dd></div>" for nm, rule, k_ in mk_rows) + "</dl>"
                    '<p class="note">Counted on every update from the employer’s own open postings; a mark comes and goes with them. Nobody pays for a mark. '
                    'The H-1B mark is read from the US Department of Labor’s LCA disclosure data instead (fiscal years 2025 and 2026, read on '
-                   + fdate(H1B_SRC.get("read", ""), True) + ').</p>', sid="marks"), cls="hub")
+                   + fdate(H1B_SRC.get("read", ""), True) + ').</p>', sid="marks"), cls="hub dh")
     STACK = {c: [t for t, _ in Counter(t for j in js if j["active"] for t in j["tags"]).most_common(10)] for c, js in companies.items()}
     PLACE_NAME = {slug: name.removeprefix("the ") for name, slug, _ in PLACES}
     PLACE_NAME_THE = {slug: name for name, slug, _ in PLACES}          # "the United States" inside a sentence
@@ -11249,12 +11734,12 @@ def main():
     lap('Salaries')
     # Salaries
     paid = [(j, j["usd"]) for j in active if j["usd"]]
-    def table(groups, link=None, minimum=15, top=40):  # median salary per group
-        rows_ = sorted(((k, median([(lo + hi) / 2 for _, (lo, hi) in v]), len(v)) for k, v in groups.items() if len(v) >= minimum), key=lambda r: -r[1])[:top]
+    def table(groups, link=None, minimum=15, top=40):  # median salary per group, and the middle half of its postings on one line for the whole table
+        rows_ = sorted(((k, median([(lo + hi) / 2 for _, (lo, hi) in v]), len(v), sorted((lo + hi) / 2 for _, (lo, hi) in v)) for k, v in groups.items() if len(v) >= minimum), key=lambda r: -r[1])[:top]
+        top_ = pay_top([r[3][min(len(r[3]) - 1, len(r[3]) * 3 // 4)] for r in rows_])
         name = lambda k: (path_icon(link(k)) + '<a href="' + P + "/" + link(k) + '">' + path_fl(link(k)) + e(k) + "</a>") if link else e(k)
-        mx_ = max((r[1] for r in rows_), default=1) or 1
-        body_ = "".join(f'<tr><td>{name(k)}</td><td class="salbar"><strong>{money(m_)}</strong><span class="bar"><i style="width:{max(4, round(100 * m_ / mx_))}%"></i></span></td><td>{c:,}</td></tr>' for k, m_, c in rows_)
-        return f'<div class="tablewrap"><table><tr><th>Name</th><th>Median salary</th><th>Roles counted</th></tr>{body_}</table></div>'
+        body_ = "".join(f'<tr><td>{name(k)}</td><td><strong>{money(m_)}</strong></td><td class="pl-c">{pay_dots(ms_, top_)}</td><td>{c:,}</td></tr>' for k, m_, c, ms_ in rows_)
+        return f'<div class="tablewrap"><table class="plt" style="--g:{round(100 * (100000 if top_ > 260000 else 50000) / top_, 2):g}%"><tr><th>Name</th><th>Median salary</th><th class="pl-c" title="The middle half of the postings; the large dot is the median">{pay_axis(top_)}</th><th>Roles counted</th></tr>{body_}</table></div>'
     g_cat, g_tag, g_comp = defaultdict(list), defaultdict(list), defaultdict(list)
     for j, r in paid:
         g_cat[CAT[j["cat"]]].append((j, r)); g_comp[j["company"]].append((j, r))
@@ -11296,10 +11781,10 @@ def main():
     def level_section(title, group):
         t_ = level_table(group)
         return section(title, t_) if t_ else ""
-    sal_t = []          # job titles with a salary page of their own (20 postings with pay), highest median first
+    sal_t, sal_ms = [], {}          # job titles with a salary page of their own (20 postings with pay), highest median first; their postings' pay, sorted
     for slug_r, (rname, rj) in by_role.items():
         ms_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in rj if j["usd"])
-        if len(ms_) >= 20 and slug_r not in BROAD: sal_t.append((median(ms_), slug_r, rname, len(ms_), len(rj)))
+        if len(ms_) >= 20 and slug_r not in BROAD: sal_t.append((median(ms_), slug_r, rname, len(ms_), len(rj))); sal_ms[slug_r] = ms_
     sal_t.sort(reverse=True)
     all_m = sorted((lo + hi) / 2 for _, (lo, hi) in paid)
     below70 = sum(1 for x in all_m if x < 70000)
@@ -11329,9 +11814,11 @@ def main():
     # in the row of numbers; the box to type a job title into is the page's main action. The table of job titles shows its first
     # 30 rows: the rest open with one click, or by typing (site.js filters the rows; without scripts the checkbox still opens them).
     SAL_FIRST = 30
-    sal_mx = max((r_[0] for r_ in sal_t), default=1) or 1
-    sal_rows = "".join(f'<tr data-n="{e(nm_.lower())}"{" class=xr" if i_ >= SAL_FIRST else ""}><td>{i_ + 1}</td><td><a href="{P}/salaries/{s_}/">{e(nm_)}</a></td>'
-                       f'<td class="salbar"><strong>{money(m_)}</strong><span class="bar"><i style="width:{max(4, round(100 * m_ / sal_mx))}%"></i></span></td><td>{c_:,}</td></tr>'
+    # Every row on one axis (21 Dec 2026): the middle half of its postings as a row of dots, the median as a large one, so the table itself is the picture
+    sal_q3 = lambda ms_: ms_[min(len(ms_) - 1, int(len(ms_) * .75))]
+    sal_top = pay_top([sal_q3(v_) for v_ in sal_ms.values()])
+    sal_rows = "".join(f'<tr data-n="{e(nm_.lower())}"{" class=xr" if i_ >= SAL_FIRST else ""}><td>{i_ + 1}</td><td><a href="{P}/salaries/{s_}/">{e(nm_)}</a></td><td><strong>{money(m_)}</strong></td>'
+                       f'<td class="pl-c">{pay_dots(sal_ms[s_], sal_top)}</td><td>{money(sal_ms[s_][int(len(sal_ms[s_]) * .25)])}–{money(sal_q3(sal_ms[s_]))}</td><td>{c_:,}</td></tr>'
                        for i_, (m_, s_, nm_, c_, _) in enumerate(sal_t))
     sal_all = (f'<p class="showall"><input type="checkbox" id="salall" class="sr-only"><label class="btn ghost sm" for="salall"><span>Show all {len(sal_t)} job titles</span>'
                f'<span>Show the first {SAL_FIRST} only</span></label></p>' if len(sal_t) > SAL_FIRST else "")
@@ -11346,18 +11833,21 @@ def main():
     SAL_ALL.update({slug_r: tcase(rname) for slug_r, (rname, rj) in by_role.items() if sum(1 for j in rj if j["usd"]) >= 20})
     page("salaries/", f"Salary by Job Title: {len(sal_t)} Jobs From Live Postings | {SITE}",
          f"Median salary by job title for {len(sal_t)} jobs, plus by category, level, skill and company, from the pay ranges in {len(paid):,} open job postings. Updated daily.",
-         crumbs(("Salaries", "")) + '<h1>Salaries from <span class="hl">live job postings</span></h1>'
-         f'<p class="lead">Job postings that state pay advertise a median of {money(median(all_m))} a year, counted from the {len(paid):,} open roles that publish a yearly US-dollar range; '
-         f'{100 - SALPCT}% of open postings state no salary at all, which leaves candidates guessing. '
-         f'Each figure is a <a href="{P}/glossary/median/">median</a>: half of the postings advertise more than it, half less. These are advertised ranges, not what people are actually paid.</p>'
-         + act_row("salaries/explorer/", "Open the salary explorer", note="Filter by role, place, skill and level, free.")
-         + nums([(f"{money(sal_q(.25))}–{money(sal_q(.75))}", "the middle half of postings"), (money(sal_q(.9)), "or more in the top tenth of postings"),
-                 (f"{len(sal_t)}", "job titles ranked below"), (f"{len(g_comp):,}", "employers that state pay")])
-         + ('<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job title' + (f", for example {e(rlow(next((r_[2] for r_ in common_t if not re.search(r' and |&|/', r_[2])), common_t[0][2])))}" if common_t else "") + '" aria-label="Find a job title"></p>'      # the example is a title the table has today, and a plain one: not a whole field such as "Healthcare and clinical" (28 Nov 2026)
-            f'<p class="lead" id="dirnone" hidden>No job title with these words has 20 postings that state pay today. The <a href="{P}/salaries/explorer/">salary explorer</a> counts by skill, place and field too.</p>'
-            + section(f"Salary by job title: [[{len(sal_t)} jobs]], highest first", '<div class="tablewrap"><table class="dirt"><tr><th>#</th><th>Job title</th><th>Median advertised salary</th><th>Postings with pay</th></tr>'
+         hub_head((("Salaries", ""),), 'Salaries from <span class="hl">live job postings</span>',
+                  f'Job postings that state pay advertise a median of {money(median(all_m))} a year, counted from the {len(paid):,} open roles that publish a yearly US-dollar range; '
+                  f'{100 - SALPCT}% of open postings state no salary at all, which leaves candidates guessing. '
+                  f'Each figure is a <a href="{P}/glossary/median/">median</a>: half of the postings advertise more than it, half less. These are advertised ranges, not what people are actually paid.',
+                  [("Median", f"{money(median(all_m))}<small> a year</small>", ' class="g"'), ("Middle half", f"{money(sal_q(.25))}–{money(sal_q(.75))}", ' title="Half of the postings lie between these two figures"'),
+                   ("Top tenth", f"{money(sal_q(.9))}+", ' title="One posting in ten advertises this much or more"'), ("Job titles", f"{len(sal_t)}", ""), ("Employers", f"{len(g_comp):,}", ' title="Employers whose postings state a yearly range"')],
+                  pay_land(all_m, {int(k_) for k_ in re.findall(r"^salary/(\d+)k/$", "\n".join(COMBO_PATHS), re.M)}),
+                  ('<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job title' + (f", for example {e(rlow(next((r_[2] for r_ in common_t if not re.search(r' and |&|/', r_[2])), common_t[0][2])))}" if common_t else "") + '" aria-label="Find a job title"></p>' if sal_t else "")      # the example is a title the table has today, and a plain one: not a whole field such as "Healthcare and clinical" (28 Nov 2026)
+                  + act_row("salaries/explorer/", "Open the salary explorer", note="Filter by role, place, skill and level, free."))
+         + (f'<p class="lead" id="dirnone" hidden>No job title with these words has 20 postings that state pay today. The <a href="{P}/salaries/explorer/">salary explorer</a> counts by skill, place and field too.</p>'
+            + section(f"Salary by job title: [[{len(sal_t)} jobs]], highest first",
+                      f'<div class="tablewrap"><table class="dirt plt" style="--g:{round(100 * (100000 if sal_top > 260000 else 50000) / sal_top, 2):g}%"><tr><th>#</th><th>Job title</th><th>Median advertised salary</th>'
+                      f'<th class="pl-c">{pay_axis(sal_top)}</th><th>Middle half</th><th>Postings with pay</th></tr>'
                       + sal_rows + "</table></div>" + sal_all, sid="titles", label="By job title",
-                      sub="A job title needs 20 open postings that state a yearly US-dollar range. Open one for its pay by level and place.") if sal_t else "")
+                      sub="Dots: the middle half of the postings, the large one the median. A title needs 20 open postings with a yearly US-dollar range.") if sal_t else "")
          + section("Salary [[by category]]", table(g_cat, lambda k: f"salaries/{cat_slug[k]}/" if len(g_cat[k]) >= 30 and k != OTHER[1] else f"jobs/{cat_slug[k]}/", 10), label="By field",
                    sub="The median of each field that has 10 postings with pay or more.")
          + (lambda t_: section("Salaries [[by level]], intern to lead", t_, label="By level") if t_ else "")(level_table(paid))
@@ -11370,7 +11860,7 @@ def main():
          + cite("salaries/", "Salaries from live job postings",
                 f"Job postings that state pay advertise a median of {money(median([(lo + hi) / 2 for _, (lo, hi) in paid]))} a year; {100 - SALPCT}% of open postings state no pay at all. "
                 f"Counted from {len(paid):,} open postings, {MONTH_YEAR}.")
-         + section("Questions about salaries", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in sal_qa) + "</dl>"), head=sal_ld, cls="hub sal")
+         + section("Questions about salaries", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in sal_qa) + "</dl>"), head=sal_ld, cls="hub sal dh")
 
     def sal_related(slug, group, k=10):
         """Salary pages next to this one (21 Nov 2026: the 383 salary pages linked to none of each other): the kinds of work these postings
@@ -16062,7 +16552,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     fy_top = "".join(fy_chip(t) for t, _ in skill_counts.most_common(40))
     lap('every kind of work with a page, to be picked by typing (owne')
     # every kind of work with a page, to be picked by typing (owner: "too few, pull them out as a list")
-    fy_role_data = [[rn_, ROLE_RX[rn_].pattern, len(rj_)] for _, (rn_, rj_) in sorted(by_role.items(), key=lambda kv: -len(kv[1][1])) if rn_ in ROLE_RX]
+    fy_role_data = [[rn_, role_js(rn_), len(rj_)] for _, (rn_, rj_) in sorted(by_role.items(), key=lambda kv: -len(kv[1][1])) if rn_ in ROLE_RX]
     fy_role_json = json.dumps([[r_[0], r_[1]] for r_ in fy_role_data], ensure_ascii=False).replace("</", "<\\/")
     fy_roles_html = ('<label class="ask-l" for="fy-role">Or pick exact job titles, out of ' + f"{len(fy_role_data):,}" + '</label>'
                      '<input type="search" id="fy-role" list="fy-role-list" placeholder="Type a job title, for example data analyst" autocomplete="off">'
@@ -18298,7 +18788,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     map_rows = order(active)                      # the same order as data/index.json, so ix[k] belongs to row k there
     map_keys, map_ix, map_n = {}, [], Counter()
     for j in map_rows:
-        ck = geo_cities.city_of(j["location"] or "")
+        ck = city_key(j["location"] or "")
         if ck and ck not in map_keys: map_keys[ck] = len(map_keys)
         map_ix.append(map_keys[ck] if ck else -1)
         if ck: map_n[ck] += 1
