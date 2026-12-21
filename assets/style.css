@@ -6293,6 +6293,7 @@ main.kp.home>.sec,main.kp.home>.sec:first-child{margin-top:62px}
 .jv-co{display:flex;align-items:center;gap:14px;margin:0 0 22px}
 .jv .jv-co .ava.lg{flex:none;width:56px;height:56px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:none}
 .jv .jv-co .ava.lg img{padding:7px;border-radius:16px}
+.jv .jv-co .ava.lg:not(.has),.chead .cohead .ava.lg:not(.has){background:var(--card);color:var(--muted)}      /* the icon of the field, not a white square, in the dark theme */
 .jv .jv-co .js{display:block;min-width:0;font-size:16px;line-height:1.4;color:var(--muted);white-space:normal;overflow:visible}
 .jv .jv-co .js a{font:650 18px/1.3 var(--display);letter-spacing:-.01em;color:var(--text);text-decoration:none}
 .jv .jv-co .js a:hover{text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:4px}
