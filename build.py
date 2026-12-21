@@ -3723,6 +3723,34 @@ def list_alert(h1, qs, jobs, compact=False):
                       sal=int(f.get("sal") or 0), compact=compact, label="Email me new jobs from this list" if compact else "")
 
 
+# The lists whose own filter the alert server does not know (21 Dec 2026: /entry-level/, /internships/, /part-time/, /with-salary/,
+# /hiring-immediately/ and /no-experience-jobs/ had no field for an address, while /remote/ and every category page have one). The server
+# matches words of the title, company and skills, a category, a place, remote and a least yearly pay (server/src/alerts.js), so each list
+# gets the words that only its own jobs carry, and the line promises just what those words find. Read with the server's own matches() over
+# the 15,000 newest open jobs of 21 Dec 2026, first the share of the finds that belong in the list, then the share of the list they find:
+# "entry level" 100% and 9% (some 130 new ones a week, a letter holds 20), "intern" 100% and 77%, "part time" 96% and 49%, a yearly pay in
+# dollars 100% and 41% (most of the rest state an hourly rate). "night shift", "weekend", "summer", "temporary", "prn", "sign on bonus" and
+# "weekly pay" were right in 98% or more; those lists are read from the whole posting, so the title finds a part (from 15% of the temporary
+# jobs to 94% of the summer ones in the record of November). On the site's own search "no experience" found 247 open jobs, the 50 newest
+# all right, and "immediate" 214, of which 46 of 50 were right (the others: "Immediate Care" clinics).
+# Left without one, because no word tells their jobs apart: /contract/ ("contract" is right for 30%: "Contracts Manager"), /government-jobs/
+# ("government" 6%, "department" 67%: "Produce Department Head"), /startup-jobs/, /fair-chance-jobs/, /hybrid/ ("hybrid" 21%) and
+# /daily-pay-jobs/ ("$300 Daily Training Pay"). They need a filter on the server first.
+# path: (what the letter brings, the words, the least yearly pay)
+LIST_WORDS = {"entry-level/": ("new entry-level jobs", "entry level", 0), "internships/": ("new internships", "intern", 0), "part-time/": ("new part-time jobs", "part time", 0),
+              "with-salary/": ("new jobs with a yearly salary", "", 1000), "no-experience-jobs/": ("new jobs that need no experience", "no experience", 0),
+              "hiring-immediately/": ("new jobs hiring immediately", "immediate", 0), "night-shift/": ("new night shift jobs", "night shift", 0),
+              "weekend/": ("new weekend jobs", "weekend", 0), "summer/": ("new summer jobs and internships", "summer", 0), "temporary/": ("new temporary jobs", "temporary", 0),
+              "prn-jobs/": ("new PRN jobs", "prn", 0), "sign-on-bonus-jobs/": ("new jobs with a sign-on bonus", "sign on bonus", 0), "weekly-pay-jobs/": ("new jobs with weekly pay", "weekly pay", 0)}
+
+
+def words_alert(path, jobs):
+    """The one-line alert of a list in LIST_WORDS; "" for any other path and for a list of fewer than five jobs, as in list_alert()."""
+    if path not in LIST_WORDS or len(jobs) < 5: return ""
+    what_, q_, sal_ = LIST_WORDS[path]
+    return alert_form(what_, q=q_, sal=sal_, compact=True, label=f"Email me {what_}")
+
+
 ALERT_BLOCK = re.compile(r'<form class="alertf" .*?</form>', re.S)
 
 
@@ -3800,6 +3828,19 @@ def alert_form(what, cat="", loc="", search=False, q="", remote=False, sal=0, co
             '<p class="alertf-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>'
             f'{hid}<p class="note" role="status" aria-live="polite" data-alert-out></p>'
             f'<p class="note">We keep your address and this search until you unsubscribe, and a note of each letter for 30 days. <a href="{P}/privacy/#alerts">How alerts handle your address</a></p></form>')
+
+
+if CFG["api_url"]:
+    for p_, q_, sal_ in (("entry-level/", "entry level", ""), ("internships/", "intern", ""), ("part-time/", "part time", ""), ("with-salary/", "", "1000"), ("no-experience-jobs/", "no experience", "")):
+        f_ = words_alert(p_, [{}] * 5)
+        assert f_.startswith('<form class="alertf alert1"') and f_.count('type="email"') == 1, p_          # the line check.py lets stand above the first job
+        assert re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', f_) == ([("q", q_)] if q_ else [("sal", sal_)]), (p_, f_)
+        assert f">Email me {LIST_WORDS[p_][0]}</label>" in f_, p_
+    # look-alikes that keep the alert they have, or none: a list with a place or a category of its own, a list no word describes, a list of four jobs
+    assert not any(words_alert(p_, [{}] * 50) for p_ in ("remote/part-time/", "remote/entry-level/", "locations/texas/", "jobs/retail/", "contract/", "government-jobs/", "startup-jobs/", "new/"))
+    assert words_alert("part-time/", [{}] * 4) == "" and list_alert("Contract jobs", "etype=Contract", [{}] * 50, compact=True) == ""
+    assert 'name="loc" value="texas"' in list_alert("Entry-level jobs in Texas", "entry=1&loc=texas", [{}] * 50, compact=True)
+    assert 'name="remote" value="1"' in list_alert("Remote part-time jobs", "remote=1&etype=Part-time", [{}] * 50, compact=True)
 
 
 def plural_role(noun):
@@ -4279,7 +4320,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
     # questions): the block a page passed becomes that line, or the list's own search makes one
     m_al = ALERT_BLOCK.search(after)
     if m_al: alert_top, after = alert_line(m_al.group(0)), after[:m_al.start()] + after[m_al.end():]
-    else: alert_top = list_alert(h1, more, jobs, compact=True) if more and head_html is None else ""
+    else: alert_top = words_alert(path, jobs) or (list_alert(h1, more, jobs, compact=True) if more and head_html is None else "")
     for n in range(1, pages + 1):
         chunk = rows[(n - 1) * per:n * per]
         if head_html is not None: top = head_html
@@ -18755,6 +18796,7 @@ All of them on one page: {FULL}/help/{llm_help}
                "jobs/weekend-jobs": ("weekend/", "Weekend jobs"), "jobs/weekends": ("weekend/", "Weekend jobs"),
                "saturday-jobs": ("weekend/", "Weekend jobs"), "sunday-jobs": ("weekend/", "Weekend jobs"),
                "night-shift-jobs": ("night-shift/", "Night-shift jobs"),
+               "retail-jobs": ("jobs/retail/", "Retail & hospitality jobs"),          # 21 Dec 2026: answered "404" and moved on by script only; the list has the email field
                # 19 Dec 2026: sales, data entry and graphic design lists exist under /categories/ and /roles/; the short addresses answered "Page not found"
                "sales": ("categories/sales/", "Sales jobs"), "sales-jobs": ("categories/sales/", "Sales jobs"), "jobs/sales": ("categories/sales/", "Sales jobs"), "data-entry": ("roles/data-entry/", "Data entry jobs"), "data-entry-jobs": ("roles/data-entry/", "Data entry jobs"), "jobs/data-entry": ("roles/data-entry/", "Data entry jobs"), "remote-data-entry-jobs": ("roles/data-entry/", "Data entry jobs"), "graphic-design": ("roles/graphic-designer/", "Graphic design jobs"), "graphic-design-jobs": ("roles/graphic-designer/", "Graphic design jobs"), "jobs/graphic-design": ("roles/graphic-designer/", "Graphic design jobs"), "graphic-designer-jobs": ("roles/graphic-designer/", "Graphic design jobs"), "design": ("jobs/design/", "Design jobs"), "design-jobs": ("jobs/design/", "Design jobs")}
     # 21 Dec 2026: a folder that holds pages but has no page of its own answered "403 Forbidden" on the live site (/salary/ holds the

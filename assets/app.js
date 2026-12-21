@@ -39,6 +39,13 @@
 
   var f0 = H.parse(location.search.slice(1));
   q.value = f0.q; cat.value = f0.cat; lvl.value = f0.lvl; loc.value = f0.loc; city.value = f0.city || ''; sal.value = f0.sal ? String(f0.sal) : ''; age.value = f0.age ? String(f0.age) : ''; sort.value = f0.sort;
+  // A least pay the menu does not have left the filter off and showed every job (21 Dec 2026): a job alert's letter links it rounded to the
+  // thousand, 1000 for "states a yearly salary", 31000 for $15 an hour (31200). The highest option at it, or up to a thousand over it, is taken.
+  if (f0.sal > 1 && !sal.value) {
+    var near0 = 0;
+    Array.prototype.forEach.call(sal.options, function (o) { var v = Number(o.value); if (v > near0 && v <= f0.sal + 1000) near0 = v; });
+    if (near0) sal.value = String(near0);
+  }
   fRemote.checked = f0.remote; fEntry.checked = f0.entry; fCrypto.checked = f0.crypto; fAny.checked = f0.any; perk.value = f0.perk; etype.value = f0.etype;
   // "Leave out roles open 90+ days and talent pools" is on unless the address says old=1 (teardown, 26 Nov 2026: with it off by default
   // the first results of "nurse" and "customer service" were postings from 2021-2023 labelled "Hiring now")

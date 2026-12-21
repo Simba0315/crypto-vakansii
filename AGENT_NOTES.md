@@ -551,7 +551,9 @@ left out as companies already read under another board or name).
 - Job alerts (`server/src/alerts.js`, `server/alerts.mjs`, `hrn-alerts.timer` hourly): double opt-in, at most 20 jobs a letter, one-click
   unsubscribe (RFC 8058 headers), no images or tracking, matching the search page's own filters against `data/jobs.db`. The form is
   `alert_form()` in `build.py` (search, category and location pages) and a small block at the end of `assets/site.js`; it is shown only when
-  `config.json` `api_url` is set. Keep the form small: its look belongs to the design work, its rules to `server/`.
+  `config.json` `api_url` is set. Keep the form small: its look belongs to the design work, its rules to `server/`. A list whose own
+  filter the alert server does not know (/entry-level/, /internships/, /part-time/ ...) gets words only its jobs carry: `LIST_WORDS`,
+  with how they were measured. /contract/, /government-jobs/, /startup-jobs/ and /hybrid/ have no such words and no form.
 - Employers: before a job is posted the worker asks `serve.py`'s `/api/check-duplicate`; a duplicate is refused with where it is and an
   offer to claim the company page. "Claim your company page" (`/api/claims`) verifies at once when `logos.json` knows the company's site
   and it is the account's domain, otherwise the owner decides (`/api/admin/claims`). Claimed companies get views and clicks per job page.
