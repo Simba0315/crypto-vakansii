@@ -710,9 +710,31 @@
     });
   });
 
+  // The order of the home page's window, the same as build.py home_pick(): IT first, then other desk work, then everything else, at most 4, 2 and 1 of each in
+  // seven rows; inside a group the newest hour first, in one hour a job that states its pay, then the newest; one job an employer, no vacancy twice (k: its
+  // marks); a place a thin group leaves open goes to the next best row, and jobs over three days old come last. fresh_test.js runs both on one list.
+  function homePick(rows, cap, now, lead) {
+    var MIX = [4, 2, 1], old = now - 259200, out = [], cos = {}, had = {}, n = [0, 0, 0];
+    var take = function (r) { cos['c ' + r.co] = 1; r.k.forEach(function (m) { had['k ' + m] = 1; }); };
+    var cmp = function (a, b) {
+      return (a.ts < old ? 1 : 0) - (b.ts < old ? 1 : 0) || a.g - b.g || Math.floor(b.ts / 3600) - Math.floor(a.ts / 3600) || (a.pay ? 0 : 1) - (b.pay ? 0 : 1) || b.ts - a.ts ||
+        (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0);
+    };
+    (lead || []).forEach(take);
+    rows = rows.slice().sort(cmp);
+    [false, true].forEach(function (wide) {
+      rows.forEach(function (r) {
+        if (out.length >= cap || cos['c ' + r.co] || r.k.some(function (m) { return had['k ' + m]; }) || (!wide && (r.ts < old || n[r.g] >= MIX[r.g]))) return;
+        out.push(r); take(r); n[r.g]++;
+      });
+    });
+    return out.sort(cmp);
+  }
+
   /* ---------- live lists: the home "Latest jobs" window and the first page of /new/ take the newest jobs from /api/latest, on load
-     and then once a minute while the tab is in view. A job the server found after the page was built slides in where its posting
-     time puts it (for a new job, the top), one row at a time. Its row says when we found it ("Found 3 minutes ago") and, when the
+     and then once a minute while the tab is in view. On /new/ a job the server found after the page was built slides in where its posting
+     time puts it (for a new job, the top), one row at a time; the home window shows homePick() of its rows and the new ones, so its order
+     stays the one the build gave it (IT and office vacancies first). Its row says when we found it ("Found 3 minutes ago") and, when the
      employer's date is more than a day earlier, that date too ("posted Aug 21"). Both come from the server unchanged; a job without a
      time we found it gets no such line. If the request fails, the list stays as the build wrote it. ---------- */
   (function () {
@@ -736,14 +758,14 @@
       var d = isoDay(t.getAttribute('datetime')); return d ? Date.UTC(d[0], d[1] - 1, d[2]) / 1000 : 0;
     };
     var shown = function () {
-      var slugs = {}, names = {}, cos = {};
+      var slugs = {}, names = {};
       Array.prototype.forEach.call(ul.children, function (li) {
         var a = li.querySelector('a'), m = a && (a.getAttribute('href') || '').match(/\/job\/([^/]+)\/?$/);
         if (m) slugs[decodeURIComponent(m[1])] = 1;
         var jt = li.querySelector('.jt'), js = li.querySelector('.js'), co = js ? js.textContent.split(' · ')[0] : '';
-        cos[co] = 1; if (jt) names[co + '\n' + jt.textContent] = 1;    // a job listed in several places is one row (+2 more locations)
+        if (jt) names[co + '\n' + jt.textContent] = 1;    // a job listed in several places is one row (+2 more locations)
       });
-      return { slugs: slugs, names: names, cos: cos };
+      return { slugs: slugs, names: names };
     };
     var foundText = function (o) {
       var f = Date.parse(o.found_at || ''); if (isNaN(f)) return '';
@@ -778,19 +800,69 @@
       if (calm || still) { li.remove(); return; }
       li.classList.add('lv-out'); setTimeout(function () { li.remove(); }, 420);
     };
+    // the home window: every row it holds or could hold, as homePick() reads them (the build writes data-g, data-k and data-ts on its rows)
+    var slugIn = function (li) { var a = li.querySelector('a'), m = a && (a.getAttribute('href') || '').match(/\/job\/([^/]+)\/?$/); return m ? decodeURIComponent(m[1]) : ''; };
+    var on = function (r) { return !!r.li && r.li.parentNode === ul && !r.li.classList.contains('lv-out'); };
+    var pool = [], lead = [], want = [], known = {};
+    if (home) {
+      if (Array.prototype.some.call(ul.children, function (li) { return !li.hasAttribute('data-g'); })) return;      // a page of an older build: its list stays as written
+      Array.prototype.forEach.call(ul.children, function (li) {
+        var js = li.querySelector('.js'), r = { slug: slugIn(li), co: js ? js.textContent.split(' · ')[0] : '', g: +li.getAttribute('data-g'), ts: rowTs(li), pay: !li.querySelector('.jp.none'),
+          k: (li.getAttribute('data-k') || '').split(' ').filter(Boolean), li: li };
+        known[r.slug] = 1; (li.classList.contains('feat') ? lead : pool).push(r);                                     // paid places keep theirs at the top
+      });
+    }
+    // where a wanted row goes in: before the next wanted row the list shows, or after the one before it, so no row has to move later
+    var spot = function (w) {
+      for (var i = w + 1; i < want.length; i++) if (on(want[i])) return want[i].li;
+      for (i = w - 1; i >= 0; i--) if (on(want[i])) return want[i].li.nextSibling;
+      return ul.children[lead.length] || null;
+    };
+    var nextHome = function () {
+      var it = queue.shift(), i;
+      if (!it) {
+        for (i = want.length - 1; i >= 0; i--) {                // each row before the next one: only a row that turned three days old moves
+          var after = i + 1 < want.length ? want[i + 1].li : null;
+          if (on(want[i]) && after && on(want[i + 1]) && !(want[i].li.compareDocumentPosition(after) & 4)) ul.insertBefore(want[i].li, after);
+        }
+        busy = false; still = false; return;
+      }
+      busy = true;
+      if (want.indexOf(it) < 0 || on(it)) return nextHome();
+      var at = spot(want.indexOf(it));
+      it.li = it.o ? row(it.o) : it.li.cloneNode(true);         // a row the build wrote, wanted again after newer ones had pushed it out
+      it.li.classList.remove('lv-out');
+      if (!calm && !still) { it.li.classList.add('lv-in'); it.li.addEventListener('animationend', function (e) { if (e.target === it.li) it.li.classList.remove('lv-in'); }); }
+      ul.insertBefore(it.li, at);
+      var extra = Array.prototype.filter.call(ul.children, function (li) { return !li.classList.contains('lv-out') && !want.concat(lead).some(function (r) { return r.li === li; }); });
+      if (extra.length && Array.prototype.filter.call(ul.children, function (li) { return !li.classList.contains('lv-out'); }).length > cap) drop(extra.pop());      // a row in, a row out
+      try { decorate(it.li); } catch (e) {}
+      added++;
+      say(added === 1 ? 'A new job was added to the list.' : added + ' new jobs were added to the list.');
+      if (calm || still) nextHome(); else setTimeout(nextHome, 450);
+    };
+    var settle = function (jobs) {
+      jobs.forEach(function (o) {
+        if (known[o.slug] || typeof o.g !== 'number') return;       // no group: a server older than this script, and the built list stays
+        known[o.slug] = 1; pool.push({ slug: o.slug, co: o.company, g: o.g, ts: o.ts || 0, pay: !!o.salary, k: o.k || [], o: o });
+      });
+      want = homePick(pool, cap - lead.length, Date.now() / 1000, lead);
+      if (pool.length > 400) pool = pool.filter(function (r) { return on(r) || want.indexOf(r) >= 0; });
+      queue = want.filter(function (r) { return !on(r); }).reverse();            // from the bottom row up: the best one lands last, on top
+      tick();
+      if (!busy) nextHome();
+    };
     var next = function () {
       var it = queue.shift();
       if (!it) { busy = false; still = false; return; }
       busy = true;
       var have = shown();
-      if (have.slugs[it.slug] || have.names[it.company + '\n' + it.title] || (home && have.cos[it.company])) return next();
+      if (have.slugs[it.slug] || have.names[it.company + '\n' + it.title]) return next();
       var li = row(it), ts = +li.getAttribute('data-ts'), rows = Array.prototype.slice.call(ul.children), at = null;
       for (var i = 0; i < rows.length; i++) { if (rows[i].classList.contains('feat') || rows[i].classList.contains('lv-out')) continue; if (rowTs(rows[i]) < ts) { at = rows[i]; break; } }
-      var live = rows.filter(function (r_) { return !r_.classList.contains('lv-out'); }).length;
-      if (!at && (!home || live >= cap)) return next();      // older than every row here: it belongs further down (or on a later page)
+      if (!at) return next();                                 // older than every row here: it belongs on a later page
       if (!calm && !still) { li.classList.add('lv-in'); li.addEventListener('animationend', function (e) { if (e.target === li) li.classList.remove('lv-in'); }); }
       ul.insertBefore(li, at);
-      if (home && live + 1 > cap) { var bottom = Array.prototype.filter.call(ul.children, function (r_) { return !r_.classList.contains('lv-out'); }).pop(); if (bottom && bottom !== li) drop(bottom); }
       try { decorate(li); } catch (e) {}
       added++;
       say(added === 1 ? 'A new job was added to the list.' : added + ' new jobs were added to the list.');
@@ -806,9 +878,10 @@
     var pull = function () {
       if (document.visibilityState === 'hidden') return;
       last = Date.now();
-      fetch(P + '/api/latest?limit=30', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
+      fetch(P + '/api/latest?limit=30' + (home ? '&home=1' : ''), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
         var jobs = (d && d.jobs) || [];
         jobs = jobs.filter(function (o) { return o && o.slug && o.title && o.company && !(home && o.pool) && !(since && (o.posted || '') < since); });
+        if (home) return settle(jobs);
         jobs.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });     // oldest first: each one goes in above the last, so the newest ends on top
         queue = queue.concat(jobs);
         tick();

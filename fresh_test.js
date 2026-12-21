@@ -131,6 +131,18 @@ eq('New today: a clock two hours behind shows nothing', behind.hidden, true);
   ['MXN 100,000 - MXN 120,000 a month', 'MXN 100,000 - 120,000 a month'], ['CA$90K - CA$110K', 'CA$90K - CA$110K'], ['US$95K - US$105K', 'US$95K - US$105K'], ['BRL 95K', 'BRL 95K']]
   .forEach((x) => eq('pay: ' + x[0], S.payShown(x[0]), x[1]));
 
+/* the order of the home page's window (21 Dec 2026: IT and office vacancies first): homePick() gives the rows build.py home_pick() gives, on the list written
+   beside that function (HOME_CASE), so the live refresh never changes the order the page was built with */
+const homePick = new Function(cut('homePick') + '\nreturn homePick;')();
+const HC = JSON.parse((/\nHOME_CASE = (\{[\s\S]*?\})\n_hr = /.exec(fs.readFileSync(path.join(__dirname, 'build.py'), 'utf8')) || [])[1]);
+const hrows = HC.rows.map((r) => ({ slug: r[0], co: r[1], g: r[2], ts: HC.now - r[3], pay: !!r[4], k: r[5] })), slugsOf = (rows) => rows.map((r) => r.slug);
+Object.keys(HC.want).forEach((k) => eq('home window: ' + k + ' rows as build.py picks them', slugsOf(homePick(hrows, +k, HC.now)), HC.want[k]));
+eq('home window: the same rows in any order of arrival', slugsOf(homePick(hrows.slice().reverse(), 7, HC.now)), HC.want[7]);
+eq('home window: no IT at all, the others fill it', slugsOf(homePick(hrows.filter((r) => r.g), 7, HC.now)), ['ip-1', 'accountant', 'tax', 'cook', 'care-partner']);
+eq('home window: a paid place above keeps its employer out of the rows', slugsOf(homePick(hrows, 6, HC.now, [hrows[4]])).slice(0, 2), ['swe-new', 'sec']);
+const late = { slug: 'late', co: 'Newest', g: 2, ts: HC.now, pay: true, k: ['z1'] };
+eq('home window: a job of another field that has just come in does not take the top', slugsOf(homePick(hrows.concat([late]), 7, HC.now)), ['data-pay', 'swe-new', 'sec', 'pm', 'ip-1', 'accountant', 'late']);
+
 /* skills on your resume / to grow: the resume made in the builder marks a job's skills */
 const R = new Function('esc', "var mySkills = ['SQL'], cvText = 'backend engineer\\nbuilt a payments api in python on aws\\ngo-to-market with c++ and node.js', cvSkillsLine = { python: 1, r: 1 }, haveMemo = {}, knowsSkills = true;" +
   ['have', 'tagPills'].map(cut).join('\n') + '\nreturn { have: have, tagPills: tagPills };')(function (x) { return String(x); });

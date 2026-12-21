@@ -93,6 +93,16 @@ The owner, 2026-11-13: "it must say when a job was added 30 minutes ago or 20 mi
 - CHURN: a company that, in 14 days, posted and closed at least 100 jobs and half its open count (Bjakcareer). Its jobs sort after the
   fresh ones, it gets no "Actively hiring" or "Few old postings" mark, it is not in the home logos or "hiring the most", and its page
   says "Reposts often" with the two numbers.
+- Pay in other money (21 Dec 2026): `build.read_pay(j)` sets `salary`, `usd` (a year) and `usd_h` (an hour) everywhere a job is read (build,
+  job_page, live.py). `collect.said_pay` keeps the money a feed names ("MX$600K" -> "MXN 600K"); a bare "$" in a country with its own
+  dollar is decided by `own_dollars()`: the posting's own words, then whether the hiring system names currencies, then the amount against
+  what that work earns there. Only US dollars get `usd`, so other money is in no ranking, median or pay filter; no rates are used to convert.
+- Short lists (21 Dec 2026): the home window's four tabs come from `home_window()`: IT first, then other desk work, then the rest
+  (`desk_rank`), four, two and one of seven; readable titles only (`window_title`). The live refresh asks `/api/latest?home=1`
+  (`serve.newest`, `build.home_feed`) and orders with site.js `homePick()`, the twin of `build.home_pick()`: change both, HOME_CASE beside
+  the Python one is the test of both (fresh_test.js). `once()` drops a vacancy that repeats one already in the list, `twin()` the page's own
+  job among the similar ones. Lists of the best paid go through `best_paid()`: ranges that read as a commission estimate, or far above
+  the field, do not lead (`pay_leads`). The home page's first six field cards are HOME_FIELDS; /categories/ stays by size.
 - iCIMS: many careers sites write datePosted as the moment of the request minus two years (`collect.icims_placeholder`); such a posting
   takes the sitemap's lastmod day, `posted_from: "lastmod"`, and its page says "Last updated", not "Posted". Records read before the
   check are mended at their board's next read.

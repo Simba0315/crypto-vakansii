@@ -71,6 +71,7 @@ def save(path, jobs, b):
         "now": b.NOW, "today": b.TODAY, "v": b.V,
         "sim_cat": {c: [x["slug"] for x in xs] for c, xs in b.SIM["cat"].items()},
         "sim_comp": {key(k): [x["slug"] for x in xs] for k, xs in b.SIM["comp"].items()},
+        "churn": sorted(getattr(b, "CHURN", ())),      # boards that repost most of their jobs every week: not in the home window's live rows either
         "open": dict(b.OPEN), "fact": b.FACT, "tb": b.TB, "catmed": b.CATMED, "est": {key(k): v for k, v in b.EST.items()},
         "close_days": b.CLOSE_DAYS, "co_close": b.CO_CLOSE, "repost": {key(k): v for k, v in b.REPOST.items()}, "perk_ok": sorted(b.PERK_OK),
         # 25 Nov 2026 (records_test found them): the count of open jobs the header's jobs menu shows (nav data-n) and the median
@@ -294,6 +295,7 @@ class Store:
             cards.update((s, json.loads(r)) for s, r in con.execute(f"SELECT slug, rec FROM jobs WHERE slug IN ({','.join('?' * len(part))})", part))
         new = {"SIM": {"cat": {c: [cards[s] for s in xs if s in cards] for c, xs in ctx["sim_cat"].items()},
                        "comp": Cards(con, {tup(k): xs for k, xs in ctx.pop("sim_comp").items()})},
+               "CHURN": set(ctx.get("churn", ())),      # absent in a store built before 21 Dec 2026
                "OPEN": collections.Counter(ctx["open"]), "FACT": ctx["fact"], "CATMED": ctx["catmed"], "CLOSE_DAYS": ctx["close_days"],
                "CO_CLOSE": {c: tuple(v) for c, v in ctx.get("co_close", {}).items()},   # how long each employer's closed roles stayed open (absent before 21 Nov)
                "TB": ctx.get("tb", {}),                 # the employers' trust marks (absent in a store built before 15 Nov)
