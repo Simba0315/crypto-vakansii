@@ -625,7 +625,8 @@ class Live:
         tally, tally_at = [0, 0, 0, 0, 0], time.time()          # boards read, failed, new jobs, closed, duplicates skipped
         took = {}                                               # system: [reads, seconds], for the five-minute line
         direct_at, direct_seen = 0, set()                       # jobs posted on the site itself: read every DIRECT_EVERY seconds
-        self.pace(start=True)
+        try: self.pace(start=True)
+        except Exception as err: log(f"Workday's pace: starts anew ({type(err).__name__}: {err})")
         off_at = 0                                              # hiring systems that are offline for everyone: looked at every OFF_EVERY seconds
         with cf.ThreadPoolExecutor(WORKERS) as ex:
             running, reading = {}, {}                           # reading: {company: skip_known's answers} for the Workday boards being read
@@ -634,7 +635,8 @@ class Live:
                     log(f"last 5 min: {tally[0]} boards read, {tally[1]} did not answer, +{tally[2]} new, {tally[3]} closed, {tally[4]} duplicates skipped;"
                         f" {getattr(self, 'late', 0):,} boards more than an hour late; thread time: {thread_time(took)}")
                     tally, tally_at, took = [0, 0, 0, 0, 0], time.time(), {}
-                    self.pace()
+                    try: self.pace()
+                    except Exception as err: log(f"Workday's pace: not kept ({type(err).__name__}: {err})")
                     give_back()
                 if self.reload(): srcs = sources()
                 if time.time() - srcs_at > 600: srcs, srcs_at = sources(), time.time()
@@ -683,7 +685,12 @@ class Live:
                     t = took.setdefault(s["ats"], [0, 0.0]); t[0] += 1; t[1] += secs
                     if jobs is None:
                         self.done(s, False, False); tally[1] += 1; continue
-                    new, closed, dup = self.apply(s, jobs, part=bool(wd and self.workday_read(s, wd, jobs)))
+                    part = False
+                    if wd:
+                        try: part = self.workday_read(s, wd, jobs)
+                        except Exception as err:                    # what is kept for the next read is never a reason to stop the program
+                            part = True; log(f"{s['name']}: the reading was not noted ({type(err).__name__}: {err})")
+                    new, closed, dup = self.apply(s, jobs, part=part)
                     tally = [tally[0] + 1, tally[1], tally[2] + new, tally[3] + closed, tally[4] + dup]
                     self.done(s, True, bool(new or closed))
                     if new or closed: log(f"{s['name']}: +{new} new, {closed} closed" + (f", {dup} duplicates skipped" if dup else ""))

@@ -1068,8 +1068,10 @@ every state, so a city named with another state stays off.
   the system itself says (since when, until when, its status page): written by hand from the status page, never guessed; without an entry
   the note says only that the pages are offline. `down_note()` is the note, `outage_page()` the page /insights/icims-outage/, built while jobs
   of that system are open here. When iCIMS is back for all, keep the page: it turns into the record of the outage.
-- **Workday** (`net.WORKDAY`, `live.py: Listing`): one pace for all requests to `*.myworkdayjobs.com`. Do not raise it by adding threads or by asking
-  its sites from another program at the same time: the requests are counted together. `collect.py`'s Workday reader lies inside the
+- **Workday** (`net.WORKDAY`, `live.py: Listing`): a pace for each of its data centres (wd1, wd5, …, the second word of a careers site's address).
+  A refusal is its check whether a person is asking ("cf-mitigated: challenge", status 429); never answer or work around that check, only ask
+  more slowly. Do not raise the pace by adding threads or by asking from another program at the same time. How each data centre answers our server
+  is in `/api/latest?checked=1`, `pace`: [data centre, requests, refusals, seconds between two, when kept]. `collect.py`'s Workday reader lies inside the
   "rules" (a change there parses every posting again), so the short reading is done around it: `wd_post` ends the list at the first page
   without a new posting. A short reading closes nothing; the whole one, once a day, does.
 - **live_take.py** brings the server's finds into the record at the end of `collect.main` (off: `HRN_TAKE_LIVE=0`; at most `HRN_TAKE_MAX` new
