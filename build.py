@@ -18713,6 +18713,14 @@ All of them on one page: {FULL}/help/{llm_help}
                "night-shift-jobs": ("night-shift/", "Night-shift jobs"),
                # 19 Dec 2026: sales, data entry and graphic design lists exist under /categories/ and /roles/; the short addresses answered "Page not found"
                "sales": ("categories/sales/", "Sales jobs"), "sales-jobs": ("categories/sales/", "Sales jobs"), "jobs/sales": ("categories/sales/", "Sales jobs"), "data-entry": ("roles/data-entry/", "Data entry jobs"), "data-entry-jobs": ("roles/data-entry/", "Data entry jobs"), "jobs/data-entry": ("roles/data-entry/", "Data entry jobs"), "remote-data-entry-jobs": ("roles/data-entry/", "Data entry jobs"), "graphic-design": ("roles/graphic-designer/", "Graphic design jobs"), "graphic-design-jobs": ("roles/graphic-designer/", "Graphic design jobs"), "jobs/graphic-design": ("roles/graphic-designer/", "Graphic design jobs"), "graphic-designer-jobs": ("roles/graphic-designer/", "Graphic design jobs"), "design": ("jobs/design/", "Design jobs"), "design-jobs": ("jobs/design/", "Design jobs")}
+    # 21 Dec 2026: a folder that holds pages but has no page of its own answered "403 Forbidden" on the live site (/salary/ holds the
+    # pay-level lists /salary/100k/ ...; /locations/<place>/skills/ holds one list per skill). Each such address now hands over to the
+    # page that lists them: /salaries/, or the place's own page, which has the skills block.
+    GUESSED.setdefault("salary", ("salaries/", "Salaries"))
+    if (OUT / "locations").is_dir():
+        for d_ in sorted((OUT / "locations").iterdir()):
+            if (d_ / "index.html").exists() and (d_ / "skills").is_dir():
+                GUESSED.setdefault(f"locations/{d_.name}/skills", (f"locations/{d_.name}/", f"Jobs in {d_.name.replace('-', ' ').title()}"))
     for old_, (to_, name_) in GUESSED.items():
         if not (OUT / old_ / "index.html").exists():
             write(f"{old_}/", f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(name_)} | {e(SITE)}</title><link rel="canonical" href="{FULL}/{to_.split("#")[0]}">'
