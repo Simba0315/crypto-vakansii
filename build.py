@@ -3732,10 +3732,11 @@ def list_alert(h1, qs, jobs, compact=False):
 # gets the words that only its own jobs carry, and the line promises just what those words find. Read with the server's own matches() over
 # the 15,000 newest open jobs of 21 Dec 2026, first the share of the finds that belong in the list, then the share of the list they find:
 # "entry level" 100% and 9% (some 130 new ones a week, a letter holds 20), "intern" 100% and 77%, "part time" 96% and 49%, a yearly pay in
-# dollars 100% and 41% (most of the rest state an hourly rate). "night shift", "weekend", "summer", "temporary", "prn", "sign on bonus" and
-# "weekly pay" were right in 98% or more; those lists are read from the whole posting, so the title finds a part (from 15% of the temporary
-# jobs to 94% of the summer ones in the record of November). On the site's own search "no experience" found 247 open jobs, the 50 newest
-# all right, and "immediate" 214, of which 46 of 50 were right (the others: "Immediate Care" clinics).
+# dollars 100% and 41% (most of the rest state an hourly rate). "night shift", "summer", "temporary", "prn", "sign on bonus" and "weekly pay"
+# were right in 98% or more, "weekend" in 95% (5 of its 98 finds say "NO WEEKENDS" or "Weekends Off", and an alert has no words to leave
+# out); those lists are read from the whole posting, so the title finds a part (from 15% of the temporary jobs to 94% of the summer ones in
+# the record of November). On the site's own search "no experience" found 247 open jobs, the 50 newest all right, and "immediate" 214, of
+# which 46 of 50 were right (the others: "Immediate Care" clinics): some 20 new ones a week each, a small part of those two lists.
 # Left without one, because no word tells their jobs apart: /contract/ ("contract" is right for 30%: "Contracts Manager"), /government-jobs/
 # ("government" 6%, "department" 67%: "Produce Department Head"), /startup-jobs/, /fair-chance-jobs/, /hybrid/ ("hybrid" 21%) and
 # /daily-pay-jobs/ ("$300 Daily Training Pay"). They need a filter on the server first.
@@ -3876,6 +3877,10 @@ NOT_EMPLOYER = re.compile(r"careers?\s*$|\bjobs?\b|\bcareer (?:hub|opportunities
 # firms that hire for other companies and whose name does not say so: the name in the posting is not the employer's
 FOR_CLIENTS = {"Weekday AI", "D2B", "Hunt St", "Scale Army", "CrewBloom", "MultiplyMii", "Avomind", "Pragmatike", "Onhires", "Urrly", "Clera", "Laborup", "Workana",
                "Tradesmen International", "MedElite Group, LLC."}
+# large employers people know whose logo we do not hold: they count as if we did. Without them /jobs/healthcare/ lost Kaiser Permanente (2,191 jobs)
+# and Baylor Scott & White (1,837) to WVU Medicine and Highmark Health, for want of an image file (review, 21 Dec 2026, live counts)
+KNOWN = {"Kaiser Permanente", "Baylor Scott & White Health", "Northwell Health", "Banner Health", "Providence", "Tenet Healthcare", "Jefferson Health", "Beth Israel Lahey Health",
+         "UT Southwestern Medical Center", "Department of the Air Force", "Department of the Navy", "Cushman & Wakefield", "Ace Hardware", "DICK'S Sporting Goods"}
 NAME_WEIGHT = {}            # company -> what one of its jobs counts for here; filled as lists ask, once the counts above are in
 
 
@@ -3883,7 +3888,7 @@ def name_weight(c):
     w = NAME_WEIGHT.get(c)
     if w is None:
         w = NAME_WEIGHT[c] = 0 if c in CHURN or c in SAME_AD or c in FOR_CLIENTS or NOT_EMPLOYER.search(c) else (
-            (2 if c in LISTED else 1) * (1 if slugify(c) in LOGOS else .3) * (.1 if KINDS.get(c, OPEN[c]) * 10 < OPEN[c] else 1))
+            (2 if c in LISTED else 1) * (1 if c in KNOWN or slugify(c) in LOGOS else .3) * (.1 if KINDS.get(c, OPEN[c]) * 10 < OPEN[c] else 1))
     return w
 
 
@@ -3909,6 +3914,10 @@ assert at_employers(_l) == " at NVIDIA, CrowdStrike and Veeva" and employers_nam
 OPEN.update({"BoxLunch": 4645, "Lowe's": 894}); KINDS.update({"BoxLunch": 6, "Lowe's": 120})
 assert employers_named([{"company": "BoxLunch"}] * 900 + [{"company": "Lowe's"}] * 40 + [{"company": "Corner Bakery Diner"}] * 9) == ["Lowe's", "Corner Bakery Diner", "BoxLunch"]
 assert at_employers([{"company": "BoxLunch"}] * 4) == " at BoxLunch" and at_employers([{"company": "Bjakcareer"}, {"company": "C9 Staff"}, {"company": ""}]) == ""       # a chain is named when a list has nobody else; a board is not
+_n = {"Department of Veterans Affairs": (3653, 923, 2772), "Kaiser Permanente": (2852, 1183, 2191), "Baylor Scott & White Health": (2103, 1239, 1837), "WVU Medicine": (1904, 982, 1429),
+      "Kaiser Dental Group": (1500, 1400, 1450)}          # healthcare, live; the last one is made up: a look-alike with no logo stays behind
+OPEN.update({c: v[0] for c, v in _n.items()}); KINDS.update({c: v[1] for c, v in _n.items()})
+assert employers_named([{"company": c} for c, v in _n.items() for _ in range(v[2])], 5) == ["Baylor Scott & White Health", "Kaiser Permanente", "WVU Medicine", "Department of Veterans Affairs", "Kaiser Dental Group"]
 for _c, _w in (("Jellyfishcareers", 1), ("Greenlitecareers", 1), ("MACNY's Job Board", 1), ("Third-Party Job Posts", 1), ("HireHawk", 1), ("VirtuHire", 1), ("Crisp Recruit", 1), ("Sustainable Talent", 1),
                ("Altius Search Group", 1), ("Envision Employment Solutions", 1), ("Allpro Staffnet", 1), ("Virtual Staff 365", 1), ("Winning Assistants", 1), ("NASCAR Employees Please", 1),
                ("University of New Hampshire", 0), ("The Wealshire", 0), ("Berkshire Grey", 0), ("Staffbase", 0), ("Catalent", 0), ("United Talent Agency", 0), ("Talkspace", 0), ("Jobber", 0),
@@ -3925,12 +3934,27 @@ def tidy_list_desc(desc, jobs):
     hourly. Collected from … updated every hour": a placeholder left unfilled and the same promise twice. Now the companies are named
     and the line leads with what was searched: "Entry-level jobs in Dublin: 83 open now at Designer Group, Stripe and Google." The
     closing sentence about the hourly check is added once, by fit_desc."""
-    if " at companies" in desc and jobs: desc = desc.replace(" at companies", at_employers(jobs), 1)
+    if " at companies" in desc and jobs:
+        who_ = at_employers(jobs)
+        if not who_:          # only boards and recruiters in the list: no name to give, and the line still leads with what was searched
+            desc = re.sub(r"^([\d,]+) open roles?: (.+?) at companies", r"\2: \1 open now", desc).replace("straight from their careers pages", "straight from employers’ careers pages")
+        desc = desc.replace(" at companies", who_, 1)
     m_ = re.match(r"^([\d,]+) open roles?: (.+?) at (.+?)\.(.*)$", desc)
     if m_:
         desc = f"{m_.group(2)}: {m_.group(1)} open now at {m_.group(3)}.{m_.group(4)}"
     desc = re.sub(r"\s*Updated hourly\.", "", desc).replace(", updated hourly.", ".").strip()
     return desc[:1].upper() + desc[1:]          # "part-time jobs: 587 open now" began in lower case (24 Nov 2026)
+
+
+for _t, _c, _w in (("6 open roles: part-time jobs at companies, straight from their careers pages. Updated several times a day.", "HireHawk",
+                    "Part-time jobs: 6 open now, straight from employers’ careers pages. Updated several times a day."),
+                   ("5 open roles: Entry-level jobs in Dublin at companies. Updated hourly.", "Crisp Recruit", "Entry-level jobs in Dublin: 5 open now."),
+                   ("5 open roles: Entry-level jobs in Dublin at companies. Updated hourly.", "Stripe", "Entry-level jobs in Dublin: 5 open now at Stripe."),
+                   ("6 open roles: part-time jobs at companies, straight from their careers pages.", "Avid Health at Home", "Part-time jobs: 6 open now at Avid Health at Home, straight from their careers pages."),
+                   ("1,204 open roles: fixed-term work done from home, read from employers’ own careers pages.", "HireHawk", "1,204 open roles: fixed-term work done from home, read from employers’ own careers pages.")):
+    assert tidy_list_desc(_t, [{"company": _c}] * 6) == _w, tidy_list_desc(_t, [{"company": _c}] * 6)
+NAME_WEIGHT.clear()
+del _t, _c, _w
 
 
 # Company names that were a Workday employing entity's code plus the name (24 Nov 2026): Google showed "United States 7 Zipcar Careers" at
@@ -5324,7 +5348,8 @@ def intern_hub(path, h1, yr, ej):
         # table of seasons and the chart stand side by side above the list on a wide screen and under it on a phone, where the list
         # used to start on the third screen.
         # the same row of filters as the other lists (20 Nov 2026: the internship hub had none; its own builder skipped listing())
-        if n == 1: body += (list_narrow("etype=Internship", ej) + f'<div class="lalert"><button class="btn ghost sm" type="button" data-save-list="etype=Internship" data-label="{e(h1)}">Save this list</button></div>'
+        # and the same line for an email (21 Dec 2026: LIST_WORDS had this page, listing() alone put the line in, and this page does not use it)
+        if n == 1: body += (list_narrow("etype=Internship", ej) + f'<div class="lalert">{words_alert(path, ej)}<button class="btn ghost sm" type="button" data-save-list="etype=Internship" data-label="{e(h1)}">Save this list</button></div>'
                             + the_list + f'<div class="lintro"><p class="lead">{plain}</p>{hub_stats(ej, True)}<p class="lact"><a href="{P}/{path}feed.xml">RSS feed</a></p></div>'
                             + '<div class="lpics lafter">' + seas + glance + pay_note + "</div>" + links + it_pay + tail + kind_row(path) + own)
         else: body += the_list
@@ -5332,6 +5357,9 @@ def intern_hub(path, h1, yr, ej):
         desc = (f"{k:,} open internships{yr}: when they start, whether they pay, which companies hire interns and where, straight from employers’ careers pages. Updated several times a day.")
         if n == 1: page(path, title, desc, body, head=ld + ld_own, cls="lp")
         else: page(f"{path}{n}/", f"{h1}{yr}, page {n} | {SITE}", f"Page {n} of {pages}. {desc}", body, head=ld, sitemap=False, cls="lp")
+
+
+assert all("words_alert" in f_.__code__.co_names for f_ in (listing, intern_hub))      # both builders of the pages in LIST_WORDS ask for the email line
 
 
 # Season and graduating-class pages (27 Nov 2026). Semrush, 27 Nov 2026 (owner): Jobright.ai takes non-brand Google visits for "fall 2026
@@ -11888,7 +11916,7 @@ def main():
                'None of them needs an account, and Apply always opens the employer’s own page.',
                f'<p class="kact">{go(ios_url, "Get the iPhone app")}<a href="#mac">Get the Mac app</a> <a href="#windows">Get the Windows app</a> <a href="#extension">Add the extension to your browser</a> '
                '<a href="#android">Test the Android app</a></p>',
-               after='<p class="plain"><b>In plain words:</b> the app is this job search on your phone or computer, with saved jobs and alerts kept on the device itself. '
+               after='<p class="plain"><b>In plain words:</b> the app is this job search on your phone or computer, with saved jobs kept on the device itself and alerts that need no account. '
                      f'The extension is a search box in your browser’s toolbar. None of them is needed: <a href="{P}/jobs/">the job search</a> works in any browser.</p>')
          + kcta("iPhone and iPad", f"The {SITE} app, [[free on the App Store]]",
                 "Search, read the whole posting, save jobs for later and get alerts about new ones, on iPhone and iPad with iOS 17 or later. "
