@@ -1265,7 +1265,11 @@ LEGAL_DATE = "2026-11-27"           # the day /terms/ and /privacy/ last changed
 # site's own page (LinkedIn and G2 in a browser: both refuse plain requests with 403). Crunchbase is not here: its profile could not be
 # made (its sign-up page blocked our browser on 27 Nov 2026), and an address that does not exist is no proof.
 ORG_SAME_AS = ["https://www.linkedin.com/company/jobseveryhour/", "https://www.g2.com/products/jobs-every-hour/reviews", "https://devhunt.org/tool/jobs-every-hour",
-               "https://github.com/Simba0315/jobseveryhour-mcp", "https://glama.ai/mcp/connectors/com.jobseveryhour/jobs"]
+               "https://github.com/Simba0315/jobseveryhour-mcp", "https://glama.ai/mcp/connectors/com.jobseveryhour/jobs",
+               # the site's own store listings (ASO teardown, 22 Dec 2026: none were named, so nothing tied them to the site), each checked to open
+               "https://apps.apple.com/us/app/job-search-jobseveryhour/id6841787075", "https://apps.microsoft.com/detail/9NL8ZR18GJN4",
+               "https://wordpress.org/plugins/jobseveryhour-job-listings/", "https://chromewebstore.google.com/detail/dnnemhcljfklhbbpdmbndmnakkdconoo",
+               "https://microsoftedge.microsoft.com/addons/detail/gdbokhcpmifemdgcgeigbmplbblinenp", "https://addons.mozilla.org/en-US/firefox/addon/jobseveryhour/"]
 ORG_ID = FULL + "/#organization"
 
 
@@ -13949,17 +13953,20 @@ def main():
                                                 "a shortcode or a widget, and needs WordPress 6.3 or later. On other sites the free job widget does the same."),
                ("What does the app ask for?", "Nothing to sign up for. It asks to send notifications only when you create an alert, and it works without them."),
                ("How do I tell you about a problem in the app?", "Write to partners@jobseveryhour.com with your phone or computer and what you pressed. The store pages also take ratings and reviews.")]
+    # the apps are the site's own (ASO teardown, 22 Dec 2026): author and publisher name the site's Organization by its @id, so search
+    # engines tie the store listings to Jobs Every Hour and not to the store account's name ("CryptoBubbles" on Edge and Firefox)
+    APP_ORG = {"@type": "Organization", "@id": ORG_ID, "name": SITE, "url": f"{FULL}/"}
     apps_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [
         {"@type": "MobileApplication", "name": "Job Search · JobsEveryHour", "operatingSystem": "iOS 17.0 or later, iPadOS 17.0 or later",
          "applicationCategory": "BusinessApplication", "url": f"{FULL}/apps/", "downloadUrl": ios_url, "installUrl": ios_url,
-         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}},
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": APP_ORG, "publisher": APP_ORG},
         *({"@type": "SoftwareApplication", "name": nm_, "operatingSystem": os_, "applicationCategory": "BusinessApplication", "url": f"{FULL}/apps/#{id_}", "installUrl": u_,
-           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}}
+           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": APP_ORG, "publisher": APP_ORG}
           for nm_, os_, id_, u_ in (("Job Search · JobsEveryHour for Mac", "macOS 14.0 or later", "mac", mac_url), ("JobsEveryHour: Job Search & Remote Jobs", "Windows", "windows", win_url),
                                     ("JobsEveryHour Job Listings", "WordPress 6.3 or later", "wordpress", wp_url))),
         {"@type": "SoftwareApplication", "name": f"{SITE} browser extension", "operatingSystem": "Chrome, Microsoft Edge, Firefox",
          "applicationCategory": "BrowserApplication", "url": f"{FULL}/apps/#extension", "installUrl": [u_ for _, _, u_ in ext_stores],
-         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}},
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": APP_ORG, "publisher": APP_ORG},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in apps_qa]}]},
         ensure_ascii=False).replace("</", "<\\/") + "</script>")
     store_a = lambda u_, t_: f'<a href="{u_}" rel="noopener" target="_blank">{e(t_)}</a>'
