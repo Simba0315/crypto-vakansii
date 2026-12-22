@@ -569,3 +569,11 @@ main.rbp.rbp .rb-imp[open] summary{margin:0 0 12px}
 .rb-vsw a{margin-left:4px;font-size:12.5px}
 .rb-chip .chipbtn small{margin-left:4px;font-size:11px;font-weight:600;color:var(--muted)}
 .rb-vsw .chipbtn{min-height:0;padding:3px 10px;font-size:12.5px}
+#rb .rb-sumb{margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff)}
+#rb .rb-sbh{margin:0 0 8px;display:flex;flex-direction:column;gap:2px}
+#rb .rb-sbh span{font-size:13.5px;color:var(--muted)}
+#rb .rb-sbl{margin:0;padding:0;list-style:none;counter-reset:sb}
+#rb .rb-sbl li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+#rb .rb-sbl li p{margin:0;font-size:14.5px;line-height:1.5}
+#rb .rb-sbl li .btn{flex:none;white-space:nowrap}
+@media(max-width:560px){#rb .rb-sbl li{flex-direction:column;gap:8px}}

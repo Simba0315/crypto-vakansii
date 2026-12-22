@@ -20408,7 +20408,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              crumbs(("Resume words", "resume-words/"), (f"Instead of “{x['word']}”", "")) + f'<h1>Another word for “{e(x["word"])}” on a resume: <span class="hl">{n_} synonyms</span></h1>'
              f'<p class="lead">{e(x["why"])} The words below are grouped by {by_}; each group has an example line with a number, the way a recruiter wants to read it.</p>'
              + rw_sib_note(x)
-             + act_row("tools/resume-bullet-builder/", "Build your own resume line", [("resume/", "Free resume builder"), ("resume-words/", f"All {len(RW)} words")])
+             + act_row("tools/resume-bullet-builder/", "Build your own resume line", [("resume/", "Free resume builder"), (f"resume/?w={x['slug']}", f"Ready lines with “{x['word']}”"), ("resume-words/", f"All {len(RW)} words")])
              + f'<section class="sec"><div class="sec-head"><h2>Words to use instead of “{e(x["word"])}”, by {by_}</h2></div><div class="rw-grid">{groups_}</div></section>'
              + (section(f"Which word to use instead of “{x['word']}”", '<div class="tablewrap"><table><tr><th>If you…</th><th>Use</th></tr>'
                         + "".join(f"<tr><td>{e(a_)}</td><td><strong>{e(b_)}</strong></td></tr>" for a_, b_ in x.get("pick", ())) + "</table></div>") if x.get("pick") else "")

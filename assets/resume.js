@@ -105,6 +105,60 @@
         return '<a href="' + g[1] + '" target="_blank" rel="nofollow noopener" data-asksum="1">Write it with ' + g[0] + '</a>'; }).join('') + '</p>'
       + '<p class="note" id="rb-sum-done" hidden>Copied. Paste it in the assistant’s message box (Ctrl+V or ⌘V).</p></div>';
   };
+  /* The summary from the visitor's own resume, without AI (strategy item 11): the headline, the years worked (overlaps counted once),
+     the first two skills and the line with the biggest number, in three shapes. Nothing is invented: a part that is missing is left out. */
+  var sumParts = function () {
+    var role = String(data.title || '').trim() || ((data.exp.filter(function (x) { return x.role; })[0] || {}).role || '').trim();
+    var n = union(data.exp.map(function (x) { return range(x.dates); }).filter(Boolean));
+    var sk = String(data.skills || '').split(/[,;\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2)
+      .map(function (x) { return /^[A-Z][a-z]+( [a-z][a-z-]*)+$/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x; });     // "Patient care" reads as words mid-sentence; "Python", "IV therapy" keep their capitals
+    var best = null, bv = 0;
+    data.exp.concat(data.proj || []).forEach(function (x) {
+      linesOf(x.text).forEach(function (l) {
+        if (/\[number\]|#/.test(l) || l.length > 150) return;
+        var m = l.match(/\d[\d,.]*/g); if (!m) return;
+        var v = Math.max.apply(null, m.map(function (z) { return parseFloat(z.replace(/,/g, '')) || 0; }));
+        if (/%/.test(l)) v = Math.max(v, 1000) + v;                 // a share or a change reads as a result: it goes first
+        if (/[$€£]|\b\d+(?:\.\d+)?\s?[KkMmBb]\b/.test(l)) v += 2000;
+        if (v > bv) { bv = v; best = l; }
+      });
+    });
+    var first = '';                                                // no line with a number: the first line of the latest job still says what was done
+    if (!best) data.exp.some(function (x) { first = linesOf(x.text).filter(function (l) { return !/\[number\]|#/.test(l) && l.length <= 150; })[0] || ''; return first; });
+    var org = ((data.exp.filter(function (x) { return x.org; })[0]) || {}).org || '';
+    var cur = data.exp[0] && /now|present|current|today/i.test(data.exp[0].dates || '') ? String(data.exp[0].org || '').trim() : '';
+    return { role: role, n: n, sk: sk, best: best, first: first, org: org, cur: cur, curRole: cur ? String(data.exp[0].role || '').trim() : '' };
+  };
+  var lc1 = function (l) { return /^[A-Z][a-z]/.test(l) ? l.charAt(0).toLowerCase() + l.slice(1) : l; };
+  var dot = function (l) { l = String(l).trim().replace(/[;,]$/, ''); return /[.!?]$/.test(l) ? l : l + '.'; };
+  var yrs = function (n) { var y = Math.floor(n / 12); return n < 12 ? '' : (y === 1 ? '1 year' : y + ' years'); };
+  var sumDrafts = function () {
+    var p = sumParts(); if (!p.role) return [];
+    var early = p.n > 0 && p.n < 12, y = yrs(p.n), ks = p.sk.join(' and '), out = [];
+    var R = early ? 'Early-career ' + p.role.charAt(0).toLowerCase() + p.role.slice(1) : p.role.charAt(0).toUpperCase() + p.role.slice(1);
+    var base = p.role.replace(/^(senior|junior|lead|principal|staff)\s+/i, '');
+    var with_ = y ? ' with ' + y + ' of experience' : '';
+    // 1. plain: who, how long, best at, one result
+    out.push(!ks && !p.best && p.first ? dot(R + with_ + ' who ' + lc1(p.first))
+      : dot(R + with_ + (ks ? (y ? ' in ' : ', skilled in ') + ks : '')) + (p.best ? ' For example: ' + dot(lc1(p.best)) : p.first ? ' Recent work: ' + dot(lc1(p.first)) : ''));
+    // 2. the result first
+    if (p.best) out.push(dot(p.best) + ' ' + dot(R + with_ + (ks ? ', strongest in ' + ks : '')));
+    // 3. where now, and what next
+    var now_ = p.cur && p.curRole ? p.curRole.charAt(0).toUpperCase() + p.curRole.slice(1) + ' at ' + p.cur : R;        // the job held now, by its own name
+    out.push(dot(now_ + (y ? (p.cur ? ', ' : ' with ') + y + ' in the field' : '') + (ks ? ', known for ' + ks : '')) + ' Open to ' + (now_ === R ? 'new ' + base : p.role) + ' roles.');
+    return out.filter(function (x, i, a) { return x.length > 25 && a.indexOf(x) === i; }).slice(0, 3);
+  };
+  var sumBuild = function () {
+    var dr = sumDrafts();
+    if (!dr.length) return '<p class="note">Add the job you want (Contact) or one job (Experience), and three ready summaries built from your own lines appear here.</p>';
+    var p = sumParts(), miss = [];
+    if (!p.n) miss.push('dates on your jobs (for the years)');
+    if (!p.sk.length) miss.push('skills');
+    if (!p.best) miss.push('a line with a number in Experience');
+    return '<p class="rb-sbh"><b>Built from your resume</b><span>Your headline, years, first two skills and your line with the biggest number. Pick one, then make it yours.</span></p>'
+      + '<ol class="rb-sbl">' + dr.map(function (x, i) { return '<li><p>' + esc(x) + '</p><button type="button" class="btn ghost sm" data-sumuse="' + i + '" title="Puts this text in the Summary box above">Use this</button></li>'; }).join('') + '</ol>'
+      + (miss.length ? '<p class="note">Add ' + miss.join(', ') + ' to make these stronger.</p>' : '');
+  };
   // common kinds of work for the start screen: slugs of /resume/examples/ (data/resume-examples.json)
   var EX_COMMON = [['nursing', 'Registered nurse'], ['software-engineer', 'Software engineer'], ['retail-sales-associate', 'Retail sales'], ['data-analyst', 'Data analyst'],
     ['project-manager', 'Project manager'], ['warehouse-associate', 'Warehouse'], ['account-executive', 'Sales'], ['marketing-manager', 'Marketing']];
@@ -131,7 +185,7 @@
         // the example for your work, filled in (plan item 4.7, 20 Nov 2026): common kinds of work in one click, any other by name
         '<p class="rb-exq"><span>Open a filled-in example to change line by line:</span>' + EX_COMMON.map(function (x) { return '<button type="button" class="chipbtn" data-exopen="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</p>' +
         '<p class="rb-imp-a rb-start"><label for="rb-expick">Another job:</label> <input id="rb-expick" list="rb-exlist" placeholder="Type a job, for example nurse" autocomplete="off"><datalist id="rb-exlist"></datalist> <button class="btn ghost sm" type="button" id="rb-exgo">Open it</button></p></details>') +
-      sec('summary', field('Summary', 'summary', 'area', 'Two or three sentences: what you do, for how long, and what you are best at.') + '<p class="note rb-sumc" id="rb-sumc">' + sumCount() + '</p>' + sumAI()) +
+      sec('summary', field('Summary', 'summary', 'area', 'Two or three sentences: what you do, for how long, and what you are best at.') + '<p class="note rb-sumc" id="rb-sumc">' + sumCount() + '</p><div class="rb-sumb no-print" id="rb-sumb">' + sumBuild() + '</div>' + sumAI()) +
       sec('experience', '<span class="flabel">Experience</span>' + exp + '<div id="rb-tsug" class="rb-tsug no-print" aria-live="polite">' + sugHtml(false) + '</div>') +
       sec('education', '<span class="flabel">Education</span>' + edu) +
       sec('skills', '<span class="flabel">Skills</span>' + field('Comma-separated', 'skills', 'text', 'Python, PostgreSQL, AWS, Kubernetes') +
@@ -292,6 +346,7 @@
     tab = id; H.set('hrn_rb_tab', id);
     Array.prototype.forEach.call(document.querySelectorAll('#rb-form .rsec'), function (el) { el.classList.toggle('on', el.getAttribute('data-sec') === id); });
     drawTabs(); growAll();
+    if (id === 'summary' && $('rb-sumb')) $('rb-sumb').innerHTML = sumBuild();       // the drafts follow what was typed on the other steps
     var left = document.querySelector('.rb-left'); if (left && left.getBoundingClientRect().top < 0) left.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   /* The templates: a name and one line each. build.py reads this list (the count in the page copy, and a check that every template has
@@ -733,6 +788,12 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-tone]'), function (b) { var on = b.getAttribute('data-tone') === tone; b.setAttribute('aria-checked', on); b.setAttribute('aria-pressed', on); });
       if (chk) drawCheck();
     }
+    else if (t.getAttribute('data-sumuse') != null) {
+      var dr_ = sumDrafts()[+t.getAttribute('data-sumuse')]; if (!dr_) return;
+      data.summary = dr_; save(); drawPreview();
+      var ta_ = document.querySelector('#rb-form [data-k="summary"]'); if (ta_) { ta_.value = dr_; ta_.focus(); }
+      if ($('rb-sumc')) $('rb-sumc').textContent = sumCount();
+    }
     else if (t.getAttribute('data-asksum')) {                 // copy the request; the link then opens the assistant in a new tab
       var done = $('rb-sum-done');
       if (!data.exp.some(function (x) { return x.role || x.text; })) { ev.preventDefault(); done.textContent = 'Add at least one job first: the assistant writes the summary from your experience.'; done.hidden = false; return; }
@@ -1071,13 +1132,24 @@
       if (f) Object.keys(sugEx).forEach(function (k) { if (near.length < 2 && other(k) && sugEx[k].f === f) near.push(k); });
       near.forEach(function (k) { take(k, 3); });
     } else {
-      // no job of that name: the lines that hold every word asked for ("budget", "patient")
-      var t = words(q).filter(function (x) { return x.length > 2 && !STOPW[x]; }), hits = [];
-      if (t.length) Object.keys(sugEx).some(function (k) {
-        exLines(k, mine).forEach(function (l) { var lw = words(l); if (hits.length < 8 && !seen[l] && t.every(function (x) { return lw.indexOf(x) >= 0; })) { seen[l] = 1; hits.push(l); } });
-        return hits.length >= 8;
+      // no job of that name: the lines that hold every word asked for ("budget", "patient"). A weak opener of /resume-words/
+      // ("responsible for", "helped") gets the lines that open with its stronger words first, and no line that opens with it.
+      var ql = String(q).trim().toLowerCase(), t = words(q).filter(function (x) { return x.length > 2 && !STOPW[x]; }), hits = [], hits2 = [], alts = {}, per = {};
+      var rw = RW ? RW.filter(function (x) { return x[1].toLowerCase() === ql || x[0] === ql.replace(/\s+/g, '-'); })[0] : null;
+      if (!RW) needWords();
+      if (rw) rw[2].forEach(function (g) { g[1].forEach(function (w) { alts[String(w).toLowerCase()] = 1; }); });
+      var opens = function (l) { return l.toLowerCase().indexOf(ql + ' ') === 0; };
+      Object.keys(sugEx).some(function (k) {
+        exLines(k, mine).forEach(function (l) {
+          if (seen[l]) return;
+          var op = (l.split(/\s+/)[0] || '').toLowerCase();
+          if (rw && hits2.length < 8 && alts[op] && (per[op] || 0) < 2) { per[op] = (per[op] || 0) + 1; seen[l] = 1; hits2.push(l); return; }       // two lines a word, so eight lines show several words
+          var lw = words(l); if (t.length && hits.length < 8 && !(rw && opens(l)) && t.every(function (x) { return lw.indexOf(x) >= 0; })) { seen[l] = 1; hits.push(l); }
+        });
+        return hits.length >= 8 && (!rw || hits2.length >= 8);
       });
-      if (hits.length) groups.push({ key: '', name: 'Lines with “' + String(q).trim() + '”', lines: hits });
+      if (hits2.length) groups.push({ key: '', name: 'Lines that open with a stronger word than “' + rw[1] + '”', lines: hits2 });
+      if (hits.length) groups.push({ key: '', name: 'Lines with “' + String(q).trim() + '”', lines: hits.slice(0, rw ? 4 : 8) });
     }
     return groups;
   }
@@ -1109,6 +1181,7 @@
     fetch(H.base + '/data/resume-words.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (d) {
       RW = (d || []).sort(function (a, b) { return b[1].length - a[1].length; });        // the longest opener first: "worked closely with" before "worked with"
       if (lastTa) vsw(lastTa);
+      var pl = $('rb-phlist'); if (pl && phq) pl.innerHTML = phList();          // a word search waiting for the list of stronger words
     }).catch(function () { RW = []; });
   }
   function vsw(ta) {
@@ -1391,7 +1464,10 @@
     if (ghostKey === 'blank') ghost = PLAIN;
     else exList().then(function (all) { if (ghostKey && all[ghostKey] && !viewing) { ghost = all[ghostKey]; drawPreview(); } }).catch(function () {});
   }
-  openBench(viewing || !rs || hasContent(data) || !!data.title || !!exq || TPLS.indexOf(tq) >= 0 || /[?&]job=/.test(location.search) || location.hash === '#rb-app');
+  /* ?w=<word>: "Find lines with this word" on /resume-words/<slug>/ opens Experience with the ready lines that use it. */
+  var wq = ''; try { wq = (new URLSearchParams(location.search).get('w') || '').replace(/[^a-z -]/gi, ' ').replace(/-/g, ' ').trim().slice(0, 40); } catch (e) {}
+  if (wq) { phq = wq; setTab('experience'); drawSug(); setTimeout(function () { var q_ = $('rb-phq'); if (q_) q_.scrollIntoView({ block: 'center' }); }, 400); }
+  openBench(viewing || !rs || hasContent(data) || !!data.title || !!exq || !!wq || TPLS.indexOf(tq) >= 0 || /[?&]job=/.test(location.search) || location.hash === '#rb-app');
   if (ghostKey === 'blank') drawPreview();
   if (viewing) readShared(location.hash.slice(6)).then(showShared, function () {
     viewing = false; document.documentElement.classList.remove('rb-view');
