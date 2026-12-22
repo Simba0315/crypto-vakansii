@@ -79,6 +79,8 @@ def save(path, jobs, b):
         "all_open": b.ALL_OPEN[0], "hmed": b.HMED,
         # 26 Nov 2026 (data teardown): the pay of the same work (build.FAM), which the salary estimate of a job page without pay reads
         "fam": getattr(b, "FAM", {}),
+        # 22 Dec 2026: an employer's own pay for the same work (build.EMP_FAM), which the estimate reads first
+        "emp_fam": getattr(b, "EMP_FAM", {}),
         # 26 Nov 2026 (records_test): the pages that keep a search (build.same_as, CAT_HOME): the built job page links its field's page
         # (/categories/product-project/) where a page built from a record linked /jobs/product/, which gives its search to that page
         "cat_home": dict(getattr(b, "CAT_HOME", {}) or {}),
@@ -362,6 +364,8 @@ class Store:
                     b.FACTS.clear(); b.FACTS.update(ctx.get("facts") or {})
                 if hasattr(b, "FAM"):                            # absent in a store built before 26 Nov 2026: no estimate rather than the old one
                     b.FAM.clear(); b.FAM.update(ctx.get("fam") or {})
+                if hasattr(b, "EMP_FAM"):                        # absent in a store built before 22 Dec 2026: the median of the employers only
+                    b.EMP_FAM.clear(); b.EMP_FAM.update(ctx.get("emp_fam") or {})
                 if hasattr(b, "same_as"):                        # the links to the page that keeps each search, as the build had them
                     b.CAT_HOME.clear(); b.CAT_HOME_RX[0] = None; b.CAT_HOME_PRE[0] = ()     # absent in a store built before 26 Nov 2026: none
                     for src_, dst_ in sorted((ctx.get("cat_home") or {}).items()):

@@ -101,6 +101,17 @@ The owner, 2026-11-13: "it must say when a job was added 30 minutes ago or 20 mi
 - A year's pay given as an hour's (22 Dec 2026): `build.sane_pay` turns "$50,000 - $54,000 an hour" (a Client Scheduling Specialist; 127 open jobs)
   into "$50K - $54K", a year, when the money is one of `HOUR_MONEY` (dollars, pounds, euros, francs) and the low end is 20,000 or more. From
   1,000 to 20,000 an hour the period cannot be told, and no pay is shown. Below 1,000 an hour the figure stays as the posting gives it.
+- The pay of a job that states none (22 Dec 2026, `build.fam_estimate`, `fam_medians`, `fam_words`): first the employer's own US postings of
+  the same work that state pay (`EMP_FAM`), else the median of the employers that state pay for the work, one vote each (`FAM`: one
+  employer's 57 copies of one posting had set "account specialist" at $176K). Each figure says where it comes from. Tried on the 164,573
+  open US jobs that state a yearly pay, each without its own employer's postings for the employers' median: within 25% of the stated pay
+  for 78% (58% before), 1.5 times off or more for 7.9% (17%), an estimate for 85% (75%). Do not move the figure by an employer's "pay
+  level" from its other postings: one point better on average, but J.B. Hunt's manager trainees made its drivers read $37K, and the page
+  would have said the employer pays half of others. records.py gives `EMP_FAM` to the server with `FAM`. The work of a title
+  (`pay_family`) keeps "trainee" (a manager trainee read as a manager: 12% of the trainee postings that state pay were 1.5 times off
+  or more, 3% now) and passes over a first part that is the employer's own name ("Little Caesars - Crew Member - 1769"). Tried and
+  not kept: "Manager, Finance" read as "finance manager" (77.7% within 25% fell to 76.9%: the employer's own "manager" postings
+  were the better guide), and no estimate from a one-word work such as "manager" (3 points fewer estimates for 0.1 point).
 - Places in the words typed: `search_engine.read_query` (the API, shared links, the assistants' connector) and `assets/app.js` smart() (the
   search box) take the same places. A bare "us" is the United States only as the first or last word, beside "remote", or as "us-based" /
   "us only" (22 Dec 2026: "remote support us" listed the Philippines and India first); anywhere else it is the word "us" ("join us").

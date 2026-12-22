@@ -1375,21 +1375,31 @@ def money(v):
 FAM_MIN = 10
 FAM_DROP = re.compile(r"\b(?:senior|sr|snr|junior|jr|lead|principal|staff|chief|head|entry[- ]level|level\s+(?:[ivx]+|\d+)|[ivx]{1,4}|\d+(?:st|nd|rd|th)?|part[- ]?time|"
                       r"full[- ]?time|pt|ft|prn|per diem|seasonal|temporary|temp|holiday|bilingual|remote|hybrid|on-?site|nights?|days?|evenings?|weekends?|overnights?|"
-                      r"shifts?|first|second|third|new grad|graduate|trainee|travel(?:ing)?|contract|contractor|freelance|casual|float|pool|relief|flex|needed|"
+                      r"shifts?|first|second|third|new grad(?:uate)?s?|graduate|travel(?:ing)?|contract|contractor|freelance|casual|float|pool|relief|flex|needed|"
                       r"urgent(?:ly)?|hiring|immediate(?:ly)?|now|sign[- ]on|bonus|talent|candidate|opportunit(?:y|ies)|positions?|openings?|registry|weekly pay)\b", re.I)
 FAM_SPLIT = re.compile(r"\s*[\(\[,|/–—:]\s*|\s+-\s+|(?<=[a-z])-(?=[A-Z0-9])")
 FAM_STOP = {"and", "of", "the", "a", "an", "with", "for", "in", "at", "to", "&", "or"}
 
 
 @lru_cache(maxsize=1 << 17)
-def pay_family(title):
+def fam_words_of(text):
+    """The words of a title part that name the work: no level, hours or place words, no stop words."""
+    return [w for w in re.sub(r"[^a-z' ]+", " ", FAM_DROP.sub(" ", (text or "").lower())).split() if w not in FAM_STOP and len(w) > 1 and "'" not in w]
+
+
+FAM_CO_END = {"inc", "llc", "ltd", "corp", "corporation", "co", "company", "group", "holdings", "usa", "us", "plc", "lp", "llp"}
+
+
+def pay_family(title, company=""):
     """(the work named fully, its last two words) of a job title, for comparing pay: "Licensed Practical Nurse (LPN) - Saturday Nights"
     -> ("licensed practical nurse", "practical nurse"); "Seasonal - Athlete Advisor (Sales Associate, Part-Time)" -> ("athlete advisor",
-    "athlete advisor"); ("", "") when the title names no work."""
-    for part in FAM_SPLIT.split(title or ""):
-        words = [w for w in re.sub(r"[^a-z' ]+", " ", FAM_DROP.sub(" ", part.lower())).split() if w not in FAM_STOP and len(w) > 1 and "'" not in w]
-        if words and not SEASON_RX.match(" ".join(words)):
-            return " ".join(words), " ".join(words[-2:])
+    "athlete advisor"); ("", "") when the title names no work. A part that is only the employer's name ("Little Caesars - Crew Member -
+    1769") is passed over when the work follows it. "Trainee" stays (22 Dec 2026): a manager trainee read as a manager, and 12% of the
+    trainee postings that state pay were 1.5 times off their estimate or more; 3% with it."""
+    co = [w for w in fam_words_of(company) if w not in FAM_CO_END]
+    parts = [w for w in (fam_words_of(p) for p in FAM_SPLIT.split(title or "")) if w and not SEASON_RX.match(" ".join(w))]
+    if co and len(parts) > 1 and parts[0] == co: parts = parts[1:]
+    if parts: return " ".join(parts[0]), " ".join(parts[0][-2:])
     return "", ""
 
 
@@ -1397,18 +1407,33 @@ for _t, _w in (("Licensed Practical Nurse (LPN) - Saturday Nights", ("licensed p
                ("Registered Dental Assistant (Bilingual)", ("registered dental assistant", "dental assistant")), ("Sales Associate - Dedham, MA", ("sales associate", "sales associate")),
                ("Seasonal - Athlete Advisor (Sales Associate, Part-Time)", ("athlete advisor", "athlete advisor")), ("B Operator-2nd Shift", ("operator", "operator")),
                ("Staff Physician, Internal Medicine (PER DIEM)", ("physician", "physician")), ("Senior Software Engineer II", ("software engineer", "software engineer")),
-               ("Freelance Copywriter (Talent Pool)", ("copywriter", "copywriter")), ("Seasonal", ("", ""))):
+               ("Freelance Copywriter (Talent Pool)", ("copywriter", "copywriter")), ("Seasonal", ("", "")), ("Manager Trainee", ("manager trainee", "manager trainee")),
+               ("New Graduate Engineer, Launch & Test (Starship)", ("engineer", "engineer")), ("New Grads Registered Nurse", ("registered nurse", "registered nurse"))):
     assert pay_family(_t) == _w, (_t, pay_family(_t))
+for _t, _c, _w in (("Little Caesars - Crew Member - 1769", "Little Caesars", ("crew member", "crew member")), ("Little Caesars", "Little Caesars", ("little caesars", "little caesars")),
+                   ("Nurse", "Nurse Staffing LLC", ("nurse", "nurse")), ("Starbucks - Barista", "Starbucks Coffee Company", ("starbucks", "starbucks"))):
+    assert pay_family(_t, _c) == _w, (_t, _c, pay_family(_t, _c))
 TAG_RX = re.compile(r"<[^>]+>")
-FAM = {}            # family key (pay_family's name, with "\x1f" and a level when it is told apart) -> [yearly n, yearly median, hourly n, hourly median]
+FAM = {}            # family key (pay_family's name, with "\x1f" and a level when it is told apart) -> [yearly n, yearly median, hourly n, hourly median,
+                    # yearly employers, hourly employers]; the medians are of the employers' own medians, one vote each (fam_medians)
+# The employer's own pay for the same work, and one vote per employer (22 Dec 2026). Tried on the 164,573 open US jobs that state a yearly
+# pay, each estimated without its own employer's postings: the median of all postings came within 25% of the stated pay for 58% of them
+# and was 1.5 times off or more for 17% ("account specialist": 57 of its 131 postings were one employer's, at $176K, so a Varsity Brands
+# sales account specialist read $160K). The same employer's own postings of the same work, where it states pay in them: 91% and 2%, for
+# 53% of the jobs. Those first, then the median of the employers, one vote each: an estimate for 85% of the jobs instead of 75%, within
+# 25% for 78%, 1.5 times off or more for 7.9%. Moving that median by the employer's pay level in its other postings gained one point more
+# (6.9%) but learnt from one kind of job and spoke of another (J.B. Hunt's manager trainees "ran 50% below" managers, and its drivers
+# would have read $37K), and a page must not say that of an employer on such grounds: not used.
+EMP_FAM = {}        # company -> {family key: [yearly n, yearly median, hourly n, hourly median]}, its own postings of the work that state pay
+EMP_MIN = 3         # employers a family's median needs
 HOURLY_HINT = re.compile(r"\b(?:cashier|barista|crew member|associate|clerk|attendant|cook|server|bartender|housekeep\w*|janitor|custodian|caregiver|aide|cna|driver|"
                          r"operator|assembler|picker|packer|handler|loader|laborer|labourer|helper|warehouse|stocker|technician|tech|teller|receptionist|dishwasher|"
                          r"host(?:ess)?|valet|lifeguard|guard|key ?holder|team member|cleaner|porter|courier|groomer|phlebotomist|dsp|direct support)\b", re.I)
 
 
-def fam_keys(title, level=""):
+def fam_keys(title, level="", company=""):
     """The families a title is compared in, closest first: the work with its level, the work, its last two words with the level, its last two words."""
-    fine, coarse = pay_family(title)
+    fine, coarse = pay_family(title, company)
     if not fine: return []
     lv = level if level in ("Junior", "Senior", "Lead") else ""
     keys = ([fine + "\x1f" + lv] if lv else []) + [fine] + ([coarse + "\x1f" + lv] if lv and coarse != fine else []) + ([coarse] if coarse != fine else [])
@@ -1416,28 +1441,66 @@ def fam_keys(title, level=""):
 
 
 def fam_estimate(j):
-    """("y", yearly median, postings, the work) or ("h", hourly median, postings, the work) for a US job that states no pay, or None.
-    Part-time, seasonal and temporary work and the trades paid by the hour are compared by the hour, or not at all."""
+    """What the same work pays, for a US job that states no pay, or None: (kind, figure, postings, the work, how, more). kind "y" (a year) or
+    "h" (an hour). how: "own", the employer's own postings of the same work that state pay; "all", the median of the employers that state
+    pay for it, one vote each (more: how many employers); "postings", the median of all postings (a store built before 22 Dec 2026). Part-time, seasonal and
+    temporary work and the trades paid by the hour are compared by the hour, or not at all."""
     if not FAM or not j.get("active") or j.get("level") == "Intern" or not j.get("location"): return None
     if not any(c_ == "US" for c_, _ in countries_of(j["location"])): return None
     hourly = (j.get("etype") or "") in ("Part-time", "Seasonal", "Temporary", "Internship") or bool(HOURLY_HINT.search(j.get("title") or ""))
-    for k in fam_keys(j.get("title"), j.get("level") or ""):
+    ks = fam_keys(j.get("title"), j.get("level") or "", j.get("company") or "")
+    if not ks: return None
+    co = j.get("company") or ""
+    own = (EMP_FAM.get(co) or {}).get(ks[0])
+    if own:
+        ny, my, nh, mh = own
+        if nh and (hourly or nh >= ny): return ("h", mh, nh, ks[0].split("\x1f")[0], "own", None)
+        if ny and not hourly: return ("y", my, ny, ks[0].split("\x1f")[0], "own", None)
+    for k in ks:
         st = FAM.get(k)
         if not st: continue
-        ny, my, nh, mh = st
+        ny, my, nh, mh = st[:4]
+        ey, eh = (st[4], st[5]) if len(st) >= 6 else (0, 0)
+        how = "all" if len(st) >= 6 else "postings"
         name = k.split("\x1f")[0]
-        if nh >= FAM_MIN and (hourly or nh >= ny): return ("h", mh, nh, name)
-        if ny >= FAM_MIN and not hourly: return ("y", my, ny, name)
+        if nh >= FAM_MIN and (hourly or nh >= ny): return ("h", mh, nh, name, how, eh)
+        if ny >= FAM_MIN and not hourly: return ("y", my, ny, name, how, ey)
     return None
 
 
 def fam_compare(j, kind):
-    """(median, "dental assistant postings") of the same work, by the year ("y") or the hour ("h"), for the pay bar of a job that states pay."""
+    """(median, "dental assistant work at US employers") of the same work, by the year ("y") or the hour ("h"), for the pay bar of a job that states pay."""
     if not FAM: return None
-    for k in fam_keys(j.get("title"), j.get("level") or ""):
+    for k in fam_keys(j.get("title"), j.get("level") or "", j.get("company") or ""):
         st = FAM.get(k)
-        if st and st[0 if kind == "y" else 2] >= FAM_MIN: return st[1 if kind == "y" else 3], f"{k.split(chr(31))[0]} postings in the US"
+        if st and st[0 if kind == "y" else 2] >= FAM_MIN:
+            return st[1 if kind == "y" else 3], (f"{fam_work(k.split(chr(31))[0])} work at US employers" if len(st) >= 6 else f"{k.split(chr(31))[0]} postings in the US")
     return None
+
+
+FAM_UPPER = {"ai", "it", "hr", "qa", "qc", "ux", "ui", "cnc", "rn", "lpn", "lvn", "cna", "hvac", "cdl", "emt", "ems", "icu", "erp", "crm", "seo", "sql",
+             "aws", "bi", "sap", "vp", "ceo", "cfo", "cto", "coo", "cpa", "np", "pa", "md", "bcba", "rbt", "er", "ot", "slp", "gis", "plc", "mri", "ct", "ehs",
+             "hse", "pmo", "sdr", "bdr", "ml", "ar", "ap", "lmsw", "lcsw", "dsp", "hris", "ats", "iot", "soc"}
+
+
+def fam_work(name):
+    """A family's name as words of a sentence: "ai engineer" -> "AI engineer", "cnc machinist" -> "CNC machinist"."""
+    return " ".join(w.upper() if w in FAM_UPPER else w for w in (name or "").split())
+
+
+def fam_words(j, est):
+    """The estimate in words: (the sentence after "The posting gives no salary;", the note of the Salary row, the few words beside "Not
+    listed"). Each says where the figure comes from."""
+    said, work, co = fam_said(est), e(fam_work(est[3])), e(j.get("company") or "this employer")
+    how, n = est[4] if len(est) > 4 else "postings", est[2]
+    if how == "own":
+        s = (f"another {work} posting at {co} states {said}" if n == 1 else f"{n:,} other {work} postings at {co} state pay, a median of {said}")
+        return s + ".", s[0].upper() + s[1:] + ".", f"{said} in its other postings"
+    if how == "all":
+        s = f"employers in the United States that state pay for {work} work advertise a median of {said} ({est[5]:,} employers, {n:,} postings)"
+        return s + ".", s[0].upper() + s[1:] + ".", f"others pay {said}"
+    s = f"{work} postings in the United States that state pay advertise a median of {said}"
+    return s + ".", f"{n:,} {s}.", f"others pay {said}"
 
 
 def fam_said(est):
@@ -1446,20 +1509,35 @@ def fam_said(est):
 
 
 def fam_medians(active):
-    """FAM from the open US jobs that state pay: each family's count and median, by the year and by the hour."""
-    ys, hs = defaultdict(list), defaultdict(list)
+    """FAM and EMP_FAM from the open US jobs that state pay. A family's median is the median of its employers' own medians, one vote each,
+    by the year and by the hour, from FAM_MIN postings and EMP_MIN employers. EMP_FAM keeps an employer's own medians of the work of its
+    open jobs that state none."""
+    ys, hs = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list))
+    need = defaultdict(set)
     for j in active:
         if "united-states" not in (j.get("places") or ()): continue
+        ks = fam_keys(j["title"], j.get("level") or "", j.get("company") or "")
+        if not ks: continue
+        c = j.get("company") or ""
         y_ = j.get("usd"); h_ = None if y_ else usd_hourly(j.get("salary"))
-        if not (y_ or h_): continue
-        for k in fam_keys(j["title"], j.get("level") or ""):
-            if y_: ys[k].append((y_[0] + y_[1]) / 2)
-            else: hs[k].append((h_[0] + h_[1]) / 2)
-    FAM.clear()
+        if not (y_ or h_):
+            need[c].add(ks[0]); continue
+        for k in ks:
+            if y_: ys[k][c].append((y_[0] + y_[1]) / 2)
+            else: hs[k][c].append((h_[0] + h_[1]) / 2)
+    FAM.clear(); EMP_FAM.clear()
     for k in set(ys) | set(hs):
-        y_, h_ = ys.get(k, []), hs.get(k, [])
-        if max(len(y_), len(h_)) >= FAM_MIN:
-            FAM[k] = [len(y_), round(median(sorted(y_)), 2) if y_ else 0, len(h_), round(median(sorted(h_)), 2) if h_ else 0]
+        y_, h_ = ys.get(k, {}), hs.get(k, {})
+        my_, mh_ = sorted(median(v) for v in y_.values()), sorted(median(v) for v in h_.values())
+        ny, nh = sum(map(len, y_.values())), sum(map(len, h_.values()))
+        ok_y, ok_h = ny >= FAM_MIN and len(my_) >= EMP_MIN, nh >= FAM_MIN and len(mh_) >= EMP_MIN
+        if ok_y or ok_h:
+            FAM[k] = [ny if ok_y else 0, round(median(my_), 2) if ok_y else 0, nh if ok_h else 0, round(median(mh_), 2) if ok_h else 0,
+                      len(my_) if ok_y else 0, len(mh_) if ok_h else 0]
+    for c, ks_ in need.items():
+        for k in ks_:
+            y_, h_ = ys.get(k, {}).get(c), hs.get(k, {}).get(c)
+            if y_ or h_: EMP_FAM.setdefault(c, {})[k] = [len(y_ or ()), round(median(y_), 2) if y_ else 0, len(h_ or ()), round(median(h_), 2) if h_ else 0]
     return len(FAM)
 
 
@@ -1495,6 +1573,35 @@ def official_source(jobs):
 def median(xs):
     xs = sorted(xs); n = len(xs)
     return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
+def _fam_check():
+    """fam_medians and fam_estimate on made-up postings (22 Dec 2026): one employer's 57 copies of one posting do not set the median of the
+    work, and an employer's own postings of the same work come first."""
+    mk = lambda t_, c_, pay=None: {"title": t_, "level": "", "company": c_, "places": ["united-states"], "location": "Austin, TX", "active": True,
+                                   "etype": "Full-time", "usd": pay, "salary": "stated" if pay else ""}
+    js = ([mk("Therapeutic Account Specialist", "Praxis", (170000, 182000)) for _ in range(57)]
+          + [mk("Account Specialist", f"Co{i}", (50000 + 3000 * i, 60000 + 3000 * i)) for i in range(12)]
+          + [mk("Sales Account Specialist", "Varsity", (55000, 57000)), mk("Sales Account Specialist", "Varsity", (57000, 59000))]
+          + [mk("Account Specialist", "Lowpay", (35000, 37000)) for _ in range(3)])
+    ask = [mk("Sales Account Specialist", "Varsity"), mk("Inside Account Specialist", "Varsity"), mk("Billing Account Specialist", "Lowpay")]
+    fam_medians(js + ask)
+    assert FAM["account specialist"] == [74, 70000, 0, 0, 15, 0], FAM["account specialist"]          # the pooled median was $176K
+    assert EMP_FAM == {"Varsity": {"sales account specialist": [2, 57000, 0, 0]}}, EMP_FAM
+    got = [fam_estimate(x) for x in ask]
+    assert got == [("y", 57000, 2, "sales account specialist", "own", None), ("y", 70000, 74, "account specialist", "all", 15),
+                   ("y", 70000, 74, "account specialist", "all", 15)], got
+    w = [fam_words(x, g) for x, g in zip(ask, got)]
+    assert w[0] == ("2 other sales account specialist postings at Varsity state pay, a median of $57K.", "2 other sales account specialist postings at "
+                    "Varsity state pay, a median of $57K.", "$57K in its other postings"), w[0]
+    assert w[1][0] == "employers in the United States that state pay for account specialist work advertise a median of $70K (15 employers, 74 postings).", w[1]
+    assert w[1] == w[2] and w[1][2] == "others pay $70K" and fam_words(mk("AI Engineer", "Z"), ("y", 192000, 431, "ai engineer", "all", 230))[0].startswith(
+        "employers in the United States that state pay for AI engineer work"), w[2]
+    assert fam_compare(mk("Account Specialist", "X", (60000, 70000)), "y") == (70000, "account specialist work at US employers")
+    FAM.clear(); EMP_FAM.clear()
+
+
+_fam_check()
 FOOT = {"cats": ""}
 SIM = {"cat": {}, "comp": {}}
 OPEN = Counter()   # open roles per company
@@ -7303,8 +7410,7 @@ def job_page(j, active_by_cat):
             ctx += f'<br><span class="note">A wide range: the top is {j["usd"][1] / j["usd"][0]:.1f} times the bottom. Ask early where this role sits in it.</span>'
         rows.append(("Salary", e(pay_shown(j["salary"])) + ctx))
     elif fam_est:
-        rows.append(("Salary", f'Not listed<br><span class="note">{fam_est[2]:,} {e(fam_est[3])} postings in the United States that state pay advertise a median of '
-                               f'{fam_said(fam_est)}. <a href="{P}/salaries/">Salary data</a></span>'))
+        rows.append(("Salary", f'Not listed<br><span class="note">{fam_words(j, fam_est)[1]} <a href="{P}/salaries/">Salary data</a></span>'))
     if j["posted"]:
         t = j.get("t") or 0
         # With an exact time from the feed the date carries it, and a posting under a day old gets a second line that freshen() in site.js
@@ -7419,7 +7525,7 @@ def job_page(j, active_by_cat):
     kind_ = "" if j["cat"] == OTHER[0] else CAT[j["cat"]] + " "
     if j["active"]:
         pay_line = (f" The posting gives a salary of {e(j['salary'])}." if j["salary"] else
-                    f" The posting gives no salary; {fam_est[3]} postings in the United States that state pay advertise a median of {fam_said(fam_est)}."
+                    f" The posting gives no salary; {fam_words(j, fam_est)[0]}"
                     if fam_est else "")
         if j.get("tg"):                       # a channel post: no US pay estimate, no "careers page" claim
             pay_line = f" The post gives a salary of {e(j['salary'])}." if j["salary"] else ""
@@ -7517,7 +7623,7 @@ def job_page(j, active_by_cat):
     # unfinished row): a missing workplace, level or type leaves its cell out and the others widen; with no level word in the title the
     # years of experience the posting asks for stand in its place. Pay stays: "Not listed" is itself the answer to the first question.
     ring_ = job_ring(j, days_open if days_known else None)
-    pay_c = e(pay_shown(j["salary"])) if j["salary"] else "Not listed" + (f' <small>others pay {fam_said(fam_est)}</small>' if fam_est else "")
+    pay_c = e(pay_shown(j["salary"])) if j["salary"] else "Not listed" + (f' <small>{fam_words(j, fam_est)[2]}</small>' if fam_est else "")
     facts_ = ([("Pay", pay_c)] + ([("Workplace", wp_)] if wp_ != "Not stated" else [])
               + ([("Level", e(LVL_NAME[j["level"]]))] if j["level"] else [("Experience", f'{j["years"]}+ years')] if j.get("years") else [])
               + ([("Type", e(j["etype"]))] if j.get("etype") else []) + ([("Updated" if j.get("posted_from") == "lastmod" else "Posted", "Today" if today_ else posted_)] if posted_ else [])
