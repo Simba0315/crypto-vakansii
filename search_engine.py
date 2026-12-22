@@ -678,9 +678,12 @@ def list_body(p, today, fuzzy=False, drop="", count=False):
         fresh = json.loads(json.dumps(FRESH)); fresh[1]["exp"]["posted"]["origin"] = today.isoformat()
         q = {"function_score": {"query": q, "functions": fresh, "score_mode": "sum", "boost_mode": "multiply"}}
     elif words and not (count or p.get("count") or p.get("ids")):
-        # the words are a filter; the score is 1 for a job with every word in its title or skills and 0 for the rest
+        # the words are a filter; the score is 2 for a job with every word in its title, 1 for one with them in its title and skills, 0
+        # for the rest, and the employer the words name comes first (22 Dec 2026: "test engineer" began with quality, integration and RF
+        # engineers whose skills say Testing; 7 of the first 50 were test engineers)
         q["bool"]["filter"] = f + must_words(words, fuzzy, fields)
-        q["bool"]["should"] = company_first(words, 2) + [{"constant_score": {"filter": in_title(words, fuzzy), "boost": 1}}]
+        q["bool"]["should"] = company_first(words, 3) + [{"constant_score": {"filter": {"bool": {"must": must_words(words, fuzzy, ["title"])}}, "boost": 1}},
+                                                         {"constant_score": {"filter": in_title(words, fuzzy), "boost": 1}}]
     elif words:
         q["bool"].update(must=must_words(words, fuzzy, fields), should=rank_words(words))
     if count or p.get("count"): return {"size": 0, "track_total_hits": True, "query": q}
@@ -995,6 +998,8 @@ def _test():
     assert nb["sort"][:5] == NEWEST[:4] + ["_score"] and nb["query"]["bool"]["should"][-1]["constant_score"]["boost"] == 1
     assert [m["multi_match"]["fields"] for m in nb["query"]["bool"]["should"][-1]["constant_score"]["filter"]["bool"]["must"]] == [["title^2", "tags"]] * 2
     assert "must" not in nb["query"]["bool"] and list_body(P("q=customer+support&sort=sal"), day)["sort"][0] == "_score"
+    assert [m["multi_match"]["fields"] for m in nb["query"]["bool"]["should"][-2]["constant_score"]["filter"]["bool"]["must"]] == [["title"]] * 2
+    assert list_body(P("q=stripe"), day)["query"]["bool"]["should"][0]["constant_score"]["boost"] == 3
     assert list_body(P("sort=new"), day)["sort"] == NEWEST and list_body(P("q=nurse"), day, count=True)["size"] == 0
     # remote open to my country: not the remote jobs of another part of the world either (Latin America, EMEA, APAC)
     f, no = list_filters(P("remote=1&rc=US"), day)

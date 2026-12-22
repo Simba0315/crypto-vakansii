@@ -104,6 +104,10 @@ The owner, 2026-11-13: "it must say when a job was added 30 minutes ago or 20 mi
 - Places in the words typed: `search_engine.read_query` (the API, shared links, the assistants' connector) and `assets/app.js` smart() (the
   search box) take the same places. A bare "us" is the United States only as the first or last word, beside "remote", or as "us-based" /
   "us only" (22 Dec 2026: "remote support us" listed the Philippines and India first); anywhere else it is the word "us" ("join us").
+- The order of a search with words (`search_engine.list_body`): in "Newest first" and "Highest pay" a job with every word in its title
+  comes first, then one with them in its title and skills, then the rest, each newest first; the employer the words name before all
+  (22 Dec 2026, on the server's own engine, of the first 50: "test engineer" 7 test engineers before, 50 after; "python" 1 and 50;
+  "data analyst" 17 and 50; "customer support" 18 and 50). "Best match" ranks by score and freshness as before.
 - Short lists (21 Dec 2026): the home window's four tabs come from `home_window()`: IT first, then other desk work, then the rest
   (`desk_rank`), four, two and one of seven; readable titles only (`window_title`). The live refresh asks `/api/latest?home=1`
   (`serve.newest`, `build.home_feed`) and orders with site.js `homePick()`, the twin of `build.home_pick()`: change both, HOME_CASE beside
