@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-22 15:00 UTC — /account/ (job seeker): "Your tools" gains Resume templates and Words for a resume, eight cards instead of six, so the resume helpers are reachable from inside the account too.
 - 2026-12-22 14:50 UTC — /investors/: the six facts said "People on the payroll: 0" and the lead "runs without staff", which read as nobody behind the site (critique, trust). Now "Founder, Adam Shanin: 1" and a lead that names him with a link to /about/: software does the reading, there is no other staff.
 - 2026-12-22 14:40 UTC — /resume/: a question and answer "Can I share my resume as a link?" (also in the page's FAQ markup), for the new Share a link.
 - 2026-12-22 14:30 UTC — Resume words: 20 new pages under /resume-words/ (343 in all): the traits adaptable, collaborative, driven, goal-oriented, self-motivated, versatile, meticulous, thorough, diligent, personable, ambitious and customer-focused; the phrases worked as, cross-functional and point of contact; the verbs configured, migrated, integrated, diagnosed and grew. Each says how it differs from its neighbours (driven vs motivated, meticulous vs thorough vs detail-oriented), with replacements grouped by what was done, an example line with a number, before-and-after lines and three questions; "diagnosed" tells nurses and assistants to write assessed, screened or triaged. Teal lists about 900 words, we had 323.

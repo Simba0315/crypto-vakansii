@@ -362,13 +362,16 @@
   var nums = function (list) { return '<div class="acc-nums">' + list.map(function (x) { return '<a href="' + x[2] + '"><b>' + Number(x[0]).toLocaleString('en-US') + '</b><span>' + x[1] + '</span></a>'; }).join('') + '</div>'; };
 
   /* Your tools (21 Dec 2026): the letter, the checks and the practice for the same job search stood elsewhere on the site, with no way to
-     them from the account. Six links to pages that exist and work in the browser; nothing is asked of the server. */
+     them from the account. Six links to pages that exist and work in the browser (eight since 22 Dec); nothing is asked of the server. */
   var TOOLS = [['mail', 'tools/cover-letter/', 'Cover letter', 'Fill in a few facts, pick a tone and get a short letter to edit.'],
     ['resumes', 'tools/resume-review/', 'Resume check', 'A score out of 10, and what to fix so hiring software can read it.'],
     ['find', 'tools/resume-match/', 'Resume against a job', 'Paste both and see which skills and words are missing.'],
     ['mic', 'interview-practice/', 'Interview practice', 'Questions for your kind of work, read aloud, with a timer.'],
     ['credits', 'tools/salary-checker/', 'Salary check', 'Your pay or an offer beside what open postings advertise.'],
-    ['check', 'my-jobs/', 'Application tracker', 'Where each application stands and which ones have gone quiet.']];
+    ['check', 'my-jobs/', 'Application tracker', 'Where each application stands and which ones have gone quiet.'],
+    // 22 Dec 2026: the two resume helpers people come back for; eight cards keep the two-column grid even
+    ['resumes', 'resume-templates/', 'Resume templates', 'Free templates for every kind of work, each with a sample page, PDF and Word.'],
+    ['link', 'resume-words/', 'Words for a resume', 'Stronger words than “managed” or “responsible for”, with example lines.']];
   function toolsPart() {
     return part('Your <b>tools</b>', '<p class="acc-sub">What you paste into them stays in your browser. <a href="' + esc(D.site) + '/tools/">See all the tools</a></p><ul class="acc-steps acc-tools">' +
       TOOLS.map(function (x) { return '<li><a href="' + esc(D.site) + '/' + x[1] + '">' + icon(x[0]) + '<b>' + x[2] + '</b><span>' + x[3] + '</span><i class="acc-arr">' + icon('arrow') + '</i></a></li>'; }).join('') + '</ul>', 'tools', 'Free');
