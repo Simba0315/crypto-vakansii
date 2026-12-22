@@ -537,26 +537,29 @@
     return o;
   };
   var titleOf = function (d, k) { return (d && d.titles && d.titles[k]) || SECNAME[k]; };
-  var sheetHtml = function (d, tpl) {
+  /* marks (the preview only, 23 Dec 2026, strategy item 10): each part of the sheet says which part of the form it comes from (data-p:
+     head, summary, exp:0 ...), so the field the visitor is typing in can bring its part of the sheet into view */
+  var sheetHtml = function (d, tpl, marks) {
+    var at = function (k, x) { return marks ? ' data-p="' + k + ':' + d[k].indexOf(x) + '"' : ''; };
     var contact = [d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (s) { return s.trim(); })).filter(Boolean).map(esc).join(' · ');
     var tl = tpl === 'timeline', spans = [];
     var exp = d.exp.filter(function (x) { return x.role || x.org || x.text; }).map(function (x) {
       if (tl) {
         var n = months(x.dates); spans.push(range(x.dates));
-        return '<div class="pv-item pv-tl"><div class="pv-when">' + esc(x.dates) + (n ? '<span' + (String(x.dates).indexOf('\u0001') >= 0 ? ' class="gh"' : '') + '>' + span(n) + '</span>' : '') + '</div><div class="pv-what">'
+        return '<div class="pv-item pv-tl"' + at('exp', x) + '><div class="pv-when">' + esc(x.dates) + (n ? '<span' + (String(x.dates).indexOf('\u0001') >= 0 ? ' class="gh"' : '') + '>' + span(n) + '</span>' : '') + '</div><div class="pv-what">'
           + (x.org ? '<strong>' + esc(x.org) + '</strong>' : '') + (x.role ? '<b>' + esc(x.role) + '</b>' : '') + ulOf(x.text) + '</div></div>';
       }
-      return '<div class="pv-item"><div class="pv-top"><strong>' + esc(x.role) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.dates) + '</span></div>' + ulOf(x.text) + '</div>';
+      return '<div class="pv-item"' + at('exp', x) + '><div class="pv-top"><strong>' + esc(x.role) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.dates) + '</span></div>' + ulOf(x.text) + '</div>';
     }).join('');
     var proj = d.proj.filter(function (x) { return x.name || x.text; }).map(function (x) {
-      return '<div class="pv-item"><div class="pv-top"><strong>' + esc(x.name) + '</strong><span>' + esc(x.link) + '</span></div>' + ulOf(x.text) + '</div>';
+      return '<div class="pv-item"' + at('proj', x) + '><div class="pv-top"><strong>' + esc(x.name) + '</strong><span>' + esc(x.link) + '</span></div>' + ulOf(x.text) + '</div>';
     }).join('');
     var cert = d.cert.filter(function (x) { return x.name; }).map(function (x) {
-      return '<div class="pv-item"><div class="pv-top"><strong>' + esc(x.name) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.date) + '</span></div></div>';
+      return '<div class="pv-item"' + at('cert', x) + '><div class="pv-top"><strong>' + esc(x.name) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.date) + '</span></div></div>';
     }).join('');
     var lang = d.lang.filter(function (x) { return x.name; }).map(function (x) { return esc(x.name) + (x.level ? ' (' + esc(x.level) + ')' : ''); });
     var edu = d.edu.filter(function (x) { return x.what || x.org; }).map(function (x) {
-      return '<div class="pv-item"><div class="pv-top"><strong>' + esc(x.what) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.dates) + '</span></div></div>';
+      return '<div class="pv-item"' + at('edu', x) + '><div class="pv-top"><strong>' + esc(x.what) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.dates) + '</span></div></div>';
     }).join('');
     var skills = String(d.skills || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     var X = {};
@@ -579,7 +582,8 @@
     var order = orderOf(tpl, d);
     EXTRA.forEach(function (k) { S[k] = X[k] || ''; });
     if (d.titles) Object.keys(S).forEach(function (k) { if (S[k] && d.titles[k]) S[k] = S[k].replace('<h3>' + SECNAME[k], '<h3>' + esc(d.titles[k])); });
-    return '<div class="pv-head"><h2 class="pv-name">' + esc(d.name || 'Your name') + '</h2>' + (d.title ? '<p class="pv-title">' + esc(d.title) + '</p>' : '') +
+    if (marks) Object.keys(S).forEach(function (k) { S[k] = S[k].replace('<h3>', '<h3 data-p="' + k + '">'); });
+    return '<div class="pv-head"' + (marks ? ' data-p="head"' : '') + '><h2 class="pv-name">' + esc(d.name || 'Your name') + '</h2>' + (d.title ? '<p class="pv-title">' + esc(d.title) + '</p>' : '') +
       (contact ? '<p class="pv-contact">' + contact + '</p>' : '') + '</div>' + order.map(function (k) { return S[k]; }).join('');
   };
   /* The grey example (21 Dec 2026): every empty part of the sheet shows our example for the job the visitor typed on the first screen, or
@@ -609,7 +613,7 @@
     return o;
   };
   var drawGhost = function (pv, g) {
-    pv.innerHTML = sheetHtml(withGhost(data, g), data.tpl).replace(/\u0001/g, '<span class="gh">').replace(/\u0002/g, '</span>');
+    pv.innerHTML = sheetHtml(withGhost(data, g), data.tpl, true).replace(/\u0001/g, '<span class="gh">').replace(/\u0002/g, '</span>');
     Array.prototype.forEach.call(pv.querySelectorAll('h3'), function (h) {          // a heading is grey while everything under it is
       var real = false;
       for (var n = h.nextElementSibling; n && n.tagName !== 'H3' && !real; n = n.nextElementSibling) {
@@ -621,7 +625,7 @@
   };
   var drawPreview = function () {
     var pv = $('rb-preview'), g = bare ? null : ghost || (sheetHtml(data, data.tpl) ? null : PLAIN);
-    if (g) drawGhost(pv, g); else pv.innerHTML = sheetHtml(data, data.tpl);
+    if (g) drawGhost(pv, g); else pv.innerHTML = sheetHtml(data, data.tpl, true);
     var left = !!pv.querySelector('.gh'), note = $('rb-gh');
     if (note) {
       note.hidden = !left;
@@ -710,6 +714,22 @@
     pageAt = Math.max(1, Math.min(nPages, pageAt + step)); drawBar();
     var pv = $('rb-preview'), to = pageAt === 1 ? pv : pv.querySelectorAll('.pv-break')[pageAt - 2];
     if (to) to.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  /* The sheet follows the form (23 Dec 2026, strategy item 10): on a wide screen the sheet column stays in view and scrolls on its own
+     (resume.css), and the field the visitor is in brings its part of the sheet into that column, marked for a moment. Only the column
+     moves, never the page; a phone shows the sheet on its own step and is left alone. */
+  var HEADK = ['name', 'title', 'email', 'phone', 'place', 'links'], followT = 0;
+  var follow = function (field) {
+    var mid = document.querySelector('.rb-mid'), pv = $('rb-preview');
+    if (!mid || !pv || !window.matchMedia || !matchMedia('(min-width: 1181px)').matches || mid.scrollHeight <= mid.clientHeight + 4) return;
+    var k = field.getAttribute('data-k'), blk = field.closest && field.closest('.rblock[data-list]'), part = null;
+    if (k) part = pv.querySelector('[data-p="' + (HEADK.indexOf(k) >= 0 ? 'head' : k) + '"]');
+    else if (blk) part = pv.querySelector('[data-p="' + blk.getAttribute('data-list') + ':' + blk.getAttribute('data-i') + '"]') || pv.querySelector('[data-p="' + blk.getAttribute('data-list') + '"]');
+    if (!part) return;
+    var r = part.getBoundingClientRect(), m = mid.getBoundingClientRect(), pad = 24;
+    if (r.top < m.top + pad || r.bottom > m.bottom - pad) mid.scrollTo({ top: mid.scrollTop + r.top - m.top - Math.max(pad, (m.height - r.height) / 3), behavior: 'smooth' });
+    Array.prototype.forEach.call(pv.querySelectorAll('.pv-on'), function (x) { x.classList.remove('pv-on'); });
+    part.classList.add('pv-on'); clearTimeout(followT); followT = setTimeout(function () { part.classList.remove('pv-on'); }, 1400);
   };
   /* Dates by month and year (strategy item 34, 23 Dec 2026): the small calendar in a dates box opens From and To, each a month and a year,
      and "I work here now". They write the same text the box takes ("Mar 2021 – now"), so a date typed by hand keeps working and the
@@ -1205,6 +1225,9 @@
      work, whose skills come from today's postings. Each is one button away from the skills line. */
   var exAll = null;
   function exList() { return exAll ? Promise.resolve(exAll) : fetch(H.base + '/data/resume-examples.json').then(function (r) { return r.json(); }).then(function (d) { exAll = d; return d; }); }
+  root.addEventListener('focusin', function (ev) {
+    var t = ev.target; if (t.closest && t.closest('#rb-form') && /^(INPUT|TEXTAREA)$/.test(t.tagName)) follow(t);
+  });
   root.addEventListener('focusin', function (ev) {
     if (ev.target.id !== 'rb-expick' || $('rb-exlist').options.length) return;
     exList().then(function (all) { $('rb-exlist').innerHTML = Object.keys(all).map(function (k) { return '<option value="' + esc(all[k].title || k) + '">'; }).join(''); }).catch(function () {});
