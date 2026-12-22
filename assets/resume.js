@@ -774,6 +774,8 @@
     }
     else if (t.id === 'rb-doc2' || t.id === 'rb-doc3') wordFile();
     else if (t.id === 'rb-doc') wordFile();
+    // plain text for the application forms that ask for the resume pasted into a box (Workday, Taleo, many small employers)
+    else if (t.id === 'rb-plain') copyText(asText(), function () { t.textContent = 'Copied: paste it into the form'; setTimeout(function () { t.textContent = 'Copy as plain text'; }, 2500); });
     else if (t.id === 'rb-myjobs') {
       var mj = $('rb-myjobs-n'), txt = asText();
       if (!hasContent(data)) { mj.textContent = 'Fill in the resume first.'; return; }
