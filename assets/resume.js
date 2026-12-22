@@ -10,7 +10,11 @@
   // Design: a colour for the headings (all dark enough to print and read), a font, the paper. '' is the template's own choice.
   var COLS = [['', 'The template’s own'], ['#111111', 'Black'], ['#1f3a68', 'Navy'], ['#2b5d8a', 'Blue'], ['#0f6b6b', 'Teal'], ['#1d5c3a', 'Green'], ['#7a1f2b', 'Burgundy'], ['#4b2a5e', 'Plum'], ['#3b4a5a', 'Slate']];
   var FONTS = [['', 'Template'], ['inter', 'Inter'], ['arial', 'Arial'], ['georgia', 'Georgia'], ['times', 'Times New Roman']];
-  var PAPER = { letter: [816, 1056, 'Letter'], a4: [794, 1123, 'A4'] }, MARGIN = 48;          // CSS pixels at 96 per inch; a half-inch margin on every side
+  var PAPER = { letter: [816, 1056, 'Letter'], a4: [794, 1123, 'A4'] }, MARGIN = 48;
+  // every section of the sheet by its standard heading; the visitor may put them in another order, rename or hide them (data.order,
+  // data.titles, data.hide: strategy item 34, 23 Dec 2026)
+  var SECNAME = { summary: 'Summary', exp: 'Experience', proj: 'Projects', edu: 'Education', cert: 'Certifications', skills: 'Skills', lang: 'Languages', interests: 'Interests',
+    vol: 'Volunteering', award: 'Awards', course: 'Courses', pub: 'Publications', ref: 'References' };          // CSS pixels at 96 per inch; a half-inch margin on every side
   var fill = function (d) {                                                         // a damaged, old or foreign value must not break the builder
     if (!d || typeof d !== 'object' || Array.isArray(d)) d = {};
     Object.keys(blank).forEach(function (k) {
@@ -23,6 +27,14 @@
     if (!PAPER[d.paper]) delete d.paper;
     if (typeof d.fs !== 'number' || !(d.fs >= 10.5 && d.fs <= 16)) delete d.fs;
     if (typeof d.lh !== 'number' || !(d.lh >= 1.2 && d.lh <= 1.8)) delete d.lh;
+    ['order', 'hide'].forEach(function (k) {
+      if (!Array.isArray(d[k])) { delete d[k]; return; }
+      d[k] = d[k].filter(function (x, i, a) { return SECNAME[x] && a.indexOf(x) === i; }); if (!d[k].length) delete d[k];
+    });
+    if (d.titles && typeof d.titles === 'object' && !Array.isArray(d.titles)) {
+      Object.keys(d.titles).forEach(function (k) { var v = d.titles[k]; if (!SECNAME[k] || typeof v !== 'string' || !v.trim() || v.length > 40) delete d.titles[k]; });
+      if (!Object.keys(d.titles).length) delete d.titles;
+    } else delete d.titles;
     return d;
   };
   // Letter where the visitor's browser says US, Canada, Mexico or the Philippines (or just "en"), A4 everywhere else, until they pick one
@@ -413,6 +425,25 @@
     exp: [{ role: 'Customer Success Manager', org: 'Brightpath Software', dates: 'Mar 2022 – now', text: 'Kept renewals at 94% across 120 mid-market accounts worth $6.8M a year\nCut onboarding time from 45 days to 28 with a shared launch plan\nGrew expansion revenue 31% in 2025 by running quarterly business reviews' },
       { role: 'Account Coordinator', org: 'Northside Media', dates: 'Jun 2019 – Feb 2022', text: 'Handled 40 client accounts and their monthly reports\nTrained 6 new coordinators on the reporting tools' }],
     edu: [{ what: 'B.A. in Communication', org: 'University of Colorado', dates: '2019' }], proj: [], cert: [], lang: [] };
+  /* Sections in Design: the ones with something in them, in the order of the sheet, each with ↑ ↓, its heading to rename and Hide. */
+  var hasSec = function (k) {
+    var v = data[k]; if (typeof v === 'string') return !!v.trim();
+    return k === 'exp' || k === 'edu' ? v.some(function (x) { return x.role || x.org || x.text || x.what; }) : filledOf(k).length > 0;
+  };
+  var secsHtml = function () {
+    var full = orderOf(data.tpl, { order: data.order }).filter(hasSec), hid = data.hide || [];
+    if (!full.length) return '<p class="rb-dnote">Sections appear here once they have something in them.</p>';
+    return '<ol class="rb-secs">' + full.map(function (k, i) {
+        var off = hid.indexOf(k) >= 0;
+        return '<li data-sec="' + k + '" class="' + (off ? 'off' : '') + '"><input type="text" maxlength="40" data-sect="' + k + '" value="' + esc(data.titles && data.titles[k] || '') + '" placeholder="' + SECNAME[k] + '" aria-label="Heading of ' + SECNAME[k] + '">'
+          + '<button type="button" class="rb-mv" data-secmv="-1" aria-label="Move ' + SECNAME[k] + ' up"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
+          + '<button type="button" class="rb-mv" data-secmv="1" aria-label="Move ' + SECNAME[k] + ' down"' + (i === full.length - 1 ? ' disabled' : '') + '>↓</button>'
+          + '<button type="button" class="chipbtn" data-sechide aria-pressed="' + off + '">' + (off ? 'Hidden' : 'Hide') + '</button></li>';
+      }).join('') + '</ol>'
+      + '<p class="rb-dnote">Your order is kept in every template. Screening software reads the standard headings best (Experience, Education, Skills); a hidden section stays in the form but is left off the page and the files.'
+      + (data.order || data.hide || data.titles ? ' <button type="button" class="linkbtn" data-secreset>Back to the template’s order and headings</button>' : '') + '</p>';
+  };
+  var drawSecs = function (focusSel) { var el = $('rb-secs'); if (!el) return; el.innerHTML = secsHtml(); if (focusSel) { var f = el.querySelector(focusSel); if (f && !f.disabled) f.focus(); } };
   var drawDesign = function () {
     var el = $('rb-design'); if (!el || el.hidden) return;
     var src = hasContent(data) ? data : SAMPLE;
@@ -426,6 +457,7 @@
       + '<span class="flabel">Font</span><div class="rb-dsel" role="group" aria-label="Font">' + FONTS.map(function (f) {
         return '<button type="button" data-font="' + f[0] + '" aria-pressed="' + ((data.font || '') === f[0]) + '">' + esc(f[0] ? f[1] : 'The template’s own') + '</button>'; }).join('') + '</div>'
       + '<span class="flabel">Size and spacing</span>' + fmtRow()
+      + '<span class="flabel">Sections</span><div id="rb-secs">' + secsHtml() + '</div>'
       + '<span class="flabel">Paper</span><div class="rb-dsel" role="group" aria-label="Paper size">' + ['letter', 'a4'].map(function (p) {
         return '<button type="button" data-paper="' + p + '" aria-pressed="' + (paperOf(data) === p) + '">' + (p === 'letter' ? 'US Letter' : 'A4') + '</button>'; }).join('') + '</div>'
       + '<p class="rb-dnote">Letter is the size used in the US and Canada, A4 in most other countries. Every template is one column of real text with standard headings, the layout screening software reads best.</p>'
@@ -449,6 +481,7 @@
       + '<button type="button" role="tab" data-mode="design" aria-selected="' + (mode === 'design') + '" aria-controls="rb-design">Design</button>';
     $('rb-tabs').hidden = $('rb-form').hidden = mode !== 'content';
     if ($('rb-design')) $('rb-design').hidden = mode !== 'design';
+    if (mode === 'design' && $('rb-design') && !$('rb-design').firstChild) drawDesign();     // opened again in Design: the panel was left empty
   };
   var setMode = function (m) {
     mode = m === 'design' ? 'design' : 'content'; H.set('hrn_rb_mode', mode); drawMode(); drawDesign();
@@ -491,14 +524,17 @@
     traditional: ['summary', 'edu', 'exp', 'proj', 'cert', 'skills', 'lang', 'interests'], hybrid: ['summary', 'skills', 'exp', 'proj', 'cert', 'edu', 'lang', 'interests'], harvard: ['summary', 'edu', 'exp', 'proj', 'cert', 'skills', 'lang', 'interests'], highschool: ['summary', 'edu', 'exp', 'proj', 'skills', 'cert', 'interests', 'lang'], federal: ['summary', 'exp', 'edu', 'cert', 'skills', 'proj', 'lang', 'interests'], functional: ['summary', 'skills', 'proj', 'exp', 'edu', 'cert', 'lang', 'interests'], academic: ['summary', 'edu', 'proj', 'exp', 'cert', 'skills', 'lang', 'interests'], entry: ['summary', 'edu', 'exp', 'proj', 'skills', 'cert', 'lang', 'interests'], internship: ['summary', 'edu', 'proj', 'exp', 'skills', 'cert', 'lang', 'interests'], veteran: ['summary', 'skills', 'exp', 'cert', 'edu', 'proj', 'lang', 'interests'] };
   // where the five newer sections sit in every template's order: volunteering after the jobs, publications after the projects,
   // courses and awards after the certificates, references last
-  var orderOf = function (tpl) {
+  var orderOf = function (tpl, d) {
     var o = (ORDERS[tpl] || ORDERS.std).slice();
     [['vol', ['exp']], ['pub', ['proj', 'exp']], ['course', ['cert', 'edu']], ['award', ['course', 'cert', 'edu']], ['ref', null]].forEach(function (e) {
       var at = -1; if (e[1]) e[1].some(function (a) { at = o.indexOf(a); return at >= 0; });
       o.splice(at >= 0 ? at + 1 : o.length, 0, e[0]);
     });
+    if (d && d.order) o = d.order.concat(o.filter(function (k) { return d.order.indexOf(k) < 0; }));        // the visitor's own order wins in every template
+    if (d && d.hide) o = o.filter(function (k) { return d.hide.indexOf(k) < 0; });
     return o;
   };
+  var titleOf = function (d, k) { return (d && d.titles && d.titles[k]) || SECNAME[k]; };
   var sheetHtml = function (d, tpl) {
     var contact = [d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (s) { return s.trim(); })).filter(Boolean).map(esc).join(' · ');
     var tl = tpl === 'timeline', spans = [];
@@ -538,8 +574,9 @@
       lang: lang.length ? '<h3>Languages</h3><p>' + lang.join(' · ') + '</p>' : '', interests: d.interests ? '<h3>Interests</h3><p>' + esc(d.interests) + '</p>' : '' };
     // the Student template puts what a first job is judged by first: school, then projects, then any work; Traditional puts school
     // first as university career offices teach it; Skills first (a combination resume) puts the skills under the summary
-    var order = orderOf(tpl);
+    var order = orderOf(tpl, d);
     EXTRA.forEach(function (k) { S[k] = X[k] || ''; });
+    if (d.titles) Object.keys(S).forEach(function (k) { if (S[k] && d.titles[k]) S[k] = S[k].replace('<h3>' + SECNAME[k], '<h3>' + esc(d.titles[k])); });
     return '<div class="pv-head"><h2 class="pv-name">' + esc(d.name || 'Your name') + '</h2>' + (d.title ? '<p class="pv-title">' + esc(d.title) + '</p>' : '') +
       (contact ? '<p class="pv-contact">' + contact + '</p>' : '') + '</div>' + order.map(function (k) { return S[k]; }).join('');
   };
@@ -736,7 +773,10 @@
     if (d.name) body.push(para(run(d.name, { b: 1, sz: 40, color: /^(accent|professional|fresh|heritage|creative|veteran)$/.test(t) ? ac : '111111' }), { style: 'Title', center: center, after: 40 }));
     if (d.title) body.push(para(run(d.title, { sz: hp + 4 }), { center: center, after: 40 }));
     if (contact) body.push(para(run(contact, { sz: hp - 2, color: '555555' }), { center: center, after: 120 }));
-    var head = function (txt) { body.push(para(run(txt), { style: 'Heading1', keep: 1 })); };
+    var head = function (txt) {
+      var k = Object.keys(SECNAME).filter(function (n) { return SECNAME[n] === txt; })[0];
+      body.push(para(run(k ? titleOf(d, k) : txt), { style: 'Heading1', keep: 1 }));
+    };
     var top = function (left, right) { body.push(para(run(left, { b: 1 }) + (right ? tab + run(right, { color: '555555' }) : ''), { tab: 1, keep: 1, before: 80, after: 20 })); };
     var bullets = function (txt) { linesOf(txt).forEach(function (l) { body.push(para(run(l), { num: 1, after: 20 })); }); };
     var plain = function (txt) { body.push(para(run(txt), { after: 60 })); };
@@ -757,7 +797,7 @@
         l.forEach(function (v) { if (k === 'vol') { top([v.role, v.org].filter(Boolean).join(', '), v.dates); bullets(v.text); } else top([v.name, v.org].filter(Boolean).join(', '), k === 'ref' ? v.contact : v.date); });
       };
     });
-    orderOf(t).forEach(function (k) { if (S[k]) S[k](); });
+    orderOf(t, d).forEach(function (k) { if (S[k]) S[k](); });
     var plainH = t === 'simple' || t === 'basic';       // the elements stay in the order the schema sets: Word refuses a file whose order is wrong
     var hStyle = '<w:pPr><w:keepNext/>' + (plainH ? '' : '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="' + (t === 'minimal' ? 'CCCCCC' : t === 'clean' ? '999999' : ac) + '"/></w:pBdr>')
       + '<w:spacing w:before="220" w:after="80"/><w:outlineLvl w:val="0"/></w:pPr>'
@@ -803,6 +843,13 @@
   var htimer, stimer;
   root.addEventListener('input', function (ev) {
     var t = ev.target, blk = t.closest('.rblock');
+    if (t.getAttribute('data-sect')) {                       // a section's own heading in Design; empty is the standard one
+      var sk_ = t.getAttribute('data-sect'), v_ = t.value.trim();
+      data.titles = data.titles || {};
+      if (v_ && v_ !== SECNAME[sk_]) data.titles[sk_] = v_.slice(0, 40); else delete data.titles[sk_];
+      if (!Object.keys(data.titles).length) delete data.titles;
+      save(); drawPreview(); return;
+    }
     if (blk && t.getAttribute('data-f')) {
       var lk = blk.getAttribute('data-list'), item = data[lk][Number(blk.getAttribute('data-i'))];
       if (!item) return;
@@ -872,6 +919,20 @@
     else if (t.closest && t.closest('[data-mode]')) setMode(t.closest('[data-mode]').getAttribute('data-mode'));
     else if (t.hasAttribute('data-col')) { var c_ = t.getAttribute('data-col'); if (c_) data.col = c_; else delete data.col; save(); applyTpl(); paginate(); restyleDesign(); }
     else if (t.hasAttribute('data-font')) { var f_ = t.getAttribute('data-font'); if (f_) data.font = f_; else delete data.font; save(); applyTpl(); paginate(); restyleDesign(); }
+    else if (t.closest && t.closest('#rb-secs [data-secmv]')) {
+      var sk = t.closest('[data-sec]').getAttribute('data-sec'), dir = +t.closest('[data-secmv]').getAttribute('data-secmv');
+      var full_ = orderOf(data.tpl, { order: data.order }), shown_ = full_.filter(hasSec), j_ = shown_.indexOf(sk) + dir;
+      if (j_ < 0 || j_ >= shown_.length) return;
+      full_.splice(full_.indexOf(sk), 1); full_.splice(full_.indexOf(shown_[j_]) + (dir > 0 ? 1 : 0), 0, sk);       // only this section moves: the empty ones keep their places
+      data.order = full_; save(); drawPreview(); drawSecs('[data-sec="' + sk + '"] [data-secmv="' + dir + '"]');
+    }
+    else if (t.closest && t.closest('#rb-secs [data-sechide]')) {
+      var hk = t.closest('[data-sec]').getAttribute('data-sec'), h_ = (data.hide || []).slice(), at_ = h_.indexOf(hk);
+      if (at_ >= 0) h_.splice(at_, 1); else h_.push(hk);
+      if (h_.length) data.hide = h_; else delete data.hide;
+      save(); drawPreview(); drawSecs('[data-sec="' + hk + '"] [data-sechide]');
+    }
+    else if (t.hasAttribute('data-secreset')) { delete data.order; delete data.hide; delete data.titles; save(); drawPreview(); drawSecs(); }
     else if (t.hasAttribute('data-paper')) { data.paper = t.getAttribute('data-paper'); save(); paginate(); restyleDesign(); }
     else if (t.getAttribute('data-fs')) { data.fs = Math.max(10.5, Math.min(16, sizeNow() + Number(t.getAttribute('data-fs')) * 0.5)); save(); applyTpl(); paginate(); restyleDesign(); }
     else if (t.getAttribute('data-lh')) { data.lh = Math.max(1.2, Math.min(1.8, Math.round(((data.lh || 1.5) + Number(t.getAttribute('data-lh'))) * 100) / 100)); save(); applyTpl(); paginate(); restyleDesign(); }
@@ -950,6 +1011,7 @@
   var chk = $('rb-check'), jd = H.get('hrn_rb_target', ''), jdTitle = '', skillPats = null, ctimer;
   var asText = function (of) {
     var d = of || data;
+    if (d.hide) { d = copy(d); d.hide.forEach(function (k) { d[k] = Array.isArray(d[k]) ? [] : ''; }); }      // a hidden section is not on the page, so it is not checked or copied
     var L = [d.name, d.title, [d.email, d.phone, d.place, d.links].filter(Boolean).join(' · '), ''];
     if (d.summary) L.push('Summary', d.summary, '');
     if (d.skills) L.push('Skills', d.skills, '');
@@ -1480,7 +1542,7 @@
   /* The first screen (21 Dec 2026, resume_start.py): the job you want, an old resume or a blank page; a sheet beside them that is read
      as an employer's software reads it, and the templates on a shelf. The workbench opens when the visitor starts (html.rb-on; a line in
      the page's head sets it before the first paint for a resume that is already in this browser). */
-  var SHARE_KEYS = Object.keys(blank).concat(['tpl', 'col', 'font', 'paper', 'fs', 'lh']);
+  var SHARE_KEYS = Object.keys(blank).concat(['tpl', 'col', 'font', 'paper', 'fs', 'lh', 'order', 'hide', 'titles']);
   var b64u = function (u8) { var s = ''; for (var i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   var unb64u = function (s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var b = atob(s + '==='.slice(0, (4 - s.length % 4) % 4)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   var pipe = function (u8, T) { return new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); };
@@ -1489,7 +1551,7 @@
     var o = {};
     SHARE_KEYS.forEach(function (k) {
       var v = d[k];
-      if (Array.isArray(v)) { v = v.filter(function (x) { return Object.keys(x).some(function (f) { return String(x[f] || '').trim(); }); }); if (v.length) o[k] = v; }
+      if (Array.isArray(v)) { v = v.filter(function (x) { return typeof x === 'string' ? x : Object.keys(x).some(function (f) { return String(x[f] || '').trim(); }); }); if (v.length) o[k] = v; }
       else if (v != null && v !== '' && !(priv && (k === 'email' || k === 'phone'))) o[k] = v;
     });
     var raw = new TextEncoder().encode(JSON.stringify(o)), url = location.origin + H.base + '/resume/#view=';
