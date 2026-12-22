@@ -148,6 +148,87 @@
 .rbs.tpl-clean h3,
 .rbs.tpl-clean .pv-h{color:var(--uac,#111);font-size:calc(var(--fs)*.86);letter-spacing:.1em;border-bottom:1px solid #9a9a9a;margin:18px 0 8px}
 .rbs.tpl-clean .pv-top span{color:#666}
+.rbs.tpl-harvard{font-family:Garamond,"EB Garamond","Times New Roman",Times,serif;line-height:1.4}
+.rbs.tpl-harvard .pv-name,.rbs.tpl-harvard .pv-title,.rbs.tpl-harvard .pv-contact,.rbs.tpl-harvard .pv-top,.rbs.tpl-harvard h3,.rbs.tpl-harvard .pv-h{font-family:Garamond,"EB Garamond","Times New Roman",Times,serif}
+.rbs.tpl-harvard .pv-head{text-align:center}
+.rbs.tpl-harvard .pv-name{font-size:calc(var(--fs)*1.64);text-transform:uppercase;letter-spacing:.14em}
+.rbs.tpl-harvard .pv-title{font-weight:400;font-style:italic}
+.rbs.tpl-harvard .pv-contact{color:#222}
+.rbs.tpl-harvard h3,
+.rbs.tpl-harvard .pv-h{font-size:calc(var(--fs)*.96);letter-spacing:.08em;color:var(--uac,#111);border-bottom:1px solid var(--uac,#111);margin:14px 0 6px;padding-bottom:1px}
+.rbs.tpl-harvard .pv-top{font-size:var(--fs)}
+.rbs.tpl-harvard .pv-top span{color:#222;font-style:italic}
+.rbs.tpl-basic{font-family:"Times New Roman",Times,serif;line-height:1.4}
+.rbs.tpl-basic .pv-name,.rbs.tpl-basic .pv-title,.rbs.tpl-basic .pv-contact,.rbs.tpl-basic .pv-top,.rbs.tpl-basic h3,.rbs.tpl-basic .pv-h{font-family:"Times New Roman",Times,serif}
+.rbs.tpl-basic .pv-name{font-size:calc(var(--fs)*1.71);letter-spacing:0}
+.rbs.tpl-basic .pv-title{font-weight:400}
+.rbs.tpl-basic .pv-contact{color:#222}
+.rbs.tpl-basic h3,
+.rbs.tpl-basic .pv-h{font-size:calc(var(--fs)*1.07);text-transform:none;letter-spacing:0;color:var(--uac,#111);border:0;margin:16px 0 4px}
+.rbs.tpl-basic .pv-top{font-size:var(--fs)}
+.rbs.tpl-basic .pv-top span{color:#222}
+.rbs.tpl-highschool{--tac:#2f6f4f;font-family:"Inter",Arial,sans-serif;line-height:1.5}
+.rbs.tpl-highschool .pv-name{font-size:calc(var(--fs)*2);letter-spacing:-.02em}
+.rbs.tpl-highschool .pv-title{color:var(--ac2);font-weight:600}
+.rbs.tpl-highschool h3,
+.rbs.tpl-highschool .pv-h{border-bottom:0;color:var(--ac2);font-size:calc(var(--fs)*.93);text-transform:none;letter-spacing:0;margin:18px 0 6px}
+.rbs.tpl-highschool .pv-h::after{content:"";display:block;width:36px;height:3px;border-radius:2px;background:var(--ac2);margin-top:4px}
+.rbs.tpl-federal{font-family:"Times New Roman",Times,serif;line-height:1.45}
+.rbs.tpl-federal .pv-name,.rbs.tpl-federal .pv-title,.rbs.tpl-federal .pv-contact,.rbs.tpl-federal .pv-top,.rbs.tpl-federal h3,.rbs.tpl-federal .pv-h{font-family:"Times New Roman",Times,serif}
+.rbs.tpl-federal .pv-name{font-size:calc(var(--fs)*1.57);letter-spacing:0}
+.rbs.tpl-federal .pv-title{font-weight:700}
+.rbs.tpl-federal .pv-contact{color:#222}
+.rbs.tpl-federal h3,
+.rbs.tpl-federal .pv-h{font-size:var(--fs);letter-spacing:.04em;color:var(--uac,#111);border-bottom:0;border-top:1.5px solid var(--uac,#111);padding-top:4px;margin:16px 0 6px}
+.rbs.tpl-federal .pv-top{font-size:var(--fs)}
+.rbs.tpl-federal .pv-top span{color:#222}
+.rbs.tpl-functional{--tac:#5b3e8c;font-family:"Inter",Arial,sans-serif;line-height:1.5}
+.rbs.tpl-functional .pv-name{font-size:calc(var(--fs)*1.93);letter-spacing:-.02em}
+.rbs.tpl-functional .pv-title{color:var(--ac2)}
+.rbs.tpl-functional h3,
+.rbs.tpl-functional .pv-h{border-bottom:1px solid #d8d2e3;border-bottom-color:color-mix(in srgb,var(--ac2) 22%,#fff);color:var(--ac2);font-size:calc(var(--fs)*.86);margin:18px 0 8px}
+.rbs.tpl-functional .pv-top strong{color:var(--ac2)}
+.rbs.tpl-academic{font-family:Georgia,"Times New Roman",serif;line-height:1.5}
+.rbs.tpl-academic .pv-name,.rbs.tpl-academic .pv-title,.rbs.tpl-academic .pv-contact,.rbs.tpl-academic .pv-top,.rbs.tpl-academic h3,.rbs.tpl-academic .pv-h{font-family:Georgia,"Times New Roman",serif}
+.rbs.tpl-academic .pv-name{font-size:calc(var(--fs)*1.79);font-weight:400;letter-spacing:.01em}
+.rbs.tpl-academic .pv-title{font-style:italic;font-weight:400}
+.rbs.tpl-academic h3,
+.rbs.tpl-academic .pv-h{font-variant:small-caps;text-transform:none;letter-spacing:.05em;font-size:calc(var(--fs)*1.07);font-weight:400;color:var(--uac,#111);border-bottom:1px solid #9a9a9a;margin:16px 0 6px}
+.rbs.tpl-academic .pv-top{font-size:var(--fs)}
+.rbs.tpl-entry{--tac:#1d5fa8;font-family:"Inter",Arial,sans-serif;line-height:1.5}
+.rbs.tpl-entry .pv-head{border-left:5px solid var(--ac2);padding-left:16px}
+.rbs.tpl-entry .pv-name{font-size:calc(var(--fs)*1.93);letter-spacing:-.02em}
+.rbs.tpl-entry .pv-title{color:var(--ac2)}
+.rbs.tpl-entry h3,
+.rbs.tpl-entry .pv-h{border-bottom:0;color:var(--ac2);font-size:calc(var(--fs)*.82);margin:18px 0 6px}
+.rbs.tpl-internship{--tac:#b3541e;font-family:"Inter",Arial,sans-serif;line-height:1.5}
+.rbs.tpl-internship .pv-head{border-bottom:3px solid var(--ac2);padding-bottom:12px}
+.rbs.tpl-internship .pv-name{font-size:calc(var(--fs)*1.86);letter-spacing:-.01em}
+.rbs.tpl-internship .pv-title{color:var(--ac2);font-weight:600}
+.rbs.tpl-internship h3,
+.rbs.tpl-internship .pv-h{border-bottom:0;color:var(--ac2);font-size:calc(var(--fs)*.82);margin:18px 0 6px}
+.rbs.tpl-veteran{--tac:#23395b;font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;line-height:1.45}
+.rbs.tpl-veteran .pv-name,.rbs.tpl-veteran .pv-title,.rbs.tpl-veteran .pv-contact,.rbs.tpl-veteran .pv-top,.rbs.tpl-veteran h3,.rbs.tpl-veteran .pv-h{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif}
+.rbs.tpl-veteran .pv-name{font-size:calc(var(--fs)*1.79);text-transform:uppercase;letter-spacing:.04em;color:var(--ac2)}
+.rbs.tpl-veteran .pv-title{font-weight:700}
+.rbs.tpl-veteran h3,
+.rbs.tpl-veteran .pv-h{font-size:calc(var(--fs)*.89);letter-spacing:.08em;border-bottom:2px solid var(--ac2);margin:16px 0 6px}
+.rbs.tpl-cv{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;line-height:1.45}
+.rbs.tpl-cv .pv-name,.rbs.tpl-cv .pv-title,.rbs.tpl-cv .pv-contact,.rbs.tpl-cv .pv-top,.rbs.tpl-cv h3,.rbs.tpl-cv .pv-h{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif}
+.rbs.tpl-cv .pv-name{font-size:calc(var(--fs)*1.86);letter-spacing:0}
+.rbs.tpl-cv h3,
+.rbs.tpl-cv .pv-h{background:#efefec;border:0;padding:5px 9px;text-transform:none;letter-spacing:0;font-size:var(--fs);color:var(--uac,#111);margin:16px 0 8px}
+.rbs.tpl-twopage{--fs:14.5px;--tac:#333;font-family:"Inter",Arial,sans-serif;line-height:1.6}
+.rbs.tpl-twopage .pv-name{font-size:calc(var(--fs)*2);letter-spacing:-.02em}
+.rbs.tpl-twopage .pv-title{color:#444}
+.rbs.tpl-twopage h3,
+.rbs.tpl-twopage .pv-h{font-size:calc(var(--fs)*.86);letter-spacing:.1em;border-bottom:2px solid var(--ac2);margin:22px 0 10px}
+.rbs.tpl-twopage .pv-item{margin-bottom:14px}
+.rbs.tpl-mono{--tac:#111;font-family:"Inter",Arial,sans-serif;line-height:1.5}
+.rbs.tpl-mono .pv-name{font-size:calc(var(--fs)*2.21);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.rbs.tpl-mono .pv-title{text-transform:uppercase;letter-spacing:.12em;font-size:calc(var(--fs)*.86);font-weight:600;color:#111}
+.rbs.tpl-mono h3,
+.rbs.tpl-mono .pv-h{background:var(--ac2);color:#fff;border:0;padding:5px 10px;letter-spacing:.14em;font-size:calc(var(--fs)*.79);margin:18px 0 8px}
 
 /* A font the visitor picks wins over the template's own, on every line of the sheet */
 .rbs.ff-inter,.rbs.ff-inter *{font-family:"Inter",Arial,sans-serif!important}
@@ -297,7 +378,7 @@ main.rbp.rbp .rs .lact{display:flex;flex-wrap:wrap;gap:4px 18px;margin:22px 0 0;
 .rs-r{--z:.76;position:relative;margin:0;margin-right:max(-110px,calc((100% - 100vw)/2 + 28px));padding:34px 20px 28px;border-radius:32px;background:var(--dots),var(--bg2);overflow:hidden}
 .rs-paper{position:relative;width:calc(816px*var(--z));height:calc(690px*var(--z));margin:0 auto;overflow:hidden;border-radius:6px 6px 0 0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 24px 60px -18px rgba(0,0,0,.28)}
 .rs-paper .rbs{width:816px;min-height:1056px;zoom:var(--z,.56)}
-.rs-paper .tpl-timeline{width:907px;zoom:calc(var(--z)*.9)}      /* the tallest of the nineteen: a little smaller, so the page keeps its size and the shelf under it stays where it is */
+.rs-paper .tpl-timeline{width:907px;zoom:calc(var(--z)*.9)}      /* the tallest of the templates: a little smaller, so the page keeps its size and the shelf under it stays where it is */
 .rs-paper mark{padding:.08em .16em;margin:0 -.16em;border-radius:3px;color:inherit;background:linear-gradient(#c3f0cf,#c3f0cf) no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .rs-paper .tpl-creative .pv-head mark{background-image:linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24))}
 .rs.go .rs-paper mark{background-size:0 100%;animation:rs-mark .32s ease-out var(--d,0s) forwards}

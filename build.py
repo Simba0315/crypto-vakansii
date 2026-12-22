@@ -4525,7 +4525,9 @@ HUB = {"roles": {}, "week": "", "job_roles": {}}       # role slug -> (name, ids
 # How many templates the resume builder offers, counted from assets/resume.js (TPL_NAMES), so the copy cannot fall behind it again:
 # it said "five" while the builder had six (20 Nov 2026).
 _NUM_WORD = {3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen",
-             15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty"}
+             15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty",
+             **{20 + n: "twenty-" + w for n, w in enumerate(("one", "two", "three", "four", "five", "six", "seven", "eight", "nine"), 1)}, 30: "thirty",
+             **{30 + n: "thirty-" + w for n, w in enumerate(("one", "two", "three", "four", "five", "six", "seven", "eight", "nine"), 1)}, 40: "forty"}
 _rb_m = re.search(r"TPL_NAMES = \{(.*?)\};", (ROOT / "assets" / "resume.js").read_text(), re.S)
 RB_N = len(re.findall(r"(\w+): \[", _rb_m.group(1))) if _rb_m else 0
 RB_TPLS = _NUM_WORD.get(RB_N, "several")

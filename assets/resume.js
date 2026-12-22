@@ -6,7 +6,7 @@
     proj: [], cert: [], lang: [] };
   var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
   // the templates, in the order of the gallery; build.py writes /resume-templates/ and each template's page from the same ids (TPL_NAMES below)
-  var TPLS = ['classic', 'modern', 'simple', 'professional', 'compact', 'executive', 'student', 'creative', 'elegant', 'bold', 'fresh', 'heritage', 'developer', 'timeline', 'minimal', 'accent', 'traditional', 'hybrid', 'clean'];
+  var TPLS = ['classic', 'modern', 'simple', 'professional', 'compact', 'executive', 'student', 'creative', 'elegant', 'bold', 'fresh', 'heritage', 'developer', 'timeline', 'minimal', 'accent', 'traditional', 'hybrid', 'clean', 'harvard', 'basic', 'highschool', 'federal', 'functional', 'academic', 'entry', 'internship', 'veteran', 'cv', 'twopage', 'mono'];
   // Design: a colour for the headings (all dark enough to print and read), a font, the paper. '' is the template's own choice.
   var COLS = [['', 'The template’s own'], ['#111111', 'Black'], ['#1f3a68', 'Navy'], ['#2b5d8a', 'Blue'], ['#0f6b6b', 'Teal'], ['#1d5c3a', 'Green'], ['#7a1f2b', 'Burgundy'], ['#4b2a5e', 'Plum'], ['#3b4a5a', 'Slate']];
   var FONTS = [['', 'Template'], ['inter', 'Inter'], ['arial', 'Arial'], ['georgia', 'Georgia'], ['times', 'Times New Roman']];
@@ -301,7 +301,13 @@
     developer: ['Developer', 'Monospace type, for engineers'], timeline: ['Timeline', 'Dates and time in each job on the left'],
     minimal: ['Minimal', 'Light lines and space, for design and product'], accent: ['Accent', 'Navy name and headings, for sales and business'],
     traditional: ['Traditional', 'Times New Roman, centred name, education first'], hybrid: ['Skills first', 'Skills under the summary, for a career change'],
-    clean: ['Clean', 'Arial, headings in capitals over a full rule'] };
+    clean: ['Clean', 'Arial, headings in capitals over a full rule'],
+    harvard: ['Harvard', 'Garamond-style serif, name in capitals, education first'], basic: ['Basic', 'Times New Roman, bold headings, nothing else'],
+    highschool: ['High school', 'Friendly sans-serif, school and activities up front'], federal: ['Federal', 'Plain Times New Roman, for USAJOBS applications'],
+    functional: ['Functional', 'Skills and results first, jobs after, for a career change'], academic: ['Academic CV', 'Georgia serif, education and research first'],
+    entry: ['Entry level', 'A blue accent on the header, education next to an internship'], internship: ['Internship', 'An orange rule under the header, school and projects first'],
+    veteran: ['Veteran', 'Navy headings, skills first, military work in civilian words'], cv: ['UK CV', 'Arial, grey heading bands, A4 and a personal statement'],
+    twopage: ['Two-page', 'Roomier type and spacing for a long career'], mono: ['Monochrome', 'Black heading bars and a heavy name, no colour'] };
   var fmtRow = function () {
     return '<div class="fmtrow"><span>Text size</span><button class="btn ghost sm" type="button" data-fs="-1" aria-label="Smaller text">A−</button><b id="rb-fs">' + sizeNow() + '</b><button class="btn ghost sm" type="button" data-fs="1" aria-label="Larger text">A+</button>'
       + '<span>Spacing</span><button class="btn ghost sm" type="button" data-lh="-0.05" aria-label="Less space between lines">−</button><b id="rb-lh">' + (data.lh || 1.5).toFixed(2) + '</b><button class="btn ghost sm" type="button" data-lh="0.05" aria-label="More space between lines">+</button></div>';
@@ -400,7 +406,7 @@
   /* The sheet's HTML for a resume d in template tpl: the preview, the pictures under Design and the Word file use it (and build.py's
      sheet_html() writes the same markup for the template gallery). '' when there is nothing to show. */
   var ORDERS = { std: ['summary', 'exp', 'proj', 'edu', 'cert', 'skills', 'lang', 'interests'], student: ['summary', 'edu', 'proj', 'exp', 'skills', 'cert', 'lang', 'interests'],
-    traditional: ['summary', 'edu', 'exp', 'proj', 'cert', 'skills', 'lang', 'interests'], hybrid: ['summary', 'skills', 'exp', 'proj', 'cert', 'edu', 'lang', 'interests'] };
+    traditional: ['summary', 'edu', 'exp', 'proj', 'cert', 'skills', 'lang', 'interests'], hybrid: ['summary', 'skills', 'exp', 'proj', 'cert', 'edu', 'lang', 'interests'], harvard: ['summary', 'edu', 'exp', 'proj', 'cert', 'skills', 'lang', 'interests'], highschool: ['summary', 'edu', 'exp', 'proj', 'skills', 'cert', 'interests', 'lang'], federal: ['summary', 'exp', 'edu', 'cert', 'skills', 'proj', 'lang', 'interests'], functional: ['summary', 'skills', 'proj', 'exp', 'edu', 'cert', 'lang', 'interests'], academic: ['summary', 'edu', 'proj', 'exp', 'cert', 'skills', 'lang', 'interests'], entry: ['summary', 'edu', 'exp', 'proj', 'skills', 'cert', 'lang', 'interests'], internship: ['summary', 'edu', 'proj', 'exp', 'skills', 'cert', 'lang', 'interests'], veteran: ['summary', 'skills', 'exp', 'cert', 'edu', 'proj', 'lang', 'interests'] };
   var sheetHtml = function (d, tpl) {
     var contact = [d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (s) { return s.trim(); })).filter(Boolean).map(esc).join(' · ');
     var tl = tpl === 'timeline', spans = [];
@@ -556,18 +562,19 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   };
   // the template's look in Word's terms: its font, its accent colour, a centred header where the template centres it
-  var SERIF = { classic: 1, executive: 1, professional: 1, elegant: 1, heritage: 1 };
-  var TAC = { accent: '#1f3a68', professional: '#2d3a4a', student: '#2b5d8a', creative: '#1f4e5f', fresh: '#0f6b6b', heritage: '#7a1f2b', elegant: '#333333' };
+  var SERIF = { classic: 1, executive: 1, professional: 1, elegant: 1, heritage: 1, academic: 1 };
+  var TAC = { accent: '#1f3a68', professional: '#2d3a4a', student: '#2b5d8a', creative: '#1f4e5f', fresh: '#0f6b6b', heritage: '#7a1f2b', elegant: '#333333', highschool: '#2f6f4f', functional: '#5b3e8c', entry: '#1d5fa8', internship: '#b3541e', veteran: '#23395b', twopage: '#333333' };
   var wordFile = function () {
     var t = data.tpl, ac = data.col || TAC[t] || '#111111';
     var ff = { inter: 'Inter,Arial,sans-serif', arial: 'Arial,sans-serif', georgia: 'Georgia,serif', times: '"Times New Roman",serif' }[data.font]
-      || (t === 'traditional' ? '"Times New Roman",serif' : SERIF[t] ? 'Georgia,serif' : t === 'developer' ? 'Consolas,monospace' : t === 'simple' || t === 'clean' ? 'Arial,sans-serif' : 'Calibri,Arial,sans-serif');
+      || (t === 'harvard' ? 'Garamond,"Times New Roman",serif' : t === 'traditional' || t === 'basic' || t === 'federal' ? '"Times New Roman",serif' : SERIF[t] ? 'Georgia,serif' : t === 'developer' ? 'Consolas,monospace'
+        : t === 'simple' || t === 'clean' || t === 'veteran' || t === 'cv' ? 'Arial,sans-serif' : 'Calibri,Arial,sans-serif');
     var pt = ((data.fs || 14) * 11 / 14).toFixed(1);          // 14 CSS px on the sheet is 11 pt in Word
     var css = 'body{font-family:' + ff + ';font-size:' + pt + 'pt;line-height:' + (data.lh || 1.4) + ';color:#111}' +
-      'h2{font-size:20pt;margin:0;color:' + (/^(accent|professional|fresh|heritage|creative)$/.test(t) ? ac : '#111') + '}' +
+      'h2{font-size:20pt;margin:0;color:' + (/^(accent|professional|fresh|heritage|creative|veteran)$/.test(t) ? ac : '#111') + '}' +
       'h3{font-size:10pt;text-transform:uppercase;letter-spacing:1pt;color:' + ac + ';border-bottom:1px solid ' + ac + ';margin:14pt 0 6pt}p{margin:0 0 5pt}ul{margin:3pt 0 0}.pv-top span{color:#555}' +
-      (/^(executive|elegant|traditional)$/.test(t) ? '.pv-head p,.pv-head h2{text-align:center}' : '') + (t === 'minimal' ? 'h3{border-bottom-color:#ccc;color:#444;font-weight:normal}' : '') +
-      (t === 'simple' ? 'h3{text-transform:none;letter-spacing:0;border:0;font-size:11pt}' : '') + (t === 'professional' ? 'h3{font-variant:small-caps;text-transform:none;font-size:12pt}' : '') + (t === 'clean' ? 'h3{color:#111;border-bottom-color:#999}' : '');
+      (/^(executive|elegant|traditional|harvard)$/.test(t) ? '.pv-head p,.pv-head h2{text-align:center}' : '') + (t === 'minimal' ? 'h3{border-bottom-color:#ccc;color:#444;font-weight:normal}' : '') +
+      (t === 'simple' || t === 'basic' ? 'h3{text-transform:none;letter-spacing:0;border:0;font-size:11pt}' : '') + (t === 'professional' ? 'h3{font-variant:small-caps;text-transform:none;font-size:12pt}' : '') + (t === 'clean' ? 'h3{color:#111;border-bottom-color:#999}' : '');
     var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Resume</title><style>' + css + '</style></head><body>' +
       sheetHtml(data, t).replace(/<div class="pv-top"><strong>(.*?)<\/strong><span>(.*?)<\/span><\/div>/g, '<p><strong>$1</strong> &nbsp; <span>$2</span></p>')
         .replace(/<div class="pv-item pv-tl"><div class="pv-when">(.*?)<\/div><div class="pv-what">(.*?)<\/div><\/div>/g,
