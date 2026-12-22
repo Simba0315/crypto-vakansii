@@ -69,6 +69,7 @@ nav a.only-m{display:none}
 #saved-n{display:inline-block;margin-left:5px;font:600 11.5px var(--mono);background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:1px 5px}
 #saved-n:empty{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--btn);color:var(--btn-ink);padding:10px 16px;border-radius:6px;font:inherit;font-weight:600;font-size:14.5px;border:1px solid var(--btn);cursor:pointer;white-space:nowrap}
+a.btn{text-decoration:none}   /* a button is never underlined, even inside a paragraph ("p a" underlines links; 22 Dec 2026, "Use this template" on /resume-templates/) */
 .btn:hover{background:var(--btn-h);color:var(--btn-h-ink);border-color:var(--btn-h)}
 .btn.primary{background:var(--btn);color:var(--btn-ink)}
 .btn.lg{padding:13px 22px;font-size:16px}

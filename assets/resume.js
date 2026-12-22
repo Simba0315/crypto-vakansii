@@ -496,8 +496,14 @@
     applyTpl(); paginate();
   };
   // the browser's print window and "Save as PDF" get the sheet without a grey word, however the printing was started
-  window.addEventListener('beforeprint', function () { bare = true; drawPreview0 ? drawPreview0() : drawPreview(); });
-  window.addEventListener('afterprint', function () { bare = false; drawPreview0 ? drawPreview0() : drawPreview(); });
+  // and "Save as PDF" names the file after the person, not after this page ("Jane-Doe-Resume.pdf"; 22 Dec 2026, it was the page's title)
+  var titleWas = '';
+  window.addEventListener('beforeprint', function () {
+    bare = true; drawPreview0 ? drawPreview0() : drawPreview();
+    var who = ''; try { who = String(data.name || '').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-'); } catch (e) {}
+    titleWas = document.title; document.title = (who ? who + '-' : '') + 'Resume';
+  });
+  window.addEventListener('afterprint', function () { bare = false; drawPreview0 ? drawPreview0() : drawPreview(); if (titleWas) { document.title = titleWas; titleWas = ''; } });
   var drawPreview0 = null;               // the drawing alone, without the score that follows a change
   /* The sheet is a real page: Letter or A4 with half-inch margins (the PDF gets the same through @page), zoomed to fit the column or as
      the visitor sets it. The page count is measured on the sheet itself, and a dashed line shows where each next page starts. */
@@ -770,7 +776,15 @@
     if (!chk || !T) return;
     var text = asText(), r = T.resumeReview(text), html = '<div class="rbc-score">';
     drawReads(text);
-    if (r.error) html += '<p class="rbc-h"><b>Resume score</b> starts at 80 words</p><p class="note">You have ' + r.words + (r.words === 1 ? ' word' : ' words') + ' so far. Add your jobs, one result for each, and your score appears here.</p>';
+    if (r.error) {
+      // before 80 words: how complete the resume is and the one next step, on the same clock face (22 Dec 2026; there was only "You have 19 words so far")
+      var parts = [['contact', 15, 'add your name and an email or phone'], ['experience', 30, 'add your latest job with one result'], ['skills', 20, 'add three skills employers ask for'],
+        ['summary', 15, 'write two lines about what you do best'], ['education', 10, 'add your school, degree or course'], ['more', 10, 'add a project, certificate or language']];
+      var have = 0, next = null; parts.forEach(function (p) { if (filled(p[0])) have += p[1]; else if (!next) next = p; });
+      html += '<div class="gauge ring' + (have >= 75 ? '' : have >= 50 ? ' mid' : ' low') + '">' + ringSvg(have) + '<p><b>' + have + '%</b><span>Complete</span></p></div>'
+        + (next ? '<p class="note"><b>Next, +' + next[1] + '%:</b> <button class="linkbtn" type="button" data-tab="' + next[0] + '">' + next[2] + '</button></p>' : '')
+        + '<p class="note">The full resume score starts at 80 words. You have ' + r.words + (r.words === 1 ? ' word' : ' words') + ' so far.</p>';
+    }
     else {
       var v = Math.round(r.score * 10);
       html += '<div class="gauge ring' + (v >= 75 ? '' : v >= 50 ? ' mid' : ' low') + '">' + ringSvg(v)
@@ -1020,7 +1034,9 @@
       return '<li><a href="' + H.base + '/jobs/?skills=' + encodeURIComponent(t) + '">' + H.esc(t) + '</a>: <b>+' + nf(gain[t]) + '</b> open jobs would ask for ' + (need === 1 ? 'a skill' : need + ' of the skills') + ' in this resume' + med(gainPay[t]) + '</li>';
     }).join('') + '</ol><p class="note">Counted now from every open job: the jobs that ask for all but one of your skills, plus this one. Learn it only if it fits the work you want.</p></div>';
   }
-  var demandOk = false;                 // on a phone the count waits for a tap: it reads the list of every open job (22 MB; site.js heavyOk)
+  // the count waits for a press on every device: it reads the list of every open job (about 32 MB). On a computer it used to start by
+  // itself after 20 typed characters and froze the page while the person typed (resume teardown, 22 Dec 2026)
+  var demandOk = false;
   if (demand) demand.addEventListener('click', function (ev) { if (ev.target && ev.target.id === 'rbd-go') { demandOk = true; drawDemand(); } });
   function drawDemand() {
     if (!demand || !H.load) return;
@@ -1029,9 +1045,9 @@
     (pats ? Promise.resolve(pats) : fetch(H.base + '/data/skills.json').then(function (r) { return r.json(); }).then(function (p) { pats = p; return p; })).then(function (p) {
       var mine = []; p.forEach(function (x) { try { if (new RegExp(x[1], 'i').test(text)) mine.push(x[0]); } catch (e) {} });
       if (!mine.length) { demand.innerHTML = '<p class="note">No skill that employers name in postings was found in this resume yet. Write the tools and methods you use by their names.</p>'; return; }
-      if (!demandOk && H.heavyOk && !H.heavyOk()) {
+      if (!demandOk) {
         demand.innerHTML = '<p class="note">How many open jobs ask for the ' + mine.length + (mine.length === 1 ? ' skill' : ' skills') + ' in this resume, and which one skill would add the most: counted from every open job, ' +
-          'which means downloading the whole list (about 22 MB). <button class="btn sm" type="button" id="rbd-go">Count them</button></p>';
+          'which means downloading the whole list (about 32 MB, once). <button class="btn sm" type="button" id="rbd-go">Count them</button></p>';
         return;
       }
       return H.load().then(function (all) {
