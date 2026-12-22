@@ -86,7 +86,7 @@ def _test():
               "rb-pvbar", "rb-gh", "rb-pbox", "rb-preview", "rb-print", "rb-doc", "rb-match", "rb-json", "rb-clear", "rb-reads", "rb-check", "rb-demand"):
         assert i in ids, i
     r = dict(reads(RT.PEOPLE[PERSON], RT))
-    assert r["Name"] == "Ravi Kumar" and r["Experience"].startswith("2 jobs, ") and r["Skills"] == "8 skills", r
+    assert r["Name"] == "Ravi Kumar" and r["Experience"].startswith("3 jobs, ") and r["Skills"] == "8 skills", r
     assert out.count("data-look=") == len(RT.TEMPLATES) and out.count("<section") == out.count("</section")
 
 
