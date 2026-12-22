@@ -6995,3 +6995,20 @@ main.dh .dh-p:has(>.rwk){width:430px}
 .gj-chart{margin:18px 0 4px}
 .gj-chart img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
 .gj-chart figcaption{margin-top:8px;font-size:13.5px;color:var(--muted)}
+/* resume examples written out in full (resume_people.py, 23 Dec 2026): the builder's own sheet in the field's template, a numbered note
+   beside the parts the list under it explains */
+.rx-sheet{background:#fff;border:1px solid var(--line2);border-radius:6px;box-shadow:0 1px 2px rgba(20,18,12,.05),0 22px 44px -26px rgba(20,18,12,.4);overflow:hidden;margin:0 0 10px}
+.rx-sheet .rbs{--fs:12.5px;padding:34px 30px 34px 48px}
+.rx-at{position:relative}
+.rx-n{display:inline-block;flex:none;width:19px;height:19px;border-radius:50%;background:#ffd84d;color:#3a2c00;font:700 11px/19px "Inter",Arial,sans-serif;text-align:center;letter-spacing:0;text-transform:none;font-style:normal;font-variant:normal}
+.rx-sheet .rx-n{position:absolute;left:-34px;top:0}
+.rx-sheet li.rx-at .rx-n{left:-52px}
+.rx-sheet .pv-h.rx-at .rx-n{top:-2px}
+.rx-notes{margin:18px 0 0;padding:18px 20px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.rx-notes .flabel{margin:0}
+.rx-notes ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.rx-notes li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;margin:0}
+.rx-notes li .rx-n{margin-top:2px}
+.kwlv .rx-sheet{margin-top:4px}
+@media(max-width:560px){.rx-sheet .rbs{--fs:11px;padding:22px 14px 22px 34px}.rx-sheet .rx-n{left:-27px;width:17px;height:17px;font-size:10px;line-height:17px}.rx-sheet li.rx-at .rx-n{left:-44px}}
+@media print{.rx-n{display:none}}

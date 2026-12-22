@@ -28,6 +28,7 @@ import roles_info
 import fields_info                      # what each field page answers besides its jobs (/categories/<field>/)
 import remote_pages                     # the best companies for remote jobs, and how many jobs are remote
 import resume_examples
+import resume_people                    # the invented people of the resume examples written out in full (23 Dec 2026)
 import skills_info                      # what each skill is, in plain words, and its group
 import geo_cities                       # where the cities in postings are, for the jobs map
 import whereis                          # the country and state of a place whose posting does not write it
@@ -14165,6 +14166,8 @@ def main():
     # Resume examples: one page per kind of work, with the skills employers name in today's postings for it and an invented
     # example that opens in the builder. See resume_examples.py.
     rex_data, rex_dir, rex_three = {}, defaultdict(list), 0
+    rex_full = {}               # role -> the example written out in full (resume_people.RICH): the page and the builder show it
+    resume_people.test(resume_examples.ROLE, resume_examples.line_problem)     # every full example whole, 300 to 450 words, its lines by the rules
     fam_of = {}
     for fs, fn, fd, live, js_ in fam_rows:
         for s_, _, _ in live: fam_of.setdefault(s_, (fs, fn))
@@ -14219,11 +14222,12 @@ def main():
             y[0] += gap if gap is not None else round(size * 1.45)
         def head(t):
             y[0] += 6
-            text(t.upper(), 12, weight="700", fill="#111", gap=5)
+            text(t.upper(), 12, weight="700", fill=d.get("col") or "#111", gap=5)
             out_.append(f'<line x1="40" y1="{y[0]}" x2="572" y2="{y[0]}" stroke="#bbb" stroke-width="0.6"/>'); y[0] += 17
-        text(d["name"], 30, weight="700", fill="#111", gap=26)
+        col_ = d.get("col") or "#111"
+        text(d["name"], 30, weight="700", fill=col_, gap=26)
         text(d["title"], 16, fill="#333", gap=20)
-        text(f'{d["place"]} · {d["email"]}', 12, fill="#666", gap=18)
+        text(" · ".join(x for x in (d["place"], d["email"], d.get("phone")) if x), 12, fill="#666", gap=18)
         head("Summary")
         for ln in wrap(d["summary"], 12.5)[:5]: text(ln, 12.5)
         head("Skills")
@@ -14243,6 +14247,9 @@ def main():
         if y[0] < 700:
             head("Education")
             for x in d["edu"]: text(f'{x["what"]}, {x["org"]} ({x["dates"]})', 12.5)
+        if d.get("cert") and y[0] < 690:
+            head("Licenses and certifications")
+            for x in d["cert"]: text(f'{x["name"]}, {x["org"]}' + (f' ({x["date"]})' if x.get("date") else ""), 12.5)
         return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792" width="612" height="792" font-family="Arial, Helvetica, sans-serif">'
                 f'<title>{e(d["title"])} resume example</title><rect width="612" height="792" fill="#fff"/>' + "".join(out_) + "</svg>")
     def rex_pic(slug_r, d, rname):
@@ -14254,12 +14261,72 @@ def main():
                 '<figcaption>The whole example on one page.</figcaption></figure>')
     def paper_text(d):
         """The example as plain text, for the "Copy as text" button: the same lines as the paper, a dash before each result."""
-        out_ = ([d["name"], d["title"], f'{d["place"]} · {d["email"]}', "", "SUMMARY", d["summary"], "", "SKILLS"]
+        out_ = ([d["name"], d["title"], " · ".join(x for x in (d["place"], d["email"], d.get("phone"), d.get("links")) if x), "", "SUMMARY", d["summary"], "", "SKILLS"]
                 + ([f'{g_}: {", ".join(xs_)}' for g_, xs_ in d["groups"]] if d.get("groups") else [d["skills"]]) + ["", "EXPERIENCE"])
         for x in d["exp"]:
             out_ += [f'{x["role"]}, {x["org"]} ({x["dates"]})'] + ["- " + ln for ln in x["text"].split("\n")] + [""]
         out_ += ["EDUCATION"] + [f'{x["what"]}, {x["org"]} ({x["dates"]})' for x in d["edu"]]
+        if d.get("cert"): out_ += ["", "LICENSES AND CERTIFICATIONS"] + [f'{x["name"]}, {x["org"]} ({x["date"]})' if x.get("date") else f'{x["name"]}, {x["org"]}' for x in d["cert"]]
         return "\n".join(out_)
+    def rex_sheet(d_, notes_=()):
+        """An example as the builder draws it, in the template and colour of its field (resume_people.TPL), the same markup as the template
+        gallery (resume_templates.sheet_html). A note's number stands beside the part it is about; the list under the sheet says it in words."""
+        h_ = resume_templates.sheet_html(d_, d_["tpl"])
+        spot_ = {"title": '<p class="pv-title">', "summary": '<p class="pv-h">Summary</p><p>', "line": "<li>", "cert": '<p class="pv-h">Certifications</p>', "skills": '<p class="pv-h">Skills</p>'}
+        for i_, (k_, _, _) in enumerate(notes_):
+            at_ = spot_[k_]
+            if at_ not in h_: continue
+            b_ = f'<b class="rx-n" aria-hidden="true">{i_ + 1}</b>'
+            new_ = (at_.replace('<p class="pv-title">', f'<p class="pv-title rx-at">{b_}') if k_ == "title" else at_[:-3] + f'<p class="rx-at">{b_}' if k_ == "summary"
+                    else f'<li class="rx-at">{b_}' if k_ == "line" else at_.replace('<p class="pv-h">', f'<p class="pv-h rx-at">{b_}'))
+            h_ = h_.replace(at_, new_, 1)
+        if any(re.search(r"(?i)licen[sc]e", x.get("name", "")) for x in d_.get("cert") or []): h_ = h_.replace("Certifications</p>", "Licenses and certifications</p>", 1)
+        return f'<div class="rx-sheet"><div class="rbs tpl-{d_["tpl"]}" style="--uac:{d_["col"]}" aria-label="{e(d_["title"])} resume example, invented">{h_}</div></div>'
+    def rex_notes(d_, rj_, slug_):
+        """What makes the example work, each point counted from today's postings for the work where it can be: how many put its title in
+        theirs, how many ask for each of its licences, how many name each of its skills. A point with too few postings to count says
+        nothing it cannot show."""
+        n_ = len(rj_)
+        descs_ = [j["desc"] for j in rj_ if j.get("desc")][:4000]
+        nd_ = len(descs_)
+        out_ = []
+        t_low = d_["title"].lower()
+        k_t = sum(1 for j in rj_ if t_low in j["title"].lower())
+        if k_t >= max(20, 0.05 * n_):
+            out_.append(("title", "The title employers use.", f"“{e(d_['title'])}” is in the title of {pc_(k_t, n_)}% of today’s {n_:,} postings for this work, so a reader and screening software find it at once."))
+        else:
+            top_t = Counter(j["title"] for j in rj_).most_common(1)
+            out_.append(("title", "One plain title.", "The title a reader would search for, not an internal grade" + (f"; the most common one in today’s postings is “{e(top_t[0][0])}”." if top_t else ".")))
+        out_.append(("summary", "Two lines that answer the first questions.", "How many years, where, the best result and the licences: what a reader looks for in the first few seconds."))
+        lines_ = [ln for x in d_["exp"] for ln in x["text"].split("\n") if ln.strip()]
+        k_n = sum(1 for ln in lines_ if re.search(r"\d", ln))
+        out_.append(("line", f"{k_n} of its {len(lines_)} lines carry a number.", "Patients a shift, a rate cut by a third, audits passed: a number is something a reader can check, and it says how big the work was."))
+        rx_ = [(d_["cert"][i_]["name"], x["k"]) for i_, x in enumerate(resume_people.RICH[slug_].get("cert", [])) if x.get("k")]
+        if rx_ and nd_ >= 50:
+            got_ = [(re.sub(r"^.*\((\w+)\)$", r"\1", nm_.split(",")[0]), pc_(sum(1 for t_ in descs_ if re.search(k_, t_, re.I)), nd_)) for nm_, k_ in rx_]
+            got_ = [(a_, b_) for a_, b_ in got_ if b_ >= 3]
+            if got_:
+                out_.append(("cert", "The licences the postings ask for, in their words.", "; ".join(f"{e(a_)}: in {b_}%" for a_, b_ in got_) + f" of the {nd_:,} postings for this work we read in full today."))
+        sk_ = [x.strip() for x in d_["skills"].split(",") if x.strip()]
+        if nd_ >= 50:
+            low_ = [t_.lower() for t_ in descs_]
+            def share_(x_):
+                k_ = x_.lower().strip()
+                if " and " in k_ and len(k_.split(" and ")[0].split()) >= 2: k_ = k_.split(" and ")[0]     # "IV therapy and blood draws": "iv therapy"
+                if k_.endswith("s") and len(k_) > 5: k_ = k_[:-1]                                           # "care plans" finds "care plan" too
+                return pc_(sum(1 for t_ in low_ if k_ in t_), nd_) if len(k_) >= 4 else 0
+            hit_ = sorted(((x_, share_(x_)) for x_ in sk_), key=lambda z_: -z_[1])
+            hit_ = [(x_, b_) for x_, b_ in hit_ if b_ >= 5][:4]
+            if len(hit_) >= 2:
+                out_.append(("skills", "Its skills are the postings’ own words.", ", ".join(f"{e(x_.lower())} in {b_}%" for x_, b_ in hit_) + " of today’s postings. Screening software looks for the word itself, so name what you have in these words."))
+        return out_
+    def rx_notes_html(notes_, d_):
+        if not notes_: return ""
+        n_l = [len([ln for ln in x["text"].split("\n") if ln.strip()]) for x in d_["exp"]]
+        return ('<div class="rx-notes"><p class="flabel">Why this example works, checked against today’s postings</p><ol>'
+                + "".join(f'<li><b class="rx-n" aria-hidden="true">{i_ + 1}</b><div><b>{h_}</b> {t_}</div></li>' for i_, (_, h_, t_) in enumerate(notes_))
+                + f'<li><b class="rx-n" aria-hidden="true">{len(notes_) + 1}</b><div><b>About {round(resume_people.words(d_), -1)} words, one page.</b> {len(n_l)} jobs, newest first; the newest has {n_l[0]} lines and the oldest {n_l[-1]}, because a reader spends the most time on the latest.</div></li>'
+                + "</ol></div>")
     NOT_VERB = {"The", "A", "An", "I", "My", "Our", "We", "Responsible", "In", "On", "At", "With", "For", "As", "During", "While", "Worked", "Helped"}
     def why_works(d, top_, tech_):
         """Why the example reads well, counted from the example itself: how many of its lines carry a number, which of the skills
@@ -14302,6 +14369,13 @@ def main():
         if len(groups_) >= 2 and groups_[0][1]: d["groups"] = groups_
         if slug_r not in resume_examples.ROLE: print(f"  resume example: no entry of its own for {slug_r}, the lines of its field are used")
         rex_data[slug_r] = d
+        # the example written out in full (resume_people.py, 23 Dec 2026): a person, a town, three jobs and licences, drawn in the builder's
+        # template for the field, with numbered notes counted from today's postings; a kind of work without its full entry keeps the old one
+        d_r, notes_ = None, []
+        if resume_people.has(slug_r) and len(d["exp"]) >= 2:
+            d_r = resume_people.full(slug_r, fs, d["exp"][0]["text"].split("\n") + d["exp"][1]["text"].split("\n"), d["skills"])
+            rex_full[slug_r] = d_r
+            notes_ = rex_notes(d_r, rj, slug_r)
         rex_dir[fs].append((slug_r, rname, len(rj)))
         titles_ = [t for t, _ in Counter(j["title"] for j in rj).most_common(40) if len(t) <= 60][:6]
         mids_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in rj if j["usd"]]
@@ -14348,7 +14422,7 @@ def main():
                 d_e = dict(d_e, exp=[dict(d_e["exp"][0], org=pl_["org"])] + d_e["exp"][1:],
                            edu=[{"what": pl_["edu"], "org": pl_["school"], "dates": pl_.get("entry_dates", "2025 – 2026")}])
             rex_lv[slug_r]["entry"] = d_e
-            levels_ += section(f"Entry-level {low} resume example (no experience)", paper(d_e) + '<p class="note">With no job of this kind yet, lead with projects, an internship or part-time work, each with a number.</p>')
+            levels_ += section(f"Entry-level {low} resume example (no experience)", (rex_sheet(resume_people.dress(d_e, slug_r, fs, "entry")) if d_r else paper(d_e)) + '<p class="note">With no job of this kind yet, lead with projects, an internship or part-time work, each with a number.</p>')
         if len(sen_l) >= 3 and slug_r != "intern":
             # "Senior" goes in front only where it reads right: not "Senior Senior Accountant", "Senior Chief of Staff" or "Senior Tech Lead"
             st_ = d["title"] if re.match(r"(?i)(senior|lead|head|chief|principal|director|vp|vice)\b", d["title"]) or slug_r in ("engineering-manager", "tech-lead", "software-architect", "chief-of-staff", "staff-engineer") else f"Senior {d['title']}"
@@ -14363,7 +14437,7 @@ def main():
                 d_s = dict(d_s, summary=f"{st_} with ten years in hospital medicine and research, leading junior doctors and audit. Strongest in {resume_examples.and_list(skills_)}.",
                            exp=[dict(d_s["exp"][0], org=pl_["org"]), dict(d_s["exp"][1], org=pl_["org2"])])
             rex_lv[slug_r]["senior"] = d_s
-            levels_ += section(f"Experienced {low} resume example" if st_ == d["title"] else f"Senior {low} resume example", paper(d_s) + '<p class="note">At this level the lines are about people led, budgets owned and results across teams.</p>')
+            levels_ += section(f"Experienced {low} resume example" if st_ == d["title"] else f"Senior {low} resume example", (rex_sheet(resume_people.dress(d_s, slug_r, fs, "senior")) if d_r else paper(d_s)) + '<p class="note">At this level the lines are about people led, budgets owned and results across teams.</p>')
         n_ex = 1 + (len(ent_l) >= 3) + (len(sen_l) >= 3 and slug_r != "intern")
         rex_three += n_ex == 3
         if levels_: levels_ = f'<div class="kwlv">{levels_}</div>'       # the other levels stand side by side on wide screens
@@ -14395,10 +14469,11 @@ def main():
              crumbs(("Resume builder", "resume/"), ("Examples", "resume/examples/"), (rname, "")) + f"<h1>{e(rname)} <span class=\"lt\">resume example</span></h1>"
              f'<p class="lead">' + (f"A person in this job {e(w_)}. " if w_ else "") + f"Below: an example to start from, and what {len(rj):,} open postings for this work ask for today.</p>"
              + nums(facts_) + act_row(f"resume/?example={slug_r}", "Open this example in the builder", [("tools/resume-review/", "Check your own resume")], note=FREE_RB)
-             + '<div class="rexgrid"><div>' + paper(d) + '<p class="note">Example. The person, the employers and the numbers are invented; replace them with yours.</p>'
+             + '<div class="rexgrid"><div>' + (rex_sheet(d_r, notes_) if d_r else paper(d)) + '<p class="note">Example. The person, the employers and the numbers are invented; replace them with yours.</p>'
              f'<p><a class="btn primary" href="{P}/resume/?example={slug_r}">Open this example in the builder</a> <button class="btn ghost" style="margin-top:0" type="button" data-clip="rex-text" data-raw>Copy as text</button> '
-             f'<a class="btn ghost" style="margin-top:0" href="{P}/tools/resume-review/">Check your own resume</a></p><pre id="rex-text" hidden>{e(paper_text(d))}</pre>' + why_works(d, top_, tech_) + "</div>"
-             '<div class="rexside">' + rex_pic(slug_r, d, rname) + ask_
+             f'<a class="btn ghost" style="margin-top:0" href="{P}/tools/resume-review/">Check your own resume</a></p><pre id="rex-text" hidden>{e(paper_text(d_r or d))}</pre>'
+             + (rx_notes_html(notes_, d_r) if d_r else why_works(d, top_, tech_)) + "</div>"
+             '<div class="rexside">' + rex_pic(slug_r, d_r or d, rname) + ask_
              + (f"<h2>{e(rname)} job titles employers use</h2><p>" + e("; ".join(titles_)) + ".</p>" if titles_ else "")
              + f'<h2>How to make this {e(low)} resume yours</h2><ol class="steps"><li><b>Keep the form, change every fact.</b> A verb first, what changed, one number.</li>'
                f'<li><b>Use the posting’s words.</b> The <a href="{P}/tools/resume-match/">match checker</a> shows which of them your resume lacks.</li>'
@@ -14409,10 +14484,10 @@ def main():
              + section(f"Questions about {art(low)} {low} resume", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in qa_) + "</dl>")
              + role_kit(slug_r, low, "resume")
              + f'<p class="note cmpl">Next: <a href="{P}/roles/{slug_r}/">{len(rj):,} open {e(low)} jobs</a> · <a href="{P}/resume/examples/">all resume examples</a> · <a href="{P}/resume/">the resume builder</a> · '
-               f'<a href="{P}/job-application-tracker/">a free tracker for the jobs you apply to</a></p>', head=ld_, cls="kw")
+               f'<a href="{P}/job-application-tracker/">a free tracker for the jobs you apply to</a></p>', head=ld_ + (f'<link rel="stylesheet" href="{P}/resume.css?v={V}">' if d_r else ""), cls="kw")
     # "f": the field of the work, so the builder's ready lines can offer the nearest kinds of work after the one asked for (strategy item 11)
     write("data/resume-examples.json", json.dumps({k_: {**{f_: v_ for f_, v_ in d_.items() if f_ != "groups"}, "f": fam_of.get(k_, ("operations-administration", ""))[0]}
-                                                   for k_, d_ in rex_data.items()}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
+                                                   for k_, d_ in ((k_, rex_full.get(k_, d_)) for k_, d_ in rex_data.items())}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     # the stronger words of /resume-words/ for the builder: a line that opens with one of these words gets its alternatives, grouped by
     # meaning, one click from the job box (strategy item 11, 23 Dec 2026). Traits ("hardworking") are not line openers and stay out.
     write("data/resume-words.json", json.dumps([[w_["slug"], w_["word"], [[g_[0], g_[1][:3]] for g_ in w_["groups"]]] for w_ in resume_words.WORDS if w_.get("kind", "verb") != "trait"],

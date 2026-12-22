@@ -1,0 +1,25 @@
+{
+  "registered-nurse": {
+    "title": "Registered Nurse",
+    "suffix": "BSN, RN",
+    "summary": "Registered nurse with 7 years on medical-surgical and step-down units in two community hospitals. Cares for 4 to 5 patients a shift with no medication errors in 2 years, leads the unit’s fall prevention rounds and precepts new graduates. BSN, {state} RN license, BLS and ACLS.",
+    "skills": "Patient care, Patient assessment, Care plans, Medication administration, Documentation, Patient education, Telemetry, Wound care, Infection control, Critical thinking",
+    "exp": [
+      {"role": "Registered Nurse, Medical-Surgical Unit", "org": "{place} Regional Medical Center", "dates": "Jun 2022 – now",
+       "lines": ["@0", "@1", "@2",
+                 "Taught about 12 patients a week to manage new heart and diabetes medicines before going home, checking each with teach-back",
+                 "Charted every assessment and care plan in the electronic record and passed 4 of 4 quarterly chart audits"]},
+      {"role": "Registered Nurse, Step-Down Unit", "org": "{place} Community Hospital", "dates": "Jul 2019 – May 2022",
+       "lines": ["@3",
+                 "Titrated heart drips under protocol for 3 to 4 step-down patients a shift, keeping blood pressure in range on 95% of checks",
+                 "Joined the unit’s skin team; hospital-acquired pressure injuries fell from 7 to 2 a year after weekly skin checks"]},
+      {"role": "Patient Care Technician", "org": "{place} Health System", "dates": "May 2017 – Jun 2019",
+       "lines": ["Took vital signs and blood sugars for up to 12 patients a shift while finishing nursing school",
+                 "Drew about 20 blood samples a shift on a 32-bed unit with a 98% first-stick rate"]}
+    ],
+    "edu": [{"what": "Bachelor of Science in Nursing (BSN)", "school": "uni", "dates": "2019"}],
+    "cert": [{"name": "Registered Nurse (RN) License", "org": "{state} Board of Nursing", "date": "2019", "k": "\\bRN licen[sc]|registered nurse licen[sc]|licensed (?:as an? )?registered nurse|\\bRN licensure|current RN license"},
+             {"name": "Basic Life Support (BLS)", "org": "American Heart Association", "date": "2025", "k": "\\bBLS\\b|Basic Life Support"},
+             {"name": "Advanced Cardiovascular Life Support (ACLS)", "org": "American Heart Association", "date": "2025", "k": "\\bACLS\\b|Advanced Cardi(?:ac|ovascular) Life Support"}]
+  }
+}
