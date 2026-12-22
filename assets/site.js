@@ -4,12 +4,135 @@
   var P = document.documentElement.getAttribute('data-base') || '';
   // while everything on the site is free (build.py FREE, config.json "free_only"): no paid option or billing in the menus
   var FREE = document.documentElement.getAttribute('data-free') === '1';
-  function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  var SYNCED = null;                     // the lists kept the same on every device (filled in below, with the sync)
+  function get(k, d) {
+    var v; try { v = JSON.parse(localStorage.getItem(k)); if (v == null) v = d; } catch (e) { v = d; }
+    // a synced list remembers which merge it was read after (syncKeep): not written out, not counted among its keys
+    if (SYNCED && SYNCED[k] && v && typeof v === 'object') try { Object.defineProperty(v, '__g', { value: syncGen[k] || 0, configurable: true }); } catch (e) {}
+    return v;
+  }
   function set(k, v) {
+    var was = SYNCED[k] ? localStorage.getItem(k) : null;
+    // written from a copy read before the last merge (or built without reading): the merged news in it is kept
+    if (SYNCED[k] && syncFresh[k] && !(v && v.__g === (syncGen[k] || 0) && syncGen[k])) v = syncKeep(k, v);
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
     // saved jobs and a resume are the visitor's work: ask the browser not to clear them when it tidies up
     if ((k === 'hrn_jobs' || k === 'hrn_resume') && !set.asked && navigator.storage && navigator.storage.persist) { set.asked = true; try { navigator.storage.persist(); } catch (e) {} }
+    if (SYNCED[k]) syncMark(k, was, v);
   }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }      // a write that is not a change by the visitor (the merged copy, the sync's own notes)
+
+  /* ---------- The same lists on every device (22 Dec 2026). Signed in with a confirmed email, what My jobs keeps goes to the account by
+     itself: on any page (at most every 10 minutes, or at once when something here is not sent yet) and 3 seconds after a change. Before,
+     it ran only when /account/ was opened, so "what you save on your phone is on your computer too" was not true, a job taken away came
+     back from the other copy and an opened saved search came back twice. Now each saved job, search and follow carries the time it last
+     changed (hrn_sync_meta; a negative time marks one taken away, forgotten after 60 days), the newer of two copies wins item by item,
+     and a page that still holds the lists as they were before the merge cannot write the old ones back (syncKeep). ---------- */
+  var SYNC_KEYS = ['hrn_jobs', 'hrn_saved', 'hrn_searches', 'hrn_follow', 'hrn_hidden', 'hrn_mute', 'hrn_profile', 'hrn_apply_never'];
+  SYNCED = {};
+  SYNC_KEYS.forEach(function (k) { SYNCED[k] = 1; });
+  var syncFresh = {}, syncGen = {}, syncTimer = 0, syncBusy = false, syncAgain = false;
+  function syncId(x) { return x && typeof x === 'object' ? String(x.qs || x.s || JSON.stringify(x)) : String(x); }
+  // the items of one list by their key; null for what is kept whole (the mute list, the answers, "don't ask again")
+  function syncItems(k, v) {
+    if (v == null) return {};
+    if (Array.isArray(v)) { var m = {}; v.forEach(function (x) { m[syncId(x)] = x; }); return m; }
+    return k === 'hrn_mute' || k === 'hrn_profile' || typeof v !== 'object' ? null : v;
+  }
+  function syncList(k, items, order) {             // the items back in the shape the page keeps: a list in its order, or an object
+    if (!Array.isArray(order)) return items;
+    var out = [], seen = {};
+    order.forEach(function (x) { var id = syncId(x); if (id in items && !seen[id]) { seen[id] = 1; out.push(items[id]); } });
+    Object.keys(items).forEach(function (id) { if (!seen[id]) out.push(items[id]); });
+    return k === 'hrn_searches' ? out.slice(0, 30) : out;
+  }
+  function syncMark(k, wasText, v) {
+    var before; try { before = JSON.parse(wasText); } catch (e) { before = null; }
+    var meta = get('hrn_sync_meta', {}) || {}, m = meta[k] || {}, now = Date.now(), A = syncItems(k, before), B = syncItems(k, v), moved = false;
+    if (A === null || B === null) { if (JSON.stringify(before) !== JSON.stringify(v)) { m._ = now; moved = true; } }
+    else {
+      Object.keys(B).forEach(function (id) { if (!(id in A) || JSON.stringify(A[id]) !== JSON.stringify(B[id])) { m[id] = now; moved = true; } });
+      Object.keys(A).forEach(function (id) { if (!(id in B)) { m[id] = -now; moved = true; } });
+    }
+    if (!moved) return;
+    meta[k] = m; put('hrn_sync_meta', meta); put('hrn_sync_dirty', 1);
+    syncSoon(3000);
+  }
+  // a page read the lists before a merge brought news from another device; what it writes back unchanged must not undo the news
+  function syncKeep(k, v) {
+    var cur = syncItems(k, get(k, null)), N = syncItems(k, v), tag = v && typeof v.__g === 'number' ? v.__g : 0, was = {};
+    if (cur === null || N === null) return v;
+    // what the page saw of each item: its value before the first merge that came after the page read the list
+    syncFresh[k].forEach(function (e) { if (e.g > tag) Object.keys(e.w).forEach(function (id) { if (!(id in was)) was[id] = e.w[id]; }); });
+    N = Object.assign({}, N);
+    Object.keys(was).forEach(function (id) {
+      var mine = id in N ? JSON.stringify(N[id]) : '';
+      if (mine !== was[id]) return;                                   // the page changed this one itself: its word stands
+      if (id in cur) N[id] = cur[id]; else delete N[id];
+    });
+    return syncList(k, N, Array.isArray(v) ? v.concat(Array.isArray(get(k, null)) ? get(k, null) : []) : null);
+  }
+  function syncMerge(srv) {
+    var lmeta = get('hrn_sync_meta', {}) || {}, rmeta = (srv && srv._meta) || {}, data = {}, meta = {}, up = false, local = false, cut = Date.now() - 60 * 864e5;
+    srv = srv || {};
+    SYNC_KEYS.forEach(function (k) {
+      var lv = get(k, null), rv = srv[k] != null ? srv[k] : null, lm = lmeta[k] || {}, rm = rmeta[k] || {}, L = syncItems(k, lv), R = syncItems(k, rv), v, mm = {};
+      if (L === null || R === null) {
+        var lu = lm._ || (lv != null ? 1 : 0), ru = rm._ || (rv != null ? 1 : 0);
+        v = ru > lu ? rv : (lv != null ? lv : rv);
+        if (Math.max(lu, ru)) mm._ = Math.max(lu, ru);
+      } else {
+        var ids = {}, out = {};
+        [L, R, lm, rm].forEach(function (o) { Object.keys(o).forEach(function (id) { if (id !== '_') ids[id] = 1; }); });
+        Object.keys(ids).forEach(function (id) {
+          var a = lm[id] || (id in L ? 1 : 0), b = rm[id] || (id in R ? 1 : 0), fromR = Math.abs(b) > Math.abs(a), u = fromR ? b : a, item = fromR ? R[id] : L[id];
+          if (item === undefined && u > 0) { item = id in L ? L[id] : R[id]; }
+          if (u < 0 && -u < cut) return;                              // taken away more than 60 days ago: nothing to remember
+          if (u) mm[id] = u;
+          if (u > 0 && item !== undefined) out[id] = item;
+        });
+        var arr = Array.isArray(lv) || Array.isArray(rv);
+        v = (lv == null && rv == null && !Object.keys(out).length) ? null : syncList(k, out, arr ? (Array.isArray(lv) ? lv : []).concat(Array.isArray(rv) ? rv : []) : null);
+      }
+      meta[k] = mm;
+      if (v != null) data[k] = v;
+      var lt = JSON.stringify(lv), vt = JSON.stringify(v == null ? null : v);
+      if (vt !== lt) {
+        var w = {}, Lw = syncItems(k, lv), Vw = syncItems(k, v);
+        if (Lw && Vw) Object.keys(Lw).concat(Object.keys(Vw)).forEach(function (id) { var a = id in Lw ? JSON.stringify(Lw[id]) : '', b = id in Vw ? JSON.stringify(Vw[id]) : ''; if (a !== b) w[id] = a; });
+        if (v != null) put(k, v); else try { localStorage.removeItem(k); } catch (e) {}
+        syncGen[k] = (syncGen[k] || 0) + 1; local = true;
+        (syncFresh[k] || (syncFresh[k] = [])).push({ g: syncGen[k], w: w });
+      }
+      if (vt !== JSON.stringify(rv) || JSON.stringify(mm) !== JSON.stringify(rm)) up = true;
+    });
+    data._meta = meta; put('hrn_sync_meta', meta);
+    return { data: data, up: up, local: local };
+  }
+  function syncApi() { var a = document.getElementById('hsign'); return a ? (a.getAttribute('data-api') || '').replace(/\/+$/, '') : ''; }
+  function syncOn() { return !!(get('hrn_token', '') && get('hrn_me_conf', 0) && syncApi() && window.fetch); }
+  function syncSoon(ms) { if (!syncOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(function () { syncNow(); }, ms); }
+  // srv: the account's copy when the caller has it already (the account page reads it with everything else)
+  function syncNow(srv) {
+    if (!syncOn()) return Promise.resolve(null);
+    if (syncBusy) { syncAgain = true; return Promise.resolve(null); }
+    syncBusy = true;
+    var api = syncApi(), hdr = { Authorization: 'Bearer ' + get('hrn_token', '') };
+    var got = srv !== undefined ? Promise.resolve({ data: srv }) : fetch(api + '/api/sync', { headers: hdr }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+    return got.then(function (b) {
+      var res = syncMerge((b && b.data) || null);
+      put('hrn_sync_at', Date.now());
+      if (!res.up) { put('hrn_sync_dirty', 0); return res; }
+      return fetch(api + '/api/sync', { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr), body: JSON.stringify({ data: res.data }) })
+        .then(function (r) { if (r.ok) put('hrn_sync_dirty', 0); return res; });
+    }).catch(function () { return null; }).then(function (res) {
+      syncBusy = false;
+      if (syncAgain) { syncAgain = false; syncSoon(3000); }
+      if (res && res.local) try { document.dispatchEvent(new CustomEvent('hrn:synced')); } catch (e) {}
+      return res;
+    });
+  }
+  if (syncOn() && (get('hrn_sync_dirty', 0) || Date.now() - (get('hrn_sync_at', 0) || 0) > 6e5)) syncSoon(1500);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function dateInt(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   function today() { return dateInt(new Date()); }
@@ -703,7 +826,7 @@
   }
   if (fitMine()) fitReady();
   window.HRN = { fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, fitMine: fitMine, fitReady: fitReady, h1bSeed: h1bSeed, cvList: cvList, cvPrimary: cvPrimary, cvSave: cvSave, cvSkillsOf: cvSkillsOf,
-    fitTest: fitTest, readPosting: readPosting, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, payShown: payShown, get: get, set: set, esc: esc, today: today, base: P };
+    fitTest: fitTest, readPosting: readPosting, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, payShown: payShown, get: get, set: set, syncNow: syncNow, esc: esc, today: today, base: P };
 
   /* (the search page's own line for a visitor without answers stands among the results since 21 Dec 2026: assets/app.js, askFit) */
 
@@ -2399,7 +2522,7 @@
   if (mjProf && mjCvs) {
     // signed in (the account merges saved jobs, statuses, searches and follows on every device: account.js autoSync): the line says so
     var syncL = $('mj-sync');
-    if (syncL && get('hrn_token', '')) syncL.innerHTML = 'Signed in: your saved jobs, searches and follows are kept in your account too, merged each time you open <a href="' + P + '/account/">Your account</a>.';
+    if (syncL && get('hrn_token', '')) syncL.innerHTML = 'Signed in: your saved jobs, searches and follows are kept in <a href="' + P + '/account/">your account</a> too, the same on every device you sign in on. A change here reaches the others within a few seconds.';
     var EXPN = { '0': 'Starting out', '1': 'A few years', '2': 'Many years', '3': 'I lead people' }, WHERE = { remote: 'From home', hybrid: 'Hybrid', office: 'At an office' };
     var kfmt0 = function (v) { return '$' + Math.round(v / 1000) + 'K'; };
     var dayOf0 = function (ts) { try { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };

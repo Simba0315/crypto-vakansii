@@ -28,7 +28,7 @@
   // a company page's "Is this your job? Boost it" (?claim=<name>#company) fills the claim form with the company's name
   var CLAIM = (function () { try { return (new URLSearchParams(location.search).get('claim') || '').slice(0, 80); } catch (e) { return ''; } })();
   H.set('hrn_role', ROLE);
-  var SYNC_KEYS = ['hrn_jobs', 'hrn_saved', 'hrn_searches', 'hrn_follow', 'hrn_hidden', 'hrn_mute'];   // what "My jobs" keeps in this browser
+  var SYNC_KEYS = ['hrn_jobs', 'hrn_saved', 'hrn_searches', 'hrn_follow', 'hrn_hidden', 'hrn_mute', 'hrn_profile', 'hrn_apply_never'];   // what "My jobs" keeps in this browser (the same list as site.js)
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var KIND = { featured: 'Standard boost', premium: 'Premium boost', spotlight: 'Company spotlight', sponsor: 'Category or skill sponsor', bump: 'Bump to top', urgent: 'Urgently hiring badge' };
 
@@ -323,7 +323,7 @@
       if (!me) return;                                                // signed out while the answers were on their way
       S = { alerts: r[0].alerts, sync: r[1], talent: r[2], incoming: r[3] ? r[3].requests : [], jobs: r[4].jobs, placements: r[5].placements, orders: r[6].orders,
         claims: r[7] ? r[7].claims : [], team: r[8], domain: r[9] || {}, sent: r[10], resumes: r[11], billing: r[12] };
-      H.set('hrn_me_email', me.email); H.set('hrn_known', 1);
+      H.set('hrn_me_email', me.email); H.set('hrn_known', 1); H.set('hrn_me_conf', me.confirmed ? 1 : 0);      // site.js keeps the lists in sync on every page only for a confirmed email
       if (usedLink && me.confirmed) flash('Your email is confirmed already. There is nothing more to do.');      // the link from the letter, pressed a second time
       usedLink = false;
       if (fresh && ROLE === 'seeker' && S.jobs.length) { ROLE = 'employer'; H.set('hrn_role', ROLE); }     // signing in to an account that posts jobs opens the employer side
@@ -335,23 +335,16 @@
     });
   }
 
-  /* saved jobs, statuses, searches and follows: kept the same on every device by themselves, merged, never one copy over the other */
-  function mergeLists(a, b) {
-    if (Array.isArray(a) && Array.isArray(b)) { var seen = {}, out = []; a.concat(b).forEach(function (x) { var k = JSON.stringify(x); if (!seen[k]) { seen[k] = 1; out.push(x); } }); return out; }
-    if (a && b && typeof a === 'object' && typeof b === 'object') return Object.assign({}, a, b);
-    return b != null ? b : a;
-  }
+  /* saved jobs, statuses, searches and follows: kept the same on every device by themselves, item by item, the newer copy of each one
+     winning and what was taken away staying away (site.js syncNow, 22 Dec 2026; it used to be a merge here that only ran on this page,
+     brought removed jobs back and kept both copies of a changed search). The copy read with everything else is handed over. */
   function autoSync() {
-    if (!me.confirmed) return;
-    var srv = (S.sync && S.sync.data) || {}, merged = {}, changed = false;
-    SYNC_KEYS.forEach(function (k) {
-      var v = mergeLists(srv[k], H.get(k, null));
-      if (v == null) return;
-      merged[k] = v;
-      if (JSON.stringify(v) !== JSON.stringify(srv[k])) changed = true;
-      H.set(k, v);
+    if (!me.confirmed || !H.syncNow) return;
+    H.syncNow(S.sync ? S.sync.data || null : null).then(function (r) {
+      if (!r) return;
+      if (r.up) S.sync = { data: r.data, updated: Math.floor(Date.now() / 1000) };
+      if (r.local && me) draw();
     });
-    if (changed) api('PUT', '/api/sync', { data: merged }).then(function (r) { S.sync = { data: merged, updated: r.updated }; }, function () {});
   }
   // the person's own numbers, counted from what My jobs keeps (the same lists that are synced)
   function tally() {
@@ -1001,7 +994,7 @@
       });
     }
     on('#sync-up', function (b) {
-      var data = {}; SYNC_KEYS.forEach(function (k) { var v = H.get(k, null); if (v != null) data[k] = v; });
+      var data = { _meta: H.get('hrn_sync_meta', {}) }; SYNC_KEYS.forEach(function (k) { var v = H.get(k, null); if (v != null) data[k] = v; });
       b.disabled = true; api('PUT', '/api/sync', { data: data }).then(function () { flash('Your lists are copied to your account.'); return load(); }, function (e) { b.disabled = false; fail(e); });
     });
     on('#sync-down', function (b) {
