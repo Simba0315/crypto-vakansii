@@ -6948,3 +6948,4 @@ main.dh .dh-p:has(>.rwk){width:430px}
   .rkt.rk-ot td:nth-child(3)::before{display:block;margin:0 0 2px;max-width:none}
 }
 @media(pointer:coarse),(max-width:700px){.tablewrap .plt td:first-child>a{position:relative}.tablewrap .plt td:first-child>a::after{content:"";position:absolute;inset:-12px -10px -12px -4px;min-width:44px}}      /* short names in the pay tables ("Go", "Lua", "Ray") were 18–25 px wide: a finger needs about 44 px; the hit area grows, the layout does not (22 Dec 2026) */
+@media(pointer:coarse),(max-width:700px){.logorow a.more{position:relative}.logorow a.more::after{content:"";position:absolute;inset:-9px -4px}}      /* "and 24,846 more" under the home page hero was 23 px high: a finger needs about 40 px; the hit area grows, the layout does not (22 Dec 2026) */
