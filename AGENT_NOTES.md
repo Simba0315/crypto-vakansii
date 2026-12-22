@@ -510,6 +510,11 @@ idea every new block follows: time is drawn. What we know better than others is 
 - Kinds of work: `roles_info.MORE_ROLES` holds the pattern of a title, `roles_info.ROLE_NOT` the titles that hold the word and are other work.
   Both also run in the browser on /for-you/ (`role_js()`), so use only what JavaScript understands: no `(?i:…)`, no possessive repeats.
   Put `\b` before a short word: `it manager` was found inside "credit manager".
+- Skills: `collect.tags_of` gives them, and a change there changes RULES. A skill a kind of work cannot use is mended when the records are read:
+  `build.mend_clearance` (a clearance the text does not ask for), `build.mend_practice_tags` (22 Dec 2026: a practitioner's posting loses
+  `collect.TECH_ONLY`, "GPU programming", "Load testing", "Tax compliance", and "Instructional design" unless the title teaches; a surgeon's
+  "hip, knee" was HIP, a cardiologist's stress test load testing, atrial flutter Flutter). `PRACTITIONER` names the work, `NOT_PRACTICE` the
+  office, research, sales and technical titles that keep their skills. live.py calls it too for the jobs our server finds.
 
 ## Resume examples (`resume_examples.py`, `/resume/examples/`)
 

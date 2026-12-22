@@ -474,6 +474,7 @@ class Live:
             j["company"] = build.CO_RENAME.get(j["company"], j["company"])
             build.set_place(j)                   # "Vero Beach" is "Vero Beach, FL" (whereis.py), as in the build's records
             if build.COPY_OF.match(j["title"]): j["title"] = build.COPY_OF.sub("", j["title"]).strip() or j["title"]
+            build.mend_practice_tags(j)          # a surgeon's "hip, knee" is not GPU programming, as in the build's records (22 Dec 2026)
             ats = j["id"].split("-", 1)[0]
             if any(m.get("id") != j["id"] and (m.get("id", "").split("-", 1)[0] != ats or m["why"] == "the same link to apply")
                    for m in self.idx.find(j["company"], j["title"], j["location"], j["remote"], j["url"], limit=3)):

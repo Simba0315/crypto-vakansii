@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-22 05:45 UTC — Skills on a practitioner's job: a surgeon's posting no longer lists “GPU programming” (read out of “hip, knee”), a cardiologist's “Load testing” (a stress test), “Flutter” (atrial flutter), “Workday” or “.NET”. 5,382 open jobs of doctors, nurses, therapists and sonographers keep only the skills their work uses; no skill page falls under 10 jobs. Our server mends the jobs it finds the same way. Pages: those job pages, the /skills/ pages and their counts.
 - 2026-12-22 05:00 UTC — Our server keeps the pause Workday asked for across its restarts: every upload that changed collect.py, net.py or build.py restarted it, and it then asked refusing Workday data centres again at once, after 2 minutes instead of the 30 they had reached. Pages: none; fewer refused requests. (live.py)
 - 2026-12-22 04:55 UTC — The label “Not confirmed since” over a job's title is amber, like the note under it, instead of the green of “Hiring now”. Pages: job pages not confirmed for 7 days. (build.py, assets/style.css)
 - 2026-12-22 04:45 UTC — Header on phones and narrow screens: the number of kept jobs sits on the corner of the My jobs icon instead of hanging under it on the header's line, and the follow-up dot moves to the icon's lower corner so the two never cover each other. Pages: every page. (assets/style.css)

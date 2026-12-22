@@ -5255,6 +5255,41 @@ def mend_clearance(j):
         MENDED["clearance_tag_dropped"] += 1
 
 
+# Skills a practitioner's posting does not ask for, whatever its words (22 Dec 2026, the "Highest-paying" list of /salaries/): an orthopedic
+# surgeon's "hip, knee" was read as HIP, AMD's GPU language; a cardiologist's "stress test" as load testing; an electrophysiologist's atrial
+# flutter as Flutter; 3,300 nurses and therapists named "Workday". collect.TECH_ONLY drops such skills for the titles collect.CLINICAL_TITLE
+# names, but only from a posting's next reading, and that names no surgeon and no "-ologist". So it is mended when the records are read
+# (sift, and live.py for the jobs our server finds): 5,382 open jobs then, and no skill page left with fewer than 10 jobs. Not for a title
+# that also names office, research, sales or technical work: a surgery center's business office manager does pay bills, and a research
+# coordinator does look after data quality. "Instructional design" stays with those who teach.
+PRACTITIONER = re.compile(collect.CLINICAL_TITLE.pattern + r"|\b(?:surgeons?|surgery|physicians?|hospitalists?|intensivists?|anesthesi\w*|"
+                          r"(?:cardi|dermat|endocrin|gastroenter|hemat|nephr|neur|onc|ophthalm|otolaryng|path|pulmon|radi|rheumat|ur|audi|neonat|perinat|"
+                          r"immun|hepat|gynec|allerg|electrophysi)ologists?|orthop(?:a)?edic\w*|periodontists?|endodontists?|orthodontists?|prosthodontists?|"
+                          r"psychiatrists?|pediatricians?|obstetrician\w*|cardiology|oncology|neurology|urology|dermatology|gastroenterology|pulmonology|"
+                          r"nephrology|rheumatology|ophthalmology|anesthesiology|hospital medicine|family medicine|internal medicine|emergency medicine|"
+                          r"sonographer|echocardiograph\w*|ekg|ecg|cath lab|crna|nurse practitioner|physician assistant)\b", re.I)
+NOT_PRACTICE = re.compile(r"\b(?:engineer\w*|developer|programmer|scientists?|science|sciences|software|data|analyst|sales|recruit\w*|marketing|"
+                          r"account\w*|product|informatics|informaticist|bioinformatic\w*|billing|coder|coding|it|technolog(?:y|ies)|technical|systems?|"
+                          r"architect|consultant|representative|research\w*|trials?|study|studies|pharmacolog\w*|pharmaceutical\w*|manufactur\w*|production|"
+                          r"plant|director|dir|manager|management|operations|admin\w*|business|office|payment|access|buyer|purchasing|supply|logistics|"
+                          r"financ\w*|revenue|specialist|coordinator|robotic\w*|r&d|safety|quality|compliance|regulatory|investigator|liaison|msl|educator|"
+                          r"front desk|receptionist|clerk|scheduler|registrar|vice president|president|vp|client|customer|success|site lead|rater|"
+                          r"reviewer|contractor)\b", re.I)
+TEACHING = re.compile(r"\b(?:educat\w*|instruct\w*|curriculum|train\w*|learning|teach\w*|faculty|professor|simulation|adjunct|dean|lecturer|"
+                      r"preceptor|development|program lead)\b", re.I)
+NOT_PRACTICE_SKILL = frozenset(collect.TECH_ONLY) | {"GPU programming", "Load testing", "Tax compliance"}
+
+
+def mend_practice_tags(j):
+    """A practitioner's job keeps only the skills a practitioner's work uses (PRACTITIONER, NOT_PRACTICE_SKILL)."""
+    tags_, t_ = j.get("tags"), j.get("title") or ""
+    if not tags_ or not PRACTITIONER.search(t_) or NOT_PRACTICE.search(t_): return
+    keep_ = [x for x in tags_ if x not in NOT_PRACTICE_SKILL and (x != "Instructional design" or TEACHING.search(t_))]
+    if len(keep_) != len(tags_):
+        j["tags"] = keep_
+        MENDED["practice_tags_dropped"] += 1
+
+
 def sift(jobs):
     """The records the site lists, before anything else reads them. Leaves out what junk_reason() names, the copies of a placeholder board
     that repeats an employer's own board (the same posting id on both: Paylocity's "ALL JOB POSTINGS" held 47 of Louisiana Cat's 48 jobs),
@@ -5308,6 +5343,7 @@ def sift(jobs):
             j["title"] = plain
             MENDED["copy_renamed"] += 1
         mend_clearance(j)
+        mend_practice_tags(j)
         out.append(j)
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays
