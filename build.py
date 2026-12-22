@@ -1068,7 +1068,7 @@ def role_slugs(titles):
     return out
 
 
-KEEP_CAP = {"German", "French", "Spanish", "Japanese", "Portuguese", "Chinese", "Italian", "Dutch", "Korean"} | set(getattr(roles_info, "KEEP_CAP", ()))   # "Java developer", "Arabic speaking" keep their capital
+KEEP_CAP = {"English", "German", "French", "Spanish", "Japanese", "Portuguese", "Chinese", "Italian", "Dutch", "Korean"} | set(getattr(roles_info, "KEEP_CAP", ()))   # "Java developer", "Arabic speaking" keep their capital
 
 
 def rlow(nm):
@@ -17855,8 +17855,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                 "description": t_["about"], "url": f'{FULL}/resume-templates/{t_["id"]}/', "isAccessibleForFree": True, "inLanguage": "en",
                 "encoding": {"@type": "MediaObject", "contentUrl": f"{FULL}/{docx_}", "encodingFormat": resume_docx.MIME, "name": f'{t_["name"]} resume template (Word)'},
                 "publisher": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+        ln_ = t_["line"] if re.match(r"(?:Arial|Times|Georgia|Garamond)\b", t_["line"]) else rlow(t_["line"])     # 23 Dec 2026: "arial, headings in capitals" read as a slip
         page(f"resume-templates/{t_['id']}/", f"{ttl_} | {SITE}",
-             f"The {t_['name']} resume template: {t_['line'][0].lower() + t_['line'][1:]}. {t_['about'].split('. ')[0]}. Free PDF and Word download, no account.",
+             f"The {t_['name']} resume template: {ln_}. {t_['about'].split('. ')[0]}. Free PDF and Word download, no account.",
              crumbs(("Resume builder", "resume/"), ("Resume templates", "resume-templates/"), (t_["name"], ""))
              + '<div class="tp-hero"><div>'
              + f'<h1>{e(T_)}<span class="lt">: {e(t_["name"]) + ", " if t_["name"].lower() not in t_["title"].lower() else ""}free, with PDF and Word</span></h1>'
@@ -17865,7 +17866,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                        note="Free, no account. The Word file is this sample, ready to edit in Word or Google Docs.")
              + '<dl class="tp-facts">' + "".join(f"<div><dt>{e(k_)}</dt><dd>{e(v_)}</dd></div>" for k_, v_ in facts_) + "</dl></div>"
              + f'<figure><a class="tg-pic" href="{P}/resume/?tpl={t_["id"]}" tabindex="-1" aria-label="Open the {e(t_["name"])} template in the builder">{RT.sheet(t_)}</a>'
-               f'<figcaption class="note">The {e(t_["name"])} template with an invented example: {e(pp_["name"])}, {e(pp_["title"].lower())}.</figcaption></figure></div>'
+               f'<figcaption class="note">The {e(t_["name"])} template with an invented example: {e(pp_["name"])}, {e(rlow_all(pp_["title"]))}.</figcaption></figure></div>'
              + section(f"Who the {t_['name']} template [[suits]]", f'<ul class="ticks">{suits_}</ul><p>It suits {e(", ".join(rt_lvl[x_] for x_ in t_["level"]).lower())} candidates. '
                        'The template is only the frame: what gets you called is the results under each job, written with a number where you have one.</p>', sid="suits", label="Who it suits")
              + section(f"How the {t_['name']} template reads in [[screening software]]", f'<p>{e(t_["ats"])}</p>' + rt_ats, sid="ats", label="ATS")
