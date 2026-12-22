@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-22 16:05 UTC — /jobs/ (reached from "Email me new jobs" and /alerts/): the alert form under the list said "new jobs for this search" even when no search was chosen, so a visitor who arrived straight at the form did not know what the letter would hold. It now says that, with no search chosen, the letter has the newest jobs of every kind, and tells them to type words or pick a field, place or pay at the top to narrow it; the note disappears once a search exists. Nothing removed (assets/app.js).
 - 2026-12-22 14:52 UTC — /resume-words/: 25 more "another word for" pages (368 in all): modernized, standardized, simplified, consolidated, scaled, curated, moderated, mediated, retained, prospected, cooked, enhanced; honest, loyal, energetic, open-minded, assertive, respectful; best practices, hit the ground running, stakeholders, go-to person, end-to-end, ad hoc, cash handling. Each says how it differs from its nearest page (Teal has about 900).
 - 2026-12-22 14:44 UTC — /account/ (job seeker): "Your tools" gains Resume templates and Words for a resume, eight cards instead of six, so the resume helpers are reachable from inside the account too.
 - 2026-12-22 14:36 UTC — /investors/: the six facts said "People on the payroll: 0" and the lead "runs without staff", which read as nobody behind the site (critique, trust). Now "Founder, Adam Shanin: 1" and a lead that names him with a link to /about/: software does the reading, there is no other staff.
