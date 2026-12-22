@@ -8233,6 +8233,41 @@ FIELD_MORE = [
      None, ("other",)),
     ("consulting", r"\bfunctional (?:leads?|sap|consultants?|analysts?)\b|\bsap\b", None, ("other",)),
     ("support", r"\bcustomer excellence\b|\btechnical success\b", None, ("other",)),
+    # 22 Dec 2026, the commonest titles left in Other (73,594 open jobs, 8.4%): JD Sports' store associates ("JD Associate", not lawyers),
+    # Little Caesars' crews, cannabis and coffee counters, direct support professionals, care partners of assisted living, practice managers
+    # of clinics, plant managers, proposal managers of government contractors, client success managers (customer success is Support)
+    ("retail", r"\bjd (?:sales )?associates?\b|\blittle caesars\b|\bbudtenders?\b|\bbrewistas?\b|\bcarside\b|\bcounter ?persons?\b|\bfoh\b|\bfront of (?:the )?house\b|"
+               r"\bproduct demonstrators?\b", r"\battorney|\blaw\b|\blegal\b|\bfundrais|\bintern(?:ship)?s?\b|\bcorporate\b", ("other",)),
+    ("healthcare", r"\bdsps?\b|\bdirect (?:support|services?) (?:professionals?|staff|workers?)\b|\bcare partners?\b|\bauxiliaire de vie\b|\bpractice managers?\b|"
+                   r"\badvanced? practice (?:providers?|clinicians?|nurses?)\b",
+     r"\bengineers?\b|\bsoftware\b|\bfirmware\b|\balgorithms?\b|\bdevelop\w*|\barchitects?\b|\bscientists?\b|\bresearch\w*|\baudio\b|\bsignal\b|\bfpga\b|\bembedded\b|"
+     r"\bprogrammatic\b|\bad(?:s|vertising)?\b|\bmedia\b|\bmarketing\b|\bcampaigns?\b|\btrad(?:er|ing)\b|\baccounts?\b|\bdelivery\b|\bdrivers?\b|\bamazon\b|"
+     r"\blaw\b|\blegal\b|\battorney|\blitigation\b|\bcorporate\b|\bpatents?\b|\bfirm\b|\baccounting\b|\bcpa\b|\btax\b|\bconsulting\b|\bcloud\b|\bdata\b|\bsecurity\b|"
+     r"\bsap\b|\bsalesforce\b|\bdigital\b|\bit\b|\btechnology\b|\bcyber",
+     ("other",)),
+    ("people", r"\bhuman resource (?:managers?|generalists?|business partners?|coordinators?|specialists?|assistants?|directors?|officers?|leads?|associates?)\b", None, ("other",)),
+    ("finance", r"\bfractional (?:cfo|controller|accountant|finance)\b", None, ("other",)),
+    ("sales-bd", r"\bproposal (?:managers?|writers?|coordinators?|specialists?|leads?|directors?)\b|\breal estate career\b|\blife insurance (?:specialists?|agents?|sales)\b|"
+                 r"\bexclusive life specialists?\b", None, ("other",)),
+    ("support", r"\bclient success\b", None, ("other",)),
+    ("manufacturing", r"\bplant managers?\b|\bcommissioning (?:managers?|agents?|leads?|specialists?|technicians?)\b", None, ("other",)),
+    ("marketing", r"\bevent marketers?\b", None, ("other",)),
+    # and the next ones, each checked on the live search (22 Dec 2026): restaurant "Expo" and "BOH", AI training work at Innodata and Volga
+    # Partners, journeymen of the trades, land surveyors, health unit coordinators ("HUC"), hotel house attendants, hairstylists
+    ("retail", r"^expo\b|\bboh\b|\bback of (?:the )?house\b|\bhouse attendants?\b|\bpersonal shoppers?\b|\bhair ?stylists?\b|\bbarbers?\b|\bcosmetologists?\b|"
+               r"\bnail (?:techs?|technicians?|artists?)\b|\bestheticians?\b|导购", r"\bmanagers?\b|\bdirectors?\b|\binstructors?\b|\beducators?\b|\bteachers?\b", ("other",)),
+    ("data-research", r"\bgenerative ai associates?\b|\bai language specialists?\b|\bai (?:tutors?|trainers?)\b", None, ("other",)),
+    ("manufacturing", r"\bjourneym[ae]n\b|\bproperty preservation\b|\bcommissioning providers?\b", None, ("other",)),
+    ("engineering", r"\b(?:land |professional land |licensed )?surveyors?\b|\bsurvey (?:party|crew) chiefs?\b|\bsurvey (?:technicians?|techs?)\b",
+     r"\bquantity\b|\binsurance\b|\bloss\b|\bclaims?\b|\bmarine\b", ("other",)),
+    ("healthcare", r"\bhuc\b|\bhealth unit (?:coordinators?|clerks?|secretar\w*)\b|\bsurg(?:ical)? techs?\b|\bdiagnostic (?:technologists?|techs?)\b|\bcare assistants?\b|"
+                   r"\baide à domicile\b|\bjob coach(?:es)?\b|\btreatment specialists?\b|\bfamily intervention\b|\bdevelopmental specialists?\b|\binjury prevention\b",
+     r"\bprofessor\b|\bfaculty\b|\bdean\b|\bcollege\b|\bsoftware\b|\bengineers?\b", ("other",)),
+    ("education", r"\bassistant coach(?:es)?\b|\bsports? coach(?:es)?\b|\bnann(?:y|ies)\b", r"\bcareer\b|\blife\b|\bbusiness\b|\bsales\b|\bagile\b|\bhealth\b|\bwellness\b",
+     ("other",)),
+    ("marketing", r"\bproofreaders?\b|\bcopy ?editors?\b", None, ("other",)),
+    ("finance", r"\bappraisers?\b", None, ("other",)),
+    ("supply-chain", r"\bdelivery professionals?\b", None, ("other",)),
     # Support by "support", "service representative"
     ("operations", r"\badmini?strative support\b|\badminstrative support\b|^(?:part[- ]time )?receptionists?\b|(?<!ad )(?<!ta )(?<!deal )\boperations support\b|"
                    r"\b(?:management|program|office|corporate) support\b",
@@ -8586,6 +8621,25 @@ for _t, _c, _want in (("Board Certified Behavior Analyst (BCBA)", "data-research
     assert job_field(_t, _c) == _want, (_t, _c, job_field(_t, _c))
 # FIELD_MORE, 21 Dec 2026: live titles, (title, the field it stood in, the field it must have)
 for _t, _c, _want in (
+        ("JD Associate - 32 East, Cincinnati, OH", "other", "retail"), ("Little Caesars - Manager Trainee - 576", "other", "retail"),
+        ("Little Caesars Fundraising Intern", "other", "marketing"), ("Budtender - East Mesa (Evening/Overnight)", "other", "retail"), ("Brewista", "other", "retail"),
+        ("Carside Specialist", "other", "retail"), ("DSP", "other", "healthcare"), ("Care Partner HCA or CNA", "other", "healthcare"),
+        ("Veterinary Practice Manager", "other", "healthcare"), ("Practice Manager - Law Firm", "other", "other"), ("Fractional CFO", "other", "finance"),
+        ("Government Proposal Manager", "other", "sales-bd"), ("Exclusive Life Specialist", "other", "sales-bd"), ("Child Life Specialist", "other", "healthcare"),
+        ("Student Life Specialist", "other", "education"), ("Client Success Manager", "other", "support"), ("Interim Plant Manager", "other", "manufacturing"),
+        ("Commissioning Manager", "other", "manufacturing"), ("Event Marketer", "other", "marketing"), ("DSP Software Engineer", "engineering", "engineering"),
+        ("Amazon DSP Delivery Driver", "supply-chain", "supply-chain"), ("Launch your Real Estate Career with Keller Williams", "other", "sales-bd"),
+        ("Programmatic DSP Specialist", "other", "other"), ("Practice Manager - Cloud", "other", "other"), ("Practice Manager - Corporate", "other", "other"),
+        ("Expo - Douglasville", "other", "retail"), ("BOH", "other", "retail"), ("BOH Manager", "other", "other"), ("House Attendant", "other", "retail"),
+        ("Licensed Hairstylist", "other", "retail"), ("Generative AI Associate Spanish Speaking - Freelance", "other", "data-research"),
+        ("AI Language Specialist, Danish L2 Expertise", "other", "data-research"), ("Journeyman Lineman - Underground", "other", "manufacturing"),
+        ("Professional Land Surveyor", "other", "engineering"), ("Survey Party Chief", "other", "engineering"), ("Quantity Surveyor", "other", "other"),
+        ("HUC I", "other", "healthcare"), ("NA HUC", "other", "healthcare"), ("Surg Tech", "other", "healthcare"), ("Care Assistant", "other", "healthcare"),
+        ("Aide à domicile H/F", "other", "healthcare"), ("Job Coach", "other", "healthcare"), ("Family Centered Treatment Specialist", "other", "healthcare"),
+        ("Assistant Coach", "other", "education"), ("Career Coach", "other", "other"), ("Nanny", "other", "education"), ("Proofreader", "other", "marketing"),
+        ("Appraiser", "other", "finance"), ("Delivery Professional", "other", "supply-chain"), ("服装导购/品牌代表", "other", "retail"),
+        ("Manager of Advance Practice Providers (APP)", "other", "healthcare"), ("Plant Human Resource Manager", "other", "people"),
+        ("RHYTHM / OMH Division, Respite Provider (DSP) – Boro Park, Brooklyn", "other", "healthcare"), ("Practice Manager - Southtowns", "other", "healthcare"),
         ("UX: CDL-A Local Driver", "design", "supply-chain"), ("Makeup Artist", "other", "retail"), ("Associate Dentist - Mentorship & Partnership", "sales-bd", "healthcare"),
         ("Health & Safety Advisor", "consulting", "manufacturing"), ("Kids Counselor (Seasonal)", "compliance-legal", "education"), ("Head of Production", "product", "manufacturing"),
         ("Administrative Support Specialist", "support", "operations"), ("Teen Support Specialist - Weekends Required", "support", "healthcare"),

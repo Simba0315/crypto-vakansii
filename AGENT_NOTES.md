@@ -528,6 +528,9 @@ idea every new block follows: time is drawn. What we know better than others is 
 - `collect.CATS` gives the first answer and must not change (any change of the rules in collect.py makes the collector read every job again).
   Mend a field in build.py: `FIELD_FIX`, then `FIELD_MORE`, one row `(the field it belongs to, pattern, exceptions or None, (the fields it
   stands in,))`, and add the title to the table of checks under it. A rule must not send a job back to where another rule took it from.
+  Look at a title on the live search before a rule takes it out of Other (22 Dec 2026): "DSP" is a direct support professional in
+  care homes but a demand-side platform in advertising, a "Practice Manager" runs a clinic or an IT practice or a law firm's group,
+  "JD Associate" is a JD Sports store job or a lawyer. Each such rule carries its exceptions and a checked title for each side.
 - Kinds of work: `roles_info.MORE_ROLES` holds the pattern of a title, `roles_info.ROLE_NOT` the titles that hold the word and are other work.
   Both also run in the browser on /for-you/ (`role_js()`), so use only what JavaScript understands: no `(?i:…)`, no possessive repeats.
   Put `\b` before a short word: `it manager` was found inside "credit manager".
