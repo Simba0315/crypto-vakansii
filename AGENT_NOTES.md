@@ -98,6 +98,9 @@ The owner, 2026-11-13: "it must say when a job was added 30 minutes ago or 20 mi
   job_page, live.py). `collect.said_pay` keeps the money a feed names ("MX$600K" -> "MXN 600K"); a bare "$" in a country with its own
   dollar is decided by `own_dollars()`: the posting's own words, then whether the hiring system names currencies, then the amount against
   what that work earns there. Only US dollars get `usd`, so other money is in no ranking, median or pay filter; no rates are used to convert.
+- A year's pay given as an hour's (22 Dec 2026): `build.sane_pay` turns "$50,000 - $54,000 an hour" (a Client Scheduling Specialist; 127 open jobs)
+  into "$50K - $54K", a year, when the money is one of `HOUR_MONEY` (dollars, pounds, euros, francs) and the low end is 20,000 or more. From
+  1,000 to 20,000 an hour the period cannot be told, and no pay is shown. Below 1,000 an hour the figure stays as the posting gives it.
 - Short lists (21 Dec 2026): the home window's four tabs come from `home_window()`: IT first, then other desk work, then the rest
   (`desk_rank`), four, two and one of seven; readable titles only (`window_title`). The live refresh asks `/api/latest?home=1`
   (`serve.newest`, `build.home_feed`) and orders with site.js `homePick()`, the twin of `build.home_pick()`: change both, HOME_CASE beside

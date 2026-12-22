@@ -1683,6 +1683,9 @@ for _pay, _want in {"$152K - $239K": ("USD", 152000, 239000, "YEAR"), "£45K - �
 assert pay_ld({"salary": "$0 - $125 an hour"}) is None and pay_ld({"salary": "$150K - $180K", "location": "Toronto, ON"}) is None and pay_ld({"salary": "$50 - $60"}) is None
 
 
+HOUR_MONEY = {"$", "US$", "USD", "CA$", "CAD", "A$", "AUD", "NZD", "SGD", "£", "GBP", "€", "EUR", "CHF"}     # a thousand of these an hour is no wage
+
+
 def sane_pay(s):
     """The pay a posting states, or "" when the range cannot be one person's pay (owner, 25 Nov 2026: the home page's "Highest paid
     right now" showed "Desktop Support Technician $90K–$1,100K", "PMH Nurse Practitioner $100K–$1,500K", "Business Broker
@@ -1697,8 +1700,18 @@ def sane_pay(s):
     hi = num(m.group(4), m.group(5)) if m.group(4) else lo
     if lo <= 0 or hi > 3 * lo: return ""
     if not m.group(6) and m.group(1).strip() in ("$", "US$", "USD") and hi > 900000: return ""
+    if m.group(6) == "an hour" and m.group(1).strip() in HOUR_MONEY and hi >= 1000:
+        # no one earns a thousand dollars, pounds or euros an hour in a job posting: "$50,000 - $54,000 an hour" (Client Scheduling Specialist),
+        # "$175,000 - $206,000 an hour" (Oncology Nurse Practitioner) are a year's pay given the wrong period in the hiring system (127 open jobs on
+        # 22 Dec 2026), shown and marked up as an hour's. From 20,000 it is a year's; below that the period cannot be told, so none is shown.
+        if lo < 20000 or (hi > 900000 and m.group(1).strip() in ("$", "US$", "USD")): return ""
+        sym = m.group(1)
+        return f"{sym}{lo / 1000:,.0f}K" + (f" - {sym}{hi / 1000:,.0f}K" if round(hi / 1000) != round(lo / 1000) else "")
     return s
 assert sane_pay("$90K - $1,100K") == sane_pay("$100K - $1,500K") == sane_pay("$50K - $1,000K") == sane_pay("$0 - $125 an hour") == sane_pay("$850K - $950K") == ""
+assert [sane_pay(x_) for x_ in ("$50,000 - $54,000 an hour", "$58,000 an hour", "$175,000 - $206,000 an hour", "CA$65,000 - CA$86,000 an hour", "$2,000 an hour",
+                                "$450 - $875 an hour", "$12,000 - $15,000 an hour", "JMD 475 an hour", "INR 1,200 an hour", "$499 an hour", "$100,000 - $120,000 a month")] == [
+    "$50K - $54K", "$58K", "$175K - $206K", "CA$65K - CA$86K", "", "$450 - $875 an hour", "", "JMD 475 an hour", "INR 1,200 an hour", "$499 an hour", "$100,000 - $120,000 a month"]
 assert sane_pay("$152K - $239K") == "$152K - $239K" and sane_pay("SEK 554K - SEK 1,025K") == "SEK 554K - SEK 1,025K" and sane_pay("$38 - $55 an hour") == "$38 - $55 an hour" and sane_pay("") == ""
 
 
