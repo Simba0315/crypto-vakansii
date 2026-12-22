@@ -14373,7 +14373,9 @@ def main():
         # template for the field, with numbered notes counted from today's postings; a kind of work without its full entry keeps the old one
         d_r, notes_ = None, []
         if resume_people.has(slug_r) and len(d["exp"]) >= 2:
-            d_r = resume_people.full(slug_r, fs, d["exp"][0]["text"].split("\n") + d["exp"][1]["text"].split("\n"), d["skills"])
+            # a typed place in a new line ({lang:JavaScript}) takes the same skill as the role's own lines: the first of its kind today's postings name
+            slot_ = lambda m, named_=[t_ for t_, _ in top_]: next((t_ for t_ in named_ if t_ in resume_examples.KIND.get(m.group(1), ())), m.group(2))
+            d_r = resume_people.full(slug_r, fs, d["exp"][0]["text"].split("\n") + d["exp"][1]["text"].split("\n"), d["skills"], slot_)
             rex_full[slug_r] = d_r
             notes_ = rex_notes(d_r, rj, slug_r)
         rex_dir[fs].append((slug_r, rname, len(rj)))

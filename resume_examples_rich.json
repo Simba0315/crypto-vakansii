@@ -1,25 +1,2875 @@
 {
-  "registered-nurse": {
-    "title": "Registered Nurse",
-    "suffix": "BSN, RN",
-    "summary": "Registered nurse with 7 years on medical-surgical and step-down units in two community hospitals. Cares for 4 to 5 patients a shift with no medication errors in 2 years, leads the unit’s fall prevention rounds and precepts new graduates. BSN, {state} RN license, BLS and ACLS.",
-    "skills": "Patient care, Patient assessment, Care plans, Medication administration, Documentation, Patient education, Telemetry, Wound care, Infection control, Critical thinking",
-    "exp": [
-      {"role": "Registered Nurse, Medical-Surgical Unit", "org": "{place} Regional Medical Center", "dates": "Jun 2022 – now",
-       "lines": ["@0", "@1", "@2",
-                 "Taught about 12 patients a week to manage new heart and diabetes medicines before going home, checking each with teach-back",
-                 "Charted every assessment and care plan in the electronic record and passed 4 of 4 quarterly chart audits"]},
-      {"role": "Registered Nurse, Step-Down Unit", "org": "{place} Community Hospital", "dates": "Jul 2019 – May 2022",
-       "lines": ["@3",
-                 "Titrated heart drips under protocol for 3 to 4 step-down patients a shift, keeping blood pressure in range on 95% of checks",
-                 "Joined the unit’s skin team; hospital-acquired pressure injuries fell from 7 to 2 a year after weekly skin checks"]},
-      {"role": "Patient Care Technician", "org": "{place} Health System", "dates": "May 2017 – Jun 2019",
-       "lines": ["Took vital signs and blood sugars for up to 12 patients a shift while finishing nursing school",
-                 "Drew about 20 blood samples a shift on a 32-bed unit with a 98% first-stick rate"]}
-    ],
-    "edu": [{"what": "Bachelor of Science in Nursing (BSN)", "school": "uni", "dates": "2019"}],
-    "cert": [{"name": "Registered Nurse (RN) License", "org": "{state} Board of Nursing", "date": "2019", "k": "\\bRN licen[sc]|registered nurse licen[sc]|licensed (?:as an? )?registered nurse|\\bRN licensure|current RN license"},
-             {"name": "Basic Life Support (BLS)", "org": "American Heart Association", "date": "2025", "k": "\\bBLS\\b|Basic Life Support"},
-             {"name": "Advanced Cardiovascular Life Support (ACLS)", "org": "American Heart Association", "date": "2025", "k": "\\bACLS\\b|Advanced Cardi(?:ac|ovascular) Life Support"}]
-  }
+ "registered-nurse": {
+  "title": "Registered Nurse",
+  "suffix": "BSN, RN",
+  "summary": "Registered nurse with 7 years on medical-surgical and step-down units in two community hospitals. Cares for 4 to 5 patients a shift with no medication errors in 2 years, leads the unit’s fall prevention rounds and precepts new graduates. BSN, {state} RN license, BLS and ACLS.",
+  "skills": "Patient care, Patient assessment, Care plans, Medication administration, Documentation, Patient education, Telemetry, Wound care, Infection control, Critical thinking",
+  "exp": [
+   {
+    "role": "Registered Nurse, Medical-Surgical Unit",
+    "org": "{place} Regional Medical Center",
+    "dates": "Jun 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Taught about 12 patients a week to manage new heart and diabetes medicines before going home, checking each with teach-back",
+     "Charted every assessment and care plan in the electronic record and passed 4 of 4 quarterly chart audits"
+    ]
+   },
+   {
+    "role": "Registered Nurse, Step-Down Unit",
+    "org": "{place} Community Hospital",
+    "dates": "Jul 2019 – May 2022",
+    "lines": [
+     "@3",
+     "Titrated heart drips under protocol for 3 to 4 step-down patients a shift, keeping blood pressure in range on 95% of checks",
+     "Joined the unit’s skin team; hospital-acquired pressure injuries fell from 7 to 2 a year after weekly skin checks"
+    ]
+   },
+   {
+    "role": "Patient Care Technician",
+    "org": "{place} Health System",
+    "dates": "May 2017 – Jun 2019",
+    "lines": [
+     "Took vital signs and blood sugars for up to 12 patients a shift while finishing nursing school",
+     "Drew about 20 blood samples a shift on a 32-bed unit with a 98% first-stick rate"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Nursing (BSN)",
+    "school": "uni",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Registered Nurse (RN) License",
+    "org": "{state} Board of Nursing",
+    "date": "2019",
+    "k": "\\bRN licen[sc]|registered nurse licen[sc]|licensed (?:as an? )?registered nurse|\\bRN licensure|current RN license"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   },
+   {
+    "name": "Advanced Cardiovascular Life Support (ACLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bACLS\\b|Advanced Cardi(?:ac|ovascular) Life Support"
+   }
+  ]
+ },
+ "retail-sales-associate": {
+  "title": "Retail Sales Associate",
+  "summary": "Sales associate with 6 years on the floor of a department store and a specialty shoe shop, at home on the register, in the fitting rooms and on truck day. Signed up 310 shoppers for the store credit card in 2025, the most of 28 associates in the district, and holds a 4.8 out of 5 average in customer reviews. Trusted keyholder who opens and closes the store.",
+  "skills": "Customer service, Sales, Cash handling, POS systems, Visual merchandising, Product knowledge, Stocking and replenishment, Inventory counts, Loss prevention, Upselling",
+  "exp": [
+   {
+    "role": "Retail Sales Associate, Apparel",
+    "org": "{place} Department Store",
+    "dates": "Mar 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built 14 window and table displays a year from head office plans; featured items sold 22% more in their first 2 weeks",
+     "Handled about 40 returns and exchanges a week at the service desk and kept 1 in 3 of them as an exchange instead of a refund"
+    ]
+   },
+   {
+    "role": "Sales Associate",
+    "org": "{place} Shoe Company",
+    "dates": "Sep 2020 – Feb 2023",
+    "lines": [
+     "@3",
+     "Measured and fitted about 25 customers a day and kept a stockroom of 3,000 pairs sorted so any size was found in under 2 minutes",
+     "Unloaded, priced and shelved about 400 boxes from each weekly truck before opening and scored 99.2% on 2 yearly inventory counts"
+    ]
+   },
+   {
+    "role": "Cashier",
+    "org": "{place} Market",
+    "dates": "Jun 2018 – Aug 2020",
+    "lines": [
+     "Rang up about 150 customers a shift on a 6-lane front end and covered the service desk on weekends while finishing high school",
+     "Checked ID on every alcohol and tobacco sale and passed all 6 state compliance checks in 2 years without a single warning"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "High School Diploma",
+    "school": "Roosevelt High School",
+    "dates": "2019"
+   }
+  ],
+  "cert": []
+ },
+ "manufacturing": {
+  "title": "Manufacturing Engineer",
+  "summary": "Manufacturing engineer who has spent 9 years on high-mix assembly and machining lines for industrial equipment. Led the lean redesign of a final assembly area that freed 3,200 square feet and cut work in process by half, and has saved about $380K a year through 11 kaizen events. BS in Mechanical Engineering, ASQ Six Sigma Green Belt and SME Certified Manufacturing Engineer.",
+  "skills": "Process improvement, Lean manufacturing, Statistical process control (SPC), Root cause analysis, PFMEA, Work instructions, Line balancing, Kaizen, GD&T, New product introduction",
+  "exp": [
+   {
+    "role": "Manufacturing Engineer, Final Assembly",
+    "org": "{place} Power Equipment",
+    "dates": "Apr 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Wrote 40 work instructions with photos for 2 assembly lines; new operators reached standard rate in 3 days instead of 8",
+     "Led 5-why and fishbone reviews on 26 customer complaints in 2025 and closed 24 with corrective actions that held for 6 months"
+    ]
+   },
+   {
+    "role": "Process Engineer, CNC Machining",
+    "org": "{place} Precision Machining",
+    "dates": "Aug 2019 – Mar 2022",
+    "lines": [
+     "@3",
+     "Set up SPC charts on 12 critical dimensions across 9 CNC machines and brought the tightest bore to a Cpk of 1.67",
+     "Updated 18 PFMEAs and control plans and trained 3 shift leads on reaction plans before a customer audit the plant passed with no major findings"
+    ]
+   },
+   {
+    "role": "Associate Manufacturing Engineer",
+    "org": "{place} Fabrication",
+    "dates": "Jun 2017 – Jul 2019",
+    "lines": [
+     "Ran stopwatch time studies on 30 assembly and welding steps and set the labor standards that sales used to quote 15 new jobs",
+     "Designed 8 welding and drilling fixtures with the toolroom, cutting setup on each part by about 20 minutes and ending 2 recurring fit problems"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Mechanical Engineering",
+    "school": "uni",
+    "dates": "2017"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Six Sigma Green Belt (CSSGB)",
+    "org": "American Society for Quality (ASQ)",
+    "date": "2021",
+    "k": "Six Sigma|Green Belt|\\bCSSGB\\b"
+   },
+   {
+    "name": "Certified Manufacturing Engineer (CMfgE)",
+    "org": "Society of Manufacturing Engineers (SME)",
+    "date": "2023",
+    "k": "\\bCMfgE\\b|Certified Manufacturing Engineer"
+   }
+  ]
+ },
+ "education": {
+  "title": "Instructor",
+  "summary": "Instructor with 10 years of teaching adults, first at a county literacy center and now in a community college’s college-readiness math and English courses. Teaches about 180 students a term, and 55% of them now place straight into credit-level math, up from 38% in 2021. MEd in Adult and Higher Education, BA in Mathematics and Quality Matters certified for online course design.",
+  "skills": "Curriculum development, Lesson planning, Classroom instruction, Online teaching, Student assessment, Learning management systems, Differentiated instruction, Adult learning, Student advising, Classroom management",
+  "exp": [
+   {
+    "role": "Instructor, College Readiness Math and English",
+    "org": "{place} Community College",
+    "dates": "Aug 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Moved 4 course sections online and coached 9 adjunct instructors to teach them, with completion within 3 points of in-person sections",
+     "Met 1 on 1 with about 30 students a month in office hours; 74% of those who came 3 or more times passed the course"
+    ]
+   },
+   {
+    "role": "Adult Education Instructor",
+    "org": "{place} Adult Learning Center",
+    "dates": "Aug 2016 – Jul 2021",
+    "lines": [
+     "@3",
+     "Prepared about 90 adults a year for the high school equivalency test; 68% passed all 4 subjects within 12 months",
+     "Placed each new student with reading and math tests and wrote learning plans for 25 to 30 adults a quarter, updated after each retest"
+    ]
+   },
+   {
+    "role": "Teaching Assistant",
+    "org": "{place} Middle School",
+    "dates": "Aug 2014 – Jun 2016",
+    "lines": [
+     "Led small math groups of 4 to 6 students in 3 sixth-grade classes and graded about 120 assignments a week for 2 lead teachers",
+     "Tutored 15 students after school twice a week; 11 moved up at least 1 level on the spring state test"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Education (MEd), Adult and Higher Education",
+    "school": "uni",
+    "dates": "2019"
+   },
+   {
+    "what": "Bachelor of Arts in Mathematics",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Applying the Quality Matters Rubric (APPQMR)",
+    "org": "Quality Matters",
+    "date": "2022",
+    "k": "Quality Matters|\\bAPPQMR\\b"
+   }
+  ]
+ },
+ "mental-health": {
+  "title": "Licensed Therapist",
+  "suffix": "MA, LPC",
+  "summary": "Licensed professional counselor with 7 years of outpatient practice, first at a community mental health center and now by telehealth for adults with depression, anxiety and trauma. Keeps a no-show rate under 8% and cut the practice’s wait for a first appointment from 3 weeks to 6 days. MA in Clinical Mental Health Counseling, {state} LPC and National Certified Counselor.",
+  "skills": "Psychotherapy, Clinical assessment, Treatment planning, Cognitive behavioral therapy (CBT), Trauma-informed care, Crisis intervention, Suicide risk assessment, Telehealth, Group therapy, Clinical documentation",
+  "exp": [
+   {
+    "role": "Licensed Therapist, Telehealth",
+    "org": "{place} Behavioral Health",
+    "dates": "Mar 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Conducted about 20 intake assessments a month, each with a diagnosis and written treatment plan by the second session",
+     "Screened every client for suicide risk at intake and every 30 days and had safety plans in place for 100% of high-risk clients"
+    ]
+   },
+   {
+    "role": "Outpatient Therapist",
+    "org": "{place} Community Mental Health Center",
+    "dates": "Jul 2019 – Feb 2022",
+    "lines": [
+     "@3",
+     "Led 2 weekly CBT groups of 8 to 10 adults for depression and anxiety; 70% attended at least 10 of 12 sessions",
+     "Handled about 6 walk-in crisis visits a week and linked 90% of clients who needed a higher level of care within 48 hours"
+    ]
+   },
+   {
+    "role": "Pre-Licensed Therapist (LPC Associate)",
+    "org": "{place} Family Counseling",
+    "dates": "Aug 2017 – Jun 2019",
+    "lines": [
+     "Carried a caseload of 18 to 22 clients a week under weekly clinical supervision and logged 3,000 supervised hours toward the LPC license",
+     "Coordinated care with 12 schools and doctors’ offices for about 40 children and teens a year, with signed releases on file"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Arts in Clinical Mental Health Counseling",
+    "school": "uni",
+    "dates": "2017"
+   },
+   {
+    "what": "Bachelor of Arts in Psychology",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Licensed Professional Counselor (LPC)",
+    "org": "{state} State Board of Examiners of Professional Counselors",
+    "date": "2019",
+    "k": "\\bLPC\\b|Licensed Professional Counselor"
+   },
+   {
+    "name": "National Certified Counselor (NCC)",
+    "org": "National Board for Certified Counselors (NBCC)",
+    "date": "2018",
+    "k": "\\bNCC\\b|National Certified Counselor"
+   }
+  ]
+ },
+ "customer-support": {
+  "title": "Customer Support Specialist",
+  "summary": "Customer support specialist who has worked chat, email and phone queues for 4 years, first at an internet provider and now on the Tier 2 billing and accounts team of a software company. Cut the team’s open backlog from 600 tickets to 140 in 3 weeks after a price change and holds a 4.8 out of 5 score on reviewed tickets. Types 75 words a minute.",
+  "skills": "Customer service, Chat and email support, Phone support, Ticketing systems, Troubleshooting, Billing support, Escalation management, Knowledge base articles, CRM software, Active listening",
+  "exp": [
+   {
+    "role": "Customer Support Specialist, Tier 2 Billing and Accounts",
+    "org": "{place} Software",
+    "dates": "Sep 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Handled about 15 escalated billing, refund and login cases a day from Tier 1 and closed 90% without sending them on to engineering",
+     "Logged 120 product bugs in 2025 with clear steps to reproduce them and the number of customers affected; engineers fixed 85 within the quarter"
+    ]
+   },
+   {
+    "role": "Customer Support Representative",
+    "org": "{place} Telecom",
+    "dates": "Jul 2022 – Aug 2024",
+    "lines": [
+     "@3",
+     "Took about 70 inbound calls a day on internet, phone and TV service and kept average handle time at 6 minutes against a 7-minute goal",
+     "Walked about 25 callers a day through modem, router and Wi-Fi fixes, sending a technician on fewer than 1 in 10 of those calls"
+    ]
+   },
+   {
+    "role": "Front Desk Agent",
+    "org": "{place} Hotel",
+    "dates": "May 2020 – Jun 2022",
+    "lines": [
+     "Checked in about 60 guests a shift at a 180-room hotel, took phone reservations and settled room and billing complaints at the desk",
+     "Held a guest review score of 4.6 out of 5 for front desk service over 18 months and was named employee of the quarter twice"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Arts",
+    "school": "cc",
+    "dates": "2021"
+   }
+  ],
+  "cert": []
+ },
+ "supply-chain": {
+  "title": "Supply Chain Analyst",
+  "summary": "Supply chain analyst who has planned demand and inventory for 5 years, first for a regional food maker and now for an industrial distributor. Freed $3.1M of working capital in 2024 and cut rush air freight from 9% of shipments to 3% by planning orders around supplier lead times. BBA in Supply Chain Management, CPIM and CSCP.",
+  "skills": "Demand planning, Forecasting, Inventory management, Supplier performance, Logistics, Sales and operations planning (S&OP), Data analysis, ERP systems, Cost reduction, Reporting",
+  "exp": [
+   {
+    "role": "Supply Chain Analyst",
+    "org": "{place} Industrial Supply",
+    "dates": "Sep 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran the weekly reorder review for 14,000 stocked parts across 3 branches, setting min and max levels from 12 months of demand",
+     "Found $410K of stock with no sales in 18 months and sent 70% of it back to suppliers or to branches that could sell it"
+    ]
+   },
+   {
+    "role": "Demand Planning Analyst",
+    "org": "{place} Foods",
+    "dates": "Jun 2021 – Aug 2023",
+    "lines": [
+     "@3",
+     "Led the monthly sales and operations planning meeting for 220 products and 3 production lines with sales, finance and plant leaders",
+     "Reset safety stock for 180 fast-moving items from lead times and demand swings, raising order fill rate from 91% to 97%"
+    ]
+   },
+   {
+    "role": "Logistics Coordinator",
+    "org": "{place} Logistics",
+    "dates": "Jun 2019 – May 2021",
+    "lines": [
+     "Booked about 40 truckload and LTL shipments a day, compared carrier rates and tracked each load to delivery for 15 customer accounts",
+     "Audited carrier invoices every week against rate sheets and recovered $68K in billing errors over 2 years"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Business Administration in Supply Chain Management",
+    "school": "uni",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified in Planning and Inventory Management (CPIM)",
+    "org": "Association for Supply Chain Management (ASCM)",
+    "date": "2022",
+    "k": "\\bCPIM\\b|Certified in (?:Planning|Production) and Inventory Management"
+   },
+   {
+    "name": "Certified Supply Chain Professional (CSCP)",
+    "org": "Association for Supply Chain Management (ASCM)",
+    "date": "2025",
+    "k": "\\bCSCP\\b|Certified Supply Chain Professional"
+   }
+  ]
+ },
+ "mechanic": {
+  "title": "Automotive and Diesel Mechanic",
+  "summary": "ASE Master Technician with 12 years in a 14-bay dealership and an independent shop that services cars, light trucks and a local diesel delivery fleet. Turns about 52 flat-rate hours in a 45-hour week and has trained 3 apprentices who now work as line technicians. EPA Section 609 certified and owns a full set of tools.",
+  "skills": "Engine diagnostics, Diesel engine repair, Brake systems, Suspension and steering, Electrical diagnostics, Preventive maintenance, Drivetrain repair, A/C service, Scan tools, DOT inspections",
+  "exp": [
+   {
+    "role": "Automotive and Diesel Mechanic",
+    "org": "{place} Auto and Diesel Repair",
+    "dates": "Mar 2020 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Rebuilt 14 light-duty diesel engines and 9 automatic transmissions with no warranty returns",
+     "Performed about 60 DOT inspections a year on fleet trucks and trailers, fixing every defect found, with no failed roadside checks in 2025"
+    ]
+   },
+   {
+    "role": "Automotive Technician",
+    "org": "{place} Motors",
+    "dates": "Aug 2016 – Feb 2020",
+    "lines": [
+     "@3",
+     "Completed about 35 warranty repairs a month to factory procedures, with 98% of claims paid on the first submission",
+     "Recovered and recharged refrigerant on about 10 A/C systems a month under EPA Section 609 rules, finding leaks with dye and electronic detectors"
+    ]
+   },
+   {
+    "role": "Apprentice Mechanic",
+    "org": "{place} Tire and Auto",
+    "dates": "Jun 2014 – Jul 2016",
+    "lines": [
+     "Did oil changes, tire rotations, batteries and brake jobs on about 40 vehicles a week under 2 senior technicians",
+     "Kept the 6-bay shop’s lifts, air tools and parts room in order and passed all 8 quarterly safety inspections"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Certificate in Automotive Technology",
+    "school": "cc",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "ASE Master Automobile Technician",
+    "org": "National Institute for Automotive Service Excellence (ASE)",
+    "date": "2024",
+    "k": "\\bASE\\b|Automotive Service Excellence"
+   },
+   {
+    "name": "EPA Section 609 Certification (Motor Vehicle A/C)",
+    "org": "MACS Worldwide (EPA-approved program)",
+    "date": "2016",
+    "k": "Section 609|\\bEPA 609\\b|609 certif"
+   }
+  ]
+ },
+ "driver-chauffeur": {
+  "title": "Chauffeur",
+  "summary": "Chauffeur with 7 years driving executives, VIP guests and wedding parties around {city} in sedans, SUVs and 20-passenger limo buses. Ran ground transport for 14 corporate events of up to 300 guests, with 6 cars on a timed schedule, and repeat clients now make up 60% of bookings. CDL Class B with passenger endorsement, DOT medical card and a clean driving record.",
+  "skills": "Safe driving, Customer service, Route planning, Passenger safety, Vehicle inspections, Vehicle care, GPS navigation, Flight tracking, Discretion, Time management",
+  "exp": [
+   {
+    "role": "Chauffeur, Executive and VIP Service",
+    "org": "{place} Executive Car Service",
+    "dates": "Aug 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Checked tires, brakes, lights and fluids before every shift on a fleet of 3 sedans and 2 SUVs and logged each check",
+     "Met about 25 arriving flights a week with a name sign, handled bags and moved pickup times when flights ran late"
+    ]
+   },
+   {
+    "role": "Chauffeur",
+    "org": "{place} Limousine",
+    "dates": "Jun 2019 – Jul 2021",
+    "lines": [
+     "@3",
+     "Drove 20-passenger limo buses for about 80 weddings, proms and corporate events a year with no complaints filed",
+     "Cleaned and stocked each vehicle before every ride and kept 4 cars on their 5,000-mile service schedule"
+    ]
+   },
+   {
+    "role": "Shuttle Driver",
+    "org": "{place} Airport Hotel",
+    "dates": "Apr 2017 – May 2019",
+    "lines": [
+     "Ran a 20-minute hotel-to-airport loop about 18 times a shift, carrying up to 200 guests a day",
+     "Loaded about 300 bags a day with no lost or damaged luggage reported in 2 years"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "High School Diploma",
+    "school": "Jefferson High School",
+    "dates": "2016"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Commercial Driver’s License (CDL) Class B, Passenger Endorsement",
+    "org": "{state} Department of Public Safety",
+    "date": "2019",
+    "k": "\\bCDL\\b|Commercial Driver"
+   },
+   {
+    "name": "DOT Medical Examiner’s Certificate",
+    "org": "FMCSA-certified medical examiner",
+    "date": "2025",
+    "k": "DOT medical|DOT physical|medical examiner|medical card"
+   },
+   {
+    "name": "Defensive Driving Course",
+    "org": "National Safety Council",
+    "date": "2024",
+    "k": "defensive driving"
+   }
+  ]
+ },
+ "project-manager": {
+  "title": "Project Manager",
+  "suffix": "PMP",
+  "summary": "PMP-certified project manager with 8 years delivering product launches, packaging line installs and plant upgrades for consumer goods makers. Runs 6 to 8 projects at a time, each worth up to $3.5M, and cut the average schedule slip across the portfolio from 5 weeks to 9 days. Works as easily with plant crews and suppliers as with finance, and is also a Certified ScrumMaster.",
+  "skills": "Project planning, Scheduling, Budget management, Risk management, Vendor management, Stakeholder communication, Resource planning, Change control, Status reporting, Cross-functional leadership",
+  "exp": [
+   {
+    "role": "Project Manager, Product Launches",
+    "org": "{place} Home Products",
+    "dates": "May 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built the schedule, budget and risk log for each project and sent a 1-page weekly status on cost, dates and open risks to 12 directors",
+     "Ran monthly change control; 31 of 38 change requests in 2025 were priced and decided within 5 working days"
+    ]
+   },
+   {
+    "role": "Associate Project Manager",
+    "org": "{place} Packaging",
+    "dates": "Dec 2018 – Apr 2022",
+    "lines": [
+     "@3",
+     "Managed 3 packaging line installs worth $1.4M in total, from vendor selection to startup, each running within 2 days of plan",
+     "Wrote scope, schedule and cost estimates for about 20 customer projects a year, landing within 8% of actual cost"
+    ]
+   },
+   {
+    "role": "Project Coordinator",
+    "org": "{place} Engineering Services",
+    "dates": "Jul 2016 – Nov 2018",
+    "lines": [
+     "Kept schedules, meeting notes and action lists for 5 project managers running about 25 jobs at a time across 2 offices",
+     "Tracked $6M a year in purchase orders and invoices and closed every job file, with signed handover papers, within 30 days"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Business Administration",
+    "school": "uni",
+    "dates": "2016"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Project Management Professional (PMP)",
+    "org": "Project Management Institute (PMI)",
+    "date": "2020",
+    "k": "\\bPMP\\b|Project Management Professional"
+   },
+   {
+    "name": "Certified ScrumMaster (CSM)",
+    "org": "Scrum Alliance",
+    "date": "2023",
+    "k": "Certified Scrum ?Master|\\bCSM\\b"
+   }
+  ]
+ },
+ "program-manager": {
+  "title": "Program Manager",
+  "suffix": "MBA, PMP",
+  "summary": "Program manager who has led cross-functional projects and programs for 11 years, first in claims and member systems at a regional insurer and now in international launches at a health products company. Raised on-time milestones across 5 programs from 64% to 88% in 2 years and built the planning method now used on all 9 of the company’s programs. MBA, PMP and PgMP.",
+  "skills": "Program management, Strategic planning, Risk management, Stakeholder management, Budget management, Cross-functional leadership, Vendor management, Executive reporting, Change management, Process improvement",
+  "exp": [
+   {
+    "role": "Program Manager, International Launches",
+    "org": "{place} Health Products",
+    "dates": "Apr 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Set up quarterly planning with 7 team leads and mapped 140 cross-team dependencies before each quarter began, each with a named owner",
+     "Managed 4 outside partners for regulatory filings, translation and in-country distribution under contracts worth $2.6M, all renewed on time"
+    ]
+   },
+   {
+    "role": "Senior Project Manager",
+    "org": "{place} Insurance",
+    "dates": "Jan 2016 – Mar 2021",
+    "lines": [
+     "@3",
+     "Moved 380,000 member records to a new claims platform in 3 waves over 14 months with no missed payment runs",
+     "Led monthly steering meetings with 6 vice presidents and won approval for 2 scope changes worth $650K that kept the go-live date"
+    ]
+   },
+   {
+    "role": "Program Coordinator",
+    "org": "{place} Medical Center",
+    "dates": "Jun 2013 – Dec 2015",
+    "lines": [
+     "Scheduled and recorded about 40 meetings a month for a $9M community health program across 5 clinics and 3 partner agencies",
+     "Tracked spending against 3 grant budgets and sent quarterly reports to funders on time in 10 of 10 quarters"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Business Administration (MBA)",
+    "school": "uni",
+    "dates": "2019"
+   },
+   {
+    "what": "Bachelor of Science in Business Administration",
+    "school": "uni",
+    "dates": "2013"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Project Management Professional (PMP)",
+    "org": "Project Management Institute (PMI)",
+    "date": "2017",
+    "k": "\\bPMP\\b|Project Management Professional"
+   },
+   {
+    "name": "Program Management Professional (PgMP)",
+    "org": "Project Management Institute (PMI)",
+    "date": "2023",
+    "k": "\\bPgMP\\b|Program Management Professional"
+   }
+  ]
+ },
+ "business-development": {
+  "title": "Business Development Manager",
+  "summary": "Builds partner, reseller and distributor channels for B2B companies, with 11 years in business development and the last 6 as a manager. Signed 12 partnerships worth $3.5M in their first year, opened 2 new countries through local partners and negotiated a distribution agreement that reaches 4,000 resellers. Owns the whole cycle, from target list and first meeting to contract terms, partner training and quarterly business reviews.",
+  "skills": "Business development, Strategic partnerships, Contract negotiation, Market research, Lead generation, Pipeline management, Channel sales, Account management, CRM, Sales presentations",
+  "exp": [
+   {
+    "role": "Business Development Manager, Partnerships",
+    "org": "{place} Technologies",
+    "dates": "Jan 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Kept a pipeline of about 45 qualified partner deals in the CRM, updated every Friday, and reported the forecast against target to the VP of Sales each month",
+     "Wrote 8 joint go-to-market plans with new partners, covering pricing, margins, sales training and co-marketing budgets of up to $60K each"
+    ]
+   },
+   {
+    "role": "Business Development Specialist",
+    "org": "{place} Brands",
+    "dates": "Jul 2018 – Dec 2020",
+    "lines": [
+     "@3",
+     "Closed 9 new wholesale and retail accounts worth $1.2M a year, beating the 2020 new-business target by 18% while keeping average discounts under 12%",
+     "Staffed 14 trade show booths and ran the follow-up emails and calls that turned about 300 booth leads into 35 sales meetings and 6 signed accounts"
+    ]
+   },
+   {
+    "role": "Business Development Associate",
+    "org": "{place} Supply Co.",
+    "dates": "Aug 2015 – Jun 2018",
+    "lines": [
+     "Qualified about 50 inbound and outbound leads a week by phone and email and booked about 12 first meetings a month for a team of 4 account managers",
+     "Researched 25 regional markets and built the pricing, distributor and competitor comparisons used in the company’s yearly sales plan"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Business Administration (BBA), Marketing and International Business",
+    "school": "uni",
+    "dates": "2015"
+   }
+  ],
+  "cert": []
+ },
+ "warehouse-associate": {
+  "title": "Warehouse Associate",
+  "summary": "Warehouse associate who has spent 6 years in high-volume distribution centers, from order picking and packing to receiving, putaway and inventory control. Picks about 1,200 units a shift at 99.8% order accuracy and raised inventory accuracy across 2,000 locations from 96% to 99.5%. Certified on sit-down forklifts and reach trucks, OSHA 10, and available for nights, weekends and overtime.",
+  "skills": "Order picking, Packing and shipping, Receiving, Putaway, RF scanner, Cycle counting, Inventory control, Forklift operation, Pallet jack, Warehouse safety",
+  "exp": [
+   {
+    "role": "Warehouse Associate",
+    "org": "{place} Distribution Center",
+    "dates": "Jun 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Loaded and stretch-wrapped about 60 outbound pallets a shift, checking weights and labels so every carrier left on schedule",
+     "Trained 7 new hires on pick paths, scanner use and safe lifting during peak season; all reached the pick rate within 2 weeks"
+    ]
+   },
+   {
+    "role": "Warehouse Associate, Inventory Control",
+    "org": "{place} Logistics",
+    "dates": "Aug 2021 – May 2023",
+    "lines": [
+     "@3",
+     "Drove a reach truck to replenish 150 to 200 pick faces a night, keeping stockouts in the forward pick area under 1%",
+     "Researched about 30 inventory discrepancies a week and corrected the counts in the warehouse management system the same day"
+    ]
+   },
+   {
+    "role": "Order Picker",
+    "org": "{place} Grocery Distribution",
+    "dates": "Feb 2020 – Jul 2021",
+    "lines": [
+     "Picked mixed grocery orders at up to 140 cases an hour with an electric pallet jack and a voice-picking headset, reaching full rate in 4 weeks",
+     "Built stable, wrapped pallets for 25 store routes a night with 99.5% accuracy on store receiving audits"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "High School Diploma",
+    "school": "Jefferson High School",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Forklift Operator Certification (sit-down and reach truck)",
+    "org": "OSHA-compliant employer training",
+    "date": "2020",
+    "k": "forklift (?:certif|licen|operator cert)|certified forklift|forklift cert|powered industrial truck"
+   },
+   {
+    "name": "OSHA 10-Hour General Industry",
+    "org": "OSHA Outreach Training Program",
+    "date": "2022",
+    "k": "\\bOSHA[- ]?10\\b|OSHA 10-hour|10-hour OSHA"
+   }
+  ]
+ },
+ "production-worker": {
+  "title": "Machine Operator",
+  "summary": "Machine operator with 9 years on stamping and injection molding lines in {state} plants, often running 3 presses at a time on 10-hour shifts. Does own setups and changeovers, cut one molding changeover from 45 to 20 minutes and holds 99% first-pass quality on about 1,200 parts a shift. No lost-time injuries; OSHA 10 and forklift certified.",
+  "skills": "Machine operation, Machine setup, Changeovers, Blueprint reading, Precision measurement, Quality inspection, Assembly, Lockout/tagout, 5S, Forklift operation",
+  "exp": [
+   {
+    "role": "Machine Operator, Stamping and Molding",
+    "org": "{place} Manufacturing",
+    "dates": "Jun 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Measured first, middle and last pieces with calipers and micrometers on 4 part numbers and logged every check on the control chart",
+     "Kept 3 work cells above 90% on monthly 5S audits and filled in daily preventive maintenance sheets for every press"
+    ]
+   },
+   {
+    "role": "Machine Operator",
+    "org": "{place} Metal Products",
+    "dates": "May 2018 – May 2022",
+    "lines": [
+     "@3",
+     "Ran 2 CNC lathes from set programs, loading bar stock and changing worn inserts to hold tolerances of ±0.002 inch",
+     "Trained 5 new operators on setup sheets and work instructions; all ran the cell on their own within 3 weeks"
+    ]
+   },
+   {
+    "role": "Production Associate",
+    "org": "{place} Industries",
+    "dates": "Sep 2017 – Apr 2018",
+    "lines": [
+     "Assembled about 300 wiring harnesses a shift from work instructions and diagrams, with 99.5% passing electrical test",
+     "Covered 3 different assembly lines in 6 months during absences and was hired full time after the 90-day temporary period"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Certificate in Manufacturing Technology",
+    "school": "cc",
+    "dates": "2020"
+   },
+   {
+    "what": "High School Diploma",
+    "school": "Roosevelt High School",
+    "dates": "2017"
+   }
+  ],
+  "cert": [
+   {
+    "name": "OSHA 10-Hour General Industry",
+    "org": "OSHA Outreach Training Program",
+    "date": "2019",
+    "k": "\\bOSHA[- ]?10\\b|OSHA 10-hour|10-hour OSHA"
+   },
+   {
+    "name": "Forklift Operator Certification",
+    "org": "OSHA-compliant employer training",
+    "date": "2018",
+    "k": "forklift (?:certif|licen|operator cert)|certified forklift|forklift cert|powered industrial truck"
+   }
+  ]
+ },
+ "store-manager": {
+  "title": "Store Manager",
+  "summary": "Twelve years in retail, the last 8 as a store manager responsible for sales, payroll, inventory and hiring. Grew the current store from $3.8M to $4.5M a year with a team of 22 and cut shrink from 2.1% to 1.2% of sales. Builds fixed weekly schedules and a 2-week onboarding plan that keep staff: turnover fell from 68% to 41%.",
+  "skills": "Store operations, Sales management, P&L management, Staff scheduling, Hiring and training, Inventory control, Loss prevention, Visual merchandising, Customer service, Cash handling",
+  "exp": [
+   {
+    "role": "Store Manager",
+    "org": "{place} Home Goods",
+    "dates": "Jun 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Hired and trained about 30 associates a year and promoted 4 of them to key holder and assistant manager roles within 2 years",
+     "Passed 4 of 4 district operations audits on cash handling, safety and planogram compliance with scores above 95%"
+    ]
+   },
+   {
+    "role": "Store Manager",
+    "org": "{place} Outfitters",
+    "dates": "Apr 2018 – May 2021",
+    "lines": [
+     "@3",
+     "Set up curbside pickup in 10 days in 2020; it brought in about 120 orders a week and 15% of sales that year",
+     "Ran weekly inventory and price audits across 6,000 items and kept out-of-stocks on the sales floor under 3% through 2 holiday seasons"
+    ]
+   },
+   {
+    "role": "Assistant Store Manager",
+    "org": "{place} Market",
+    "dates": "Jun 2014 – Mar 2018",
+    "lines": [
+     "Opened and closed the store 4 days a week, balancing registers and making bank deposits of up to $25K a day",
+     "Led a holiday team of 35 seasonal associates, wrote the weekly schedule and hit the December sales plan 3 years in a row"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Applied Science in Business Management",
+    "school": "cc",
+    "dates": "2013"
+   }
+  ],
+  "cert": []
+ },
+ "accounting": {
+  "title": "Senior Accountant",
+  "suffix": "CPA",
+  "summary": "CPA with 7 years in audit and corporate accounting, now running the month-end close for a mid-sized food manufacturer. Shortened the close from 9 to 5 working days, recovered $210K of duplicate supplier payments and took the company through its first audit with no adjustments. Prepares reconciliations, accruals and audit schedules under US GAAP and reports to the controller.",
+  "skills": "Month-end close, General ledger, Account reconciliation, Journal entries, Accruals, Accounts payable, Accounts receivable, Financial reporting, US GAAP, Audit preparation",
+  "exp": [
+   {
+    "role": "Senior Accountant",
+    "org": "{place} Foods",
+    "dates": "Jun 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built the monthly flux analysis for 120 general ledger accounts and explained every change over 10% and $25K to the controller before the books closed",
+     "Booked about 80 accrual, prepaid and intercompany journal entries a month and kept the fixed asset schedules for $34M of plant equipment"
+    ]
+   },
+   {
+    "role": "Staff Accountant",
+    "org": "{place} Manufacturing",
+    "dates": "Jul 2021 – May 2023",
+    "lines": [
+     "@3",
+     "Reconciled 14 bank and credit card accounts each month and cut reconciling items older than 60 days from $48K to under $2K",
+     "Called on about 300 overdue customer accounts with the credit manager and brought days sales outstanding down from 52 to 41 in a year"
+    ]
+   },
+   {
+    "role": "Audit Associate",
+    "org": "{place} CPA Group",
+    "dates": "Sep 2019 – Jun 2021",
+    "lines": [
+     "Tested cash, receivables, inventory and revenue for 11 audit clients in manufacturing and distribution with annual revenue from $10M to $150M",
+     "Prepared about 40 workpapers each busy season and drafted the notes to the financial statements for 6 clients, all signed off by the audit manager"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Accountancy (MAcc)",
+    "school": "uni",
+    "dates": "2019"
+   },
+   {
+    "what": "Bachelor of Science in Accounting",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Public Accountant (CPA)",
+    "org": "{state} Board of Accountancy",
+    "date": "2021",
+    "k": "\\bCPA\\b|Certified Public Accountant"
+   }
+  ]
+ },
+ "care-coordinator": {
+  "title": "Care Coordinator",
+  "summary": "Care coordinator in primary care and community health for 5 years, now managing a caseload of 120 adults with diabetes, heart failure and COPD. Brought 30-day readmissions for heart failure patients down from 22% to 14% and gets 95% of prior authorizations approved on the first submission. Works closely with physicians, nurses, pharmacists and social services. BSW, Certified Case Manager (CCM), BLS.",
+  "skills": "Care coordination, Care plans, Case management, Prior authorizations, Referral management, Patient scheduling, Discharge follow-up, Community resources, Patient education, Documentation",
+  "exp": [
+   {
+    "role": "Care Coordinator, Chronic Care Management",
+    "org": "{place} Health Partners",
+    "dates": "Sep 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Made monthly chronic care management calls to about 90 Medicare patients, documenting at least 20 minutes of care for each",
+     "Met weekly with 2 physicians, a nurse and a pharmacist to update the care plans of the 15 highest-risk patients"
+    ]
+   },
+   {
+    "role": "Care Coordinator",
+    "org": "{place} Community Health Center",
+    "dates": "Jun 2022 – Aug 2023",
+    "lines": [
+     "@3",
+     "Closed 70% of open specialist referrals within 30 days by tracking each one on a shared list and calling patients and offices",
+     "Reached 85% of patients within 2 business days of an emergency room visit and booked their follow-up appointments"
+    ]
+   },
+   {
+    "role": "Care Coordination Assistant",
+    "org": "{place} Medical Group",
+    "dates": "Jun 2021 – May 2022",
+    "lines": [
+     "Scheduled about 60 specialist, imaging and lab appointments a day for 8 primary care providers and sent reminders 2 days before each visit",
+     "Verified insurance eligibility for about 50 patients a day and flagged 10 to 15 who needed a referral or prior authorization"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Social Work (BSW)",
+    "school": "uni",
+    "dates": "2021"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Case Manager (CCM)",
+    "org": "Commission for Case Manager Certification",
+    "date": "2024",
+    "k": "\\bCCM\\b|Certified Case Manager"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "physical-therapist": {
+  "title": "Physical Therapist",
+  "suffix": "PT, DPT",
+  "summary": "Licensed physical therapist and board-certified orthopaedic specialist who has spent 8 years in acute care, home health and outpatient orthopedics. Treats about 12 outpatients a day with spine, sports and post-surgical problems, keeps 90% of them through the full plan of care and cut falls among 60 home health patients by 25% in a year. DPT, {state} PT license, OCS, BLS.",
+  "skills": "Patient evaluation, Therapeutic exercise, Manual therapy, Gait training, Balance training, Fall prevention, Plan of care, Home exercise programs, Documentation, Patient education",
+  "exp": [
+   {
+    "role": "Physical Therapist, Outpatient Orthopedics",
+    "org": "{place} Physical Therapy",
+    "dates": "Jun 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Wrote home exercise programs and daily notes for every visit and closed notes the same day on 98% of visits",
+     "Supervised 4 DPT students on 8-week clinical rotations and ran a monthly spine treatment in-service for 9 clinicians"
+    ]
+   },
+   {
+    "role": "Physical Therapist, Home Health",
+    "org": "{place} Home Health",
+    "dates": "Jul 2020 – May 2022",
+    "lines": [
+     "@3",
+     "Completed 6 to 7 home visits a day across a 40-mile area and turned in 97% of start-of-care OASIS assessments on time",
+     "Trained about 50 family caregivers a year in safe transfers, walker use and home exercise so patients could stay at home"
+    ]
+   },
+   {
+    "role": "Physical Therapist I, Acute Care",
+    "org": "{place} General Hospital",
+    "dates": "Sep 2018 – Jun 2020",
+    "lines": [
+     "Treated 10 to 14 inpatients a day after strokes, surgeries and falls, and recommended a safe discharge setting for each one",
+     "Got 85% of joint replacement patients walking on the day of surgery as part of a 5-person early mobility team"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Doctor of Physical Therapy (DPT)",
+    "school": "uni",
+    "dates": "2018"
+   },
+   {
+    "what": "Bachelor of Science in Exercise Science",
+    "school": "uni",
+    "dates": "2015"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Physical Therapist License",
+    "org": "{state} Board of Physical Therapy",
+    "date": "2018",
+    "k": "\\bPT licen[sc]|physical therapist licen[sc]|licensed (?:as an? )?physical therapist|licensure as an? physical therapist|PT licensure|physical therapy licen[sc]"
+   },
+   {
+    "name": "Orthopaedic Clinical Specialist (OCS)",
+    "org": "American Board of Physical Therapy Specialties",
+    "date": "2025",
+    "k": "\\bOCS\\b|Orthopa?edic Clinical Specialist|orthopa?edic (?:board )?certif"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "mechanical-engineer": {
+  "title": "Mechanical Engineer",
+  "summary": "Six years of product design for industrial equipment, working in 3D CAD from first concept through tolerance stack-ups, prototypes and production tooling. Recent work includes a housing that assembles 5 minutes faster and a bracket 22% lighter at the same load rating, and fixes that cut returns by 40%. BS in Mechanical Engineering, Engineer in Training (EIT) and Certified SolidWorks Professional.",
+  "skills": "SolidWorks, 3D CAD modeling, GD&T, Tolerance analysis, Design for manufacturing (DFM), Finite element analysis (FEA), Prototyping, Engineering drawings, Root cause analysis, Engineering change orders",
+  "exp": [
+   {
+    "role": "Mechanical Engineer, Product Development",
+    "org": "{place} Industries",
+    "dates": "Jun 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran tolerance stack-ups on 12 assemblies and released fully toleranced GD&T drawings; 9 of the 12 went to suppliers with no questions",
+     "Worked with 4 molding and sheet metal suppliers on draft, wall thickness and bend radii, cutting part cost by $3.40 a unit on a 20,000-unit run"
+    ]
+   },
+   {
+    "role": "Associate Mechanical Engineer",
+    "org": "{place} Manufacturing",
+    "dates": "Jul 2020 – May 2023",
+    "lines": [
+     "@3",
+     "Built and tested 15 printed and machined prototypes, running drop, vibration and thermal tests against the product specification and writing each report",
+     "Processed about 60 engineering change orders a year, updating drawings, bills of materials and assembly instructions within 5 working days of approval"
+    ]
+   },
+   {
+    "role": "Mechanical Engineering Co-op",
+    "org": "{place} Technologies",
+    "dates": "May 2018 – Dec 2019",
+    "lines": [
+     "Modeled 40 fixtures, jigs and machine guards in 3D CAD for the assembly floor over 3 co-op terms; 32 were built and are still in use",
+     "Ran finite element analysis on 5 lifting brackets and wrote the test reports that confirmed a 4-to-1 safety factor"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Mechanical Engineering",
+    "school": "uni",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Engineer in Training (EIT)",
+    "org": "{state} Board of Professional Engineers",
+    "date": "2020",
+    "k": "\\bEIT\\b|Engineer[- ]in[- ]Training|\\bFE exam|Fundamentals of Engineering"
+   },
+   {
+    "name": "Certified SolidWorks Professional (CSWP)",
+    "org": "Dassault Systèmes",
+    "date": "2022",
+    "k": "\\bCSWP\\b|Certified SolidWorks Professional|SolidWorks certif"
+   }
+  ]
+ },
+ "nurse-practitioner": {
+  "title": "Family Nurse Practitioner",
+  "suffix": "MSN, FNP-C",
+  "summary": "Board-certified family nurse practitioner with 5 years in primary care and urgent care, after 5 years as an emergency department nurse. Sees about 22 patients a day in person and by video and brought 65% of diabetic patients under an A1C of 8% within a year. MSN, FNP-C, {state} APRN license with prescriptive authority, BLS.",
+  "skills": "Physical examination, Diagnosis and treatment, Prescribing, Chronic disease management, Preventive care, Telehealth, Ordering and interpreting diagnostic tests, Patient education, Care coordination, Documentation",
+  "exp": [
+   {
+    "role": "Family Nurse Practitioner, Primary Care",
+    "org": "{place} Family Medicine",
+    "dates": "Jun 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran annual wellness visits and screenings for a panel of about 1,400 adults, raising colorectal cancer screening from 58% to 71%",
+     "Ordered and read labs, X-rays and ECGs and sent about 30 referrals a month to specialists with a complete visit summary"
+    ]
+   },
+   {
+    "role": "Family Nurse Practitioner, Urgent Care",
+    "org": "{place} Urgent Care",
+    "dates": "Aug 2021 – May 2023",
+    "lines": [
+     "@3",
+     "Treated 30 to 35 patients a 12-hour shift, from sprains and cuts to chest pain, with a door-to-discharge time of 48 minutes",
+     "Repaired about 25 lacerations and splinted 15 fractures a month, sending only 4% of patients on to the emergency department"
+    ]
+   },
+   {
+    "role": "Registered Nurse, Emergency Department",
+    "org": "{place} Regional Medical Center",
+    "dates": "Jun 2016 – Jul 2021",
+    "lines": [
+     "Triaged and cared for 5 to 6 patients at a time in a 38-bed emergency department with about 160 visits a day",
+     "Worked as charge nurse 2 shifts a week, placing patients and assigning 12 nurses while finishing the MSN part time"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Science in Nursing (MSN), Family Nurse Practitioner",
+    "school": "uni",
+    "dates": "2021"
+   },
+   {
+    "what": "Bachelor of Science in Nursing (BSN)",
+    "school": "uni",
+    "dates": "2016"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Family Nurse Practitioner Certification (FNP-C)",
+    "org": "American Academy of Nurse Practitioners Certification Board",
+    "date": "2021",
+    "k": "FNP-C\\b|FNP-BC\\b|board[- ]certifi\\w* (?:as an? )?(?:family )?nurse practitioner|national certification as an? (?:family )?nurse practitioner|\\bAANP"
+   },
+   {
+    "name": "Advanced Practice Registered Nurse (APRN) License",
+    "org": "{state} Board of Nursing",
+    "date": "2021",
+    "k": "\\bAPRN licen[sc]|advanced practice registered nurse licen[sc]|\\bNP licen[sc]|nurse practitioner licen[sc]|licensed (?:as an? )?(?:family )?nurse practitioner"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "electrical-engineer": {
+  "title": "Electrical Engineer",
+  "summary": "Electrical engineer who designs power supplies and control boards for industrial products, with 4 years in circuit design, board layout, lab testing and production support. Raised a power supply’s efficiency from 88% to 94%, cut a board’s part count from 210 to 160 and took 3 products through electromagnetic compatibility testing at the first attempt. BS in Electrical Engineering, Engineer in Training (EIT).",
+  "skills": "Circuit design, Power electronics, Schematic capture, PCB layout, Altium Designer, SPICE simulation, EMC testing, Lab test equipment, Design verification, Component selection",
+  "exp": [
+   {
+    "role": "Electrical Engineer, Power Electronics",
+    "org": "{place} Technologies",
+    "dates": "Jul 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Simulated 4 buck and flyback converter designs before layout, catching 2 stability problems early and cutting board revisions from 3 to 2 per product",
+     "Ran thermal and worst-case analysis on 2 motor drive boards to keep every part under 80% of its rated stress from -40 to 85 degrees C"
+    ]
+   },
+   {
+    "role": "Associate Electrical Engineer",
+    "org": "{place} Controls",
+    "dates": "Jun 2022 – Jun 2024",
+    "lines": [
+     "@3",
+     "Drew schematics and 4-layer layouts for 6 sensor and controller boards, choosing parts with at least 2 sources; 2 boards reached production within a year",
+     "Traced about 15 production and field failures a month with oscilloscopes and logic analyzers and wrote the corrective actions with the quality team"
+    ]
+   },
+   {
+    "role": "Electrical Engineering Intern",
+    "org": "{place} Energy",
+    "dates": "May 2021 – Aug 2021",
+    "lines": [
+     "Built and tested a 48-volt battery monitoring board as a 12-week intern project, logging voltage and temperature from 16 cells",
+     "Updated 30 control panel wiring diagrams and bills of materials to match field changes, clearing a 4-month backlog before the internship ended"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Electrical Engineering",
+    "school": "uni",
+    "dates": "2022"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Engineer in Training (EIT)",
+    "org": "{state} Board of Professional Engineers",
+    "date": "2022",
+    "k": "\\bEIT\\b|Engineer[- ]in[- ]Training|\\bFE exam|Fundamentals of Engineering"
+   }
+  ]
+ },
+ "solutions-engineer": {
+  "title": "Solutions Engineer",
+  "summary": "Solutions engineer with 7 years in pre-sales for B2B data integration software, working beside account executives from the first discovery call to the signed contract. Supported $6M in closed sales last year and turned 15 of 20 proofs of concept into contracts by agreeing on written success criteria before each trial. Hands-on with REST APIs, SQL and Python; AWS Certified Solutions Architect – Associate.",
+  "skills": "Technical discovery, Product demonstrations, Proofs of concept, Solution design, REST APIs, SQL, Python, AWS, Salesforce, RFP responses",
+  "exp": [
+   {
+    "role": "Solutions Engineer, Mid-Market",
+    "org": "{place} Software",
+    "dates": "Mar 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Led about 150 technical discovery calls a year with account executives and wrote a one-page solution design for every deal over $50K before the first demo",
+     "Set up 12 reusable demo environments with realistic sample data for 4 industries, which cut demo prep for the whole team from 2 days to about 3 hours"
+    ]
+   },
+   {
+    "role": "Solutions Engineer",
+    "org": "{place} Technologies",
+    "dates": "Sep 2019 – Feb 2022",
+    "lines": [
+     "@3",
+     "Wrote API integration guides and sample scripts for 30 new customers and joined their kickoff calls; 27 of the 30 went live within 30 days of signing",
+     "Trained 25 account executives on the product’s data model and a 10-question discovery checklist that the sales team still uses on every first call"
+    ]
+   },
+   {
+    "role": "Technical Support Engineer, API Products",
+    "org": "{place} Systems",
+    "dates": "Jun 2017 – Aug 2019",
+    "lines": [
+     "Resolved about 60 API, authentication and data sync tickets a week for 400 business customers, with a 94% customer satisfaction score over 2 years",
+     "Wrote 40 help center articles on webhooks, rate limits and authentication, which cut repeat tickets on those topics by 18% in 6 months"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Information Systems",
+    "school": "uni",
+    "dates": "2017"
+   }
+  ],
+  "cert": [
+   {
+    "name": "AWS Certified Solutions Architect – Associate",
+    "org": "Amazon Web Services",
+    "date": "2023",
+    "k": "AWS Certified|AWS certification|AWS Solutions Architect"
+   }
+  ]
+ },
+ "senior-software-engineer": {
+  "title": "Senior Software Engineer",
+  "summary": "Backend engineer who has spent 10 years on payments and logistics software, owning billing services since 2022 from design review to on-call. Shipped a service that handles 2M invoices a month at 99.95% uptime and cut p95 API latency from 800 ms to 180 ms. Holds a BS in Computer Science and has mentored 3 engineers, 2 of them since promoted.",
+  "skills": "System design, Distributed systems, Microservices, Go, PostgreSQL, Kubernetes, AWS, CI/CD, Code review, Mentoring",
+  "exp": [
+   {
+    "role": "Senior Software Engineer, Billing Platform",
+    "org": "{place} Software",
+    "dates": "Apr 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Led design reviews for 9 new services and wrote the team’s guide to idempotent payment APIs, which ended about 40 duplicate customer charges a month",
+     "Reduced on-call pages for a team of 6 from 35 to 8 a month by fixing the 10 noisiest alerts and writing a tested runbook for every service the team owns"
+    ]
+   },
+   {
+    "role": "Senior Software Engineer, Payments",
+    "org": "{place} Technologies",
+    "dates": "Aug 2019 – Mar 2022",
+    "lines": [
+     "@3",
+     "Built a reconciliation job that matched 400,000 card payments a night against bank files and flagged gaps within 1 hour, replacing a 2-day manual check",
+     "Split the payments module out of a 9-year-old monolith into 4 services behind feature flags over 8 months, with no customer-facing downtime"
+    ]
+   },
+   {
+    "role": "Software Engineer",
+    "org": "{place} Logistics Systems",
+    "dates": "Jul 2016 – Jul 2019",
+    "lines": [
+     "Built and maintained REST endpoints for a shipment tracking app used by 1,200 dispatchers, keeping unit test coverage above 85% on every release",
+     "Cut a nightly route-planning batch from 5 hours to 70 minutes by splitting it across parallel workers, so drivers had routes well before 6 in the morning"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Computer Science",
+    "school": "uni",
+    "dates": "2016"
+   }
+  ],
+  "cert": []
+ },
+ "licensed-practical-nurse": {
+  "title": "Licensed Practical Nurse",
+  "suffix": "LPN",
+  "summary": "Evening charge nurse at a 120-bed skilled nursing facility, with 9 years as an LPN in long-term care and short-term rehab. Has passed medications for 28 residents a shift with no reportable errors in 3 years and helped cut hospital transfers on a 32-bed hall from 5 to 3 a month through early SBAR reports. LPN/LVN license, IV therapy certification and BLS.",
+  "skills": "Medication administration, Wound care, Focused assessments, Insulin administration, Change of condition reporting, IV therapy, Resident care, Vital signs, Documentation, Infection control",
+  "exp": [
+   {
+    "role": "LPN Charge Nurse",
+    "org": "{place} Health and Rehabilitation Center",
+    "dates": "Mar 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Led 3 certified nursing assistants on the evening shift, assigning care and checking that 100% of ADL charting was done by shift end",
+     "Checked blood sugars before meals for 9 residents with diabetes and gave about 45 sliding-scale insulin doses a week with no missed doses"
+    ]
+   },
+   {
+    "role": "Licensed Practical Nurse, Short-Term Rehab",
+    "org": "{place} Care Center",
+    "dates": "Jun 2017 – Feb 2021",
+    "lines": [
+     "@3",
+     "Completed medication reconciliation for about 6 new rehab admissions a week, catching 14 discrepancies with hospital orders in 2019",
+     "Started peripheral IVs and gave IV antibiotics to about 4 rehab patients a week under the facility’s IV therapy policy"
+    ]
+   },
+   {
+    "role": "Certified Nursing Assistant",
+    "org": "{place} Senior Living",
+    "dates": "Aug 2014 – May 2017",
+    "lines": [
+     "Bathed, dressed and fed up to 11 residents a shift and charted intake, output and vital signs while finishing LPN school",
+     "Turned and repositioned bed-bound residents every 2 hours and reported 20+ early skin changes to the charge nurse in a year"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Practical Nursing Diploma",
+    "school": "cc",
+    "dates": "2017"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Licensed Practical/Vocational Nurse (LPN/LVN) License",
+    "org": "{state} Board of Nursing",
+    "date": "2017",
+    "k": "\\b(?:LPN|LVN)s? licen[sc]|licensed (?:practical|vocational) nurse licen[sc]|current (?:LPN|LVN)\\b|licensed as an? (?:LPN|LVN)\\b|(?:LPN|LVN) licensure"
+   },
+   {
+    "name": "IV Therapy Certification",
+    "org": "{cc}",
+    "date": "2018",
+    "k": "\\bIV (?:therapy )?certifi|\\bIV[- ]certified"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "product-manager": {
+  "title": "Product Manager",
+  "summary": "Five years as a product manager on a rental listings marketplace and a property management app, each time working with 6 to 8 engineers and a designer. Launched saved searches, which lifted weekly active users 18%, and raised sign-up completion from 52% to 71% after 25 customer interviews. Certified Scrum Product Owner (CSPO) with an economics degree.",
+  "skills": "Product roadmaps, Customer interviews, Prioritization, A/B testing, Product requirements, User stories, Product analytics, SQL, Jira, Stakeholder management",
+  "exp": [
+   {
+    "role": "Product Manager, Search and Onboarding",
+    "org": "{place} Digital",
+    "dates": "May 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Wrote specs and user stories for about 40 features a year and ran sprint reviews with 6 engineers and a designer every 2 weeks",
+     "Designed 14 A/B tests on listing pages in 2025 on photos, price display and contact buttons; the 5 winners together added 9% more inquiries to landlords"
+    ]
+   },
+   {
+    "role": "Product Manager, Payments",
+    "org": "{place} Software",
+    "dates": "Sep 2021 – Apr 2023",
+    "lines": [
+     "@3",
+     "Shipped autopay for rent payments with 2 engineers in one quarter; 34% of tenants turned it on within 4 months and late payments fell 21%",
+     "Started a weekly review of 6 product metrics with sales and support leads that caught a 12% checkout drop 2 days after a release"
+    ]
+   },
+   {
+    "role": "Associate Product Manager",
+    "org": "{place} Technologies",
+    "dates": "Jul 2019 – Aug 2021",
+    "lines": [
+     "Sorted about 300 support tickets a quarter into a ranked list of customer problems that fed 3 roadmap items, including the bulk upload landlords asked for most",
+     "Wrote acceptance criteria for 25 releases and walked through each one with the QA engineer and the support lead before it went live"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Economics",
+    "school": "uni",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Scrum Product Owner (CSPO)",
+    "org": "Scrum Alliance",
+    "date": "2022",
+    "k": "\\bCSPO\\b|Certified Scrum Product Owner"
+   }
+  ]
+ },
+ "sales-manager": {
+  "title": "Sales Manager",
+  "summary": "Sales leader who grew from outside sales rep to manager over 12 years in B2B packaging and facility supplies, now running 8 sellers across {state} and two neighboring states. The team closed $11M last year, 112% of target, after the win rate rose from 19% to 27% with weekly deal reviews. Hired 5 sellers in 2 years, all at full target within 6 months. BBA in Marketing.",
+  "skills": "Sales coaching, Sales forecasting, Pipeline management, Hiring and onboarding, Territory planning, Account management, B2B sales, Negotiation, CRM reporting, Quota attainment",
+  "exp": [
+   {
+    "role": "Sales Manager, Field Sales",
+    "org": "{place} Distribution",
+    "dates": "Jan 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Split 3 states into 8 territories by account count and drive time, cutting each seller’s daily driving from 4 hours to 2.5 and freeing time for 2 more visits",
+     "Coached each seller in a weekly 30-minute one-on-one on pipeline and next steps, and joined about 30 customer visits a month across the team"
+    ]
+   },
+   {
+    "role": "Assistant Sales Manager",
+    "org": "{place} Packaging Supply",
+    "dates": "Aug 2019 – Dec 2021",
+    "lines": [
+     "@3",
+     "Led 4 inside sales reps who renewed 92% of about 600 contract accounts worth $3.2M a year and won back $400K in reorders from lapsed buyers",
+     "Built a 6-week onboarding plan of product training and ride-alongs; new reps closed their first order in 19 days instead of 41"
+    ]
+   },
+   {
+    "role": "Outside Sales Representative",
+    "org": "{place} Industrial Supply",
+    "dates": "Jun 2014 – Jul 2019",
+    "lines": [
+     "Grew a territory of 140 accounts from $1.1M to $1.9M in yearly sales over 4 years, $500K of it from 35 new restaurant and warehouse accounts",
+     "Ranked in the top 3 of 30 outside sellers in 2017 and 2018 and won the company’s new-account award twice before moving into management"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Business Administration in Marketing",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": []
+ },
+ "janitor-cleaner": {
+  "title": "Cleaner",
+  "summary": "Night-shift commercial cleaner with 11 years in office buildings, a school district and contract janitorial crews, trusted with keys and alarm codes for 2 buildings. Cleans 12 offices and 6 restrooms a night with no missed items on weekly checks and strips and waxes 8,000 square feet of floor a month. Trained in chemical safety and bloodborne pathogens; missed 1 scheduled shift in the last 3 years.",
+  "skills": "Floor care, Sweeping and mopping, Restroom cleaning, Trash removal, Vacuuming, Carpet extraction, Floor machines, Supply restocking, Chemical safety, Building security",
+  "exp": [
+   {
+    "role": "Commercial Cleaner, Night Shift",
+    "org": "{place} Building Services",
+    "dates": "Nov 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran the carpet extractor on about 2,500 square feet a month and spot-treated stains within 24 hours of a tenant request",
+     "Secured 2 buildings at the end of each shift, checking 40 doors and setting the alarms, with no security incidents in 5 years"
+    ]
+   },
+   {
+    "role": "Custodian",
+    "org": "{place} School District",
+    "dates": "Sep 2018 – Oct 2021",
+    "lines": [
+     "@3",
+     "Cleaned 14 classrooms, 4 restrooms and a 300-seat cafeteria each school day, disinfecting desks and door handles twice a day in 2020",
+     "Set up and took down tables, chairs and stages for about 30 school events a year, including 3 graduations, with every room ready by 7 the next morning"
+    ]
+   },
+   {
+    "role": "Cleaning Assistant",
+    "org": "{place} Janitorial Services",
+    "dates": "Apr 2015 – Aug 2018",
+    "lines": [
+     "Vacuumed, dusted and emptied trash for 25 offices a night on a 4-person crew, finishing the route in under 6 hours",
+     "Mixed and labeled cleaning chemicals by the safety data sheet for a crew of 5 and kept the supply closet locked, with no chemical injuries in 3 years"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "High School Diploma",
+    "school": "Lincoln High School",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Bloodborne Pathogens Training",
+    "org": "American Red Cross",
+    "date": "2024",
+    "k": "bloodborne pathogen"
+   }
+  ]
+ },
+ "medical-assistant": {
+  "title": "Certified Medical Assistant",
+  "suffix": "CMA",
+  "summary": "Certified medical assistant with 4 years in family medicine and orthopedics, after 2 years at a clinic front desk. Rooms about 30 patients a day for two family physicians, draws blood with redraws under 2% of samples, and cut prior authorization turnaround from 6 days to 3 at an orthopedic practice in {state}. CMA (AAMA) and BLS certified.",
+  "skills": "Patient intake, Vital signs, Phlebotomy, Injections, EKGs, Point-of-care testing, Scheduling, Prior authorizations, Infection control, Patient education",
+  "exp": [
+   {
+    "role": "Certified Medical Assistant, Family Medicine",
+    "org": "{place} Family Medicine",
+    "dates": "Mar 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran about 25 resting EKGs a week for physicals and pre-op visits and handed each tracing to the physician within 10 minutes of the order",
+     "Called about 40 patients a week with normal lab results and overdue screening reminders, closing 300 care gaps in 2025"
+    ]
+   },
+   {
+    "role": "Medical Assistant, Orthopedics",
+    "org": "{place} Orthopedic Specialists",
+    "dates": "Jul 2022 – Feb 2024",
+    "lines": [
+     "@3",
+     "Removed sutures and staples and applied splints for about 15 post-surgery patients a week under the surgeon’s orders",
+     "Cleaned and restocked 4 exam rooms between visits, logged weekly sterilizer checks and passed 2 of 2 yearly infection control audits"
+    ]
+   },
+   {
+    "role": "Patient Service Representative",
+    "org": "{place} Medical Group",
+    "dates": "Sep 2020 – Jun 2022",
+    "lines": [
+     "Checked in about 80 patients a day, verifying insurance and collecting copays, with a balanced drawer on all but 2 days in 2021",
+     "Answered about 120 calls a day for 5 providers and booked same-day sick visits within 15 minutes of the call"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Medical Assisting Certificate",
+    "school": "cc",
+    "dates": "2022"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Medical Assistant (CMA)",
+    "org": "American Association of Medical Assistants (AAMA)",
+    "date": "2022",
+    "k": "\\bCMA\\b|Certified Medical Assistant|\\bAAMA\\b"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "hotel-guest-services": {
+  "title": "Guest Services Agent",
+  "summary": "Guest services agent at a 220-room full-service hotel, with 6 years at hotel front desks and 2 years as a bell attendant before that. Checks in about 90 guests a day with a wait under 3 minutes and resolves 9 of 10 complaints on the spot, which helped lift the review score from 4.1 to 4.5. Certified Guest Service Professional (CGSP).",
+  "skills": "Guest check-in and check-out, Reservations, Guest requests, Cash handling, Billing and folios, Complaint resolution, Upselling, Loyalty programs, Night audit, Property management systems",
+  "exp": [
+   {
+    "role": "Guest Services Agent",
+    "org": "{place} Hotel & Suites",
+    "dates": "Apr 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Balanced the cash drawer and settled about 70 guest folios a shift, with variances under $5 on 98% of shifts",
+     "Logged and routed about 50 guest requests a day to housekeeping and maintenance and called each guest back, closing 95% within 30 minutes"
+    ]
+   },
+   {
+    "role": "Front Desk Agent",
+    "org": "{place} Inn & Conference Center",
+    "dates": "Feb 2021 – Mar 2023",
+    "lines": [
+     "@3",
+     "Covered night audit 2 nights a week, closing the day’s revenue for 140 rooms and running end-of-day reports by 3 in the morning",
+     "Enrolled about 25 guests a month in the hotel’s loyalty program by explaining the points at check-in, first among 9 front desk agents in 2022"
+    ]
+   },
+   {
+    "role": "Bell Attendant",
+    "org": "{place} Resort",
+    "dates": "Jan 2019 – Jan 2021",
+    "lines": [
+     "Delivered luggage for up to 120 arrivals a day at a 300-room resort, storing and returning about 40 bags a day with no lost items",
+     "Gave about 30 guests a day directions and restaurant tips, earning 60 mentions by name in online reviews in 2019"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Applied Science in Hospitality Management",
+    "school": "cc",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Guest Service Professional (CGSP)",
+    "org": "American Hotel & Lodging Educational Institute",
+    "date": "2023",
+    "k": "\\bCGSP\\b|Certified Guest Service Professional"
+   }
+  ]
+ },
+ "truck-driver": {
+  "title": "Class A CDL Truck Driver",
+  "summary": "Class A driver licensed 8 years, the last 5 over the road with about 600,000 miles across 30 states and zero preventable crashes. Has delivered 98% of about 1,100 dry van loads on time and keeps a clean roadside record of 14 inspections in a row without a violation. Hazmat endorsement, clean MVR and a current DOT medical card.",
+  "skills": "Pre-trip inspections, Hours-of-service compliance, Electronic logging devices, Cargo securement, Backing and docking, Trip planning, Dry van, Refrigerated freight, Defensive driving, On-time delivery",
+  "exp": [
+   {
+    "role": "OTR Truck Driver, Dry Van",
+    "org": "{place} Freight Lines",
+    "dates": "Dec 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran pre-trip and post-trip inspections every day and caught 9 defects, including 2 cracked air lines, before they failed on the road",
+     "Secured about 200 mixed freight loads a year with straps, load bars and seals, with no cargo damage claims in 2025"
+    ]
+   },
+   {
+    "role": "Regional Truck Driver, Refrigerated",
+    "org": "{place} Logistics",
+    "dates": "Mar 2018 – Nov 2021",
+    "lines": [
+     "@3",
+     "Hauled refrigerated groceries on 5-day regional runs across 6 western states, keeping trailer temperatures in range on every load",
+     "Backed into tight store docks about 15 times a week with no backing incidents in 3 years"
+    ]
+   },
+   {
+    "role": "Delivery Driver",
+    "org": "{place} Building Supply",
+    "dates": "Jun 2015 – Feb 2018",
+    "lines": [
+     "Drove a 26-foot box truck on a 12-stop daily route and kept on-time delivery at 97% over 2 years",
+     "Loaded and unloaded up to 8,000 pounds of building materials a day with a pallet jack and hand truck, with no injuries"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Class A CDL Training Program",
+    "school": "cc",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Commercial Driver’s License (CDL), Class A",
+    "org": "{state} Department of Motor Vehicles",
+    "date": "2018",
+    "k": "\\bCDL[- ]?A\\b|Class A CDL|CDL Class A|Class A (?:commercial )?driver|CDL,? Class A"
+   },
+   {
+    "name": "Hazmat Endorsement (H)",
+    "org": "{state} Department of Motor Vehicles",
+    "date": "2020",
+    "k": "hazmat|haz-mat|hazardous materials endorsement"
+   },
+   {
+    "name": "DOT Medical Examiner’s Certificate",
+    "org": "FMCSA-certified medical examiner",
+    "date": "2025",
+    "k": "DOT medical|medical card|DOT physical|medical examiner.s certificate"
+   }
+  ]
+ },
+ "construction": {
+  "title": "Construction Project Manager",
+  "suffix": "PMP",
+  "summary": "Construction project manager who has taken commercial and healthcare buildings from preconstruction to closeout for 12 years, the largest a $28M medical office building handed over 3 weeks early and 2% under budget. Keeps schedule, cost and up to 18 subcontractors in one weekly plan; the last site logged 400,000 hours without a lost-time injury. PMP, OSHA 30 and LEED AP BD+C.",
+  "skills": "Project scheduling, Cost control, Subcontractor management, Construction safety, Permitting, Change orders, Budgeting, RFIs and submittals, Contract negotiation, Quality control",
+  "exp": [
+   {
+    "role": "Construction Project Manager, Commercial and Healthcare",
+    "org": "{place} Construction",
+    "dates": "Apr 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built and updated the master schedule and 3-week look-ahead for up to 4 projects at once, holding every owner milestone within 5 days",
+     "Priced and negotiated 46 change orders worth $1.9M with owners and architects, settling each within 14 days so trades were paid on time"
+    ]
+   },
+   {
+    "role": "Project Manager",
+    "org": "{place} Contracting",
+    "dates": "Jun 2017 – Mar 2021",
+    "lines": [
+     "@3",
+     "Ran bid packages for 22 trades on a $14M school addition, leveled the bids and bought out the job $310K under the estimate",
+     "Led weekly safety walks and toolbox talks with the superintendent; recordable incidents fell from 5 to 1 a year on a 90-worker site"
+    ]
+   },
+   {
+    "role": "Project Engineer",
+    "org": "{place} Builders",
+    "dates": "May 2014 – May 2017",
+    "lines": [
+     "Logged and tracked about 400 submittals and shop drawings for 2 mid-rise projects and kept the average architect review under 10 days",
+     "Checked 60 monthly subcontractor pay applications against work in place on site and caught $85K of overbilling before payment"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Construction Management",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Project Management Professional (PMP)",
+    "org": "Project Management Institute",
+    "date": "2020",
+    "k": "\\bPMP\\b|Project Management Professional"
+   },
+   {
+    "name": "OSHA 30-Hour Construction",
+    "org": "OSHA Outreach Training Program",
+    "date": "2023",
+    "k": "\\bOSHA[- ]?30\\b|30[- ]hour OSHA|OSHA 30[- ]hour"
+   },
+   {
+    "name": "LEED AP BD+C",
+    "org": "U.S. Green Building Council",
+    "date": "2019",
+    "k": "\\bLEED\\b"
+   }
+  ]
+ },
+ "physician": {
+  "title": "Physician",
+  "suffix": "MD",
+  "summary": "Internist in outpatient practice since finishing residency 8 years ago, now responsible for a panel of 1,800 adults at a multispecialty medical group. Raised the share of diabetic patients at goal from 61% to 74% and cut 30-day heart failure readmissions by 18% with early follow-up visits. Teaches residents in clinic. Board certified by ABIM, {state} medical license, DEA registration.",
+  "skills": "Patient care, Diagnosis and treatment, Chronic disease management, Preventive care, Internal medicine, Primary care, Care coordination, Quality improvement, Patient education, Clinical documentation",
+  "exp": [
+   {
+    "role": "Physician, Internal Medicine",
+    "org": "{place} Medical Group",
+    "dates": "Sep 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Precepted 6 internal medicine residents a year in clinic and reviewed about 40 of their patient visits a week with them",
+     "Kept patient satisfaction scores in the top 10% of the group’s 42 physicians for 3 years in a row"
+    ]
+   },
+   {
+    "role": "Primary Care Physician",
+    "org": "{place} Community Health Center",
+    "dates": "Aug 2018 – Jul 2021",
+    "lines": [
+     "@3",
+     "Performed about 120 office procedures a year, including joint injections, skin biopsies and incision and drainage",
+     "Took hospital call 1 week in 6, admitting and rounding on up to 14 inpatients a day"
+    ]
+   },
+   {
+    "role": "Resident Physician, Internal Medicine",
+    "org": "{place} University Hospital",
+    "dates": "Jul 2015 – Jun 2018",
+    "lines": [
+     "Managed up to 12 inpatients a day on general medicine wards and covered overnight admissions in a 450-bed teaching hospital",
+     "Led a quality project that cut duplicate lab orders on 2 medicine wards by 22% and presented it at grand rounds"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Doctor of Medicine (MD)",
+    "school": "uni",
+    "dates": "2015"
+   },
+   {
+    "what": "Bachelor of Science in Biology",
+    "school": "uni",
+    "dates": "2011"
+   }
+  ],
+  "cert": [
+   {
+    "name": "{state} Medical License",
+    "org": "{state} Medical Board",
+    "date": "2018",
+    "k": "medical licen[sc]e|licen[sc]e to practice medicine|physician licen[sc]e|unrestricted (?:\\w+ )?licen[sc]e"
+   },
+   {
+    "name": "Board Certified, Internal Medicine",
+    "org": "American Board of Internal Medicine",
+    "date": "2018",
+    "k": "board[- ]certifi|board[- ]eligible|\\bBC/BE\\b|\\bABIM\\b"
+   },
+   {
+    "name": "DEA Registration",
+    "org": "U.S. Drug Enforcement Administration",
+    "date": "2018",
+    "k": "\\bDEA\\b"
+   }
+  ]
+ },
+ "field-service": {
+  "title": "Field Service Engineer",
+  "summary": "Installs, repairs and services packaging and labeling machinery in food and pharmaceutical plants across a 5-state territory. In 7 years has commissioned more than 150 machines and now fixes 88% of faults at the first visit, against a team average of 71%. Reads electrical schematics and PLC logic and writes the service report on the day of every visit. OSHA 10 and NFPA 70E trained.",
+  "skills": "Installation, Commissioning, Troubleshooting, Preventive maintenance, PLC troubleshooting, Electrical schematics, Pneumatics, Customer training, Service reports, Customer service",
+  "exp": [
+   {
+    "role": "Field Service Engineer, Packaging Equipment",
+    "org": "{place} Automation",
+    "dates": "Mar 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran preventive maintenance visits on about 140 machines a year under service contracts; 9 of 10 contracts that came due were renewed",
+     "Kept a van stock of about 300 spare parts and cut overnight parts shipments by 35% by restocking against the last 6 months of failures"
+    ]
+   },
+   {
+    "role": "Field Service Technician",
+    "org": "{place} Packaging Systems",
+    "dates": "Jun 2019 – Feb 2022",
+    "lines": [
+     "@3",
+     "Traced faults in PLC logic, servo drives and sensors on filling and capping lines from electrical schematics, about 6 calls a week",
+     "Traveled about 60% of the time across 5 states and brought customer lines back into production within 8 hours on 90% of breakdown calls"
+    ]
+   },
+   {
+    "role": "Electromechanical Technician",
+    "org": "{place} Manufacturing",
+    "dates": "May 2017 – May 2019",
+    "lines": [
+     "Assembled, wired and tested about 15 labeling machines a month against electrical drawings, pneumatic diagrams and the acceptance checklist",
+     "Ran factory acceptance tests with 12 customer teams before shipment and closed every open punch-list item before a machine left the plant"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Applied Science in Electronics Technology",
+    "school": "cc",
+    "dates": "2017"
+   }
+  ],
+  "cert": [
+   {
+    "name": "OSHA 10-Hour General Industry",
+    "org": "OSHA Outreach Training Program",
+    "date": "2019",
+    "k": "\\bOSHA[- ]?10\\b|10[- ]hour OSHA|OSHA 10[- ]hour"
+   },
+   {
+    "name": "NFPA 70E Electrical Safety Training",
+    "org": "National Fire Protection Association",
+    "date": "2024",
+    "k": "NFPA[- ]?70E|arc[- ]flash"
+   }
+  ]
+ },
+ "operations-manager": {
+  "title": "Operations Manager",
+  "summary": "Ten years in wholesale distribution operations, the last 5 as operations manager over warehouse, customer service and delivery for a team of 22 shipping 9,000 orders a month. Raised on-time delivery from 87% to 97%, cut order errors by 40% by taking 4 steps out of order handling, and saved $140K a year on supplier contracts. Six Sigma Green Belt and APICS CPIM.",
+  "skills": "Operations management, Process improvement, Team leadership, Supplier management, Budgeting, Inventory control, KPI reporting, Order fulfillment, Staff scheduling, Continuous improvement",
+  "exp": [
+   {
+    "role": "Operations Manager, Distribution Center",
+    "org": "{place} Distribution",
+    "dates": "Feb 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Owned a $3.8M yearly operating budget covering labor, freight, packaging and equipment leases and finished 3 years in a row at or under plan",
+     "Hired, trained and coached 9 new team members and cut first-year turnover from 38% to 19% with a 30-day buddy program and weekly check-ins"
+    ]
+   },
+   {
+    "role": "Operations Supervisor, Warehouse and Customer Service",
+    "org": "{place} Supply",
+    "dates": "Mar 2018 – Jan 2021",
+    "lines": [
+     "@3",
+     "Supervised 14 warehouse and customer service staff across 2 shifts, wrote their weekly schedules and ran the daily start-of-shift huddle",
+     "Started daily cycle counts on 4,500 items with the warehouse leads; inventory accuracy rose from 92% to 99% and write-offs fell by $60K a year"
+    ]
+   },
+   {
+    "role": "Operations Coordinator",
+    "org": "{place} Logistics",
+    "dates": "Jun 2016 – Feb 2018",
+    "lines": [
+     "Booked about 300 outbound shipments a week with 6 freight carriers, tracked every load to delivery and traced each late one to its cause",
+     "Processed about 120 customer returns a month and cut the time to issue a credit from 10 days to 4 by checking returns on arrival"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Business, Supply Chain Management",
+    "school": "uni",
+    "dates": "2016"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Six Sigma Green Belt",
+    "org": "American Society for Quality",
+    "date": "2020",
+    "k": "Six Sigma|Green Belt|\\bCSSGB\\b"
+   },
+   {
+    "name": "APICS CPIM",
+    "org": "Association for Supply Chain Management",
+    "date": "2022",
+    "k": "\\bCPIM\\b|\\bAPICS\\b|Certified in Planning and Inventory"
+   }
+  ]
+ },
+ "workplace": {
+  "title": "Workplace Manager",
+  "summary": "Workplace manager for a software company’s 3 offices and 500 staff, rated 4.5 out of 5 in the last employee survey. Over 6 years has run an office move for 120 people, health and safety, the front desk, events and more than 20 service contracts, and cut facilities costs by 15% by rebidding cleaning and catering. IFMA Facility Management Professional, first aid trained.",
+  "skills": "Facilities management, Office management, Vendor management, Health and safety, Space planning, Office moves, Budget management, Event planning, Contract management, Employee experience",
+  "exp": [
+   {
+    "role": "Workplace Manager",
+    "org": "{place} Technologies",
+    "dates": "Aug 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran health and safety for all 3 offices: monthly inspections, 2 fire drills a year, 24 trained first aiders and no recordable injury in 3 years",
+     "Managed a $2.1M yearly workplace budget for service contracts, repairs and supplies and closed each year within 2% of plan"
+    ]
+   },
+   {
+    "role": "Office Manager",
+    "org": "{place} Partners",
+    "dates": "Jan 2020 – Jul 2022",
+    "lines": [
+     "@3",
+     "Ran a 220-person office day to day, from front desk, mail and badges to meeting rooms, IT requests and 14 supplier contracts",
+     "Planned about 40 events a year, from team lunches and onboarding days to a 300-guest holiday party, inside an $85K budget"
+    ]
+   },
+   {
+    "role": "Office Coordinator",
+    "org": "{place} Group",
+    "dates": "Jun 2018 – Dec 2019",
+    "lines": [
+     "Welcomed about 60 visitors a day at reception and set up rooms, badges and catering for about 25 client and team meetings a week",
+     "Ordered office supplies and kitchen stock for 90 staff and cut monthly spend by 12% by moving from 7 vendors to 2 contracted suppliers"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Business Administration in Management",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Facility Management Professional (FMP)",
+    "org": "International Facility Management Association",
+    "date": "2023",
+    "k": "\\bFMP\\b|Facility Management Professional|\\bIFMA\\b"
+   },
+   {
+    "name": "Adult First Aid/CPR/AED",
+    "org": "American Red Cross",
+    "date": "2025",
+    "k": "first aid|\\bCPR\\b"
+   }
+  ]
+ },
+ "business-analyst": {
+  "title": "Business Analyst",
+  "summary": "Business analyst for 5 years in insurance and manufacturing, the link between operations teams and IT. Turns user interviews, process maps and data into requirements developers can build: the last billing change shipped with 2 change requests instead of the usual 10, and orders are now confirmed in 1 day instead of 4. IIBA CCBA.",
+  "skills": "Requirements gathering, Process mapping, Stakeholder interviews, User stories, User acceptance testing, Gap analysis, Data analysis, Business requirements, Process improvement, Documentation",
+  "exp": [
+   {
+    "role": "Business Analyst, Order to Cash",
+    "org": "{place} Industries",
+    "dates": "Apr 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Broke a new customer portal into 140 user stories with acceptance criteria and had every one signed off by the product owner before development",
+     "Planned and ran user acceptance testing with 18 users from 3 departments, logged 97 defects and closed 95 of them before go-live"
+    ]
+   },
+   {
+    "role": "Business Analyst",
+    "org": "{place} Insurance",
+    "dates": "Jun 2021 – Mar 2023",
+    "lines": [
+     "@3",
+     "Documented 40 premium calculation rules with underwriters and found 5 that the old policy system applied wrongly",
+     "Kept a traceability matrix of 220 requirements for a policy system upgrade, linking each one to its test case"
+    ]
+   },
+   {
+    "role": "Operations Analyst",
+    "org": "{place} Financial",
+    "dates": "Jun 2019 – May 2021",
+    "lines": [
+     "Reconciled about 3,000 payment records a week against bank files and traced every break over $500 to its cause",
+     "Wrote 12 step-by-step procedures for the payments team that cut new-hire training from 6 weeks to 4"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Management Information Systems",
+    "school": "uni",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certification of Capability in Business Analysis (CCBA)",
+    "org": "International Institute of Business Analysis",
+    "date": "2023",
+    "k": "\\bCCBA\\b|\\bCBAP\\b|\\bECBA\\b|\\bIIBA\\b|Certified Business Analysis Professional"
+   }
+  ]
+ },
+ "maintenance-technician": {
+  "title": "Maintenance Technician",
+  "summary": "For 9 years has kept commercial buildings, apartments and grocery stores running, from rooftop units and walk-in coolers to plumbing and circuits up to 480 volts. Closes about 120 work orders a month across 3 buildings, 92% inside target time, and cut emergency HVAC calls by 40% with monthly unit checks. EPA 608 Universal and OSHA 10.",
+  "skills": "Preventive maintenance, HVAC repair, Refrigeration, Plumbing, Electrical troubleshooting, Work orders, Boilers and chillers, Lockout/tagout, Carpentry, Building maintenance",
+  "exp": [
+   {
+    "role": "Maintenance Technician, Commercial Buildings",
+    "org": "{place} Property Management",
+    "dates": "Mar 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran the preventive maintenance schedule for boilers, chillers, fire pumps and backflow preventers, finishing 98% of 1,100 tasks on time in 2025",
+     "Troubleshot electrical faults up to 480 volts under lockout/tagout, from tripped breakers to failed motor starters, with no safety incident in 5 years"
+    ]
+   },
+   {
+    "role": "Maintenance Technician",
+    "org": "{place} Markets",
+    "dates": "Jun 2018 – Feb 2021",
+    "lines": [
+     "@3",
+     "Answered about 25 repair calls a week across 4 stores, from leaking sinks and broken doors to failed rooftop units",
+     "Recovered and recharged refrigerant on 30 display cases and ice machines under EPA rules, logging every pound used"
+    ]
+   },
+   {
+    "role": "Maintenance Helper",
+    "org": "{place} Apartments",
+    "dates": "May 2017 – May 2018",
+    "lines": [
+     "Turned about 8 vacant apartments a month with paint, drywall patches, fixtures, flooring repairs and appliance swaps",
+     "Closed about 15 work orders a day with the lead technician in a 240-unit community, from clogged drains to stuck disposals"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Technical Certificate in HVAC Technology",
+    "school": "cc",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "EPA Section 608 Universal Certification",
+    "org": "U.S. Environmental Protection Agency",
+    "date": "2018",
+    "k": "EPA[- ]?608|Section 608|\\bEPA (?:universal|certif)|universal (?:EPA|608)"
+   },
+   {
+    "name": "OSHA 10-Hour General Industry",
+    "org": "OSHA Outreach Training Program",
+    "date": "2019",
+    "k": "\\bOSHA[- ]?10\\b|10[- ]hour OSHA|OSHA 10[- ]hour"
+   }
+  ]
+ },
+ "account-executive": {
+  "title": "Account Executive",
+  "summary": "Account executive selling business software to mid-market companies, with 4 years in closing roles after 2 as a sales development rep. Closed $1.4M in new business last year, 118% of target, and shortened the average sales cycle from 74 to 51 days by bringing a solutions engineer into the first week. Sources half of the pipeline personally; forecasts land within 6% of the result.",
+  "skills": "Prospecting, Discovery calls, Product demos, Pipeline management, Negotiation, Sales forecasting, Cold calling, Closing, Account planning, Relationship building",
+  "exp": [
+   {
+    "role": "Account Executive, Mid-Market",
+    "org": "{place} Software",
+    "dates": "Jan 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran about 12 discovery calls and 8 product demos a week with operations and finance leaders at companies of 200 to 2,000 staff",
+     "Negotiated pricing, terms and multi-year commitments with buyers and procurement on 9 of the 14 largest deals, raising average contract value by 22%"
+    ]
+   },
+   {
+    "role": "Associate Account Executive",
+    "org": "{place} Technologies",
+    "dates": "Jul 2022 – Dec 2023",
+    "lines": [
+     "@3",
+     "Closed $520K in new business from small and mid-size companies in 2023, 109% of quota, with an average first-year deal of $18K",
+     "Followed up every inbound lead within 1 hour by phone and email and turned 18% of first meetings into qualified opportunities"
+    ]
+   },
+   {
+    "role": "Sales Development Representative",
+    "org": "{place} Media",
+    "dates": "Jun 2020 – Jun 2022",
+    "lines": [
+     "Placed about 60 cold calls and sent 120 emails a day to operations leaders, booking 18 qualified meetings a month, 120% of target",
+     "Researched and built target lists of 400 companies a quarter and booked the team’s first 3 meetings in a new healthcare segment"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Business Administration in Marketing",
+    "school": "uni",
+    "dates": "2020"
+   }
+  ]
+ },
+ "chef-cook": {
+  "title": "Chef",
+  "summary": "Scratch-kitchen chef, 11 years in restaurants and hotels, now running a 180-seat restaurant’s kitchen at about 250 covers a night with tickets under 15 minutes. Cut food cost from 34% to 29% of sales by costing every dish, writes 4 seasonal menus a year and leads a team of 14 across 2 shifts. Culinary arts degree; ServSafe Food Protection Manager.",
+  "skills": "Menu development, Food costing, Kitchen management, Food safety, Inventory management, Ordering, Staff scheduling, Line cooking, Food preparation, Banquets and catering",
+  "exp": [
+   {
+    "role": "Head Chef",
+    "org": "{place} Kitchen & Bar",
+    "dates": "Jun 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Hired, trained and scheduled 14 cooks and dishwashers over 2 shifts, ran a 4-week station training plan and held kitchen labor at 27% of sales",
+     "Ordered produce, meat, fish and dry goods from 9 suppliers twice a week and ran a weekly inventory count, keeping stock to about 6 days of use"
+    ]
+   },
+   {
+    "role": "Sous Chef",
+    "org": "{place} Hotel",
+    "dates": "Apr 2019 – May 2022",
+    "lines": [
+     "@3",
+     "Ran the line and the pass on the chef’s days off for a restaurant and banquet kitchen serving up to 600 guests a day",
+     "Kept cooling, holding and receiving logs under the HACCP plan, with every log complete at 12 monthly audits in a row"
+    ]
+   },
+   {
+    "role": "Line Cook",
+    "org": "{place} Bistro",
+    "dates": "Jun 2015 – Mar 2019",
+    "lines": [
+     "Worked the grill and sauté stations for about 200 covers a night and was promoted to lead line cook in 18 months",
+     "Broke down, prepped and portioned fish, poultry and beef for 3 menus to spec, keeping trim waste under 5% of weight"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Applied Science in Culinary Arts",
+    "school": "cc",
+    "dates": "2015"
+   }
+  ],
+  "cert": [
+   {
+    "name": "ServSafe Food Protection Manager",
+    "org": "National Restaurant Association",
+    "date": "2024",
+    "k": "ServSafe|food (?:protection )?manager certif|certified food (?:protection )?manager|food safety manager"
+   }
+  ]
+ },
+ "account-manager": {
+  "title": "Account Manager",
+  "summary": "Account manager who keeps business customers and grows them, 6 years into managing telecom and business services accounts for companies of 20 to 500 staff. Looks after a book of 45 accounts worth $5.2M a year, 96% of which renewed last cycle, and runs a quarterly review with each. Grew revenue from existing accounts by 24% through upgrades and won back 3 accounts that had given notice, worth $600K.",
+  "skills": "Account management, Client relationship management, Contract renewals, Upselling, Negotiation, Account planning, Customer retention, Quarterly business reviews, Order management, Problem solving",
+  "exp": [
+   {
+    "role": "Account Manager, Business Accounts",
+    "org": "{place} Communications",
+    "dates": "May 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Wrote yearly account plans for the 12 largest accounts, 60% of the book, mapping every decision maker, contract end date and growth opportunity",
+     "Quoted, priced and processed about 30 orders a month for new sites, moves and added services, with 99% of them billed correctly the first time"
+    ]
+   },
+   {
+    "role": "Account Manager",
+    "org": "{place} Business Solutions",
+    "dates": "Mar 2020 – Apr 2022",
+    "lines": [
+     "@3",
+     "Took over a book of 70 small and mid-size accounts from a departing rep, met every customer within 60 days and kept 66 through their next renewal",
+     "Settled 25 disputed invoices worth $140K with the billing and service teams within 30 days each, keeping every one of those accounts active and paying"
+    ]
+   },
+   {
+    "role": "Inside Sales Representative",
+    "org": "{place} Supply",
+    "dates": "Jun 2018 – Feb 2020",
+    "lines": [
+     "Answered about 50 inbound calls a day from business customers on pricing, stock and delivery dates and quoted about 20 orders a day by phone and email",
+     "Called about 300 lapsed customers over 12 months, found out why each had stopped ordering and won back 38 accounts worth $95K a year"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Arts in Communication",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ]
+ },
+ "healthcare": {
+  "title": "Clinical Operations Manager",
+  "summary": "Runs day-to-day operations for a telehealth service of 60 clinicians, after 12 years in multi-site clinics and virtual care. Cut the wait for a first appointment from 9 days to 2 and raised patient satisfaction to 4.8 out of 5, while keeping clinician licenses current in 14 states. MHA, Certified Professional in Healthcare Quality (CPHQ) and Six Sigma Green Belt.",
+  "skills": "Clinical operations, Clinical workflows, Staff scheduling, Quality improvement, Healthcare regulations, Accreditation readiness, Telehealth, Budget management, Staff leadership, Patient experience",
+  "exp": [
+   {
+    "role": "Clinical Operations Manager, Virtual Care",
+    "org": "{place} Health",
+    "dates": "Mar 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built monthly schedules for 60 clinicians across 4 time zones, raising the share of visit slots booked from 78% to 91%",
+     "Managed state licensing and payer enrollment for all 60 clinicians in 14 states, with no lapse in coverage in 5 years"
+    ]
+   },
+   {
+    "role": "Clinic Operations Supervisor",
+    "org": "{place} Medical Group",
+    "dates": "Aug 2016 – Feb 2021",
+    "lines": [
+     "@3",
+     "Supervised 22 front desk, medical assistant and referral staff at 3 sites seeing about 400 patients a day",
+     "Added a pre-visit check for open care gaps to the daily huddle; colorectal cancer screening rose from 58% to 71%"
+    ]
+   },
+   {
+    "role": "Clinical Operations Coordinator",
+    "org": "{place} Community Health Center",
+    "dates": "Jun 2014 – Jul 2016",
+    "lines": [
+     "Scheduled about 120 patient visits a day for 9 providers and held no-shows under 12% with reminder calls",
+     "Kept HIPAA and OSHA training records current for 45 staff and wrote a monthly report on 8 clinic measures"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Health Administration (MHA)",
+    "school": "uni",
+    "dates": "2016"
+   },
+   {
+    "what": "Bachelor of Science in Health Sciences",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Professional in Healthcare Quality (CPHQ)",
+    "org": "National Association for Healthcare Quality (NAHQ)",
+    "date": "2019",
+    "k": "\\bCPHQ\\b|Certified Professional in Healthcare Quality"
+   },
+   {
+    "name": "Certified Six Sigma Green Belt (CSSGB)",
+    "org": "ASQ",
+    "date": "2018",
+    "k": "Six Sigma|\\bCSSGB\\b|Green Belt"
+   }
+  ]
+ },
+ "technician": {
+  "title": "Maintenance Technician",
+  "summary": "Maintenance technician who keeps food packaging and plastics equipment running, with 8 years on filling, wrapping and injection molding lines across 2 plants. Holds 60 machines at 98% uptime and cut repeat faults by 35% by adding 2 checks to the preventive maintenance routine. Reads electrical, hydraulic and pneumatic schematics to find faults fast and trains apprentices. AAS in industrial maintenance, OSHA 10 and NFPA 70E.",
+  "skills": "Preventive maintenance, Troubleshooting, Electrical schematics, Mechanical repair, Hydraulics and pneumatics, PLC troubleshooting, Motor controls, Lockout/tagout, Work orders, Safety procedures",
+  "exp": [
+   {
+    "role": "Maintenance Technician II, Packaging Lines",
+    "org": "{place} Foods",
+    "dates": "Apr 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Traced electrical and pneumatic faults from schematics on 14 filling and case-packing lines, cutting average repair time from 70 to 40 minutes",
+     "Followed lockout/tagout and confined space procedures on about 30 jobs a week, with no lost-time injury or safety write-up in 5 years"
+    ]
+   },
+   {
+    "role": "Maintenance Technician",
+    "org": "{place} Plastics",
+    "dates": "Jul 2018 – Mar 2021",
+    "lines": [
+     "@3",
+     "Changed over molds and settings on 6 injection molding machines a week and cut changeover time from 50 to 30 minutes with a standard checklist",
+     "Rebuilt 12 gearboxes and 20 hydraulic pumps in the plant shop instead of buying new, saving about $45,000 a year in parts"
+    ]
+   },
+   {
+    "role": "Apprentice Maintenance Technician",
+    "org": "{place} Metal Works",
+    "dates": "Jun 2016 – Jun 2018",
+    "lines": [
+     "Logged about 2,000 hours of supervised work on motors, conveyors, hydraulics and basic PLC faults while finishing an associate degree at night",
+     "Greased, aligned and replaced belts, chains and bearings on 40 machines under a weekly preventive maintenance plan, closing about 25 work orders a week"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Applied Science in Industrial Maintenance Technology",
+    "school": "cc",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "OSHA 10-Hour General Industry",
+    "org": "OSHA Outreach Training Program",
+    "date": "2019",
+    "k": "OSHA[- ]?10\\b|10[- ]hour OSHA"
+   },
+   {
+    "name": "NFPA 70E Electrical Safety Training",
+    "org": "National Fire Protection Association (NFPA)",
+    "date": "2023",
+    "k": "NFPA ?70E|\\b70E\\b"
+   }
+  ]
+ },
+ "nursing": {
+  "title": "Registered Nurse",
+  "suffix": "BSN, RN",
+  "summary": "Registered nurse who moved from a medical-surgical floor to a nurse advice line and then to virtual primary care, 6 years in all. Follows 150 patients with heart failure, COPD and diabetes by video and phone; their hospital readmissions fell by 22%. Sees about 18 patients a day with a 4.8 out of 5 satisfaction score. BSN, {state} RN license, CCM and BLS.",
+  "skills": "Patient assessment, Telephone triage, Care coordination, Care plans, Chronic disease management, Patient education, Remote patient monitoring, Medication reconciliation, Electronic health records, Telehealth",
+  "exp": [
+   {
+    "role": "Registered Nurse, Virtual Primary Care",
+    "org": "{place} Health Partners",
+    "dates": "Sep 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Reviewed about 25 home blood pressure, weight and glucose readings a day and sent out-of-range results to providers within 1 hour",
+     "Called 95% of patients within 48 hours of a hospital discharge to reconcile medicines and book a follow-up visit"
+    ]
+   },
+   {
+    "role": "Registered Nurse, Nurse Advice Line",
+    "org": "{place} Health System",
+    "dates": "Mar 2022 – Aug 2023",
+    "lines": [
+     "@3",
+     "Followed approved triage protocols to send callers to 911, the emergency room, urgent care or home care, passing 98% of call quality reviews",
+     "Documented every call in the electronic health record and kept average handling time under 12 minutes"
+    ]
+   },
+   {
+    "role": "Registered Nurse, Medical-Surgical Unit",
+    "org": "{place} Community Hospital",
+    "dates": "Jun 2020 – Feb 2022",
+    "lines": [
+     "Cared for 5 to 6 patients a shift on a 36-bed medical-surgical unit, including post-surgical and COVID-19 patients",
+     "Gave about 40 scheduled and as-needed medicines a shift with barcode scanning and no reported medication errors"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Nursing (BSN)",
+    "school": "uni",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Registered Nurse (RN) License",
+    "org": "{state} Board of Nursing",
+    "date": "2020",
+    "k": "\\bRN licen[sc]|registered nurse licen[sc]|licensed (?:as an? )?registered nurse|\\bRN licensure|current RN license"
+   },
+   {
+    "name": "Certified Case Manager (CCM)",
+    "org": "Commission for Case Manager Certification",
+    "date": "2025",
+    "k": "\\bCCM\\b|Certified Case Manager"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "sales-representative": {
+  "title": "Sales Representative",
+  "summary": "Outside sales representative with 7 years selling industrial, safety and building supplies to manufacturers and contractors. Took over a territory with 12 active accounts and grew it to more than 80; last year sold $900K, 124% of target and second of 30 reps. Wins most business face to face, with about 25 customer visits a week, quick quotes and multi-year supply agreements. BS in business administration.",
+  "skills": "Outside sales, B2B sales, Prospecting, Cold calling, Territory management, Account management, Negotiation, Closing, Product knowledge, CRM",
+  "exp": [
+   {
+    "role": "Outside Sales Representative, Manufacturing Accounts",
+    "org": "{place} Industrial Supply",
+    "dates": "Feb 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Kept about 60 open quotes a month in the CRM, followed up on each within 48 hours and closed 38% of them, up from 24% in the first year",
+     "Negotiated 3-year supply agreements with 9 manufacturers for gloves, cutting tools and abrasives, locking in about $310K a year of repeat orders"
+    ]
+   },
+   {
+    "role": "Sales Representative, Contractor Accounts",
+    "org": "{place} Building Supply",
+    "dates": "Oct 2020 – Jan 2023",
+    "lines": [
+     "@3",
+     "Made about 60 prospecting calls a week to contractors, remodelers and home builders, setting 8 to 10 first meetings and turning 1 in 4 into an account",
+     "Raised average order size by 18% by bundling fasteners, hand tools and safety gear with lumber and drywall packages for framing crews"
+    ]
+   },
+   {
+    "role": "Inside Sales Representative, Plumbing Supplies",
+    "org": "{place} Distribution",
+    "dates": "Mar 2019 – Sep 2020",
+    "lines": [
+     "Answered about 50 customer calls and emails a day, turning price and stock questions into same-day quotes for pipe, valves and fittings",
+     "Entered about 35 orders a day with 99% accuracy and passed 20 qualified leads a month to the outside sales team, 6 of which became accounts"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Business Administration, Marketing",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ],
+  "cert": []
+ },
+ "rehab-therapist": {
+  "title": "Rehabilitation Therapist",
+  "suffix": "PT, DPT",
+  "summary": "Nine years as a rehabilitation therapist, first on a 40-bed inpatient rehab unit with stroke and spinal cord patients and now in outpatient orthopedics. Treats about 10 patients a day; 70% of hip replacement patients walk without an aid within 8 weeks, and family teaching cut missed home sessions by 30%. DPT, {state} physical therapist license, board-certified in orthopedics (OCS).",
+  "skills": "Therapeutic exercise, Gait training, Mobility training, Manual therapy, Plan of care, Progress notes, Fall prevention, Patient and family education, Joint replacement rehabilitation, Medicare documentation",
+  "exp": [
+   {
+    "role": "Rehabilitation Therapist, Outpatient Orthopedics",
+    "org": "{place} Orthopedic Center",
+    "dates": "Apr 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran standard tests of gait speed, balance and strength at intake and every 10 visits to measure each patient’s progress",
+     "Used manual therapy and progressive strength training with about 15 spine patients a week, cutting average pain scores from 6 to 3"
+    ]
+   },
+   {
+    "role": "Rehabilitation Therapist, Inpatient Rehabilitation",
+    "org": "{place} Rehabilitation Hospital",
+    "dates": "Sep 2017 – Mar 2021",
+    "lines": [
+     "@3",
+     "Led gait and transfer training for 8 to 9 stroke and spinal cord injury patients a day on a 40-bed unit",
+     "Trained patients and aides in safe transfers; falls during therapy dropped from 6 to 1 a year"
+    ]
+   },
+   {
+    "role": "Rehabilitation Aide",
+    "org": "{place} Physical Therapy",
+    "dates": "Jun 2014 – Jul 2017",
+    "lines": [
+     "Set up equipment, hot packs and ice for about 35 patient visits a day in a clinic of 6 therapists",
+     "Coached patients through home exercise programs under therapist direction while finishing a 3-year DPT program"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Doctor of Physical Therapy (DPT)",
+    "school": "uni",
+    "dates": "2017"
+   },
+   {
+    "what": "Bachelor of Science in Exercise Science",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Physical Therapist License",
+    "org": "{state} Board of Physical Therapy",
+    "date": "2017",
+    "k": "physical therapist licen[sc]|licensed (?:as an? )?physical therapist|\\bPT licen[sc]|licensure as a physical therapist"
+   },
+   {
+    "name": "Orthopaedic Certified Specialist (OCS)",
+    "org": "American Board of Physical Therapy Specialties (ABPTS)",
+    "date": "2022",
+    "k": "\\bOCS\\b|Orthopa?edic (?:Certified|Clinical) Specialist"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "intern": {
+  "title": "Computer Science Student",
+  "summary": "Fourth-year computer science student at {uni}, graduating in May 2027 and looking for a full-time software engineering role. Shipped a search page change to all users during a 12-week internship, built a study room booking app that 60 classmates used, and ran events for the computer science club. Coursework in algorithms, databases and distributed systems. GPA 3.6 of 4.0, Dean’s List for 5 semesters.",
+  "skills": "Python, Java, JavaScript, SQL, Git, Data structures and algorithms, Object-oriented programming, Unit testing, REST APIs, Linux",
+  "exp": [
+   {
+    "role": "Software Engineering Intern, Search Team",
+    "org": "{place} Software",
+    "dates": "Jun 2026 – Aug 2026",
+    "lines": [
+     "@0",
+     "Wrote 45 unit and integration tests for the search filters, raising test coverage of that code from 52% to 78% before the feature launched",
+     "Fixed 11 bugs from the team’s backlog, each with a written test plan, and had every change reviewed and merged within 2 days",
+     "Cached the 50 most common queries, cutting search page load time by 300 ms for about 40% of all searches",
+     "Presented the work and a short design write-up to 40 engineers at the end-of-internship demo day"
+    ]
+   },
+   {
+    "role": "Projects and Leadership",
+    "org": "Coursework and Computer Science Club",
+    "dates": "Sep 2024 – May 2026",
+    "lines": [
+     "@1",
+     "@2",
+     "Led a team of 4 at a 36-hour hackathon and placed 2nd of 28 teams with a bus arrival app in {lang:JavaScript} built on the city’s open transit data"
+    ]
+   },
+   {
+    "role": "Tech Support Associate, part-time",
+    "org": "{place} Electronics",
+    "dates": "Sep 2023 – Aug 2024",
+    "lines": [
+     "@3",
+     "Set up and repaired about 12 laptops and phones a week, from data transfers to screen swaps, with 95% ready on the promised day"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Computer Science (expected May 2027)",
+    "school": "uni",
+    "dates": "2027"
+   }
+  ],
+  "cert": []
+ },
+ "supervisor": {
+  "title": "Shift Supervisor",
+  "summary": "Night shift supervisor in e-commerce fulfillment, with 10 years on warehouse floors and the last 7 leading teams. Runs 14 associates who ship about 6,000 orders a night at 99.6% accuracy, cut overtime by 22% with schedules built on forecast volume and has kept the shift at zero recordable injuries for 2 years. OSHA 10 and First Aid/CPR certified.",
+  "skills": "Team leadership, Staff scheduling, Workplace safety, Coaching and performance management, Inventory control, Cycle counting, Shipping and receiving, Forklift operation, KPI tracking, Warehouse management systems",
+  "exp": [
+   {
+    "role": "Shift Supervisor, Outbound Fulfillment",
+    "org": "{place} Logistics",
+    "dates": "May 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Hired and trained 18 seasonal associates for peak season on picking, packing and safety rules, and 15 of them stayed on after January",
+     "Led cycle counts on about 1,200 bin locations a month and fixed the causes of misplaced stock, holding inventory accuracy at 99.8%"
+    ]
+   },
+   {
+    "role": "Shift Lead",
+    "org": "{place} Distribution",
+    "dates": "Mar 2019 – Apr 2022",
+    "lines": [
+     "@3",
+     "Assigned and checked the work of 8 pickers and packers a shift, auditing 40 orders a night before trailers were loaded",
+     "Trained 12 associates on forklifts and pallet jacks, with zero equipment damage claims in 2 years"
+    ]
+   },
+   {
+    "role": "Warehouse Associate",
+    "org": "{place} Supply Co.",
+    "dates": "Jun 2016 – Feb 2019",
+    "lines": [
+     "Picked and packed about 140 units an hour with an RF scanner, 112% of the site rate, and was named associate of the month 3 times",
+     "Loaded and unloaded 6 to 8 trailers a shift and put away inbound pallets by forklift"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Supply Chain Management Certificate",
+    "school": "cc",
+    "dates": "2021"
+   },
+   {
+    "what": "High School Diploma",
+    "school": "Westview High School",
+    "dates": "2015"
+   }
+  ],
+  "cert": [
+   {
+    "name": "OSHA 10-Hour General Industry",
+    "org": "OSHA Outreach Training Program",
+    "date": "2020",
+    "k": "OSHA[- ]?10\\b|10[- ]hour OSHA"
+   },
+   {
+    "name": "Adult First Aid/CPR/AED",
+    "org": "American Red Cross",
+    "date": "2025",
+    "k": "First Aid|\\bCPR\\b"
+   }
+  ]
+ },
+ "software-engineer": {
+  "title": "Software Engineer",
+  "summary": "Backend software engineer, 6 years in e-commerce, working on the order, payment and merchant systems behind an online store platform. Cut median order response time from 480 ms to 190 ms and helped split a 300,000-line application into 6 services that 4 teams now release on their own. Mentors junior engineers and reviews about 20 code changes a week. AWS Certified Developer – Associate.",
+  "skills": "Python, Java, SQL, REST APIs, Microservices, System design, Automated testing, Code review, CI/CD, AWS",
+  "exp": [
+   {
+    "role": "Software Engineer II, Orders and Payments",
+    "org": "{place} Commerce",
+    "dates": "Feb 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Moved order updates to events on {queue:Kafka}, letting 3 downstream services see changes in under 2 seconds instead of a 15-minute batch",
+     "Shared a weekly on-call rotation for 14 services and cut alerts from 22 a week to 6 by fixing noisy checks and writing runbooks"
+    ]
+   },
+   {
+    "role": "Software Engineer",
+    "org": "{place} Technologies",
+    "dates": "Oct 2021 – Jan 2024",
+    "lines": [
+     "@3",
+     "Built 9 REST endpoints in {lang:Java} for a merchant dashboard that about 4,000 stores use to track orders, refunds and payouts",
+     "Tuned {rel:PostgreSQL} indexes and queries behind the merchant reports, cutting the slowest sales report from 9 seconds to 400 ms"
+    ]
+   },
+   {
+    "role": "Associate Software Engineer",
+    "org": "{place} Software",
+    "dates": "Jun 2020 – Sep 2021",
+    "lines": [
+     "Fixed about 6 bugs a sprint in the customer account and password reset pages and added a regression test for each fix",
+     "Wrote an internal refund lookup tool in {lang:Python} that saved the support team about 10 hours a week of manual searching"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Computer Science",
+    "school": "uni",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "AWS Certified Developer – Associate",
+    "org": "Amazon Web Services",
+    "date": "2023",
+    "k": "AWS Certified|AWS certification|AWS Developer"
+   }
+  ]
+ },
+ "retail": {
+  "title": "Sales Associate",
+  "summary": "Four years on the sales floor and at the register in sporting goods and home stores, after starting as a grocery cashier. Serves about 120 customers a shift, sells 15% above the store average and has run a cash drawer with no discrepancy for 14 months. Trains new hires on the POS and returns, and keeps displays and shelves ready for weekend and holiday traffic. Available evenings and weekends.",
+  "skills": "Customer service, Sales, POS systems, Cash handling, Visual merchandising, Stocking and inventory, Returns and exchanges, Loyalty program sign-ups, Upselling, Teamwork",
+  "exp": [
+   {
+    "role": "Sales Associate, Footwear and Apparel",
+    "org": "{place} Sporting Goods",
+    "dates": "Nov 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Set up 6 floor displays a month from the visual merchandising guide, lifting sales of the featured items by about 20% in their first 2 weeks",
+     "Restocked and counted about 300 items a shift from the back room, keeping sales floor out-of-stocks under 3% on weekends"
+    ]
+   },
+   {
+    "role": "Sales Associate",
+    "org": "{place} Home Store",
+    "dates": "Aug 2022 – Oct 2024",
+    "lines": [
+     "@3",
+     "Handled about 25 returns and exchanges a shift under store policy, saving 1 in 3 as an exchange or store credit instead of a refund",
+     "Helped run 4 seasonal floor resets a year, moving about 2,000 items overnight and changing price signs to match the new planogram"
+    ]
+   },
+   {
+    "role": "Cashier, part-time",
+    "org": "{place} Market",
+    "dates": "May 2021 – Jul 2022",
+    "lines": [
+     "Rang up about 200 customers a shift at a busy grocery register, scanning about 25 items a minute and checking ID for every alcohol sale",
+     "Stocked and faced 4 aisles between rushes and bagged and carried out orders for older shoppers"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "High School Diploma",
+    "school": "Roosevelt High School",
+    "dates": "2021"
+   }
+  ],
+  "cert": []
+ },
+ "hospitality": {
+  "title": "Sous Chef",
+  "summary": "Sous chef who has spent 11 years in hotel and restaurant kitchens, the last 4 running the line at a grill that serves 300 covers a day. Cut food waste by 30% with daily counts and smaller batches, and wrote seasonal menus that held food cost at 28%. Strong on ordering, cook training and banquet production. ServSafe Food Protection Manager and ACF Certified Sous Chef.",
+  "skills": "Kitchen management, Menu planning, Food safety, Food cost control, Inventory and ordering, Line cooking, Team leadership, Staff training, Banquets and catering, HACCP",
+  "exp": [
+   {
+    "role": "Sous Chef",
+    "org": "{place} Grill",
+    "dates": "Apr 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ordered about $14,000 of produce, meat and dry goods a week from 6 vendors, checked every delivery against the invoice and rotated stock first in, first out",
+     "Hired and trained 5 line cooks on stations, plating and knife skills; 4 were promoted to lead or sous roles within 18 months"
+    ]
+   },
+   {
+    "role": "Junior Sous Chef",
+    "org": "{place} Hotel and Conference Center",
+    "dates": "Jun 2019 – Mar 2022",
+    "lines": [
+     "@3",
+     "Ran banquet production for about 6 events a month of up to 400 guests each, from prep lists to plated service on time",
+     "Scheduled 12 cooks and dishwashers each week around banquet and restaurant volume, keeping kitchen labor under 30% of food sales"
+    ]
+   },
+   {
+    "role": "Line Cook",
+    "org": "{place} Tavern",
+    "dates": "Aug 2015 – May 2019",
+    "lines": [
+     "Worked the grill and sauté stations, cooking about 150 plates a night in a 120-seat restaurant with ticket times under 15 minutes",
+     "Made 6 house sauces and stocks from scratch each morning to standard recipes and logged cooling temperatures every 2 hours"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Applied Science in Culinary Arts",
+    "school": "cc",
+    "dates": "2015"
+   }
+  ],
+  "cert": [
+   {
+    "name": "ServSafe Food Protection Manager Certification",
+    "org": "National Restaurant Association",
+    "date": "2024",
+    "k": "ServSafe|Food (?:Protection )?Manager Certif|Certified Food (?:Protection )?Manager|\\bCFPM\\b"
+   },
+   {
+    "name": "Certified Sous Chef (CSC)",
+    "org": "American Culinary Federation (ACF)",
+    "date": "2021",
+    "k": "Certified Sous Chef|American Culinary Federation|\\bACF\\b"
+   }
+  ]
+ }
 }

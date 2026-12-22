@@ -24,6 +24,7 @@ postings of the day.
 """
 import hashlib, json, re
 from pathlib import Path
+SLOT = re.compile(r"\{(\w+):([^}]*)\}")         # a typed place for a tool, as in resume_examples.SLOT
 
 NAMES = ["Maria Lopez", "James Carter", "Aisha Bello", "Daniel Kim", "Sofia Rossi", "Marcus Johnson", "Priya Raman", "Ethan Walsh",
          "Grace Okafor", "Luis Hernandez", "Hannah Schultz", "Kevin Nguyen", "Fatima Haddad", "Ryan O’Brien", "Mei Chen", "Andre Williams",
@@ -175,13 +176,14 @@ def has(slug):
     return slug in RICH
 
 
-def full(slug, family, role_lines, skills=None):
+def full(slug, family, role_lines, skills=None, slot=None):
     """The whole example of a kind of work in RICH: a person, a summary, three jobs, school, licences, in the builder's fields."""
     r = RICH[slug]
     who, org_l = person(slug), orgs(slug, family)
     def line(x):
         m = re.fullmatch(r"@(\d)", x)
-        return role_lines[int(m.group(1))] if m else x
+        # a typed place ({lang:JavaScript}, resume_examples.SLOT): the build's choice from today's postings, else the word after the colon
+        return role_lines[int(m.group(1))] if m else SLOT.sub(slot or (lambda m_: m_.group(2)), x)
     def org(x, i):
         return org_l[i] if not x or x == "auto" else x.replace("{place}", place_of(org_l[i])).replace("{city}", who["city"])
     def fill(s):
