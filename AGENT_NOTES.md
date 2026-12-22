@@ -518,6 +518,10 @@ idea every new block follows: time is drawn. What we know better than others is 
   `collect.TECH_ONLY`, "GPU programming", "Load testing", "Tax compliance", and "Instructional design" unless the title teaches; a surgeon's
   "hip, knee" was HIP, a cardiologist's stress test load testing, atrial flutter Flutter). `PRACTITIONER` names the work, `NOT_PRACTICE` the
   office, research, sales and technical titles that keep their skills. live.py calls it too for the jobs our server finds.
+  `build.mend_hire_tags` (22 Dec 2026): Workday, SuccessFactors, UKG, BambooHR, ADP, Greenhouse and Lever stay a skill only where the title
+  names work done in them (`HIRE_WORK`: HR, recruiting, payroll, finance, IT and systems work, analysts, engineers) or the employer makes such a
+  system (`HIRE_MAKER`). A university's or hospital's posting names its hiring system in how to apply ("apply through the Workday system"),
+  and `tags_of` read that as experience: 11,588 open jobs (nurses, teachers, custodians, operators) lost "Workday", 5,277 kept it.
 
 ## Resume examples (`resume_examples.py`, `/resume/examples/`)
 

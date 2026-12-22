@@ -5293,6 +5293,30 @@ TEACHING = re.compile(r"\b(?:educat\w*|instruct\w*|curriculum|train\w*|learning|
 NOT_PRACTICE_SKILL = frozenset(collect.TECH_ONLY) | {"GPU programming", "Load testing", "Tax compliance"}
 
 
+# The hiring and pay systems a posting names are a skill only for the work done in them (22 Dec 2026: "Workday" on 3,242 healthcare and 912
+# teaching jobs, "SuccessFactors" on polishing operators and custodians, "BambooHR" on veterinary surgeons). A university's or a drug maker's
+# posting names its hiring system in how to apply ("apply through the Workday system"), and collect.tags_of reads that as experience with it.
+HIRE_SKILL = frozenset({"Workday", "SuccessFactors", "UKG", "BambooHR", "ADP", "Greenhouse", "Lever"})
+HIRE_WORK = re.compile(r"\b(?:hr|hris|hrms|hcm|human (?:resources?|capital)|people|talent|recruit\w*|sourc(?:er|ers|ing)|staffing|payroll|benefits?|"
+                       r"compensation|rewards|workforce|time ?keeping|onboarding|employee|personnel|labor relations|candidates?|ta|financ\w*|accounting|accountants?|bookkeep\w*|"
+                       r"controllers?|comptroller|fp&a|treasury|tax|audit\w*|procurement|purchasing|buyers?|erp|systems?|integrations?|implementation|"
+                       r"consult\w*|analysts?|administrators?|admin|engineer\w*|developers?|(?<!landscape )architect\w*|solutions?|technical|technolog(?:y|ies)|it|"
+                       r"information technology|data|reporting|analytics|product|program manager|project manager|business partner|operations)\b", re.I)
+HIRE_MAKER = re.compile(r"^(?:workday|sap|ukg|adp|bamboohr|greenhouse|lever|ashby|ceridian|dayforce|paylocity|paycom|paychex|paycor|rippling|gusto|warp|"
+                        r"justworks|deel|trinet|isolved|hibob|personio|lattice|workable|smartrecruiters|icims|jobvite|phenom|eightfold|gem|oracle)\b", re.I)
+assert [bool(HIRE_WORK.search(x_)) for x_ in ("Surgical Technologist Cardiovascular CVOR", "LANDSCAPE ARCHITECT", "Registered Nurse, Float Pool", "UT High School Teacher - Science",
+                                              "Custodian", "Bookkeeper", "Head of TA Planning & Strategy", "Candidate Experience Coordinator", "HRIS Analyst",
+                                              "Senior Payroll Specialist", "Enterprise Integration Solutions Architect", "IT Support Technician")] == [
+    False, False, False, False, False, True, True, True, True, True, True, True]
+
+
+def mend_hire_tags(j):
+    tags_, t_ = j.get("tags"), j.get("title") or ""
+    if not tags_ or not HIRE_SKILL.intersection(tags_) or HIRE_WORK.search(t_) or HIRE_MAKER.search(j.get("company") or ""): return
+    j["tags"] = [x for x in tags_ if x not in HIRE_SKILL]
+    MENDED["hire_tags_dropped"] += 1
+
+
 def mend_practice_tags(j):
     """A practitioner's job keeps only the skills a practitioner's work uses (PRACTITIONER, NOT_PRACTICE_SKILL)."""
     tags_, t_ = j.get("tags"), j.get("title") or ""
@@ -5357,6 +5381,7 @@ def sift(jobs):
             MENDED["copy_renamed"] += 1
         mend_clearance(j)
         mend_practice_tags(j)
+        mend_hire_tags(j)
         out.append(j)
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays
