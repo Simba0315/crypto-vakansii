@@ -498,12 +498,27 @@
   // the browser's print window and "Save as PDF" get the sheet without a grey word, however the printing was started
   // and "Save as PDF" names the file after the person, not after this page ("Jane-Doe-Resume.pdf"; 22 Dec 2026, it was the page's title)
   var titleWas = '';
+  /* A clean PDF (23 Dec 2026): the page margin is 0, so Chrome has no room for its date, title, web address and page numbers, which it
+     printed on every page when "Headers and footers" was ticked. The half inch at the top and bottom of every page comes from an empty
+     table head and foot around the sheet, which the browser repeats on each printed page; the sides are the sheet's own padding. The
+     wrapper exists only while printing. */
+  var ptab = null;
+  var printWrap = function () {
+    var pv = $('rb-preview'); if (!pv || ptab) return;
+    ptab = document.createElement('table'); ptab.className = 'rb-ptab'; ptab.setAttribute('role', 'presentation');
+    ptab.innerHTML = '<thead><tr><td></td></tr></thead><tbody><tr><td></td></tr></tbody><tfoot><tr><td></td></tr></tfoot>';
+    pv.parentNode.insertBefore(ptab, pv); ptab.tBodies[0].rows[0].cells[0].appendChild(pv);
+  };
+  var printUnwrap = function () {
+    if (!ptab) return; var pv = $('rb-preview');
+    if (pv) ptab.parentNode.insertBefore(pv, ptab); ptab.remove(); ptab = null;
+  };
   window.addEventListener('beforeprint', function () {
-    bare = true; drawPreview0 ? drawPreview0() : drawPreview();
+    bare = true; drawPreview0 ? drawPreview0() : drawPreview(); printWrap();
     var who = ''; try { who = String(data.name || '').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-'); } catch (e) {}
     titleWas = document.title; document.title = (who ? who + '-' : '') + 'Resume';
   });
-  window.addEventListener('afterprint', function () { bare = false; drawPreview0 ? drawPreview0() : drawPreview(); if (titleWas) { document.title = titleWas; titleWas = ''; } });
+  window.addEventListener('afterprint', function () { printUnwrap(); bare = false; drawPreview0 ? drawPreview0() : drawPreview(); if (titleWas) { document.title = titleWas; titleWas = ''; } });
   var drawPreview0 = null;               // the drawing alone, without the score that follows a change
   /* The sheet is a real page: Letter or A4 with half-inch margins (the PDF gets the same through @page), zoomed to fit the column or as
      the visitor sets it. The page count is measured on the sheet itself, and a dashed line shows where each next page starts. */
@@ -512,7 +527,7 @@
   var pageCss = function () {
     var st = $('rb-page-css');
     if (!st) { st = document.createElement('style'); st.id = 'rb-page-css'; document.head.appendChild(st); }
-    st.textContent = '@page{size:' + (paperOf(data) === 'a4' ? 'A4' : 'letter') + ';margin:0.5in}';
+    st.textContent = '@page{size:' + (paperOf(data) === 'a4' ? 'A4' : 'letter') + ';margin:0}';
   };
   var zoomNow = function () {
     var box = $('rb-pbox'), W = PAPER[paperOf(data)][0];
