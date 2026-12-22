@@ -3138,6 +3138,8 @@ def fit_desc(d, tail=True):
         base = d.rstrip(".")
         tails_ = (f". Collected from official company career pages and updated around the clock on {SITE}.",
                   f". From the employer's own career page, updated around the clock on {SITE}.", f". Updated around the clock on {SITE}.")
+        if tail == "free":         # resume, cover letter and tool pages (22 Dec 2026): "collected from career pages" was not true of a resume page
+            tails_ = (f". No account needed on {SITE}.", f". On {SITE}.") if re.search(r"\bfree\b", base, re.I) else (f". Free on {SITE}, no account needed.", f". Free on {SITE}.")
         if re.search(r"every hour|hourly|around the clock|several times a day", base, re.I):        # the line already says it (/new/, company lists): "Updated every hour" twice read as a slip
             tails_ = ()
         for t_ in tails_:
@@ -3354,6 +3356,9 @@ def nav_checked():
     return f' data-c="{FACTS["checked_24h_pct"]}"' if FACTS.get("checked_24h_pct") is not None else ""
 
 
+# the pages whose meta description closes on what is free here, not on "collected from official company career pages" (22 Dec 2026)
+FREE_TAIL_AT = ("resume", "resume-words/", "resume-templates/", "cv-examples/", "cover-letter", "tools/resume", "tools/cover-letter", "tools/linkedin")
+
 def page(path, title, desc, body, head="", sitemap=True, hero="", compact=False, cls="", canon=None, desc_tail=True):
     # <!--email_off--> around the body (22 Nov 2026): Cloudflare rewrote every address (abuse@ in "Report a problem with this listing",
     # partners@, press@) into /cdn-cgi/l/email-protection links whose decoding script our pages never load, so a click opened its
@@ -3363,6 +3368,7 @@ def page(path, title, desc, body, head="", sitemap=True, hero="", compact=False,
     own (a job page that repeats an earlier one, same_text_jobs)."""
     url = f"{FULL}/{canon or path}"
     body = sec_labels(path, frame_first(path, with_toc(path, body)))
+    if desc_tail is True and path.startswith(FREE_TAIL_AT): desc_tail = "free"
     title, desc = title if path.startswith("job/") else fit_title(title), fit_desc(desc, desc_tail)     # a job's line is fitted by job_page_title
     if '"BreadcrumbList"' not in head:                 # every page with a visible trail carries the same trail as markup
         m_ = CRUMB_RX.search(body)
@@ -14182,7 +14188,12 @@ def main():
         rex_dir[fs].append((slug_r, rname, len(rj)))
         titles_ = [t for t, _ in Counter(j["title"] for j in rj).most_common(40) if len(t) <= 60][:6]
         mids_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in rj if j["usd"]]
-        facts_ = [(f"{len(rj):,}", f"open {e(low)} jobs today"), (f"{pc_(sum(j['remote'] for j in rj), len(rj))}%", "can be done from home")] + ([(money(median(mids_)), MED_PAY)] if len(mids_) >= 30 else [])
+        # work paid by the hour shows the hourly median (resume teardown, 22 Dec 2026): retail sales associate read "$65K median advertised
+        # pay", the yearly ranges of 318 of 17,996 postings, mostly store managers, for work most postings pay at $15 to $20 an hour
+        hrs_ = sorted((h_[0] + h_[1]) / 2 for j in rj if (h_ := j.get("usd_h")))
+        hourly_ = len(hrs_) >= 30 and len(hrs_) >= len(mids_)
+        facts_ = [(f"{len(rj):,}", f"open {e(low)} jobs today"), (f"{pc_(sum(j['remote'] for j in rj), len(rj))}%", "can be done from home")] + (
+            [(f"${median(hrs_):,.2f}", f"{MED_PAY} an hour, from {len(hrs_):,} postings")] if hourly_ else [(money(median(mids_)), f"{MED_PAY}, from {len(mids_):,} postings")] if len(mids_) >= 30 else [])
         chart_ = bars_([(t, k, f"{k:,} jobs · {pc_(k, len(rj))}%", f"skills/{tslug(t)}/") for t, k in top_]) if top_ else ""
         if tech_ and top_:
             ask_ = f"<h2>What employers ask for in {art(low)} {e(low)} resume</h2>" + "<p>The skills named most often in today’s postings for this work. Name the ones you have, by these words: screening software looks for the word.</p>" + chart_
@@ -14254,8 +14265,11 @@ def main():
         qa_.append((f"How do I write {art(low)} {low} resume with no experience?", "Put projects, an internship, volunteer or part-time work where the jobs would go, each with what you did and one number; "
                     "put the skills the postings ask for near the top. The entry-level example on this page is written that way." if len(ent_l) >= 3 else
                     "Put projects, an internship, volunteer or part-time work where the jobs would go, each with what you did and one number, and the skills the postings ask for near the top."))
-        if len(mids_) >= 30:
-            qa_.append((f"Is {art(psn)} {psn} a high salary?", f"Today’s {low} postings that state a yearly range advertise a median of {money(median(mids_))}. " + mix_note("this runs above the wider market.", "this can differ from the wider market.")))
+        if hourly_:
+            qa_.append((f"How much does {art(psn)} {psn} make an hour?", f"Today’s {low} postings that state an hourly rate ({len(hrs_):,} of {len(rj):,}) advertise a median of ${median(hrs_):,.2f} an hour; "
+                        f"the middle half advertise ${hrs_[len(hrs_) // 4]:,.2f} to ${hrs_[3 * len(hrs_) // 4]:,.2f}. These are advertised rates, not verified pay."))
+        elif len(mids_) >= 30:
+            qa_.append((f"Is {art(psn)} {psn} a high salary?", f"Today’s {low} postings that state a yearly range ({len(mids_):,} of {len(rj):,}) advertise a median of {money(median(mids_))}. " + mix_note("this runs above the wider market.", "this can differ from the wider market.")))
         ld_ = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in qa_]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
         page(f"resume/examples/{slug_r}/", (f"{tcase(rname)} Resume Examples: Entry-Level, Mid & Senior ({TODAY[:4]})" if n_ex == 3 else f"{tcase(rname)} Resume Example ({TODAY[:4]})") + f" | {SITE}",
@@ -20289,8 +20303,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         t_ = "Another Word for “" + re.sub(r"-(\w)", lambda m_: "-" + m_.group(1).upper(), tcase(x["word"])) + "” on a Resume"     # Go-Getter, Detail-Oriented
         ld_ = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in qa_]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
-        groups_ = "".join(f'<div class="rw-g"><h3>{e(what)}</h3><p class="rw-w">' + "".join(f"<span>{e(w)}</span>" for w in words) + "</p>"
-                          f'<p class="rw-ex"><span>Example</span>{e(line)}</p></div>' for what, words, line in x["groups"])
+        groups_ = "".join(f'<div class="rw-g"><h3>{e(what)}</h3><p class="rw-w">' + " ".join(f"<span>{e(w)}</span>" for w in words) + "</p>"
+                          f'<p class="rw-ex"><span>Example</span> {e(line)}</p></div>' for what, words, line in x["groups"])
         # a long phrase ("excellent communication skills") keeps its whole name in the title and gives up the count and the brand
         page(f"resume-words/{x['slug']}/", f"{t_}: {n_} Synonyms with Examples | {SITE}" if len(t_) + len(SITE) + 3 <= 65 else t_,
              f"{n_} stronger words to use instead of “{x['word']}” on a resume, grouped by {'what you want to say' if x.get('kind') == 'trait' else 'what you actually did'}, each group with an example line that shows a result.",
