@@ -13,6 +13,9 @@ Two senders, one record of what was sent (data/indexing_sent.json, carried from 
   - the collecting run (update.yml, after its upload): the best jobs new in that run, but only when the hourly workflow has not run for
     two hours (its fallback), and never more than the day has left.
 An address sent once is not sent again for 30 days, by either of them.
+Since 22 Dec 2026 the hourly sender puts the jobs in the United States first among the fresh ones, skips a page whose board no longer
+confirms the job ("Not confirmed since"), and with every round also sends IndexNow (Bing, and the assistants that search through it)
+every job posted in the last 48 hours it has not sent before (indexnow_send).
 Until 27 Nov 2026 only the second one existed: it sent 20 a run, and only runs that collected and uploaded reached it (about 5 a day,
 pushes cancel the rest), so Google got 20 to 100 a day of its 200 (380 in the week of 20 to 26 Nov).
 
@@ -113,6 +116,7 @@ def load_state(path=None):
 def save_state(s, now, path=None):
     cut, cut_day = iso(now - KEEP_DAYS * 86400), quota_day(now - 7 * 86400)
     s["sent"] = {u: t for u, t in s["sent"].items() if t >= cut}
+    if isinstance(s.get("inow"), dict): s["inow"] = {u: t for u, t in s["inow"].items() if t >= iso(now - 7 * 86400)}
     s["days"] = {d: n for d, n in s["days"].items() if d >= cut_day}
     p = Path(path or STATE)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -381,6 +385,7 @@ def page_check(url, today=None):
     if "noindex" in (head.get("X-Robots-Tag") or "").lower() or re.search(r'<meta[^>]+name="robots"[^>]+noindex', page, re.I): return "noindex"
     canon = re.search(r'<link rel="canonical" href="([^"]+)"', page)
     if canon and canon.group(1) != url: return f"names {canon.group(1)} as its canonical page"
+    if "Not confirmed since" in page: return "not confirmed by its board lately"     # build.py: a Workday job the last reading missed (22 Dec 2026)
     items = job_items(page)
     if not items: return "no JobPosting markup (closed, or no full text or country)"
     err = problems(items[0], today)[0]
@@ -397,7 +402,7 @@ def candidates(get=None, want=250):
     out, errors = [], []
     try:
         out += [{"slug": j.get("slug"), "title": j.get("title") or "", "company": j.get("company") or "", "salary": j.get("salary") or "",
-                 "posted": j.get("posted") or "", "t": int(j.get("t") or 0), "pool": bool(j.get("pool"))}
+                 "posted": j.get("posted") or "", "t": int(j.get("t") or 0), "pool": bool(j.get("pool")), "cc": list(j.get("cc") or [])}
                 for j in get(f"{SITE}/api/latest?limit=100").get("jobs") or [] if j.get("slug")]
     except Exception as ex:                         # noqa: BLE001  (any failure of one source: the other may still answer)
         errors.append(f"/api/latest: {type(ex).__name__}")
@@ -411,20 +416,22 @@ def candidates(get=None, want=250):
             if not isinstance(r, list) or len(r) < 15: continue
             p = str(r[9] or "")
             out.append({"slug": r[0], "title": r[1] or "", "company": r[2] or "", "salary": r[8] or "", "pool": bool(int(r[4] or 0) & 16),
-                        "posted": f"{p[:4]}-{p[4:6]}-{p[6:8]}" if len(p) == 8 else "", "t": int(r[14] or 0) * 60})
+                        "posted": f"{p[:4]}-{p[4:6]}-{p[6:8]}" if len(p) == 8 else "", "t": int(r[14] or 0) * 60,
+                        "cc": list(r[15] or []) if isinstance(r[15], list) else []})
         if not rows: break
     return out, errors
 
 
 def live_rank(j, now):
     """None for a job not to send (a talent pool, a posting dated 90+ days ago: build.stale), else its order, best first: posted in the last
-    48 hours, a stated salary (Google Jobs shows it), an exact posting time, the newest."""
+    48 hours, in the United States (22 Dec 2026, search teardown: Google Jobs' largest market and the site's own; most of the 200 a day went
+    to jobs abroad that Google Jobs shows less), a stated salary (Google Jobs shows it), an exact posting time, the newest."""
     if j["pool"]: return None
     today = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).date()
     day = _day(j["posted"]) if j["posted"] else None
     if day and day < today - datetime.timedelta(days=LONG_OPEN): return None
     fresh = now - j["t"] <= FRESH_H * 3600 if j["t"] else bool(day and day >= today - datetime.timedelta(days=FRESH_H // 24))
-    return (fresh, bool(j["salary"]), bool(j["t"]), j["t"] or (day.toordinal() if day else 0))
+    return (fresh, "US" in (j.get("cc") or ()), bool(j["salary"]), bool(j["t"]), j["t"] or (day.toordinal() if day else 0))
 
 
 def live_choose(jobs, skip, now):
@@ -439,6 +446,47 @@ def live_choose(jobs, skip, now):
     return out
 
 
+# ---- IndexNow for the new jobs, with every round of the hourly sender (22 Dec 2026) ----
+# Until now Bing (and the assistants that search through it) heard of new jobs once a day, from update.yml's list, and only from the
+# runs that got as far as an upload. IndexNow is meant for "URLs added, updated or removed" as they happen: every round now sends the
+# jobs posted in the last 48 hours that it has not sent before (one notification per address, kept 7 days in the same record).
+INDEXNOW = "https://api.indexnow.org/indexnow"
+INOW_MAX = 2000
+
+
+def indexnow_send(jobs, s, now, dry=False, post=None):
+    """Send the fresh jobs not sent before to IndexNow; returns how many were sent (or would be, with dry)."""
+    cfg = json.loads((ROOT / "config.json").read_text())
+    key = cfg.get("indexnow_key") or ""
+    if not key: return 0
+    if not isinstance(s.get("inow"), dict): s["inow"] = {}
+    done = s["inow"]
+    urls = []
+    for j in jobs:
+        r = live_rank(j, now)
+        u = f"{SITE}/job/{j['slug']}/"
+        if r is None or not r[0] or u in done or u in urls: continue
+        urls.append(u)
+        if len(urls) >= INOW_MAX: break
+    if not urls: return 0
+    if dry:
+        print(f"indexnow: would send {len(urls)} new job pages"); return len(urls)
+    body = json.dumps({"host": SITE.split("//", 1)[-1], "key": key, "keyLocation": f"{SITE}/{key}.txt", "urlList": urls}).encode()
+    post = post or (lambda data: urllib.request.urlopen(urllib.request.Request(INDEXNOW, data=data, method="POST",
+                                                                              headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": UA}), timeout=30).status)
+    try:
+        code = post(body)
+    except urllib.error.HTTPError as ex:
+        code = ex.code
+    except (urllib.error.URLError, OSError) as ex:
+        print(f"indexnow: did not answer ({type(ex).__name__})"); return 0
+    print(f"indexnow: {len(urls)} new job pages, IndexNow answered {code}" + ("" if code in (200, 202) else ": kept for the next round"))
+    if code in (200, 202):
+        for u in urls: done[u] = iso(now)
+        return len(urls)
+    return 0
+
+
 def live(argv):
     dry = "--dry-run" in argv
     raw = os.environ.get("GOOGLE_INDEXING_KEY", "").strip()
@@ -451,13 +499,18 @@ def live(argv):
     print(f"indexing: Google's day {day} (Pacific time), {hours_left(now)} h left: {s['days'].get(day, 0)} of {DAILY} sent so far"
           + (", Google said the quota is used up" if s.get("full") == day else "") + f"; this run's share: {n}"
           + f" ({len(s['sent']):,} addresses sent in the last {KEEP_DAYS} days are skipped)")
+    jobs, errors = candidates(want=max(250, 10 * n))
+    if errors: print("indexing: could not read " + ", ".join(errors))
+    try:
+        indexnow_send(jobs, s, now, dry)              # Bing and the assistants: every new job, whatever Google's share this round
+    except Exception as ex:                           # noqa: BLE001  (IndexNow never stops the Google notifications)
+        print(f"indexnow: failed ({type(ex).__name__})")
     if not n:
         if not dry:
             s["live_at"] = iso(now); save_state(s, now)
         print("indexing: nothing is due yet, nothing sent"); return 0
-    jobs, errors = candidates(want=max(250, 10 * n))
-    if errors: print("indexing: could not read " + ", ".join(errors))
     if not jobs:
+        if not dry: save_state(s, now)
         print("indexing: the live site gave no jobs, nothing sent"); return 0
     if not dry:
         s["live_at"] = iso(now)                   # the collecting run's fallback stays out while this one works
@@ -652,10 +705,22 @@ def test():
 
     # the sources: /api/latest's records and the search list's rows
     feed = {f"{SITE}/api/latest?limit=100": {"jobs": [{"slug": "a", "title": "A", "company": "X", "posted": "2026-11-27", "t": 5, "pool": False, "salary": ""}]},
-            f"{SITE}/api/search?list=1&sort=new&age=2&offset=0": {"jobs": [["b", "B", "Y", "Austin", 16, "eng", "", [], "$1", 20261126, 0, [], [], "", 7, [], 0, 0]]},
+            f"{SITE}/api/search?list=1&sort=new&age=2&offset=0": {"jobs": [["b", "B", "Y", "Austin", 16, "eng", "", [], "$1", 20261126, 0, [], [], "", 7, ["US"], 0, 0]]},
             f"{SITE}/api/search?list=1&sort=new&age=2&offset=50": {"jobs": []}}
     got, errs = candidates(lambda u: feed[u])
-    assert not errs and got[0]["slug"] == "a" and got[1] == {"slug": "b", "title": "B", "company": "Y", "salary": "$1", "pool": True, "posted": "2026-11-26", "t": 420}, got
+    assert not errs and got[0]["slug"] == "a" and got[1] == {"slug": "b", "title": "B", "company": "Y", "salary": "$1", "pool": True, "posted": "2026-11-26", "t": 420, "cc": ["US"]}, got
+    # 22 Dec 2026: of two fresh jobs, the one in the United States goes first, even without pay; an older one in the US stays behind both
+    now_ = datetime.datetime(2026, 11, 27, 12, tzinfo=datetime.timezone.utc).timestamp()
+    jb = lambda sl, cc, sal, age: {"slug": sl, "title": sl, "company": sl, "salary": sal, "posted": "", "t": int(now_ - age * 3600), "pool": False, "cc": cc}
+    order = [j["slug"] for j in live_choose([jb("de", ["DE"], "$9", 2), jb("us", ["US"], "", 3), jb("us-old", ["US"], "$9", 72)], set(), now_)]
+    assert order == ["us", "de", "us-old"], order
+    # IndexNow: the fresh ones only, each once; a failed answer leaves them to the next round
+    st_, got_ = {"sent": {}, "days": {}}, []
+    jobs_ = [jb("de", ["DE"], "$9", 2), jb("us", ["US"], "", 3), jb("us-old", ["US"], "$9", 72)]
+    assert indexnow_send(jobs_, st_, now_, post=lambda d: got_.append(json.loads(d)) or 500) == 0 and not st_["inow"]
+    assert indexnow_send(jobs_, st_, now_, post=lambda d: got_.append(json.loads(d)) or 202) == 2 and len(st_["inow"]) == 2
+    assert got_[-1]["urlList"] == [f"{SITE}/job/de/", f"{SITE}/job/us/"] and got_[-1]["keyLocation"].endswith(".txt"), got_[-1]
+    assert indexnow_send(jobs_, st_, now_, post=lambda d: 1 / 0) == 0          # nothing new: nothing posted
     print("indexing.py: all checks passed")
     return 0
 
