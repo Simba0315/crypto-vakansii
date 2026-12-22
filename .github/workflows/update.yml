@@ -53,6 +53,9 @@ jobs:
       HRN_SERVER_ON: ${{ secrets.HRN_SERVER != '' }}
     steps:
       - uses: actions/checkout@v4
+      # When the job started: "Upload to our server" tries again until 15 minutes before the job's limit (timeout-minutes above).
+      - name: Note when the job started
+        run: echo "JOB_T0=$(date +%s)" >> "$GITHUB_ENV"
       # Since 23 Nov 2026 01:47 UTC (about 645,000 open jobs) the build outgrew the runner's 16 GB of memory: the runner was
       # killed during "Build site" ("The hosted runner lost communication with the server") and nothing was uploaded.
       # 24 GB of swap on the runner's spare disk (/mnt) lets it finish; it is slower only while it pages.
@@ -225,14 +228,20 @@ jobs:
           umask 077
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/hrn_key"
           if [ -n "$HOSTKEY" ]; then printf '%s\n' "$HOSTKEY" > "$RUNNER_TEMP/hrn_known"; chk="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hrn_known"; else chk="-o StrictHostKeyChecking=accept-new"; fi
-          # three tries a minute apart (3 Dec 2026: run 46987610028 built the site, then "ssh: connect to host port 22: Connection timed
-          # out" once and the new pages never reached the server, while the run stayed green)
-          ok=0
-          for try in 1 2 3; do
-            if rsync -az --delete --delay-updates -e "ssh -o ConnectTimeout=30 -i $RUNNER_TEMP/hrn_key $chk" \
+          # Tries again, with longer waits, until 15 minutes before the job's limit (an upload takes about 7 minutes). 3 Dec 2026: run
+          # 46987610028 built the site, then "ssh: connect to host port 22: Connection timed out" once, and the new pages never reached
+          # the server while the run stayed green; three tries a minute apart followed. 22 Dec 2026: run 50989339629 built for two hours,
+          # then port 22 timed out on all three tries (09:56-09:59 UTC), no attempt reached the server's sshd, the site itself was
+          # serving pages, and from the Mac the server answered at 10:02: the whole build was lost for want of a few minutes.
+          ok=0; try=0; until_=$(( ${JOB_T0:-$(date +%s)} + (240 - 15) * 60 ))
+          for wait in 60 120 180 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300; do
+            try=$((try + 1))
+            if rsync -az --delete --delay-updates -e "ssh -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 -i $RUNNER_TEMP/hrn_key $chk" \
                  --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/logos/***' \
                  --include='/*.py' --include='/*.json' --include='/assets/***' --exclude='*' ./ "hrn@$HOST:/"; then ok=1; break; fi
-            echo "upload try $try failed"; [ "$try" = 3 ] || sleep 60
+            echo "upload try $try failed at $(date -u +%H:%M:%S) UTC"
+            [ $(( $(date +%s) + wait )) -lt "$until_" ] || { echo "no time left for another try before the job's limit"; break; }
+            sleep "$wait"
           done
           rm -f "$RUNNER_TEMP/hrn_key" "$RUNNER_TEMP/hrn_known"
           [ "$ok" = 1 ]
@@ -368,5 +377,5 @@ jobs:
       - name: Fail the run when the site did not reach our server
         if: always() && steps.upload.outcome == 'failure'
         run: |
-          echo "::error::The upload to our server failed three times; the live site was not updated."
+          echo "::error::The upload to our server failed on every try until the job was near its limit; the live site was not updated."
           exit 1
