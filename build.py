@@ -9178,7 +9178,7 @@ def main():
     # were listed too); the counts are this build's
     SOURCE_LINE[0] = ("From employers’ own hiring systems" + (f"; {FACTS['usajobs']:,} US federal jobs from USAJOBS, the government’s own job site" if FACTS["usajobs"] else "")
                       + (f"; {FACTS['telegram']:,} posts from public Telegram job channels, marked as such and not checked with the employer" if FACTS["telegram"] else ""))
-    print("facts: " + ", ".join(f"{k} {v:,}" for k, v in FACTS.items()))
+    print("facts: " + ", ".join(f"{k} {v:,}" if isinstance(v, int) else f"{k} {v}" for k, v in FACTS.items()))      # age_bands is a list
     contact = " or ".join(x for x in [f'Telegram <a href="https://t.me/{e(CFG["contact_telegram"])}">@{e(CFG["contact_telegram"])}</a>' if CFG["contact_telegram"] else "",
                                       f'email <a href="mailto:{e(CFG["contact_email"])}">{e(CFG["contact_email"])}</a>' if CFG["contact_email"] else ""] if x)
     by_place_ = defaultdict(list)                     # one pass over the jobs instead of one per place (100 places x every job)
