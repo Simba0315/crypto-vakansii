@@ -1665,12 +1665,27 @@ def fetch_feed(src, reuse=None):
         host, site = tok.split("/", 1)
         base = f"https://{host}.myworkdayjobs.com/wday/cxs/{host.split('.')[0]}/{site}"
         posts, total = [], None
+# >>> not rules (22 Dec 2026: OVERFLOW, wd_list)
+        OVERFLOW.discard(name)
+# <<< not rules
         while len(posts) < LIST_MAX:
             polite(f"workday:{host}")
             d = post_json(base + "/jobs", {"appliedFacets": {}, "limit": 20, "offset": len(posts), "searchText": ""}, 40)
             if not isinstance(d, dict) or not isinstance(d.get("jobPostings"), list):
                 return name, None                               # a list cut short would close the jobs on its later pages
             if total is None: total = int(d.get("total") or 0)  # only the first page gives the total
+# >>> not rules (22 Dec 2026: NVIDIA has 2,675 open jobs, its list says 2,000 and its 2,001st posting is its first again; Northrop Grumman's
+# 3,489 go past LIST_MAX. Such a list is read in parts, one value of a facet each (wd_list), unless our server is only looking at its
+# newest pages (live.Listing). A list that could not be read whole that way closes none of its jobs (OVERFLOW).)
+            if not posts and wd_whole(total) and not getattr(getattr(reuse, "listing", None), "whole", True):
+                OVERFLOW.add(name)              # our server reads only the newest pages: such a list closes nothing, even when it reads to the end
+            elif not posts and wd_whole(total):
+                got = wd_list(base, host, {}, first=d)
+                if got is None: return name, None
+                posts, whole_ = got
+                if not whole_: OVERFLOW.add(name)
+                break
+# <<< not rules
             posts += d["jobPostings"]
             if not d["jobPostings"] or len(posts) >= total: break
         def ident(p):
@@ -1705,6 +1720,10 @@ def fetch_feed(src, reuse=None):
             total = int(d.get("totalFound") or 0)
             posts += d["content"]
             if not d["content"] or len(posts) >= total: break
+# >>> not rules (22 Dec 2026: a list longer than LIST_MAX is read to LIST_MAX, and the jobs past it are not closed: OVERFLOW)
+        OVERFLOW.discard(name)
+        if total and LIST_MAX <= len(posts) < total: OVERFLOW.add(name)
+# <<< not rules
         def read(p, jid):
             polite(ats)
             full = get_json(f"{base}/{jid}", 40)
@@ -2379,6 +2398,127 @@ def landless(rec):
     return bool(loc) and not rec.get("land") and "," not in loc and not any(rx.search(loc) for rx in IN_LAND.values())
 
 
+# Workday's lists that it does not give whole in one go (22 Dec 2026). NVIDIA had 2,675 open jobs on its careers site: its list said
+# "total": 2,000 and its posting number 2,001 was its first again, so the reading stopped at 2,000 and closed the older jobs it had
+# found earlier, still open there. Northrop Grumman's 3,489 went past LIST_MAX, with the same result. Asked with one value of a facet
+# ("Engineering", "Sales"...), the same list comes in parts that Workday gives whole: Sales alone, "total": 292.
+WD_CAP = 2000          # the most jobs Workday gives in one list on some boards
+OVERFLOW = set()       # boards whose list the last reading could not cover whole: main closes none of their jobs (live.py: as a partial read)
+
+
+def wd_whole(total):
+    """True when Workday will not give a list of this total in one go: stopped at WD_CAP, or longer than LIST_MAX."""
+    return total == WD_CAP or total > LIST_MAX
+
+
+def wd_facets(facets):
+    """Workday's facets as [(parameter, [(value id, count), ...])], the places taken out of their group ("locationMainGroup"). A facet
+    whose values are not a list, or one of whose counts is not a number ("1,338"), is left out: it says nothing sure (review, 22 Dec 2026)."""
+    out = []
+    for f in facets if isinstance(facets, list) else ():
+        if not isinstance(f, dict) or not isinstance(f.get("values"), list): continue
+        vals = [v for v in f["values"] if isinstance(v, dict)]
+        if vals and all(v.get("facetParameter") for v in vals):
+            out += wd_facets(vals); continue
+        try: pairs = [(str(v["id"]), int(v.get("count") or 0)) for v in vals if v.get("id")]
+        except (TypeError, ValueError): continue
+        if f.get("facetParameter") and pairs: out.append((str(f["facetParameter"]), pairs))
+    return out
+
+
+def wd_tol(size):
+    """How many jobs a reading in parts may miss and still count as whole: 1% (at least 5), for jobs that close while it runs."""
+    return max(5, size // 100)
+
+
+def wd_size(total, facets, applied=(), expect=None):
+    """How many jobs a Workday list holds: its total, unless that is WD_CAP, where Workday stops counting. Then the count that two facets
+    giving each job one value agree on (within wd_tol), never a place (a job in three places is counted three times) and never a facet
+    the list is already filtered by (its counts may be the whole board's). None when no two agree: one facet alone misses the jobs with
+    no value of it, and those would be closed (review, 22 Dec 2026: 26 jobs with no job family). The list is then read as far as Workday
+    gives it, and none of its jobs is closed. A part (expect) holds the jobs its value counted in the list above it: that count, exactly."""
+    if total != WD_CAP: return total
+    if expect: return max(expect, total)
+    sums = sorted((sum(c for _, c in vals) for p, vals in wd_facets(facets) if "location" not in p.lower() and p not in applied), reverse=True)
+    for a, b in zip(sums, sums[1:]):
+        if a - b <= wd_tol(a): return max(a, total)
+    return None
+
+
+def wd_cost(vals, most):
+    """Requests to read a list by these facet values: one per 20 jobs of each, and about 20 more for a value of most jobs or more (split again)."""
+    return sum(max(1, -(-c // 20)) + (20 if c >= most else 0) for _, c in vals if c > 0)
+
+
+def wd_split(facets, size, applied, most):
+    """The facet to read a list by, one value at a time: its values cover every job (their counts add up to the list's size at least),
+    and it asks the fewest requests (wd_cost). None if there is no such facet, or if the best would ask more than twice a plain reading
+    of the list and 60 more (a chain of a thousand stores, "locations" its only facet): the list is then read as far as Workday gives it,
+    and none of its jobs is closed."""
+    best = None
+    for p, vals in wd_facets(facets):
+        if p in applied or len(vals) < 2 or sum(c for _, c in vals) < size: continue
+        cost = wd_cost(vals, most)
+        if best is None or cost < best[0]: best = (cost, p, vals)
+    return (best[1], best[2]) if best and best[0] <= 2 * -(-size // 20) + 60 else None
+
+
+def wd_age(posted):
+    """Days since "Posted Today", "Posted Yesterday", "Posted 3 Days Ago", "Posted 30+ Days Ago": a list read in parts is put newest first."""
+    s = str(posted or "").lower()
+    return 0 if "today" in s else 1 if "yesterday" in s else int(m.group(1)) if (m := re.search(r"(\d+)", s)) else 99
+
+
+def wd_list(base, host, applied, first=None, depth=0, budget=None, expect=None):
+    """One Workday list, with the facet values in applied, read to its end: in parts, one value of a facet each, when Workday would not
+    give it whole (wd_whole, wd_size). Returns (its postings, each once, newest first; whether they are the whole list), or None if a
+    request failed: a list cut short would close the jobs on its later pages. first: its first page, already asked for.
+    Checks (review, 22 Dec 2026): a posting on the list's own first page that no part has is a job with no value of the facet, so the
+    reading is not whole; all the parts together ask at most twice a plain reading and 60 more (budget, shared by the parts: a Workday that
+    ignored the filter made it ask 3,616 requests); and the hourly run reads in parts only what it can finish before its Workday minutes end
+    (net.WORKDAY.deadline), else as before, closing nothing. expect: for a part, the count its value had in the list above it (wd_size)."""
+    posts, total = [], None
+    while len(posts) < LIST_MAX:
+        if first is not None: d, first = first, None
+        else:
+            if budget is not None:
+                if budget[0] <= 0: return posts, False
+                budget[0] -= 1
+            polite(f"workday:{host}")
+            d = post_json(base + "/jobs", {"appliedFacets": applied, "limit": 20, "offset": len(posts), "searchText": ""}, 40)
+            if not isinstance(d, dict) or not isinstance(d.get("jobPostings"), list): return None
+        if total is None:
+            total = int(d.get("total") or 0)
+            size = wd_size(total, d.get("facets"), applied, expect)
+            need = total > LIST_MAX or total == WD_CAP and (size is None or size > WD_CAP)        # the list as Workday gives it falls short
+            most = WD_CAP if total == WD_CAP else LIST_MAX
+            split = wd_split(d.get("facets"), size, applied, most) if need and size and depth < 3 else None
+            if budget is None: budget = [2 * -(-(size or total) // 20) + 60]
+            pace = _net.WORKDAY.of(host.rsplit(".", 1)[-1].lower())          # its data centre's pace, and its clock
+            if split and _net.WORKDAY.deadline is not None and pace.clock() + wd_cost(split[1], most) * pace.gap > _net.WORKDAY.deadline:
+                split = None
+            if split:
+                p, vals = split
+                out, have, whole = [], set(), True
+                for vid, n in vals:
+                    if n <= 0: continue
+                    got = wd_list(base, host, dict(applied, **{p: [vid]}), depth=depth + 1, budget=budget, expect=n)
+                    if got is None: return None
+                    whole = whole and got[1]
+                    for x in got[0]:
+                        k = x.get("externalPath")
+                        if k and k not in have: have.add(k); out.append(x)
+                for x in d["jobPostings"]:                                       # the newest jobs, as the list itself gives them
+                    k = x.get("externalPath")
+                    if k and k not in have: have.add(k); out.append(x); whole = False
+                if len(out) < size - wd_tol(size): whole = False                 # fewer than the list holds: jobs with no value of the facet
+                out.sort(key=lambda x: wd_age(x.get("postedOn")))                # newest first, as Workday lists them (a stable sort)
+                return out, whole
+        posts += d["jobPostings"]
+        if not d["jobPostings"] or len(posts) >= total: break
+    return posts, not need
+
+
 _us = {"jobRequisitionLocation": {"descriptor": "x", "country": {"descriptor": "United States of America", "alpha2Code": "US"}}}
 for _l, _w in (("Strong Memorial Hospital", "Strong Memorial Hospital, United States"), ("Charlotte; Naples", "Charlotte, United States; Naples"),
                ("AZ - Tucson", "AZ - Tucson, United States"), ("Dallas, TX", "Dallas, TX"), ("Norfolk VA", "Norfolk VA"), ("OH-Dublin", "OH-Dublin"),
@@ -2895,6 +3035,7 @@ def in_city(src, got):
 
 
 def fetch(src, reuse=None):              # noqa: F811  (the hiring systems above, plus USAJOBS and JazzHR)
+    OVERFLOW.discard(src.get("name"))     # read again from the start: a board that moved to another hiring system keeps no old mark (22 Dec 2026)
     read = READERS.get(src.get("ats"))
     if read:
         gate = _gate.get(src.get("ats"))
@@ -3319,6 +3460,7 @@ def main():
             j.pop("closed", None)
             db[j["id"]] = j
         gone = [db[jid] for jid in open_by_co.get(name, ()) if db[jid]["active"] and jid not in seen]
+        if name in OVERFLOW: gone = []          # its list was longer than this reading covered (wd_list): a job not in it may well be open
         for old in gone:
             old.update(active=False, closed=TODAY); stats["closed"] += 1
         if not jobs and len(gone) >= 20:

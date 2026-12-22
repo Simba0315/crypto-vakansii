@@ -1114,6 +1114,24 @@ every state, so a city named with another state stays off.
   it", site.js leaves out "Still open in 7 days" under a `.banner.down` note, and a company page whose open jobs are all unconfirmed says so in its
   lead, its note and its FAQ answer. It is asked when a page is drawn (the server's NOW and READ_AT), never stored in the record.
   7 days is the week of the published share "re-checked in the last 7 days", so the figure and the pages agree.
+- **Lists Workday does not give whole** (22 Dec 2026, `collect.wd_list` and its helpers in the not-rules tail of collect.py, `OVERFLOW`).
+  Some boards' lists stop at 2,000: NVIDIA had 2,675 open jobs by its own facet counts, its list said `"total": 2000`, and offset 2,000 gave its
+  first page again. Others go past `LIST_MAX` (Northrop Grumman 3,489). There is no 2,000 limit on every board: Northrop's offset 2,000 gives
+  real, older postings. The pile of boards at about 2,000 open jobs in our record (Beth Israel 2,000, Bridgestone 1,999...) is the filling pace,
+  120 texts a read (`DETAILS`), not a limit. Such a list is read in parts, one value of a facet each (`appliedFacets: {"jobFamilyGroup": [id]}`
+  gives that part whole). `wd_split` picks the facet that asks the fewest requests and covers every job, splits again up to depth 3, and
+  gives up when it would ask more than twice a plain reading (a chain of stores whose only facet is its thousand places).
+  The rules that keep it from closing open jobs (an adversarial review the same day found each of these by a made-up board):
+  - a capped list's size is what two facets that give each job one value agree on (`wd_size`, within 1%), never one facet alone: 26 jobs
+    with no job family would have been closed for good, and never listed when new. A part's size is the count its value had above it.
+  - the list's own first page (its newest jobs) must all be in the parts; one that is not is added and the reading is not whole.
+  - all the parts together ask at most twice a plain reading and 60 more (a Workday that ignored the filter made it ask 3,616).
+  - the hourly run splits only what it can finish before its Workday minutes end; otherwise it reads as before and closes nothing.
+  - our server's reading of only the newest pages of such a list closes nothing (`OVERFLOW`) and does not count as a whole one (`full_at`).
+  - odd facet answers (a count "1,338", values that are not a list) are left out; `collect.fetch` clears a board's mark on every reading.
+  A reading that is not whole puts the board in `OVERFLOW`: `main` closes none of its jobs and live.py applies the read as partial.
+  SmartRecruiters lists cut at LIST_MAX are marked the same way. On our server a part (`appliedFacets` not empty) passes by the Listing
+  (`wd_post`), and the parts are read only in a whole reading. Tests: closing_test.py ("Workday lists it will not give whole").
 
 ## Employers' names, remote ranking, companies without open jobs (22 Dec 2026)
 

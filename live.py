@@ -163,6 +163,7 @@ def wd_node(src):
 
 def wd_post(url, data, timeout=30, **k):
     d, w = net.post_json(url, data, timeout, **k), getattr(LISTING, "now", None)
+    if (data or {}).get("appliedFacets"): return d      # one part of a list Workday will not give whole (collect.wd_list): not a page of the board's own list
     return w.page(data.get("offset") or 0, d) if w is not None and isinstance(d, dict) and isinstance(d.get("jobPostings"), list) else d
 
 
@@ -473,8 +474,8 @@ class Live:
             if box or build.junk_reason(j): continue
             j["company"] = build.CO_RENAME.get(j["company"], j["company"])
             build.set_place(j)                   # "Vero Beach" is "Vero Beach, FL" (whereis.py), as in the build's records
-            if build.COPY_OF.match(j["title"]): j["title"] = build.COPY_OF.sub("", j["title"]).strip() or j["title"]
             build.mend_practice_tags(j)          # a surgeon's "hip, knee" is not GPU programming, as in the build's records (22 Dec 2026)
+            if build.COPY_OF.match(j["title"]): j["title"] = build.COPY_OF.sub("", j["title"]).strip() or j["title"]
             ats = j["id"].split("-", 1)[0]
             if any(m.get("id") != j["id"] and (m.get("id", "").split("-", 1)[0] != ats or m["why"] == "the same link to apply")
                    for m in self.idx.find(j["company"], j["title"], j["location"], j["remote"], j["url"], limit=3)):
@@ -609,8 +610,11 @@ class Live:
     def workday_read(self, src, reuse, jobs):
         """After a read of a Workday board: what is kept about it for the next one. Returns whether only its newest pages were read."""
         w, now = reuse.listing, time.time()
-        self.con.execute("UPDATE boards SET total = ?" + ("" if w.cut else ", full_at = ?") + " WHERE key = ?",
-                         (w.total if w.same() or not w.cut else w.was, *(() if w.cut else (now,)), f"workday:{src['token']}"))
+        # a reading of only the newest pages of a list Workday stops at 2,000 is not a whole one, even when it goes to the end (collect.OVERFLOW,
+        # 22 Dec 2026): it would put off the reading in parts by two days, again and again
+        full = not w.cut and (w.whole or src["name"] not in collect.OVERFLOW)
+        self.con.execute("UPDATE boards SET total = ?" + (", full_at = ?" if full else "") + " WHERE key = ?",
+                         (w.total if w.same() or not w.cut else w.was, *((now,) if full else ()), f"workday:{src['token']}"))
         if w.same(): self.con.execute("INSERT OR REPLACE INTO read_ok VALUES (?, ?)", (src["name"], now))
         got = {j["id"] for j in jobs}
         gave_none = [(i, now) for i in reuse.order if i in w.read and i not in got]         # its page came and holds no job for us; a page that did not come says nothing
@@ -707,9 +711,9 @@ class Live:
                     t = took.setdefault(s["ats"], [0, 0.0]); t[0] += 1; t[1] += secs
                     if jobs is None:
                         self.done(s, False, False); tally[1] += 1; continue
-                    part = False
+                    part = s["name"] in collect.OVERFLOW          # the list was longer than the reading covered (collect.wd_list, 22 Dec 2026): nothing closed
                     if wd:
-                        try: part = self.workday_read(s, wd, jobs)
+                        try: part = self.workday_read(s, wd, jobs) or part
                         except Exception as err:                    # what is kept for the next read is never a reason to stop the program
                             part = True; log(f"{s['name']}: the reading was not noted ({type(err).__name__}: {err})")
                     new, closed, dup = self.apply(s, jobs, part=part)
@@ -820,6 +824,9 @@ def workday_test():
             assert p5.gap == 3.0 and net.WORKDAY.paused("wd5") and 100 < p5.until - p5.clock() <= 120 and p5.pause == 240
             assert net.WORKDAY.of("wd1").gap == 2.0 and not net.WORKDAY.paused("wd1")
         finally: net.WORKDAY = kept
+        w_ = LISTING.now = Listing("Acme", lambda i: False, False, 900)                                       # a part of a list Workday will not give whole
+        try: assert wd_post("u", {"appliedFacets": {"jobFamilyGroup": ["x"]}, "offset": 0})["total"] == len(board) and w_.total is None and not w_.cut
+        finally: LISTING.now = None
     finally: net.post_json, net.get_json, collect.ATS_GAP = keep
 
 
