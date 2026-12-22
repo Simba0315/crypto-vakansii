@@ -6991,3 +6991,7 @@ main.dh .dh-p:has(>.rwk){width:430px}
 .ss-note{margin:10px 0 0}
 .trow a.pill{text-decoration:none}
 .trow a.pill:hover{text-decoration:underline}
+/* the Ghost Jobs Index chart (23 Dec 2026) */
+.gj-chart{margin:18px 0 4px}
+.gj-chart img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+.gj-chart figcaption{margin-top:8px;font-size:13.5px;color:var(--muted)}

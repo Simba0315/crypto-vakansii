@@ -2935,6 +2935,38 @@ NEW_LIST_JS = ('<script>(function(u){[].forEach.call(u.querySelectorAll(".fitb.n
                's.hidden=!(a<=86400&&a>=-3600)})})(document.currentScript.previousElementSibling)</script>')
 
 
+def ghost_age_svg(counts, total, day, host):
+    """The Ghost Jobs Index chart (23 Dec 2026): open postings with the employer's own date by how long they had been up, one bar per band,
+    the bands past 90 days in ink and the rest in grey, the site's address on it so a copy names its source. 1200 x 630, a share card's size."""
+    labels = ["Up to 7 days", "8–30 days", "31–90 days", "91–180 days", "181–365 days", "Over a year"]
+    pct = [100 * c / max(total, 1) for c in counts]
+    shown = [("<1" if 0 < v < 1 else str(round(v))) + "%" for v in pct]
+    old = round(100 * sum(counts[3:]) / max(total, 1))
+    x0, x1, base, top = 64, 1136, 516, 236
+    slot, bw, hi = (x1 - x0) / 6, 104, max(pct) or 1
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" font-family="Inter, Helvetica, Arial, sans-serif">',
+           f'<title>How long open job postings have been up, {e(day)}</title>',
+           '<rect width="1200" height="630" fill="#faf9f6"/>',
+           '<text x="64" y="84" font-size="40" font-weight="700" fill="#1d1d1b">How long open job postings have been up</text>',
+           f'<text x="64" y="124" font-size="21" fill="#55524c">{total:,} open postings on employers’ own careers pages that carry the employer’s date · {e(day)}</text>']
+    for i, (c, v) in enumerate(zip(counts, pct)):
+        cx = x0 + slot * i + slot / 2
+        h = max(2, (base - top) * v / hi)
+        y, xa, xb = base - h, cx - bw / 2, cx + bw / 2
+        r = min(4, h / 2)
+        out.append(f'<path d="M{xa:.1f} {base}V{y + r:.1f}Q{xa:.1f} {y:.1f} {xa + r:.1f} {y:.1f}H{xb - r:.1f}Q{xb:.1f} {y:.1f} {xb:.1f} {y + r:.1f}V{base}Z" fill="{"#1d1d1b" if i >= 3 else "#cfc9bc"}"/>')
+        out.append(f'<text x="{cx:.1f}" y="{y - 12:.1f}" font-size="26" font-weight="700" fill="#1d1d1b" text-anchor="middle">{shown[i]}</text>')
+        out.append(f'<text x="{cx:.1f}" y="{base + 34}" font-size="19" fill="#1d1d1b" text-anchor="middle">{labels[i]}</text>')
+        out.append(f'<text x="{cx:.1f}" y="{base + 58}" font-size="16" fill="#77736b" text-anchor="middle">{c:,}</text>')
+    bx0, bx1 = x0 + slot * 3 + slot / 2 - bw / 2, x1 - slot / 2 + bw / 2
+    out.append(f'<path d="M{bx0:.1f} 186V176H{bx1:.1f}V186" fill="none" stroke="#1d1d1b" stroke-width="2"/>')
+    out.append(f'<text x="{(bx0 + bx1) / 2:.1f}" y="164" font-size="22" font-weight="700" fill="#1d1d1b" text-anchor="middle">{old}% up more than 90 days</text>')
+    out.append(f'<line x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" stroke="#1d1d1b" stroke-width="1.5"/>')
+    out.append(f'<text x="64" y="612" font-size="19" font-weight="700" fill="#1d1d1b">{e(host)}/ghost-jobs</text>')
+    out.append('<text x="1136" y="612" font-size="17" fill="#55524c" text-anchor="end">Ghost Jobs Index · free to reuse with a link (CC BY 4.0)</text>')
+    return "".join(out) + "</svg>"
+
+
 def write(path, content, sitemap=True):
     f = OUT / path / "index.html" if not path.endswith((".html", ".xml", ".txt", ".json", ".svg", ".csv")) else OUT / path
     f.parent.mkdir(parents=True, exist_ok=True)
@@ -9127,12 +9159,18 @@ def main():
     d90_ = (datetime.date.today() - datetime.timedelta(days=LONG_OPEN)).isoformat()
     dated_ = [j for j in active if j.get("posted") and j.get("posted_from") != "lastmod"]
     o90_ = sum(1 for j in dated_ if j["posted"][:10] < d90_)
+    # the same postings by how long they had been up (the chart on /ghost-jobs/, strategy item 26, 23 Dec 2026): up to a week, a month,
+    # 90 days, half a year, a year, and longer; the last three make up open_90d, by the same date test
+    age_cut_ = [(datetime.date.today() - datetime.timedelta(days=d_)).isoformat() for d_ in (7, 30, LONG_OPEN, 180, 365)]
+    age_n_ = [0] * 6
+    for j in dated_: age_n_[sum(1 for c_ in age_cut_ if j["posted"][:10] < c_)] += 1
     FACTS.clear()
     FACTS.update(open=n, companies=m, checked_24h=k24_, checked_24h_pct=round(100 * k24_ / max(n, 1)), checked_7d_pct=round(100 * k7_ / max(n, 1)),
                  posted_today=sum(1 for j in active if (j["posted"] or "")[:10] == TODAY), posted_7d=WEEKNEW,
                  first_read_today=sum(1 for j in active if j.get("first_seen") == TODAY), left_out=sum(SIFTED.values()),
                  usajobs=sum(1 for j in active if j["id"].startswith("usajobs-")), telegram=sum(1 for j in active if j.get("tg")),
-                 dated_open=len(dated_), undated_open=n - len(dated_), open_90d=o90_, open_90d_pct=round(100 * o90_ / max(len(dated_), 1)), unseen=len(UNSEEN))
+                 dated_open=len(dated_), undated_open=n - len(dated_), open_90d=o90_, open_90d_pct=round(100 * o90_ / max(len(dated_), 1)), unseen=len(UNSEEN),
+                 age_bands=age_n_)
     # "around the clock" and "41% in 24 hours" read as a contradiction (LaunchCleared, 2 Dec 2026): the lists are read in turn, so say the week too
     CHECK_LINE[0] = (f"{FACTS['checked_24h_pct']}% of open jobs were re-checked on the employer’s own list in the last 24 hours"
                      f" and {FACTS['checked_7d_pct']}% in the last 7 days")
@@ -20051,12 +20089,21 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     gj_months = [k_ for k_ in sorted(REPORTS, reverse=True) if (REPORTS[k_].get("ghost") or {}).get("facts")]
     gj_kept_note = (' Each month’s figures are kept unchanged in that month’s hiring report: '
                     + ", ".join(f'<a href="{P}/reports/{k_}/#ghost">{mlabel(k_)}</a>' + (" (until the month ends)" if k_ == ym else "") for k_ in gj_months) + "." if gj_months else "")
+    gj_age = FACTS.get("age_bands") or []
+    gj_chart = ""
+    if len(gj_age) == 6 and FACTS["dated_open"]:
+        write("ghost-jobs/ghost-jobs-age.svg", ghost_age_svg(gj_age, FACTS["dated_open"], fdate(TODAY), FULL.split("//", 1)[-1]), sitemap=False)
+        gj_alt = ("Bar chart of how long the " + f"{FACTS['dated_open']:,}" + " open postings with the employer’s date had been up on " + fdate(TODAY) + ": "
+                  + "; ".join(f"{l_} {round(100 * c_ / FACTS['dated_open'])}%" for l_, c_ in zip(["up to 7 days", "8 to 30 days", "31 to 90 days", "91 to 180 days", "181 to 365 days", "over a year"], gj_age)) + ".")
+        gj_chart = (f'<figure class="gj-chart"><img src="{P}/ghost-jobs/ghost-jobs-age.svg" width="1200" height="630" alt="{e(gj_alt)}" loading="lazy" decoding="async">'
+                    f'<figcaption>How long open postings had been up on {fdate(TODAY)}, by the employer’s own posting date; redrawn with every count. '
+                    f'Free to reuse with a link to this page: <a href="{P}/ghost-jobs/ghost-jobs-age.svg" download>download the chart (SVG)</a>.</figcaption></figure>')
     page("ghost-jobs/", f"Ghost Job Statistics ({gj_mon}): {pct90}% of Open Jobs Up {LONG_OPEN}+ Days",
          f"Ghost job statistics for {gj_mon} from employers’ own careers pages: {pct90}% of open postings up {LONG_OPEN}+ days, {gj_cl7:,} taken down in 7 days, who reposts most.",
          crumbs(("Hiring reports", "reports/"), ("Ghost jobs index", "")) + f'<h1>Ghost job statistics, <span class="hl">{gj_mon}</span></h1>'
          f'<p class="lead">{e(gj_lead)}</p>'
          + section("[[Ghost job statistics]] at a glance", '<ul class="gj-facts">' + "".join(f'<li>{e(f_)} <a href="#signs">How it is measured</a></li>' for f_ in gj_facts) + "</ul>"
-                   + f'<p class="note">From the Ghost Jobs Index of {SITE}: the public job lists of {FACTS["companies"]:,} employers, read in turn around the clock. Quote any line with a link to this page.' + gj_kept_note + '</p>', sid="facts", label="Statistics")
+                   + f'<p class="note">From the Ghost Jobs Index of {SITE}: the public job lists of {FACTS["companies"]:,} employers, read in turn around the clock. Quote any line with a link to this page.' + gj_kept_note + '</p>' + gj_chart, sid="facts", label="Statistics")
          + f'<p class="note">Counted on {fdate(TODAY)} from the careers pages of the {FACTS["companies"]:,} employers we read; recounted with every update. Free to quote and reuse with a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license nofollow noopener">CC BY 4.0</a>). '
          f'Files: <a href="{P}/data/ghost-jobs.csv">ghost-jobs.csv</a> (the index) and <a href="{P}/data/ghost-jobs-employers.csv">ghost-jobs-employers.csv</a> (employers).</p>'
          '<div class="stats3 st4">'
