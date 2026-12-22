@@ -5910,6 +5910,8 @@ main.about>.sec-label{margin-bottom:16px}
 /* where the header shows the icon alone (1200px and less), the number sits on the icon's top-right corner and the follow-up dot on its
    bottom-right, inside the button: at its corner the number hung under the icon, on the header's line (22 Dec 2026) */
 @media(max-width:1200px){.hmy[data-n]::before{right:auto;bottom:auto;left:calc(50% + 2px);top:calc(50% - 17px)}.hmy.due::after{right:auto;top:calc(50% + 3px);left:calc(50% + 4px)}}
+/* "Not confirmed since" over a job's title: amber like its note below, not the green of "Hiring now" (22 Dec 2026) */
+.sec-label.un{background:var(--amber-soft);color:var(--amber)}
 a.fu-due{color:var(--amber);font-weight:600}
 /* My jobs, redesigned 27 Nov 2026 (the owner: "the design is all broken" at 1280 px). Every part has a label and a two-weight heading, so
    neighbours line up; the tracker's tabs and its two actions share one row; an empty part is one line and one button; recently viewed

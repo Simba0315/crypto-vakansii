@@ -7450,7 +7450,7 @@ def job_page(j, active_by_cat):
     # "Hiring now" only for a fresh opening: a talent pool says so, a posting dated 90+ days ago gives its month (stale()), one not found on
     # its employer's list for UNSEEN_DAYS the day it last was
     live_ = ("Talent pool" if j.get("pool") else ("Posted " + month_of(j["posted"]))) if stale(j) else ("Not confirmed since " + fdate(us_, us_[:4] != TODAY[:4])) if us_ else "Hiring now"
-    eyebrow = (f'<p class="sec-label">{live_ if j["active"] else "Closed"}'
+    eyebrow = (f'<p class="sec-label{" un" if j["active"] and us_ and not stale(j) else ""}">{live_ if j["active"] else "Closed"}'      # un: amber, as its note
                + (f' · {e(CAT[j["cat"]])}' if j["cat"] != OTHER[0] else "") + "</p>")
     # "Email me jobs like this": an alert for the job's field in its city or country (the most exact place page it is on), or remote
     pl_ = j.get("places") or (places_of(j["location"]) if j["location"] else [])
