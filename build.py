@@ -17466,7 +17466,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         return ('<div class="tablewrap"><table class="vs-t"><tr>' + "".join(f"<th>{e(c_)}</th>" for c_ in cols) + "</tr>"
                 + "".join("<tr><th>" + r_[0] + "</th>" + "".join(f'<td data-l="{e(cols[i_ + 1])}">{e(v_)}</td>' for i_, v_ in enumerate(r_[1:])) + "</tr>" for r_ in rows) + "</table></div>")
     lp_vs = lambda slug_, nm_: f'<a href="{P}/vs/{slug_}/">{e(nm_)}</a>' if slug_ in VS_BY else e(nm_)
-    lp_src = lambda items, what: section(f"Sources for the {what} compared", '<ul class="vs-src">' + "".join(f'<li><a href="{e(u_)}" rel="nofollow noopener">{e(re.sub(r"^https?://(www[.])?", "", u_).rstrip("/"))}</a>, read {lp_when}</li>' for u_ in items) + "</ul>"
+    # an item is a link read on lp_when, or (link, date read) for one read on another day (Teal, Huntr and Simplify on 23 Dec 2026)
+    lp_src = lambda items, what: section(f"Sources for the {what} compared", '<ul class="vs-src">' + "".join(f'<li><a href="{e(u_)}" rel="nofollow noopener">{e(re.sub(r"^https?://(www[.])?", "", u_).rstrip("/"))}</a>, read {fdate(d_) if d_ else lp_when}</li>' for u_, d_ in ((x_ if isinstance(x_, tuple) else (x_, "")) for x_ in items)) + "</ul>"
                                    + f'<p class="note">Facts about this site are from today’s build, {fdate(TODAY)}. Plans and prices of other tools change; each link opens the page we read.</p>', sid="sources", label="Sources")
 
     # 1. Resume tailor: a real posting from today with the skills it names, and what the checker would list as missing
@@ -17570,6 +17571,13 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         (f'<a href="{P}/my-jobs/">{e(SITE)}</a>', "Free", "No: kept in this browser", "Saved, applied, interviewing, offer, not moving forward; notes; board view; CSV export", "This browser; export to keep a copy"),
         (lp_vs("jobscan", "Jobscan"), "Free plan includes the Job Tracker", "Yes", "Saved to Applied, Interview and Offer; a Chrome extension saves jobs from other boards", "Its account"),
         (lp_vs("hiringcafe", "HiringCafe"), "Free", "Not stated on the pages we read", "Saved jobs and searches, boards, hidden companies", "Not stated"),
+        # strategy item 30 (23 Dec 2026): the trackers people compare with ours, from their own pages
+        (lp_vs("teal", "Teal"), "Free plan; Teal+ $13 every 7 days, $29 every 30 days or $79 every 90 days", "Yes",
+         "Unlimited jobs on both plans; contacts, checklists, 40+ email templates; a Chrome extension saves jobs from job boards", "Its account"),
+        (lp_vs("huntr", "Huntr"), "Free plan up to 100 jobs; Pro $40 a month, $90 every 3 months or $160 every 6 months", "Yes",
+         "Stages, contacts, a map view, metrics; a Chrome Job Clipper saves jobs from thousands of sites and fills in forms", "Its account"),
+        (lp_vs("simplify", "Simplify"), "Free tracker, autofill and matches; Simplify+ and Autopilot credits are paid", "Not stated on the pages we read",
+         "Stages, documents and notes; records the applications sent with its Copilot and Autopilot", "Not stated"),
     ]
     at_qa = [
         ("What is a job application tracker?", "A list of the jobs you saved and applied to, each with its stage (saved, applied, interview, offer), the date and your notes, so you know where you stand and when to follow up. "
@@ -17591,9 +17599,11 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    '<li>In My jobs, move each job from saved to applied, interviewing, offer or not moving forward, and add notes: who you spoke to, what they asked, when to follow up.</li>'
                    '<li>Export to CSV whenever you want a copy in a spreadsheet.</li></ol>' + at_ex, sid="example", label="Example")
          + section("Application trackers [[compared]]", lp_table(["Tracker", "Price", "Account", "What it keeps", "Where it is stored"], at_rows)
-                   + f'<p class="note">From each tool’s own pages, read {lp_when}.</p>', sid="compare", label="Compared")
+                   + f'<p class="note">From each tool’s own pages, read {lp_when}; Teal, Huntr and Simplify read {fdate(compare_sites.R23D)}. Each name opens the full comparison.</p>', sid="compare", label="Compared")
          + at_qh
-         + lp_src(["https://app.jobscan.co/plan", "https://www.jobscan.co/job-search", "https://hiringcafe.com/about"], "application trackers")
+         + lp_src(["https://app.jobscan.co/plan", "https://www.jobscan.co/job-search", "https://hiringcafe.com/about", ("https://www.tealhq.com/pricing", compare_sites.R23D),
+                   ("https://www.tealhq.com/tools/job-tracker", compare_sites.R23D), ("https://huntr.co/pricing", compare_sites.R23D), ("https://simplify.jobs/job-application-tracker", compare_sites.R23D)],
+                  "application trackers")
          + f'<p class="note cmpl">More: <a href="{P}/my-jobs/">My jobs</a> · <a href="{P}/swipe/">swipe through jobs</a> · <a href="{P}/tools/job-search-calculator/">how many applications one offer takes</a> · '
            f'<a href="{P}/resume-tailor/">resume tailor</a> · <a href="{P}/ai-job-match/">job match</a></p>', head=at_ld)
     write("data/skills.json", json.dumps([[n_, rx] for n_, rx in SKILLS if n_ in skill_counts], ensure_ascii=False), sitemap=False)

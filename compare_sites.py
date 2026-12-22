@@ -37,6 +37,7 @@ R24 = "2026-11-24"  # the 16 sites added that day, read on their own pages (some
 R25 = "2026-11-25"  # the 9 sites AI answers name that had no page (Google for Jobs, Ladders, Craigslist, Levels.fyi, GovernmentJobs.com,
                     # HiringCafe, Drivetube, Jobright, Jobscan), read in a real browser on their own pages and help centres
 R27 = "2026-11-27"  # Enhancv, whose job search says "7.5M postings checked every hour": read in a real browser on its own pages
+R23D = "2026-12-23"  # Teal, Huntr and Simplify (job trackers; strategy item 30), read in a real browser on their own pages
 
 QUESTIONS = [
     "Who pays",
@@ -1879,6 +1880,142 @@ SITES += [
              "https://enhancv.com/about/", R27),
         ],
     ),
+    # ------------------------------------------------------------------ Teal, Huntr, Simplify
+    # Strategy item 30 (23 Dec 2026): the job trackers people compare with My jobs. Read on their own pages in a real browser.
+    dict(
+        slug="teal",
+        name="Teal",
+        url="https://www.tealhq.com/",
+        what="Teal is a job search toolkit with an AI resume builder and a job application tracker; its Chrome extension saves jobs from "
+             "job boards into the tracker.",
+        rows=_rows(
+            ("Who pays", "Job seekers, for Teal+. The tracker and the resume builder have a free plan."),
+            ("Price for job seekers", "Free plan (\"Free Forever\"). Teal+: $13 every 7 days, $29 every 30 days or $79 every 90 days, "
+                                      "until cancelled."),
+            ("Where the jobs come from", "The jobs you save from job boards with its Chrome extension; its job pages also offer \"over 3 "
+                                         "million jobs\" without naming where they come from."),
+            ("Kinds of jobs", "Pages such as Software Engineer, Growth Marketing, Customer Success, Graphic Designer, Project Manager and "
+                              "Product Manager jobs."),
+        ),
+        them_better=[
+            "A Chrome extension that saves a job from any job board into the tracker in one click.",
+            "Contacts, checklists and 40+ email templates for each stage of an application.",
+            "AI writing for resume bullets, summaries and cover letters, unlimited on Teal+.",
+        ],
+        us_better=[
+            "The tracker here needs no account: your saved jobs stay in your browser, and signing in only keeps them the same on your "
+            "other devices. Teal's tracker starts with a sign-up.",
+            "A job saved here is marked \"Closed by the employer\" when it leaves the employer's careers page, because every job here is "
+            "read again from that page.",
+            "The resume builder here is free, with Word and PDF downloads. Teal+ bills $13 every 7 days, $29 every 30 days or $79 every "
+            "90 days until cancelled.",
+        ],
+        pick="Use Teal if you want a browser extension that saves jobs from any board and AI writing in one account, use Jobs Every Hour "
+             "if you want a free tracker with no account that marks the jobs employers have closed.",
+        sources=[
+            ("[what|Who pays|Price for job seekers|them_better 3|us_better 3|pick] Pricing page \"Teal+ Pricing\": tools \"Free Forever\" "
+             "and \"$13 per week\"; \"Unlimited Job Tracking\" on both; AI Credits: Resume Bullets \"5 Credits\" / \"Unlimited\", "
+             "Professional Summary and Cover Letter \"2 Credits\" / \"Unlimited\". \"$13 Every 7 Days\", \"$29 Every 30 days\", \"$79 Every "
+             "90 days\". \"No credit card required to start. Upgrade or downgrade your plan or cancel at any time.\"",
+             "https://www.tealhq.com/pricing", R23D),
+            ("[what|Where the jobs come from|Kinds of jobs|them_better 1|them_better 2|us_better 1|pick] Job tracker page: \"Save job "
+             "listings directly from your browser\", \"Use our Chrome Extension to start bookmarking jobs from anywhere\"; \"Choose from 40+ "
+             "email templates designed for every stage of the job search\"; \"custom checklists for each job application\"; \"Add Contacts "
+             "to Jobs\"; \"Sign Up - It's 100% Free!\"; \"Find your dream role with over 3 million jobs\": Software Engineer, Growth "
+             "Marketing, Customer Success, Graphic Designer, Project Manager and Product Manager Jobs.",
+             "https://www.tealhq.com/tools/job-tracker", R23D),
+            ("[us_better 1|us_better 2|us_better 3] Our own My jobs page and resume builder: saved jobs kept in the browser, a copy on "
+             "other devices after signing in, \"Closed by the employer\" on a saved job, Word and PDF downloads.",
+             "https://jobseveryhour.com/my-jobs/", R23D),
+        ],
+    ),
+    dict(
+        slug="huntr",
+        name="Huntr",
+        url="https://huntr.co/",
+        what="Huntr is a job application tracker and AI resume builder; its Chrome Job Clipper saves jobs from other sites and fills in "
+             "application forms.",
+        rows=_rows(
+            ("Who pays", "Job seekers, for Pro. The free plan tracks up to 100 jobs and includes the resume builder."),
+            ("Price for job seekers", "Free plan. Pro: $40 a month, $90 every 3 months or $160 every 6 months; there is no free trial "
+                                      "of Pro."),
+            ("Where the jobs come from", "The jobs you save from other sites with its Chrome Job Clipper (\"from thousands of sites, in "
+                                         "one click\"), which also adds a job the moment you apply."),
+            ("Where you apply", "On the employer's form, which its Chrome extension can fill in (\"Application Autofill\", \"works on "
+                                "1000s of websites\")."),
+        ),
+        them_better=[
+            "A Chrome Job Clipper that saves jobs from thousands of sites, and autofill for application forms.",
+            "Contacts, a map of how far each company is from home, and job search metrics in the same tracker.",
+            "AI resume tailoring, reviews and cover letters, unlimited on Pro.",
+        ],
+        us_better=[
+            "The tracker here is free with no account. Huntr's free plan tracks up to 100 jobs; more needs Pro at $40 a month.",
+            "A job saved here is marked \"Closed by the employer\" when it leaves the employer's careers page, because every job here is "
+            "read again from that page.",
+            "The resume builder here is free with every template and Word and PDF downloads. Huntr's free plan has 2 job-tailored resumes.",
+        ],
+        pick="Use Huntr if you want a job clipper and form autofill for many sites, use Jobs Every Hour if you want a free tracker with "
+             "no account that marks the jobs employers have closed.",
+        sources=[
+            ("[what|Who pays|Price for job seekers|them_better 2|them_better 3|us_better 1|us_better 3|pick] Pricing page: Free \"Always "
+             "free, no hidden costs\": \"Unlimited Base Resumes\", \"Free PDF Export\", \"2 Job Tailored Resumes\", \"Track up to 100 jobs\", "
+             "\"Chrome Job Clipper\", \"Map View\", \"Unlimited Contact Management\", \"Unlimited Application Autofills\". Pro \"$40/month\": "
+             "\"Unlimited Job Tailored Resumes\", \"Unlimited AI Cover Letters\", \"Unlimited AI Resume Reviews\", \"Unlimited Job Tracking\", "
+             "\"Advanced Job Search Metrics\". FAQ: \"There is no free trial\"; \"The monthly plan is billed at $40 per month. The quarterly "
+             "plan is billed at $90 every 3 months. The biannual plan is billed at $160 every 6 months.\"", "https://huntr.co/pricing", R23D),
+            ("[what|Where the jobs come from|Where you apply|them_better 1|pick] Home page: \"Save jobs from thousands of sites, in one click "
+             "with the Chrome Job Clipper.\" \"you'll automatically add all job applications in one place the moment you apply\"; \"auto "
+             "filling job applications ... This feature works on 1000s of websites\"; \"Join 500,000+ job seekers\".", "https://huntr.co/", R23D),
+            ("[us_better 1|us_better 2|us_better 3] Our own My jobs page and resume builder: no account, \"Closed by the employer\" on a "
+             "saved job, every template free with Word and PDF downloads.", "https://jobseveryhour.com/my-jobs/", R23D),
+        ],
+    ),
+    dict(
+        slug="simplify",
+        name="Simplify",
+        url="https://simplify.jobs/",
+        what="Simplify is a job search site with job matches, a free job tracker and a Chrome extension (Copilot) that fills in "
+             "applications; its Autopilot submits applications for you.",
+        rows=_rows(
+            ("Who pays", "Job seekers, for Simplify+ and Autopilot credits. Browsing jobs, matches, Copilot autofill, the resume builder "
+                         "and the tracker are free."),
+            ("Price for job seekers", "The tracker, autofill and matches are free (\"we commit to keeping free – forever\"). Simplify+ adds "
+                                      "premium AI features, and Autopilot uses one credit for each application it submits; the pages we "
+                                      "read gave no prices."),
+            ("Where you apply", "In your own browser, where Copilot fills in the form for you to review and submit; or Autopilot submits "
+                                "a supported application for you."),
+            ("How fresh the listings are", "\"Fresh roles, added hourly\"."),
+        ),
+        them_better=[
+            "Copilot fills in application forms, and the tracker records the applications sent with it.",
+            "Autopilot can tailor the resume, write the cover letter and submit supported applications for you, one credit each.",
+            "Job matches ranked against your preferences, every day.",
+        ],
+        us_better=[
+            "The tracker here needs no account: your saved jobs stay in your browser, and signing in only keeps them the same on your "
+            "other devices.",
+            "Every job here names the employer's careers page it was read from, and a saved job is marked \"Closed by the employer\" "
+            "when it leaves that page.",
+        ],
+        pick="Use Simplify if you want forms filled in or applications sent for you, use Jobs Every Hour if you want jobs read from "
+             "employers' own careers pages and a tracker with no account.",
+        sources=[
+            ("[what|Where you apply|How fresh the listings are|them_better 2|pick] Home page: \"Copilot fills out forms with you. Autopilot "
+             "submits the applications you choose.\" \"Fresh roles, added hourly\". \"Autopilot tailors your resume, generates cover letters, "
+             "fills out application forms, and submits applications for you\".", "https://simplify.jobs/", R23D),
+            ("[what|Who pays|Price for job seekers|them_better 3] FAQ: \"You can browse jobs, get matches, autofill applications with "
+             "Copilot, build a resume, and track applications for free. Simplify+ adds premium AI features such as job-specific resume "
+             "tailoring. Autopilot uses a credit for each successful application.\" Agent guide: \"Get free daily job matches ranked "
+             "against your preferences\"; Copilot: \"Review the form and submit it in your own browser.\"", "https://simplify.jobs/md/faq", R23D),
+            ("[what|Price for job seekers|them_better 1] Job tracker page: \"Track applications submitted through Copilot and Autopilot.\" "
+             "\"Our autofill extension, application tracker, and job matches are all free features we commit to keeping free – forever.\"",
+             "https://simplify.jobs/md/job-application-tracker", R23D),
+            ("[us_better 1|us_better 2] Our own My jobs page and job pages: saved jobs kept in the browser, a copy on other devices after "
+             "signing in, the employer's careers page named on each job, \"Closed by the employer\" on a saved job.",
+             "https://jobseveryhour.com/my-jobs/", R23D),
+        ],
+    ),
 ]
 
 # The kind of each site, for the "alternatives" pages (similar sites first) and the chips of the comparison tool. Our own label, not a
@@ -1897,7 +2034,9 @@ KIND = {"indeed": "general", "linkedin-jobs": "general", "ziprecruiter": "genera
         "google-for-jobs": "engine", "hiringcafe": "engine", "drivetube": "engine", "ladders": "general", "craigslist": "hourly",
         "levels-fyi": "tech", "governmentjobs": "government", "jobright": "ai", "jobscan": "ai", "secretjobs": "engine",
         # 27 Nov 2026
-        "enhancv": "ai"}
+        "enhancv": "ai",
+        # 23 Dec 2026
+        "teal": "ai", "huntr": "ai", "simplify": "ai"}
 OUR_KIND = "engine"          # we read employers' careers pages and drop closed jobs: a job search engine, shown with the others of that kind
 # The sites people compare most; a pair with one of them is built for every other site (see pairs()).
 BIG = ("indeed", "linkedin-jobs", "ziprecruiter", "glassdoor")
@@ -1986,6 +2125,13 @@ NOT_SOURCED = {
     # read on 27 Nov 2026
     "enhancv": ["Price to post one job (its pages offer employers no job posts)", "Where the jobs come from (its job pages do not say)",
                 "the price of Pro differs between the pricing page's title and its plan card, so both are given"],
+    # read on 23 Dec 2026
+    "teal": ["Price to post one job (its pages offer employers no job posts)", "Where you apply", "Account needed to apply",
+             "How fresh the listings are", "Payment methods"],
+    "huntr": ["Price to post one job (its pages offer employers no job posts)", "Account needed to apply", "How fresh the listings are",
+              "Kinds of jobs", "Payment methods"],
+    "simplify": ["Price to post one job (employer plans are sold, without prices on the pages read)", "Where the jobs come from",
+                 "Account needed to apply", "Kinds of jobs", "Payment methods", "the prices of Simplify+ and Autopilot credits"],
 }
 
 _TAG = re.compile(r"^\[([^\]]+)\]\s*")
@@ -2113,7 +2259,7 @@ def test():
             keys.update(source_keys(fact))
             if not url.startswith("https://"):
                 problems.append(f"{p}: bad url {url!r}")
-            if date not in (R13, R14, R21, R24, R25, R27):
+            if date not in (R13, R14, R21, R24, R25, R27, R23D):
                 problems.append(f"{p}: bad date {date!r}")
         rows = s["rows"]
         if len(rows) < 4:      # build.py gives such a site no page until a fourth fact is sourced
