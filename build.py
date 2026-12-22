@@ -7444,6 +7444,43 @@ def job_ring(j, days_open):
             + (f'<p class="lf-h">{life_}</p>' if life_ else "") + f"{read_}</figcaption></figure>")
 
 
+# "More on this work" (strategy of 22 Dec 2026, search teardown): a job page is what Google crawls most, and it linked no page about its
+# work, so the role, role-in-place, salary, resume example and interview pages had few ways in. JOB_MORE turns on the row and the role in
+# the trail; it waits for the owner's yes to the picture (it goes on every job page). MORE_OK holds the pages the row may link: built this
+# run and offered to search engines (filled at the sitemaps, saved for the page server in data/jobs.db as "more_ok"); ROLE_N the open jobs of each role.
+JOB_MORE = False
+MORE_OK, ROLE_N = set(), {}
+MORE_PRE = ("roles/", "salaries/", "resume/examples/", "interview-questions/", "how-to-become/", "locations/")
+ROLE_NM = {s_: nm for nm, s_, _ in ROLES}
+PLACE_NM = {s_: re.sub(r"^the ", "", nm) for nm, s_, _ in PLACES}
+
+
+def role_label(s_):
+    """A role's name for a link, capitalised and without the bracket: "Registered nurse" for "registered nurse (RN)"."""
+    nm_ = re.sub(r"\s*\([^)]*\)", "", ROLE_NM.get(s_, s_.replace("-", " "))).strip()
+    return nm_[:1].upper() + nm_[1:]
+
+
+def job_role(j):
+    """The role a job's page links to: of the roles its title belongs to, the one with a page and the most open jobs ("" for none)."""
+    if not (JOB_MORE and MORE_OK): return ""
+    rs_ = [s_ for s_ in role_slugs([j["title"]]).get(j["title"], []) if f"roles/{s_}/" in MORE_OK]
+    return max(rs_, key=lambda s_: ROLE_N.get(s_, 0)) if rs_ else ""
+
+
+def more_row(j, r_):
+    if not r_: return ""
+    cap_ = role_label(r_)
+    links_ = [(f"roles/{r_}/", f"{cap_} jobs", f"{ROLE_N[r_]:,}" if ROLE_N.get(r_) else "")]
+    for p_ in reversed(places_of(j["location"]) if j["location"] else []):           # the narrowest place that has a page
+        if f"roles/{r_}/{p_}/" in MORE_OK: links_.append((f"roles/{r_}/{p_}/", f"{cap_} jobs in {PLACE_NM.get(p_, p_)}", "")); break
+        if f"locations/{p_}/" in MORE_OK: links_.append((f"locations/{p_}/", f"Jobs in {PLACE_NM.get(p_, p_)}", "")); break
+    links_ += [(u_, t_, "") for u_, t_ in ((f"salaries/{r_}/", f"{cap_} salary"), (f"resume/examples/{r_}/", "Resume example"),
+                                            (f"interview-questions/{r_}/", "Interview questions"), (f"how-to-become/{r_}/", "How to become one")) if u_ in MORE_OK]
+    return ('<nav class="jmore" aria-label="More on this work"><b>More on this work</b>'
+            + "".join(f'<a href="{P}/{u_}">{e(t_)}' + (f"<i>{n_}</i>" if n_ else "") + "</a>" for u_, t_, n_ in links_) + "</nav>")
+
+
 def job_page(j, active_by_cat):
     canonical = f"{FULL}/job/{j['slug']}/"
     read_pay(j)         # a record written before 25 Nov 2026 may hold an impossible range, one before 21 Dec 2026 pesos that read as dollars
@@ -7580,7 +7617,9 @@ def job_page(j, active_by_cat):
                      f'<a class="btn primary lg go" href="{P}/jobs/{j["cat"]}/">See open {e(CAT[j["cat"]])} jobs<i aria-hidden="true"></i></a>')
         help_box = goes_ = ""
         banner = f'<div class="banner">This job closed{" on " + fdate(j["closed"]) if j.get("closed") else ""}. The page stays here for reference; open roles of the same kind are one click away.</div>'
-    head += crumbs_ld([(CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], "")])
+    role_ = job_role(j)          # the role between the field and the job in the trail, and the "More on this work" row (JOB_MORE)
+    role_crumb_ = [(f"{role_label(role_)} jobs", f"roles/{role_}/")] if role_ else []
+    head += crumbs_ld([(CAT[j["cat"]], f"jobs/{j['cat']}/"), *role_crumb_, (j["title"], "")])
     similar = similar_jobs(j)
     other_ = j["cat"] == OTHER[0]                    # "Other" is no kind of work to name: "Open Other jobs" read badly
     sim = (section(f"Similar [[{CAT[j['cat']]} jobs]]" if j["active"] else "Open jobs [[like this one]]" if other_ else f"Open [[{CAT[j['cat']]} jobs]] like this one",
@@ -7726,7 +7765,7 @@ def job_page(j, active_by_cat):
     off_ = down_note(j) if j["active"] else ""
     un_ = unseen_note(j) if us_ and not off_ else ""          # an outage note says more, and wins
     at_ = f'<span class="jv-at"><i> · </i>{e(j["location"])}</span>' if j["location"] else ""
-    body = (f'<div class="jv{"" if j["active"] else " shut"}">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], ""))
+    body = (f'<div class="jv{"" if j["active"] else " shut"}">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), *role_crumb_, (j["title"], ""))
             + f'<div class="jv-g"><div class="jhead"><div class="jv-co">{ava(j["company"], "lg", j["cat"])}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>{at_}</span></div>'
             + f'{eyebrow}<h1>{e(j["title"])}</h1>' + (f'<div class="pills">{"".join(pills)}</div>' if pills else "")
             # the visitor's clock shows "New today" before the first paint (new_mark), so the row of marks never moves after it
@@ -7737,7 +7776,7 @@ def job_page(j, active_by_cat):
             + (f'<p class="jcover"><img src="{e(j["cover"])}" alt="{e(j["company"])}" width="1200" height="400" style="height:auto"></p>' if j.get("cover") and j["active"] else "")
             # the posting on a white sheet; beside it the pay on its scale and what it leaves after tax, Tailor my resume and Cover letter, the
             # alert for jobs like this one, the help before applying, the facts. The column scrolls with the posting and then stays (style.css).
-            + f'<div class="cols"><article><div class="jpost">{ask_}{about}</div></article><aside class="side jside">'
+            + more_row(j, role_) + f'<div class="cols"><article><div class="jpost">{ask_}{about}</div></article><aside class="side jside">'
             + (f'<div class="jcard jdec">{dec_}</div>' if dec_ else "") + help_box
             + f'<div class="jcard jfacts"><p class="jcard-h">At a glance</p><dl class="meta">{meta}</dl></div><div class="jfoot">{side_rest}</div>{stick}</aside></div>{sim}'
             + (f'<div class="mbar off"><a class="btn primary" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}</a></div>' if j["active"] else ""))
@@ -21316,6 +21355,14 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
         print(f"every_list blocks: {len(EVERY_CUT):,}, {sum(x[2] for x in EVERY_CUT):,} links to lists under the line left out, {sum(x[1] for x in EVERY_CUT):,} kept; largest: "
               + "; ".join(f"{t_} {k_ + c_:,} -> {k_:,}" for t_, k_, c_ in big_))
     job_urls = [u for u in URLS if u.startswith("job/")]
+    # the pages a job page's "More on this work" row may link (JOB_MORE): built this run and offered to search engines; the page server reads them from data/jobs.db
+    MORE_OK.clear(); MORE_OK.update(u for u in URLS if u.startswith(MORE_PRE))
+    ROLE_N.clear(); ROLE_N.update({s_: len(v_) for s_, v_ in ROLE_JOBS.items() if v_})
+    try:
+        if os.environ.get("HRN_RECORDS"):
+            import records as rec_
+            rec_.put_ctx(ROOT / "data" / "jobs.db", {"more_ok": sorted(MORE_OK), "role_n": ROLE_N})
+    except Exception as x_: print(f"  more_ok not stored for the page server: {x_}")
     lap('the pages the site is built to rank with: the home page, one')
     # the pages the site is built to rank with: the home page, one-level hubs (jobs/, salaries/, remote/ ...), every category, every
     # country and part of the world, every role; listed first and in a file of their own, so they are the first thing to read

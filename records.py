@@ -94,6 +94,16 @@ def save(path, jobs, b):
     return path.stat().st_size
 
 
+def put_ctx(path, items):
+    """Add or replace shared data in a store written by save() (build.py, at the sitemaps: "more_ok" and "role_n", 22 Dec 2026)."""
+    con = sqlite3.connect(path)
+    try:
+        con.executemany("INSERT OR REPLACE INTO ctx VALUES (?, ?)", ((k, json.dumps(v, ensure_ascii=False, separators=(",", ":"))) for k, v in items.items()))
+        con.commit()
+    finally:
+        con.close()
+
+
 def index(con):
     """Fill the word index from the jobs table (the text without its few tags)."""
     con.execute("DELETE FROM jobs_fts")
@@ -366,6 +376,9 @@ class Store:
                     b.FAM.clear(); b.FAM.update(ctx.get("fam") or {})
                 if hasattr(b, "EMP_FAM"):                        # absent in a store built before 22 Dec 2026: the median of the employers only
                     b.EMP_FAM.clear(); b.EMP_FAM.update(ctx.get("emp_fam") or {})
+                if hasattr(b, "MORE_OK"):                        # the pages the "More on this work" row may link (absent before 22 Dec 2026: no row)
+                    b.MORE_OK.clear(); b.MORE_OK.update(ctx.get("more_ok") or ())
+                    b.ROLE_N.clear(); b.ROLE_N.update(ctx.get("role_n") or {})
                 if hasattr(b, "same_as"):                        # the links to the page that keeps each search, as the build had them
                     b.CAT_HOME.clear(); b.CAT_HOME_RX[0] = None; b.CAT_HOME_PRE[0] = ()     # absent in a store built before 26 Nov 2026: none
                     for src_, dst_ in sorted((ctx.get("cat_home") or {}).items()):

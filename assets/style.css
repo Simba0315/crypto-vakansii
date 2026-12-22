@@ -6965,3 +6965,10 @@ main.dh .dh-p:has(>.rwk){width:430px}
 }
 @media(pointer:coarse),(max-width:700px){.tablewrap .plt td:first-child>a{position:relative}.tablewrap .plt td:first-child>a::after{content:"";position:absolute;inset:-12px -10px -12px -4px;min-width:44px}}      /* short names in the pay tables ("Go", "Lua", "Ray") were 18–25 px wide: a finger needs about 44 px; the hit area grows, the layout does not (22 Dec 2026) */
 @media(pointer:coarse),(max-width:700px){.logorow a.more{position:relative}.logorow a.more::after{content:"";position:absolute;inset:-9px -4px}}      /* "and 24,846 more" under the home page hero was 23 px high: a finger needs about 40 px; the hit area grows, the layout does not (22 Dec 2026) */
+
+/* "More on this work" on a job page (build.py more_row, JOB_MORE): the pages about the job's work, as one row of links under the apply box */
+.jmore{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:18px 0 6px;font-size:14px}
+.jmore b{font-weight:650;color:var(--muted);margin-right:4px}
+.jmore a{padding:6px 12px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text);text-decoration:none}
+.jmore a:hover{border-color:var(--text)}
+.jmore a i{font-style:normal;color:var(--muted);margin-left:6px}
