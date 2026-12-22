@@ -2617,6 +2617,65 @@
     var daysSince = function (ts) { return Math.floor((Date.now() - ts) / 864e5); };
     var letter = function (c) { return (String(c).match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase(); };
     var when = function (ts) { try { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
+    /* A job from another site (22 Dec 2026): kept under "u:" + a hash of its link (or title and company), with u: 1 and its own link,
+       which opens the employer's or the board's page (nofollow). The server is never asked whether it is still open. */
+    var jobLink = function (k, r) {
+      if (!r.u) return '<a class="tt" href="' + P + '/job/' + encodeURIComponent(k) + '/">' + esc(r.t) + '</a>';
+      return r.url ? '<a class="tt" href="' + esc(r.url) + '" rel="nofollow noopener" target="_blank">' + esc(r.t) + '</a>' : '<span class="tt">' + esc(r.t) + '</span>';
+    };
+    var cleanUrl = function (u) {
+      u = String(u || '').trim(); if (!u) return '';
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+      try { var x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; }
+    };
+    var outKey = function (t, c, u) { var s_ = (u || t + '|' + c).toLowerCase(), h = 0; for (var i = 0; i < s_.length; i++) h = (h * 31 + s_.charCodeAt(i)) | 0; return 'u:' + (h >>> 0).toString(36); };
+    var ST_OF = function (v) {
+      v = String(v || '').toLowerCase();
+      return /offer/.test(v) ? 'offer' : /interview|screen|onsite|assessment/.test(v) ? 'interview' : /reject|declin|closed|not moving|archiv|ghost|withdr/.test(v) ? 'closed' : /appl/.test(v) ? 'applied' : 'saved';
+    };
+    // one job into the list; returns 1 when it is new. A link to a job page of this site keeps the site's own key (re-importing our export)
+    var addOne = function (t, c, u, st, note, at) {
+      t = String(t || '').trim().slice(0, 140); c = String(c || '').trim().slice(0, 100); if (!t || !c) return 0;
+      u = cleanUrl(u);
+      var own = u && u.indexOf(location.origin + P + '/job/') === 0 ? decodeURIComponent(u.slice((location.origin + P + '/job/').length).replace(/\/.*$/, '')) : '';
+      var k = own && /^[a-z0-9][a-z0-9-]*$/.test(own) ? own : outKey(t, c, u);
+      if (jobs[k]) return 0;
+      jobs[k] = { t: t, c: c, st: st || 'saved', at: at || Date.now(), note: String(note || '').slice(0, 500) };
+      if (!own) { jobs[k].u = 1; if (u) jobs[k].url = u; }
+      if (jobs[k].st !== 'saved') jobs[k].sa = jobs[k].at;
+      return 1;
+    };
+    // a CSV of another tracker (Huntr, Teal, a spreadsheet) or of this one: the columns are found by their names
+    var parseCsv = function (txt) {
+      var rows = [], row = [], f = '', q = false;
+      txt = String(txt).replace(/^\ufeff/, '');
+      for (var i = 0; i < txt.length; i++) {
+        var ch = txt[i];
+        if (q) { if (ch === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === ',' || ch === ';' || ch === '\t') { row.push(f); f = ''; }
+        else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+        else f += ch;
+      }
+      if (f || row.length) { row.push(f); rows.push(row); }
+      return rows.filter(function (r_) { return r_.some(function (x) { return String(x).trim(); }); });
+    };
+    var importCsv = function (txt) {
+      var rows = parseCsv(txt); if (rows.length < 2) return { add: 0, had: 0, bad: true };
+      var h = rows[0].map(function (x) { return String(x).trim().toLowerCase().replace(/^'/, ''); });
+      var col = function (rx) { for (var i = 0; i < h.length; i++) if (rx.test(h[i])) return i; return -1; };
+      var ct = col(/^(title|job title|position|job|role|job name)$/), cc = col(/^(company|company name|employer|organization|organisation)$/);
+      if (ct < 0 || cc < 0) return { add: 0, had: 0, bad: true };
+      var cs = col(/^(status|stage|state|list)$/), cu = col(/^(link|url|job url|job link|posting|posting url|job posting url)$/), cn = col(/^(note|notes)$/), cd = col(/^(added|date|date added|created|created at|date saved)$/);
+      var add = 0, had = 0;
+      rows.slice(1, 1001).forEach(function (r_) {
+        var d = cd >= 0 ? Date.parse(r_[cd]) : NaN;
+        var n_ = addOne(r_[ct], r_[cc], cu >= 0 ? r_[cu] : '', cs >= 0 ? ST_OF(r_[cs]) : 'saved', cn >= 0 ? r_[cn] : '', isNaN(d) ? Date.now() : d);
+        if (n_) add++; else if (String(r_[ct] || '').trim()) had++;
+      });
+      return { add: add, had: had };
+    };
+    var addNote = function (html) { var n_ = $('mj-add-n'); if (n_) n_.innerHTML = html; };
     var draw = function () {
       var keys = Object.keys(jobs).sort(function (a, b) { return jobs[b].at - jobs[a].at; });
       var counts = { all: keys.length };
@@ -2630,9 +2689,9 @@
         var r = jobs[k], d = daysSince(r.sa || r.at);
         var since = r.st === 'applied' ? ' · applied ' + (d < 1 ? 'today' : d + (d === 1 ? ' day ago' : ' days ago')) : '';
         if (r.st === 'applied' && r.fu) since += r.fu <= Date.now() ? ' · <a class="fu-due" href="' + P + '/tools/follow-up-email/">follow up today: write the email</a>' : ' · follow up on ' + esc(when(r.fu));
-        var gone = openSet && !openSet[k] ? ' <span class="pill warn">Closed by the employer</span>' : '';
+        var gone = openSet && !openSet[k] && !r.u ? ' <span class="pill warn">Closed by the employer</span>' : '';
         return '<li class="trow" data-s="' + esc(k) + '">' + avatar(r.c, r.l ? slugOf(r.c) : '', false) +
-          '<div class="main"><a class="tt" href="' + P + '/job/' + encodeURIComponent(k) + '/">' + esc(r.t) + '</a>' + gone + '<span class="js">' + esc(r.c) + ' · added ' + esc(when(r.at)) + since + '</span>' +
+          '<div class="main">' + jobLink(k, r) + gone + '<span class="js">' + esc(r.c) + (r.u ? ' · your own entry' : '') + ' · added ' + esc(when(r.at)) + since + '</span>' +
           '<input class="nt" type="text" placeholder="Add a note: contact, next step, salary discussed…" value="' + esc(r.note || '') + '" aria-label="Note"></div>' +
           '<div class="ctl"><select aria-label="Status">' + STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (r.st === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') +
           '</select>' + (r.st === 'interview' ? '<select class="iv" aria-label="Interview step">' + STEPS.map(function (x) { return '<option value="' + x[0] + '"' + ((r.iv || '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' : '') +
@@ -2647,14 +2706,14 @@
         if (boardOn) board.innerHTML = STATUS.filter(function (s) { return s[0] !== 'closed'; }).map(function (s) {
           var ks = keys.filter(function (k) { return jobs[k].st === s[0]; });
           return '<section class="mj-col" data-col="' + s[0] + '"><h3>' + s[1] + ' <i>' + ks.length + '</i></h3>' + ks.map(function (k) {
-            var r = jobs[k], gone = openSet && !openSet[k];
-            return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '"><a class="tt" href="' + P + '/job/' + encodeURIComponent(k) + '/">' + esc(r.t) + '</a><span class="js">' + esc(r.c) + (r.st === 'interview' && stepName(r.iv) ? ' · ' + esc(stepName(r.iv)) : '') + (gone ? ' · closed by the employer' : '') + '</span>' +
+            var r = jobs[k], gone = openSet && !openSet[k] && !r.u;
+            return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '">' + jobLink(k, r) + '<span class="js">' + esc(r.c) + (r.st === 'interview' && stepName(r.iv) ? ' · ' + esc(stepName(r.iv)) : '') + (gone ? ' · closed by the employer' : '') + '</span>' +
               '<select aria-label="Move to">' + STATUS.map(function (x) { return '<option value="' + x[0] + '"' + (r.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>';
           }).join('') + (ks.length ? '' : '<p class="note">Nothing here yet.</p>') + '</section>';
         }).join('') + (counts.closed ? '<p class="note mj-closed">' + counts.closed + ' marked “Not moving forward”: switch to the list view to see them.</p>' : '');
         if (boardOn) $('mj-empty').hidden = keys.length > 0;
       }
-      var quiet = keys.filter(function (k) { return jobs[k].st === 'applied' && daysSince(jobs[k].sa || jobs[k].at) >= 10 && !(openSet && !openSet[k]); }).length, nudge = $('mj-nudge');
+      var quiet = keys.filter(function (k) { return jobs[k].st === 'applied' && daysSince(jobs[k].sa || jobs[k].at) >= 10 && !(openSet && !openSet[k] && !jobs[k].u); }).length, nudge = $('mj-nudge');
       if (nudge) {
         nudge.hidden = !quiet;
         nudge.textContent = quiet ? quiet + (quiet === 1 ? ' application has' : ' applications have') + ' had no reply for 10 days or more. One short, polite follow-up is reasonable. After about three weeks of silence, treat it as a no and move on.' : '';
@@ -2668,13 +2727,19 @@
     root.addEventListener('click', function (ev) {
       var t = ev.target;
       if (t.id === 'mj-view') { set('hrn_mj_view', get('hrn_mj_view', '') === 'board' ? '' : 'board'); draw(); return; }
+      if (t.id === 'mj-add-b' || t.id === 'mj-add-x') {
+        var fm = $('mj-add'), open_ = t.id === 'mj-add-b' && fm.hidden; fm.hidden = !open_;
+        var ab = $('mj-add-b'); if (ab) ab.setAttribute('aria-expanded', String(open_));
+        if (open_) fm.querySelector('input').focus();
+        return;
+      }
       if (t.closest && t.closest('.tab')) { tab = t.closest('.tab').getAttribute('data-tab'); draw(); return; }
       if (t.classList.contains('unsave') && t.closest('.trow') && t.closest('#mj-list')) { delete jobs[t.closest('.trow').getAttribute('data-s')]; store(); draw(); return; }
       if (t.id === 'mj-export') {
         var rows = [['Title', 'Company', 'Status', 'Interview step', 'Added', 'Note', 'Link']].concat(Object.keys(jobs).map(function (k) {
           var r = jobs[k], d = new Date(r.at);
           var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-          return [r.t, r.c, r.st, r.st === 'interview' ? stepName(r.iv) : '', day, r.note || '', location.origin + P + '/job/' + k + '/'];
+          return [r.t, r.c, r.st, r.st === 'interview' ? stepName(r.iv) : '', day, r.note || '', r.u ? r.url || '' : location.origin + P + '/job/' + k + '/'];
         }));
         if (rows.length < 2) return;
         var cell = function (c) { c = String(c); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; };   // a title starting with "=" must not run as a formula
@@ -2683,6 +2748,29 @@
         a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'my-jobs.csv';
         document.body.appendChild(a); a.click(); a.remove();
       }
+    });
+    root.addEventListener('submit', function (ev) {
+      if (ev.target.id !== 'mj-add') return;
+      ev.preventDefault();
+      var fm = ev.target, t_ = fm.t.value.trim(), c_ = fm.c.value.trim();
+      if (!t_ || !c_) { addNote('Write the job title and the company first.'); (t_ ? fm.c : fm.t).focus(); return; }
+      if (fm.u.value.trim() && !cleanUrl(fm.u.value)) { addNote('That link does not look like a web address. Leave it empty or paste the posting’s address.'); fm.u.focus(); return; }
+      var n_ = addOne(t_, c_, fm.u.value, fm.st.value, '', Date.now());
+      addNote(n_ ? '<b>Added.</b> “' + esc(t_) + '” at ' + esc(c_) + ' is in your list.' : 'This job is already in your list.');
+      if (n_) { store(); tab = 'all'; fm.reset(); fm.hidden = true; var ab = $('mj-add-b'); if (ab) ab.setAttribute('aria-expanded', 'false'); draw(); }
+    });
+    var csvIn = $('mj-csv');
+    if (csvIn) csvIn.addEventListener('change', function () {
+      var f = csvIn.files && csvIn.files[0]; if (!f) return;
+      if (f.size > 2e6) { addNote('That file is larger than 2 MB. Export only the jobs you track.'); csvIn.value = ''; return; }
+      var rd = new FileReader();
+      rd.onload = function () {
+        var r_ = importCsv(rd.result);
+        if (r_.bad) addNote('No job title and company columns were found in that file. The first row must name them, for example “Title” and “Company”.');
+        else { addNote('<b>' + r_.add + (r_.add === 1 ? ' job' : ' jobs') + ' added</b> from the file' + (r_.had ? '; ' + r_.had + ' were already in your list.' : '.')); if (r_.add) { store(); tab = 'all'; draw(); } }
+        csvIn.value = '';
+      };
+      rd.readAsText(f);
     });
     var dragKey = null;
     root.addEventListener('dragstart', function (ev) { var c = ev.target.closest && ev.target.closest('.mj-card'); if (!c) return; dragKey = c.getAttribute('data-s'); try { ev.dataTransfer.setData('text/plain', dragKey); } catch (e) {} });

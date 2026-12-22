@@ -938,7 +938,7 @@
      account page (#talent); nothing leaves this browser before it. */
   var talentOn = false;
   function talentBox() {
-    return '<div class="note rb-talent" id="rb-talent"' + (talentOn ? '' : ' hidden') + '><p><b>Let employers find your resume.</b> Companies with a proved account search the resume database. '
+    return '<div class="note rb-talent" id="rb-talent"' + (talentOn ? '' : ' hidden') + '><p><b>Let employers find your resume.</b> ' + (document.documentElement.getAttribute('data-free') === '1' ? 'Employer search of the resume database opens later; you can be in it from the first day. ' : 'Companies with a proved account search the resume database. ')
       + 'Your name and contact details stay hidden until you accept an employer’s request, and you can pause or delete it any time.</p>'
       + '<p><a class="btn ghost sm" href="' + esc(((window.HRN && window.HRN.base) || '') + '/account/#talent') + '">Let employers find my resume</a> '
       + '<span>Nothing leaves this browser until you tick the box there.</span></p></div>';

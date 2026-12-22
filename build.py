@@ -13187,6 +13187,14 @@ def main():
          + '</div>'
          '<div id="mj-root"><div class="rbar"><div class="tabs" id="mj-tabs"></div><div class="mj-acts"><button class="btn ghost sm" id="mj-view" type="button" aria-pressed="false">Board view</button>'
          '<button class="btn ghost sm" id="mj-export" type="button">Export CSV</button></div></div>'
+         # a job from another site, by hand or from a CSV of another tracker (22 Dec 2026: the FAQ on /job-application-tracker/ promised it)
+         '<div class="mj-addbar"><button class="btn ghost sm" id="mj-add-b" type="button" aria-expanded="false" aria-controls="mj-add">+ Add a job from another site</button>'
+         '<label class="btn ghost sm mj-csv">Import CSV<input type="file" id="mj-csv" accept=".csv,text/csv"></label><span class="note" id="mj-add-n" role="status"></span></div>'
+         '<form class="mj-add" id="mj-add" hidden novalidate><label>Job title<input name="t" type="text" maxlength="140" required autocomplete="off" placeholder="Product designer"></label>'
+         '<label>Company<input name="c" type="text" maxlength="100" required autocomplete="off" placeholder="Acme"></label>'
+         '<label>Link <span>(optional)</span><input name="u" type="url" maxlength="600" autocomplete="off" placeholder="https://"></label>'
+         '<label>Status<select name="st"><option value="saved">Saved</option><option value="applied">Applied</option><option value="interview">Interviewing</option><option value="offer">Offer</option><option value="closed">Not moving forward</option></select></label>'
+         '<p class="mj-add-b"><button class="btn primary sm" type="submit">Add to My jobs</button> <button class="linkbtn" type="button" id="mj-add-x">Cancel</button></p></form>'
          '<div class="mj-board" id="mj-board" hidden></div>'
          '<p class="note" id="mj-nudge" hidden></p>'
          '<ul class="jobs" id="mj-list"></ul>' + mj_empty("mj-empty", "Nothing here yet. Open any job and press “Save job” or “Mark as applied”.", "jobs/", "Search the jobs", "primary")
@@ -17490,7 +17498,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          "It is kept in this browser, so export it to keep a copy."),
         ("How many applications should I track at once?", f"As many as you are waiting on. {lp_new7:,} of the {n:,} open jobs here were posted in the last 7 days; applying early and following up about a week later "
          "are the two steps a tracker makes easy."),
-        ("Can I track jobs from other sites?", "Yes: add the job by hand with its link and notes. Jobscan’s Chrome extension saves jobs from other boards into its tracker after a sign-up."),
+        ("Can I track jobs from other sites?", "Yes: press “Add a job from another site” and give its title, company and link, or import a CSV exported from another tracker (a title and a company column are enough). Jobscan’s Chrome extension saves jobs from other boards into its tracker after a sign-up."),
     ]
     at_qh, at_ld = qa_sec("Questions about tracking applications", at_qa, label="Questions", sid="questions")
     page("job-application-tracker/", f"Job Application Tracker: Free, No Sign-Up ({TODAY[:4]}) | {SITE}",
@@ -20347,7 +20355,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     # Mentors: what it will be and an application for real people. No mentor is listed until a real one is checked; nobody is invented.
     tg = CFG.get("contact_telegram", "")
     men_qa = [("Are the mentors real people?", "Yes, or there are none. A mentor is listed only under a real name, with a public profile we have checked and the companies they worked at. No mentor is invented, and software is never shown as a person."),
-              ("Can I book a session today?", "No. The first mentors are being selected, so nobody is listed yet and nothing can be booked or paid for."),
+              ("Can I book a session today?", "No. No mentor is listed yet, so nothing can be booked or paid for. Sessions open once there are mentors to list."),
               ("What will a session cost?", "Each mentor sets a price, shown before you book. Nothing is charged for looking, and there is no subscription for mentoring."),
               ("Is there an AI mentor?", "No. A mentor here is always a real person; software is never shown as one.") if FREE else
               ("Is there an AI mentor?", "Plus has an AI writer for resumes and letters. It is labelled as AI everywhere and is not called a mentor."),
@@ -20359,7 +20367,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     men_apply = ("Mentor application\nName:\nCurrent role and company:\nYears in this kind of work:\nLinkedIn or GitHub profile:\nWhat I can help with (resume, interviews, changing field, pay talks):\n"
                  "Languages:\nTime zone and hours I can offer a week:")
     page("mentors/", f"Career Mentors for Job Seekers: how it will work | {SITE}",
-         "One-to-one sessions with people who do the job you want: a resume read, a mock interview, a plan for changing field. The first mentors are being selected; applications are open.",
+         "One-to-one sessions with people who do the job you want: a resume read, a mock interview, a plan for changing field. Not open yet: no mentor is listed, and people who do the job can apply to be one.",
          # Sections review, batch 5: the first screen is one framed panel that says at once that the page is not open and gives
          # the two ways on (what is free today; the application for mentors). The section with the application was called
          # "apply": site.js takes an element with that id for the Apply button of a job page and put the tools of a job page
@@ -20367,7 +20375,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          khero(crumbs(("Mentors", "")), "Mentors · not open yet", 'A mentor who has done <span class="hl">the job you want</span>',
                'One hour with a person who hires for your kind of role, or was hired for it recently, saves weeks of guessing. That is what this page will offer.',
                f'<p class="kact">{go("#until", "What you can use today")}' + ('<a href="#become-a-mentor">Apply to be a mentor</a>' if (tg or men_mail) else "") + "</p>",
-               after='<div class="banner">Not open yet. The first mentors are being selected, so nobody is listed and nothing can be booked or paid for today. Mentors can apply below.</div>')
+               after='<div class="banner">Not open yet. No mentor is listed, so nothing can be booked or paid for today. People who do the job can apply below to be one.</div>')
          + section("What [[a session]] is", '<div class="feats">'
                    '<div class="feat"><h3>Resume read</h3><p>30 minutes. The mentor reads your resume the way a hiring manager does and says what to cut, what to move up and which numbers are missing.</p></div>'
                    '<div class="feat"><h3>Mock interview</h3><p>45 minutes. Questions asked for your role at their kind of company, then plain feedback on each answer.</p></div>'

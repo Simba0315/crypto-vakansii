@@ -408,7 +408,7 @@
       if (!nres) steps.push(['Keep your resume here', 'Make it in the free builder, then press “Save to my account”.', '#resumes']);
       if (!S.alerts.length) steps.push(['Get new jobs by email', 'Choose the words and how often. One click stops it.', '#alerts']);
       if (!t.saved && !t.applied) steps.push(['Save the jobs you like', 'Press Save on a job: it is here and on your phone too.', esc(D.site) + '/jobs/']);
-      if (pub.talent === 'on' && S.talent && !S.talent.profile) steps.push(['Let employers find you', 'Only if you tick the box. Your name and contacts stay hidden until you accept a request.', '#visibility']);
+      if (pub.talent === 'on' && S.talent && !S.talent.profile) steps.push(['Let employers find you', (FREE ? 'Employer search opens later; you can be in it from the first day. ' : '') + 'Only if you tick the box. Your name and contacts stay hidden until you accept a request.', '#visibility']);
       setTimeout(fillFit, 0);
     }
     // one framed panel on top: who, the headline, the main button, the person's own figures in a row (and a job seeker's status)
@@ -502,7 +502,9 @@
   function visibilityPanel() {
     if (!(pub.talent === 'on' && S.talent)) return '';
     var t = S.talent.profile, local = H.get('hrn_resume', null);
-    var top = head('Who sees you', 'Who <b>sees your resume</b>', 'Employers with a proved company account search the resume database. You decide if you are in it and who may see you, and you see who looked.');
+    // while everything is free no employer can search it yet (findPanel is drawn only when paid; account teardown, 22 Dec 2026): say so
+    var top = head('Who sees you', 'Who <b>sees your resume</b>', FREE ? 'Employer search of the resume database opens later: today no employer can search it. You can switch it on now, so you are in it from the first day, and you decide who may see you.'
+      : 'Employers with a proved company account search the resume database. You decide if you are in it and who may see you, and you see who looked.');
     var how = '<ol class="acc-how"><li><b>You switch it on.</b> Your resume is kept on our server only after you tick the box.</li><li><b>Employers find it without your name.</b> No email, phone or links; you can hide it from your own employer.</li>' +
       '<li><b>You accept, or not.</b> An employer gets your name and contacts only when you accept its request.</li></ol>';
     if (!t) return top + (!local ? part('Make your resume <b>first</b>', how + '<p class="acc-sub">Employers can find you only by a resume. Make it in the free builder, then come back here to switch this on.</p><p class="acc-btns">' + go(esc(D.site) + '/resume/', 'Open the resume builder') + '</p>', 'talent', 'Off now')
