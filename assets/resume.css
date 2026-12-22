@@ -501,7 +501,9 @@ main.rbp.rbp .rb-imp{margin:22px 0 0;padding:14px 16px;border:1px solid var(--li
 main.rbp.rbp .rb-imp summary{font-weight:650;font-size:14.5px;cursor:pointer}
 main.rbp.rbp .rb-imp[open] summary{margin:0 0 12px}
 .rb-dock{display:none}
-@media(min-width:1181px){main.rbp.rbp .rb-mid{max-height:none;overflow:visible}main.rbp.rbp .rb-side{overflow:auto;scrollbar-width:thin;padding-right:4px}}
+/* the sheet stays in view while the form is filled in (22 Dec 2026): the column sticks only when it is shorter than the row, and
+   style.css stretched it to the row's full height (align-self:stretch), so with a long form the sheet scrolled away with it */
+@media(min-width:1181px){main.rbp.rbp .rb-mid{max-height:none;overflow:visible;align-self:start}main.rbp.rbp .rb-side{overflow:auto;scrollbar-width:thin;padding-right:4px}}
 @media(max-width:1240px){.rs{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:0 36px}.rs-r{--z:.62}.rs-read ul{gap:10px 16px}}
 @media(max-width:1180px){main.rbp.rbp .rgrid.app{grid-template-columns:minmax(300px,360px) minmax(0,1fr)}main.rbp.rbp .rb-side{grid-column:1/-1;position:static;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));max-height:none;align-items:start}}
 @media(max-width:980px){.rs{grid-template-columns:minmax(0,1fr);gap:30px}.rs-r{margin-right:0;--z:.76}.rs .lead{max-width:60ch}}
