@@ -12,7 +12,7 @@ import json
 import re
 
 PERSON, LOOK = "ravi", "modern"          # who is on the first sheet, and in which template
-HEAD = ('<script>(function(h){h.add("rs-wait");try{var d=JSON.parse(localStorage.getItem("hrn_resume"));if(d&&(d.name||d.title||d.summary||d.skills)||/[?&](example|tpl|job)=|#rb-app/.test(location.href))h.add("rb-on")}catch(e){}})(document.documentElement.classList)</script>')
+HEAD = ('<script>(function(h){h.add("rs-wait");try{var d=JSON.parse(localStorage.getItem("hrn_resume"));if(d&&(d.name||d.title||d.summary||d.skills)||/[?&](example|tpl|job)=|#rb-app|#view=/.test(location.href))h.add("rb-on");if(/#view=/.test(location.hash))h.add("rb-view")}catch(e){}})(document.documentElement.classList)</script>')
 e = lambda s: _h.escape(str(s or ""), quote=True)
 
 

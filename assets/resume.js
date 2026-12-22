@@ -28,6 +28,10 @@
   // Letter where the visitor's browser says US, Canada, Mexico or the Philippines (or just "en"), A4 everywhere else, until they pick one
   var paperOf = function (d) { return d.paper || (/^en$|-(US|CA|MX|PH)$/i.test(navigator.language || 'en') ? 'letter' : 'a4'); };
   var data = fill(H.get('hrn_resume', null));
+  /* A resume shared by a link (/resume/#view=…, 22 Dec 2026): the whole resume travels in the address after the #, which a browser never
+     sends to a server, so it is kept nowhere but in the link. It opens read-only: while it is shown nothing is saved, and this browser's
+     own resumes stay as they were unless the visitor asks for an editable copy. */
+  var viewing = /^#view=/.test(location.hash), ownData = data;
   /* Several resumes, one per kind of job: the open one stays in hrn_resume, which the other pages read; the others, with the posting
      each was aimed at, wait in hrn_resume_set. */
   var SET = H.get('hrn_resume_set', null);
@@ -46,7 +50,7 @@
     var pv = $('rb-preview'), sel = $('rb-tpl'); styleSheet(pv, data); if (sel) sel.value = data.tpl;
     Array.prototype.forEach.call(document.querySelectorAll('.tplcard'), function (c) { c.classList.toggle('on', c.getAttribute('data-pick') === data.tpl); });
   };
-  var save = function () { H.set('hrn_resume', data); };
+  var save = function () { if (!viewing) H.set('hrn_resume', data); };
   var cutText = function (t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n) + '…' : t; };
   var copyText = function (txt, ok) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () {});
@@ -221,7 +225,7 @@
 
   /* Several resumes: a list above the form, with New (your contact details, the rest blank), Duplicate, Rename and Delete. */
   var curItem = function () { return SET.items.filter(function (x) { return x.id === SET.cur; })[0]; };
-  var keepSet = function () { H.set('hrn_resume_set', SET); };
+  var keepSet = function () { if (!viewing) H.set('hrn_resume_set', SET); };
   var labelOf = function (it) { var d = it.id === SET.cur ? data : it.data || {}; return it.label || d.title || d.name || 'Untitled resume'; };
   var stash = function () { var c = curItem(); c.data = copy(data); c.jd = typeof jd === 'string' ? jd : ''; };
   var redraw = function () { applyTpl(); drawForm(); drawPreview(); drawDemand(); if (chk) drawCheck(); };
@@ -321,7 +325,9 @@
       + '<button class="linkbtn" type="button" data-mode="design">Change the design</button></p>'
       + '<p class="note">One page is what most recruiters read: if the sheet runs over, make the text a little smaller under Design or cut older jobs to a line each.</p>'
       + '<p class="rsec-dl"><button class="btn primary" type="button" id="rb-print2">Download PDF</button><button class="btn ghost" type="button" id="rb-doc2">Word</button></p>'
-      + '<p class="note">Both are free, with no account and no watermark. “Download PDF” opens your browser’s print window: choose “Save as PDF”.</p>' + myJobsBox() + talentBox();
+      + '<p class="note">Both are free, with no account and no watermark. “Download PDF” opens your browser’s print window: choose “Save as PDF”.</p>'
+      + '<div class="rb-share"><p><button class="btn ghost" type="button" id="rb-share">Share a link</button><label class="rb-sharep"><input type="checkbox" id="rb-share-priv"> Leave out my email and phone</label></p>'
+      + '<p class="note" id="rb-share-out" hidden></p></div>' + myJobsBox() + talentBox();
   };
   /* Design: the templates as small pictures of this resume (or of an example while the form is empty), the colour, the font, the size
      and the paper. Every choice is saved with the resume and changes the page at once. */
@@ -646,7 +652,19 @@
     else if (t.getAttribute('data-pg')) goPage(Number(t.getAttribute('data-pg')));
     else if (t.getAttribute('data-addline') != null && sugLines[+t.getAttribute('data-addline')]) addLine(sugLines[+t.getAttribute('data-addline')]);
     else if (t.closest && t.closest('#rb-scratch')) { var ti = document.querySelector('#rb-form [data-k="title"]'); if (ti) ti.focus(); }
-    else if (/^rb-print[234]?$/.test(t.id)) window.print();
+    else if (/^rb-print[234]?$/.test(t.id) || t.id === 'rb-vprint') window.print();
+    else if (t.id === 'rb-vcopy') copyShared();
+    else if (t.id === 'rb-share') {
+      var so = $('rb-share-out'), priv = $('rb-share-priv');
+      so.hidden = false;
+      if (!hasContent(data)) { so.textContent = 'Fill in the resume first.'; return; }
+      shareLink(data, priv && priv.checked).then(function (u) {
+        var rest = 'Anyone with the link can open this resume. It lives in the link itself, not on our server, so after a change, share a new link.';
+        so.innerHTML = '<input type="text" readonly id="rb-share-url" aria-label="Link to this resume" value="' + esc(u) + '"><span id="rb-share-msg">Copy the link above. ' + rest + '</span>';
+        var inp = $('rb-share-url'); if (inp) { inp.focus(); inp.select(); }
+        copyText(u, function () { var m = $('rb-share-msg'); if (m) m.textContent = 'Link copied. ' + rest; });
+      }, function () { so.textContent = 'This browser could not make the link. Download the PDF instead.'; });
+    }
     else if (t.id === 'rb-doc2' || t.id === 'rb-doc3') wordFile();
     else if (t.id === 'rb-doc') wordFile();
     else if (t.id === 'rb-myjobs') {
@@ -1081,14 +1099,63 @@
   /* The first screen (21 Dec 2026, resume_start.py): the job you want, an old resume or a blank page; a sheet beside them that is read
      as an employer's software reads it, and the templates on a shelf. The workbench opens when the visitor starts (html.rb-on; a line in
      the page's head sets it before the first paint for a resume that is already in this browser). */
+  var SHARE_KEYS = Object.keys(blank).concat(['tpl', 'col', 'font', 'paper', 'fs', 'lh']);
+  var b64u = function (u8) { var s = ''; for (var i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  var unb64u = function (s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var b = atob(s + '==='.slice(0, (4 - s.length % 4) % 4)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  var pipe = function (u8, T) { return new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); };
+  // the link: the filled fields only, squeezed (deflate) where the browser can, else as they are; "z" or "j" says which
+  var shareLink = function (d, priv) {
+    var o = {};
+    SHARE_KEYS.forEach(function (k) {
+      var v = d[k];
+      if (Array.isArray(v)) { v = v.filter(function (x) { return Object.keys(x).some(function (f) { return String(x[f] || '').trim(); }); }); if (v.length) o[k] = v; }
+      else if (v != null && v !== '' && !(priv && (k === 'email' || k === 'phone'))) o[k] = v;
+    });
+    var raw = new TextEncoder().encode(JSON.stringify(o)), url = location.origin + H.base + '/resume/#view=';
+    if (!window.CompressionStream) return Promise.resolve(url + 'j' + b64u(raw));
+    return pipe(raw, new CompressionStream('deflate-raw')).then(function (z) { return url + 'z' + b64u(z); }, function () { return url + 'j' + b64u(raw); });
+  };
+  var readShared = function (h) {
+    return Promise.resolve().then(function () {
+      var kind = h.charAt(0), u8 = unb64u(h.slice(1));
+      return kind === 'z' ? pipe(u8, new DecompressionStream('deflate-raw')) : kind === 'j' ? u8 : Promise.reject(new Error('not a resume link'));
+    }).then(function (b) { var d = JSON.parse(new TextDecoder().decode(b)); if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('not a resume'); return d; });
+  };
+  var viewBar = function (inner) {
+    var bar = $('rb-viewbar'), app = $('rb-app');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'rb-viewbar'; bar.className = 'rb-viewbar no-print'; app.parentNode.insertBefore(bar, app); }
+    bar.innerHTML = inner;
+  };
+  var showShared = function (d) {
+    ownData = data; data = fill(d); ghost = null;
+    document.documentElement.classList.add('rb-on', 'rb-view');
+    viewBar('<p><b>' + esc(data.name || 'A resume') + '</b>' + (data.title ? ', ' + esc(data.title) : '') + ': a resume shared with a link</p>'
+      + '<p class="note">It is kept only in the link, not on this site: whoever has the link can open it. Nothing here changes your own resumes.</p>'
+      + '<p class="rb-viewb"><button class="btn primary" type="button" id="rb-vprint">Download PDF</button><button class="btn ghost" type="button" id="rb-vcopy">Edit a copy</button>'
+      + '<a class="btn ghost" href="' + H.base + '/resume/">Make my own resume</a></p>');
+    drawPreview(); openBench(true); window.scrollTo(0, 0);
+  };
+  var copyShared = function () {                        // the shared resume joins this browser's resumes as a new one, and the form opens on it
+    var d = data; viewing = false; data = ownData;
+    if (!addResume(copy(d), d.name ? d.name + ' (shared)' : 'Shared resume')) { viewing = true; data = d; return; }
+    document.documentElement.classList.remove('rb-view'); var bar = $('rb-viewbar'); if (bar) bar.remove();
+    history.replaceState(null, '', location.pathname + location.search + '#rb-app');
+    drawSet(); setMode('content'); setTab('contact'); redraw(); window.scrollTo(0, 0);
+  };
   function openBench(yes) { document.documentElement.classList.toggle('rb-on', yes); if (yes) { paginate(); drawBar(); } }
   var rs = $('rs');
   if (ghostKey) {
     if (ghostKey === 'blank') ghost = PLAIN;
-    else exList().then(function (all) { if (ghostKey && all[ghostKey]) { ghost = all[ghostKey]; drawPreview(); } }).catch(function () {});
+    else exList().then(function (all) { if (ghostKey && all[ghostKey] && !viewing) { ghost = all[ghostKey]; drawPreview(); } }).catch(function () {});
   }
-  openBench(!rs || hasContent(data) || !!data.title || !!exq || TPLS.indexOf(tq) >= 0 || /[?&]job=/.test(location.search) || location.hash === '#rb-app');
+  openBench(viewing || !rs || hasContent(data) || !!data.title || !!exq || TPLS.indexOf(tq) >= 0 || /[?&]job=/.test(location.search) || location.hash === '#rb-app');
   if (ghostKey === 'blank') drawPreview();
+  if (viewing) readShared(location.hash.slice(6)).then(showShared, function () {
+    viewing = false; document.documentElement.classList.remove('rb-view');
+    viewBar('<p><b>This resume link is incomplete.</b></p><p class="note">Part of the address was probably cut off when it was copied. Ask for the link again; below is your own resume.</p>');
+    openBench(true);
+  });
+  window.addEventListener('hashchange', function () { if (/^#view=/.test(location.hash)) location.reload(); });
   if (rs) (function () {
     var paper = $('rs-paper'), row = $('rs-row'), who = null, note = $('rs-note'), jobIn = $('rs-job');
     try { who = JSON.parse($('rs-who').textContent); } catch (e) {}
