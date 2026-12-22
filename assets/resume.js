@@ -62,7 +62,7 @@
     var pv = $('rb-preview'), sel = $('rb-tpl'); styleSheet(pv, data); if (sel) sel.value = data.tpl;
     Array.prototype.forEach.call(document.querySelectorAll('.tplcard'), function (c) { c.classList.toggle('on', c.getAttribute('data-pick') === data.tpl); });
   };
-  var save = function () { if (!viewing) H.set('hrn_resume', data); };
+  var save = function () { if (!viewing) { H.set('hrn_resume', data); accSoon(); } };
   var cutText = function (t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n) + '…' : t; };
   var copyText = function (txt, ok) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () {});
@@ -332,7 +332,7 @@
     if (!it || id === SET.cur) return;
     stash();
     data = fill(it.data); setJd(it.jd); delete it.data; delete it.jd; SET.cur = id;
-    keepSet(); save(); redraw();
+    keepSet(); save(); redraw(); accFresh(it);
   };
   var drawSet = function () {
     var el = $('rb-set'); if (!el) return;
@@ -342,8 +342,110 @@
       + '<span class="rb-setb"><button class="linkbtn" type="button" id="rb-new" title="A new resume with your contact details filled in">New</button>'
       + '<button class="linkbtn" type="button" id="rb-dup" title="A copy of this resume to aim at another kind of job">Duplicate</button>'
       + '<button class="linkbtn" type="button" id="rb-ren">Rename</button>' + (n > 1 ? '<button class="linkbtn" type="button" id="rb-delr">Delete</button>' : '') + '</span>'
-      + (n === 1 && hasContent(data) ? '<p class="note">Applying for two kinds of jobs? Duplicate this resume and aim the copy at the other posting: each keeps its own target job.</p>' : '');
+      + (n === 1 && hasContent(data) ? '<p class="note">Applying for two kinds of jobs? Duplicate this resume and aim the copy at the other posting: each keeps its own target job.</p>' : '')
+      + '<p class="note rb-accl" id="rb-accl" hidden></p>';
+    if (typeof drawAcc === 'function') drawAcc();
   };
+  /* One resume library (23 Dec 2026, strategy item 14). Signed in with a confirmed email, each resume in the list above the form is kept
+     in the account by itself and is the same on every device, and the account's Resumes page lists the same ones. Before, the builder,
+     My jobs and the account each kept their own, and "Save to my account" made a new copy each time. Each item knows its account copy
+     (acc), the signature of what was last sent or received (sh) and that copy's own time (rat, kept inside the resume as _at). A change
+     goes out 4 s after the last key and at most once a minute for a resume, and at once when the page is hidden. Opening a resume reads
+     the account copy first: newer there and unchanged here, the account's wins; changed in both places, this one stays and the other
+     device's joins the list as "(from another device)", kept in this browser. A resume deleted here stays in the account (it is deleted on
+     the account page) and is not brought back (SET.gone); one deleted in the account stays here, marked "this browser only". The server
+     keeps ten: past ten a resume stays in this browser and the line under the list says so. Signed out, nothing changes. */
+  var accT = 0, accState = '', accBusy = 0;
+  var accOn = function () { return !viewing && !!window.fetch && !!(H.syncOn && H.syncOn() && H.syncApi); };
+  var sig = function (d) { var t = JSON.stringify(d || {}), h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; };
+  var ago = function (t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+  var accCall = function (m, path, body) {
+    var hd = { Authorization: 'Bearer ' + (H.get('hrn_token', '') || '') }, txt = body ? JSON.stringify(body) : undefined;
+    if (txt) hd['Content-Type'] = 'application/json';
+    return fetch(H.syncApi() + '/api/resumes' + path, { method: m, headers: hd, body: txt, keepalive: !!txt && txt.length < 60000 })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (r.ok) return x; var e = new Error((x && x.message) || 'Your account did not answer.'); e.status = r.status; e.code = x && x.error; throw e; }); });
+  };
+  var accTell = function () { try { document.dispatchEvent(new CustomEvent('hrn:rbacc', { detail: accState })); } catch (e) {} };
+  var drawAcc = function () {
+    var el = $('rb-accl'), it = curItem(), acct = '<a href="' + esc(H.base || '') + '/account/#resumes">your account</a>', t = '';
+    accTell();
+    if (!el) return;
+    if (!accOn() || !it) t = '';
+    else if (it.local) t = 'Kept in this browser only. <button class="linkbtn" type="button" data-acc="up">Keep it in my account too</button>';
+    else if (accState === 'full' && !it.acc) t = 'Your account keeps ten resumes, so this one is in this browser only. Delete one in ' + acct + ' to keep this one there too.';
+    else if (accState === 'busy') t = 'Saving to your account…';
+    else if (accState && accState !== 'ok' && accState !== 'full') t = esc(accState) + ' <button class="linkbtn" type="button" data-acc="up">Try again</button>';
+    else if (it.acc) t = '✓ In ' + acct + ', the same on every device' + (it.sent ? ' · saved ' + ago(it.sent) : '');
+    else if (hasContent(data)) t = 'Goes to ' + acct + ' as you type.';
+    el.innerHTML = t; el.hidden = !t;
+  };
+  var accPut = function (it, d, s) {
+    var at = Date.now(), body = { name: labelOf(it).slice(0, 60), resume: Object.assign({}, d, { _at: at }) };
+    accBusy++; accState = 'busy'; drawAcc();
+    return (it.acc ? accCall('PUT', '/' + encodeURIComponent(it.acc), body) : accCall('POST', '', body)).then(function (x) {
+      if (x.resume && x.resume.id) it.acc = x.resume.id;
+      it.sh = s; it.rat = at; it.sent = at; accState = 'ok';
+    }, function (e) {
+      if (e.status === 404 && it.acc) { delete it.acc; it.local = 1; accState = ''; }      // deleted on the account page: it stays here, sent again only when asked
+      else accState = e.code === 'limit' || e.status === 409 ? 'full' : e.message || 'Your account did not answer.';
+    }).then(function () { accBusy--; keepSet(); drawAcc(); });
+  };
+  var accSend = function (now) {
+    clearTimeout(accT); accT = 0;
+    var it = curItem();
+    if (!accOn() || !it || it.local || it.far || !hasContent(data) || (accState === 'full' && !it.acc)) { drawAcc(); return; }
+    var s = sig(data); if (it.acc && s === it.sh) return;
+    var wait = (it.sent || 0) + 60000 - Date.now();
+    if ((!now && wait > 0) || accBusy) { accT = setTimeout(function () { accSend(true); }, Math.max(2000, now ? 2000 : wait)); return; }
+    accPut(it, data, s);
+  };
+  function accSoon() { if (typeof accSend !== 'function' || !accOn()) return; clearTimeout(accT); accT = setTimeout(function () { accSend(false); }, 4000); }
+  // the account copy of a resume, read when it is opened (and for the open one when the page loads)
+  var accFresh = function (it) {
+    if (!it || !it.acc || !accOn()) return;
+    accCall('GET', '/' + encodeURIComponent(it.acc)).then(function (x) {
+      var r = x.resume && x.resume.resume; if (!r || typeof r !== 'object') return;
+      var at = +r._at || 0, d = copy(r); delete d._at; var fd = fill(d), cur = it.id === SET.cur, mine = cur ? data : it.data && fill(it.data);
+      var changedHere = !!mine && hasContent(mine) && sig(mine) !== it.sh;
+      if (!it.far && at <= (it.rat || 0)) return;                                           // nothing new in the account
+      if (changedHere && (it.far || at > (it.rat || 0)) && sig(mine) !== sig(fd)) {        // changed in both places: keep both
+        if (SET.items.length < 30) SET.items.push({ id: 'c' + Date.now().toString(36), label: labelOf(it) + ' (from another device)', data: fd, local: 1 });
+      } else if (cur) { data = fd; save(); redraw(); } else it.data = fd;
+      delete it.far; it.rat = at; it.sh = changedHere ? it.sh : sig(fd); keepSet(); drawSet();
+      if (changedHere && cur) accSoon();
+    }, function (e) { if (e.status === 404) { delete it.acc; delete it.far; it.local = 1; keepSet(); drawAcc(); } });
+  };
+  // when the page loads signed in: the account's resumes that this browser does not have join the list, the open one is read from the
+  // account, and resumes made before signing in go there once, one at a time
+  var accLoad = function () {
+    if (!accOn()) return;
+    accCall('GET', '').then(function (x) {
+      var srv = x.resumes || [], ids = {}, have = {}, gone = SET.gone || [];
+      srv.forEach(function (r) { ids[r.id] = 1; });
+      SET.items.forEach(function (it) { if (it.acc) { if (ids[it.acc]) have[it.acc] = 1; else { delete it.acc; delete it.far; it.local = 1; } } });
+      srv.forEach(function (r) { if (!have[r.id] && gone.indexOf(r.id) < 0 && SET.items.length < 30) SET.items.push({ id: 'a' + String(r.id).replace(/\W/g, ''), label: r.name || r.title || '', acc: r.id, far: 1 }); });
+      var want = (/^#acc=([\w-]+)$/.exec(location.hash) || [])[1];
+      if (want) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        var w = SET.items.filter(function (it) { return it.acc === want; })[0];
+        if (w && w.id !== SET.cur) { keepSet(); openItem(w.id); w = 'read'; }
+      }
+      var c0 = curItem(), f0 = SET.items.filter(function (it) { return it.far; })[0];
+      if (w !== 'read' && f0 && !c0.acc && !hasContent(data)) {          // a new device: the empty builder opens the account's latest resume
+        keepSet(); openItem(f0.id); w = 'read';
+        SET.items = SET.items.filter(function (it) { return it !== c0 || (it.data && hasContent(fill(it.data))); });
+      }
+      keepSet(); drawSet(); if (w !== 'read') accFresh(curItem());
+      var todo = SET.items.filter(function (it) { return it.id !== SET.cur && !it.acc && !it.local && it.data && hasContent(fill(it.data)); });
+      var next = function () { var it = todo.shift(); if (it && accState !== 'full') accPut(it, fill(it.data), sig(fill(it.data))).then(next); };
+      if (!curItem().acc && !curItem().far) accSend(true);
+      setTimeout(next, 1500);
+    }, function () {});
+  };
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && accT) accSend(true); });
+  setInterval(function () { if (accOn()) drawAcc(); }, 30000);
+  H.rbAccSend = function () { var it = curItem(); if (it) { delete it.local; it.sh = ''; } accState = accState === 'full' ? 'full' : ''; accSend(true); };
+
   var readFile = function (f) {
     var T = window.HRNT, name = f.name || 'the file', ext = (name.split('.').pop() || '').toLowerCase();
     impMsg = 'Reading ' + esc(name) + '…'; drawForm();
@@ -980,12 +1082,15 @@
       copyText(ask, function () { done.textContent = 'Copied. Paste it in the assistant’s message box (Ctrl+V or ⌘V).'; done.hidden = false; });
     }
     else if (t.id === 'rb-new') { if (addResume({ name: data.name, email: data.email, phone: data.phone, place: data.place, links: data.links, tpl: data.tpl })) { setTab('contact'); redraw(); } }
+    else if (t.getAttribute && t.getAttribute('data-acc') === 'up') H.rbAccSend();
     else if (t.id === 'rb-dup') { var src = copy(data), lb = labelOf(curItem()); if (addResume(src, lb + ' (copy)', jd)) redraw(); }
-    else if (t.id === 'rb-ren') { H.askText(t, 'Name this resume (only you see the name):', labelOf(curItem()), 'Save the name').then(function (nm) { if (nm != null) { curItem().label = nm.trim().slice(0, 60); keepSet(); drawSet(); } }); }
+    else if (t.id === 'rb-ren') { H.askText(t, 'Name this resume (only you see the name):', labelOf(curItem()), 'Save the name').then(function (nm) { if (nm != null) { curItem().label = nm.trim().slice(0, 60); curItem().sh = ''; keepSet(); drawSet(); accSoon(); } }); }
     else if (t.id === 'rb-delr') {
       if (SET.items.length < 2) return;
-      H.sure(t, 'Delete “' + labelOf(curItem()) + '” from this browser? The other resumes stay.', 'Delete').then(function (ok) {
+      var inAcc = !!curItem().acc;
+      H.sure(t, 'Delete “' + labelOf(curItem()) + '” from this browser? The other resumes stay.' + (inAcc ? ' It stays in your account, where you can delete it too.' : ''), 'Delete').then(function (ok) {
         if (!ok) return;
+        if (curItem().acc) SET.gone = (SET.gone || []).concat(curItem().acc).slice(-50);
         SET.items = SET.items.filter(function (x) { return x.id !== SET.cur; });
         var nx = SET.items[0]; data = fill(nx.data); setJd(nx.jd); delete nx.data; delete nx.jd; SET.cur = nx.id; keepSet(); save(); redraw();
       });
@@ -1079,7 +1184,8 @@
       }).catch(function () { location.href = H.base + '/for-you/'; });
     }
   });
-  drawForm(); drawPreview();
+  drawForm(); drawPreview(); accLoad();
+  document.addEventListener('hrn:auth', function () { if (accOn()) accLoad(); else drawAcc(); });
 
   /* Score and target job, as resume builders like Rezi do it, but in the browser: the review of /tools/resume-review/ gives a score
      out of 10 with the first fixes, and a pasted posting (or ?job=<slug> from a job page here) gives the match and the missing
@@ -1776,10 +1882,15 @@
   var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.id = 'rb-acc';
   var label = function () { b.textContent = signedIn() ? 'Save to my account' : 'Sign in to keep it in your account'; };
   label(); document.addEventListener('hrn:auth', label);
+  document.addEventListener('hrn:rbacc', function (ev) {         // what the one library says about the open resume
+    var st = ev.detail; if (!signedIn()) return label();
+    b.textContent = st === 'busy' ? 'Saving…' : st === 'ok' ? 'Saved to your account ✓' : st === 'full' ? 'Your account keeps ten resumes' : st ? 'Could not save: try again' : 'Save to my account';
+  });
   bar.appendChild(b);
   b.addEventListener('click', function () {
     var base = (window.HRN && window.HRN.base) || '', token = signedIn();
     if (!token) { location.href = base + '/account/'; return; }
+    if (window.HRN && window.HRN.rbAccSend && window.HRN.syncOn && window.HRN.syncOn()) { window.HRN.rbAccSend(); return; }   // the one library (resume.js accSend)
     var data = null; try { data = JSON.parse(localStorage.getItem('hrn_resume')); } catch (e) {}
     if (!data) { b.textContent = 'Fill in the resume first'; return; }
     b.disabled = true; b.textContent = 'Saving…';

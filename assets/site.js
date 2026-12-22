@@ -833,7 +833,7 @@
   }
   if (fitMine()) fitReady();
   window.HRN = { fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, fitMine: fitMine, fitReady: fitReady, h1bSeed: h1bSeed, cvList: cvList, cvPrimary: cvPrimary, cvSave: cvSave, cvSkillsOf: cvSkillsOf,
-    fitTest: fitTest, readPosting: readPosting, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, payShown: payShown, get: get, set: set, syncNow: syncNow, esc: esc, today: today, base: P };
+    fitTest: fitTest, readPosting: readPosting, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, payShown: payShown, get: get, set: set, syncNow: syncNow, syncOn: syncOn, syncApi: syncApi, esc: esc, today: today, base: P };
 
   /* (the search page's own line for a visitor without answers stands among the results since 21 Dec 2026: assets/app.js, askFit) */
 

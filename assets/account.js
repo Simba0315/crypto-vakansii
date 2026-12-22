@@ -473,11 +473,11 @@
         '<div class="ctl"><button class="btn ghost sm" type="button" data-res-open="' + esc(r.id) + '">Open in the builder</button><button class="btn ghost sm" type="button" data-res-del="' + esc(r.id) + '">Delete</button></div></div>';
     }).join('') + '</div>', 'versions', n + ' of ' + R.max) : '';
     var none = n ? '' : !me.confirmed ? confirmLine('Your resumes are kept here') : local ? '' :
-      empty('No resume yet.', ' Make one in the free builder, then press “Save to my account” there: it is kept here and opens on any device.', builder, 'resumes');
+      empty('No resume yet.', ' Make one in the free builder while you are signed in: it is kept here by itself and opens on any device.', builder, 'resumes');
     var t = pub.talent === 'on' && S.talent ? S.talent.profile : undefined;
     var forEmp = t === undefined ? '' : callout(t ? '<b>Employers ' + (t.paused ? 'cannot find your resume now' : t.visibility === 'link' ? 'see your resume only by its link' : 'can find your resume') + '.</b> Who sees it, who looked, and the companies it is hidden from: on Who sees you.'
       : '<b>Employers cannot find you yet.</b> Let them find your resume without your name and contacts: you decide who sees it.', '<a class="btn ghost sm" href="#visibility">Who sees you</a>', 'soft');
-    return head('Resumes', 'Your <b>resumes</b>', 'Up to ' + R.max + ' versions, one for each kind of job you apply for. Open any of them in the builder on any device.', n || local || !me.confirmed ? builder : '') +
+    return head('Resumes', 'Your <b>resumes</b>', 'Up to ' + R.max + ', one for each kind of job you apply for. The resumes you make in the builder while signed in are kept here by themselves, the same on every device.', n || local || !me.confirmed ? builder : '') +
       save + list + none + forEmp;
   }
   /* ---------- job seeker: who sees the resume (PLAN_RU.md part 2, items 1, 2, 4; pass of 25 Nov 2026). The status for employers, who can
@@ -962,14 +962,8 @@
     submit(document.getElementById('res-save'), function (v) {
       return api('POST', '/api/resumes', { name: v.name || 'My resume', resume: H.get('hrn_resume', null) }).then(function () { flash('Your resume is saved in your account.'); return load(); });
     });
-    on('[data-res-open]', function (b) {
-      var cur = H.get('hrn_resume', null);
-      (cur ? H.sure(b, 'Open this version in the builder? It replaces the resume that is in the builder now.', 'Open it') : Promise.resolve(true)).then(function (ok) {
-        if (!ok) return;
-        b.disabled = true;
-        api('GET', '/api/resumes/' + b.getAttribute('data-res-open')).then(function (r) { H.set('hrn_resume', r.resume.resume); location.href = D.site + '/resume/'; }, function (e) { b.disabled = false; fail(e); });
-      });
-    });
+    // the one library (23 Dec 2026): the builder opens this resume as one of its own, next to the others, and replaces none of them
+    on('[data-res-open]', function (b) { location.href = D.site + '/resume/#acc=' + encodeURIComponent(b.getAttribute('data-res-open')); });
     on('[data-res-del]', function (b) {
       H.sure(b, 'Delete this version from your account?', 'Delete').then(function (ok) {
         if (ok) api('DELETE', '/api/resumes/' + b.getAttribute('data-res-del')).then(function () { flash('The version is deleted.'); return load(); }, fail);
