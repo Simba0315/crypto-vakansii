@@ -16745,13 +16745,14 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     lap('Facts for investors and partners: what exists, in numbers co')
     # Facts for investors and partners: what exists, in numbers counted on this build. No forecasts, no revenue claims.
     n_pages_ = len(URLS)
-    inv_facts = [("Open jobs", f"{n:,}"), ("Employers read", f"{m:,}"), ("Pages", f"{n_pages_:,}"), ("Fields and kinds of work", f"{len(fam_rows)} / {len(by_role)}"), ("Free tools", f"{len(TOOLS) + len(tools_pages.EXTRA)}"), ("People on the payroll", "0")]
+    inv_facts = [("Open jobs", f"{n:,}"), ("Employers read", f"{m:,}"), ("Pages", f"{n_pages_:,}"), ("Fields and kinds of work", f"{len(fam_rows)} / {len(by_role)}"), ("Free tools", f"{len(TOOLS) + len(tools_pages.EXTRA)}"), (f"Founder, {FOUNDER}", "1")]   # was "People on the payroll: 0", which read as nobody behind the site (critique, Nov 2026)
     page("investors/", f"For Investors and Partners: the facts | {SITE}",
          f"{SITE} in numbers counted today: {n:,} open jobs from {m:,} employers, {n_pages_:,} pages, how it is built, {"what it charges" if FREE else "how it will earn"} and what stage it is at.",
          # Sections review, batch 5: the same words and figures; the first screen is one framed panel with the six facts as the
          # row of numbers every page uses, the pictures and the two lists under section headers.
          khero(crumbs(("For investors and partners", "")), "For investors and partners", 'For investors and partners: <span class="hl">the facts</span>',
-               'A job site that reads employers’ own hiring systems around the clock, shows only what is still open and runs without staff. The numbers below are counted on this page’s build, not written by hand.',
+               f'A job site that reads employers’ own hiring systems around the clock and shows only what is still open. It is built and run by its founder, <a href="{P}/about/">{FOUNDER}</a>; '
+               'software does the reading, and there is no other staff. The numbers below are counted on this page’s build, not written by hand.',
                after=nums([(e(v_), e(k_)) for k_, v_ in inv_facts]))
          + section("The job market [[today]]", market_pics, ("insights/", "All rankings and charts"), label="The data")
          + (section(f"What {SITE} [[charges]]", '<dl class="qa"><div><dt>Job seekers</dt><dd>Nothing. Every job, applying, alerts, the resume builder and every tool are free.</dd></div>'
