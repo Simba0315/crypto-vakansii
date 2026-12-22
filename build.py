@@ -39,6 +39,7 @@ import compare_sites                    # sourced facts for "Jobs Every Hour vs 
 import builders_check                   # what a free user of each resume builder can download (/free-resume-builders/)
 import resume_start                     # the first screen and the workbench of the resume builder
 import resume_templates                 # the builder's templates: /resume-templates/ and a page for each
+import resume_docx                      # a real Word file of each template's sample, offered on its page (23 Dec 2026)
 import compare_tools                    # AI interview practice tools and cover letter generators, read on their own pages
 import trade_training                   # training routes into $25-an-hour work without a degree (BLS Occupational Outlook Handbook)
 import quiz_pages                        # skill self-tests (/skill-tests/)
@@ -17776,7 +17777,11 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     # A page for each template: what it suits, how it reads in screening software, the questions about it, and the others
     for t_ in RT.TEMPLATES:
         T_ = rt_cap(t_["title"])
-        ttl_ = next(x_ for x_ in (f"{T_}: Free, ATS-Friendly", f"{T_}: Free PDF & Word", f"{T_} (Free)", T_) if len(x_) <= 47)
+        ttl_ = next(x_ for x_ in (f"{T_}: Free Word & PDF", f"{T_}: Free, ATS-Friendly", f"{T_} (Free)", T_) if len(x_) <= 47)
+        # the sample as a real Word file, one click and no account: people search for "<template> resume template word"
+        docx_ = f"resume-templates/{t_['id']}/{t_['id']}-resume-template.docx"
+        (OUT / docx_).parent.mkdir(parents=True, exist_ok=True)
+        (OUT / docx_).write_bytes(resume_docx.docx(RT.PEOPLE[t_["person"]], t_["id"], RT.ORDERS))
         suits_ = "".join(f"<li><b>{e(n_)}</b>" + (f': see the <a href="{P}/resume/examples/{sl_}/">{e(by_role[sl_][0].lower())} resume example</a>' if sl_ in rex_data and sl_ in by_role else "") + "</li>" for n_, sl_ in t_["suits"])
         facts_ = [("Suits", ", ".join(rt_lvl[x_] for x_ in t_["level"]).lower().capitalize()), ("Look", t_["line"]), ("Font", t_["font"]), ("Colour", t_["colour"]),
                   ("Sections, in order", t_["order"]), ("Download", "PDF and Word, free, no account")]
@@ -17786,6 +17791,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         qh_, ld_ = qa_sec(f"Questions about the [[{t_['name']} template]]", qa_, label="Questions", sid="questions")
         ld_ += ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "CreativeWork", "name": f'{t_["name"]} resume template',
                 "description": t_["about"], "url": f'{FULL}/resume-templates/{t_["id"]}/', "isAccessibleForFree": True, "inLanguage": "en",
+                "encoding": {"@type": "MediaObject", "contentUrl": f"{FULL}/{docx_}", "encodingFormat": resume_docx.MIME, "name": f'{t_["name"]} resume template (Word)'},
                 "publisher": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
         page(f"resume-templates/{t_['id']}/", f"{ttl_} | {SITE}",
              f"The {t_['name']} resume template: {t_['line'][0].lower() + t_['line'][1:]}. {t_['about'].split('. ')[0]}. Free PDF and Word download, no account.",
@@ -17793,7 +17799,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              + '<div class="tp-hero"><div>'
              + f'<h1>{e(T_)}<span class="lt">: {e(t_["name"]) + ", " if t_["name"].lower() not in t_["title"].lower() else ""}free, with PDF and Word</span></h1>'
              + f'<p class="tldr"><strong>{e(t_["about"])}</strong> Fill it in and download it as a PDF or a Word file for free, with no account and no watermark.</p>'
-             + act_row(f"resume/?tpl={t_['id']}", "Use this template", [("resume-templates/", f"All {RB_N} templates"), (f"resume/examples/", "Examples by job")], note="Free, no account.")
+             + act_row(f"resume/?tpl={t_['id']}", "Use this template", [(docx_, "Download the Word file"), ("resume-templates/", f"All {RB_N} templates"), ("resume/examples/", "Examples by job")],
+                       note="Free, no account. The Word file is this sample, ready to edit in Word or Google Docs.")
              + '<dl class="tp-facts">' + "".join(f"<div><dt>{e(k_)}</dt><dd>{e(v_)}</dd></div>" for k_, v_ in facts_) + "</dl></div>"
              + f'<figure><a class="tg-pic" href="{P}/resume/?tpl={t_["id"]}" tabindex="-1" aria-label="Open the {e(t_["name"])} template in the builder">{RT.sheet(t_)}</a>'
                f'<figcaption class="note">The {e(t_["name"])} template with an invented example: {e(pp_["name"])}, {e(pp_["title"].lower())}.</figcaption></figure></div>'
