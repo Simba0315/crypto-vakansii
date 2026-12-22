@@ -20542,10 +20542,13 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
             if hit: used_s.add(hit[1]); out.append((v, hit))
         return out
 
+    # the two new blocks reach the word pages about 50 a day (a January core update is announced): the first 50 from 23 Dec, then 50 more
+    # with each new build day, until all have them
+    RW_LIVE = 50 * (1 + max(0, (datetime.date.fromisoformat(TODAY) - datetime.date(2026, 12, 23)).days))
     for x in RW:
         n_ = sum(len(g[1]) for g in x["groups"])
         qa_ = x["qa"]
-        lines_ = rw_lines(x) if RW.index(x) < 50 and x.get("kind", "verb") != "trait" else []
+        lines_ = rw_lines(x) if RW.index(x) < RW_LIVE and x.get("kind", "verb") != "trait" else []
         by_ = "what you want to say" if x.get("kind") == "trait" else "what you did"
         t_ = "Another Word for “" + re.sub(r"-(\w)", lambda m_: "-" + m_.group(1).upper(), tcase(x["word"])) + "” on a Resume"     # Go-Getter, Detail-Oriented
         ld_ = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -20560,7 +20563,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              + rw_sib_note(x)
              + act_row("tools/resume-bullet-builder/", "Build your own resume line", [("resume/", "Free resume builder"), (f"resume/?w={x['slug']}", f"Ready lines with “{x['word']}”"), ("resume-words/", f"All {len(RW)} words")])
              + f'<section class="sec"><div class="sec-head"><h2>Words to use instead of “{e(x["word"])}”, by {by_}</h2></div><div class="rw-grid">{groups_}</div></section>'
-             + (rw_used(x) if RW.index(x) < 50 else "")
+             + (rw_used(x) if RW.index(x) < RW_LIVE else "")
              + (section(f"Lines from our resume examples that use these words", '<ul class="rw-lines">' + "".join(
                  f'<li><strong>{e(v_)}</strong>: {e(l_)} <a href="{P}/resume/examples/{sl_}/">{e(t_r)} example</a></li>' for v_, (l_, sl_, t_r) in lines_) + "</ul>",
                  sub="Real lines from our resume examples, each opening with one of the words above.") if len(lines_) >= 3 else "")
