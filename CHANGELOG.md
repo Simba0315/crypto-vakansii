@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-22 03:50 UTC — On a phone the link “All 19 templates” on the resume page, the way to the whole shelf of templates, was 23 px high and hard to hit; the area that answers a tap is now 43 px high, phone width only. Nothing moves or is removed. Pages: /resume/ (assets/resume.css).
 - 2026-12-22 03:55 UTC — The resume builder's line “what jobs asking for your skills advertise” (the median pay in postings for the resume's best-paid skill) had not shown since 23 Nov: it read the figures out of the salary checker's page, which stopped carrying them when they moved to data/salary-groups.json; it reads that file now. The builder is also a free browser extension now (extension-resume/), sent to the Edge store. Pages: /resume/.
 - 2026-12-22 00:55 UTC — On a phone the field names on the home page ("Software development", "Data and analytics" …) were 23 px high and hard to hit; the area that answers a tap is now 43 px, on touch screens and narrow windows only. Nothing moves or is removed. Pages: / (assets/style.css).
 - 2026-12-21 21:50 UTC — On a phone the pay labels under the pay chart ($100K, $150K … $300K+), which open the lists by pay, were 12 px high and hard to hit; the area that answers a tap is now about 38 px high, on touch screens only. Nothing moves or is removed. Pages: /salaries/ (assets/style.css).

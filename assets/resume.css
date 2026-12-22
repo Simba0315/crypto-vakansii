@@ -445,7 +445,7 @@ main.rbp.rbp .rb-imp[open] summary{margin:0 0 12px}
   .rs-read{margin-top:-14px;padding:16px 18px 18px}
   .rs-read ul{grid-template-columns:1fr 1fr;gap:10px 16px}
   .rs-shelf{margin-top:26px}
-  .rs-shelf p a{margin-left:0}
+  .rs-shelf p a{margin-left:0;display:inline-block;padding:10px 0;margin-top:-10px;margin-bottom:-10px}
   .rs-row a{width:148px}
   .rs-row .rs-mini{height:122px}
   .rs-row .rbs{zoom:.1814}
