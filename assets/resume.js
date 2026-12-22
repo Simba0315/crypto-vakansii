@@ -707,6 +707,7 @@
       item[t.getAttribute('data-f')] = t.value;
       var hb = blk.querySelector('.rbh-box');
       if (t.tagName === 'TEXTAREA' && t.scrollHeight > t.clientHeight + 2) t.style.height = Math.min(t.scrollHeight + 4, 420) + 'px';      // the box grows with the lines
+      if (t.tagName === 'TEXTAREA' && t.getAttribute('data-f') === 'text') { lastTa = t; clearTimeout(vtimer); vtimer = setTimeout(function () { vsw(t); }, 250); }
       if (hb && t.getAttribute('data-f') === 'text') { clearTimeout(htimer); htimer = setTimeout(function () { hb.innerHTML = hintsHtml(t.value); }, 350); }
     } else if (t.getAttribute('data-k')) {
       var k = t.getAttribute('data-k'); data[k] = t.value;
@@ -714,10 +715,12 @@
       if (k === 'title' && / \(copy\)$/.test(curItem().label || '')) { curItem().label = ''; keepSet(); }        // a copy renamed by its new headline
       if (k === 'title' || k === 'name') { var o = document.querySelector('#rb-which option[value="' + SET.cur + '"]'); if (o) o.textContent = labelOf(curItem()); }
       if (k === 'title' || k === 'skills') { clearTimeout(stimer); stimer = setTimeout(drawSug, 400); }
+    } else if (t.id === 'rb-phq') {                               // the ready lines follow the search box, not the headline, once it is typed in
+      phq = t.value; clearTimeout(phTimer); phTimer = setTimeout(function () { var b = $('rb-phlist'); if (b) b.innerHTML = phList(); }, 250); return;
     } else return;
     save(); drawPreview();
   });
-  root.addEventListener('change', function (ev) { if (ev.target.id === 'rb-which') openItem(ev.target.value); });
+  root.addEventListener('change', function (ev) { if (ev.target.id === 'rb-which') openItem(ev.target.value); else if (ev.target.id === 'rb-phto') phTo = +ev.target.value || 0; });
   root.addEventListener('click', function (ev) {
     var t = ev.target, add = t.getAttribute('data-add'), del = t.getAttribute('data-del');
     if (add && LISTS[add]) {
@@ -757,7 +760,12 @@
     else if (t.getAttribute('data-lh')) { data.lh = Math.max(1.2, Math.min(1.8, Math.round(((data.lh || 1.5) + Number(t.getAttribute('data-lh'))) * 100) / 100)); save(); applyTpl(); paginate(); restyleDesign(); }
     else if (t.getAttribute('data-zoom')) { var z_ = t.getAttribute('data-zoom'); zoomBy(z_ === 'fit' ? 'fit' : Number(z_)); }
     else if (t.getAttribute('data-pg')) goPage(Number(t.getAttribute('data-pg')));
-    else if (t.getAttribute('data-addline') != null && sugLines[+t.getAttribute('data-addline')]) addLine(sugLines[+t.getAttribute('data-addline')]);
+    else if (t.getAttribute('data-phadd') != null) {          // a ready line, with the numbers typed into its boxes
+      var li_ = t.closest('li'), parts_ = String(li_.getAttribute('data-ph') || '').split('[number]'), nb_ = li_.querySelectorAll('input.rb-phn'), line_ = parts_[0];
+      for (var p_ = 1; p_ < parts_.length; p_++) line_ += ((nb_[p_ - 1] && nb_[p_ - 1].value.trim()) || '[number]') + parts_[p_];
+      addLine(line_, phTo);
+    }
+    else if (t.getAttribute('data-vsw') != null) swapWord(t);
     else if (t.closest && t.closest('#rb-scratch')) { var ti = document.querySelector('#rb-form [data-k="title"]'); if (ti) ti.focus(); }
     else if (/^rb-print[234]?$/.test(t.id) || t.id === 'rb-vprint') window.print();
     else if (t.id === 'rb-vcopy') copyShared();
@@ -959,16 +967,17 @@
   });
   // skills the visitor said no to are not offered again (plan item 4.7: the suggestions had "+" and no way to set one aside)
   function skipped() { return H.get('hrn_rb_skip', []) || []; }
-  function chips(list) {
+  function chips(list, share) {
     var no = skipped().map(function (x) { return String(x).toLowerCase(); });
     return list.filter(function (x) { return no.indexOf(String(x).toLowerCase()) < 0; }).map(function (x) {
-      return '<span class="rb-chip"><button class="chipbtn" type="button" data-addskill="' + esc(x) + '">+ ' + esc(x) + '</button><button class="rb-skip" type="button" data-skipskill="' + esc(x) + '" aria-label="Skip ' + esc(x) + '" title="Not mine: do not suggest it again">×</button></span>';
+      var sh = share && share[String(x).toLowerCase()];      // the share of today's postings for the work that ask for it (strategy item 11)
+      return '<span class="rb-chip"><button class="chipbtn" type="button" data-addskill="' + esc(x) + '"' + (sh ? ' title="Asked for in ' + sh + '% of the open postings for this work"' : '') + '>+ ' + esc(x) + (sh ? ' <small>' + sh + '%</small>' : '') + '</button><button class="rb-skip" type="button" data-skipskill="' + esc(x) + '" aria-label="Skip ' + esc(x) + '" title="Not mine: do not suggest it again">×</button></span>';
     }).join('');
   }
   /* The target job (27 Nov 2026, from CVMaker's "desired job title"): under the title, the skills today's postings for that work ask for
      most (data/role-skills.json, counted by build.py, with the number of postings) and lines to start from, taken from our example for that
      work with every number left as [number] for the visitor to fill in. One click adds a skill to the skills line or a line to the first job. */
-  var roleSk, sugEx, sugAsked, sugLines = [], sugMsg = '';
+  var roleSk, sugEx, sugAsked, sugMsg = '';
   function needSug() {
     if (sugAsked || !window.fetch) return;
     sugAsked = true;
@@ -996,15 +1005,16 @@
     return best;
   }
   function placeholders(l) {             // "from 480 ms to 190 ms", "41%", "$6.8M" -> "from [number] ms to [number] ms", "[number]%", "$[number]M"
-    return l.replace(/([$€£])?\d+(?:[.,]\d+)*(\s?(?:%|[KkMmBb]\b))?/g, function (m, cur, unit) { return (cur || '') + '[number]' + (unit || ''); });
+    // a number inside a word stays as it is: "A1C", "COVID-19", "H-1B", "401(k)"
+    return l.replace(/(^|[^A-Za-z0-9-])([$€£])?\d+(?:[.,]\d+)*(\s?(?:%|[KkMmBb]\b))?(?![A-Za-z0-9(])/g, function (m, pre, cur, unit) { return pre + (cur || '') + '[number]' + (unit || ''); });
   }
   function sugHtml(skillsOnly) {
     if (!roleSk || !sugEx) return '';
     var title = String(data.title || '');
-    if (title.replace(/\s/g, '').length < 3) return '<p class="note">Type the job you want in the first step: ' + (skillsOnly ? 'the skills employers ask for in it' : 'lines to start from') + ' appear here.</p>';
+    if (title.replace(/\s/g, '').length < 3) return skillsOnly ? '<p class="note">Type the job you want in the first step: the skills employers ask for in it appear here.</p>' : phrHtml();
     var rs = bestOf(title, roleSk), ex = bestOf(title, Object.keys(sugEx).map(function (k) { return [k, sugEx[k].title || '', 0]; }));
     if (!ex && rs && sugEx[rs.key]) ex = { key: rs.key, name: sugEx[rs.key].title || rs.name };
-    if (!rs && !ex) return skillsOnly ? '' : '<p class="note">No suggestions for “' + esc(title) + '” yet. Try the usual name of the job, for example “Data Analyst” or “Registered Nurse”.</p>';
+    if (!rs && !ex) return skillsOnly ? '' : phrHtml();
     var seen = {}, list = [], mineSk = String(data.skills || '').toLowerCase();
     // a skill already in the skills line, or inside one of its items ("SEO" in "technical SEO"), is not offered again
     var haveSk = function (k) { try { return new RegExp('(^|[^a-z0-9+#])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9+#])').test(mineSk); } catch (e) { return false; } };
@@ -1013,22 +1023,126 @@
       if (x && !seen[k] && !haveSk(k)) { seen[k] = 1; list.push(x); }
     });
     var low = function (n) { return String(n).replace(/\b([A-Z])([a-z]+)\b/g, function (m) { return m.toLowerCase(); }); };      // "SEO Manager" -> "SEO manager"
-    var ch = chips(list.slice(0, 12)), out = '';
+    var share = {};
+    if (rs) rs.it[3].forEach(function (x) { var pc = Math.round(100 * x[1] / Math.max(1, rs.w)); if (pc >= 1 && pc <= 100) share[String(x[0]).toLowerCase()] = pc; });
+    var ch = chips(list.slice(0, 12), share), out = '';
     if (ch && skillsOnly) out += '<p><b>Skills employers ask for in ' + esc(low(rs ? rs.name : ex.name)) + ' jobs</b>'
-      + (rs ? ' <span class="note">(counted in ' + Number(rs.w).toLocaleString('en-US') + ' open postings)</span>' : '') + '. Add the ones you have:</p><p class="rbc-add">' + ch + '</p>';
-    if (!skillsOnly && ex) {
-      var mine = {};
-      data.exp.forEach(function (x) { String(x.text || '').split('\n').forEach(function (l) { mine[l.trim()] = 1; }); });
-      sugLines = [];
-      (sugEx[ex.key].exp || []).forEach(function (j) {
-        String(j.text || '').split('\n').forEach(function (l) { l = placeholders(l.trim()); if (l && !mine[l] && sugLines.indexOf(l) < 0) sugLines.push(l); });
-      });
-      sugLines = sugLines.slice(0, 5);
-      if (sugLines.length) out += '<p><b>Lines to start from</b>, written for our ' + esc(low(ex.name)) + ' example. One goes into your first job; change each [number] to your own:</p><ul class="rb-lines">'
-        + sugLines.map(function (l, i) { return '<li><button type="button" data-addline="' + i + '">' + esc(l) + '</button></li>'; }).join('') + '</ul>';
-      out += '<p class="note">' + (sugMsg ? '<b>' + sugMsg + '</b> ' : '') + '<a href="' + H.base + '/resume/examples/' + ex.key + '/">The whole ' + esc(low(ex.name)) + ' resume example</a></p>';
-    }
+      + (rs ? ' <span class="note">(the % is the share of ' + Number(rs.w).toLocaleString('en-US') + ' open postings that ask for it)</span>' : '') + '. Add the ones you have:</p><p class="rbc-add">' + ch + '</p>';
+    if (!skillsOnly) out += phrHtml();
     return out;
+  }
+  /* Ready lines (strategy item 11, 23 Dec 2026). Resume.io, Kickresume and Zety put pre-written phrases beside the job box; ours are the
+     lines of all our resume examples: the work asked for first, then the nearest kinds of work in its field, and a search box for any
+     other job or a word of the work ("budget"). Each number is a small box to fill in, so no line goes in with a number that is not yours. */
+  var phq = null, phTo = 0, phTimer;
+  var STOPW = { and: 1, of: 1, the: 1, for: 1, 'in': 1 }, QUALW = { registered: 1, certified: 1, licensed: 1, chief: 1, general: 1, 'public': 1 };      // "Registered" alone does not make two kinds of work near
+  function rolesFor(q) {
+    var t = words(q), out = [];
+    if (!t.length || !sugEx) return out;
+    Object.keys(sugEx).forEach(function (k) {
+      var w = words(sugEx[k].title || k).filter(function (x) { return !STOPW[x]; });
+      var m = w.filter(function (x) { return t.indexOf(x) >= 0; });
+      if (!m.length || !m.some(function (x) { return !GENERIC[x] && !QUALW[x]; })) return;
+      out.push({ key: k, sc: m.length / w.length + m.length / 100 + (m.length >= t.length ? 0.5 : 0) });
+    });
+    return out.sort(function (a, b) { return b.sc - a.sc; });
+  }
+  function exLines(k, mine) {
+    var out = [];
+    ((sugEx[k] && sugEx[k].exp) || []).forEach(function (j) {
+      String(j.text || '').split('\n').forEach(function (l) { l = placeholders(l.trim()); if (l && !mine[l] && out.indexOf(l) < 0) out.push(l); });
+    });
+    return out;
+  }
+  function phGroups(q) {
+    var mine = {}, seen = {}, groups = [];
+    data.exp.forEach(function (x) { String(x.text || '').split('\n').forEach(function (l) { mine[placeholders(l.trim())] = 1; }); });
+    var take = function (k, n) {
+      var ls = exLines(k, mine).filter(function (l) { return !seen[l]; }).slice(0, n);
+      ls.forEach(function (l) { seen[l] = 1; });
+      if (ls.length) groups.push({ key: k, name: sugEx[k].title || k, lines: ls });
+    };
+    var r = rolesFor(q);
+    if (r.length) {
+      var top = r[0].key, f = sugEx[top].f, near = [], tt = String(sugEx[top].title || '').toLowerCase();
+      var other = function (k) { return k !== top && near.indexOf(k) < 0 && String(sugEx[k].title || '').toLowerCase() !== tt; };      // two examples can share a title
+      take(top, 5);
+      r.slice(1).forEach(function (x) { if (near.length < 2 && other(x.key) && (!f || sugEx[x.key].f === f)) near.push(x.key); });
+      if (f) Object.keys(sugEx).forEach(function (k) { if (near.length < 2 && other(k) && sugEx[k].f === f) near.push(k); });
+      near.forEach(function (k) { take(k, 3); });
+    } else {
+      // no job of that name: the lines that hold every word asked for ("budget", "patient")
+      var t = words(q).filter(function (x) { return x.length > 2 && !STOPW[x]; }), hits = [];
+      if (t.length) Object.keys(sugEx).some(function (k) {
+        exLines(k, mine).forEach(function (l) { var lw = words(l); if (hits.length < 8 && !seen[l] && t.every(function (x) { return lw.indexOf(x) >= 0; })) { seen[l] = 1; hits.push(l); } });
+        return hits.length >= 8;
+      });
+      if (hits.length) groups.push({ key: '', name: 'Lines with “' + String(q).trim() + '”', lines: hits });
+    }
+    return groups;
+  }
+  var NUMBOX = '<input class="rb-phn" type="text" inputmode="decimal" size="3" placeholder="#" aria-label="Your number">';
+  function phList() {
+    var q = phq == null ? String(data.title || '') : phq, short = q.replace(/\s/g, '').length < 2, gs = short || !sugEx ? [] : phGroups(q);
+    if (!gs.length) return '<p class="note">' + (short ? 'Type a job, for example “Data Analyst”, or a word of the work, such as “budget”.'
+      : 'No ready lines for “' + esc(q) + '”. Try the usual name of the job, for example “Registered Nurse”, or one word of the work.') + '</p>';
+    return gs.map(function (g, gi) {
+      return '<div class="rb-phg"><p class="rb-phgh">' + (g.key ? '<a href="' + H.base + '/resume/examples/' + g.key + '/">' + esc(g.name) + '</a>' + (gi ? ' <span>· a near kind of work</span>' : '') : esc(g.name)) + '</p><ul class="rb-phl">'
+        + g.lines.map(function (l) { return '<li data-ph="' + esc(l) + '"><span>' + l.split('[number]').map(esc).join(NUMBOX) + '</span><button type="button" class="chipbtn" data-phadd="1">+ Add</button></li>'; }).join('') + '</ul></div>';
+    }).join('');
+  }
+  function phrHtml() {
+    var q = phq == null ? String(data.title || '') : phq;
+    if (phTo >= data.exp.length) phTo = 0;
+    var opts = data.exp.map(function (x, i) { return '<option value="' + i + '"' + (i === phTo ? ' selected' : '') + '>' + esc((x.role || 'Job ' + (i + 1)) + (x.org ? ' · ' + x.org : '')) + '</option>'; }).join('');
+    return '<div class="rb-phr"><p class="rb-phh"><b>Ready lines</b><span>From our ' + Object.keys(sugEx || {}).length + ' resume examples. Put your own number in each # box, then add the line.</span></p>'
+      + '<p class="rb-phq"><label><span>Job or word</span><input id="rb-phq" type="search" autocomplete="off" value="' + esc(q) + '" placeholder="For example: nurse, budget"></label>'
+      + (data.exp.length > 1 ? '<label><span>Add to</span><select id="rb-phto">' + opts + '</select></label>' : '') + '</p>'
+      + '<div id="rb-phlist">' + phList() + '</div>' + (sugMsg ? '<p class="note" role="status"><b>' + sugMsg + '</b></p>' : '') + '</div>';
+  }
+  /* A line that opens with a word of /resume-words/ ("Managed", "Responsible for") gets that page's stronger words, one for each meaning,
+     right under the job box; one click puts the word in place of the opener (strategy item 11, 23 Dec 2026). */
+  var RW = null, rwAsked = false, lastTa = null, vtimer;
+  function needWords() {
+    if (rwAsked || !window.fetch) return;
+    rwAsked = true;
+    fetch(H.base + '/data/resume-words.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (d) {
+      RW = (d || []).sort(function (a, b) { return b[1].length - a[1].length; });        // the longest opener first: "worked closely with" before "worked with"
+      if (lastTa) vsw(lastTa);
+    }).catch(function () { RW = []; });
+  }
+  function vsw(ta) {
+    var blk = ta.closest('.rblock'); if (!blk) return;
+    var box = blk.querySelector('.rb-vsw');
+    if (!box) { box = document.createElement('div'); box.className = 'rb-vsw no-print'; box.hidden = true; ta.parentNode.insertBefore(box, ta.nextSibling); }
+    if (!RW) { needWords(); return; }
+    var v = ta.value, at = ta.selectionStart == null ? 0 : ta.selectionStart, li = v.slice(0, at).split('\n').length - 1, line = v.split('\n')[li] || '';
+    var low = line.replace(/^[\s•*–-]+/, '').toLowerCase(), hit = null;
+    for (var i = 0; i < RW.length && !hit; i++) { var w = String(RW[i][1]).toLowerCase(); if (low.indexOf(w) === 0 && !/[a-z]/.test(low.charAt(w.length))) hit = RW[i]; }
+    if (!hit) { box.hidden = true; return; }
+    box.setAttribute('data-li', li); box.setAttribute('data-w', hit[1]);
+    box.innerHTML = '<span>Instead of “' + esc(hit[1]) + '”:</span>' + hit[2].map(function (g) {
+      return '<button type="button" class="chipbtn" data-vsw="' + esc(g[1][0]) + '" title="' + esc(g[0] + ': ' + g[1].join(', ')) + '">' + esc(g[1][0]) + '</button>';
+    }).join('') + '<a href="' + H.base + '/resume-words/' + hit[0] + '/" target="_blank" rel="noopener">All the words for “' + esc(hit[1]) + '”</a>';
+    box.hidden = false;
+  }
+  ['focusin', 'click', 'keyup'].forEach(function (en) {
+    root.addEventListener(en, function (ev) {
+      var t = ev.target;
+      if (t.tagName === 'TEXTAREA' && t.getAttribute('data-f') === 'text' && t.closest('.rblock[data-list="exp"],.rblock[data-list="proj"]')) { lastTa = t; vsw(t); }
+    });
+  });
+  function swapWord(b) {
+    var bx = b.closest('.rb-vsw'), blk = b.closest('.rblock'), ta = blk && blk.querySelector('textarea[data-f="text"]');
+    if (!ta || !bx) return;
+    var ls = ta.value.split('\n'), i = +bx.getAttribute('data-li'), old = bx.getAttribute('data-w') || '', l = ls[i] || '', pre = (l.match(/^[\s•*–-]*/) || [''])[0], nw = b.getAttribute('data-vsw');
+    if (l.slice(pre.length).toLowerCase().indexOf(old.toLowerCase()) !== 0) return;
+    if (/^[A-Z]/.test(l.slice(pre.length))) nw = nw.charAt(0).toUpperCase() + nw.slice(1);
+    ls[i] = pre + nw + l.slice(pre.length + old.length);
+    ta.value = ls.join('\n');
+    var it = data[blk.getAttribute('data-list')][+blk.getAttribute('data-i')]; if (it) it.text = ta.value;
+    var hb = blk.querySelector('.rbh-box'); if (hb) hb.innerHTML = hintsHtml(ta.value);
+    bx.hidden = true; save(); drawPreview();
   }
   /* "Save this resume to My jobs" (27 Nov 2026): My jobs keeps up to five resumes (hrn_resumes, written by site.js cvSave), and the
      "Fits you" marks on every job list count the skills of the primary one. The resume keeps one place there however often it is saved. */
@@ -1053,10 +1167,10 @@
     }, function () {});
   } catch (e) {}
   function drawSug() { var a = $('rb-tsug'), b = $('rb-ssug'); if (a) a.innerHTML = sugHtml(false); if (b) b.innerHTML = sugHtml(true); }
-  function addLine(l) {
+  function addLine(l, at) {
     if (!data.exp.length) data.exp.push(emptyOf('exp'));
-    var j = data.exp[0]; j.text = (String(j.text || '').replace(/\s+$/, '') + '\n' + l).replace(/^\n/, '');
-    sugMsg = 'Added to your first job under Experience.';
+    var j = data.exp[Math.min(at || 0, data.exp.length - 1)]; j.text = (String(j.text || '').replace(/\s+$/, '') + '\n' + l).replace(/^\n/, '');
+    sugMsg = 'Added to ' + (j.role ? '“' + esc(j.role) + (j.org ? ', ' + esc(j.org) : '') + '”' : 'your first job') + ' above. Change any [number] left in it to your own.';
     save(); drawForm(); drawPreview(); sugMsg = '';
   }
   var aiAsks = [];

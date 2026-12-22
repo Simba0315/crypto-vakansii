@@ -548,3 +548,24 @@ main.rbp.rbp .rb-imp[open] summary{margin:0 0 12px}
 .rb-sharep{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer}
 #rb-share-out{display:block;margin:10px 0 0}#rb-share-out[hidden]{display:none}
 #rb-share-out input{box-sizing:border-box;width:100%;margin:0 0 6px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--text);font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+/* Ready lines and stronger words in the editor (strategy item 11, 23 Dec 2026) */
+.rb-phr .rb-phh{display:flex;flex-direction:column;gap:2px;margin:0 0 8px}
+.rb-phr .rb-phh span{color:var(--muted);font-size:12.5px}
+.rb-phq{display:flex;flex-wrap:wrap;gap:8px 12px;margin:0 0 10px!important}
+.rb-phq label{display:flex;flex-direction:column;gap:3px;flex:1 1 200px;font-size:12px;font-weight:600;color:var(--muted)}
+.rb-phq input,.rb-phq select{width:100%;padding:7px 10px;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:400}
+.rb-phg+.rb-phg{margin-top:10px}
+.rb-phr .rb-phgh{margin:0 0 2px;font-size:12.5px;font-weight:700}
+.rb-phgh span{font-weight:400;color:var(--muted)}
+.rb-phl{list-style:none;margin:0;padding:0}
+.rb-phl li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.rb-phl li>span{flex:1;min-width:0}
+.rb-phl .chipbtn{flex:none;white-space:nowrap}
+#rb .rb-phl input.rb-phn{display:inline-block;width:3.4em;min-height:0;margin:0 2px;padding:0 4px;border:1px solid var(--ac);border-radius:6px;background:var(--card);color:var(--text);font:inherit;font-size:inherit;line-height:1.35;text-align:center;vertical-align:baseline}
+#rb .rb-phl input.rb-phn::placeholder{color:var(--ac)}
+.rb-vsw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px;font-size:13px}
+.rb-vsw[hidden]{display:none}
+.rb-vsw>span{color:var(--muted)}
+.rb-vsw a{margin-left:4px;font-size:12.5px}
+.rb-chip .chipbtn small{margin-left:4px;font-size:11px;font-weight:600;color:var(--muted)}
+.rb-vsw .chipbtn{min-height:0;padding:3px 10px;font-size:12.5px}

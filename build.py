@@ -14372,7 +14372,13 @@ def main():
              + role_kit(slug_r, low, "resume")
              + f'<p class="note cmpl">Next: <a href="{P}/roles/{slug_r}/">{len(rj):,} open {e(low)} jobs</a> · <a href="{P}/resume/examples/">all resume examples</a> · <a href="{P}/resume/">the resume builder</a> · '
                f'<a href="{P}/job-application-tracker/">a free tracker for the jobs you apply to</a></p>', head=ld_, cls="kw")
-    write("data/resume-examples.json", json.dumps({k_: {f_: v_ for f_, v_ in d_.items() if f_ != "groups"} for k_, d_ in rex_data.items()}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
+    # "f": the field of the work, so the builder's ready lines can offer the nearest kinds of work after the one asked for (strategy item 11)
+    write("data/resume-examples.json", json.dumps({k_: {**{f_: v_ for f_, v_ in d_.items() if f_ != "groups"}, "f": fam_of.get(k_, ("operations-administration", ""))[0]}
+                                                   for k_, d_ in rex_data.items()}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
+    # the stronger words of /resume-words/ for the builder: a line that opens with one of these words gets its alternatives, grouped by
+    # meaning, one click from the job box (strategy item 11, 23 Dec 2026). Traits ("hardworking") are not line openers and stay out.
+    write("data/resume-words.json", json.dumps([[w_["slug"], w_["word"], [[g_[0], g_[1][:3]] for g_ in w_["groups"]]] for w_ in resume_words.WORDS if w_.get("kind", "verb") != "trait"],
+                                               ensure_ascii=False, separators=(",", ":")), sitemap=False)
     cv_dir = defaultdict(list)
 
     def uk_d(x_):
