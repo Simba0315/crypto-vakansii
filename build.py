@@ -20393,9 +20393,29 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         return (f'<p class="note">This page is about “{e(x["word"])}”. ' + " ".join(
             f'For “{e(y["word"])}”, see <a href="{P}/resume-words/{y["slug"]}/">{sum(len(g[1]) for g in y["groups"])} words instead of “{e(y["word"])}”</a>.' for y in sib_) + "</p>")
 
+    # Lines from our own resume examples that open with the page's stronger words, each linking to its example (strategy item 25,
+    # 23 Dec 2026): what the word looks like in a whole resume, and a page no other site has. The first 50 words first, as a batch.
+    rw_open = defaultdict(list)                    # first word of a line -> (line, example slug, headline), in the examples' order
+    for slug_x, d_x in rex_data.items():
+        for j_x in d_x.get("exp") or []:
+            for l_x in str(j_x.get("text") or "").split("\n"):
+                l_x = re.sub(r"^[-•*\s]+", "", l_x).strip()
+                if 30 <= len(l_x) <= 170: rw_open[l_x.split(" ")[0].lower()].append((l_x, slug_x, d_x.get("title") or slug_x))
+
+    def rw_lines(x, n=6):
+        used_s, out = set(), []
+        syns = [v for g in x["groups"] for v in g[1] if v.lower() != x["word"].lower()]
+        for v in syns:                             # one line for each word, in the page's order, each from another example
+            if len(out) >= n: break
+            vl = v.lower()
+            hit = next((h for h in rw_open.get(vl.split(" ")[0], ()) if h[1] not in used_s and (h[0].lower() + " ").startswith(vl + " ")), None)
+            if hit: used_s.add(hit[1]); out.append((v, hit))
+        return out
+
     for x in RW:
         n_ = sum(len(g[1]) for g in x["groups"])
         qa_ = x["qa"]
+        lines_ = rw_lines(x) if RW.index(x) < 50 and x.get("kind", "verb") != "trait" else []
         by_ = "what you want to say" if x.get("kind") == "trait" else "what you did"
         t_ = "Another Word for “" + re.sub(r"-(\w)", lambda m_: "-" + m_.group(1).upper(), tcase(x["word"])) + "” on a Resume"     # Go-Getter, Detail-Oriented
         ld_ = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -20410,6 +20430,9 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              + rw_sib_note(x)
              + act_row("tools/resume-bullet-builder/", "Build your own resume line", [("resume/", "Free resume builder"), (f"resume/?w={x['slug']}", f"Ready lines with “{x['word']}”"), ("resume-words/", f"All {len(RW)} words")])
              + f'<section class="sec"><div class="sec-head"><h2>Words to use instead of “{e(x["word"])}”, by {by_}</h2></div><div class="rw-grid">{groups_}</div></section>'
+             + (section(f"Lines from our resume examples that use these words", '<ul class="rw-lines">' + "".join(
+                 f'<li><strong>{e(v_)}</strong>: {e(l_)} <a href="{P}/resume/examples/{sl_}/">{e(t_r)} example</a></li>' for v_, (l_, sl_, t_r) in lines_) + "</ul>",
+                 sub="Real lines from our resume examples, each opening with one of the words above.") if len(lines_) >= 3 else "")
              + (section(f"Which word to use instead of “{x['word']}”", '<div class="tablewrap"><table><tr><th>If you…</th><th>Use</th></tr>'
                         + "".join(f"<tr><td>{e(a_)}</td><td><strong>{e(b_)}</strong></td></tr>" for a_, b_ in x.get("pick", ())) + "</table></div>") if x.get("pick") else "")
              + (section(f"“{x['word']}” on a resume, before and after", '<div class="tablewrap"><table><tr><th>Weak</th><th>Strong</th></tr>'
