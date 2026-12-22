@@ -4236,7 +4236,13 @@ def faq_for(label, jobs, first=None, extra=()):
     n_, r = len(jobs), sum(j["remote"] for j in jobs)
     week = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     new7 = sum(1 for j in jobs if (j["posted"] or "") >= week)
-    top = Counter(j["company"] for j in jobs).most_common(5)
+    # boards that put the same jobs up again and again (CHURN), one posting in every town (SAME_AD), firms hiring for clients and commission
+    # agencies are not named as having the most openings, as on the home page and in the descriptions (22 Dec 2026: /remote/ answered "BJAK
+    # (1,160) ... Gotham Enterprises (615), Weekday AI (521)"); the answer says that they are left out
+    unnamed = lambda c: c in CHURN or c in SAME_AD or c in FOR_CLIENTS or c in AGENTS_ONLY
+    every = Counter(j["company"] for j in jobs)
+    top = [(c, k) for c, k in every.most_common(40) if not unnamed(c)][:5]
+    left_out = any(unnamed(c) for c, k in every.most_common(5) if not top or k >= top[-1][1])
     mids = sorted((lo + hi) / 2 for j in jobs if j.get("usd") for lo, hi in [j["usd"]])
     cap = label[0].upper() + label[1:]
     n_co = len(set(j["company"] for j in jobs))
@@ -4246,7 +4252,8 @@ def faq_for(label, jobs, first=None, extra=()):
     qa[1:1] = list(extra)                       # questions only this page can answer (a company's own hiring, say)
     if len(top) > 1:
         qa.append((f"Which companies have the most {label}?",
-                   "Right now the most openings are at " + ", ".join(f"{c} ({k:,})" for c, k in top[:-1]) + f" and {top[-1][0]} ({top[-1][1]:,}). The ranking changes as companies open and close roles."))
+                   "Right now the most openings are at " + ", ".join(f"{c} ({k:,})" for c, k in top[:-1]) + f" and {top[-1][0]} ({top[-1][1]:,}). The ranking changes as companies open and close roles."
+                   + (" Boards that put the same jobs up again and again or one posting in every town, and firms that hire for their clients, are not counted here." if left_out else "")))
     if "remote" in label.lower():
         aw = sum(1 for j in jobs if j.get("anywhere"))
         lands_ = Counter(nm for j in jobs for _, nm in countries_of(j["location"] or "")).most_common(5)
