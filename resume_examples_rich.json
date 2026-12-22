@@ -2871,5 +2871,2287 @@
     "k": "Certified Sous Chef|American Culinary Federation|\\bACF\\b"
    }
   ]
+ },
+ "call-center": {
+  "title": "Call Center Representative",
+  "summary": "Takes about 80 inbound calls a day for an electric utility, with a 92% satisfaction score and 78% of calls resolved on first contact, 10 points above the team. Has spent 5 years on billing, payment and technical support lines, first for an internet provider, and stays calm with upset callers. Bilingual in English and Spanish; open to evenings, weekends and storm overtime.",
+  "skills": "Inbound calls, Customer service, First call resolution, De-escalation, Billing inquiries, Technical troubleshooting, Call documentation, CRM software, Data entry, Bilingual English and Spanish",
+  "exp": [
+   {
+    "role": "Call Center Representative, Customer Care",
+    "org": "{place} Energy",
+    "dates": "Feb 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Set up about 25 payment plans a day for customers behind on their bills; 85% of the plans were still current after 90 days",
+     "Coached 6 new hires on live calls and the knowledge base in their first 30 days; all 6 passed their first monthly quality review"
+    ]
+   },
+   {
+    "role": "Customer Service Representative, Billing and Technical Support",
+    "org": "{place} Communications",
+    "dates": "Sep 2021 – Jan 2024",
+    "lines": [
+     "@3",
+     "Walked about 20 callers a day through modem resets and line tests, booking a technician only when needed and cutting repeat visits by 12%",
+     "Processed about 30 billing adjustments, plan changes and refunds a day within the $150 credit limit, with 99% passing billing audits"
+    ]
+   },
+   {
+    "role": "Customer Service Associate",
+    "org": "{place} Home Center",
+    "dates": "Mar 2020 – Aug 2021",
+    "lines": [
+     "Helped about 100 customers a shift at the service desk with returns, special orders and complaints, keeping the wait under 5 minutes",
+     "Answered the store’s main line, about 60 calls a day, and sent 95% of callers to the right department on the first transfer"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "High School Diploma",
+    "school": "Madison High School",
+    "dates": "2019"
+   }
+  ],
+  "cert": []
+ },
+ "cybersecurity": {
+  "title": "Security Engineer",
+  "summary": "Security engineer at a payments company, with 8 years in IT support, security operations at a medical group and security engineering. Cut the median time to fix a critical vulnerability from 21 days to 4 and led the response to 6 incidents with no customer data lost. Builds security checks into the release pipeline and AWS accounts and writes the SIEM detections the on-call team uses. CompTIA Security+, CISSP.",
+  "skills": "Vulnerability management, Threat modeling, Incident response, Application security, Cloud security, SIEM, AWS, Python, Security awareness training, Risk assessment",
+  "exp": [
+   {
+    "role": "Security Engineer, Application and Cloud Security",
+    "org": "{place} Payments",
+    "dates": "Apr 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran threat modeling sessions with product teams for 14 new features, adding 35 security requirements before development started",
+     "Set guardrails across 45 {cloud:AWS} accounts for least-privilege roles, encryption and logging; publicly exposed storage buckets fell from 22 to 0"
+    ]
+   },
+   {
+    "role": "Information Security Analyst",
+    "org": "{place} Medical Group",
+    "dates": "Jul 2020 – Mar 2022",
+    "lines": [
+     "@3",
+     "Triaged about 150 SIEM and endpoint alerts a week and escalated 12 confirmed incidents in 18 months under the incident response plan",
+     "Led the yearly HIPAA security risk assessment of 40 clinical and business systems and closed 28 of 31 findings within 6 months"
+    ]
+   },
+   {
+    "role": "IT Support Specialist",
+    "org": "{place} School District",
+    "dates": "Jun 2018 – Jun 2020",
+    "lines": [
+     "Resolved about 40 help desk tickets a day for 1,500 staff and students across 7 schools, from password resets to laptop repairs",
+     "Set up multi-factor sign-in for 600 staff accounts in 3 months, ending the mailbox takeovers that had hit 5 accounts the year before"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Cybersecurity",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "CompTIA Security+",
+    "org": "CompTIA",
+    "date": "2019",
+    "k": "Security\\+|\\bSec\\+"
+   },
+   {
+    "name": "Certified Information Systems Security Professional (CISSP)",
+    "org": "ISC2",
+    "date": "2024",
+    "k": "\\bCISSP\\b|Certified Information Systems Security Professional"
+   }
+  ]
+ },
+ "software-architect": {
+  "title": "Software Architect",
+  "summary": "Software architect with 12 years in e-commerce and logistics software, the last 4 setting the technical direction for a commerce platform of about 90 services. Moved it from one shared database to per-service storage that now carries 5 times the load at the same cost, and wrote the reference design 12 teams use to reach production in 2 days. Hands-on in Java, AWS, Kubernetes and Kafka.",
+  "skills": "Software architecture, System design, Distributed systems, Microservices, Event-driven architecture, API design, Java, AWS, Kubernetes, Kafka",
+  "exp": [
+   {
+    "role": "Software Architect, Commerce Platform",
+    "org": "{place} Software",
+    "dates": "Mar 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Set the design for event-driven order processing on {queue:Kafka}, handling 9,000 events a second at peak with no lost orders over 2 holiday seasons",
+     "Wrote a 3-year technical roadmap and 25 architecture decision records; the CTO funded the roadmap with 4 new platform engineers"
+    ]
+   },
+   {
+    "role": "Lead Software Engineer, Platform",
+    "org": "{place} Logistics",
+    "dates": "Jun 2018 – Feb 2022",
+    "lines": [
+     "@3",
+     "Designed the {orch:Kubernetes} platform behind the move, cutting the time to deploy a change from 2 hours to 15 minutes",
+     "Set API standards and versioning rules for 30 partner endpoints, ending the breaking changes that had caused 9 partner outages in a year"
+    ]
+   },
+   {
+    "role": "Software Engineer",
+    "org": "{place} Commerce",
+    "dates": "Jul 2014 – May 2018",
+    "lines": [
+     "Built and maintained 6 backend services in {lang:Java} for an online store with 1.5M monthly visitors, keeping unit test coverage above 85%",
+     "Moved product search to a dedicated search index, cutting search response time from 2.4 s to 300 ms during sale events"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Computer Science",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "AWS Certified Solutions Architect – Professional",
+    "org": "Amazon Web Services",
+    "date": "2023",
+    "k": "AWS Certified|AWS certification|AWS Solutions Architect"
+   },
+   {
+    "name": "TOGAF Enterprise Architecture Practitioner",
+    "org": "The Open Group",
+    "date": "2024",
+    "k": "\\bTOGAF\\b"
+   }
+  ]
+ },
+ "cloud-engineer": {
+  "title": "Cloud Engineer",
+  "summary": "Cloud engineer who has spent 6 years running infrastructure, first in a server room and since 2021 on AWS. Moved 25 services out of a data center with under 10 minutes of downtime each and cut the cloud bill by 27% without slowing releases. Writes all infrastructure in Terraform, runs Kubernetes in production and holds the AWS Solutions Architect – Associate and Terraform Associate certifications.",
+  "skills": "Cloud infrastructure, AWS, Terraform, Infrastructure as code, Kubernetes, CI/CD, Cloud networking, Linux, Monitoring and alerting, Cost optimization",
+  "exp": [
+   {
+    "role": "Cloud Engineer, Platform Team",
+    "org": "{place} Insurance",
+    "dates": "Apr 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran {orch:Kubernetes} clusters for 35 services with autoscaling and rolling upgrades, holding 99.95% uptime over 2 years",
+     "Set up dashboards and alerts for all 60 services and cut the average time to detect an outage from 25 minutes to 4, with a runbook for every alert"
+    ]
+   },
+   {
+    "role": "Cloud Engineer",
+    "org": "{place} Software",
+    "dates": "Jul 2021 – Mar 2023",
+    "lines": [
+     "@3",
+     "Wrote {iac:Terraform} modules for networks, databases and load balancers that 8 teams reuse, cutting new environment setup from 3 days to 2 hours",
+     "Automated nightly backups and monthly restore tests for 40 {rel:PostgreSQL} databases, meeting a 1-hour recovery point target in every test"
+    ]
+   },
+   {
+    "role": "Systems Administrator",
+    "org": "{place} Credit Union",
+    "dates": "Jun 2020 – Jun 2021",
+    "lines": [
+     "Patched and maintained about 180 {os:Linux} servers on a monthly cycle, keeping critical patch compliance above 98% all year",
+     "Wrote 25 shell scripts for user setup, log rotation and backups, saving the 3-person infrastructure team about 10 hours a week"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Information Technology",
+    "school": "uni",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "AWS Certified Solutions Architect – Associate",
+    "org": "Amazon Web Services",
+    "date": "2022",
+    "k": "AWS Certified|AWS certification|AWS Solutions Architect"
+   },
+   {
+    "name": "HashiCorp Certified: Terraform Associate",
+    "org": "HashiCorp",
+    "date": "2023",
+    "k": "Terraform Associate|HashiCorp Certified"
+   }
+  ]
+ },
+ "hardware-engineer": {
+  "title": "Hardware Design Engineer",
+  "summary": "Designs embedded boards for industrial instruments and connected devices and takes them from schematic and layout through lab bring-up, certification and production, with 9 years in hardware test and design. Took one board to production in 7 months, passing certification at the first attempt, and cut its parts cost by 18%. MS in Electrical Engineering; works daily with firmware engineers and contract manufacturers.",
+  "skills": "Circuit design, Schematic capture, PCB layout, Analog and digital design, Signal integrity, Design verification, Board bring-up, Lab test equipment, Design for manufacturing, Failure analysis",
+  "exp": [
+   {
+    "role": "Hardware Design Engineer, Connected Devices",
+    "org": "{place} Electronics",
+    "dates": "Feb 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Brought up 4 new boards in the lab with oscilloscopes, logic analyzers and spectrum analyzers; 3 of the 4 worked on the first spin",
+     "Ran signal and power integrity checks on 2 boards with 10-gigabit links and DDR4 memory, passing eye mask tests on all 8 lanes"
+    ]
+   },
+   {
+    "role": "Hardware Engineer",
+    "org": "{place} Instruments",
+    "dates": "Jun 2019 – Jan 2022",
+    "lines": [
+     "@3",
+     "Designed the analog front end of a 24-bit sensor board, lowering input noise from 4 to 1.5 microvolts and widening the measuring range by 30%",
+     "Worked with the contract manufacturer on design for manufacturing changes; first-pass test yield rose from 91% to 98% in a year"
+    ]
+   },
+   {
+    "role": "Hardware Test Engineer",
+    "org": "{place} Systems",
+    "dates": "Jul 2017 – May 2019",
+    "lines": [
+     "Wrote test procedures and built 6 test fixtures for production boards, cutting test time per unit from 12 minutes to 4",
+     "Ran temperature, vibration and humidity tests on 20 prototypes and wrote the reports behind 15 design changes"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Science in Electrical Engineering",
+    "school": "uni",
+    "dates": "2020"
+   },
+   {
+    "what": "Bachelor of Science in Electrical Engineering",
+    "school": "uni",
+    "dates": "2017"
+   }
+  ],
+  "cert": []
+ },
+ "certified-nursing-assistant": {
+  "title": "Certified Nursing Assistant",
+  "suffix": "CNA",
+  "summary": "Certified nursing assistant with 7 years in memory care, assisted living and long-term care, now on a 40-bed unit where most residents need full help with daily living. Has fed residents on thickened liquids for 2 years without a choking event and moved residents with gait belts and lifts for 3 years with no transfer injuries. Active on the {state} nurse aide registry; BLS certified.",
+  "skills": "Activities of daily living, Bathing and grooming, Safe patient transfers, Vital signs, Feeding assistance, Dementia care, Infection control, Fall prevention, Documentation",
+  "exp": [
+   {
+    "role": "Certified Nursing Assistant, Long-Term Care",
+    "org": "{place} Nursing and Rehabilitation Center",
+    "dates": "Mar 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Turned and repositioned 5 bed-bound residents every 2 hours with skin checks; the unit recorded no new pressure injuries in 2025",
+     "Calmed and redirected 6 residents with dementia using set daily routines, helping cut behavior incidents on the hall from about 10 to 4 a month"
+    ]
+   },
+   {
+    "role": "Certified Nursing Assistant, Memory Care and Assisted Living",
+    "org": "{place} Senior Living",
+    "dates": "Oct 2019 – Feb 2023",
+    "lines": [
+     "@3",
+     "Helped 15 residents a shift with bathing, dressing and toileting and answered call lights in under 5 minutes on 95% of calls",
+     "Walked 6 residents twice a day in the restorative program; 4 of them kept walking with a walker instead of moving to a wheelchair"
+    ]
+   },
+   {
+    "role": "Patient Sitter",
+    "org": "{place} General Hospital",
+    "dates": "Jun 2018 – Sep 2019",
+    "lines": [
+     "Sat with 1 or 2 confused or fall-risk patients a shift on a 30-bed medical unit and logged a safety check every 15 minutes",
+     "Helped nurses and aides with about 8 bed baths and linen changes a shift while finishing a 120-hour nurse aide course"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "State-Approved Nurse Aide Training Program",
+    "school": "cc",
+    "dates": "2019"
+   },
+   {
+    "what": "High School Diploma",
+    "school": "Central High School",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Nursing Assistant (CNA)",
+    "org": "{state} Nurse Aide Registry",
+    "date": "2019",
+    "k": "\\bCNA\\b|certified nursing assistant|certified nurse aide|nurse aide (?:certif|regist)|\\bSTNA\\b"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "professor": {
+  "title": "Professor",
+  "summary": "Tenured associate professor of sociology with 11 years of university teaching and research on health and work in rural communities. Teaches about 300 students a year with a 4.5 out of 5 rating, built a data methods course that 120 students now take each year and has published 19 peer-reviewed papers. PhD in Sociology; principal investigator on $640K in research grants.",
+  "skills": "Teaching, Course design, Curriculum development, Student advising, Thesis supervision, Quantitative research methods, Grant writing, Academic writing, Peer review, Public speaking",
+  "exp": [
+   {
+    "role": "Associate Professor of Sociology",
+    "org": "{place} University",
+    "dates": "Aug 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Won 2 grants worth $640K as principal investigator, funding 3 graduate research assistants and a 2-year survey of 1,800 rural workers",
+     "Chaired the department’s curriculum committee for 3 years and led the review of 22 courses for the university’s reaccreditation"
+    ]
+   },
+   {
+    "role": "Assistant Professor of Sociology",
+    "org": "{place} College",
+    "dates": "Aug 2017 – Jul 2022",
+    "lines": [
+     "@3",
+     "Taught 9 different courses in 5 years, from introductory sociology sections of 150 students to graduate seminars of 12, and moved 3 of them online",
+     "Built an undergraduate research lab where 15 students ran survey projects; 9 presented at regional conferences and 4 went on to graduate school"
+    ]
+   },
+   {
+    "role": "Postdoctoral Research Fellow",
+    "org": "{place} Institute for Social Research",
+    "dates": "Sep 2015 – Jul 2017",
+    "lines": [
+     "Managed data collection for a national panel survey of 4,000 households and documented the data for public release in 14 months",
+     "Co-wrote 2 grant proposals worth $1.2M, 1 of them funded, and taught a graduate statistics course of 25 students as a guest instructor"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Doctor of Philosophy (PhD) in Sociology",
+    "school": "uni",
+    "dates": "2015"
+   },
+   {
+    "what": "Bachelor of Arts in Sociology",
+    "school": "uni",
+    "dates": "2009"
+   }
+  ],
+  "cert": []
+ },
+ "legal-counsel": {
+  "title": "Commercial Counsel",
+  "summary": "Commercial lawyer with 9 years of practice, 2 at a law firm and the last 7 in-house, now as commercial counsel for a health technology company. Negotiates about 30 customer and vendor contracts a month, cut median turnaround from 8 days to 3 and wrote the templates that now close 80% of sales with no legal review. JD; admitted to the {state} bar.",
+  "skills": "Contract drafting, Contract negotiation, Commercial agreements, Legal research, Regulatory compliance, Data privacy, Risk assessment, Dispute resolution, Outside counsel management, Legal advice",
+  "exp": [
+   {
+    "role": "Commercial Counsel",
+    "org": "{place} Health Technologies",
+    "dates": "Jun 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Negotiated 45 data protection and business associate agreements with hospital and health plan customers under HIPAA and 6 state privacy laws",
+     "Trained 60 sales and procurement staff on key contract terms and a new approval matrix, cutting requests to legal for small changes by 35%"
+    ]
+   },
+   {
+    "role": "Corporate Counsel",
+    "org": "{place} Industries",
+    "dates": "Sep 2019 – May 2022",
+    "lines": [
+     "@3",
+     "Drafted and negotiated about 200 supply, distribution and services agreements a year for a manufacturer with $400M in yearly sales",
+     "Managed 12 outside law firms on litigation and employment matters and cut yearly outside legal spend by $380K through fixed-fee deals and tighter budgets"
+    ]
+   },
+   {
+    "role": "Associate Attorney",
+    "org": "{place} Law Group",
+    "dates": "Sep 2017 – Aug 2019",
+    "lines": [
+     "Drafted about 40 motions and briefs a year in contract and business disputes for mid-sized companies and argued 6 motions in state court",
+     "Ran due diligence on 9 acquisitions worth $5M to $60M, reviewing about 300 contracts per deal for change-of-control and assignment risks"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Juris Doctor (JD)",
+    "school": "uni",
+    "dates": "2017"
+   },
+   {
+    "what": "Bachelor of Arts in Economics",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Admitted to the {state} Bar",
+    "org": "{state} Supreme Court",
+    "date": "2017",
+    "k": "bar admission|admitted to (?:practice law|the [\\w ]{0,30}bar)|licensed (?:to practice law|attorney)|member (?:in good standing )?of (?:the|a) [\\w ]{0,30}bar|active (?:state )?bar|bar membership|good standing (?:with|in) the [\\w ]{0,30}bar"
+   }
+  ]
+ },
+ "quality-inspector": {
+  "title": "Quality Inspector",
+  "summary": "Inspects about 400 machined parts a shift with calipers, micrometers and CMM and has held customer escapes to 2 in a year. Came to quality after 2 years running CNC mills and has spent 4 years in inspection for machining and welded fabrication, where 3 new in-process checks cut weld returns by 40%. Reads blueprints and GD&T; ASQ Certified Quality Inspector.",
+  "skills": "Quality inspection, Dimensional inspection, Blueprint reading, GD&T, Precision measuring tools, CMM, First article inspection, Nonconformance reports, Weld inspection, ISO 9001",
+  "exp": [
+   {
+    "role": "Quality Inspector, CNC Machining",
+    "org": "{place} Precision Machining",
+    "dates": "Mar 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran receiving inspection on about 60 supplier lots a week against drawings and material certificates and rejected 14 bad lots in 2025",
+     "Kept calibration records for about 250 gauges and instruments, with no findings in 2 ISO 9001 surveillance audits"
+    ]
+   },
+   {
+    "role": "Quality Inspector, Welding and Fabrication",
+    "org": "{place} Fabrication",
+    "dates": "Aug 2022 – Feb 2024",
+    "lines": [
+     "@3",
+     "Checked about 80 welded frames a shift for weld size, profile and visual defects to the structural welding code, with dye penetrant on critical joints",
+     "Measured flatness, position and profile callouts on 25 new part numbers to the drawings’ GD&T and wrote the first article report for each"
+    ]
+   },
+   {
+    "role": "CNC Machine Operator",
+    "org": "{place} Manufacturing",
+    "dates": "Jun 2020 – Jul 2022",
+    "lines": [
+     "Ran 2 CNC mills on 10-hour shifts, about 150 aluminum parts a shift, measuring every 10th part to the drawing",
+     "Kept scrap under 1.5% for 12 months and was chosen from 20 operators to train as an inspector"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Certificate in Machining Technology",
+    "school": "cc",
+    "dates": "2020"
+   },
+   {
+    "what": "High School Diploma",
+    "school": "Kennedy High School",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Quality Inspector (CQI)",
+    "org": "ASQ",
+    "date": "2024",
+    "k": "\\bCQI\\b|Certified Quality Inspector"
+   }
+  ]
+ },
+ "human-resources": {
+  "title": "HR Business Partner",
+  "summary": "HR business partner with 10 years in hotel, hospital and logistics HR, now advising the leaders of 3 departments and 300 employees on hiring, pay, performance and employee relations. Cut yearly turnover in one department from 24% to 13% and closes about 40 employee relations cases a year with none ending in a legal claim. SHRM-SCP and PHR certified.",
+  "skills": "Employee relations, Performance management, Talent management, Organizational design, Employment law, Compensation, Manager coaching, Workforce planning, HR policies, Workplace investigations",
+  "exp": [
+   {
+    "role": "HR Business Partner, Operations",
+    "org": "{place} Logistics",
+    "dates": "Mar 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Led the merger of 2 departments into 1 operations group of 140 people, writing new job descriptions with no regretted losses in the first year",
+     "Ran the yearly pay review for 300 employees with finance and closed 14 pay equity gaps worth $96K in total"
+    ]
+   },
+   {
+    "role": "Senior HR Generalist",
+    "org": "{place} Medical Center",
+    "dates": "Jun 2018 – Feb 2022",
+    "lines": [
+     "@3",
+     "Managed about 90 leave of absence cases a year under FMLA, ADA and state law with no missed notice deadlines",
+     "Moved 1,100 employee files and benefit records to a new HR information system in 4 months with 99% data accuracy at go-live"
+    ]
+   },
+   {
+    "role": "HR Coordinator",
+    "org": "{place} Hotels",
+    "dates": "Jul 2016 – May 2018",
+    "lines": [
+     "Scheduled about 60 interviews a month and handled new-hire paperwork, I-9 checks and background checks for 3 hotels",
+     "Answered about 40 employee questions a week on pay, benefits and policies, replying to every one within 1 working day"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Human Resource Management",
+    "school": "uni",
+    "dates": "2016"
+   }
+  ],
+  "cert": [
+   {
+    "name": "SHRM Senior Certified Professional (SHRM-SCP)",
+    "org": "Society for Human Resource Management (SHRM)",
+    "date": "2023",
+    "k": "SHRM[- ]?S?CP|\\bSHRM certif|SHRM[- ]certified"
+   },
+   {
+    "name": "Professional in Human Resources (PHR)",
+    "org": "HR Certification Institute (HRCI)",
+    "date": "2019",
+    "k": "\\bS?PHR\\b|Professional in Human Resources"
+   }
+  ]
+ },
+ "systems-engineer": {
+  "title": "Systems Engineer",
+  "summary": "Systems engineer with 9 years in corporate IT, from the help desk to running identity, laptops and SaaS administration for a 900-person software company. Automated account creation across 30 applications so onboarding takes 15 minutes instead of 3 hours, and moved 500 employees to single sign-on without a lost working day. CompTIA Security+ and Microsoft 365 Endpoint Administrator certified.",
+  "skills": "Identity and access management, Active Directory, Microsoft Entra ID, Okta, Single sign-on (SSO), Intune, Jamf, PowerShell, Python, Microsoft 365",
+  "exp": [
+   {
+    "role": "Systems Engineer, Identity and Endpoints",
+    "org": "{place} Software",
+    "dates": "Mar 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Enrolled about 900 company laptops in device management with disk encryption and compliance rules, clearing every endpoint finding in the SOC 2 audit",
+     "Enforced multi-factor sign-in and conditional access on 45 cloud applications; compromised accounts fell from 6 a year to none"
+    ]
+   },
+   {
+    "role": "Systems Administrator",
+    "org": "{place} Insurance Group",
+    "dates": "Aug 2019 – Feb 2023",
+    "lines": [
+     "@3",
+     "Ran 140 physical and virtual servers in 2 data centers at 99.95% uptime and patched each one within 14 days of the monthly release",
+     "Moved 1,200 mailboxes and 4 TB of file shares to cloud email and storage over 10 weekends with no lost mail or files"
+    ]
+   },
+   {
+    "role": "IT Support Specialist",
+    "org": "{place} Medical Group",
+    "dates": "Jun 2017 – Jul 2019",
+    "lines": [
+     "Closed about 35 help desk tickets a day by phone, chat and walk-up for 600 staff across 3 clinics and solved 92% on the first contact",
+     "Set up about 250 laptops a year from a standard image and wrote 30 how-to articles that cut password reset calls by 40%"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Information Technology",
+    "school": "uni",
+    "dates": "2017"
+   }
+  ],
+  "cert": [
+   {
+    "name": "CompTIA Security+",
+    "org": "CompTIA",
+    "date": "2020",
+    "k": "Security\\+|\\bSY0-\\d"
+   },
+   {
+    "name": "Microsoft 365 Certified: Endpoint Administrator Associate",
+    "org": "Microsoft",
+    "date": "2024",
+    "k": "Endpoint Administrator|\\bMD-10[12]\\b|Microsoft 365 Certified|Microsoft certifi"
+   }
+  ]
+ },
+ "investment": {
+  "title": "Corporate Development Associate",
+  "suffix": "CFA",
+  "summary": "Corporate development associate with 6 years in M&A: 2 in investment banking, then 4 on the acquirer’s side at an industrial group and a consumer brands company. Took 6 acquisitions worth $240M in total from first model to close, and the valuation model for the largest came within 8% of its first-year results. Also writes board memos and tracks synergies after close. BS in Finance, CFA charterholder.",
+  "skills": "Mergers and acquisitions, Financial modeling, Valuation, Due diligence, Deal execution, Discounted cash flow (DCF) analysis, Accretion/dilution analysis, Market research, Investment memos, Integration planning",
+  "exp": [
+   {
+    "role": "Corporate Development Associate",
+    "org": "{place} Industrial Group",
+    "dates": "Feb 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Wrote 10 investment memos on valuation, synergies and key risks for the CEO and board, and presented 3 of them to the investment committee",
+     "Tracked synergies for 4 closed deals every quarter against the approved case with finance teams; the 2 largest reached $9M of savings, 12% above plan"
+    ]
+   },
+   {
+    "role": "Corporate Development Analyst",
+    "org": "{place} Brands",
+    "dates": "Jul 2022 – Jan 2024",
+    "lines": [
+     "@3",
+     "Built merger models and accretion/dilution analyses for 15 possible targets and updated them each time bids, prices or financing terms changed",
+     "Ran the data room for 2 divestitures worth $65M, answered about 400 buyer questions within 48 hours each and kept the closing checklist"
+    ]
+   },
+   {
+    "role": "Investment Banking Analyst, Industrials and Consumer",
+    "org": "{place} Capital Partners",
+    "dates": "Jul 2020 – Jun 2022",
+    "lines": [
+     "Built DCF, trading comparables and precedent transaction analyses for 10 sell-side and buy-side mandates for industrial and consumer companies",
+     "Drafted the confidential information memorandums, management presentations and buyer lists for 4 sale processes that closed at a combined $520M"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Finance",
+    "school": "uni",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Chartered Financial Analyst (CFA)",
+    "org": "CFA Institute",
+    "date": "2024",
+    "k": "\\bCFA\\b|Chartered Financial Analyst"
+   }
+  ]
+ },
+ "executive-assistant": {
+  "title": "Executive Assistant",
+  "summary": "Eleven years in office support, the last 8 as an executive assistant to C-level leaders at a financial services firm and a health care group. Runs calendars, travel and expenses for 3 executives across 4 time zones, plans about 45 trips a year without a missed connection and organized 2 off-sites for 150 people within budget. Certified Administrative Professional (CAP).",
+  "skills": "Calendar management, Travel arrangements, Expense reports, Meeting coordination, Board meeting support, Event planning, Confidentiality, Executive correspondence, Vendor management, Office administration",
+  "exp": [
+   {
+    "role": "Senior Executive Assistant, Office of the CEO",
+    "org": "{place} Financial Group",
+    "dates": "Mar 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Screened about 150 emails and 40 calls a day for the CEO, answering routine requests directly and flagging urgent ones within the hour",
+     "Prepared materials and took minutes for 4 board meetings a year, with every deck in the hands of 9 directors 5 days ahead"
+    ]
+   },
+   {
+    "role": "Executive Assistant",
+    "org": "{place} Health Partners",
+    "dates": "May 2018 – Feb 2022",
+    "lines": [
+     "@3",
+     "Supported 2 vice presidents and a team of 25, scheduling about 60 meetings a week across 3 offices and 2 time zones with no double bookings",
+     "Reconciled about $18K of company card spending a month and filed every expense report within 5 days of month end, none rejected in 3 years"
+    ]
+   },
+   {
+    "role": "Administrative Assistant",
+    "org": "{place} Law Group",
+    "dates": "Sep 2015 – Apr 2018",
+    "lines": [
+     "Ran the front desk of a 120-person office, answering a 6-line phone and greeting about 50 clients and visitors a day",
+     "Ordered supplies and managed 15 vendor contracts for the office, from cleaning to copiers, cutting the yearly bill by $9K"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Arts in Communication",
+    "school": "uni",
+    "dates": "2015"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Administrative Professional (CAP)",
+    "org": "International Association of Administrative Professionals (IAAP)",
+    "date": "2021",
+    "k": "Certified Administrative Professional|\\(CAP\\)|\\bCAP certif|\\bIAAP\\b"
+   }
+  ]
+ },
+ "civil-engineer": {
+  "title": "Civil Engineer",
+  "suffix": "PE",
+  "summary": "Licensed civil engineer with 8 years in land development and municipal design, the last 4 leading site packages for commercial and residential clients in {state}. Got 14 commercial site plans approved within 2 city review rounds and saved $340K on a road widening by redesigning the pavement after new soil borings. BS in Civil Engineering, {state} PE license.",
+  "skills": "Site design, Grading and drainage, Stormwater management, Hydrologic and hydraulic analysis, Roadway design, Utility design, Plans and specifications, Permitting, Construction administration, Cost estimating",
+  "exp": [
+   {
+    "role": "Civil Engineer, Site Development",
+    "org": "{place} Engineering Group",
+    "dates": "Apr 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Prepared plan sets, quantities and cost estimates for about 10 projects a year, from $500K to $6M in construction cost",
+     "Wrote erosion control and stormwater pollution prevention plans for 9 sites and got every state and county permit on the first submittal"
+    ]
+   },
+   {
+    "role": "Engineer in Training, Municipal and Construction Services",
+    "org": "{place} Consulting Engineers",
+    "dates": "Jun 2018 – Mar 2022",
+    "lines": [
+     "@3",
+     "Designed 4 miles of water main and sanitary sewer replacements, including pipe sizing, profiles and traffic control plans",
+     "Observed utility, paving and concrete work on 6 city projects, wrote the daily field reports and closed every punch list within 30 days"
+    ]
+   },
+   {
+    "role": "Civil Engineering Intern",
+    "org": "{place} Public Works Department",
+    "dates": "May 2016 – Aug 2017",
+    "lines": [
+     "Rated pavement condition on about 120 miles of city streets over 2 summers for the 5-year paving plan",
+     "Drafted 25 sheets of storm sewer as-built plans and updated the utility maps for 3 neighborhoods"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Civil Engineering",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Professional Engineer (PE) License",
+    "org": "{state} Board of Professional Engineers",
+    "date": "2022",
+    "k": "Professional Engineer|\\bP\\.E\\.|\\bPE licen|licensed PE\\b|\\bPE (?:registration|certification|required|preferred)"
+   },
+   {
+    "name": "Engineer in Training (EIT)",
+    "org": "{state} Board of Professional Engineers",
+    "date": "2018",
+    "k": "\\bEIT\\b|Engineer[- ]in[- ]Training|\\bFE exam|Fundamentals of Engineering"
+   }
+  ]
+ },
+ "machine-learning-engineer": {
+  "title": "Machine Learning Engineer",
+  "summary": "Machine learning engineer with 4 years building ranking and fraud models and putting them into production, after 2 years as a data scientist. Raised search click-through from 21% to 27% in an A/B test and serves a model behind an API at 900 requests a second in 60 ms. Works across training, evaluation, feature pipelines, serving and monitoring; MS in Computer Science.",
+  "skills": "Python, PyTorch, TensorFlow, SQL, Kubernetes, Airflow, Model training, Model evaluation, Model deployment, MLOps",
+  "exp": [
+   {
+    "role": "Machine Learning Engineer, Search Ranking",
+    "org": "{place} Commerce",
+    "dates": "Mar 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built a feature pipeline on {airflow:Airflow} and {wh:Snowflake} that refreshes 220 ranking features hourly instead of daily, with data checks on each run",
+     "Set up drift monitoring and weekly retraining for 5 production models; incidents from stale models fell from 4 a quarter to none"
+    ]
+   },
+   {
+    "role": "Machine Learning Engineer",
+    "org": "{place} Technologies",
+    "dates": "Aug 2022 – Feb 2024",
+    "lines": [
+     "@3",
+     "Trained a fraud classifier in {ml:TensorFlow} on 40M card transactions that caught 18% more fraud at the same false-positive rate, saving about $2M a year",
+     "Packaged 6 models as containers on {orch:Kubernetes} with autoscaling and canary releases, cutting serving cost per 1,000 requests by 35%"
+    ]
+   },
+   {
+    "role": "Data Scientist",
+    "org": "{place} Analytics",
+    "dates": "Jul 2020 – Jul 2022",
+    "lines": [
+     "Built a churn model in {lang:Python} for 2M subscribers and worked with marketing on retention offers that kept about $1.1M of yearly revenue",
+     "Analyzed 25 A/B tests for 3 product teams and wrote each readout with effect sizes, confidence intervals and a clear ship or stop call"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Science in Computer Science",
+    "school": "uni",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "AWS Certified Machine Learning Engineer – Associate",
+    "org": "Amazon Web Services",
+    "date": "2025",
+    "k": "AWS Certified|AWS certification|AWS Machine Learning"
+   }
+  ]
+ },
+ "mental-health-counselor": {
+  "title": "Mental Health Counselor",
+  "suffix": "LPC",
+  "summary": "Licensed professional counselor with 7 years in outpatient and school-based mental health, treating adults and teenagers for depression, anxiety, trauma and substance use. Holds about 25 sessions a week, keeps 80% of clients through their full plan and writes notes that have passed every yearly agency audit. MA in Clinical Mental Health Counseling, {state} LPC, National Certified Counselor.",
+  "skills": "Intake assessments, Individual therapy, Group therapy, Treatment planning, Crisis intervention, Cognitive behavioral therapy (CBT), Motivational interviewing, Trauma-informed care, Clinical documentation, Care coordination",
+  "exp": [
+   {
+    "role": "Licensed Professional Counselor, Outpatient",
+    "org": "{place} Behavioral Health",
+    "dates": "Aug 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Led 2 weekly therapy groups for anxiety and substance use with 8 to 10 members each, using CBT and motivational interviewing",
+     "Screened every new client with the PHQ-9 and GAD-7 and tracked scores monthly; 64% of clients with depression improved by 5 points or more"
+    ]
+   },
+   {
+    "role": "Mental Health Counselor, School-Based Services",
+    "org": "{place} Family Services",
+    "dates": "Jun 2019 – Jul 2022",
+    "lines": [
+     "@3",
+     "Carried a caseload of 45 children, teenagers and families across 4 schools, meeting each student weekly during the school day",
+     "Coordinated care with psychiatrists, teachers and case managers for about 30 clients a month and closed 90% of referrals within 2 weeks"
+    ]
+   },
+   {
+    "role": "Counseling Intern",
+    "org": "{place} Community Counseling Center",
+    "dates": "Sep 2018 – May 2019",
+    "lines": [
+     "Completed 600 supervised practicum and internship hours, including about 280 hours of direct counseling with adults and couples",
+     "Ran 40 intake interviews and wrote the biopsychosocial assessments, each reviewed and signed by a licensed supervisor"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Arts in Clinical Mental Health Counseling",
+    "school": "uni",
+    "dates": "2019"
+   },
+   {
+    "what": "Bachelor of Arts in Psychology",
+    "school": "uni",
+    "dates": "2016"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Licensed Professional Counselor (LPC)",
+    "org": "{state} Board of Professional Counselors",
+    "date": "2022",
+    "k": "\\bLPC\\b|\\bLMHC\\b|\\bLPCC\\b|Licensed Professional Counselor|Licensed Mental Health Counselor|Licensed Clinical Professional Counselor"
+   },
+   {
+    "name": "National Certified Counselor (NCC)",
+    "org": "National Board for Certified Counselors",
+    "date": "2019",
+    "k": "\\bNCC\\b|National Certified Counselor"
+   }
+  ]
+ },
+ "life-sciences": {
+  "title": "Research Associate",
+  "summary": "Research associate with 5 years in academic and biotech labs, working in cell culture, molecular biology and assay development for an early-stage oncology program. Cut the time from sample to result from 6 days to 2 by reordering the lab workflow and developed a cell-based assay now used by 3 teams. Co-author of 3 peer-reviewed papers; keeps audit-ready electronic lab notebooks. BS in Biochemistry.",
+  "skills": "Cell culture, Aseptic technique, PCR and qPCR, ELISA, Western blotting, Assay development, Experimental design, Data analysis, Laboratory notebooks, Good Laboratory Practice (GLP)",
+  "exp": [
+   {
+    "role": "Research Associate, Cell Biology",
+    "org": "{place} Therapeutics",
+    "dates": "Aug 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran qPCR, ELISA and Western blot assays on about 400 samples a month and analyzed the results in validated templates for 2 project teams",
+     "Kept 12 mammalian cell lines in culture with 1 contamination event in 2 years and banked 300 vials of master and working stocks for 4 projects"
+    ]
+   },
+   {
+    "role": "Research Technician",
+    "org": "{place} Research Institute",
+    "dates": "Jun 2021 – Jul 2023",
+    "lines": [
+     "@3",
+     "Managed a mouse colony of about 300 animals under 2 approved animal care protocols, genotyping new litters by PCR every week and keeping breeding records",
+     "Ran ordering and inventory for a lab of 9 people and set up a shared freezer log, cutting reagent waste by about $15K a year"
+    ]
+   },
+   {
+    "role": "Undergraduate Research Assistant",
+    "org": "{place} College",
+    "dates": "Sep 2019 – May 2021",
+    "lines": [
+     "Prepared media, buffers and reagents and ran DNA and protein gels for 3 graduate students, about 15 hours a week during the school year",
+     "Ran a 10-week summer project on protein expression and purification, wrote it up as a senior thesis and presented it at a regional poster session"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Biochemistry",
+    "school": "uni",
+    "dates": "2021"
+   }
+  ],
+  "cert": []
+ },
+ "manufacturing-engineer": {
+  "title": "Manufacturing Engineer",
+  "summary": "Ten years as a manufacturing engineer in stamping, welding and assembly plants, taking products from process design and fixtures to launch and daily production. Redesigned a 12-station line to cut cycle time from 94 to 71 seconds and brought stamping scrap from 4.8% to 1.6%, saving about $310K a year. BS in Manufacturing Engineering, ASQ Six Sigma Green Belt.",
+  "skills": "Process design, Lean manufacturing, Line balancing, Root cause analysis, PFMEA, Fixture and tooling design, Statistical process control (SPC), SolidWorks, AutoCAD, Minitab",
+  "exp": [
+   {
+    "role": "Senior Manufacturing Engineer, Assembly and Stamping",
+    "org": "{place} Industries",
+    "dates": "Mar 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran process capability studies on 6 critical dimensions and raised the weakest from a Cpk of 0.9 to 1.5 with a new locating scheme",
+     "Led root cause analysis on about 20 customer complaints a year with 8D reports and closed each corrective action within 30 days"
+    ]
+   },
+   {
+    "role": "Manufacturing Engineer",
+    "org": "{place} Components",
+    "dates": "Sep 2019 – Feb 2023",
+    "lines": [
+     "@3",
+     "Designed 25 welding and machining fixtures and gauges with quick-change locators, cutting setup time by about 30% across 4 cells",
+     "Specified and installed a $1.2M robotic welding cell that replaced 3 manual stations and paid for itself in 22 months"
+    ]
+   },
+   {
+    "role": "Associate Manufacturing Engineer",
+    "org": "{place} Manufacturing",
+    "dates": "Jun 2016 – Aug 2019",
+    "lines": [
+     "Time-studied 40 assembly operations and rebalanced 2 lines around the new takt time, raising output from 310 to 360 units a shift",
+     "Prepared first-article and PPAP packages for 12 new parts with suppliers, all approved by the customer on the first submission"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Manufacturing Engineering",
+    "school": "uni",
+    "dates": "2016"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Six Sigma Green Belt (CSSGB)",
+    "org": "ASQ",
+    "date": "2020",
+    "k": "Green Belt|Six Sigma|\\bCSSGB\\b"
+   },
+   {
+    "name": "Certified Manufacturing Engineer (CMfgE)",
+    "org": "SME",
+    "date": "2022",
+    "k": "\\bCMfgE\\b|Certified Manufacturing Engineer"
+   }
+  ]
+ },
+ "caregiver": {
+  "title": "Caregiver",
+  "summary": "Caregiver for older adults for 9 years, in their own homes and in assisted living, including 3 years with one client living with Alzheimer’s. Has made about 4,000 home visits with no client falls on shift and spotted early signs of infection or dehydration that got 4 clients seen the same day. Home Health Aide certified, CPR and First Aid, clean driving record.",
+  "skills": "Personal care, Bathing and grooming, Safe transfers, Dementia care, Meal preparation, Medication reminders, Companionship, Light housekeeping, Mobility assistance, Care documentation",
+  "exp": [
+   {
+    "role": "Caregiver",
+    "org": "{place} In-Home Care",
+    "dates": "Oct 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Cooked about 10 meals a week for 3 clients on low-salt and diabetic diets and kept daily food and fluid logs for their families",
+     "Reminded 5 clients to take their medicines on schedule and logged every dose in the visit notes, with no missed entry in 2 years"
+    ]
+   },
+   {
+    "role": "Resident Caregiver, Memory Care",
+    "org": "{place} Assisted Living",
+    "dates": "Jul 2018 – Sep 2021",
+    "lines": [
+     "@3",
+     "Helped 12 residents a shift with bathing, dressing and meals, using a gait belt or a mechanical lift for the 3 who needed full transfers",
+     "Charted care and behavior notes for every resident each shift; the memory care wing passed 3 state inspections with no findings"
+    ]
+   },
+   {
+    "role": "Companion Caregiver",
+    "org": "{place} Senior Services",
+    "dates": "Aug 2017 – Jun 2018",
+    "lines": [
+     "Spent 4-hour visits with 4 older adults who lived alone, with conversation, card games, short walks and light housekeeping",
+     "Drove clients to about 20 doctor visits, pharmacy trips and errands a month without one missed appointment"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Home Health Aide Training Program",
+    "school": "cc",
+    "dates": "2018"
+   },
+   {
+    "what": "High School Diploma",
+    "school": "Washington High School",
+    "dates": "2016"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Home Health Aide (HHA) Certification",
+    "org": "State-approved home health aide program",
+    "date": "2018",
+    "k": "\\bHHA\\b|Home Health Aide"
+   },
+   {
+    "name": "Adult First Aid/CPR/AED",
+    "org": "American Red Cross",
+    "date": "2025",
+    "k": "\\bCPR\\b|First Aid"
+   }
+  ]
+ },
+ "ehs": {
+  "title": "EHS Specialist",
+  "suffix": "CSP",
+  "summary": "EHS professional with 12 years at manufacturing and food plants of 300 to 800 people, covering OSHA compliance, environmental permits, incident investigation and safety training. Cut recordable injuries at the current site from 14 a year to 4 and has led 3 regulatory inspections with no citation. Certified Safety Professional (CSP), OSHA 30 and 40-hour HAZWOPER; BS in Occupational Safety and Health.",
+  "skills": "Risk assessments, Incident investigation, Root cause analysis, Safety training, OSHA compliance, Environmental compliance, Hazard communication, Lockout/tagout, Safety audits, Job hazard analysis",
+  "exp": [
+   {
+    "role": "Senior EHS Specialist",
+    "org": "{place} Manufacturing",
+    "dates": "May 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Investigated about 25 incidents and near misses a year with root cause analysis, tracked every corrective action and kept the OSHA 300 log accurate",
+     "Managed the air, stormwater and hazardous waste permits for the site and filed 12 state and federal reports a year, none of them late"
+    ]
+   },
+   {
+    "role": "EHS Specialist",
+    "org": "{place} Foods",
+    "dates": "Jul 2018 – Apr 2022",
+    "lines": [
+     "@3",
+     "Wrote 14 safety programs, including lockout/tagout, confined space, machine guarding and hearing conservation, and audited each one every year",
+     "Ran the monthly safety committee of 18 members and closed 210 hazard reports from floor employees, each within 30 days"
+    ]
+   },
+   {
+    "role": "EHS Coordinator",
+    "org": "{place} Industries",
+    "dates": "Mar 2014 – Jun 2018",
+    "lines": [
+     "Taught forklift, PPE and hazard communication classes to about 150 new hires a year across 3 shifts at a 400-person plant",
+     "Kept 1,200 safety data sheets current and led weekly safety walks with supervisors that found and fixed about 40 hazards a month"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Occupational Safety and Health",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Safety Professional (CSP)",
+    "org": "Board of Certified Safety Professionals (BCSP)",
+    "date": "2021",
+    "k": "\\bCSP\\b|Certified Safety Professional"
+   },
+   {
+    "name": "OSHA 30-Hour General Industry",
+    "org": "OSHA Outreach Training Program",
+    "date": "2015",
+    "k": "\\bOSHA[- ]?30\\b|OSHA 30-hour|30-hour OSHA"
+   },
+   {
+    "name": "40-Hour HAZWOPER",
+    "org": "OSHA-compliant training provider",
+    "date": "2019",
+    "k": "HAZWOPER|40[- ]hour (?:OSHA )?haz"
+   }
+  ]
+ },
+ "marketing-manager": {
+  "title": "Marketing Manager",
+  "summary": "Plans and runs B2B demand generation, with 9 years in software and industrial marketing and the last 4 managing a team of 5 and a $1.2M yearly budget. Current campaigns produce 38% of new sales pipeline; at a previous employer, cut the cost of a qualified lead from $310 to $190. Works across email, content, paid search, events and product launches.",
+  "skills": "Marketing strategy, Demand generation, Campaign management, Budget management, Email marketing, Content marketing, Paid search, Product launches, Marketing analytics, Team leadership",
+  "exp": [
+   {
+    "role": "Marketing Manager, Demand Generation",
+    "org": "{place} Software",
+    "dates": "Mar 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Managed a team of 5 marketers and 2 agencies, setting quarterly targets for leads, pipeline and conversion and reviewing results with sales every Monday",
+     "Built a monthly report of spend, leads and pipeline by channel and moved $150K from low-return trade shows into webinars and paid search mid-year"
+    ]
+   },
+   {
+    "role": "Senior Marketing Specialist",
+    "org": "{place} Systems",
+    "dates": "Jun 2019 – Feb 2022",
+    "lines": [
+     "@3",
+     "Rebuilt paid search and retargeting on a $25K monthly budget, pausing 40% of keywords that brought no sales and tripling demo requests in 12 months",
+     "Ran about 30 webinars a year with product experts, averaging 400 registrants each and producing a quarter of all marketing-qualified leads"
+    ]
+   },
+   {
+    "role": "Marketing Coordinator",
+    "org": "{place} Industrial Supply",
+    "dates": "Aug 2017 – May 2019",
+    "lines": [
+     "Wrote and scheduled 2 customer newsletters a month for 18,000 contacts and raised the open rate from 19% to 27% in a year by testing subject lines",
+     "Coordinated 12 trade shows a year, from booth shipping and staff schedules to entering every booth lead in the CRM within 48 hours of the show"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Marketing",
+    "school": "uni",
+    "dates": "2017"
+   }
+  ],
+  "cert": []
+ },
+ "corporate-trainer": {
+  "title": "Corporate Trainer",
+  "summary": "Trains the 1,800 employees of a regional bank, from new tellers and call center agents to branch managers, after starting as a peer trainer in an insurance contact center 7 years ago. Leads about 120 workshops a year rated 4.7 out of 5 and rebuilt onboarding so new hires reach full productivity in 60 days instead of 90. APTD certified.",
+  "skills": "Training delivery, Workshop facilitation, Instructional design, Employee onboarding, Curriculum development, E-learning development, Training needs assessment, Training evaluation, Learning management systems, Presentation skills",
+  "exp": [
+   {
+    "role": "Corporate Trainer",
+    "org": "{place} Community Bank",
+    "dates": "Sep 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Surveyed 60 branch and call center managers each fall and turned the 5 largest skill gaps into the next year’s training calendar and budget",
+     "Checked every program at 30 and 90 days; branch cash audit errors fell 35% in the year after the new teller procedures course"
+    ]
+   },
+   {
+    "role": "Training Specialist",
+    "org": "{place} Health Partners",
+    "dates": "Feb 2021 – Aug 2023",
+    "lines": [
+     "@3",
+     "Taught 2-day customer service and de-escalation classes to about 350 front desk and scheduling staff a year across 22 clinics",
+     "Trained 25 subject experts as part-time instructors, watching each teach twice with a checklist before handing them 30% of the classes"
+    ]
+   },
+   {
+    "role": "Customer Service Representative and Peer Trainer",
+    "org": "{place} Insurance",
+    "dates": "Mar 2019 – Jan 2021",
+    "lines": [
+     "Answered about 70 policyholder calls a day with a 92% quality score while coaching new agents on the floor between calls",
+     "Led 6 new-hire classes of 10 to 12 agents through 3 weeks of systems and call practice; 90% passed their 60-day review"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Arts in Communication",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Associate Professional in Talent Development (APTD)",
+    "org": "Association for Talent Development (ATD)",
+    "date": "2022",
+    "k": "\\bAPTD\\b|Associate Professional in Talent Development|ATD certif"
+   }
+  ]
+ },
+ "training": {
+  "title": "Learning and Development Manager",
+  "suffix": "CPTD",
+  "summary": "Leads learning for a 2,000-person software company with a team of 4, a $650K yearly budget and 25 courses that 88% of assigned employees finish. In 12 years of training and sales enablement, cut the time for new sales hires to close a first deal from 10 weeks to 6 and built a new manager program that 120 people completed in its first year. CPTD and Prosci certified.",
+  "skills": "Learning strategy, Instructional design, Sales enablement, Leadership development, Program management, Facilitation, E-learning, Learning management systems, Training needs analysis, Change management",
+  "exp": [
+   {
+    "role": "Learning and Development Manager",
+    "org": "{place} Software",
+    "dates": "Apr 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Managed 4 instructional designers and trainers and a yearly learning budget of $650K, closing each of 5 years within 2% of plan",
+     "Moved 2,000 employees and 300 courses to a new learning platform in 4 months, with single sign-on and completion reports for every manager"
+    ]
+   },
+   {
+    "role": "Training Manager",
+    "org": "{place} Financial Services",
+    "dates": "Jun 2017 – Mar 2021",
+    "lines": [
+     "@3",
+     "Ran yearly compliance training for 1,400 employees in 5 states and reached 99% completion before every regulatory deadline",
+     "Started a mentoring program that paired 80 new hires with senior staff; first-year turnover in that group fell from 24% to 15%"
+    ]
+   },
+   {
+    "role": "Corporate Trainer, Sales",
+    "org": "{place} Medical Supply",
+    "dates": "Aug 2014 – May 2017",
+    "lines": [
+     "Taught product and selling skills classes to about 40 new sales reps a quarter; 85% reached quota by their sixth month",
+     "Wrote 30 e-learning modules and facilitator guides for a sales team of 250, testing each with 5 reps before launch"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Science in Instructional Design and Technology",
+    "school": "uni",
+    "dates": "2016"
+   },
+   {
+    "what": "Bachelor of Arts in English",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Professional in Talent Development (CPTD)",
+    "org": "Association for Talent Development (ATD)",
+    "date": "2020",
+    "k": "\\bCPTD\\b|Certified Professional in Talent Development|\\bCPLP\\b"
+   },
+   {
+    "name": "Prosci Certified Change Practitioner",
+    "org": "Prosci",
+    "date": "2023",
+    "k": "Prosci|change management certif|certified change (?:management )?practitioner"
+   }
+  ]
+ },
+ "financial-analyst": {
+  "title": "Financial Analyst",
+  "summary": "FP&A analyst who turns budgets and forecasts into decisions, with 5 years in planning and analysis after 2 years as a staff accountant. Built a revenue forecast that has stayed within 3% of actuals for six quarters and modeled the pricing change that added $2M a year. Runs the yearly budget for 14 departments; BS in Finance and CFA Level II candidate.",
+  "skills": "Financial modeling, Forecasting, Budgeting, Variance analysis, Financial planning and analysis (FP&A), Financial reporting, Data analysis, Business partnering, Month-end close, Presentation skills",
+  "exp": [
+   {
+    "role": "Financial Analyst, FP&A",
+    "org": "{place} Building Products",
+    "dates": "Sep 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Wrote the monthly variance commentary for 6 plants, explaining every gap over $50K to the CFO with its cause and the fix agreed with plant managers",
+     "Built a 5-year capital plan model for $40M of equipment requests, ranking each by payback and risk; leadership funded the top 9 of 23"
+    ]
+   },
+   {
+    "role": "Financial Analyst",
+    "org": "{place} Health Network",
+    "dates": "Jul 2021 – Aug 2023",
+    "lines": [
+     "@3",
+     "Held monthly budget reviews with 8 clinic directors and found $1.1M a year in staffing and supply savings in the first year",
+     "Automated the 13-week cash forecast from bank and payroll data, cutting the work from 6 hours to 1 a week while staying within 5% of actual cash"
+    ]
+   },
+   {
+    "role": "Staff Accountant",
+    "org": "{place} Distribution",
+    "dates": "Jul 2019 – Jun 2021",
+    "lines": [
+     "Closed the books for 3 distribution branches each month, posting about 150 journal entries and reconciling 40 balance sheet accounts",
+     "Built a branch profit report by customer and product line that sales managers used to reprice or drop 12 unprofitable accounts"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Finance",
+    "school": "uni",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Chartered Financial Analyst (CFA) Level II Candidate",
+    "org": "CFA Institute",
+    "date": "2025",
+    "k": "\\bCFA\\b|Chartered Financial Analyst"
+   }
+  ]
+ },
+ "test-engineer": {
+  "title": "Test Engineer",
+  "summary": "Hardware test engineer for 8 years in industrial instruments and medical devices, from writing validation plans to building and running production test stations. Built a rig that checks 200 units a shift and cut defects reaching customers from 2.1% to 0.4%, and automated a test suite so a full run takes 3 hours instead of 2 days. BSEE; IPC-A-610 and ASQ CRE certified.",
+  "skills": "Test planning, Test automation, Python, LabVIEW, Data acquisition, Design verification testing, Environmental testing, Test fixture design, Failure analysis, Root cause analysis",
+  "exp": [
+   {
+    "role": "Test Engineer, Validation and Production Test",
+    "org": "{place} Instruments",
+    "dates": "Mar 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran temperature, humidity and vibration tests on 14 prototype builds against the product standards and issued each test report within 5 days",
+     "Set up 6 {os:Linux} test stations with shared result logging, so engineers could trace any of 300,000 tested units by serial number"
+    ]
+   },
+   {
+    "role": "Test Engineer",
+    "org": "{place} Medical Systems",
+    "dates": "Jul 2020 – Feb 2023",
+    "lines": [
+     "@3",
+     "Wrote 120 verification test procedures for an infusion pump and ran them under design controls with no findings in 2 regulatory audits",
+     "Designed 5 bed-of-nails fixtures for circuit board testing and cut in-circuit test time per board from 4 minutes to 90 seconds"
+    ]
+   },
+   {
+    "role": "Associate Test Engineer",
+    "org": "{place} Electronics",
+    "dates": "Jul 2018 – Jun 2020",
+    "lines": [
+     "Ran first-article and production tests on 3 circuit board lines and logged about 40 failures a week with a cause for each",
+     "Wrote {lang:Python} scripts that read 12 bench instruments into one results file, saving each technician about an hour a shift"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Electrical Engineering",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "IPC-A-610 Certified IPC Specialist (CIS)",
+    "org": "IPC",
+    "date": "2021",
+    "k": "IPC-A-610|IPC[- ]610|J-STD-001|\\bIPC (?:CIS|certif)"
+   },
+   {
+    "name": "Certified Reliability Engineer (CRE)",
+    "org": "American Society for Quality (ASQ)",
+    "date": "2024",
+    "k": "\\bCRE\\b|Certified Reliability Engineer|ASQ[- ]CRE"
+   }
+  ]
+ },
+ "construction-laborer": {
+  "title": "Construction Laborer",
+  "summary": "Six years on {state} apartment, house and street jobs as a laborer and site helper, from digging trenches and setting forms to pouring concrete for 20 foundations with a crew of 6. Moves about 3 tons of material a day for 5 trades, runs a small loader and plate compactor and has never lost a day to injury. OSHA 10, certified flagger, valid driver’s license.",
+  "skills": "Material handling, Site cleanup, Concrete work, Trenching and excavation, Form setting, Hand and power tools, Flagging, Heavy lifting, Equipment operation, Job site safety",
+  "exp": [
+   {
+    "role": "Construction Laborer",
+    "org": "{place} Builders",
+    "dates": "Apr 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Set and stripped wall and footing forms with the carpenters on 3 buildings and tied about 2,000 feet of rebar for the walls and slabs",
+     "Flagged traffic and set out cones and signs for 40 days of street and utility work next to the site with no incidents"
+    ]
+   },
+   {
+    "role": "Construction Laborer",
+    "org": "{place} Construction",
+    "dates": "Jun 2021 – Mar 2023",
+    "lines": [
+     "@3",
+     "Dug and backfilled about 1,500 feet of trench for water and sewer lines, checking grade with a laser level every 50 feet",
+     "Unloaded 3 to 4 delivery trucks a day by hand and pallet jack and kept materials stacked, tagged and covered on a 2-acre site"
+    ]
+   },
+   {
+    "role": "Site Helper",
+    "org": "{place} Homes",
+    "dates": "Apr 2020 – May 2021",
+    "lines": [
+     "Cleaned out about 10 new houses a week for framers, drywallers and painters and hauled the debris to the dumpster each afternoon",
+     "Carried lumber, drywall and shingles to upper floors for crews of 4 to 8 and helped strip about 25 roofs"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "High School Diploma",
+    "school": "Washington High School",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "OSHA 10-Hour Construction",
+    "org": "OSHA Outreach Training Program",
+    "date": "2021",
+    "k": "\\bOSHA[- ]?10\\b|10[- ]hour OSHA|OSHA 10[- ]hour"
+   },
+   {
+    "name": "Flagger Certification",
+    "org": "American Traffic Safety Services Association (ATSSA)",
+    "date": "2023",
+    "k": "flagger cert|certified flagger|flagging cert|\\bATSSA\\b|flagger card"
+   }
+  ]
+ },
+ "clinical-research": {
+  "title": "Clinical Research Associate",
+  "suffix": "CCRA",
+  "summary": "Clinical research associate who has monitored oncology and cardiology trials for 7 years, after 3 years coordinating studies at a hospital research site. Now oversees 12 sites across 3 Phase II and III trials, all meeting their enrollment targets, and has taken 3 studies from protocol to final report. Works to ICH GCP and FDA regulations; CCRA certified, travels up to 60%.",
+  "skills": "Site monitoring, Good Clinical Practice (GCP), Source data verification, Site management, Protocol compliance, Regulatory submissions, Informed consent, Query resolution, Trial master file (TMF), Adverse event reporting",
+  "exp": [
+   {
+    "role": "Senior Clinical Research Associate",
+    "org": "{place} Clinical Research",
+    "dates": "Mar 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran about 8 on-site and remote monitoring visits a month, verifying source data for every primary endpoint and sending each visit report within 5 days",
+     "Trained 14 site coordinators on 2 protocol amendments and electronic case report forms; protocol deviations per site fell from 6 to 2 a quarter"
+    ]
+   },
+   {
+    "role": "Clinical Research Associate",
+    "org": "{place} Pharmaceuticals",
+    "dates": "Sep 2019 – Feb 2023",
+    "lines": [
+     "@3",
+     "Led 25 site qualification, initiation and close-out visits for 2 Phase III cardiology trials across 6 states and sent every follow-up letter within 10 days",
+     "Checked consent forms, drug accountability logs and safety reports at 9 sites, with no critical findings in 2 sponsor audits"
+    ]
+   },
+   {
+    "role": "Clinical Research Coordinator",
+    "org": "{place} Medical Center",
+    "dates": "Jun 2016 – Aug 2019",
+    "lines": [
+     "Screened about 40 patients a month for 6 oncology trials and enrolled 55 participants, 20% above the site’s target",
+     "Entered visit data within 3 days of each visit and kept the site’s query rate under 2 per patient across 4 studies"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Biology",
+    "school": "uni",
+    "dates": "2016"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Clinical Research Associate (CCRA)",
+    "org": "Association of Clinical Research Professionals (ACRP)",
+    "date": "2021",
+    "k": "\\bCCRA\\b|Certified Clinical Research Associate|\\bACRP\\b"
+   },
+   {
+    "name": "ICH Good Clinical Practice (GCP) Training",
+    "org": "CITI Program",
+    "date": "2025",
+    "k": "\\bGCP (?:certif|training)|Good Clinical Practice (?:certif|training)|ICH[- ]GCP (?:certif|training)"
+   }
+  ]
+ },
+ "recruiter": {
+  "title": "Recruiter",
+  "suffix": "SHRM-CP",
+  "summary": "Full-cycle recruiter for technology, healthcare and business roles, with 5 years of in-house hiring after starting as a recruiting coordinator at a staffing firm. Hired 42 people in the past year with a median time to hire of 34 days, raised offer acceptance from 68% to 85% and now sources 60% of hires directly, cutting agency spend by $180K.",
+  "skills": "Full-cycle recruiting, Sourcing, Candidate screening, Interviewing, Offer negotiation, Applicant tracking systems (ATS), Boolean search, Hiring manager partnership, Employer branding, Candidate experience",
+  "exp": [
+   {
+    "role": "Recruiter, Technology and Corporate Roles",
+    "org": "{place} Software",
+    "dates": "Aug 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Held kickoff meetings with 15 hiring managers to agree on must-have skills, interview steps and the pay range before each search opened",
+     "Ran about 25 phone screens a week and kept every candidate’s stage current in the applicant tracking system for the weekly hiring report"
+    ]
+   },
+   {
+    "role": "Talent Acquisition Specialist",
+    "org": "{place} Health System",
+    "dates": "May 2021 – Jul 2023",
+    "lines": [
+     "@3",
+     "Filled about 110 nursing, therapy and support roles a year across 3 hospitals, including 18 hard-to-fill night shift positions",
+     "Ran 6 hiring events with nurse managers that drew 240 candidates and ended in 52 offers made on the day"
+    ]
+   },
+   {
+    "role": "Recruiting Coordinator",
+    "org": "{place} Staffing Group",
+    "dates": "Jan 2020 – Apr 2021",
+    "lines": [
+     "Scheduled about 60 interviews a week for 12 hiring managers in 3 time zones, with reminders that cut no-shows from 15% to 6%",
+     "Prepared offer letters and ran background checks for 150 hires, getting each one ready to start within 5 days of the offer"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Human Resource Management",
+    "school": "uni",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "SHRM Certified Professional (SHRM-CP)",
+    "org": "Society for Human Resource Management (SHRM)",
+    "date": "2023",
+    "k": "SHRM[- ]CP|SHRM Certified Professional|SHRM[- ]SCP|SHRM certif"
+   }
+  ]
+ },
+ "behavior-technician": {
+  "title": "Registered Behavior Technician",
+  "suffix": "RBT",
+  "summary": "Delivers one-on-one ABA therapy to children with autism ages 2 to 12, with 4 years as an RBT in clinic and home programs and 3 years before that as a special education paraprofessional. Keeps interobserver agreement above 90% and has taught communication, toilet training and play skills under BCBA supervision. BA in Psychology; RBT, CPR and First Aid.",
+  "skills": "Applied behavior analysis (ABA), Discrete trial training, Natural environment teaching, Data collection, Behavior intervention plans, Preference assessments, Skill acquisition, Crisis de-escalation, Caregiver communication, Session notes",
+  "exp": [
+   {
+    "role": "Registered Behavior Technician",
+    "org": "{place} Autism Therapy Center",
+    "dates": "Apr 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran a preference assessment at the start of each session and rotated 10 to 15 reinforcers, keeping clients engaged for over 80% of session time",
+     "Wrote session notes within 24 hours for about 110 sessions a month and passed 4 of 4 insurance documentation audits"
+    ]
+   },
+   {
+    "role": "Registered Behavior Technician, In-Home Services",
+    "org": "{place} Behavioral Health",
+    "dates": "Aug 2022 – Mar 2024",
+    "lines": [
+     "@3",
+     "Taught toilet training and dressing routines to 3 clients at home; 2 were fully toilet trained within 5 months",
+     "Coached 6 parents during sessions to prompt and praise as the plan said, so new skills carried over to evenings and weekends"
+    ]
+   },
+   {
+    "role": "Special Education Paraprofessional",
+    "org": "{place} Unified School District",
+    "dates": "Aug 2019 – Jul 2022",
+    "lines": [
+     "Supported 8 students with autism and other disabilities in a K–2 classroom, following each student’s IEP goals and behavior plan",
+     "Recorded behavior and task data on 4 students every day for the special education teacher and the district behavior analyst"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Arts in Psychology",
+    "school": "uni",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Registered Behavior Technician (RBT)",
+    "org": "Behavior Analyst Certification Board (BACB)",
+    "date": "2022",
+    "k": "\\bRBT\\b|Registered Behavior Technician"
+   },
+   {
+    "name": "CPR and First Aid",
+    "org": "American Red Cross",
+    "date": "2025",
+    "k": "\\bCPR\\b|First Aid"
+   }
+  ]
+ },
+ "food-service-worker": {
+  "title": "Food Service Worker",
+  "summary": "Food service worker on the hot line, grill and register of a busy hospital cafeteria, with 6 years in hospital, school and quick-service kitchens. Serves about 150 customers a shift with waits under 4 minutes and has cut prep waste by 15% by cooking to the recipe card. ServSafe Food Handler; available early mornings, weekends and holidays.",
+  "skills": "Food preparation, Customer service, Cash handling, Food safety, Sanitation, Portion control, Tray line, Stocking and rotation, Dishwashing, Teamwork",
+  "exp": [
+   {
+    "role": "Food Service Worker, Cafeteria and Tray Line",
+    "org": "{place} General Hospital",
+    "dates": "Mar 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Assembled about 180 patient meal trays each lunch on the tray line, checking every tray against the diet order and allergies with 99.8% accuracy",
+     "Logged hot and cold holding temperatures every 2 hours and rotated stock first in, first out, keeping walk-in cooler waste under 2% a month"
+    ]
+   },
+   {
+    "role": "Food Service Worker",
+    "org": "{place} Public Schools",
+    "dates": "Sep 2021 – Feb 2024",
+    "lines": [
+     "@3",
+     "Served breakfast and lunch to about 600 students a day over 3 lunch periods and kept the meal count for each period at the register",
+     "Cooked and portioned about 900 meals a day from standard recipes with a team of 5 and ran the dish machine after every service"
+    ]
+   },
+   {
+    "role": "Crew Member",
+    "org": "{place} Grill",
+    "dates": "Jun 2020 – Aug 2021",
+    "lines": [
+     "Took orders at the counter and drive-through for up to 200 customers a lunch rush with 98% order accuracy",
+     "Worked the grill, fryer and prep stations and was trusted to open the kitchen 3 mornings a week after 4 months"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "High School Diploma",
+    "school": "Central High School",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "ServSafe Food Handler",
+    "org": "National Restaurant Association",
+    "date": "2024",
+    "k": "ServSafe|food handler.{0,3}(?:card|certif|permit)"
+   }
+  ]
+ },
+ "enterprise-account-executive": {
+  "title": "Enterprise Account Executive",
+  "summary": "Eleven years in B2B software sales, the last 4 selling supply chain platforms to retailers and manufacturers with more than $1B in revenue. Finished last year at 128% of quota with $3.2M in new recurring revenue, and earlier raised average deal size from $140K to $310K. Runs 6- to 12-month cycles with buying committees of 15 to 25 people, from first executive meeting to signed master agreement.",
+  "skills": "Enterprise sales, Full-cycle sales, Account planning, Pipeline generation, Sales forecasting, Contract negotiation, Executive presentations, Solution selling, MEDDICC, CRM",
+  "exp": [
+   {
+    "role": "Enterprise Account Executive",
+    "org": "{place} Software",
+    "dates": "Jan 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Ran written close plans on 11 deals over $250K, agreeing dates for security review, legal and procurement with each buyer; 8 closed in the forecast quarter",
+     "Forecast each quarter within 7% of the final number for 8 quarters in a row, based on weekly deal reviews with the VP of Sales"
+    ]
+   },
+   {
+    "role": "Senior Account Executive",
+    "org": "{place} Business Solutions",
+    "dates": "Mar 2018 – Dec 2022",
+    "lines": [
+     "@3",
+     "Closed 14 new logos worth $2.4M in 2021, 117% of quota, selling to operations and IT leaders at companies with 1,000 to 10,000 staff",
+     "Expanded 9 existing customers into new divisions and regions, adding $1.1M in upsell revenue while renewing 96% of contracts"
+    ]
+   },
+   {
+    "role": "Account Executive, Mid-Market",
+    "org": "{place} Technologies",
+    "dates": "Jun 2015 – Feb 2018",
+    "lines": [
+     "Closed about 30 mid-market deals a year at an average of $45K and reached quota in 9 of 10 quarters",
+     "Sourced 40% of own pipeline by prospecting 50 target accounts a quarter through calls, email and 6 regional trade shows a year"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Arts in Economics",
+    "school": "uni",
+    "dates": "2015"
+   }
+  ],
+  "cert": []
+ },
+ "radiologic-technologist": {
+  "title": "Radiologic Technologist",
+  "suffix": "R.T.(R)(CT)",
+  "summary": "ARRT-registered radiologic technologist with 7 years in outpatient, community hospital and trauma center imaging, now covering the emergency department and the operating rooms. Performs about 35 X-ray exams a shift with a repeat rate under 4% and runs C-arm fluoroscopy for orthopedic and spine surgery. Earned the CT credential in 2022 and is cross-trained to cover CT. AAS in Radiography, BLS.",
+  "skills": "Patient positioning, Diagnostic radiography, Portable X-ray, Trauma imaging, C-arm fluoroscopy, CT imaging, Radiation safety, Image quality review, Patient care, PACS",
+  "exp": [
+   {
+    "role": "Radiologic Technologist, Emergency and Surgery",
+    "org": "{place} Medical Center",
+    "dates": "Jun 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Took portable chest and abdominal films for 10 to 15 ICU and floor patients a shift and sent every image to PACS within 15 minutes of the order",
+     "Trained about 6 radiography students a year on trauma positioning and radiation protection and signed off their clinical competencies"
+    ]
+   },
+   {
+    "role": "Radiologic Technologist",
+    "org": "{place} Community Hospital",
+    "dates": "Sep 2021 – May 2023",
+    "lines": [
+     "@3",
+     "Imaged about 25 inpatients and outpatients a shift in 2 X-ray rooms, including fluoroscopy for swallow studies and joint injections",
+     "Cut the average outpatient wait from 38 to 20 minutes by spacing scheduled exams and walk-ins across both rooms"
+    ]
+   },
+   {
+    "role": "Radiologic Technologist I, Outpatient Imaging",
+    "org": "{place} Imaging Center",
+    "dates": "Jul 2019 – Aug 2021",
+    "lines": [
+     "Performed about 40 outpatient X-ray exams a day for orthopedic, chest and spine orders, with 98% passing radiologist review on the first take",
+     "Ran about 12 bone density scans a day and kept the daily quality control logs for 3 units, passing 2 state radiation inspections with no findings"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Applied Science in Radiography",
+    "school": "cc",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Registered Technologist in Radiography, R.T.(R)",
+    "org": "American Registry of Radiologic Technologists (ARRT)",
+    "date": "2019",
+    "k": "\\bARRT\\b|American Registry of Radiologic Technologists|R\\.T\\.\\s?\\(R\\)|registered radiologic technologist"
+   },
+   {
+    "name": "Computed Tomography, R.T.(CT)",
+    "org": "American Registry of Radiologic Technologists (ARRT)",
+    "date": "2022",
+    "k": "\\(CT\\)|\\bCT (?:registry|certif|credential)|ARRT[- ](?:certified |registered )?(?:in )?CT\\b|computed tomography (?:registry|certif|credential)"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "delivery-driver": {
+  "title": "Delivery Driver",
+  "summary": "Has driven parcel and courier routes for 9 years, from loading the van before sunrise to the last signature of the day. Delivers about 140 parcels a day at a 99.6% on-time rate and has kept damage and loss claims under 0.2% of deliveries. Clean driving record with no accidents, a current DOT medical card, and able to lift 70 pounds all day in any weather.",
+  "skills": "Route planning, Safe driving, On-time delivery, Package handling, Vehicle inspections, Handheld scanners, Proof of delivery, Customer service, Heavy lifting, Time management",
+  "exp": [
+   {
+    "role": "Delivery Driver, Parcel Routes",
+    "org": "{place} Delivery Services",
+    "dates": "Mar 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Inspected tires, lights, brakes and fluids before every shift and reported 11 defects in 2025, all repaired before they caused a breakdown",
+     "Scanned every parcel at pickup and drop-off and took proof-of-delivery photos, with only 3 missing-parcel complaints in 2025, all settled the same day"
+    ]
+   },
+   {
+    "role": "Courier Driver",
+    "org": "{place} Logistics",
+    "dates": "Oct 2017 – Feb 2021",
+    "lines": [
+     "@3",
+     "Drove same-day medical and legal deliveries across 3 counties, about 35 stops a day, and kept 98% inside the customer’s 2-hour window",
+     "Handled about 60 pickups a week from 20 regular business customers and suggested route changes that saved 300 miles a month"
+    ]
+   },
+   {
+    "role": "Delivery Helper",
+    "org": "{place} Home Furnishings",
+    "dates": "Apr 2016 – Sep 2017",
+    "lines": [
+     "Carried, unboxed and set up furniture and appliances in about 10 homes a day on a 2-person truck crew, with no damage claims in 18 months",
+     "Loaded the 26-foot truck in stop order each morning and checked about 40 items a day against invoices, with no missing items reported in a year"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "High School Diploma",
+    "school": "Central High School",
+    "dates": "2015"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Valid Driver’s License, clean driving record",
+    "org": "State of {state}",
+    "date": "2014",
+    "k": "driver.s licen[sc]e|clean driving record|safe driving record|\\bMVR\\b|motor vehicle record"
+   },
+   {
+    "name": "DOT Medical Examiner’s Certificate",
+    "org": "FMCSA-certified medical examiner",
+    "date": "2025",
+    "k": "DOT medical|medical card|DOT physical|medical examiner.s certificate"
+   }
+  ]
+ },
+ "sales-development": {
+  "title": "Sales Development Representative",
+  "summary": "Books first meetings for enterprise account executives at a B2B software company, with 4 years in sales development after 18 months in customer support. Lands about 22 qualified meetings a month against a target of 15 and sourced $2.1M of pipeline last year, $480K of it closed. Led a team of 5 SDRs at a previous company, coaching call openers and running weekly call reviews.",
+  "skills": "Cold calling, Email prospecting, Lead qualification, Appointment setting, Pipeline generation, Account research, Objection handling, Social selling, Discovery calls, CRM",
+  "exp": [
+   {
+    "role": "Senior Sales Development Representative, Enterprise",
+    "org": "{place} Software",
+    "dates": "Jul 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Researched 40 enterprise accounts a month and mapped 4 to 6 contacts in each, from IT directors to CFOs, before the first call",
+     "Qualified every meeting on budget, need and timing before handoff; account executives accepted 91% of meetings as real opportunities"
+    ]
+   },
+   {
+    "role": "Sales Development Representative and Team Lead",
+    "org": "{place} Business Solutions",
+    "dates": "Jan 2023 – Jun 2024",
+    "lines": [
+     "@3",
+     "Led 5 SDRs in daily call blocks and weekly call reviews as team lead; the team reached 104% of its meeting target 3 quarters in a row",
+     "Followed up on about 150 inbound demo requests a month within 5 minutes and turned 35% of them into booked meetings"
+    ]
+   },
+   {
+    "role": "Customer Support Representative",
+    "org": "{place} Technologies",
+    "dates": "Jun 2021 – Dec 2022",
+    "lines": [
+     "Answered about 45 calls, chats and emails a day from small business customers on billing and setup, with a 95% satisfaction score",
+     "Flagged 60 upgrade leads for the sales team in 2022 while handling support questions; 14 became paid plan upgrades worth $38K a year"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Arts in Psychology",
+    "school": "uni",
+    "dates": "2021"
+   }
+  ],
+  "cert": []
+ },
+ "security-engineer": {
+  "title": "Security Engineer",
+  "summary": "Security engineer who moved from backend development into application security 7 years ago and now covers design review, code scanning and cloud access at a payments company. Built scanning into every code change, which cut high-risk findings reaching production by 85%, and ran a bug bounty that closed 38 valid reports within 30 days each. CISSP and OSCP.",
+  "skills": "Application security, Threat modeling, Secure code review, SAST and DAST, Cloud security, Identity and access management, Penetration testing, Vulnerability management, Incident response, Python",
+  "exp": [
+   {
+    "role": "Security Engineer, Application Security",
+    "org": "{place} Financial",
+    "dates": "Apr 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Wrote {iac:Terraform} policy checks that block public storage buckets and open firewall rules, stopping 120 risky changes in a year",
+     "Led the response to 7 security incidents, from a leaked API key to a credential-stuffing attack, and contained each within 4 hours"
+    ]
+   },
+   {
+    "role": "Security Engineer",
+    "org": "{place} Software",
+    "dates": "Sep 2019 – Mar 2022",
+    "lines": [
+     "@3",
+     "Ran 25 penetration tests a year on web and mobile releases and taught secure coding to 140 developers in 6 hands-on workshops",
+     "Moved 300 application secrets out of source code into a managed secrets store and set alerts that caught 9 new leaks in the first year"
+    ]
+   },
+   {
+    "role": "Software Engineer, Backend",
+    "org": "{place} Technologies",
+    "dates": "Jul 2017 – Aug 2019",
+    "lines": [
+     "Built and maintained 12 REST APIs in {lang:Java} for a billing platform with 250,000 customer accounts",
+     "Fixed 40 findings from the yearly penetration test in 5 weeks and joined the company’s first group of 8 security champions"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Computer Science",
+    "school": "uni",
+    "dates": "2017"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Information Systems Security Professional (CISSP)",
+    "org": "ISC2",
+    "date": "2023",
+    "k": "\\bCISSP\\b|Certified Information Systems Security Professional"
+   },
+   {
+    "name": "Offensive Security Certified Professional (OSCP)",
+    "org": "OffSec",
+    "date": "2020",
+    "k": "\\bOSCP\\b|Offensive Security Certified Professional"
+   }
+  ]
+ },
+ "operations-analyst": {
+  "title": "Operations Analyst",
+  "summary": "Operations analyst who turns process data into fewer handoffs and faster orders, with 6 years across logistics, insurance and e-commerce fulfillment. Cut average fulfillment time from 4 days to 2.5 and found $95K a year in unused vendor licenses and duplicate contracts. Runs the weekly KPI review for a 120-person distribution team. BS in Operations and Supply Chain Management, Six Sigma Green Belt.",
+  "skills": "Process improvement, Process mapping, KPI reporting, Root cause analysis, Data analysis, Dashboard reporting, SLA management, Capacity planning, Standard operating procedures, Cross-functional collaboration",
+  "exp": [
+   {
+    "role": "Operations Analyst, Fulfillment",
+    "org": "{place} Distribution",
+    "dates": "Feb 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built a daily labor plan from order forecasts for 3 shifts of 120 staff; overtime hours fell by 22% in the first quarter",
+     "Wrote 14 standard operating procedures for receiving, returns and order exceptions and trained 9 shift leads to use them"
+    ]
+   },
+   {
+    "role": "Operations Analyst",
+    "org": "{place} Insurance",
+    "dates": "Sep 2021 – Jan 2024",
+    "lines": [
+     "@3",
+     "Built a capacity model for 4 claims teams of 55 staff that cut the claims backlog from 2,300 to 600 in 5 months",
+     "Ran root cause reviews on about 20 escalated complaints a month and fixed 6 recurring causes, cutting complaints by 30% in a year"
+    ]
+   },
+   {
+    "role": "Operations Associate",
+    "org": "{place} Logistics",
+    "dates": "Jun 2020 – Aug 2021",
+    "lines": [
+     "Processed about 200 shipping exceptions a week, from address errors to damaged freight, and resolved 90% within 24 hours",
+     "Updated the daily shipment and carrier report for 5 managers and caught $18K of carrier billing errors in 6 months"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Business Administration, Operations and Supply Chain Management",
+    "school": "uni",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Six Sigma Green Belt (CSSGB)",
+    "org": "American Society for Quality (ASQ)",
+    "date": "2022",
+    "k": "Six Sigma|Green Belt|\\bCSSGB\\b|\\bLean\\b.{0,15}(?:certif|belt)"
+   }
+  ]
+ },
+ "general-manager": {
+  "title": "General Manager",
+  "summary": "General manager with full profit and loss ownership of a $40M commercial facility services business, 650 staff and 3 regions, after 12 years moving up from branch manager. Grew revenue from $28M to $41M and raised operating margin from 8% to 12% while taking $1.6M a year out of costs. Leads through monthly business reviews, clear targets and well-trained managers. MBA.",
+  "skills": "Profit and loss (P&L) management, Budgeting and forecasting, Operations management, Team leadership, Strategic planning, Business development, Contract negotiation, Client retention, Cost reduction, Safety programs",
+  "exp": [
+   {
+    "role": "General Manager, Commercial Services",
+    "org": "{place} Facility Services",
+    "dates": "Jan 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Led 6 department heads and about 650 frontline staff across 3 regions, with a monthly review of revenue, margin, safety and client retention",
+     "Raised client contract renewals from 84% to 93% by giving each of the top 40 clients an account manager and a quarterly service review"
+    ]
+   },
+   {
+    "role": "Director of Operations",
+    "org": "{place} Building Services",
+    "dates": "Apr 2018 – Dec 2021",
+    "lines": [
+     "@3",
+     "Ran daily operations for 4 branches with $22M in revenue and 380 staff, keeping labor cost within 1% of budget for 3 years",
+     "Cut recordable injuries from 14 to 5 a year with a monthly safety walk at every site and a return-to-work program"
+    ]
+   },
+   {
+    "role": "Branch Manager",
+    "org": "{place} Property Services",
+    "dates": "Jun 2014 – Mar 2018",
+    "lines": [
+     "Grew the branch from $6M to $9.5M in annual revenue in 3 years by winning 22 new commercial cleaning and maintenance contracts",
+     "Hired and scheduled about 150 hourly staff and 6 supervisors and cut overtime spending by $180K a year with better shift planning"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Business Administration (MBA)",
+    "school": "uni",
+    "dates": "2019"
+   },
+   {
+    "what": "Bachelor of Science in Business Administration",
+    "school": "uni",
+    "dates": "2011"
+   }
+  ],
+  "cert": []
+ },
+ "hvac-technician": {
+  "title": "HVAC Technician",
+  "summary": "Commercial HVAC service technician with 10 years in the trade, the first 3 as an apprentice, now covering 12 office, school and medical buildings. Fixes 92% of rooftop unit and chiller calls on the first visit and cut one client’s cooling energy use by 18% after rebalancing 40 VAV boxes. EPA 608 Universal, NATE certified and OSHA 10.",
+  "skills": "HVAC troubleshooting, Preventive maintenance, Refrigerant recovery and charging, Rooftop units, Chillers and boilers, Building automation systems, Airflow balancing, Electrical diagnostics, Brazing and soldering, Blueprint reading",
+  "exp": [
+   {
+    "role": "HVAC Service Technician, Commercial",
+    "org": "{place} Mechanical",
+    "dates": "May 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Covered about 25 on-call nights and weekends a year and restored heat or cooling within 4 hours on 90% of emergency calls",
+     "Wrote service reports and repair quotes before leaving each site; clients approved 70% of quotes over $2,000"
+    ]
+   },
+   {
+    "role": "HVAC Technician",
+    "org": "{place} Facilities Group",
+    "dates": "Sep 2019 – Apr 2022",
+    "lines": [
+     "@3",
+     "Recovered, evacuated and recharged refrigerant on about 15 systems a month and logged every pound to meet EPA leak-rate rules",
+     "Replaced 9 failed compressors and 30 condenser fan motors in 2021, brazing under nitrogen with no repeat leaks"
+    ]
+   },
+   {
+    "role": "HVAC Apprentice",
+    "org": "{place} Building Services",
+    "dates": "Jun 2016 – Aug 2019",
+    "lines": [
+     "Helped install about 60 furnaces, heat pumps and split systems a year, running line sets, condensate drains and low-voltage wiring",
+     "Changed filters and belts and cleaned coils on about 200 units a quarter under maintenance contracts while taking evening HVAC/R classes"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Certificate in HVAC/R Technology",
+    "school": "cc",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "EPA Section 608 Technician Certification, Universal",
+    "org": "U.S. Environmental Protection Agency",
+    "date": "2016",
+    "k": "EPA (?:Section )?608|608 (?:Universal|certif)|EPA certif|Universal (?:EPA|608|certification)"
+   },
+   {
+    "name": "NATE Certification, Air Conditioning and Heat Pump Service",
+    "org": "North American Technician Excellence",
+    "date": "2020",
+    "k": "\\bNATE\\b|North American Technician Excellence"
+   },
+   {
+    "name": "OSHA 10-Hour Construction",
+    "org": "OSHA Outreach Training Program",
+    "date": "2017",
+    "k": "\\bOSHA[- ]?10\\b|OSHA 10-hour|10-hour OSHA"
+   }
+  ]
+ },
+ "occupational-therapist": {
+  "title": "Occupational Therapist",
+  "suffix": "MS, OTR/L",
+  "summary": "Occupational therapist licensed in {state} with 8 years in skilled nursing, home health and inpatient rehabilitation, now on a 24-bed rehab unit treating patients after stroke, brain injury and joint replacement. Raised average self-care scores at discharge by 18% with daily ADL groups and makes about 80 custom hand and wrist orthoses a year. MS in Occupational Therapy, NBCOT certified, BLS.",
+  "skills": "ADL retraining, Patient evaluation, Treatment planning, Cognitive assessment, Adaptive equipment, Orthotic fabrication, Neurological rehabilitation, Home safety evaluation, Caregiver training, Documentation",
+  "exp": [
+   {
+    "role": "Occupational Therapist, Inpatient Rehabilitation",
+    "org": "{place} Rehabilitation Hospital",
+    "dates": "May 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Completed admission evaluations within 24 hours for 98% of patients and reported progress toward goals at 2 team conferences a week",
+     "Supervised 2 OT students a year on 12-week fieldwork placements and led a monthly in-service on vision and neglect after stroke for 14 therapists"
+    ]
+   },
+   {
+    "role": "Occupational Therapist, Home Health",
+    "org": "{place} Home Health",
+    "dates": "Jul 2020 – Apr 2023",
+    "lines": [
+     "@3",
+     "Saw 5 to 6 patients a day in their homes across 2 counties and signed 97% of visit notes within 24 hours",
+     "Trained about 60 family caregivers a year in safe bathing, dressing and transfers; 30-day readmissions on the caseload stayed under 9%"
+    ]
+   },
+   {
+    "role": "Staff Occupational Therapist, Skilled Nursing",
+    "org": "{place} Health and Rehabilitation",
+    "dates": "Sep 2018 – Jun 2020",
+    "lines": [
+     "Treated 9 to 11 short-stay residents a day after hip fractures and hospital stays, with 78% going home rather than to long-term care",
+     "Fitted wheelchair seating and positioning for about 40 long-term residents a year and cut pressure injuries in that group from 6 to 2"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Master of Science in Occupational Therapy (MSOT)",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Occupational Therapist, Registered (OTR)",
+    "org": "National Board for Certification in Occupational Therapy (NBCOT)",
+    "date": "2018",
+    "k": "\\bNBCOT\\b|\\bOTR\\b|National Board for Certification in Occupational Therapy"
+   },
+   {
+    "name": "Occupational Therapist License",
+    "org": "{state} Board of Occupational Therapy",
+    "date": "2018",
+    "k": "\\bOT licen[sc]|occupational therapist licen[sc]|occupational therapy licen[sc]|licensed (?:as an? )?occupational therapist|\\bOTR/L\\b"
+   },
+   {
+    "name": "Basic Life Support (BLS)",
+    "org": "American Heart Association",
+    "date": "2025",
+    "k": "\\bBLS\\b|Basic Life Support"
+   }
+  ]
+ },
+ "direct-support-professional": {
+  "title": "Direct Support Professional",
+  "summary": "Seven years supporting adults with intellectual and developmental disabilities, first in a day program and now in a 4-person group home in {state}. Has passed medications for 4 residents for 3 years with no errors and helped one resident learn to ride the bus to his job alone. Certified in medication administration, CPR and First Aid and nonviolent crisis intervention, with a valid driver’s license.",
+  "skills": "Person-centered support, Personal care, Medication administration, Behavior support plans, Daily living skills, Community integration, Progress notes, Incident reporting, Crisis de-escalation, Meal preparation",
+  "exp": [
+   {
+    "role": "Direct Support Professional, Group Home",
+    "org": "{place} Community Living Services",
+    "dates": "Sep 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Wrote daily progress notes on each resident’s goals and filed 100% of incident reports within 24 hours, as state rules require",
+     "Planned and cooked about 14 meals a week for 4 residents, following 2 diabetic diets and 1 modified-texture diet with no choking incidents"
+    ]
+   },
+   {
+    "role": "Direct Support Professional",
+    "org": "{place} Residential Services",
+    "dates": "Jul 2020 – Aug 2022",
+    "lines": [
+     "@3",
+     "Worked awake overnight shifts 3 nights a week for 6 residents and logged a safety check every hour",
+     "Took residents to about 25 medical, dental and therapy appointments a month and passed new orders to the house nurse the same day"
+    ]
+   },
+   {
+    "role": "Direct Care Worker",
+    "org": "{place} Day and Employment Services",
+    "dates": "Apr 2019 – Jun 2020",
+    "lines": [
+     "Led daily activity groups for 8 to 10 adults with developmental disabilities, from cooking and art to library and park outings",
+     "Coached 3 adults at supported job sites 2 days a week; 2 kept their jobs for more than a year with fewer coaching hours"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Direct Support Professional Certificate",
+    "school": "cc",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Medication Administration Certification",
+    "org": "State-approved training program",
+    "date": "2020",
+    "k": "medication administration (?:certif|training|course)|\\bMAP certif|certified medication (?:aide|technician)|med(?:ication)? pass certif|\\bQMAP\\b"
+   },
+   {
+    "name": "CPR and First Aid",
+    "org": "American Red Cross",
+    "date": "2025",
+    "k": "\\bCPR\\b|First Aid"
+   },
+   {
+    "name": "Nonviolent Crisis Intervention",
+    "org": "Crisis Prevention Institute (CPI)",
+    "date": "2024",
+    "k": "Crisis Prevention Institute|\\bCPI\\b|Nonviolent Crisis Intervention|crisis intervention (?:training|certif)"
+   }
+  ]
  }
 }
