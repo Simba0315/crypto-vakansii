@@ -848,6 +848,15 @@ plain HTML, so the page is readable without the map.
 - "Save this resume to My jobs" calls `HRN.cvSave` (site.js, `hrn_resumes`) with the id `rb-<resume id>`, so saving again updates it.
 - No view counts or "most popular" badges on the templates: nothing counts views. Item 6 of backlog/resume-cvmaker-brief.md (new job
   examples: medical assistant, police officer, bank teller...) needs new roles in roles_info.py first; not done.
+- The pay line in the builder's check ("$180K a year: what jobs asking for your skills advertise ...") reads `data/salary-groups.json`
+  (`{q, min, date, g}`, the salary checker's own file) through `HRNT.salaryGroup` in tools.js. It must not parse another page's HTML:
+  until 22 Dec 2026 it looked for `tl-data` in /tools/salary-checker/, which had lost that block on 23 Nov, so the line was blank for a month.
+- The free browser extension "Free Resume Builder & CV Maker - JobsEveryHour" is this builder, packed by `extension-resume/make_ext.py`
+  from the live /resume/ page and this repo's assets/site.js, tools.js, resume.js and resume.css (store texts: extension-resume/LISTING.md).
+  A change to those files reaches the extension only when it is rebuilt, VERSION raised and the zips uploaded again. Edge: store ID
+  0RDCKBCV1G42, sent for review 22 Dec 2026; Firefox and Opera wait for the owner's sign-in; Chrome Web Store: the owner uploads the zip.
+  Store pictures: store/promo.html?w=440&h=280 (any size) and store/builder-shot.html (src/builder.html with `<base href="../src/">` and
+  store/shot.js), shot in headless Chrome at the exact size (`--window-size=1280,800 --screenshot`, a throwaway --user-data-dir).
 
 ## The Android app (27 Nov 2026)
 

@@ -773,17 +773,17 @@
     chk.hidden = false;
   };
   /* What jobs like this resume advertise (Adzuna's ValueMyCV, from postings rather than a model): the resume's skill with the most
-     postings that state pay, at the level its title suggests, from the same groups the salary checker uses. */
+     postings that state pay, at the level its title suggests, from the same groups the salary checker uses: data/salary-groups.json.
+     (From 23 Nov 2026 to 22 Dec 2026 this read the figures out of the salary checker's page, which had stopped carrying them on
+     23 Nov when they became that data file, so the line never showed.) */
   var payData = null, payAsked = false;
   var payLine = function (text) {
     var T = window.HRNT;
     if (!payData || !skillPats || !T) {
       if (!payAsked && window.fetch) {
         payAsked = true;
-        fetch(H.base + '/tools/salary-checker/').then(function (r) { return r.ok ? r.text() : ''; }).then(function (page) {
-          var m = page.match(/<script type="application\/json" id="tl-data">([\s\S]*?)<\/script>/);
-          if (m) { try { payData = JSON.parse(m[1]); } catch (e) {} }
-          if (payData) drawCheck();
+        fetch(H.base + '/data/salary-groups.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (d && d.g && d.q) { payData = d; drawCheck(); }
         }).catch(function () {});
       }
       return '';

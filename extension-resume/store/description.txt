@@ -1,0 +1,23 @@
+Write a resume that screening software can read, and download it as a PDF or a Word file. Free, with no account, no watermark and no trial.
+
+HOW IT WORKS
+1. Type the job you want. The builder opens with an example for that work in grey, and you type over it.
+2. Fill in one section at a time: contact, summary, experience, education, skills, projects.
+3. Pick one of 19 one-column templates, set the font and the spacing, and download.
+
+WHAT YOU GET
+• 19 ATS-friendly templates: Modern, Classic, Simple, Professional, Executive, Student and more. One column, real text, standard headings.
+• Download as PDF (through your browser's print window) or as a Word file. Both free.
+• Examples for nearly 600 jobs, from registered nurse to software engineer.
+• "What software reads": the name, title, contact, experience, education and skills an applicant tracking system will find, as you type.
+• A resume score with the first fixes to make.
+• Target job: paste a job posting and see which of its skills your resume already names and which are missing.
+• What jobs asking for your skills advertise: the median yearly pay from job postings that state pay.
+• Several resumes side by side: duplicate one and aim the copy at another kind of job.
+• Bring in an old resume from a Word file (.docx), a text file or JSON Resume. For a PDF, copy its text and paste it in.
+• Light and dark mode, following your system or your choice.
+
+PRIVACY
+Your resume is kept in this browser only, in the extension's own storage. There is no account and no copy on a server. The extension asks for no permissions and cannot read the pages you visit. Links to job search and guides open jobseveryhour.com in a new tab.
+
+Made by Jobs Every Hour, a job search with open jobs from employers' own career pages: https://jobseveryhour.com/

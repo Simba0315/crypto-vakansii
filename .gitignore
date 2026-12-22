@@ -5,3 +5,10 @@ __pycache__/
 data/*
 !data/h1b.json
 pages_site/
+
+# the resume extension: built packages and store pictures are made by extension-resume/make_ext.py and the headless Chrome command in AGENT_NOTES
+extension-resume/src/
+extension-resume/ff/
+extension-resume/*.zip
+extension-resume/store/*.png
+extension-resume/store/builder-shot.html
