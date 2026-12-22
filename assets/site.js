@@ -753,13 +753,43 @@
   function cvSave(r) {
     var l = cvList(), i = -1;
     l.forEach(function (x, k) { if ((r.id && x.id === r.id) || x.text === r.text) i = k; });
-    if (i < 0 && l.length >= 5) return null;
+    if (i < 0 && !/^rb-/.test(r.id || '') && l.filter(function (x) { return !/^rb-/.test(x.id); }).length >= 5) return null;
     var rec = { id: r.id || 'cv' + Date.now().toString(36), name: String(r.name || '').slice(0, 60), title: String(r.title || '').slice(0, 80),
       text: String(r.text || '').slice(0, 30000), skills: (r.skills || []).slice(0, 200), at: Date.now() };
     if (i >= 0) { rec.id = l[i].id; rec.primary = !!l[i].primary; if (!rec.name) rec.name = l[i].name; if (!rec.title) rec.title = l[i].title; l[i] = rec; }
     else { rec.primary = !l.some(function (x) { return x.primary; }); l.push(rec); }
     set('hrn_resumes', l);
     return l;
+  }
+  /* The resumes made in the builder (23 Dec 2026, one resume library): the open one is hrn_resume, the others wait in hrn_resume_set
+     with their data; a resume kept only in the account (far) has none here yet. My jobs lists them beside the pasted ones, can match
+     jobs to one (an hrn_resumes record 'rb-<id>' holds its text and skills, refreshed when the resume changes), and an applied job
+     remembers the resume that was open when it was marked (rv: {id, n}). */
+  function rbList() {
+    var cur = get('hrn_resume', null), st = get('hrn_resume_set', null), out = [];
+    var has = function (d) { return !!(d && typeof d === 'object' && ((d.name || '') + (d.summary || '') + (Array.isArray(d.exp) ? d.exp.map(function (x) { return (x && (x.role || '') + (x.text || '')) || ''; }).join('') : '')).trim()); };
+    var items = st && Array.isArray(st.items) ? st.items.filter(function (x) { return x && typeof x.id === 'string'; }) : [{ id: 'r1', label: '' }];
+    var curId = st && st.cur || items[0].id;
+    items.forEach(function (it) {
+      var d = it.id === curId ? cur : it.data;
+      if (!has(d) && !it.far) return;
+      d = d || {};
+      out.push({ id: it.id, acc: it.acc || '', far: !!it.far && !has(d), cur: it.id === curId, d: d,
+        n: String(it.label || d.title || d.name || 'Untitled resume').slice(0, 60), title: String(d.title || '').slice(0, 80) });
+    });
+    return out;
+  }
+  function rbText(d) {
+    var out = [d.title, d.summary, d.skills];
+    ['exp', 'proj', 'cert', 'edu', 'course', 'award', 'vol'].forEach(function (k) {
+      (Array.isArray(d[k]) ? d[k] : []).forEach(function (x) { if (x && typeof x === 'object') out.push(x.role, x.name, x.what, x.org, x.text); });
+    });
+    return out.filter(function (x) { return typeof x === 'string' && x.trim(); }).join('\n');
+  }
+  function rbHref(r) { return P + '/resume/' + (r.far && r.acc ? '#acc=' + encodeURIComponent(r.acc) : r.cur ? '' : '#open=' + encodeURIComponent(r.id)); }
+  function sentWith(rec) {      // the builder resume open when a job is marked Applied: most often the one sent; My jobs lets it be changed
+    if (rec && rec.st === 'applied' && !rec.rv) { var c = rbList().filter(function (r) { return r.cur; })[0]; if (c) rec.rv = { id: c.id, n: c.n }; }
+    return rec;
   }
 
   /* ---------- "Fits you", "New today" and "H-1B sponsor" on the cards of every list. Since 1 Dec 2026 the build writes "New today" and
@@ -1836,7 +1866,7 @@
     if (appliedBtn) appliedBtn.addEventListener('click', function () {
       var rec = jobs[me.s];
       if (rec && rec.st !== 'saved') rec.st = 'saved';
-      else jobs[me.s] = { t: me.t, c: me.c, l: me.l, st: 'applied', at: Date.now(), note: rec ? rec.note : '' };
+      else jobs[me.s] = sentWith({ t: me.t, c: me.c, l: me.l, st: 'applied', at: Date.now(), note: rec ? rec.note : '' });
       store(); label();
     });
     var applyLink = q1('#apply'), hint = q1('#apply-hint');
@@ -2034,7 +2064,7 @@
           return;
         }
         if (what === 'yes') {
-          jobs[me.s] = { t: me.t, c: me.c, l: me.l, st: 'applied', at: rec ? rec.at : now, sa: now, note: rec ? rec.note || '' : '' };
+          jobs[me.s] = sentWith({ t: me.t, c: me.c, l: me.l, st: 'applied', at: rec ? rec.at : now, sa: now, note: rec ? rec.note || '' : '', rv: rec && rec.rv });
           store(); labels(me.s);
           box.querySelector('.aa-h').innerHTML = 'Saved to <a href="' + P + '/my-jobs/">My jobs</a> as applied, today.';
           box.querySelector('.aa-act').innerHTML = '<button class="btn ghost sm" type="button" data-aa="fu" aria-pressed="false">Remind me to follow up in 7 days</button>' +
@@ -2537,7 +2567,7 @@
       var p = get('hrn_profile', null) || {}, cvs = cvList(), pri = cvPrimary(), A = fitAnswers(p, { extra: pri ? pri.skills : [] }), own = fitAnswers(p);
       // 1. the checklist: each step is one click away and ticks itself
       // (five answers of the six are enough: the job type and the skills are optional questions)
-      var steps = { answers: A.n >= 5, resume: cvs.length > 0, alert: !!get('hrn_alert_on', null), save: Object.keys(get('hrn_jobs', {}) || {}).length > 0 }, done = 0;
+      var rbs = rbList(), steps = { answers: A.n >= 5, resume: cvs.length > 0 || rbs.length > 0, alert: !!get('hrn_alert_on', null), save: Object.keys(get('hrn_jobs', {}) || {}).length > 0 }, done = 0;
       var sec = $('mj-setup');
       if (sec) {
         Array.prototype.forEach.call(sec.querySelectorAll('li[data-step]'), function (li) {
@@ -2561,17 +2591,42 @@
         mjProf.innerHTML = '<dl class="mj-dl">' + rowsP.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd' + (r[1] ? '' : ' class="nd"') + '>' + esc(r[1] || 'Not answered') + '</dd></div>'; }).join('') + '</dl>' +
           '<p class="mj-act"><a class="btn primary sm" href="' + P + '/for-you/">Change my answers</a> <button class="btn ghost sm" type="button" id="mj-prof-clear">Clear my answers</button></p>';
       }
-      // 3. the resumes: up to five, one primary (its skills count in every match)
-      var html = cvs.length ? '<ul class="cvl">' + cvs.map(function (r) {
+      // 3. the resumes, one list (23 Dec 2026): the builder's first (the same ones as in the account), then the pasted ones; one is
+      // primary and its skills count in every match. A builder resume used for matching keeps a copy of its text as 'rb-<id>'.
+      var cvById = {}, pasted = cvs.filter(function (r) { return !/^rb-/.test(r.id); });
+      cvs.forEach(function (r) { cvById[r.id] = r; });
+      var rbRows = rbs.map(function (b) {
+        var rec = cvById['rb-' + b.id], isP = !!(rec && pri && pri.id === rec.id);
+        return '<li data-rb="' + esc(b.id) + '"><div class="main"><b>' + esc(b.n) + '</b><span class="js">' + (b.title && b.title !== b.n ? 'For ' + esc(b.title) + ' · ' : '') +
+          (b.far ? 'kept in your account' : 'made in the builder' + (b.cur ? ', open there now' : '')) + (rec ? ' · ' + (rec.skills || []).length + ' skills found' : '') + '</span></div>' +
+          '<div class="ctl">' + (isP ? '<span class="pill ok" title="Its skills count in every match">Primary</span>' : b.far ? '' : '<button class="linkbtn" type="button" data-rb-pri="1" title="Its skills then count in every match">Match jobs to it</button>') +
+          '<a class="linkbtn" href="' + rbHref(b) + '">Open</a></div></li>';
+      });
+      var cvRows = pasted.map(function (r) {
         var isP = pri && pri.id === r.id;
-        return '<li data-cv="' + esc(r.id) + '"><div class="main"><b>' + esc(r.name || 'Resume') + '</b><span class="js">' + (r.title ? 'For ' + esc(r.title) + ' · ' : '') + (r.skills || []).length + ' skills found · saved ' + esc(dayOf0(r.at)) + '</span></div>' +
+        return '<li data-cv="' + esc(r.id) + '"><div class="main"><b>' + esc(r.name || 'Resume') + '</b><span class="js">' + (r.title ? 'For ' + esc(r.title) + ' · ' : '') + 'pasted here · ' + (r.skills || []).length + ' skills found · saved ' + esc(dayOf0(r.at)) + '</span></div>' +
           '<div class="ctl">' + (isP ? '<span class="pill ok" title="Its skills count in every match">Primary</span>' : '<button class="linkbtn" type="button" data-cv-pri="1">Make primary</button>') +
           '<button class="unsave" type="button" data-cv-del="1">Remove</button></div></li>';
-      }).join('') + '</ul>' : '<p class="note">No resume saved yet. Paste one below, or press “Save to My jobs” in the <a href="' + P + '/tools/resume-match/">resume match checker</a>. Its skills then count in every match.</p>';
+      });
+      var html = rbRows.length + cvRows.length ? '<ul class="cvl">' + rbRows.concat(cvRows).join('') + '</ul>' +
+          (rbRows.length ? '<p class="note">The builder’s resumes are the same ones you see in the <a href="' + P + '/resume/">builder</a>' + (get('hrn_token', '') ? ' and in <a href="' + P + '/account/#resumes">your account</a>' : '') + '; rename, copy or delete them there.</p>' : '') :
+        '<p class="note">No resume yet. <a href="' + P + '/resume/">Make one in the builder</a> (free, PDF and Word), paste one below, or press “Save to My jobs” in the <a href="' + P + '/tools/resume-match/">resume match checker</a>. Its skills then count in every match.</p>';
+      // a builder resume used for matching follows its changes; with no resume chosen yet, the one open in the builder counts by itself
+      var stale = rbs.filter(function (b) { var rec = cvById['rb-' + b.id]; return rec && !b.far && rec.text !== rbText(b.d).slice(0, 30000); })[0];
+      var auto = !cvs.length && rbs.filter(function (b) { return b.cur && !b.far && rbText(b.d).split(/\s+/).length >= 30; })[0];
+      var orphan = cvs.filter(function (r) { return /^rb-/.test(r.id) && !rbs.some(function (b) { return 'rb-' + b.id === r.id; }); });
+      if (orphan.length) {
+        var l0 = cvs.filter(function (r) { return orphan.indexOf(r) < 0; });
+        if (l0.length && !l0.some(function (r) { return r.primary; })) l0[0].primary = true;
+        set('hrn_resumes', l0); setTimeout(drawMe, 0);
+      } else if ((stale || auto) && !rbBusy) {
+        var job_ = stale || auto, tx_ = rbText(job_.d); rbBusy = true;
+        cvSkillsOf(tx_).catch(function () { return []; }).then(function (sk) { cvSave({ id: 'rb-' + job_.id, name: job_.n, title: job_.title, text: tx_, skills: sk }); rbBusy = false; drawMe(); });
+      }
       var tool = get('hrn_tool_resume_match', null), toolText = tool && typeof tool.resume === 'string' ? tool.resume.trim() : '';
-      if (toolText.split(/\s+/).length >= 30 && !cvs.some(function (r) { return r.text.trim() === toolText; }) && cvs.length < 5)
+      if (toolText.split(/\s+/).length >= 30 && !cvs.some(function (r) { return r.text.trim() === toolText; }) && pasted.length < 5)
         html += '<p><button class="btn ghost sm" type="button" id="cv-import">Add the resume you pasted in the match checker</button></p>';
-      html += cvs.length >= 5 ? '<p class="note">Five resumes are kept, the most this page holds. Remove one to add another.</p>' :
+      html += pasted.length >= 5 ? '<p class="note">Five pasted resumes are kept, the most this page holds. Remove one to add another.</p>' :
         '<details class="cvadd" id="cv-add"' + (location.hash === '#resumes' && !cvs.length ? ' open' : '') + '><summary>Add a resume</summary>' +
         '<label for="cv-name">Name</label><input id="cv-name" type="text" maxlength="60" placeholder="For example: Data analyst resume">' +
         '<label for="cv-title">The job it is for</label><input id="cv-title" type="text" maxlength="80" placeholder="For example: Data analyst">' +
@@ -2579,6 +2634,7 @@
         '<p class="mj-act"><button class="btn primary sm" type="button" id="cv-save">Save the resume</button> <span class="note" id="cv-note" role="status"></span></p></details>';
       mjCvs.innerHTML = html;
     };
+    var rbBusy = false;
     var cvAdd = function (rec, note) {
       if (String(rec.text || '').trim().split(/\s+/).length < 30) { if (note) note.textContent = 'Paste the whole resume first: at least 30 words.'; return; }
       if (note) note.textContent = 'Reading the skills…';
@@ -2601,6 +2657,14 @@
       } else if (t.id === 'cv-import') {
         var tool = get('hrn_tool_resume_match', {}) || {};
         cvAdd({ name: tool.title ? 'Resume for ' + String(tool.title).slice(0, 48) : 'Resume ' + (cvList().length + 1), title: tool.title || '', text: tool.resume || '' }, null);
+      } else if (t.getAttribute && t.getAttribute('data-rb-pri')) {
+        var rli = t.closest('li[data-rb]'), b = rli && rbList().filter(function (x) { return x.id === rli.getAttribute('data-rb'); })[0];
+        if (!b) return;
+        var tx = rbText(b.d); t.disabled = true; t.textContent = 'Reading the skills…';
+        cvSkillsOf(tx).catch(function () { return []; }).then(function (sk) {
+          var l3 = cvSave({ id: 'rb-' + b.id, name: b.n, title: b.title, text: tx, skills: sk }) || cvList();
+          l3.forEach(function (r) { r.primary = r.id === 'rb-' + b.id; }); set('hrn_resumes', l3); drawMe();
+        });
       } else if (li && t.getAttribute('data-cv-pri')) {
         var id = li.getAttribute('data-cv'), l = cvList(); l.forEach(function (r) { r.primary = r.id === id; }); set('hrn_resumes', l); drawMe();
       } else if (li && t.getAttribute('data-cv-del')) {
@@ -2691,7 +2755,16 @@
       $('mj-tabs').innerHTML = [['all', 'All']].concat(STATUS).map(function (s) {
         return '<button class="tab" type="button" data-tab="' + s[0] + '" aria-selected="' + (tab === s[0]) + '">' + s[1] + '<i>' + (counts[s[0]] || 0) + '</i></button>';
       }).join('');
-      var shownKeys = keys.filter(function (k) { return tab === 'all' || jobs[k].st === tab; });
+      var shownKeys = keys.filter(function (k) { return tab === 'all' || jobs[k].st === tab; }), rbs = rbList();
+      // "Sent with": which of the builder's resumes went with an application (guessed when it was marked Applied, changed here)
+      var sentRow = function (r) {
+        if (r.st === 'saved' || (!rbs.length && !r.rv)) return '';
+        var on = r.rv && rbs.filter(function (x) { return x.id === r.rv.id; })[0];
+        return '<span class="js mj-rv"><label>Sent with <select data-rv="1" aria-label="The resume sent with this application"><option value="">Not noted</option>' +
+          rbs.map(function (x) { return '<option value="' + esc(x.id) + '"' + (r.rv && r.rv.id === x.id ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') +
+          (r.rv && !on ? '<option value="' + esc(r.rv.id) + '" selected>' + esc(r.rv.n) + ' (not in this browser)</option>' : '') + '</select></label>' +
+          (on ? ' <a href="' + rbHref(on) + '">Open it</a>' : '') + '</span>';
+      };
       $('mj-list').innerHTML = shownKeys.map(function (k) {
         var r = jobs[k], d = daysSince(r.sa || r.at);
         var since = r.st === 'applied' ? ' · applied ' + (d < 1 ? 'today' : d + (d === 1 ? ' day ago' : ' days ago')) : '';
@@ -2699,7 +2772,7 @@
         var gone = openSet && !openSet[k] && !r.u ? ' <span class="pill warn">Closed by the employer</span>' : '';
         return '<li class="trow" data-s="' + esc(k) + '">' + avatar(r.c, r.l ? slugOf(r.c) : '', false) +
           '<div class="main">' + jobLink(k, r) + gone + '<span class="js">' + esc(r.c) + (r.u ? ' · your own entry' : '') + ' · added ' + esc(when(r.at)) + since + '</span>' +
-          '<input class="nt" type="text" placeholder="Add a note: contact, next step, salary discussed…" value="' + esc(r.note || '') + '" aria-label="Note"></div>' +
+          sentRow(r) + '<input class="nt" type="text" placeholder="Add a note: contact, next step, salary discussed…" value="' + esc(r.note || '') + '" aria-label="Note"></div>' +
           '<div class="ctl"><select aria-label="Status">' + STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (r.st === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') +
           '</select>' + (r.st === 'interview' ? '<select class="iv" aria-label="Interview step">' + STEPS.map(function (x) { return '<option value="' + x[0] + '"' + ((r.iv || '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' : '') +
           '<button class="unsave" type="button">Remove</button></div></li>';
@@ -2714,7 +2787,7 @@
           var ks = keys.filter(function (k) { return jobs[k].st === s[0]; });
           return '<section class="mj-col" data-col="' + s[0] + '"><h3>' + s[1] + ' <i>' + ks.length + '</i></h3>' + ks.map(function (k) {
             var r = jobs[k], gone = openSet && !openSet[k] && !r.u;
-            return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '">' + jobLink(k, r) + '<span class="js">' + esc(r.c) + (r.st === 'interview' && stepName(r.iv) ? ' · ' + esc(stepName(r.iv)) : '') + (gone ? ' · closed by the employer' : '') + '</span>' +
+            return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '">' + jobLink(k, r) + '<span class="js">' + esc(r.c) + (r.st === 'interview' && stepName(r.iv) ? ' · ' + esc(stepName(r.iv)) : '') + (gone ? ' · closed by the employer' : '') + (r.rv && r.st !== 'saved' ? ' · sent with ' + esc(r.rv.n) : '') + '</span>' +
               '<select aria-label="Move to">' + STATUS.map(function (x) { return '<option value="' + x[0] + '"' + (r.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>';
           }).join('') + (ks.length ? '' : '<p class="note">Nothing here yet.</p>') + '</section>';
         }).join('') + (counts.closed ? '<p class="note mj-closed">' + counts.closed + ' marked “Not moving forward”: switch to the list view to see them.</p>' : '');
@@ -2785,14 +2858,19 @@
     root.addEventListener('drop', function (ev) {
       var col = ev.target.closest && ev.target.closest('.mj-col'); if (!col || !dragKey || !jobs[dragKey]) return;
       ev.preventDefault(); var st = col.getAttribute('data-col');
-      if (jobs[dragKey].st !== st) { jobs[dragKey].st = st; jobs[dragKey].sa = Date.now(); store(); }
+      if (jobs[dragKey].st !== st) { jobs[dragKey].st = st; jobs[dragKey].sa = Date.now(); sentWith(jobs[dragKey]); store(); }
       dragKey = null; draw();
     });
     root.addEventListener('change', function (ev) {
       var row = ev.target.closest && (ev.target.closest('.trow') || ev.target.closest('.mj-card')); if (!row) return;
       var rec = jobs[row.getAttribute('data-s')]; if (!rec) return;
       if (ev.target.classList.contains('iv')) { rec.iv = ev.target.value; rec.sa = Date.now(); store(); draw(); }
-      else if (ev.target.tagName === 'SELECT') { rec.st = ev.target.value; rec.sa = Date.now(); store(); draw(); }
+      else if (ev.target.tagName === 'SELECT' && ev.target.hasAttribute('data-rv')) {       // "Sent with": another of the builder's resumes, or none
+        var rid = ev.target.value, rr = rbList().filter(function (x) { return x.id === rid; })[0];
+        if (rr) rec.rv = { id: rr.id, n: rr.n }; else delete rec.rv;
+        store(); draw();
+      }
+      else if (ev.target.tagName === 'SELECT') { rec.st = ev.target.value; rec.sa = Date.now(); sentWith(rec); store(); draw(); }
       else if (ev.target.classList.contains('nt')) { rec.note = ev.target.value; store(); }
     });
     draw();

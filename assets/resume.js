@@ -1184,6 +1184,12 @@
       }).catch(function () { location.href = H.base + '/for-you/'; });
     }
   });
+  // #open=<item id>: "Open" beside a resume in My jobs, or "Sent with" beside an applied job, opens that resume of this browser's list
+  var openQ = (/^#open=([\w-]+)$/.exec(location.hash) || [])[1];
+  if (openQ && !viewing) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (SET.items.some(function (it) { return it.id === openQ && !it.far; })) openItem(openQ);
+  }
   drawForm(); drawPreview(); accLoad();
   document.addEventListener('hrn:auth', function () { if (accOn()) accLoad(); else drawAcc(); });
 
