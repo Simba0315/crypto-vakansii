@@ -928,7 +928,23 @@ const R4 = T.parseResume('Jordan Ellis\nSEO Specialist · Austin, TX · (555) 01
 eq('import: the phone as written, bracket and all', R4.phone, '(555) 010-2345');
 eq('import: degree, then school', [R4.edu[0].what, R4.edu[0].org, R4.edu[0].dates], ['B.A. in Communication', 'University of North Texas, Denton, TX', '2020']);
 eq('import: two certificates on one line', R4.cert.map(function (c) { return [c.name, c.date]; }), [['Google Analytics Certification', '2024'], ['HubSpot Content Marketing', '2023']]);
-eq('import: no field the file does not have', Object.keys(R4).sort(), ['cert', 'edu', 'email', 'exp', 'lang', 'links', 'name', 'phone', 'place', 'proj', 'skills', 'summary', 'title']);
+eq('import: no field the file does not have', Object.keys(R4).sort(), ['award', 'cert', 'course', 'edu', 'email', 'exp', 'lang', 'links', 'name', 'phone', 'place', 'proj', 'pub', 'ref', 'skills', 'summary', 'title', 'vol']);
+// ---- volunteering, awards, publications, courses and references (23 Dec 2026): read from a file, and out to JSON Resume and back
+const R6 = T.parseResume(['Ann Lee', 'Registered Nurse', 'ann@lee.org', 'Experience', 'Registered Nurse, Seton Hospital 2019 - now', '- Cared for 6 patients a shift',
+  'Volunteer Experience', 'First Aid Volunteer, Red Cross 2017 - 2019', '- Taught first aid to 120 people', 'Awards and Honors', 'Nurse of the Year, Seton Hospital, 2022',
+  'Publications', 'Fewer falls on night shifts, Journal of Nursing, 2021', 'Courses', 'Advanced Cardiac Life Support, American Heart Association, 2023',
+  'References', 'Dr. Mark Chen – Head of Nursing, Seton Hospital', 'mark.chen@seton.org', 'Jill Park', 'Charge Nurse, Seton Hospital', '(555) 010-2299'].join('\n'));
+eq('import: volunteering read as a job', R6.vol, [{ role: 'First Aid Volunteer', org: 'Red Cross', dates: '2017 – 2019', text: 'Taught first aid to 120 people' }]);
+eq('import: awards, publications, courses', [R6.award, R6.pub, R6.course], [[{ name: 'Nurse of the Year', org: 'Seton Hospital', date: '2022' }],
+  [{ name: 'Fewer falls on night shifts', org: 'Journal of Nursing', date: '2021' }], [{ name: 'Advanced Cardiac Life Support', org: 'American Heart Association', date: '2023' }]]);
+eq('import: references, on one line or three', R6.ref, [{ name: 'Dr. Mark Chen', org: 'Head of Nursing, Seton Hospital', contact: 'mark.chen@seton.org' },
+  { name: 'Jill Park', org: 'Charge Nurse, Seton Hospital', contact: '(555) 010-2299' }]);
+eq('import: the experience still ends where volunteering starts', R6.exp.length, 1);
+eq('import: "References available on request" alone adds no reference', T.parseResume('Ann Lee\nExperience\nNurse, Seton 2019 - now\nReferences\nAvailable upon request').ref, []);
+const more6 = { vol: R6.vol, award: R6.award, pub: R6.pub, course: R6.course, ref: R6.ref };
+const back6 = T.fromJsonResume(JSON.parse(JSON.stringify(T.toJsonResume(Object.assign({ name: 'Ann Lee' }, more6)))));
+eq('JSON Resume: the five new sections out and back', [back6.vol, back6.award, back6.pub, back6.course, back6.ref], [more6.vol, more6.award, more6.pub, more6.course, more6.ref]);
+eq('JSON Resume out: the schema names', Object.keys(T.toJsonResume(more6)).filter(function (k) { return /volunteer|awards|publications|references/.test(k); }), ['volunteer', 'awards', 'publications', 'references']);
 const own = { basics: { name: 'Alex Morgan', label: 'Data Analyst', email: 'a@b.co', phone: '', summary: 'S', location: { address: 'Lisbon, Portugal' }, profiles: [{ network: 'github.com', url: 'https://github.com/alexm' }] },
   work: [{ name: 'Acme', position: 'Analyst', summary: '2021 – now', highlights: ['Cut costs 10%'] }], education: [{ institution: 'Uni', area: 'Economics', studyType: '', endDate: '2020' }], skills: [{ name: 'SQL' }, { name: 'Excel', keywords: ['Power Query'] }] };
 const J = T.fromJsonResume(own);

@@ -447,7 +447,7 @@
     if (!cv || typeof cv !== 'object') return '';
     String(cv.skills || '').split(',').forEach(function (x) { x = x.trim().toLowerCase(); if (x) cvSkillsLine[x] = 1; });
     parts.push(cv.title, cv.summary, cv.skills);
-    ['exp', 'proj', 'cert'].forEach(function (k) { (Array.isArray(cv[k]) ? cv[k] : []).forEach(function (x) { if (x) parts.push(x.role, x.name, x.text); }); });
+    ['exp', 'proj', 'cert', 'vol', 'course'].forEach(function (k) { (Array.isArray(cv[k]) ? cv[k] : []).forEach(function (x) { if (x) parts.push(x.role, x.name, x.text); }); });
     var t = parts.filter(function (x) { return typeof x === 'string'; }).join('\n').toLowerCase();
     return t.replace(/\s/g, '').length > 40 ? t : '';
   })(), haveMemo = {};

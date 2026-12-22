@@ -3,7 +3,7 @@
   var root = document.getElementById('rb'); if (!root) return;
   var H = window.HRN, esc = H.esc, $ = function (id) { return document.getElementById(id); };
   var blank = { name: '', title: '', email: '', phone: '', place: '', links: '', summary: '', skills: '', interests: '', exp: [{ role: '', org: '', dates: '', text: '' }], edu: [{ what: '', org: '', dates: '' }],
-    proj: [], cert: [], lang: [] };
+    proj: [], cert: [], lang: [], vol: [], award: [], pub: [], course: [], ref: [] };
   var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
   // the templates, in the order of the gallery; build.py writes /resume-templates/ and each template's page from the same ids (TPL_NAMES below)
   var TPLS = ['classic', 'modern', 'simple', 'professional', 'compact', 'executive', 'student', 'creative', 'elegant', 'bold', 'fresh', 'heritage', 'developer', 'timeline', 'minimal', 'accent', 'traditional', 'hybrid', 'clean', 'harvard', 'basic', 'highschool', 'federal', 'functional', 'academic', 'entry', 'internship', 'veteran', 'cv', 'twopage', 'mono'];
@@ -66,8 +66,16 @@
     edu: { f: [['what', 'Degree or course'], ['org', 'School'], ['dates', '2018 – 2022', 'Dates']], add: '+ Add education', del: 'Remove', one: 'school' },
     proj: { f: [['name', 'Project name'], ['link', 'github.com/you/project', 'Link']], text: 'What it does and what came of it: users, downloads, time saved. One point per line.', add: '+ Add a project', del: 'Remove this project', hints: true, one: 'project' },
     cert: { f: [['name', 'Certificate or licence'], ['org', 'Issued by'], ['date', '2024', 'Year']], add: '+ Add a certificate', del: 'Remove', one: 'certificate' },
-    lang: { f: [['name', 'Language'], ['level', 'Native, fluent, B2…', 'Level']], add: '+ Add a language', del: 'Remove', levels: true, one: 'language' }
+    lang: { f: [['name', 'Language'], ['level', 'Native, fluent, B2…', 'Level']], add: '+ Add a language', del: 'Remove', levels: true, one: 'language' },
+    // five more sections (strategy item 34, 23 Dec 2026): each shows in the form only once it is added, and on the sheet only when filled
+    vol: { f: [['role', 'Role'], ['org', 'Organisation'], ['dates', '2022 – now', 'Dates']], text: 'What you did and what came of it: people helped, money raised. One point per line.', add: '+ Add volunteering', del: 'Remove', hints: true, one: 'role', head: 'Volunteering', chip: 'Volunteering' },
+    award: { f: [['name', 'Award or honour'], ['org', 'Given by'], ['date', '2024', 'Year']], add: '+ Add an award', del: 'Remove', one: 'award', head: 'Awards', chip: 'Awards' },
+    course: { f: [['name', 'Course or training'], ['org', 'Given by'], ['date', '2024', 'Year']], add: '+ Add a course', del: 'Remove', one: 'course', head: 'Courses', chip: 'Courses' },
+    pub: { f: [['name', 'Title'], ['org', 'Journal, site or publisher'], ['date', '2024', 'Year']], add: '+ Add a publication', del: 'Remove', one: 'publication', head: 'Publications', chip: 'Publications' },
+    ref: { f: [['name', 'Name'], ['org', 'Their job title and company'], ['contact', 'Email or phone', 'Contact']], add: '+ Add a reference', del: 'Remove', one: 'reference', head: 'References', chip: 'References' }
   };
+  var EXTRA = ['vol', 'award', 'course', 'pub', 'ref'];
+  var filledOf = function (k, d) { return ((d || data)[k] || []).filter(function (x) { return x && LISTS[k].f.concat([['text']]).some(function (f) { return String(x[f[0]] || '').trim(); }); }); };
   var emptyOf = function (k) { var o = {}; LISTS[k].f.forEach(function (x) { o[x[0]] = ''; }); if (LISTS[k].text) o.text = ''; return o; };
   /* Hints under each line of a job or project, as it is typed: a verb first, a number, two lines at most (the bullet point tool's rules). */
   var hintsHtml = function (text) {
@@ -202,6 +210,9 @@
         + '<span class="flabel">Projects</span>' + listOf('proj') + '<span class="flabel">Certificates and licences</span>' + listOf('cert')
         + '<span class="flabel">Languages</span>' + listOf('lang')
         + '<span class="flabel">Interests</span>' + field('Two to four, each specific (optional)', 'interests', 'text', 'Volunteer soccer coach, two seasons · Half-marathons, three finished')
+        + EXTRA.filter(function (k) { return data[k].length; }).map(function (k) { return '<span class="flabel">' + LISTS[k].head + '</span>' + listOf(k); }).join('')
+        + (EXTRA.some(function (k) { return !data[k].length; }) ? '<div class="rb-addsec"><span>Add a section</span>' + EXTRA.filter(function (k) { return !data[k].length; }).map(function (k) {
+            return '<button type="button" class="chipbtn" data-add="' + k + '">+ ' + LISTS[k].chip + '</button>'; }).join('') + '</div>' : '')
         + '<datalist id="rb-levels"><option value="Native"><option value="Fluent"><option value="Professional"><option value="Conversational"><option value="Basic"><option value="C2"><option value="C1"><option value="B2"><option value="B1"><option value="A2"></datalist>') +
       sec('finish', finishUp());
     drawTabs(); drawSet(); drawMode(); needSug(); growAll();
@@ -276,10 +287,11 @@
     ['name', 'title', 'email', 'phone', 'place', 'links', 'summary', 'skills'].forEach(function (k) { data[k] = r[k] || ''; });
     data.exp = r.exp.length ? r.exp.map(function (x) { return { role: x.role || '', org: x.org || '', dates: x.dates || '', text: x.text || '' }; }) : copy(blank.exp);
     data.edu = r.edu.length ? r.edu.map(function (x) { return { what: x.what || '', org: x.org || '', dates: x.dates || '' }; }) : copy(blank.edu);
-    ['proj', 'cert', 'lang'].forEach(function (k) { data[k] = (r[k] || []).map(function (x) { var o = emptyOf(k); Object.keys(o).forEach(function (f) { o[f] = String(x[f] || ''); }); return o; }); });
+    ['proj', 'cert', 'lang'].concat(EXTRA).forEach(function (k) { data[k] = (r[k] || []).map(function (x) { var o = emptyOf(k); Object.keys(o).forEach(function (f) { o[f] = String(x[f] || ''); }); return o; }); });
     var nsk = r.skills ? r.skills.split(',').length : 0, more = function (k, one, many) { var n = (r[k] || []).length; return n ? [n + ' ' + (n === 1 ? one : many)] : []; };
     impMsg = '<b>Read from ' + esc(how) + ':</b> ' + [r.exp.length + (r.exp.length === 1 ? ' job' : ' jobs'), r.edu.length + (r.edu.length === 1 ? ' school' : ' schools'), nsk + (nsk === 1 ? ' skill' : ' skills')]
-      .concat(more('proj', 'project', 'projects'), more('cert', 'certificate', 'certificates'), more('lang', 'language', 'languages')).join(', ') +
+      .concat(more('proj', 'project', 'projects'), more('cert', 'certificate', 'certificates'), more('lang', 'language', 'languages'), more('vol', 'volunteering role', 'volunteering roles'),
+        more('award', 'award', 'awards'), more('course', 'course', 'courses'), more('pub', 'publication', 'publications'), more('ref', 'reference', 'references')).join(', ') +
       '. An import is a first draft: check each section, above all the jobs.';
     save(); drawForm(); drawPreview(); drawDemand();
   };
@@ -340,7 +352,8 @@
     return id === 'contact' ? !!(data.name && (data.email || data.phone)) : id === 'summary' ? String(data.summary || '').length > 40
       : id === 'experience' ? data.exp.some(function (x) { return x.role && x.text; }) : id === 'education' ? data.edu.some(function (x) { return x.what || x.org; })
       : id === 'skills' ? String(data.skills || '').split(',').filter(function (x) { return x.trim(); }).length >= 3
-      : id === 'more' ? data.proj.some(function (x) { return x.name || x.text; }) || data.cert.some(function (x) { return x.name; }) || data.lang.some(function (x) { return x.name; }) || !!data.interests : false;
+      : id === 'more' ? data.proj.some(function (x) { return x.name || x.text; }) || data.cert.some(function (x) { return x.name; }) || data.lang.some(function (x) { return x.name; }) || !!data.interests
+        || EXTRA.some(function (k) { return filledOf(k).length; }) : false;
   };
   var drawTabs = function () {
     var nav = $('rb-tabs'); if (!nav) return;
@@ -476,6 +489,16 @@
      sheet_html() writes the same markup for the template gallery). '' when there is nothing to show. */
   var ORDERS = { std: ['summary', 'exp', 'proj', 'edu', 'cert', 'skills', 'lang', 'interests'], student: ['summary', 'edu', 'proj', 'exp', 'skills', 'cert', 'lang', 'interests'],
     traditional: ['summary', 'edu', 'exp', 'proj', 'cert', 'skills', 'lang', 'interests'], hybrid: ['summary', 'skills', 'exp', 'proj', 'cert', 'edu', 'lang', 'interests'], harvard: ['summary', 'edu', 'exp', 'proj', 'cert', 'skills', 'lang', 'interests'], highschool: ['summary', 'edu', 'exp', 'proj', 'skills', 'cert', 'interests', 'lang'], federal: ['summary', 'exp', 'edu', 'cert', 'skills', 'proj', 'lang', 'interests'], functional: ['summary', 'skills', 'proj', 'exp', 'edu', 'cert', 'lang', 'interests'], academic: ['summary', 'edu', 'proj', 'exp', 'cert', 'skills', 'lang', 'interests'], entry: ['summary', 'edu', 'exp', 'proj', 'skills', 'cert', 'lang', 'interests'], internship: ['summary', 'edu', 'proj', 'exp', 'skills', 'cert', 'lang', 'interests'], veteran: ['summary', 'skills', 'exp', 'cert', 'edu', 'proj', 'lang', 'interests'] };
+  // where the five newer sections sit in every template's order: volunteering after the jobs, publications after the projects,
+  // courses and awards after the certificates, references last
+  var orderOf = function (tpl) {
+    var o = (ORDERS[tpl] || ORDERS.std).slice();
+    [['vol', ['exp']], ['pub', ['proj', 'exp']], ['course', ['cert', 'edu']], ['award', ['course', 'cert', 'edu']], ['ref', null]].forEach(function (e) {
+      var at = -1; if (e[1]) e[1].some(function (a) { at = o.indexOf(a); return at >= 0; });
+      o.splice(at >= 0 ? at + 1 : o.length, 0, e[0]);
+    });
+    return o;
+  };
   var sheetHtml = function (d, tpl) {
     var contact = [d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (s) { return s.trim(); })).filter(Boolean).map(esc).join(' · ');
     var tl = tpl === 'timeline', spans = [];
@@ -498,7 +521,16 @@
       return '<div class="pv-item"><div class="pv-top"><strong>' + esc(x.what) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.dates) + '</span></div></div>';
     }).join('');
     var skills = String(d.skills || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-    if (!(d.name || d.title || contact || exp || edu || skills.length || proj || cert || lang.length || d.interests)) return '';
+    var X = {};
+    EXTRA.forEach(function (k) {
+      var l = (d[k] || []).filter(function (x) { return x && (x.name || x.role || x.org || x.text); }); if (!l.length) return;
+      X[k] = '<h3>' + LISTS[k].head + '</h3>' + l.map(function (x, i) {
+        var left = k === 'vol' ? [x.role, x.org] : [x.name, x.org], right = k === 'vol' ? x.dates : k === 'ref' ? x.contact : x.date;
+        return '<div class="pv-item" data-p="' + k + ':' + d[k].indexOf(x) + '"><div class="pv-top"><strong>' + left.filter(Boolean).map(esc).join(', ') + '</strong><span>' + esc(right || '') + '</span></div>'
+          + (k === 'vol' ? ulOf(x.text) : '') + '</div>';
+      }).join('');
+    });
+    if (!(d.name || d.title || contact || exp || edu || skills.length || proj || cert || lang.length || d.interests || Object.keys(X).length)) return '';
     var S = { summary: d.summary ? '<h3>Summary</h3><p>' + esc(d.summary) + '</p>' : '',
       exp: exp ? '<h3>Experience' + (tl && union(spans) ? ' <small>' + span(union(spans)) + '</small>' : '') + '</h3>' + exp : '',
       proj: proj ? '<h3>Projects</h3>' + proj : '', edu: edu ? '<h3>Education</h3>' + edu : '', cert: cert ? '<h3>Certifications</h3>' + cert : '',
@@ -506,7 +538,8 @@
       lang: lang.length ? '<h3>Languages</h3><p>' + lang.join(' · ') + '</p>' : '', interests: d.interests ? '<h3>Interests</h3><p>' + esc(d.interests) + '</p>' : '' };
     // the Student template puts what a first job is judged by first: school, then projects, then any work; Traditional puts school
     // first as university career offices teach it; Skills first (a combination resume) puts the skills under the summary
-    var order = ORDERS[tpl] || ORDERS.std;
+    var order = orderOf(tpl);
+    EXTRA.forEach(function (k) { S[k] = X[k] || ''; });
     return '<div class="pv-head"><h2 class="pv-name">' + esc(d.name || 'Your name') + '</h2>' + (d.title ? '<p class="pv-title">' + esc(d.title) + '</p>' : '') +
       (contact ? '<p class="pv-contact">' + contact + '</p>' : '') + '</div>' + order.map(function (k) { return S[k]; }).join('');
   };
@@ -718,7 +751,13 @@
       lang: function () { var l = d.lang.filter(function (v) { return v.name; }).map(function (v) { return v.name + (v.level ? ' (' + v.level + ')' : ''); }); if (!has(l)) return; head('Languages'); plain(l.join(' · ')); },
       interests: function () { if (d.interests) { head('Interests'); plain(d.interests); } }
     };
-    (ORDERS[t] || ORDERS.std).forEach(function (k) { if (S[k]) S[k](); });
+    EXTRA.forEach(function (k) {
+      S[k] = function () {
+        var l = filledOf(k, d); if (!has(l)) return; head(LISTS[k].head);
+        l.forEach(function (v) { if (k === 'vol') { top([v.role, v.org].filter(Boolean).join(', '), v.dates); bullets(v.text); } else top([v.name, v.org].filter(Boolean).join(', '), k === 'ref' ? v.contact : v.date); });
+      };
+    });
+    orderOf(t).forEach(function (k) { if (S[k]) S[k](); });
     var plainH = t === 'simple' || t === 'basic';       // the elements stay in the order the schema sets: Word refuses a file whose order is wrong
     var hStyle = '<w:pPr><w:keepNext/>' + (plainH ? '' : '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="' + (t === 'minimal' ? 'CCCCCC' : t === 'clean' ? '999999' : ac) + '"/></w:pBdr>')
       + '<w:spacing w:before="220" w:after="80"/><w:outlineLvl w:val="0"/></w:pPr>'
@@ -932,6 +971,15 @@
     var la = d.lang.filter(function (x) { return x.name; });
     if (la.length) L.push('', 'Languages: ' + la.map(function (x) { return x.name + (x.level ? ' (' + x.level + ')' : ''); }).join(', '));
     if (d.interests) L.push('', 'Interests: ' + d.interests);
+    EXTRA.forEach(function (k) {
+      var l = filledOf(k, d); if (!l.length) return;
+      L.push('', LISTS[k].head);
+      l.forEach(function (x) {
+        if (k === 'vol') { L.push([x.role, x.org].filter(Boolean).join(', ') + (x.dates ? ' ' + x.dates : '')); linesOf(x.text).forEach(function (z) { L.push('- ' + z); }); }
+        else if (k === 'ref') { L.push([x.name, x.org].filter(Boolean).join(' – ')); if (x.contact) L.push(x.contact); }
+        else L.push([x.name, x.org, x.date].filter(Boolean).join(', '));
+      });
+    });
     return L.join('\n');
   };
   // the score on the site's clock face: sixty ticks, as many of them dark as the score has sixtieths

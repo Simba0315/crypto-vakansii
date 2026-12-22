@@ -583,3 +583,6 @@ main.rbp.rbp .rb-imp[open] summary{margin:0 0 12px}
 .rb-mv{width:32px;height:32px;display:inline-grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font-family:inherit;font-weight:600;font-size:15px;line-height:1;cursor:pointer}
 .rb-mv:hover:not(:disabled){border-color:var(--text)}
 .rb-mv:disabled{opacity:.35;cursor:default}
+/* "Add a section": the five newer sections wait here as chips until one is added (strategy item 34, 23 Dec 2026) */
+.rb-addsec{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 6px;padding-top:14px;border-top:1px dashed var(--line)}
+.rb-addsec>span{width:100%;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--muted,#666)}

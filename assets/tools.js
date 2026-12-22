@@ -909,7 +909,13 @@
     proj: /^((personal|side|selected|key|academic|open[- ]source) )?projects$/,
     cert: /^(certifications?|certificates|licenses( (and|&) certifications)?|certifications (and|&) licenses)$/,
     lang: /^((spoken )?languages|language skills)$/,
-    other: /^(interests|hobbies|awards|honou?rs|publications|volunteer(ing| experience)?|references|achievements|courses|training)$/
+    // the sections the builder keeps since 23 Dec 2026: volunteering, awards, publications, courses, references
+    vol: /^(volunteer(ing| work| experience)?|volunteering (and|&) (community|leadership)|community (service|involvement))$/,
+    award: /^(awards?( (and|&) (honou?rs|achievements))?|honou?rs( (and|&) awards)?)$/,
+    pub: /^((selected )?publications?|(research )?papers)$/,
+    course: /^(courses|training|courses (and|&) training|training (and|&) courses|professional development)$/,
+    ref: /^references?( available (up)?on request)?$/,
+    other: /^(interests|hobbies|achievements)$/
   };
   // Languages people speak: a "Languages" section that lists Python and Go is a skills list, and its items go to the skills
   var SPOKEN = ('english spanish french german italian portuguese dutch polish russian ukrainian belarusian czech slovak hungarian romanian bulgarian serbian croatian bosnian slovenian ' +
@@ -956,7 +962,24 @@
       return { name: (p[0] || '').trim(), org: (p[1] || '').trim(), date: date };
     }).filter(function (x) { return x.name; });
   }
-  var ROLE_WORD = /\b(engineer|developer|analyst|manager|designer|lead|director|specialist|consultant|intern|head|officer|scientist|architect|administrator|coordinator|associate|representative|executive|assistant|founder|owner|researcher|writer|editor|accountant|recruiter|technician|programmer|tester|support|agent|advisor|adviser|partner|vp|cto|ceo|cfo|coo|nurse|rn|lpn|cna|operator|driver|teacher|tutor|instructor|professor|cashier|clerk|electrician|mechanic|plumber|welder|carpenter|machinist|installer|inspector|cook|chef|server|barista|bartender|host|hostess|worker|laborer|loader|picker|packer|stocker|therapist|pharmacist|physician|dentist|hygienist|phlebotomist|caregiver|aide|housekeeper|janitor|custodian|guard|supervisor|foreman|secretary|receptionist|bookkeeper|paralegal|attorney|lawyer|buyer|planner|dispatcher|trainer|coach|superintendent)\b/i;
+  function refsOf(lines) {                                 // "Dr. Ann Lee / Head of Nursing, Seton Hospital / ann@seton.org" -> {name, org, contact}
+    var out = [], cur = null;
+    lines.forEach(function (line) {
+      var s = line.replace(BULLET, '').trim();
+      if (!s || /available (up)?on request/i.test(s)) return;
+      var c = s.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\+?\(?\d[\d ().-]{7,}\d/g);
+      if (c && s.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\+?\(?\d[\d ().-]{7,}\d|email|e-mail|phone|tel|mobile|[:|·•,\s-]/gi, '').length < 3) {
+        if (!cur) { cur = { name: '', org: '', contact: '' }; out.push(cur); }
+        cur.contact = cur.contact ? cur.contact + ' · ' + c.join(' · ') : c.join(' · '); return;
+      }
+      if (!cur || cur.contact || cur.org) { cur = { name: '', org: '', contact: '' }; out.push(cur); }
+      var p = s.split(/\s+[–—|-]\s+/);
+      if (!cur.name) { cur.name = p[0].trim(); if (p.length > 1) cur.org = p.slice(1).join(', ').trim(); }
+      else cur.org = s;
+    });
+    return out.filter(function (x) { return x.name; });
+  }
+  var ROLE_WORD = /\b(volunteer|mentor|engineer|developer|analyst|manager|designer|lead|director|specialist|consultant|intern|head|officer|scientist|architect|administrator|coordinator|associate|representative|executive|assistant|founder|owner|researcher|writer|editor|accountant|recruiter|technician|programmer|tester|support|agent|advisor|adviser|partner|vp|cto|ceo|cfo|coo|nurse|rn|lpn|cna|operator|driver|teacher|tutor|instructor|professor|cashier|clerk|electrician|mechanic|plumber|welder|carpenter|machinist|installer|inspector|cook|chef|server|barista|bartender|host|hostess|worker|laborer|loader|picker|packer|stocker|therapist|pharmacist|physician|dentist|hygienist|phlebotomist|caregiver|aide|housekeeper|janitor|custodian|guard|supervisor|foreman|secretary|receptionist|bookkeeper|paralegal|attorney|lawyer|buyer|planner|dispatcher|trainer|coach|superintendent)\b/i;
   var DEGREE = /\b(bachelor|master|b\.?\s?sc|m\.?\s?sc|b\.?a\.?|m\.?a\.?|mba|ph\.?d|doctor|diploma|degree|associate|certificate|bsc|msc|b\.?eng|m\.?eng|b\.?s\.?|m\.?s\.?|a\.?a\.?|high school|ged)\b/i;
   function headingOf(line) {
     var s = line.toLowerCase().replace(/[:：]$/, '').replace(/\s+/g, ' ').trim();
@@ -1014,7 +1037,7 @@
   }
   T.parseResume = function (text) {
     var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n').map(function (l) { return l.replace(/[ \t]/g, ' ').replace(/ {2,}/g, ' ').trim(); }).filter(Boolean);
-    var out = { name: '', title: '', email: '', phone: '', place: '', links: '', summary: '', skills: '', exp: [], edu: [], proj: [], cert: [], lang: [] };
+    var out = { name: '', title: '', email: '', phone: '', place: '', links: '', summary: '', skills: '', exp: [], edu: [], proj: [], cert: [], lang: [], vol: [], award: [], pub: [], course: [], ref: [] };
     var all = lines.join('\n');
     var em = all.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/); if (em) out.email = em[0];
     var ph = (all.match(/\+?\(?\d[\d ().-]{7,}\d/g) || []).filter(function (x) { return x.replace(/\D/g, '').length >= 9 && !RX_RANGE.test(x); })[0]; if (ph) out.phone = ph.trim();
@@ -1051,6 +1074,11 @@
     out.proj = projectsOf(sec.proj || []);
     out.cert = certsOf(sec.cert || []);
     out.lang = lg.lang;
+    out.vol = entries(sec.vol || [], false);
+    out.award = certsOf(sec.award || []);
+    out.pub = certsOf(sec.pub || []);
+    out.course = certsOf(sec.course || []);
+    out.ref = refsOf(sec.ref || []);
     return out;
   };
   // A JSON Resume file (jsonresume.org), this builder's own "JSON" download included, which keeps a job's dates in work[].summary.
@@ -1079,7 +1107,18 @@
         return { name: s(p.name), link: s(p.url).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), text: [s(p.description)].concat(p.highlights || []).filter(Boolean).join('\n') };
       }).filter(function (x) { return x.name || x.text; }),
       cert: (o.certificates || []).map(function (c) { c = c || {}; return { name: s(c.name), org: s(c.issuer), date: s(c.date) }; }).filter(function (x) { return x.name; }),
-      lang: (o.languages || []).map(function (l) { l = l || {}; return { name: s(l.language), level: s(l.fluency) }; }).filter(function (x) { return x.name; })
+      lang: (o.languages || []).map(function (l) { l = l || {}; return { name: s(l.language), level: s(l.fluency) }; }).filter(function (x) { return x.name; }),
+      vol: (o.volunteer || []).map(function (v) {
+        v = v || {}; var sum = s(v.summary), dated = !span(v) && looksDate(sum);
+        return { role: s(v.position), org: s(v.organization), dates: span(v) || (dated ? sum : ''), text: (dated ? [] : [sum]).concat(v.highlights || []).filter(Boolean).join('\n') };
+      }).filter(function (x) { return x.role || x.org; }),
+      award: (o.awards || []).map(function (a) { a = a || {}; return { name: s(a.title), org: s(a.awarder), date: s(a.date) }; }).filter(function (x) { return x.name; }),
+      pub: (o.publications || []).map(function (p) { p = p || {}; return { name: s(p.name), org: s(p.publisher), date: s(p.releaseDate) }; }).filter(function (x) { return x.name; }),
+      course: (o.courses || []).map(function (c) { c = c || {}; return { name: s(c.name), org: s(c.issuer), date: s(c.date) }; }).filter(function (x) { return x.name; }),
+      ref: (o.references || []).map(function (r) {
+        r = r || {}; var p = s(r.reference).split(' · ');
+        return { name: s(r.name), org: p.length > 1 ? p[0] : '', contact: p.length > 1 ? p.slice(1).join(' · ') : p[0] };
+      }).filter(function (x) { return x.name; })
     };
   };
   // The builder's resume as a JSON Resume file (jsonresume.org): other tools and AI assistants read it, and fromJsonResume reads it back.
@@ -1101,6 +1140,11 @@
       projects: list(d.proj).filter(function (x) { return x.name || x.text; }).map(function (x) { return { name: str(x.name), url: str(x.link) ? url(str(x.link)) : '', highlights: lines(x.text) }; }),
       certificates: list(d.cert).filter(function (x) { return x.name; }).map(function (x) { return { name: str(x.name), issuer: str(x.org), date: str(x.date) }; }),
       languages: list(d.lang).filter(function (x) { return x.name; }).map(function (x) { return { language: str(x.name), fluency: str(x.level) }; }),
+      volunteer: list(d.vol).filter(function (x) { return x.role || x.org || x.text; }).map(function (x) { return { organization: str(x.org), position: str(x.role), summary: str(x.dates), highlights: lines(x.text) }; }),
+      awards: list(d.award).filter(function (x) { return x.name; }).map(function (x) { return { title: str(x.name), awarder: str(x.org), date: str(x.date) }; }),
+      publications: list(d.pub).filter(function (x) { return x.name; }).map(function (x) { return { name: str(x.name), publisher: str(x.org), releaseDate: str(x.date) }; }),
+      references: list(d.ref).filter(function (x) { return x.name; }).map(function (x) { return { name: str(x.name), reference: [str(x.org), str(x.contact)].filter(Boolean).join(' · ') }; }),
+      courses: list(d.course).filter(function (x) { return x.name; }).map(function (x) { return { name: str(x.name), issuer: str(x.org), date: str(x.date) }; }),     // not in the schema; kept so the file reads back whole
       skills: str(d.skills).split(',').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return { name: x }; })
     };
   };
