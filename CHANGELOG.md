@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-22 15:20 UTC — /resume-words/: 25 more "another word for" pages (368 in all): modernized, standardized, simplified, consolidated, scaled, curated, moderated, mediated, retained, prospected, cooked, enhanced; honest, loyal, energetic, open-minded, assertive, respectful; best practices, hit the ground running, stakeholders, go-to person, end-to-end, ad hoc, cash handling. Each says how it differs from its nearest page (Teal has about 900).
 - 2026-12-22 15:00 UTC — /account/ (job seeker): "Your tools" gains Resume templates and Words for a resume, eight cards instead of six, so the resume helpers are reachable from inside the account too.
 - 2026-12-22 14:50 UTC — /investors/: the six facts said "People on the payroll: 0" and the lead "runs without staff", which read as nobody behind the site (critique, trust). Now "Founder, Adam Shanin: 1" and a lead that names him with a link to /about/: software does the reading, there is no other staff.
 - 2026-12-22 14:40 UTC — /resume/: a question and answer "Can I share my resume as a link?" (also in the page's FAQ markup), for the new Share a link.
