@@ -840,3 +840,4 @@ One line per improvement run, newest first: date and time, what changed, why, wh
 ## Ideas for the owner
 
 - (none yet)
+- 2026-12-22 09:55 UTC — Pay tables on phones: the short skill and role names in the "Salary by ..." tables ("Go", "Lua", "Ray", "JAX" were 18–25 px wide) are now easy to tap: the touch area grows to 44 px, the look and layout do not change. Why: a finger missed the link on narrow names. Pages: /salaries/ and the salary tables that use the same style (assets/style.css only).
