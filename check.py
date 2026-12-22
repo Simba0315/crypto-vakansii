@@ -210,7 +210,7 @@ if (SITE / "sitemap.xml").is_file():
         counts["sitemaps"] += 1
         for u_ in re.findall(r"<loc>([^<]+)</loc>", sm_.read_text(encoding="utf-8", errors="replace")):
             rel_ = html.unescape(u_)[len(FULL) + 1:]
-            listed_[rel_] += 1
+            if sm_.name != "jobs-new.xml": listed_[rel_] += 1      # the newest jobs are listed twice on purpose: in jobs-N and in jobs-new.xml (22 Dec 2026)
             if rel_.startswith("job/") and f"{rel_}index.html" not in in_sample_: continue
             if rel_ in not_for_map: fails["sitemaps"]["lists a noindex or canonicalised page"] += 1
             elif not rel_.startswith("job/") and not exists(f"{P}/{rel_}"): fails["sitemaps"]["lists a page that does not exist"] += 1

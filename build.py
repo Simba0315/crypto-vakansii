@@ -17179,7 +17179,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         + priv_mcp
         + h2p("Counting visits", "visits")
         + "<p>To know which pages help people and where they come from, the pages report visits to our own server; no other company sees them. "
-          "There are no cookies for it and nothing that follows you from one visit to the next: a tab keeps a random number until it is closed. "
+          "There are no cookies for it and nothing that follows you from one visit to the next: a tab keeps a random number until it is closed, "
+          "and the browser keeps only the day of its last visit, so a visit on another day reports how long ago that was (a day, 2 to 7 days, 8 to 30 days or longer), never the day or anything that tells you apart. "
           "A visit is counted only after you move the mouse, scroll, touch the screen or stay 15 seconds. What is kept: the pages opened, the site you came from "
           "(its address only), the language of the browser, the country as our network provider (Cloudflare) reports it, whether it is a phone or a computer and which system, "
           "clicks on “Apply” (the company and the employer’s site), the words searched on this site and the job opened from the results, buttons pressed and links to other sites. "
@@ -21321,9 +21322,30 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     # A sitemap may hold at most 50,000 addresses (sitemaps.org; Google refuses a bigger file). pages.xml alone held 80,256 on 25 Nov
     # 2026, so the other pages go in files of 40,000: pages.xml first (the address already known to search engines), then pages-2.xml ...
     page_urls = [u for u in URLS if not u.startswith("job/") and not is_core(u)]
+    # One file per section (search teardown, 22 Dec 2026): Search Console counts submitted and indexed pages per sitemap file, and with
+    # every section in pages.xml nobody could tell which part Google takes and which it turns down. No address leaves the sitemaps: the
+    # resume, salary, company and place pages move from pages.xml to a file of their own, in the same order.
+    SECT_ = (("resume", ("resume", "resume-words/", "resume-templates/", "cv-examples/", "cover-letter")), ("salaries", ("salaries/",)),
+             ("companies", ("companies/",)), ("places", ("locations/",)))
+    sect_of = lambda u: next((n_ for n_, pre_ in SECT_ if u.startswith(pre_)), "")
+    rest_urls = [u for u in page_urls if not sect_of(u)]
     parts = [("sitemaps/core.xml", core_urls)]
-    parts += [("sitemaps/pages.xml" if i == 0 else f"sitemaps/pages-{i // 40000 + 1}.xml", page_urls[i:i + 40000]) for i in range(0, max(len(page_urls), 1), 40000)]
+    parts += [("sitemaps/pages.xml" if i == 0 else f"sitemaps/pages-{i // 40000 + 1}.xml", rest_urls[i:i + 40000]) for i in range(0, max(len(rest_urls), 1), 40000)]
+    for n_, _ in SECT_:
+        su_ = [u for u in page_urls if sect_of(u) == n_]
+        parts += [(f"sitemaps/{n_}.xml" if i == 0 else f"sitemaps/{n_}-{i // 40000 + 1}.xml", su_[i:i + 40000]) for i in range(0, len(su_), 40000)]
     parts += [(f"sitemaps/jobs-{i // 20000 + 1}.xml", job_urls[i:i + 20000]) for i in range(0, len(job_urls), 20000)]
+    # and the jobs first seen in the last two days in a small file of their own as well, so the newest are read first (they stay in jobs-N)
+    new_cut_ = (datetime.date.fromisoformat(TODAY) - datetime.timedelta(days=2)).isoformat()
+    first_ = {f"job/{j['slug']}/": (j.get("first_seen") or "")[:10] for j in jobs if j.get("slug")}
+    new_jobs_ = [u for u in job_urls if first_.get(u, "") >= new_cut_][:40000]
+    if new_jobs_: parts.append(("sitemaps/jobs-new.xml", new_jobs_))
+    # pages-2.xml, known to Search Console since 21 Dec, stays at its address with no addresses in it when pages.xml holds them all
+    # (the upload deletes what the build does not write, and a sitemap Google was given should not turn into a missing file)
+    for i_ in (2, 3):
+        if not any(n_ == f"sitemaps/pages-{i_}.xml" for n_, _ in parts):
+            for old_ in (f"sitemap-pages-{i_}.xml", f"sitemaps/pages-{i_}.xml"): write(old_, urlset([]), sitemap=False)
+    print("sitemaps by section: " + ", ".join(f"{n_.split('/')[1]} {len(u_):,}" for n_, u_ in parts if not n_.startswith("sitemaps/jobs-") or n_ == "sitemaps/jobs-new.xml"))
     for name, urls in parts: write(name, urlset(urls), sitemap=False)
     # 21 Dec 2026: Search Console showed sitemap.xml "Success" with 0 pages found for weeks, the files of sitemaps/ never listed under
     # it, while the same files submitted one by one were read at once (880, 40,000, 20,000 ...). By the sitemap rules a file may only
@@ -21334,7 +21356,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
           + "".join(f"<sitemap><loc>{FULL}/{root_name(name)}</loc><lastmod>{max([job_mod.get(u, TODAY) for u in urls] or [TODAY])}</lastmod></sitemap>" for name, urls in parts if urls)
           + "</sitemapindex>", sitemap=False)
-    print(f"sitemaps: {len(core_urls):,} main pages, {len(page_urls):,} other pages, {len(job_urls):,} job pages")
+    print(f"sitemaps: {len(core_urls):,} main pages, {len(page_urls):,} other pages ({len(rest_urls):,} in pages.xml), {len(job_urls):,} job pages ({len(new_jobs_):,} also in jobs-new.xml)")
     n_closed_ = sum(1 for j in jobs if not j.get("active") and job_indexable(j))
     print(f"closed jobs left out of the sitemaps (their pages stay, open to search engines): {n_closed_:,}")
     print(f"lists and company pages under the line by count but offered for their Search Console impressions (search_demand.json): {len(DEMAND_KEPT):,}"

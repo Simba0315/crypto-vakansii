@@ -2831,7 +2831,7 @@
        sure($('mj-erase'), 'Erase everything this site keeps in this browser: saved jobs, applications, notes, searches, hidden items, your match profile, your resumes and what you typed into the tools? This cannot be undone.', 'Erase everything').then(function (ok) {
         if (!ok) return;
         try {
-          Object.keys(localStorage).forEach(function (k) { if (KEYS.indexOf(k) >= 0 || k.indexOf('hrn_tool_') === 0) localStorage.removeItem(k); });
+          Object.keys(localStorage).forEach(function (k) { if (KEYS.indexOf(k) >= 0 || k.indexOf('hrn_tool_') === 0 || k === 'hrn_lv') localStorage.removeItem(k); });
         } catch (e) {}
         location.reload();
        });
@@ -3368,6 +3368,16 @@
     var u = {}; ['source', 'medium', 'campaign'].forEach(function (n) { var x = q.get('utm_' + n); if (x) u[n] = x.slice(0, 60); });
     var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 'app' : 'browser';
     beacon({ v: v, k: 'visit', p: path, r: document.referrer || '', u: u, l: navigator.language || '', m: app });
+    // whether people come back (strategy of 22 Dec 2026: "people who return within a week" could not be counted): this browser keeps
+    // only the day of its last visit, and a new visit on another day reports how long ago that was, in four bands, never the day itself
+    try {
+      var today_ = new Date().toISOString().slice(0, 10), last_ = localStorage.getItem('hrn_lv');
+      if (last_ && /^\d{4}-\d{2}-\d{2}$/.test(last_) && last_ < today_) {
+        var gap_ = Math.round((Date.parse(today_) - Date.parse(last_)) / 864e5);
+        queue.push({ v: v, k: 'btn', p: path, a: 'Came back after ' + (gap_ <= 1 ? '1 day' : gap_ <= 7 ? '2-7 days' : gap_ <= 30 ? '8-30 days' : 'over 30 days') });
+      }
+      localStorage.setItem('hrn_lv', today_);
+    } catch (e) {}
     setTimeout(function () { queue.forEach(beacon); queue = []; }, 400);       // the visit first, then what happened before it began
     ['mousemove', 'scroll', 'wheel', 'keydown', 'touchstart', 'pointerdown'].forEach(function (n) { removeEventListener(n, start, true); });
   }
