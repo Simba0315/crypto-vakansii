@@ -167,8 +167,23 @@ jobs:
           path: data/fp
           key: fingerprint-${{ github.run_id }}
           restore-keys: fingerprint-
+      # The jobs whose one hourly figure is a bonus, remembered while the build held their text (build.pay_bonus_mend): collect.py keeps a
+      # text for 14 days only, and without this the bonus showed as the pay again from day 15.
+      - name: Restore the pay read as a bonus
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: data/pay_bonus.json
+          key: paybonus-${{ github.run_id }}
+          restore-keys: paybonus-
       - name: Build site
         run: python3 build.py
+      - name: Keep the pay read as a bonus
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: data/pay_bonus.json
+          key: paybonus-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep the daily fingerprint
         continue-on-error: true
         uses: actions/cache/save@v4

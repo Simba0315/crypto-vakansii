@@ -621,6 +621,7 @@ left out as companies already read under another board or name).
   `REGION_LANDS` ("EMEA", "Europe", "North America", "APAC", "LATAM"). A remote job that names no country and no region
   ("Remote", "Global", "Worldwide") gets NO markup at all (`mark_ok`): never guess a country. Its page is still indexed.
 - Location parts like "Remote" or "EMEA" are not written as a Place address (`NOT_A_PLACE`).
+- Pay read as a bonus (build.pay_bonus_mend, 22 Dec 2026): bonus_as_pay() needs the posting's text, which the build holds for 14 days after posting only (collect.DESC_SINCE). Its answer is remembered in data/pay_bonus.json (Actions cache paybonus-, update.yml) and applied when the text is gone; the server's job pages read the whole text from texts.db and decide alone. Seed: PAY_BONUS_SEED.
 - Remote or not (main(), 22 Dec 2026): a title that states the arrangement wins over the hiring system's "Remote" and over its
   location line (`title_says_hybrid`: "(Hybrid)", "- Hybrid", "[Hybrid-Providence-US]"; `title_says_onsite`: "(On-Site)", "- Onsite"),
   then the posting's text (`collect.says_hybrid`, `collect.says_onsite`). A technology ("Hybrid Cloud") or a choice ("Hybrid or

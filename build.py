@@ -1909,6 +1909,31 @@ def bonus_as_pay(j):
     return bool(re.search(rf"\bbonus\b[^$]{{0,80}}\${m.group(1)}(?![\d,]|\.\d*[1-9])|\${m.group(1)}(?:\.00)? (?:(?!an?\b|per\b|hour)[\w-]+ ){{0,4}}bonus\b", text, re.I))
 
 
+# The jobs whose one hourly figure is a bonus (bonus_as_pay), remembered while the build still holds the posting's text. collect.py keeps a
+# text only for 14 days after posting (DESC_SINCE), so from day 15 such a job showed the bonus as its pay again, in the lists and the search,
+# while its page, which the server renders with the whole text, said "Not listed". 22 Dec 2026, read against the server's texts of all 701
+# open jobs paying one figure of $100 an hour or more: three, Holbrook's nail technician ("a one-time sign-on bonus in the gross amount of
+# $500.00") and two coaches of Amazing Athletes ("Coach referral program from $100 up to $200"), whose texts no build had held since the
+# rule came. They are the seed; the file is carried from run to run in the Actions cache (update.yml), like data/lastmod.json.
+PAY_BONUS_FILE = ROOT / "data" / "pay_bonus.json"
+PAY_BONUS_SEED = {"paylocity-holbrook-life-management-4677812", "workable-amazing-athletes-3D0F70A7C9", "workable-amazing-athletes-0F5003D3C5"}
+
+
+def pay_bonus_known():
+    """The ids remembered by the last build, and the seed."""
+    try: return set(json.loads(PAY_BONUS_FILE.read_text())) | PAY_BONUS_SEED
+    except (OSError, ValueError): return set(PAY_BONUS_SEED)
+
+
+def pay_bonus_mend(j, known, now):
+    """Before read_pay() in the build: with the text held, bonus_as_pay() decides and the answer is remembered; without it, a job remembered
+    as paying a bonus keeps no pay."""
+    if j.get("desc"):
+        if bonus_as_pay(j): now.add(j["id"])
+    elif j.get("id") in known and (j.get("salary") or "").strip():
+        j["salary"] = ""; now.add(j["id"]); MENDED["pay_bonus_kept"] += 1
+
+
 def read_pay(j):
     """What a record says of its pay, set the same way by the build, the server's job pages and live.py: the text with its money named
     (own_dollars), emptied when it cannot be one person's pay (sane_pay); "usd", the same by the year in US dollars, and "usd_h", by the hour, which
@@ -8915,6 +8940,7 @@ def main():
         if b.get("until", "") >= TODAY: boost[b.get("slug")][b.get("kind")] = b
     # What our own jobs say about the towns and the employers of the day, for set_place() below and, as a file, for the server (live.py)
     whereis.relearn({(j["company"], clean_place(j.get("location"))) for j in jobs if j["active"] and j.get("location")})
+    pay_known, pay_bonus = pay_bonus_known(), set()
     for j in jobs:
         # What the account sold for this job, each with its last day: a Standard boost ("featured"), a Premium boost (a turn in the top
         # of its lists, the cover picture), the "Urgently hiring" badge, and a bump, which sorts the job as if it was posted when the
@@ -8946,6 +8972,7 @@ def main():
         elif j["level"] == "Lead" and LEVEL_STAFF.search(j["title"]) and not LEVEL_LEAD.search(j["title"]): j["level"] = ""
         j["entry"] = j["level"] in ("Junior", "Intern")
         j["pool"] = bool(POOL_RX.search(j["title"]))
+        pay_bonus_mend(j, pay_known, pay_bonus)       # a bonus read while the text was held stays no pay after the text is gone
         read_pay(j)            # the pay with its money named, and the same in US dollars by the year or by the hour (own_dollars, sane_pay)
         j["rkey"] = search_engine.role_key(j["title"], j["location"])      # one row per role in every list (collapse)
         # "Remote" from the hiring system where the title itself says hybrid or on site (22 Dec 2026: "Program Manager II - Hybrid",
@@ -8968,6 +8995,7 @@ def main():
             j["remote"] = False
         j["places"] = places_of(j["location"]) if j["active"] and j["location"] else []
         j["t"], j["ts"] = exact(j), stamp(j)
+    PAY_BONUS_FILE.write_text(json.dumps(sorted(pay_bonus)))
     active = [j for j in jobs if j["active"]]
     co_more(active)                              # "3 more open roles at Loris Gifts in Texas" on the job page's search line (job_desc)
     ALL_OPEN[0] = len(active)
