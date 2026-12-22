@@ -20397,6 +20397,54 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                    '<p class="note">Notice periods depend on your contract and on the law where you work: two weeks is the custom in the United States, while the UK and most of Europe set minimums by law. This page is general guidance, not legal advice.</p>')
          + section("Questions about resignation letters", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in rl_qa) + "</dl>"), head=rl_ld, cls="kw rlhub")
 
+    lap('Resume words: how employers word them')
+    # How employers word it (strategy item 25, 23 Dec 2026): for every word of the resume-word pages, the share of the newest open postings
+    # that use its present form ("led" is counted as "lead": resumes say what was done, postings what will be), overall and in the field
+    # that uses it most. One pass over the descriptions of the 100,000 newest postings, only for the words of these pages.
+    rw_cands = {}
+    for x in resume_words.WORDS:
+        for w_ in [x["word"]] + [v for g in x["groups"] for v in g[1]]:
+            if w_.lower() not in rw_cands: rw_cands[w_.lower()] = resume_words.base_forms(w_)
+    rw_need = {c_ for cs_ in rw_cands.values() for c_ in cs_}
+    rw_sample = heapq.nlargest(100000, (j for j in active if j.get("desc")), key=lambda j: j.get("posted") or "")
+    RW_TOK = re.compile(r"[a-z]+(?:-[a-z]+)*")
+    rw_df, rw_cat_df, rw_cat_n = Counter(), Counter(), Counter()
+    for j in rw_sample:
+        got_ = rw_need.intersection(RW_TOK.findall(TAG_RX.sub(" ", j["desc"]).lower()))
+        rw_df.update(got_)
+        if j["cat"] != OTHER[0]:
+            rw_cat_n[j["cat"]] += 1
+            rw_cat_df.update((j["cat"], g_) for g_ in got_)
+    RW_N = len(rw_sample)
+    rw_base = {w_: max(cs_, key=lambda c_: rw_df[c_]) for w_, cs_ in rw_cands.items() if cs_}      # a tie keeps the first, likeliest form
+    del rw_sample
+    rw_pct = lambda k_: f"{100 * k_ / RW_N:.0f}%" if k_ * 100 >= RW_N else "under 1%"
+
+    def rw_used(x):
+        """The table of a word page that says which of its words today's postings use: the page's own word first, then up to eight of its
+        replacements that at least one posting in 200 uses, most used first, each with the field that uses it most (a field needs 1,000
+        postings in the count). Empty when fewer than three replacements are used that much."""
+        if RW_N < 5000: return ""
+        rows_, seen_ = [], set()
+        for w_ in [x["word"]] + [v for g in x["groups"] for v in g[1]]:
+            b_ = rw_base.get(w_.lower())
+            if not b_ or b_ in seen_: continue
+            seen_.add(b_)
+            if w_ != x["word"] and rw_df[b_] * 200 < RW_N: continue
+            best_ = max(((c_, rw_cat_df[(c_, b_)] / n_) for c_, n_ in rw_cat_n.items() if n_ >= 1000), key=lambda t_: t_[1], default=None)
+            rows_.append((w_, b_, rw_df[b_], best_, w_ == x["word"]))
+        own_ = [r_ for r_ in rows_ if r_[4]]
+        alt_ = sorted((r_ for r_ in rows_ if not r_[4]), key=lambda r_: -r_[2])[:8]
+        if len(alt_) < 3: return ""
+        tr_ = lambda r_: (f'<tr><td>{"<b>" + e(r_[0]) + "</b> (this page)" if r_[4] else e(r_[0])}</td><td>{e(r_[1])}</td><td>{rw_pct(r_[2])} <small>({r_[2]:,})</small></td>'
+                          f'<td>{e(CAT[r_[3][0]]) + ", " + f"{100 * r_[3][1]:.0f}%" if r_[3] and r_[3][1] * 100 >= 1 else "–"}</td></tr>')
+        return section(f"How employers word it: “{x['word']}” and the words instead", '<div class="tablewrap"><table><tr><th>On your resume</th><th>In the posting</th>'
+                       '<th>Postings with the word</th><th>Most in</th></tr>' + "".join(tr_(r_) for r_ in own_ + alt_) + "</table></div>"
+                       '<p class="note">Where a word is true of you and the posting uses it, write it once in the posting’s own form: it is the word a recruiter '
+                       'and an applicant tracking system look for. The stronger words say the rest.</p>',
+                       sub=f"Counted on {fdate(TODAY)} in the {RW_N:,} open postings employers put up most recently, by the word’s present form (“led” is counted as “lead”), in any sense: “lead” also counts “team lead”.",
+                       sid="employers", label="In postings")
+
     lap('Stronger resume words, one page per overused word or phrase')
     # Stronger resume words, one page per overused word or phrase ("another word for managed on a resume"). In the Rezi study 8 such
     # pages bring that site 8% of its search visits; Teal has about 900. Each page groups the words by what was actually done and shows
@@ -20465,6 +20513,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              + rw_sib_note(x)
              + act_row("tools/resume-bullet-builder/", "Build your own resume line", [("resume/", "Free resume builder"), (f"resume/?w={x['slug']}", f"Ready lines with “{x['word']}”"), ("resume-words/", f"All {len(RW)} words")])
              + f'<section class="sec"><div class="sec-head"><h2>Words to use instead of “{e(x["word"])}”, by {by_}</h2></div><div class="rw-grid">{groups_}</div></section>'
+             + (rw_used(x) if RW.index(x) < 50 else "")
              + (section(f"Lines from our resume examples that use these words", '<ul class="rw-lines">' + "".join(
                  f'<li><strong>{e(v_)}</strong>: {e(l_)} <a href="{P}/resume/examples/{sl_}/">{e(t_r)} example</a></li>' for v_, (l_, sl_, t_r) in lines_) + "</ul>",
                  sub="Real lines from our resume examples, each opening with one of the words above.") if len(lines_) >= 3 else "")

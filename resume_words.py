@@ -5867,6 +5867,48 @@ REPEATS_OK = {"handled", "organized", "supported", "trained"}      # written bef
 FIRST = 19                                                          # the first pages, written before pick lists had to quote the groups
 
 
+# The word a job posting writes for each past-tense word of these pages (strategy item 25, 23 Dec 2026): resumes say what was done
+# ("led", "oversaw"), postings say what will be done ("lead", "oversee"), so the count of postings that use a word is the count of its
+# present form. Irregular verbs are listed; for a regular one ("coordinated") base_forms() offers the candidate stems and the build keeps
+# the one the postings use most. OVERRIDE fixes the regular ones whose wrong stem is itself a common word in postings (used -> "us",
+# united -> "unit", mined -> "min", pared -> "par").
+IRREGULAR = {
+    "led": "lead", "ran": "run", "oversaw": "oversee", "drove": "drive", "built": "build", "wrote": "write", "taught": "teach", "sold": "sell",
+    "made": "make", "won": "win", "grew": "grow", "began": "begin", "brought": "bring", "spoke": "speak", "kept": "keep", "met": "meet",
+    "held": "hold", "found": "find", "gave": "give", "took": "take", "saw": "see", "chose": "choose", "undertook": "undertake",
+    "overcame": "overcome", "rebuilt": "rebuild", "spent": "spend", "sent": "send", "upheld": "uphold", "stood": "stand",
+    "understood": "understand", "troubleshot": "troubleshoot", "caught": "catch", "paid": "pay", "upsold": "upsell", "laid": "lay",
+    "rose": "rise", "broke": "break", "became": "become", "heard": "hear", "flew": "fly", "got": "get", "did": "do", "withstood": "withstand",
+    "rethought": "rethink", "ghostwrote": "ghostwrite", "co-taught": "co-teach", "bred": "breed", "lent": "lend", "outsold": "outsell",
+    "sang": "sing", "shot": "shoot", "swept": "sweep", "babysat": "babysit", "sought": "seek", "bought": "buy", "thought": "think",
+    "told": "tell", "fought": "fight", "drew": "draw", "spun": "spin", "struck": "strike", "fed": "feed", "co-led": "co-lead",
+    "co-wrote": "co-write", "underspent": "underspend", "cross-sold": "cross-sell", "self-taught": "self-taught", "chosen": "choose",
+}
+OVERRIDE = {
+    "used": "use", "aided": "aid", "added": "add", "noted": "note", "themed": "theme", "united": "unite", "pared": "pare", "taped": "tape",
+    "mined": "mine", "dosed": "dose", "coded": "code", "graded": "grade", "routed": "route", "called": "call", "tested": "test",
+    "passed": "pass", "formed": "form", "polled": "poll", "pulled": "pull", "fired": "fire", "rated": "rate", "named": "name",
+    "staged": "stage", "patrolled": "patrol", "controlled": "control", "compelled": "compel", "excelled": "excel", "propelled": "propel",
+    "enrolled": "enroll", "re-enrolled": "re-enroll", "canvassed": "canvass", "attached": "attach", "appointed": "appoint", "gained": "gain",
+    "aired": "air", "visited": "visit", "responded": "respond", "amended": "amend", "blended": "blend", "exited": "exit", "carted": "cart",
+    "grilled": "grill", "confronted": "confront", "reversed": "reverse", "chaperoned": "chaperone", "buried": "bury", "ferried": "ferry",
+    "cited": "cite", "coped": "cope", "spared": "spare", "fined": "fine", "piped": "pipe", "tiled": "tile", "cured": "cure", "probed": "probe",
+}
+
+
+def base_forms(word):
+    """The present forms a posting may write for a resume word, most likely first: one fixed form for an irregular verb, an override or
+    a word that is not a regular past tense (a trait such as "detail-oriented" is counted as it is), otherwise the candidate stems."""
+    w = word.lower()
+    if " " in w: return []
+    if w in OVERRIDE: return [OVERRIDE[w]]
+    if w in IRREGULAR: return [IRREGULAR[w]]
+    if not w.endswith("ed") or len(w) < 5 or w.endswith("-oriented") or w.endswith("-minded"): return [w]
+    c = [w[:-3] + "y"] if w.endswith("ied") else []
+    if w[-3] == w[-4] and w[-3] not in "aeiou": c.append(w[:-3])                    # planned -> plan, diagrammed -> diagram
+    return c + [w[:-1], w[:-2]]                                                       # coordinated -> coordinate, directed -> direct
+
+
 def test():
     import re
     slugs = [x["slug"] for x in WORDS]
@@ -5907,6 +5949,9 @@ def test():
                 assert strong not in seen_lines and not weak.endswith("."), (x["slug"], strong)
                 seen_lines.add(strong)
     kinds = [x.get("kind", "verb") for x in WORDS]
+    assert base_forms("led") == ["lead"] and base_forms("used") == ["use"] and base_forms("detail-oriented") == ["detail-oriented"]
+    assert base_forms("coordinated") == ["coordinate", "coordinat"] and base_forms("planned")[0] == "plan" and base_forms("unified")[0] == "unify"
+    assert base_forms("responsible for") == [] and not set(IRREGULAR) & set(OVERRIDE)
     print(f"resume_words: {len(WORDS)} words ({kinds.count('verb')} verbs, {kinds.count('phrase')} phrases, {kinds.count('trait')} traits), all checks passed")
 
 
