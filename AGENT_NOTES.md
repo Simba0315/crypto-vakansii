@@ -1080,7 +1080,7 @@ every state, so a city named with another state stays off.
 - **Workday** (`net.WORKDAY`, `live.py: Listing`): a pace for each of its data centres (wd1, wd5, …, the second word of a careers site's address).
   A refusal is its check whether a person is asking ("cf-mitigated: challenge", status 429); never answer or work around that check, only ask
   more slowly. Do not raise the pace by adding threads or by asking from another program at the same time. How each data centre answers our server
-  is in `/api/latest?checked=1`, `pace`: [data centre, requests, refusals, seconds between two, when kept]. `collect.py`'s Workday reader lies inside the
+  is in `/api/latest?checked=1`, `pace`: [data centre, requests, refusals, seconds between two, when kept]. Table pace also keeps when a pause ends and the next pause's length (22 Dec 2026), so a restart goes on waiting instead of asking a refusing data centre again at once. `collect.py`'s Workday reader lies inside the
   "rules" (a change there parses every posting again), so the short reading is done around it: `wd_post` ends the list at the first page
   without a new posting. A short reading closes nothing; the whole one, once a day, does.
 - **live_take.py** brings the server's finds into the record at the end of `collect.main` (off: `HRN_TAKE_LIVE=0`; at most `HRN_TAKE_MAX` new

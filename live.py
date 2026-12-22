@@ -251,6 +251,9 @@ class Live:
         for col in ("full_at REAL DEFAULT 0", "total INTEGER"):   # Workday: when the board was last read whole, and Workday's own count of its jobs then
             try: self.con.execute(f"ALTER TABLE boards ADD COLUMN {col}")
             except sqlite3.OperationalError: pass                 # it is there already
+        for col in ("until REAL DEFAULT 0", "pause REAL DEFAULT 0"):   # Workday: when a data centre's pause ends (seconds since 1970), the next pause (22 Dec 2026)
+            try: self.con.execute(f"ALTER TABLE pace ADD COLUMN {col}")
+            except sqlite3.OperationalError: pass
         self.con.execute("PRAGMA journal_mode=WAL")
         self.con.execute("PRAGMA synchronous=NORMAL")     # in WAL mode still safe from corruption; a power cut may lose the last few rows, read again
         self.stamp, self.alias, self.idx = None, None, None
@@ -585,13 +588,22 @@ class Live:
         self.con.execute("UPDATE boards SET next_due = ?, last_change = ?, fails = ? WHERE key = ?", (now + wait, last_change, fails, k))
 
     def pace(self, start=False):
-        """Keeps the pace each Workday data centre allows (table pace: serve.py shows it, and a restart goes on from there)."""
+        """Keeps the pace each Workday data centre allows (table pace: serve.py shows it, and a restart goes on from there): the gap and, since
+        22 Dec 2026, the pause a refusal began and the length of the next one. Before, a restart (every upload that changes collect.py, net.py or
+        build.py) asked a refusing data centre again at once, after a pause of 2 minutes instead of the 30 it had reached."""
         if not self.write: return
         if start:
-            for node, gap in self.con.execute("SELECT node, gap FROM pace WHERE at > ?", (time.time() - 2 * 86400,)):
+            for node, gap, until, pause in self.con.execute("SELECT node, gap, until, pause FROM pace WHERE at > ?", (time.time() - 2 * 86400,)):
                 p = net.WORKDAY.of(node); p.gap = min(p.most, max(p.least, gap))
+                if pause: p.pause = min(p.longest, max(p.first, pause))
+                if until and until > time.time(): p.until = p.clock() + min(until - time.time(), p.longest)
             return
-        self.con.executemany("INSERT OR REPLACE INTO pace VALUES (?, ?, ?, ?, ?)", [(*x, time.time()) for x in net.WORKDAY.state()])
+        now, rows = time.time(), []
+        for node, asked, refused, gap in net.WORKDAY.state():
+            p = net.WORKDAY.by.get(node)
+            left = max(0.0, p.until - p.clock()) if p is not None else 0.0
+            rows.append((node, asked, refused, gap, now, now + left if left else 0.0, p.pause if p is not None else 0.0))
+        self.con.executemany("INSERT OR REPLACE INTO pace (node, asked, refused, gap, at, until, pause) VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
 
     def workday_read(self, src, reuse, jobs):
         """After a read of a Workday board: what is kept about it for the next one. Returns whether only its newest pages were read."""
@@ -802,8 +814,10 @@ def workday_test():
         kept, net.WORKDAY = net.WORKDAY, net.Paces(gap=2.0, least=1.0, most=8.0)
         try:
             net.WORKDAY.of("wd5").turn(); net.WORKDAY.of("wd5").refuse(); lv.pace()
-            net.WORKDAY = net.Paces(gap=2.0, least=1.0, most=8.0); lv.pace(start=True)                        # started again: as slow as before
-            assert net.WORKDAY.of("wd5").gap == 3.0 and not net.WORKDAY.paused("wd5") and net.WORKDAY.of("wd1").gap == 2.0
+            net.WORKDAY = net.Paces(gap=2.0, least=1.0, most=8.0); lv.pace(start=True)          # started again: as slow as before, and still waiting
+            p5 = net.WORKDAY.of("wd5")
+            assert p5.gap == 3.0 and net.WORKDAY.paused("wd5") and 100 < p5.until - p5.clock() <= 120 and p5.pause == 240
+            assert net.WORKDAY.of("wd1").gap == 2.0 and not net.WORKDAY.paused("wd1")
         finally: net.WORKDAY = kept
     finally: net.post_json, net.get_json, collect.ATS_GAP = keep
 
