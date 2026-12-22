@@ -17024,6 +17024,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     REPORTS = json.loads(rep_file.read_text()) if rep_file.exists() else {}
     ym = TODAY[:7]
     paid_mid = sorted((lo + hi) / 2 for j in active if j["usd"] for lo, hi in [j["usd"]])
+    gj_kept = (REPORTS.get(ym) or {}).get("ghost")          # the month's ghost-job figures, written further down by the last build (23 Dec 2026)
     REPORTS[ym] = {"date": TODAY, "open": n, "companies": m, "remote": len(remote), "with_salary": sum(bool(j["salary"]) for j in active), "median_salary": int(median(paid_mid)) if paid_mid else 0,
                    "posted": sum(1 for j in active if (j["posted"] or "")[:7] == ym), "closed": sum(1 for j in archived if (j.get("closed") or "")[:7] == ym), "long_open": long_all,
                    "skills": [[t, len(js)] for t, js in sorted(by_tag.items(), key=lambda kv: -len(kv[1]))[:15]],
@@ -17031,6 +17032,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    "employers": [[c, len(js)] for c, js in sorted(co_act.items(), key=lambda kv: -len(kv[1]))[:15]],
                    "places": [[PLACE_NAME[slug], len(js)] for _, slug, js in sorted(places, key=lambda x: -len(x[2]))[:12]],
                    "pay": [[k, int(median([(lo + hi) / 2 for _, (lo, hi) in v])), len(v)] for k, v in sorted(g_cat.items(), key=lambda kv: -len(kv[1])) if len(v) >= 30 and k != OTHER[1]][:10]}
+    if gj_kept: REPORTS[ym]["ghost"] = gj_kept
     rep_file.write_text(json.dumps(REPORTS, ensure_ascii=False))
     MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
     mlabel = lambda k: f"{MONTH_NAMES[int(k[5:7]) - 1]} {k[:4]}"
@@ -17060,6 +17062,12 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              + f'<p class="note">Counted on {fdate(R["date"])}. {state}</p>'
              + act_row("trends/", "Today’s live numbers", [("reports/", "All monthly reports")])
              + section(f"What {mlabel(k)} [[looked like]]", findings, label="In six lines")
+             # the ghost-job statistics of the month (strategy item 26, 23 Dec 2026): /ghost-jobs/ is recounted every day, so a figure quoted
+             # in December would read differently in January; here the month's last count stays as it was, with its date
+             + (section(f"[[Ghost jobs]] in {mlabel(k)}", '<ul class="gj-facts">' + "".join(f"<li>{e(f_)}</li>" for f_ in R["ghost"]["facts"]) + "</ul>"
+                        + f'<p class="note">Counted on {fdate(R["ghost"]["date"])}' + (" and recounted every day until the month ends" if k == ym else ", the last count of the month; it will not change")
+                        + f'. Today’s figures and how each one is measured: <a href="{P}/ghost-jobs/">ghost job statistics</a>.</p>', sid="ghost", label="Ghost jobs")
+                if (R.get("ghost") or {}).get("facts") else "")
              + '<div class="sp2 rep2">' + section("Most requested skills", two(R["skills"], ["Skill", "Open roles", "Share of all roles"]))
              + section("Open roles by category", two(R["categories"], ["Category", "Open roles", "Share of all roles"]))
              + section("Employers with the most open roles", two(R["employers"], ["Company", "Open roles", "Share of all roles"]))
@@ -20038,12 +20046,17 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     gj_facts.append(f"{sum(gj_rep.values()):,} open postings ({round(100 * sum(gj_rep.values()) / max(gj_open_n, 1), 1)}%) repeat a role the same employer took down before, on {fdate(TODAY)}.")
     gj_facts.append(f"{gj_pool:,} open postings ({round(100 * gj_pool / max(gj_open_n, 1), 1)}%) are talent pools or general applications rather than one opening, on {fdate(TODAY)}.")
     if CHURN: gj_facts.append(f"{len(CHURN):,} employers took down and put up most of their jobs in the two weeks to {fdate(TODAY)}.")
+    REPORTS[ym]["ghost"] = {"date": TODAY, "pct90": pct90, "facts": gj_facts}
+    rep_file.write_text(json.dumps(REPORTS, ensure_ascii=False))
+    gj_months = [k_ for k_ in sorted(REPORTS, reverse=True) if (REPORTS[k_].get("ghost") or {}).get("facts")]
+    gj_kept_note = (' Each month’s figures are kept unchanged in that month’s hiring report: '
+                    + ", ".join(f'<a href="{P}/reports/{k_}/#ghost">{mlabel(k_)}</a>' + (" (until the month ends)" if k_ == ym else "") for k_ in gj_months) + "." if gj_months else "")
     page("ghost-jobs/", f"Ghost Job Statistics ({gj_mon}): {pct90}% of Open Jobs Up {LONG_OPEN}+ Days",
          f"Ghost job statistics for {gj_mon} from employers’ own careers pages: {pct90}% of open postings up {LONG_OPEN}+ days, {gj_cl7:,} taken down in 7 days, who reposts most.",
          crumbs(("Hiring reports", "reports/"), ("Ghost jobs index", "")) + f'<h1>Ghost job statistics, <span class="hl">{gj_mon}</span></h1>'
          f'<p class="lead">{e(gj_lead)}</p>'
          + section("[[Ghost job statistics]] at a glance", '<ul class="gj-facts">' + "".join(f'<li>{e(f_)} <a href="#signs">How it is measured</a></li>' for f_ in gj_facts) + "</ul>"
-                   + f'<p class="note">From the Ghost Jobs Index of {SITE}: the public job lists of {FACTS["companies"]:,} employers, read in turn around the clock. Quote any line with a link to this page.</p>', sid="facts", label="Statistics")
+                   + f'<p class="note">From the Ghost Jobs Index of {SITE}: the public job lists of {FACTS["companies"]:,} employers, read in turn around the clock. Quote any line with a link to this page.' + gj_kept_note + '</p>', sid="facts", label="Statistics")
          + f'<p class="note">Counted on {fdate(TODAY)} from the careers pages of the {FACTS["companies"]:,} employers we read; recounted with every update. Free to quote and reuse with a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license nofollow noopener">CC BY 4.0</a>). '
          f'Files: <a href="{P}/data/ghost-jobs.csv">ghost-jobs.csv</a> (the index) and <a href="{P}/data/ghost-jobs-employers.csv">ghost-jobs-employers.csv</a> (employers).</p>'
          '<div class="stats3 st4">'
