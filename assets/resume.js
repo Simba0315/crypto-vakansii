@@ -564,7 +564,6 @@
   var rtimer;
   window.addEventListener('resize', function () { clearTimeout(rtimer); rtimer = setTimeout(function () { if (zoomPref === 'fit') { setZoom(); drawBar(); } }, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paginate(); });       // the page count with the real fonts
-  // a Word file: the same page as simple HTML, which Word opens and saves as .docx
   // The same resume in the open JSON Resume format (jsonresume.org): a file other tools and AI assistants can read
   var jsonFile = function () {
     var out = window.HRNT.toJsonResume(data);
@@ -576,25 +575,112 @@
   // the template's look in Word's terms: its font, its accent colour, a centred header where the template centres it
   var SERIF = { classic: 1, executive: 1, professional: 1, elegant: 1, heritage: 1, academic: 1 };
   var TAC = { accent: '#1f3a68', professional: '#2d3a4a', student: '#2b5d8a', creative: '#1f4e5f', fresh: '#0f6b6b', heritage: '#7a1f2b', elegant: '#333333', highschool: '#2f6f4f', functional: '#5b3e8c', entry: '#1d5fa8', internship: '#b3541e', veteran: '#23395b', twopage: '#333333' };
+  /* docx:start  A real Word file (23 Dec 2026). Until then the button saved the sheet as HTML named .doc: Word opened it with a warning,
+     and Google Docs, LibreOffice and screening software read it badly. Now a .docx (Office Open XML) is built here from the same data, in
+     the template's section order, with its font, accent colour and centred header: plain paragraphs, real bullets, the dates on a right
+     tab, the section titles as Word headings, and the person's name in the file's properties. Stored in a ZIP without compression. */
+  var crcT = null;
+  var crc32 = function (u8) {
+    if (!crcT) { crcT = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; } }
+    var r = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) r = crcT[(r ^ u8[i]) & 255] ^ (r >>> 8); return (r ^ 0xFFFFFFFF) >>> 0;
+  };
+  var zipStore = function (files) {           // [[path, text], …] -> the bytes of a ZIP that stores them as they are
+    var enc = new TextEncoder(), out = [], cd = [], off = 0, size = 0;
+    var le = function (n, b) { var a = new Uint8Array(b); for (var i = 0; i < b; i++) { a[i] = n & 255; n = n >>> 8; } return a; };
+    var cat = function (list) { var len = 0; list.forEach(function (a) { len += a.length; }); var u = new Uint8Array(len), at = 0; list.forEach(function (a) { u.set(a, at); at += a.length; }); return u; };
+    files.forEach(function (f) {
+      var name = enc.encode(f[0]), body = enc.encode(f[1]), crc = crc32(body);
+      var common = [le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(0x21, 2), le(crc, 4), le(body.length, 4), le(body.length, 4), le(name.length, 2), le(0, 2)];
+      var head = cat([le(0x04034b50, 4)].concat(common, [name]));
+      out.push(head, body);
+      cd.push(cat([le(0x02014b50, 4), le(20, 2)].concat(common, [le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(off, 4), name])));
+      off += head.length + body.length;
+    });
+    cd.forEach(function (c) { size += c.length; });
+    return cat(out.concat(cd, [cat([le(0x06054b50, 4), le(0, 2), le(0, 2), le(files.length, 2), le(files.length, 2), le(size, 4), le(off, 4), le(0, 2)])]));
+  };
+  var docxOf = function (d) {
+    var t = d.tpl, ac = String(d.col || TAC[t] || '#111111').replace('#', '').slice(0, 6) || '111111';
+    var font = { inter: 'Arial', arial: 'Arial', georgia: 'Georgia', times: 'Times New Roman' }[d.font]
+      || (t === 'harvard' ? 'Garamond' : t === 'traditional' || t === 'basic' || t === 'federal' ? 'Times New Roman' : SERIF[t] ? 'Georgia' : t === 'developer' ? 'Consolas'
+        : t === 'simple' || t === 'clean' || t === 'veteran' || t === 'cv' ? 'Arial' : 'Calibri');
+    var hp = Math.round((d.fs || 14) * 11 / 14 * 2), line = Math.round(240 * (d.lh || 1.4) / 1.2);       // 14 CSS px on the sheet is 11 pt
+    var a4 = paperOf(d) === 'a4', pw = a4 ? 11906 : 12240, ph = a4 ? 16838 : 15840, mar = 720, tw = pw - 2 * mar;
+    var x = function (v) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+    var run = function (text, o) {
+      o = o || {};
+      var pr = (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.caps ? '<w:caps/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '');
+      return '<w:r>' + (pr ? '<w:rPr>' + pr + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + x(text) + '</w:t></w:r>';
+    };
+    var tab = '<w:r><w:tab/></w:r>';
+    var para = function (runs, o) {
+      o = o || {};
+      var pr = (o.style ? '<w:pStyle w:val="' + o.style + '"/>' : '') + (o.keep ? '<w:keepNext/>' : '') + (o.num ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : '')
+        + (o.tab ? '<w:tabs><w:tab w:val="right" w:pos="' + tw + '"/></w:tabs>' : '') + (o.before == null && o.after == null ? '' : '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 60 : o.after) + '"/>')
+        + (o.center ? '<w:jc w:val="center"/>' : '');
+      return '<w:p><w:pPr>' + pr + '</w:pPr>' + runs + '</w:p>';
+    };
+    var center = /^(executive|elegant|traditional|harvard)$/.test(t), body = [];
+    var contact = [d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (v) { return v.trim(); })).filter(Boolean).join(' · ');
+    if (d.name) body.push(para(run(d.name, { b: 1, sz: 40, color: /^(accent|professional|fresh|heritage|creative|veteran)$/.test(t) ? ac : '111111' }), { style: 'Title', center: center, after: 40 }));
+    if (d.title) body.push(para(run(d.title, { sz: hp + 4 }), { center: center, after: 40 }));
+    if (contact) body.push(para(run(contact, { sz: hp - 2, color: '555555' }), { center: center, after: 120 }));
+    var head = function (txt) { body.push(para(run(txt), { style: 'Heading1', keep: 1 })); };
+    var top = function (left, right) { body.push(para(run(left, { b: 1 }) + (right ? tab + run(right, { color: '555555' }) : ''), { tab: 1, keep: 1, before: 80, after: 20 })); };
+    var bullets = function (txt) { linesOf(txt).forEach(function (l) { body.push(para(run(l), { num: 1, after: 20 })); }); };
+    var plain = function (txt) { body.push(para(run(txt), { after: 60 })); };
+    var has = function (v) { return v && v.length; };
+    var S = {
+      summary: function () { if (d.summary) { head('Summary'); plain(d.summary); } },
+      exp: function () { var l = d.exp.filter(function (v) { return v.role || v.org || v.text; }); if (!has(l)) return; head('Experience'); l.forEach(function (v) { top([v.role, v.org].filter(Boolean).join(', '), v.dates); bullets(v.text); }); },
+      proj: function () { var l = d.proj.filter(function (v) { return v.name || v.text; }); if (!has(l)) return; head('Projects'); l.forEach(function (v) { top(v.name, v.link); bullets(v.text); }); },
+      edu: function () { var l = d.edu.filter(function (v) { return v.what || v.org; }); if (!has(l)) return; head('Education'); l.forEach(function (v) { top([v.what, v.org].filter(Boolean).join(', '), v.dates); }); },
+      cert: function () { var l = d.cert.filter(function (v) { return v.name; }); if (!has(l)) return; head('Certifications'); l.forEach(function (v) { top([v.name, v.org].filter(Boolean).join(', '), v.date); }); },
+      skills: function () { var l = String(d.skills || '').split(',').map(function (v) { return v.trim(); }).filter(Boolean); if (!has(l)) return; head('Skills'); plain(l.join(' · ')); },
+      lang: function () { var l = d.lang.filter(function (v) { return v.name; }).map(function (v) { return v.name + (v.level ? ' (' + v.level + ')' : ''); }); if (!has(l)) return; head('Languages'); plain(l.join(' · ')); },
+      interests: function () { if (d.interests) { head('Interests'); plain(d.interests); } }
+    };
+    (ORDERS[t] || ORDERS.std).forEach(function (k) { if (S[k]) S[k](); });
+    var plainH = t === 'simple' || t === 'basic';       // the elements stay in the order the schema sets: Word refuses a file whose order is wrong
+    var hStyle = '<w:pPr><w:keepNext/>' + (plainH ? '' : '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="' + (t === 'minimal' ? 'CCCCCC' : t === 'clean' ? '999999' : ac) + '"/></w:pBdr>')
+      + '<w:spacing w:before="220" w:after="80"/><w:outlineLvl w:val="0"/></w:pPr>'
+      + '<w:rPr>' + (t === 'minimal' ? '' : '<w:b/>') + (plainH ? '' : t === 'professional' ? '<w:smallCaps/>' : '<w:caps/>')
+      + '<w:color w:val="' + (t === 'minimal' ? '444444' : t === 'clean' || plainH ? '111111' : ac) + '"/>' + (plainH || t === 'professional' ? '' : '<w:spacing w:val="20"/>')
+      + '<w:sz w:val="' + (plainH ? 22 : t === 'professional' ? 24 : 20) + '"/></w:rPr>';
+    var W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+    var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + W + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + x(font) + '" w:hAnsi="' + x(font) + '" w:cs="' + x(font) + '" w:eastAsia="' + x(font) + '"/>'
+      + '<w:color w:val="111111"/><w:sz w:val="' + hp + '"/><w:szCs w:val="' + hp + '"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="' + line + '" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+      + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+      + '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:rPr><w:b/><w:sz w:val="40"/></w:rPr></w:style>'
+      + '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' + hStyle + '</w:style></w:styles>';
+    var numbering = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering ' + W + '><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
+      + '<w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="240"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
+    var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + W + '><w:body>' + body.join('')
+      + '<w:sectPr><w:pgSz w:w="' + pw + '" w:h="' + ph + '"/><w:pgMar w:top="' + mar + '" w:right="' + mar + '" w:bottom="' + mar + '" w:left="' + mar + '" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    var R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/', P = 'http://schemas.openxmlformats.org/package/2006/';
+    var now = new Date().toISOString().replace(/\.\d+Z$/, 'Z'), who = d.name || '';
+    return zipStore([
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="' + P + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        + '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+        + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>'
+        + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + 'officeDocument" Target="word/document.xml"/>'
+        + '<Relationship Id="rId2" Type="' + P + 'relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="' + R + 'extended-properties" Target="docProps/app.xml"/></Relationships>'],
+      ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + 'styles" Target="styles.xml"/>'
+        + '<Relationship Id="rId2" Type="' + R + 'numbering" Target="numbering.xml"/></Relationships>'],
+      ['word/document.xml', doc], ['word/styles.xml', styles], ['word/numbering.xml', numbering],
+      ['docProps/core.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="' + P + 'metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+        + '<dc:title>' + x((who ? who + ' – ' : '') + 'Resume') + '</dc:title><dc:creator>' + x(who) + '</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + now + '</dcterms:modified></cp:coreProperties>'],
+      ['docProps/app.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Jobs Every Hour resume builder</Application></Properties>']
+    ]);
+  };
+  /* docx:end */
   var wordFile = function () {
-    var t = data.tpl, ac = data.col || TAC[t] || '#111111';
-    var ff = { inter: 'Inter,Arial,sans-serif', arial: 'Arial,sans-serif', georgia: 'Georgia,serif', times: '"Times New Roman",serif' }[data.font]
-      || (t === 'harvard' ? 'Garamond,"Times New Roman",serif' : t === 'traditional' || t === 'basic' || t === 'federal' ? '"Times New Roman",serif' : SERIF[t] ? 'Georgia,serif' : t === 'developer' ? 'Consolas,monospace'
-        : t === 'simple' || t === 'clean' || t === 'veteran' || t === 'cv' ? 'Arial,sans-serif' : 'Calibri,Arial,sans-serif');
-    var pt = ((data.fs || 14) * 11 / 14).toFixed(1);          // 14 CSS px on the sheet is 11 pt in Word
-    var css = 'body{font-family:' + ff + ';font-size:' + pt + 'pt;line-height:' + (data.lh || 1.4) + ';color:#111}' +
-      'h2{font-size:20pt;margin:0;color:' + (/^(accent|professional|fresh|heritage|creative|veteran)$/.test(t) ? ac : '#111') + '}' +
-      'h3{font-size:10pt;text-transform:uppercase;letter-spacing:1pt;color:' + ac + ';border-bottom:1px solid ' + ac + ';margin:14pt 0 6pt}p{margin:0 0 5pt}ul{margin:3pt 0 0}.pv-top span{color:#555}' +
-      (/^(executive|elegant|traditional|harvard)$/.test(t) ? '.pv-head p,.pv-head h2{text-align:center}' : '') + (t === 'minimal' ? 'h3{border-bottom-color:#ccc;color:#444;font-weight:normal}' : '') +
-      (t === 'simple' || t === 'basic' ? 'h3{text-transform:none;letter-spacing:0;border:0;font-size:11pt}' : '') + (t === 'professional' ? 'h3{font-variant:small-caps;text-transform:none;font-size:12pt}' : '') + (t === 'clean' ? 'h3{color:#111;border-bottom-color:#999}' : '');
-    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Resume</title><style>' + css + '</style></head><body>' +
-      sheetHtml(data, t).replace(/<div class="pv-top"><strong>(.*?)<\/strong><span>(.*?)<\/span><\/div>/g, '<p><strong>$1</strong> &nbsp; <span>$2</span></p>')
-        .replace(/<div class="pv-item pv-tl"><div class="pv-when">(.*?)<\/div><div class="pv-what">(.*?)<\/div><\/div>/g,
-                 '<table width="100%" style="margin:0 0 8pt"><tr><td width="27%" valign="top" style="color:#555;font-size:10pt">$1</td><td valign="top">$2</td></tr></table>') + '</body></html>';
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['﻿' + html], { type: 'application/msword' }));
-    a.download = (data.name ? data.name.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '-' : '') + 'resume.doc';
-    document.body.appendChild(a); a.click(); a.remove();
+    var a = document.createElement('a'), who = '';
+    try { who = String(data.name || '').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-'); } catch (e) { who = String(data.name || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-'); }
+    a.href = URL.createObjectURL(new Blob([docxOf(data)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+    a.download = (who ? who + '-' : '') + 'Resume.docx';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   };
   root.addEventListener('change', function (ev) { if (ev.target.id === 'rb-tpl') { data.tpl = ev.target.value; save(); drawPreview(); } });      // a template can change the markup (Timeline), not only the style
   var htimer, stimer;
