@@ -8958,6 +8958,30 @@ DOUBLE_ESC = re.compile(r"&amp;(amp|lt|gt|quot|apos|nbsp|#\d{2,5}|#x[0-9a-fA-F]{
 ENTITY_TEXT = re.compile(r"&(?:amp|lt|gt|quot|apos|nbsp|#\d{2,5}|#x[0-9a-fA-F]{2,4});")
 
 
+# Word pages for a resume example (23 Dec 2026): the verbs its own lines start with that have a page under /resume-words/, in the order
+# they appear, then the overused words every resume reaches for, up to eight. The 594 example pages did not link a single one of the
+# 368 word pages, which Google found only through the word hub.
+_RW_BY = {w["word"].lower(): w for w in resume_words.WORDS}
+_RW_USUAL = ("managed", "responsible for", "helped", "worked on", "led", "improved", "handled", "supported")
+_RW_SYN = {}                          # a verb the word pages suggest -> the first word page that suggests it ("cared" -> "helped")
+for _w in resume_words.WORDS:
+    for _g in _w["groups"]:
+        for _v in _g[1]: _RW_SYN.setdefault(_v.lower(), _w)
+
+
+def rex_words(d, n=8):
+    seen, out = set(), []
+    lines = [l for x in (d.get("exp") or []) + (d.get("proj") or []) for l in str(x.get("text") or "").split("\n")]
+    for l in lines:
+        v = re.sub(r"^[-•*\s]+", "", l).split(" ")[0].lower().strip(",.;:")
+        w = _RW_BY.get(v) or _RW_SYN.get(v)
+        if w and w["word"].lower() not in seen: seen.add(w["word"].lower()); out.append(w)
+    for v in _RW_USUAL:
+        if len(out) >= n: break
+        if v in _RW_BY and v not in seen: seen.add(v); out.append(_RW_BY[v])
+    return out[:n]
+
+
 def main():
     LAP_NOW[0] = time.time()
     CUT_ON[0] = True                  # pages of this build link css/<kind>.css, written by cut_files() at the end
@@ -14339,7 +14363,9 @@ def main():
              + (f"<h2>{e(rname)} job titles employers use</h2><p>" + e("; ".join(titles_)) + ".</p>" if titles_ else "")
              + f'<h2>How to make this {e(low)} resume yours</h2><ol class="steps"><li><b>Keep the form, change every fact.</b> A verb first, what changed, one number.</li>'
                f'<li><b>Use the posting’s words.</b> The <a href="{P}/tools/resume-match/">match checker</a> shows which of them your resume lacks.</li>'
-               f'<li><b>Put the strongest result first.</b> The <a href="{P}/tools/resume-review/">resume review</a> tells you what a first read finds.</li></ol></div></div>'
+               f'<li><b>Put the strongest result first.</b> The <a href="{P}/tools/resume-review/">resume review</a> tells you what a first read finds.</li></ol>'
+             + (f'<h2>Stronger words for this {e(low)} resume</h2><p>' + " · ".join(f'<a href="{P}/resume-words/{w_["slug"]}/">instead of “{e(w_["word"])}”</a>' for w_ in rex_words(d))
+                + f'. <a href="{P}/resume-words/">All {len(resume_words.WORDS)} words</a></p>' if rex_words(d) else "") + '</div></div>'
              + levels_ + how_
              + section(f"Questions about {art(low)} {low} resume", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in qa_) + "</dl>")
              + role_kit(slug_r, low, "resume")
