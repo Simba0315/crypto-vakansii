@@ -1015,7 +1015,7 @@
   /* ---------- job page: the chance the posting is still open in 7 days, from the closings we have seen (data/survival.json) ---------- */
   (function () {
     var meta = document.querySelector('aside dl.meta'), apply = $('apply');
-    if (!meta || !apply || !window.fetch) return;
+    if (!meta || !apply || !window.fetch || document.querySelector('.banner.down')) return;      // not beside "Not confirmed since" or an outage note
     var tm = meta.querySelector('time[datetime]'), crumb = document.querySelector('.crumbs a[href*="/jobs/"]');
     if (!tm) return;
     var posted = new Date(tm.getAttribute('datetime').slice(0, 10) + 'T00:00:00Z'), cat = crumb ? (crumb.getAttribute('href').match(/\/jobs\/([^/]+)\//) || [])[1] : '';

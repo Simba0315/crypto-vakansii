@@ -73,7 +73,7 @@ def item(j, b, full, addr):
             + tag("experience", f'{j["years"]}+ years' if (j.get("years") or 0) > 0 else "")
             + tag("category", "" if j.get("cat") == b.OTHER[0] else b.CAT.get(j.get("cat"), ""))
             + tag("remotetype", "Fully remote" if j.get("remote") else "Hybrid remote" if j.get("hybrid") else "")
-            + tag("expirationdate", b.VALID_TO) + tag("updated", (j.get("last_seen") or "")[:10]) + "</job>\n")
+            + tag("expirationdate", b.valid_to(j) if hasattr(b, "valid_to") else b.VALID_TO) + tag("updated", (j.get("last_seen") or "")[:10]) + "</job>\n")
 
 
 class _Gz:
@@ -282,7 +282,7 @@ def test():
     desc = "<p>Build things.</p><ul><li>Python</li></ul>"
     jobs = [dict(base, id="t-1", slug="a", location="Austin, TX", desc="<p>Text with ]]> inside and a\x0bcontrol\x85char\ud800.</p>", title="Data ]]> Engineer",
                  posted_at="2026-11-20T09:05:52Z", etype="Full-time", salary="$100K - $120K", years=3, remote=True),
-            dict(base, id="t-2", slug="b", location="Minneapolis, MN, 55401", desc=desc, hybrid=True),
+            dict(base, id="t-2", slug="b", location="Minneapolis, MN, 55401", desc=desc, hybrid=True, last_seen=b.TODAY),
             dict(base, id="t-3", slug="c", location="Bengaluru, Karnataka, India", desc=desc),
             dict(base, id="t-4", slug="d", location="Remote - US", desc="<p>Job type: Part-time. Work from home.</p>"),
             dict(base, id="t-5", slug="e", location="Berlin, Germany", desc=desc, tg="somechannel"),
@@ -306,6 +306,7 @@ def test():
         ok &= (a["date"], a["city"], a["state"], a["country"], a["jobtype"], a["salary"], a["experience"], a["remotetype"], a["updated"]) == \
               ("2026-11-20T09:05:52Z", "Austin", "TX", "US", "fulltime", "$100K - $120K", "3+ years", "Fully remote", "2026-11-25")
         ok &= (mn["city"], mn["state"], mn["postalcode"], mn["remotetype"], mn["date"], mn["expirationdate"]) == ("Minneapolis", "MN", "55401", "Hybrid remote", "2026-11-20T00:00:00Z", b.VALID_TO)
+        ok &= a["expirationdate"] == "2026-12-25"          # last found on 25 Nov: 30 days after that (build.valid_to), not 30 days after today
         ok &= (bl["city"], bl["state"], bl["country"]) == ("Bengaluru", "Karnataka", "IN") and "category" not in bl and "salary" not in bl
         ok &= (rem.get("city"), rem["country"], rem["jobtype"]) == (None, "US", "parttime")
         ok &= (Path(d) / "jobs.xml").read_bytes() == (Path(d) / "jobs-1.xml").read_bytes()

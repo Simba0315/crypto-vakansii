@@ -5907,6 +5907,9 @@ main.about>.sec-label{margin-bottom:16px}
 .hmy[data-n]::before{content:attr(data-n);position:absolute;right:-4px;bottom:-4px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--hl);color:var(--hl-ink);font:600 11px/17px var(--mono);text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .hmy.due{position:relative}
 .hmy.due::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 2px var(--bg)}
+/* where the header shows the icon alone (1200px and less), the number sits on the icon's top-right corner and the follow-up dot on its
+   bottom-right, inside the button: at its corner the number hung under the icon, on the header's line (22 Dec 2026) */
+@media(max-width:1200px){.hmy[data-n]::before{right:auto;bottom:auto;left:calc(50% + 2px);top:calc(50% - 17px)}.hmy.due::after{right:auto;top:calc(50% + 3px);left:calc(50% + 4px)}}
 a.fu-due{color:var(--amber);font-weight:600}
 /* My jobs, redesigned 27 Nov 2026 (the owner: "the design is all broken" at 1280 px). Every part has a label and a two-weight heading, so
    neighbours line up; the tracker's tabs and its two actions share one row; an empty part is one line and one button; recently viewed

@@ -1085,6 +1085,30 @@ every state, so a city named with another state stays off.
   without a new posting. A short reading closes nothing; the whole one, once a day, does.
 - **live_take.py** brings the server's finds into the record at the end of `collect.main` (off: `HRN_TAKE_LIVE=0`; at most `HRN_TAKE_MAX` new
   jobs a run). `python3 live_take.py` counts what the live site would give.
+- **GitHub asks Workday less** (22 Dec 2026, in the not-rules part of `collect.main`; RULES stays af001db9). A data centre whose refusals reach
+  `HRN_WD_REFUSALS` (1) and are more than half of what it was asked is shut for the run (`net.Paces.shut`, `Pace(stop=)`; live.py sets no stop):
+  wd1/wd5/wd3, which refuse GitHub almost always, get one request a run, wd501/wd504, which refuse 2 of 30, go on. No board starts while its data
+  centre is paused or shut, `board_gone` asks nothing of it, and such a board is "for a later run", not "failed". A board whose list (one
+  request per 20 jobs) cannot be finished before WORKDAY_MINUTES is not started (`HRN_WD_FIT`), since a list cut short is thrown away whole.
+  `LANDS_AGAIN` is 0: its 40 pages per board were asked again on every read whenever Workday refused them, and whereis.py writes those countries now.
+  Log line: "Workday: ...; N boards left to our server, M for a later run".
+- **Written but off: the server's readings as the record's check** (`live_take.checks`/`confirm`, `HRN_TAKE_CHECKS=1`; leaving boards to the
+  server, `HRN_WD_SERVER_HOURS`; its pace for GitHub, `HRN_WD_SERVER_PACE=1`). The review of 22 Dec found that on Workday the server's
+  `read_ok` is often its short check (`Listing.same`: same total, nothing new on the first page), which passes when one job came and another
+  went; that `confirm` would stamp every system, not only Workday, into the API's `last_checked` and the feed's `updated`; that a job reopened in
+  the record but closed in the server's jobs.db would be stamped too; and that the server's pace (15 s on wd503) is not GitHub's (wd503 answered
+  GitHub 27 of 27 at 2.5 s). Turn them on only after the server publishes its last whole reading (boards.full_at) in `/api/latest?checked=1`
+  and `confirm` uses that. The pages already overlay `read_ok` when drawn (records.py, READ_AT).
+- **"Not confirmed since"** (22 Dec 2026, build.py `UNSEEN_DAYS` 7, `unseen_since`, `unseen_note`, `UNSEEN`). An open job whose last
+  confirmation (checked_at, last_seen, or the server's whole reading of its board, READ_AT) is 7 or more days old keeps its page, its sitemaps
+  and the counts, but its page says "Not confirmed since <day>" instead of "Hiring now", with a note where the outage note goes (an outage note
+  wins), the summary sentence and the ring say "was on the careers page when we last found it", and the JobPosting `validThrough` is that day
+  + 30 instead of today + 30: the owner's rule of 19 Nov is that every job keeps its markup, and Google drops a job whose end date has passed.
+  `valid_to(j)` gives that date to the page and to the job feed's `expirationdate`; the feed keeps such jobs (aggregators link back to the pages).
+  `order()` puts them last, `home_row` leaves them out, the "Hiring at" paragraph says "had N open roles on its careers page when we last read
+  it", site.js leaves out "Still open in 7 days" under a `.banner.down` note, and a company page whose open jobs are all unconfirmed says so in its
+  lead, its note and its FAQ answer. It is asked when a page is drawn (the server's NOW and READ_AT), never stored in the record.
+  7 days is the week of the published share "re-checked in the last 7 days", so the figure and the pages agree.
 
 ## Employers' names, remote ranking, companies without open jobs (22 Dec 2026)
 

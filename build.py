@@ -1551,6 +1551,15 @@ SOURCE_NAME = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "
                "breezy": "Breezy", "bamboohr": "BambooHR", "paylocity": "Paylocity", "pinpoint": "Pinpoint", "gem": "Gem", "trakstar": "Trakstar", "rippling": "Rippling", "icims": "iCIMS",
                "oracle": "Oracle Recruiting Cloud", "taleo": "Taleo"}     # hiring systems the listings are read from (collect.fetch_feed, collect.READERS); Phenom is a careers site, not a hiring system, so its jobs say only "own posting"
 LONG_OPEN = 90     # days after which a posting is flagged as open unusually long
+# A job that no reading of its employer's list has found for UNSEEN_DAYS (unseen_since) is not closed: the reading failed, the job did not
+# leave the list (collect.py keeps a failed board's records as they are). It keeps its page, its place in the sitemaps and in the counts,
+# but its page says when it was last found instead of "Hiring now", the end date of its JobPosting markup (validThrough) is 30 days after
+# that day instead of 30 days after today (the owner, 19 Nov 2026: every job keeps the markup; Google drops a job whose end date has
+# passed from its job search; valid_to, also the job feed's expirationdate), and the lists show it after the confirmed jobs.
+# 7 days: the week of the share the site publishes (FACTS checked_7d_pct), so every job outside that share says so. 22 Dec 2026: 262,956 of
+# 280,257 open Workday jobs had not been found since before 15 Dec (most since 1 Dec: Workday refuses our reader), iCIMS since 17 Dec.
+UNSEEN_DAYS = 7
+UNSEEN = set()     # the ids of the open jobs unseen_since() names, for the lists and the feed of one build (main); a page asks unseen_since()
 DESC_TAGS = re.compile(r"</?(?:p|ul|ol|li|h3|strong|em)>")       # the only markup a stored job description may contain
 # a paragraph that is only a drawn line ("_____", "-----", "=====", "─────"): shown as a thin rule, because a run of 60 underscores
 # has no place to break and widened job pages on phones (23 Nov 2026)
@@ -3315,6 +3324,43 @@ def checked_html(j):
     return fdate(j["last_seen"]) if j.get("last_seen") else ""
 
 
+def unseen_since(j):
+    """The day an open job was last found on its employer's list, when that is UNSEEN_DAYS or more ago, else "": the reading collect.py
+    stamped (checked_at, last_seen) or a later reading of the whole board by our server (READ_AT). The test of the share "re-checked in
+    the last 7 days" (FACTS), so the figure and the pages agree. A job its employer posted here (direct) or a Telegram post is not read
+    from a list. Asked when a page is drawn (NOW, TODAY and READ_AT are the server's then), never kept in the record."""
+    if not j.get("active") or j.get("direct") or j.get("tg"): return ""
+    at = str(j.get("checked_at") or "")
+    try: t = int(datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp())
+    except ValueError: t = 0
+    t = max(t, int(READ_AT.get(j.get("company")) or 0))
+    if t >= NOW - UNSEEN_DAYS * 86400: return ""
+    day = str(j.get("last_seen") or j.get("first_seen") or "")[:10]
+    if not day or day >= (datetime.date.fromisoformat(TODAY) - datetime.timedelta(days=UNSEEN_DAYS)).isoformat(): return ""
+    return max(day, datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat() if t else "")
+
+
+def valid_to(j, us_=None):
+    """The end date of a job's JobPosting markup (validThrough) and of its row in the job feed (expirationdate): 30 days after today, or 30 days
+    after the day it was last found on its employer's list when that is UNSEEN_DAYS or more ago (unseen_since; us_: its answer, when known)."""
+    us_ = unseen_since(j) if us_ is None else us_
+    return min(VALID_TO, (datetime.date.fromisoformat(us_) + datetime.timedelta(days=30)).isoformat()) if us_ else VALID_TO
+
+
+def unseen_note(j, many=False):
+    """The note on a job (many: on its company's page, when none of its open jobs was found in that time) that no reading of the employer's
+    list has found for UNSEEN_DAYS: the day it was last found there, and that it may have closed since. In the place and the look of
+    down_note(), which wins when both apply; the Apply button stays first, because the employer's own site opens for a visitor."""
+    day = unseen_since(j)
+    if not day: return ""
+    name = SOURCE_NAME.get(str(j.get("id") or "").split("-", 1)[0], "")
+    return (f'<div class="banner down" role="note"><b>Not confirmed since {fdate(day)}.</b> {e(j["company"])} lists {"its jobs" if many else "this job"} on '
+            + (f"{e(name)}, its hiring system" if name else "its own careers site") + ", and we have not been able to read that list since then, so "
+            + ("some of these jobs may have closed. Each Apply button opens the posting on the employer’s own site, which says whether it is still open."
+               if many else "the job may have closed. The Apply button opens it on the employer’s own site, which says whether it is still open.")
+            + f' <a href="{P}/methodology/">How we check</a></div>')
+
+
 def when(j):
     """What a job's <time> carries. An open job under a week old with an exact time gets the full timestamp and data-t:
     freshen() in site.js turns that into "20 min" or "3 h" while the posting is under a day old. Every other job keeps the day."""
@@ -3589,13 +3635,14 @@ def stale(j):
 
 
 def order(jobs):
-    """Paid first, then the newest; roles open 90+ days, talent pools and the jobs of boards that repost most of their jobs every week
-    (CHURN) after all the others (stale()). Premium jobs lead and take turns: their order changes with every build (the seed is the day and
-    the number of open jobs, so one build and the records made from it agree), which is the "turn in the top 3" a Premium boost
-    promises when a list holds more than three of them. A bumped job is as new as its bump."""
+    """Paid first, then the newest; roles open 90+ days, talent pools, jobs not found on their employer's list for UNSEEN_DAYS (UNSEEN) and
+    the jobs of boards that repost most of their jobs every week (CHURN) after all the others (stale()). Premium jobs lead and take turns:
+    their order changes with every build (the seed is the day and the number of open jobs, so one build and the records made from it
+    agree), which is the "turn in the top 3" a Premium boost promises when a list holds more than three of them. A bumped job is as new
+    as its bump."""
     seed = f"{TODAY}-{ALL_OPEN[0]}-"
     return sorted(jobs, key=lambda j: (not j.get("premium"), hashlib.md5((seed + j["slug"]).encode()).hexdigest() if j.get("premium") else "", not j.get("pinned"), not j["featured"],
-                                       stale(j) or j["company"] in CHURN, -max(j.get("ts") or stamp(j), j.get("bump") or 0)))
+                                       stale(j) or j["company"] in CHURN or j["id"] in UNSEEN, -max(j.get("ts") or stamp(j), j.get("bump") or 0)))
 
 
 def diverse(jobs, k, per=2):
@@ -3826,7 +3873,7 @@ def home_row(j):
     """What the order of the home window reads of a job, or None for one that does not belong in it: slug, employer, desk_rank (g), when it was posted (ts; an employer's clock
     ahead of ours counts as now), whether it states its pay, and its marks (job_marks) as short codes, which the page and assets/site.js compare. Seven rows speak for the
     whole site, so they are of employers whose logo we have (the owner, 15 Nov: some rows with a picture and some without look like a bug)."""
-    if j.get("pool") or j.get("tg") or stale(j) or j.get("company") in CHURN or slugify(j["company"]) not in LOGOS or nameless(j) or not window_title(j.get("title") or ""): return None
+    if j.get("pool") or j.get("tg") or stale(j) or j.get("company") in CHURN or j.get("id") in UNSEEN or slugify(j["company"]) not in LOGOS or nameless(j) or not window_title(j.get("title") or ""): return None
     return {"slug": j["slug"], "co": j["company"], "g": desk_rank(j["title"], j.get("cat") or ""), "ts": min(int(j.get("ts") or stamp(j)), int(time.time())), "pay": bool(j.get("salary")),
             "k": sorted(hashlib.md5("|".join(m_).encode()).hexdigest()[:8] for m_ in job_marks(j))}
 
@@ -4567,10 +4614,10 @@ def day_rows(chunk, jobs):
     """(the rows of one page of a list, {day: the id of its place}). The newest first is broken where the page holds more than one stretch: by
     the day in the last week when its days hold three rows and more, else the week as one, then the week before, the weeks up to a month
     back and the rest. Paid places stay on top without a line, and what order() puts last (stale postings, boards that post the same jobs
-    again every week) stands under its own."""
+    again every week, jobs not confirmed for UNSEEN_DAYS) stands under its own."""
     t0, dots = datetime.date.fromisoformat(TODAY), day_dots(jobs)[0]
     paid = lambda j: j.get("premium") or j.get("pinned") or j["featured"]
-    last_ = lambda j: stale(j) or j["company"] in CHURN
+    last_ = lambda j: stale(j) or j["company"] in CHURN or j["id"] in UNSEEN
     rows = [(j, x, "" if paid(j) else "last" if last_(j) else filed(j)) for j, x in chunk]
     days = [d for _, _, d in rows if d and d != "last"]
     ago = lambda k: (t0 - datetime.timedelta(days=k)).isoformat()
@@ -4590,8 +4637,8 @@ def day_rows(chunk, jobs):
     for d, v in n.items(): total[place(d)[0]] += v
     out, here, at = [], {}, None
     for j, x, d in rows:
-        if d == "last" and at != "last" and days:
-            out.append('<li class="lday"><b>Open for a long time, or posted again every week</b></li>'); at = "last"
+        if d == "last" and at != "last" and (days or j["id"] in UNSEEN):
+            out.append(f'<li class="lday"><b>Open for a long time, posted again every week, or not confirmed for {UNSEEN_DAYS} days</b></li>'); at = "last"
         elif split and d and d != "last":
             id_, words, note = place(d)
             if id_ != at:
@@ -7133,7 +7180,7 @@ def job_ring(j, days_open):
     if days_open is None: return ""
     half, old = CLOSE_DAYS.get(j["cat"], 0), days_open >= LONG_OPEN
     kind = f'{e(CAT[j["cat"]])} jobs' if j["cat"] != OTHER[0] else "similar jobs"
-    big, sub_ = ("Today", "posted") if days_open == 0 else (open_for(days_open), f'open, since {fdate(j["posted"], year(j["posted"]))}')
+    big, sub_ = ("Today", "posted") if days_open == 0 else (open_for(days_open), f'{"since it was posted," if unseen_since(j) else "open, since"} {fdate(j["posted"], year(j["posted"]))}')
     life_ = ("A standing invitation to apply: it may stay up all year." if j.get("pool") else
              "Most jobs close much sooner. Ask if the seat is still being filled." if old else
              f"Half of {kind} close within {half} days." if half and days_open <= half else f"Half of {kind} are closed by day {half}: this one is past it." if half else "")
@@ -7147,6 +7194,7 @@ def job_page(j, active_by_cat):
     read_pay(j)         # a record written before 25 Nov 2026 may hold an impossible range, one before 21 Dec 2026 pesos that read as dollars
     # the full description comes from the collector already reduced to a few plain tags; anything else falls back to the excerpt
     full = page_desc(j)
+    us_ = unseen_since(j)          # not found on the employer's list for UNSEEN_DAYS: a note, no "Hiring now", the markup's end date from that day
     # a US-dollar estimate only makes sense for US roles, and intern pay is not comparable with salaried roles
     est_ok = j["level"] != "Intern" and j["cat"] != OTHER[0] and (not j["location"] or any(c == "US" for c, _ in countries_of(j["location"])))
     est_ok_h = not j["location"] or any(c == "US" for c, _ in countries_of(j["location"]))     # a plain "$" hourly rate is only compared for US roles
@@ -7196,7 +7244,7 @@ def job_page(j, active_by_cat):
             if days_open >= LONG_OPEN:
                 hint = ('<br><span class="note">Open much longer than most roles. Some employers keep a posting up all year to collect applications: '
                         "it is fair to ask the recruiter whether this seat is being filled now.</span>")
-            rows.append(("Open for", open_for(days_open) + hint))
+            rows.append(("Since posting" if us_ else "Open for", open_for(days_open) + hint))     # "open" only while we can see it is
         except Exception:
             days_open = 0
     else:
@@ -7252,7 +7300,8 @@ def job_page(j, active_by_cat):
             if lands: ld["applicantLocationRequirements"] = [{"@type": "Country", "name": nm} for _, nm in lands][:32] if len(lands) > 1 else {"@type": "Country", "name": lands[0][1]}
         kind_ld = etype_ld(j, full)
         if kind_ld: ld["employmentType"] = kind_ld
-        ld["validThrough"] = VALID_TO
+        # 30 days after the day we last found it on its employer's list when that is UNSEEN_DAYS or more ago (unseen_since, 22 Dec 2026)
+        ld["validThrough"] = valid_to(j, us_)
         # Google reads a remote posting only with the countries it is open to. A remote job that names none ("Remote", "Global")
         # gets no markup at all rather than a guessed country; its page is still found by ordinary search.
         # Google: the description in JobPosting must be "a complete representation of the job"; an excerpt risks a manual action.
@@ -7295,6 +7344,9 @@ def job_page(j, active_by_cat):
             pay_line = f" The post gives a salary of {e(j['salary'])}." if j["salary"] else ""
         tldr = (f'<p class="tldr"><strong>{e(j["title"])}</strong> at {e(j["company"])}{where} was posted in the Telegram channel @{e(j["tg"])}'
                 + (f' on {fdate(j["posted"])}' if j["posted"] else "") + f'.{pay_line} We read it from the channel’s public page; it was not checked with {e(j["company"])}.</p>') if j.get("tg") else \
+               (f'<p class="tldr"><strong>{e(j["title"])}</strong> at {e(j["company"])}{where} was on {e(j["company"])}’s careers page when we last found it there, on {fdate(us_)}.{pay_line}'
+                + ((f' Last updated on {fdate(j["posted"])}.' if j.get("posted_from") == "lastmod" else f' Posted on {fdate(j["posted"])}.') if j["posted"] else "")
+                + " We have not been able to read that page since, so the job may have closed.</p>") if us_ else \
                (f'<p class="tldr"><strong>{e(j["title"])}</strong> is open at {e(j["company"])}{where}.{pay_line}'
                 + ((f' Last updated on {fdate(j["posted"])}' if j.get("posted_from") == "lastmod" else f' Posted on {fdate(j["posted"])}') if j["posted"] else " It is")
                 # a job the employer posted in its account was never read from a careers page: it is listed until the employer closes it
@@ -7312,7 +7364,10 @@ def job_page(j, active_by_cat):
                     + ("A few lines of the post. The whole post, with the contact to apply, is in the Telegram channel.</p>" if j.get("tg") else f"The opening lines of the posting. The rest is on {e(j['company'])}’s careers page.</p>")
                     if j["excerpt"] else "")
     if FACT.get(j["company"]):
-        about += f'<h2 class="h2s">Hiring at {e(j["company"])}</h2><div class="prose"><p>{FACT[j["company"]]} <a class="tapl" href="{comp_url}">See all its roles</a></p></div>'
+        fact_ = FACT[j["company"]]
+        if us_ and fact_.startswith(f'{e(j["company"])} has '):         # not "right now" beside "Not confirmed since" (22 Dec 2026)
+            fact_ = f'{e(j["company"])} had ' + fact_[len(e(j["company"])) + 5:].replace(" right now", " on its careers page when we last read it", 1)
+        about += f'<h2 class="h2s">Hiring at {e(j["company"])}</h2><div class="prose"><p>{fact_} <a class="tapl" href="{comp_url}">See all its roles</a></p></div>'
     elif not j["active"]:
         about += (f'<h2 class="h2s">About {e(j["company"])}</h2><div class="prose"><p>{e(j["company"])} has no open roles here right now. '
                   f'Its closed postings stay on <a href="{comp_url}">its page</a>, so you can see which roles it hired for and when.</p></div>')
@@ -7385,15 +7440,16 @@ def job_page(j, active_by_cat):
     facts_ = ([("Pay", pay_c)] + ([("Workplace", wp_)] if wp_ != "Not stated" else [])
               + ([("Level", e(LVL_NAME[j["level"]]))] if j["level"] else [("Experience", f'{j["years"]}+ years')] if j.get("years") else [])
               + ([("Type", e(j["etype"]))] if j.get("etype") else []) + ([("Updated" if j.get("posted_from") == "lastmod" else "Posted", "Today" if today_ else posted_)] if posted_ else [])
-              + ([("Open for" if j["active"] else "Status", open_)] if open_ and not ring_ else [])
+              + ([(("Since posting" if us_ else "Open for") if j["active"] else "Status", open_)] if open_ and not ring_ else [])
               # when we last read it on the employer's list (teardown, 26 Nov 2026: the promise is a fresh job, so the page shows the check)
               + ([("Checked", checked_html(j))] if j["active"] and j.get("last_seen") and not j.get("direct") and not j.get("tg") and not ring_ else []))
     facts_row = '<dl class="jv-f">' + "".join(f'<div><dt>{k}</dt><dd{" class=" + chr(34) + "nd" + chr(34) if v.startswith("Not listed") else ""}>{v}</dd></div>' for k, v in facts_) + "</dl>"
     facts_row += tip_pay_note(j)
     two_ = (f'<div class="jtwo"><a class="btn ghost" href="{P}/resume/?job={j["slug"]}">Tailor my resume</a>'
             f'<a class="btn ghost" href="{P}/tools/cover-letter/?job={j["slug"]}" title="Write a cover letter for this job">Cover letter</a></div>' if j["active"] and not j.get("tg") else "")
-    # "Hiring now" only for a fresh opening: a talent pool says so, a posting dated 90+ days ago gives its month (stale())
-    live_ = ("Talent pool" if j.get("pool") else ("Posted " + month_of(j["posted"]))) if stale(j) else "Hiring now"
+    # "Hiring now" only for a fresh opening: a talent pool says so, a posting dated 90+ days ago gives its month (stale()), one not found on
+    # its employer's list for UNSEEN_DAYS the day it last was
+    live_ = ("Talent pool" if j.get("pool") else ("Posted " + month_of(j["posted"]))) if stale(j) else ("Not confirmed since " + fdate(us_, us_[:4] != TODAY[:4])) if us_ else "Hiring now"
     eyebrow = (f'<p class="sec-label">{live_ if j["active"] else "Closed"}'
                + (f' · {e(CAT[j["cat"]])}' if j["cat"] != OTHER[0] else "") + "</p>")
     # "Email me jobs like this": an alert for the job's field in its city or country (the most exact place page it is on), or remote
@@ -7414,6 +7470,7 @@ def job_page(j, active_by_cat):
     if ask_: ask_ = f'<div class="jask">{ask_}</div>'
     dec_ = f'{paybar}{thline}{two_}{like_}'
     off_ = down_note(j) if j["active"] else ""
+    un_ = unseen_note(j) if us_ and not off_ else ""          # an outage note says more, and wins
     at_ = f'<span class="jv-at"><i> · </i>{e(j["location"])}</span>' if j["location"] else ""
     body = (f'<div class="jv{"" if j["active"] else " shut"}">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), (j["title"], ""))
             + f'<div class="jv-g"><div class="jhead"><div class="jv-co">{ava(j["company"], "lg", j["cat"])}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>{at_}</span></div>'
@@ -7421,7 +7478,7 @@ def job_page(j, active_by_cat):
             # the visitor's clock shows "New today" before the first paint (new_mark), so the row of marks never moves after it
             + ('<script>(function(s){if(s){var a=Date.now()/1e3-s.getAttribute("data-seen");s.hidden=!(a<=86400&&a>=-3600)}})(document.getElementById("jnew"))</script>'
                if pills and 'id="jnew"' in pills[0] else "")
-            + f'</div>{ring_}</div>{facts_row}{off_}<div class="jact{" off" if off_ else ""}">{apply_btn}{sideact}</div>{goes_}'
+            + f'</div>{ring_}</div>{facts_row}{off_}{un_}<div class="jact{" off" if off_ else ""}">{apply_btn}{sideact}</div>{goes_}'
             + ('<p class="note" id="apply-hint" hidden>Applied? Press “Mark as applied” to keep track of it in My jobs.</p>' if j["active"] else "") + f"{banner}</div>"
             + (f'<p class="jcover"><img src="{e(j["cover"])}" alt="{e(j["company"])}" width="1200" height="400" style="height:auto"></p>' if j.get("cover") and j["active"] else "")
             # the posting on a white sheet; beside it the pay on its scale and what it leaves after tax, Tailor my resume and Cover letter, the
@@ -8677,6 +8734,8 @@ def main():
     k24_ = sum(1 for j in active if checked_t(j) >= NOW - 86400 or j.get("last_seen") == TODAY or ro_.get(j["company"], 0) >= NOW - 86400)
     d7_ = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     k7_ = sum(1 for j in active if checked_t(j) >= NOW - 7 * 86400 or (j.get("last_seen") or "") >= d7_ or ro_.get(j["company"], 0) >= NOW - 7 * 86400)
+    # the open jobs outside that week (the same test, READ_AT is ro_): their pages, the lists and the job feed say so (UNSEEN_DAYS)
+    UNSEEN.clear(); UNSEEN.update(j["id"] for j in active if unseen_since(j))
     # Open more than 90 days, by the employer's own date (AI search teardown, 26 Nov 2026: "26% open 90+ days" counted the iCIMS stand-in
     # dates, two years before the day of reading, and the day we first read a job where a posting had no date). A posting without a date
     # of its own, or whose date is only the day it last changed (posted_from "lastmod", collect.icims_placeholder), says nothing of its
@@ -8689,7 +8748,7 @@ def main():
                  posted_today=sum(1 for j in active if (j["posted"] or "")[:10] == TODAY), posted_7d=WEEKNEW,
                  first_read_today=sum(1 for j in active if j.get("first_seen") == TODAY), left_out=sum(SIFTED.values()),
                  usajobs=sum(1 for j in active if j["id"].startswith("usajobs-")), telegram=sum(1 for j in active if j.get("tg")),
-                 dated_open=len(dated_), undated_open=n - len(dated_), open_90d=o90_, open_90d_pct=round(100 * o90_ / max(len(dated_), 1)))
+                 dated_open=len(dated_), undated_open=n - len(dated_), open_90d=o90_, open_90d_pct=round(100 * o90_ / max(len(dated_), 1)), unseen=len(UNSEEN))
     # "around the clock" and "41% in 24 hours" read as a contradiction (LaunchCleared, 2 Dec 2026): the lists are read in turn, so say the week too
     CHECK_LINE[0] = (f"{FACTS['checked_24h_pct']}% of open jobs were re-checked on the employer’s own list in the last 24 hours"
                      f" and {FACTS['checked_7d_pct']}% in the last 7 days")
@@ -9240,7 +9299,7 @@ def main():
     # The first screen (21 Dec 2026; the owner: the site looks raw and like every other job board): the words and the search beside the
     # dial, the list right under them across the page, the four doors and the four numbers under the list. All the links stay.
     hero = (f'<section class="dy"><div class="dy-top"><div class="dy-l">'
-            f'<p class="stamp"><i></i><b>{n:,}</b> jobs open now, checked {fdate(TODAY, False)}</p>'
+            f'<p class="stamp"><i></i><b>{n:,}</b> open jobs, list updated {fdate(TODAY, False)}</p>'      # not "checked": a job we could not read for a week says so on its page
             # the words people type ("job search": the home pages of Indeed, LinkedIn, ZipRecruiter and Monster stand first for it) are the heading;
             # the sentence after it says what the site is in the form an answer engine quotes ("X is a job search engine that reads ...")
             f'<h1>Job search without <span class="hl">ghost jobs</span></h1>'
@@ -11713,10 +11772,13 @@ def main():
         if c in REM_PLACE: tbadges += f'<p class="note colist"><a href="{P}/remote/companies/#ranking">The {REM_N} best companies for remote jobs</a>: {e(c)} is No. {REM_PLACE[c]}</p>'
         cats_txt = [e(name) for name, _ in top_cats if name != OTHER[1]]
         # the first sentence answers "is X hiring?" in words (what a search snippet or an AI assistant quotes); the row of figures has the rest
-        lead = (((f"{e(c)} has {roles(len(act), 'open role')} right now" + (f", {rem_c:,} of them remote" if rem_c else "") + ". ")
+        un_c = bool(act) and all(x_["id"] in UNSEEN for x_ in act)         # none of its open jobs found on its list for UNSEEN_DAYS
+        lead = ((((f"{e(c)} had {roles(len(act), 'open role')} on its careers page when we last read it" if un_c else f"{e(c)} has {roles(len(act), 'open role')} right now")
+                  + (f", {rem_c:,} of them remote" if rem_c else "") + ". ")
                  + (f"Most are in {', '.join(cats_txt[:-1]) + ' and ' + cats_txt[-1] if len(cats_txt) > 1 else cats_txt[0]}. " if cats_txt else "")
                  + (f"{e(c)} posted these roles here itself; each apply link was checked when the role was published." if all(j.get("direct") for j in act)
-                    else f"Every role here is read from {e(c)}’s own careers page and was checked on {fdate(TODAY, False)}.")) if act else
+                    else f"Every role here is read from {e(c)}’s own careers page" + (f"; we have not been able to read that page since {fdate(checked_day(c, act), False)}." if un_c
+                                                                                         else f" and was checked on {fdate(checked_day(c, act), False)}."))) if act else
                 ((f"The last opening of {e(c)} here closed on {fdate(max(x_['closed'] for x_ in arc if x_.get('closed')))}. " if any(x_.get("closed") for x_ in arc) else "")
                  + (f"We read its careers page on {fdate(checked_day(c, js), False)}; the next job it posts will stand on this page."
                     if time.time() - READ_AT.get(c, 0) < 7 * 86400 else "Its past openings are below.")
@@ -11883,8 +11945,10 @@ def main():
         interns_ = sum(1 for j in act if j["level"] == "Intern")
         co_qa = list(hire_qa)
         if act:
-            co_qa.append((f"Is {c} hiring right now?", f"Yes: {len(act):,} open {'job' if len(act) == 1 else 'jobs'} on its own careers page as of {fdate(TODAY)}; {new7_:,} were added in the last seven days"
-                          + f" and {shut7_:,} closed." + " We re-read the page around the clock."))
+            co_qa.append((f"Is {c} hiring right now?", (f"It had {len(act):,} open {'job' if len(act) == 1 else 'jobs'} on its own careers page when we last read it, on "
+                          f"{fdate(checked_day(c, act))}; we have not been able to read that page since, so some of them may have closed.") if un_c else
+                          (f"Yes: {len(act):,} open {'job' if len(act) == 1 else 'jobs'} on its own careers page as of {fdate(TODAY)}; {new7_:,} were added in the last seven days"
+                           + f" and {shut7_:,} closed." + " We re-read the page around the clock.")))
             if len(act) >= 10:
                 co_qa.append((f"Is it hard to get hired at {c}?", (f"The postings that state experience ask for {yrs_c[len(yrs_c) // 2]} years at the median. " if len(yrs_c) >= 5 else "")
                               + ("Levels named in the titles: " + ", ".join(f"{LVL_NAME.get(k, k)} {v:,}" for k, v in lv_.most_common(4)) + ". " if lv_ else "")
@@ -11952,7 +12016,7 @@ def main():
                 + f" ({datetime.date.fromisoformat(TODAY).strftime('%b %Y')}) | {SITE}",
                 f"{c} has no open job here today. " + ("Get a letter when it posts one" if mail_c else "Follow it to hear of the next one") + f", and see {'its past opening' if len(arc) == 1 else f'its {len(arc):,} past openings'} and open jobs like {'it' if len(arc) == 1 else 'them'} at other employers." if not act else
                 f"All jobs at {c}: {len(act):,} open" + (f" and {len(arc):,} closed" if arc else "") + f", {new7_:,} added this week. Pay by field, locations and remote roles, from its own careers page.",
-                act, head_html=top_c, warn=down_note(act[0], many=True) if act and down_note(act[-1]) else "", below=head_html, act_html=follow_c, empty=empty_c, alert_label="" if act else f"Email me the next job at {c}",
+                act, head_html=top_c, warn=down_note(act[0], many=True) if act and down_note(act[-1]) else unseen_note(act[0], many=True) if un_c else "", below=head_html, act_html=follow_c, empty=empty_c, alert_label="" if act else f"Email me the next job at {c}",
                 after=overview + (alert_form(f"new jobs at {c}", q=c) if mail_c else ""), tail=closed + embed, faq=f"jobs at {c}", feed=True, faq_extra=co_qa,
                 index_min=INDEX_MIN_CO)
         # the page lists the company's closed jobs too: a closing changes it as much as a new job
@@ -13460,7 +13524,7 @@ def main():
                'every update of the site.</p>' + jf_files
                + '<h3>The fields of a job</h3><dl class="qa one">' + "".join(f"<div><dt><code>{e(k_)}</code></dt><dd>{e(v_)}</dd></div>" for k_, v_ in jf_fields) + "</dl>"
                + '<p class="note">A field the posting does not give is left out, never guessed. Not in the files: posts read from Telegram channels, talent pools, and jobs '
-               'without a country. Older postings are on the site with their full text, which our server keeps apart from the hourly record; they are not in these '
+               f'without a country. A job not found on the employer’s list for {UNSEEN_DAYS} days has the expirationdate of 30 days after the day it last was. Older postings are on the site with their full text, which our server keeps apart from the hourly record; they are not in these '
                'files yet. Job search engines may read the files once an hour and must link each job to its page on this site.</p>')
 
     lap('Feeds: every list as an address a bot can read. Channel owne')
@@ -16467,12 +16531,14 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          'rebuilds below still read every board, the busiest every time and the others every few rebuilds, so a change can then take a day or two to show. The lists and the counts on the other pages are '
          'rebuilt from the full record several times a day: a rebuild is started at 17 and 47 minutes past each hour (UTC) and takes two to three hours; GitHub, which runs it, '
          'skips or delays many of the starts, so the time of the last rebuild above shows when it really happened. The “Last checked” date on a job page is the last day the '
-         'job was found on the employer’s list, by the server or by a rebuild; a board that has not answered keeps the day of its last good reading.</p>'
+         'job was found on the employer’s list, by the server or by a rebuild; a board that has not answered keeps the day of its last good reading. '
+         f'After {UNSEEN_DAYS} days without one, its job pages say “Not confirmed since” that day, and their Google job markup ends 30 days after it.</p>'
          + failed_html + journal_html
          + section("How old the [[open listings]] are", ttable(["Measure", "Value"], [
              trow(["Open roles", f"{n:,}"]), trow(["Posted in the last 7 days", f"{WEEKNEW:,} ({pctf(WEEKNEW, n)})"]),            # the employer's date, as everywhere (FACTS["posted_7d"])
              trow(["Posted in the last 30 days", f"{(m30_ := sum(1 for j in active if (j['posted'] or '')[:10] >= (datetime.date.today() - datetime.timedelta(days=30)).isoformat())):,} ({pctf(m30_, n)})"]),
              trow([f'Open {LONG_OPEN} days or more (<a href="{P}/insights/long-open-roles/">by company</a>)', f"{long_all:,} ({pctf(long_all, n)})"]),
+             trow([f"Not found on the employer’s list for {UNSEEN_DAYS} days or more", f"{FACTS.get('unseen', 0):,} ({pctf(FACTS.get('unseen', 0), n)})"]),
              trow(["Median days since posting", f"{ages[len(ages) // 2] if ages else 0}"])])
              + '<p class="note">The posting date is the one the employer’s hiring system reports. We do not reset it when we re-check a job.</p>', label="Age")
          + section("What happens when [[a role closes]]", f'<p>When a posting disappears from the employer’s careers page, it is marked closed at the next reading of that page, usually within hours and at most a day or two later, and moved to the <a href="{P}/archive/">archive</a>, '
@@ -20345,7 +20411,9 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          f'<p class="lead">Last updated {fdate(TODAY)}. This page explains where every number and label on the site comes from, so you can judge how far to trust it.</p>'
          f'<h2 class="h2s">Where do the job listings come from?</h2><p>From the public hiring feeds that companies publish through their applicant tracking systems. We read the feeds of {N_FEEDS:,} companies in turn, around the clock: {CHECK_LINE[0]}. US federal jobs come from USAJOBS, the government’s own job site; ' + (f'{FACTS["telegram"]:,} posts come from public Telegram job channels, marked “From a Telegram channel” and not checked with the employer; ' if FACTS["telegram"] else '') + f'we do not copy listings from other job boards and we do not accept anonymous submissions.</p>'
          '<h2 class="h2s">How do you know a job is still open?</h2><p>A job stays listed as open only while it is present in the employer\'s feed. When it disappears from the feed, it is marked as closed at the next reading of that feed, usually within hours and at most a day or two later, and moved to the archive. '
-         'If a company\'s feed cannot be read on a given day, its jobs are left unchanged rather than closed by mistake.</p>'
+         'If a company\'s feed cannot be read on a given day, its jobs are left unchanged rather than closed by mistake. '
+         f'When it has not been read for {UNSEEN_DAYS} days, each of its job pages says “Not confirmed since” the day of the last good reading instead of “Hiring now” '
+         'and its Google job markup ends 30 days after that reading, and the lists show those jobs after the confirmed ones, until a reading finds them again.</p>'
          '<h2 class="h2s">How are salary, skills, perks and remote status detected?</h2><p>Salary is shown only when the employer publishes a range. We read it from the pay field of the employer\'s hiring system or, failing that, from the posting text when a yearly range stands next to a word such as “salary” or “compensation”. '
          'Pay given by the hour, week or month is shown as the employer writes it, and a salary written in an unusual way can be missed, so “not listed” on this site does not prove the employer hides it. Skills, perks such as visa sponsorship, seniority and employment type are read from the title and text of the posting by fixed rules, not guessed. '
          'A perk is listed only when the posting mentions it, and statements such as “we cannot sponsor visas” are excluded. Rules can miss or misread a posting, so confirm the details on the employer\'s page.</p>'

@@ -8,8 +8,9 @@ class Pace:
     allows: a refusal (429) stops our requests to it for a while and makes the pace slower, two hundred answers in a row make it a little
     quicker again."""
 
-    def __init__(self, gap, least, most, pause=120, longest=1800, streak=200, clock=time.monotonic, sleep=time.sleep):
+    def __init__(self, gap, least, most, pause=120, longest=1800, streak=200, clock=time.monotonic, sleep=time.sleep, stop=None):
         self.gap, self.least, self.most, self.first, self.longest, self.streak = gap, least, most, pause, longest, streak
+        self.stop = stop                        # after this many refusals, when they are most of what was asked, nothing is asked any more (collect.main; live.py sets none)
         self.clock, self.sleep, self.lock = clock, sleep, threading.Lock()
         self.next, self.until, self.pause, self.good = 0.0, 0.0, pause, 0
         self.asked = self.refused = 0
@@ -21,13 +22,16 @@ class Pace:
             with self.lock:
                 now = self.clock()
                 at = max(now, self.next, self.until)
-                if self.deadline is not None and at >= self.deadline: return False
+                if self.deadline is not None and at >= self.deadline or self.stopped(): return False
                 self.next = at + self.gap
             if at > now: self.sleep(at - now)
             with self.lock:
-                if self.clock() >= self.until:              # no pause began while this one was waiting
+                if self.clock() >= self.until and not self.stopped():       # no pause began while this one was waiting
                     self.asked += 1
                     return True
+
+    def stopped(self):
+        return self.stop is not None and self.refused >= self.stop and 2 * self.refused > self.asked      # wd501 refusing 2 of 30 goes on
 
     def answered(self):
         with self.lock:
@@ -66,6 +70,11 @@ class Paces:
     def paused(self, node):
         p = self.by.get(node)
         return p is not None and p.clock() < p.until
+
+    def shut(self, node):
+        """Nothing is asked of this data centre now: it is paused, or it refused us as often as its pace allows (stop)."""
+        p = self.by.get(node)
+        return p is not None and (p.clock() < p.until or p.stopped())
 
     def state(self):
         """[(data centre, asked, refused, seconds between requests)], the busiest first."""
@@ -197,6 +206,20 @@ def test():
     assert ps.paused("wd5") and not ps.paused("wd1") and ps.of("wd1").turn() and t[0] == 0.0          # the others go on
     ps.deadline = 50.0
     assert ps.of("wd1").turn() and not ps.of("wd5").turn() and ps.state() == [("wd1", 2, 0, 2.0), ("wd5", 1, 1, 3.0)]
+    t[0] = 0.0
+    s = Pace(gap=2.0, least=1.0, most=8.0, pause=10, clock=lambda: t[0], sleep=sleep, stop=1)
+    assert s.turn(); s.refuse(); t[0] += 50
+    assert not s.turn() and s.asked == 1                    # one refusal is the limit: no more requests, also after the pause
+    ps = Paces(gap=2.0, least=1.0, most=8.0, pause=10, clock=lambda: t[0], sleep=sleep, stop=1)
+    ps.of("wd9").turn(); ps.of("wd9").refuse(); t[0] += 50
+    assert ps.shut("wd9") and not ps.paused("wd9") and not ps.shut("wd1") and not ps.of("wd9").turn()
+    s = Pace(gap=2.0, least=1.0, most=8.0, pause=10, clock=lambda: t[0], sleep=sleep, stop=1)
+    for _ in range(9): s.turn()
+    s.refuse(); t[0] += 50
+    assert s.turn() and not s.stopped()                     # one refusal in nine: it goes on
+    s.refuse(); s.refuse(); t[0] += 500
+    for _ in range(7): s.refuse()
+    assert s.stopped() and not s.turn()                     # ten refusals in ten requests: no more
     print("net.py: the pace checks passed")
 
 

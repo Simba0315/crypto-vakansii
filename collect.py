@@ -67,6 +67,15 @@ ATS_LIMIT = {"usajobs": 2, "workday": 8, "smartrecruiters": 2, "workable": 4, "r
 ATS_GAP = {"usajobs": 0.5, "workday": 0.3, "smartrecruiters": 0.5, "workable": 0.25, "recruitee": 0.1, "teamtailor": 0.1, "personio": 0.1, "jazzhr": 0.5,
            "breezy": 0.3, "bamboohr": 0.3, "paylocity": 0.4, "pinpoint": 0.3, "gem": 0.3, "trakstar": 0.3, "rippling": 0.3, "icims": 0.5, "phenom": 0.5, "oracle": 0.3, "taleo": 0.5, "wpjm": 1.0}
 WORKDAY_MINUTES = float(os.environ.get("HRN_WORKDAY_MINUTES") or 12)
+# 22 Dec 2026 (main): a Workday data centre that refused us this many times, when that is most of what it was asked, is not asked again in this
+# run (0: no limit); a board whose list cannot be read before WORKDAY_MINUTES end is not started (WD_FIT). Off unless set: leaving to our
+# server a board it read in the last WD_SERVER_HOURS, and starting each data centre at the gap our server found (WD_SERVER_PACE=1). The
+# server's "read to the end" on Workday is often its short check (same total, nothing new on the first page), and its pace was learned from
+# its own address: wd503 answered GitHub 27 times of 27 at 2.5 s on 21 Dec while the server waited 15 s there.
+WD_REFUSALS = int(os.environ.get("HRN_WD_REFUSALS") or 1)
+WD_SERVER_HOURS = float(os.environ.get("HRN_WD_SERVER_HOURS") or 0)
+WD_SERVER_PACE = os.environ.get("HRN_WD_SERVER_PACE", "0") == "1"
+WD_FIT = os.environ.get("HRN_WD_FIT", "1") != "0"
 # Workday and SmartRecruiters list a board's postings without their text, which takes one more request per posting. Only new or
 # changed postings are asked for, at most this many per board in one read (the newest first); the rest wait for the next read.
 # 120 since 18 Nov 2026 (40 before): a board of 1,000 jobs released from hold got 40 texts on each of its reads, and its turn comes
@@ -2340,7 +2349,10 @@ COUNTRY_CODES = {"US": "United States", "CA": "Canada", "UK": "United Kingdom", 
 # (jobRequisitionLocation.country, else country: all six employers checked), so a place that does not say its country takes it from there.
 # Records made before are read again, LANDS_AGAIN of them per board and read, after the new and the changed postings, and once each:
 # one that still names no country is marked ("land").
-LANDS_AGAIN = 40
+# 0 since 22 Dec 2026: "once each" held only for the pages Workday gave; a refused one left the record without its mark, so the same 40
+# pages a board were asked for again on every read (up to 40 of a board's 120 posting pages, one request each, on top of its list), and
+# since 21 Dec the build writes the country of such a place from our own jobs (whereis.py) without asking Workday at all.
+LANDS_AGAIN = 0
 LAND_NAME = {"United States of America": "United States", "Korea, Republic of": "South Korea", "Czech Republic": "Czechia", "Türkiye": "Turkey",
              "Russian Federation": "Russia", "Viet Nam": "Vietnam", "Taiwan, Province of China": "Taiwan", "United Kingdom of Great Britain and Northern Ireland": "United Kingdom"}
 ST_CODES = "|".join(US_STATE_NAMES)
@@ -3033,7 +3045,7 @@ def board_gone(src):
     the page of a suspended or expired account), or Trakstar's "Invalid client name". False on every other answer, on no answer, and for systems without a clear "no such board"."""
     ats, tok = src.get("ats"), str(src.get("token") or "")
     if not tok or ("/" in tok and ats != "workday"): return False
-    data, key = None, ats
+    data, key, node = None, ats, ""
     if ats == "greenhouse": url = f"https://boards-api.greenhouse.io/v1/boards/{tok}/jobs"
     elif ats == "lever": url = f"https://api.lever.co/v0/postings/{tok}?mode=json&limit=1"
     elif ats == "ashby": url = f"https://api.ashbyhq.com/posting-api/job-board/{tok}"
@@ -3054,12 +3066,17 @@ def board_gone(src):
         host, site = tok.split("/", 1)
         url, key = f"https://{host}.myworkdayjobs.com/wday/cxs/{host.split('.')[0]}/{site}/jobs", f"workday:{host}"
         data = {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""}
+        node = host.rsplit(".", 1)[-1].lower()                  # 22 Dec 2026: this question goes around net.WORKDAY's pace,
+        p_ = _net.WORKDAY.by.get(node)                          # so a data centre that refused us in this run is not asked it
+        if p_ is not None and (p_.refused or _net.WORKDAY.shut(node)): return False
     else:
         return False
     polite(key)
     got = _net.probe(url, 20, data)
     if not got: return False
     code, final, text = got
+    if node and code == 429:
+        _net.WORKDAY.of(node).refuse(); return False            # refused: that data centre is not asked again in this run
     import urllib.parse
     asked, landed = url.split("/")[2].lower(), (final.split("/")[2].lower() if final.count("/") >= 2 else "")
     if ats == "bamboohr": return landed in ("www.bamboohr.com", "bamboohr.com") or (landed == asked and re.search(r"/settings/account/(suspended|expired)", urllib.parse.unquote(final)) is not None)
@@ -3192,13 +3209,48 @@ def main():
     # started: such a board keeps its jobs as they are, like one resting this hour, and has its turn in a later run.
     t0 = time.time()
     stop_at, late = t0 + float(os.environ.get("HRN_COLLECT_MINUTES") or 40) * 60, set()
+    # Workday (22 Dec 2026). From GitHub's addresses Workday refuses more than from our server, and the server reads it around the clock.
+    # So here: a data centre that refused us WD_REFUSALS times is not asked again in this run, and no board is started while its data centre
+    # is paused or shut (live.py does the same); such a board waits for a later run like one whose minutes ran out. Before, once a pause
+    # outlasted WORKDAY_MINUTES, every later board of that data centre "failed" at once without a request, and when the second pass came
+    # before the minutes ended it was asked again, and board_gone asked whether it exists, around the pace. A board our server read to
+    # the end in the last WD_SERVER_HOURS is left to it: live_take brings that check and what it found and closed at the end of this run. Each
+    # data centre starts at the gap the server found it allows rather than at net.WORKDAY's first one. A board whose list (about one request
+    # per 20 of its open jobs) cannot be read before the minutes end at its data centre's gap is not started: a list cut short is thrown away
+    # whole (fetch_feed), so every request for it would be lost.
+    _net.WORKDAY.how["stop"] = WD_REFUSALS or None
+    told = {}
+    if WD_SERVER_HOURS > 0 or WD_SERVER_PACE:
+        try:
+            import live_take
+            told = live_take.checks(json.loads((ROOT / "config.json").read_text())["base_url"].rstrip("/"))
+        except Exception as ex:                                     # never a reason to stop the run: every board is then read here, as before
+            print(f"our server's reading: not known this run ({type(ex).__name__}: {ex})")
+    server_at = {str(c): float(a) for c, a in (told.get("read_ok") or {}).items() if isinstance(a, (int, float))}
+    to_server = {s["name"] for s in sources if s["ats"] == "workday" and WD_SERVER_HOURS > 0 and os.environ.get("HRN_TAKE_LIVE", "1") != "0"
+                 and server_at.get(s["name"], 0) >= time.time() - WD_SERVER_HOURS * 3600}
+    for row in (told.get("pace") or []) if WD_SERVER_PACE else []:
+        try: node_, gap_, at_ = str(row[0]).lower(), float(row[3]), float(row[4])
+        except (TypeError, ValueError, IndexError): continue
+        if at_ > time.time() - 2 * 86400:                          # only ever slower than net.WORKDAY's first gap, never quicker
+            p_ = _net.WORKDAY.of(node_); p_.gap = min(p_.most, max(p_.gap, gap_))
+    wd_jobs = defaultdict(int)                                      # each Workday board's open jobs: its list is about one request per 20
+    for j_ in db.values():
+        if j_.get("active") and str(j_.get("id") or "").startswith("workday-"): wd_jobs[j_.get("company")] += 1
+    wd_wait = set()
+    wd_node = lambda s: s["token"].split("/")[0].rsplit(".", 1)[-1].lower()
     _net.WORKDAY.deadline = time.monotonic() + WORKDAY_MINUTES * 60
     def read(s):
         wd = s["ats"] == "workday"
         if s["name"] not in hourly and time.time() > stop_at or wd and time.monotonic() > _net.WORKDAY.deadline:
             late.add(s["name"]); return s["name"], None
+        if wd and s["name"] in to_server:
+            late.add(s["name"]); return s["name"], None
+        if wd and (_net.WORKDAY.shut(wd_node(s)) or WD_FIT and time.monotonic() + (wd_jobs.get(s["name"], 0) // 20 + 1) * _net.WORKDAY.of(wd_node(s)).gap > _net.WORKDAY.deadline):
+            late.add(s["name"]); wd_wait.add(s["name"]); return s["name"], None
         got = fetch(s, None if s["crypto"] else reuse)
         if wd and got[1] is None and time.monotonic() > _net.WORKDAY.deadline: late.add(s["name"])       # its time ran out in the middle: not a failure
+        elif wd and got[1] is None and _net.WORKDAY.shut(wd_node(s)): late.add(s["name"]); wd_wait.add(s["name"])     # its data centre refused us: not a failure either
         return got
     # Reading is waiting for answers, 32 boards at a time (20 before 15 Nov 2026); parsing a posting that changed is CPU work, done in
     # one worker process per CPU (parse). Before 15 Nov a run was mostly parsing, on one CPU, with every posting parsed every hour.
@@ -3284,8 +3336,12 @@ def main():
     if os.environ.get("HRN_TAKE_LIVE", "1") != "0":              # what our server found and closed since the last run (live_take.py, 21 Dec 2026)
         try:
             import live_take
+            base_ = json.loads((ROOT / "config.json").read_text())["base_url"].rstrip("/")
+            # and the server's readings of whole boards as the last check of the jobs on them (live_take.confirm; HRN_TAKE_CHECKS=1). Off: on
+            # Workday the server's "read to the end" is often its short check, which passes when one job came and another went (22 Dec 2026)
             live_take.take(db, used_slugs, known, {name for name, jobs in results if jobs is not None and name not in late}, stats,
-                           live_take.asker(json.loads((ROOT / "config.json").read_text())["base_url"].rstrip("/")), TODAY, DESC_SINCE)
+                           live_take.asker(base_), TODAY, DESC_SINCE,
+                           read_ok=(live_take.checks(base_).get("read_ok") or {}) if os.environ.get("HRN_TAKE_CHECKS", "0") == "1" else None)
         except Exception as ex:                                     # never a reason to stop the hourly run
             print(f"found by the server: not taken this run ({type(ex).__name__}: {ex})")
     if os.environ.get("HRN_TELEGRAM", "1") != "0":                 # jobs from public Telegram job channels (telegram_jobs.py)
@@ -3297,7 +3353,8 @@ def main():
             print(f"telegram: skipped this run: {type(ex).__name__}: {ex}")
     save_db(db)
     active = sum(j["active"] for j in db.values())
-    print("Workday: " + ("; ".join(f"{n_} {a_:,} requests, {r_} refused, one every {g_} s at the end" for n_, a_, r_, g_ in _net.WORKDAY.state()) or "nothing asked"))
+    print("Workday: " + ("; ".join(f"{n_} {a_:,} requests, {r_} refused, one every {g_} s at the end" for n_, a_, r_, g_ in _net.WORKDAY.state()) or "nothing asked")
+          + f"; {len(to_server)} boards left to our server, {len(wd_wait)} for a later run (their data centre refused us, or their list would not be finished)")
     print(f"read {len(sources) - len(late)} boards in {read_s:.0f} s ({len(resting)} resting this hour, {len(late)} left for a later run); {stats['parsed']} postings parsed, the rest unchanged "
           f"since the last run; {not_en} left out as not in English")
     print(f"active {active}, archived {len(db) - active}, new {stats['new']}, closed {stats['closed']}")
