@@ -17564,6 +17564,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          + f'<p class="note cmpl">More: <a href="{P}/my-jobs/">My jobs</a> · <a href="{P}/swipe/">swipe through jobs</a> · <a href="{P}/tools/job-search-calculator/">how many applications one offer takes</a> · '
            f'<a href="{P}/resume-tailor/">resume tailor</a> · <a href="{P}/ai-job-match/">job match</a></p>', head=at_ld)
     write("data/skills.json", json.dumps([[n_, rx] for n_, rx in SKILLS if n_ in skill_counts], ensure_ascii=False), sitemap=False)
+    # the open jobs that name each skill (22 Dec 2026, resume teardown): the resume builder shows them at once, where it used to need the whole
+    # list of jobs (about 32 MB) before it showed anything; that list is read now only for the jobs that ask for several skills at once
+    write("data/skill-demand.json", json.dumps({n_: skill_counts[n_] for n_, _ in SKILLS if skill_counts.get(n_)}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     write("data/skillinfo.json", json.dumps({t: skills_info.plain(t) for t in skill_counts if skills_info.plain(t)}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
 
     lap('Skills hub')

@@ -1036,7 +1036,7 @@
   }
   // the count waits for a press on every device: it reads the list of every open job (about 32 MB). On a computer it used to start by
   // itself after 20 typed characters and froze the page while the person typed (resume teardown, 22 Dec 2026)
-  var demandOk = false;
+  var demandOk = false, sdem = null;
   if (demand) demand.addEventListener('click', function (ev) { if (ev.target && ev.target.id === 'rbd-go') { demandOk = true; drawDemand(); } });
   function drawDemand() {
     if (!demand || !H.load) return;
@@ -1046,9 +1046,19 @@
       var mine = []; p.forEach(function (x) { try { if (new RegExp(x[1], 'i').test(text)) mine.push(x[0]); } catch (e) {} });
       if (!mine.length) { demand.innerHTML = '<p class="note">No skill that employers name in postings was found in this resume yet. Write the tools and methods you use by their names.</p>'; return; }
       if (!demandOk) {
-        demand.innerHTML = '<p class="note">How many open jobs ask for the ' + mine.length + (mine.length === 1 ? ' skill' : ' skills') + ' in this resume, and which one skill would add the most: counted from every open job, ' +
-          'which means downloading the whole list (about 32 MB, once). <button class="btn sm" type="button" id="rbd-go">Count them</button></p>';
-        return;
+        // each skill's own count comes from a small file the build writes (data/skill-demand.json), shown at once; the jobs that ask for
+        // several of them together, and the one skill to add, still need the whole list, so they wait for the press
+        var ask_ = '<p class="note">' + (mine.length > 1 ? 'How many open jobs ask for several of these skills together, and which one skill would add the most: ' : 'Which one skill would add the most jobs: ') +
+          'counted from every open job, which means downloading the whole list (about 32 MB, once). <button class="btn sm" type="button" id="rbd-go">Count them</button></p>';
+        return (sdem ? Promise.resolve(sdem) : fetch(H.base + '/data/skill-demand.json').then(function (r) { if (!r.ok) throw new Error('demand'); return r.json(); }).then(function (d) { sdem = d; return d; }))
+          .then(function (d) {
+            var nf_ = function (x) { return Number(x).toLocaleString('en-US'); };
+            var top_ = mine.filter(function (t) { return d[t]; }).sort(function (a, b) { return d[b] - d[a]; }).slice(0, 8);
+            if (!top_.length) { demand.innerHTML = ask_; return; }
+            var mx_ = d[top_[0]] || 1;
+            demand.innerHTML = '<p class="rbd-h"><b>Open jobs that ask for each skill</b> in this resume</p><div class="hbars">' +
+              top_.map(function (t) { return '<a href="' + H.base + '/jobs/?skills=' + encodeURIComponent(t) + '"><span class="hn">' + H.esc(t) + '</span><span class="hb"><i style="width:' + Math.max(2, Math.round(100 * d[t] / mx_)) + '%"></i></span><span class="hc">' + nf_(d[t]) + ' jobs</span></a>'; }).join('') + '</div>' + ask_;
+          }).catch(function () { demand.innerHTML = ask_; });
       }
       return H.load().then(function (all) {
         var per = {}, need = Math.min(3, mine.length), fit = 0, gain = {}, gainPay = {};
