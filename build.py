@@ -2207,6 +2207,36 @@ MARKUP_LANDS = {n.lower(): (c, names.split("|")[0]) for c, names in (
 OTHER_LANDS.update(MARKUP_LANDS); _geo_cache.clear()
 assert not countries_of("San Juan, Trinidad and Tobago") and countries_of("San Juan") == [("PR", "Puerto Rico")]
 MARKUP_NOISE = re.compile(r"\((?:remote|hybrid|on-?site)\)|^(?:remote|hybrid|on-?site)\s*[-–:,]\s*|\s*[-–:,]\s*(?:remote|hybrid|on-?site)$", re.I)
+# The work arrangement a title states (22 Dec 2026): "(Hybrid)", "- Hybrid", "| Hybrid |", "Hybrid Position"; "(On-Site)", "- Onsite".
+# Not a technology ("Hybrid Cloud Storage", "Hybrid Vehicle Technician") and not a choice ("Hybrid/Remote", "Remote or Hybrid").
+WORK_SEP = r"(?:^|[-–—|,/:(\[]\s*)"
+HYBRID_TITLE = re.compile(WORK_SEP + r"hybrid(?:\s+(?:position|role|schedule|opportunity|work|working|model))?\s*(?=$|[-–—|,/:()\[\]])|\bhybrid (?:position|role|schedule)\b|"
+                          + WORK_SEP + r"hybrid\s+(?:in|from|at|near)\s+[a-z]", re.I)
+ONSITE_TITLE = re.compile(WORK_SEP + r"(?:100%\s+|fully\s+)?on[- ]?site(?:\s+only)?\s*(?=$|[-–—|,/:()\[\]])|\(\s*[a-z .']+\s+on[- ]?site\s*\)", re.I)
+WORK_CHOICE = re.compile(r"\b(?:hybrid|remote|on[- ]?site)\s*(?:/|or|&|and)\s*(?:hybrid|remote|on[- ]?site)\b|\bhybrid\s+(?:cloud|it|infrastructure|vehicles?|electric|apps?|mobile|"
+                         r"solutions?|systems?|environments?|networks?|storage|cars?|power|energy|integration|microelectronics?|circuits?)\b", re.I)
+
+
+def title_says_hybrid(title):
+    """Does the title itself say the work is hybrid (not a hybrid technology, not "hybrid or remote")?"""
+    return bool(title) and bool(HYBRID_TITLE.search(title)) and not WORK_CHOICE.search(title)
+
+
+def title_says_onsite(title):
+    """Does the title itself say the work is on site (not "remote or on-site")?"""
+    return bool(title) and bool(ONSITE_TITLE.search(title)) and not WORK_CHOICE.search(title)
+
+
+for _t, _h, _o in (("Program Manager II - Hybrid", True, False), ("Agent, Client Experience - Toronto, ON - Hybrid (Fixed Term Contract)", True, False),
+                   ("Senior Systems Engineer (Texas) - Hybrid Cloud Storage", False, False), ("Speech-Language Pathologist (SLP) – Hybrid/Remote", False, False),
+                   ("West Texas Clinical Manager (Hybrid)", True, False), ("Organizational Performance Specialist (Hybrid Position, Monday - Friday)", True, False),
+                   ("Electronics Applications Engineer II (Hybrid)", True, False), ("Hybrid Cloud Architect", False, False), ("Remote or Hybrid Account Manager", False, False),
+                   ("Data Analyst | Hybrid | London", True, False), ("Hybrid Vehicle Technician", False, False), ("Hybrid - Paris, France", True, False),
+                   ("Risk Adjustment Medical Record Coder (Chattanooga On-Site)-3", False, True), ("Field Technician - Onsite", False, True),
+                   ("Onsite Support Engineer", False, False), ("Remote/Onsite IT Support", False, False), ("IT Specialist (100% On-Site)", False, True),
+                   ("Behavioral Health Specialist (LCPC / LCSW) - Hybrid Cook County", False, False), ("Microelectronics Assembler - Hybrid Circuits", False, False), ("Account Executive - Hybrid in Austin, TX", True, False),
+                   ("Customer Sales and Support Specialist [Hybrid-Providence-US]", True, False), ("Engineering Manager, Quality (Hybrid @ Bellevue or Remote @ Florida)", False, False)):
+    assert (title_says_hybrid(_t), title_says_onsite(_t)) == (_h, _o), (_t, title_says_hybrid(_t), title_says_onsite(_t))
 
 
 # Search Console, 9 Dec 2026, after the countries above went live: four of its ten examples still had no addressCountry, written as
@@ -8918,9 +8948,18 @@ def main():
         j["pool"] = bool(POOL_RX.search(j["title"]))
         read_pay(j)            # the pay with its money named, and the same in US dollars by the year or by the hour (own_dollars, sane_pay)
         j["rkey"] = search_engine.role_key(j["title"], j["location"])      # one row per role in every list (collapse)
+        # "Remote" from the hiring system where the title itself says hybrid or on site (22 Dec 2026: "Program Manager II - Hybrid",
+        # "West Texas Clinical Manager (Hybrid)" and "Electronics Applications Engineer II (Hybrid)" were among the first remote jobs for
+        # "hybrid": 96 of the 150 remote jobs with the word in the title). The title wins over a location line that says "Remote", which
+        # is often the hiring system's own default ("Logistics Supervisor - Onsite" at "US Remote", "Intern - Records Digitization (On-Site)"
+        # at "Atari - US (Remote)"). Neither is work from anywhere then (every work-from-anywhere job is remote).
+        if j["remote"] and j["active"] and title_says_hybrid(j["title"]):
+            j["remote"], j["hybrid"], j["anywhere"] = False, True, False; MENDED["remote_title_hybrid"] += 1
+        elif j["remote"] and j["active"] and title_says_onsite(j["title"]):
+            j["remote"], j["anywhere"] = False, False; MENDED["remote_title_onsite"] += 1
         # "Remote" from the hiring system, where the posting's own text asks for days in the office (collect.says_hybrid; records read before
         # 26 Nov 2026 were not checked, and only the last 14 days keep their text)
-        if j["remote"] and j["active"] and (j.get("desc") or j.get("excerpt")) and collect.says_hybrid(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or ""))):
+        elif j["remote"] and j["active"] and (j.get("desc") or j.get("excerpt")) and collect.says_hybrid(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or ""))):
             j["remote"], j["hybrid"] = False, True
         # ... and where it says the work is done on site (collect.says_onsite, 4 Dec 2026: "Workplace model: On-site" stood first on /remote/).
         # Only when the remote mark came from the hiring system's field: a location line that says "Remote" or "Anywhere" keeps it.

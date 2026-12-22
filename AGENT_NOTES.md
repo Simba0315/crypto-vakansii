@@ -621,6 +621,10 @@ left out as companies already read under another board or name).
   `REGION_LANDS` ("EMEA", "Europe", "North America", "APAC", "LATAM"). A remote job that names no country and no region
   ("Remote", "Global", "Worldwide") gets NO markup at all (`mark_ok`): never guess a country. Its page is still indexed.
 - Location parts like "Remote" or "EMEA" are not written as a Place address (`NOT_A_PLACE`).
+- Remote or not (main(), 22 Dec 2026): a title that states the arrangement wins over the hiring system's "Remote" and over its
+  location line (`title_says_hybrid`: "(Hybrid)", "- Hybrid", "[Hybrid-Providence-US]"; `title_says_onsite`: "(On-Site)", "- Onsite"),
+  then the posting's text (`collect.says_hybrid`, `collect.says_onsite`). A technology ("Hybrid Cloud") or a choice ("Hybrid or
+  Remote", "Hybrid/Remote") is no statement (`WORK_CHOICE`). A job that is no longer remote is no longer work from anywhere.
 - Search Console's JobPosting warnings (22 Nov 2026: postalCode, streetAddress, addressRegion, baseSalary, employmentType) are answered only with
   what the posting states: `pay_ld()` (any stated pay, its currency and unit; never `EST`), `etype_ld()` (the feed, the title, a label in the text,
   or "full-time" with no other kind of work named), `abroad_addr()` ("City, Region, Country"), `us_street_addr()` (a US place written with a ZIP).
