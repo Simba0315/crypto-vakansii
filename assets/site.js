@@ -109,7 +109,14 @@
     data._meta = meta; put('hrn_sync_meta', meta);
     return { data: data, up: up, local: local };
   }
-  function syncApi() { var a = document.getElementById('hsign'); return a ? (a.getAttribute('data-api') || '').replace(/\/+$/, '') : ''; }
+  // The API's address is on the header's "Sign in" link, which the header swaps for the account button once someone is signed in (further
+  // down): read then, #hsign is gone and every sync stopped before it began (22-23 Dec 2026). It is kept from the first read, and the
+  // header leaves it in HRN.api for a page that signs in later.
+  var syncApiV = '';
+  function syncApi() {
+    if (!syncApiV) { var a = document.getElementById('hsign'); syncApiV = ((a && a.getAttribute('data-api')) || (window.HRN && window.HRN.api) || '').replace(/\/+$/, ''); }
+    return syncApiV;
+  }
   function syncOn() { return !!(get('hrn_token', '') && get('hrn_me_conf', 0) && syncApi() && window.fetch); }
   function syncSoon(ms) { if (!syncOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(function () { syncNow(); }, ms); }
   // srv: the account's copy when the caller has it already (the account page reads it with everything else)
@@ -2838,22 +2845,86 @@
       });
     }
 
-    var searches = get('hrn_searches', []);
+    var searches = get('hrn_searches', []), ssCounts = null, ssOpen = -1, ssMsg = '', ssApi = syncApi();
+    // Letters with the new jobs of a saved search (strategy item 23, 23 Dec 2026): the same alert as the account's Job alerts and the forms under
+    // the lists (server/src/alerts.js). Signed in with a confirmed address it starts at once (POST /api/me/alerts); otherwise the address gets a
+    // link to confirm first (POST /api/alerts). The row keeps a note of it (mail: how often, the day, waiting for the link), synced with the list.
+    // An alert knows words, kind of work, place, remote and pay; a search with none of the first three would send every new job, so it has no button.
+    var SS_ALERT = { q: 1, cat: 1, loc: 1, remote: 1, sal: 1 }, SS_SKIP = { sort: 1, after: 1, count: 1, age: 1, page: 1, old: 1, any: 1 };
+    var ssAlert = function (s) {
+      var p = new URLSearchParams(s.qs || ''), a = { q: p.get('q') || '', cat: p.get('cat') || '', loc: p.get('loc') || '', remote: p.has('remote') ? '1' : '', sal: p.get('sal') || '' }, other = 0;
+      p.forEach(function (v, k) { if (v && !SS_ALERT[k] && !SS_SKIP[k]) other++; });
+      return { a: a, ok: !!(a.q || a.cat || a.loc), other: other };
+    };
+    var ssDay = function (t) { try { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
+    var ssMailForm = function (s, i) {
+      var inn = syncOn(), em = get('hrn_me_email', ''), x = ssAlert(s);
+      return '<li class="ss-mailf" data-i="' + i + '"><form novalidate><p class="ss-mh"><b>Email me the new jobs of this search</b>' + (inn && em ? ' at ' + esc(em) : '') + '<span class="js">' + esc(s.label) + '</span></p>' +
+        '<div class="ss-mrow">' + (inn ? '' : '<input type="email" name="email" required autocomplete="email" maxlength="254" placeholder="Your email" aria-label="Your email">') +
+        '<select name="freq" aria-label="How often"><option value="daily">Daily</option><option value="weekly">Weekly</option></select>' +
+        '<button class="btn primary" type="submit">' + (inn ? 'Start the letters' : 'Send me the link') + '</button><button class="btn ghost ss-mx" type="button">Cancel</button></div>' +
+        '<p class="note">' + (inn ? 'Up to 20 new jobs in a letter, each with a one-click stop; your account lists it under Job alerts.' :
+          'We send a link to confirm first, and nothing comes until you open it. Up to 20 new jobs in a letter, each with a one-click stop.') +
+        (x.other ? ' The letter follows the words, kind of work, place, remote and pay of this search; its other filters are left out.' : '') +
+        ' <a href="' + P + '/privacy/#alerts">How we keep your address</a></p><p class="note" role="status" aria-live="polite" data-ss-out></p></form></li>';
+    };
+    var ssNote = document.createElement('p'); ssNote.className = 'note ss-note'; ssNote.setAttribute('role', 'status'); ssNote.setAttribute('aria-live', 'polite');
+    $('ss-list').parentNode.insertBefore(ssNote, $('ss-list').nextSibling);
     var drawSearches = function (counts) {           // counts: the new jobs of each saved search, as the server counted them
+      if (counts) ssCounts = counts;
       $('ss-empty').hidden = searches.length > 0;
       $('ss-list').innerHTML = searches.map(function (s, i) {
-        var fresh = '', n = counts ? counts[i] : null;
+        var fresh = '', n = ssCounts ? ssCounts[i] : null, m = s.mail, mail = '';
         if (n != null) fresh = n ? '<span class="pill ok">' + n.toLocaleString('en-US') + ' new</span>' : '<span class="pill">No new jobs</span>';
+        if (m) mail = m.p ? '<span class="pill" title="We sent a link to confirm it">Email alert: link sent ' + esc(ssDay(m.at)) + '</span>'
+          : '<a class="pill ok" href="' + P + '/account/#alerts">Emails ' + (m.f === 'weekly' ? 'weekly' : 'daily') + '</a>';
+        else if (ssApi && ssAlert(s).ok) mail = '<button class="unsave ss-mail" type="button" aria-expanded="' + (ssOpen === i) + '">Email me new ones</button>';
         return '<li class="trow" data-i="' + i + '"><span class="ava" aria-hidden="true">' + fieldIcon('search') + '</span><div class="main"><a class="tt ss-open" href="' + P + '/jobs/?' + esc(s.qs) + '">' + esc(s.label) + '</a>' +
-          '<span class="js">Saved search</span></div><div class="ctl">' + fresh + '<button class="unsave ss-del" type="button">Remove</button></div></li>';
+          '<span class="js">Saved search</span></div><div class="ctl">' + fresh + mail + '<button class="unsave ss-del" type="button">Remove</button></div></li>' + (ssOpen === i ? ssMailForm(s, i) : '');
       }).join('');
+      ssNote.textContent = ssMsg; ssNote.hidden = !ssMsg;
     };
     drawSearches(null);
     $('ss-list').addEventListener('click', function (ev) {
-      var row = ev.target.closest('.trow'); if (!row) return;
-      var i = Number(row.getAttribute('data-i'));
-      if (ev.target.classList.contains('ss-del')) { searches.splice(i, 1); set('hrn_searches', searches); drawSearches(null); }
-      else if (ev.target.classList.contains('ss-open')) { searches[i].seen = today(); set('hrn_searches', searches); }
+      var row = ev.target.closest('[data-i]'); if (!row) return;
+      var i = Number(row.getAttribute('data-i')), t = ev.target.classList;
+      if (t.contains('ss-del')) {
+        var had = searches[i] && searches[i].mail;
+        searches.splice(i, 1); if (ssCounts) ssCounts.splice(i, 1); set('hrn_searches', searches); ssOpen = -1;
+        ssMsg = had ? 'The search is gone from this list. Its letters go on until you stop them with the link in any letter' + (syncOn() ? ' or under Job alerts in your account.' : '.') : '';
+        drawSearches(null);
+      }
+      else if (t.contains('ss-open')) { searches[i].seen = today(); set('hrn_searches', searches); }
+      else if (t.contains('ss-mail')) {
+        ssOpen = ssOpen === i ? -1 : i; ssMsg = ''; drawSearches(null);
+        var f = $('ss-list').querySelector('.ss-mailf form'), el = f && (f.elements.email || f.elements.freq);
+        if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+      }
+      else if (t.contains('ss-mx')) { ssOpen = -1; drawSearches(null); }
+    });
+    $('ss-list').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = ev.target, li = f.closest('.ss-mailf'), s = li && searches[Number(li.getAttribute('data-i'))]; if (!s) return;
+      var inn = syncOn(), out = f.querySelector('[data-ss-out]'), btn = f.querySelector('button[type=submit]'), b = ssAlert(s).a;
+      b.freq = f.elements.freq.value === 'weekly' ? 'weekly' : 'daily';
+      if (!inn) {
+        var em = String(f.elements.email.value || '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { out.textContent = 'Enter your email address.'; f.elements.email.focus(); return; }
+        b.email = em;
+      }
+      var hdr = { 'Content-Type': 'application/json' }; if (inn) hdr.Authorization = 'Bearer ' + get('hrn_token', '');
+      btn.disabled = true; out.textContent = 'Sending…';
+      fetch(ssApi + (inn ? '/api/me/alerts' : '/api/alerts'), { method: 'POST', headers: hdr, body: JSON.stringify(b) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d || {} }; }); })
+        .then(function (x) {
+          if (!x.ok) { out.textContent = x.d.message || 'The alert was not saved. Please try again.'; btn.disabled = false; return; }
+          s.mail = { f: b.freq, at: Date.now(), p: inn ? 0 : 1 }; set('hrn_searches', searches);
+          try { localStorage.setItem('hrn_alert_on', JSON.stringify({ at: Date.now() })); } catch (e) {}      // My jobs' "Get set up" ticks it
+          ssOpen = -1;
+          ssMsg = inn ? 'Done: the new jobs of “' + s.label.replace(/[“”"]/g, '') + '” come ' + b.freq + '. Change or stop it under Job alerts in your account.'
+            : 'Check your inbox: we sent a link to ' + em + ' to confirm this alert. Nothing is sent until you open it.';
+          drawSearches(null);
+        }, function () { out.textContent = 'The alert could not be sent. Check the connection and try again.'; btn.disabled = false; });
     });
     var follows = get('hrn_follow', {}), fkeys = Object.keys(follows);
     var drawFollows = function (counts) {           // counts: company -> [new, open], as the server counted them
@@ -3344,7 +3415,8 @@
    for, resumes downloaded. Never what is typed into a form or a tool. The owner's browser leaves itself out once it opens /stats/.
    What it means for visitors is on the privacy page ("Counting visits"). */
 (function () {
-  var a = document.getElementById('hsign'), api = a ? (a.getAttribute('data-api') || '').replace(/\/+$/, '') : '';
+  // once someone is signed in the header has swapped #hsign for the account button: its address is then in HRN.api (23 Dec 2026)
+  var a = document.getElementById('hsign'), api = ((a && a.getAttribute('data-api')) || (window.HRN && window.HRN.api) || '').replace(/\/+$/, '');
   if (!api || !navigator.sendBeacon || /bot|crawl|spider|headless|lighthouse|pagespeed/i.test(navigator.userAgent) || navigator.webdriver) return;
   var ss, v, started;
   try { if (localStorage.getItem('hrn_nostats') === '1') return; ss = window.sessionStorage; v = ss.getItem('hrn_v'); started = ss.getItem('hrn_vs') === '1'; } catch (e) { return; }
@@ -3499,7 +3571,7 @@
    page shows no Google button; the words in [data-if-google] stay hidden until the same answer says "on". ---------- */
 (function () {
   var els = document.querySelectorAll('[data-if-google]'), a = document.getElementById('hsign');
-  var api = a ? (a.getAttribute('data-api') || '').replace(/\/+$/, '') : '';
+  var api = ((a && a.getAttribute('data-api')) || (window.HRN && window.HRN.api) || '').replace(/\/+$/, '');
   if (!els.length || !api || !window.fetch) return;
   fetch(api + '/api/public/products').then(function (r) { return r.json(); }).then(function (p) {
     if (p && p.google === 'on') Array.prototype.forEach.call(els, function (el) { el.hidden = false; });
@@ -3512,7 +3584,8 @@
    for money or for an app to be installed, hold a job posted here for a person to look at. Styles are inline: the per-page CSS cut
    keeps only selectors found in the page's own HTML. ---------- */
 (function () {
-  var a = document.getElementById('hsign'), api = a ? (a.getAttribute('data-api') || '').replace(/\/+$/, '') : '';
+  // once someone is signed in the header has swapped #hsign for the account button: its address is then in HRN.api (23 Dec 2026)
+  var a = document.getElementById('hsign'), api = ((a && a.getAttribute('data-api')) || (window.HRN && window.HRN.api) || '').replace(/\/+$/, '');
   if (!api || !window.fetch || !/^\/job\/[a-z0-9-]+\/?$/.test(location.pathname)) return;
   var REASONS = [['job_not_real', 'The job is closed, fake or not at this company'], ['asks_for_money', 'It asks me to pay for something'],
     ['asks_to_install', 'It asks me to install an app or software'], ['moved_to_chat', 'They moved me to a chat app (Telegram, WhatsApp)'],
