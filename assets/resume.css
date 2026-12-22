@@ -593,3 +593,14 @@ main.rbp.rbp .rb-imp[open] summary{margin:0 0 12px}
 .rb-secs li input{flex:1 1 auto;min-width:0;margin:0;height:34px}
 .rb-secs li .chipbtn{flex:none;min-width:64px;height:32px}
 .rb-secs li.off input{opacity:.5;text-decoration:line-through}
+/* Dates by month and year: the calendar inside the dates box and the panel it opens (strategy item 34, 23 Dec 2026) */
+.rb-dwrap{position:relative;display:block;min-width:0}
+#rb .rb-dwrap input[type=text]{padding-right:40px}
+.rb-dpick{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.rb-dpick:hover,.rb-dpick[aria-expanded=true]{color:var(--text);background:var(--bg2)}
+.rb-dpanel{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;margin:10px 0 2px;padding:12px;border:1px solid var(--line2);border-radius:12px;background:var(--card)}
+.rb-dpanel>span{font-size:13px;font-weight:600;color:var(--muted)}
+.rb-dpanel select{margin:0;min-width:0;height:38px;font:inherit;font-size:14px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--text)}
+.rb-dpanel select:disabled{opacity:.45}
+.rb-dp-now{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.rb-dp-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 0;font-size:12.5px;color:var(--muted)}

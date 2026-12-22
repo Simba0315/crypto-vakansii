@@ -112,7 +112,9 @@
   var listBlock = function (k, x, i, n) {
     var L = LISTS[k];
     return '<div class="rblock" data-list="' + k + '" data-i="' + i + '"><div class="rrow">' + L.f.map(function (f) {
-        return '<input type="text" data-f="' + f[0] + '" placeholder="' + esc(f[1]) + '" aria-label="' + esc(f[2] || f[1]) + '" value="' + esc(x[f[0]]) + '"' + (L.levels && f[0] === 'level' ? ' list="rb-levels"' : '') + '>';
+        var inp = '<input type="text" data-f="' + f[0] + '" placeholder="' + esc(f[1]) + '" aria-label="' + esc(f[2] || f[1]) + '" value="' + esc(x[f[0]]) + '"' + (L.levels && f[0] === 'level' ? ' list="rb-levels"' : '') + '>';
+        return f[0] === 'dates' ? '<span class="rb-dwrap">' + inp + '<button type="button" class="rb-dpick" data-dpick aria-expanded="false" aria-label="Pick the dates" title="Pick the dates">'
+          + '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 8.5h14M7 3v3M13 3v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></span>' : inp;
       }).join('') + '</div>'
       + (L.text ? '<textarea data-f="text" rows="' + Math.min(9, Math.max(4, String(x.text || '').split('\n').length + 1)) + '" placeholder="' + esc(L.text) + '">' + esc(x.text) + '</textarea>' : '')
       + (L.hints ? '<div class="rbh-box" aria-live="polite">' + hintsHtml(x.text) + '</div>' : '')
@@ -709,6 +711,60 @@
     var pv = $('rb-preview'), to = pageAt === 1 ? pv : pv.querySelectorAll('.pv-break')[pageAt - 2];
     if (to) to.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  /* Dates by month and year (strategy item 34, 23 Dec 2026): the small calendar in a dates box opens From and To, each a month and a year,
+     and "I work here now". They write the same text the box takes ("Mar 2021 – now"), so a date typed by hand keeps working and the
+     years counted in the summary and the checks do not change. */
+  var MSHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var dpOf = function (t) {                                  // "Mar 2021 – now" -> {m0: 3, y0: 2021, m1: 0, y1: 0, now: true}
+    var o = { m0: 0, y0: 0, m1: 0, y1: 0, now: false }, parts = String(t || '').split(/\s*(?:–|—|-|\bto\b)\s*(?=[a-z0-9])/i);
+    var one = function (p) { p = String(p || '').toLowerCase(); var y = p.match(/(19|20)\d{2}/), m = p.match(/([a-z]{3})[a-z]*\.?\s+(19|20)\d{2}/) || p.match(/\b(\d{1,2})\s*[\/.]\s*(19|20)\d{2}/);
+      return [m ? (MON[m[1]] || (+m[1] >= 1 && +m[1] <= 12 ? +m[1] : 0)) : 0, y ? +y[0] : 0]; };
+    var a = one(parts[0]); o.m0 = a[0]; o.y0 = a[1];
+    if (parts.length > 1) { var last = parts[parts.length - 1]; if (/now|present|current|today/i.test(last)) o.now = true; else { var b = one(last); o.m1 = b[0]; o.y1 = b[1]; } }
+    return o;
+  };
+  var dpText = function (o) {
+    var a = o.y0 ? (o.m0 ? MSHORT[o.m0 - 1] + ' ' : '') + o.y0 : '', b = o.now ? 'now' : o.y1 ? (o.m1 ? MSHORT[o.m1 - 1] + ' ' : '') + o.y1 : '';
+    return a && b ? a + ' – ' + b : a || b;
+  };
+  var dpPanel = function (k, o) {
+    var Y = new Date().getFullYear(), years = [];
+    for (var y = Y + (k === 'edu' ? 6 : 0); y >= Y - 55; y--) years.push(y);
+    var sel = function (key, list, label, cur, dis) {
+      return '<select data-dp="' + key + '" aria-label="' + label + '"' + (dis ? ' disabled' : '') + '>' + list.map(function (v) {
+        return '<option value="' + v[0] + '"' + (v[0] === cur ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select>';
+    };
+    var ms = [[0, 'Month']].concat(MSHORT.map(function (m, i) { return [i + 1, m]; })), ys = [[0, 'Year']].concat(years.map(function (y) { return [y, String(y)]; }));
+    return '<div class="rb-dpanel" role="group" aria-label="Dates">'
+      + '<span>From</span>' + sel('m0', ms, 'Start month', o.m0) + sel('y0', ys, 'Start year', o.y0)
+      + '<span>To</span>' + sel('m1', ms, 'End month', o.m1, o.now) + sel('y1', ys, 'End year', o.y1, o.now)
+      + '<label class="rb-dp-now"><input type="checkbox" data-dp="now"' + (o.now ? ' checked' : '') + '> ' + (k === 'edu' ? 'I study here now' : k === 'vol' ? 'I still do this' : 'I work here now') + '</label>'
+      + '<p class="rb-dp-foot"><span>A month is optional: a year alone is fine.</span><button type="button" class="btn ghost sm" data-dpdone>Done</button></p></div>';
+  };
+  var dpClose = function (focus) {
+    Array.prototype.forEach.call(document.querySelectorAll('#rb-form .rb-dpanel'), function (p) {
+      var b = p.closest('.rblock').querySelector('[data-dpick]'); if (b) { b.setAttribute('aria-expanded', 'false'); if (focus) b.previousSibling.focus(); }
+      p.remove();
+    });
+  };
+  root.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-dpick]');
+    if (b) {
+      var blk = b.closest('.rblock'), open = b.getAttribute('aria-expanded') === 'true';
+      dpClose(false); if (open) return;
+      blk.querySelector('.rrow').insertAdjacentHTML('afterend', dpPanel(blk.getAttribute('data-list'), dpOf(b.previousSibling.value)));
+      b.setAttribute('aria-expanded', 'true'); var f = blk.querySelector('.rb-dpanel select'); if (f) f.focus();
+    } else if (ev.target.closest && ev.target.closest('[data-dpdone]')) dpClose(true);
+  });
+  root.addEventListener('change', function (ev) {
+    var p = ev.target.closest && ev.target.closest('.rb-dpanel'); if (!p) return;
+    var g = function (k) { var e = p.querySelector('[data-dp="' + k + '"]'); return e.type === 'checkbox' ? e.checked : +e.value; };
+    var o = { m0: g('m0'), y0: g('y0'), m1: g('m1'), y1: g('y1'), now: g('now') };
+    p.querySelector('[data-dp="m1"]').disabled = p.querySelector('[data-dp="y1"]').disabled = o.now;
+    var inp = p.closest('.rblock').querySelector('input[data-f="dates"]');
+    inp.value = dpText(o); inp.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  root.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ev.target.closest && ev.target.closest('.rb-dpanel')) { ev.preventDefault(); dpClose(true); } });
   var rtimer;
   window.addEventListener('resize', function () { clearTimeout(rtimer); rtimer = setTimeout(function () { if (zoomPref === 'fit') { setZoom(); drawBar(); } }, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paginate(); });       // the page count with the real fonts
