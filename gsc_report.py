@@ -7,7 +7,8 @@ Until then all of that was seen only in the browser, now and then. This script a
   1. Search Analytics (searchanalytics.query), sc-domain:jobseveryhour.com, web search: clicks, impressions, CTR and position per day
      for the last 28 days; the same split by search appearance (Google Jobs: JOB_LISTING, JOB_DETAILS); the top 25 pages and the top
      25 queries of the last 7 days.
-  2. URL Inspection (urlInspection.index.inspect), at most 60 calls a day: the hubs, then a sample of the job addresses the Indexing API
+  2. URL Inspection (urlInspection.index.inspect), at most 100 calls a day: the hubs, 4 addresses from each sitemap that is not a job
+     list (since 22 Dec 2026, section_sample: which kinds of pages Google leaves out), then a sample of the job addresses the Indexing API
      was sent 3 to 10 days ago (data/indexing_sent.json, the Actions cache record of indexing.py): coverage state, last crawl, Google's
      canonical, indexing state and the JobPosting rich result verdict of each.
   3. data/gsc/YYYY-MM-DD.json (all of it) and one line a day in data/gsc/summary.tsv; gsc.yml keeps both on the data branch
@@ -32,7 +33,8 @@ SITE = indexing.SITE                                   # https://jobseveryhour.c
 PROPERTY = os.environ.get("HRN_GSC_PROPERTY") or "sc-domain:" + urllib.parse.urlparse(SITE).netloc
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 API = "https://searchconsole.googleapis.com"
-INSPECT_MAX = 60                                       # URL Inspection calls a day (Google allows 2,000 a property)
+INSPECT_MAX = 100                                      # URL Inspection calls a day (Google allows 2,000 a property)
+PER_SECTION = 4                                        # 22 Dec 2026: addresses inspected from each sitemap that is not a job list
 HUBS = ["/", "/jobs/", "/remote/", "/entry-level/", "/internships/", "/locations/united-states/"]
 SENT_FROM, SENT_TO = 3, 10                             # job addresses the Indexing API was sent this many days ago
 COLUMNS = ["date", "clicks", "impressions", "job_listing_impressions", "job_details_impressions",
@@ -130,6 +132,25 @@ def sample(sent, now, n, seed):
     lo, hi = indexing.iso(now - SENT_TO * 86400), indexing.iso(now - SENT_FROM * 86400)
     pool = sorted((u, t) for u, t in (sent or {}).items() if isinstance(t, str) and lo <= t <= hi)
     return sorted(random.Random(seed).sample(pool, min(n, len(pool))), key=lambda x: x[1])
+
+
+def section_sample(seed, per=PER_SECTION, get=None):
+    """[(address, "sec:<sitemap>", None)]: per addresses chosen at random (the same each day's seed) from each sitemap the index names
+    that is not a job list (the resume pages, salaries, companies, places, the other pages), so the record shows which part of the site
+    Google leaves out (22 Dec 2026: 42.4K of 890K addresses indexed, and nothing said which kinds)."""
+    import re as re_
+    get = get or (lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": indexing.UA}), timeout=60).read().decode("utf-8", "replace"))
+    locs = lambda xml: re_.findall(r"<loc>\s*([^<\s]+)\s*</loc>", xml)
+    out, rnd = [], random.Random(seed)
+    try: kids = locs(get(f"{SITE}/sitemap.xml"))
+    except Exception: return out                       # noqa: BLE001  (no index today: the hubs and jobs are still inspected)
+    for k in kids:
+        name = k.rsplit("/", 1)[-1].removesuffix(".xml").removeprefix("sitemap-")
+        if name.startswith("jobs"): continue
+        try: urls = locs(get(k))
+        except Exception: continue                     # noqa: BLE001
+        out += [(u, f"sec:{name}", None) for u in rnd.sample(urls, min(per, len(urls)))]
+    return out
 
 
 def inspected(url, kind, sent_at, answer):
@@ -236,6 +257,12 @@ def show(a, ins, line, error):
     for r in ins:
         if r["kind"] == "hub":
             print(f"    {r['url'].replace(SITE, '') or '/'}: {r['coverageState']}, crawled {r['lastCrawlTime'] or '-'}, canonical {r['googleCanonical'] or '-'}")
+    secs = {}
+    for r in ins:
+        if r["kind"].startswith("sec:"): secs.setdefault(r["kind"][4:], []).append(r)
+    if secs:
+        print("    by sitemap: " + "; ".join(f"{k} {sum(map(is_indexed, v))} of {len(v)} indexed" + (f", {sum(map(is_unknown, v))} unknown" if any(map(is_unknown, v)) else "")
+                                         for k, v in sorted(secs.items())))
     jobs = [r for r in ins if r["kind"] == "job"]
     if jobs:
         print(f"    jobs sent {SENT_FROM}-{SENT_TO} days ago: {len(jobs)} inspected, crawled {sum(1 for r in jobs if r['lastCrawlTime'])}, "
@@ -244,10 +271,11 @@ def show(a, ins, line, error):
     print("  summary: " + " ".join(f"{c}={line[c]}" for c in COLUMNS))
 
 
-def run(api, now, sent, out=OUT):
+def run(api, now, sent, out=OUT, sections=None):
     today = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).date()
     a = analytics(api, today)
     targets = [(SITE + h, "hub", None) for h in HUBS]
+    targets += (section_sample(today.isoformat()) if sections is None else sections)[:INSPECT_MAX // 2]
     targets += [(u, "job", t) for u, t in sample(sent, now, INSPECT_MAX - len(targets), today.isoformat())]
     ins, error = inspect_all(api, targets, pause=0 if out != OUT else 0.3)
     line = summary_line(today, a, ins)
@@ -277,7 +305,19 @@ def main(argv):
 
 # ---- checks on made-up answers ----
 
+def test_sections():
+    pages = {f"{SITE}/sitemap.xml": f"<sitemapindex><sitemap><loc>{SITE}/sitemaps/resume.xml</loc></sitemap><sitemap><loc>{SITE}/sitemap-jobs-1.xml</loc></sitemap>"
+                                    f"<sitemap><loc>{SITE}/sitemaps/salaries.xml</loc></sitemap></sitemapindex>",
+             f"{SITE}/sitemaps/resume.xml": "".join(f"<url><loc>{SITE}/resume/examples/r{i}/</loc></url>" for i in range(10)),
+             f"{SITE}/sitemaps/salaries.xml": f"<url><loc>{SITE}/salaries/a/</loc></url>"}
+    got = section_sample("2026-12-22", get=lambda u: pages[u])
+    assert [k for _, k, _ in got] == ["sec:resume"] * 4 + ["sec:salaries"], got
+    assert got == section_sample("2026-12-22", get=lambda u: pages[u]) and all(u.startswith(SITE) for u, _, _ in got)
+    assert section_sample("x", get=lambda u: 1 / 0) == []
+
+
 def test():
+    test_sections()
     import calendar, contextlib, io, tempfile
     now = calendar.timegm((2026, 12, 17, 0, 0, 0))     # 17 Dec 2026 00:00 UTC
     today = datetime.date(2026, 12, 17)
@@ -310,7 +350,7 @@ def test():
 
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / "gsc"
-        with contextlib.redirect_stdout(io.StringIO()) as shown: line = run(api, now, sent, out)
+        with contextlib.redirect_stdout(io.StringIO()) as shown: line = run(api, now, sent, out, sections=[])
         assert "unknown to Google 1" in shown.getvalue() and "jobs sent 3-10 days ago: 4 inspected" in shown.getvalue()
         assert line["data_day"] == "2026-12-15" and line["clicks"] == 15 and line["impressions"] == 1500, line
         assert line["job_listing_impressions"] == 7 and line["job_details_impressions"] == 3, line   # from the one-call-a-day fallback
@@ -323,8 +363,8 @@ def test():
         assert len(rec["analytics"]["appearance_days"]) == 56 and rec["analytics"]["top_pages"][0]["clicks"] == 5
         # a second run the same day replaces its line; another day adds one
         with contextlib.redirect_stdout(io.StringIO()):
-            run(api, now + 3600, sent, out)
-            run(api, now + 86400, sent, out)
+            run(api, now + 3600, sent, out, sections=[])
+            run(api, now + 86400, sent, out, sections=[])
         rows = read_tsv(out / "summary.tsv")
         assert list(rows) == ["2026-12-17", "2026-12-18"] and rows["2026-12-18"]["inspected"] == "10", rows
         # the kept record merged in: missing days come back, lines of both kept
@@ -343,7 +383,7 @@ def test():
     def refused(m, p, b=None):
         raise urllib.error.HTTPError(p, 403, "Forbidden", {}, io.BytesIO(off.encode()))
     try:
-        with contextlib.redirect_stdout(io.StringIO()): run(lambda m, p, b=None: call_fake(refused, m, p, b), now, sent, Path(tempfile.mkdtemp()))
+        with contextlib.redirect_stdout(io.StringIO()): run(lambda m, p, b=None: call_fake(refused, m, p, b), now, sent, Path(tempfile.mkdtemp()), sections=[])
     except urllib.error.HTTPError as e: assert "not enabled" in hint(e.code, e.text)
     else: raise AssertionError("a refusal must stop the run")
     old = os.environ.pop("GOOGLE_INDEXING_KEY", None)
