@@ -17538,7 +17538,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               "and a layout that screening software scrambles. The free resume review on this site checks the dates, the wording, the numbers and the length."),
              ("What is the 7-second rule for a resume?", "The idea that a recruiter’s first look lasts only a few seconds; it comes from an eye-tracking study by Ladders (2018), which measured about 7.4 seconds. "
               "So the top third of the page has to carry your job title, your years of experience and your strongest result."),
-             ("Can I make a resume on my phone?", "Yes. The form and the page work on a phone, with “See the page” and “Download PDF” always at hand at the bottom of the screen; the download uses the phone’s own print window. The draft stays in that browser, so finish it on the device you started on.")]
+             ("Can I make a resume on my phone?", "Yes. The form and the page work on a phone, with “See the page” and “Download PDF” always at hand at the bottom of the screen; the download uses the phone’s own print window. The draft stays in that browser, so finish it on the device you started on."),
+             ("Can I share my resume as a link?", "Yes. “Share a link” in the last step copies a link that opens your resume read-only, with its own PDF download. "
+              "The resume travels inside the link itself, after the #, so it is not stored on this site; you can leave out your email and phone. After a change, share a new link.")]
     rb_qa.insert(1, ("What is the catch? How is this resume builder free?", "There is none at the download. Nothing on this site is sold: job seekers and employers use it for free. "
               "The builder, the PDF and the Word file are free and stay free.") if FREE else
              ("What is the catch? How is this resume builder free?", "There is none at the download. Job seekers pay nothing here: the paid plans are for employers who boost a job post, "
