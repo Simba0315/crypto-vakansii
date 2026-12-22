@@ -357,7 +357,7 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
               + _sel("cat", "Category", [("", "All categories")] + cats)
               + _sel("lvl", "Level", [(v, n_) for v, n_ in LEVELS if not v or f"|{v}|" in groups], hint="Taken from the job title: Senior, Lead, Junior…")
               + _sel("skill", "Skill (optional)", [("", "Any skill")] + [(s, s) for s in skills])
-              + _f("pay", "Your yearly salary, USD (optional)", "150,000", hint="Base pay before tax. You can type 150k.") + "</div>"
+              + _f("pay", "Your yearly salary, USD (optional)", "150,000", hint=f'Base pay before tax. You can type 150k. Paid by the hour? <a href="{P}/tools/salary-converter/">Turn your hourly rate into a yearly salary</a> first.') + "</div>"
               + '<div class="tl-actions">' + _clear() + "</div></div>"
               + _board("Advertised salaries", "Loading the figures…")
               + '<p class="note tl-priv"><b>Private</b>Your salary is compared inside your browser and is never sent anywhere. Figures are advertised ranges, not verified pay; bonus and equity are not included.</p>'
