@@ -6976,3 +6976,7 @@ main.dh .dh-p:has(>.rwk){width:430px}
 .rw-lines li{padding:10px 12px;border-radius:10px;background:var(--bg2);font-size:14.5px;line-height:1.5}
 .rw-lines li strong{text-transform:capitalize}
 .rw-lines li a{white-space:nowrap;font-size:13px;margin-left:4px}
+.gj-facts{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:gf}
+.gj-facts li{position:relative;padding:12px 14px 12px 46px;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.5;counter-increment:gf}
+.gj-facts li::before{content:counter(gf);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--bg2);font:700 12px/22px var(--display,inherit);text-align:center}
+.gj-facts li a{font-size:13px;margin-left:4px;white-space:nowrap}

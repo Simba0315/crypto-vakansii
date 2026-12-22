@@ -20018,11 +20018,23 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                                "encodingFormat": "text/csv", "contentUrl": f"{FULL}/data/ghost-jobs-employers.csv", "contentSize": f"{len(gj_emp_csv.encode())} B"}]},
              ensure_ascii=False).replace("</", "<\\/") + "</script>")
     gj_week_rows = [trow([f"{fdate(a_.isoformat())}" + (" (so far)" if now_ else ""), f"{k_:,}", f"{p_:,}"]) for a_, k_, p_, now_, part_ in gj_weeks]
-    page("ghost-jobs/", f"Ghost Jobs Index: {pct90}% of Open Jobs Up {LONG_OPEN}+ Days | {SITE}",
-         f"Ghost jobs measured on employers’ own careers pages: {pct90}% of open postings up {LONG_OPEN}+ days, {gj_cl7:,} taken down in 7 days, who reposts most. CSV and method.",
-         crumbs(("Hiring reports", "reports/"), ("Ghost jobs index", "")) + "<h1>Ghost jobs index</h1>"
+    # "ghost job statistics" is what people and AI assistants look for (strategy item 26, 23 Dec 2026): the title names the month, and the
+    # page opens with short dated sentences that can be quoted one by one, each with its count and a link to how it is measured.
+    gj_mon = datetime.date.fromisoformat(TODAY).strftime("%B %Y")
+    gj_open_n = FACTS["open"]
+    gj_facts = [f"{pct90}% of the {FACTS['dated_open']:,} open job postings on employers’ own careers pages that carry the employer’s date had been up for more than {LONG_OPEN} days on {fdate(TODAY)}."]
+    if gj_cl7: gj_facts.append(f"Employers took down {gj_cl7:,} job postings in the 7 days to {fdate(TODAY)}.")
+    if gj_med is not None: gj_facts.append(f"Job postings that closed between {fdate(gj_since.isoformat())} and {fdate(TODAY)} had been up a median of {gj_med} days ({gj_ncl:,} closings).")
+    gj_facts.append(f"{sum(gj_rep.values()):,} open postings ({round(100 * sum(gj_rep.values()) / max(gj_open_n, 1), 1)}%) repeat a role the same employer took down before, on {fdate(TODAY)}.")
+    gj_facts.append(f"{gj_pool:,} open postings ({round(100 * gj_pool / max(gj_open_n, 1), 1)}%) are talent pools or general applications rather than one opening, on {fdate(TODAY)}.")
+    if CHURN: gj_facts.append(f"{len(CHURN):,} employers took down and put up most of their jobs in the two weeks to {fdate(TODAY)}.")
+    page("ghost-jobs/", f"Ghost Job Statistics ({gj_mon}): {pct90}% of Open Jobs Up {LONG_OPEN}+ Days",
+         f"Ghost job statistics for {gj_mon} from employers’ own careers pages: {pct90}% of open postings up {LONG_OPEN}+ days, {gj_cl7:,} taken down in 7 days, who reposts most.",
+         crumbs(("Hiring reports", "reports/"), ("Ghost jobs index", "")) + f'<h1>Ghost job statistics, <span class="hl">{gj_mon}</span></h1>'
          f'<p class="lead">{e(gj_lead)}</p>'
-         f'<p class="note">Counted on {fdate(TODAY)} from the careers pages of the {FACTS["companies"]:,} employers we read; recounted with every update. Free to quote and reuse with a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license nofollow noopener">CC BY 4.0</a>). '
+         + section("[[Ghost job statistics]] at a glance", '<ul class="gj-facts">' + "".join(f'<li>{e(f_)} <a href="#signs">How it is measured</a></li>' for f_ in gj_facts) + "</ul>"
+                   + f'<p class="note">From the Ghost Jobs Index of {SITE}: the public job lists of {FACTS["companies"]:,} employers, read in turn around the clock. Quote any line with a link to this page.</p>', sid="facts", label="Statistics")
+         + f'<p class="note">Counted on {fdate(TODAY)} from the careers pages of the {FACTS["companies"]:,} employers we read; recounted with every update. Free to quote and reuse with a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license nofollow noopener">CC BY 4.0</a>). '
          f'Files: <a href="{P}/data/ghost-jobs.csv">ghost-jobs.csv</a> (the index) and <a href="{P}/data/ghost-jobs-employers.csv">ghost-jobs-employers.csv</a> (employers).</p>'
          '<div class="stats3 st4">'
          + gtile(f"Up more than {LONG_OPEN} days", f"{pct90}%", f"measured: {FACTS['open_90d']:,} of {FACTS['dated_open']:,} open postings with the employer’s date")
@@ -20036,7 +20048,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                    f'<div><dt>A standing invitation</dt><dd>{gj_pool:,} open postings are talent pools or general applications: an invitation to apply, not one specific opening. Their pages say so.</dd></div>'
                    f'<div><dt>Posted again</dt><dd>{sum(gj_rep.values()):,} open postings repeat a role (same employer, title and place) whose earlier posting the employer took down. Their pages say “Posted again” with the day the earlier one closed.</dd></div>'
                    f'<div><dt>Taken down and put up again in bulk</dt><dd>{len(CHURN):,} employers took down and put up most of their jobs in the last two weeks. Their pages say “Reposts often”, and their jobs come after the others in every list.</dd></div>'
-                   "</dl>", label="Signs")
+                   "</dl>", sid="signs", label="Signs")
          + (section("Postings taken down, [[week by week]]", ttable(["Week of", "Taken down", "Posted by employers"], gj_week_rows, "rkt")
                     + f'<p class="note">Monday to Sunday. A posting counts as taken down on the day it left the employer’s list; whole boards that moved to another hiring system on one day are left out. '
                     f'“Posted” is the employer’s own date.' + (f' The record began on {fdate(gj_since.isoformat())}, so the first week is partial.' if gj_since else "") + "</p>", sid="weeks", label="Closings") if gj_weeks else "")
