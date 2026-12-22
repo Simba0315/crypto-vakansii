@@ -6257,6 +6257,7 @@ main.kp.home>.sec,main.kp.home>.sec:first-child{margin-top:62px}
 #p-cat:not(:has(#fldsall:checked))>.showall.flds-all{display:block;margin:14px 0 0}
 .flds-all .btn{width:100%;min-height:50px}
 .flds-all input:focus-visible+.btn{outline:3px solid var(--brand);outline-offset:2px}}
+@media(pointer:coarse),(max-width:700px){.flds h3 a{padding:10px 0;margin:-10px 0}}      /* the field names on the home page were 23 px high: a finger needs about 40 px; margins keep the layout */
 
 /* ===== The job page, 21 Dec 2026: the first screen answers what a reader asks before the text: who hires and where, the pay, how to apply, and
    how fresh the posting is (.life, dial.life: a dot a day, green for the days it has been open, pale for the days until half of similar jobs are
