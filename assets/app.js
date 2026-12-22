@@ -747,6 +747,12 @@
     take(/\b(?:with|showing|that (?:show|list|state)s?)\s+(?:the\s+)?(?:salary|salaries|pay)(?:\s+(?:listed|stated|shown|included))?\b|\b(?:salary|pay)\s+(?:listed|stated|shown|included)\b/i, function () { if (!sal.value) sal.value = '1'; });
     // a place typed with "in" / "near" / "at" is the newest thing the visitor said, so it replaces a place chosen earlier (a Texas left
     // over from the last search must not hide "software engineer in new york"); a bare place name only fills an empty Location
+    // "us" for the country (22 Dec 2026: "remote support us" listed the Philippines and India first): as the first or last word, or as
+    // "us-based" / "us only"; anywhere else it may be the word "us" ("join us"). "remote" is taken out above. search_engine.read_query the same.
+    if (!loc.value) {
+      var usRx = /^\s*(?:(?:in|near|across)\s+)?(?:the\s+)?us(?:[- ](?:based|only))?(?=\s)|\s(?:(?:in|near|across)\s+)?(?:the\s+)?us(?:[- ](?:based|only))?\s*$|\bus[- ](?:based|only)\b/i;
+      if (usRx.test(text) && text.replace(usRx, ' ').trim()) { loc.value = 'united-states'; text = text.replace(usRx, ' '); took = true; }
+    }
     var hadLoc = !!loc.value;
     {
       var hit = null;

@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-22 07:10 UTC — Search: “us” typed as the first or last word, beside “remote”, or as “us-based” / “us only” means the United States (“remote support us” listed jobs in the Philippines and India first); “join us” stays words. The search box and the API read it the same way. Pages: /jobs/, the API and the assistants' connector.
 - 2026-12-22 07:00 UTC — Skills: Workday, SuccessFactors, UKG, BambooHR, ADP, Greenhouse and Lever stay a skill only on HR, recruiting, payroll, finance, IT and systems jobs and at the companies that make them. A hospital's or university's posting names its hiring system in how to apply, and 11,588 open jobs of nurses, teachers, custodians and operators carried “Workday” as a skill. Pages: those job pages, /skills/workday/ and the other skill pages.
 - 2026-12-22 06:50 UTC — Pay: a year's pay that the hiring system gave as an hour's (“$50,000 - $54,000 an hour”, 127 open jobs) shows as a year (“$50K - $54K”), is marked up for Google as a year, and counts in the pay filter; an hourly figure from $1,000 to $20,000, whose period cannot be told, is not shown. Pages: those job pages and lists.
 - 2026-12-22 06:00 UTC — Logos from the companies' own sites for Natera, Volga Partners, EyeSouth Partners and Team Rehabilitation Services (887 open jobs between them), each looked at by eye; 12 pictures found again that had been left out by eye before stay out. Pages: their company pages and every row of their jobs.

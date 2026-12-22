@@ -403,7 +403,19 @@ def read_query(q):
                 out["city"] = " ".join(head[-k:]).strip(",") + ", " + state_of(m.group(1)).lower()
                 text = " " + " ".join(head[:prep if prep >= 1 and len(head) - prep - 1 == k else -k]) + " "
                 break
-    if not out["city"] and g["rx"]:
+    if not out["city"]:
+        # "us" for the country (22 Dec 2026: "remote support us" listed the Philippines and India first): as the first or last word, beside
+        # "remote", or as "us-based", "us only"; anywhere else it may be the word "us" ("join us"). assets/app.js smart() the same.
+        w = text.split()
+        for i, x in enumerate(w):
+            tail = w[i + 1:i + 2] in (["based"], ["only"])
+            if x in ("us-based", "us-only") or x == "us" and (i in (0, len(w) - 1) or tail or "remote" in w[max(0, i - 1):i + 2]):
+                a, b = i - (i >= 1 and w[i - 1] == "the"), i + 1 + (x == "us" and tail)
+                a -= a >= 1 and w[a - 1] in ("in", "near", "across")
+                rest = " " + " ".join(w[:a] + w[b:]) + " "
+                if split_words(rest)[0]: out["place"], text = "united-states", rest
+                break
+    if not out["city"] and not out["place"] and g["rx"]:
         hits = [x for x in g["rx"].finditer(text)]
         if hits:
             h = max(hits, key=lambda x: len(x.group(1)))
@@ -945,6 +957,11 @@ def _test():
         assert read_query("part time cashier") == {"place": "", "city": "", "etype": "Part-time", "entry": False, "words": ["cashier"], "remote": False}
         assert read_query("entry level marketing")["entry"] and read_query("entry level marketing")["words"] == ["marketing"]
         assert read_query("new york")["words"] == ["new", "york"] and not read_query("new york")["place"]     # a place alone is still searched as words
+        for q_, words_ in (("remote support us", ["support"]), ("us remote nurse", ["nurse"]), ("customer service in the us", ["customer", "service"]),
+                           ("us-based data analyst", ["data", "analyst"]), ("accountant us only", ["accountant"])):
+            r_ = read_query(q_)
+            assert r_["place"] == "united-states" and r_["words"] == words_, (q_, r_)
+        assert read_query("remote support us")["remote"] and not read_query("join us team lead")["place"] and read_query("us")["words"] == ["us"]
         assert read_query("warehouse new mexico")["place"] == "new-mexico" and read_query("python developer uk")["place"] == "united-kingdom"
         # the state pages (4 Dec 2026): a state is a place filter; Washington, DC keeps its own; a state is never the City box's town
         assert read_query("nurse colorado")["place"] == "colorado" and read_query("nurse washington dc")["place"] != "washington"
