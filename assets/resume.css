@@ -577,3 +577,9 @@ main.rbp.rbp .rb-imp[open] summary{margin:0 0 12px}
 #rb .rb-sbl li p{margin:0;font-size:14.5px;line-height:1.5}
 #rb .rb-sbl li .btn{flex:none;white-space:nowrap}
 @media(max-width:560px){#rb .rb-sbl li{flex-direction:column;gap:8px}}
+/* ↑ and ↓ beside "Remove" on each job, school, project, certificate and language (strategy item 34, 23 Dec 2026) */
+.rb-bfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.rb-mvs{display:inline-flex;gap:6px}
+.rb-mv{width:32px;height:32px;display:inline-grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font-family:inherit;font-weight:600;font-size:15px;line-height:1;cursor:pointer}
+.rb-mv:hover:not(:disabled){border-color:var(--text)}
+.rb-mv:disabled{opacity:.35;cursor:default}

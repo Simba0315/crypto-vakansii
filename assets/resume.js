@@ -62,11 +62,11 @@
   };
   /* The lists of the resume: jobs, schools, projects, certificates, languages. Each field is [key, placeholder, label for screen readers]. */
   var LISTS = {
-    exp: { f: [['role', 'Job title'], ['org', 'Company'], ['dates', '2022 – now', 'Dates']], text: 'One achievement per line. Start with a verb, add a number where you can.', add: '+ Add a job', del: 'Remove this job', hints: true },
-    edu: { f: [['what', 'Degree or course'], ['org', 'School'], ['dates', '2018 – 2022', 'Dates']], add: '+ Add education', del: 'Remove' },
-    proj: { f: [['name', 'Project name'], ['link', 'github.com/you/project', 'Link']], text: 'What it does and what came of it: users, downloads, time saved. One point per line.', add: '+ Add a project', del: 'Remove this project', hints: true },
-    cert: { f: [['name', 'Certificate or licence'], ['org', 'Issued by'], ['date', '2024', 'Year']], add: '+ Add a certificate', del: 'Remove' },
-    lang: { f: [['name', 'Language'], ['level', 'Native, fluent, B2…', 'Level']], add: '+ Add a language', del: 'Remove', levels: true }
+    exp: { f: [['role', 'Job title'], ['org', 'Company'], ['dates', '2022 – now', 'Dates']], text: 'One achievement per line. Start with a verb, add a number where you can.', add: '+ Add a job', del: 'Remove this job', hints: true, one: 'job' },
+    edu: { f: [['what', 'Degree or course'], ['org', 'School'], ['dates', '2018 – 2022', 'Dates']], add: '+ Add education', del: 'Remove', one: 'school' },
+    proj: { f: [['name', 'Project name'], ['link', 'github.com/you/project', 'Link']], text: 'What it does and what came of it: users, downloads, time saved. One point per line.', add: '+ Add a project', del: 'Remove this project', hints: true, one: 'project' },
+    cert: { f: [['name', 'Certificate or licence'], ['org', 'Issued by'], ['date', '2024', 'Year']], add: '+ Add a certificate', del: 'Remove', one: 'certificate' },
+    lang: { f: [['name', 'Language'], ['level', 'Native, fluent, B2…', 'Level']], add: '+ Add a language', del: 'Remove', levels: true, one: 'language' }
   };
   var emptyOf = function (k) { var o = {}; LISTS[k].f.forEach(function (x) { o[x[0]] = ''; }); if (LISTS[k].text) o.text = ''; return o; };
   /* Hints under each line of a job or project, as it is typed: a verb first, a number, two lines at most (the bullet point tool's rules). */
@@ -81,16 +81,24 @@
         return '<li class="' + lvl + '"><span class="rbh-l">' + esc(r.text.length > 54 ? r.text.slice(0, 52).replace(/\s+\S*$/, '') + '…' : r.text) + '</span><span class="rbh-t">' + r.hints.map(function (h) { return esc(h.t); }).join(' · ') + '</span></li>';
       }).join('') + '</ul>' : '');
   };
-  var listBlock = function (k, x, i) {
+  /* ↑ and ↓ on each job, school, project, certificate and language (strategy item 34, 23 Dec 2026): the order of the form is the order
+     of the sheet, and a job typed last no longer has to be retyped to go first. Buttons, so the keyboard reaches them. */
+  var moveBtns = function (k, i, n) {
+    if (n < 2) return '';
+    var L = LISTS[k];
+    return '<span class="rb-mvs"><button class="rb-mv" type="button" data-mv="-1" aria-label="Move this ' + L.one + ' up" title="Move up"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
+      + '<button class="rb-mv" type="button" data-mv="1" aria-label="Move this ' + L.one + ' down" title="Move down"' + (i === n - 1 ? ' disabled' : '') + '>↓</button></span>';
+  };
+  var listBlock = function (k, x, i, n) {
     var L = LISTS[k];
     return '<div class="rblock" data-list="' + k + '" data-i="' + i + '"><div class="rrow">' + L.f.map(function (f) {
         return '<input type="text" data-f="' + f[0] + '" placeholder="' + esc(f[1]) + '" aria-label="' + esc(f[2] || f[1]) + '" value="' + esc(x[f[0]]) + '"' + (L.levels && f[0] === 'level' ? ' list="rb-levels"' : '') + '>';
       }).join('') + '</div>'
       + (L.text ? '<textarea data-f="text" rows="' + Math.min(9, Math.max(4, String(x.text || '').split('\n').length + 1)) + '" placeholder="' + esc(L.text) + '">' + esc(x.text) + '</textarea>' : '')
       + (L.hints ? '<div class="rbh-box" aria-live="polite">' + hintsHtml(x.text) + '</div>' : '')
-      + '<button class="linkbtn" type="button" data-del="' + k + '">' + L.del + '</button></div>';
+      + '<div class="rb-bfoot">' + moveBtns(k, i, n || 0) + '<button class="linkbtn" type="button" data-del="' + k + '">' + L.del + '</button></div></div>';
   };
-  var listOf = function (k) { return data[k].map(function (x, i) { return listBlock(k, x, i); }).join('') + '<p><button class="btn ghost sm" type="button" data-add="' + k + '">' + LISTS[k].add + '</button></p>'; };
+  var listOf = function (k) { return data[k].map(function (x, i, a) { return listBlock(k, x, i, a.length); }).join('') + '<p><button class="btn ghost sm" type="button" data-add="' + k + '">' + LISTS[k].add + '</button></p>'; };
   /* The summary step: a word count, and the request for an AI assistant in the tone the visitor picks. */
   var tone = H.get('hrn_rb_tone', 'plain');
   var sumCount = function () {
@@ -781,6 +789,15 @@
     if (add && LISTS[add]) {
       data[add].push(emptyOf(add)); save(); drawForm(); drawPreview();
       var nb = document.querySelector('#rb-form [data-list="' + add + '"][data-i="' + (data[add].length - 1) + '"] input'); if (nb) nb.focus();
+    }
+    else if (t.closest && t.closest('[data-mv]') && t.closest('#rb-form .rblock[data-list]')) {
+      var mb = t.closest('[data-mv]'), blk = mb.closest('.rblock'), lk = blk.getAttribute('data-list'), i0 = +blk.getAttribute('data-i'), j0 = i0 + (+mb.getAttribute('data-mv'));
+      if (!LISTS[lk] || j0 < 0 || j0 >= data[lk].length) return;
+      var mt = data[lk][i0]; data[lk][i0] = data[lk][j0]; data[lk][j0] = mt;
+      save(); drawForm(); drawPreview();
+      var nb2 = document.querySelector('#rb-form [data-list="' + lk + '"][data-i="' + j0 + '"] [data-mv="' + mb.getAttribute('data-mv') + '"]');
+      if (!nb2 || nb2.disabled) nb2 = document.querySelector('#rb-form [data-list="' + lk + '"][data-i="' + j0 + '"] [data-mv]:not([disabled])');
+      if (nb2) nb2.focus();
     }
     else if (del && LISTS[del]) { data[del].splice(Number(t.closest('.rblock').getAttribute('data-i')), 1); if (!data[del].length && blank[del].length) data[del] = copy(blank[del]); save(); drawForm(); drawPreview(); }
     else if (t.closest && t.closest('[data-tone]')) {
