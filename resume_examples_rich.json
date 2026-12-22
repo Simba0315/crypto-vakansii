@@ -5153,5 +5153,562 @@
     "k": "Crisis Prevention Institute|\\bCPI\\b|Nonviolent Crisis Intervention|crisis intervention (?:training|certif)"
    }
   ]
+ },
+ "personal-banker": {
+  "title": "Personal Banker",
+  "summary": "Seven years in retail banking, starting on the teller line and now the personal banker at a 6-person branch in {state}. Opens about 30 checking and savings accounts a month, finished last year at 115% of the lending goal and turned 40 referrals into clients of the bank’s mortgage, business and investment teams. NMLS registered, with SIE, Series 6 and Series 63 licenses.",
+  "skills": "Account opening, Needs-based sales, Relationship building, Consumer lending, Cross-selling, Customer identification (KYC/CIP), Fraud prevention, Bank Secrecy Act compliance, Cash handling, Customer service",
+  "exp": [
+   {
+    "role": "Personal Banker",
+    "org": "{place} National Bank",
+    "dates": "Aug 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Held about 25 account reviews a month with existing customers and added direct deposit, savings plans or overdraft protection for 1 in 3",
+     "Stopped 6 check scams and elder fraud attempts in 2025 before the money left the branch, saving customers about $48K"
+    ]
+   },
+   {
+    "role": "Universal Banker",
+    "org": "{place} Federal Credit Union",
+    "dates": "Jun 2021 – Jul 2024",
+    "lines": [
+     "@3",
+     "Worked the teller line and the banker desk each day, keeping a $25K cash drawer in balance on 99% of about 600 shifts",
+     "Opened about 20 memberships a month and signed up 70% of new members for online banking and e-statements before they left the branch"
+    ]
+   },
+   {
+    "role": "Bank Teller",
+    "org": "{place} Savings Bank",
+    "dates": "Aug 2019 – May 2021",
+    "lines": [
+     "Handled about 150 deposits, withdrawals, check cashing and loan payments a day at a 5-window branch, with drawer differences under $5 a month",
+     "Made about 12 referrals a month to the branch’s personal bankers, the most of 6 tellers in 2020, and moved to a banker role after 21 months"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Science in Business Administration",
+    "school": "cc",
+    "dates": "2019"
+   }
+  ],
+  "cert": [
+   {
+    "name": "NMLS Mortgage Loan Originator Registration",
+    "org": "Nationwide Multistate Licensing System (NMLS)",
+    "date": "2024",
+    "k": "\\bNMLS\\b|Nationwide Multistate Licensing|mortgage loan originator regist"
+   },
+   {
+    "name": "Securities Industry Essentials (SIE)",
+    "org": "FINRA",
+    "date": "2023",
+    "k": "\\bSIE\\b|Securities Industry Essentials"
+   },
+   {
+    "name": "Series 6 and Series 63 Licenses",
+    "org": "FINRA and NASAA",
+    "date": "2024",
+    "k": "Series ?6\\b|Series ?63\\b|Series 6/63"
+   }
+  ]
+ },
+ "lab-technician": {
+  "title": "Research Associate",
+  "summary": "Research associate with 10 years at the bench in biotech and academic labs, running qPCR, ELISA and cell culture work for 3 research projects at once. Keeps a 12,000-sample freezer inventory with nothing lost in 5 years and cut unplanned instrument downtime from 10 days a year to 2. BS in Biology; trained for biosafety level 2 work and chemical hygiene.",
+  "skills": "qPCR, ELISA, Cell culture, Aseptic technique, DNA and RNA extraction, Sample management, Inventory management, Instrument calibration and maintenance, Good laboratory practice (GLP), Laboratory safety",
+  "exp": [
+   {
+    "role": "Research Associate, Molecular Biology",
+    "org": "{place} Biosciences",
+    "dates": "May 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Grew and passaged 6 mammalian cell lines for 2 drug screening studies, with no contamination in 3 years of monthly mycoplasma tests",
+     "Recorded every run in the electronic lab notebook within 24 hours and built the data tables and graphs for 14 study reports and 2 published papers"
+    ]
+   },
+   {
+    "role": "Laboratory Technician",
+    "org": "{place} Research Institute",
+    "dates": "Jul 2018 – Apr 2021",
+    "lines": [
+     "@3",
+     "Extracted DNA and RNA from about 60 tissue and blood samples a week, with yield and purity in the protocol range on 97% of preps",
+     "Ordered and stocked reagents for a lab of 14 on a $90K yearly supply budget and cut expired stock thrown away by 40%"
+    ]
+   },
+   {
+    "role": "Laboratory Assistant",
+    "org": "{place} Diagnostics",
+    "dates": "Jun 2016 – Jun 2018",
+    "lines": [
+     "Received, labeled and logged about 300 specimens a day, with a labeling error rate under 0.1% over 2 years",
+     "Centrifuged and aliquoted about 200 blood samples a shift for the chemistry lab, meeting the 1-hour turnaround on 96% of them"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Biology",
+    "school": "uni",
+    "dates": "2016"
+   }
+  ],
+  "cert": []
+ },
+ "procurement": {
+  "title": "Procurement Manager",
+  "summary": "Leads 4 buyers and $30M of yearly direct-material spend at an industrial manufacturer, with 12 years in purchasing. Saved 9% through 20 competitive tenders, cut the supplier base from 400 to 180 and brought request-to-order time from 12 days to 3. Negotiates multi-year supply contracts, qualifies second sources for critical parts with engineering and quality, and holds the CPSM.",
+  "skills": "Strategic sourcing, Supplier negotiation, Contract management, Supplier relationship management, RFQ and RFP management, Spend analysis, Cost reduction, Purchase orders, Supplier quality, ERP systems",
+  "exp": [
+   {
+    "role": "Procurement Manager, Direct Materials",
+    "org": "{place} Industries",
+    "dates": "Mar 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Negotiated 3-year supply agreements with 25 key suppliers of castings, resins and electronics, adding price caps, 60-day terms and late-delivery penalties",
+     "Led a team of 4 buyers and ran quarterly business reviews with the top 15 suppliers on cost, quality and delivery; on-time delivery rose from 88% to 96%"
+    ]
+   },
+   {
+    "role": "Senior Buyer",
+    "org": "{place} Equipment",
+    "dates": "Jun 2017 – Feb 2021",
+    "lines": [
+     "@3",
+     "Bought about $12M a year of castings, machined parts and electrical components for 3 product lines, saving 6% a year against a 4% target for 3 years running",
+     "Ran supplier audits and corrective action plans with quality engineers at 14 supplier plants, raising incoming part quality from 97.1% to 99.3%"
+    ]
+   },
+   {
+    "role": "Purchasing Agent",
+    "org": "{place} Machine Works",
+    "dates": "Sep 2014 – May 2017",
+    "lines": [
+     "Processed about 70 purchase requisitions a week for maintenance supplies, tooling and packaging, keeping 98% of spend with approved suppliers",
+     "Ran about 3 requests for quotation a month for spare parts and wear items, compared total landed cost and cut their average unit cost by 7% in the first year"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Supply Chain Management",
+    "school": "uni",
+    "dates": "2014"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Professional in Supply Management (CPSM)",
+    "org": "Institute for Supply Management (ISM)",
+    "date": "2019",
+    "k": "\\bCPSM\\b|Certified Professional in Supply Management"
+   }
+  ]
+ },
+ "summer-intern": {
+  "title": "Summer Intern",
+  "summary": "Third-year business administration student at {uni}, majoring in finance, looking for a summer 2027 internship in business development or operations. Has completed 2 ten-week internships: researched 25 companies for a business development team and presented a hospital operations project whose staff adopted 2 of its 3 ideas. GPA 3.7 of 4.0, Dean’s List 3 semesters, treasurer of the finance club.",
+  "skills": "Market research, Data entry, Spreadsheets, Data analysis, Meeting notes, Presentations, Business writing, Project coordination, Teamwork, Time management",
+  "exp": [
+   {
+    "role": "Summer Intern, Business Development",
+    "org": "{place} Logistics",
+    "dates": "Jun 2026 – Aug 2026",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built a list of 300 target accounts by industry, size and region and added contacts for 120 of them to the sales pipeline for 3 account managers",
+     "Drafted 8 one-page sales sheets and 2 proposal sections with the director, all sent to clients after light edits"
+    ]
+   },
+   {
+    "role": "Operations Intern",
+    "org": "{place} Health",
+    "dates": "Jun 2025 – Aug 2025",
+    "lines": [
+     "@3",
+     "Timed patient check-in at 3 outpatient clinics over 2 weeks and found that insurance checks took 40% of each patient’s wait",
+     "Mapped the 14 steps of supply ordering with the operations manager and wrote a 2-page guide that new front desk staff now use in their first week"
+    ]
+   },
+   {
+    "role": "Sales Associate, part-time",
+    "org": "{place} Outfitters",
+    "dates": "Sep 2023 – May 2025",
+    "lines": [
+     "Worked about 15 hours a week through senior year of high school and first year of college, helping about 60 shoppers a shift",
+     "Ran the register and the closing cash count on about 100 shifts with no drawer off by more than $1, and trained 3 new hires"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Business Administration, Finance (expected May 2028)",
+    "school": "uni",
+    "dates": "2028"
+   }
+  ],
+  "cert": []
+ },
+ "compliance": {
+  "title": "Compliance Analyst",
+  "summary": "Compliance analyst on the BSA/AML team of a {state} community bank, after earlier roles in KYC onboarding and credit union compliance, over 5 years in all. Files about 120 suspicious activity reports a year, all on time, reviews about 70 customer files a week at 99% audit accuracy and helped take the program through its last regulator inspection with no findings. CAMS certified.",
+  "skills": "Anti-money laundering (AML), Bank Secrecy Act (BSA), Know your customer (KYC), Customer due diligence (CDD), Enhanced due diligence (EDD), Transaction monitoring, Suspicious activity reports (SARs), OFAC sanctions screening, Regulatory reporting, Policy writing",
+  "exp": [
+   {
+    "role": "Compliance Analyst, BSA/AML",
+    "org": "{place} Community Bank",
+    "dates": "May 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Investigated about 45 transaction monitoring alerts a week for structuring, wire fraud and mule activity, closing 90% within 10 business days",
+     "Screened about 3,500 customers and wires a month against OFAC sanctions lists and cleared 98% of false matches the same day"
+    ]
+   },
+   {
+    "role": "Compliance Specialist",
+    "org": "{place} Credit Union",
+    "dates": "Sep 2022 – Apr 2024",
+    "lines": [
+     "@3",
+     "Filed about 30 currency transaction reports a month, each within the 15-day deadline, and checked every exemption list twice a year",
+     "Tested 8 deposit and lending processes each quarter against federal consumer protection rules and reported the findings to the board’s audit committee"
+    ]
+   },
+   {
+    "role": "KYC Analyst",
+    "org": "{place} Financial Services",
+    "dates": "Jun 2021 – Aug 2022",
+    "lines": [
+     "Verified identity, ownership and source of funds for about 25 new business clients a week, sending 1 in 20 to enhanced due diligence",
+     "Cleared a backlog of 1,100 overdue periodic customer reviews in 5 months with 3 other analysts, finishing before the firm’s internal audit began"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Criminal Justice",
+    "school": "uni",
+    "dates": "2021"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Anti-Money Laundering Specialist (CAMS)",
+    "org": "ACAMS",
+    "date": "2023",
+    "k": "\\bCAMS\\b|Certified Anti-Money Laundering Specialist"
+   }
+  ]
+ },
+ "ecommerce": {
+  "title": "E-commerce Manager",
+  "summary": "In charge of the direct-to-consumer store and marketplaces of an outdoor gear brand, after 9 years in online retail that began with writing product listings. Grew the $8M store by 26%, lifted conversion from 1.9% to 2.6% by rewriting 600 product pages and planned campaigns that included a $420K sale day. Sets prices and promotions with merchandising and finance; Google Analytics certified.",
+  "skills": "E-commerce merchandising, Conversion rate optimization, Pricing and promotions, Marketplace management, Product content, A/B testing, Web analytics, Email marketing, Inventory planning, P&L management",
+  "exp": [
+   {
+    "role": "E-commerce Manager",
+    "org": "{place} Outdoor Co.",
+    "dates": "Jan 2022 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Managed 450 marketplace listings beside the brand’s own store, syncing prices and stock every day and growing marketplace sales from $1.1M to $1.9M in 2 years",
+     "Built a weekly sales, margin and sell-through report for 12 product categories that set markdowns, reorders and the next week’s homepage features"
+    ]
+   },
+   {
+    "role": "E-commerce Specialist",
+    "org": "{place} Home Goods",
+    "dates": "Jan 2020 – Dec 2021",
+    "lines": [
+     "@3",
+     "Tested 30 changes to prices, bundles and shipping offers with the marketing team; raising the free-shipping minimum to $75 lifted average order value by 14%",
+     "Loaded about 1,500 new products a season with copy, photos, size charts and search terms, with every listing checked and live 3 days before launch"
+    ]
+   },
+   {
+    "role": "Online Merchandising Assistant",
+    "org": "{place} Retail Group",
+    "dates": "Aug 2017 – Dec 2019",
+    "lines": [
+     "Wrote and published about 40 product listings a week for a 3-store retailer’s website, checking every size, color and price against the stock system",
+     "Pulled weekly best-seller and stock reports for 8 departments and flagged about 20 low-stock items a week to the buyers before they sold out online"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Marketing",
+    "school": "uni",
+    "dates": "2017"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Google Analytics Certification",
+    "org": "Google",
+    "date": "2023",
+    "k": "Google Analytics (?:certif|individual qualification)|\\bGAIQ\\b"
+   }
+  ]
+ },
+ "sales-engineer": {
+  "title": "Sales Engineer",
+  "summary": "Sales engineer for security analytics software, working beside enterprise account executives from the first discovery call to the technical close, with 6 years in networking and pre-sales. Technical lead on $8M of deals closed last year at a 41% win rate, with about 150 demonstrations run on buyers’ own data. Hands-on with SIEM, AWS and Azure logging, Python and REST APIs; CompTIA Security+ and CCNA.",
+  "skills": "Technical discovery, Product demonstrations, Proofs of concept, Solution architecture, SIEM, Network security, AWS, Python, REST APIs, RFP responses",
+  "exp": [
+   {
+    "role": "Sales Engineer, Enterprise",
+    "org": "{place} Security",
+    "dates": "Apr 2024 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Led 18 proofs of concept in buyers’ {cloud:AWS} and on-premises networks against success criteria agreed in writing; 13 turned into signed contracts",
+     "Logged every technical win, loss reason and feature request in {crm:Salesforce}, handing product managers 60 deal-backed requests for the yearly roadmap"
+    ]
+   },
+   {
+    "role": "Sales Engineer",
+    "org": "{place} Networks",
+    "dates": "Mar 2022 – Mar 2024",
+    "lines": [
+     "@3",
+     "Completed about 35 security questionnaires and RFP responses a year on encryption, data residency, access control and audit logging for buyers’ security teams",
+     "Supported 4 account executives on about 60 mid-market deals a year with discovery calls, architecture reviews and sizing of each buyer’s daily log volume"
+    ]
+   },
+   {
+    "role": "Network Engineer",
+    "org": "{place} Health System",
+    "dates": "Sep 2020 – Feb 2022",
+    "lines": [
+     "Made firewall, VPN and switch changes for 9 clinics and 2,500 staff through the change board, keeping network uptime at 99.95% over 17 months",
+     "Set up central log collection for 300 network devices and wrote 25 alert rules that caught 4 compromised staff accounts in the first year"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Information Technology",
+    "school": "uni",
+    "dates": "2020"
+   }
+  ],
+  "cert": [
+   {
+    "name": "CompTIA Security+",
+    "org": "CompTIA",
+    "date": "2021",
+    "k": "Security\\+|CompTIA Security"
+   },
+   {
+    "name": "Cisco Certified Network Associate (CCNA)",
+    "org": "Cisco",
+    "date": "2020",
+    "k": "\\bCCNA\\b|Cisco Certified Network Associate"
+   }
+  ]
+ },
+ "apprentice": {
+  "title": "Electrical Apprentice",
+  "summary": "Electrical apprentice finishing the first year of a 4-year, 8,000-hour program in {state}, with 1,800 hours logged on commercial and apartment jobs beside a journeyman. Brings 3 years on construction sites, first as a laborer and then as an electrician’s helper, scores above 85% on every safety and trade exam and holds an OSHA 10 card and a pre-apprenticeship certificate.",
+  "skills": "Conduit bending, Wire pulling, Blueprint reading, Hand and power tools, Electrical safety, National Electrical Code (NEC), Lockout/tagout, Measuring and layout, Ladder and lift safety, Daily logs",
+  "exp": [
+   {
+    "role": "Electrical Apprentice",
+    "org": "{place} Electric",
+    "dates": "Jan 2026 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Pulled wire and bent about 600 feet of conduit a week on a 3-story medical office build, with every run passing rough-in inspection",
+     "Installed about 250 outlets, switches and light fixtures in 40 apartment units and helped the journeyman test and label 12 panels"
+    ]
+   },
+   {
+    "role": "Electrician Helper",
+    "org": "{place} Electrical Services",
+    "dates": "Nov 2024 – Dec 2025",
+    "lines": [
+     "@3",
+     "Staged wire, boxes and fittings for 3 service vans each morning, cutting trips back to the shop for missing parts to about 1 a week",
+     "Drilled studs, fished cable and dug trenches on about 70 home service calls and remodels, learning to set boxes and run circuits"
+    ]
+   },
+   {
+    "role": "Construction Laborer",
+    "org": "{place} Builders",
+    "dates": "Jun 2023 – Oct 2024",
+    "lines": [
+     "Cleaned and staged 2 to 3 home building sites a day for framing and drywall crews, with no lost-time injuries in 16 months",
+     "Unloaded and stacked about 4 tons of lumber and drywall a week and ran saws, drills and a concrete mixer on 30 new homes"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Electrical Pre-Apprenticeship Certificate",
+    "school": "cc",
+    "dates": "2024"
+   },
+   {
+    "what": "High School Diploma",
+    "school": "Central High School",
+    "dates": "2023"
+   }
+  ],
+  "cert": [
+   {
+    "name": "OSHA 10-Hour Construction",
+    "org": "OSHA Outreach Training Program",
+    "date": "2023",
+    "k": "\\bOSHA[- ]?10\\b|OSHA 10-hour|10-hour OSHA"
+   },
+   {
+    "name": "Adult First Aid/CPR/AED",
+    "org": "American Red Cross",
+    "date": "2025",
+    "k": "First Aid|\\bCPR\\b"
+   }
+  ]
+ },
+ "devops-engineer": {
+  "title": "DevOps Engineer",
+  "summary": "Runs release pipelines and cloud infrastructure for a payments platform, 8 years after starting out in systems administration. Moved 35 services to Kubernetes, so a deploy takes 6 minutes instead of 40, keeps every environment in Terraform and cut the time to notice an outage from 25 minutes to 3. Certified Kubernetes Administrator and AWS Certified DevOps Engineer – Professional.",
+  "skills": "Kubernetes, Terraform, AWS, Docker, CI/CD pipelines, GitHub Actions, Prometheus and Grafana, Linux, Python, Incident response",
+  "exp": [
+   {
+    "role": "DevOps Engineer, Platform",
+    "org": "{place} Payments",
+    "dates": "Feb 2023 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built CI/CD pipelines for 40 repositories with automated tests, image scans and one-step rollback; releases rose from 2 a week to 15 a day",
+     "Joined a weekly on-call rotation for 60 services and wrote 30 runbooks; average time to restore service fell from 70 minutes to 22"
+    ]
+   },
+   {
+    "role": "DevOps Engineer",
+    "org": "{place} Technologies",
+    "dates": "Jun 2021 – Jan 2023",
+    "lines": [
+     "@3",
+     "Scripted backups, patching and certificate renewals for 200 {os:Linux} servers in {lang:Python}, saving about 8 hours a week of manual work",
+     "Moved 25 applications into containers and set up shared build runners that cut average build time from 18 minutes to 7 for 30 developers"
+    ]
+   },
+   {
+    "role": "Systems Administrator",
+    "org": "{place} Medical Group",
+    "dates": "Nov 2018 – May 2021",
+    "lines": [
+     "Patched and monitored 150 physical and virtual servers for 1,200 staff, cutting failed nightly backups from about 12 a month to 1",
+     "Automated new-hire account setup across 6 systems with scripts, cutting the wait for a working login from 2 days to 2 hours for about 40 hires a month"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Bachelor of Science in Computer Science",
+    "school": "uni",
+    "dates": "2018"
+   }
+  ],
+  "cert": [
+   {
+    "name": "Certified Kubernetes Administrator (CKA)",
+    "org": "The Linux Foundation",
+    "date": "2024",
+    "k": "\\bCKA\\b|Certified Kubernetes Administrator"
+   },
+   {
+    "name": "AWS Certified DevOps Engineer – Professional",
+    "org": "Amazon Web Services",
+    "date": "2023",
+    "k": "AWS Certified|AWS certification|AWS DevOps Engineer"
+   }
+  ]
+ },
+ "production-supervisor": {
+  "title": "Production Supervisor",
+  "summary": "On the plant floor for 11 years and leading shifts for the last 8, now running a 24-operator second shift at a {state} food plant. Raised OEE on 3 packaging lines from 64% to 78% and halved scrap, saving about $310K a year in material, while keeping 97% of orders on time. OSHA 30 and ASQ Certified Six Sigma Green Belt.",
+  "skills": "Team leadership, Shift scheduling, Lean manufacturing, OEE improvement, Quality control, Food safety (GMP), Workplace safety, Lockout/tagout, Root cause analysis, Continuous improvement",
+  "exp": [
+   {
+    "role": "Production Supervisor, 2nd Shift",
+    "org": "{place} Foods",
+    "dates": "Aug 2021 – now",
+    "lines": [
+     "@0",
+     "@1",
+     "@2",
+     "Built the weekly schedule for 24 operators and 3 line leads around orders and absences, cutting overtime hours by 18% in 2024",
+     "Held monthly one-on-ones and promoted 4 operators to line lead; turnover on the shift fell from 38% to 21% a year"
+    ]
+   },
+   {
+    "role": "Production Supervisor, Packaging",
+    "org": "{place} Bottling Co.",
+    "dates": "Mar 2018 – Jul 2021",
+    "lines": [
+     "@3",
+     "Supervised 14 operators on 4 bottling and case-packing lines and passed 3 yearly food safety audits with no major findings",
+     "Wrote 22 standard work instructions with photos for setups and quality checks, cutting errors by new hires in their first month by about half"
+    ]
+   },
+   {
+    "role": "Line Lead",
+    "org": "{place} Plastics",
+    "dates": "Jun 2015 – Feb 2018",
+    "lines": [
+     "Led 6 operators on an injection molding cell making about 4,000 parts a shift and covered setups when the technician was off",
+     "Checked first-article parts against drawings each hour and cut customer quality complaints from 9 a year to 2"
+    ]
+   }
+  ],
+  "edu": [
+   {
+    "what": "Associate of Applied Science in Industrial Technology",
+    "school": "cc",
+    "dates": "2015"
+   }
+  ],
+  "cert": [
+   {
+    "name": "OSHA 30-Hour General Industry",
+    "org": "OSHA Outreach Training Program",
+    "date": "2019",
+    "k": "\\bOSHA[- ]?30\\b|OSHA 30-hour|30-hour OSHA"
+   },
+   {
+    "name": "Certified Six Sigma Green Belt (CSSGB)",
+    "org": "ASQ",
+    "date": "2022",
+    "k": "Green Belt|\\bCSSGB\\b|Six Sigma"
+   }
+  ]
  }
 }
