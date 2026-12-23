@@ -448,7 +448,8 @@ PEOPLE = {
         cert=[dict(name="aPHR (Associate Professional in Human Resources)", org="HRCI", date="2025")], titles=dict(proj="Key results")),
     "elena": dict(name="Elena Petrova", title="Ph.D. Candidate, Molecular Biology", email="elena.petrova@example.com", phone="(555) 010-0336", place="Madison, WI", links="orcid.org/0000-0000-0000-0000",
         summary="Molecular biologist studying how plant roots respond to drought. Three published papers, two of them as first author, and three years of teaching genetics; seeking a postdoctoral position from fall 2027.",
-        skills="RNA-seq, CRISPR-Cas9, qPCR, Confocal microscopy, Root imaging, R, Python, Snakemake, Grant writing, Teaching",
+        # the languages stay in Skills (23 Dec 2026): as a Languages section of their own they ran the sheet 30 px past the end of its Letter page
+        skills="RNA-seq, CRISPR-Cas9, qPCR, Confocal microscopy, Root imaging, R, Python, Snakemake, Grant writing, Teaching, Russian (native), German (basic)",
         edu=[dict(what="Ph.D. in Molecular Biology", org="University of Wisconsin–Madison", dates="Expected 2027"), dict(what="B.S. in Biology, summa cum laude", org="University of Minnesota", dates="2020")],
         proj=[dict(name="Root gene networks under drought stress (first author)", link="doi.org/10.5555/example-2025", text="Published 2025; mapped 340 genes that switch on in maize roots within 6 hours of drought"),
               dict(name="A faster CRISPR screen for root traits (first author)", link="doi.org/10.5555/example-2024", text="Published 2024; cut the time to screen a mutant line from 8 weeks to 3"),
@@ -457,7 +458,6 @@ PEOPLE = {
              dict(role="Graduate Teaching Assistant, Genetics", org="Department of Genetics", dates="Sep 2021 – May 2024", text="Taught 4 lab sections of 24 students a term; teaching rating 4.8 of 5\nWrote 10 new lab exercises still used in the course"),
              dict(role="Visiting Researcher (summer)", org="Lower Rhine Plant Research Institute, Cologne", dates="Jun 2023 – Aug 2023", text="Learned live root imaging in soil columns and collected 300 root scans used in the 2025 paper")],
         cert=[dict(name="Graduate Research Fellowship", org="National research fund", date="2022")],
-        lang=[dict(name="Russian", level="Native"), dict(name="German", level="Basic")],
         titles=dict(proj="Publications", exp="Research and teaching experience", cert="Grants and fellowships")),
     "malik": dict(name="Malik Johnson", title="Marketing Coordinator", email="malik.johnson@example.com", phone="(555) 010-0347", place="Atlanta, GA", links="linkedin.com/in/malik-johnson-example",
         summary="Marketing graduate with a six-month internship, ten months of social media for a local bakery and 18 months of freelance clients. Writes, schedules and measures campaigns; grew the bakery's Instagram from 900 to 6,400 followers.",
@@ -672,7 +672,7 @@ def test(js_text=None):
     assert nm["entry"] == ("Entry-level", "Entry-level resume template") and nm["cv"] == ("UK CV", "UK CV template"), nm
     assert nm["academic"] == ("Academic CV", "Academic CV template") and nm["hybrid"] == ("Skills first", "Skills first resume template") and nm["developer"][0] == "Developer", nm
     h = sheet_html(PEOPLE["elena"], "academic")
-    assert ">Publications<" in h and ">Projects<" not in h and ">Grants and fellowships<" in h and ">Languages<" in h, h[:300]
+    assert ">Publications<" in h and ">Projects<" not in h and ">Grants and fellowships<" in h, h[:300]
     assert ">Personal statement<" in sheet_html(PEOPLE["oliver"], "cv") and ' a4"' in sheet(next(t for t in TEMPLATES if t["id"] == "cv"))
     if js_text is not None:
         import re
