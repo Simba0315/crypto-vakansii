@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 23:15 UTC: Resume builder on paper: Safari prints the sheet in its true size, with margins on every page and no heading left alone at the foot of a page; a full page no longer prints a blank second one
 - 2026-12-23 23:02 UTC: Resume builder: in Safari a two-page resume lost its second page when printed or saved as PDF; all pages are printed now
 - 2026-12-23 22:40 UTC: Years of experience: '5 years in construction required, OSHA training preferred' stays a requirement, and a degree accepted in place of experience is no requirement. The last day to apply is not shown where later applications are still read.
 - 2026-12-23 22:40 UTC: The search has a filter 'Schedule' (day, evening, night, weekdays, weekend, flexible, rotating, 10 hours and longer, on call), read from the full text of each posting; 'night shift nurse' sets it by itself. Job pages name the schedule at the top, For you asks which shifts a person can work, and /night-shift/ and /weekend/ use the same reading.

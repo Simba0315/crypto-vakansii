@@ -923,7 +923,25 @@
     ptab.innerHTML = '<thead><tr><td></td></tr></thead><tbody><tr><td></td></tr></tbody><tfoot><tr><td></td></tr></tfoot>';
     pv.parentNode.insertBefore(ptab, pv); ptab.tBodies[0].rows[0].cells[0].appendChild(pv);
   };
+  /* Safari does not repeat the table's empty head and foot, so page two began at the very edge of the paper. It keeps page margins, and
+     prints no title or address there by itself: a resume of two pages or more gets those instead. And it fits the page to a width of its
+     own, which printed the sheet 7% larger than it is shown, so "One page" came out as two: the width is said (24 Dec 2026). */
+  // and it leaves a heading alone at the foot of a page: the heading goes into one block with what follows it
+  var keepHeads = function () {
+    Array.prototype.forEach.call(document.querySelectorAll('#rb-preview > h3'), function (h) {
+      var n = h.nextElementSibling, d; if (!n || n.offsetHeight > 280) return;
+      if (n.tagName === 'P') { d = document.createElement('div'); d.className = 'pv-keep'; h.parentNode.insertBefore(d, h); d.appendChild(h); d.appendChild(n); }
+      else if (n.className === 'pv-item') { n.className += ' pv-keep'; n.insertBefore(h, n.firstChild); }
+    });
+  };
+  var printApple = function () {
+    if (!ptab || !/Apple/.test(navigator.vendor || '')) return;
+    keepHeads();
+    ptab.className += nPages > 1 ? ' rb-ap rb-pm' : ' rb-ap';
+    pageCss(nPages > 1 ? '.46in 0' : '0', true);
+  };
   var printUnwrap = function () {
+    pageCss();
     if (!ptab) return; var pv = $('rb-preview');
     if (pv) ptab.parentNode.insertBefore(pv, ptab); ptab.remove(); ptab = null;
   };
@@ -935,7 +953,7 @@
     return String(data.name || '').replace(strip, '').trim().replace(/\s+/g, '-');
   };
   window.addEventListener('beforeprint', function () {
-    bare = true; drawPreview0 ? drawPreview0() : drawPreview(); printWrap();
+    bare = true; drawPreview0 ? drawPreview0() : drawPreview(); printWrap(); printApple();
     var who = downloadName();
     titleWas = document.title; document.title = (who ? who + '-' : '') + 'Resume';
   });
@@ -945,10 +963,11 @@
      the visitor sets it. The page count is measured on the sheet itself, and a dashed line shows where each next page starts. */
   var zoomPref = H.get('hrn_rb_zoom', 'fit'), ZOOMS = [0.35, 0.5, 0.65, 0.8, 1, 1.25], pageAt = 1, nPages = 1;
   if (zoomPref !== 'fit' && ZOOMS.indexOf(zoomPref) < 0) zoomPref = 'fit';
-  var pageCss = function () {
+  var pageCss = function (margin, wide) {
     var st = $('rb-page-css');
     if (!st) { st = document.createElement('style'); st.id = 'rb-page-css'; document.head.appendChild(st); }
-    st.textContent = '@page{size:' + (paperOf(data) === 'a4' ? 'A4' : 'letter') + ';margin:0}';
+    st.textContent = '@page{size:' + (paperOf(data) === 'a4' ? 'A4' : 'letter') + ';margin:' + (margin || '0') + '}'
+      + (wide ? '@media print{html,body{width:' + PAPER[paperOf(data)][0] + 'px!important;min-width:0!important;margin:0!important}}' : '');
   };
   var zoomNow = function () {
     var box = $('rb-pbox'), W = PAPER[paperOf(data)][0];
