@@ -3818,6 +3818,13 @@ def h1b_tip(company):
 # so a tap on a card (which opens the job) shows the words. site.js fitBadges draws the same; the rows it reads carry the perks but not the
 # text, so a card it draws says "Past H-1B filings" where the build's says "No visa sponsorship" (both true).
 VISA_WORD = re.compile(r"\bvisas?\b|immigration|\bh-?1b\b|authori[sz](?:ed|ation)|work permit", re.I)
+# 23 Dec 2026: "whether or not they require visa sponsorship", "Not only do we sponsor visas" and "No matter whether you need visa
+# sponsorship" welcome sponsorship, yet collect.NO_VISA reads their "not" and "no" as a refusal, and the mark said "No visa sponsorship".
+# These turns of phrase are taken out of a sentence before it is read as a refusal (collect.py itself is unchanged). And "authorized to
+# work in the U.S. without sponsorship", the commonest refusal, was cut in two after "U.S." (SENT_END), its work words in one half and
+# "without sponsorship" in the other, so neither half read as a refusal.
+SENT_END = re.compile(r"(?<=[.!?;])(?<![A-Z]\.[A-Z]\.)\s+|\n")
+NOT_REFUSAL = re.compile(r"\bwhether or not\b|\bnot only\b|\bno matter\b", re.I)
 H1B_SAID = {}
 
 
@@ -3829,8 +3836,8 @@ def says_sponsor(j):
     if k_ not in H1B_SAID:
         tx_ = (j.get("desc") or "") + "\n" + (j.get("excerpt") or "")
         H1B_SAID[k_] = "no" if "sponsor" in tx_.lower() and any(
-            "sponsor" in s_.lower() and collect.NO_VISA.search(s_) and VISA_WORD.search(s_)
-            for s_ in re.split(r"(?<=[.!?;])\s+|\n", re.sub(r"[^\S\n]+", " ", html.unescape(TAG_RX.sub(" ", tx_))))) else ""
+            "sponsor" in s_.lower() and collect.NO_VISA.search(NOT_REFUSAL.sub(" ", s_)) and VISA_WORD.search(s_)
+            for s_ in SENT_END.split(re.sub(r"[^\S\n]+", " ", html.unescape(TAG_RX.sub(" ", tx_))))) else ""
     return H1B_SAID[k_]
 
 
@@ -3867,6 +3874,12 @@ def _h1b_check():
             assert h1b_say(mk(10 + i_, d_)) == ("No visa sponsorship", "The posting says it does not offer visa sponsorship. " + tip_), d_
         # a marketing job's "sponsorships" names no visa, and a job in Madrid says nothing of a US visa
         assert h1b_say(mk(20, "Not only will you manage sponsorships, you will grow our events."))[0] == "Past H-1B filings"
+        # sentences that welcome sponsorship are not refusals (NOT_REFUSAL), and a refusal beside one still is
+        for i_, d_ in enumerate(("We welcome applicants whether or not they require visa sponsorship.", "Not only do we sponsor visas, we also cover relocation.",
+                                 "No matter whether you need visa sponsorship, we want to hear from you.")):
+            assert h1b_say(mk(30 + i_, d_))[0] == "Past H-1B filings", d_
+        assert h1b_say(mk(33, "Not only is the role on site, we cannot sponsor H-1B visas for it."))[0] == "No visa sponsorship"
+        assert h1b_say(mk(34, "Must be authorized to work in the U.S. without sponsorship."))[0] == "No visa sponsorship"
         assert h1b_say(mk(21, "", (), "Madrid, Spain")) is None and h1b_say(dict(mk(22), active=False)) is None
         assert h1b_pill(mk(1), link=True).endswith('>Past H-1B filings</a>') and "H-1B sponsor<" not in h1b_pill(mk(1))
     finally:
