@@ -4600,7 +4600,7 @@ for _t in resume_templates.TEMPLATES:          # each whole and under 160, namin
     assert 120 <= len(_d) <= 160 and fit_desc(_d, False) == _d and _d.count(resume_templates.names(_t)[1]) == 1, _d
     assert len({tuple(_w[i:i + 3]) for i in range(len(_w) - 2)}) == len(_w) - 2, ("a phrase twice", _d)
 _rtd = {t["id"]: rt_page_desc(t) for t in resume_templates.TEMPLATES}
-assert _rtd["bold"].startswith("Free Bold resume template: a large name and heavy headings. Download") and "Times New Roman, centred" in _rtd["traditional"], _rtd
+assert _rtd["bold"].startswith("Free Bold resume template: a large name and heavy headings. Download") and "Times New Roman, centered" in _rtd["traditional"], _rtd
 assert _rtd["academic"].startswith("Free Academic CV template: Georgia") and _rtd["entry"].startswith("Free Entry-level resume template: a blue"), _rtd
 # the role names on a template page keep their capitals (23 Dec 2026: "see the it support resume example", "vp of sales", "fp&a")
 assert [rlow_all(x) for x in ("IT support", "Sales leader and VP of sales", "UX designer", "Financial analyst (FP&A)")] == ["IT support", "sales leader and VP of sales", "UX designer", "financial analyst (FP&A)"]
@@ -14908,7 +14908,7 @@ def main():
             rows_ = [("With a degree", len(dg_k), "name a degree among their requirements and do not accept experience instead",
                       "Check the wording: “or equivalent experience” is a different posting."),
                      ("Without a degree", len(nd_k), "say a degree is not needed, or accept equivalent experience",
-                      "Lead with proof of work: past jobs and shifts, licences and cards, and references." if roles_info.hands_on(slug_r)
+                      "Lead with proof of work: past jobs and shifts, licenses and cards, and references." if roles_info.hands_on(slug_r)
                       else "Lead with proof of work: projects, results with numbers, a portfolio."),
                      ("From another kind of work", len(sw_k), "mention career changers, transferable skills, bootcamps or self-taught people",
                       "Write the resume around the duties you already did that match the posting.")]
@@ -17841,7 +17841,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               '<li><b>A common font at a readable size.</b> Arial, Georgia, Inter or Times New Roman, 10.5 to 12 pt for the text.</li>'
               '<li><b>No tables, text boxes, icons or skill bars.</b> They look tidy and read badly.</li>'
               '<li><b>A PDF of real text, or a Word file.</b> Your browser’s “Save as PDF” keeps every line as text; a scanned or photographed resume is a picture with no words in it.</li></ul>'
-              f'<p>All {RB_N} templates here follow these rules, colour included: colour is fine for the software, the layout is what breaks it. To see how your own resume reads, paste it into the <a href="{P}/tools/resume-review/">resume review</a>.</p>')
+              f'<p>All {RB_N} templates here follow these rules, color included: color is fine for the software, the layout is what breaks it. To see how your own resume reads, paste it into the <a href="{P}/tools/resume-review/">resume review</a>.</p>')
     rt_how = ('<ol class="steps">'
               '<li><b>Pick a template</b> and press “Use this template”. You can change it later without losing a word.</li>'
               '<li><b>Type the job you want first.</b> The builder suggests the skills employers ask for in that work, counted in today’s postings, and lines to start from.</li>'
@@ -17852,7 +17852,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         ("What is the best resume template?", "For most people, a one-column template with standard headings and a plain font: it reads cleanly in screening software and lets a recruiter find your title, years and best result in the top third. "
          "Simple and Classic suit almost any job, Student suits a first job, Executive suits senior roles; the best one is the one where your results are easiest to find."),
         ("Are these resume templates really free?", f"Yes. All {RB_N} templates, the PDF download and the Word download are free, with no account, no trial and no watermark. Many builders let you write for free and ask for payment at the download; this one does not."),
-        ("Which resume templates are ATS-friendly?", f"Templates with one column of real text, standard headings and no tables, text boxes, icons or skill bars. All {RB_N} templates here are built that way; colour on the name and headings is fine."),
+        ("Which resume templates are ATS-friendly?", f"Templates with one column of real text, standard headings and no tables, text boxes, icons or skill bars. All {RB_N} templates here are built that way; color on the name and headings is fine."),
         ("Can I use these resume templates in Word or Google Docs?", "Yes. Fill in the template in the builder and press “Word”: the file opens in Microsoft Word, Google Docs (upload it to Drive) and Apple Pages, and you can keep editing it there."),
         ("Should a resume be one page or two?", "One page for most people with under about ten years of experience; two pages for senior roles with more results than fit on one. The builder shows the page count as you type."),
         ("Should I put a photo on my resume?", "In the United States, Canada and the United Kingdom, no: employers usually advise against it to avoid bias, and a photo can confuse screening software. None of these templates has a photo box."),
@@ -17891,7 +17891,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         (OUT / docx_).write_bytes(resume_docx.docx(RT.PEOPLE[t_["person"]], t_["id"], RT.ORDERS, paper=t_.get("paper", "letter")))     # 23 Dec 2026: the UK CV's was Letter
         # rlow_all, not .lower() (23 Dec 2026): "see the it support resume example", "vp of sales", "ux designer", "financial analyst (fp&a)"
         suits_ = "".join(f"<li><b>{e(n_)}</b>" + (f': see the <a href="{P}/resume/examples/{sl_}/">{e(rlow_all(by_role[sl_][0]))} resume example</a>' if sl_ in rex_data and sl_ in by_role else "") + "</li>" for n_, sl_ in t_["suits"])
-        facts_ = [("Suits", ", ".join(rt_lvl[x_] for x_ in t_["level"]).lower().capitalize()), ("Look", t_["line"]), ("Font", t_["font"]), ("Colour", t_["colour"]),
+        facts_ = [("Suits", ", ".join(rt_lvl[x_] for x_ in t_["level"]).lower().capitalize()), ("Look", t_["line"]), ("Font", t_["font"]), ("Color", t_["colour"]),
                   ("Sections, in order", t_["order"]), ("Download", "PDF and Word, free, no account")]
         pp_ = RT.PEOPLE[t_["person"]]
         near_ = sorted((x_ for x_ in RT.TEMPLATES if x_["id"] != t_["id"]), key=lambda x_: -(len(set(x_["style"]) & set(t_["style"])) * 2 + len(set(x_["level"]) & set(t_["level"]))))[:4]
@@ -20793,7 +20793,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                  "reads employers’ own careers pages around the clock and shows when each job was last checked. On its own, the clock-o is the mark: the tab icon and the app icon."),
                 ("Why green?", "Green reads as “open”: the job is still open. It is the color the site has used from the start, for the marker under words "
                  "and the line under links, and it stays small: buttons are ink, and green is never a large fill."),
-                ("Can I use the logo?", "Yes, to link to the site or to write about it. Use the files on this page as they are: do not recolour, stretch, outline or "
+                ("Can I use the logo?", "Yes, to link to the site or to write about it. Use the files on this page as they are: do not recolor, stretch, outline or "
                  "animate them, and do not put the mark on a photo without a plain plate behind it.")]
     page("brand/", f"Brand Guide — logo, colors, type and voice | {SITE}",
          f"The {SITE} brand in one page: the mark and its meaning, logo files, colors with hex codes, typefaces, charts, pictures and the way we write.",
@@ -20806,7 +20806,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                    'is about: fresh jobs, read from employers’ own careers pages around the clock, each with the time it was last checked. On its own the clock-o is the mark: the browser tab, the app icon and the avatar; it still reads as a clock at 16 pixels.</p>'
                    '<ul class="rules"><li>Leave clear space around the mark of at least half its height.</li><li>The smallest mark is 16 px; the smallest logo with the name, 120 px wide.</li>'
                    f'<li>On white use the {BD[A_]["name"].lower()} mark; on dark pages the light one; in one color, ink or white.</li>'
-                   '<li>Do not recolour, stretch, rotate, outline or animate it, do not set the name in another typeface, and keep it in lower case.</li></ul></div></div>')
+                   '<li>Do not recolor, stretch, rotate, outline or animate it, do not set the name in another typeface, and keep it in lower case.</li></ul></div></div>')
          + section(f"{SITE} logo files", '<div class="brandrow">' + logo_tile(f"{A_}-logo.svg", "Logo, light") + logo_tile(f"{A_}-logo-dark.svg", "Logo, dark", True)
                    + logo_tile(f"{A_}-logo-mono.svg", "Logo, one color") + logo_tile(f"{A_}-logo-mono-white.svg", "Logo, white", True)
                    + logo_tile(f"{A_}-mark.svg", "Mark", h=56) + logo_tile(f"{A_}-mark-dark.svg", "Mark, dark", True, h=56) + "</div>"
