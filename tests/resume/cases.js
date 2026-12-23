@@ -1577,3 +1577,169 @@ resume([
   edu: [school('Early Childhood Certificate', 'City College', '2021')], cert: [item('First Aid', 'County Health', '2024')],
   lang: [{ name: 'English', level: 'native' }, { name: 'Spanish', level: 'conversational' }], skills: 'Storytelling, Crafts, Meal prep'
 });
+
+// 108–111. Sixth round, in file order.
+var unseen5 = require('./unseen5');
+resume(unseen5[0].split('\n'), {
+  name: 'Marcus Bell', place: 'Dallas, TX 75201', phone: '(214) 555-0177', email: 'marcus.bell@example.com',
+  summary: 'Warehouse lead with nine years in food distribution. Forklift certified.',
+  skills: 'Forklift (sit-down, reach), RF scanners, Inventory counts',
+  exp: [job('Warehouse Lead', 'Trinity Foods, Dallas, TX', '06/2019 – Current',
+    'Lead 12 pickers on the night shift\nCut mis-picks from 3% to 0.8%'),
+    job('Order Picker', 'Lone Oak Logistics, Irving, TX', '03/2015 – 05/2019', 'Picked 180 lines an hour')],
+  edu: [school('GED', 'Dallas College, Dallas, TX', '2014')],
+  cert: [item('OSHA 10', '', ''), item('Forklift Operator', '', '')]
+});
+resume(unseen5[1].split('\n'), {
+  name: 'Amina Yusuf, RN, BSN', place: 'Minneapolis, MN', phone: '612.555.0142', email: 'amina.yusuf@example.com',
+  links: 'linkedin.com/in/aminayusuf', title: 'REGISTERED NURSE – MEDICAL-SURGICAL',
+  cert: [item('Registered Nurse, License #R-000000', 'Minnesota Board of Nursing', 'exp. 2028'),
+    item('BLS', 'American Heart Association', '2025'), item('ACLS', 'American Heart Association', '2025')],
+  exp: [job('Staff Nurse, Med-Surg (36 beds)', 'Hennepin Example Hospital, Minneapolis, MN', 'Aug 2021 – Present',
+    'Care for 5 patients a shift\nPrecept new graduates'),
+    job('Certified Nursing Assistant', 'Riverbend Nursing Home, St. Paul, MN', 'Jan 2018 – Jul 2021', 'Helped 14 residents with daily care')],
+  edu: [school('Bachelor of Science in Nursing', 'Example State University, Mankato, MN', 'May 2021')]
+});
+resume(unseen5[2].split('\n'), {
+  name: 'Tomás Rivera', title: 'Full Stack Developer', email: 'tomas.rivera@example.com', links: 'github.com/tomasrivera', place: 'Austin, TX',
+  skills: 'JavaScript, TypeScript, Python, React, Node.js, Django, PostgreSQL, Redis',
+  exp: [job('Software Engineer II', 'Bluebonnet Labs, Austin, TX (Hybrid)', 'Jan 2023 – Present',
+    'Built the billing service in Django; 40k invoices a month\nMoved the front end from Vue to React'),
+    job('Software Engineer', 'Pecan Apps, Remote', 'Jun 2020 – Dec 2022', 'Shipped the mobile web version')],
+  proj: [{ name: 'Trail Finder | React, Mapbox', link: 'github.com/tomasrivera/trails', text: '2,000 monthly users' }],
+  edu: [school('B.S. Computer Science, GPA 3.6', 'Texas Example University', '2016 – 2020')]
+});
+resume(unseen5[3].split('\n'), {
+  name: 'Nguyen Thi Lan', phone: '+84 90 555 0123', email: 'lan.nguyen@example.com', place: 'District 3, Ho Chi Minh City, Vietnam',
+  unplaced: ['Date of birth: 12 March 1997'], summary: 'To work as a customer support specialist in an international team.',
+  edu: [school('Bachelor of English Studies', 'Example University of Social Sciences', '2015 – 2019')],
+  exp: [job('Customer Support Specialist', 'Lotus Travel Co., Ltd', '2021 – now', 'Answer 60 emails and chats a day in English\nHandle refunds'),
+    job('Receptionist', 'Saigon Riverside Hotel', '2019 – 2021', 'Checked in guests')],
+  skills: 'Zendesk, MS Office, live chat', lang: [{ name: 'Vietnamese', level: 'native' }, { name: 'English', level: 'IELTS 7.0' }],
+  interests: 'running, cooking'
+});
+
+// 112–131. Each short entry stands alone so one error cannot shift the next one.
+function position(lines, expected) { resume(['Experience'].concat(lines), { exp: [expected] }); }
+position(['Staff Nurse, Harbor Clinic - Salem, OR    2020 - Present', '• Took vital signs.'],
+  job('Staff Nurse', 'Harbor Clinic, Salem, OR', '2020 – Present', 'Took vital signs.'));
+position(['Delivery Driver, Moon Freight - Dover, DE', 'Apr 2018 - Feb 2021'],
+  job('Delivery Driver', 'Moon Freight, Dover, DE', 'Apr 2018 – Feb 2021', ''));
+position(['03/2020 to Current', 'Line Cook, Spring Cafe - Reno, NV'],
+  job('Line Cook', 'Spring Cafe, Reno, NV', '03/2020 – Current', ''));
+
+position(['Cashier, Mill Market, Akron, OH', '2022 – now', '- Closed two tills.'],
+  job('Cashier', 'Mill Market, Akron, OH', '2022 – now', 'Closed two tills.'));
+position(['2018 – 2023', 'Science Teacher, Willow Academy, Mesa, AZ'],
+  job('Science Teacher', 'Willow Academy, Mesa, AZ', '2018 – 2023', ''));
+position(['Electrician, South Line Electric, Tampa, FL | June 2017 - May 2020'],
+  job('Electrician', 'South Line Electric, Tampa, FL', 'June 2017 – May 2020', ''));
+
+position(['2019 - 2021', 'Accountant - Hill Books, Bristol'],
+  job('Accountant', 'Hill Books, Bristol', '2019 – 2021', ''));
+position(['Web Developer - Fern Media, Leeds', 'Jan 2021 – Present'],
+  job('Web Developer', 'Fern Media, Leeds', 'Jan 2021 – Present', ''));
+
+position(['Fox Valley Hospital - Registered Nurse   2022 - Present'],
+  job('Registered Nurse', 'Fox Valley Hospital', '2022 – Present', ''));
+position(['Brighton Coaches - Bus Driver', '09/2015 - 04/2019'],
+  job('Bus Driver', 'Brighton Coaches', '09/2015 – 04/2019', ''));
+position(['2018 to 2022', 'Camp Elm - Cook'],
+  job('Cook', 'Camp Elm', '2018 – 2022', ''));
+
+position(['Cashier at Park Pharmacy    2023 – Present'],
+  job('Cashier', 'Park Pharmacy', '2023 – Present', ''));
+position(['2017 – 2020', 'Math Teacher at Grove School', '• Taught algebra.'],
+  job('Math Teacher', 'Grove School', '2017 – 2020', 'Taught algebra.'));
+
+position(['Electrician @ Star Lighting    2020 - 2024'],
+  job('Electrician', 'Star Lighting', '2020 – 2024', ''));
+position(['Staff Accountant @ Rose Foods', 'Mar 2019 - Present | Omaha, NE (Hybrid)'],
+  job('Staff Accountant', 'Rose Foods, Omaha, NE (Hybrid)', 'Mar 2019 – Present', ''));
+position(['2016 - 2018', 'Junior Developer @ Bright Labs'],
+  job('Junior Developer', 'Bright Labs', '2016 – 2018', ''));
+
+position(['Nurse | Vale Health | Richmond, VA | 2019 – Current'],
+  job('Nurse', 'Vale Health, Richmond, VA', '2019 – Current', ''));
+position(['Truck Driver | Pine Haulage | Boise', '06/2020 – 08/2024'],
+  job('Truck Driver', 'Pine Haulage, Boise', '06/2020 – 08/2024', ''));
+
+position(['Prep Cook (Tide Kitchen)', 'February 2022 – August 2024'],
+  job('Prep Cook', 'Tide Kitchen', 'February 2022 – August 2024', ''));
+position(['2014 – 2017', 'Cashier (Fifth Street Market)', '• Balanced cash daily.'],
+  job('Cashier', 'Fifth Street Market', '2014 – 2017', 'Balanced cash daily.'));
+
+// 132–135. Sixth-round holdout. The parser was frozen before these were written.
+resume([
+  'Juliet Sims, RN', 'School Nurse', 'Athens, GA | juliet.sims@example.com | 706-555-0132',
+  'Professional Summary', 'I support students with asthma and diabetes at two elementary schools.',
+  'Work History', 'School Nurse, Valley Public Schools - Athens, GA', 'August 2020 to Present',
+  '• Train 40 teachers on emergency action plans.', '• Keep medication records for 96 children.',
+  'Lakeview Pediatrics - Staff Nurse', 'June 2016 – July 2020', 'Coordinated vaccine visits.',
+  'Education', 'BSN, North Ridge University, 2016', 'Certifications',
+  'Registered Nurse, Georgia Board of Nursing, License #RN-215, exp. 2028', 'BLS, City Hospital, 2025',
+  'Skills', 'Care plans, Immunizations, Patient education'
+], {
+  name: 'Juliet Sims, RN', title: 'School Nurse', place: 'Athens, GA', email: 'juliet.sims@example.com', phone: '706-555-0132',
+  summary: 'I support students with asthma and diabetes at two elementary schools.',
+  exp: [job('School Nurse', 'Valley Public Schools, Athens, GA', 'August 2020 – Present',
+    'Train 40 teachers on emergency action plans.\nKeep medication records for 96 children.'),
+    job('Staff Nurse', 'Lakeview Pediatrics', 'June 2016 – July 2020', 'Coordinated vaccine visits.')],
+  edu: [school('BSN', 'North Ridge University', '2016')],
+  cert: [item('Registered Nurse, License #RN-215', 'Georgia Board of Nursing', 'exp. 2028'), item('BLS', 'City Hospital', '2025')],
+  skills: 'Care plans, Immunizations, Patient education'
+});
+
+resume([
+  'Curriculum Vitae', 'Profile picture', 'Name: Bea Santos', 'Address: Unit 6, District 2, Cebu City, Philippines',
+  'Phone: 415-555-0133', 'Email: bea.santos@example.com', 'Date of birth: 9 April 1995', 'Position: Accounts Assistant',
+  'Career Objective', 'To join the billing team of a small export company.',
+  'Employment History', '2022 - Current: Accounting Clerk, South Pier Exports, Inc.', '• Prepare 80 invoices a week.',
+  '2018 - 2022: Cashier at Sun Bay Pharmacy', '• Balanced the till at closing time.',
+  'Education', '2014 - 2018: BCom, Accounting, Pacific Gate College',
+  'Languages', 'English (fluent), Filipino (native)', 'Computer Skills', 'QuickBooks | Excel | Google Sheets'
+], {
+  name: 'Bea Santos', title: 'Accounts Assistant', place: 'Unit 6, District 2, Cebu City, Philippines',
+  phone: '415-555-0133', email: 'bea.santos@example.com', unplaced: ['Profile picture', 'Date of birth: 9 April 1995'],
+  summary: 'To join the billing team of a small export company.',
+  exp: [job('Accounting Clerk', 'South Pier Exports, Inc.', '2022 – Current', 'Prepare 80 invoices a week.'),
+    job('Cashier', 'Sun Bay Pharmacy', '2018 – 2022', 'Balanced the till at closing time.')],
+  edu: [school('BCom, Accounting', 'Pacific Gate College', '2014 – 2018')],
+  lang: [{ name: 'English', level: 'fluent' }, { name: 'Filipino', level: 'native' }], skills: 'QuickBooks, Excel, Google Sheets'
+});
+
+resume([
+  'Andre Benoît', 'Backend Developer', 'andre.b@example.com | 608-555-0134 | Madison, WI', 'github.com/andre-b-example',
+  'Summary', 'I maintain scheduling tools for local transit agencies.', 'Experience',
+  'Backend Developer @ Cedar Route', 'Feb 2022 – Present | Madison, WI (Hybrid)', '• Cut driver sign-in time by 20 seconds.',
+  '2019 – 2022', 'Junior Developer | Oak Ferry | Milwaukee, WI', '• Added support for monthly passes.',
+  'Education', 'B.S. Information Systems, Bay State University, 2015 - 2019, GPA 3.5',
+  'Projects', 'Route Clock (example.com/andre/clock) – compares timetables with live arrivals.',
+  'Technical Skills', 'Languages: Go, SQL', 'Tools: Git, Docker'
+], {
+  name: 'Andre Benoît', title: 'Backend Developer', email: 'andre.b@example.com', phone: '608-555-0134', place: 'Madison, WI',
+  links: 'github.com/andre-b-example', summary: 'I maintain scheduling tools for local transit agencies.',
+  exp: [job('Backend Developer', 'Cedar Route, Madison, WI (Hybrid)', 'Feb 2022 – Present', 'Cut driver sign-in time by 20 seconds.'),
+    job('Junior Developer', 'Oak Ferry, Milwaukee, WI', '2019 – 2022', 'Added support for monthly passes.')],
+  edu: [school('B.S. Information Systems, GPA 3.5', 'Bay State University', '2015 – 2019')],
+  proj: [{ name: 'Route Clock', link: 'example.com/andre/clock', text: 'compares timetables with live arrivals.' }],
+  skills: 'Go, SQL, Git, Docker'
+});
+
+resume([
+  'Corey Wells', 'corey.w@example.com | 208-555-0135 | Boise, ID', 'Journeyman Electrician',
+  'Summary of Qualifications', '• Seven years on residential job sites', '• Available for weekend callouts',
+  'Professional Experience', 'Journeyman Electrician (River Bend Electric)', '05/2021 - Present',
+  'Wire new homes and replace service panels.', 'Train two apprentices.',
+  'Electrical Apprentice, Aspen Lighting - Nampa, ID', '06/2017 - 04/2021', 'Pulled cable and installed outlets.',
+  'Training', 'Fall Protection, Valley Training Center, 2023', 'Education', 'GED, 2016',
+  'Skills', 'Conduit bending, Panel upgrades, Fault finding'
+], {
+  name: 'Corey Wells', email: 'corey.w@example.com', phone: '208-555-0135', place: 'Boise, ID', title: 'Journeyman Electrician',
+  summary: 'Seven years on residential job sites\nAvailable for weekend callouts',
+  exp: [job('Journeyman Electrician', 'River Bend Electric', '05/2021 – Present',
+    'Wire new homes and replace service panels.\nTrain two apprentices.'),
+    job('Electrical Apprentice', 'Aspen Lighting, Nampa, ID', '06/2017 – 04/2021', 'Pulled cable and installed outlets.')],
+  course: [item('Fall Protection', 'Valley Training Center', '2023')], edu: [school('GED', '', '2016')],
+  skills: 'Conduit bending, Panel upgrades, Fault finding'
+});

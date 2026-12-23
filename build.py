@@ -1742,7 +1742,7 @@ CO_CLOSE = {}      # company -> (closed roles counted, median days they stayed o
 REPOST = {}        # (company, title, location) -> date an earlier posting of the same role closed
 SOURCE_NAME = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "workable": "Workable", "recruitee": "Recruitee", "teamtailor": "Teamtailor",
                "personio": "Personio", "workday": "Workday", "smartrecruiters": "SmartRecruiters", "jazzhr": "JazzHR",
-               "breezy": "Breezy", "bamboohr": "BambooHR", "paylocity": "Paylocity", "pinpoint": "Pinpoint", "gem": "Gem", "trakstar": "Trakstar", "rippling": "Rippling", "icims": "iCIMS",
+               "breezy": "Breezy", "bamboohr": "BambooHR", "paylocity": "Paylocity", "pinpoint": "Pinpoint", "gem": "Gem", "trakstar": "Trakstar", "rippling": "Rippling", "icims": "iCIMS", "eightfold": "Eightfold",
                "oracle": "Oracle Recruiting Cloud", "taleo": "Taleo"}     # hiring systems the listings are read from (collect.fetch_feed, collect.READERS); Phenom is a careers site, not a hiring system, so its jobs say only "own posting"
 LONG_OPEN = 90     # days after which a posting is flagged as open unusually long
 # A job that no reading of its employer's list has found for UNSEEN_DAYS (unseen_since) is not closed: the reading failed, the job did not
@@ -8385,6 +8385,25 @@ assert not job_hours({"title": "Cashier"}, "<p>Benefits for full-time staff</p>"
 assert 'id="shift"' in job_hours({"title": "Nurse"}, "<p>For the duration of a shift (8-12 hours)</p>", [])[1]
 
 
+_SCRIPT = [("Japanese", "ja", r"[\u3040-\u30ff]"), ("Korean", "ko", r"[\uac00-\ud7af]"), ("Chinese", "zh", r"[\u4e00-\u9fff]"), ("Greek", "el", r"[\u0370-\u03ff\u1f00-\u1fff]"), ("Ukrainian", "uk", r"[іїєґІЇЄҐ]"),
+           ("Russian", "ru", r"[ыэъЫЭЪ]"), ("Thai", "th", r"[\u0e00-\u0e7f]"), ("Hebrew", "he", r"[\u0590-\u05ff]"), ("Arabic", "ar", r"[\u0600-\u06ff]")]
+_OTHER_SCRIPT, _LATIN = re.compile(r"[\u0370-\u03ff\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff\u0e00-\u0e7f\u1f00-\u1fff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]"), re.compile(r"[A-Za-z]")
+
+
+def written_in(desc):
+    """("Japanese", "ja") for a posting whose text is in another script, None for one in English (24 Dec 2026: about 3,300 of 890,000 open postings, mostly in Japan,
+    Korea, China and Greece, on boards whose other postings are English). The page says so, and names the language to browsers and search engines."""
+    text = re.sub(r"<[^>]+>|&\w+;", " ", desc or "")
+    other = len(_OTHER_SCRIPT.findall(text))
+    if other < 40 or other < .5 * len(_LATIN.findall(text)): return None      # a line in Japanese under an English posting is no other language
+    # Japanese has its own letters beside the Chinese ones, Ukrainian and Russian each some that the other has not
+    return next(((name, code) for name, code, rx in _SCRIPT if len(re.findall(rx, text)) >= (other * .08 if code == "ja" else other * .01 if code in ("uk", "ru") else other * .4)), None)
+
+
+assert written_in("<p>経営管理 コマーシャルファイナンス（営業戦略・事業成長支援）ご応募いただく際は、必ず 中途採用応募手続きガイド を参照の上</p>") == ("Japanese", "ja") and written_in("职位描述：通过有效的区域管理、团队管理及人员激励，贯彻公司市场策略并制定辖区市场发展计划，以支持公司业务目标的达成及提升产品在区域内的影响力") == ("Chinese", "zh")
+assert written_in("Шукаємо CTO в одну з портфельних компаній, який стане першим технічним лідером і партнером") == ("Ukrainian", "uk") and written_in("We need a Japanese speaker (日本語ネイティブ) for our team in Osaka.") is None and written_in("") is None
+
+
 def job_page(j, active_by_cat):
     canonical = f"{FULL}/job/{j['slug']}/"
     read_pay(j)         # a record written before 25 Nov 2026 may hold an impossible range, one before 21 Dec 2026 pesos that read as dollars
@@ -8413,6 +8432,8 @@ def job_page(j, active_by_cat):
     rows.append(("Category", f'<a href="{P}/jobs/{j["cat"]}/">{e(CAT[j["cat"]])}</a>'))
     if j["level"]: rows.append(("Level", e(LVL_NAME[j["level"]])))
     if j.get("etype"): rows.append(("Type", e(j["etype"])))
+    tongue = written_in(full)
+    if tongue: rows.append(("Written in", f'{tongue[0]}<br><span class="note">The employer wrote this posting in {tongue[0]}.</span>'))
     if j.get("ref"): rows.append(("Reference", e(str(j["ref"]))))      # the employer's own number for the vacancy (SIRE, 8 Dec 2026)
     if j["salary"]:
         ctx = ""            # the comparison with the category median is drawn as a bar above the Apply button
@@ -8558,9 +8579,10 @@ def job_page(j, active_by_cat):
     hrs_ = hours_info.of_html(j.get("desc") or "", j["title"])
     hours, full = job_hours(j, full, hrs_)
     about_h = f'<h2 class="jdesc" id="description" tabindex="-1"><span>{e(j["title"])}:</span> Job description</h2>'
-    source = (f'<p class="jsource">From {e(j["company"])}’s careers page</p>' if full and not j.get("direct") and not j.get("tg") else "")
-    about = ((f'<div itemscope itemtype="https://schema.org/JobPosting">{micro}{about_h}{source}<div class="prose desc" itemprop="description">{full}</div></div>'
-              if micro else f'{about_h}{source}<div class="prose desc">{full}</div>')
+    source = (f'<p class="jsource">From {e(j["company"])}’s careers page{", in " + tongue[0] if tongue else ""}</p>' if full and not j.get("direct") and not j.get("tg") else "")
+    lang_ = f' lang="{tongue[1]}"' if tongue else ""
+    about = ((f'<div itemscope itemtype="https://schema.org/JobPosting">{micro}{about_h}{source}<div class="prose desc"{lang_} itemprop="description">{full}</div></div>'
+              if micro else f'{about_h}{source}<div class="prose desc"{lang_}>{full}</div>')
              + f'<p class="note">The employer’s own description, as published on {e(j["company"])}’s careers page.</p>' if full else
              f'{about_h}<div class="prose"><p>{e(collect.whole_start(j["excerpt"]))}</p></div><p class="note">'
              + ("A few lines of the post. The whole post, with the contact to apply, is in the Telegram channel.</p>" if j.get("tg") else f"The opening lines of the posting. The rest is on {e(j['company'])}’s careers page.</p>")
@@ -17921,7 +17943,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     lap("How the hourly check works: counted from the build's own dat")
     # How the hourly check works: counted from the build's own data, written as a plain account of the method (ROADMAP: engineering-style post).
     ats_name = {"greenhouse": "Greenhouse", "ashby": "Ashby", "lever": "Lever", "workable": "Workable", "workday": "Workday", "personio": "Personio", "recruitee": "Recruitee",
-                "teamtailor": "Teamtailor", "smartrecruiters": "SmartRecruiters", "jazzhr": "JazzHR", "breezy": "Breezy", "bamboohr": "BambooHR", "paylocity": "Paylocity", "pinpoint": "Pinpoint", "gem": "Gem", "trakstar": "Trakstar", "rippling": "Rippling", "icims": "iCIMS",
+                "teamtailor": "Teamtailor", "smartrecruiters": "SmartRecruiters", "jazzhr": "JazzHR", "breezy": "Breezy", "bamboohr": "BambooHR", "paylocity": "Paylocity", "pinpoint": "Pinpoint", "gem": "Gem", "trakstar": "Trakstar", "rippling": "Rippling", "icims": "iCIMS", "eightfold": "Eightfold",
                 "oracle": "Oracle Recruiting Cloud", "phenom": "Phenom (the employer's own careers site)", "taleo": "Taleo",
                 "usajobs": "USAJOBS (US federal jobs)", "tg": "Public Telegram job channels (not checked with the employer)"}       # every source collect.py reads; the table shows those with open jobs today, so it adds up to the total
     ats_jobs, ats_cos = Counter(), defaultdict(set)

@@ -1099,6 +1099,22 @@ var groupCV = T.parseResume('Tara Bell\nCashier | Store Manager\nHome: 512-555-0
 eq('import: headline, summary bullets and second phone', [groupCV.title, groupCV.summary, groupCV.unplaced], ['Cashier | Store Manager', 'Sales\nTraining', ['512-555-0122']]);
 eq('import: a dated employer is shared by both roles', groupCV.exp.map(function (x) { return [x.org, x.text]; }),
   [['Summit Stores, Austin, TX', 'Manage three stores'], ['Summit Stores, Austin, TX', 'Covered two registers']]);
+var mixedJobs = T.parseResume('Experience\nWarehouse Lead, West Mill - Dover, DE\n2021 - Present\n• Open the warehouse.\n2018 - 2021\nDriver (Lake Supply)');
+eq('import: mixed separators with the dates below or above', mixedJobs.exp, [
+  { role: 'Warehouse Lead', org: 'West Mill, Dover, DE', dates: '2021 – Present', text: 'Open the warehouse.' },
+  { role: 'Driver', org: 'Lake Supply', dates: '2018 – 2021', text: '' }]);
+['Web Developer @ Maple Labs\n2020 – Present | Austin, TX (Hybrid)', '2020 – Present | Austin, TX (Hybrid)\nWeb Developer @ Maple Labs'].forEach(function (s) {
+  eq('import: the location shares the date line', T.parseResume('Experience\n' + s).exp,
+    [{ role: 'Web Developer', org: 'Maple Labs, Austin, TX (Hybrid)', dates: '2020 – Present', text: '' }]);
+});
+var labelCV = T.parseResume('Photo of applicant\nName: Jo\nPosition: Shop Assistant\nPhone: 555-0122\nAddress: District 3, City Center, Vietnam\nDate of birth: 1998\nExperience\n2020 - now: Cashier, Oak Shop\nEducation\n2016 - 2019: BA, East University');
+eq('import: explicit labels and lines for review', [labelCV.name, labelCV.title, labelCV.phone, labelCV.place, labelCV.unplaced],
+  ['Jo', 'Shop Assistant', '555-0122', 'District 3, City Center, Vietnam', ['Photo of applicant', 'Date of birth: 1998']]);
+eq('import: dates before a colon', [labelCV.exp[0].role, labelCV.edu[0].what], ['Cashier', 'BA']);
+eq('import: no empty field left by a date range', T.parseResume('Education\nB.S. Physics, Hill University, 2016 – 2020, GPA 3.6').edu,
+  [{ what: 'B.S. Physics, GPA 3.6', org: 'Hill University', dates: '2016 – 2020' }]);
+eq('import: keep a license number with the credential', T.parseResume('Licenses\nRN, Nursing Board, License #R-123, exp. 2027').cert,
+  [{ name: 'RN, License #R-123', org: 'Nursing Board', date: 'exp. 2027' }]);
 
 /* ================================================================ the eleven tools added on 17 Nov 2026 ================================================================ */
 {      // a block of its own: the names below are short and some are used above for other tools

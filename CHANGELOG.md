@@ -1,6 +1,9 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 17:41 UTC: A job page whose posting is written in Japanese, Korean, Chinese, Greek or another script says so and names the language to browsers and search engines
+- 2026-12-23 17:41 UTC: Resume import reads a role and its employer written in one line ("Cook, Blue Cafe - Austin, TX", "Engineer @ Acme"), and lines with labels ("Address: ...")
+- 2026-12-23 17:36 UTC: 35 employers are shown under their own names instead of the title of their job board ("Confidential", "cancel", "Open Positions", "X Inc. dba Y")
 - 2026-12-23 17:25 UTC: Resume import reads four more kinds of resume: LinkedIn's Save to PDF, Europass, US federal (USAJOBS) and academic CVs; roles, employers, dates, grants and publications go to their own fields
 - 2026-12-23 17:10 UTC: Remote jobs by country: each list now also shows the remote jobs open to people living there (open to any country, or to Africa, EMEA, APAC and so on), with the count in the questions; 'anywhere in Canada' or 'Work From Anywhere-India' no longer counts as open to any country (43 of 574)
 - 2026-12-23 17:00 UTC: Reading an old resume: 12 more layouts (city on a line of its own, British CVs, several certificates on one line, activities, project descriptions): 97 of 100 fields right on 66 resumes, 57 before today
