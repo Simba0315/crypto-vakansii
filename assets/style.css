@@ -5955,6 +5955,8 @@ main.mjp{padding-top:12px;overflow-wrap:anywhere}
 .mjp :is(.mj-text,.mj-info,.mj-rv,.nt){grid-column:1/-1}
 .mjp .mj-text{margin:0;white-space:pre-wrap;font-size:15px}
 .mjp .mj-pn{grid-column:1/-1;margin:0;font-size:15px;overflow-wrap:anywhere}.mjp .mj-pn a{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+main.mjp #people:not([hidden]){margin-top:64px}main.mjp #people{min-width:0}main.mjp .mj-ppl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+main.mjp .mj-ppl li{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);overflow-wrap:anywhere;font-size:15px}main.mjp .mj-ppl p{margin:0}main.mjp .mj-ppl p+p{margin-top:6px}main.mjp .mj-ppl a{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px}main.mjp #people>.note{margin-top:10px}
 .mjp .mj-whof{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mjp .mj-whof[hidden]{display:none}
 .mjp .mj-note i{font-style:normal}
 .mjp .mj-whof label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
@@ -6013,6 +6015,8 @@ main.mjp{padding-top:12px;overflow-wrap:anywhere}
 .mjp .mj-add :is(input,select){min-height:44px;padding:6px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
 .mjp .mj-add .mj-add-b{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .mjp .mj-add .mj-add-b .btn{margin:0}
+.mjp .mj-any{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.7;color:var(--muted)}.mjp .mj-any b{color:var(--text)}.mjp .mj-any .btn{margin:0 4px;cursor:grab}
+@media(pointer:coarse){.mjp .mj-any-d{display:none}}@media(pointer:fine){.mjp .mj-any-d+span{display:none}}
 main.mjp .mj-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}
 main.mjp .mj-two .sec{min-width:0;margin-top:64px}
 main.mjp .sec-head{margin-bottom:14px}

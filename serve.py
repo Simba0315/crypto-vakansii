@@ -126,17 +126,18 @@ MCP_READ = {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": Tru
 MCP_TOOLS = [
     {"name": "search_jobs", "title": "Search open jobs",
      "description": f"Search {build.SITE}: {MCP_COVERAGE}. {MCP_SOURCE} "
-                    "Put the role, skill or company in query and use the filters for the rest: location, field, entry_level, job_type, remote_only, min_salary, "
+                    "Put the role, skill or company in query and use the filters for the rest: location, field, entry_level, job_type, schedule, remote_only, min_salary, "
                     "posted_within_days. Every argument is optional: location 'Kenya' with remote_only lists every remote job there. "
                     "Jobs open for more than 90 days are left out. Each result has the place, the pay when the posting states it, the posting date and the job's page; "
                     "'not confirmed since' marks a job we could not see on the employer's list lately. The answer ends with the address of the whole list.",
      "inputSchema": {"type": "object", "properties": {
-         "query": {"type": "string", "description": "A role, skill or company, e.g. 'registered nurse', 'python developer', 'warehouse night shift'"},
+         "query": {"type": "string", "description": "A role, skill or company, e.g. 'registered nurse', 'python developer', 'warehouse associate'"},
          "location": {"type": "string", "description": "One city, state, region or country, e.g. 'Dallas, TX', 'California', 'Berlin', 'United Kingdom', 'Europe'"},
          "field": {"type": "string", "enum": list(ask_jobs.FIELDS), "description": "Only jobs of this field"},
          "remote_only": {"type": "boolean", "description": "Only remote jobs", "default": False},
          "entry_level": {"type": "boolean", "description": "Only internships and entry-level jobs", "default": False},
          "job_type": {"type": "string", "enum": list(ask_jobs.TYPES), "description": "Only postings that state this type"},
+         "schedule": {"type": "string", "enum": list(ask_jobs.SCHEDULES.values()), "description": "Only postings that name this shift or schedule. Many postings name none and are left out by this"},
          "min_salary": {"type": "integer", "description": "US dollars a year: only jobs whose stated pay reaches it. Many postings state no pay and are left out by this"},
          "pay_stated": {"type": "boolean", "description": "Only jobs that state the pay", "default": False},
          "posted_within_days": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Only jobs posted in the last so many days, e.g. 7"},
@@ -172,7 +173,7 @@ def mcp_search(args):
         sys.stderr.write(f"mcp search: {err!r}\n")
     total, js = STORE.search(" ".join(x for x in (p["q"], str(args.get("location") or "")) if x), remote=p["remote"], limit=p["limit"], offset=p["offset"])
     items = [told(j, day) for j, day in STORE.told([j["slug"] for j in js if not j.get("tg")])]
-    left = [k for k in ("field", "entry_level", "job_type", "min_salary", "pay_stated", "posted_within_days") if args.get(k)]
+    left = [k for k in ("field", "entry_level", "job_type", "schedule", "min_salary", "pay_stated", "posted_within_days") if args.get(k)]
     note = f" The search is being reloaded: only the words were matched, not {', '.join(left)}." if left else ""
     return ask_jobs.text(p, total, items, {}, url) + note, {"total": total, "page": p["offset"] // p["limit"] + 1, "more": total > p["offset"] + len(js), "jobs": items, "list_url": url}
 

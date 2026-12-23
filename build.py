@@ -548,20 +548,24 @@ PLACE_KIND = {slug: ("region" if rule == "region" else "country" if isinstance(r
 PLACE_TITLE = {slug: name.removeprefix("the ") for name, slug, _ in PLACES}
 REGION_FLAG = {"europe": "\U0001F1EA\U0001F1FA", "asia-pacific": "\U0001F30F", "latin-america": "\U0001F30E", "africa": "\U0001F30D"}
 PATH_PLACE = re.compile(r"^(?:locations|crypto/in)/([a-z0-9-]+)/")
-HOURLY_LISTS = {"part-time/", "prn-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/", "night-shift/", "weekend/", "temporary/", "summer/", "remote/part-time/"}      # lists whose pay is quoted by the hour
+HOURLY_LISTS = {"part-time/", "prn-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/", "night-shift/", "weekend/", "temporary/", "summer/", "remote/part-time/", "evening-jobs/", "12-hour-shift-jobs/"}      # lists whose pay is quoted by the hour
 # The lists of a kind of work linked to one another in the page text, not only in the footer (owner, 25 Nov 2026: the hubs Google has
 # not indexed get links from related hubs). KIND_N is path -> (label, open jobs), filled in main() before the first list is written,
 # from the same filters the lists use; a list too small to have a page is not in it and is left out of every row. KIND_REL names, for
 # each list, the lists a reader of it most likely wants next (hours and season together, first jobs together, where the work is done).
 KIND_N = {}
 KIND_REL = {
-    "part-time/": ("part-time-jobs-near-me/", "weekend/", "night-shift/", "temporary/", "summer/", "no-experience-jobs/", "internships/", "prn-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/"),
-    "weekend/": ("part-time/", "night-shift/", "temporary/", "summer/", "hiring-immediately/", "part-time-jobs-near-me/", "prn-jobs/"),
-    "prn-jobs/": ("part-time/", "weekend/", "night-shift/", "temporary/", "contract/", "jobs-near-me/", "sign-on-bonus-jobs/"),
+    "part-time/": ("part-time-jobs-near-me/", "weekend/", "night-shift/", "temporary/", "summer/", "no-experience-jobs/", "internships/", "prn-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/", "evening-jobs/", "flexible-schedule-jobs/"),
+    "weekend/": ("part-time/", "night-shift/", "evening-jobs/", "temporary/", "summer/", "hiring-immediately/", "part-time-jobs-near-me/", "prn-jobs/", "monday-to-friday-jobs/"),
+    "monday-to-friday-jobs/": ("full-time-jobs-near-me/", "flexible-schedule-jobs/", "evening-jobs/", "12-hour-shift-jobs/", "hybrid/", "part-time/", "government-jobs/"),
+    "evening-jobs/": ("night-shift/", "weekend/", "part-time/", "flexible-schedule-jobs/", "monday-to-friday-jobs/", "part-time-jobs-near-me/"),
+    "flexible-schedule-jobs/": ("part-time/", "remote/", "hybrid/", "monday-to-friday-jobs/", "evening-jobs/", "weekend/", "prn-jobs/"),
+    "12-hour-shift-jobs/": ("night-shift/", "weekend/", "monday-to-friday-jobs/", "evening-jobs/", "prn-jobs/", "sign-on-bonus-jobs/"),
+    "prn-jobs/": ("part-time/", "weekend/", "night-shift/", "temporary/", "contract/", "jobs-near-me/", "sign-on-bonus-jobs/", "flexible-schedule-jobs/"),
     "weekly-pay-jobs/": ("daily-pay-jobs/", "hiring-immediately/", "part-time/", "no-experience-jobs/", "sign-on-bonus-jobs/", "jobs-near-me/"),
     "daily-pay-jobs/": ("weekly-pay-jobs/", "hiring-immediately/", "part-time/", "no-experience-jobs/", "temporary/", "jobs-near-me/"),
     "sign-on-bonus-jobs/": ("weekly-pay-jobs/", "hiring-immediately/", "no-experience-jobs/", "night-shift/", "prn-jobs/", "jobs-near-me/", "full-time-jobs-near-me/"),
-    "night-shift/": ("weekend/", "part-time/", "temporary/", "hiring-immediately/", "no-experience-jobs/", "jobs-near-me/", "prn-jobs/"),
+    "night-shift/": ("weekend/", "evening-jobs/", "12-hour-shift-jobs/", "part-time/", "temporary/", "hiring-immediately/", "no-experience-jobs/", "jobs-near-me/", "prn-jobs/"),
     "temporary/": ("summer/", "contract/", "part-time/", "weekend/", "hiring-immediately/", "part-time-jobs-near-me/"),
     "summer/": ("internships/", "temporary/", "part-time/", "weekend/", "no-experience-jobs/", "part-time-jobs-near-me/"),
     "contract/": ("temporary/", "part-time/", "hybrid/", "work-from-anywhere/", "government-jobs/"),
@@ -569,7 +573,7 @@ KIND_REL = {
     "no-experience-jobs/": ("entry-level/", "hiring-immediately/", "internships/", "part-time/", "fair-chance-jobs/", "jobs-near-me/"),
     "hiring-immediately/": ("no-experience-jobs/", "temporary/", "part-time/", "night-shift/", "weekend/", "jobs-near-me/", "sign-on-bonus-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/"),
     "fair-chance-jobs/": ("no-experience-jobs/", "hiring-immediately/", "government-jobs/", "nonprofit-jobs/"),
-    "hybrid/": ("remote/", "work-from-anywhere/", "contract/", "full-time-jobs-near-me/"),
+    "hybrid/": ("remote/", "work-from-anywhere/", "contract/", "full-time-jobs-near-me/", "flexible-schedule-jobs/"),
     "work-from-anywhere/": ("hybrid/", "contract/", "part-time/"),
     "government-jobs/": ("nonprofit-jobs/", "internships/", "contract/", "fair-chance-jobs/", "hybrid/", "startup-jobs/"),
     "nonprofit-jobs/": ("government-jobs/", "part-time/", "internships/", "fair-chance-jobs/", "startup-jobs/"),
@@ -5279,7 +5283,7 @@ assert [rlow_all(x) for x in ("IT support", "Sales leader and VP of sales", "UX 
 LIST_LABEL = {"jobs": "Field", "roles": "Kind of work", "skills": "Skill", "locations": "Place", "remote": "Remote work", "crypto": "Crypto and web3",
               "perks": "Perk", "salary": "Pay", "jobs-that-pay": "Hourly pay", "companies": "Company", "new": "New today", "entry-level": "First jobs",
               "internships": "Internships", "part-time": "Part-time", "contract": "Contract", "hybrid": "Hybrid", "tech": "Tech",
-              "senior-jobs": "Level", "lead-jobs": "Level", "executive-jobs": "Level", "night-shift": "Shifts", "weekend": "Shifts", "prn-jobs": "Shifts", "sign-on-bonus-jobs": "Pay", "weekly-pay-jobs": "Pay", "daily-pay-jobs": "Pay",
+              "senior-jobs": "Level", "lead-jobs": "Level", "executive-jobs": "Level", "night-shift": "Shifts", "weekend": "Shifts", "prn-jobs": "Shifts", "monday-to-friday-jobs": "Shifts", "evening-jobs": "Shifts", "flexible-schedule-jobs": "Shifts", "12-hour-shift-jobs": "Shifts", "sign-on-bonus-jobs": "Pay", "weekly-pay-jobs": "Pay", "daily-pay-jobs": "Pay",
               "summer": "Season", "temporary": "Season", "with-salary": "Pay stated", "work-from-anywhere": "Remote work",
               "hiring-immediately": "Hiring now", "no-experience-jobs": "First jobs", "fair-chance-jobs": "Fair chance", "categories": "Field"}
 
@@ -6361,6 +6365,7 @@ def sift(jobs):
         if collect.mend_hands(j): MENDED["hands_on_not_remote"] += 1
         if collect.mend_hybrid(j): MENDED["hybrid_read"] += 1
         if collect.mend_hours(j): MENDED["hours_from_the_whole_text"] += 1
+        if collect.mend_shift(j): MENDED["schedule_from_the_whole_text"] += 1
         out.append(j)
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays
@@ -7376,8 +7381,77 @@ def daily_parts(js):
         pay_often_counts(js, "daily pay jobs"))
 
 
+# Four lists by the schedule read from the whole text of a posting (shifts.py, 24 Dec 2026): people search "monday to friday jobs", "second shift
+# jobs", "flexible schedule jobs" and "12 hour shift jobs", and the search has the same filter (?shift=), so a list and "See all" show the same jobs.
+SHIFT_LISTS = {"monday-to-friday-jobs/": ("weekdays", "Monday to Friday jobs", "a Monday to Friday week"), "evening-jobs/": ("evening", "Evening jobs", "evening or second-shift hours"),
+               "flexible-schedule-jobs/": ("flex", "Flexible schedule jobs", "hours you can choose or move"), "12-hour-shift-jobs/": ("long", "10 and 12 hour shift jobs", "shifts of ten hours or more")}
+SHIFT_ROWS = (("day", "Day hours"), ("evening", "Evening or second-shift hours"), ("night", "Night hours"), ("weekdays", "A Monday to Friday week"), ("weekend", "Weekend work"), ("long", "Shifts of ten hours or more"),
+              ("rotating", "Rotating or changing shifts"), ("oncall", "Time on call"), ("flex", "Hours you can choose or move"))
+
+
+def shift_parts(js, path):
+    """One of SHIFT_LISTS: (opening sentence, sections after the list, first question, more questions), counted from the postings."""
+    code, h_, _ = SHIFT_LISTS[path]
+    k, what = len(js), h_ if h_.startswith("Monday") else h_[0].lower() + h_[1:]
+    n = Counter(c_ for j in js for c_ in j["shift"].split(","))
+    of_ = lambda c_: f"{n[c_]:,} of the {k:,}"
+    rows = [(nm_, n[c_]) for c_, nm_ in SHIFT_ROWS if c_ != code and n[c_] >= 5]
+    after = ""
+    if len(rows) >= 3:
+        after += section("What else these postings say [[about the hours]]", '<div class="tablewrap"><table><tr><th>The posting also names</th><th>Open postings</th><th>Share</th></tr>'
+                         + "".join(f"<tr><td>{nm_}</td><td>{c_:,}</td><td>{100 * c_ / k:.0f}%</td></tr>" for nm_, c_ in sorted(rows, key=lambda x: -x[1]))
+                         + f'</table></div><p class="note">Read by a program from the text of the {k:,} open postings on this list. One posting can name several, and some hire for more than one shift. '
+                           'What a posting leaves out may still be part of the job, so ask before you accept.</p>', sid="schedules", label="Hours")
+    by_f = defaultdict(list)
+    for j in js:
+        if j["cat"] != OTHER[0] and (p_ := usd_hourly(j.get("salary"))): by_f[j["cat"]].append((p_[0] + p_[1]) / 2)
+    f_rows = sorted(((CAT[c_], sorted(v_)) for c_, v_ in by_f.items() if len(v_) >= 10), key=lambda x: -x[1][len(x[1]) // 2])[:10]
+    if len(f_rows) >= 3:
+        after += section("Hourly pay [[by field]]", '<div class="tablewrap"><table><tr><th>Field</th><th>Postings with an hourly rate</th><th>Median hourly pay</th><th>Middle half</th></tr>'
+                         + "".join(f"<tr><td>{e(nm_)}</td><td>{len(v_):,}</td><td>${v_[len(v_) // 2]:,.2f}</td><td>${v_[len(v_) // 4]:,.2f}&nbsp;to ${v_[3 * len(v_) // 4]:,.2f}</td></tr>" for nm_, v_ in f_rows)
+                         + '</table></div><p class="note">The middle of each posting’s hourly range, for fields with ten or more open postings on this list that state one, highest median first.</p>',
+                         sid="pay-fields", label="Pay by field")
+    ti_ = [(t_, c_) for t_, c_ in Counter(short_title(j["title"]) for j in js).most_common(12) if c_ >= 2 and 3 <= len(t_) <= 60][:5]
+    fld_ = [(CAT[c_], n_) for c_, n_ in Counter(j["cat"] for j in js if j["cat"] != OTHER[0]).most_common(4)]
+    most_ = ((" The most common titles are " + ", ".join(f"{t_} ({c_:,})" for t_, c_ in ti_) + ".") if len(ti_) >= 3 else "") + \
+            ((" The fields with the most of them: " + ", ".join(f"{nm_} ({n_:,})" for nm_, n_ in fld_) + ".") if len(fld_) >= 3 else "")
+    pay = (f"What do {what} pay?", pay_said(js, what) or "Few of these postings state pay today, so ask for the rate in the first call.")
+    today_ = f"as of {fdate(TODAY)}"
+    if code == "weekdays":
+        plain = "<strong>Monday to Friday jobs</strong> are the postings that name a working week on weekdays: Monday to Friday, four of those days, or weekends off."
+        first = ("Which jobs are Monday to Friday?", f"{k:,} open postings here name a week on weekdays {today_}." + most_)
+        qa = (("Are Monday to Friday jobs always 9 to 5?", f"No. A second or a night shift can run Monday to Friday too: {of_('day')} postings here name day hours, {n['evening']:,} evening hours and {n['night']:,} night hours. The posting’s own schedule line is the only one that counts."),
+              ("Do Monday to Friday jobs ask for weekend work?", (f"Some do now and then, for example as overtime or a turn on call: {of_('weekend')} postings here name both. " if n["weekend"] else "Few of the postings here name both today. ")
+               + "Ask how often it happens, how far ahead you are told, and whether it is paid extra."), pay,
+              ("How do I find a job with no nights and no weekends?", "Open the job search, choose “Weekdays” under Schedule in the filters, then add your field and your town. A posting that says “no weekends” is on this list too. "
+               "In the first call, ask for the schedule in writing: a posting describes the usual week, not every week."))
+    elif code == "evening":
+        n_pt = sum(1 for j in js if "Part-time" in et_of(j))
+        plain = "<strong>Evening jobs</strong> are the postings that name evening hours, a second shift or a swing shift."
+        first = ("What hours are evening jobs?", f"Most begin in the afternoon and end by about midnight. {k:,} open postings here name evening or second-shift hours {today_}." + most_)
+        qa = (("What is second shift?", "The shift between the day shift and the night shift, often from about 3 p.m. to 11 p.m. Some employers call it swing shift. Postings use the words differently, so go by the hours the posting gives."),
+              ("Can I work evenings beside a day job?", (f"{n_pt:,} of the {k:,} evening postings here are part-time, which is easier to fit beside a day job. " if n_pt else "") + "Check that the start time leaves you room to get there, and whether your first employer’s rules allow a second job."),
+              ("Do evening jobs pay more?", "Some do, through a shift differential: extra pay per hour for evening or night work. In the United States no federal law requires it; it is the employer’s policy or a union contract. " + pay_said(js, what)),
+              ("Do evening jobs include weekends?", f"Many do: {of_('weekend')} evening postings here also name weekend work. Ask how the weekend shifts are shared." if n["weekend"] * 3 >= k else
+               f"{of_('weekend')} evening postings here also name weekend work. Ask how the weekend shifts are shared."))
+    elif code == "flex":
+        n_rem = sum(1 for j in js if j["remote"])
+        plain = "<strong>Flexible schedule jobs</strong> are the postings that offer it to you: flexible hours, flextime, or shifts you pick yourself. Postings that only ask you to be flexible are left out."
+        first = ("What does a flexible schedule mean in a job posting?", f"That you have a say in your hours: when you start and end, which shifts you take, or which days you work. {k:,} open postings here offer it {today_}." + most_)
+        qa = (("Is a flexible schedule the same as remote work?", f"No. One is about when you work, the other about where. {n_rem:,} of the {k:,} flexible schedule postings here are also remote."),
+              ("Does the law give me flexible hours?", "In the United States, not in general. The Fair Labor Standards Act does not address flexible schedules; the Labor Department calls them a matter of agreement between the employer and the employee. What counts is what your offer says."),
+              ("What should I ask about a flexible schedule?", "Which hours are fixed for everyone, how far ahead shifts are set, who approves a change, and how people on the team use it now. “Flexible” can also mean that the hours change when the employer needs it."), pay)
+    else:
+        plain = "<strong>10 and 12 hour shift jobs</strong> are the postings that name long shifts and fewer working days: four tens, three twelves, or rotations such as 2-2-3."
+        first = ("Which jobs have 10 or 12 hour shifts?", f"{k:,} open postings here name shifts of ten hours or more {today_}." + most_)
+        qa = (("How many days a week do you work on 12-hour shifts?", "Often three: three 12-hour shifts make 36 hours. Four 10-hour days make 40. In a rotation such as 2-2-3 the days change from week to week, so ask for a sample month."),
+              ("Do you get overtime after 8 hours?", "Not under federal law by itself: for covered workers the Fair Labor Standards Act sets overtime after 40 hours in a workweek, however long each day is. Some states count the day too. California, for example, sets overtime after 8 hours in a day, with exceptions such as an approved alternative workweek."),
+              ("Are 12-hour shifts worked by day or by night?", f"Both: {of_('day')} postings here name day hours and {n['night']:,} name night hours. Places that never close often run two crews, so ask whether you stay on one side or rotate."), pay)
+    return plain, after, first, qa
+
+
 HOURS_PARTS = {"temporary/": temp_parts, "weekend/": weekend_parts, "summer/": summer_parts, "prn-jobs/": prn_parts, "sign-on-bonus-jobs/": sign_parts,
-               "weekly-pay-jobs/": weekly_parts, "daily-pay-jobs/": daily_parts}
+               "weekly-pay-jobs/": weekly_parts, "daily-pay-jobs/": daily_parts, **{p_: partial(shift_parts, path=p_) for p_ in SHIFT_LISTS}}
 # The line under the title in search results (25 Nov 2026): these lists began with a bare number ("13,500 open jobs whose posting names a fixed
 # term or a season"); now with the words searched, who hires most, and what the page answers (fit_desc drops the second sentence if too long).
 HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the postings.",
@@ -7385,6 +7459,8 @@ HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the posti
               "summer/": "Pay, lengths and federal hours rules for teens.",
               "night-shift/": "Night differentials and pay by title, from the postings.",
               "prn-jobs/": "Pay beside other jobs, shifts and benefits.",
+              "monday-to-friday-jobs/": "Which hours they name, how often weekend work comes up, and what they pay by field.", "evening-jobs/": "Second-shift hours, weekend work and pay by field, counted from the postings.",
+              "flexible-schedule-jobs/": "What the offer means, which hours they name, and what they pay by field.", "12-hour-shift-jobs/": "Days a week, overtime rules, nights and weekends, and pay by field.",
               "sign-on-bonus-jobs/": "Amounts by kind of work, terms and taxes.",
               "weekly-pay-jobs/": "Pay, fields and which states require it.",
               "daily-pay-jobs/": "What daily pay means, its fees and pay.",
@@ -8683,7 +8759,8 @@ def job_hours(j, full, hrs):
     if m and 0 < int(m[1]) < int(m[2]) <= 24:
         shift = f'<a href="#shift">{m[1]}–{m[2]}-hour shifts</a>'
         full = full[:m.start()] + f'<span id="shift" tabindex="-1">{m[0]}</span>' + full[m.end():]
-    line = " · ".join(x for x in (e(kind), shift) if x)
+    says = [k_ for k_ in (j.get("shift") or "").split(",") if k_ and not (k_ == "long" and shift)]          # "Full-time · Night shift · Weekend work": what shifts.py read, at most three
+    line = " · ".join(x for x in (e(kind), shift, *(e(search_engine.SHIFTS[k_]) for k_ in says[:3 - bool(shift)] if k_ in search_engine.SHIFTS)) if x)
     detail = next((x for x in hrs if x.lower() != kind.lower()), "")
     if detail == "Availability to work overtime/weekends as needed": detail = "Overtime and weekends as needed."
     if not line and not detail: return "", full
@@ -8698,6 +8775,7 @@ assert not job_needs("<p>Preferred Qualifications:</p><li>RN license</li><p>No d
 assert "or equivalent experience" in job_needs("<h3>Minimum qualifications</h3><li>Degree or equivalent experience</li>")[0]
 assert not job_needs("", 0, "Experience preferred")[0] and "2+ years of experience" in job_needs("", 2)[0]
 assert not job_hours({"title": "Cashier"}, "<p>Benefits for full-time staff</p>", [])[0]
+assert "<b>Part-time · Night shift · Weekend work</b>" in job_hours({"title": "Nurse", "etype": "Part-time", "shift": "night,weekend"}, "", [])[0]
 assert 'id="shift"' in job_hours({"title": "Nurse"}, "<p>For the duration of a shift (8-12 hours)</p>", [])[1]
 
 
@@ -8843,6 +8921,7 @@ def job_page(j, active_by_cat):
             if lands: ld["applicantLocationRequirements"] = [{"@type": "Country", "name": nm} for _, nm in lands][:32] if len(lands) > 1 else {"@type": "Country", "name": lands[0][1]}
         kind_ld = etype_ld(j, full)
         if kind_ld: ld["employmentType"] = kind_ld
+        if (hours_ := [search_engine.SHIFTS[k_] for k_ in (j.get("shift") or "").split(",") if k_ in search_engine.SHIFTS][:3]): ld["workHours"] = ", ".join(hours_)          # as the line at the top of the page (job_hours)
         # 30 days after the day we last found it on its employer's list when that is UNSEEN_DAYS or more ago (unseen_since, 22 Dec 2026)
         # A posting whose own last day is over, but which its employer still lists: when it ends is not known, and Google asks to leave the date out then
         if not past_by(j): ld["validThrough"] = valid_to(j, us_)
@@ -10888,12 +10967,15 @@ def main():
     imm_jobs, noexp_jobs, fair_jobs = says_so(active, IMMEDIATE_RX), says_so(active, NO_EXPERIENCE_RX), says_so(active, FAIR_CHANCE_RX)
     noexp_jobs = [j for j in noexp_jobs if j["level"] not in ("Senior", "Lead") and (j.get("years") or 0) < 2 and not LONG_TRAINING.search(j["title"])]      # a senior title or "3+ years" is not "no experience"
     HOURS_NOT = {"weekend/": WEEKEND_NOT, "night-shift/": NIGHT_NOT}      # "no weekends", "no nights" are not weekend or night work (25 Nov 2026)
+    SHIFT_OF = {"night-shift/": {"evening", "night"}, "weekend/": {"weekend"}}          # the schedule read from the whole text (shifts.py), where the posting names one
     HOURS = [(p_, h_, w_, js_) for p_, h_, rx_, w_ in (
         ("night-shift/", "Night shift jobs", r"night shift|overnight|3rd shift|third shift|graveyard|\bnights\b|2nd shift|second shift|swing shift|evening shift", "evening or night shifts"),
         ("weekend/", "Weekend jobs", r"weekend", "weekend work"),
         ("summer/", "Summer jobs and internships", r"\bsummer\b", "the summer months"),
         ("temporary/", "Temporary and seasonal jobs", r"seasonal|temporary|\btemp\b|fixed[- ]term", "a fixed term or a season"))
-        if len(js_ := [j for j in active if re.search(rx_, HOURS_NOT.get(p_, NO_WORDS).sub(" ", j["title"] + " " + (j["excerpt"] or "")), re.I)]) >= 20]
+        if len(js_ := [j for j in active if (not SHIFT_OF[p_].isdisjoint(j["shift"].split(",")) if j.get("shift") and p_ in SHIFT_OF else
+                                             re.search(rx_, HOURS_NOT.get(p_, NO_WORDS).sub(" ", j["title"] + " " + (j["excerpt"] or "")), re.I))]) >= 20]
+    HOURS += [(p_, h_, w_, js_) for p_, (c_, h_, w_) in SHIFT_LISTS.items() if len(js_ := [j for j in active if c_ in (j.get("shift") or "").split(",")]) >= 20]
     prn_jobs = [j for j in active if is_prn(j["title"])]
     prn_ids = {j["id"] for j in prn_jobs}
     PRN_PEERS.clear()
@@ -10969,7 +11051,7 @@ def main():
     TYPE_LINKS = ([("part-time/", "Part-time jobs"), ("contract/", "Contract jobs"), ("internships/", "Internships")] + ([("new-grad/", "New grad jobs")] if "new-grad/" in SEASON else [])
                   + [("hybrid/", "Hybrid jobs"), ("work-from-anywhere/", "Work-from-anywhere jobs")]
                   + [(p_, TYPE_NAMES.get(p_, h_)) for p_, h_, _, _ in HOURS] + ([("government-jobs/", "Government jobs")] if GOV_PAGE else []) + ([("nonprofit-jobs/", "Nonprofit jobs")] if NP_PAGE else []))
-    FOOT["types"] = '<p class="pop"><span>Jobs by type:</span>' + "".join(f'<a href="{P}/{u_}">{e(n_)}</a>' for u_, n_ in TYPE_LINKS) + "</p>"
+    FOOT["types"] = '<p class="pop"><span>Jobs by type:</span>' + "".join(f'<a href="{P}/{u_}">{e(n_)}</a>' for u_, n_ in TYPE_LINKS if u_ not in SHIFT_LISTS) + "</p>"          # the footer of every page stays as it was (SHIFT_LISTS)
     # the open jobs of each list a "Related lists" row may name (kind_row), by the same filters and the same minimums as the lists below
     KIND_N.clear()
     KIND_N.update({p_: (TYPE_NAMES.get(p_, h_), len(js_)) for p_, h_, _, js_ in HOURS})
@@ -11667,6 +11749,8 @@ def main():
               + '<details class="morefilters"><summary data-n="">All filters</summary><div class="mf" role="dialog" aria-label="All filters">'
               # owner, 8 Dec 2026 ("не красиво"): a panel over the page, from the right on a computer and from the bottom on a phone (fsel.js, style.css)
               '<div class="mf-head"><b>All filters</b><button type="button" class="mf-x" aria-label="Close all filters">×</button></div>'
+              # a nurse, a warehouse worker or a cook picks a job by its shift (24 Dec 2026): what the posting says of its hours, read by shifts.py
+              + group("Schedule", '<select id="f-shift" aria-label="Schedule"><option value="">Any schedule</option>' + "".join(f'<option value="{k_}">{e(nm)}</option>' for k_, nm in search_engine.SHIFTS.items()) + "</select>")
               + group("Skills", '<input type="search" id="skill-q" class="xin" list="skill-list" placeholder="Find any skill: Kubernetes, forklift, Spanish…" aria-label="Find a skill" autocomplete="off">'
                                 f'<datalist id="skill-list">{skill_list}</datalist><p class="note skill-hint" id="skill-hint" hidden></p>'
                                 f'<div class="skillbar" id="skills">{skill_chips}</div><p class="note skill-note">The 30 skills open jobs ask for most. Pick several and a job must list them all.</p>')
@@ -12701,7 +12785,7 @@ def main():
     lap('Lists by when the work is done. People search these by the h')
     # Lists by when the work is done. People search these by the hours, not by the profession: "night shift jobs", "weekend jobs", "summer jobs".
     for p_, h_, w_, js_ in HOURS:
-        row_h, kw_h = list_parts(h_, js_, qs=f"kind={p_.strip('/')}" if p_.strip("/") in JOB_LISTS else "")
+        row_h, kw_h = list_parts(h_, js_, proper=h_.startswith("Monday"), qs=f"kind={p_.strip('/')}" if p_.strip("/") in JOB_LISTS else "shift=" + SHIFT_LISTS[p_][0] if p_ in SHIFT_LISTS else "")
         ht_kw = {"prn-jobs/": {"what": "PRN and per diem postings"},
                  "sign-on-bonus-jobs/": {"head": "Hourly pay in these jobs [[by job title]]", "what": "postings with a sign-on bonus"},
                  "weekly-pay-jobs/": {"head": "What weekly pay jobs pay [[by job title]]", "what": "weekly pay postings"},
@@ -12794,7 +12878,7 @@ def main():
                    f"Sign-On Bonus Jobs ({len(js_):,} open) | {SITE}" if p_ == "sign-on-bonus-jobs/" else
                    f"{tcase(h_)} ({len(js_):,} open) | {SITE}")      # title case as on /part-time/ (25 Nov 2026; "No experience jobs" and "Jobs hiring immediately" were the last two in lower case)
         listing(p_, h_, title_h, lead_desc(h_, js_, HOURS_DESC[p_]) if p_ in HOURS_DESC else f"{roles(len(js_), 'open job')} whose posting names {w_}, straight from employers’ careers pages. Updated several times a day.", js_,
-                (plain_h + " " if plain_h else "") + intro_for(js_, "", f" whose posting names {w_}", row=row_h), trail=(("All jobs", "jobs/"),), faq=h_ if h_[1].isupper() else h_[0].lower() + h_[1:],
+                (plain_h + " " if plain_h else "") + intro_for(js_, "", f" whose posting names {w_}", row=row_h), trail=(("All jobs", "jobs/"),), faq=h_ if h_[1].isupper() or h_.startswith("Monday") else h_[0].lower() + h_[1:],
                 faq_first=fq_first, faq_extra=fq_extra, links=(("jobs/", "Search every job"),), **kw_h)
     lap('Hybrid: some days at home, some in the office (FlexJobs show')
     # Hybrid: some days at home, some in the office (FlexJobs shows it as its own kind of work; the search has the same filter)
@@ -14999,7 +15083,10 @@ def main():
          # "Link" and "(optional)" in one line like the other labels (23 Dec 2026): as two items of the label's column, "Link" sat a line above them
          '<label><span class="mj-l">Link <span>(optional)</span></span><input name="u" type="url" maxlength="600" autocomplete="off" placeholder="https://"></label>'
          '<label>Status<select name="st">' + "".join(f'<option value="{k_}">{t_}</option>' for k_, t_ in mj_stages) + '</select></label>'
-         '<p class="mj-add-b"><button class="btn primary sm" type="submit">Add to My jobs</button> <button class="linkbtn" type="button" id="mj-add-x">Cancel</button></p></form>'
+         '<p class="mj-add-b"><button class="btn primary sm" type="submit">Add to My jobs</button> <button class="linkbtn" type="button" id="mj-add-x">Cancel</button></p>'
+         # one press on any site (24 Dec 2026; Teal and Huntr do it with an extension): site.js handed() opens this form filled in. The address of the button is put in by site.js
+         f'<p class="mj-any"><b>Save from any site in one press.</b> <span class="mj-any-d">On a computer, drag <a class="btn ghost sm" id="mj-any" role="button" draggable="true" tabindex="0">Save to My jobs</a> to your bookmarks bar and press it on a job’s page.</span> '
+         f'<span>On an Android phone, add this site to your home screen in Chrome, then use Share on a job’s page and pick {e(SITE)}.</span></p></form>'
          '<p class="note" id="mj-form-n" role="status"></p>'
          '<div class="mj-layout"><div class="mj-track"><div class="mj-panel">'
          '<div id="mj-tabs" role="group" aria-label="Filter jobs by status">'
@@ -15050,7 +15137,8 @@ def main():
          + mj_part("Your saved [[resumes]]", "Resumes", '<div id="mj-cvs">'
                    f'<p class="note">Keep up to five resumes in this browser, each for a kind of job. The skills of the primary one count in every match. Paste one in the <a href="{P}/tools/resume-match/">resume match checker</a> to start.</p></div>', "resumes")
          + '</div>'
-         '<div class="mj-two mj-grid">'
+         + mj_part("Your [[contacts]] at employers", "People", '<ul class="mj-ppl" id="mj-ppl"></ul><p class="note">From “Add contact” on your jobs. Kept with them: in this browser and, signed in with sync on, in your account.</p>', "people").replace('<section class="sec hsec" id="people">', '<section class="sec hsec" id="people" hidden>', 1)
+         + '<div class="mj-two mj-grid">'
          + mj_part("Companies you [[follow]]", "Follows", '<ul class="jobs" id="fc-list"></ul>' + mj_empty("fc-empty", "No company yet. Press “Follow” on a company’s page.", "companies/", "Browse companies"), "following")
          + mj_part("Your saved [[searches]]", "Searches", '<ul class="jobs" id="ss-list"></ul>' + mj_empty("ss-empty", "No saved search. Set filters and press “Save this search”.", "jobs/", "Open the search"), "searches")
          + mj_part("Recently viewed [[jobs]]", "History", '<ul class="jobs" id="seen-list"></ul>' + mj_empty("seen-empty", "No jobs viewed yet.", "new/", "See the newest jobs"), "recent")
@@ -19232,8 +19320,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               + fy_opt(2, "Many years", "senior and staff roles") + fy_opt(3, "I lead people", "lead, manager, director"))
     # "Hybrid" as its own answer (plan item 4.24, 20 Nov 2026: the quiz offered only home or office, and hybrid hid inside "office")
     fy_where = fy_opt("remote", "From home", "remote roles") + fy_opt("hybrid", "Hybrid", "some days at home") + fy_opt("office", "At an office", "on site or hybrid") + fy_opt("", "Either", "")
-    # The kind of employment (21 Dec 2026): the search's own "Job type" and its four values, one choice, as there. The hours (night shift,
-    # weekends) are not asked: the search has no filter for them, only the /night-shift/ and /weekend/ lists.
+    # The kind of employment (21 Dec 2026): the search's own "Job type" and its four values, one choice, as there. The hours (days, evenings,
+    # nights, weekends) are asked below it since 24 Dec 2026, as many as suit (#fy-shift).
     fy_etype = (fy_opt("Full-time", "Full-time", "a full working week") + fy_opt("Part-time", "Part-time", "fewer hours a week")
                 + fy_opt("Contract", "Contract", "temporary and freelance work too") + fy_opt("Internship", "Internship", "for students and graduates"))
     pct_type = round(100 * sum(bool(j.get("etype")) for j in active) / max(1, n))
@@ -19287,7 +19375,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                f'<label class="ask-l" for="fy-place">Your country</label><select id="fy-place"><option value="">Any country</option>{fy_places}</select>'
                '<p class="ask-h" id="fy-place-note">Remote roles are often open to some countries only, so the country matters for them too.</p>')
          + ask(4, "Full-time, part-time or another type?", f"Optional. Pick one, or skip it if any type is fine. About {pct_type}% of postings name their type; a job that names none stays in the list with a question mark.",
-               f'<div class="opts one" id="fy-etype">{fy_etype}</div>')
+               f'<div class="opts one" id="fy-etype">{fy_etype}</div>'
+               '<p class="ask-l">And when can you work? Pick every time that suits you.</p><div class="opts" id="fy-shift">'
+               + fy_opt("day", "Days", "day shifts, office hours") + fy_opt("evening", "Evenings", "second shift") + fy_opt("night", "Nights", "third shift, overnight") + fy_opt("weekend", "Weekends", "Saturday or Sunday") + '</div>')
          + ask(5, "How much do you need to earn?", "In US dollars a year, before tax. Jobs that pay less are left out.", f'<div class="opts one pay" id="fy-pay">{fy_pay}</div>'
                '<label class="ask-l" for="fy-pay-in">Or type your own figure</label><span class="payin">$<input type="number" id="fy-pay-in" min="0" max="2000000" step="5000" inputmode="numeric" placeholder="120000"> a year</span>'
                '<label class="check"><input type="checkbox" id="fy-nopay"> Hide jobs that do not state pay</label><p class="ask-h" id="fy-pay-note"></p>')
@@ -22252,7 +22342,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("Pay that is written down", "Counted only where the employer wrote a range: the low end of it is the line.",
          cl_pay_ + [("jobs-that-pay/", "Jobs by hourly pay", sum(1 for j in active if usd_hourly(j.get("salary"))))]),
         ("Hours and kind of contract", "Part-time, nights, weekends, a season or a fixed term.",
-         [(u_, *KIND_N[u_]) for u_ in ("part-time/", "weekend/", "night-shift/", "temporary/", "summer/", "contract/") if u_ in KIND_N]),
+         [(u_, *KIND_N[u_]) for u_ in ("part-time/", "weekend/", "night-shift/", *SHIFT_LISTS, "temporary/", "summer/", "contract/") if u_ in KIND_N]),
         ("A first job", "For students and new graduates, people with little or no experience, or who need a second chance.",
          [(u_, *KIND_N[u_]) for u_ in ("entry-level/", "internships/", "no-experience-jobs/", "fair-chance-jobs/") if u_ in KIND_N] + [(u_, *KIND_N[u_]) for u_ in SEASON if u_ in KIND_N]),
         ("Where the work is done", "From home, split between home and an office, or from any country.",
@@ -23047,6 +23137,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
 - "Remote jobs" {FULL}/remote/ or {FULL}/api/v1/remote.json. "Newest jobs" {FULL}/new/ or {FULL}/api/v1/latest.json
 - "Jobs in <place>" {FULL}/locations/<place>/ or {FULL}/api/v1/locations/<place>.json.
 - "<job title> jobs in <city>" Link to the search: {FULL}/jobs/?q=<title>&city=<city, state>, for example {FULL}/jobs/?q=registered+nurse&city=Austin%2C+TX . For remote jobs: {FULL}/jobs/?q=<title>&remote=1 . The same as data, with the place in the words of the search: {FULL}/api/search?q=registered+nurse+in+Austin%2C+TX .
+- "Night shift <job title> jobs", "weekend jobs in <city>", "Monday to Friday jobs" Add the schedule the posting names to the same search: &shift= and one of {", ".join(search_engine.SHIFTS)}, for example {FULL}/jobs/?q=registered+nurse&city=Austin%2C+TX&shift=night . Whole lists: {" , ".join(f"{FULL}/{u_}" for u_ in ("night-shift/", "weekend/", *SHIFT_LISTS) if u_ in KIND_N)} . Pay stated only: &sal=1 . Posted in the last 7 days: &age=7 . Part-time only: &etype=Part-time .
 - "<field> jobs" (pay by kind of work, how to get in, the US government's outlook, today's counts): {FULL}/categories/<field>/, one page per field: """ + ", ".join(f"{fields_info.FIELDS[fs_]['q']} {FULL}/categories/{fs_}/" for fs_ in fields_info.FIELDS if fs_ in {f_[0] for f_ in fam_rows}) + ". " + ", ".join(f"{fields_info.CAT_FIELDS[c_]['q']} {FULL}/jobs/{c_}/" for c_ in fields_info.CAT_FIELDS if by_cat.get(c_)) + f"""
 - "What does <skill> pay?" {FULL}/salaries/<skill>/ (median of advertised ranges, with the sample size)
 - Every job has its own page at {FULL}/job/<slug>/ with the title, employer, location, salary if published, the date it was posted and the date it was last
@@ -23145,6 +23236,11 @@ All of them on one page: {FULL}/help/{llm_help}
                # 17 Dec 2026: "/jobs/<list>/" typed by analogy with /jobs/remote/ answered "Page not found"
                "jobs/no-experience": ("no-experience/", "No-experience jobs"), "jobs/hybrid": ("hybrid/", "Hybrid jobs"),
                "jobs/weekend": ("weekend/", "Weekend jobs"), "jobs/night-shift": ("night-shift/", "Night-shift jobs"),
+               **({"jobs/evening": ("evening-jobs/", "Evening jobs"), "evening-shift": ("evening-jobs/", "Evening jobs"), "second-shift-jobs": ("evening-jobs/", "Evening jobs"), "2nd-shift-jobs": ("evening-jobs/", "Evening jobs")} if "evening-jobs/" in KIND_N else {}),
+               **({"flexible-jobs": ("flexible-schedule-jobs/", "Flexible schedule jobs"), "jobs/flexible": ("flexible-schedule-jobs/", "Flexible schedule jobs")} if "flexible-schedule-jobs/" in KIND_N else {}),
+               **({"monday-friday-jobs": ("monday-to-friday-jobs/", "Monday to Friday jobs"), "monday-through-friday-jobs": ("monday-to-friday-jobs/", "Monday to Friday jobs"), "weekday-jobs": ("monday-to-friday-jobs/", "Monday to Friday jobs"),
+                   "no-weekends-jobs": ("monday-to-friday-jobs/", "Monday to Friday jobs")} if "monday-to-friday-jobs/" in KIND_N else {}),
+               **({"12-hour-shifts": ("12-hour-shift-jobs/", "10 and 12 hour shift jobs"), "10-hour-shift-jobs": ("12-hour-shift-jobs/", "10 and 12 hour shift jobs")} if "12-hour-shift-jobs/" in KIND_N else {}),
                "jobs/work-from-home": ("work-from-home/", "Work-from-home jobs"), "jobs/high-paying": ("high-paying-jobs/", "High-paying jobs"),
                "jobs/hiring-immediately": ("hiring-immediately/", "Jobs hiring immediately"), "jobs/daily-pay": ("daily-pay-jobs/", "Daily-pay jobs"),
                "jobs/fair-chance": ("fair-chance-jobs/", "Fair-chance jobs"),
@@ -23274,14 +23370,14 @@ All of them on one page: {FULL}/help/{llm_help}
         tail = j["slug"][len(base) + 1:]
         return int(tail) if j["slug"].startswith(base + "-") and tail.isdigit() and tail[0] != "0" else j["slug"]
     rows_ = [[slug_ref(j), j["title"], ci[j["company"]], j["location"], int(j["remote"]) | 2 * int(j["featured"]) | 4 * int(bool(j.get("crypto"))) | 8 * int(bool(j.get("anywhere"))) | 16 * int(j["pool"]) | 32 * int(bool(j.get("hybrid"))) | 64 * int(bool(j.get("urgent")))
-              | 128 * int(bool(j.get("tg"))) | 256 * int(str(j.get("id") or "").startswith("usajobs-")),
+              | 128 * int(bool(j.get("tg"))) | 256 * int(str(j.get("id") or "").startswith("usajobs-")) | sum(512 << i_ for i_, k_ in enumerate(search_engine.SHIFTS) if k_ in (j.get("shift") or "").split(",")),          # from 512 on: the schedule ("w")
               cat_list.index(j["cat"]), lvl_list.index(j["level"]) if j["level"] in lvl_list else 0, [ti[t] for t in j["tags"] if t in ti], j["salary"],
               int((j["posted"] or j["first_seen"]).replace("-", "")[:8] or 0), int(j["usd"][1]) if j["usd"] else 0, [pi[p_] for p_ in j["places"]],
               [perk_list.index(x) for x in j.get("perks", []) if x in perk_list], et_list.index(et_words(j)) if et_words(j) in et_list else 0,
               j["t"] // 60 if j["t"] and NOW - j["t"] < WEEK else 0]
              # then, for a job we first saw in the last week only, that time in minutes ("New today · apply early", site.js fitNew)
              + ([fs_ // 60] if (fs_ := search_engine.seen_at(j)) and NOW - fs_ < WEEK else []) for j in order(active)]      # [14]: exact posting time, minutes since 1970 (0: only the day is known, or older than a week)
-    idx = {"c": comp_list, "t": tag_list, "p": place_list, "f": [PLACE_CODE.get(p_, "") for p_ in place_list], "k": cat_list, "l": lvl_list, "x": perk_list, "e": et_list, "g": [int(slugify(c) in LOGOS) for c in comp_list]}
+    idx = {"c": comp_list, "t": tag_list, "p": place_list, "f": [PLACE_CODE.get(p_, "") for p_ in place_list], "k": cat_list, "l": lvl_list, "x": perk_list, "e": et_list, "g": [int(slugify(c) in LOGOS) for c in comp_list], "w": list(search_engine.SHIFTS)}
     write("data/index.json", json.dumps({**idx, "r": rows_}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     lap('the newest rows on their own: the search page paints from th')
     # the newest rows on their own: the search page paints from this small file while the full index is still loading
@@ -23419,14 +23515,15 @@ function trim(c){{return c.keys().then(function(ks){{return ks.length>80?Promise
 self.addEventListener('fetch',function(e){{var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);if(u.origin!==location.origin)return;
 if(/\\/(fonts|logos)\\//.test(u.pathname)||/[?&]v=/.test(u.search)){{
 e.respondWith(caches.open(C).then(function(c){{return c.match(r).then(function(hit){{return hit||fetch(r).then(function(res){{if(res.ok)c.put(r,res.clone());return res;}});}});}}).catch(function(){{return fetch(r);}}));return;}}
-var page=r.mode==='navigate',data=/\\/data\\/(head|index|geo|skills)\\.json$/.test(u.pathname);if(!page&&!data)return;
+var page=r.mode==='navigate';if(page&&u.pathname===B+'/my-jobs/'&&/[?&](title|text|url)=/.test(u.search)){{e.respondWith(Response.redirect(u.origin+u.pathname+'#share&'+u.search.slice(1),302));return;}}
+var data=/\\/data\\/(head|index|geo|skills)\\.json$/.test(u.pathname);if(!page&&!data)return;
 var key=page?u.origin+u.pathname:r;
 e.respondWith(fetch(r).then(function(res){{if(res.ok){{var copy=res.clone();caches.open(PG).then(function(c){{return c.put(key,copy).then(function(){{return trim(c);}});}});}}return res;}})
 .catch(function(){{return caches.open(PG).then(function(c){{return c.match(key).then(function(hit){{return hit||(page?c.match(B+'/offline/'):Response.error());}});}});}}));}});
 function fit(){{return caches.open('hrn-profile').then(function(c){{return c.match(B+'/__profile').then(function(r){{return r&&r.json();}}).then(function(st){{if(!st)return;
-return fetch(B+'/data/head.json',{{cache:'no-store'}}).then(function(r){{return r.json();}}).then(function(d){{var A=st.A||{{}},n=0,first='';
+return fetch(B+'/data/head.json',{{cache:'no-store'}}).then(function(r){{return r.json();}}).then(function(d){{var A=st.A||{{}},n=0,first='',S=A.shift||[],W=function(r,k){{var i=(d.w||[]).indexOf(k);return i>=0&&!!(r[4]&512<<i);}};
 d.r.forEach(function(r){{var t=r[14]||0;if(!t||t*60000<=st.seen)return;if(A.cats&&A.cats.length&&A.cats.indexOf(d.k[r[5]])<0)return;if(A.where==='remote'&&!(r[4]&1))return;if(A.where==='hybrid'&&!(r[4]&32))return;if(A.where==='office'&&(r[4]&1))return;
-if(A.etype&&d.e[r[13]||0]!==A.etype&&!(d.e[r[13]||0]==='Full-time or part-time'&&/time$/.test(A.etype)))return;if(A.pay&&!(r[10]>=A.pay))return;if(A.exp==='0'&&r[6]!==1&&r[6]!==2)return;n++;if(!first)first=r[1]+' at '+d.c[r[2]];}});
+if(A.etype&&d.e[r[13]||0]!==A.etype&&!(d.e[r[13]||0]==='Full-time or part-time'&&/time$/.test(A.etype)))return;if(S.length&&!S.some(function(k){{return W(r,k);}})&&(S.length===1||['day','evening','night'].some(function(k){{return W(r,k);}})))return;if(A.pay&&!(r[10]>=A.pay))return;if(A.exp==='0'&&r[6]!==1&&r[6]!==2)return;n++;if(!first)first=r[1]+' at '+d.c[r[2]];}});
 if(!n)return;st.seen=Date.now();return c.put(B+'/__profile',new Response(JSON.stringify(st))).then(function(){{
 return self.registration.showNotification(n+(n===1?' new job fits':' new jobs fit')+' your answers',{{body:first+(n>1?' and '+(n-1)+' more':''),tag:'hrn-fit',data:B+'/for-you/'}});}});}});}});}}).catch(function(){{}});}}
 self.addEventListener('periodicsync',function(e){{if(e.tag==='hrn-fit')e.waitUntil(fit());}});
@@ -23460,6 +23557,8 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
                                        "description": "Search open jobs read from employers' own career pages and rechecked around the clock: remote jobs, "
                                                       "jobs near you, the newest jobs and a free resume builder. Free, no sign-up.",
                                        "categories": ["business", "productivity"],
+                                       # "Share" on a job's page of another site opens the form of My jobs filled in (site.js handed(), 24 Dec 2026)
+                                       "share_target": {"action": P + "/my-jobs/", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}},
                                        "shortcuts": [{"name": n_, "short_name": s_, "description": d_, "url": P + u_, "icons": sc_icon_} for n_, s_, d_, u_ in (
                                            ("Remote jobs", "Remote", "Remote jobs, newest first", "/remote/"),
                                            ("Jobs near me", "Near me", "Open jobs in your city", "/jobs-near-me/"),

@@ -1720,7 +1720,7 @@ eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: ne
   // 14 place slugs, ... 16 posted yyyymmdd, ... 19 job type, 20 remote anywhere, ... 25 hybrid, ... 28 first seen, minutes since 1970]
   const row = (o) => { const j = []; j[0] = 'a-job'; j[1] = o.title || 'Data Analyst'; j[2] = o.co || 'Acme'; j[3] = ''; j[4] = o.remote ? 1 : 0; j[5] = o.cat || 'data-research';
     j[6] = o.level || ''; j[7] = o.tags || []; j[8] = o.pay || ''; j[13] = o.hi || 0; j[14] = o.places || []; j[16] = o.posted || 0; j[19] = o.type || ''; j[20] = o.anywhere ? 1 : 0; j[25] = o.hybrid ? 1 : 0;
-    j[28] = o.seen || 0; return j; };
+    j[28] = o.seen || 0; j[32] = o.shift || ''; return j; };
   const states = (w) => w.bits.map((b) => b[2] + ':' + b[0]).join(' ');
   const prof = { cats: ['data-research'], exp: '1', where: 'remote', whereSet: true, place: 'US', pl: ['united-states', '', 'United States'], pay: 100000, paySet: true, skills: ['Python', 'SQL'] };
   let A = F.fitAnswers(prof);
@@ -1765,6 +1765,14 @@ eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: ne
     [[0, 'Does not say if it is part-time', 'etype'], [0, 'Does not say if it is contract work', 'etype']]);
   eq('fit: the type is not judged for a visitor who skipped the question', [states(F.fitOf(row(Object.assign({ type: 'Contract' }, good)), A)), F.fitAnswers(six, { skip: 'etype' }).n],
     ['work:1 level:1 place:1 pay:1 skills:1', 5]);
+  // question 4, the times a person can work (24 Dec 2026), against the schedule the posting names
+  const at = (shift, ...can) => F.fitOf(row({ shift }), F.fitAnswers({ shift: can })).bits[0].slice(0, 2);
+  eq('fit: the shift', [at('night', 'night'), at('night,weekend', 'day'), at('day,weekdays', 'day', 'evening'), at('weekdays', 'day'), at('', 'day'), at('day,evening,night', 'evening'), at('day,weekend', 'day'),
+    at('day,weekend', 'day', 'weekend'), at('weekend', 'weekend'), at('weekdays', 'weekend'), at('rotating', 'day'), at('night,weekend', 'weekend')],
+  [[1, 'Night shift'], [-1, 'Night shift, you want days'], [1, 'Day shift, weekdays'], [1, 'Weekdays'], [0, 'Does not name its shift'], [1, 'Evening shift'], [0, 'Day shift, and some weekend work'],
+    [1, 'Day shift, weekend work'], [1, 'Weekend work'], [-1, 'Weekdays, you want weekends'], [0, 'Shifts change'], [1, 'Weekend work']]);
+  eq('fit: one time as a list’s address, several as the times that will do', [F.fitQuery({ shift: ['night'] }), F.fitQuery({ shift: ['day', 'evening'] }), F.fitTest({ shift: ['night'] })(row({ shift: 'night,weekend' })), F.fitTest({ shift: ['night'] })(row({}))], ['np=1&shift=night', 'np=1&times=day,evening', true, false]);
+  eq('fit: several times leave out a posting that names only another one', ['day', 'evening,weekend', '', 'weekend', 'day,night', 'rotating'].map((x) => F.fitTest({ shift: ['evening', 'night'] })(row({ shift: x }))), [false, true, true, true, true, true]);
   eq('fit: the answers as a list’s address', [F.fitQuery(six), F.fitQuery(prof), F.fitQuery({ etype: 'Part-time' }), F.fitQuery({})],
     ['np=1&cat=data-research&remote=1&etype=Full-time&sal=100000&nosal=1&sk=Python%2CSQL', 'np=1&cat=data-research&remote=1&sal=100000&nosal=1&sk=Python%2CSQL', 'np=1&etype=Part-time', null]);
   eq('fit: the same answers as a test of a row: the type stated, as the search does it', ['Part-time', 'Full-time', ''].map((t) => F.fitTest({ etype: 'Part-time' })(row({ type: t }))), [true, false, false]);

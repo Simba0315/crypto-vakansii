@@ -1926,14 +1926,21 @@ _YP_FIELD = re.compile(r"\b(minimum|preferred) years of (?:work )?experience\s*:
 _YP_GLUED = re.compile(r"\b(\d{1,2}\+)(?=years?\b)", re.I)
 _YP_BACK = re.compile(r"\b(\d{1,2}\+?\s+years?)(?=\s+(?!of\s+age|ago)[^\n.;:]{0,80}\bbackground\b(?!\s+(?:check|screen|investig|report|verif)))(?![^\n.;:]{0,80}experience)", re.I)      # "5+ years consulting background"
 # "Two years of experience in programming development and implementation preferred": the word stands too far from the figure for the reading's own rule
-_YP_FAR = re.compile(r"^(?P<l>[^\n]{0,60}?)(?P<y>\b(?:\d{1,2}|one|two|three|four|five|six|seven|eight|ten)\+?(?:\s?\(\d+\))?(?:\s?(?:-|–|to|or)\s?(?:\d{1,2}|more)\+?)?\s+years?\b[^\n,;()•:]{40,160}?\bpreferred)(?=\W*$)", re.I | re.M)
+_YP_FAR = re.compile(r"^(?P<l>[^\n]{0,60}?)(?P<y>\b(?:\d{1,2}|one|two|three|four|five|six|seven|eight|ten)\+?(?:\s?\(\d+\))?(?:\s?(?:-|–|to|or)\s?(?:\d{1,2}|more)\+?)?\s+years?\b(?:[^\n,;()•:.]|\.(?!\s)){40,160}?\bpreferred)(?=\W*$)", re.I | re.M)
+# Four more, from a second blind reading of 160 postings (24 Dec 2026): the same wish with a list inside ("5 years of experience in marine construction, carpentry,
+# or ship repair trade preferred"); "Option 1: ... 2 years / Option 2: 4 years" are two ways in; years a degree "may be substituted for"; and the other ways in
+# that follow "The right candidate could also have a different combination, such as"
+_YP_LIST = re.compile(r"^\W*(?=(?:\d{1,2}|one|two|three|four|five|six|seven|eight|ten)\b)(?![^\n]*\b(?:required|must|mandatory|essential|minimum|at least)\b)(?=[^\n.;:]{40,220}?(?:,[^\n,.;:]{2,60}){0,6},\s+(?:or|and)\s+(?![^\n]*\b(?:experience|degree|knowledge|certif\w*|licen[sc]e\w*|skills?|ability)\b)[^\n,.;:]{3,60}\bpreferred\W*$|[^\n.;:]{10,160}?\bin an? [^\n,.;:]{3,40}(?:,[^\n,.;:]{3,40}){2,5}\s(?:environment|setting|industry)\s+preferred\W*$)", re.I | re.M)
+_YP_OPT = re.compile(r"(?<![ \t.;])[ \t.;]*\n[ \t]*option (?:[2-5]|two|three|b|c)\b[ \t]*[:.)–-]?[ \t]*", re.I)
+_YP_SUBST = re.compile(r"(?<!not be )(?<!not )(?<!never be )(?<!never )\b(?:substitut\w+|exchanged?)\s+(?:for|as)\s+(?:up to |a maximum of |the |one of |each of )*(?:\w+ ?\()?\d{1,2}\)? ?\+?\s*years?\b", re.I)
+_YP_ELSE = re.compile(r"\b(?:right|ideal) candidate (?:could|may|might|can) also have a different combination\b(?:[^\n.;]|\.(?!\s))*", re.I)
 
 
 # "Minimum 10 years of experience in design, preferably in EPC settings": the ten are asked; "commercial construction ($10M+)": no figure of years;
 # "backed by over 15 years of industry experience": the firm's; "degree preferred2+ years" (a lost line break); "What Makes You Stand Out" heads wishes,
 # and a long heading ("You will be successful in this role if you have:") ends the wishes before it
 _YP_EASE = re.compile(r"(\byears?\b[^\n.;]{0,140}\bexperience\b[^\n.;(]{0,140}?),?\s*\(?\bpreferably (?:in|with|at|as|within|on|from|for)\b[^\n.;)]*\)?", re.I)
-_YP_MONEY = re.compile(r"\s*\((?![^()\n]*\byears?\b)[^()\n]{0,24}[$€£]\s?\d[^()\n]{0,24}\)")
+_YP_MONEY = re.compile(r"(?<!\s)\s*\((?![^()\n]*\byears?\b)[^()\n]{0,24}[$€£]\s?\d[^()\n]{0,24}\)")
 _YP_FIRM = re.compile(r"\bbacked by (?:over |more than |nearly |almost |our )*\d{1,3}\+? years[^\n.,;]*", re.I)
 _YP_STUCK = re.compile(r"\b(preferred|required)(?=\d{1,2}\+? ?(?:years|yrs))", re.I)
 _YP_STAND = re.compile(r"(?m)^[ \t]*what (?:makes|sets|helps) you (?:stand out|shine|apart)[ \t:!?.]*$", re.I)
@@ -1946,11 +1953,14 @@ def years_prep(text):
     if "year" not in low and "yr" not in low: return text or ""
     t = _YP_STUCK.sub(r"\1\n", _YP_MONEY.sub("", _YP_FIRM.sub("backed by many of them", AGE_YEARS.sub(" ", text))))
     t = _YP_HEAD.sub("Requirements:", _YP_STAND.sub("Preferred qualifications", t))
-    t = _YP_BACK.sub(r"\1 experience", _YP_GLUED.sub(r"\1 ", re.sub(r"[ \t]*•[ \t]*(?=\S)", "\n", t)))
+    t = _YP_BACK.sub(r"\1 experience", _YP_GLUED.sub(r"\1 ", re.sub(r"(?<![ \t])[ \t]*•[ \t]*(?=\S)", "\n", t)))
     if "preferably" in low: t = _YP_EASE.sub(r"\1", t)
+    if "option " in low: t = _YP_OPT.sub(" or ", t)
+    if "substitut" in low or "exchange" in low: t = _YP_SUBST.sub("substituted for some of it", t)
+    if "different combination" in low: t = _YP_ELSE.sub("", t)
     t = _YP_FIELD.sub(lambda m: f"Requirements:\nMinimum of {m[2]} years of experience is required.\n" if m[1].lower() == "minimum" else f"\n{m[2]} years of experience preferred\n", t)
     if "preferred" not in low and "plus" not in low and "desired" not in low: return t
-    t = _YP_ASIDE.sub(_yp_aside, t)
+    t = _YP_LIST.sub("Preferred: ", _YP_ASIDE.sub(_yp_aside, t))
     return _YP_FAR.sub(lambda m: m[0] if re.search(r"required|\bmust\b|minimum|at least|degree|licen[sc]e|certif", m[0], re.I) else f'{m["l"]}Preferred: {m["y"]}', t)
 
 
@@ -2102,6 +2112,19 @@ CLOSE_WORDS = re.compile(
 CLOSE_FROM = re.compile(r"\b(?:posting|application|advertis\w+) (?:dates?(?: range)?|period|window)\s*[:\-–]?\s*(?:is\s+|from\s+)?$", re.I)      # "Posting Dates: November 17, 2026 - December 2, 2026"
 _NOT_LAST = re.compile(r"at least|\bafter\W*$|\breview|\bbeg[ia]n|\bstart|\bbonus|\boffers?\b|\binternal\b|\bpriority|preferred deadline|\bvisa\b|\benrol|\bbenefits?\b|scholarship|graduat|degree|\bcomplet|licens|certif|hired|original posting|"
                        r"\bholiday|offices? (?:is|are|will)|\binterview|training|\bcontract\b|\bterm\b|assignment|project|funding|\bfunded|eligib|born|orientation|onboard|vaccin|valid|event|open house|previous|\bconsideration|\bfill(?:ed)? (?:by|date)|\bintends? to fill|filled by|\b(?:position|job|role|assignment|employment) (?:has|with) an? (?:\w+ )?end date|anticipated end date|\b(?:position|job|role|employment|contract) ends?\b|date posted|posted on|posting date\W*$", re.I)
+# "...by 12/05/2026 will be given priority consideration", "...is January 20, 2027; however, applications may be considered after this date"
+_LAST_FIRST = re.compile(r"\W{0,3}[^.\n]{0,60}?\b(?:priority|first|full|preferential|guaranteed)\s+(?:consideration|review)", re.I)
+_LAST_LATE = re.compile(r"(?=[^\n]{0,60}\b(?:applications?|applicants|candidates|submissions?|resumes?|those)\b)(?=[^\n]*\b(?:consider|accept|review|welcom|encourag|process|receiv)\w*)"
+                        r"(?![^\n]*\b(?:contacted|notified|informed|review(?:ed|ing)?|select(?:ed|ing)?) (?:shortly |soon )?(?:after|past|beyond) )[^\n]{0,90}?\b(?:after|past|beyond) (?:this|that|the) (?:date|deadline|day)\b", re.I)
+_LAST_NONE = re.compile(r"\b(?:no|not|cannot|can['’]t|won['’]t|never|reject\w*|declin\w*|disregard\w*|exclud\w*|ineligible)\b(?! (?:(?:yet|been|be) )*(?:filled|found|selected))", re.I)
+
+
+def last_soft(said):
+    """The words after a named day (up to 170 characters) make it no last day: first consideration only, or later applications are still read.
+    "No applications will be accepted after this date" keeps it."""
+    return bool(_LAST_FIRST.match(said) or any(_LAST_LATE.match(s_) and not _LAST_NONE.search(s_) for s_ in re.split(r"\n|[.;!]\s+", said)))
+
+
 # 02/12/2027 is 12 February where the place or the text is of the United States; elsewhere it may be 2 December, and is left out
 _US_DATES = re.compile(r"\bUSA?\b|United States|\b(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b")
 _US_WORDS = re.compile(r"\b401 ?\(?k\b|E-Verify|\bADA\b|Fair Labor Standards", re.I)
@@ -2139,7 +2162,7 @@ def closes_on(text, place="", posted=""):
             w = None if last else CLOSE_WORDS.search(pre)
             if not w: continue
             lead = re.split(r"[.;)•!?*\d]", pre[max(0, w.start() - 24):w.start()])[-1]          # the words of the same phrase before it, not the sentence before
-            if _NOT_LAST.search(lead + pre[w.start():]): continue
+            if _NOT_LAST.search(lead + pre[w.start():]) or last_soft(text[m.end():m.end() + 170]): continue
         days = [d for d in map(datetime.date.isoformat, _days_of(m, us)) if lo <= d <= hi]
         if len(days) == 1 and days[0] > best: best = days[0]          # two: 08/12/2026 in London is 8 December or 12 August
     # "effective until 11:59:59PM on the day BEFORE the listed job posting end date" (Merck, on every posting)
@@ -2152,7 +2175,11 @@ for _t, _p, _w in (("Openings: 1. Applications close on 2027-01-15. The full ann
                    ("Closing Date (Open Until Filled if No Date Specified): March 17, 2027", "", "2027-03-17"), ("Application Closing Date: 15th January 2027", "Leeds", "2027-01-15"),
                    ("Application Window: 11/18/26-1/11/27", "Austin, TX", "2027-01-11"), ("Please apply no later than Friday, January 8, 2027.", "", "2027-01-08"),
                    ("Applications for this job will be accepted at least until January 20, 2027.", "", ""), ("The first review of applications will be on January 20, 2027", "", ""),
-                   ("Bonus for offers accepted by January 31, 2027", "", ""), ("Date Posted: January 5, 2027", "", ""), ("To ensure consideration: Applications received by January 20, 2027", "", ""),
+                   ("Bonus for offers accepted by January 31, 2027", "", ""), ("Date Posted: January 5, 2027", "", ""), ("Applications received on or before 01/20/2027 will be given priority consideration.", "Pikeville, KY", ""),
+                   ("The deadline for applications is January 20, 2027; however, applications may be considered after this date until the position is filled.", "", ""),
+                   ("We ask for all applications by January 20, 2027. Any applications that arrive after that date will be reviewed on a rolling basis.", "", ""),
+                   ("Application deadline: January 20, 2027. Applications received after this date will not be considered.", "", "2027-01-20"), ("Application deadline: January 20, 2027. No applications will be accepted after this date.", "", "2027-01-20"),
+                   ("Application deadline: January 20, 2027. Applications received after this date will be considered only if the position has not been filled.", "", ""), ("Application deadline: January 20, 2027. Candidates will be contacted after this date.", "", "2027-01-20"), ("To ensure consideration: Applications received by January 20, 2027", "", ""),
                    ("Position End Date (If applicable): 2027-10-15", "", ""), ("This position is expected to be filled by 01/16/2027", "Albany, NY", ""), ("Closing date 02/03/2027", "Leeds", ""), ("Closing date 28/02/2027", "Leeds", "2027-02-28"),
                    ("THE EMPLOYER INTENDS TO FILL THIS POSITION BY 1/30/27.", "Austin, TX", ""), ("This position has an end date of June 30, 2027, with the possibility of renewal", "", ""),
                    ("Candidates must graduate by May 15, 2027 to apply", "", ""), ("Application deadline: January 15, 2020", "", ""),
@@ -2194,14 +2221,15 @@ def mend_hybrid(rec):
     return True
 
 
-_CLOSES_AGAIN = re.compile(r"\bday before the (?:listed |stated )?(?:job )?(?:posting )?end date|\bintends? to fill|\bfill(?:ed)? (?:by|date)|\bend date|\bends?\b", re.I)          # the words by which a stored day may be none (_NOT_LAST)
+_CLOSES_AGAIN = re.compile(r"\bday before the (?:listed |stated )?(?:job )?(?:posting )?end date|\bintends? to fill|\bfill(?:ed)? (?:by|date)|\bend date|\bends?\b|\b(?:priority|first|full|preferential|guaranteed) (?:consideration|review)"
+                           r"|\b(?:after|past|beyond) (?:this|that|the) (?:date|deadline|day)\b", re.I)          # the words by which a stored day may be none (_NOT_LAST, last_soft)
 
 
 def mend_closes(rec):
     """The last day to apply of a record stored before it was read ("closes" is there, empty or not, once it was looked for); of one whose text
     is gone, from YEARS_STORED (read there from its whole text, 24 Dec 2026)."""
     if not rec.get("desc"):
-        if rec.get("closes") or not (d_ := years_stored("closes").get(rec.get("id"))): return False
+        if (d_ := years_stored("closes").get(rec.get("id"))) is None or d_ == (rec.get("closes") or "") or d_ and rec.get("closes"): return False          # "": the day it holds is no last day
         rec["closes"] = d_; return True
     if "closes" in rec and not (rec["closes"] and _CLOSES_AGAIN.search(rec["desc"])): return False
     was_ = rec.get("closes")
@@ -2594,8 +2622,10 @@ YEARS_STORED = Path(__file__).with_name("years_stored.json.gz")
 _years_st = None
 
 
+STORED_UNTIL = "2027-01-03"          # by then every stored record has taken its figures and is saved with them; a posting changed later keeps what is read from its new text
 def years_stored(of="years"):
     global _years_st
+    if TODAY > STORED_UNTIL: return {}
     if _years_st is None:
         try: _years_st = json.loads(gzip.decompress(YEARS_STORED.read_bytes()))
         except (OSError, ValueError, EOFError): _years_st = {}
@@ -2648,6 +2678,37 @@ assert mend_wage(_r, "Pay Rate: $8.75/hour") and _r["salary"] == "$8.75 an hour"
 _r = {"id": "t", "salary": "$17 - $22 an hour"}; assert mend_wage(_r, None, "$17.25 - $21.80 per hour") and _r["salary"] == "$17.25 - $21.80 an hour", _r
 
 
+import shifts
+SHIFT_STORED = Path(__file__).with_name("shift_stored.json.gz")    # {"night,weekend": [ids]}: the schedule the texts of the open jobs of 24 Dec 2026 name, read on our server
+SHIFT_ORDER = ("day", "evening", "night", "weekdays", "weekend", "flex", "rotating", "long", "oncall")
+_shift_st = None
+
+
+def mend_shift(rec, text=None):
+    """The schedule a posting names, in the codes of shifts.py ("night,weekend"), for the menu "Schedule" of the search, the top of a job page and the lists by schedule
+    (24 Dec 2026). "shift" is there, empty or not, once a posting's whole text was read: the text we keep ends at 12,000 characters (clean_html), so it is not read again.
+    A record stored before that takes it from SHIFT_STORED, from the text it still holds, or from its title and first lines."""
+    global _shift_st
+    title, was_ = rec.get("title") or "", rec.get("shift") or ""
+    if text: got = shifts.read(text, title)
+    elif "shift" in rec: return False
+    else:
+        if _shift_st is None:
+            try: _shift_st = {i_: k_ for k_, ids_ in json.loads(gzip.decompress(SHIFT_STORED.read_bytes())).items() for i_ in ids_}
+            except (OSError, ValueError, EOFError): _shift_st = {}
+        if (k_ := _shift_st.get(rec.get("id"))): got = {*k_.split(",")} | shifts.read("", title)
+        elif rec.get("desc"): got = shifts.read(strip_html(rec["desc"]), title)
+        elif not (got := shifts.read(rec.get("excerpt") or "", title)): return False
+    rec["shift"] = ",".join(k for k in SHIFT_ORDER if k in got)
+    return rec["shift"] != was_
+
+
+_r = {"id": "t", "title": "RN - Nights"}; assert mend_shift(_r, "Must be available weekends.") and _r["shift"] == "night,weekend" and not mend_shift(_r) and mend_shift(_r, "x") and _r["shift"] == "night", _r
+_r = {"id": "t", "title": "Sales Associate", "shift": "night", "desc": "<p>Work with the team on sales projects.</p>"}; assert not mend_shift(_r) and _r["shift"] == "night", _r["shift"]      # read whole by the collector
+_r = {"id": "t", "title": "Nurse - Day Shift", "excerpt": "Weekend shifts required."}; assert mend_shift(_r) and _r["shift"] == "day,weekend", _r
+_r = {"id": "t", "title": "Analyst", "excerpt": "We build software."}; assert not mend_shift(_r) and "shift" not in _r, _r
+
+
 def mend_years(rec, text=None):
     """The years of experience a record asks for, read from its whole text (text: a posting read now) or, for a stored one whose text is gone, from
     YEARS_STORED. A figure that did not come from the text (some boards have a field for it) stays."""
@@ -2673,6 +2734,17 @@ for _t, _w in (("Must be at least 18 years old\nPrevious warehouse experience is
                ("At least 5 years of experience in LARGE ($10M+) commercial construction with some experience in higher education.", (5, 0)),
                ("Minimum 10 years of experience in high voltage electrical design, preferably in EPC environments", (10, 0)),
                ("Undergraduate degree (in a related field) preferred2+ years of relevant experience", (2, 0)), ("What Makes You Stand Out\nYou have Three or more years of experience inspecting fire sprinkler systems.", (0, 3)),
+               ("Required Qualifications:\nFive (5) years of experience as a Shipwright or in a related marine construction, carpentry, or ship repair trade preferred.", (0, 5)),
+               ("Required Experience\nOne to three years of experience in a warehouse, plant, distribution environment preferred.", (0, 1)), ("3 years of experience in accounting for a mid-size company, audit, CPA preferred", (3, 0)),
+               ("5-7 years of experience in photo production, asset management, or a related field. Experience in architecture, real estate, or professional services is preferred.", (5, 0)),
+               ("You have over 4 years of experience as a People Business Partner or in an adjacent role supporting sales teams. Experience supporting marketing preferred.", (4, 0)),
+               ("Option 1: Technical HVAC/R certification and 2 years’ experience in mechanical maintenance.\n Option 2: 4 years’ experience in mechanical maintenance.", (2, 0)),
+               ("High School diploma or GED and 2-4 years of general work experience.\nAA/AS may be substituted for 4 years of required work experience.", (2, 0)),
+               ("Bachelor’s degree in a related discipline and 6 years’ experience in a related field. The right candidate could also have a different combination, such as a master’s degree and 4 years’ experience", (6, 0)),
+               ("5 years of experience in construction required, and OSHA training preferred", (5, 0)), ("A degree cannot be substituted for 4 years of work experience.", (4, 0)), ("Education may never be substituted for 4 years of work experience.", (4, 0)),
+               ("5 years of experience in project management mandatory, and PMP preferred.", (5, 0)),
+               ("The ideal candidate may also have a different combination of education and experience; all applicants must have 3 years of experience.", (3, 0)),
+               ("The right candidate could also have a different combination of qualifications. All candidates must have 3 years of experience.", (3, 0)),
                ("IC is a leading brand, backed by over 15 years of industry experience, and a team.\n3+ years of total software engineering experience", (3, 0))):
     assert years_read(years_prep(_t)) == _w, (_t, years_read(years_prep(_t)), _w)
 _r = {"id": "t", "years": 18, "years_pref": 0}; assert mend_years(_r, "Must be 18+ years\nHealthcare experience preferred") and _r["years"] == 0, _r
@@ -2860,7 +2932,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     hint_ = str((a[0] if a else k.get("hint")) or "").upper().split()
     if set(hint_) == {"FULL_TIME", "PART_TIME"} and rec["etype"] in ("Full-time", "Part-time"): rec["etype"], rec["fullpart"] = "Full-time", True          # the hiring system names both
     mend_hands(rec, text)
-    mend_level(rec); mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text)
+    mend_level(rec); mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text); mend_shift(rec, text)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 
@@ -4932,6 +5004,7 @@ def main():
     if (g_ := sum(mend_degree(j) for j in db.values())): print(f"{g_:,} stored records lose \"No degree required\": their text asks for a degree or the same in experience (mend_degree)")
     if (g_ := sum(mend_perks(j) for j in db.values())): print(f"{g_:,} stored records lose a mark their text refuses: visa sponsorship, help with a move, a 4-day week (mend_perks)")
     if (g_ := sum(mend_years(j) for j in db.values())): print(f"{g_:,} stored records take the years of experience read again from their whole text (mend_years)")
+    if (g_ := sum(mend_shift(j) for j in db.values())): print(f"{g_:,} stored records take the schedule their text names: day, evening or night, weekends, Monday to Friday (mend_shift)")
     if (g_ := sum(mend_hours(j) for j in db.values())): print(f"{g_:,} stored records take the hours their text offers: full-time, part-time or either (mend_hours)")
     if (g_ := sum(mend_closes(j) for j in db.values())): print(f"{g_:,} stored records take the last day to apply that their text names (mend_closes)")
     if (l_ := sum(mend_level(j) for j in db.values())): print(f"{l_:,} stored records lose a rank that their title does not give (mend_level)")

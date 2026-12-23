@@ -6,12 +6,19 @@ const from = src.indexOf('    var cleanUrl = function'), to = src.indexOf('    v
 if (from < 0 || to < from) throw new Error('site.js: the import of My jobs was not found');
 const cellLine = src.split('\n').find((l) => /var cell = function \(c\)/.test(l));
 if (!cellLine) throw new Error('site.js: the export cell() was not found');
-const make = new Function('location', 'P', 'jobs', src.slice(from, to) + cellLine + '\nreturn { parseCsv: parseCsv, importCsv: importCsv, cell: cell };');
+const make = new Function('location', 'P', 'jobs', src.slice(from, to) + cellLine + '\nreturn { parseCsv: parseCsv, importCsv: importCsv, cell: cell, guessJob: guessJob };');
 let pass = 0, fail = 0;
 function eq(name, got, want) { if (JSON.stringify(got) === JSON.stringify(want)) pass++; else { fail++; console.log('FAIL: ' + name + '  -> ' + JSON.stringify({ got: got, want: want })); } }
 const loc = { origin: 'https://jobseveryhour.com' };
 
 let jobs = {}, f = make(loc, '', jobs);
+// a job handed over from another site: its title and employer out of the page's title
+for (const [page, t, c] of [
+  ['Baylor Scott & White Health hiring Registered Nurse in Dallas, TX | LinkedIn', 'Registered Nurse', 'Baylor Scott & White Health'],
+  ['Job Application for Data Analyst at Acme Corp', 'Data Analyst', 'Acme Corp'], ['Software Engineer at Waymo (Mountain View, CA)', 'Software Engineer', 'Waymo'], ['Line Cook at Blue Cafe - Austin, TX | Indeed', 'Line Cook', 'Blue Cafe'],
+  ['Warehouse Associate - Night Shift - Dallas, TX - Indeed.com', 'Warehouse Associate', ''], ['Senior Designer | Careers', 'Senior Designer', ''], ['', '', '']]) {
+  eq('page title: ' + page, f.guessJob(page), { t: t, c: c });
+}
 // one separator: a semicolon inside an unquoted field of a comma file stays in the field
 eq('comma file, ";" in a note', f.parseCsv('Title,Company,Status,Notes\nAnalyst,Acme,Applied,Called HR; waiting\n'),
    [['Title', 'Company', 'Status', 'Notes'], ['Analyst', 'Acme', 'Applied', 'Called HR; waiting']]);

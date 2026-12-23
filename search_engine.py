@@ -55,7 +55,8 @@ SETTINGS = {
     # one hour (seen=). An index loaded before that has no such field: both say so (has) instead of answering with every job.
     # 4 (24 Dec 2026): roles, the kinds of work a title belongs to by the rules of the role pages (build.ROLES), for a search that is
     # the name of one of them (role_hit). An older index searches those by their words, as before.
-    "mappings": {"dynamic": "false", "_meta": {"v": 4}, "_source": {"excludes": ["body"]}, "properties": {
+    # 5 (24 Dec 2026): shift, the schedule a posting names (shifts.py). An older index looks for its words in the title and the text.
+    "mappings": {"dynamic": "false", "_meta": {"v": 5}, "_source": {"excludes": ["body"]}, "properties": {
         "slug": {"type": "keyword"}, "active": {"type": "boolean"}, "remote": {"type": "boolean"}, "hybrid": {"type": "boolean"},
         "title": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
         "company": {"type": "text", "analyzer": "job", "search_analyzer": "job_search", "fields": {"raw": {"type": "keyword"}}},
@@ -64,7 +65,7 @@ SETTINGS = {
         "body": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
         "cat": {"type": "keyword"}, "level": {"type": "keyword"}, "posted": {"type": "date", "ignore_malformed": True}, "closes": {"type": "date", "ignore_malformed": True},
         "pay_mid": {"type": "float"}, "pay_hi": {"type": "float"}, "has_pay": {"type": "boolean"},
-        "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "perks": {"type": "keyword"}, "lists": {"type": "keyword"}, "etype": {"type": "keyword"}, "roles": {"type": "keyword"},
+        "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "perks": {"type": "keyword"}, "lists": {"type": "keyword"}, "etype": {"type": "keyword"}, "shift": {"type": "keyword"}, "roles": {"type": "keyword"},
         "crypto": {"type": "boolean"}, "anywhere": {"type": "boolean"}, "pool": {"type": "boolean"}, "exec": {"type": "boolean"},
         "featured": {"type": "boolean"}, "premium": {"type": "boolean"}, "pinned": {"type": "boolean"},
         "ts": {"type": "long"}, "fs": {"type": "long"}, "rot": {"type": "keyword"}, "ckey": {"type": "keyword"}}},
@@ -260,7 +261,7 @@ def doc(rec, descr, codes=None, day=""):
             "pay_mid": (usd[0] + usd[1]) / 2 if usd else None, "pay_hi": float(usd[1]) if usd else None,
             "salary": rec.get("salary") or "", "has_pay": bool(rec.get("salary")),
             "places": places, "cc": list(dict.fromkeys(c for c in ((codes or {}).get(p) for p in places) if c)) or rec.get("lands") or [],
-            "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "lists": rec.get("lists") or [], "etype": ["Full-time", "Part-time"] if rec.get("fullpart") else rec.get("etype") or "", "roles": roles_of(rec, title),
+            "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "lists": rec.get("lists") or [], "shift": [x for x in (rec.get("shift") or "").split(",") if x], "etype": ["Full-time", "Part-time"] if rec.get("fullpart") else rec.get("etype") or "", "roles": roles_of(rec, title),
             "crypto": bool(rec.get("crypto")), "anywhere": bool(rec.get("anywhere")), "pool": bool(rec.get("pool")), "exec": bool(EXEC.search(title)),
             "featured": bool(rec.get("featured")), "urgent": bool(rec.get("urgent")), "premium": premium, "pinned": bool(rec.get("pinned")),
             # the order of "Newest first", as build.order(): paid first, then the newest, a bumped job as new as its bump
@@ -421,7 +422,10 @@ def city_clause(city):
 def read_query(q):
     """What the words typed say besides the words: {"words", "remote", "place" (a place page's slug), "city" ("dallas, tx"), "etype"
     ("Part-time", "Full-time"), "entry", "role" (the kind of work they name: role_named)}. A place is taken only when other words remain ("new york" alone is still searched as words)."""
-    text, out = " " + (q or "").lower() + " ", {"place": "", "city": "", "etype": "", "entry": False}
+    text, out = " " + (q or "").lower() + " ", {"place": "", "city": "", "etype": "", "entry": False, "shift": "", "shift_words": ""}
+    for k, rx in SHIFT_SAID:                               # the words go, the schedule stays, when other words remain ("weekend" alone is still searched as a word)
+        m = re.search(rx, text)
+        if m and (text[:m.start()] + text[m.end():]).strip(): out["shift"], out["shift_words"], text = k, m[0], text[:m.start()] + " " + text[m.end():]; break
     for rx, k, v in ((r"\bentry[- ]level\b", "entry", True), (r"\bpart[- ]?time\b", "etype", "Part-time"), (r"\bfull[- ]?time\b", "etype", "Full-time")):
         if re.search(rx, text) and not out[k]: out[k] = v; text = re.sub(rx, " ", text)
     g = geo()
@@ -533,10 +537,16 @@ BOOLS = ("ti", "nosal", "real", "remote", "hybrid", "entry", "crypto", "any",
                                                # the number, and a summary of the matches (how many remote, state pay, are new, who hires most)
 # what "Nothing fits all of that" offers to drop, one at a time, with the number of jobs left without it
 BOTH_HOURS = "Full-time or part-time"          # a job offered either way holds both types; its row says this (build.BOTH_HOURS, assets/site.js etIs)
-RELAX = ("q", "cat", "lvl", "loc", "city", "sal", "age", "perk", "kind", "co", "etype", "remote", "hybrid", "xl", "entry", "crypto", "any", "real", "skills")
+RELAX = ("q", "cat", "lvl", "loc", "city", "sal", "age", "perk", "kind", "shift", "co", "etype", "remote", "hybrid", "xl", "entry", "crypto", "any", "real", "skills")
 SRC = ["slug", "title", "company", "place", "remote", "hybrid", "featured", "crypto", "anywhere", "pool", "urgent", "cat", "level", "tags",
-       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum", "yrs", "ck"]
+       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum", "yrs", "ck", "shift"]
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,199}")
+# the schedule a posting names (shifts.py), as the menu "Schedule" and the pages say it (24 Dec 2026)
+SHIFTS = {"day": "Day shift", "evening": "Evening shift", "night": "Night shift", "weekdays": "Weekdays", "weekend": "Weekend work", "flex": "Flexible hours",
+          "rotating": "Rotating shifts", "long": "Shifts of 10+ hours", "oncall": "On call"}
+# the same in the words of a search: "night shift nurse", "weekend cashier", "flexible hours" (assets/app.js smart() the same)
+SHIFT_SAID = (("night", r"\b(?:night|3rd|third|overnight|graveyard)[- ]shifts?\b"), ("evening", r"\b(?:evening|2nd|second|swing)[- ]shifts?\b"), ("day", r"\b(?:day|1st|first|morning)[- ]shifts?\b"),
+              ("rotating", r"\brotating[- ]shifts?\b"), ("weekend", r"\bweekends?(?:[- ](?:only|shifts?|work))?\b"), ("flex", r"\bflexible (?:hours|schedules?|work(?:ing)? hours)\b"))
 NEWEST = [{"premium": "desc"}, {"rot": "asc"}, {"pinned": "desc"}, {"featured": "desc"}, {"ts": "desc"}, {"slug": "asc"}]   # build.order()
 WEEK = 7 * 86400
 
@@ -560,6 +570,7 @@ def params(qs):
     p["age"] = min(num("age"), 3650)
     p["xl"] = [x for x in listed("xl", 4, 10) if x in LEVELS]
     p["perk"], p["etype"] = one("perk")[:60], one("etype")[:30]
+    p["shift"] = one("shift") if one("shift") in SHIFTS else ""
     p["kind"] = one("kind") if re.fullmatch(r"[a-z0-9-]{3,40}", one("kind")) else ""      # one of our lists of jobs (build.JOB_LISTS): night-shift, no-experience-jobs
     p["skills"] = listed("skills", 10, 60)
     p["xc"], p["xw"] = repeated("xc", 50, 120), sorted({w.lower() for w in repeated("xw", 20, 60)})
@@ -569,6 +580,7 @@ def params(qs):
     # last page ends at row 10,000 (26 Nov 2026)
     p["limit"] = max(1, min(num("limit") or PAGE, PAGE, DEEPEST - p["offset"]))
     p["ids"] = [s for s in listed("ids", 60, 200) if SLUG.fullmatch(s)]
+    p["times"] = [x for x in listed("times", 4, 10) if x in SHIFTS]    # the schedules a visitor can work (For you): a posting that names only other times of the day is left out
     p["sk"] = listed("sk", 30, 60)                                   # any of these skills (For you), where skills= needs all of them
     p["co"] = one("co")[:120]                                        # one company, by its name as written (companies followed)
     seen = int(one("seen")) if one("seen").isdigit() and len(one("seen")) < 12 else 0
@@ -620,6 +632,8 @@ def list_filters(p, today, drop="", said_remote=False, read=None):
     if on("any"): f += [{"term": {"anywhere": True}}, {"term": {"remote": True}}]
     if on("perk"): f.append({"term": {"perks": p["perk"]}})
     if on("kind"): f.append({"term": {"lists": p["kind"]}})
+    if on("shift"): f.append({"term": {"shift": p["shift"]}} if has("shift") else {"multi_match": {"query": SHIFTS[p["shift"]], "type": "phrase", "fields": ["title", "body"]}})
+    if read.get("shift") and read["shift"] != p.get("shift") and drop not in ("q", "shift"): f.append({"bool": {"should": [{"term": {"shift": read["shift"]}}, {"match_phrase": {"title": read["shift_words"]}}], "minimum_should_match": 1}})
     if on("etype"): f.append({"term": {"etype": p["etype"]}})
     elif read.get("etype") and drop not in ("q", "etype"): f.append({"term": {"etype": read["etype"]}})
     if on("age"): f.append({"range": {"posted": {"gte": (today - datetime.timedelta(days=p["age"])).isoformat()}}})
@@ -632,6 +646,7 @@ def list_filters(p, today, drop="", said_remote=False, read=None):
             f.append({"bool": {"should": [pay, {"bool": {"must_not": [{"term": {"has_pay": True}}]}}], "minimum_should_match": 1}} if p.get("nosal") else pay)
     if drop != "skills": f += [{"term": {"tags.raw": s}} for s in p.get("skills") or []]
     if p.get("sk"): f.append({"terms": {"tags.raw": p["sk"]}})
+    if p.get("times"): f.append({"bool": {"should": [{"terms": {"shift": p["times"]}}, {"bool": {"must_not": [{"terms": {"shift": ["day", "evening", "night"]}}]}}], "minimum_should_match": 1}})
     if p.get("np"): no.append({"term": {"pool": True}})
     if p.get("onsite"): no.append({"term": {"remote": True}})
     if p.get("co"): f.append({"term": {"company.raw": p["co"]}})
@@ -818,7 +833,7 @@ def row(src, extra=0, logo=False, now=None):
             src.get("cat") or "", src.get("level") or "", list(src.get("tags") or [])[:8], src.get("salary") or "",
             int(posted) if posted.isdigit() else 0, int(src.get("pay_hi") or 0), list(src.get("places") or []), list(src.get("perks") or []),
             BOTH_HOURS if isinstance(src.get("etype"), list) else src.get("etype") or "", t // 60 if t and now - t < WEEK else 0, list(src.get("cc") or [])[:3], int(bool(logo)), int(extra),
-            fs // 60 if fs and now - fs < WEEK else 0, (src.get("sum") or "")[:160], int(src.get("yrs") or 0), int(src.get("ck") or 0)]
+            fs // 60 if fs and now - fs < WEEK else 0, (src.get("sum") or "")[:160], int(src.get("yrs") or 0), int(src.get("ck") or 0), ",".join(src.get("shift") or [])]
 
 
 _READY = {"at": -1e9, "ok": False, "v": 0, "fields": None}
@@ -996,6 +1011,7 @@ def _test():
     finally:
         _READY["fields"] = keep_f
     f, no = list_filters(P("np=1&onsite=1&sk=Go,Rust&co=Acme&after=20261120"), day)
+    assert '{"terms": {"shift": ["evening", "night"]}}' in flat(list_filters(P("np=1&times=evening,night,x"), day)[0]) and '"day", "evening"' not in flat(list_filters(P("np=1&times=x"), day)[0])
     assert '{"terms": {"tags.raw": ["Go", "Rust"]}}' in flat(f) and '{"term": {"company.raw": "Acme"}}' in flat(f) and '"gt": "2026-11-20"' in flat(f)
     assert '{"term": {"pool": true}}' in flat(no) and '{"term": {"remote": true}}' in flat(no) and P("after=123")["after"] == 0
     assert list_body(P("count=1&loc=texas"), day)["size"] == 0 and "aggs" in list_body(P("sum=1"), day) and "aggs" not in list_body(P("sum=1&offset=50"), day)
@@ -1018,7 +1034,11 @@ def _test():
         assert r_["words"] == ["software", "engineer"] and r_["place"] == "new-york", r_
         assert read_query("nurse dallas tx")["city"] == "dallas, tx" and read_query("nurse dallas tx")["words"] == ["nurse"]
         assert read_query("nurse in albany ny")["city"] == "albany, ny" and read_query("data analyst in london")["place"] == "london"
-        assert read_query("part time cashier") == {"place": "", "city": "", "etype": "Part-time", "entry": False, "words": ["cashier"], "remote": False, "role": role_named(["cashier"])}
+        assert read_query("part time cashier") == {"place": "", "city": "", "etype": "Part-time", "entry": False, "shift": "", "shift_words": "", "words": ["cashier"], "remote": False, "role": role_named(["cashier"])}
+        assert [(read_query(x)["shift"], read_query(x)["words"]) for x in ("night shift nurse", "weekend", "warehouse 2nd shift weekend", "flexible hours tutor", "day care teacher")] == [
+            ("night", ["nurse"]), ("", ["weekend"]), ("evening", ["warehouse", "weekend"]), ("flex", ["tutor"]), ("", ["day", "care", "teacher"])]
+        assert '{"term": {"shift": "weekend"}}' in flat(list_body(P("q=weekend+nurse&shift=night"), day)) and '{"term": {"shift": "night"}}' in flat(list_body(P("q=weekend+nurse&shift=night"), day))
+        assert '{"term": {"shift": "night"}}' in flat(list_body(P("shift=night"), day)) and '{"term": {"shift"' not in flat(list_body(P("shift=x"), day)) and '"night shift"' in flat(list_body(P("q=night+shift+nurse"), day))
         assert read_query("entry level marketing")["entry"] and read_query("entry level marketing")["words"] == ["marketing"]
         assert read_query("new york")["words"] == ["new", "york"] and not read_query("new york")["place"]     # a place alone is still searched as words
         for q_, words_ in (("remote support us", ["support"]), ("us remote nurse", ["nurse"]), ("customer service in the us", ["customer", "service"]),
@@ -1140,7 +1160,7 @@ def _test():
     assert duties({"company": "Chainguard", "title": "Sr. Growth Operations Manager", "excerpt": "The role, in a nutshell: We're hiring a Sr. Growth Operations Manager to own the systems and data behind our growth team."}, "").startswith("We're hiring a Sr. Growth")
     assert duties({"company": "Unstructured", "title": "AI Engineer", "excerpt": "In just two years, we've raised over $65M from world-class investors. We turn documents into data that models can read, for banks."}, "").startswith("We turn documents")
     assert duties({"company": "Acme", "title": "Deal Desk", "excerpt": "Please rea d more about our benefits here . For US based candidates, the base salary range is shown. The Deal Desk prices every large contract and keeps its terms in order."}, "").startswith("The Deal Desk prices")
-    assert len(row({"slug": "a", "sum": "Line"})) == 22 and row({"slug": "a", "ck": 20261223})[21] == 20261223 and row({"slug": "a"})[20] == 0 and row({"slug": "a", "yrs": 5})[20] == 5 and row({"slug": "a", "sum": "Line"})[19] == "Line" and row({"slug": "a"})[19] == ""
+    assert len(row({"slug": "a", "sum": "Line"})) == 23 and row({"slug": "a", "shift": ["night", "weekend"]})[22] == "night,weekend" and row({"slug": "a", "ck": 20261223})[21] == 20261223 and row({"slug": "a"})[20] == 0 and row({"slug": "a", "yrs": 5})[20] == 5 and row({"slug": "a", "sum": "Line"})[19] == "Line" and row({"slug": "a"})[19] == ""
     print("search_engine: query builder checks passed")
 
 

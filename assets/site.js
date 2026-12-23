@@ -206,7 +206,8 @@
   //       24 country codes of the places the job is in, for the flags, 25 hybrid, 26 "Urgently hiring" badge bought for the job,
   //       27 'tg' or 'usajobs' for a job not read from the employer's own system, 28 when we first saw it, minutes since 1970 (only in its first week),
   //       29 a line of the duties: only in rows from the server (fromApi); data/index.json has none, to keep that file small,
-  //       30 the years of experience asked for, 0 for none named: from the server too]
+  //       30 the years of experience asked for, 0 for none named: from the server too, 31 the day it was last on its employer's list: as well,
+  //       32 the schedule the posting names, "night,weekend" (shifts.py)]
   var cache, headCache;
   function expand(d) {
     var cslug = d.c.map(function (c) { return slugOf(c) || 'job'; });
@@ -218,7 +219,7 @@
           r[11].map(function (i) { return d.p[i]; }), r[4] & 4 ? 1 : 0, pi, '',
           (r[12] || []).map(function (i) { return d.x[i]; }), d.e ? d.e[r[13] || 0] : '', r[4] & 8 ? 1 : 0, d.g && d.g[r[2]] ? slugOf(c) : '', r[4] & 16 ? 1 : 0, r[14] || 0,
           d.f ? r[11].map(function (i) { return d.f[i]; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }).slice(0, 3) : [], r[4] & 32 ? 1 : 0, r[4] & 64 ? 1 : 0,
-          r[4] & 128 ? 'tg' : r[4] & 256 ? 'usajobs' : '', r[15] || 0];
+          r[4] & 128 ? 'tg' : r[4] & 256 ? 'usajobs' : '', r[15] || 0, '', 0, 0, r[4] > 511 && d.w ? d.w.filter(function (k, i) { return r[4] & 512 << i; }).join(',') : ''];
     });
   }
   function load() {
@@ -241,7 +242,7 @@
     var f = a[4], pi = a[9];
     return [a[0], a[1], a[2], a[3], f & 1, a[5], a[6], a[7], a[8], pi ? MONTHS[Math.floor(pi / 100) % 100 - 1] + ' ' + (pi % 100) : '', a[6] === 'Intern' || a[6] === 'Junior' ? 1 : 0,
       f & 2 ? 1 : 0, hue(a[2]), a[10], a[11], f & 4 ? 1 : 0, pi, '', a[12], a[13], f & 8 ? 1 : 0, a[16] ? slugOf(a[2]) : '', f & 16 ? 1 : 0, a[14], a[15], f & 32 ? 1 : 0, f & 64 ? 1 : 0, '', a[18] || 0,
-      typeof a[19] === 'string' ? a[19] : '', a[20] || 0, a[21] || 0];
+      typeof a[19] === 'string' ? a[19] : '', a[20] || 0, a[21] || 0, typeof a[22] === 'string' ? a[22] : ''];
   }
   // The open jobs among these slugs, as rows, from the server (60 to a request): for a page that needs a few jobs, not every job.
   // A slug that is missing from the answer is a job that is closed (or never was).
@@ -264,10 +265,12 @@
   function fitQuery(p) {
     p = p || {};
     var cats = p.cats || [], skills = p.skills || [], pay = Number(p.pay) || 0, out = ['np=1'];
-    if (!cats.length && !skills.length && !p.where && !pay && !p.etype) return null;
+    if (!cats.length && !skills.length && !p.where && !pay && !p.etype && !(p.shift || []).length) return null;
     if (cats.length) out.push('cat=' + encodeURIComponent(cats.slice().sort().join(',')));
     if (p.where === 'remote') out.push('remote=1'); else if (p.where === 'hybrid') out.push('hybrid=1'); else if (p.where === 'office') out.push('onsite=1');
     if (p.etype) out.push('etype=' + encodeURIComponent(p.etype));       // the search's "Job type": jobs that state this one
+    if ((p.shift || []).length === 1) out.push('shift=' + p.shift[0]);      // one time only ("nights"): the jobs that name it
+    else if ((p.shift || []).length) out.push('times=' + p.shift.join(','));             // of several any will do: out go the postings that name only other times of the day
     if (pay >= 1000) out.push('sal=' + pay, 'nosal=1');                  // a job that does not say its pay stays in, as in fitTest()
     if (skills.length) out.push('sk=' + encodeURIComponent(skills.slice().sort().join(',')));
     return out.join('&');
@@ -319,7 +322,7 @@
       q: p.get('q') || '', words: (p.get('q') || '').toLowerCase().split(/\s+/).filter(Boolean),
       cat: p.get('cat') || '', lvl: p.get('lvl') || '', loc: p.get('loc') || '', sal: sal || 0, age: age, since: age ? since(age) : 0,
       rc: (p.get('rc') || '').toUpperCase(), city: (p.get('city') || '').trim(), cityRx: cityRx((p.get('city') || '').trim()), cityStRx: cityState((p.get('city') || '').trim()),
-      remote: p.has('remote'), hybrid: p.has('hybrid'), xl: (p.get('xl') || '').split(',').filter(Boolean), entry: p.has('entry'), crypto: p.has('crypto'), any: p.has('any'), perk: p.get('perk') || '', kind: p.get('kind') || '', co: p.get('co') || '', etype: p.get('etype') || '',
+      remote: p.has('remote'), hybrid: p.has('hybrid'), xl: (p.get('xl') || '').split(',').filter(Boolean), entry: p.has('entry'), crypto: p.has('crypto'), any: p.has('any'), perk: p.get('perk') || '', kind: p.get('kind') || '', shift: p.get('shift') || '', co: p.get('co') || '', etype: p.get('etype') || '',
       skills: (p.get('skills') || '').split(',').filter(Boolean), sort: p.get('sort') || 'new',
       titles: p.has('ti'), nosal: p.has('nosal'), real: p.has('real'), realSince: since(90),         // "fresh openings only": no talent pools, nothing open 90+ days
       done: doneSet()                                                                               // jobs already applied to, when the visitor hides them
@@ -705,11 +708,13 @@
   function fitTest(p) {
     p = p || {};
     var cats = p.cats || [], skills = p.skills || [], pay = Number(p.pay) || 0;
-    if (!cats.length && !skills.length && !p.where && !pay && !p.etype) return null;
+    if (!cats.length && !skills.length && !p.where && !pay && !p.etype && !(p.shift || []).length) return null;
     return function (j) {
       if (j[22] || (cats.length && cats.indexOf(j[5]) < 0)) return false;
       if ((p.where === 'remote' && !j[4]) || (p.where === 'hybrid' && !j[25]) || (p.where === 'office' && j[4])) return false;
       if (p.etype && !etIs(j[19], p.etype)) return false;
+      var sh = (j[32] || '').split(','), can = (p.shift || []).some(function (k) { return sh.indexOf(k) >= 0; });
+      if ((p.shift || []).length && !can && (p.shift.length === 1 || ['day', 'evening', 'night'].some(function (k) { return sh.indexOf(k) >= 0; }))) return false;
       if (pay && j[13] && j[13] < pay) return false;
       return !skills.length || j[7].some(function (t) { return skills.indexOf(t) >= 0; });
     };
@@ -747,9 +752,9 @@
     var A = { cats: skip === 'work' ? [] : cats, roles: skip === 'work' ? [] : roles, rx: rx, names: o.names || p.catN || {},
       exp: skip === 'exp' || exp === '' ? '' : Number(exp), where: skip === 'where' ? '' : where || '',
       slug: skip === 'where' || skip === 'country' || !pl ? '' : pl.s || '', reg: pl ? pl.r || '' : '', cname: pl ? pl.n || '' : '',
-      etype: skip === 'etype' ? '' : p.etype || '', pay: skip === 'pay' ? 0 : pay, nopay: skip === 'pay' ? false : !!p.nopay, skills: skip === 'skills' ? [] : skills, set: has,
+      etype: skip === 'etype' ? '' : p.etype || '', shift: skip === 'shift' ? [] : p.shift || [], pay: skip === 'pay' ? 0 : pay, nopay: skip === 'pay' ? false : !!p.nopay, skills: skip === 'skills' ? [] : skills, set: has,
       lv: { Intern: -1, Junior: 0, '': 1, Senior: 2, Lead: 3 }, regs: { europe: 1, 'asia-pacific': 1, 'latin-america': 1, africa: 1 } };
-    A.n = (A.cats.length || A.roles.length ? 1 : 0) + (A.exp !== '' ? 1 : 0) + (A.where || A.slug ? 1 : 0) + (A.etype ? 1 : 0) + (A.pay || A.nopay ? 1 : 0) + (A.skills.length ? 1 : 0);
+    A.n = (A.cats.length || A.roles.length ? 1 : 0) + (A.exp !== '' ? 1 : 0) + (A.where || A.slug ? 1 : 0) + (A.etype ? 1 : 0) + (A.shift.length ? 1 : 0) + (A.pay || A.nopay ? 1 : 0) + (A.skills.length ? 1 : 0);
     return A;
   }
   function fitOf(j, A) {           // one job against the answers: {ok, half, no, n, s (For you sorts by it), bits: [[1|0|-1, reason, question]], hit: skills you have}
@@ -792,6 +797,19 @@
       if (!j[19]) put(0, 'Does not say if it is ' + et, 'etype');
       else if (etIs(j[19], A.etype)) put(1, j[19], 'etype');
       else put(-1, j[19] + ', you want ' + et, 'etype');
+    }
+    if (A.shift.length) {          // the schedule the posting names (shifts.py): "day,weekend"; six in ten name none
+      var SN = { day: 'Day shift', evening: 'Evening shift', night: 'Night shift' }, SW = { day: 'days', evening: 'evenings', night: 'nights', weekend: 'weekends' };
+      var sh = (j[32] || '').split(','), says = function (k) { return sh.indexOf(k) >= 0; }, can = function (k) { return A.shift.indexOf(k) >= 0; };
+      var times = ['day', 'evening', 'night'].filter(says), fit = times.filter(can), wants = A.shift.map(function (k) { return SW[k]; }).join(' or ');
+      if (says('weekend') && can('weekend') && (!times.length || fit.length || A.shift.length === 1)) put(1, (fit.length ? SN[fit[0]] + ', w' : 'W') + 'eekend work', 'shift');
+      else if (times.length && !fit.length) put(-1, SN[times[0]] + ', you want ' + wants, 'shift');
+      else if (A.shift.length === 1 && can('weekend') && says('weekdays')) put(-1, 'Weekdays, you want weekends', 'shift');
+      else if (says('rotating')) put(0, 'Shifts change', 'shift');
+      else if (says('weekend')) put(0, (fit.length ? SN[fit[0]] + ', and' : 'Has') + ' some weekend work', 'shift');
+      else if (fit.length) put(1, SN[fit[0]] + (says('weekdays') ? ', weekdays' : ''), 'shift');
+      else if (says('weekdays') && can('day')) put(1, 'Weekdays', 'shift');
+      else put(0, 'Does not name its shift', 'shift');
     }
     if (A.pay || A.nopay) {
       if (j[13]) {
@@ -2503,6 +2521,7 @@
     if (profile.where == null) profile.where = profile.remote ? 'remote' : '';
     if (profile.pay == null) profile.pay = profile.sal > 1 ? profile.sal : 0;
     if (profile.etype == null) profile.etype = '';
+    if (!Array.isArray(profile.shift)) profile.shift = [];
     var chips = Array.prototype.slice.call(fy.querySelectorAll('#fy-skills .chipbtn'));
     var place = $('fy-place'), payIn = $('fy-pay-in'), noPay = $('fy-nopay'), list = $('fy-list'), count = $('fy-count'), more = $('fy-more'), jump = $('fy-jump');
     var payNote = $('fy-pay-note'), gap = $('fy-gap'), scanned = [];
@@ -2523,11 +2542,11 @@
     try {
       if (location.hash.indexOf('#a=') === 0) {
         var got = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
-        profile = { skills: got.s || [], cats: got.c || [], exp: got.e == null ? '' : String(got.e), where: got.w || '', whereSet: !!got.w, place: got.p || '', placeSet: true, etype: ['Full-time', 'Part-time', 'Contract', 'Internship'].indexOf(got.t) >= 0 ? got.t : '', pay: got.y || 0, paySet: !!got.y, nopay: !!got.n };
+        profile = { skills: got.s || [], cats: got.c || [], exp: got.e == null ? '' : String(got.e), where: got.w || '', whereSet: !!got.w, place: got.p || '', placeSet: true, etype: ['Full-time', 'Part-time', 'Contract', 'Internship'].indexOf(got.t) >= 0 ? got.t : '', shift: ['day', 'evening', 'night', 'weekend'].filter(function (k) { return (got.h || []).indexOf(k) >= 0; }), pay: got.y || 0, paySet: !!got.y, nopay: !!got.n };
         fromLink = true;
       }
     } catch (e) {}
-    var DROP = { work: 'Any kind of work', exp: 'Any experience', where: 'Home or office, any country', country: 'Any country', etype: 'Any job type', pay: 'Any pay', skills: 'Without the skills' };
+    var DROP = { work: 'Any kind of work', exp: 'Any experience', where: 'Home or office, any country', country: 'Any country', etype: 'Any job type', shift: 'Any shift', pay: 'Any pay', skills: 'Without the skills' };
     var nf = function (x) { return Number(x).toLocaleString('en-US'); };
     var kfmt = function (v) { return '$' + (v >= 1000 ? Math.round(v / 1000) + 'K' : v); };
     var jobsWord = function (k) { return nf(k) + (k === 1 ? ' job' : ' jobs'); };
@@ -2540,6 +2559,7 @@
       press('fy-exp', function (v) { return String(profile.exp) === v && v !== ''; });
       press('fy-where', function (v) { return (profile.where || '') === v && (v !== '' || profile.whereSet); });
       press('fy-etype', function (v) { return profile.etype === v; });
+      press('fy-shift', function (v) { return (profile.shift || []).indexOf(v) >= 0; });
       press('fy-pay', function (v) { return Number(v) === (profile.pay || 0) && (Number(v) > 0 || profile.paySet); });
       place.value = profile.place || '';
       noPay.checked = !!profile.nopay;
@@ -2655,7 +2675,7 @@
         var tips = '';
         if (nFull < 10 && asked > 1) {
           var opts = [];
-          ['work', 'exp', 'country', 'where', 'etype', 'pay', 'skills'].forEach(function (q) {
+          ['work', 'exp', 'country', 'where', 'etype', 'shift', 'pay', 'skills'].forEach(function (q) {
             var B = answers(q); if (q === 'country' ? !(A.slug && A.where) : B.n === asked) return;
             var c = 0; all.forEach(function (j) { var w = judge(j, B); if (w && w.ok === B.n) c++; });
             if (c > nFull) opts.push([q, c]);
@@ -2663,7 +2683,7 @@
           opts.sort(function (a, b) { return b[1] - a[1]; });
           if (opts.length) tips = '<p class="flabel">Change one answer and more jobs fit</p><p class="fy-tips">' + opts.slice(0, 3).map(function (o) { return '<button class="chipbtn" type="button" data-drop="' + o[0] + '">' + DROP[o[0]] + ': ' + jobsWord(o[1]) + '</button>'; }).join('') + '</p>';
         }
-        var full = profile.cats.length <= 1 && !profile.skills.length ? '<a href="' + P + '/jobs/?' + [profile.cats[0] ? 'cat=' + profile.cats[0] : '', profile.where === 'remote' ? 'remote' : profile.where === 'hybrid' ? 'hybrid=1' : '', A.slug ? 'loc=' + A.slug : '', A.etype ? 'etype=' + A.etype : '', A.pay ? 'sal=' + A.pay + (A.nopay ? '' : '&nosal') : ''].filter(Boolean).join('&') + '">Open the same in the full search</a>' : '';
+        var full = profile.cats.length <= 1 && !profile.skills.length ? '<a href="' + P + '/jobs/?' + [profile.cats[0] ? 'cat=' + profile.cats[0] : '', profile.where === 'remote' ? 'remote' : profile.where === 'hybrid' ? 'hybrid=1' : '', A.slug ? 'loc=' + A.slug : '', A.etype ? 'etype=' + A.etype : '', A.shift.length === 1 ? 'shift=' + A.shift[0] : '', A.pay ? 'sal=' + A.pay + (A.nopay ? '' : '&nosal') : ''].filter(Boolean).join('&') + '">Open the same in the full search</a>' : '';
         fresh = {}; var nNew = 0;
         if (seen0 && seen0 < today8 && !fromLink) found.slice(0, nFull).forEach(function (j) { if ((j[16] || 0) > seen0) { fresh[j[0]] = 1; nNew++; } });
         if (nNew) head += ' · <b>' + nf(nNew) + ' new</b> since your last visit on ' + dayOf(seen0);
@@ -2695,7 +2715,7 @@
       var t = ev.target, opt = t.closest && t.closest('.opt'), c = t.closest && t.closest('#fy-skills .chipbtn');
       if (t.id !== 'fy-share' && t.id !== 'fy-pic' && t.id !== 'fy-alert' && t.id !== 'fy-more') fromLink = false;
       if (t.id === 'fy-share') {
-        var o = { c: profile.cats, e: profile.exp, w: profile.where, p: profile.place, t: profile.etype || '', y: profile.pay, n: profile.nopay ? 1 : 0, s: profile.skills };
+        var o = { c: profile.cats, e: profile.exp, w: profile.where, p: profile.place, t: profile.etype || '', h: profile.shift || [], y: profile.pay, n: profile.nopay ? 1 : 0, s: profile.skills };
         var url = location.origin + P + '/for-you/#a=' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
         var ok = function () { tell('Link copied. Whoever opens it sees today’s jobs for the same answers: a friend, a recruiter, or you on another device.'); };
         if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { tell(url); }); else tell(url);
@@ -2712,7 +2732,7 @@
         g.font = '800 150px system-ui, sans-serif'; g.fillText(nf(nFull || found.length), 70, 270);
         g.font = '500 36px system-ui, sans-serif'; g.fillText((nFull ? 'open jobs fit all ' + asked + ' of my answers' : 'open jobs fit my answers in part'), 76, 326);
         g.fillStyle = '#55534c'; g.font = '500 28px system-ui, sans-serif';
-        var lines = [profile.cats.length ? 'Work: ' + profile.cats.map(function (c) { return catName[c] || c; }).join(', ') : '', [profile.where === 'remote' ? 'From home' : profile.where === 'hybrid' ? 'Hybrid' : profile.where === 'office' ? 'At an office' : '', profile.etype].filter(Boolean).join(' · '),
+        var lines = [profile.cats.length ? 'Work: ' + profile.cats.map(function (c) { return catName[c] || c; }).join(', ') : '', [profile.where === 'remote' ? 'From home' : profile.where === 'hybrid' ? 'Hybrid' : profile.where === 'office' ? 'At an office' : '', profile.etype, (profile.shift || []).join(', ')].filter(Boolean).join(' · '),
           profile.pay ? 'Pay from ' + kfmt(profile.pay) + ' a year' : '', profile.skills.length ? 'Skills: ' + profile.skills.slice(0, 5).join(', ') : ''].filter(Boolean);
         lines.forEach(function (ln, i) { g.fillText(ln.slice(0, 70), 76, 392 + i * 40); });
         g.fillStyle = '#121110'; g.font = '600 28px system-ui, sans-serif';
@@ -2742,6 +2762,7 @@
         else if (box === 'fy-exp') profile.exp = on ? '' : v;
         else if (box === 'fy-where') { profile.where = on ? '' : v; profile.whereSet = !on; }
         else if (box === 'fy-etype') profile.etype = on ? '' : v;
+        else if (box === 'fy-shift') profile.shift = on ? profile.shift.filter(function (x) { return x !== v; }) : ['day', 'evening', 'night', 'weekend'].filter(function (x) { return x === v || profile.shift.indexOf(x) >= 0; });
         else if (box === 'fy-pay') { profile.pay = on ? 0 : Number(v); profile.paySet = !on; }
         run(); return;
       }
@@ -2752,13 +2773,14 @@
         var q = t.getAttribute('data-drop');
         if (q === 'work') profile.cats = []; else if (q === 'exp') profile.exp = ''; else if (q === 'country') { profile.place = ''; profile.placeSet = true; profile.placeGuess = false; } else if (q === 'where') { profile.where = ''; profile.whereSet = false; profile.place = ''; profile.placeSet = true; profile.placeGuess = false; }
         else if (q === 'etype') profile.etype = '';
+        else if (q === 'shift') profile.shift = [];
         else if (q === 'pay') { profile.pay = 0; profile.paySet = false; profile.nopay = false; } else profile.skills = [];
         run(); return;
       }
       if (t.id === 'fy-clear' || t.id === 'fy-example') {
         var txt = $('fy-text'), sn = $('fy-scan-note');
-        profile = { skills: [], cats: [], roles: [], exp: '', where: '', place: '', etype: '', pay: 0, nopay: false };
-        if (t.id === 'fy-example') profile = { skills: ['Python', 'SQL'].filter(function (s) { return chips.some(function (c) { return c.getAttribute('data-skill') === s; }); }), cats: ['data-research'], exp: '1', where: 'remote', whereSet: true, place: '', etype: '', pay: 100000, paySet: true, nopay: false };
+        profile = { skills: [], cats: [], roles: [], exp: '', where: '', place: '', etype: '', shift: [], pay: 0, nopay: false };
+        if (t.id === 'fy-example') profile = { skills: ['Python', 'SQL'].filter(function (s) { return chips.some(function (c) { return c.getAttribute('data-skill') === s; }); }), cats: ['data-research'], exp: '1', where: 'remote', whereSet: true, place: '', etype: '', shift: [], pay: 100000, paySet: true, nopay: false };
         if (txt) txt.value = ''; if (sn) sn.textContent = '';
         run(); return;
       }
@@ -2786,7 +2808,7 @@
     // alerts without an account: the answers are kept where the service worker can read them, and an open tab checks every 20 minutes
     var keepForWorker = function () {
       if (!window.caches) return;
-      caches.open('hrn-profile').then(function (c) { return c.put(P + '/__profile', new Response(JSON.stringify({ A: { cats: profile.cats, where: profile.where, etype: profile.etype, pay: profile.pay, exp: profile.exp }, seen: profile.alert || Date.now() }))); }).catch(function () {});
+      caches.open('hrn-profile').then(function (c) { return c.put(P + '/__profile', new Response(JSON.stringify({ A: { cats: profile.cats, where: profile.where, etype: profile.etype, shift: profile.shift, pay: profile.pay, exp: profile.exp }, seen: profile.alert || Date.now() }))); }).catch(function () {});
     };
     var watch = function () {
       if (!profile.alert || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -2864,7 +2886,7 @@
         var cn = p.catN || {}, work = own.cats.map(function (c) { return cn[c] || fitCat(c); }).concat(own.roles);
         var rowsP = [['Work', work.join(', ')], ['Level', own.exp === '' ? '' : EXPN[String(own.exp)] || ''],
           ['Place', own.where || own.slug ? (WHERE[own.where] || 'Home or office') + (own.cname ? ', ' + own.cname : '') : ''],
-          ['Type', own.etype],
+          ['Type', own.etype], ['Shift', own.shift.map(function (k) { return { day: 'Days', evening: 'Evenings', night: 'Nights', weekend: 'Weekends' }[k] || ''; }).filter(Boolean).join(', ')],
           ['Pay', own.pay ? kfmt0(own.pay) + ' a year or more' + (own.nopay ? ', pay stated' : '') : own.nopay ? 'Jobs that state pay' : ''],
           ['Skills', (p.skills || []).slice(0, 8).join(', ') + ((p.skills || []).length > 8 ? ' and ' + (p.skills.length - 8) + ' more' : '') + (pri && pri.skills && pri.skills.length ? ((p.skills || []).length ? ' · ' : '') + pri.skills.length + ' from your resume' : '')]];
         mjProf.innerHTML = '<dl class="mj-dl">' + rowsP.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd' + (r[1] ? '' : ' class="nd"') + '>' + esc(r[1] || 'Not answered') + '</dd></div>'; }).join('') + '</dl>' +
@@ -3055,6 +3077,16 @@
       });
       return { add: add, had: had };
     };
+    // the job title and the employer in the title of a page on another site: "Acme hiring Nurse in Dallas, TX | LinkedIn", "Job Application for Nurse at Acme".
+    // Where the parts only stand side by side ("Nurse - Acme - Dallas") nobody can tell which one is the employer: left for the visitor to write
+    var guessJob = function (s) {
+      var m;
+      s = String(s || '').replace(/\s+/g, ' ').trim().replace(/\s+[|\u2013\u2014-]\s+(?:linkedin|indeed(?:\.com)?|glassdoor|ziprecruiter|monster(?:\.com)?|dice(?:\.com)?|simplyhired|wellfound|careers?|jobs?|careers? (?:page|site)|job (?:details|search|board))\s*$/i, '');
+      if ((m = s.match(/^(.{2,80}?) (?:is )?hiring (?:an? )?(.+?)(?: in [A-Z].*)?$/))) return { t: m[2], c: m[1] };
+      s = s.replace(/^(?:job application for|apply for|apply to|job:)\s+/i, '');
+      if ((m = s.match(/^(.+) (?:at|@) ([^|]+?)(?:\s+[|\u2013\u2014-]\s.*)?$/))) return { t: m[1], c: m[2].replace(/\s*\([^)]*\)$/, '') };
+      return { t: s.split(/\s+[|\u2013\u2014-]\s+/)[0], c: '' };
+    };
     var addNote = function (html) { var n_ = $('mj-add-n'); if (n_) n_.innerHTML = html; };
     // 23 Dec 2026: the same native select and change event in either view. A long selected value can wrap.
     var pick = function (options, value, label, attrs) {
@@ -3080,6 +3112,24 @@
     var whoLine = function (r) {
       var p = r.pn; if (!p) return '';
       return [[p.n, p.w].filter(Boolean).map(esc).join(', '), reach(p.l)].filter(Boolean).join(' · ');
+    };
+    // "Your contacts at employers" (24 Dec 2026): the contacts of all the jobs in one list, one row a person with every job they stand for; the block is there from the first contact on
+    var drawPeople = function () {
+      var box = $('people'), seen = {}, all = [];
+      if (!box) return;
+      Object.keys(jobs).filter(mjVisible).sort(function (a, b) { return jobs[b].at - jobs[a].at; }).forEach(function (k) {
+        var p = jobs[k].pn; if (!p || !(p.n || p.w || p.l)) return;
+        var id = (p.l ? String(p.l) : (p.n || p.w) + '|' + jobs[k].c).toLowerCase().trim(), who = seen[id];
+        if (!who) all.push(who = seen[id] = { n: p.n || '', w: p.w || '', l: p.l || '', k: [] });
+        who.n = who.n || p.n || ''; who.w = who.w || p.w || ''; who.k.push(k);
+      });
+      box.hidden = !all.length;
+      $('mj-ppl').innerHTML = all.map(function (x) {
+        return '<li><p><b>' + esc(x.n || x.w || 'No name yet') + '</b>' + [x.n && esc(x.w), reach(x.l)].filter(Boolean).map(function (t) { return ' · ' + t; }).join('') + '</p>' + x.k.map(function (k) {
+          var r = jobs[k], st = STATUS.filter(function (s) { return s[0] === r.st; })[0];
+          return '<p class="note"><a href="' + (r.u ? esc(cleanUrl(r.url) || '#mj-list') : P + '/job/' + encodeURIComponent(k) + '/') + '"' + (r.u ? ' target="_blank" rel="noopener noreferrer nofollow"' : '') + '>' + esc(r.t) + '</a>, ' + esc(r.c) + (st ? ' · ' + esc(st[1]) : '') + '</p>';
+        }).join('') + '</li>';
+      }).join('');
     };
     var filters = $('mj-tabs'), more = $('mj-more'), list = $('mj-list'), board = $('mj-board');
     var selectedFilter = function () {
@@ -3169,7 +3219,7 @@
       }
       var save = $('mj-setup-list').querySelector('[data-step="save"]');
       if (save.classList.contains('done') !== !!keys.length) drawSteps();
-      drawNudge();
+      drawNudge(); drawPeople();
       var seen = get('hrn_seen', []);
       $('seen-list').innerHTML = seen.map(function (j) {
         return '<li class="job"><a href="' + P + '/job/' + encodeURIComponent(j.s) + '/">' + avatar(j.c, j.l ? slugOf(j.c) : '', false) + '<span><span class="jt">' + esc(j.t) + '</span><span class="js">' + esc(j.c) + '</span></span></a></li>';
@@ -3237,8 +3287,32 @@
       if (fm.u.value.trim() && !cleanUrl(fm.u.value)) { formNote('That link does not look like a web address. Leave it empty or paste the posting’s address.'); fm.u.focus(); return; }
       var n_ = addOne(t_, c_, fm.u.value, fm.st.value, '', Date.now());
       formNote(n_ ? '<b>Added.</b> “' + esc(t_) + '” at ' + esc(c_) + ' is in your list.' : 'This job is already in your list.');
-      if (n_) { store(); tab = 'all'; fm.reset(); fold($('mj-add-b'), false); $('mj-add-b').focus(); draw(); }
+      if (n_) store();
+      var kept_ = 0; try { kept_ = Object.keys(JSON.parse(localStorage.getItem('hrn_jobs') || '{}')).length; } catch (e) {}
+      if (n_ && kept_ < Object.keys(jobs).length) { draw(); formNote('This browser did not keep the job: its storage is full or turned off. It is in the list only until you close this page.'); return; }
+      if (n_) { tab = 'all'; fm.reset(); fold($('mj-add-b'), false); $('mj-add-b').focus(); draw(); }
     });
+    // A job handed over from another site (24 Dec 2026): the button for the bookmarks bar opens /my-jobs/#save&t=…&c=…&p=…&u=…, a phone's Share
+    // sheet opens /my-jobs/?title=…&text=…&url=… (manifest.json, share_target), which sw.js turns into /my-jobs/#share&title=… on the phone itself,
+    // so what was shared does not reach our server. The form opens filled in; nothing is kept before "Add to My jobs".
+    var anyBtn = $('mj-any'), handed = function () {
+      var h = /^#save&/.test(location.hash), q = new URLSearchParams(h ? location.hash.slice(6) : /^#share&/.test(location.hash) ? location.hash.slice(7) : location.search);
+      if (!h && !q.has('title') && !q.has('text') && !q.has('url')) return;
+      var g = function (k) { return String(q.get(k) || '').replace(/\s+/g, ' ').trim(); }, fm = $('mj-add'), said = g('text'), link = /https?:\/\/\S+/;
+      var page = guessJob(h ? g('p') : g('title') || said.replace(link, '')), t_ = (h && g('t')) || page.t, c_ = (h && g('c')) || page.c;
+      history.replaceState(null, '', location.pathname);
+      fold($('mj-add-b'), true);
+      fm.t.value = t_.slice(0, 140); fm.c.value = c_.slice(0, 100); fm.u.value = cleanUrl(h ? g('u') : g('url') || (said.match(link) || [''])[0]);
+      formNote(t_ && c_ ? 'Check the title and the company, then press “Add to My jobs”.' : 'Write the ' + (t_ ? 'company' : c_ ? 'job title' : 'job title and the company') + ', then press “Add to My jobs”.');
+      (t_ ? c_ ? fm.querySelector('[type=submit]') : fm.c : fm.t).focus();
+    };
+    if (anyBtn) {
+      anyBtn.href = 'javascript:' + encodeURIComponent('(function(){var d=document,j={},f=function(o){if(!o)return;if(Array.isArray(o))return o.forEach(f);if(/JobPosting/.test(o["@type"]))j=o;else f(o["@graph"])},e=encodeURIComponent;' +
+        '[].forEach.call(d.querySelectorAll("script[type=\'application/ld+json\']"),function(s){try{f(JSON.parse(s.textContent))}catch(x){}});var o=j.hiringOrganization||"",h=d.querySelector("h1");' +
+        'open("' + location.origin + P + '/my-jobs/#save&t="+e(j.title||h&&h.innerText||"")+"&c="+e(o.name||(typeof o=="string"?o:""))+"&p="+e(d.title)+"&u="+e(location.href))})()');
+      anyBtn.addEventListener('click', function (ev) { ev.preventDefault(); formNote('Drag this button to your bookmarks bar. Then press it there while a job page of another site is open.'); });
+    }
+    handed();
     var csvIn = $('mj-csv');
     if (csvIn) csvIn.addEventListener('change', function () {
       var f = csvIn.files && csvIn.files[0]; if (!f) return;
@@ -3280,6 +3354,7 @@
         store();
         row.querySelector('.mj-pn').innerHTML = whoLine(rec);
         row.querySelector('.mj-who span').outerHTML = verb(rec.pn, 'contact');
+        drawPeople();
       }
       else if (ev.target.classList.contains('nt')) {
         rec.note = ev.target.value; store();
@@ -3388,7 +3463,7 @@
     // link to confirm first (POST /api/alerts). The row keeps a note of it (mail: how often, the day, waiting for the link), synced with the list.
     // An alert knows words, kind of work, place, remote and pay; a search with none of the first three would send every new job, so it has no button.
     var SS_ALERT = { q: 1, cat: 1, loc: 1, remote: 1, sal: 1 }, SS_SKIP = { sort: 1, after: 1, count: 1, age: 1, page: 1, old: 1, any: 1, rc: 1 },
-      SS_LOST = { lvl: 'the level', city: 'the city', perk: 'the benefit', kind: 'the kind of work', hybrid: 'hybrid', entry: 'entry-level', crypto: 'crypto' };
+      SS_LOST = { lvl: 'the level', city: 'the city', perk: 'the benefit', kind: 'the kind of work', shift: 'the schedule', hybrid: 'hybrid', entry: 'entry-level', crypto: 'crypto' };
     var ssAlert = function (s) {
       var p = new URLSearchParams(s.qs || ''), a = { q: p.get('q') || '', cat: p.get('cat') || '', loc: p.get('loc') || '', remote: p.has('remote') ? '1' : '', sal: p.get('sal') || '' }, other = 0, lost = [];
       p.forEach(function (v, k) { if (v && !SS_ALERT[k] && !SS_SKIP[k]) { other++; if (SS_LOST[k]) lost.push(SS_LOST[k]); else if (k === 'etype' || k === 'skills' || k === 'co') lost.push(v.replace(/,/g, ', ')); } });
@@ -3637,8 +3712,8 @@
   if (!me) return;
   var ask = document.querySelector('.jhelp .fitask'); if (ask) ask.remove();
   var A = me.A, tagsEl = document.getElementById('match'), tags = tagsEl ? (tagsEl.getAttribute('data-tags') || '').split('|').filter(Boolean) : [];
-  var LBL = { work: 'Work', level: 'Level', place: 'Place', etype: 'Type', pay: 'Pay', skills: 'Skills' }, SIGN = { '1': 'y', '0': 'q', '-1': 'n' };
-  var asked = [A.cats.length || A.roles.length ? 'work' : '', A.exp !== '' ? 'level' : '', A.where || A.slug ? 'place' : '', A.etype ? 'etype' : '', A.pay || A.nopay ? 'pay' : '', A.skills.length ? 'skills' : ''].filter(Boolean);
+  var LBL = { work: 'Work', level: 'Level', place: 'Place', etype: 'Type', shift: 'Shift', pay: 'Pay', skills: 'Skills' }, SIGN = { '1': 'y', '0': 'q', '-1': 'n' };
+  var asked = [A.cats.length || A.roles.length ? 'work' : '', A.exp !== '' ? 'level' : '', A.where || A.slug ? 'place' : '', A.etype ? 'etype' : '', A.shift.length ? 'shift' : '', A.pay || A.nopay ? 'pay' : '', A.skills.length ? 'skills' : ''].filter(Boolean);
   var rowsHtml = function (bits) {
     return bits.map(function (b) { return '<li class="' + (SIGN[b[0]] || 'q') + '"><b>' + LBL[b[2]] + '</b><span>' + esc(b[1]) + '</span></li>'; }).join('');
   };

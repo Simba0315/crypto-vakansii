@@ -18,9 +18,10 @@ FIELDS = {"engineering": "Engineering", "data-research": "Data & Research", "pro
           "compliance-legal": "Compliance & Legal", "operations": "Operations", "consulting": "Consulting & Solutions", "healthcare": "Healthcare", "education": "Education & Training",
           "manufacturing": "Manufacturing & Trades", "supply-chain": "Supply Chain & Logistics", "retail": "Retail & Hospitality"}
 TYPES = ("Full-time", "Part-time", "Contract", "Internship")
+SCHEDULES = {"day": "day", "evening": "evening", "night": "night", "weekend": "weekend", "weekdays": "monday to friday", "flex": "flexible", "rotating": "rotating", "long": "10 or more hours a shift", "oncall": "on call"}
 SORTS = {"best": "rel", "newest": "new", "pay": "sal"}
 MOST = 20                       # jobs in one answer
-WITHOUT = {"q": "the words", "cat": "the field", "loc": "the place", "city": "the city", "sal": "the pay", "age": "the posting date", "etype": "the job type",
+WITHOUT = {"q": "the words", "cat": "the field", "loc": "the place", "city": "the city", "sal": "the pay", "age": "the posting date", "etype": "the job type", "shift": "the schedule",
            "remote": "remote only", "entry": "entry level", "real": "the limit of 90 days"}
 REMOTE = re.compile(r"\(?\b(?:fully |100% )?remote\b(?: only)?\)?", re.I)
 
@@ -69,11 +70,14 @@ def params(args):
     kind = re.sub(r"[ _]", "-", str(a.get("job_type") or "").strip().lower())
     etype = next((t for t in TYPES if t.lower() == kind), "") if kind else ""
     if kind and not etype: raise ValueError(f"No job type “{str(a['job_type'])[:40]}”. The types: {', '.join(TYPES)}.")
+    said = re.sub(r"[ _-]+", " ", str(a.get("schedule") or "").strip().lower()).removesuffix(" shift").removesuffix(" shifts")
+    shift = next((k for k, v in SCHEDULES.items() if said in (k, v)), "") if said else ""
+    if said and not shift: raise ValueError(f"No schedule “{str(a['schedule'])[:40]}”. The schedules: {', '.join(SCHEDULES.values())}.")
     pay = number(a.get("min_salary"), 1000, 10_000_000)
     size = number(a.get("limit"), 1, MOST) or 10
     sort = SORTS.get(str(a.get("sort") or "").lower(), "rel" if q else "new")
     qs = {"q": q, "cat": field, "loc": where["loc"], "city": where["city"], "remote": "1" if a.get("remote_only") or where["remote"] else "", "entry": "1" if a.get("entry_level") else "",
-          "etype": etype, "age": str(number(a.get("posted_within_days"), 1, 90) or ""), "sal": str(pay) if pay else "1" if a.get("pay_stated") else "",
+          "etype": etype, "shift": shift, "age": str(number(a.get("posted_within_days"), 1, 90) or ""), "sal": str(pay) if pay else "1" if a.get("pay_stated") else "",
           "sort": sort, "real": "1", "limit": str(size), "offset": str((max(number(a.get("page"), 1, 100), 1) - 1) * size)}
     return search_engine.params({k: [v] for k, v in qs.items() if v})
 
@@ -81,7 +85,7 @@ def params(args):
 def address(p):
     """The same list on the site: /jobs/?q=...&loc=... ("" when nothing was asked but an order)."""
     keep = [("q", p["q"]), ("cat", ",".join(p["cat"])), ("loc", p["loc"]), ("city", p["city"]), ("sal", str(p["sal"] or "")), ("age", str(p["age"] or "")),
-            ("remote", "1" if p["remote"] else ""), ("entry", "1" if p["entry"] else ""), ("etype", p["etype"])]
+            ("remote", "1" if p["remote"] else ""), ("entry", "1" if p["entry"] else ""), ("etype", p["etype"]), ("shift", p["shift"])]
     keep = [(k, v) for k, v in keep if v]
     if keep and p["sort"] != ("rel" if p["q"] else "new"): keep.append(("sort", p["sort"]))
     return "/jobs/?" + urllib.parse.urlencode(keep) if keep else "/jobs/"
@@ -119,15 +123,17 @@ def _test():
     assert P(location="Kenya", remote_only=True)["sort"] == "new" and P(query="x", sort="pay")["sort"] == "sal"
     assert params({"query": "nurse", "limit": 500})["limit"] == MOST and params({"query": "nurse"})["limit"] == 10 and params({"query": "a", "limit": 5, "page": 3})["offset"] == 10
     assert params({"query": "a", "limit": "x", "page": -4, "min_salary": "lots", "posted_within_days": None})["offset"] == 0
-    for bad in ({"field": "astrology"}, {"job_type": "gig"}):
+    for bad in ({"field": "astrology"}, {"job_type": "gig"}, {"schedule": "lunar"}):
         try: params(bad); raise AssertionError(bad)
         except ValueError as err: assert "have" not in str(err) and ":" in str(err)
+    assert [P(schedule=x)["shift"] for x in ("night", "Night shift", "Monday to Friday", "flexible", "on-call", "weekdays")] == ["night", "night", "weekdays", "flex", "oncall", "weekdays"] and list(SCHEDULES) == sorted(search_engine.SHIFTS, key=list(SCHEDULES).index)
+    assert address(params({"query": "nurse", "schedule": "night"})) == "/jobs/?q=nurse&shift=night"
     p = params({"query": "data analyst", "location": "Munich, Germany", "remote_only": True, "min_salary": 50000})
     assert address(p) == "/jobs/?q=data+analyst&loc=germany&city=munich&sal=50000&remote=1", address(p)
     assert address(params({})) == "/jobs/" and address(params({"query": "nurse", "sort": "newest"})) == "/jobs/?q=nurse&sort=new"
     # what the address says is what was asked: read back by the page's own reader, it is the same search
     import search_page
-    for x in (p, params({"query": "nurse", "location": "TX", "entry_level": True, "posted_within_days": 7, "job_type": "Contract"}), params({"field": "design", "location": "Lisbon", "sort": "pay"})):
+    for x in (p, params({"query": "nurse", "location": "TX", "entry_level": True, "posted_within_days": 7, "job_type": "Contract", "schedule": "weekend"}), params({"field": "design", "location": "Lisbon", "sort": "pay"})):
         back = search_page.params(urllib.parse.parse_qs(address(x).partition("?")[2]))
         assert all(back[k] == x[k] for k in x if k not in ("limit", "offset", "sum")), {k: (back[k], x[k]) for k in x if back[k] != x[k]}
     job = {"title": "Data Analyst", "company": "Acme", "location": "Munich", "remote": True, "salary": "", "posted": "2026-12-20", "url": "https://x/job/a/", "not_confirmed_since": "2026-12-01", "other_places": 1}

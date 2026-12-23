@@ -17,12 +17,12 @@ import html, re, sys, urllib.parse
 import search_engine
 
 # the names app.js reads and writes (query()), in its order; "salary" is the short form our own lists link with (Pay stated: ?salary=1)
-NAMES = ("q", "co", "cat", "lvl", "loc", "city", "rc", "sal", "salary", "age", "remote", "hybrid", "xl", "entry", "crypto", "any", "old", "ti", "nosal", "perk", "kind",
+NAMES = ("q", "co", "cat", "lvl", "loc", "city", "rc", "sal", "salary", "age", "remote", "hybrid", "xl", "entry", "crypto", "any", "old", "ti", "nosal", "perk", "kind", "shift",
          "etype", "skills", "sort")
 FLAG = re.compile("^[\U0001F1E6-\U0001F1FF]{2}\\s*")
 THE = re.compile(r"^(?=United |Netherlands|Philippines|Czech Republic|Dominican Republic|San Francisco Bay|Middle East|UAE\b|UK\b|US\b)")
 LIST = re.compile(r'<ul class="jobs" id="results"[^>]*>.*?</ul>(?:<script>\(function\(u\)\{.*?</script>)?', re.S)
-WITHOUT = {"q": "the words", "co": "the company", "cat": "the category", "lvl": "the level", "loc": "the place", "city": "the city", "sal": "the pay filter", "age": "the date filter", "perk": "the perk", "kind": "the kind of work",
+WITHOUT = {"q": "the words", "co": "the company", "cat": "the category", "lvl": "the level", "loc": "the place", "city": "the city", "sal": "the pay filter", "age": "the date filter", "perk": "the perk", "kind": "the kind of work", "shift": "the schedule",
            "etype": "the job type", "remote": "“Remote”", "hybrid": "“Hybrid”", "xl": "the levels left out", "entry": "“Entry-level”", "crypto": "“Crypto & web3”",
            "any": "“Work from anywhere”", "real": "“Last 90 days only”", "skills": "the skills"}
 
@@ -57,14 +57,20 @@ def address(qs):
 def menus(template):
     """The words of the menus in the built page: {"loc": {"germany": "🇩🇪 Germany"}, "cat": {...}, "lvl": {...}, "etype": {...}}."""
     out = {}
-    for k in ("loc", "cat", "lvl", "etype", "age", "sal", "kind"):
-        m = re.search(rf'<select id="{k}".*?</select>', template, re.S)
+    for k in ("loc", "cat", "lvl", "etype", "age", "sal", "kind", "shift"):
+        m = re.search(rf'<select id="{"f-shift" if k == "shift" else k}".*?</select>', template, re.S)
         out[k] = {}
         for attrs, text in re.findall(r"<option([^>]*)>([^<]*)</option>", m.group(0) if m else ""):
             v = re.search(r'value="([^"]*)"', attrs)
             v = html.unescape(v.group(1) if v else text)
             if v: out[k].setdefault(v, html.unescape(text))
     return out
+
+
+def shift_words(k):
+    """"night shift", "weekdays", "shifts of 10+ hours": a schedule after a comma."""
+    s = search_engine.SHIFTS[k]
+    return s[:1].lower() + s[1:]
 
 
 def headline(qs, p, menu):
@@ -88,6 +94,7 @@ def headline(qs, p, menu):
         k = k[:1].lower() + k[1:] if k[1:2].islower() else k
         if re.match(r"internships-|new-grad", p["kind"]) and not w and noun != "internships": noun = k          # "Summer 2027 internships in Texas"
         else: tail += ", " + k
+    if p["shift"]: tail += ", " + shift_words(p["shift"])
     cat = menu["cat"].get(p["cat"][0], "") if len(p["cat"]) == 1 else ""
     field = (re.sub(r"\b[A-Z][a-z]+", lambda m: m.group(0).lower(), cat) if pre else cat) + " " if cat else ""
     what = field + noun if not w else w if noun != "internships" or re.search(r"\bintern(?:s|ships?)?\b", w, re.I) else w + " internships"
@@ -149,7 +156,8 @@ def _test():
     for s, want in (("remote=1&skills=Solidity", "Remote jobs that ask for Solidity"), ("loc=germany&remote=1&skills=Figma,CSS", "Remote jobs in Germany that ask for Figma and CSS"),
                     ("q=Data scientist&entry=1&age=7", "Entry-level Data scientist"), ("loc=united-states&salary=1", "Jobs in the United States"), ("cat=people&loc=new-york", "HR & Recruiting jobs in New York"),
                     ("cat=engineering&remote=1", "Remote engineering jobs"), ("etype=Internship&loc=germany", "Internships in Germany"), ("q=remote nurse&remote=1", "Remote nurse"),
-                    ("lvl=Lead&cat=engineering", "Engineering jobs, lead and above"), ("kind=night-shift", "Jobs, night shift"), ("co=Tyson Foods&loc=united-states", "Jobs at Tyson Foods in the United States"), ("kind=prn-jobs&loc=germany", "Jobs in Germany, PRN and per diem"), ("age=7", ""), ("city=Del Mar, CA", "Jobs in Del Mar, CA"), ("loc=georgia-country", "Jobs in Georgia (country)")):
+                    ("lvl=Lead&cat=engineering", "Engineering jobs, lead and above"), ("kind=night-shift", "Jobs, night shift"), ("co=Tyson Foods&loc=united-states", "Jobs at Tyson Foods in the United States"), ("kind=prn-jobs&loc=germany", "Jobs in Germany, PRN and per diem"), ("q=Nurse&shift=night&loc=germany", "Nurse in Germany, night shift"),
+                    ("shift=weekdays", "Jobs, weekdays"), ("shift=nonsense", ""), ("age=7", ""), ("city=Del Mar, CA", "Jobs in Del Mar, CA"), ("loc=georgia-country", "Jobs in Georgia (country)")):
         assert h(s) == want, (s, h(s), want)
     p = params(q("loc=germany&salary=1"))
     assert p["sal"] == 1 and p["real"] and p["sort"] == "new" and not params(q("old=1&loc=germany"))["real"] and params(q("q=nurse"))["sort"] == "rel"

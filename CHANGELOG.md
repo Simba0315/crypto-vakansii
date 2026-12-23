@@ -1,6 +1,11 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 23:02 UTC: Resume builder: in Safari a two-page resume lost its second page when printed or saved as PDF; all pages are printed now
+- 2026-12-23 22:40 UTC: Years of experience: '5 years in construction required, OSHA training preferred' stays a requirement, and a degree accepted in place of experience is no requirement. The last day to apply is not shown where later applications are still read.
+- 2026-12-23 22:40 UTC: The search has a filter 'Schedule' (day, evening, night, weekdays, weekend, flexible, rotating, 10 hours and longer, on call), read from the full text of each posting; 'night shift nurse' sets it by itself. Job pages name the schedule at the top, For you asks which shifts a person can work, and /night-shift/ and /weekend/ use the same reading.
+- 2026-12-23 22:40 UTC: Four new lists by schedule: /monday-to-friday-jobs/, /evening-jobs/, /flexible-schedule-jobs/ and /12-hour-shift-jobs/, each with what its postings say about the hours and hourly pay by field.
+- 2026-12-23 22:40 UTC: My jobs: a job from any other site can be saved in one press, with a button for the bookmarks bar on a computer and with Share on an Android phone; the contacts kept for all jobs stand in one list.
 - 2026-12-23 21:33 UTC: New page /certifications/: 79 licenses and certifications counted in the full text of 60,000 open US postings, how often each is named and how often it is a must. The pages of 128 kinds of work and their how-to-become guides show the certificates their own postings name.
 - 2026-12-23 21:33 UTC: Years of experience and the last day to apply were read again from the full text of every open job: 140,000 jobs show other years than before, half of them had none, and 13,000 name the day applications close.
 - 2026-12-23 21:33 UTC: Pay estimates say how wide the market is ("the middle half of them $61K to $82K") and are left out where employers of the same work pay too differently for one figure to help; titles such as "Part-Time Concierge", "Talent Acquisition Consultant" and "Key Lead" are compared with their own kind of work.
