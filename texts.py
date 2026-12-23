@@ -62,6 +62,7 @@ class Keeper:
         # Not every write waits for the disk: a text lost to a power cut is read again from its board. (19 Nov 2026: each text written
         # as its own waited-for transaction made a board of 500 texts take seconds, and live.py's loop stood still meanwhile.)
         self.con.execute("PRAGMA synchronous=NORMAL")
+        self.con.execute("PRAGMA journal_size_limit=67108864")    # the write-ahead file goes back to 64 MB once its rows are in the store (23 Dec 2026: 3 GB)
         self.con.executescript(SCHEMA)
 
     def have(self, company):
@@ -113,14 +114,16 @@ class Keeper:
 
     def prune(self, open_ids):
         """Once a day: the texts of jobs still open (open_ids: the record's and the live store's) are marked as seen today, and those of
-        jobs not seen open for KEEP_CLOSED days are dropped. Returns how many were dropped."""
+        jobs not seen open for KEEP_CLOSED days are dropped. Returns how many were dropped.
+
+        A mark is written again after three days, not every day, and each 500 on their own: a mark rewrites its text's row, and all of them in one
+        transaction wrote 3 GB beside a store of 4 GB every day (found on 23 Dec 2026)."""
         today = datetime.date.today().isoformat()
+        lately = (datetime.date.today() - datetime.timedelta(days=2)).isoformat()
         ids = list(open_ids)
-        self.con.execute("BEGIN")
         for i in range(0, len(ids), 500):
             part = ids[i:i + 500]
-            self.con.execute(f"UPDATE texts SET at = ? WHERE at < ? AND id IN ({','.join('?' * len(part))})", [today, today] + part)
-        self.con.execute("COMMIT")
+            self.con.execute(f"UPDATE texts SET at = ? WHERE at < ? AND id IN ({','.join('?' * len(part))})", [today, lately] + part)
         old = (datetime.date.today() - datetime.timedelta(days=KEEP_CLOSED)).isoformat()
         return self.con.execute("DELETE FROM texts WHERE at < ?", (old,)).rowcount
 

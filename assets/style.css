@@ -4486,6 +4486,17 @@ main.lp .sec-head.lst{margin-top:64px;margin-bottom:22px}
 .jfacts dl.meta dd .note{display:inline-block;margin-top:4px;font-weight:400;line-height:1.45}
 .jfoot{padding:2px 8px 0;font-size:13.5px}
 .jfoot>.note:first-child{margin-top:0}
+/* the same role in the employer's other places, on a job page (23 Dec 2026, build.role_places) */
+#places{scroll-margin-top:84px}
+.tiles .rpl{display:block;padding:11px 0;min-height:44px;color:var(--text);text-decoration:none}
+.rpl b{display:block;font-weight:600;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.rpl span{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--muted)}
+.rpl span:empty{display:none}
+.rpl:hover b{text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:4px}
+.rplm>summary{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;cursor:pointer;font-weight:600;font-size:15px;list-style:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.rplm>summary::-webkit-details-marker{display:none}
+.rplm>summary:hover{text-decoration-color:var(--brand);text-decoration-thickness:2px}
+.jv .jv-co .js a.rpl-n{font:inherit;font-weight:600;letter-spacing:0;color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
 /* once the cards have scrolled away, a small card with Apply stays in view (site.js hides it while the main button is on screen) */
 .jstick{position:sticky;top:84px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:6px;padding:14px 14px 14px 20px;
   border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:0 20px 40px -28px rgba(14,14,12,.35);transition:opacity .2s ease}

@@ -1635,7 +1635,7 @@ def _fam_check():
 
 _fam_check()
 FOOT = {"cats": ""}
-SIM = {"cat": {}, "comp": {}}
+SIM = {"cat": {}, "comp": {}, "role": {}}
 OPEN = Counter()   # open roles per company
 FACT = {}          # one-paragraph hiring summary per company
 TB = {}            # trust marks per company: [(name, the number behind it)], shown on its page and on each of its job pages
@@ -3218,11 +3218,19 @@ def job_title(title, company, suffix="", limit=70):
     return t + joint + cut_words(company, limit - len(joint) - len(t))
 
 
+# "USA - IA - Ames", "US-CA-Menlo Park", "United States-California-El Segundo", "US, OR, Hillsboro, Building 4": the country, the state, then the town
+COUNTRY_FIRST = re.compile(r"^(?:USA?|United States(?: of America)?)\s*[-–,:]\s*([A-Za-z][A-Za-z ]+?)\s*[-–,:]\s*([A-Za-z][A-Za-z .'’]{2,}?)\s*(?:$|[-–,:~(])")
+NO_TOWN = re.compile(r"\b(?:remote|field|home|virtual|nationwide|statewide|various|multiple|any|tbd|north|south|east|west)\b", re.I)
+
+
 def short_place(loc):
     """A location line as a searcher says it, for the page title: "Store 5102 - Kissimmee, FL 34744" -> "Kissimmee, FL", "Sachse, Texas,
     United States" -> "Sachse, TX", "Bangalore, Karnataka, India" -> "Bangalore, India". A line it cannot read comes back tidied, as is."""
     t = re.split(r";|\||•", loc or "")[0]
     t = " ".join(re.sub(r"\s*\([^)]*\)", "", t).split()).strip(" ,-–")
+    if (m := COUNTRY_FIRST.match(t)) and not re.fullmatch(NO_TOWN, m.group(2)):                      # 23 Dec 2026: "at Takeda (USA - IA - Sioux City)"
+        code = US_STATE_CODE.get(m.group(1).lower()) or (m.group(1) if m.group(1) in US_STATE_CODE.values() else "")
+        if code: return f"{m.group(2).title() if m.group(2).isupper() else m.group(2)}, {code}"
     t = re.sub(r",?\s*(?:United States(?: of America)?|USA|U\.S\.A?\.?|US)$", "", t).strip(" ,-–") or t
     t = re.sub(r"(?<=[A-Za-z])\s+\d{5}(?:-\d{4})?$", "", t)
     t = re.sub(r"^(?:store|location|site|unit|branch|shop)\s*#?\s*\d+\s*[-–:,]\s*", "", t, flags=re.I)
@@ -3260,6 +3268,10 @@ def job_page_title(title, company, location, active=True):
 assert short_place("Store 5102 - Kissimmee, FL 34744") == "Kissimmee, FL" and short_place("Sachse, Texas, United States") == "Sachse, TX"
 assert short_place("CYPRESS, TX, USA") == "Cypress, TX" and short_place("Bangalore, Karnataka, India") == "Bangalore, India"
 assert short_place("Princeton, New Jersey") == "Princeton, NJ" and short_place("Munich, DE") == "Munich, DE" and short_place("Remote") == "Remote"
+assert [short_place(x_) for x_ in ("USA - IA - Ames", "US-CA-Menlo Park", "United States-California-El Segundo", "US, OR, Hillsboro, Building 4", "US-AZ-TUCSON-802 ~ 1151 E Hermans Rd",
+                                   "USA - TN - Remote", "US - Houston, TX", "United States, New York, New York City", "US - West Virginia - Charleston", "USA - NC - Durham - National Way")] == \
+    ["Ames, IA", "Menlo Park, CA", "El Segundo, CA", "Hillsboro, OR", "Tucson, AZ", "USA - TN - Remote", "Houston, TX", "New York City, NY", "Charleston, WV", "Durham, NC"], \
+    [short_place(x_) for x_ in ("USA - TN - Remote", "US - Houston, TX", "US - West Virginia - Charleston")]
 assert short_place("") == "" and job_page_title("Customer Service Associate", "Wawa", "Store 5102 - Kissimmee, FL 34744") == "Customer Service Associate at Wawa (Kissimmee, FL, Store 5102)"
 assert job_page_title("Broista – Palmdale, CA", "Dutch Bros", "Palmdale, CA") == "Broista – Palmdale, CA at Dutch Bros"
 assert job_page_title("Dermatologist", "Berman Skin Institute", "Los Altos, California, United States", False) == "Dermatologist at Berman Skin Institute (Los Altos, CA) (closed)"
@@ -4549,12 +4561,88 @@ def similar_jobs(j):
     return list(islice(once(chain(islice(own, 1), others)), 3))
 
 
+def role_of(j):
+    """The key of a role at one employer: one row in every list (collapse), one group of places on the job pages (RoleAt)."""
+    return j["company"], j.get("rkey") or search_engine.role_key(j["title"], j.get("location") or "")
+
+
+def place_tail(place):
+    """What stands after the town in a short place: "Newport, VT" -> "VT", "Toronto, Canada" -> "Canada"; the place itself when it is one word."""
+    return place.rsplit(", ", 1)[-1]
+
+
+class RoleAt:
+    """The open postings of one role at one employer, for the list of its other places on each of their pages. Lists show such a role once, with "+12 more
+    locations", and nothing led to the twelve: of 250 jobs found on 19-23 Dec 2026, 48 had no link from any page of their employer or field, so a person
+    in the thirteenth town could not reach the job there, and a search engine knew its page from the sitemap alone. .get(key) gives the rows
+    (place, slug, title, pay, posted) in the order of the ring role_places() walks: by state or country, then the town. records.Places is the same on the server."""
+
+    def __init__(self, jobs):
+        g = defaultdict(list)
+        for j in jobs:
+            if job_in_sitemap(j): g[role_of(j)].append(j)
+        self.g = {k: v for k, v in g.items() if len(v) > 1}
+
+    @staticmethod
+    def row(j):
+        return (short_place(j.get("location") or ""), j["slug"], j["title"], j.get("salary") or "", (j.get("posted") or "")[:10])
+
+    def get(self, key, default=()):
+        got = self.g.get(key)
+        return sorted((self.row(j) for j in got), key=lambda r: (place_tail(r[0]), r[0], r[1])) if got else default
+
+    def items(self):
+        for k in self.g: yield k, self.get(k)
+
+
+def role_ring(j, rows, whole=60, near=24, step=12):
+    """Which of a role's other places one page names: (rows, how many others there are). All of them up to 60, so that a person finds his town. Of a larger
+    group up to 24 in the same state or country, the next 12 of the ring, so that every page of the group is named by the twelve before it, and single ones
+    24, 48, 96... further on, so that a group of 3,000 is a few steps wide."""
+    me = place_tail(short_place(j.get("location") or ""))
+    at = next((i for i, r in enumerate(rows) if r[1] == j["slug"]), None)
+    ring = [*rows[at + 1:], *rows[:at]] if at is not None else list(rows)        # not among them: closed, or found since the records were written
+    far, k = [], 2 * step
+    while k < len(ring): far.append(ring[k]); k *= 2
+    out = dict.fromkeys(ring if len(ring) <= whole else chain(islice((r for r in ring if place_tail(r[0]) == me), near), ring[:step], far))
+    return sorted(out, key=lambda r: (place_tail(r[0]) != me, place_tail(r[0]), r[0], r[1])), len(ring)
+
+
+_rr = [(f"Town {i:03d}, {'VT' if i < 40 else 'ME'}", f"s{i:03d}", "T", "", "") for i in range(300)]
+_r1, _n1 = role_ring({"slug": "s005", "location": "Town 005, Vermont, United States"}, _rr)
+assert _n1 == 299 and "s005" not in {r_[1] for r_ in _r1} and _r1[0][0].endswith("VT") and len(_r1) <= 42
+_seen, _todo = {"s000"}, ["s000"]            # every page of the group is reached from any one of them, in a few steps
+for _ in range(8): _todo = [r_[1] for s_ in _todo for r_ in role_ring({"slug": s_, "location": _rr[int(s_[1:])][0]}, _rr)[0] if r_[1] not in _seen and not _seen.add(r_[1])]
+assert len(_seen) == 300, len(_seen)
+assert role_ring({"slug": "gone", "location": "Town 001, VT"}, _rr[:3])[1] == 3
+
+
+def role_places(j):
+    """(the words beside the job's place, the section): where else the employer has this role open, for a page of an open or a closed job."""
+    rows, n = role_ring(j, SIM["role"].get(role_of(j), ()))
+    if not n: return "", ""
+    here = short_place(j.get("location") or "")
+    apart = sum(r[0] != here for r in rows)              # the same role twice in one town is another opening, not another location
+    def li(r):
+        pl, slug, title, pay, posted = r
+        sub = " · ".join(x for x in ((title if title != j["title"] else ""), pay_shown(pay) if pay else "", "Posted " + fdate(posted, posted[:4] != TODAY[:4]) if posted else "") if x)
+        return f'<li><a class="rpl" href="{P}/job/{slug}/"><b>{e(pl or "Place not stated")}</b><span>{e(sub)}</span></a></li>'
+    ul = lambda xs: f'<ul class="tiles">{"".join(li(r) for r in xs)}</ul>'
+    first, rest = rows[:9], rows[9:]
+    inner = ul(first) + (f'<details class="rplm"><summary>Show {len(rest)} more</summary>{ul(rest)}</details>' if rest else "")
+    what = "location" if apart == len(rows) else "opening"
+    if len(rows) < n: inner += f'<p class="note">{len(rows)} of the {n:,} other {what}s; each of their pages names more.</p>'
+    ttl = "This role in [[other locations]]" if what == "location" else "Other openings [[of this role]]"
+    return (f'<a class="rpl-n" href="#places">+{n:,} more {what}{"s" if n > 1 else ""}</a>',
+            section(ttl, inner, (f"companies/{slugify(j['company'])}/", f"All jobs at {j['company']}"), sid="places", label="Also open" if j["active"] else "Still open"))
+
+
 def collapse(jobs):
     """The same role posted once per city becomes one row: [(job, number of extra postings)]. The role is the title without the store,
     mall or town an employer appends at each address (search_engine.role_key, the search's own rows: "+N more locations")."""
     first, out = {}, []
     for j in jobs:
-        k = (j["company"], j.get("rkey") or search_engine.role_key(j["title"], j.get("location") or ""))
+        k = role_of(j)
         if k in first: out[first[k]][1] += 1
         else:
             first[k] = len(out); out.append([j, 0])
@@ -8279,7 +8367,8 @@ def job_page(j, active_by_cat):
     dec_ = f'{paybar}{thline}{two_}{like_}'
     off_ = down_note(j) if j["active"] else ""
     un_ = unseen_note(j) if us_ and not off_ else ""          # an outage note says more, and wins
-    at_ = f'<span class="jv-at"><i> · </i>{e(j["location"])}</span>' if j["location"] else ""
+    more_at, places_ = role_places(j)
+    at_ = f'<span class="jv-at"><i> · </i>{e(j["location"])}{" " + more_at if more_at else ""}</span>' if j["location"] else ""
     body = (f'<div class="jv{"" if j["active"] else " shut"}">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), *role_crumb_, (j["title"], ""))
             + f'<div class="jv-g"><div class="jhead"><div class="jv-co">{ava(j["company"], "lg", j["cat"])}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>{at_}</span></div>'
             + f'{eyebrow}<h1>{e(j["title"])}</h1>' + (f'<div class="pills">{"".join(pills)}</div>' if pills else "")
@@ -8293,7 +8382,7 @@ def job_page(j, active_by_cat):
             # alert for jobs like this one, the help before applying, the facts. The column scrolls with the posting and then stays (style.css).
             + more_row(j, role_) + f'<div class="cols"><article><div class="jpost">{ask_}{about}</div></article><aside class="side jside">'
             + (f'<div class="jcard jdec">{dec_}</div>' if dec_ else "") + help_box
-            + f'<div class="jcard jfacts"><p class="jcard-h">At a glance</p><dl class="meta">{meta}</dl></div><div class="jfoot">{side_rest}</div>{stick}</aside></div>{sim}'
+            + f'<div class="jcard jfacts"><p class="jcard-h">At a glance</p><dl class="meta">{meta}</dl></div><div class="jfoot">{side_rest}</div>{stick}</aside></div>{places_}{sim}'
             + (f'<div class="mbar off"><a class="btn primary" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}</a></div>' if j["active"] else ""))
     title = job_page_title(j["title"], j["company"], j["location"], j["active"])
     # the search line of a job: what a searcher compares first, the pay, then the place of work and the skills (24 Nov 2026: it read
@@ -9990,6 +10079,9 @@ def main():
     for j in order(active):
         if len(by_comp_cat[(j["company"], j["cat"])]) < 4: by_comp_cat[(j["company"], j["cat"])].append(j)
     SIM["comp"] = by_comp_cat
+    SIM["role"] = RoleAt(active)
+    _rg = [len(v_) for v_ in SIM["role"].g.values()]
+    print(f"roles open in several places: {len(_rg):,}, with {sum(_rg):,} jobs; {sum(_rg) - len(_rg):,} of them stand behind \"+N more locations\" in the lists")
     specific = [j for j in active if not j["pool"]]
     latest = diverse(order(specific), 40)
 
@@ -21744,7 +21836,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
             f'and match the filing employer to a company here only when the names agree and the places agree, or after a check by hand; {len(H1B):,} employers matched. '
             'A company without the block may still file under a name we could not match safely. An LCA is a step before an H-1B petition, not a visa approval and not a promise to sponsor. '
             f'{h1b_source()}</p>' if H1B else "") +
-         '<h2 class="h2s">Why is a job listed once when it is open in several cities?</h2><p>Lists show a role once and add “+N more locations”. Each posting still has its own page. Counts on the site are counts of postings.</p>'
+         '<h2 class="h2s">Why is a job listed once when it is open in several cities?</h2><p>Lists show a role once and add “+N more locations”. Each posting still has its own page, and that page lists the role’s other locations. Counts on the site are counts of postings.</p>'
          # the editorial policy (perfect-page standard, 26 Nov 2026: E-E-A-T, reachable from the footer). Only what is true of the site today.
          + f'<h2 class="h2s" id="editorial-policy">Editorial policy: who writes the pages of {e(SITE)} and how they are checked</h2>'
            f'<p>The pages are published by {e(FOUNDER)}, the founder who runs this site, as the <a href="{P}/about/">About page</a> says. We name no author who does not exist and print no reviews, quotes or customer logos we did not receive.</p>'

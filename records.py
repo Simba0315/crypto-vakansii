@@ -7,7 +7,7 @@ which records_test.py uses to check that a page built from a record is the same 
 A page needs more than its own record: the similar jobs, the open roles of the company, the medians of its field. build.py works those
 out once per build; they are stored next to the records in the table ctx and loaded once, not per page.
 """
-import collections, contextlib, datetime, faulthandler, html, json, os, re, sqlite3, sys, threading, time
+import collections, contextlib, datetime, faulthandler, hashlib, html, json, os, re, sqlite3, sys, threading, time
 from pathlib import Path
 
 import dedupe, texts
@@ -26,6 +26,8 @@ CREATE TABLE ctx (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE moved (slug TEXT PRIMARY KEY, to_slug TEXT NOT NULL);
 -- the link to apply of an open job (dedupe.url_hash) -> its row: "the same link is always the same job" for dedupe.Lookup, 23 Dec 2026
 CREATE TABLE links (h INTEGER PRIMARY KEY, r INTEGER NOT NULL);
+-- the open postings of one role at one employer, in the order build.RoleAt gives them (h: role_hash of the two), 23 Dec 2026: the other places on a job page
+CREATE TABLE places (h INTEGER NOT NULL, place TEXT NOT NULL, slug TEXT NOT NULL, title TEXT NOT NULL, pay TEXT NOT NULL, posted TEXT NOT NULL);
 CREATE VIRTUAL TABLE jobs_fts USING fts5 (title, company, place, tags, body, content='', tokenize='porter unicode61 remove_diacritics 2');
 """
 # Word search over every job, the kind of index Lucene keeps (Lucene is what Elasticsearch, Solr and the search of large job sites are
@@ -46,6 +48,11 @@ def spell(t):
     for rx, to in SPELL: t = rx.sub(to, t)
     return t
 SEP = "\x1f"        # joins the parts of a tuple key, (company, field) and the like, so the shared data can be stored as JSON
+
+
+def role_hash(key):
+    """(employer, role) as a whole number, the same in every run: the key of the table places."""
+    return int.from_bytes(hashlib.blake2b(SEP.join(key).encode(), digest_size=8).digest(), "big", signed=True)
 
 
 def _plain(v):
@@ -69,6 +76,8 @@ def save(path, jobs, b):
     con.executemany("INSERT OR REPLACE INTO links SELECT ?, rowid FROM jobs WHERE slug = ?", ((dedupe.url_hash(j["url"]), j["slug"]) for j in jobs if j["active"] and j.get("url")))
     index(con)
     con.executemany("INSERT OR REPLACE INTO moved VALUES (?, ?)", sorted((getattr(b, "MOVED_JOB", None) or {}).items()))
+    con.executemany("INSERT INTO places VALUES (?,?,?,?,?,?)", ((role_hash(k), *r) for k, rows in b.SIM["role"].items() for r in rows))
+    con.execute("CREATE INDEX places_h ON places (h)")
     key = lambda k: SEP.join(k)
     ctx = {
         "now": b.NOW, "today": b.TODAY, "v": b.V,
@@ -228,6 +237,20 @@ class Cards:
         return [got[s_] for s_ in xs if s_ in got]
 
 
+class Places:
+    """The other places of a role, read from the table places when a job page asks for them, by the same rule as Cards: under the store's lock,
+    on the connection of the file they came from. A file written before 23 Dec 2026 has no such table: no list then."""
+
+    def __init__(self, con):
+        self.con = con
+
+    def get(self, key, default=()):
+        try:
+            return self.con.execute("SELECT place, slug, title, pay, posted FROM places WHERE h = ? ORDER BY rowid", (role_hash(key),)).fetchall() or default
+        except sqlite3.OperationalError:
+            return default
+
+
 class Busy(RuntimeError):
     """The store's lock stayed taken for WAIT seconds: the request is answered at once instead of joining the queue."""
 
@@ -367,7 +390,7 @@ class Store:
             part = want[i:i + 900]
             cards.update((s, json.loads(r)) for s, r in con.execute(f"SELECT slug, rec FROM jobs WHERE slug IN ({','.join('?' * len(part))})", part))
         new = {"SIM": {"cat": {c: [cards[s] for s in xs if s in cards] for c, xs in ctx["sim_cat"].items()},
-                       "comp": Cards(con, {tup(k): xs for k, xs in ctx.pop("sim_comp").items()})},
+                       "comp": Cards(con, {tup(k): xs for k, xs in ctx.pop("sim_comp").items()}), "role": Places(con)},
                "CHURN": set(ctx.get("churn", ())),      # absent in a store built before 21 Dec 2026
                "OPEN": collections.Counter(ctx["open"]), "FACT": ctx["fact"], "CATMED": ctx["catmed"], "CLOSE_DAYS": ctx["close_days"],
                "CO_CLOSE": {c: tuple(v) for c, v in ctx.get("co_close", {}).items()},   # how long each employer's closed roles stayed open (absent before 21 Nov)
