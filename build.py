@@ -6928,7 +6928,7 @@ def intern_hub(path, h1, yr, ej):
              + intro_for(ej, "internship ", "", hub=True))      # the other figures stand in the row under the paragraph; intro_for opens with the count (it was said twice)
     seas = ""
     if cnt:
-        seas = section("When the internships start", term_table() + '<div class="tablewrap"><table><tr><th>Season named in the posting</th><th>Open roles</th><th>What it usually means</th></tr>'
+        seas = section("When the internships start", intern_terms() + '<div class="tablewrap"><table><tr><th>Season named in the posting</th><th>Open roles</th><th>What it usually means</th></tr>'
                        + "".join(f"<tr><td><strong>{e(nm)}</strong></td><td>{c:,}</td><td>{e(w)}</td></tr>" for nm, c, w in cnt)
                        + f'</table></div><p class="note">Counted from the words in the job title and text. {named:,} of the {k:,} internships name a season; the others name none. One posting can name two seasons.</p>')
     # 25 Nov 2026: `paid` counted yearly US-dollar ranges only, and interns are mostly paid by the hour: the page said "Only 9 of the 726
@@ -7247,7 +7247,7 @@ def state_pay(js, names, least=100, top=25):
                      'Pay is what the posting states in US dollars, not what people earn; the median is the middle of each yearly range.</p>', sid="statepay", label="Pay by state")
 
 
-def term_table():
+def intern_terms():
     """The terms the internships are for, on /internships/ (23 Dec 2026): how many open postings name each term with its year, how many of
     those state an hourly rate in US dollars, and the middle rate. The page had the seasons' names counted without a year (a posting for
     summer 2026 and one for summer 2027 in one figure) and the pay by title, but not the student's question: which term, and what it pays.
@@ -7282,13 +7282,13 @@ _state_check()
 def _term_check():
     keep = dict(SEASON); SEASON.clear()
     try:
-        assert term_table() == ""
+        assert intern_terms() == ""
         mk = lambda s_: {"salary": s_}
         SEASON["internships/spring-2027/"] = {"h1": "Spring 2027 internships", "kind": "season", "season": "spring", "year": 2027, "js": [mk("US$20 - US$30 an hour"), mk("")]}
         SEASON["internships/summer-2027/"] = {"h1": "Summer 2027 internships", "kind": "season", "season": "summer", "year": 2027,
                                               "js": [mk(f"US${x_} - US${x_ + 4} an hour") for x_ in (18, 20, 22, 24, 26)] + [mk("")] * 1200}
         SEASON["new-grad/"] = {"h1": "New grad jobs", "kind": "ng", "js": [mk("")]}
-        h_ = term_table()
+        h_ = intern_terms()
         assert "Spring 2027</strong></a></td><td>2</td><td>1</td><td>Too few to say<" in h_ and "Summer 2027</strong></a></td><td>1,205</td><td>5</td><td>$24.00<" in h_ and "New grad" not in h_, h_
     finally:
         SEASON.clear(); SEASON.update(keep)
