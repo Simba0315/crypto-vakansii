@@ -108,7 +108,7 @@ const rsrc = rjs + '\n' + fs.readFileSync(path.join(__dirname, 'resume_start.py'
 const found = Array.from(new Set((rsrc.match(/id=\\?["']rb-(?:v?print|doc)\d*\\?["']/g) || []).map((x) => x.replace(/^id=\\?["']|\\?["']$/g, '')))).sort();
 eq('the builder\'s PDF and Word buttons are the ones tested', found, ids.slice().sort());
 // resume.js: each of them leads to pdf() or wordFile(), and both count the file they make (the branches of its click handler are read here)
-const branch = Array.from(rjs.matchAll(/else if \((.+?)\) (pdf|wordFile)\(\);/g)).map((m) => [new Function('t', 'return ' + m[1]), m[2]]);
+const branch = Array.from(rjs.matchAll(/else if \((.+?)\) file\(t, (pdf|wordFile)\);/g)).map((m) => [new Function('t', 'return ' + m[1]), m[2]]);
 eq('every PDF button prints, every Word button makes the file', ids.map((id) => (branch.find((b) => b[0]({ id: id })) || [0, 'none'])[1]),
    ids.map((id) => (/doc/.test(id) ? 'wordFile' : 'pdf')));
 const rfrom = rjs.indexOf('  var counted = function'), rto = rjs.indexOf("  root.addEventListener('change'", rfrom);
@@ -123,6 +123,20 @@ const R2 = new Function('H', 'data', 'docxOf', 'document', 'URL', 'Blob', 'setTi
   {}, { name: '' }, () => 'docx', fake, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }, function () {}, () => 0, { print: () => printed.push(1) });
 R2.pdf(); R2.wordFile();
 eq('without the statistics (hrn_nostats) the files are still made', printed.length, 2);
+
+// a sheet with contacts only (or nothing) is asked about first (resume.js file()); one with a job, a school or a skill is made at once
+const lists = { exp: 1, edu: 1 }, filled = (k, d) => (d[k] || []).filter((x) => x.role || x.what);
+const ask = (data, viewing) => {
+  const asked = [], done = [];
+  const F = new Function('H', 'data', 'LISTS', 'filledOf', 'hasContent', 'viewing', rjs.slice(rjs.indexOf('  var bodyless = function'), rjs.indexOf('  var wordFile = function')) + '\nreturn file;')(
+    { sure: (b, text) => { asked.push(text); return { then() {} }; } }, data, lists, filled, (d) => !!d.name, viewing);
+  F({}, () => done.push(1));
+  return [asked.map((x) => /contact details only/.test(x) ? 'contacts' : /blank/.test(x) ? 'blank' : x)[0] || '', done.length];
+};
+eq('contacts only: asked first', ask({ name: 'Jane Doe' }), ['contacts', 0]);
+eq('an empty resume: asked first', ask({ name: '' }), ['blank', 0]);
+eq('one job, or one skill: made at once', [ask({ name: 'Jane Doe', exp: [{ role: 'Nurse' }] }), ask({ name: 'Jane Doe', skills: 'SQL' })], [['', 1], ['', 1]]);
+eq('a shared resume is made at once', ask({ name: 'Jane Doe' }, true), ['', 1]);
 
 // hrn_nostats: nothing is sent, and the builder has no counter to call
 p = jobPage('Acme'); s = run({ page: p, local: { hrn_nostats: '1' } });

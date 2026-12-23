@@ -910,7 +910,7 @@
   var rtimer;
   window.addEventListener('resize', function () { clearTimeout(rtimer); rtimer = setTimeout(function () { if (zoomPref === 'fit') { setZoom(); drawBar(); } }, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paginate(); });       // the page count with the real fonts
-  var KEEP = 60000;   // an iPhone asks "Do you want to download…?" first, and a file taken back after 2 seconds failed when the answer took longer (23 Dec 2026)
+  // an iPhone asks "Do you want to download…?" first, and a file taken back after 2 seconds failed when the answer took longer (23 Dec 2026)
   // The same resume in the open JSON Resume format (jsonresume.org): a file other tools and AI assistants can read
   var jsonFile = function () {
     // 23 Dec 2026: a section hidden in Design was still written into the JSON file, though the note there says a hidden section
@@ -921,7 +921,7 @@
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
     a.download = (data.name ? data.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'resume') + '.json';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, KEEP);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
   };
   // the template's look in Word's terms: its font, its accent colour, a centred header where the template centres it
   var SERIF = { classic: 1, executive: 1, professional: 1, elegant: 1, heritage: 1, academic: 1 };
@@ -1055,7 +1055,7 @@
     try { who = String(data.name || '').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-'); } catch (e) { who = String(data.name || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-'); }
     a.href = URL.createObjectURL(new Blob([docxOf(data)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
     a.download = (who ? who + '-' : '') + 'Resume.docx';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, KEEP);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
   };
   var pdf = function () { counted('pdf'); window.print(); };          // every "Download PDF" of the builder and of a shared resume
   root.addEventListener('change', function (ev) { if (ev.target.id === 'rb-tpl') { data.tpl = ev.target.value; save(); drawPreview(); } });      // a template can change the markup (Timeline), not only the style
