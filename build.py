@@ -7259,13 +7259,14 @@ def entry_asks(jr, noexp):
     k_ = Counter()
     for j in jr:
         y_ = j.get("years") or 0
-        k_["y3" if y_ >= 3 else f"y{y_}" if y_ else "no" if j["slug"] in noexp else "none", j["level"] == "Intern"] += 1
+        k_["y3" if y_ >= 3 else f"y{y_}" if y_ else "no" if j["slug"] in noexp else "pref" if j.get("years_pref") else "none", j["level"] == "Intern"] += 1
     n_ = {True: sum(c_ for (_, i_), c_ in k_.items() if i_), False: sum(c_ for (_, i_), c_ in k_.items() if not i_)}
     if min(n_.values()) < 50: return ""
     cell_ = lambda g_, i_: f'{k_[g_, i_]:,} <span class="note">({100 * k_[g_, i_] / n_[i_]:.0f}%)</span>' if 200 * k_[g_, i_] >= n_[i_] else f"{k_[g_, i_]:,}"
     rows_ = [("no", "Says no experience is needed", f'Apply. List: <a href="{P}/no-experience-jobs/">no experience required</a>' if noexp else "Apply"),
              ("none", "States no minimum number of years", "Read what it says about skills and school; the employer left the years open"),
-             ("y1", "At least 1 year", "Internships, part-time work and school projects are often counted: show them with dates"),
+             ("pref", "Would like some experience, does not require it", "Apply: a preference is not a condition"),
+             ("y1", "At least 1 year", "Internships and part-time work often count: show them with dates"),
              ("y2", "At least 2 years", "Worth a try when you match most of the skills it names"),
              ("y3", "3 years or more", f'Entry level in name only. Before you spend an evening on it, read <a href="{P}/guides/how-to-get-a-job-with-no-experience/">how to get a job with no experience</a>')]
     asks_ = sum(k_[g_, False] for g_ in ("y1", "y2", "y3"))
@@ -7277,10 +7278,10 @@ def entry_asks(jr, noexp):
 
 def _entry_check():
     mk_ = lambda i_, y_, lv_="Junior": {"slug": f"{lv_}{i_}", "years": y_, "level": lv_}
-    js_ = [mk_(i_, 0) for i_ in range(120)] + [mk_(i_ + 200, 1 + i_ % 5) for i_ in range(80)] + [mk_(i_, 0, "Intern") for i_ in range(100)]
+    js_ = [mk_(i_, 0) for i_ in range(119)] + [{**mk_(119, 0), "years_pref": 2}] + [mk_(i_ + 200, 1 + i_ % 5) for i_ in range(80)] + [mk_(i_, 0, "Intern") for i_ in range(100)]
     h_ = entry_asks(js_, {"Junior1", "Junior2", "Intern3", "Junior200"})
     assert '<td class="num">2 <span class="note">(1%)</span></td><td class="num">1 <span class="note">(1%)</span></td>' in h_ and "80 of the 200 junior" in h_, h_
-    assert '118 <span class="note">(59%)' in h_ and '48 <span class="note">(24%)</span></td><td class="num">0</td>' in h_ and entry_asks(js_[:150], set()) == "", h_
+    assert '117 <span class="note">(58%)' in h_ and "does not require it</td><td class=\"num\">1 <span" in h_ and '48 <span class="note">(24%)</span></td><td class="num">0</td>' in h_ and entry_asks(js_[:150], set()) == "", h_
 
 
 _entry_check()
@@ -7946,7 +7947,9 @@ def job_page(j, active_by_cat):
         rows.append(("Workplace", "Hybrid: part of the week in the office"))
     if j.get("years"):
         odd = j["entry"] and j["years"] >= 3
-        rows.append(("Experience asked", f"{j['years']}+ years" + ('<br><span class="note">An entry-level title that asks for several years of experience.</span>' if odd else "")))
+        rows.append(("Experience asked", f"{j['years']}+ year{'s' if j['years'] > 1 else ''}" + ('<br><span class="note">An entry-level title that asks for several years of experience.</span>' if odd else "")))
+    elif j.get("years_pref"):         # "1 or more years ... is helpful" stood here as "1+ years" asked (23 Dec 2026, collect.years_read)
+        rows.append(("Experience", f"{j['years_pref']}+ year{'s' if j['years_pref'] > 1 else ''} preferred, not required"))
     if j["pool"]: rows.append(("Kind of posting", 'Talent pool<br><span class="note">A standing invitation to apply, not one specific opening.</span>'))
     rows.append(("Category", f'<a href="{P}/jobs/{j["cat"]}/">{e(CAT[j["cat"]])}</a>'))
     if j["level"]: rows.append(("Level", e(LVL_NAME[j["level"]])))
@@ -8176,7 +8179,7 @@ def job_page(j, active_by_cat):
     ring_ = job_ring(j, days_open if days_known else None)
     pay_c = e(pay_shown(j["salary"])) if j["salary"] else "Not listed" + (f' <small>{fam_words(j, fam_est)[2]}</small>' if fam_est else "")
     facts_ = ([("Pay", pay_c)] + ([("Workplace", wp_)] if wp_ != "Not stated" else [])
-              + ([("Level", e(LVL_NAME[j["level"]]))] if j["level"] else [("Experience", f'{j["years"]}+ years')] if j.get("years") else [])
+              + ([("Level", e(LVL_NAME[j["level"]]))] if j["level"] else [("Experience", f'{j["years"]}+ year{"s" if j["years"] > 1 else ""}')] if j.get("years") else [])
               + ([("Type", e(j["etype"]))] if j.get("etype") else []) + ([("Updated" if j.get("posted_from") == "lastmod" else "Posted", "Today" if today_ else posted_)] if posted_ else [])
               + ([(("Since posting" if us_ else "Open for") if j["active"] else "Status", open_)] if open_ and not ring_ else [])
               # when we last read it on the employer's list (teardown, 26 Nov 2026: the promise is a fresh job, so the page shows the check)

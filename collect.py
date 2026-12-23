@@ -1237,9 +1237,12 @@ YEARS_HEAD = re.compile(r"(?:(?:basic|minimum|required|key|essential|core|must[-
 # not a requirement: the employer's own years (no word of the candidate in its sentence), pay steps, and years that stand in for a degree
 YEARS_OURS = re.compile(r"\b(?:we|we['’]ve|we['’]re|our|us)\b", re.I)
 YEARS_THEIRS = re.compile(r"\b(?:you|your|you['’]ll|you['’]ve|candidates?|applicants?|individuals?|someone|person|professionals?|hire|minimum|min|required|requires?|"
-                          r"must|should|looking for|seeking|need|needs|qualif\w*|ideal|at least|prefer\w*)\b", re.I)
+                          r"must|should|looking for|seeking|need|needs|want|wants|expect\w*|asks?|hiring|welcome|qualif\w*|ideal|at least|prefer\w*)\b", re.I)
 YEARS_PAY = re.compile(r"[$£€]\s?\d|\b\d+(?:\.\d{1,2})?\s?(?:/|per\s)\s?(?:hr|hour)\b", re.I)
 YEARS_STAND_IN = re.compile(r"\b(?:in lieu|substitut\w*|in place of|instead of)\b", re.I)
+# ... but not where the schooling stands in for the years: "4 years related work experience. May consider higher education in lieu of minimum
+# requirement", "a degree may be substituted for experience" (23 Dec 2026)
+_YR_KEPT = re.compile(r"\b(?:in lieu of|in place of|instead of|substitut\w*\s+for)\s+(?:(?!degree|diploma|education|schooling)[\w'’-]+\s+){0,4}?(?:experience|years?|requirements?|minimum)\b", re.I)
 # a route to the requirement before it: "or" and a degree, a figure or "in lieu", with no ", and" after it ("5+ years of experience in finance
 # or accounting, and 2+ years of management experience" are two requirements); "or a minimum of 7 years of experience with an advanced
 # degree" is one too (RTX, review of 23 Dec 2026)
@@ -1385,23 +1388,47 @@ def _years_degrees(text, m, a, b):
     return {n_ for rx_, n_ in _YR_RANK if rx_.search(said)}
 
 
+# "Requirements & Desired Competencies:" heads both; "Demonstrated interest in U.S. military issues (preferred)" is an item, "Skills (preferred)" a heading
+_YR_BOTH = re.compile(r"(?:requirements?|required)\b.*(?:\band\b|&|/)", re.I)
+_YR_PAREN_PREF = re.compile(r"\s*\((?:preferred|desired|optional)\)$", re.I)
+# "(experience with digital assets is a plus)" after the figure is about the assets, "(preferred, not required)" about the figure
+_YR_ASIDE = re.compile(rf"\(\s*(?!(?:but|though|although|not|highly|strongly|also|this|it|that)\b|(?:{_YR_PREF})\b)(?:[^\s()]+\s+){{2,}}[^()]*\)", re.I)
+# under a heading of preferred things, words that ask all the same: "Experience Requirement: 2 years", "positions at this level typically require a
+# degree, with 2+ years", "10+ years ... is required"
+_YR_ASKS_BEFORE = re.compile(r"\brequires?\b|\bmust have\b|\b(?:requirements?|required)\W*(?:\w+\W*)?:\s*$|\brequired (?:experience|qualifications?)\W*$", re.I)
+_YR_ASKS_AFTER = re.compile(r"\b(?:is|are) required\b|(?<!not )\brequired\W*$", re.I)
+
+
 def _years_head(line):
     """'pref' for a heading of preferred things, 'req' for another heading, None for any other line (years_asked)."""
     s = line.strip(" \t•*·▪●○◦-–—").rstrip(":").strip()
     if not s or ":" in s or any(c.isdigit() for c in s) or len(s.split()) > 8: return None
     colon, caps = line.rstrip().endswith(":"), s.upper() == s and any(c.isalpha() for c in s)
     if s.lower() == "desired skills and experience": return "req"
-    if YEARS_PREF_HEAD.match(s) or (colon or caps or re.search(r"\((?:preferred|desired|optional)\)$", s, re.I)) and YEARS_PREF_WORD.search(s): return "pref"
+    if _YR_BOTH.match(s): return "req"
+    if YEARS_PREF_HEAD.match(s) or (colon or caps or (p_ := _YR_PAREN_PREF.search(s)) and YEARS_HEAD.fullmatch(s[:p_.start()].strip())) and YEARS_PREF_WORD.search(s): return "pref"
     return "req" if colon or caps or YEARS_HEAD.fullmatch(s) else None
 
 
+# 23 Dec 2026, read by hand for the table of /entry-level/: of 30 junior postings with a figure, 12 required none. A text with one figure gave it
+# whatever its words: "1 or more years ... is helpful", "1-2 years preferred", "New grad or less than one year RN work experience", and "With over
+# 20 years of experience ..., Charger Logistics has transformed" made a junior job ask for 20 years. One figure is now read as two are, a ceiling
+# ("less than", "up to", "no more than") is no figure, and what is only preferred is told apart (years_read), not given as asked.
+_YR_UNDER = re.compile(r"\b(?:less than|fewer than|under|up to|no more than|not more than|not exceeding|maximum(?: of)?|max\.?|at most)\s+(?:an?\s+)?\W{0,2}$", re.I)
+
+
 def years_asked(text):
-    """The years of experience a posting requires ("5+ years of experience"), read as the note above says, or 0 when it names none.
+    """The years of experience a posting requires ("5+ years of experience"), read as the notes above say, or 0 when it requires none."""
+    return years_read(text)[0]
+
+
+def years_read(text):
+    """(the years of experience a posting requires, those it only prefers when it requires none); 0 for what it does not name.
     text: the posting as plain text with a line break at the end of each paragraph and list item (strip_html)."""
     text = years_text(text or "")
-    figs = [m for m in YEARS_RX.finditer(text) if 0 < int(m.group(1)) <= 20]
-    if len(figs) < 2: return int(figs[0].group(1)) if figs else 0
-    levels, rest = [[]], []           # levels: per level of the opening, its requirements, each a list of its routes' figures; rest: the others
+    figs = [m for m in YEARS_RX.finditer(text) if 0 < int(m.group(1)) <= 20 and not _YR_UNDER.search(text, max(0, m.start() - 30), m.start())]
+    if not figs: return 0, 0
+    levels, liked, both = [[]], [], []          # levels: per level of the opening, its requirements, each a list of its routes' figures; liked: the preferred ones; both: of schooling and work together
     sec, near, alone_or, at, one_of = "req", False, False, 0, None
     # one degree on each line, no "or" between: "BS degree ... with 8-10 years", "An associate degree and 10-12 years", "A high school diploma
     # with at least 16 years" are routes of one requirement too (23 Dec 2026: it read 16). The last line's degree routes and their degrees
@@ -1437,13 +1464,17 @@ def years_asked(text):
             nx = _YR_CUT.search(text, m.end(), hi)
             ce = nx.start() if nx else hi
             nxt = figs[k + 1].start() if k + 1 < len(figs) and figs[k + 1].start() < ce else ce
-            before, after, clause = text[cs:m.start()], text[m.end():nxt], text[cs:ce]
-            pref = (sec == "pref" or YEARS_PREF_BEFORE.search(before) or YEARS_PREF_AFTER.match(after)
+            before, after, clause = text[cs:m.start()], _YR_ASIDE.sub(" ", text[m.end():nxt]), text[cs:ce]
+            pref = (sec == "pref" and not _YR_ASKS_BEFORE.search(before) and not _YR_ASKS_AFTER.search(after) or YEARS_PREF_BEFORE.search(before) or YEARS_PREF_AFTER.match(after)
                     or YEARS_PREF_TAIL.search(after) and not YEARS_REQ_TAIL.search(after))
             ours = not YEARS_THEIRS.search(clause) and not _YR_ACCEPT.search(before) and (YEARS_OURS.search(before) or whole and _YR_WITH.match(before) and _YR_FIRM.match(text, m.end(), ce)
                                                         or _YR_FIRM_BEFORE.search(before))
             own = _YR_OR_CUT.split(after, 1)[0]                        # its words up to the next route
-            other = ours or _YR_COMBINED.search(own[:40]) or YEARS_PAY.search(clause) or YEARS_STAND_IN.search(own) or _YR_LIEU.search(before)
+            subst = YEARS_STAND_IN.search(own) and not _YR_KEPT.search(own)
+            # a pay step stands by its figure: "$100,000+ in monthly ad spend" at the end of the sentence and a sign-on bonus before it are none
+            step = YEARS_PAY.search(before[-45:] + " " + after[:35]) and not re.search(r"\bmust\b", before, re.I)
+            joint = _YR_COMBINED.search(own[:40])
+            other = ours or joint or step or subst or _YR_LIEU.search(before)
             part = _YR_PART.search(before)
             # years that stand in for a degree, by the words before it, and the routes of such a figure (see the note above _years_routes)
             stand = not ours and not part and bool(
@@ -1451,7 +1482,7 @@ def years_asked(text):
                 or prev_other is not None and (whole and _YR_OR.match(before) or YEARS_ROUTE.search(text, figs[prev_other].end(), m.end())))
             # nor is a route of a preferred figure ("Associate degree and 2+ years of experience preferred OR 4+ years of relevant experience",
             # Cedarhurst, review of 23 Dec 2026: the 4 was read as the requirement)
-            if stand or pref or YEARS_STAND_IN.search(own) or _YR_LIEU.search(before): prev_other = k
+            if stand or pref or subst or _YR_LIEU.search(before): prev_other = k
             other = other or stand
             # a route of the requirement before it, even the route the employer prefers ("Master's degree and 10 years of experience -
             # required, or Doctorate degree and 2 years of experience - preferred")
@@ -1460,7 +1491,8 @@ def years_asked(text):
             if route:
                 levels[here][-1].append(n); prev_req, had_req, prev_rest = k, True, False; continue
             if pref or other or part and prev_rest:                  # a part of a figure that is not asked is not asked either, and no figure of its own
-                if not (part and prev_rest): rest.append(n)
+                if joint and not (ours or step or subst or stand or pref or _YR_LIEU.search(before)): both.append(n)
+                if pref and not other and not (part and prev_rest): liked.append(n)
                 prev_rest = True; continue
             prev_rest = False
             if not had_req and m.start() - ls <= 120 and YEARS_LEVEL_LABEL.search(text[ls:m.start()]):
@@ -1485,7 +1517,7 @@ def years_asked(text):
             prev_req, had_req = k, True
         near, alone_or, deg_last = had_req, bool(had_req and _YR_TRAIL_OR.search(line)), deg_grp
     got = [max(min(g) for g in reqs) for reqs in levels if reqs]
-    return min(got) if got else min(rest)
+    return (min(got or both), 0) if got or both else (0, min(liked, default=0))
 
 
 _t = strip_html("<p>Requirements</p><p><strong>BASIC QUALIFICATIONS</strong></p><ul><li>High School Diploma with post-secondary education</li><li>3+ years of healthcare "
@@ -1519,7 +1551,7 @@ for _t, _w in (("5+ years of experience in sales", 5), ("Bachelor's degree in Nu
                ("With over 20 years of experience, Acme is a leading provider of home care.\nRequirements:\n2+ years of experience as a caregiver", 2),
                ("We have 15 years of experience in the industry. You need 3 years of experience in retail.", 3),
                ("Pay: $18/hr with 1 year of experience, $20/hr with 3+ years of experience\n2 years of experience in a warehouse", 2)):
-    assert years_asked(_t) == _w, (_t, years_asked(_t), _w)
+    assert years_read(_t) == (_w if isinstance(_w, tuple) else (_w, 0)), (_t, years_read(_t), _w)
 # the forms of the review of 23 Dec 2026 (see the note above _years_routes), each as the stored posting says it
 for _t, _w in (("You Have:\n10+ years of experience managing Navy IT services\nNice If You Have:\n15+ years of experience leading Navy IT initiatives", 10),
                ("What we need to see:\n3+ years of experience in CUDA\nWays to stand out from the crowd:\n8+ years of experience in HPC", 3),
@@ -1549,11 +1581,27 @@ for _t, _w in (("You Have:\n10+ years of experience managing Navy IT services\nN
                 "OR a Master’s degree in a STEM discipline and 3 years of related engineering experience.", 2),
                ("BASIC QUALIFICATIONS:\nBachelor’s degree; or 4+ years of professional experience in a sales, marketing or customer success function in lieu "
                 "of a degree\n2+ years of people management experience", 2),
-               ("Associate degree and 2+ years of experience preferred OR 4+ years of relevant experience.", 2),
+               ("Associate degree and 2+ years of experience preferred OR 4+ years of relevant experience.", (0, 2)),
                ("Bachelor’s Degree in a quantitative field (Statistics, Economics, Operations Research, Analytics, Mathematics, Computer Science or a related "
                 "quantitative field) plus at least 7 years of experience performing data analytics, or currently has, or is in the process of obtaining a "
                 "Master’s Degree plus at least 5 years of experience performing data analytics\nAt least 5 years of experience performing data analysis work", 5)):
-    assert years_asked(_t) == _w, (_t, years_asked(_t), _w)
+    assert years_read(_t) == (_w if isinstance(_w, tuple) else (_w, 0)), (_t, years_read(_t), _w)
+# one figure, read by its words, and the figure only preferred (23 Dec 2026; each from a stored posting)
+for _t, _w in (("1 or more years minimum experience working in a customer or patient facing role is helpful", (0, 1)), ("2-4 years’ experience in kitchen operations (preferred).", (0, 2)),
+               ("New grad or less than one year RN work experience", (0, 0)), ("Entry-level candidate with up to 1 year of experience", (0, 0)), ("0-2 years of experience", (0, 0)),
+               ("With over 20 years of experience providing the best logistics solutions, Charger Logistics has transformed itself", (0, 0)),
+               ("High School diploma and/or 1+ years of relevant experience", (0, 0)), ("Bachelor's degree or 4+ years of related experience", (0, 0)),
+               ("Required Experience, Knowledge and Skills\n1+ years of relevant sales experience; preferably selling SaaS products", (1, 0)),
+               ("Preferred Skills\nPositions at this level typically require a college degree, with 2+ years of relevant professional experience.", (2, 0)),
+               ("Experience 4 years related work experience May consider higher education completed in lieu of minimum requirements", (4, 0)),
+               ("Preferred\nExperience Requirement: 2 years of experience as an attorney at law", (2, 0)),
+               ("Requirements & Desired Competencies:\nBachelor’s Degree with 3+ years of relevant quality systems experience", (3, 0)),
+               ("Demonstrated interest in U.S. military issues (preferred)\nA Ph.D. and 10+ years experience in politics", (10, 0)),
+               ("Experience: 4+ years of experience in compliance (experience with digital assets is a plus).", (4, 0)), ("2 years of experience (preferred, not required)", (0, 2)),
+               ("PREFERRED QUALIFICATION & EXPERIENCE (NOT REQUIRED)\n1 year of experience in customer service", (0, 1)), ("We want 5+ years of experience in sales", (5, 0)),
+               ("Ideal candidate has 5+ years of agency experience and has directly managed budgets of $100,000+ in monthly ad spend", (5, 0)),
+               ("$1,500 Sign-On Bonus, must have 1 year of relevant experience", (1, 0)), ("you have at least 1 year of combined internship or professional experience", (1, 0))):
+    assert years_read(_t) == _w, (_t, years_read(_t), _w)
 for _l, _w in (("Basic Qualifications Senior Customer Success Manager", True), ("the minimum requirements for the Senior Engineering Specialist:", True),
                ("Requirements for the role of Senior Engineer:", False), ("Required Qualifications:", False), ("Basic Qualifications for the role", False),
                ("Required Qualifications Preferred Senior skills", False)):
@@ -1569,11 +1617,11 @@ for _t, _w in (("Two (2) years of experience", 2), ("2 (two) years experience", 
                ("Required: Bachelor's degree in engineering and a minimum of 7 years of experience\nPreferred: Master's degree in engineering and a minimum of 5 years of experience", 7),
                ("Must have a High School Diploma or equivalent plus at least 7 years of relevant experience. We will also accept a Bachelors or Associates Degree in a scientific "
                 "discipline with 3+ years of experience, or a Master’s in STEM with 1+ years of experience.", 1),
-               ("Preferred Qualifications:\n5+ years in IT support or systems administration, including at least 3 years administering Microsoft Intune", 5),
-               ("Preferred Qualifications:\n5+ years of progressive accounting experience, with at least 2 years in a supervisory role", 5),
+               ("Preferred Qualifications:\n5+ years in IT support or systems administration, including at least 3 years administering Microsoft Intune", (0, 5)),
+               ("Preferred Qualifications:\n5+ years of progressive accounting experience, with at least 2 years in a supervisory role", (0, 5)),
                ("3+ years deploying robotic systems and automation equipment", 3), ("Family owned, 40 years running, and a place to gain experience", 0),
                ("To be considered for this position, you must have 2 years of experience in primary care\nMinimum 1 year of work experience in a public contact job", 2)):
-    assert years_asked(_t) == _w, (_t, years_asked(_t), _w)
+    assert years_read(_t) == (_w if isinstance(_w, tuple) else (_w, 0)), (_t, years_read(_t), _w)
 
 
 # >>> not rules (23 Dec 2026: the records stored before the new reading of years and of "Clinical trials", mended from the text they hold)
@@ -1604,17 +1652,18 @@ def mend_read(rec):
     names of the fields it changed."""
     desc, got, text = rec.get("desc") or "", [], None
     if not desc: return got
-    # two "N years" in the stored HTML before the text is made (review, 23 Dec 2026): of the 326,477 stored records with a text, 23,073 name
-    # two figures, and making the text of all the others cost the build about three minutes
-    rough = _YR_ROUGH.finditer(desc)
-    if rec.get("years") and next(rough, None) and next(rough, None):
+    # ... and what is only preferred told apart from what is asked (years_read), one figure too: only a figure the stored text itself holds is
+    # read again, as the years of some boards come from a field beside the text
+    if rec.get("years") and _YR_ROUGH.search(desc) or _names_years(desc):
         text = strip_html(desc)
-        figs = [int(m.group(1)) for m in YEARS_RX.finditer(text) if 0 < int(m.group(1)) <= 20]
-        if len(figs) >= 2 and rec["years"] == min(figs) and (y_ := years_asked(text)) != rec["years"]:
-            rec["years"] = y_; got.append("years")
-    elif not rec.get("years") and _names_years(desc):
-        text = strip_html(desc)
-        if (y_ := years_asked(text)): rec["years"] = y_; got.append("years")
+        figs = [int(m.group(1)) for t_ in (text, years_text(text)) for m in YEARS_RX.finditer(t_) if 0 < int(m.group(1)) <= 20]
+        if figs and (not rec.get("years") or rec["years"] == min(figs)):
+            y_, p_ = years_read(text)
+            if y_ != (rec.get("years") or 0): rec["years"] = y_; got.append("years")
+            if p_ != (rec.get("years_pref") or 0):
+                rec["years_pref"] = p_
+                if not p_: del rec["years_pref"]
+                if "years" not in got: got.append("years")
     tags = rec.get("tags") or []
     if "Clinical trials" in tags:
         blob = work_text(f"{rec.get('title') or ''}\n{strip_html(desc) if text is None else text}")
@@ -1637,6 +1686,10 @@ _r = {"title": "Clinical Research Coordinator", "years": 3, "tags": ["Clinical t
 assert mend_read(_r) == [] and _r["years"] == 3 and _r["tags"] == ["Clinical trials"], _r
 _r = {"title": "Registered Nurse", "years": 0, "tags": [], "desc": "<ul><li>Two (2) years of Critical Care or Emergency Department experience</li><li>Must be 18 years old</li></ul>"}
 assert mend_read(_r) == ["years"] and _r["years"] == 2 and mend_read(_r) == [], _r
+_r = {"title": "Phlebotomist", "years": 1, "tags": [], "desc": "<ul><li>1 or more years minimum experience working in a customer facing role is helpful</li></ul>"}
+assert mend_read(_r) == ["years"] and _r["years"] == 0 and _r["years_pref"] == 1 and mend_read(_r) == [], _r      # preferred, not asked
+_r = {"title": "Dispatcher", "years": 20, "tags": [], "desc": "<p>With over 20 years of experience providing the best logistics, Charger Logistics has transformed itself.</p>"}
+assert mend_read(_r) == ["years"] and _r["years"] == 0 and "years_pref" not in _r and mend_read(_r) == [], _r     # the firm's years
 _r = {"title": "Driver", "years": 0, "tags": [], "desc": "<p>Must be 21 years of age and have driving experience</p>"}
 assert mend_read(_r) == [] and _r["years"] == 0, _r
 assert mend_read({"title": "Clinical Operations Manager", "years": 1, "tags": ["Clinical trials"], "desc": ""}) == []      # no text held: kept
@@ -1852,7 +1905,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
         "tags": tags_of(title, blob, company),
         "russian": bool(re.search(r"\brussian\b", blob, re.I)),
         "salary": tidy_pay(salary) or pay_from_text(text, location),
-        "perks": perks(text), "etype": etype(title, hint), "years": years_asked(text),
+        "perks": perks(text), "etype": etype(title, hint), "years": (yrs_ := years_read(text))[0], **({"years_pref": yrs_[1]} if yrs_[1] else {}),
         # the full description is kept only for recent postings: that is where it matters most (DESC_SINCE says why not for all)
         "desc": clean_html(desc) if desc and (posted or "")[:10] >= DESC_SINCE else "",
         "anywhere": bool(re.search(r"world[\s-]?wide|\banywhere\b|\bglobal(?:ly)?\b|any location", location, re.I)) and not limited,
