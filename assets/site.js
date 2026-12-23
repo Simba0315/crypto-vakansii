@@ -524,6 +524,7 @@
       else if (seen[slug]) a.parentNode.classList.add('seen');
     });
     fitMark(scope);
+    if (homeButtons) homeButtons(scope || document);
   }
   /* "Are you sure?" drawn on the page, next to the button that was pressed. The browser's own confirm() and prompt() windows are
      switched off in some browsers and in-app views; there they answer "no" without showing anything, so a Delete button did
@@ -968,7 +969,7 @@
       j[7] = o.tags || []; j[8] = o.salary || ''; j[11] = o.featured ? 1 : 0; j[16] = p ? p[0] * 10000 + p[1] * 100 + p[2] : 0;
       j[20] = o.anywhere ? 1 : 0; j[25] = o.hybrid ? 1 : 0; j[26] = o.urgent ? 1 : 0;
       j[21] = o.logo || ''; j[23] = o.t && Date.now() / 1000 - o.t < 7 * 86400 ? Math.floor(o.t / 60) : 0; j[24] = o.cc || []; j.lite = 1;
-      var box = document.createElement('ul'); box.innerHTML = card(j);
+      var box = document.createElement('ul'); box.innerHTML = home ? homeCard(j) : card(j);
       var li = box.firstChild, ft = foundText(o);
       li.setAttribute('data-ts', o.ts || 0); if (!still) li.classList.add('lv');
       if (ft) {
@@ -1436,10 +1437,58 @@
     }
   });
 
+  // 23 Dec 2026: the seven rows on the home page have room for the whole place and pay (build.home_card). Also pass just
+  // the job to card: Array.map's index and array would otherwise become the number of other places and a badge.
+  function homeCard(j) {
+    var html = card(j);
+    if (j[3].length > 60) html = html.replace(/(<span class="js">[^<]*? · (?:<i class="fl(?: cc)?">[^<]*<\/i>)*)[^<]*<\/span>/, function (_, start) { return start + esc(j[3]) + '</span>'; });
+    if (j[8] && j[8].length > 32) html = html.replace(/(<span class="jp">)[^<]*/, function (_, start) { return start + esc(payShown(j[8])); });
+    return html;
+  }
+
   /* ---------- home window: the tabs swap the list in place (each tab is also a plain link to its full list) ---------- */
+  var homeButtons;
   (function () {
     var tabs = $('shot-tabs'), box = $('shot-panels'), more = $('shot-more');
     if (!tabs || !box) return;
+    var all = more && more.innerHTML, hour = document.querySelector('.dy-hour'), wide = window.matchMedia('(min-width: 1060px)');
+    HRN.card = homeCard;         // the hour chosen on the dial (day.js)
+    // The same dial on the right or behind By hour. Keep the native disclosure and its keyboard state on a phone.
+    if (hour) {
+      var size = function () { hour.open = wide.matches || location.hash === '#dial' || hour.contains(document.activeElement); };
+      size(); wide.addListener(size);
+      var reveal = function () {
+        var target = $(location.hash === '#near-sel' ? 'near' : location.hash.slice(1)), d = target && target.closest('.dy-top details');
+        if (d && !d.open) { d.open = true; target.scrollIntoView({ block: 'nearest' }); }
+      };
+      reveal(); window.addEventListener('hashchange', reveal);
+    }
+    // One sibling button per job, including rows arriving later. Save through My jobs so a second click can never
+    // discard an application, a note or a follow-up. A job can appear on several tabs.
+    var paintSave = function (b) {
+      var st = HRN.jobState(b.dataset.slug);
+      b.setAttribute('aria-pressed', String(st.saved)); b.disabled = st.kept;
+      b.title = st.kept ? 'In My jobs' : st.saved ? 'Remove from My jobs' : 'Save job';
+      b.setAttribute('aria-label', b.title + ': ' + b.parentNode.querySelector('.jt').textContent);
+    };
+    homeButtons = function (scope) {
+      scope.querySelectorAll('#shot-panels .job > a').forEach(function (a) {
+        var li = a.parentNode, b = li.querySelector('.shot-save'), m = a.pathname.match(/\/job\/([^/]+)\/?$/);
+        if (!m) return;
+        if (!b) {
+          b = document.createElement('button'); b.type = 'button'; b.className = 'shot-save'; b.dataset.slug = decodeURIComponent(m[1]);
+          b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>';
+          li.appendChild(b);
+        }
+        paintSave(b);
+      });
+    };
+    box.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.shot-save'); if (!b) return;
+      var li = b.parentNode;
+      HRN.saveJob({ s: b.dataset.slug, t: li.querySelector('.jt').textContent, c: li.querySelector('.js').textContent.split(' · ')[0], l: li.querySelector('.ava.has') ? 1 : 0 });
+      box.querySelectorAll('.shot-save').forEach(function (other) { if (other.dataset.slug === b.dataset.slug) paintSave(other); });
+    });
     // A visitor who answered For you gets a first tab of the newest jobs that fit the answers, open at once, as LinkedIn's jobs home
     // opens on "jobs based on your preferences" (checked 20 Nov 2026). Counted here from the jobs index; nothing is sent anywhere.
     // Without answers, the jobs saved here say it instead (LinkedIn picks jobs "based on your profile, preferences and activity such
@@ -1461,7 +1510,7 @@
       var t = document.createElement('a'); t.href = href; t.setAttribute('data-tab', 'fy'); t.textContent = 'For you';
       t.setAttribute('data-more', 'See all ' + got.total.toLocaleString('en-US') + ' that ' + how);
       var ul = document.createElement('ul'); ul.className = 'jobs'; ul.setAttribute('data-panel', 'fy');
-      ul.innerHTML = fit.slice(0, Math.max(5, (box.querySelector('[data-panel="0"]') || { children: [] }).children.length)).map(card).join('');
+      ul.innerHTML = fit.slice(0, Math.max(5, (box.querySelector('[data-panel="0"]') || { children: [] }).children.length)).map(homeCard).join('');
       var first = tabs.querySelector('a[data-tab]');
       tabs.insertBefore(t, first); box.insertBefore(ul, box.firstChild);
       if (window.HRN.decorate) window.HRN.decorate(ul);
@@ -1472,12 +1521,14 @@
       if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
       ev.preventDefault();
       var i = a.getAttribute('data-tab');
-      [].forEach.call(tabs.querySelectorAll('a[data-tab]'), function (t) { t.classList.toggle('on', t === a); });
+      [].forEach.call(tabs.querySelectorAll('a[data-tab]'), function (t) {
+        t.classList.toggle('on', t === a); t.setAttribute('aria-current', String(t === a));
+      });
       [].forEach.call(box.querySelectorAll('[data-panel]'), function (u) { u.hidden = u.getAttribute('data-panel') !== i; });
       if (more) {
-        if (!more.getAttribute('data-all')) more.setAttribute('data-all', more.textContent);
         more.href = a.href;
-        more.textContent = i === '0' ? more.getAttribute('data-all') : a.getAttribute('data-more');
+        if (i === '0') more.innerHTML = all;
+        else more.textContent = a.getAttribute('data-more');
       }
     });
   })();
@@ -1876,8 +1927,12 @@
         var opts = Object.keys(G.c).sort(function (a, b) { return G.c[a][0] < G.c[b][0] ? -1 : 1; }).map(function (k) {
           return '<option value="' + k + '"' + (k === code ? ' selected' : '') + '>' + esc(cn(G.c[k][0])) + '</option>';
         }).join('');
-        box.innerHTML = '<span class="near-l">' + (label ? 'Near you, ' + esc(label) + ':' : 'From anywhere:') + '</span> ' + bits.join(' · ') +
-          ' <label class="near-pick">Change place<select id="near-sel" aria-label="Your country"><option value="">Choose a country</option>' + opts + '</select></label>';
+        var picker = '<label class="near-pick">Change place<select id="near-sel" aria-label="Your country"><option value="">Choose a country</option>' + opts + '</select></label>';
+        if (box.closest('.dy-links')) {
+          var focus = box.contains(document.activeElement);
+          box.innerHTML = '<span class="near-l">' + (esc(label) || 'From anywhere') + '</span>' + picker + bits.join('');
+          if (focus) $('near-sel').focus({ preventScroll: true });
+        } else box.innerHTML = '<span class="near-l">' + (label ? 'Near you, ' + esc(label) + ':' : 'From anywhere:') + '</span> ' + bits.join(' · ') + ' ' + picker;
         box.hidden = false;
       };
       box.addEventListener('change', function (ev) { if (ev.target.id === 'near-sel' && ev.target.value) { set('hrn_place', ev.target.value); draw(); } });
