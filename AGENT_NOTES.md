@@ -611,10 +611,12 @@ left out as companies already read under another board or name).
 - Speed: a run no longer parses every posting. Each record keeps a fingerprint of the feed's data (`"h"`), and an unchanged posting
   keeps its record (`reuse` in `collect.main`); a change to `collect.py` changes every fingerprint once (`RULES`). What is parsed is
   parsed in one worker process per CPU (`collect.PARSE`). `live.py` skips postings the site already has (`Live.skip_known`).
-- `own_sites.py` and `own_sites.json` (23 Dec 2026): for 69 employers on Workday their own careers site is asked too, while `collect.py` reads the
+- `own_sites.py` and `own_sites.json` (23 Dec 2026): for 96 employers on Workday their own careers site is asked too, while `collect.py` reads the
   boards: the sitemap names every open posting with Workday's number, the posting's own page answers 404 or 410 once it is closed, and the sites on
   Phenom show the whole text, so new postings are read there. Only what robots.txt leaves open; the Phenom sites share one pace (`Gate`, one request
-  in 0.7 s: at eight a second they all refused) and are left alone after three refusals. A company whose Workday board was read whole in the same run
+  in 0.7 s: at eight a second they all refused) and are left alone after three refusals. Where an address says nothing (`"jobs"`: Radancy,
+  Target and others, 27 employers) each posting's page is read once for the number it names, kept in `data/own_sites_pages.json` (actions/cache);
+  the first full reading takes about seven runs and nothing closes there before 98% is read. A company whose Workday board was read whole in the same run
   is skipped. `"off": true` on an entry takes it out. `HRN_OWN_SITES=0` turns it off, `HRN_OWN_MINUTES` (35) limits it.
 - Politeness per system: `collect.ATS_LIMIT` (boards at once) and `collect.ATS_GAP` (seconds between requests; per tenant on Workday).
 

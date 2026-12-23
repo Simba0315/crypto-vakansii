@@ -59,6 +59,7 @@ class Keeper:
     def __init__(self, path=None):
         self.con = sqlite3.connect(str(path or DB), isolation_level=None)
         self.con.execute("PRAGMA journal_mode=WAL")
+        self.con.execute("PRAGMA journal_size_limit=134217728")      # one large write left a log of 3 GB beside the base for good (23 Dec 2026)
         # Not every write waits for the disk: a text lost to a power cut is read again from its board. (19 Nov 2026: each text written
         # as its own waited-for transaction made a board of 500 texts take seconds, and live.py's loop stood still meanwhile.)
         self.con.execute("PRAGMA synchronous=NORMAL")
