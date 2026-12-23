@@ -53,7 +53,9 @@ SETTINGS = {
     # The text of the posting is searched but not kept in _source: nothing reads it back, and it was most of the index on disk.
     # 3 (21 Dec 2026): fs, the second we first saw a job, can be searched and counted: the dial of the home page (day) and the list of
     # one hour (seen=). An index loaded before that has no such field: both say so (has) instead of answering with every job.
-    "mappings": {"dynamic": "false", "_meta": {"v": 3}, "_source": {"excludes": ["body"]}, "properties": {
+    # 4 (24 Dec 2026): roles, the kinds of work a title belongs to by the rules of the role pages (build.ROLES), for a search that is
+    # the name of one of them (role_hit). An older index searches those by their words, as before.
+    "mappings": {"dynamic": "false", "_meta": {"v": 4}, "_source": {"excludes": ["body"]}, "properties": {
         "slug": {"type": "keyword"}, "active": {"type": "boolean"}, "remote": {"type": "boolean"}, "hybrid": {"type": "boolean"},
         "title": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
         "company": {"type": "text", "analyzer": "job", "search_analyzer": "job_search", "fields": {"raw": {"type": "keyword"}}},
@@ -62,7 +64,7 @@ SETTINGS = {
         "body": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
         "cat": {"type": "keyword"}, "level": {"type": "keyword"}, "posted": {"type": "date", "ignore_malformed": True},
         "pay_mid": {"type": "float"}, "pay_hi": {"type": "float"}, "has_pay": {"type": "boolean"},
-        "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "perks": {"type": "keyword"}, "etype": {"type": "keyword"},
+        "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "perks": {"type": "keyword"}, "etype": {"type": "keyword"}, "roles": {"type": "keyword"},
         "crypto": {"type": "boolean"}, "anywhere": {"type": "boolean"}, "pool": {"type": "boolean"}, "exec": {"type": "boolean"},
         "featured": {"type": "boolean"}, "premium": {"type": "boolean"}, "pinned": {"type": "boolean"},
         "ts": {"type": "long"}, "fs": {"type": "long"}, "rot": {"type": "keyword"}, "ckey": {"type": "keyword"}}},
@@ -231,6 +233,16 @@ def duties(rec, body):
     return (say(body, duties_only=True) if body else "") or say(body or lead, work_only=True) or say(lead) or (say(body) if body else "")
 
 
+def roles_of(rec, title):
+    """The role slugs of a job: the build wrote them on the record; a job live.py has just found gets them here. None for a closed job."""
+    if "roles" in rec or not rec.get("active"): return rec.get("roles") or []
+    try:
+        import build
+        return build.role_slugs([title])[title]
+    except Exception:                                 # never stop a job for it: its words find it
+        return []
+
+
 def doc(rec, descr, codes=None, day=""):
     """The searchable part of one job record, and what a row of results shows. codes: place slug -> country code (build.PLACE_CODE),
     for the flags and "remote open to my country"; day: the build's day, which turns the order of the paid Premium jobs."""
@@ -248,7 +260,7 @@ def doc(rec, descr, codes=None, day=""):
             "pay_mid": (usd[0] + usd[1]) / 2 if usd else None, "pay_hi": float(usd[1]) if usd else None,
             "salary": rec.get("salary") or "", "has_pay": bool(rec.get("salary")),
             "places": places, "cc": list(dict.fromkeys(c for c in ((codes or {}).get(p) for p in places) if c)) or rec.get("lands") or [],
-            "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "etype": rec.get("etype") or "",
+            "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "etype": rec.get("etype") or "", "roles": roles_of(rec, title),
             "crypto": bool(rec.get("crypto")), "anywhere": bool(rec.get("anywhere")), "pool": bool(rec.get("pool")), "exec": bool(EXEC.search(title)),
             "featured": bool(rec.get("featured")), "urgent": bool(rec.get("urgent")), "premium": premium, "pinned": bool(rec.get("pinned")),
             # the order of "Newest first", as build.order(): paid first, then the newest, a bumped job as new as its bump
@@ -311,6 +323,26 @@ def split_words(q):
     words = WORD.findall(q or "")[:12]
     said_remote = any(w.lower() == "remote" for w in words)
     return [w for w in words if w.lower() != "remote" and w.lower() not in SKIP], said_remote
+
+
+_ROLES = {}
+
+
+def role_named(words):
+    """The slug of the kind of work whose name was typed ("Frontend engineer", "business analysts"), or "". Compared by its words, so
+    "Architect (software and systems)" and "architect software systems" are one name; the last word also in the plural."""
+    if not _ROLES:
+        try:
+            import build
+            for name, slug, _ in build.ROLES: _ROLES.setdefault(role_words(split_words(name)[0]), slug)
+        except Exception:
+            _ROLES[()] = ""
+    return _ROLES.get(role_words(words), "") if words else ""
+
+
+def role_words(words):
+    w = [x.lower() for x in words]
+    return tuple(w[:-1] + [w[-1][:-1] if len(w[-1]) > 4 and w[-1].endswith("s") and not w[-1].endswith("ss") else w[-1]]) if w else ()
 
 
 # ---- Places, hours and level in the words typed (data teardown, 26 Nov 2026) ---------------------------------------------------------
@@ -388,7 +420,7 @@ def city_clause(city):
 
 def read_query(q):
     """What the words typed say besides the words: {"words", "remote", "place" (a place page's slug), "city" ("dallas, tx"), "etype"
-    ("Part-time", "Full-time"), "entry"}. A place is taken only when other words remain ("new york" alone is still searched as words)."""
+    ("Part-time", "Full-time"), "entry", "role" (the kind of work they name: role_named)}. A place is taken only when other words remain ("new york" alone is still searched as words)."""
     text, out = " " + (q or "").lower() + " ", {"place": "", "city": "", "etype": "", "entry": False}
     for rx, k, v in ((r"\bentry[- ]level\b", "entry", True), (r"\bpart[- ]?time\b", "etype", "Part-time"), (r"\bfull[- ]?time\b", "etype", "Full-time")):
         if re.search(rx, text) and not out[k]: out[k] = v; text = re.sub(rx, " ", text)
@@ -422,6 +454,7 @@ def read_query(q):
             rest = text[:h.start()] + " " + text[h.end():]
             if split_words(rest)[0]: out["place"], text = g["names"][h.group(1).lower()], rest
     out["words"], out["remote"] = split_words(text)
+    out["role"] = role_named(out["words"])
     return out
 
 
@@ -665,6 +698,18 @@ def in_title(words, fuzzy=False):
     return {"bool": {"must": must_words(words, fuzzy, ["title^2", "tags"])}}
 
 
+def role_hit(slug, words):
+    """The jobs of one kind of work: by the rule of its role page; with every word of its name in the title; with some in the title and the
+    others among the skills ("Junior Software Developer" that asks for Python is a Python developer); for "Spanish speaking", with that
+    language among the skills; or at an employer of that name. 24 Dec 2026: "Frontend engineer" in the United Kingdom, the search our own role pages link to and assistants follow, began with a full
+    stack and a back-end engineer whose texts had both words, "Consulting" in China with four recruiters, "Spanish speaking" with a
+    Chinese-speaking manager."""
+    ways = [{"term": {"roles": slug}}, {"bool": {"must": must_words(words, False, ["title"])}}] + [c["constant_score"]["filter"] for c in company_first(words, 1)]
+    if slug.endswith("-speaking"): ways.append({"term": {"tags.raw": words[0][:1].upper() + words[0][1:]}})
+    elif len(words) > 1: ways.append({"bool": {"must": must_words(words, False, ["title", "tags"]) + [{"match": {"title": " ".join(words)}}]}})
+    return {"bool": {"should": ways, "minimum_should_match": 1}}
+
+
 def list_body(p, today, fuzzy=False, drop="", count=False):
     """The request for one page of the list (count=True: only how many jobs match).
     With words typed (data teardown, 26 Nov 2026), every order lists first the jobs that have every word in the title or the skills:
@@ -677,19 +722,24 @@ def list_body(p, today, fuzzy=False, drop="", count=False):
     q = {"bool": {"filter": f}}
     if no: q["bool"]["must_not"] = no
     fields = ["title"] if p.get("ti") else FIELDS
+    role = read.get("role") if words and not (p.get("ti") or fuzzy) and has("roles") else ""
+    if role: f.append(role_hit(role, words))
+    need = [] if role else must_words(words, fuzzy, fields)
+    of_role = [{"constant_score": {"filter": {"term": {"roles": role}}, "boost": 1}}] if role else []
     if words and p["sort"] == "rel" and not (count or p.get("count") or p.get("ids")):
-        q["bool"].update(must=must_words(words, fuzzy, fields), should=rank_words(words) + company_first(words, TIER * 2) + [{"constant_score": {"filter": in_title(words, fuzzy), "boost": TIER}}])
+        q["bool"].update(must=need, should=rank_words(words) + company_first(words, TIER * 2) + [{"constant_score": {"filter": in_title(words, fuzzy), "boost": TIER}}])
+        if role: q["bool"]["should"].append({"constant_score": {"filter": {"term": {"roles": role}}, "boost": TIER}})
         fresh = json.loads(json.dumps(FRESH)); fresh[1]["exp"]["posted"]["origin"] = today.isoformat()
         q = {"function_score": {"query": q, "functions": fresh, "score_mode": "sum", "boost_mode": "multiply"}}
     elif words and not (count or p.get("count") or p.get("ids")):
         # the words are a filter; the score is 2 for a job with every word in its title, 1 for one with them in its title and skills, 0
         # for the rest, and the employer the words name comes first (22 Dec 2026: "test engineer" began with quality, integration and RF
         # engineers whose skills say Testing; 7 of the first 50 were test engineers)
-        q["bool"]["filter"] = f + must_words(words, fuzzy, fields)
-        q["bool"]["should"] = company_first(words, 3) + [{"constant_score": {"filter": {"bool": {"must": must_words(words, fuzzy, ["title"])}}, "boost": 1}},
+        q["bool"]["filter"] = f + need
+        q["bool"]["should"] = company_first(words, 3) + of_role + [{"constant_score": {"filter": {"bool": {"must": must_words(words, fuzzy, ["title"])}}, "boost": 1}},
                                                          {"constant_score": {"filter": in_title(words, fuzzy), "boost": 1}}]
     elif words:
-        q["bool"].update(must=must_words(words, fuzzy, fields), should=rank_words(words))
+        q["bool"].update(must=need, should=rank_words(words))
     if count or p.get("count"): return {"size": 0, "track_total_hits": True, "query": q}
     if p.get("ids"): return {"size": len(p["ids"]), "_source": SRC, "query": q}
     sort = (["_score", {"ts": "desc"}, {"slug": "asc"}] if p["sort"] == "rel" and words else
@@ -726,8 +776,9 @@ def listing(p, today=None, timeout=2.5):
     r = call("POST", f"/{ALIAS}/_search", fit(list_body(p, today)), timeout=timeout)
     total, fuzzy, exact, without = r["hits"]["total"]["value"], False, 0, {}
     if p["count"]: return {"total": total, "hits": [], "fuzzy": False, "exact": 0, "without": {}, "more": False}
-    words = read_query(p["q"])["words"]
-    if words and total < FEW and not p["ids"]:
+    read = read_query(p["q"])
+    words = read["words"]
+    if words and total < FEW and not p["ids"] and not (read["role"] and has("roles") and not p["ti"]):        # the name of a role is no typo
         # Few or none: is it a typo? Decided on the words alone, as the search box always did ("cashier" in Boise is not a typo when
         # thousands of jobs say cashier elsewhere); the list forgiving typos comes in the same round trip.
         alone = params({"q": [p["q"]], "ti": ["1" if p["ti"] else ""]})
@@ -964,7 +1015,7 @@ def _test():
         assert r_["words"] == ["software", "engineer"] and r_["place"] == "new-york", r_
         assert read_query("nurse dallas tx")["city"] == "dallas, tx" and read_query("nurse dallas tx")["words"] == ["nurse"]
         assert read_query("nurse in albany ny")["city"] == "albany, ny" and read_query("data analyst in london")["place"] == "london"
-        assert read_query("part time cashier") == {"place": "", "city": "", "etype": "Part-time", "entry": False, "words": ["cashier"], "remote": False}
+        assert read_query("part time cashier") == {"place": "", "city": "", "etype": "Part-time", "entry": False, "words": ["cashier"], "remote": False, "role": role_named(["cashier"])}
         assert read_query("entry level marketing")["entry"] and read_query("entry level marketing")["words"] == ["marketing"]
         assert read_query("new york")["words"] == ["new", "york"] and not read_query("new york")["place"]     # a place alone is still searched as words
         for q_, words_ in (("remote support us", ["support"]), ("us remote nurse", ["nurse"]), ("customer service in the us", ["customer", "service"]),
@@ -992,6 +1043,23 @@ def _test():
         assert '"match_phrase": {"place": "albany"}' in a_ and '{"match": {"place": "ny"}}' in a_ and '"new york"' in a_ and '"minimum_should_match": 1' in a_
         assert flat(city_clause("Portland, ME")).count("maine") == 1 and city_clause("Leeds") == {"match_phrase": {"place": "leeds"}}
         assert '{"term": {"places": "dallas"}}' in flat(list_filters(P("city=Dallas%2C%20TX"), day)[0])
+        # the name of a role page is that kind of work, however it is written; other words are words
+        for q_, r_ in (("Frontend engineer", "frontend-engineer"), ("frontend engineers in uk", "frontend-engineer"), ("Architect (software and systems)", "solutions-architecture"), ("remote business analyst jobs", "business-analyst"),
+                       ("Spanish speaking", "spanish-speaking"), ("frontend engineer react", ""), ("stripe", "")):
+            got_ = read_query(q_)["role"]; assert got_ == r_ or (r_ and "architect" in r_ and "architect" in got_), (q_, got_)
+        for sort_ in ("rel", "new", "sal"):
+            b_ = list_body(P("q=frontend+engineer&loc=united-kingdom&sort=" + sort_), day); s_ = flat(b_)
+            assert s_.count('{"term": {"roles": "frontend-engineer"}}') == 2 and '"body"' not in s_, s_
+        assert '"roles"' not in flat(list_body(P("q=frontend+engineer&ti=1"), day)) and '"roles"' not in flat(list_body(P("q=frontend+engineer"), day, drop="q"))
+        assert '"roles"' in flat(list_body(P("q=frontend+engineer"), day, count=True)) and '{"term": {"tags.raw": "Spanish"}}' in flat(list_body(P("q=spanish+speaking"), day))
+        assert '"tags"' in flat(role_hit("python-developer", ["python", "developer"])) and '"tags"' not in flat(role_hit("consulting", ["consulting"]))
+        keep_f = _READY.get("fields")
+        try:                                                      # an index loaded before roles: its words, as before
+            _READY["fields"] = {"title", "tags", "body"}; assert '"roles"' not in flat(list_body(P("q=frontend+engineer"), day)) and '"body"' in flat(list_body(P("q=frontend+engineer"), day))
+        finally:
+            _READY["fields"] = keep_f
+        assert "frontend-engineer" in doc({"slug": "a", "active": True, "title": "Senior Frontend Engineer"}, "")["roles"] and doc({"slug": "a", "active": False, "title": "Frontend Engineer"}, "")["roles"] == []
+        assert doc({"slug": "a", "active": True, "title": "X", "roles": ["nurse"]}, "")["roles"] == ["nurse"]
     else:
         assert read_query("software engineer new york")["words"] == ["software", "engineer", "new", "york"]
     # "Best match": every word in the title or the skills first, and freshness weighs

@@ -1035,10 +1035,8 @@ def rx_skip(rxs):
     return have, [test(d) for d in needs]
 
 
-def role_slugs(titles):
-    """{title: [role slug, ...]}: the roles each title belongs to, exactly what running every rule on it gives
-    ([s_ for s_, (nm, rx) in last.items() if role_hit(nm, rx, title)]), but a rule is run only on a title that has the words the
-    rule cannot match without."""
+@lru_cache(maxsize=1)
+def _role_plan():
     last = {s_: (nm, rx) for nm, s_, rx in ROLES}               # a slug listed twice keeps its last rule
     pos = {s_: i for i, s_ in enumerate(last)}
     need = {s_: ROLE_NEED.get(nm) or [] for s_, (nm, _) in last.items()}
@@ -1051,6 +1049,14 @@ def role_slugs(titles):
     one, by2 = [w_ for w_ in words if len(w_) < 2], defaultdict(list)       # words by their first two characters
     for w_ in words:
         if len(w_) >= 2: by2[w_[:2]].append(w_)
+    return last, pos, always, key, one, by2
+
+
+def role_slugs(titles):
+    """{title: [role slug, ...]}: the roles each title belongs to, exactly what running every rule on it gives
+    ([s_ for s_, (nm, rx) in last.items() if role_hit(nm, rx, title)]), but a rule is run only on a title that has the words the
+    rule cannot match without."""
+    last, pos, always, key, one, by2 = _role_plan()
     out = {}
     for t in titles:
         if t in out: continue
@@ -10503,6 +10509,7 @@ def main():
     def jobs_by_role(js):
         of_title, out = role_slugs(j["title"] for j in js), {s_: [] for _, s_, _ in ROLES}
         for j in js:
+            j["roles"] = of_title[j["title"]]                    # for the search of a role by its name (search_engine.role_hit)
             for s_ in of_title[j["title"]]: out[s_].append(j)
         return out
     ROLE_JOBS = jobs_by_role(active)
