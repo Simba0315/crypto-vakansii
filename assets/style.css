@@ -5936,6 +5936,7 @@ main.mjp .mj-acts .btn{margin:0}
 .mj-add[hidden]{display:none}
 .mj-add label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
 .mj-add label span{font-weight:400}
+.mj-add label .mj-l{font-weight:inherit}   /* "Link (optional)" is one line, "Link" as heavy as the other labels (23 Dec 2026) */
 .mj-add input,.mj-add select{min-height:38px;padding:6px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14.5px}
 .mj-add .mj-add-b{grid-column:1/-1;margin:0;display:flex;align-items:center;gap:12px}
 .mj-add .mj-add-b .btn{margin:0}

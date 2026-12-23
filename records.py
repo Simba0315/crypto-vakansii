@@ -143,6 +143,18 @@ def live_checked_at(company, was=()):
         return 0
 
 
+def live_closed(closed, j):
+    """Does a closing live.py noted (its day) still hold for the record j? Not when the record read the job on its board on a later day
+    (last_seen) or first saw it after that day. 23 Dec 2026: a closing of 18 Nov stayed in the live store while the record carried the job
+    open from 29 Nov on, so its page said "Posted Nov 29" and "closed Nov 18" while the sitemaps listed it as open."""
+    return bool(closed) and str(closed) >= max(str(j.get("last_seen") or ""), str(j.get("first_seen") or ""))
+
+
+assert live_closed("2026-12-20", {"last_seen": "2026-12-20", "first_seen": "2026-12-01"})        # closed the day the record last read it
+assert not live_closed("2026-11-18", {"last_seen": "2026-12-22", "first_seen": "2026-11-29"})     # the record read it open since
+assert live_closed("2026-12-20", {}) and not live_closed("", {"last_seen": "2026-12-01"})
+
+
 def live_rows(after="", limit=400, most=3_000_000):
     """The rows of live.py's store after the given id: {"rows": [...], "next": the last id, "" when there are no more}. An open job comes with
     its record and its text, a closed one with its day, one that its board lists again (table again) with again: 1. At most `most` characters."""
@@ -467,7 +479,7 @@ class Store:
         j = json.loads(row[0])
         text = row[1] or (texts.get(j.get("id")) if self.live else "")
         if text: j["desc"] = text
-        if live and live[0][2] and j.get("active"):
+        if live and live_closed(live[0][2], j) and j.get("active"):
             j.update(active=False, closed=live[0][2])
         return j
 
@@ -502,7 +514,7 @@ class Store:
         # the record's own text, else on our server the one texts.py kept (the record keeps texts of recent postings only)
         text = row[1] or (texts.get(j.get("id")) if self.live else "")
         if text: j["desc"] = text
-        if live and live[0][2] and j.get("active"):      # live.py saw it leave its board: closed now, not at the next upload
+        if live and live_closed(live[0][2], j) and j.get("active"):      # live.py saw it leave its board: closed now, not at the next upload
             j.update(active=False, closed=live[0][2])
         at = 0
         if self.live and j.get("active") and not j.get("tg"):

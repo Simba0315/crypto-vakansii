@@ -13309,7 +13309,8 @@ def main():
          '<label class="btn ghost sm mj-csv">Import CSV<input type="file" id="mj-csv" accept=".csv,text/csv"></label><span class="note" id="mj-add-n" role="status"></span></div>'
          '<form class="mj-add" id="mj-add" hidden novalidate><label>Job title<input name="t" type="text" maxlength="140" required autocomplete="off" placeholder="Product designer"></label>'
          '<label>Company<input name="c" type="text" maxlength="100" required autocomplete="off" placeholder="Acme"></label>'
-         '<label>Link <span>(optional)</span><input name="u" type="url" maxlength="600" autocomplete="off" placeholder="https://"></label>'
+         # "Link" and "(optional)" in one line like the other labels (23 Dec 2026): as two items of the label's column, "Link" sat a line above them
+         '<label><span class="mj-l">Link <span>(optional)</span></span><input name="u" type="url" maxlength="600" autocomplete="off" placeholder="https://"></label>'
          '<label>Status<select name="st"><option value="saved">Saved</option><option value="applied">Applied</option><option value="interview">Interviewing</option><option value="offer">Offer</option><option value="closed">Not moving forward</option></select></label>'
          '<p class="mj-add-b"><button class="btn primary sm" type="submit">Add to My jobs</button> <button class="linkbtn" type="button" id="mj-add-x">Cancel</button></p></form>'
          '<div class="mj-board" id="mj-board" hidden></div>'
@@ -17314,8 +17315,10 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
           "The web server’s own log (IP address, page, time) is kept for 14 days for security.</p>"
         + priv_mcp
         + h2p("Counting visits", "visits")
+        # 23 Dec 2026: "nothing that follows you from one visit to the next" came right before the day the browser keeps from one visit
+        # to the next (site.js, hrn_lv). What is true: the only number is the tab's, and it goes with the tab
         + "<p>To know which pages help people and where they come from, the pages report visits to our own server; no other company sees them. "
-          "There are no cookies for it and nothing that follows you from one visit to the next: a tab keeps a random number until it is closed, "
+          "There are no cookies for it and no ID that outlives the tab: a tab keeps a random number until it is closed, "
           "and the browser keeps only the day of its last visit, so a visit on another day reports how long ago that was (a day, 2 to 7 days, 8 to 30 days or longer), never the day or anything that tells you apart. "
           "A visit is counted only after you move the mouse, scroll, touch the screen or stay 15 seconds. What is kept: the pages opened, the site you came from "
           "(its address only), the language of the browser, the country as our network provider (Cloudflare) reports it, whether it is a phone or a computer and which system, "
@@ -20625,7 +20628,9 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     men_apply = ("Mentor application\nName:\nCurrent role and company:\nYears in this kind of work:\nLinkedIn or GitHub profile:\nWhat I can help with (resume, interviews, changing field, pay talks):\n"
                  "Languages:\nTime zone and hours I can offer a week:")
     page("mentors/", f"Career Mentors for Job Seekers: how it will work | {SITE}",
-         "One-to-one sessions with people who do the job you want: a resume read, a mock interview, a plan for changing field. Not open yet: no mentor is listed, and people who do the job can apply to be one.",
+         # 23 Dec 2026: "Not open yet" first and the line within 160 characters: at 198, fit_desc kept only the first sentence, and the
+         # snippet read as if sessions could be booked
+         "Not open yet: one-to-one sessions with people who do the job you want, for a resume read, a mock interview or a plan for changing field. Mentors can apply now.",
          # Sections review, batch 5: the first screen is one framed panel that says at once that the page is not open and gives
          # the two ways on (what is free today; the application for mentors). The section with the application was called
          # "apply": site.js takes an element with that id for the Apply button of a job page and put the tools of a job page
@@ -21047,6 +21052,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("job-application-tracker/", "Job application tracker", "save jobs, mark them applied, interview or offer, add notes, export to CSV; no sign-up"),
         ("interview-practice/", "Interview practice out loud", "each likely question of a kind of work read aloud, the spoken answer timed and checked in the browser"),
         ("career-quiz/", "Career quiz", "seven questions; the three fields of work that fit, with today's open jobs and median pay"),
+        # 23 Dec 2026: the resume words had their own section and sitemap but no line here
+        ("resume-words/", "Resume words", f"what to write instead of {len(resume_words.WORDS)} overused resume words, from “managed” and “responsible for” to “team player”: stronger words grouped by what you did, each with an example line"),
         ("apps/", "Apps", "the free apps for iPhone, iPad and Mac (App Store) and for Windows (Microsoft Store), the browser extension for Chrome, Edge and Firefox, and a WordPress plugin that shows job lists on your own site; no account")) if u in URLS)
     llm_visa = (f"\n- [Jobs with visa sponsorship]({FULL}/perks/visa-sponsorship/): postings that mention it, by country and city"
                 + (f"; company pages show the employer's certified H-1B filings from the US Department of Labor ({FULL}/methodology/#h1b)" if H1B else "")
@@ -21140,7 +21147,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
 - [Free tools]({FULL}/tools/): {tools_md}
 - [Jobs matched to your skills]({FULL}/for-you/)
 - [Resume builder]({FULL}/resume/): one-column templates, free PDF and Word download, no account; an old resume (Word or PDF) is read in the browser, nothing is uploaded
-- [Resume templates]({FULL}/resume-templates/): every template of the builder filled in with an invented example, with a page each at {FULL}/resume-templates/<id>/ (simple, professional, modern, student, executive and more)
+- [Resume templates]({FULL}/resume-templates/): all {len(resume_templates.TEMPLATES)} templates of the builder, each filled in with an invented example, with a page each at {FULL}/resume-templates/<id>/ (simple, professional, modern, student, executive and more)
 - [Free resume builders compared]({FULL}/free-resume-builders/): what the free plan of each well-known resume builder lets you download, read from its own pages, dated
 - [Job widget and live badges for other sites]({FULL}/widgets/){llm_more}
 
@@ -21600,8 +21607,9 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
         su_ = [u for u in page_urls if sect_of(u) == n_]
         parts += [(f"sitemaps/{n_}.xml" if i == 0 else f"sitemaps/{n_}-{i // 40000 + 1}.xml", su_[i:i + 40000]) for i in range(0, len(su_), 40000)]
     parts += [(f"sitemaps/jobs-{i // 20000 + 1}.xml", job_urls[i:i + 20000]) for i in range(0, len(job_urls), 20000)]
-    # and the jobs first seen in the last two days in a small file of their own as well, so the newest are read first (they stay in jobs-N)
-    new_cut_ = (datetime.date.fromisoformat(TODAY) - datetime.timedelta(days=2)).isoformat()
+    # and the jobs first seen in the last two days in a small file of their own as well, so the newest are read first (they stay in jobs-N).
+    # Two days are today and yesterday (23 Dec 2026): with "days=2" the file of 22 Dec held the 20th, 21st and 22nd, three days.
+    new_cut_ = (datetime.date.fromisoformat(TODAY) - datetime.timedelta(days=1)).isoformat()
     first_ = {f"job/{j['slug']}/": (j.get("first_seen") or "")[:10] for j in jobs if j.get("slug")}
     new_jobs_ = [u for u in job_urls if first_.get(u, "") >= new_cut_][:40000]
     if new_jobs_: parts.append(("sitemaps/jobs-new.xml", new_jobs_))

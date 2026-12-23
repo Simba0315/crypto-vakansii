@@ -279,9 +279,15 @@ class Live:
         known, by_co, slugs, textless = {}, {}, set(), set()
         idx = dedupe.Index(lambda loc: {c for c, _ in build.countries_of(loc)})
         still_open = set()
+        # 23 Dec 2026: the day of each closing noted here, and the open jobs the hourly record read on its board on a later day (its
+        # last_seen, or first seen after it): such a closing is out of date. Kept "until the record catches up", one closing of 18 Nov stayed
+        # for good: the record carried the job open from 29 Nov on, its page in the sitemaps, and the page said "closed Nov 18" under "Posted
+        # Nov 29" (breakfast-cook-hy-vee-4), and every hourly run was handed that closing again (live_take.py).
+        shut_day, later = dict(self.con.execute("SELECT id, closed FROM live WHERE closed != ''").fetchall()), set()
         fields = ", ".join(f"CASE WHEN active THEN {f} END" for f in dedupe.JOB_FIELDS)
-        for jid, slug, company, active, bare, title, location, remote, url in con.execute(
-                f"SELECT id, slug, company, active, CASE WHEN active THEN {texts.BYTES}(descr) = 0 END, {fields} FROM jobs"):
+        for jid, slug, company, active, bare, title, location, remote, url, seen_day in con.execute(
+                f"SELECT id, slug, company, active, CASE WHEN active THEN {texts.BYTES}(descr) = 0 END, {fields},"
+                f" CASE WHEN active THEN max(coalesce(json_extract(rec, '$.last_seen'), ''), first_seen) END FROM jobs"):
             known[jid] = slug
             slugs.add(slug)
             if active:
@@ -289,13 +295,14 @@ class Live:
                 by_co.setdefault(company, set()).add(jid)
                 idx.add(slug, company, title or "", location or "", bool(remote), url or "", {"id": jid})
                 if bare: textless.add(jid)
+                if jid in shut_day and str(seen_day or "") > shut_day[jid]: later.add(jid)
         try: self.tech = {c: t / n for c, n, t in con.execute(f"SELECT company, count(*), sum(cat IN ({', '.join('?' * len(TECH))})) FROM jobs WHERE active GROUP BY company", TECH) if t}
         except sqlite3.Error: self.tech = {}
         con.close()
         self.known, self.by_co, self.slugs, self.idx, self.stamp, self.textless = known, by_co, slugs, idx, st, textless
         dropped, junk, today = 0, 0, datetime.date.today().isoformat()
         for jid, slug, closed in self.con.execute("SELECT id, slug, closed FROM live").fetchall():
-            if jid in known and closed and jid in still_open:
+            if jid in known and closed and jid in still_open and jid not in later:
                 continue                                         # we saw it close; the hourly record has not yet: keep it closed
             if jid in known:
                 if known[jid] != slug: self.con.execute("INSERT OR REPLACE INTO moved VALUES (?, ?)", (slug, known[jid]))
@@ -338,7 +345,8 @@ class Live:
                 log(f"texts: {type(ex).__name__}: {ex}")
         del still_open
         give_back()
-        log(f"hourly record: {len(known):,} jobs, {idx.size:,} open; {dropped} live entries now in it" + (f", {junk} that are not jobs taken out" if junk else ""))
+        log(f"hourly record: {len(known):,} jobs, {idx.size:,} open; {dropped} live entries now in it" + (f", {junk} that are not jobs taken out" if junk else "")
+            + (f", {len(later):,} closings older than the record's last reading of the job dropped" if later else ""))
         return True
 
     def resync_search(self):

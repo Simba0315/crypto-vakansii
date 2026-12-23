@@ -196,6 +196,18 @@ live.build.junk_reason = lambda r: asked.append(r.get("slug")) or real_reason(r)
 os.utime(jdb, ns=(1, 1))
 ok(lv.reload() is True and not asked, f"a new record: the live entries are not asked again whether they are jobs; asked {asked}")
 live.build.junk_reason = real_reason
+# a closing older than the record's own reading of the job is out of date (23 Dec 2026: closed here on 18 Nov, read open by the hourly run
+# from 29 Nov on, its page said "closed Nov 18" under "Posted Nov 29" while the sitemaps listed it): dropped at the next upload
+con = sqlite3.connect(jdb)
+con.execute("UPDATE jobs SET rec = json_set(rec, '$.last_seen', '2026-12-22') WHERE id = 'greenhouse-acme-1'")
+con.commit(); con.close()
+lv.con.execute("INSERT INTO live VALUES ('greenhouse-acme-1', 'a-1', 'Acme', '{}', '', 0, '2026-11-18')")
+os.utime(jdb, ns=(2, 2))
+lv.reload()
+left = {jid for (jid,) in lv.con.execute("SELECT id FROM live")}
+ok(left == {"greenhouse-acme-2", "ashby-new-1", "icims-ars-8"}, f"a closing before the record's last reading of the job goes, one after it stays; got {sorted(left)}")
+ok(not records.live_closed("2026-11-18", {"last_seen": "2026-12-22", "first_seen": "2026-11-29"}) and records.live_closed("2026-11-25", {"first_seen": "2026-11-20"}),
+   "a job page leaves out a closing older than the record's last reading of the job")
 
 # --- Workday lists it will not give whole (collect.wd_list, 22 Dec 2026) ------------------------------------------------------------
 # NVIDIA: 2,675 open jobs, a list that says "total": 2,000 and whose posting 2,001 is its first again; read in parts, one job family each.

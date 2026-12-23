@@ -2716,31 +2716,49 @@
       if (jobs[k].st !== 'saved') jobs[k].sa = jobs[k].at;
       return 1;
     };
-    // a CSV of another tracker (Huntr, Teal, a spreadsheet) or of this one: the columns are found by their names
+    // a CSV of another tracker (Huntr, Teal, a spreadsheet) or of this one: the columns are found by their names.
+    // One separator, the one the first line uses most outside quotes (23 Dec 2026): comma, semicolon and tab all at once split an unquoted
+    // "Called HR; waiting" of a comma file in two and moved every later column one place on.
     var parseCsv = function (txt) {
       var rows = [], row = [], f = '', q = false;
       txt = String(txt).replace(/^\ufeff/, '');
+      var sep = ',', many = { ',': 0, ';': 0, '\t': 0 };
+      for (var j = 0, qq = false; j < txt.length && (qq || (txt[j] !== '\n' && txt[j] !== '\r')); j++) {
+        if (txt[j] === '"') qq = !qq; else if (!qq && (txt[j] === ',' || txt[j] === ';' || txt[j] === '\t')) many[txt[j]]++;
+      }
+      if (many[';'] > many[sep]) sep = ';';
+      if (many['\t'] > many[sep]) sep = '\t';
       for (var i = 0; i < txt.length; i++) {
         var ch = txt[i];
         if (q) { if (ch === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
         else if (ch === '"') q = true;
-        else if (ch === ',' || ch === ';' || ch === '\t') { row.push(f); f = ''; }
+        else if (ch === sep) { row.push(f); f = ''; }
         else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
         else f += ch;
       }
       if (f || row.length) { row.push(f); rows.push(row); }
       return rows.filter(function (r_) { return r_.some(function (x) { return String(x).trim(); }); });
     };
+    // 23 Dec 2026: our own export comes back as it went out. Its "'" in front of a cell that starts with = + - or @ (kept from running as a
+    // formula) is taken off again, not only in the column names; its "Added" day (2026-12-22, a day of the visitor's own calendar) is read
+    // as that day, where Date.parse took a bare date for midnight UTC, the day before anywhere west of it; and a file with the column
+    // names but no rows says so, instead of "no job title and company columns were found".
+    var csvDay = function (v) {
+      var m = /^\s*(\d{4})-(\d\d)-(\d\d)\s*$/.exec(String(v || ''));
+      return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : Date.parse(v);
+    };
     var importCsv = function (txt) {
-      var rows = parseCsv(txt); if (rows.length < 2) return { add: 0, had: 0, bad: true };
+      var rows = parseCsv(txt).map(function (r_) { return r_.map(function (x) { return String(x).replace(/^'(?=[=+\-@])/, ''); }); });
+      if (!rows.length) return { add: 0, had: 0, bad: true };
       var h = rows[0].map(function (x) { return String(x).trim().toLowerCase().replace(/^'/, ''); });
       var col = function (rx) { for (var i = 0; i < h.length; i++) if (rx.test(h[i])) return i; return -1; };
       var ct = col(/^(title|job title|position|job|role|job name)$/), cc = col(/^(company|company name|employer|organization|organisation)$/);
       if (ct < 0 || cc < 0) return { add: 0, had: 0, bad: true };
+      if (rows.length < 2) return { add: 0, had: 0, none: true };
       var cs = col(/^(status|stage|state|list)$/), cu = col(/^(link|url|job url|job link|posting|posting url|job posting url)$/), cn = col(/^(note|notes)$/), cd = col(/^(added|date|date added|created|created at|date saved)$/);
       var add = 0, had = 0;
       rows.slice(1, 1001).forEach(function (r_) {
-        var d = cd >= 0 ? Date.parse(r_[cd]) : NaN;
+        var d = cd >= 0 ? csvDay(r_[cd]) : NaN;
         var n_ = addOne(r_[ct], r_[cc], cu >= 0 ? r_[cu] : '', cs >= 0 ? ST_OF(r_[cs]) : 'saved', cn >= 0 ? r_[cn] : '', isNaN(d) ? Date.now() : d);
         if (n_) add++; else if (String(r_[ct] || '').trim()) had++;
       });
@@ -2814,7 +2832,8 @@
         return;
       }
       if (t.closest && t.closest('.tab')) { tab = t.closest('.tab').getAttribute('data-tab'); draw(); return; }
-      if (t.classList.contains('unsave') && t.closest('.trow') && t.closest('#mj-list')) { delete jobs[t.closest('.trow').getAttribute('data-s')]; store(); draw(); return; }
+      // the note beside the buttons goes too (23 Dec 2026): "Added. … is in your list" stayed beside "Nothing here yet" after the job was removed
+      if (t.classList.contains('unsave') && t.closest('.trow') && t.closest('#mj-list')) { delete jobs[t.closest('.trow').getAttribute('data-s')]; store(); addNote(''); draw(); return; }
       if (t.id === 'mj-export') {
         var rows = [['Title', 'Company', 'Status', 'Interview step', 'Added', 'Note', 'Link']].concat(Object.keys(jobs).map(function (k) {
           var r = jobs[k], d = new Date(r.at);
@@ -2847,6 +2866,7 @@
       rd.onload = function () {
         var r_ = importCsv(rd.result);
         if (r_.bad) addNote('No job title and company columns were found in that file. The first row must name them, for example “Title” and “Company”.');
+        else if (r_.none) addNote('That file has the column names but no jobs under them.');
         else { addNote('<b>' + r_.add + (r_.add === 1 ? ' job' : ' jobs') + ' added</b> from the file' + (r_.had ? '; ' + r_.had + ' were already in your list.' : '.')); if (r_.add) { store(); tab = 'all'; draw(); } }
         csvIn.value = '';
       };
@@ -2945,8 +2965,9 @@
         '<div class="ss-mrow">' + (inn ? '' : '<input type="email" name="email" required autocomplete="email" maxlength="254" placeholder="Your email" aria-label="Your email">') +
         '<select name="freq" aria-label="How often"><option value="daily">Daily</option><option value="weekly">Weekly</option></select>' +
         '<button class="btn primary" type="submit">' + (inn ? 'Start the letters' : 'Send me the link') + '</button><button class="btn ghost ss-mx" type="button">Cancel</button></div>' +
-        '<p class="note">' + (inn ? 'Up to 20 new jobs in a letter, each with a one-click stop; your account lists it under Job alerts.' :
-          'We send a link to confirm first, and nothing comes until you open it. Up to 20 new jobs in a letter, each with a one-click stop.') +
+        // the stop is in every letter, not beside every job (23 Dec 2026: "jobs in a letter, each with a one-click stop" read as the latter)
+        '<p class="note">' + (inn ? 'Up to 20 new jobs in a letter; every letter has a one-click stop. Your account lists this alert under Job alerts.' :
+          'We send a link to confirm first, and nothing comes until you open it. Up to 20 new jobs in a letter; every letter has a one-click stop.') +
         (x.other ? ' The letter follows the words, kind of work, place, remote and pay of this search; its other filters are left out.' : '') +
         ' <a href="' + P + '/privacy/#alerts">How we keep your address</a></p><p class="note" role="status" aria-live="polite" data-ss-out></p></form></li>';
     };
