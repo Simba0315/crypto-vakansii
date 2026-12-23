@@ -16,15 +16,19 @@ export function openRecords(path) {
         return (row && row.t) || '';
       } finally { db.close(); }
     },
-    // the open jobs first seen after a moment (ISO time, UTC): the day is narrowed in SQL, the moment here
+    // the open jobs first seen after a moment (ISO time, UTC): the day is narrowed in SQL, the moment here. Only the fields a letter
+    // needs leave SQLite, one row at a time: reading every whole record at once (rec, about 1.5 KB a job) ran out of memory in every
+    // hourly run from 16 to 23 Dec 2026, when one alert's start lay weeks back and the window held most of the 900,000 open jobs.
     newSince(iso) {
       const db = open(); if (!db) return [];
       try {
         const out = [];
-        for (const { rec } of db.prepare('SELECT rec FROM jobs WHERE active = 1 AND first_seen >= ?').all(String(iso).slice(0, 10))) {
-          let j; try { j = JSON.parse(rec); } catch { continue; }
+        const st = db.prepare(`SELECT json_object(${FIELDS.map((k) => `'${k}', rec -> '$.${k}'`).join(', ')}) AS r FROM jobs WHERE active = 1 AND first_seen >= ?`);
+        const rows = typeof st.iterate === 'function' ? st.iterate(String(iso).slice(0, 10)) : st.all(String(iso).slice(0, 10));
+        for (const { r } of rows) {
+          let j; try { j = JSON.parse(r); } catch { continue; }
           if (!j.first_seen_at || j.first_seen_at <= iso) continue;
-          out.push(Object.fromEntries(FIELDS.map((k) => [k, j[k]])));
+          out.push(Object.fromEntries(FIELDS.map((k) => [k, j[k] === null ? undefined : j[k]])));
         }
         return out;
       } finally { db.close(); }

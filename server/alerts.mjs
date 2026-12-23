@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readEnvFile, productionEnv } from './src/config.mjs';
 import { openRecords } from './src/records.mjs';
-import { runAlerts, matches, wordTests } from './src/alerts.js';
+import { runAlerts, matches, wordTests, windowStart } from './src/alerts.js';
 import { runInvites } from './src/worker.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -18,7 +18,7 @@ const t0 = Date.now();
 
 if (process.argv.includes('--dry')) {
   const top = records.watermark(), due = (await env.DB.prepare("SELECT * FROM alerts WHERE status = 'active' AND due_at <= ?").bind(Math.floor(Date.now() / 1000)).all()).results;
-  const since = due.map((a) => a.seen_through).filter(Boolean).sort()[0] || top;
+  const since = top ? windowStart(due.map((a) => a.seen_through), top) : '';
   const fresh = since ? records.newSince(since) : [];
   console.log(JSON.stringify({ newest_record: top, due: due.length, new_jobs: fresh.length,
     letters_with_jobs: due.filter((a) => { const tests = wordTests(a.q); return fresh.some((j) => j.first_seen_at > (a.seen_through || '') && matches(a, j, tests)); }).length }));

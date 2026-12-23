@@ -2571,6 +2571,11 @@ const recs = (jobs) => ({ watermark: () => jobs.reduce((top, j) => (j.first_seen
   const R = openRecords(file), since = R.newSince('2026-11-14T23:00:00Z');
   eq([R.watermark(), since.map((j) => j.slug), Object.keys(since[0]).sort()], ['2026-11-15T03:17:00Z', ['b', 'c'], ['cat', 'company', 'first_seen_at', 'location', 'places', 'remote', 'salary', 'slug', 'tags', 'tg', 'title', 'usd']],
     'Records: the newest first_seen_at, and the open jobs first seen after a moment, with only what a letter needs');
+  eq([since[0].places, since[0].remote, since[0].usd, since[0].tags, since[0].tg, since[0].title], [['berlin'], false, [1, 2], ['Go'], undefined, 'T b'],
+    'Records: lists, true/false and missing fields come back as they were written (taken out in SQL, not from the whole record)');
+  const { windowStart } = await import('../src/alerts.js');
+  eq([windowStart(['2026-11-01T00:00:00Z', '2026-12-20T00:00:00Z'], '2026-12-23T01:00:00Z'), windowStart(['2026-12-20T05:00:00Z', ''], '2026-12-23T01:00:00Z'), windowStart([], '2026-12-23T01:00:00Z')],
+    ['2026-12-15T01:00:00Z', '2026-12-20T05:00:00Z', '2026-12-23T01:00:00Z'], 'Alerts: a run reads 8 days back at most, however old the oldest alert start (16-23 Dec 2026 every run ran out of memory)');
   rmSync(dir, { recursive: true, force: true });
 }
 

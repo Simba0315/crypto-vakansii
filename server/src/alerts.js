@@ -201,6 +201,15 @@ export async function combinedLetter(env, parts) {
    Alerts are read again just before their letter goes, so one unsubscribed while the run was under way gets nothing.
    Pending alerts older than PENDING_DAYS are deleted first. */
 const ONE_LETTER_GAP = 20 * 3600;          // an address gets a letter, then none for this long
+// How far back a run reads at most: a weekly alert's week and a day. An alert overdue for longer (the runs failed for days, or its start
+// lies weeks back) gets the jobs of that last stretch, not every job since it began: one such alert once made each hourly run read most
+// of the open jobs and run out of memory (16-23 Dec 2026).
+export const LOOK_BACK = 8 * DAY;
+export function windowStart(starts, top) {
+  const oldest = starts.filter(Boolean).sort()[0] || top, t = Date.parse(top);
+  const floor = Number.isFinite(t) ? isoTime(Math.floor(t / 1000) - LOOK_BACK) : '';
+  return oldest > floor ? oldest : floor;
+}
 export async function runAlerts(env, records, { now = Math.floor(Date.now() / 1000), batch = 5000 } = {}) {
   const db = (sql, ...args) => env.DB.prepare(sql).bind(...args), out = { due: 0, sent: 0, empty: 0, failed: 0, waited: 0, capped: false, stopped: '', dropped: 0, expired: 0 };
   out.expired = (await db("DELETE FROM alerts WHERE status = 'pending' AND created_at < ?", now - PENDING_DAYS * DAY).run()).meta.changes;
@@ -210,11 +219,14 @@ export async function runAlerts(env, records, { now = Math.floor(Date.now() / 10
   const top = records.watermark();
   if (!top) return out;                                                             // no records yet: try again next hour
   const start = (a) => a.seen_through || isoTime(a.confirmed_at);
-  const fresh = records.newSince(due.map(start).sort()[0]).filter((j) => j.first_seen_at && j.first_seen_at <= top)
+  const since = windowStart(due.map(start), top), sinceTs = Math.floor(Date.parse(since) / 1000) || 0;
+  const fresh = records.newSince(since).filter((j) => j.first_seen_at && j.first_seen_at <= top)
     .sort((x, y) => (x.first_seen_at < y.first_seen_at ? 1 : x.first_seen_at > y.first_seen_at ? -1 : 0));
   const byEmail = new Map(), lastLetter = new Map();
-  for (const a of due) {
-    const from = start(a), upto = top > from ? top : from, tests = wordTests(a.q), seen = new Set(), hits = [];
+  for (const row of due) {
+    // a letter says "since" the last one; for an alert overdue past the window it says since the window's start, which is what it covers
+    const a = sinceTs && (row.last_sent_at || row.confirmed_at || 0) < sinceTs ? { ...row, last_sent_at: sinceTs } : row;
+    const from = start(row), upto = top > from ? top : from, tests = wordTests(a.q), seen = new Set(), hits = [];
     for (const j of fresh) {
       if (j.first_seen_at <= from || !matches(a, j, tests)) continue;
       const k = (j.title + '\n' + j.company).toLowerCase();
