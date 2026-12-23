@@ -3,10 +3,10 @@
     "name": "iCIMS",
     "since": "2026-12-17T16:00:00Z",
     "what": "took all its products offline on December 17 while it looks into a possible security incident",
-    "back": "2026-12-24",
-    "back_text": "iCIMS expects access to start coming back on December 24 or 25.",
+    "back": "2026-12-29",
+    "back_text": "iCIMS expects its customers’ access to return no earlier than December 29.",
     "status": "https://icimsstatuspage.statuspage.io/",
-    "as_of": "2026-12-21",
+    "as_of": "2026-12-23",
     "page": "insights/icims-outage/"
   }
 }

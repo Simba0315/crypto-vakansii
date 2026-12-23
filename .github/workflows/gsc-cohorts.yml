@@ -1,0 +1,39 @@
+name: Search Console, jobs by the day they were found
+# By hand (23 Dec 2026): what Google knows of a list of job pages (gsc_cohorts.py: unknown, discovered, crawled, indexed, by the day we
+# found the job). Read only, nothing is kept or put on the site; the answer is in the run's log.
+
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Lines: the day found, a tab, the job's slug (at most 600)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gsc-report
+  cancel-in-progress: false
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /gsc_cohorts.py
+            /gsc_report.py
+            /indexing.py
+            /config.json
+          sparse-checkout-cone-mode: false
+      - name: Ask Google
+        env:
+          GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
+          JOBS: ${{ inputs.jobs }}
+        run: |
+          printf '%s\n' "$JOBS" > "$RUNNER_TEMP/jobs.tsv"
+          python3 gsc_cohorts.py "$RUNNER_TEMP/jobs.tsv"

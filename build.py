@@ -3277,6 +3277,14 @@ assert job_page_title("Broista – Palmdale, CA", "Dutch Bros", "Palmdale, CA") 
 assert job_page_title("Dermatologist", "Berman Skin Institute", "Los Altos, California, United States", False) == "Dermatologist at Berman Skin Institute (Los Altos, CA) (closed)"
 
 
+def indexnow_parts(urls, size=10000, most=6):
+    """The addresses for IndexNow in messages of at most `size` (its limit), at most `most` of them a day."""
+    return [urls[i:i + size] for i in range(0, min(len(urls), size * most), size)]
+
+
+assert [len(x_) for x_ in indexnow_parts(["u"] * 25, 10, 6)] == [10, 10, 5] and len(indexnow_parts(["u"] * 99, 10, 6)) == 6 and indexnow_parts([]) == []
+
+
 def fit_desc(d, tail=True):
     """A meta description of at most 160 characters that ends on a whole sentence. tail=False (job pages, whose line is all facts, 27 Nov
     2026): the closing sentence about the site only for a line under 70 characters. 22 Nov 2026: 35,000 of 58,800 job pages ended on a
@@ -3320,8 +3328,7 @@ assert fit_desc("A cover letter from your resume and the posting, no sign-up", "
 # The home page's words about its jobs (23 Dec 2026). Its description began "Job search without ghost jobs:", and its first paragraph,
 # the investors page and the WebSite markup said the site "lists only the jobs that are still open": claims no count can prove, and the
 # site's own Ghost Jobs Index finds about a quarter of the open postings up more than 90 days. What can be shown is said instead: the jobs
-# come from the employers' own career pages, and each job page says when we last found it there ("Last checked"). The H1 and the title
-# are the owner's and stay as they are.
+# come from the employers' own career pages, and each job page says when we last found it there ("Last checked"). The title stays.
 HOME_SAYS = "shows the day it last found each job there"
 
 
@@ -4455,9 +4462,15 @@ def said_new(today, week):
 assert said_new(7, 59698) == ("59,698", "in the last 7 days") and said_new(1210, 59698) == ("1,210", "today")
 
 
-def home_card(j, r):
-    """A row of the home window's first tab, with what assets/site.js homePick() reads of it: the group, the marks and the time it sorts by."""
-    return card(j).replace("<li ", f'<li data-g="{r["g"]}" data-k="{" ".join(r["k"])}" data-ts="{r["ts"]}" ', 1)
+def home_card(j, r=None):
+    """The home window can wrap the whole place and pay (23 Dec 2026). Only its live tab needs the group, marks and time for homePick()."""
+    row = card(j)
+    loc = j.get("location") or ""
+    if len(loc) > 60: row = row.replace(e(row_place(j)) + "</span></span>", e(loc) + "</span></span>", 1)
+    pay = pay_shown(j["salary"]) if j["salary"] else ""
+    if len(pay) > PAY_CUT: row = row.replace(f'class="jp">{e(pay[:PAY_CUT])}</span>', f'class="jp">{e(pay)}</span>', 1)
+    if not r: return row
+    return row.replace("<li ", f'<li data-g="{r["g"]}" data-k="{" ".join(r["k"])}" data-ts="{r["ts"]}" ', 1)
 
 
 def home_feed(jobs, limit=30, now=None):
@@ -7928,14 +7941,38 @@ def co_more(active):
 VIRTUAL_PLACE = re.compile(r"\bvirtual\b", re.I)
 
 
+# 23 Dec 2026: "On-site" stood for every job that gives a place and is neither remote nor hybrid: in the sample 920 search lines said it and
+# only 55 of those postings do. Now it is written when the posting's own text says it.
+ONSITE_HINT = re.compile(r"on[ -]?site|in[- ](?:person|office)|n(?:o|['’])t (?:a )?remote|remote work is not|our clinics")
+ONSITE_PLAIN = re.compile(r"\bon[- ]?site (?:position|role|job)\b|\b(?:position|role|job) is (?:based in one of our clinics|on[- ]?site)\b", re.I)
+
+
+@lru_cache(maxsize=4)            # the page and its search line ask about the same text
+def onsite_told(text):
+    """Does the posting's own text say the work is done on site? Only the words around a hint are read: this runs on every job page."""
+    low = text.lower()
+    near = [re.sub(r"^[^<]*?>|<[^>]*>|<[^>]*$", " ", text[max(0, m_.start() - 130):m_.end() + 90]) for m_ in ONSITE_HINT.finditer(low)]
+    if not near: return False
+    near = [html.unescape(x_) for x_ in near]
+    if not any(collect.says_onsite(x_) or any(not collect._NOT_ONLY.match(x_, m_.end()) for m_ in ONSITE_PLAIN.finditer(x_)) for x_ in near): return False
+    if "remote" not in low: return True
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    return not (collect.FULLY_REMOTE.search(text) or collect.SAYS_REMOTE.search(text))
+
+
 def workplace_said(j, none=""):
-    """Where the work is done, in the words of a job page: Remote, Hybrid, Virtual (the employer's word in the location), On-site, or `none`."""
+    """Where the work is done, in the words of a job page: Remote, Hybrid, Virtual (the employer's word in the location), On-site (when the
+    posting says it), or `none`."""
     if j.get("remote"): return "Remote"
     if j.get("hybrid"): return "Hybrid"
-    return ("Virtual" if VIRTUAL_PLACE.search(j["location"]) else "On-site") if j.get("location") else none
+    if j.get("location") and VIRTUAL_PLACE.search(j["location"]): return "Virtual"
+    return "On-site" if j.get("location") and onsite_told(j.get("desc") or j.get("excerpt") or "") else none
 
 
-assert [workplace_said(dict(location=l_, remote=r_)) for l_, r_ in (("USA - VA - Virtual; USA - NC - Virtual", False), ("Gilbert, Arizona", False), ("USA - Virtual", True), ("", False))] == ["Virtual", "On-site", "Remote", ""]
+assert [workplace_said(dict(location=l_, remote=r_, desc=d_)) for l_, r_, d_ in (
+    ("USA - VA - Virtual; USA - NC - Virtual", False, ""), ("Gilbert, Arizona", False, "<p>This is an on-site position.</p>"), ("Gilbert, Arizona", False, "<p>Lift 50 lb</p>"),
+    ("USA - Virtual", True, ""), ("", False, "This role is on-site."), ("Vienna, Virginia", False, "The position is based in one of our clinics."),
+    ("Paris", False, "On-site or remote role"))] == ["Virtual", "On-site", "", "Remote", "", "On-site", ""]
 
 
 def job_desc(j):
@@ -8440,9 +8477,6 @@ def job_page(j, active_by_cat):
                  + (f' · <a href="mailto:{e(MAIL["abuse"])}?subject={e(quote("Listing: " + j["title"] + " at " + j["company"] + " (" + FULL + "/job/" + j["slug"] + "/)"))}" rel="nofollow">Report a problem with this listing</a>' if MAIL.get("abuse")
                     else f' · <a href="https://t.me/{e(CFG["contact_telegram"])}" rel="nofollow noopener">Report a problem with this listing</a>' if CFG.get("contact_telegram") else "") + "</p>") if j["active"] else "") + glance
     wp_ = "Remote, anywhere" if j["remote"] and j.get("anywhere") else workplace_said(j)
-    # A city alone cannot tell us the job is on-site. Only show it beside the city when the posting says so.
-    if wp_ == "On-site" and not re.search(r"\b(?:on[- ]?site (?:position|role|job)|(?:position|role|job) (?:is )?(?:based in one of our clinics|on[- ]?site)|work on[- ]?site)\b", full or j.get("excerpt") or "", re.I):
-        wp_ = ""
     # Do not say "Open for 0 days" when it was posted today.
     posted_ = fdate(j["posted"]) if j["posted"] else ""
     today_ = bool(j["active"] and posted_ and days_known and days_open == 0)
@@ -9392,7 +9426,8 @@ def outage_page(active):
             ("December 17, 11 AM ET", "iCIMS takes all its products offline: applicant tracking, careers sites, text messages, video interviews and the rest. It is looking into a possible security incident that involves another company’s sign-in service."),
             ("December 18", "iCIMS expects access to return in the week of December 21."),
             ("December 19, 5 PM ET", "iCIMS names the days, December 24 or 25, calls them its best estimate, and says it will not restore access until it is confident the systems are secure. It cannot confirm yet whether data was accessed."),
-            ("December 20 and 21", "iCIMS says it is still on track to begin with those days.")]
+            ("December 20 to 22", "iCIMS says it is still on track to begin with those days, the last time on December 22 at 10 AM ET."),
+            ("December 22, 9 PM ET", "iCIMS moves the date. Its own restoration work begins on December 26 and 27, and customers’ access returns no earlier than December 29. It promises customers at least 24 hours’ notice and a statement from an outside forensic firm that the environment is secure.")]
     if back: log_.append((f"{back.strftime('%B')} {back.day}, {back.strftime('%H:%M')} UTC", "The first iCIMS careers site answers our server again."))
     qa = [("Is iCIMS down right now?", (f"Yes. None of the {n:,} iCIMS careers sites we follow had an address on the internet when we last looked ({seen_})." if off else
                                         "No. iCIMS careers sites answer our server again.") + " Our server looks every ten minutes, and this page is rebuilt several times a day."),
@@ -10539,21 +10574,20 @@ def main():
         f'<span class="bc">{e(j["company"])}{" · " + e(brief_place(j["location"])) if j["location"] else ""}</span></span>'
         f'<span class="bp">{e(pay_shown(j["salary"])[:20]) if j["salary"] else ""}</span></a>' for j in diverse(order(specific), 6, 1))
     lap('The hero shows the product instead of describing it: the sea')
-    # The hero shows the product instead of describing it: the search, four numbers, then a framed window with today's jobs and
-    # three doors beside it (the owner asked, many times, for the look of the sites he sends: light, large, the product on show).
+    # 23 Dec 2026: search first, then the window of jobs, with the four doors and the source note below it.
     # The order of the rows (the owner, 15 Nov and 18 Dec: IT and office vacancies first, everything else after): home_window(), for all four tabs.
     # The first tab's rows carry what the live refresh compares (data-g, data-k, data-ts), so a job that arrives later goes where this build would put it.
     shot_rows = "".join(home_card(j, r_) for j, r_ in home_window(specific))
     lap('Tabs over the same window: each tab is a real link (works wi')
     # Tabs over the same window: each tab is a real link (works without scripts) and a script swaps the list in place.
     SHOT_MORE = {"remote": "See all remote jobs", "with-salary": "See all jobs with pay listed", "entry-level": "See all entry-level jobs"}
-    shot_tabs = [("Latest jobs", "jobs", shot_rows)]
+    shot_tabs = [("Latest", "jobs", shot_rows)]
     for lab_, href_, pool_ in (("Remote", "remote", [j for j in specific if j["remote"]]),
                                ("With salary", "with-salary", [j for j in specific if j["salary"]]),
                                ("Entry-level", "entry-level", [j for j in specific if j["entry"]])):
         if len(pool_) >= 7:
-            shot_tabs.append((lab_, href_, "".join(card(j) for j, _ in home_window(pool_))))
-    shot_nav = "".join(f'<a{" class=on" if i_ == 0 else ""} href="{P}/{h_}/" data-tab="{i_}" data-more="{SHOT_MORE.get(h_, "")}">{l_}</a>' for i_, (l_, h_, _) in enumerate(shot_tabs))
+            shot_tabs.append((lab_, href_, "".join(home_card(j) for j, _ in home_window(pool_))))
+    shot_nav = "".join(f'<a{" class=on aria-current=true" if i_ == 0 else ""} href="{P}/{h_}/" data-tab="{i_}" data-more="{SHOT_MORE.get(h_, "")}">{l_}</a>' for i_, (l_, h_, _) in enumerate(shot_tabs))
     shot_panels = "".join(f'<ul class="jobs" data-panel="{i_}"{" data-live=home" if i_ == 0 else " hidden"}>{r_}</ul>' for i_, (_, _, r_) in enumerate(shot_tabs))   # "Latest jobs" takes new jobs live (site.js)
     rem_n = sum(1 for j in active if j["remote"])
     paid_n = sum(1 for j in active if j["salary"])
@@ -10564,32 +10598,44 @@ def main():
     dial_start, dial_bins, dial_last = dial.bins_of([search_engine.seen_at(j) for j in active if not j.get("pool") and (j["posted"] or "")[:10] >= dial_since], NOW)
     dial_k, dial_svg = dial.svg(dial_bins, dial_start, NOW)
     dial_html = (f'<div class="dy-r"><figure class="dial" id="dial">{dial_svg}<figcaption class="dial-c"><b>{sum(dial_bins):,}</b><span>new jobs in the last 24 hours</span>'
-                 + (f'<em><i></i>last one <time data-ck="{dial_last}">{fdate(TODAY, False)}</time></em>' if dial_last else "") + '</figcaption></figure>'
+                 + (f'<em><i></i>last one <time data-ck="{dial_last}">{fdate(TODAY, False)}</time></em>' if dial_last else "<em></em>") + '</figcaption></figure>'
                  f'<p class="dial-k">{"Each dot is a job" if dial_k == 1 else f"Each dot is {dial_k} jobs"}. Pick an hour to see them.</p></div>')
-    # The first screen (21 Dec 2026; the owner: the site looks raw and like every other job board): the words and the search beside the
-    # dial, the list right under them across the page, the four doors and the four numbers under the list. All the links stay.
+    # The openers own their summaries. near() replaces only #near with the country from the visitor's time zone or their choice.
+    # Without scripts give a named starting point, never a guess at the visitor's country. day.js needs the same dial at both widths
+    # and an em to fill even if this build found no new jobs.
+    pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>'
+    home_us = geo_c["US"]
+    home_countries = "".join(f'<option value="{sl_}"{" selected" if sl_ == home_us[1] else ""}>{e(nm_)}</option>'
+                             for nm_, sl_, *_ in sorted(geo_c.values()) if sl_ in live_slugs)
+    home_near = (f'<form action="{P}/jobs/" method="get"><select name="loc" id="near-sel" aria-label="Your country">{home_countries}</select><button class="btn">Change place</button></form>'
+                 + (f'<a href="{P}/locations/{home_us[1]}/">Jobs in the {fl("US")}United States</a>' if home_us[1] and home_us[2] else "")
+                 + (f'<a href="{P}/jobs/?remote&amp;loc={home_us[1]}">Remote jobs in the {fl("US")}United States</a>' if home_us[1] and home_us[3] else "")
+                 + f'<a href="{P}/jobs/?remote&amp;any">Remote jobs open to any country</a>')
+    # Native suggestions cost no requests and leave both fields free to take any other title or place.
+    home_what = "".join(f'<option value="{e(by_role[s_][0])}">' for s_ in by_n(CHIP_TECH + CHIP_OTHER))
+    home_where = "".join(f'<option value="{e(nm_.removeprefix("the "))}">' for nm_, _, _ in sorted(places, key=lambda p_: -len(p_[2]))[:20])
     hero = (f'<section class="dy"><div class="dy-top"><div class="dy-l">'
-            f'<p class="stamp"><i></i><b>{n:,}</b> open jobs, list updated {fdate(TODAY, False)}</p>'      # not "checked": a job we could not read for a week says so on its page
-            # the words people type ("job search": the home pages of Indeed, LinkedIn, ZipRecruiter and Monster stand first for it) are the heading;
-            # the sentence after it says what the site is in the form an answer engine quotes ("X is a job search engine that reads ...")
-            f'<h1>Job search without <span class="hl">ghost jobs</span></h1>'
-            # 23 Dec 2026: the sentence ended "and lists only the jobs that are still open", which the site cannot prove (its own Ghost Jobs
-            # Index counts a quarter of the open postings as up more than 90 days); it says what each job shows instead (HOME_SAYS)
-            f'<p class="sub">Stop applying to jobs that are already gone. {SITE} is a job search engine that reads the career pages of {m:,} companies<span class="wide-only"> (on Greenhouse, Lever, Ashby, Workday and other hiring systems)</span>' + (f', {m_hourly:,} of them every hour and the rest every four hours,' if ROTATING else f' {EVERY}') + f' and {HOME_SAYS}.</p>'
-            f'<form class="searchbar two" action="{P}/jobs/" method="get">{ICON_SEARCH}<input type="search" name="q" placeholder="Software engineer, data analyst, customer service…" aria-label="What: job title, skill or company">'
-            f'<span class="sb-sep" aria-hidden="true"></span><input type="search" name="where" placeholder="City, country or remote" aria-label="Where: city, country or remote"><button class="btn primary">Search jobs</button></form>'
+            f'<p class="stamp"><i></i><b>{n:,} open jobs</b> <span>· {m:,} companies</span></p>'
+            f'<h1>Find jobs on <span class="hl">company <span>career pages</span></span></h1>'
+            f'<form class="searchbar two" role="search" action="{P}/jobs/" method="get">{ICON_SEARCH}<input type="search" name="q" list="dy-what" placeholder="Job title, skill, or company" aria-label="What: job title, skill, or company">'
+            f'<span class="sb-sep" aria-hidden="true"></span>{pin}<input type="search" name="where" list="dy-where" placeholder="City, country, or remote" aria-label="Where: city, country, or remote"><button class="btn primary">Search jobs</button></form>'
+            f'<datalist id="dy-what">{home_what}</datalist><datalist id="dy-where"><option value="Remote">{home_where}</datalist></div>'
+            f'<div class="dy-links"><details><summary>Popular searches</summary>'
             f'<p class="popular"><a class="pop-tech" href="{P}/tech/">Tech jobs</a>{hero_chips}<a href="{P}/remote/">Remote</a><a href="{P}/new/">New this week</a><a href="{P}/with-salary/">Salary listed</a>'
-            f'<a href="{P}/entry-level/">Entry-level</a><a href="{P}/part-time/">Part-time</a>{say_chips}<a href="{P}/jobs-near-me/">Jobs near me</a><a href="{P}/categories/">All categories</a><a href="{P}/locations/">By country</a></p></div>'
-            f'{dial_html}<p class="near" id="near" hidden></p></div>'
-            f'<div class="shot"><div class="shot-bar"><div class="shot-tabs" id="shot-tabs">{shot_nav}</div><a class="dy-all" id="shot-more" href="{P}/jobs/">See all {n:,} jobs</a></div>'
+            f'<a href="{P}/entry-level/">Entry-level</a><a href="{P}/part-time/">Part-time</a>{say_chips}<a href="{P}/jobs-near-me/">Jobs near me</a><a href="{P}/categories/">All categories</a><a href="{P}/locations/">By country</a></p></details>'
+            f'<details><summary>{pin}Near you</summary><div class="near" id="near">{home_near}</div></details></div>'
+            f'<details class="dy-hour"><summary>By hour</summary>{dial_html}</details></div>'
+            f'<div class="shot"><div class="shot-bar"><h2>Latest jobs</h2><a class="dy-all" id="shot-more" href="{P}/jobs/">See all <span>{n:,} </span>jobs</a></div>'
+            f'<div class="shot-tabs" id="shot-tabs">{shot_nav}</div>'
             f'<div class="shot-body"><div id="shot-panels">{shot_panels}</div></div></div>'
             f'<div class="dy-doors">'
             f'<a class="scard" href="{P}/for-you/"><b>Not sure what to search for?</b><span>Answer six questions and see the jobs that fit you, each with the reasons.</span><em>Find my fit</em></a>'
             f'<a class="scard" href="{P}/resume/"><b>Resume builder</b><span>{RB_TPLS.capitalize()} templates, PDF and Word, and an example resume for your kind of work.</span><em>Build a resume</em></a>'
             f'<a class="scard" href="{P}/salaries/"><b>What jobs pay</b><span>{paid_n:,} postings state the pay. See the median for your work.</span><em>Check salaries</em></a>'
             f'<a class="scard" href="{P}/tools/"><b>{len(TOOLS) + len(tools_pages.EXTRA)} free tools</b><span>Resume review, offer check, letters, interview answers.</span><em>Open the tools</em></a></div>'
-            f'<div class="hstats"><div><b>{n:,}</b><span>open jobs today</span></div><div><b>{m:,}</b><span>companies, read {EVERY}</span></div>'
+            f'<div class="hstats"><div><b>{n:,}</b><span>open jobs today</span></div><div><b>{m:,}</b><span>companies</span></div>'
             f'<div><b>{rem_n:,}</b><span>can be done from home</span></div><div><b>{len(by_role)}</b><span>kinds of work</span></div></div>'
+            f'<p class="sub">{SITE} is a job search engine that reads the career pages of {m:,} companies, including those hosted by Greenhouse, Lever, Ashby, and Workday, and {HOME_SAYS}. <span>List updated {fdate(TODAY, False)}.</span></p>'
             f'<div class="hero-logos"><p>Read from the career pages of</p><div class="logorow">'
             + "".join(f'<a href="{P}/companies/{slugify(c)}/" title="{e(c)}: {sum(j["active"] for j in js):,} open roles">{ava(c)}<span>{e(c)}</span></a>' for c, js in logo_cos)
             + f'<a class="more" href="{P}/companies/">and {m - len(logo_cos):,} more</a></div></div></section>')
@@ -10601,7 +10647,7 @@ def main():
     # The owner, 14 Nov: "the green I do not like, and it must say that it is free". A light card; "free" first and big.
     band = ('<section class="sec kpanel soft kcta"><div class="kcta-t"><p class="sec-label">For employers</p><h2 class="tw">Post a job for <b class="free">free</b></h2>'
             + (f'<p>A job posted here costs nothing and sits next to {n:,} open jobs from {m:,} companies, in the lists and in search for 30 days. Nothing on this site is sold.</p>'
-               f'<p class="kact">{go("post-a-job/", "Post a job — free")}<a href="{P}/post-a-job/#how">How posting works</a></p></div>' if FREE else
+               f'<p class="kact">{go("post-a-job/", "Post a job")}<a href="{P}/post-a-job/#how">How posting works</a></p></div>' if FREE else
                f'<p>A standard listing costs nothing and sits next to {n:,} open jobs from {m:,} companies. Want it first in its list? A featured listing, from {price_of("Featured job")}, paid in crypto.</p>'
                f'<p class="kact">{go("post-a-job/", "Post a job — free")}<a href="{P}/pricing/#employers">See every price</a></p></div>')
             + '<ul class="kgets"><li><b>30 days</b> in the list and in search</li><li><b>Its own page</b>, readable by Google’s job box</li>'
@@ -10727,14 +10773,14 @@ def main():
               + f'<p class="tabmore"><a href="{P}/companies/">All {m:,} companies</a></p></div></div>')
     ghost = ('<div class="ktwo"><ol class="steps">'
              f'<li><b>Straight from the source.</b> {SOURCE_LINE[0]}.</li>'
-             f'<li><b>Checked {EVERY}.</b> {CHECK_LINE[0]}. A job the employer takes down leaves the list at the next check: {closed_today:,} so far today; employers posted {new_n} {new_when}.</li>'
+             f'<li><b>Checked against the listing.</b> {CHECK_LINE[0]}. We marked {closed_today:,} jobs closed today. Employers posted {new_n} {new_when}.</li>'
              f'<li><b>Old postings are marked.</b> {old90:,} open jobs were posted {LONG_OPEN} or more days ago; their pages say so.</li>'
              '<li><b>Reposts are shown.</b> When a company reposts a role it closed, the job page says when the earlier posting closed.</li>'
              f'<li><b>Scam signs are listed.</b> Requests for money, chat apps or software installs: <a href="{P}/safety/">how to check an offer</a>.</li>'
              '</ol><div class="kinstead"><h3>What people hate about job sites, and what we do instead</h3><div class="feats">'
              '<div class="feat"><h4>Redirects and second forms</h4><p>“Apply” here opens the employer’s own page, and the button says which address it opens. No middle site, no lead form.</p></div>'
              '<div class="feat"><h4>Sign-up walls and phone numbers</h4><p>No account and no phone number to search, save or apply: nothing to get locked out of, and nothing to sell to call centers.</p></div>'
-             f'<div class="feat"><h4>Jobs that closed long ago</h4><p>Every job is re-read {EVERY}; a closed one leaves the list, and every job shows how old it is.</p></div>'
+             '<div class="feat"><h4>Jobs that closed long ago</h4><p>Stop applying to jobs that are already gone. Each job page shows when we last saw the listing on the employer’s site. We remove it from the list when we find it has closed.</p></div>'
              + ('<div class="feat"><h4>Trials that turn into a yearly charge</h4><p>Nothing here is sold, so nothing renews and there is no card on file to cancel.</p></div>' if FREE else
                 '<div class="feat"><h4>Trials that turn into a yearly charge</h4><p>Every price is a single payment. Nothing renews by itself, and there is no card on file to cancel.</p></div>')
              + '</div></div></div>')
@@ -10769,7 +10815,7 @@ def main():
                       sub=(f"Jobs posted in the last {paid_days} days" if paid_days else "Open jobs") + " that state a yearly pay in US dollars, by the middle of the range, one from each employer. Very wide ranges, mostly commission estimates, are left out. The bar shows the range against the top one.")
             # 23 Dec 2026: "How ghost jobs are kept out" under the label "No ghost jobs" promised what no count can show: old postings stay
             # listed (marked as old), and a posting with no hiring behind it looks like any other. The block says what is done about them.
-            + kpanel(section("What we do about [[ghost jobs]]", ghost, ("promise/", "What we will never do"), sub="Five rules every listing passes, and four habits of job sites you will not meet here.", label="Ghost jobs"), "card")
+            + kpanel(section("What we do about [[ghost jobs]]", ghost, ("promise/", "What we will never do"), sub="A listing can still appear on a company’s site after hiring slows or stops.", label="Ghost jobs"), "card")
             + section("[[Free tools]], no sign-up", free_tabs, ("tools/", f"All {n_tools} tools"), sub="Nothing to sign up for: the tools work in your browser and send us nothing.", label="Free")
             + plus_band + band
             + section("Where the jobs come from and [[how the site works]]", faq_html
@@ -14162,51 +14208,87 @@ def main():
          '<meta name="robots" content="noindex">', sitemap=False)
     # 25 Nov 2026: the search "job application tracker" now has its own page (/job-application-tracker/, the tool explained with an example and
     # other trackers compared); this tool page carries its own name in the title so the two do not compete for the same words.
-    # Redesigned 27 Nov 2026 (the owner: "the design is all broken" at 1280 px: recently viewed titles one word to a line, one heading with a
-    # label and its neighbour without, big grey empty boxes, Board view adrift in the tab row). Now: the panel; one quiet line about keeping
-    # the lists on every device; "Get set up" (four steps that tick themselves from this browser's data and go away when all four are done;
-    # no prizes); the match profile beside the saved resumes (the primary one's skills count in every "Fits you" mark); the tracker, its tabs
-    # with Board view and Export CSV together on one row; then a grid of four labelled parts, two to a row: companies you follow, saved
-    # searches, recently viewed jobs, your data. Each empty part is one line and one button. Nothing was removed.
+    # 23 Dec 2026, approved board M01–M13. The heading belongs to the tracker: its Add button and the form both
+    # use the listener on mj-root. Keep the links, instructions and first visit usable before site.js reads this browser.
     mj_part = lambda title_, label_, inner_, sid_="": section(title_, inner_, sid=sid_, label=label_)
     mj_empty = lambda id_, text_, url_, btn_, cls_="ghost": (f'<div class="empty" id="{id_}"><p>{text_}</p><a class="btn {cls_} sm" href="{P}/{url_}">{btn_}</a></div>')
+    mj_stages = (("saved", "Saved"), ("applied", "Applied"), ("interview", "Interviewing"), ("offer", "Offer"), ("closed", "Not moving forward"))
+    def mj_filter(k_, t_):
+        return f'<button type="button" data-tab="{k_}" aria-pressed="{"true" if k_ == "all" else "false"}">{t_} <i>0</i></button>'
+    def mj_icon(path_):
+        return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{path_}"/></svg>'
     page("my-jobs/", f"My Jobs: Saved Jobs, Applications and Notes | {SITE}", "My jobs: the jobs you saved, where each application stands, your notes and saved searches. No account needed; signed in, the list is the same on every device.",
-         crumbs(("My jobs", "")) + '<h1>My jobs: your <span class="hl">application tracker</span></h1><p class="lead">Saved jobs, applications, notes and searches in one place, so you know what you applied to and who answered. With no account it is all kept in this browser and nothing is uploaded; signed in, it is also kept in your account, so your other devices show the same list.</p>'
-         f'<p class="note">Want more to save? <a href="{P}/swipe/">Swipe through the newest jobs</a> one at a time. New here? <a href="{P}/job-application-tracker/">How the tracker works, with an example</a>.</p>'
-         # signed out: the way to keep the lists on every device (the account merges them, account.js autoSync); site.js says so when signed in
-         f'<p class="note mj-sync" id="mj-sync">Keep your jobs on every device: <a href="{P}/account/?sso=google">Continue with Google</a>, free.</p>'
-         + mj_part("Four steps to [[the jobs that fit you]]", "Get set up", '<p class="note mj-setup-n" id="mj-setup-n"></p><ol class="setup" id="mj-setup-list">'
-                   + "".join(f'<li data-step="{k_}"><a href="{P}/{u_}"><i aria-hidden="true"></i><span><b>{t_}</b><span>{d_}</span></span></a></li>' for k_, u_, t_, d_ in (
-                       ("answers", "for-you/", "Answer the six questions", "Every job then shows how well it fits you"),
-                       ("resume", "my-jobs/#resumes", "Add a resume", "Its skills count in every match"),
-                       ("alert", "jobs/#alert-search-h", "Turn on an email alert", "New jobs for a search, daily or weekly"),
-                       ("save", "jobs/", "Save a job", "It waits here, with where you stand"))) + "</ol>", "mj-setup")
+         '<div id="mj-root">'
+         # Reserve the first rows while the deferred script loads. A returning visitor should never see "Save your first job" flash.
+         '<script>try{let n=Object.keys(JSON.parse(localStorage.getItem("hrn_jobs"))||{}).length;'
+         'if(n){let r=document.currentScript.parentNode;r.classList.add("has-jobs");r.style.setProperty("--mj-rows",Math.min(n,10))}}catch(e){}</script>'
+         + crumbs(("My jobs", "")) + '<div class="mj-head"><h1>My jobs</h1>'
+         '<button class="btn" id="mj-add-b" type="button" aria-expanded="false" aria-controls="mj-add">'
+         + mj_icon("M12 5v14M5 12h14") + 'Add a job</button></div>'
+         '<div id="mj-sync">' + mj_icon("M12 2 3.5 5v6c0 5 3.5 9 8.5 11 5-2 8.5-6 8.5-11V5zM8 11l3 3 5-5")
+         + '<details><summary>Saved in this browser. <span>Sign in to sync</span></summary>'
+         f'<p>Keep your jobs on every device: <a href="{P}/account/?sso=google">Continue with Google</a>, free.</p></details></div>'
+         '<form class="mj-add" id="mj-add" hidden novalidate><h2>Add a job from another site</h2><label>Job title<input name="t" type="text" maxlength="140" required autocomplete="off" placeholder="Product designer"></label>'
+         '<label>Company<input name="c" type="text" maxlength="100" required autocomplete="off" placeholder="Acme"></label>'
+         # "Link" and "(optional)" in one line like the other labels (23 Dec 2026): as two items of the label's column, "Link" sat a line above them
+         '<label><span class="mj-l">Link <span>(optional)</span></span><input name="u" type="url" maxlength="600" autocomplete="off" placeholder="https://"></label>'
+         '<label>Status<select name="st">' + "".join(f'<option value="{k_}">{t_}</option>' for k_, t_ in mj_stages) + '</select></label>'
+         '<p class="mj-add-b"><button class="btn primary sm" type="submit">Add to My jobs</button> <button class="linkbtn" type="button" id="mj-add-x">Cancel</button></p></form>'
+         '<p class="note" id="mj-form-n" role="status"></p>'
+         '<div class="mj-layout"><div class="mj-track"><div class="mj-panel">'
+         '<div id="mj-tabs" role="group" aria-label="Filter jobs by status">'
+         + "".join(mj_filter(*s_) for s_ in (("all", "All"),) + mj_stages[:2])
+         + '<button type="button" id="mj-more" aria-controls="mj-extra" aria-expanded="false">More</button><div id="mj-extra">'
+         + "".join(mj_filter(*s_) for s_ in mj_stages[2:]) + '</div></div>'
+         '<div class="mj-board" id="mj-board" hidden></div><ul id="mj-list"></ul>'
+         '<div id="mj-empty">'
+         '<svg class="mj-bookmark" viewBox="0 0 140 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'
+         '<rect x="9" y="15" width="98" height="64" rx="9" transform="rotate(-13 58 47)" fill="var(--green-soft)"/>'
+         '<g transform="rotate(6 80 53)"><rect x="29" y="20" width="102" height="65" rx="10" fill="var(--card)"/>'
+         '<path d="M42 38h20M42 50h56M42 62h36"/><path d="M97 20v30l9-6 9 6V20Z" fill="var(--hl)"/></g>'
+         '<path stroke="var(--green)" stroke-width="2.2" d="M6 16l6 5M17 8l2 7M125 5v9m-4.5-4.5h9"/></svg>'
+         '<h2>Save your first job</h2><p>Use the bookmark on a job to save it here. You can add notes and track your application.</p>'
+         f'<a class="btn primary" href="{P}/jobs/">{ICON_SEARCH}Find jobs</a>'
+         '<a class="mj-go" href="#example">See how the tracker works</a></div>'
+         '<div id="mj-stage" hidden><h2>No jobs in this stage yet</h2><button type="button" class="btn" data-tab="all">Show all jobs</button></div></div>'
+         '<p class="note" id="mj-nudge" hidden></p>'
+         '<div class="mj-acts"><button id="mj-view" type="button" aria-pressed="false">'
+         + mj_icon("M3 4h18v16H3zM9 4v16m6-16v16") + '<span>Board view</span></button>'
+         '<button id="mj-files" type="button" aria-controls="mj-io" aria-expanded="false">Import / export</button>'
+         '<div id="mj-io"><label class="mj-csv" title="Add jobs from a spreadsheet file (CSV) saved from another tracker or from here">'
+         + mj_icon("M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6") + 'Import CSV<input type="file" id="mj-csv" aria-label="Import from a file (CSV)" accept=".csv,text/csv"></label>'
+         '<button id="mj-export" type="button" aria-label="Export to a file (CSV)" title="Download your jobs as a spreadsheet file (CSV)">'
+         + mj_icon("M12 3v13m-5-5 5 5 5-5M4 14v6h16v-6") + 'Export CSV</button></div></div><p class="note" id="mj-add-n" role="status"></p>'
+         f'<div class="mj-help"><a class="mj-go" href="{P}/swipe/">Swipe through the newest jobs</a>'
+         '<details id="example"><summary>How the tracker works</summary>'
+         '<div class="khero phero"><div class="khero-t"><p class="sec-label">Your tracker</p><h2>My jobs: your application tracker</h2>'
+         '<p class="lead">Saved jobs, applications, notes and searches in one place, so you know what you applied to and who answered. With no account it is all kept in this browser and nothing is uploaded; signed in with sync on, it is also kept in your account, so your other devices show the same list.</p>'
+         f'<p>Nothing here yet? Open any job and press “Save job” or “Mark as applied”. <a href="{P}/jobs/">Search the jobs</a></p>'
+         f'<p>Want more to save? <a href="{P}/swipe/">Swipe through the newest jobs</a> one at a time.</p>'
+         f'<p>New here? <a href="{P}/job-application-tracker/">How the tracker works, with an example</a>.</p></div></div></details></div>'
+         '<p class="note" id="mj-hidden" hidden></p></div>'
+         '<aside><details id="mj-setup" open><summary><strong>Get set up</strong><span id="mj-setup-n">0 of 4 done</span></summary>'
+         '<progress max="4" value="0" aria-label="Setup progress"></progress><h2 class="sr-only">Four steps to the jobs that fit you</h2><ol class="setup" id="mj-setup-list">'
+         + "".join(f'<li data-step="{k_}"><a href="{P}/{u_}"><i aria-hidden="true"></i>{t_} <small>{d_}</small></a></li>' for k_, u_, t_, d_ in (
+             ("answers", "for-you/", "Answer the six questions", "Every job then shows how well it fits you"),
+             ("resume", "my-jobs/#resumes", "Add a resume", "Its skills count in every match"),
+             ("alert", "jobs/#alert-search-h", "Turn on an email alert", "New jobs for a search, daily or weekly"),
+             ("save", "jobs/", "Save a job", "It waits here, with where you stand")))
+         + '</ol></details><div class="mj-jumps">'
+         f'<a href="#searches">{ICON_SEARCH}Saved searches</a>'
+         f'<a href="#following">{mj_icon("M3 7h18v13H3zM9 7V4h6v3M3 13h18m-9-1v3")}Companies you follow</a>'
+         f'<a href="#recent">{mj_icon("M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2")}Recently viewed jobs</a></div></aside></div>'
          + '<div class="mj-two mj-me">'
          + mj_part("Your job match [[profile]]", "Profile", '<div id="mj-prof">'
                    f'<p class="note">Answer six questions on <a href="{P}/for-you/">For you</a> (the work, your level, where, full-time or part-time, the pay you need, your skills) and every job here shows how well it fits you.</p></div>', "profile")
          + mj_part("Your saved [[resumes]]", "Resumes", '<div id="mj-cvs">'
                    f'<p class="note">Keep up to five resumes in this browser, each for a kind of job. The skills of the primary one count in every match. Paste one in the <a href="{P}/tools/resume-match/">resume match checker</a> to start.</p></div>', "resumes")
          + '</div>'
-         '<div id="mj-root"><div class="rbar"><div class="tabs" id="mj-tabs"></div><div class="mj-acts"><button class="btn ghost sm" id="mj-view" type="button" aria-pressed="false">Board view</button>'
-         '<button class="btn ghost sm" id="mj-export" type="button" title="Download your jobs as a spreadsheet file (CSV)">Export to a file (CSV)</button></div></div>'
-         # a job from another site, by hand or from a CSV of another tracker (22 Dec 2026: the FAQ on /job-application-tracker/ promised it)
-         '<div class="mj-addbar"><button class="btn ghost sm" id="mj-add-b" type="button" aria-expanded="false" aria-controls="mj-add">+ Add a job from another site</button>'
-         '<label class="btn ghost sm mj-csv" title="Add jobs from a spreadsheet file (CSV) saved from another tracker or from here">Import from a file (CSV)<input type="file" id="mj-csv" accept=".csv,text/csv"></label><span class="note" id="mj-add-n" role="status"></span></div>'
-         '<form class="mj-add" id="mj-add" hidden novalidate><label>Job title<input name="t" type="text" maxlength="140" required autocomplete="off" placeholder="Product designer"></label>'
-         '<label>Company<input name="c" type="text" maxlength="100" required autocomplete="off" placeholder="Acme"></label>'
-         # "Link" and "(optional)" in one line like the other labels (23 Dec 2026): as two items of the label's column, "Link" sat a line above them
-         '<label><span class="mj-l">Link <span>(optional)</span></span><input name="u" type="url" maxlength="600" autocomplete="off" placeholder="https://"></label>'
-         '<label>Status<select name="st"><option value="saved">Saved</option><option value="applied">Applied</option><option value="interview">Interviewing</option><option value="offer">Offer</option><option value="closed">Not moving forward</option></select></label>'
-         '<p class="mj-add-b"><button class="btn primary sm" type="submit">Add to My jobs</button> <button class="linkbtn" type="button" id="mj-add-x">Cancel</button></p></form>'
-         '<div class="mj-board" id="mj-board" hidden></div>'
-         '<p class="note" id="mj-nudge" hidden></p>'
-         '<ul class="jobs" id="mj-list"></ul>' + mj_empty("mj-empty", "Nothing here yet. Open any job and press “Save job” or “Mark as applied”.", "jobs/", "Search the jobs", "primary")
-         + '<p class="note" id="mj-hidden" hidden></p>'
          '<div class="mj-two mj-grid">'
-         + mj_part("Companies you [[follow]]", "Follows", '<ul class="jobs" id="fc-list"></ul>' + mj_empty("fc-empty", "No company yet. Press “Follow” on a company’s page.", "companies/", "Browse companies"))
-         + mj_part("Your saved [[searches]]", "Searches", '<ul class="jobs" id="ss-list"></ul>' + mj_empty("ss-empty", "No saved search. Set filters and press “Save this search”.", "jobs/", "Open the search"))
-         + mj_part("Recently viewed [[jobs]]", "History", '<ul class="jobs" id="seen-list"></ul>' + mj_empty("seen-empty", "No jobs viewed yet.", "new/", "See the newest jobs"))
-         + mj_part("Your [[data]]", "Backup", '<p class="mjdata-t">Everything on this page is kept in this browser (and, signed in, the saved jobs, statuses and searches also in your account). Keep a copy, move it to another device, or wipe it.</p>'
+         + mj_part("Companies you [[follow]]", "Follows", '<ul class="jobs" id="fc-list"></ul>' + mj_empty("fc-empty", "No company yet. Press “Follow” on a company’s page.", "companies/", "Browse companies"), "following")
+         + mj_part("Your saved [[searches]]", "Searches", '<ul class="jobs" id="ss-list"></ul>' + mj_empty("ss-empty", "No saved search. Set filters and press “Save this search”.", "jobs/", "Open the search"), "searches")
+         + mj_part("Recently viewed [[jobs]]", "History", '<ul class="jobs" id="seen-list"></ul>' + mj_empty("seen-empty", "No jobs viewed yet.", "new/", "See the newest jobs"), "recent")
+         + mj_part("Your [[data]]", "Backup", '<p class="mjdata-t">Everything on this page is kept in this browser (and, signed in with sync on, the saved jobs, statuses and searches also in your account). Keep a copy, move it to another device, or wipe it.</p>'
                    '<p class="mjdata"><button class="btn ghost sm" id="mj-backup" type="button">Download a backup</button> <button class="btn ghost sm" id="mj-restore" type="button">Restore from a backup</button> '
                    '<button class="btn ghost sm" id="mj-erase" type="button">Erase everything</button><input type="file" id="mj-file" aria-label="Backup file to restore" accept="application/json,.json" hidden></p>'
                    '<p class="note" id="mj-data-note" role="status"></p>', "data").replace('<section class="sec hsec" id="data">', '<section class="sec hsec mj-data" id="data">', 1)
@@ -22385,6 +22467,14 @@ All of them on one page: {FULL}/help/{llm_help}
     # cafes, hotels, housekeeping, customer service and any entry-level job, where the place feeds hold only the 30 newest. Up to 1,000.
     api("lists/australia-everyday", "Everyday jobs in Australia: hospitality, retail, customer service and entry level", "locations/australia/",
         [j for j in active if "australia" in j["places"] and (j["cat"] in ("retail", "support") or j["entry"])], cap=1000)
+    # 23 Dec 2026: a company written under its mended name keeps its old page address (the loop over CO_RENAME above), but its
+    # old feed answered 404: a partner site asked for 333 of them in two days (burq-inc.json, krush-labs-b-v.json). The old address gives the
+    # same feed, and the old badge the same picture; they are not listed in index.json, whose "page" and name are the new ones.
+    for old_, new_ in CO_RENAME.items():
+        o_, n_ = slugify(old_), slugify(new_)
+        for a_, z_ in (("api/v1/companies", "json"), ("data/companies", "json"), ("badge/companies", "svg")):
+            if o_ != n_ and (OUT / a_ / f"{n_}.{z_}").exists() and not (OUT / a_ / f"{o_}.{z_}").exists():
+                write(f"{a_}/{o_}.{z_}", (OUT / a_ / f"{n_}.{z_}").read_text(), sitemap=False)
     write("api/v1/index.json", json.dumps({"site": SITE, "updated": TODAY, "feeds": api_index}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     feed_ref = {"200": {"description": "A list of open jobs, newest first", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Feed"}}}}, "404": {"description": "No such feed"}}
     slug_param = lambda what: [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string"}, "description": f"Lowercase {what} slug as listed in /api/v1/index.json, for example {'python' if what == 'skill' else 'stripe' if what == 'company' else 'engineering' if what == 'category' else 'europe'}"}]
@@ -22682,12 +22772,20 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
         # changed, a privacy page that did not, did not. Then the new and the closed jobs, then the other pages that changed. Never a page
         # under the line (THIN), a twin (DUP_PAGES) or a job page that repeats another (same_text_jobs): those are not in URLS.
         changed += [u for u in core_urls if u not in changed and job_mod.get(u, TODAY) >= YDAY]
-        changed += [f"job/{j['slug']}/" for j in jobs if (j.get("first_seen") in (YDAY, TODAY) or j.get("closed") in (YDAY, TODAY) or (j.get("changed") or "") >= YDAY)
-                    and job_indexable(j) and not j.get("dup_of")]
+        # 23 Dec 2026: the list was cut at 10,000 (the most IndexNow takes in one message) in the order of the record, while two days bring
+        # about 17,000 new jobs and as many closed ones, so Bing never heard of more than half. Now the new jobs stand first, then the closed,
+        # then the changed, and the list goes out in messages of 10,000 (indexnow.json, indexnow-2.json, ...; update.yml sends them in turn).
+        day2 = (YDAY, TODAY)
+        for want_ in (lambda j: j["active"] and j.get("first_seen") in day2, lambda j: j.get("closed") in day2, lambda j: (j.get("changed") or "") >= YDAY or j.get("first_seen") in day2):
+            seen_c = set(changed)
+            changed += [u for j in jobs if want_(j) and job_indexable(j) and not j.get("dup_of") and (u := f"job/{j['slug']}/") not in seen_c]
         seen_c = set(changed)
         changed += [u for u in page_urls if u not in seen_c and job_mod.get(u, TODAY) >= YDAY]
-        (ROOT / "data" / "indexnow.json").write_text(json.dumps({"host": BASE.split("//", 1)[-1], "key": CFG["indexnow_key"], "keyLocation": f'{FULL}/{CFG["indexnow_key"]}.txt',
-                                                                 "urlList": [f"{FULL}/{u}" for u in changed[:10000]]}))
+        for old_ in (ROOT / "data").glob("indexnow*.json"): old_.unlink()
+        for i_, part_ in enumerate(indexnow_parts([f"{FULL}/{u}" for u in changed]), 1):
+            (ROOT / "data" / ("indexnow.json" if i_ == 1 else f"indexnow-{i_}.json")).write_text(json.dumps(
+                {"host": BASE.split("//", 1)[-1], "key": CFG["indexnow_key"], "keyLocation": f'{FULL}/{CFG["indexnow_key"]}.txt', "urlList": part_}))
+        print(f"indexnow: {len(changed):,} addresses new or changed in two days")
     lap('stylesheets cut to each kind of page')
     cut_files()                       # after crosslinks.py, which adds blocks to written pages
     lap("end")

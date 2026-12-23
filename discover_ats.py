@@ -236,6 +236,9 @@ PLACE_END = re.compile(r"\s+(?:usa|us|uk|u\.s\.?|canada|india|ireland|germany|me
 TAIL = re.compile(r"\s*(?:\([^)]*\)|/.*|\b(?:careers?|jobs)\b)$", re.I)      # "(Enterprise)", " / Ashe DC", " Careers"
 
 
+THE_ONE, WORD_END = re.compile(r"(?i)the\s+\S+$"), re.compile(r"(?i)\s(?:group|company|corporation|holdings?)\.?$")
+
+
 def alnum(s):
     return re.sub(r"[^a-z0-9]", "", (s or "").lower().replace("&", "and"))
 
@@ -276,8 +279,13 @@ def clean_name(n, tenant=""):
         m = n if tenant and alnum(tenant).startswith(alnum(n.split()[0])) else CODE_LEAD.sub("", n)
         m = PLACE_END.sub("", LEGAL_END.sub("", TAIL.sub("", m))).strip(" ,.-&:;")
         # "db Group" is not "db": a short lower-case rest is not a name (20 Nov 2026, BambooHR)
-        if m == n or not m or (len(m) <= 3 and m.islower()): return unshout(n)
+        # nor is "The Weitz" the name of The Weitz Company, "The Hill" that of The Hill Group (23 Dec 2026: 70 boards stood so; company_names.json)
+        if m == n or not m or (len(m) <= 3 and m.islower()) or THE_ONE.match(m) and WORD_END.search(n) or re.search(r"(?i)\b(?:of|and|the|for)$", m): return unshout(n)
         n = m
+
+
+assert [clean_name(x_) for x_ in ("The Weitz Company", "The Hill Group, Inc.", "The Fundworks LLC", "1010 United Rentals, Inc.", "USA 3M Company", "Acme Group", "db Group")] == \
+    ["The Weitz Company", "The Hill Group", "The Fundworks", "United Rentals", "3M", "Acme", "db Group"], "clean_name"
 
 
 def name_in(text, tenant):
