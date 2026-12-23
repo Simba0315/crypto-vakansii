@@ -1351,20 +1351,34 @@ US_PERSON_RX = re.compile(r"\bITAR\b|export[- ]control(?:led|s)?\b|\bU\.?S\.? pe
 SEASON_RX = re.compile(r"^(?:(?:spring|summer|fall|autumn|winter|january|february|march|april|may|june|july|august|september|october|november|december)\s*)*(?:20\d\d)?\s*(?:co(?:op)?|intake|cohort)?$", re.I)
 
 
+# a hyphen inside a word divides nothing: "Part-Time Sales Associate" was "Part" (1,572 postings, second in the US table of hourly pay on 23 Dec 2026),
+# "X-Ray Technician" was "Ray Technician", "E-commerce Manager" was "commerce Manager"
+WORD_HYPHEN = re.compile(r"\b(part|full|per|entry|mid|pre|x|e|co|on|in|out|off|walk|front|back|non|temp|to|t|cdl|multi|self|semi|sub|re|anti|long|short|drive|hands|high|low|third|first|second|"
+                         r"life|sign|all|k|lead|pick|make|set|roll|post|inter|bi|tri|one|two|three|four|c|u|b|z|and|of|the|cross|well|field|door|end|high|close|event|data|cloud|ai|ml|speech)-(?=[A-Za-z])", re.I)
+TITLE_SPLIT = re.compile(r"\s*[\(\[,|–—]\s*|\s+-\s*|-\s+|(?<=[A-Za-z)])-(?=[A-Z0-9])")
+HOURS_ONLY = re.compile(r"(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn|(?:\d(?:st|nd|rd|th)|first|second|third|day|night|evening|weekend|overnight)s?(?: shifts?)?|weekend[- ]nights?|seasonal|temporary|temp|remote|hybrid|on-?site|"
+                        r"urgent(?:ly)? hiring|now hiring|hiring|immediate(?:ly)?(?: hiring)?|new|open)(?:[ /&]+(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn|days?|nights?|shifts?))*$", re.I)
+HOURS_LEAD = re.compile(r"^(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn)(?:\s*(?:/|or|&|and)\s*(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn))*\s+(?=[A-Za-z]{2})", re.I)
+
+
 def short_title(t):
     """A job title without the notes after a bracket, comma or dash, for counting titles ("Software Engineer, Backend (Remote)" ->
     "Software Engineer"). 26 Nov 2026: titles that open with the season ("Summer 2027 - Software Engineering Intern", "June 2027 Co-op -
     Data") came out as "Summer 2027" and "June 2027 Co" in the hourly pay tables; the first part that names work is taken instead, and a
     leading season or year is dropped ("2027 Summer Intern" -> "Summer Intern")."""
-    parts = [re.sub(r"\s+", " ", x).strip() for x in re.split(r"\s*[\(\[,|–—-]\s*", t or "")]
+    parts = [re.sub(r"\s+", " ", x).replace("‑", "-").strip() for x in TITLE_SPLIT.split(WORD_HYPHEN.sub("\\1‑", t or ""))]
     for x in parts:
-        x = re.sub(r"^(?:20\d\d\s+)", "", x)
-        if x and re.search(r"[A-Za-z]{3}", x) and not SEASON_RX.match(x): return x
-    return parts[0] if parts else ""
+        x = HOURS_LEAD.sub("", re.sub(r"^(?:20\d\d\s+)", "", x))
+        if x and re.search(r"[A-Za-z]{3}|^(?:RN|PT|OT|MA|PA|NP|QA|IT|HR|VP)\b", x) and not SEASON_RX.match(re.sub(r"\bco-op$", "co", x, flags=re.I)) and not HOURS_ONLY.match(x): return "Registered Nurse" if x == "RN" else x
+    return next((x for x in parts if x), "")
 
 
 for _t, _w in (("Software Engineer, Backend (Remote)", "Software Engineer"), ("Summer 2027 - Software Engineering Intern", "Software Engineering Intern"),
-               ("June 2027 Co-op - Data Analytics", "Data Analytics"), ("2027 Summer Intern", "Summer Intern"), ("Cashier", "Cashier"), ("Nurse – Nights", "Nurse")):
+               ("June 2027 Co-op - Data Analytics", "Data Analytics"), ("2027 Summer Intern", "Summer Intern"), ("Cashier", "Cashier"), ("Nurse – Nights", "Nurse"),
+               ("Part-Time Sales Associate", "Sales Associate"), ("Part Time Retail Associate - Dallas", "Retail Associate"), ("Full Time - Registered Nurse", "Registered Nurse"), ("Per-Diem RN", "Registered Nurse"), ("Speech-Language Pathologist", "Speech-Language Pathologist"),
+               ("Full-Time/Part-Time Teller", "Teller"), ("1st Shift - Machine Operator", "Machine Operator"), ("X-Ray Technician", "X-Ray Technician"), ("E-commerce Manager", "E-commerce Manager"),
+               ("Pre-K Teacher", "Pre-K Teacher"), ("On-Call Security Officer", "On-Call Security Officer"), ("Registered Nurse-ICU", "Registered Nurse"), ("CDL-A Driver", "CDL-A Driver"), ("Part-Time", "Part-Time"),
+               ("Front-End Developer", "Front-End Developer"), ("Day Porter", "Day Porter"), ("New Business Manager", "New Business Manager"), ("Night Auditor", "Night Auditor")):
     assert short_title(_t) == _w, (_t, short_title(_t))
 
 
@@ -5876,6 +5890,8 @@ def sift(jobs):
         # the years a posting requires and "Clinical trials", read again from the text the record holds (collect.mend_read, 23 Dec 2026: the
         # Clinical Site Supervisor showed "1+ years" for "3+ years of healthcare experience", and a clinic's operations as trials)
         for f_ in collect.mend_read(j): MENDED["years_reread" if f_ == "years" else "trial_tag_dropped"] += 1
+        # the skills whose rules changed on 23 Dec 2026, in the records no reading parses again ("Rails" of bed rails, "Go" of "as you go")
+        if (n_ := collect.mend_tags(j)): MENDED["skill_tags_dropped"] += n_
         out.append(j)
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays

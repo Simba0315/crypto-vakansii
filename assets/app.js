@@ -585,6 +585,12 @@
       Array.prototype.forEach.call(main.querySelectorAll('h1'), function (h) {       // one H1 per page: the job's title becomes an H2 in the preview
         var h2 = main.ownerDocument.createElement('h2'); h2.className = 'pane-h'; h2.innerHTML = h.innerHTML; h.replaceWith(h2);
       });
+      // the job's own page carries its JobPosting markup; a copy of it in a list of jobs is against Google's rules for job postings
+      // ("must not be on a page that lists jobs"), so the words come without it (23 Dec 2026)
+      Array.prototype.forEach.call(main.querySelectorAll('meta[itemprop],link[itemprop],script[type="application/ld+json"]'), function (x) { x.remove(); });
+      Array.prototype.forEach.call(main.querySelectorAll('[itemscope],[itemprop],[itemtype],[itemid]'), function (x) {
+        ['itemscope', 'itemprop', 'itemtype', 'itemid', 'itemref'].forEach(function (k) { x.removeAttribute(k); });
+      });
       // the address bar holds the search, not the job: a job shown here had no link to send to somebody (23 Dec 2026)
       pane.innerHTML = '<p><button class="pane-copy" type="button">Copy job link</button> <a class="pane-open" href="' + href + '">Open full page ↗</a></p>' + main.innerHTML;
       keepApply(); pane.scrollTop = 0; H.bindJob(pane); H.decorate(list); ready();

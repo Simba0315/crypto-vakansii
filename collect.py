@@ -938,6 +938,13 @@ def really(skill, title, text, low):
     return open_ and near.soft and about_software(title, hay)
 
 
+def names_skill(s, title, tl, blob, bl):
+    """Does the posting ask for the skill s: its rule matches, and the word means the skill there (NEAR, SAP_NO)?"""
+    if not s.found(*((title, tl) if s.title_only else (blob, bl))): return False
+    if s.name in NEAR: return really(s, title, blob, bl)
+    return s.name != "SAP" or any(not SAP_NO.search(blob[max(0, m.start() - 90):m.end() + 90]) for m in s.rx.finditer(blob))
+
+
 def tags_of(title, blob, company):
     """The skills a posting names, in the order of SKILLS, at most MAX_TAGS. A company's own name in its postings is not a skill
     ("Gong" at Gong), and it is a whole word: the letter C inside "Coinbase" no longer hides the skill C, nor "go" in "Google" Go."""
@@ -946,7 +953,7 @@ def tags_of(title, blob, company):
     co, out, tl, bl = company.lower(), [], title.lower(), blob.lower()
     for s in _SKILL_M:
         if s.name in drop: continue
-        if s.found(*((title, tl) if s.title_only else (blob, bl))) and not s.own.search(co) and (s.name not in NEAR or really(s, title, blob, bl)) and (s.name != "SAP" or any(not SAP_NO.search(blob[max(0, m.start() - 90):m.end() + 90]) for m in s.rx.finditer(blob))):
+        if names_skill(s, title, tl, blob, bl) and not s.own.search(co):
             out.append(s.name)
             if len(out) == MAX_TAGS: break
     return out
@@ -1852,6 +1859,62 @@ def mend_read(rec):
     return got
 
 
+# The skills whose rules changed on 23 Dec 2026 (NEAR, and a rival's product no longer counts), read again in the records that no reading parses
+# again: from the text a record holds; without one (14 days after posting) from its title, its first lines and its other skills, and then only
+# the words that mean something else as a rule ("Rails" beside "Ruby" stays, "Rails" on a cleaner's job goes). "tv" says it is done.
+TAGS_AGAIN = frozenset(NEAR) | {"SAP"} | frozenset(
+    "Ethereum|PMP|CISSP|CISM|Security+|Six Sigma certification|CCNA|CompTIA A+|ACCA|CCSK|PE license|OSCP|CAMS|CIPP|CKA|SHRM certification|Scrum Master certification|XGBoost|Trino|Hightouch|Pendo|Matplotlib|"
+    "TimescaleDB|Druid|Observability|Istio|RabbitMQ|Loki|Nginx|OpenShift|PagerDuty|Jamf|Intune|FedRAMP|Metasploit|Postman|pytest|JUnit|Lottie|PRDs|Zapier|MS Project|Visio|Miro|6sense|Highspot|Product marketing|"
+    "Contentful|AppsFlyer|Customer.io|Semrush|Hootsuite|Gainsight|SAP S/4HANA|Treasury|Coupa|Concur|Adaptive Planning|Carta|Avalara|BlackLine|Sage Intacct|OneStream|LinkedIn Recruiter|Deel|UKG|BambooHR|KYC|MiCA|"
+    "CFTC|Crypto custody|On-chain analytics|Arbitrum|Hardware interfaces|PCB design|Operating systems|RF engineering|Compilers|AUTOSAR|GPU programming|CAN bus|Cadence|Siemens NX|ISO 9001|NFPA 70E|SCADA|CFD|Revit|"
+    "Last-mile delivery|Composites|Creo|Onshape|Articulate 360".split("|"))
+# without the text: a skill that the old rule gave mostly by another meaning ("fluent" English, CASP+, Earned Value Management, LoRA) stays
+# only beside one of these skills or words
+_CHAIN = r"\b(?:web3|blockchain|solidity|solana|smart contracts?|defi|crypto\w*|bitcoin|tokenomics|staking|wallets?|rollups|on-chain|stablecoins?|digital assets?|ethereum|l2|protocol)\b"
+TAG_BESIDE = {"Rails": r"\b(?:ruby|sidekiq|rspec|rails (?:developer|engineer))\b", "PRDs": r"\bproduct (?:manage\w+|owners?|lead|director|operations|strategy|roadmap\w*)\b|\b(?:head|director|vp|chief) (?:of )?product\b|\broadmap",
+              "Metasploit": r"\b(?:penetration|pen-?test\w*|red[- ]team\w*|offensive|burp suite|oscp|kali|exploit\w*|metasploit)\b", "CCSK": r"\bcloud security\b",
+              "Ethereum": _CHAIN, "MiCA": _CHAIN, "Arbitrum": _CHAIN, "Crypto custody": _CHAIN, "CFD": r"\b(?:cfd|fea|ansys|cad|solidworks|matlab|simulink|aerodynamic\w*|thermal|fluids?|combustion|propulsion|simulation|gd&t|catia|creo)\b",
+              "Compilers": r"\b(?:compilers?|c\+\+|c|rust|linux|embedded linux|firmware|gpu programming|computer architecture|rtos)\b", "SCADA": r"\b(?:scada|plc|industrial automation|controls?|automation|electrical|hmi|instrumentation)\b",
+              "RF engineering": r"\b(?:rf|antennas?|wireless|radio|radar|microwave|fpga|analog design|dsp|pcb design|firmware|hardware|embedded|microcontrollers|test equipment|wi-fi|lidar)\b",
+              "PCB design": r"\b(?:pcb|hardware|electrical|electronics?|firmware|fpga|analog design|embedded|microcontrollers|circuits?|soldering|test equipment|rf engineering|hardware interfaces)\b",
+              "Concur": r"\b(?:expenses?|travel|accounts payable|accounting|executive assistant|administrative|finance|erp|quickbooks|netsuite|assistant)\b"}
+_BESIDE = {k: re.compile(v, re.I) for k, v in TAG_BESIDE.items()}
+_BY_NAME = {s_.name: s_ for s_ in _SKILL_M}
+assert all(t_ in _BY_NAME for t_ in TAGS_AGAIN), [t_ for t_ in TAGS_AGAIN if t_ not in _BY_NAME]
+TAGS_V = hashlib.md5(repr([(n_, r_) for n_, r_ in SKILLS if n_ in TAGS_AGAIN] + [(k, v.near.pattern, v.no and v.no.pattern, v.sure and v.sure.pattern) for k, v in NEAR.items()]
+                          + sorted(TAG_BESIDE.items())).encode()).hexdigest()[:4]
+
+
+def mend_tags(rec):
+    """The skills of a stored record whose rules changed since it was read, asked again (see above). Returns how many it dropped."""
+    tags = rec.get("tags") or []
+    if rec.get("tv") == TAGS_V: return 0
+    ask = [t_ for t_ in tags if t_ in TAGS_AGAIN]
+    if not ask: return 0
+    title, desc = rec.get("title") or "", rec.get("desc") or ""
+    text = strip_html(desc) if desc else ""
+    drop = set()
+    if text:
+        blob = work_text(f"{title}\n{text}"); tl, bl = title.lower(), blob.lower()
+        cut = len(text) > 10500                            # clean_html cuts a long posting: a skill named below the cut is not in the text held
+        for t_ in ask:
+            s_ = _BY_NAME[t_]
+            if not names_skill(s_, title, tl, blob, bl) and not (cut and not s_.found(blob, bl)): drop.add(t_)
+    else:
+        for t_ in ask:
+            others = f"{title}. {', '.join(x for x in tags if x != t_)}. {rec.get('excerpt') or ''}"
+            if t_ in _BESIDE:
+                if not _BESIDE[t_].search(others): drop.add(t_)
+            elif t_ in NEAR:
+                word = "dialectical" if t_ == "dbt" and CLINICAL_TITLE.search(title) else ""
+                blob = f"{t_}, {others} {word}"
+                if not really(_BY_NAME[t_], title, blob, blob.lower()): drop.add(t_)
+    if drop: rec["tags"] = [t_ for t_ in tags if t_ not in drop]
+    if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V
+    else: rec.pop("tv", None)
+    return len(drop)
+
+
 _r = {"title": "Clinical Site Supervisor", "years": 1, "tags": ["Driver's license", "Clinical trials", "EHR"],
       "desc": "<p>Responsible for analyzing staffing patterns and partnering with Clinical Operations Manager to evaluate and select talent.</p><p>Requirements</p>"
               "<p><strong>BASIC QUALIFICATIONS</strong></p><ul><li>3+ years of healthcare experience</li><li>1+ year of experience using electronic medical records "
@@ -2101,6 +2164,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     """A posting's record (the function above), its pay with the currency the posting names."""
     rec = _norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary, *a, **k)
     rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"])
+    if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 
 
@@ -2797,6 +2861,25 @@ def fetch_bamboohr(src, reuse=None):
 # every posting, on site or not (a sample of 187 on 20 Nov 2026), so only IsRemote says remote.
 PAYLOCITY = "https://recruiting.paylocity.com/recruiting/jobs/All/"
 PL_DATA = re.compile(r"window\.pageData\s*=\s*(\{.*?\});\s*</script>", re.S)
+# What the posting's page says above its text and its JobPosting data does not (23 Dec 2026): "Hybrid Remote" or "Fully Remote" beside the
+# place, and "Job Type: Full-time". IsRemote of the list is true for both: 19 of 30 "remote" postings opened were hybrid ("Senior Project
+# Manager", The Marine Mammal Center: "primarily based on site in Sausalito"), and 95% of the 95,399 open jobs had no type of employment.
+PL_PLACE = re.compile(r'<div class="preview-location">\s*(Hybrid|Fully) Remote\b', re.I)
+PL_TYPE = re.compile(r'job-listing-header">\s*Job Type\s*</div>\s*<div[^>]*>([^<]{1,80})</div>', re.I)
+PL_AGAIN = [1200]              # records without a type read again in one run, beside every "remote" one, once each ("wl")
+_pl_lock = threading.Lock()
+
+
+def paylocity_says(page, remote):
+    """(remote, hybrid, type of employment) of a posting from its page and the list's IsRemote."""
+    w, t = PL_PLACE.search(page or ""), PL_TYPE.search(page or "")
+    hybrid = bool(w) and w.group(1).lower() == "hybrid"
+    return (bool(w) and not hybrid) or (remote and not hybrid), hybrid, html.unescape(t.group(1)).strip() if t else ""
+
+
+assert paylocity_says('<div class="preview-location">\nHybrid Remote              <span> &bull; </span>', True) == (False, True, "")
+assert paylocity_says('<div class="preview-location">\nFully Remote <span></span></div><div class="job-listing-header">Job Type</div>\n          <div>Full-time</div>', True) == (True, False, "Full-time")
+assert paylocity_says('<div class="preview-location">\n <a href="#">Hobart, WI</a></div>', False) == (False, False, "") and paylocity_says("", True) == (True, False, "")
 
 
 def paylocity_list(page):
@@ -2823,15 +2906,33 @@ def fetch_paylocity(src, reuse=None):
 
     def read(jid, raw):
         url = f"https://recruiting.paylocity.com/Recruiting/Jobs/Details/{jid}"
-        d = jazz_page(_net.get_text(url, 40, accept="text/html", compressed=True))
+        page = _net.get_text(url, 40, accept="text/html", compressed=True)
+        d = jazz_page(page)
         desc = str(d.get("description") or "")
         if not desc: return None
         text = strip_html(desc)
         if not english(f"{raw['title']}\n{text}"): return "not english"
         at = str(d.get("datePosted") or raw["posted"] or "")       # day and time from one field (fetch_breezy says why)
-        return parse(name, "paylocity", jid, raw["title"], url, raw["place"], raw["remote"], raw["dept"], at[:10],
-                     text, jazz_pay(d), str(d.get("employmentType") or ""), desc, False, posted_at=at or None)
-    return detail_board(src, reuse, "paylocity", items, read)
+        remote, hybrid, kind = paylocity_says(page, raw["remote"])
+        rec = parse(name, "paylocity", jid, raw["title"], url, raw["place"], remote, raw["dept"], at[:10],
+                    text, jazz_pay(d), str(d.get("employmentType") or "") or kind, desc, hybrid, posted_at=at or None)
+        rec["wl"] = 1                                   # its workplace and type were read from its page
+        return rec
+
+    picked = set()
+
+    def again(rec):
+        """A record made before the page's own words were read: every "remote" one, and PL_AGAIN others a run that have no type."""
+        if rec.get("wl") or hasattr(reuse, "details"): return False
+        if rec["id"] in picked: return True
+        if not rec.get("remote"):
+            if rec.get("etype"): return False
+            with _pl_lock:
+                if PL_AGAIN[0] <= 0: return False
+                PL_AGAIN[0] -= 1
+        picked.add(rec["id"])
+        return True
+    return detail_board(src, reuse, "paylocity", items, read, again)
 
 
 # Pinpoint (https://<company>.pinpointhq.com, sources_pinpoint.json, "token": the subdomain; discover_ats.py finds them in Common
@@ -4084,6 +4185,9 @@ def main():
     random.Random(int(time.time() // 3600)).shuffle(rest)
     sources = [s for s in sources if s["name"] in hourly] + rest
     db = jobsdb.load(DATA) if DATA.exists() else {}      # one record at a time: the plain read needed 4x the 2 GB file (jobsdb.py)
+    # the records of boards resting this run too (23 Dec 2026): once each, then "tv" says so
+    n_ = sum(mend_tags(j) for j in db.values())
+    if n_: print(f"{n_:,} skills dropped from stored records by the rules of today")
     renamed = rename_records(db)
     if renamed: print(f"{renamed:,} records took their company's new name")
     used_slugs = {j["slug"] for j in db.values()}
@@ -4095,6 +4199,7 @@ def main():
         old = db.get(jid)
         if not old or (h is not None and old.get("h") != h): return None
         rec = dict(old, _crypto=True)          # only the boards of sources.json are checked for crypto, and those are always parsed
+        if h is None: mend_tags(rec)           # while it still holds its text
         if (rec.get("posted") or "") < DESC_SINCE: rec["desc"] = ""
         elif h is None: mend_read(rec)         # kept whatever changed, so not parsed by today's rules: years and "Clinical trials" (23 Dec 2026)
         return rec
