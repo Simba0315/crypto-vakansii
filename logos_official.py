@@ -40,6 +40,11 @@ WORDS = {w.strip().lower() for w in open("/usr/share/dict/words")} if Path("/usr
 # Hand-checked sites of companies whose name alone does not lead to them (federal agencies, universities, health systems, brands
 # whose site differs from the name). Each was looked up and its home page names the company.
 SITES = {
+    # 23 Dec 2026, home pages read
+    "Dane Street": "danestreet.com", "iHeartMedia": "iheartmedia.com", "DecisionPoint Corporation": "decisionpointcorp.com", "Barnes & Thornburg": "btlaw.com",
+    "Kunes Auto Group": "kunes.com", "Lactalis USA": "lactalisusa.com", "Crown Technical Systems": "crowntechnicalsystems.com", "Flagship Pioneering": "flagshippioneering.com",
+    "TeamViewer": "teamviewer.com", "Aircall": "aircall.io", "OakBend Medical Center": "oakbendmedcenter.org",
+    "HCPSS": "hcpss.org", "M&J Engineering": "mjengineers.com",
     "Department of Veterans Affairs": "va.gov", "Department of the Army": "army.mil", "Department of the Air Force": "af.mil",
     "Department of the Navy": "navy.mil", "Department of Defense": "defense.gov", "Department of Homeland Security": "dhs.gov",
     "Department of Justice": "justice.gov", "Department of the Interior": "doi.gov", "State of Georgia": "georgia.gov", "State of Oklahoma": "oklahoma.gov",
