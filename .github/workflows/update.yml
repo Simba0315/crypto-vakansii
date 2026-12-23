@@ -38,7 +38,10 @@ jobs:
     # 240 since 24 Nov 2026: collecting takes about 43 minutes and the build grew to 96-99 (741,000 open jobs), so with the checks and the
     # upload a run passed 150 and was stopped before it uploaded anything (one run that morning; the 15:43 UTC run was on course for it).
     # A public repository pays nothing for the longer runs; concurrency still lets only one run at a time.
-    timeout-minutes: 240       # 75 until the evening of 18 Nov 2026, then 110, then 150 (see above); a run stopped at the limit builds nothing
+    # 330 since 23 Dec 2026: run 51100160493 built the site, then port 22 of our server timed out on all 18 upload tries from 18:23
+    # to 19:48 UTC (85 minutes; nothing reached the server's sshd or its firewall log, and the server itself was up), and the job's
+    # limit ended the tries. The extra time is spent only while an upload keeps failing; GitHub's ceiling is 360.
+    timeout-minutes: 330       # 75 until the evening of 18 Nov 2026, then 110, then 150, then 240 (see above); a run stopped at the limit builds nothing
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -248,13 +251,18 @@ jobs:
           # the server while the run stayed green; three tries a minute apart followed. 22 Dec 2026: run 50989339629 built for two hours,
           # then port 22 timed out on all three tries (09:56-09:59 UTC), no attempt reached the server's sshd, the site itself was
           # serving pages, and from the Mac the server answered at 10:02: the whole build was lost for want of a few minutes.
-          ok=0; try=0; until_=$(( ${JOB_T0:-$(date +%s)} + (240 - 15) * 60 ))
-          for wait in 60 120 180 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300; do
+          # 23 Dec 2026: the limit is 330 (timeout-minutes above; keep the two equal). After a failed try the log says whether the
+          # server answers on port 22 and on 443 from the runner, so the next outage shows whether only SSH is cut or the whole address.
+          ok=0; try=0; until_=$(( ${JOB_T0:-$(date +%s)} + (330 - 15) * 60 ))
+          for wait in 60 120 180 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300; do
             try=$((try + 1))
             if rsync -az --delete --delay-updates -e "ssh -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 -i $RUNNER_TEMP/hrn_key $chk" \
                  --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/logos/***' \
                  --include='/*.py' --include='/*.json' --include='/assets/***' --exclude='*' ./ "hrn@$HOST:/"; then ok=1; break; fi
-            echo "upload try $try failed at $(date -u +%H:%M:%S) UTC"
+            p22=closed; p443=closed
+            timeout 10 bash -c "exec 3<>/dev/tcp/$HOST/22" 2>/dev/null && p22=open
+            timeout 10 bash -c "exec 3<>/dev/tcp/$HOST/443" 2>/dev/null && p443=open
+            echo "upload try $try failed at $(date -u +%H:%M:%S) UTC; from this runner the server's port 22 is $p22, port 443 is $p443"
             [ $(( $(date +%s) + wait )) -lt "$until_" ] || { echo "no time left for another try before the job's limit"; break; }
             sleep "$wait"
           done
