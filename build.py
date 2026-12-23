@@ -10994,6 +10994,29 @@ def main():
                + (f", most in {', '.join(cats104_)}." if cats104_ else ".") + " The remote lists of jobs that pay $100K and $150K or more are linked above."),
               ("Can I earn $500 a day working from home?", f"$500 a day over about 260 working days is $130,000 a year. {n130_:,} open remote jobs state a range that starts at that or more."),
               ("Which remote jobs need no experience?", f"{sum(1 for j in remote if j['entry']):,} remote roles are junior roles or internships; the remote entry-level list has them all. Remote roles for beginners are fewer and draw many applicants, so apply early.")]
+    # 23 Dec 2026 (ChatGPT's check of the list pages: what can this list say that a job board of the same words cannot): "remote" is four
+    # different offers, and the page said it only in one answer near the end. The same count as on the world map (reach_of, one group a job).
+    def remote_offers():
+        k_, c_n = Counter(), Counter()
+        for j in remote:
+            nm_c, wd_c, _ = reach_of(j["location"]) if j["location"] else (set(), set(), [])
+            g_ = "any" if j.get("anywhere") else "named" if nm_c else "region" if wd_c else "none"
+            k_[g_] += 1
+            if g_ == "named": c_n.update(nm_c)
+        if len(remote) < 100 or len(k_) < 3: return ""
+        slug_ = {rule_: sl_ for _, sl_, rule_ in PLACES if isinstance(rule_, str) and rule_ != "region"}
+        name_ = {"US": "United States", **{c_: n_.replace(" (country)", "") for c_, n_, _, _ in COUNTRIES}}
+        top_ = [f'<a href="{P}/locations/{slug_[c_]}/remote/">{e(name_[c_])}</a>' for c_, _ in c_n.most_common(12) if c_ in name_ and f"locations/{slug_.get(c_)}/remote/" in COMBO_PATHS][:4]
+        regs_ = [f'<a href="{P}/locations/{sl_}/remote/">{n_}</a>' for n_, sl_ in (("Europe", "europe"), ("Asia-Pacific", "asia-pacific"), ("Latin America", "latin-america")) if f"locations/{sl_}/remote/" in COMBO_PATHS]
+        pc_ = lambda n_: f"{100 * n_ / len(remote):.0f}%" if n_ * 100 >= len(remote) else "under 1%"
+        rows_ = [("named", "Names the country, or a state or city in it", "As a rule you need to live there." + (" Lists: " + ", ".join(top_) if top_ else "")),
+                 ("region", "Names a part of the world, such as Europe or APAC", "People in any of its countries can apply." + (" Lists: " + ", ".join(regs_) if regs_ else "")),
+                 ("any", "Says worldwide, anywhere or global", f'No country is asked for. List: <a href="{P}/work-from-anywhere/">work from anywhere</a>'),
+                 ("none", "Says “remote” and names no place we can read", "Ask the employer which countries it hires in before you spend an evening on the application.")]
+        return section("Where a remote job lets you [[work from]]", '<div class="tablewrap"><table><tr><th>What the posting says about the place</th><th class="num">Open jobs</th><th class="num">Share</th><th>What it means for you</th></tr>'
+                       + "".join(f'<tr><td>{t_}</td><td class="num">{k_[g_]:,}</td><td class="num">{pc_(k_[g_])}</td><td>{w_}</td></tr>' for g_, t_, w_ in rows_ if k_[g_])
+                       + f'</table></div><p class="note">Each of the {len(remote):,} open remote jobs is in one row. <a href="{P}/remote/map/">Your country on the world map</a> · <a href="{P}/remote/time-zones/">remote jobs by time zone</a></p>',
+                       sid="work-from", label="Who can apply", sub="“Remote” alone does not mean any country. This is what the postings open today say.")
     listing("remote/", "Remote jobs", f"Remote & Work From Home Jobs: {len(remote):,} Hiring Now | {SITE}",
             f"{roles(len(remote), 'remote job')} at companies: engineering, marketing, support, compliance and more.",
             # sections review, batch 4. Two grids of tiles without a heading between them and a lone box of links stood above the jobs
@@ -11001,7 +11024,7 @@ def main():
             # the action, two rows of links that narrow the list, two charts, the jobs; the tiles follow, each grid under its name.
             remote, intro_for(remote, "remote ", row=True), stats="rest", extra=labrow("Kind", rkinds) + rel(REL["remote"]),
             pics=hub_sections("remote roles", remote)[0], list_title="All remote jobs, newest first",
-            hub=(section("Remote jobs by category", f'<ul class="tiles">{rcats}</ul>', ("jobs/", "Search every job")) if rcats else "") + remote_more + hub_sections("remote roles", remote)[1],
+            hub=remote_offers() + (section("Remote jobs by category", f'<ul class="tiles">{rcats}</ul>', ("jobs/", "Search every job")) if rcats else "") + remote_more + hub_sections("remote roles", remote)[1],
             after=guide_row([("remote-jobs-by-field", "Which jobs can be done from home"), ("phone-and-video-interview-tips", "Phone and video interviews"), ("how-to-find-a-job", "How to find a job")], "Guides for remote work")
                   + vs_tiles("Other remote job sites, [[compared]]", REMOTE_SITES, "Each one beside this site, every fact from its own pages with the date it was read.")
                   + every_list("Every list of remote jobs", REL["remote"], (("Kind of contract and level", r"^remote/(?!skills/)[^/]+/$"), ("By kind of work", r"^roles/"),

@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 06:18 UTC: Remote jobs: a table of where a remote job lets you work from: how many of the open postings name a country, a part of the world, any country, or say only remote, and what each means for the reader. Counted as on the world map, one row for each job. /remote/.
 - 2026-12-23 06:15 UTC: Resume builder on a phone: the bar at the bottom has one Download button that opens PDF, Word and the backup file, each with a line on when to use it. Before, the bar gave the PDF alone and Word stood further down among other buttons. /resume/.
 - 2026-12-23 06:13 UTC: A job page starts with "Hours and shifts, in the posting's words": up to three lines of the posting that name its schedule, nights, weekends, overtime or on-call work, quoted as they are (28% of the postings with a text name them). A nurse or a driver decides by the shift, and it stood under "About us". Job pages and the job beside the list on /jobs/.
 - 2026-12-23 06:09 UTC: Remote jobs and Entry-level jobs have a search of their own list under the heading: before, a phone had only the glass in the header, which searches every job. On a phone the "Email me new ... jobs" button of nine lists keeps its short words, so it is no longer cut at both ends. /remote/, /entry-level/ and the lists with an alert of their own.
