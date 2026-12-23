@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 15:36 UTC: Employers' own careers sites (own_sites.py): a list never proves itself. Only what Workday confirmed counts as evidence that a list is whole; a job closes on the second day a list leaves it out; a page that answers without naming the job confirms nothing; a posting left out for lack of room is read again; a job that closed in the last three days is not opened again. Found by a second reader before the first run
 - 2026-12-23 15:27 UTC: Resume builder: the location box shows a US example (Austin, TX) to visitors whose sheet is US Letter, and the three experience buttons stand on one line on a laptop
 - 2026-12-23 15:18 UTC: 27 more large employers (Target, Petco, Amgen, Leidos, Geisinger, 3M, McKesson, Comcast, Boeing and others, 28,000 open jobs) are checked against their own careers sites: each posting's page is read once for the Workday number it names, after that the site's list alone tells what is open; new postings are also read at GE Vernova, IQVIA, Labcorp, Hitachi and four others
 - 2026-12-23 15:04 UTC: Jobs of 69 large employers (TJX, CVS Health, Truist, RTX, PNC, Labcorp, GE Vernova, Cisco and others) are checked against the employers' own careers sites: about 30,000 open jobs last confirmed on 1 December get a fresh date, those the employer has taken down close, and new ones are read there
