@@ -510,7 +510,7 @@ SKILLS = [
     ("Employee relations", r"\bemployee relations\b|\bworkplace investigations?\b"),
     ("Full-cycle recruiting", r"\bfull[- ]cycle recruit(?:ing|ment|er)\b|\b(?:full|end)[- ]to[- ]end recruit(?:ing|ment)\b|\b360 recruit"),
     ("Compensation", r"\bcompensation (?:design|planning|analysis|analytics|benchmarking|modell?ing|strategy|reviews?|cycles?)\b|\bsalary benchmarking\b|\bjob level(?:l)?ing\b|\bjob architecture\b|\bequity administration\b|\bstock (?:plan )?administration\b"),
-    ("Greenhouse", r"\b(?:experience|familiarity|proficiency|knowledge|expertise) (?:with|in|using|of) (?:\w+(?:,| or| and|/) ?){0,4}?greenhouse\b|\bgreenhouse(?:,| or| and| /|/) ?(?:lever|ashby|workday|icims|gem|linkedin|bamboohr|rippling|smartrecruiters|jobvite|modernloop|goodtime)\b|\b(?:lever|ashby|workday|icims|gem|bamboohr|rippling|smartrecruiters|jobvite|successfactors),? (?:and |or |/)?greenhouse\b|\b(?:ats|applicant tracking systems?)(?: platforms?| tools?)?,? (?:such as|like|e\.g\.,?|including) (?:\w+,? (?:or |and )?){0,3}?greenhouse\b|\bats: greenhouse\b|\bgreenhouse (?:ats|admin\w*|recruiting|reports?|reporting)\b"),
+    ("Greenhouse", r"\b(?:experience|familiarity|proficiency|knowledge|expertise) (?:with|in|using|of) (?:\w+(?:,| or| and|/) ?){0,4}?greenhouse\b(?![\s-]+(?:gas|gases|ghg|emissions?|effect|operations?|grow\w*|crops?|production|horticultur\w*|plants?|vegetables?|flowers?|nurser\w*|structures?|construction|climate|cultivat\w*|hemp|cannabis|produce|environments?|technicians?|workers?|crew))|\bgreenhouse(?:,| or| and| /|/) ?(?:lever|ashby|workday|icims|gem|linkedin|bamboohr|rippling|smartrecruiters|jobvite|modernloop|goodtime)\b|\b(?:lever|ashby|workday|icims|gem|bamboohr|rippling|smartrecruiters|jobvite|successfactors),? (?:and |or |/)?greenhouse\b|\b(?:ats|applicant tracking systems?)(?: platforms?| tools?)?,? (?:such as|like|e\.g\.,?|including) (?:\w+,? (?:or |and )?){0,3}?greenhouse\b|\bats: greenhouse\b|\bgreenhouse (?:ats|admin\w*|recruiting|reports?|reporting)\b"),
     ("Applicant tracking systems", r"(?<!our )(?<!its )(?<!through )\bapplicant tracking systems?\b|\b(?:recruiting|recruitment|hiring|sourcing|candidates?|talent)\b[^.\n]{0,60}(?<!our )\bats\b(?!/)|(?<!our )\bats\b(?!/)[^.\n]{0,60}\b(?:recruiting|recruitment|hiring|sourcing|candidates?|talent)\b"),
     ("LinkedIn Recruiter", r"\blinkedin recruiter\b|\blinkedin talent\b|\bsourcing tools\b|\bgem\b(?= ,|,| and| or|/)|\bseekout\b|\bhireez\b"),
     ("Technical recruiting", r"\btechnical recruit(?:ing|ment)\b|\btech(?:nical)? hiring\b|\bengineering (?:hiring|recruiting)\b"),
@@ -833,13 +833,17 @@ for _t, _b, _no in (("Policy Analyst Supervisor", "Policy Analyst, MPLS FRB. Sup
                     ("Software Engineer, Full-Stack", "Our AI agents automate invoice processing for finance teams.", "Accounts payable"),
                     ("Registered Nurse", "Our PHP and IOP programs serve adolescents.", "PHP"),
                     ("Registered Nurse - ICU", "Complete medication reconciliation at admission.", "Reconciliations"),
-                    ("Nurse Extern", "Apply on Workday. Create your Workday candidate profile.", "Workday")):
+                    ("Nurse Extern", "Apply on Workday. Create your Workday candidate profile.", "Workday"),
+                    # 23 Dec 2026: "knowledge of greenhouse gas accounting" made a climate consultant a Greenhouse (hiring system) user
+                    ("Sustainability Analyst", "Knowledge of greenhouse gas accounting and the GHG Protocol.", "Greenhouse"),
+                    ("Grower", "Experience in greenhouse operations and crop production.", "Greenhouse")):
     assert _no not in tags_of(_t, _t + "\n" + _b, "Acme"), (_t, _no, tags_of(_t, _t + "\n" + _b, "Acme"))
 for _t, _b, _yes in (("Network Engineer", "Configure BGP and OSPF on MPLS networks.", "BGP"), ("Frontend Engineer", "Build accessible UIs to WCAG 2.1 AA.", "WCAG"),
                      ("Mobile Engineer", "Ship our Flutter app on iOS and Android with Dart.", "Flutter"), ("Backend Engineer", "Services in C# on ASP.NET Core.", ".NET"),
                      ("Operations Coordinator", "Tools: Jira, Confluence and Slack.", "Slack"), ("HRIS Analyst", "Hands-on Workday HCM configuration.", "Workday"),
                      ("Controls Engineer", "Design control systems and PID loops.", "Control systems"), ("Electronics Technician", "Through-hole and SMT soldering.", "Soldering"),
-                     ("Web Developer", "HTML, CSS and JavaScript.", "CSS"), ("Accounts Payable Specialist", "Process invoices; accounts payable experience.", "Accounts payable")):
+                     ("Web Developer", "HTML, CSS and JavaScript.", "CSS"), ("Accounts Payable Specialist", "Process invoices; accounts payable experience.", "Accounts payable"),
+                     ("Recruiting Coordinator", "Experience with Greenhouse or Lever.", "Greenhouse")):
     assert _yes in tags_of(_t, _t + "\n" + _b, "Acme"), (_t, _yes, tags_of(_t, _t + "\n" + _b, "Acme"))
 PERKS = [   # (name, page slug, pattern) detected in the posting text
     ("Visa sponsorship", "visa-sponsorship", r"visa sponsorship|sponsor (a |your )?(work )?visas?|sponsorship (is )?available|we (can|will|do) sponsor"),

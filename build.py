@@ -5512,22 +5512,33 @@ NOT_PRACTICE_SKILL = frozenset(collect.TECH_ONLY) | {"GPU programming", "Load te
 # posting names its hiring system in how to apply ("apply through the Workday system"), and collect.tags_of reads that as experience with it.
 HIRE_SKILL = frozenset({"Workday", "SuccessFactors", "UKG", "BambooHR", "ADP", "Greenhouse", "Lever"})
 HIRE_WORK = re.compile(r"\b(?:hr|hris|hrms|hcm|human (?:resources?|capital)|people|talent|recruit\w*|sourc(?:er|ers|ing)|staffing|payroll|benefits?|"
-                       r"compensation|rewards|workforce|time ?keeping|onboarding|employee|personnel|labor relations|candidates?|ta|financ\w*|accounting|accountants?|bookkeep\w*|"
+                       r"compensation|rewards|workforce|time ?keeping|onboarding|employee|personnel|labor relations|candidates?|ta|learning|training|l&d|financ\w*|accounting|accountants?|bookkeep\w*|"
                        r"controllers?|comptroller|fp&a|treasury|tax|audit\w*|procurement|purchasing|buyers?|erp|systems?|integrations?|implementation|"
-                       r"consult\w*|analysts?|administrators?|admin|engineer\w*|developers?|(?<!landscape )architect\w*|solutions?|technical|technolog(?:y|ies)|it|"
-                       r"information technology|data|reporting|analytics|product|program manager|project manager|business partner|operations)\b", re.I)
+                       r"analysts?|administrators?|admin|engineer\w*|developers?|(?<!landscape )architect\w*|solutions?|technical|technolog(?:y|ies)|it|"
+                       r"information technology|data|reporting|analytics|product|program manager|project manager|business partner)\b", re.I)
+# "Consultant" and "Operations" alone said too little (23 Dec 2026, on the live SuccessFactors page: a Public Relations Consultant and a
+# Packaging Operations Operator kept the skill): they count when the title names the system itself ("Workday Consultant",
+# "SAP SuccessFactors Consultant") or holds one of the words above ("HR Operations", "Payroll Operations", "IT Consultant").
+HIRE_NAMED = re.compile(r"\b(?:workday|successfactors|ukg|kronos|bamboohr|adp|greenhouse|lever|sap|oracle|peoplesoft|dayforce|ceridian)\b", re.I)
+# UKG (Kronos) is the time clock and the rota: the supervisors and managers who approve the hours use it, so they keep that one.
+HIRE_LINE = re.compile(r"\b(?:supervisors?|managers?|lead|leads|directors?|schedulers?|scheduling|coordinators?|foreman|forewoman)\b", re.I)
 HIRE_MAKER = re.compile(r"^(?:workday|sap|ukg|adp|bamboohr|greenhouse|lever|ashby|ceridian|dayforce|paylocity|paycom|paychex|paycor|rippling|gusto|warp|"
                         r"justworks|deel|trinet|isolved|hibob|personio|lattice|workable|smartrecruiters|icims|jobvite|phenom|eightfold|gem|oracle)\b", re.I)
 assert [bool(HIRE_WORK.search(x_)) for x_ in ("Surgical Technologist Cardiovascular CVOR", "LANDSCAPE ARCHITECT", "Registered Nurse, Float Pool", "UT High School Teacher - Science",
                                               "Custodian", "Bookkeeper", "Head of TA Planning & Strategy", "Candidate Experience Coordinator", "HRIS Analyst",
                                               "Senior Payroll Specialist", "Enterprise Integration Solutions Architect", "IT Support Technician")] == [
     False, False, False, False, False, True, True, True, True, True, True, True]
+assert [bool(HIRE_WORK.search(x_) or HIRE_NAMED.search(x_)) for x_ in ("Public Relations Consultant", "Packaging Operations Operator - Day Shift", "Operations Manager",
+                                                                    "Senior Workday Consultant", "SAP SuccessFactors Consultant", "HR Operations Specialist",
+                                                                    "IT Consultant", "Payroll Operations Lead", "Learning Operations Specialist")] == [False, False, False, True, True, True, True, True, True]
 
 
 def mend_hire_tags(j):
     tags_, t_ = j.get("tags"), j.get("title") or ""
-    if not tags_ or not HIRE_SKILL.intersection(tags_) or HIRE_WORK.search(t_) or HIRE_MAKER.search(j.get("company") or ""): return
-    j["tags"] = [x for x in tags_ if x not in HIRE_SKILL]
+    if not tags_ or not HIRE_SKILL.intersection(tags_) or HIRE_WORK.search(t_) or HIRE_NAMED.search(t_) or HIRE_MAKER.search(j.get("company") or ""): return
+    drop_ = HIRE_SKILL - {"UKG"} if HIRE_LINE.search(t_) else HIRE_SKILL
+    if not drop_.intersection(tags_): return
+    j["tags"] = [x for x in tags_ if x not in drop_]
     MENDED["hire_tags_dropped"] += 1
 
 
