@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 13:03 UTC: iCIMS moved its return: access no earlier than 29 December (its status page, 22 December, 9 PM ET). The note on about 150,000 jobs and /insights/icims-outage/ still said 24 or 25 December.
 - 2026-12-23 12:48 UTC: 125 employers get their real names. 70 boards stood as "The Weitz", "The Hill" or "The Leona" because their Group or Company was cut off, 40 under a heading of their careers page ("Open Positions" is Sellars Absorbent Materials, "Available Positions" the Catholic Diocese of Kansas City-St. Joseph, "Referrals Only" Monzo). Each name was read on the employer's own posting; job addresses stay, old company addresses forward.
 - 2026-12-23 12:32 UTC: The search page's own answers are switched on at the server (nginx), and when the program behind them fails, is slow or is restarting, the built page goes out: the first version showed the visitor a 503 instead (found on a trial nginx before it was installed).
 - 2026-12-23 12:08 UTC: Work done with the hands at a place is no longer listed as remote when only the hiring system's field says so (arborists, a ship's cook, truck drivers, electricians: about 265 jobs of 70,400). A posting whose title, place or text speaks of remote work keeps it.

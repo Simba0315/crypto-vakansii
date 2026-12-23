@@ -9240,7 +9240,8 @@ def outage_page(active):
             ("December 17, 11 AM ET", "iCIMS takes all its products offline: applicant tracking, careers sites, text messages, video interviews and the rest. It is looking into a possible security incident that involves another company’s sign-in service."),
             ("December 18", "iCIMS expects access to return in the week of December 21."),
             ("December 19, 5 PM ET", "iCIMS names the days, December 24 or 25, calls them its best estimate, and says it will not restore access until it is confident the systems are secure. It cannot confirm yet whether data was accessed."),
-            ("December 20 and 21", "iCIMS says it is still on track to begin with those days.")]
+            ("December 20 to 22", "iCIMS says it is still on track to begin with those days, the last time on December 22 at 10 AM ET."),
+            ("December 22, 9 PM ET", "iCIMS moves the date. Its own restoration work begins on December 26 and 27, and customers’ access returns no earlier than December 29. It promises customers at least 24 hours’ notice and a statement from an outside forensic firm that the environment is secure.")]
     if back: log_.append((f"{back.strftime('%B')} {back.day}, {back.strftime('%H:%M')} UTC", "The first iCIMS careers site answers our server again."))
     qa = [("Is iCIMS down right now?", (f"Yes. None of the {n:,} iCIMS careers sites we follow had an address on the internet when we last looked ({seen_})." if off else
                                         "No. iCIMS careers sites answer our server again.") + " Our server looks every ten minutes, and this page is rebuilt several times a day."),
