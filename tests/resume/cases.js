@@ -956,3 +956,624 @@ resume([
   edu: [school('MPH', 'Prairie Medical University', '2019 – 2021'), school('BComm', 'Jefferson College', '2010 – 2014')],
   vol: [job('Mentor', 'Health Careers Guild', '2022 – 2025', 'Met with first-generation college students every month.')]
 });
+
+// 67. LinkedIn. Wrapped URL, headline and a full sidebar.
+resume([
+  'Contact', '+1 512-555-0167 (Mobile)', 'dalia.rojas@example.com', 'www.linkedin.com/in/dalia-', 'rojas-84321 (LinkedIn)',
+  'example.com/dalia (Portfolio)', 'Top Skills', 'Customer Research', 'Product Launches', 'Market Analysis',
+  'Languages', 'Spanish (Native or Bilingual)', 'English (Professional Working)', 'Certifications', 'Survey Design',
+  'Honors-Awards', 'New Voices Award, Central Market Council, 2022', 'Publications', 'Reaching rural buyers, Market Notes, 2023',
+  'Dalia Rojas', 'Marketing Manager at Mesa Trails |', 'Customer insights for outdoor brands', 'Austin, Texas, United States',
+  'Summary', 'I interview trail users before we design new products.', 'Experience',
+  'Mesa Trails', 'Marketing Manager', 'March 2021 - Present (3 years 10 months)', 'Austin, Texas, United States',
+  'Launched a rental program in seven stores.', 'Page 1 of 2', 'Recruited 35 testers.',
+  'Linden Cycles', 'Research Analyst', 'August 2016 - February 2021 (4 years 7 months)', 'Dallas, Texas, United States',
+  'Studied why riders returned bikes.', 'Education', 'Hill Bend University',
+  'Bachelor of Business Administration - BBA, Marketing · (2011 - 2015)', 'Page 2 of 2'
+], {
+  name: 'Dalia Rojas', title: 'Marketing Manager at Mesa Trails | Customer insights for outdoor brands', place: 'Austin, Texas, United States',
+  email: 'dalia.rojas@example.com', phone: '+1 512-555-0167', links: 'www.linkedin.com/in/dalia-rojas-84321, example.com/dalia',
+  skills: 'Customer Research, Product Launches, Market Analysis',
+  lang: [{ name: 'Spanish', level: 'Native or Bilingual' }, { name: 'English', level: 'Professional Working' }],
+  cert: [item('Survey Design', '', '')], award: [item('New Voices Award', 'Central Market Council', '2022')],
+  pub: [item('Reaching rural buyers', 'Market Notes', '2023')], summary: 'I interview trail users before we design new products.',
+  exp: [job('Marketing Manager', 'Mesa Trails, Austin, Texas, United States', 'March 2021 – Present (3 years 10 months)',
+    'Launched a rental program in seven stores.\nRecruited 35 testers.'),
+    job('Research Analyst', 'Linden Cycles, Dallas, Texas, United States', 'August 2016 – February 2021 (4 years 7 months)', 'Studied why riders returned bikes.')],
+  edu: [school('Bachelor of Business Administration - BBA, Marketing', 'Hill Bend University', '2011 – 2015')]
+});
+
+// 68. LinkedIn. Keep total tenure once, with the first description.
+resume([
+  'Contact', 'ben.north@example.com', 'www.linkedin.com/in/ben-north (LinkedIn)', 'example.com/ben (Personal)',
+  'Top Skills', 'Test Automation', 'Playwright', 'Accessibility', 'Certifications', 'Web Accessibility Specialist',
+  'Ben North', 'Quality Lead | Release Engineering', 'Greater Seattle Area', 'Experience',
+  'Sound Map Labs', '4 years 2 months', 'Quality Lead', 'June 2022 - December 2024 (2 years 7 months)',
+  'Greater Seattle Area', 'Coordinated releases for three teams.', 'Page 1 of 2',
+  'QA Engineer', 'November 2020 - May 2022 (1 year 7 months)', 'Remote', 'Wrote the first keyboard navigation tests.',
+  'Copper Dock', 'Software Tester', 'November 2019 - October 2020 (1 year)', 'Tacoma, WA',
+  'Tested marine instruments.', 'Education', 'Rain Valley College', 'AAS, Software Testing · (2017 - 2019)', 'Page 2 of 2'
+], {
+  name: 'Ben North', title: 'Quality Lead | Release Engineering', place: 'Greater Seattle Area', email: 'ben.north@example.com',
+  links: 'www.linkedin.com/in/ben-north, example.com/ben', skills: 'Test Automation, Playwright, Accessibility',
+  cert: [item('Web Accessibility Specialist', '', '')],
+  exp: [job('Quality Lead', 'Sound Map Labs, Greater Seattle Area', 'June 2022 – December 2024 (2 years 7 months)',
+    '4 years 2 months\nCoordinated releases for three teams.'),
+    job('QA Engineer', 'Sound Map Labs, Remote', 'November 2020 – May 2022 (1 year 7 months)', 'Wrote the first keyboard navigation tests.'),
+    job('Software Tester', 'Copper Dock, Tacoma, WA', 'November 2019 – October 2020 (1 year)', 'Tested marine instruments.')],
+  edu: [school('AAS, Software Testing', 'Rain Valley College', '2017 – 2019')]
+});
+
+// 69. LinkedIn. A page number interrupts the profile URL. No summary or degree suffix.
+resume([
+  'Contact', '(617) 555-0169 (Mobile)', 'maren@example.com', 'www.linkedin.com/in/maren-', 'Page 1 of 3', 'holt-247 (LinkedIn)',
+  'https://example.com/press (Company)', 'Top Skills', 'Technical Editing', 'Proofreading', 'Languages', 'German (Professional Working)',
+  'Maren Holt', 'Editor at Orchard Press', 'Boston, Massachusetts, United States', 'Experience',
+  'Orchard Press', 'Copy Editor', 'July 2023 - December 2023 (6 months)', 'Boston, MA', 'Edited 42 field guides.',
+  'Page 2 of 3', 'Finch Media', 'Freelance Writer', 'January 2021 - June 2023 (2 years 6 months)', 'Remote',
+  'Wrote a monthly column on garden design.', 'Education', 'Beacon College', 'BA English · (2016 - 2020)', 'Page 3 of 3'
+], {
+  name: 'Maren Holt', title: 'Editor at Orchard Press', email: 'maren@example.com', phone: '(617) 555-0169', place: 'Boston, Massachusetts, United States',
+  links: 'www.linkedin.com/in/maren-holt-247, example.com/press', skills: 'Technical Editing, Proofreading',
+  lang: [{ name: 'German', level: 'Professional Working' }],
+  exp: [job('Copy Editor', 'Orchard Press, Boston, MA', 'July 2023 – December 2023 (6 months)', 'Edited 42 field guides.'),
+    job('Freelance Writer', 'Finch Media, Remote', 'January 2021 – June 2023 (2 years 6 months)', 'Wrote a monthly column on garden design.')],
+  edu: [school('BA English', 'Beacon College', '2016 – 2020')]
+});
+
+// 70. Europass. Day first, employer metadata and a five-column language table.
+resume([
+  'Europass', 'Lucía Montes', 'Madrid, Spain | lucia.m@example.com | 202-555-0170', 'ABOUT ME',
+  'I coordinate freight shipments across Spain and Portugal.', 'WORK EXPERIENCE',
+  '01/03/2019 – CURRENT', 'Logistics Coordinator', 'Sol Cargo', 'CITY: Madrid | WEBSITE: https://example.com/sol',
+  '• Plan routes for 18 drivers.', '01/09/2016 – 28/02/2019', 'Dispatcher', 'Puerta Transport', 'CITY: Toledo',
+  'Booked overnight deliveries.', 'EDUCATION AND TRAINING', '2012 – 2016', 'BBA Logistics', 'Central Iberia University',
+  'LANGUAGE SKILLS', 'Mother tongue(s): Spanish', 'Other language(s):', 'UNDERSTANDING SPEAKING WRITING',
+  'Listening Reading Spoken production Spoken interaction', 'English C1 C1 B2 B2 B2', 'Portuguese B2 B2 B1 B1 A2',
+  'DIGITAL SKILLS', 'Excel | Route planning | SAP', 'Driving licence: B'
+], {
+  name: 'Lucía Montes', place: 'Madrid, Spain', email: 'lucia.m@example.com', phone: '202-555-0170',
+  summary: 'I coordinate freight shipments across Spain and Portugal.',
+  exp: [job('Logistics Coordinator', 'Sol Cargo, Madrid', '01/03/2019 – CURRENT', 'WEBSITE: https://example.com/sol\nPlan routes for 18 drivers.'),
+    job('Dispatcher', 'Puerta Transport, Toledo', '01/09/2016 – 28/02/2019', 'Booked overnight deliveries.')],
+  edu: [school('BBA Logistics', 'Central Iberia University', '2012 – 2016')],
+  lang: [{ name: 'Spanish', level: 'Mother tongue(s)' }, { name: 'English', level: 'C1 C1 B2 B2 B2' }, { name: 'Portuguese', level: 'B2 B2 B1 B1 A2' }],
+  skills: 'Excel, Route planning, SAP', cert: [item('Driving licence: B', '', '')]
+});
+
+// 71. Europass. Older two-column labels and split CEFR rows.
+resume([
+  'Europass Curriculum Vitae', 'Personal Information', 'Name: Tomasz Zieliński', 'Address: Warsaw, Poland',
+  'Telephone: 312-555-0171', 'E-mail: tz@example.com', 'Work experience',
+  '05/2018 – 11/2024\tMaintenance Technician', 'Vistula Foods, Warsaw, Poland', '• Repaired packaging equipment.',
+  'Education and training', 'Technical Diploma, North Works College, 2017',
+  'Personal skills', 'Mother tongue(s)', 'Polish', 'Other language(s)', 'Self-assessment', 'Understanding Speaking Writing',
+  'Listening Reading Spoken interaction Spoken production Writing', 'English', 'B2 B2 B1 B1 A2', 'German', 'A2 A2 A1 A1 A1',
+  'Digital skills', 'AutoCAD, Excel', 'Driving licence', 'B, BE'
+], {
+  name: 'Tomasz Zieliński', place: 'Warsaw, Poland', phone: '312-555-0171', email: 'tz@example.com',
+  exp: [job('Maintenance Technician', 'Vistula Foods, Warsaw, Poland', '05/2018 – 11/2024', 'Repaired packaging equipment.')],
+  edu: [school('Technical Diploma', 'North Works College', '2017')],
+  lang: [{ name: 'Polish', level: 'Mother tongue(s)' }, { name: 'English', level: 'B2 B2 B1 B1 A2' }, { name: 'German', level: 'A2 A2 A1 A1 A1' }],
+  skills: 'AutoCAD, Excel', cert: [item('Driving licence: B, BE', '', '')]
+});
+
+// 72. Europass. Bilingual native speaker, employer and city on different lines.
+resume([
+  'Personal Information', 'Noémie Vidal', 'Brussels, Belgium', 'noemie@example.com', 'Urban Designer', 'Work experience',
+  '02/01/2020 – Current', 'Urban Designer', 'Canal Studio', 'Brussels, Belgium', 'Created plans for five public squares.',
+  'Education and training', 'Master of Urban Design, Lowlands University, 2019',
+  'Personal skills', 'Mother tongue(s): French, Dutch', 'Other language(s): English (C1), Italian (B1)',
+  'Digital skills: SketchUp, GIS, Illustrator', 'Driving licence: Category B'
+], {
+  name: 'Noémie Vidal', place: 'Brussels, Belgium', email: 'noemie@example.com', title: 'Urban Designer',
+  exp: [job('Urban Designer', 'Canal Studio, Brussels, Belgium', '02/01/2020 – Current', 'Created plans for five public squares.')],
+  edu: [school('Master of Urban Design', 'Lowlands University', '2019')],
+  lang: [{ name: 'French', level: 'Mother tongue(s)' }, { name: 'Dutch', level: 'Mother tongue(s)' },
+    { name: 'English', level: 'C1' }, { name: 'Italian', level: 'B1' }],
+  skills: 'SketchUp, GIS, Illustrator', cert: [item('Driving licence: Category B', '', '')]
+});
+
+// 73. USAJOBS. Street address and contact permission.
+resume([
+  'Renée Ellis', 'Arlington, VA | renee.ellis@example.com | 703-555-0173',
+  'Country of citizenship: United States', "Veterans' Preference: None", 'Security Clearance: Public Trust',
+  'Work Experience', 'Management and Program Analyst', 'Office of Public Buildings', '420 Basin Road', 'Washington, DC 20001',
+  '09/2018 - Present', 'Salary: $98,500.00 Per Year', 'Hours per week: 40', 'Series: 0343 Pay Plan: GS Grade: 12',
+  'Supervisor: Drew Klein (202-555-0101)', 'Okay to contact this Supervisor: Yes', 'Duties, Accomplishments and Related Skills:',
+  'Reviewed leasing costs for 14 offices.', '• Briefed the director on lease renewals.',
+  'Education', 'MPA, Potomac Valley University, 2016'
+], {
+  name: 'Renée Ellis', email: 'renee.ellis@example.com', phone: '703-555-0173', place: 'Arlington, VA',
+  summary: "Country of citizenship: United States Veterans' Preference: None Security Clearance: Public Trust",
+  exp: [job('Management and Program Analyst', 'Office of Public Buildings, 420 Basin Road, Washington, DC 20001', '09/2018 – Present',
+    'Salary: $98,500.00 Per Year\nHours per week: 40\nSeries: 0343 Pay Plan: GS Grade: 12\nSupervisor: Drew Klein (202-555-0101)\nOkay to contact this Supervisor: Yes\nDuties, Accomplishments and Related Skills:\nReviewed leasing costs for 14 offices.\nBriefed the director on lease renewals.')],
+  edu: [school('MPA', 'Potomac Valley University', '2016')]
+});
+
+// 74. USAJOBS. Two appointments with labelled job headers and separate pay fields.
+resume([
+  'Simon Bellamy', 's.bellamy@example.com', 'Denver, CO', 'Country of citizenship: USA', 'Work History',
+  'Job Title: Budget Analyst', 'Employer: Western Water Office', 'Address: Denver, CO 80202', '01/2021 - Current',
+  'Hours per week: 40', 'Series: 0560', 'Pay Plan: GS', 'Grade: 11', 'Supervisor: Mira Penn (303-555-0174)',
+  'Okay to contact this Supervisor: No', '• Reconciled 32 accounts each month.',
+  'Job Title: Accounting Clerk', 'Employer: Boulder Lake District', 'Address: Boulder, CO', '06/2017 - 12/2020',
+  'Salary: $22.50 Per Hour', 'Hours per week: 32', 'Supervisor: Jo Patel (720-555-0102)',
+  'Resolved vendor payment questions.', 'Skills', 'Excel, Fund accounting, SAP'
+], {
+  name: 'Simon Bellamy', email: 's.bellamy@example.com', place: 'Denver, CO', summary: 'Country of citizenship: USA',
+  exp: [job('Budget Analyst', 'Western Water Office, Denver, CO 80202', '01/2021 – Current',
+    'Hours per week: 40\nSeries: 0560\nPay Plan: GS\nGrade: 11\nSupervisor: Mira Penn (303-555-0174)\nOkay to contact this Supervisor: No\nReconciled 32 accounts each month.'),
+    job('Accounting Clerk', 'Boulder Lake District, Boulder, CO', '06/2017 – 12/2020',
+    'Salary: $22.50 Per Hour\nHours per week: 32\nSupervisor: Jo Patel (720-555-0102)\nResolved vendor payment questions.')],
+  skills: 'Excel, Fund accounting, SAP'
+});
+
+// 75. USAJOBS. Supervisor next to duties, postal address on one line, supervisor phone only.
+resume([
+  'Rosa Benítez', 'rosa.b@example.com | San Juan, PR', 'Veterans’ Preference: 5 points', 'Security Clearance: Secret',
+  'Employment History', 'Safety Inspector', 'Atlantic Ports Office', '65 Wharf Street, San Juan, PR 00901',
+  '03/2015 - 08/2022', 'Supervisor: Noel Suárez (787-555-0175)', 'Hours per week: 40',
+  'Duties, Accomplishments and Related Skills: Inspected warehouses and docks.', 'Page 1 of 2',
+  'Trained eight forklift operators.', 'Certifications', 'Safety Auditor, Coastal Safety Board, 2020', 'Page 2 of 2'
+], {
+  name: 'Rosa Benítez', email: 'rosa.b@example.com', place: 'San Juan, PR', summary: 'Veterans’ Preference: 5 points Security Clearance: Secret',
+  exp: [job('Safety Inspector', 'Atlantic Ports Office, 65 Wharf Street, San Juan, PR 00901', '03/2015 – 08/2022',
+    'Supervisor: Noel Suárez (787-555-0175)\nHours per week: 40\nDuties, Accomplishments and Related Skills: Inspected warehouses and docks.\nTrained eight forklift operators.')],
+  cert: [item('Safety Auditor', 'Coastal Safety Board', '2020')]
+});
+
+// 76. Academic CV. Appointments and teaching without descriptions.
+resume([
+  'Helen Arora, PhD', 'helen.a@example.com | 608-555-0176 | Madison, WI',
+  'Education', 'PhD, Sociology, North Lakes University, 2017',
+  'Academic Appointments', 'Associate Professor, Marsh Hill University, 2022 – Present',
+  'Assistant Professor, Marsh Hill University, 2017 – 2022', 'Teaching Experience',
+  'Lecturer, North Lakes University, 2015 – 2017', 'Publications', 'Arora H. (2022). Work across generations. Social Review, 4(2), 11–28.',
+  'Grants and Fellowships', 'Workplace Study Grant, Great Lakes Fund, 2023', 'Presentations', 'Measuring shift work, Labor Forum, 2024',
+  'Service', 'Chair, Faculty Council, 2020 – 2022', '• Reviewed curriculum proposals.',
+  'Professional Memberships', 'Association for Work Studies', 'References', 'Anika Patel – Marsh Hill University', 'anika.p@example.com'
+], {
+  name: 'Helen Arora, PhD', email: 'helen.a@example.com', phone: '608-555-0176', place: 'Madison, WI',
+  summary: 'Professional Memberships: Association for Work Studies',
+  edu: [school('PhD, Sociology', 'North Lakes University', '2017')],
+  exp: [job('Associate Professor', 'Marsh Hill University', '2022 – Present', ''),
+    job('Assistant Professor', 'Marsh Hill University', '2017 – 2022', ''), job('Lecturer', 'North Lakes University', '2015 – 2017', '')],
+  pub: [item('Arora H. Work across generations.', 'Social Review, 4(2), 11–28.', '2022'), item('Measuring shift work', 'Labor Forum', '2024')],
+  award: [item('Workplace Study Grant', 'Great Lakes Fund', '2023')],
+  vol: [job('Chair', 'Faculty Council', '2020 – 2022', 'Reviewed curriculum proposals.')],
+  ref: [{ name: 'Anika Patel', org: 'Marsh Hill University', contact: 'anika.p@example.com' }]
+});
+
+// 77. Academic CV. Undated institutional appointment, followed by a dated research post.
+resume([
+  'Ilan Reed', 'ilan.reed@example.com | Portland, ME', 'Academic Appointments', 'Visiting Fellow, Harbor Institute',
+  'Research Experience', '2019 – 2023 | Research Associate | Tidal University', '• Cataloged 300 rock cores.',
+  'Teaching Experience', 'Field Instructor', 'Coast College', '2017 – 2019', 'Led mapping trips for undergraduates.',
+  'Grants & Fellowships', 'Field Fellowship, Coastal Foundation, 2020', 'Presentations',
+  'Reading the shoreline, Earth Sciences Meeting, 2021', 'Publications', 'Tidal deposits, Marine Geology Reports, 2022',
+  'Service', 'Reviewer, Coastal Science Journal, 2021 – Present',
+  'References', 'Nola King | Tidal University', '207-555-0177'
+], {
+  name: 'Ilan Reed', email: 'ilan.reed@example.com', place: 'Portland, ME',
+  exp: [job('Visiting Fellow', 'Harbor Institute', '', ''), job('Research Associate', 'Tidal University', '2019 – 2023', 'Cataloged 300 rock cores.'),
+    job('Field Instructor', 'Coast College', '2017 – 2019', 'Led mapping trips for undergraduates.')],
+  award: [item('Field Fellowship', 'Coastal Foundation', '2020')],
+  pub: [item('Reading the shoreline', 'Earth Sciences Meeting', '2021'), item('Tidal deposits', 'Marine Geology Reports', '2022')],
+  vol: [job('Reviewer', 'Coastal Science Journal', '2021 – Present', '')],
+  ref: [{ name: 'Nola King', org: 'Tidal University', contact: '207-555-0177' }]
+});
+
+// 78. Academic CV. Dates first, committee service and two memberships.
+resume([
+  'Amina Roth', 'amina.roth@example.com', 'Education', 'PhD Linguistics, South Gate University, 2018',
+  'Academic Appointments', '2021 – Present    Assistant Professor    North Coast University',
+  'Research Experience', '2018 – 2021', 'Postdoctoral Fellow', 'Language Institute', 'Seattle, WA', 'Studied early speech development.',
+  'Publications', 'Roth A. (2020). First words. Child Language Review, 9, 20–34.',
+  'Presentations', 'Building speech archives, Pacific Linguistics Conference, 2023',
+  'Service', 'Committee Member, Graduate Admissions, 2022 – Present', 'Read 60 applications per year.',
+  'Professional Memberships', 'Pacific Linguistics Society', 'Speech Research Network',
+  'References', 'Sam Foster – Language Institute', 'sam.foster@example.com', 'Jo Mills – North Coast University', '206-555-0178'
+], {
+  name: 'Amina Roth', email: 'amina.roth@example.com', summary: 'Professional Memberships: Pacific Linguistics Society · Speech Research Network',
+  edu: [school('PhD Linguistics', 'South Gate University', '2018')],
+  exp: [job('Assistant Professor', 'North Coast University', '2021 – Present', ''),
+    job('Postdoctoral Fellow', 'Language Institute, Seattle, WA', '2018 – 2021', 'Studied early speech development.')],
+  pub: [item('Roth A. First words.', 'Child Language Review, 9, 20–34.', '2020'), item('Building speech archives', 'Pacific Linguistics Conference', '2023')],
+  vol: [job('Committee Member', 'Graduate Admissions', '2022 – Present', 'Read 60 applications per year.')],
+  ref: [{ name: 'Sam Foster', org: 'Language Institute', contact: 'sam.foster@example.com' },
+    { name: 'Jo Mills', org: 'North Coast University', contact: '206-555-0178' }]
+});
+
+// 79–82. Holdout, written after the parser was frozen. One CV per format.
+resume([
+  'Contact', '612-555-0179 (Mobile)', 'wen.liao@example.com', 'www.linkedin.com/in/wen-', 'liao-59614 (LinkedIn)',
+  'example.com/wliao (Personal)', 'Top Skills', 'Food Safety', 'Process Improvement', 'Supplier Audits',
+  'Languages', 'Mandarin (Native or Bilingual)', 'English (Full Professional)', 'Honors-Awards', 'Plant Safety Award',
+  'Wen Liao', 'Quality Assurance Lead at Prairie Mill |', 'Supplier training and food safety', 'Minneapolis, Minnesota, United States',
+  'Summary', 'I help small suppliers meet food safety standards.', 'Experience',
+  'Prairie Mill', '5 years 1 month', 'Quality Assurance Lead', 'January 2022 - January 2025 (3 years 1 month)',
+  'Minneapolis, Minnesota, United States', 'Led annual audits of nine suppliers.', 'Page 1 of 2',
+  'Food Safety Technician', 'January 2020 - December 2021 (2 years)', 'St. Paul, Minnesota, United States',
+  'Calibrated temperature sensors on three lines.', 'Education', 'West Shore University',
+  'Bachelor of Science - BS, Food Science · (2015 - 2019)', 'Page 2 of 2'
+], {
+  name: 'Wen Liao', phone: '612-555-0179', email: 'wen.liao@example.com', links: 'www.linkedin.com/in/wen-liao-59614, example.com/wliao',
+  title: 'Quality Assurance Lead at Prairie Mill | Supplier training and food safety', place: 'Minneapolis, Minnesota, United States',
+  skills: 'Food Safety, Process Improvement, Supplier Audits',
+  lang: [{ name: 'Mandarin', level: 'Native or Bilingual' }, { name: 'English', level: 'Full Professional' }],
+  award: [item('Plant Safety Award', '', '')], summary: 'I help small suppliers meet food safety standards.',
+  exp: [job('Quality Assurance Lead', 'Prairie Mill, Minneapolis, Minnesota, United States', 'January 2022 – January 2025 (3 years 1 month)',
+    '5 years 1 month\nLed annual audits of nine suppliers.'),
+    job('Food Safety Technician', 'Prairie Mill, St. Paul, Minnesota, United States', 'January 2020 – December 2021 (2 years)', 'Calibrated temperature sensors on three lines.')],
+  edu: [school('Bachelor of Science - BS, Food Science', 'West Shore University', '2015 – 2019')]
+});
+
+resume([
+  'Europass', 'Marta Neves', 'Email address: m.neves@example.com', 'Phone number: 401-555-0180', 'Address: Porto, Portugal',
+  'ABOUT ME', 'I organize walking tours for school groups.', 'WORK EXPERIENCE',
+  '15/02/2021 – CURRENT', 'Tour Guide', 'Cais Cultural', 'CITY: Porto | COUNTRY: Portugal | WEBSITE: https://example.com/cais',
+  '• Run a two-hour history walk in three languages.', '01/04/2018 – 31/10/2020    Museum Assistant',
+  'Maritime Museum', 'CITY: Aveiro | COUNTRY: Portugal', 'Helped visitors use audio guides.',
+  'EDUCATION AND TRAINING', '2014 – 2017', 'BA History', 'Atlantic University',
+  'LANGUAGE SKILLS', 'Mother tongue(s): Portuguese', 'Other language(s)', 'UNDERSTANDING    SPEAKING    WRITING',
+  'Listening    Reading    Spoken production    Spoken interaction', 'Spanish    C1    C1    B2    B2    B2',
+  'English    B2    C1    B2    B2    B1', 'DIGITAL SKILLS', 'WordPress | Google Maps | Canva', 'Driving licence: B'
+], {
+  name: 'Marta Neves', email: 'm.neves@example.com', phone: '401-555-0180', place: 'Porto, Portugal',
+  summary: 'I organize walking tours for school groups.',
+  exp: [job('Tour Guide', 'Cais Cultural, Porto, Portugal', '15/02/2021 – CURRENT',
+    'WEBSITE: https://example.com/cais\nRun a two-hour history walk in three languages.'),
+    job('Museum Assistant', 'Maritime Museum, Aveiro, Portugal', '01/04/2018 – 31/10/2020', 'Helped visitors use audio guides.')],
+  edu: [school('BA History', 'Atlantic University', '2014 – 2017')],
+  lang: [{ name: 'Portuguese', level: 'Mother tongue(s)' }, { name: 'Spanish', level: 'C1 C1 B2 B2 B2' }, { name: 'English', level: 'B2 C1 B2 B2 B1' }],
+  skills: 'WordPress, Google Maps, Canva', cert: [item('Driving licence: B', '', '')]
+});
+
+resume([
+  'Marvin J. Price', 'marv.p@example.com | 505-555-0181 | Albuquerque, NM', 'Country of citizenship: United States',
+  "Veterans' Preference: 10 points", 'Security Clearance: Secret', 'Work Experience',
+  'Contract Specialist', 'Southwest Procurement Center', '88 Copper Avenue NW', 'Albuquerque, NM 87102-2411',
+  '11/2020 - Present', 'Salary: $81,400 Per Year', 'Hours per week: 40', 'Series: 1102 Pay Plan: GS Grade: 11',
+  'Supervisor: Willa Day (505-555-0108)', 'Okay to contact this Supervisor: Yes', 'Duties, Accomplishments and Related Skills:',
+  'Reviewed bids for emergency equipment.', 'Negotiated service agreements with 18 vendors.',
+  'Purchasing Agent', 'Desert Basin Medical Center', 'Santa Fe, NM 87501', '04/2016 - 10/2020',
+  'Hours per week: 40', 'Supervisor: Adrian Mora (505-555-0109)', 'Okay to contact this Supervisor: No',
+  'Maintained a catalog of 700 products.', 'Education', 'BBA, Procurement, Mesa Ridge University, 2015'
+], {
+  name: 'Marvin J. Price', email: 'marv.p@example.com', phone: '505-555-0181', place: 'Albuquerque, NM',
+  summary: "Country of citizenship: United States Veterans' Preference: 10 points Security Clearance: Secret",
+  exp: [job('Contract Specialist', 'Southwest Procurement Center, 88 Copper Avenue NW, Albuquerque, NM 87102-2411', '11/2020 – Present',
+    'Salary: $81,400 Per Year\nHours per week: 40\nSeries: 1102 Pay Plan: GS Grade: 11\nSupervisor: Willa Day (505-555-0108)\nOkay to contact this Supervisor: Yes\nDuties, Accomplishments and Related Skills:\nReviewed bids for emergency equipment.\nNegotiated service agreements with 18 vendors.'),
+    job('Purchasing Agent', 'Desert Basin Medical Center, Santa Fe, NM 87501', '04/2016 – 10/2020',
+    'Hours per week: 40\nSupervisor: Adrian Mora (505-555-0109)\nOkay to contact this Supervisor: No\nMaintained a catalog of 700 products.')],
+  edu: [school('BBA, Procurement', 'Mesa Ridge University', '2015')]
+});
+
+resume([
+  'Kira Mendez, PhD', 'kira.m@example.com | 802-555-0182 | Burlington, VT', 'Education',
+  'PhD, Environmental History, Little Falls University, 2015',
+  'Academic Appointments', '2019 – Present | Associate Professor | Bay College', 'Research Experience',
+  'Visiting Scholar, North River Institute, 2017 – 2019', 'Digitized maps of abandoned canals.',
+  'Teaching Experience', 'History of Water, Little Falls University, 2013 – 2015',
+  'Publications', 'Mendez K. (2021). Mill towns after the flood. Water History, 13(2), 45–61.',
+  'Grants and Fellowships', 'River Archives Grant ($12,000), Green Valley Trust, 2022',
+  'Presentations', 'Mapping a vanished canal, History of Technology Symposium, 2023',
+  'Service', 'Editorial Board Member, Northern History Review, 2020 – Present', '• Reviewed six papers a year.',
+  'Professional Memberships', 'Society for Urban History', 'References', 'Professor Erin Chu – Bay College', 'e.chu@example.com'
+], {
+  name: 'Kira Mendez, PhD', email: 'kira.m@example.com', phone: '802-555-0182', place: 'Burlington, VT',
+  summary: 'Professional Memberships: Society for Urban History', edu: [school('PhD, Environmental History', 'Little Falls University', '2015')],
+  exp: [job('Associate Professor', 'Bay College', '2019 – Present', ''),
+    job('Visiting Scholar', 'North River Institute', '2017 – 2019', 'Digitized maps of abandoned canals.'),
+    job('History of Water', 'Little Falls University', '2013 – 2015', '')],
+  pub: [item('Mendez K. Mill towns after the flood.', 'Water History, 13(2), 45–61.', '2021'),
+    item('Mapping a vanished canal', 'History of Technology Symposium', '2023')],
+  award: [item('River Archives Grant ($12,000)', 'Green Valley Trust', '2022')],
+  vol: [job('Editorial Board Member', 'Northern History Review', '2020 – Present', 'Reviewed six papers a year.')],
+  ref: [{ name: 'Professor Erin Chu', org: 'Bay College', contact: 'e.chu@example.com' }]
+});
+
+// 83–88. Fifth round, first independent set. Sources stay in unseen3.js.
+var unseen3 = require('./unseen3');
+resume(unseen3[0].split('\n'), {
+  name: 'Marisol Vega', title: 'Certified Nursing Assistant', place: 'Tampa, FL 33602', phone: '(813) 555-0142', email: 'marisol.vega@example.com',
+  summary: 'Bilingual CNA with six years in long-term care and memory care.',
+  exp: [job('Certified Nursing Assistant', 'Bayview Gardens Senior Living, Tampa, FL', '05/2021 – Current',
+    'Cared for 11 residents per shift.\nTrained five new assistants.'),
+    job('Home Health Aide', 'Coastal Home Care, St. Petersburg, FL', '02/2018 – 04/2021', 'Helped clients with meals, bathing and rides.')],
+  edu: [school('High School Diploma', 'Hillsborough High School, Tampa, FL', '06/2017')],
+  cert: [item('CNA License', 'State of Florida', ''), item('BLS', 'American Heart Association', '')],
+  lang: [{ name: 'Spanish', level: 'Native' }, { name: 'English', level: 'Fluent' }]
+});
+resume(unseen3[1].split('\n'), {
+  name: 'Darnell Whitlock', title: 'Class A CDL Driver', place: 'Memphis, Tennessee', phone: '901.555.0177', email: 'darnell.w@example.com',
+  exp: [job('OTR Driver', 'Southline Freight, Memphis, TN', 'Aug 2019 – Present', '480,000 miles with no preventable accidents\nFlatbed and dry van'),
+    job('Delivery Driver', 'Riverbend Beverage, Memphis, TN', 'Jan 2016 – Jul 2019', '22 stops a day')],
+  cert: [item('Class A CDL, Tennessee, endorsements H, N, T', '', ''), item('TWIC card', '', '')],
+  edu: [school('', 'Mid-South Truck Driving School', '2015'), school('GED', '', '2012')]
+});
+resume(unseen3[2].split('\n'), {
+  name: 'Aisha Rahman', email: 'aisha.rahman@example.com', phone: '646-555-0121', place: 'Brooklyn, NY',
+  links: 'linkedin.com/in/aisharahman-example, github.com/aisha-example',
+  edu: [school('B.A. in Computer Science, Minor in Mathematics; GPA: 3.7/4.0, Relevant Coursework: Data Structures, Algorithms, Operating Systems',
+    'Hunter College, City University of New York', 'Expected May 2027')],
+  exp: [job('Software Engineering Intern', 'Harborlight Analytics (New York, NY)', 'Jun 2026 – Aug 2026', 'Wrote a Go service that cut report time from 40 s to 6 s'),
+    job('Teaching Assistant', 'Hunter College', 'Sep 2025 – May 2026', 'Held weekly office hours for 60 students')],
+  proj: [{ name: 'SubwayPulse | Python, Flask, PostgreSQL', link: '', text: 'Shows train delays for 24 lines' }],
+  skills: 'Python, Go, Java, SQL, Git, Docker, Linux'
+});
+resume(unseen3[3].split('\n'), {
+  name: 'Tomasz Zielinski', place: 'Krakow, Poland', phone: '+48 512 555 019', email: 't.zielinski@example.com',
+  summary: 'To get a job as a CNC operator.',
+  exp: [job('CNC Operator', 'Metalex Sp. z o.o., Krakow', '2020-03 – now', 'Set up and ran three Haas mills.'),
+    job('Machine Operator', 'Stalprod Parts, Bochnia', '2016-09 – 2020-02', 'Ran two lathes and checked parts with a micrometer.')],
+  edu: [school('Mechanic', 'Technical School No. 3, Krakow', '2012 – 2016')], skills: 'G-code, Fanuc, SolidWorks, micrometer'
+});
+resume(unseen3[4].split('\n'), {
+  name: 'Greta Lindqvist', title: 'Executive Assistant | Office Manager', place: 'Chicago, IL', email: 'greta@example.com', phone: '312-555-0109',
+  summary: '12 years supporting C-level executives\nCalendar, travel and board meetings',
+  exp: [job('Executive Assistant to the CEO', 'MERIDIAN CAPITAL PARTNERS, Chicago, IL', '2020 – Present', 'Manage calendar for CEO and CFO'),
+    job('Office Manager', 'MERIDIAN CAPITAL PARTNERS, Chicago, IL', '2017 – 2020', 'Ran a 45-person office'),
+    job('Legal Secretary', 'LAKESHORE LAW GROUP, Chicago, IL', '2012 – 2017', 'Prepared filings for four attorneys')],
+  skills: 'Microsoft Office, Concur, DocuSign', edu: [school('Associate of Applied Science', 'Harold Washington College, Chicago, IL', '')]
+});
+resume(unseen3[5].split('\n'), {
+  name: 'Kofi Mensah, PMP', title: 'Project Manager', place: 'Atlanta, GA', phone: '404-555-0166', email: 'kofi.mensah@example.com',
+  links: 'www.kofimensah.example.com',
+  exp: [job('Senior Project Manager', 'Peachtree Build Co., Atlanta, GA', 'March 2021 – Present', 'Led $18M hospital wing on schedule.\nManaged 14 subcontractors.'),
+    job('Project Coordinator', 'Dogwood Construction, Marietta, GA', 'June 2017 – February 2021', 'Tracked permits, RFIs and change orders.')],
+  vol: [job('Site Leader', 'Habitat for Humanity', '2019 – 2022', '')], award: [item('Project of the Year', 'AGC Georgia', '2023')],
+  edu: [school('Bachelor of Science in Construction Management', 'Georgia State University', '2017')]
+});
+
+// 89–93. Second independent set, in file order.
+var unseen4 = require('./unseen4');
+resume(unseen4[0].split('\n'), {
+  name: 'Rosa Delgado', title: 'People Operations Manager | HRIS | Building kind workplaces', place: 'San Antonio, Texas, United States',
+  links: 'www.linkedin.com/in/rosa-delgado-0a1b2c, rosadelgado.example.com', skills: 'Payroll, Employee Relations, Workday HCM',
+  cert: [item('SHRM-CP', '', ''), item('Payroll Compliance Certificate', '', '')],
+  summary: 'I run people operations for a 300-person logistics company. I like clean data and short meetings.',
+  exp: [job('People Operations Manager', 'Lone Star Freight, San Antonio, Texas, United States', 'December 2023 – Present (3 years 1 month)',
+    '5 years 1 month\nOwn payroll for 300 employees in four states.\nMoved the company from paper files to Workday.'),
+    job('HR Generalist', 'Lone Star Freight', 'December 2021 – November 2023 (2 years)', 'Handled 40 employee relations cases a year.'),
+    job('HR Assistant', 'Hill Country Hotels, Kerrville, Texas', 'June 2018 – November 2021 (3 years 6 months)', '')],
+  edu: [school('Bachelor of Business Administration - BBA, Human Resources Management', 'Texas State University', '2014 – 2018')]
+});
+resume(unseen4[1].split('\n'), {
+  name: 'Sam Okoro', title: 'Site Reliability Engineer at Cloudberry', place: 'Greater Toronto Area, Canada', phone: '+1 555 0133',
+  email: 'sam.okoro@example.com', skills: 'Kubernetes, Go (Programming Language)',
+  lang: [{ name: 'English', level: 'Native or Bilingual' }, { name: 'Igbo', level: 'Native or Bilingual' }, { name: 'French', level: 'Elementary' }],
+  award: [item('Hackathon Winner', '', '2024')],
+  exp: [job('Site Reliability Engineer', 'Cloudberry, Toronto, Ontario, Canada', 'March 2022 – Present (4 years 10 months)',
+    'Cut pager noise by 60%\nOn call one week in five'), job('Web Developer', 'Freelance', '2019 – 2022 (3 years)', '')],
+  edu: [school('Advanced Diploma, Computer Programming and Analysis', 'Seneca Polytechnic', 'September 2016 – April 2019')]
+});
+resume(unseen4[2].split('\n'), {
+  name: 'Ioana Marinescu', title: 'Accountant', place: 'Strada Lalelelor 12, 400001 Cluj-Napoca (Romania)',
+  phone: '+40 721 555 010', email: 'ioana.marinescu@example.com',
+  exp: [job('Accountant', 'Contab Nord SRL, Cluj-Napoca (Romania)', '01/02/2020 – Present',
+    'Prepared monthly VAT returns for 35 clients\nClosed the books in SAGA'),
+    job('Junior Accountant', 'Fiscal Plus SRL, Turda (Romania)', '15/06/2017 – 31/01/2020', 'Entered invoices')],
+  edu: [school("Bachelor's degree in Accounting", 'Babeș-Bolyai University, Cluj-Napoca (Romania)', '2013 – 2016')],
+  lang: [{ name: 'Romanian', level: 'native' }, { name: 'English', level: 'B2' }, { name: 'German', level: 'A1' }],
+  skills: 'Excel, SAGA, SAP', cert: [item('Driving licence B', '', '')],
+  unplaced: ['Sex Female | Date of birth 04/05/1994 | Nationality Romanian']
+});
+resume(unseen4[3].split('\n'), {
+  name: 'James T. Whitfield', place: '1420 Cedar Hollow Rd, Fayetteville, NC 28301', email: 'james.whitfield@example.com', phone: '910-555-0148',
+  summary: "Country of Citizenship: United States Veterans' Preference: 5-point Highest Grade: GS-11 Security Clearance: Secret",
+  exp: [job('Logistics Management Specialist', 'Department of the Army, Fort Liberty, NC', '08/2019 – Present',
+    'Series: 0346 Pay Plan: GS Grade: 11\nHours per week: 40\nSalary: $78,592 Per Year\nSupervisor: Dana Pruitt (910-555-0101)\nOkay to contact this Supervisor: Contact me first\nDuties, Accomplishments and Related Skills:\nManage property worth $42M for three battalions.\nWrote the shipping plan used in two exercises.'),
+    job('Supply Sergeant', 'U.S. Army, Fort Drum, NY', '05/2011 – 07/2019',
+    'Hours per week: 50\nDuties, Accomplishments and Related Skills:\nLed nine soldiers in a company supply room.')],
+  edu: [school("Bachelor's Degree, Major: Business Administration GPA: 3.4 of a maximum 4.0", 'Campbell University, Buies Creek, NC', '05/2019')],
+  cert: [item("Contracting Officer's Representative Course", '', '2021')]
+});
+resume(unseen4[4].split('\n'), {
+  name: 'Lena Hoffmann, Ph.D.', place: 'Madison, WI 53706', email: 'lena.hoffmann@example.com', links: 'orcid.org/0000-0002-1825-0097',
+  summary: 'Department of Biology, Lakeshore University Professional Memberships: American Society of Plant Biologists',
+  edu: [school('Ph.D., Plant Biology, Dissertation: "Root signalling under drought"', 'University of Freiburg', '2015'),
+    school('M.Sc., Biology', 'University of Freiburg', '2010')],
+  exp: [job('Associate Professor', 'Department of Biology, Lakeshore University', '2022 – present', ''),
+    job('Assistant Professor', 'Department of Biology, Lakeshore University', '2016 – 2022', ''),
+    job('Postdoctoral Fellow', 'Max Planck Institute for Plant Research, Cologne', '2015 – 2016', ''),
+    job('BIO 201 Plant Physiology (undergraduate, 90 students)', '', '2017 – 2024', '')],
+  pub: [item('Hoffmann L., Berg T. Drought memory in wheat roots.', 'Plant Journal Example, 12(3), 44–58.', '2024'),
+    item('Hoffmann L. Hormones at the root tip.', 'Example Botany, 7, 101–119.', '2019')],
+  award: [item('"Wheat roots under stress", $480,000', 'National Science Foundation', '2023 – 2026')],
+  lang: [{ name: 'German', level: 'native' }, { name: 'English', level: 'fluent' }]
+});
+
+// 94. Missed letters in section headings.
+resume([
+  'Tanya Moss', 'Medical Receptionist', 'Dayton, OH | tanya.moss@example.com | 937-555-0194',
+  'Profesional Summary', 'I schedule visits for a busy family practice.',
+  'Work Experince', 'Receptionist, Rose Clinic, Dayton, OH    2021 - Present', '• Confirm 45 appointments a day.',
+  'Educaton', 'High School Diploma, Park High School, 2019', 'Computer Skills', 'Epic, Outlook, Excel'
+], {
+  name: 'Tanya Moss', title: 'Medical Receptionist', place: 'Dayton, OH', email: 'tanya.moss@example.com', phone: '937-555-0194',
+  summary: 'I schedule visits for a busy family practice.',
+  exp: [job('Receptionist', 'Rose Clinic, Dayton, OH', '2021 – Present', 'Confirm 45 appointments a day.')],
+  edu: [school('High School Diploma', 'Park High School', '2019')], skills: 'Epic, Outlook, Excel'
+});
+
+// 95. No headings. A company above each role, with the dates on the left.
+resume([
+  'Milo Hayes', 'milo.h@example.com | Reno, NV | 775-555-0195', 'I deliver groceries on overnight routes.',
+  '2022 – Present', 'Silver Bend Foods LLC, Reno', 'Delivery Driver', '- Deliver to 15 stores each night.',
+  '2018 – 2022', 'East View Co., Sparks', 'Warehouse Worker', '- Loaded trailers for morning runs.',
+  'GED, Sage High School, 2017', 'Pallet jack, Route planning, Inventory'
+], {
+  name: 'Milo Hayes', email: 'milo.h@example.com', place: 'Reno, NV', phone: '775-555-0195', summary: 'I deliver groceries on overnight routes.',
+  exp: [job('Delivery Driver', 'Silver Bend Foods LLC, Reno', '2022 – Present', 'Deliver to 15 stores each night.'),
+    job('Warehouse Worker', 'East View Co., Sparks', '2018 – 2022', 'Loaded trailers for morning runs.')],
+  edu: [school('GED', 'Sage High School', '2017')], skills: 'Pallet jack, Route planning, Inventory'
+});
+
+// 96. All caps. A misspelling and a pair of jobs under one dated employer.
+resume([
+  'LOUISA BANKS', 'SHIFT LEAD | CASHIER', 'FRESNO, CA | LOUB@EXAMPLE.COM | 559-555-0196',
+  'WORK EXPIERENCE', 'VALLEY PRODUCE, FRESNO, CA (2018 - CURRENT)', 'SHIFT LEAD (2021 - CURRENT)',
+  '• CLOSE THE STORE AND COUNT FIVE TILLS', 'CASHIER (2018 - 2021)', '• RANG UP GROCERIES',
+  'SKILS', 'CASH HANDLING | TRAINING | STOCK CONTROL', 'EDUCATION', 'GED, 2017'
+], {
+  name: 'Louisa Banks', title: 'SHIFT LEAD | CASHIER', place: 'FRESNO, CA', email: 'LOUB@EXAMPLE.COM', phone: '559-555-0196',
+  exp: [job('SHIFT LEAD', 'VALLEY PRODUCE, FRESNO, CA', '2021 – CURRENT', 'CLOSE THE STORE AND COUNT FIVE TILLS'),
+    job('CASHIER', 'VALLEY PRODUCE, FRESNO, CA', '2018 – 2021', 'RANG UP GROCERIES')],
+  skills: 'CASH HANDLING, TRAINING, STOCK CONTROL', edu: [school('GED', '', '2017')]
+});
+
+// 97. Dates left of the employer. No periods on the descriptions.
+resume([
+  'Ádám Tóth', 'Graz, Austria', 'adam.t@example.com', 'Machine Operator',
+  'Employment', '06/2021 - Present    Feld Metal GmbH, Graz', 'Press Operator', '• Check dimensions with calipers',
+  '01/2017 - 05/2021    Ost Werk GmbH, Leoben', 'Machine Operator', '• Cut aluminum profiles',
+  'Education', '2016    Technical Diploma    South Trade School', 'Skills', 'CNC, Calipers, Blueprint reading'
+], {
+  name: 'Ádám Tóth', place: 'Graz, Austria', email: 'adam.t@example.com', title: 'Machine Operator',
+  exp: [job('Press Operator', 'Feld Metal GmbH, Graz', '06/2021 – Present', 'Check dimensions with calipers'),
+    job('Machine Operator', 'Ost Werk GmbH, Leoben', '01/2017 – 05/2021', 'Cut aluminum profiles')],
+  edu: [school('Technical Diploma', 'South Trade School', '2016')], skills: 'CNC, Calipers, Blueprint reading'
+});
+
+// 98. One phone box. Keep the second number for review.
+resume([
+  'Nadia Brooks', 'Mobile: 804-555-0198', 'Home: 804-555-0118', 'nadia.b@example.com', 'Richmond, VA',
+  'Summary of Qualifications', '• Three years in home care', '• Available weekends',
+  'Experience', 'Home Health Aide | Clover House | 2021 - 2024', '✅ Prepared meals and arranged rides.',
+  '✅ Logged visits on a tablet.', 'Certifications', 'CPR, County Rescue, 2024'
+], {
+  name: 'Nadia Brooks', phone: '804-555-0198', email: 'nadia.b@example.com', place: 'Richmond, VA', unplaced: ['804-555-0118'],
+  summary: 'Three years in home care\nAvailable weekends',
+  exp: [job('Home Health Aide', 'Clover House', '2021 – 2024', 'Prepared meals and arranged rides.\nLogged visits on a tablet.')],
+  cert: [item('CPR', 'County Rescue', '2024')]
+});
+
+// 99. A caption from a copied document precedes the name.
+resume([
+  '[Profile photo]', 'Marco Silva', 'Porto, Portugal', 'marco.s@example.com', 'Job applied for: Hotel Porter',
+  'Work History', '2019 – 2024', 'Praia Hotel, Porto', 'Porter', '• Delivered luggage to 80 rooms.',
+  'Languages', 'Portuguese (native), English (B1)', 'Driving licence B'
+], {
+  name: 'Marco Silva', title: 'Hotel Porter', place: 'Porto, Portugal', email: 'marco.s@example.com', unplaced: ['[Profile photo]'],
+  exp: [job('Porter', 'Praia Hotel, Porto', '2019 – 2024', 'Delivered luggage to 80 rooms.')],
+  lang: [{ name: 'Portuguese', level: 'native' }, { name: 'English', level: 'B1' }], cert: [item('Driving licence B', '', '')]
+});
+
+// 100. Emoji bullets, including one on its own line.
+resume([
+  'Lana Hill', 'Baker | Cake Decorator', 'Tulsa, OK • lana.h@example.com • 918-555-0100',
+  'Summary of Qualifications', '⭐ Six years in family bakeries', '⭐ Custom orders for weddings',
+  'Work History', 'Baker, North Oven, Tulsa, OK    2018 – Present', '🔹 Bake bread for three cafes.',
+  '🔹', 'Decorate 15 cakes a week.', 'Skills', '✅ Buttercream', '✅ Dough mixing'
+], {
+  name: 'Lana Hill', title: 'Baker | Cake Decorator', place: 'Tulsa, OK', email: 'lana.h@example.com', phone: '918-555-0100',
+  summary: 'Six years in family bakeries\nCustom orders for weddings',
+  exp: [job('Baker', 'North Oven, Tulsa, OK', '2018 – Present', 'Bake bread for three cafes.\nDecorate 15 cakes a week.')],
+  skills: 'Buttercream, Dough mixing'
+});
+
+// 101. Phone paste wrapped at 40 columns.
+resume([
+  'Anita Ray', 'anita@example.com | 207-555-0101', 'Augusta, ME', 'Summary',
+  'I take orders for a neighborhood garden', 'center and help customers choose seeds.',
+  'Work Experence', 'Sales Associate, River Garden Center', 'May 2020 - Present',
+  '• Check orders for the spring planting', 'season and call customers about delays.',
+  '• Set up displays for the annual garden', 'sale in April.',
+  'Education', 'High School Diploma, East High School', '2019', 'Skills', 'Sales, Stock control, Customer service'
+], {
+  name: 'Anita Ray', email: 'anita@example.com', phone: '207-555-0101', place: 'Augusta, ME',
+  summary: 'I take orders for a neighborhood garden center and help customers choose seeds.',
+  exp: [job('Sales Associate', 'River Garden Center', 'May 2020 – Present',
+    'Check orders for the spring planting season and call customers about delays.\nSet up displays for the annual garden sale in April.')],
+  edu: [school('High School Diploma', 'East High School', '2019')], skills: 'Sales, Stock control, Customer service'
+});
+
+// 102. A photo label and a repeating page header inside the bullet list.
+resume([
+  'Profile photo', 'Ken Ford', 'Boise, ID | k.ford@example.com | 208-555-0102', 'Maintenance Technician',
+  'Work History', 'Maintenance Technician | Willow Flats | 2022 to Current', '• Repair appliances in 95 apartments.',
+  'Page 1 of 2', 'Ken Ford', 'Boise, ID | k.ford@example.com | 208-555-0102', '• Answer after-hours calls.',
+  'Custodian | Idaho Valley School | 2016 to 2022', '• Prepared rooms for parent meetings.',
+  'Education', 'High School Diploma, Valley High School, 2015', 'Page 2 of 2'
+], {
+  name: 'Ken Ford', title: 'Maintenance Technician', place: 'Boise, ID', email: 'k.ford@example.com', phone: '208-555-0102', unplaced: ['Profile photo'],
+  exp: [job('Maintenance Technician', 'Willow Flats', '2022 – Current', 'Repair appliances in 95 apartments.\nAnswer after-hours calls.'),
+    job('Custodian', 'Idaho Valley School', '2016 – 2022', 'Prepared rooms for parent meetings.')],
+  edu: [school('High School Diploma', 'Valley High School', '2015')]
+});
+
+// 103. British CV, two numbers, dates before employer.
+resume([
+  'Curriculum Vitae', 'Ellie Grey', 'Flat 2, 9 Oak Lane, Leeds LS6 3AA', 'Mobile: 07700 900488', 'Home: 0113 496 0012',
+  'ellie.grey@example.com', 'Personal Statement', 'I organise rotas for a busy town centre shop.',
+  'Employment History', 'September 2020 – Present', 'Dales Outfitters Ltd, Leeds', 'Shop Assistant',
+  '• Help customers with click and collect orders.', 'Education and Qualifications',
+  'GCSEs, Parkside Academy, 2019', 'Driving licence B', 'Computer Skills', 'Excel, Word, Outlook'
+], {
+  name: 'Ellie Grey', place: 'Flat 2, 9 Oak Lane, Leeds LS6 3AA', phone: '07700 900488', email: 'ellie.grey@example.com',
+  unplaced: ['0113 496 0012'], summary: 'I organise rotas for a busy town centre shop.',
+  exp: [job('Shop Assistant', 'Dales Outfitters Ltd, Leeds', 'September 2020 – Present', 'Help customers with click and collect orders.')],
+  edu: [school('GCSEs', 'Parkside Academy', '2019')], cert: [item('Driving licence B', '', '')], skills: 'Excel, Word, Outlook'
+});
+
+// 104–107. Fifth-round holdout. The parser was frozen before writing these.
+resume([
+  'Gina M. Lewis', 'Customer Service Representative', 'Omaha, NE | 402-555-0104 | gina.lewis@example.com',
+  'Professional Summmary', 'I help customers sort out billing', 'questions and set up payment plans.',
+  'Work History', 'Billing Clerk, Prairie Gas, Omaha, NE', 'April 2021 – Present',
+  '• Resolve about 35 calls a day and', 'follow up on disputed charges.',
+  '• Train seasonal staff on the new phone', 'system.',
+  'Front Desk Clerk, Grand Oak Lodge', 'August 2017 - March 2021', 'Checked in guests and balanced the till.',
+  'Education', 'High School Diploma, West High School', '2017', 'Computer Skills', 'Excel, Outlook, Zendesk'
+], {
+  name: 'Gina M. Lewis', title: 'Customer Service Representative', place: 'Omaha, NE', phone: '402-555-0104', email: 'gina.lewis@example.com',
+  summary: 'I help customers sort out billing questions and set up payment plans.',
+  exp: [job('Billing Clerk', 'Prairie Gas, Omaha, NE', 'April 2021 – Present',
+    'Resolve about 35 calls a day and follow up on disputed charges.\nTrain seasonal staff on the new phone system.'),
+    job('Front Desk Clerk', 'Grand Oak Lodge', 'August 2017 – March 2021', 'Checked in guests and balanced the till.')],
+  edu: [school('High School Diploma', 'West High School', '2017')], skills: 'Excel, Outlook, Zendesk'
+});
+
+resume([
+  'CV – Ellis Morgan', 'Flat 4, Chapel Row, Bristol BS1 5TY', '07700 900512 (Mobile)', '020 7946 0960 (Home)',
+  'ellis.m@example.com', 'I clean hotel rooms and cover the laundry rota.',
+  '2019 – Present', 'Harbour View Ltd, Bristol', 'Housekeeper', 'Clean 12 rooms per shift.',
+  '2016 – 2019', 'Orchard Hotel, Bath', 'Laundry Assistant', 'Sorted linen and checked deliveries.',
+  'GCSEs, St Anne’s School, 2015', 'Laundry, Ironing, Stock checks'
+], {
+  name: 'Ellis Morgan', place: 'Flat 4, Chapel Row, Bristol BS1 5TY', phone: '07700 900512', email: 'ellis.m@example.com',
+  unplaced: ['020 7946 0960'], summary: 'I clean hotel rooms and cover the laundry rota.',
+  exp: [job('Housekeeper', 'Harbour View Ltd, Bristol', '2019 – Present', 'Clean 12 rooms per shift.'),
+    job('Laundry Assistant', 'Orchard Hotel, Bath', '2016 – 2019', 'Sorted linen and checked deliveries.')],
+  edu: [school('GCSEs', 'St Anne’s School', '2015')], skills: 'Laundry, Ironing, Stock checks'
+});
+
+resume([
+  'JEROME WALLACE, JR.', 'MECHANIC | SERVICE ADVISOR', 'DETROIT, MI • JWALLACE@EXAMPLE.COM • 313-555-0106',
+  'SUMMARY OF QUALIFICATIONS', '• NINE YEARS IN AUTO REPAIR', '• STATE INSPECTION LICENCE',
+  'EMPLOYMENT', 'EAST END AUTO LLC, DETROIT, MI (2016 - PRESENT)', 'SERVICE ADVISOR, 2021 - PRESENT',
+  '• WRITE ESTIMATES AND ORDER PARTS', 'PAGE 1 OF 2', 'JEROME WALLACE, JR.', 'MECHANIC, 2016 - 2021',
+  '• CHANGED BRAKES AND ALIGNMENTS', 'EDUCATION', 'AUTOMOTIVE DIPLOMA, LINCOLN TRADE SCHOOL, 2016', 'PAGE 2 OF 2'
+], {
+  name: 'Jerome Wallace, JR.', title: 'MECHANIC | SERVICE ADVISOR', place: 'DETROIT, MI', email: 'JWALLACE@EXAMPLE.COM', phone: '313-555-0106',
+  summary: 'NINE YEARS IN AUTO REPAIR\nSTATE INSPECTION LICENCE',
+  exp: [job('SERVICE ADVISOR', 'EAST END AUTO LLC, DETROIT, MI', '2021 – PRESENT', 'WRITE ESTIMATES AND ORDER PARTS'),
+    job('MECHANIC', 'EAST END AUTO LLC, DETROIT, MI', '2016 – 2021', 'CHANGED BRAKES AND ALIGNMENTS')],
+  edu: [school('AUTOMOTIVE DIPLOMA', 'LINCOLN TRADE SCHOOL', '2016')]
+});
+
+resume([
+  'Photo of applicant', 'Mika Stein', 'Portland, OR', 'mika.s@example.com • 503-555-0107',
+  'Preschool Assistant', 'Experience', '2022 to Present    Happy Hills Child Care, Portland, OR', 'Classroom Assistant',
+  '✅ Read stories to groups of ten children.', '✅ Organize snacks and outdoor play.',
+  'Education', 'Early Childhood Certificate, City College, 2021', 'Certifications', 'First Aid, County Health, 2024',
+  'Languages', 'English (native), Spanish (conversational)', 'Skills', 'Storytelling • Crafts • Meal prep'
+], {
+  name: 'Mika Stein', title: 'Preschool Assistant', place: 'Portland, OR', email: 'mika.s@example.com', phone: '503-555-0107',
+  unplaced: ['Photo of applicant'],
+  exp: [job('Classroom Assistant', 'Happy Hills Child Care, Portland, OR', '2022 – Present', 'Read stories to groups of ten children.\nOrganize snacks and outdoor play.')],
+  edu: [school('Early Childhood Certificate', 'City College', '2021')], cert: [item('First Aid', 'County Health', '2024')],
+  lang: [{ name: 'English', level: 'native' }, { name: 'Spanish', level: 'conversational' }], skills: 'Storytelling, Crafts, Meal prep'
+});

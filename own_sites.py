@@ -37,7 +37,7 @@ Only what robots.txt leaves open is read, one request at a time for each site. T
 requests of an address at all of them together (23 Dec 2026: at about eight a second it shut the door), so they share one pace (Gate, "guard")
 and are left alone for the rest of the run after a few refusals; the sites on Radancy share another. gather() reads while collect.py reads the boards, apply() writes what it found
 into the database at the end. python3 own_sites.py: the tests."""
-import collections, concurrent.futures, datetime, gzip, html, json, os, random, re, subprocess, threading, time, urllib.parse, urllib.robotparser
+import collections, concurrent.futures, datetime, gzip, html, json, os, random, re, subprocess, threading, time, urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -53,7 +53,7 @@ READS = 1500                            # pages read at one site in one run at m
 ASK, PAGES, MOST = 300, 300, 3000       # jobs asked for by themselves and new postings read at one employer's site in one run at most; and none of these for an employer with so many open jobs
 MINUTES = float(os.environ.get("HRN_OWN_MINUTES") or 35)     # for both at all of them together, while collect.py reads the boards (HRN_COLLECT_MINUTES, 40)
 GAP, REFUSALS = .7, 3                   # seconds between two requests to any of the sites on Phenom, and refusals in a row after which none is asked again in this run
-GUARDS = {"phenom": GAP, "radancy": .5, "paradox": .5}; ALONE = 1.0          # the pace of each guard, and of a site that stands alone
+GUARDS = {"phenom": GAP, "radancy": .5, "paradox": .5, "eightfold": GAP}; ALONE = 1.0          # the pace of each guard, and of a site that stands alone
 READ_OF = .98                           # the share of a list's postings whose pages have been read before it closes anything (learn)
 PAGES_OF = ROOT / "data" / "own_sites_pages.json"            # {company: {address: [Workday's id or "", day read, 1 when the posting is not for us and is not to be read again, 2 when the page is gone]}}, kept by update.yml too
 SKIP = ROOT / "data" / "own_sites_skip.json"                 # postings read and left out (not in English, no text): {address: day}, kept between runs by update.yml
@@ -141,11 +141,32 @@ class Gate:
         return got
 
 
+class Robots:
+    """robots.txt as RFC 9309 reads it: of the lines that fit an address the longest decides, Allow when two are as long; * and $ as written there. The reader in
+    Python before 3.14 takes the first line that fits, and "Disallow: /" above "Allow: /careers" (every site on Eightfold) closed to it what is open."""
+    def __init__(self, text):
+        self.groups, names, fresh = collections.defaultdict(list), [], True
+        for line in text.splitlines():
+            k, _, v = line.split("#", 1)[0].partition(":"); k, v = k.strip().lower(), v.strip()
+            if k == "user-agent":
+                if not fresh: names = []
+                names.append(re.split(r"[/\s]", v.lower())[0]); self.groups[names[-1]]; fresh = True
+            elif k in ("allow", "disallow"):
+                fresh = False
+                for n in names if v else ():
+                    self.groups[n].append((len(v), k == "allow", re.compile("".join(".*" if c == "*" else re.escape(c) for c in v.removesuffix("$")) + ("$" if v.endswith("$") else ""))))
+
+    def open(self, agent, url):
+        path = "/" + url.split("://", 1)[-1].partition("/")[2].split("#")[0]; agent = re.split(r"[/\s]", agent.lower())[0]
+        fit = [(n, yes) for n, yes, rx in self.groups.get(agent if agent in self.groups else "*", ()) if rx.match(path)]
+        return max(fit)[1] if fit else True
+
+
 def allowed(rules, url):
     """Whether robots.txt of the site, read before, leaves the address open to every reader and to us by name."""
     import net
     r = rules.get("/".join(url.split("/")[:3]))
-    return bool(r) and r.can_fetch("*", url) and r.can_fetch(net.UA, url)
+    return bool(r) and r.open("*", url) and r.open(net.UA, url)
 
 
 def addresses(maps, get=get, clock=time.monotonic, rules=None, seconds=SECONDS):
@@ -162,7 +183,7 @@ def addresses(maps, get=get, clock=time.monotonic, rules=None, seconds=SECONDS):
         if site not in rules:
             code, _, text = get(site + "/robots.txt", 20, 500_000)
             if code in (401, 403, 429) or code == 0 or code >= 500: return None
-            r = rules[site] = urllib.robotparser.RobotFileParser(); r.parse(text.splitlines() if code == 200 and "<html" not in text[:400].lower() else [])
+            rules[site] = Robots(text if code == 200 and "<html" not in text[:400].lower() else "")
         if not allowed(rules, url): return None
         code, _, text = get(url)
         if code != 200 or "<urlset" not in text[:6000] and "<sitemapindex" not in text[:6000] or not WHOLE_MAP.search(text[-3000:]): return None
@@ -388,6 +409,62 @@ def learn(company, look_, urls, known, jobs, slugs, rules, stop, today, get=get,
     return names, 1 - len(blind) / len(urls) if urls else 0, out, now, {x for u in blind for x in urllib.parse.unquote(u).lower().split("/")}
 
 
+def words_of(url):
+    """The title and the place in the address of one of our jobs on Workday, letters and figures alone: .../job/Israel-Yokneam/Chip-Designer_JR2009084 is ("chipdesigner", "israelyokneam")."""
+    m = re.search(r"/job/(?:([^/]+)/)?([^/]+)_[^/_]+/?$", urllib.parse.unquote(str(url or "")).split("?")[0]); flat = lambda s: re.sub(r"[\W_]+", "", s or "").lower()
+    return (flat(m[2]), flat(m[1])) if m else ("", "")
+
+
+def dated(urls, known, jobs, slugs, rules, stop, today, get=get):
+    """(the numbers of the postings on the list, our jobs whose own posting has left it, known as it is now) for a careers site on Eightfold. Its addresses hold the title and the
+    place in the words Workday's address has them, and no number: /careers/job/893398072067-chip-designer-israel-yokneam. Its page holds the day of the posting. An address is one of
+    our jobs when title, place and day are the same, or title and day where no other job of ours and no other page has both; or when the text names the number itself (Micron's does).
+    24 Dec 2026, at Applied Materials, whose other careers site gives the numbers: by title and place alone 61 of 1,007 were jobs that had closed and were posted anew; with
+    the day 11 of 12 open ones were found and none of 12 closed ones. What it does not find is left as it is: only a job whose posting was on the list and has gone from it closes.
+    known: {address: [the number, or "", day read, 1 on the list, 2 no posting there any more, 3 off the list since that day, the day of the posting, its title]}"""
+    flat = lambda s: re.sub(r"[\W_]+", "", html.unescape(urllib.parse.unquote(str(s or "")))).lower()
+    key = {u: flat(m[1]) for u in urls if (m := re.search(r"/careers/job/\d+-([^/?]+)", u))}
+    pool = [(j, number(j["id"], slugs), *words_of(j.get("url"))) for j in jobs if j.get("active") or str(j.get("closed") or "") >= (datetime.date.fromisoformat(today) - datetime.timedelta(days=45)).isoformat()]
+    pool = sorted((x for x in pool if x[1] and x[2]), key=lambda x: (not x[0].get("active"), x[0]["id"])); nums = {x[1] for x in pool}
+    wait = {x[2] for x in pool if x[0].get("active")}; sure = {x[2] + x[3] for x in pool if x[0].get("active") and str(x[0].get("last_seen") or "") < today}; sizes = sorted({len(x) for x in wait})
+    far = (datetime.date.fromisoformat(today) - datetime.timedelta(days=21)).isoformat()
+    now = {u: known[u] for u in key if u in known and known[u][2] == 1 and (known[u][0] or known[u][1] > far) or u in known and known[u][2] == 2 and known[u][1] > far}
+    todo = [u for u in key if u not in now and any(key[u][:n] in wait for n in sizes)]; todo.sort(key=lambda u: (key[u] not in sure, u in known, random.random()))
+    asked = dead = 0
+    for u in todo:
+        if time.monotonic() > stop or asked >= READS or dead >= 15 and dead > asked * .7: break
+        if not allowed(rules, u): continue
+        code, _, text = get(u, 30, 8_000_000)
+        if code in (0, 401, 403, 429) or code >= 500: break                       # refused or out of order: left alone until the next run
+        asked += 1; d = {}
+        for raw in re.findall(r"(?s)<script[^>]*application/ld\+json[^>]*>(.*?)</script>", text) if code == 200 else ():
+            try: x = json.loads(raw, strict=False)
+            except ValueError: continue
+            if isinstance(x, dict) and x.get("@type") == "JobPosting": d = d or x      # the same posting stands there once for each language
+        if not d.get("title"): dead += 1; now[u] = ["", today, 2, "", ""]; continue
+        named = {norm(re.sub(r"(?<=\d{4})-\d{1,2}$", "", x)) for x in re.findall(r"\b(?:JR|REQ|RQ|R)[-_ ]?\d{5,}(?:-\d{1,2})?\b", str(d.get("description") or "")[:200])}
+        now[u] = [next(iter(named)) if len(named) == 1 else "", today, 1, str(d.get("datePosted") or "")[:10], flat(d["title"])]
+    now.update({u: known[u] for u in todo if u not in now and u in known})
+    # which job each page is: title, place and day first, then title and day where both are the only ones
+    free = [u for u, v in now.items() if v[2] == 1 and not v[0] and v[3]]; taken = {v[0] for v in now.values() if v[2] == 1 and v[0]}
+    for exact in (True, False):
+        pages, ours = collections.defaultdict(list), collections.defaultdict(list)
+        for u in free:
+            if not now[u][0]: pages[(key[u] if exact else now[u][4], now[u][3])].append(u)
+        for j, n, title, place in pool:
+            if n not in taken: ours[(title + place if exact else title, str(j.get("posted") or "")[:10])].append(n)
+        for k, us in pages.items():
+            if exact or len(us) == len(set(ours[k])) == 1:
+                for u, n in zip(us, dict.fromkeys(ours[k])): now[u] = [n, *now[u][1:]]; taken.add(n)
+    names = {v[0] for v in now.values() if v[2] == 1 and v[0]}
+    left = (datetime.date.fromisoformat(today) - datetime.timedelta(days=10)).isoformat(); was = [u for u, v in known.items() if v[0] and v[2] == 1]
+    off = {u: [known[u][0], known[u][1] if known[u][2] == 3 else today, 3, *known[u][3:]] for u in known if known[u][0] and (u not in key or known[u][2] == 3 and u not in now) and known[u][2] in (1, 3)}
+    off = {u: v for u, v in off.items() if v[1] > left}; fell = sum(u in off for u in was)
+    now.update({u: v for u, v in off.items() if u not in now})
+    gone = {v[0] for v in off.values()} - names if fell <= max(5, STALE * len(was)) else set()      # a third of the list gone in a day is a fault of the list
+    return names & nums, [j for j, n, *_ in pool if j.get("active") and n in gone], now, asked
+
+
 def add(db, recs, used, today, at):
     """New records into the database, as collect.main() adds those of a board: a posting that was closed opens again under its old address."""
     from collect import RULES, change_day, note_changes, slugify
@@ -435,9 +512,14 @@ def gather(db, today, sites=None, workers=120, get=get, minutes=None, new=True):
     def one(c):
         try:
             site, rules, slugs = sites[c], {}, [slugify(c)]
-            ask = gates.get(site.get("guard")) or (Gate(get, ALONE) if site.get("jobs") or site.get("read") else get)
+            ask = gates.get(site.get("guard")) or (Gate(get, ALONE) if site.get("jobs") or site.get("read") or site.get("dated") else get)
             urls = addresses(site["maps"], ask, rules=rules, seconds=SECONDS if ask is get else 1200)      # at a gate most of the time is waiting for a turn
             if not urls: return c, None, [], []
+            if site.get("dated"):
+                names, off, now, n = dated(urls, known.get(c) or {}, jobs[c], slugs, rules, stop, today, ask)
+                r = judge(jobs[c], slugs, (), today, names=names); r["pages"] = now; r["why"] += f"; {n:,} pages read, {sum(v[2] == 1 for v in now.values()):,} known of {len(urls):,}"
+                r["gone"] = [] if r["why"].startswith("not believed") else off
+                return done(c, r, [], [])
             if site.get("jobs"):
                 names, share, recs, now, blind = learn(c, site["jobs"], urls, known.get(c) or {}, jobs[c], slugs, rules, stop, today, ask, any(j.get("crypto") for j in jobs[c]), new)
                 r = judge(jobs[c], slugs, (), today, names=names); r["pages"] = now; r["why"] += f"; {round(100 * share)}% of the pages read"
@@ -599,6 +681,7 @@ def test():
         got = [go(next_)[2] for _ in range(4)]; PAGES = most_; assert got == [2, 2, 1, 0], got
     finally: PAGES_OF.unlink(missing_ok=True); PAGES_OF, READS, ALONE = keep, most, slow
     test_reader()
+    test_dated()
     print("own_sites: ok")
 
 
@@ -669,6 +752,40 @@ def test_reader():
         web["https://a.com/s.xml"] = amap(f"https://a.com/job/R{n}/t" for n in range(10000, 10031)); d["workday-acme-R10029"].update(active=False, closed="2026-12-24"); log = day(d, "2026-12-26", {})[1]
         assert d["workday-acme-R10030"]["active"] and "closed" not in d["workday-acme-R10030"] and not d["workday-acme-R10029"]["active"] and "1 on the list again" in log[0], log
     finally: PAGES_OF.unlink(missing_ok=True); SKIP.unlink(missing_ok=True); ALONE, PAGES_OF, SKIP = keep
+
+
+def test_dated():
+    """Careers sites on Eightfold (dated), and robots.txt as RFC 9309 reads it."""
+    r = Robots("User-agent: *\nDisallow: /\nAllow: /$\nAllow: /careers\nDisallow: /careers/private*x\n\nUser-agent: OtherBot\nUser-agent: Third/2.0\nDisallow:\n# end")
+    assert [r.open("*", "https://a.com" + p) for p in ("/", "", "/careers/job/1-x?domain=a", "/jobs", "/careers/private/ax", "/careersx")] == [True, True, True, False, False, True] and r.open("third/9", "https://a.com/jobs") and not r.open("Mozilla/5.0 (x)", "https://a.com/jobs")
+    assert Robots("").open("*", "https://a.com/x") and not Robots("User-agent: *\nDisallow: /a\nUser-agent: b\nDisallow: /b").open("*", "https://a.com/a") and Robots("User-agent: a\nDisallow: /\n").open("*", "https://a.com/x")
+    assert words_of("https://x.wd5.myworkdayjobs.com/en-US/Ext/job/Israel-Yokneam/Chip-Designer--Memory_JR2009084-1") == ("chipdesignermemory", "israelyokneam") and words_of("https://x.com/about") == words_of(None) == ("", "")
+    global ALONE, PAGES_OF; keep = ALONE, PAGES_OF, GUARDS["eightfold"]; ALONE = GUARDS["eightfold"] = 0; PAGES_OF = Path(os.environ.get("TMPDIR") or "/tmp") / f"own_d_{os.getpid()}.json"; web, asked = {}, []
+    def get_(u, *a): asked.append(u); x = web.get(u, (404, "")); return x[0], u, x[1]
+    at = lambda i, title="chip-designer", place="austin-tx": f"https://a.com/careers/job/{i}-{title}-{place}?domain=a.com"
+    ld = lambda title="Chip Designer", day="2026-11-05", text="We make chips.": (200, "<html>" + 2 * ('<script type="application/ld+json">' + json.dumps({"@type": "JobPosting", "title": title, "datePosted": day + "T00:00:00", "description": text}) + "</script>"))
+    J = lambda n, title="Chip-Designer", place="Austin-TX", day="2026-11-05", **k: {"id": f"workday-acme-JR{n}", "company": "Acme", "active": True, "last_seen": "2026-12-01", "title": title, "posted": day, "location": place, "url": f"https://acme.wd5.myworkdayjobs.com/Ext/job/{place}/{title}_JR{n}", **k}
+    def lists(*urls): web["https://a.com/s.xml"] = (200, "<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>")
+    def day(d, when):
+        log = []; got = gather(d, when, {"Acme": {"maps": ["https://a.com/s.xml"], "dated": True, "guard": "eightfold"}}, get=get_, new=False); return apply(d, got, when, when + "T10:00:00Z", log=log.append), log
+    web["https://a.com/robots.txt"] = (200, "User-agent: *\nDisallow: /\nAllow: /careers\nAllow: /s.xml")
+    try:
+        lists(at(1), at(2, place="dallas-tx"), at(3, "chip-designer-ii"), at(4, "cook"), at(5, "tester", "paris-france"), at(6, "welder"), "https://a.com/careers?domain=a.com")
+        web.update({at(1): ld(), at(2, place="dallas-tx"): ld(day="2026-12-10"), at(3, "chip-designer-ii"): ld("Chip Designer II", "2026-12-01"), at(5, "tester", "paris-france"): ld("Tester", "2026-10-01"), at(6, "welder"): ld("Welder", "2020-01-01", "Req. ID: JR70006 Welder")})
+        d = {j["id"]: j for j in [J(70001), J(70002, place="Dallas-TX"), J(70003, "Chip-Designer-II", "Remote", "2026-12-01"), J(70005, "Tester", "2-Locations", "2026-10-01"), J(70006, "Welder"), J(70007, "Baker"), J(70008, "Tester", "Lyon", "2026-10-02")]}
+        a, log = day(d, "2026-12-24"); seen = lambda: sorted(j["id"][-1] for j in d.values() if j["last_seen"] == when); when = "2026-12-24"
+        assert a == (4, 0, 0) and seen() == ["1", "3", "5", "6"], (a, seen(), log)                          # posted anew in Dallas on another day: another job; nothing closes for not being found
+        assert at(4, "cook") not in asked and len([u for u in asked if "/job/" in u]) == 5
+        asked.clear(); when = "2026-12-25"; assert day(d, when)[0] == (4, 0, 0) and not [u for u in asked if "/job/" in u]      # no page is read twice
+        # two jobs with one title and one day: neither is taken for the other when the place does not tell
+        e_ = {j["id"]: j for j in [J(70001, place="Lyon"), J(70002, place="Rome")]}; PAGES_OF.rename(PAGES_OF.with_suffix(".old")); assert day(e_, when)[0] == (0, 0, 0); PAGES_OF.with_suffix(".old").rename(PAGES_OF)
+        # what was on the list and has left it closes on the second day, and only that
+        lists(at(1), at(2, place="dallas-tx"), at(5, "tester", "paris-france"), at(6, "welder")); assert day(d, "2026-12-26")[0] == (3, 0, 0) and d["workday-acme-JR70003"]["miss"] == "2026-12-26"
+        assert day(d, "2026-12-27")[0] == (3, 1, 0) and not d["workday-acme-JR70003"]["active"] and d["workday-acme-JR70002"]["active"] and d["workday-acme-JR70007"]["active"]
+        lists(at(1), at(2, place="dallas-tx"), at(3, "chip-designer-ii"), at(5, "tester", "paris-france"), at(6, "welder")); assert "1 on the list again" in day(d, "2026-12-28")[1][0] and d["workday-acme-JR70003"]["active"]
+        # a site that answers without a posting on any page teaches nothing
+        PAGES_OF.unlink(); web.update({u: (200, "<html>one moment</html>") for u in list(web) if "/job/" in u}); d = {j["id"]: j for j in [J(70001)]}; assert day(d, "2026-12-29")[0] == (0, 0, 0) and d["workday-acme-JR70001"]["active"]
+    finally: PAGES_OF.unlink(missing_ok=True); ALONE, PAGES_OF, GUARDS["eightfold"] = keep
 
 
 if __name__ == "__main__":

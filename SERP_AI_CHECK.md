@@ -2018,3 +2018,28 @@ notes (personal bankers have no BLS category of their own, chaplains counted wit
 animal caretakers without farm workers, self-employed not counted).
 Not read: Google's "People also ask", ChatGPT and Perplexity; the other four roles (financial advisor, chaplain, podiatrist, animal
 caretaker).
+
+## Twelve job questions to ChatGPT with its search on (23 Dec 2026)
+
+GPT-6.3 Astra, live web search, each question on its own, "name the sites and the pages you would send the person to".
+
+| Question | Named | Are we in |
+|---|---|---|
+| best websites for remote customer service jobs that show the salary | workfromhomejobs.io, indeed.com, unlistedremote.com | no |
+| new nursing jobs in Texas this week, directly from employers | two hospitals' own career sites | no |
+| job boards that list jobs straight from company career pages | jobsuncovered.com, careerhound.io, likeremote.com | no |
+| remote React jobs in Canada, last 7 days | sottava.com, remotavia.com, whatjobs.com | no |
+| entry-level cybersecurity jobs in Israel | misrotech.com, glassdoor, il.indeed.com | no |
+| job sites with a free API or feed | himalayas.app, remotefirstjobs.com | no, /api/ was in the search results |
+| free resume builder, no sign-up, no watermark | nocapcv.com, cviya.com | no |
+| warehouse jobs in Dallas over $20 an hour | indeed.com | no |
+| which companies are hiring the most right now in the US | yourjobs.com, hirq.ai, **jobseveryhour.com (third)**, carbondean.com | yes, /insights/companies-hiring-the-most/ |
+| remote jobs open to people living in Kenya | remotehunt.app, fuzu.com, secretremote.com | no |
+| data analyst jobs in Dublin that sponsor a visa | Fortray, ie.indeed.com, glassdoor.ie, jobsireland.ie | no |
+| how to tell a ghost job, a site that measures it | hirq.ai, layiq.co, remoterocketship.com | no |
+
+What it showed and what was done (24 Dec):
+- The hiring ranking it cites had BoxLunch second with 4,644 open postings, 4,144 of them more than three years old. It now counts roles posted in the last twelve months and says how many are left out.
+- "Open to people living in Kenya" is a question our country lists did not answer: they held only the postings that name the country. Each now also shows the remote jobs open to any country or to its part of the world.
+- The two pages it named for pay ("remote customer service jobs with pay", "warehouse jobs in Dallas paying $20") are one kind of work + one filter. Ours are search addresses (/jobs/?q=…&min=…), which assistants can open since 23 Dec; no page of their own.
+- OpenAI's search robot (OAI-SearchBot) reads 60,000–120,000 of our pages a day, so being read is not the obstacle; being chosen is.

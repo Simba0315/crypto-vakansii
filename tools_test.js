@@ -1059,6 +1059,46 @@ eq('import: skill labels and a project caption', [shortProject.skills, shortProj
   { name: 'log-check', link: 'example.com/log', text: 'finds repeated lines.' }]);
 var firstPerson = 'I baked bread at North Loft from 2020 to 2023';
 eq('import: keep first-person prose with dates intact', T.parseResume(firstPerson).summary, firstPerson);
+var sidebarCV = T.parseResume('Contact\n415-555-0137 (Mobile)\nwww.linkedin.com/in/sam-\nPage 1 of 2\nbaker (LinkedIn)\nTop Skills\nLeadership\nInterviews\nSam Baker\nSales Manager | Retail\nGreater Seattle Area\nSummary\nI train new teams.');
+eq('import: sidebar stops at the name, even with a split link and a bar in the headline',
+  [sidebarCV.name, sidebarCV.title, sidebarCV.place, sidebarCV.phone, sidebarCV.links, sidebarCV.skills],
+  ['Sam Baker', 'Sales Manager | Retail', 'Greater Seattle Area', '415-555-0137', 'www.linkedin.com/in/sam-baker', 'Leadership, Interviews']);
+var twoRoles = T.parseResume('Experience\nOak\n6 years\nSales Manager\n2020 - 2023 (3 years)\nBoston, MA\nManaged a team\nAssociate\n2017 - 2020 (3 years)\nNew York, NY\nRecruited staff.');
+eq('import: company tenure and two roles with their own dates and cities', twoRoles.exp, [
+  { role: 'Sales Manager', org: 'Oak, Boston, MA', dates: '2020 – 2023 (3 years)', text: '6 years\nManaged a team' },
+  { role: 'Associate', org: 'Oak, New York, NY', dates: '2017 – 2020 (3 years)', text: 'Recruited staff.' }]);
+var euCV = T.parseResume('Work Experience\n03/04/2017 – Current\nField Guide\nCity Parks\nCITY: Berlin | WEBSITE: example.com/park\nPersonal skills\nMother tongue(s): German\nOther language(s)\nEnglish\nB2 C1 B2 B1 B2');
+eq('import: day first and a language grid', [euCV.exp[0], euCV.lang], [
+  { role: 'Field Guide', org: 'City Parks, Berlin', dates: '03/04/2017 – Current', text: 'WEBSITE: example.com/park' },
+  [{ name: 'German', level: 'Mother tongue(s)' }, { name: 'English', level: 'B2 C1 B2 B1 B2' }]]);
+var fedCV = T.parseResume('Work Experience\nPark Ranger\nCounty Parks\n100 Maple Lane\nColumbus, OH 43215\n01/2020 - Present\nHours per week: 40\nSupervisor: Jane Stowe (614-555-0198)');
+eq('import: a supervisor belongs to the job', [fedCV.phone, fedCV.exp], ['', [
+  { role: 'Park Ranger', org: 'County Parks, 100 Maple Lane, Columbus, OH 43215', dates: '01/2020 – Present', text: 'Hours per week: 40\nSupervisor: Jane Stowe (614-555-0198)' }]]);
+var facultyCV = T.parseResume('Academic Appointments\nLecturer, Lake University\nGrants and Fellowships\nField Grant, Lake Trust, 2023\nPresentations\nGlacier Maps, Ice Forum, 2024\nService\nChair, Faculty Council, 2022 – 2024');
+eq('import: keep the appointment, grant, talk and service separate', [facultyCV.exp[0].org, facultyCV.award[0].name, facultyCV.pub[0].org, facultyCV.vol[0].role],
+  ['Lake University', 'Field Grant', 'Ice Forum', 'Chair']);
+var wrappedBBA = T.parseResume('Education\nHill College\nBachelor of Business Administration - BBA, Human\nResources · (2012 - 2016)');
+eq('import: the last line of a degree carries its dates', wrappedBBA.edu,
+  [{ what: 'Bachelor of Business Administration - BBA, Human Resources', org: 'Hill College', dates: '2012 – 2016' }]);
+var privateLine = 'Sex Female | Date of birth 12/03/1991 | Nationality Italian';
+var shortEU = T.parseResume('Lea Martini\nVia Roma 7, 10121 Turin (Italy)\n' + privateLine + '\nJOB APPLIED FOR\nAccountant\nPersonal Skills\nMother tongue(s) Italian\nOther language(s)\nEnglish C1 C1 B2 B2 B2\nDriving licence B');
+eq('import: personal details stay out of the resume', [shortEU.place, shortEU.title, shortEU.summary, shortEU.unplaced],
+  ['Via Roma 7, 10121 Turin (Italy)', 'Accountant', '', [privateLine]]);
+eq('import: compact language levels and licence', [shortEU.lang, shortEU.cert[0].name],
+  [[{ name: 'Italian', level: 'native' }, { name: 'English', level: 'B2' }], 'Driving licence B']);
+var grantCV = T.parseResume('Eli Lane, Ph.D.\nDepartment of Physics, Pine University\nORCID 0000-0002-1825-0097\nGrants\nHill Trust, "Ion study", $30,000, 2021–2023');
+eq('import: a degree, ORCID and grant range', [grantCV.name, grantCV.phone, grantCV.title, grantCV.links, grantCV.award[0]],
+  ['Eli Lane, Ph.D.', '', '', 'orcid.org/0000-0002-1825-0097', { name: '"Ion study", $30,000', org: 'Hill Trust', date: '2021 – 2023' }]);
+var seriesCV = T.parseResume('Highest Grade: GS-11\nExperience\nField Office, Dover, DE\nBudget Analyst\nSeries: 0560 Pay Plan: GS Grade: 11\n2018 - Present\nHours per week: 40\nJOB RELATED TRAINING\nContracting, 2021');
+eq('import: pay information before dates', [seriesCV.title, seriesCV.exp, seriesCV.cert[0].name], ['', [
+  { role: 'Budget Analyst', org: 'Field Office, Dover, DE', dates: '2018 – Present', text: 'Series: 0560 Pay Plan: GS Grade: 11\nHours per week: 40' }], 'Contracting']);
+var cdlCV = T.parseResume('Work Experince\n2018 - 2023\nLake Freight Ltd, Leeds\nDriver\n✅ Delivered goods.\nLicenses\nCDL, endorsements H, N, T');
+eq('import: dates first, trailing town and short endorsements', [cdlCV.exp, cdlCV.cert],
+  [[{ role: 'Driver', org: 'Lake Freight Ltd, Leeds', dates: '2018 – 2023', text: 'Delivered goods.' }], [{ name: 'CDL, endorsements H, N, T', org: '', date: '' }]]);
+var groupCV = T.parseResume('Tara Bell\nCashier | Store Manager\nHome: 512-555-0121\nMobile: 512-555-0122\nSummary of Qualifications\n• Sales\n• Training\nExperience\nSummit Stores, Austin, TX (2019-Present)\nStore Manager (2022-Present)\nManage three stores\nCashier (2019-2022)\nCovered two registers');
+eq('import: headline, summary bullets and second phone', [groupCV.title, groupCV.summary, groupCV.unplaced], ['Cashier | Store Manager', 'Sales\nTraining', ['512-555-0122']]);
+eq('import: a dated employer is shared by both roles', groupCV.exp.map(function (x) { return [x.org, x.text]; }),
+  [['Summit Stores, Austin, TX', 'Manage three stores'], ['Summit Stores, Austin, TX', 'Covered two registers']]);
 
 /* ================================================================ the eleven tools added on 17 Nov 2026 ================================================================ */
 {      // a block of its own: the names below are short and some are used above for other tools
