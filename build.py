@@ -4578,10 +4578,11 @@ class RoleAt:
     (place, slug, title, pay, posted) in the order of the ring role_places() walks: by state or country, then the town. records.Places is the same on the server."""
 
     def __init__(self, jobs):
-        g = defaultdict(list)
+        g, n = defaultdict(list), Counter()
         for j in jobs:
-            if job_in_sitemap(j): g[role_of(j)].append(j)
-        self.g = {k: v for k, v in g.items() if len(v) > 1}
+            n[role_of(j)] += 1
+            if job_in_sitemap(j): g[role_of(j)].append(j)        # a word-for-word repeat (dup_of) is no place of its own, but its page names the posting it repeats
+        self.g = {k: v for k, v in g.items() if n[k] > 1}
 
     @staticmethod
     def row(j):
@@ -10081,7 +10082,7 @@ def main():
     SIM["comp"] = by_comp_cat
     SIM["role"] = RoleAt(active)
     _rg = [len(v_) for v_ in SIM["role"].g.values()]
-    print(f"roles open in several places: {len(_rg):,}, with {sum(_rg):,} jobs; {sum(_rg) - len(_rg):,} of them stand behind \"+N more locations\" in the lists")
+    print(f"roles with several openings: {len(_rg):,}, with {sum(_rg):,} jobs; {sum(_rg) - len(_rg):,} of them stand behind \"+N more locations\" in the lists")
     specific = [j for j in active if not j["pool"]]
     latest = diverse(order(specific), 40)
 
