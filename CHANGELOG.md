@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 12:08 UTC: Work done with the hands at a place is no longer listed as remote when only the hiring system's field says so (arborists, a ship's cook, truck drivers, electricians: about 265 jobs of 70,400). A posting whose title, place or text speaks of remote work keeps it.
 - 2026-12-23 12:04 UTC: A posting whose only twin is a word-for-word repeat is linked from that repeat's page (the list shows the repeat, and the first posting had no link).
 - 2026-12-23 11:58 UTC: Job pages name the same role in the employer's other places. Lists show such a role once, with "+12 more locations", and nothing led to the twelve: 268,314 of 898,307 open jobs stood behind such a line, and of 250 new jobs checked 48 had no link from any page. Each page now lists the other places (all of them up to 60, the nearest state and a ring through the rest above that), and its "+53 more locations" leads there. "USA - IA - Ames" reads "Ames, IA" in titles and lists. The store of texts writes its daily marks in small parts (it wrote 3 GB at once).
 - 2026-12-23 11:18 UTC: Resume builder: the score no longer calls our example's words "Good"; while they are in the resume it says whose words it counts and which parts are still the example's. Resume examples: the first shelf is named for what it is, the work with the most open jobs

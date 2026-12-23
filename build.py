@@ -5996,6 +5996,7 @@ def sift(jobs):
         # the skills whose rules changed on 23 Dec 2026, in the records no reading parses again ("Rails" of bed rails, "Go" of "as you go")
         if (n_ := collect.mend_tags(j)): MENDED["skill_tags_dropped"] += n_
         if collect.mend_closes(j): MENDED["last_day_read"] += 1
+        if collect.mend_hands(j): MENDED["hands_on_not_remote"] += 1
         if collect.mend_hybrid(j): MENDED["hybrid_read"] += 1
         out.append(j)
     kept_ = {j["slug"] for j in out}

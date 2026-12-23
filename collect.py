@@ -2006,6 +2006,33 @@ for _t, _p, _w in (("Openings: 1. Applications close on 2027-01-15. The full ann
     if TODAY < "2027-01-05" or not _w: assert closes_on(_t, _p, "2026-11-01") == _w, (_t, closes_on(_t, _p, "2026-11-01"))      # a made-up day is soon too old to be read
 
 
+# Work done with the hands at a place, which a hiring system's field calls remote (23 Dec 2026: 36 of 46 openings at a tree-care firm are marked
+# "Remote" by the firm, and the remote lists showed arborists, a ship's cook, truck drivers and electricians: about 265 of 70,400 remote jobs).
+# Read from the title alone, and only when neither the title, the place nor the text speaks of remote work; a word of an office role in the
+# title ("Electrician Recruiter", "AI Trainer - Plumbing", "Device Driver Engineer") leaves the employer's word as it is.
+HANDS_ON = re.compile(
+    r"\b(?:arborists?|tree (?:climber|trimmer)s?|groundsman|(?:line|ship|prep|sous|lead|breakfast)(?:['’]s)? cooks?|cook(?! county| medical| islands?| inlet)|dishwashers?|housekeepers?|janitors?|"
+    r"(?<!device )(?<!value )drivers?|box trucks?|final mile delivery|forklift|warehouse (?:associate|worker|operative|clerk|loader|picker|packer)s?|"
+    r"(?:hvac|refrigeration|diesel|automotive|collision|elevator|maintenance) (?:technician|mechanic|worker)s?|(?<!game )(?<!fluid )(?<!quantum )(?<!fracture )(?<!solid )(?<!flight )mechanic|"
+    r"electricians?|plumbers?|welders?|carpenters?|roofers?|installers?|direct support professionals?|home health aides?|phlebotomists?|dental (?:assistant|hygienist)s?|lifeguards?|"
+    r"baristas?|bartenders?|security guards?|cashiers?|stockers?)\b", re.I)
+HANDS_NOT = re.compile(
+    r"\b(?:remote|virtual|tele\w*|online|home[- ]based|work from home|wfh|ai|recruit\w*|sales|estimat\w*|dispatch\w*|instructor|coach|train(?:er|ing)|teach\w*|tutor|writer|coordinat\w*|managers?|"
+    r"management|specialists?|support(?! professional)|engineer\w*|design\w*|advis\w*|consult\w*|experts?|evaluat\w*|annotat\w*|analy\w*|schedul\w*|account\w*|develop\w*|marketing|software|"
+    r"firmware|kernel|success|experience|growth|onboarding|partner\w*|program\w*|safety|compliance|operations|director|vp|head|research\w*|data|content|product|customer|inspector|supervisor|claims?|"
+    r"insurance|license|billing|admin\w*|editor|translat\w*)\b", re.I)
+REMOTE_PLACE = re.compile(r"remote|anywhere|virtual|\bhome\b|world", re.I)
+
+
+def mend_hands(rec, text=None):
+    """A record marked remote whose title is work done with the hands at a place: not remote from now on. Returns whether it changed."""
+    if not rec.get("remote") or not HANDS_ON.search(rec.get("title") or "") or HANDS_NOT.search(rec["title"]) or REMOTE_PLACE.search(rec.get("location") or ""): return False
+    said = strip_html(rec.get("desc") or "") if text is None else text
+    if FULLY_REMOTE.search(said) or SAYS_REMOTE.search(said): return False
+    rec["remote"] = rec["anywhere"] = False
+    return True
+
+
 def mend_hybrid(rec):
     """A record stored as on site whose text names the job hybrid (labelled_hybrid): hybrid from now on."""
     if rec.get("remote") or rec.get("hybrid") or "ybrid" not in (rec.get("desc") or "").lower() or not labelled_hybrid(strip_html(rec["desc"])): return False
@@ -2272,8 +2299,16 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     rec = _norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary, *a, **k)
     rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"])
     rec["closes"] = closes_on(text, rec["location"], rec["posted"])
+    mend_hands(rec, text)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
+
+
+for _t, _l, _x, _w in (("Arborist Trainee", "Milbridge, Maine, United States", "", False), ("Ship's Cook", "Liverpool, Nova Scotia, Canada", "", False), ("HGV Driver", "Dublin, Ireland", "", False),
+                       ("Electrician Recruiter", "Austin, TX", "", True), ("Linux Device Driver Engineer", "Berlin", "", True), ("Dental Hygienist Coach", "Utah", "", True), ("Phlebotomist", "US Remote", "", True),
+                       ("Plumber", "Austin, TX", "This is a remote position.", True), ("Quantum Mechanic", "Paris", "", True), ("Account Executive", "Austin, TX", "", True), ("Game Mechanics Designer", "Paris", "", True)):
+    _r = {"title": _t, "location": _l, "remote": True, "anywhere": False, "desc": _x}
+    assert mend_hands(_r) is (not _w) and _r["remote"] is _w, (_t, _r)
 
 
 # <<< not rules
@@ -4329,6 +4364,7 @@ def main():
     db = jobsdb.load(DATA) if DATA.exists() else {}      # one record at a time: the plain read needed 4x the 2 GB file (jobsdb.py)
     # the records of boards resting this run too (23 Dec 2026): once each, then "tv" says so
     n_ = sum(mend_tags(j) for j in db.values())
+    if (h_ := sum(mend_hands(j) for j in db.values())): print(f"remote taken off {h_} records of work done with the hands at a place (mend_hands)")
     if n_: print(f"{n_:,} skills dropped from stored records by the rules of today")
     renamed = rename_records(db)
     if renamed: print(f"{renamed:,} records took their company's new name")
@@ -4342,7 +4378,7 @@ def main():
         if not old or (h is not None and old.get("h") != h): return None
         rec = dict(old, _crypto=True)          # only the boards of sources.json are checked for crypto, and those are always parsed
         if h is None: mend_tags(rec)           # while it still holds its text
-        mend_closes(rec); mend_hybrid(rec)
+        mend_closes(rec); mend_hands(rec); mend_hybrid(rec)
         if (rec.get("posted") or "") < DESC_SINCE: rec["desc"] = ""
         elif h is None: mend_read(rec)         # kept whatever changed, so not parsed by today's rules: years and "Clinical trials" (23 Dec 2026)
         return rec
