@@ -205,7 +205,8 @@
   //       23 exact posting time in minutes since 1970 (0 when only the day is known or the job is over a week old),
   //       24 country codes of the places the job is in, for the flags, 25 hybrid, 26 "Urgently hiring" badge bought for the job,
   //       27 'tg' or 'usajobs' for a job not read from the employer's own system, 28 when we first saw it, minutes since 1970 (only in its first week),
-  //       29 a line of the duties: only in rows from the server (fromApi); data/index.json has none, to keep that file small]
+  //       29 a line of the duties: only in rows from the server (fromApi); data/index.json has none, to keep that file small,
+  //       30 the years of experience asked for, 0 for none named: from the server too]
   var cache, headCache;
   function expand(d) {
     var cslug = d.c.map(function (c) { return slugOf(c) || 'job'; });
@@ -232,12 +233,13 @@
   // A row as the server sends it (search_engine.row: /api/search?list=1, and the first page inside /jobs/) -> the row above:
   // [slug, title, company, place, flags, field, level, skills, pay, posted yyyymmdd, top of the pay in USD, places, perks, type,
   //  exact time in minutes, country codes, has a logo, other postings of the same role, the time we first saw it in minutes,
-  //  a line of the duties (search_engine.summary; 17 Dec 2026), kept as row[29] and shown only in the search page's results (card(.., sum))]
+  //  a line of the duties (search_engine.summary; 17 Dec 2026), kept as row[29] and shown only in the search page's results (card(.., sum)),
+  //  the years of experience the posting asks for, kept as row[30]]
   function fromApi(a) {
     var f = a[4], pi = a[9];
     return [a[0], a[1], a[2], a[3], f & 1, a[5], a[6], a[7], a[8], pi ? MONTHS[Math.floor(pi / 100) % 100 - 1] + ' ' + (pi % 100) : '', a[6] === 'Intern' || a[6] === 'Junior' ? 1 : 0,
       f & 2 ? 1 : 0, hue(a[2]), a[10], a[11], f & 4 ? 1 : 0, pi, '', a[12], a[13], f & 8 ? 1 : 0, a[16] ? slugOf(a[2]) : '', f & 16 ? 1 : 0, a[14], a[15], f & 32 ? 1 : 0, f & 64 ? 1 : 0, '', a[18] || 0,
-      typeof a[19] === 'string' ? a[19] : ''];
+      typeof a[19] === 'string' ? a[19] : '', a[20] || 0];
   }
   // The open jobs among these slugs, as rows, from the server (60 to a request): for a page that needs a few jobs, not every job.
   // A slug that is missing from the answer is a job that is closed (or never was).
@@ -495,12 +497,12 @@
     var hit = j[7].filter(have).length;
     return hit ? '<span class="pill fit" title="Skills you have, of the skills this job names">' + hit + ' of ' + j[7].length + ' skills</span>' : '';
   }
-  function tagPills(tags) {        // a job's first three skills; with a resume or answers, the ones you have first (✓), the rest "to grow"
+  function tagPills(tags, n) {     // n: how many (3); a job's first three skills; with a resume or answers, the ones you have first (✓), the rest "to grow"
     // a security clearance decides whether to apply at all: it stands first, as in the rows the build writes (build.card, 23 Dec 2026)
     var sc = tags.indexOf('Security clearance');
     if (sc > 0) tags = [tags[sc]].concat(tags.slice(0, sc), tags.slice(sc + 1));
-    if (!knowsSkills) return tags.slice(0, 3).map(function (t) { return '<span class="pill' + (t === 'Security clearance' ? ' key' : '') + '">' + esc(t) + '</span>'; }).join('');
-    return tags.filter(have).concat(tags.filter(function (t) { return !have(t); })).slice(0, 3).map(function (t) {
+    if (!knowsSkills) return tags.slice(0, n || 3).map(function (t) { return '<span class="pill' + (t === 'Security clearance' ? ' key' : '') + '">' + esc(t) + '</span>'; }).join('');
+    return tags.filter(have).concat(tags.filter(function (t) { return !have(t); })).slice(0, n || 3).map(function (t) {
       var key = t === 'Security clearance' ? ' key' : '';
       return have(t) ? '<span class="pill have' + key + '" title="On your resume">✓ ' + esc(t) + '</span>' : '<span class="pill grow' + key + '" title="To grow: not on your resume yet">' + esc(t) + '</span>';
     }).join('');
@@ -525,7 +527,8 @@
     var workPill = work ? '<span class="pill' + (j[4] ? ' ok' : '') + '"' + (sum ? ' data-work="' + work + '">' : '>' + work) + '</span>' : '';
     var pills = (fb ? fb.map(fitPill).join('') : '') + src + (badge ? '<span class="pill acc">' + esc(badge) + '</span>' : '') + skillFit(j) + (j[11] ? '<span class="pill acc key">Featured</span>' : '') + (j[26] ? '<span class="pill urg key">Urgently hiring</span>' : '') +
       workPill + (j[6] ? '<span class="pill">' + esc(j[6] === 'Lead' ? 'Lead and above' : j[6]) + '</span>' : '') +
-      tagPills(j[7]);
+      (j[30] ? '<span class="pill' + (j[10] ? ' key" title="Read from the words of the posting">Asks ' : '" title="Years of experience the posting asks for">') + j[30] + '+ year' + (j[30] > 1 ? 's' : '') + '</span>' : '') +
+      tagPills(j[7], j[30] ? 2 : 3);
     // a remote job whose remote part lies past the cut shows that part first (build.row_place, 23 Dec 2026: "HYBRID - Atlanta, GA; Boston, MA…"
     // on /remote/, whose "/REMOTE - U.S. Based" was cut away)
     var place = j[3], rmp = place.length > 60 && j[4] && !/\bremote\b/i.test(place.slice(0, 57)) ? /[^;|\/]*\bremote\b/i.exec(place) : null;

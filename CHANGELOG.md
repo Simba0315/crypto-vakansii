@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 17:51 UTC: Job lists show how many years of experience a posting asks for, when it says so
 - 2026-12-23 17:41 UTC: A job page whose posting is written in Japanese, Korean, Chinese, Greek or another script says so and names the language to browsers and search engines
 - 2026-12-23 17:41 UTC: Resume import reads a role and its employer written in one line ("Cook, Blue Cafe - Austin, TX", "Engineer @ Acme"), and lines with labels ("Address: ...")
 - 2026-12-23 17:36 UTC: 35 employers are shown under their own names instead of the title of their job board ("Confidential", "cancel", "Open Positions", "X Inc. dba Y")

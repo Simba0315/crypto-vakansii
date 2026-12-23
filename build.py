@@ -1742,7 +1742,7 @@ CO_CLOSE = {}      # company -> (closed roles counted, median days they stayed o
 REPOST = {}        # (company, title, location) -> date an earlier posting of the same role closed
 SOURCE_NAME = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "workable": "Workable", "recruitee": "Recruitee", "teamtailor": "Teamtailor",
                "personio": "Personio", "workday": "Workday", "smartrecruiters": "SmartRecruiters", "jazzhr": "JazzHR",
-               "breezy": "Breezy", "bamboohr": "BambooHR", "paylocity": "Paylocity", "pinpoint": "Pinpoint", "gem": "Gem", "trakstar": "Trakstar", "rippling": "Rippling", "icims": "iCIMS", "eightfold": "Eightfold",
+               "breezy": "Breezy", "bamboohr": "BambooHR", "paylocity": "Paylocity", "pinpoint": "Pinpoint", "gem": "Gem", "trakstar": "Trakstar", "rippling": "Rippling", "icims": "iCIMS",
                "oracle": "Oracle Recruiting Cloud", "taleo": "Taleo"}     # hiring systems the listings are read from (collect.fetch_feed, collect.READERS); Phenom is a careers site, not a hiring system, so its jobs say only "own posting"
 LONG_OPEN = 90     # days after which a posting is flagged as open unusually long
 # A job that no reading of its employer's list has found for UNSEEN_DAYS (unseen_since) is not closed: the reading failed, the job did not
@@ -4093,7 +4093,9 @@ def card(j, extra=0, full=False, result=False):
     if j["level"]: b.append(f'<span class="pill">{e(LVL_NAME[j["level"]])}</span>')
     # what decides whether to open the posting at all (the outside look of 23 Dec 2026, finding 05): the years an entry-level title asks for, and
     # a security clearance, which stood behind three skills in the rows of 9,500 jobs. Each takes the place of a skill, so the row stays as long
-    ask = f'<span class="pill key" title="Read from the words of the posting">Asks {j["years"]}+ year{"s" if j["years"] > 1 else ""}</span>' if j.get("entry") and j["active"] and (j.get("years") or 0) >= 1 else ""
+    # 24 Dec 2026: the years stand in every row, not only an entry-level one: 55% of the open jobs name them, and they decide as much as the pay does
+    ask = "" if not j["active"] or (yrs_ := j.get("years") or 0) < 1 else (f'<span class="pill key" title="Read from the words of the posting">Asks {yrs_}+ year{"s" if yrs_ > 1 else ""}</span>' if j.get("entry") else
+                                                                            f'<span class="pill" title="Years of experience the posting asks for">{yrs_}+ year{"s" if yrs_ > 1 else ""}</span>')
     if ask: b.append(ask)
     b += [f'<span class="pill{" key" if t == "Security clearance" else ""}">{e(t)}</span>' for t in sorted(j["tags"], key=lambda t_: t_ != "Security clearance")[:2 if ask else 3]]
     loc = row_place(j)
@@ -17943,7 +17945,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     lap("How the hourly check works: counted from the build's own dat")
     # How the hourly check works: counted from the build's own data, written as a plain account of the method (ROADMAP: engineering-style post).
     ats_name = {"greenhouse": "Greenhouse", "ashby": "Ashby", "lever": "Lever", "workable": "Workable", "workday": "Workday", "personio": "Personio", "recruitee": "Recruitee",
-                "teamtailor": "Teamtailor", "smartrecruiters": "SmartRecruiters", "jazzhr": "JazzHR", "breezy": "Breezy", "bamboohr": "BambooHR", "paylocity": "Paylocity", "pinpoint": "Pinpoint", "gem": "Gem", "trakstar": "Trakstar", "rippling": "Rippling", "icims": "iCIMS", "eightfold": "Eightfold",
+                "teamtailor": "Teamtailor", "smartrecruiters": "SmartRecruiters", "jazzhr": "JazzHR", "breezy": "Breezy", "bamboohr": "BambooHR", "paylocity": "Paylocity", "pinpoint": "Pinpoint", "gem": "Gem", "trakstar": "Trakstar", "rippling": "Rippling", "icims": "iCIMS",
                 "oracle": "Oracle Recruiting Cloud", "phenom": "Phenom (the employer's own careers site)", "taleo": "Taleo",
                 "usajobs": "USAJOBS (US federal jobs)", "tg": "Public Telegram job channels (not checked with the employer)"}       # every source collect.py reads; the table shows those with open jobs today, so it adds up to the total
     ats_jobs, ats_cos = Counter(), defaultdict(set)
