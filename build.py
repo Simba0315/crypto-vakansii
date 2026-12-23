@@ -3295,13 +3295,13 @@ assert fit_desc("A cover letter from your resume and the posting, no sign-up", "
 HOME_SAYS = "shows the day it last found each job there"
 
 
-def home_line(n, m, every, tail):
+def home_line(n, m, tail):
     """The home page's meta description (and og:description): the count, where the jobs come from, the last check, and the new ones (tail)."""
-    return f"Job search: {n:,} jobs hiring now at {m:,} companies, read from their own career pages {every}. See when each was last checked. {tail}"
+    return f"Job search: {n:,} jobs hiring now at {m:,} companies, read from the employers’ own career pages. See when each was last checked. {tail}"
 
 
-_hl = home_line(999_999, 99_999, "around the clock", "99,999 new in 7 days")
-assert "ghost" not in _hl.lower() and "still open" not in _hl and fit_desc(_hl) == _hl, (len(_hl), fit_desc(_hl))      # whole up to a million jobs: the count of new ones is not cut
+_hl = home_line(999_999, 99_999, "99,999 new in 7 days")
+assert "ghost" not in _hl.lower() and "still open" not in _hl and "clock" not in _hl and fit_desc(_hl) == _hl, (len(_hl), fit_desc(_hl))      # whole up to a million jobs: the count of new ones is not cut
 
 
 def gj_head(mon, pct, closed7):
@@ -10246,12 +10246,12 @@ def main():
             + section("Where the jobs come from and [[how the site works]]", faq_html
                       + f'<p class="note">More: <a href="{P}/guides/how-we-check-jobs-every-hour/">how the check works</a> · <a href="{P}/job-search-engines/">job search engines that read company career pages, compared</a></p>', sid="faq", label="Questions")
             + f'<script src="{P}/day.js?v={V}" defer></script>')
-    home_desc = home_line(n, m, EVERY, f"{new_today:,} posted today" if new_today >= 100 else f"{FACTS['posted_7d']:,} new in 7 days")       # early in the day "0 posted today" read as a dead site (5 Dec 2026); check.py allows 170 + ". Free, no account."
+    home_desc = home_line(n, m, f"{new_today:,} posted today" if new_today >= 100 else f"{FACTS['posted_7d']:,} new in 7 days")       # early in the day "0 posted today" read as a dead site (5 Dec 2026); check.py allows 170 + ". Free, no account."
     if len(home_desc) > 165: home_desc = home_desc.removesuffix(" Remote and salary filters.")
     page("", f"Job Search: {n:,} Jobs Hiring Now, Checked Around the Clock | {SITE}",
          home_desc, home, hero=hero, cls="kp home",
          head='<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": FULL + "/",
-               "description": f"A job search engine that reads the career pages of {m:,} companies {EVERY} and {HOME_SAYS}.",      # was "lists only the jobs that are still open" (23 Dec 2026, HOME_SAYS)
+               "description": f"A job search engine that reads the career pages of {m:,} companies and {HOME_SAYS}.",      # was "lists only the jobs that are still open" (23 Dec 2026, HOME_SAYS)
                "publisher": {"@id": ORG_ID}, "potentialAction": {"@type": "SearchAction", "target": FULL + "/jobs/?q={search_term_string}", "query-input": "required name=search_term_string"}}) + "</script>" + faq_ld + ORG_LD[0])
     rss("feed.xml", f"{SITE} — latest jobs", "", active)
 
@@ -17244,7 +17244,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          # Sections review, batch 5: the same words and figures; the first screen is one framed panel with the six facts as the
          # row of numbers every page uses, the pictures and the two lists under section headers.
          khero(crumbs(("For investors and partners", "")), "For investors and partners", 'For investors and partners: <span class="hl">the facts</span>',
-               f'A job site that reads employers’ own hiring systems around the clock and {HOME_SAYS}. It is built and run by its founder, <a href="{P}/about/">{FOUNDER}</a>; '      # was "shows only what is still open" (23 Dec 2026, HOME_SAYS)
+               f'A job site that reads employers’ own hiring systems and {HOME_SAYS}. It is built and run by its founder, <a href="{P}/about/">{FOUNDER}</a>; '      # was "shows only what is still open" (23 Dec 2026, HOME_SAYS)
                'software does the reading, and there is no other staff. The numbers below are counted on this page’s build, not written by hand.',
                after=nums([(e(v_), e(k_)) for k_, v_ in inv_facts]))
          + section("The job market [[today]]", market_pics, ("insights/", "All rankings and charts"), label="The data")
