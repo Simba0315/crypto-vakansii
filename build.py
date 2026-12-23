@@ -14804,13 +14804,23 @@ def main():
     n_fields = lambda dir_: sum(1 for fs, *_ in fam_rows if dir_.get(fs))
     dir_sec = lambda title, inner, link, sub: section(title, inner, link, sid="all", sub=sub, label="Directory")      # a hub's directory under a section header, as on /categories/
 
+    def rex_parts(d):
+        """The parts of an example that hold what the person did, as (heading, entries): the jobs, then a beginner's projects, volunteering and
+        courses (resume_examples.beginner). A part with nothing in it is left out."""
+        t_ = d.get("titles") or {}
+        def course_(x):         # "12-week HR course with a case study": the course in bold, what was in it under it
+            m_ = re.match(r"(.{12,}?),? ((?:with|covering|including|measuring|making|building|running|logging|framing|reaching|on) .{12,})$", x["name"])
+            return {"role": m_.group(1) if m_ else x["name"], "org": x["org"], "dates": x["date"], "text": m_.group(2)[:1].upper() + m_.group(2)[1:] if m_ else ""}
+        return [(h_, xs_) for h_, xs_ in (
+            ("Experience", d["exp"]), ("Projects", [{"role": x["name"], "org": "", "dates": "", "text": x["text"]} for x in d.get("proj") or []]), (t_.get("vol") or "Volunteering", d.get("vol") or []),
+            (t_.get("course") or "Courses", [course_(x) for x in d.get("course") or []])) if xs_]
     def paper(d):
         return ('<div class="paper"><p class="pp-name">' + e(d["name"]) + '</p><p class="pp-title">' + e(d["title"]) + '</p><p class="pp-contact">' + e(d["place"]) + " · " + e(d["email"]) + "</p>"
                 '<p class="pp-h">Summary</p><p>' + e(d["summary"]) + '</p><p class="pp-h">Skills</p>'
                 + ("".join(f'<p class="pp-sk"><b>{e(g_)}:</b> {e(", ".join(xs_))}</p>' for g_, xs_ in d["groups"]) if d.get("groups") else '<p>' + e(d["skills"]) + '</p>')
-                + '<p class="pp-h">Experience</p>'
-                + "".join(f'<p class="pp-job"><b>{e(x["role"])}</b>, {e(x["org"])} <span>{e(x["dates"])}</span></p><ul>' + "".join(f"<li>{e(ln)}</li>" for ln in x["text"].split("\n")) + "</ul>" for x in d["exp"])
-                + '<p class="pp-h">Education</p>' + "".join(f'<p class="pp-job"><b>{e(x["what"])}</b>, {e(x["org"])} <span>{e(x["dates"])}</span></p>' for x in d["edu"]) + "</div>")
+                + "".join(f'<p class="pp-h">{e(h_)}</p>' + "".join(f'<p class="pp-job"><span class="pp-t"><b>{e(x["role"])}</b>' + (f', {e(x["org"])}' if x["org"] else "") + "</span>" + (f' <span>{e(x["dates"])}</span>' if x["dates"] else "") + "</p>"
+                                                                  + ("<ul>" + "".join(f"<li>{e(ln)}</li>" for ln in x["text"].split("\n")) + "</ul>" if x["text"] else "") for x in xs_) for h_, xs_ in rex_parts(d))
+                + '<p class="pp-h">Education</p>' + "".join(f'<p class="pp-job"><span class="pp-t"><b>{e(x["what"])}</b>, {e(x["org"])}</span> <span>{e(x["dates"])}</span></p>' for x in d["edu"]) + "</div>")
     rex_lv = {}                 # role -> {"entry": example, "senior": example}: the other levels, shown on the resume page and, in UK form, on the CV page
     def resume_svg(d):
         """The example as a picture of one US Letter page (612 x 792), drawn as SVG text from the same fields as the page: for image
@@ -14843,17 +14853,20 @@ def main():
                 for ln in wrap(f'{g_}: {", ".join(xs_)}', 12.5)[:2]: text(ln, 12.5)
         else:
             for ln in wrap(d["skills"], 12.5)[:3]: text(ln, 12.5)
-        head("Experience")
-        for x in d["exp"]:
-            if y[0] > 700: break
-            out_.append(f'<text x="572" y="{y[0]}" font-size="11.5" fill="#666" text-anchor="end">{e(x["dates"])}</text>')
-            text(f'{x["role"]}, {x["org"]}', 13, weight="700", fill="#111")
-            for bl in x["text"].split("\n"):
-                for i_, ln in enumerate(wrap(bl, 12.5, 516)[:3]): text(("• " if not i_ else "  ") + ln, 12.5, x=48)
-            y[0] += 3
+        for h_, xs_ in rex_parts(d):
+            if y[0] > 690: break
+            head(h_)
+            for x in xs_:
+                if y[0] > 700: break
+                if x["dates"]: out_.append(f'<text x="572" y="{y[0]}" font-size="11.5" fill="#666" text-anchor="end">{e(x["dates"])}</text>')
+                text(", ".join(w_ for w_ in (x["role"], x["org"]) if w_), 13, weight="700", fill="#111")
+                for bl in [b_ for b_ in x["text"].split("\n") if b_]:
+                    for i_, ln in enumerate(wrap(bl, 12.5, 516)[:3]): text(("• " if not i_ else "  ") + ln, 12.5, x=48)
+                y[0] += 3
         if y[0] < 700:
             head("Education")
-            for x in d["edu"]: text(f'{x["what"]}, {x["org"]} ({x["dates"]})', 12.5)
+            for x in d["edu"]:
+                for ln in wrap(f'{x["what"]}, {x["org"]} ({x["dates"]})', 12.5)[:2]: text(ln, 12.5)
         return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792" width="612" height="792" font-family="Arial, Helvetica, sans-serif">'
                 f'<title>{e(d["title"])} resume example</title><rect width="612" height="792" fill="#fff"/>' + "".join(out_) + "</svg>")
     def rex_pic(slug_r, d, rname):
@@ -14866,9 +14879,10 @@ def main():
     def paper_text(d):
         """The example as plain text, for the "Copy as text" button: the same lines as the paper, a dash before each result."""
         out_ = ([d["name"], d["title"], f'{d["place"]} · {d["email"]}', "", "SUMMARY", d["summary"], "", "SKILLS"]
-                + ([f'{g_}: {", ".join(xs_)}' for g_, xs_ in d["groups"]] if d.get("groups") else [d["skills"]]) + ["", "EXPERIENCE"])
-        for x in d["exp"]:
-            out_ += [f'{x["role"]}, {x["org"]} ({x["dates"]})'] + ["- " + ln for ln in x["text"].split("\n")] + [""]
+                + ([f'{g_}: {", ".join(xs_)}' for g_, xs_ in d["groups"]] if d.get("groups") else [d["skills"]]) + [""])
+        for h_, xs_ in rex_parts(d):
+            out_ += [h_.upper()]
+            for x in xs_: out_ += [", ".join(w_ for w_ in (x["role"], x["org"]) if w_) + (f' ({x["dates"]})' if x["dates"] else "")] + ["- " + ln for ln in x["text"].split("\n") if ln] + [""]
         out_ += ["EDUCATION"] + [f'{x["what"]}, {x["org"]} ({x["dates"]})' for x in d["edu"]]
         return "\n".join(out_)
     NOT_VERB = {"The", "A", "An", "I", "My", "Our", "We", "Responsible", "In", "On", "At", "With", "For", "As", "During", "While", "Worked", "Helped"}
@@ -14944,20 +14958,9 @@ def main():
         levels_ = ""
         rex_lv[slug_r] = {}
         if len(ent_l) >= 3:
-            et_ = getattr(resume_examples, "ENTRY_TITLE", {}).get(slug_r) or f"Junior {d['title']}"
-            pl_ = getattr(resume_examples, "PLACE", {}).get(slug_r)       # a doctor's CV: hospital posts and a medical degree (resume_examples.PLACE)
-            d_e = dict(d, title=et_, summary=f"{et_} starting out, with project and internship experience in {resume_examples.and_list(skills_)}.",
-                       exp=[{"role": f"{d['title']} Intern", "org": "Example Company", "dates": "Summer 2026", "text": ent_l[0]},
-                            {"role": "Projects", "org": "Course and personal projects", "dates": "2025 – 2026", "text": "\n".join(ent_l[1:3])}],
-                       edu=[{"what": "Bachelor’s degree", "org": "Example University", "dates": "2022 – 2026"}])
-            if pl_ and "intern" in pl_:
-                d_e = dict(d_e, summary=f"{et_} looking for a first post, with clinical placements and research in {resume_examples.and_list(skills_)}.",
-                           exp=[{"role": pl_["intern"], "org": pl_["org"], "dates": "2026 – now", "text": ent_l[0]},
-                                {"role": pl_["proj"][0], "org": pl_["proj"][1], "dates": "2020 – 2026", "text": "\n".join(ent_l[1:3])}],
-                           edu=[{"what": pl_["edu"], "org": pl_["school"], "dates": "2020 – 2026"}])
-            elif pl_:       # a trade trained in a program or an academy (27 Nov 2026): its own kind of employer and its training, not a degree
-                d_e = dict(d_e, exp=[dict(d_e["exp"][0], org=pl_["org"])] + d_e["exp"][1:],
-                           edu=[{"what": pl_["edu"], "org": pl_["school"], "dates": pl_.get("entry_dates", "2025 – 2026")}])
+            # every line under the heading it belongs to, and the education the work asks for (resume_examples.beginner, 23 Dec 2026)
+            d_e = resume_examples.beginner(slug_r, dict(d, family=fs), ent_l, skills_)
+            d_e.pop("family", None)
             rex_lv[slug_r]["entry"] = d_e
             levels_ += section(f"Entry-level {low} resume example (no experience)", paper(d_e) + '<p class="note">With no job of this kind yet, lead with projects, an internship or part-time work, each with a number.</p>')
         if len(sen_l) >= 3 and slug_r != "intern":
@@ -14973,6 +14976,9 @@ def main():
             elif pl_:
                 d_s = dict(d_s, summary=f"{st_} with ten years in hospital medicine and research, leading junior doctors and audit. Strongest in {resume_examples.and_list(skills_)}.",
                            exp=[dict(d_s["exp"][0], org=pl_["org"]), dict(d_s["exp"][1], org=pl_["org2"])])
+            else:           # the degree before the first job (2016): it overlapped by four years
+                at_ = resume_examples.WORKED_AT.get(slug_r)
+                d_s = dict(d_s, edu=resume_examples.studied(slug_r, fs, 2016), exp=[dict(d_s["exp"][0], org=at_[0]), dict(d_s["exp"][1], org=at_[1])] if at_ else d_s["exp"])
             rex_lv[slug_r]["senior"] = d_s
             levels_ += section(f"Experienced {low} resume example" if st_ == d["title"] else f"Senior {low} resume example", paper(d_s) + '<p class="note">At this level the lines are about people led, budgets owned and results across teams.</p>')
         n_ex = 1 + (len(ent_l) >= 3) + (len(sen_l) >= 3 and slug_r != "intern")
@@ -15172,7 +15178,7 @@ def main():
         # again ("Two results I led" repeated the lines of the letter above it on all 457 pages), and the entry letter names the
         # entry title where the work has one ("Assistant Superintendent", not "Construction Superintendent" with no experience)
         lv_ = rex_lv.get(slug_r, {})
-        ent_ln = [ln.strip() for x_ in (lv_["entry"]["exp"] if lv_.get("entry") else []) for ln in x_["text"].split("\n") if ln.strip()][:2]
+        ent_ln = [ln.strip() for k_ in ("exp", "proj", "vol") for x_ in ((lv_.get("entry") or {}).get(k_) or []) for ln in x_["text"].split("\n") if ln.strip()][:2]
         sen_ln = [ln.strip() for ln in (lv_["senior"]["exp"][0]["text"].split("\n") if lv_.get("senior") else []) if ln.strip()][:2] or lines_
         ent_t = getattr(resume_examples, "ENTRY_TITLE", {}).get(slug_r) or d['title']
         entry_letter = (cl_head + "Dear Hiring Manager,\n\n"

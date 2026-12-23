@@ -2311,6 +2311,244 @@ def and_list(items, n=3):
     return ", ".join(pick[:-1]) + (", and " if any(" and " in x for x in pick) else " and ") + pick[-1]
 
 
+# What the education line says, by kind of work (23 Dec 2026: every example outside PLACE said "Bachelor’s degree", a barista's, a welder's and
+# a surgeon's alike, on about 500 pages). slug -> (what, school, years it takes); a slug not here takes its field's degree from FIELD_DEGREE.
+_HS = ("High School Diploma", "Example High School", 4)
+_CERT = lambda what, school="Example Technical College", years=1: (what, school, years)
+_UNI = lambda major: (f"Bachelor’s degree in {major}", "Example University", 4)
+STUDIED = {s_: _HS for s_ in (
+    "retail", "retail-sales-associate", "barista", "warehouse-associate", "grocery-associate", "food-service-worker", "hotel-guest-services", "delivery-driver", "driver-chauffeur",
+    "janitor-cleaner", "production-worker", "physical-security", "call-center", "chat-support", "customer-support", "receptionist", "data-entry", "animal-caretaker", "butcher",
+    "construction-laborer", "inventory-specialist", "casino", "robot-operator", "administrative-assistant", "automotive-sales", "supervisor", "production-supervisor",
+    "store-manager", "brand-ambassador", "merchant-support", "real-estate-agent", "insurance-agent", "medication-aide")}
+STUDIED |= {
+    "chef-cook": _CERT("Culinary Arts Certificate", "Example Culinary School"), "hospitality": _CERT("Culinary Arts Certificate", "Example Culinary School"),
+    "electrician": _CERT("Electrical Apprenticeship", "Example Apprenticeship Program", 4), "plumber-pipefitter": _CERT("Plumbing Apprenticeship", "Example Apprenticeship Program", 4),
+    "fire-protection": _CERT("Sprinkler Fitter Apprenticeship", "Example Apprenticeship Program", 4), "apprentice": _HS, "intern": _UNI("Computer Science"), "engineering-intern": _UNI("Mechanical Engineering"), "welder": _CERT("Welding Certificate"),
+    "machinist": _CERT("CNC Machining Certificate", years=2), "mechanic": _CERT("Automotive Technology Certificate", years=2), "hvac-technician": _CERT("HVAC Certificate"),
+    "maintenance-technician": _CERT("Industrial Maintenance Certificate"), "fabrication-technician": _CERT("Metal Fabrication Certificate"), "fiber-technician": _CERT("Fiber Optics Certificate"),
+    "av-operator": _HS, "quality-inspector": _CERT("Quality Control Certificate"), "pharmacy-technician": _CERT("Pharmacy Technician Certificate", "Example Community College"),
+    "medical-coder": _CERT("Medical Coding Certificate", "Example Community College"), "billing-specialist": _CERT("Medical Billing Certificate", "Example Community College"),
+    "bookkeeper": _CERT("Bookkeeping Certificate", "Example Community College"), "health-coach": _CERT("Health Coaching Certificate", "Example Community College"),
+    "payroll": _CERT("Associate Degree in Accounting", "Example Community College", 2), "accounts-payable": _CERT("Associate Degree in Accounting", "Example Community College", 2),
+    "accounts-receivable": _CERT("Associate Degree in Accounting", "Example Community College", 2), "paralegal": _CERT("Associate Degree in Paralegal Studies", "Example Community College", 2),
+    "it-support": _CERT("Associate Degree in Information Technology", "Example Community College", 2), "help-desk": _CERT("Associate Degree in Information Technology", "Example Community College", 2),
+    "data-center": _CERT("Associate Degree in Information Technology", "Example Community College", 2), "technician": _CERT("Associate Degree in Electronics Technology", "Example Community College", 2),
+    "electrical-technician": _CERT("Associate Degree in Electronics Technology", "Example Community College", 2), "semiconductor-fab": _CERT("Associate Degree in Electronics Technology", "Example Community College", 2),
+    "mechanical-technician": _CERT("Associate Degree in Mechanical Technology", "Example Community College", 2), "power-plant-operator": _CERT("Associate Degree in Power Plant Technology", years=2),
+    "field-service": _CERT("Associate Degree in Electronics Technology", "Example Community College", 2), "robotics": _UNI("Robotics Engineering"),
+    # degrees the law or the profession asks for
+    "nursing": ("Bachelor of Science in Nursing (BSN)", "Example University", 4), "nurse-practitioner": ("Master of Science in Nursing (MSN)", "Example University", 3),
+    "physician": ("Doctor of Medicine (MD)", "Example Medical School", 4), "medical-director": ("Doctor of Medicine (MD)", "Example Medical School", 4),
+    "podiatrist": ("Doctor of Podiatric Medicine (DPM)", "Example College of Podiatric Medicine", 4), "physician-assistant": ("Master of Physician Assistant Studies", "Example University", 3),
+    "pharmacist": ("Doctor of Pharmacy (PharmD)", "Example College of Pharmacy", 4), "medical-science-liaison": ("Doctor of Pharmacy (PharmD)", "Example College of Pharmacy", 4),
+    "rehab-therapist": ("Doctor of Physical Therapy (DPT)", "Example University", 3), "mental-health": ("Master of Social Work (MSW)", "Example University", 2),
+    "mental-health-counselor": ("Master’s degree in Counseling", "Example University", 2), "behavior-analyst": ("Master’s degree in Applied Behavior Analysis", "Example University", 2),
+    "chaplain": ("Master of Divinity (MDiv)", "Example Divinity School", 3), "public-health": ("Master of Public Health (MPH)", "Example University", 2),
+    "bioinformatics": ("Master’s degree in Bioinformatics", "Example University", 2), "clinical-informatics": ("Master’s degree in Health Informatics", "Example University", 2),
+    "professor": ("PhD", "Example University", 5), "phd": ("PhD", "Example University", 5), "research-scientist": ("PhD in Computer Science", "Example University", 5),
+    "llm-researcher": ("PhD in Computer Science", "Example University", 5), "reinforcement-learning": ("PhD in Computer Science", "Example University", 5), "ai-safety": ("Master’s degree in Computer Science", "Example University", 2),
+    "cryptographer": ("Master’s degree in Mathematics", "Example University", 2), "quantum": ("PhD in Physics", "Example University", 5), "quant": ("Master’s degree in Financial Mathematics", "Example University", 2),
+    "statistician": ("Master’s degree in Statistics", "Example University", 2), "economist": ("Master’s degree in Economics", "Example University", 2), "enterprise-architect": ("Master’s degree in Information Systems", "Example University", 2),
+    "organizational-development": ("Master’s degree in Organizational Psychology", "Example University", 2), "medical-writer": ("PhD in Biology", "Example University", 5), "ux-researcher": _UNI("Psychology")}
+STUDIED |= {s_: ("Juris Doctor (JD)", "Example Law School", 3) for s_ in ("legal-counsel", "commercial-counsel", "employment-counsel", "general-counsel", "intellectual-property", "litigation", "legal-intern")}
+STUDIED |= {s_: _UNI(m_) for m_, ss_ in {
+    "Electrical Engineering": "hardware-engineer electrical-engineer analog-engineer asic-engineer avionics battery-engineer controls-engineer design-verification embedded-engineer firmware-engineer fpga-engineer harness-engineer pcb-engineer power-electronics power-systems rf-engineer ev-charging solar telecom-engineer ot-security",
+    "Aerospace Engineering": "aerospace gnc-engineer launch-operations mission-operations propulsion-engineer flight-software drone", "Civil Engineering": "civil-engineer structural-engineer",
+    "Construction Management": "construction construction-manager superintendent estimator", "Environmental Engineering": "environmental-engineer", "Occupational Safety and Health": "ehs", "Optics and Photonics": "optics",
+    "Materials Science": "materials-engineer composites", "Industrial Engineering": "manufacturing manufacturing-engineer quality-engineer production-planner process-improvement supplier-quality packaging-engineer",
+    "Petroleum Engineering": "oil-gas", "Geology": "geologist-mining", "Accounting": "accounting audit tax controller indirect-tax financial-reporting internal-controls revenue-accountant senior-accountant cost-accountant fund-accountant",
+    "Actuarial Science": "actuary", "Economics": "pricing research-analyst policy policy-analyst investment trader market-maker prediction-markets", "Supply Chain Management": "supply-chain procurement buyer procurement-operations strategic-sourcing",
+    "Business Analytics": "business-analyst marketing-analyst product-analyst operations-analyst reporting-analyst spend-analyst bi-developer business-operations sales-operations experimentation", "Geography": "gis",
+    "Chemistry": "chemist lab-technician", "Chemical Engineering": "process-development", "Health Administration": "healthcare healthcare-administrator care-coordinator", "Criminal Justice": "investigations law-enforcement industrial-security fraud-risk fraud-analyst intelligence-analyst aml-kyc",
+    "Public Administration": "public-administration government-contracts program-coordinator", "Real Estate": "real-estate property-manager", "Journalism": "communications public-relations internal-communications content-writer",
+    "Film and Media Production": "video-motion video-editor producer motion-designer", "Audio Engineering": "audio", "Game Design": "game-designer game-artist 3d-artist", "Human-Computer Interaction": "product-designer ui-designer ux-designer design-systems content-designer",
+    "Industrial Design": "industrial-designer", "Interior Design": "visual-merchandiser", "Translation Studies": "localization", "Instructional Design": "instructional-designer training corporate-trainer customer-education",
+    "Computer Science": "solutions-architect sales-engineer solutions-engineer technical-account-manager technical-program-manager technical-product-manager technical-writer support-engineer implementation defense detection-engineer security-architect",
+    "Business Administration": "business-continuity", "Hospitality Management": "events travel-coordinator", "Aviation Management": "aviation-operations", "Political Science": "corporate-governance", "Mechanical Engineering": "cad-designer defense-systems"}.items() for s_ in ss_.split()}
+FIELD_DEGREE = {"software-development": "Computer Science", "ai-machine-learning": "Computer Science", "data-analytics": "Statistics", "cloud-devops-it": "Information Technology", "skilled-trades": "Construction Management",
+                "logistics-transport": "Supply Chain Management", "security": "Cybersecurity", "product-project": "Business Administration", "design-creative": "Graphic Design", "marketing-communications": "Marketing",
+                "sales": "Business Administration", "customer-service": "Communication", "accounting-finance": "Finance", "legal-compliance": "Political Science", "hr-recruiting": "Human Resource Management",
+                "operations-administration": "Business Administration", "hardware-engineering": "Mechanical Engineering", "writing-translation": "English", "science-healthcare": "Biology", "education-training": "Education",
+                "retail-hospitality": "Hospitality Management", "crypto-web3": "Computer Science", "internships-entry-level": "Business Administration"}
+# The invented employers, where "Example Company" would not say what kind of place it is.
+WORKED_AT = {s_: v_ for ss_, v_ in {
+    "nursing physician medical-director nurse-practitioner physician-assistant healthcare care-coordinator clinical-informatics healthcare-administrator podiatrist chaplain": ("Example General Hospital", "Example Medical Center"),
+    "pharmacist pharmacy-technician": ("Example Pharmacy", "Another Example Pharmacy"), "rehab-therapist": ("Example Rehabilitation Center", "Example General Hospital"), "medical-coder billing-specialist": ("Example Medical Group", "Example Health Clinic"),
+    "mental-health mental-health-counselor behavior-analyst": ("Example Counseling Center", "Example Community Clinic"), "medication-aide": ("Example Senior Living", "Example Care Home"),
+    "legal-counsel commercial-counsel employment-counsel general-counsel intellectual-property litigation legal-intern paralegal": ("Example Law Firm", "Another Example Law Firm"),
+    "education": ("Example High School", "Example Middle School"), "professor phd": ("Example University", "Example State University"), "barista": ("Example Coffee", "Another Example Café"),
+    "chef-cook hospitality food-service-worker": ("Example Restaurant", "Another Example Kitchen"), "hotel-guest-services": ("Example Hotel", "Example Inn"), "casino": ("Example Casino", "Example Resort"),
+    "retail retail-sales-associate store-manager visual-merchandiser": ("Example Store", "Another Example Shop"), "grocery-associate butcher": ("Example Market", "Another Example Grocery"),
+    "warehouse-associate inventory-specialist": ("Example Logistics", "Example Distribution"), "delivery-driver driver-chauffeur": ("Example Delivery", "Example Transport"), "electrician": ("Example Electric", "Another Example Electric"),
+    "plumber-pipefitter": ("Example Plumbing", "Another Example Plumbing"), "hvac-technician": ("Example Heating and Air", "Another Example HVAC"), "mechanic": ("Example Auto Repair", "Another Example Garage"),
+    "welder fabrication-technician machinist": ("Example Metalworks", "Another Example Shop"), "construction-laborer superintendent construction construction-manager estimator": ("Example Construction", "Another Example Builders"),
+    "janitor-cleaner": ("Example Building Services", "Another Example Cleaning"), "animal-caretaker": ("Example Animal Shelter", "Example Pet Boarding"), "real-estate-agent property-manager": ("Example Realty", "Another Example Realty"),
+    "insurance-agent claims-adjuster underwriter": ("Example Insurance", "Another Example Insurance"), "personal-banker banking-operations mortgage-loan-officer": ("Example Bank", "Example Credit Union"),
+    "chemist biologist lab-technician life-sciences": ("Example Laboratories", "Another Example Lab")}.items() for s_ in ss_.split()}
+
+
+def studied(slug, family, end):
+    """The education line of an invented person who finished in `end`."""
+    what, school, years = STUDIED.get(slug) or (f"Bachelor’s degree in {FIELD_DEGREE.get(family, 'Business Administration')}", "Example University", 4)
+    return [{"what": what, "org": school, "dates": f"{end - years} – {end}" if years > 1 else str(end)}]
+
+
+JUST_TITLE = {"barista", "hair-stylist", "robot-operator"}             # work nobody advertises as "Junior ..."
+_ROLE_SAID = re.compile(r"\bas an? ((?:[\w’/&-]+ ){0,4}?[\w’/&-]+)(?= (?:at|in|on|for|during|with|while|to|and|of|before|after|under|by|from|who)\b|[,;.]|$)")
+_NOT_ROLE = re.compile(r"volunteer|project|group|first job|side|hobby|student job|summer job|part-time job|exercise|demo|test case|team$|gift|result|class$|course", re.I)
+_SMALL = {"and", "of", "the", "for", "in", "a", "an", "to"}
+_CLINIC = re.compile(r"\bplacements?\b|\bpracticum|\brotations?\b|\bresidency\b|\bclerkship|clinical (?:hours|practice)|\bfieldwork\b(?! hours while)|clinical fellowship|under preceptors|hygiene clinic|anesthesia cases|\bexternship", re.I)
+_CONTEST = re.compile(r"\bcompetition|\bcontests?\b|\bhackathon|\bgame jam\b|capture-the-flag|\bbug bounty", re.I)
+_VOL_ROLE = re.compile(r"\bvolunteer (reviewer|auditor|contributor|treasurer|mentor|coordinator|maintainer|firefighter|tutor|chaperone|greeter|guide)\b", re.I)
+
+
+def _named(s):
+    """"part-time grocery clerk" -> "Part-Time Grocery Clerk", "SOC intern" -> "SOC Intern"."""
+    return " ".join(w if (w.isupper() or w in _SMALL and i) else "-".join(p[:1].upper() + p[1:] for p in w.split("-")) for i, w in enumerate(s.split()))
+
+
+INTERN_OF = {"Chief Financial Officer": "Finance", "Chief Operating Officer": "Operations", "Chief Information Security Officer": "Information Security", "Chief of Staff": "Strategy", "Chief of Staff to the CEO": "Strategy",
+             "General Manager": "Operations", "Creative Director": "Design", "Art Director": "Design", "Regional Sales Director": "Sales", "Store Manager": "Retail Management", "Engagement Manager": "Consulting", "Tech Lead": "Software Engineering",
+             "Software Architect": "Software Engineering", "Engineering Manager": "Software Engineering", "VP of Engineering": "Software Engineering", "Partner Manager": "Partnerships", "Account Executive": "Sales", "Sous Chef": "Kitchen",
+             "Institutional Relationship Manager": "Client Relations", "Paid Media Manager": "Paid Media", "HR Business Partner": "HR", "Vice President of Sales": "Sales", "Tax Manager": "Tax", "Change Management Manager": "Change Management",
+             "IT Service Management Lead": "IT Service", "Medical Director": "Clinical", "Trader": "Trading", "Research Scientist": "Research", "Enterprise Architect": "IT Architecture", "Construction Superintendent": "Construction", "Production Supervisor": "Production", "Controller": "Accounting",
+             "Executive Assistant": "Administrative", "Compliance Officer": "Compliance", "LLM Research Scientist": "LLM Research", "Actuary": "Actuarial", "Biologist": "Biology Research", "Chemist": "Chemistry", "Cryptographer": "Cryptography",
+             "Group Product Manager": "Product Management", "Buyer": "Purchasing", "Design Systems Designer": "Design Systems", "Freight Forwarder": "Freight Forwarding", "Video Editor and Producer": "Video Production", "Penetration Tester": "Penetration Testing",
+             "Talent Sourcer": "Talent Sourcing", "Visual Merchandiser": "Visual Merchandising", "Production Planner": "Production Planning", "Supply Chain Planner": "Supply Chain", "Corporate Trainer": "Training", "Wealth Management Advisor": "Wealth Management",
+             "HR Generalist": "HR", "Developer Advocate": "Developer Relations", "Internal Auditor": "Internal Audit", "Claims Adjuster": "Claims", "Accounts Payable Specialist": "Accounts Payable", "Accounts Receivable Specialist": "Accounts Receivable",
+             "Payroll Specialist": "Payroll", "Billing Specialist": "Billing", "Localization Specialist": "Localization", "EHS Specialist": "EHS", "Public Relations Specialist": "Public Relations", "Digital Marketing Specialist": "Digital Marketing"}
+
+
+def intern_title(title):
+    """"Software Engineer" -> "Software Engineering Intern", "Procurement Manager" -> "Procurement Intern"."""
+    if title in INTERN_OF: return INTERN_OF[title] + " Intern"
+    t = re.sub(r"(?i)^(?:senior|junior|associate|staff|lead|head of|vp of|vice president of|director of|journeyman|licensed|registered) ", "", title)
+    if re.search(r"\bintern$", t, re.I): return t
+    if t.endswith(" Manager"):
+        b = t[:-8]
+        return b + (" Management" if b.split()[-1] in ("Product", "Program", "Project", "Account", "Office", "Property", "Portfolio", "Risk", "Fleet", "Facilities", "Community", "Contract", "Contracts", "Construction") else "") + " Intern"
+    for a, b in ((r"Engineer$", "Engineering"), (r"Recruiter$", "Recruiting"), (r"Accountant$", "Accounting"), (r"Auditor$", "Audit"), (r"Scientist$", "Science"), (r"(?:Commercial |Employment |Litigation )?(?:Counsel|Attorney)$", "Legal"),
+                 (r"Sales (?:Development )?Representative$|Account Executive$", "Sales"), (r"Designer$", "Design"), (r"Administrator$", "Administration"), (r"Researcher$", "Research"), (r"Underwriter$", "Underwriting"), (r"Writer$", "Writing"), (r"Architect$", "Architecture")):
+        if re.search(a, t): return re.sub(a, b, t) + " Intern"
+    return t + " Intern"
+
+
+# (kind of work, line) -> (what it is about, its role or name), where the words of the line do not say it
+LINE_IS = {("police-officer", 0): ("course", "22-week police academy, first in report writing in a class of 31 recruits"), ("police-officer", 1): ("job", "Police Officer Recruit, Field Training"), ("sports-coach", 1): ("job", "Assistant Coach"),
+           ("teacher", 1): ("job", "Student Teacher"), ("special-education-teacher", 1): ("job", "Student Teacher"), ("chaplain", 0): ("proj", "Master’s thesis"), ("chaplain", 1): ("job", "Chaplain Resident"),
+           ("nurse-anesthetist", 0): ("intern", "Student Registered Nurse Anesthetist"), ("professor", 1): ("job", "Part-Time Teaching Assistant"), ("penetration-tester", 0): ("proj", "Practice labs"), ("audiologist", 1): ("intern", "Doctoral Extern"),
+           ("hr-generalist", 1): ("proj", "Community project"), ("hr-generalist", 2): ("job", "Part-Time HR Assistant"), ("restaurant-host", 0): ("job", "Host in Training"), ("sap", 2): ("job", "Part-Time Software Trainer"),
+           ("ai-safety", 2): ("job", "Part-Time Data Annotator"), ("reinforcement-learning", 2): ("job", "Part-Time Data Annotator"), ("battery-engineer", 2): ("job", "Part-Time Bike Technician"), ("pcb-engineer", 2): ("job", "Part-Time Repair Technician"),
+           ("platform-engineer", 2): ("job", "Part-Time System Administrator"), ("trading-systems-engineer", 2): ("job", "Part-Time Developer"), ("renewals", 2): ("job", "Part-Time Membership Caller"), ("estimator", 2): ("job", "Construction Laborer"),
+           ("banking-operations", 2): ("job", "Part-Time Cashier"), ("insurance-agent", 2): ("job", "Part-Time Customer Service Assistant"), ("medical-coder", 2): ("job", "Part-Time Front Desk Clerk"), ("pharmacy-technician", 2): ("job", "Part-Time Store Clerk"),
+           ("automotive-sales", 2): ("job", "Part-Time Lot Attendant"), ("quality-inspector", 2): ("job", "Part-Time Receiving Clerk"), ("millwright", 2): ("job", "Farm Equipment Helper"), ("full-stack-engineer", 2): ("job", "Part-Time Web Developer"),
+           ("sales-manager", 1): ("job", "Senior Sales Representative"), ("dentist", 1): ("intern", "General Practice Resident"), ("clinical-research", 0): ("course", ""), ("professor", 2): ("act", "Guest Lecturer"), ("phd", 2): ("act", "Peer Reviewer"),
+           ("medical-science-liaison", 2): ("proj", "Conference posters"), ("coo", 0): ("proj", "MBA project"), ("mental-health", 1): ("intern", "Counseling Intern")}
+
+
+def line_kind(ln, i):
+    """What a beginner's line is about: "edu" (the degree itself), "course" (a training finished, an exam passed), "proj", "intern", "job" (part-time,
+    seasonal, a first job), "vol" or "act" (a student society, a club). i is its place in ENTRY, where the first is a course or project, the second
+    an internship or first job, the third volunteer or part-time work."""
+    x = ln.lower()
+    done = re.match(r"(?:completed|finished|earned|passed|took)\b", x) and re.search(r"\b(?:courses?|certificates?|certification|program|training|exams?|licen[sc]e|module|school|degree|qualification|fellowship|class|card|orientation|education|project|thesis|dissertation|capstone|master|doctor|pharmd)\b", x) \
+        and not re.match(r"(?:took (?!an? )|completed \d+ practice machines)", x)
+    if re.search(r"\bvolunteer", x): return "vol"
+    if re.search(r"\bintern(?:ship)?s?\b|\bextern(?:ship)?s?\b|\bco-op\b", x) and "intern in the first year" not in x or _CLINIC.search(x) and "after residency" not in x and (re.match(r"completed \d+ (?:[\w-]+ )?clinical rotations", x) or not re.search(r"\b(?:degree|BSN program|PharmD) with\b|master of|doctor of", x, re.I)) or "intern in the first year" in x: return "intern"
+    if _CONTEST.search(x) and "job" not in x: return "proj"
+    said = next((m.group(1) for m in _ROLE_SAID.finditer(ln) if not _NOT_ROLE.search(m.group(1))), "")
+    if done:
+        if said and " and taught" in x: return "job"
+        if re.match(r"\w+ an? (?:[\w’.-]+ ){0,4}(?:project|thesis|dissertation|capstone)\b", x): return "proj"
+        return "edu" if re.search(r"\b(?:degree|bsn program|pharmd) with\b|\bdpm program\b|master of|doctor of|\bdoctoral program\b|\bof a 4-year\b", x) else "course"
+    if said and re.search(r"as an? (?:[\w-]+ )?(?:teaching|graduate|research|lab|student|library|office) assistant|as an? (?:para|tutor|cashier|clerk)", x): return "job"
+    if re.search(r"(?:course|class|personal|side|capstone|bootcamp|design|degree|student|university|final|research|master’s|senior|lab|marketing|studies|community) project|\b(?:university|student|graduate|final-year|first-year) (?:[\w-]+ ){0,3}project\b|\bcapstone\b|\bthesis\b|\bdissertation\b|\bfor an? (?:course|class)\b"
+                 r"|\bin an? [\w -]*(?:course|class|bootcamp)\b|\bcourse\b|\bseminar paper\b|\blaw school\b|\bhome lab\b|\bopen-source\b", x): return "proj"
+    if re.search(r"part[- ]time|seasonal|holiday season|first job|summer (?:\w+ )?job|campus job|student job|weekend|work-study|shifts a week|student teaching|during (?:high school|college|school|studies)\b|a shift\b|farm\b|for (?:a|\d) summers?\b|\d summers\b|first (?:\w+ )?(?:\w+ )?job\b", x): return "job"
+    if said and not re.search(r"as its\b", x): return "job"
+    if re.search(r"\b(?:students?|campus|university|school|club|society|charity|gala|league|community|youth|meetup|undergraduates|conference|seminar series|online study group|festival|food bank|workshops?)\b", x):
+        return "proj" if re.match(r"(?:built|rebuilt|made|designed|launched|wrote the deployment|set up|mapped|created|developed|wrote flight)\b", x) else "act"
+    if re.search(r"\b(?:babysat|friends and family|neighbors?)\b", x) and i == 2: return "act"
+    return ("proj", "job", "proj")[i]
+
+
+def _project(x):
+    """What a project is called on the sheet."""
+    for rx, name in ((r"dissertation", "Dissertation"), (r"master’s thesis", "Master’s thesis"), (r"thesis", "Thesis"), (r"master’s project", "Master’s project"), (r"capstone|senior (?:design|project)", "Capstone project"),
+                     (r"bootcamp", "Bootcamp project"), (r"degree project", "Degree project"), (r"moot court", "Moot court competition"), (r"game jam", "Game jam"), (r"hackathon", "Hackathon"), (r"competition|contest|capture-the-flag", "Competition"),
+                     (r"bug bounty", "Bug bounty reports"), (r"seminar paper|-page paper", "Research paper"), (r"home lab|homelab", "Home lab"), (r"open-source", "Open-source work"), (r"\bcourse|\bclass\b|\bclassmates|law school|certificate", "Course project"), (r"documentation for a community project", "Open-source work"), (r"rocketry team", "Student team project"),
+                     (r"(?:university|final-year|first-year|graduate|lab|research|studies|marketing) (?:[\w-]+ ){0,3}project", "University project"),
+                     (r"student (?:rocket|racing|robotics)|student \w+ team|racing car", "Student team project"), (r"personal project", "Personal project"), (r"\bblog\b", "Personal blog"),
+                     (r"society|club|charity|food bank|league|school library|campus", "Community project"), (r"for a (?:local|family)|freelance|clients?\b", "Freelance project")):
+        if re.search(rx, x): return name
+    return "Personal project"
+
+
+def beginner(slug, d, lines, skills):
+    """The example of a person with no job of this kind yet, from the three lines of ENTRY (their places filled in). Every line stands under the
+    heading it belongs to. Until 23 Dec 2026 the course or project stood under "<title> Intern, Example Company" and the internship and the
+    volunteer work under "Projects", on about 500 pages. `d` is what example() returned; the keys are the builder's: exp, proj, vol, course, edu."""
+    title = ENTRY_TITLE.get(slug) or (d["title"] if slug in JUST_TITLE or re.match(r"(?i)junior|associate|assistant|apprentice", d["title"]) else f"Junior {d['title']}")
+    pl = PLACE.get(slug) or {}
+    if pl and "intern" in pl:           # a doctor in training: posts in hospitals, research
+        return dict(d, title=title, summary=f"{title} looking for a first post, with clinical placements and research in {and_list(skills)}.",
+                    exp=[{"role": pl["intern"], "org": pl["org"], "dates": "2026 – now", "text": lines[0]}, {"role": pl["proj"][0], "org": pl["proj"][1], "dates": "2020 – 2026", "text": "\n".join(lines[1:3])}],
+                    edu=[{"what": pl["edu"], "org": pl["school"], "dates": "2020 – 2026"}])
+    org, org2 = (pl["org"], pl["org2"]) if pl else WORKED_AT.get(slug) or ("Example Company", "Another Example Ltd")
+    out, edu, have = {"exp": [], "proj": [], "vol": [], "course": []}, [], []
+    if pl: edu = [{"what": pl["edu"], "org": pl["school"], "dates": pl.get("entry_dates") or "2025 – 2026"}]
+    else: edu = studied(slug, d.get("family", ""), 2026)
+    plain_title = re.sub(r"^(?:Part-Time|Junior) ", "", title)
+    for i, ln in enumerate(lines[:3]):
+        k, x = line_kind(ln, i), ln.lower()
+        k, named = LINE_IS.get((slug, i)) or (k, "")
+        said = next((m.group(1) for m in _ROLE_SAID.finditer(ln) if not _NOT_ROLE.search(m.group(1))), "")
+        if k == "intern":
+            clinic = bool(_CLINIC.search(ln)) and not re.search(r"\bintern(?:ship|s)?\b(?! in the first)", x) and bool(re.search(r"clinic|patient|hospital|nurs|medic|therap|surg|\bward\b|rehab|rotation|resident|anesthes", x))
+            role = named or _named(said) if re.search(r"intern|extern|trainee|student|resident|clerk|fellow", said, re.I) and "first year" not in x and said.lower() != "intern" else "Resident Physician" if "residency" in x or "intern in the first year" in x else "Student, Clinical Placement" if clinic else intern_title(d["title"])
+            out["exp"].append({"role": role, "org": org, "dates": "2025 – 2026" if clinic else "Summer 2026", "text": ln}); have.append("a clinical placement" if clinic else "an internship")
+        elif k == "job":
+            if named or said: role = named or _named(said)
+            else:
+                when = "Part-Time" if re.search(r"part[- ]time", x) else "Seasonal" if re.search(r"seasonal|holiday|summer", x) else "Weekend" if "weekend" in x else ""
+                if re.match(r"(?:tutored|taught)\b", x): role = f"{when} Tutor".strip()
+                else: role = f"{when} {plain_title}" if when and not re.search(r"(?i)seasonal|part-time", plain_title) else plain_title if when else title
+            out["exp"].append({"role": role, "org": org if not any(z["org"] == org for z in out["exp"]) else org2, "dates": ("Summer 2025" if "summer" in x else "2024 – 2025"), "text": ln})
+            have.append("part-time work" if re.search(r"part[- ]time|weekend|seasonal|summer|holiday", x) else "a first job")
+        elif k in ("vol", "act"):
+            m = _VOL_ROLE.search(ln)
+            what = named or ("Volunteer" + (f" {m.group(1).capitalize()}" if m else "") if k == "vol" else (m2.group(1).capitalize() if (m2 := re.search(r"as its (\w+)", x)) else "Tutor" if re.match(r"(?:tutored|taught|gave \d+ talks)", x)
+                    else "Organizer" if re.match(r"(?:organized|ran|led|started|planned)", x) else "Treasurer" if re.search(r"budget|books for|accounts of|of cash", x) else "Babysitter" if "babysat" in x else "Member"))
+            out["vol"].append({"role": what, "org": org if named else "Neighborhood families" if "babysat" in x else "Example Community Group" if k == "vol" or not re.search(r"student|campus|university|school|club|society|undergraduates", x) else "Example Student Society" if re.search(r"student|campus|university|undergraduates", x) else "Example Club",
+                               "dates": "2025 – 2026", "text": ln}); have.append("volunteer work" if k == "vol" else "student activities" if "student" in x or "university" in x else "community work")
+        elif k == "edu":
+            tail = re.search(r" with (.+)$", ln)
+            if tail: edu = [dict(edu[0], what=f"{edu[0]['what']} with {tail.group(1)}")]
+            elif (p3 := re.search(r" and passed (?:the |an? )?(.+)$", ln)):
+                out["course"].append({"name": p3.group(1)[:1].upper() + p3.group(1)[1:], "org": "", "date": "2026"}); have.append("a passed exam")
+        elif k == "course":
+            m = re.match(r"\w+ (?:an? |the |all )?(.+?)(?:; ?| and (?=\w+ed\b|built\b|taught\b|wrote\b|co-wrote\b|kept\b|set up\b|ran\b|made\b)|$)(.*)$", ln)
+            name, rest = named or m.group(1).strip(" ,."), m.group(2)
+            if re.match(r"passed (?:the |its |an? )?(?:\w+ )?exam (?:with|on)\b", rest): name, rest = f"{name}, exam {rest[rest.index('exam') + 5:]}", ""
+            out["course"].append({"name": name[:1].upper() + name[1:], "org": "" if re.match(r"passed", x) else org if "fellowship" in x else "Example Training Center", "date": "2026"}); have.append("a passed exam" if re.match(r"passed", x) else "training")
+            if (p2 := re.match(r"(?:passed|earned) (?:an? |the )?(.+)$", rest)): out["course"].append({"name": p2.group(1)[:1].upper() + p2.group(1)[1:], "org": "", "date": "2026"})
+            elif re.match(r"(?:built|wrote|co-wrote|compared|designed|made|ran|analyzed|priced|set up|completed|finished)\b", rest):
+                out["proj"].append({"name": "Course project" if "course" in x else "Practice work", "link": "", "text": rest[:1].upper() + rest[1:]})
+        else:
+            name = named or _project(x)
+            out["proj"].append({"name": name, "link": "", "text": ln})
+            have.append({"Personal blog": "a personal blog", "Home lab": "a home lab", "Open-source work": "open-source work", "Bug bounty reports": "bug bounty reports", "Competition": "a competition result", "Conference posters": "conference posters", "Practice labs": "practice labs"}.get(name, ("an " if name[0] in "AEIOU" else "a ") + name[0].lower() + name[1:]))
+    out["exp"].sort(key=lambda z: -(int(re.findall(r"\d{4}", z["dates"])[-1]) * 2 + z["dates"].startswith("Summer")))
+    rank = lambda w: 0 if w in ("an internship", "a clinical placement") else 1 if w in ("a first job", "part-time work") else 2 if w not in ("training", "a passed exam", "volunteer work", "student activities", "community work") else 3 if w in ("training", "a passed exam") else 4
+    have = sorted(dict.fromkeys(have), key=rank)
+    titles = {}
+    if out["vol"] and any(line_kind(ln, i) == "act" for i, ln in enumerate(lines[:3])): titles["vol"] = "Activities and volunteering" if any(z["role"].startswith("Volunteer") for z in out["vol"]) else "Activities"
+    if out["course"]: titles["course"] = "Training and certificates"
+    return dict({k: v for k, v in d.items() if k != "exp"}, title=title, summary=f"{title} starting out, with {and_list(have)} to show. Strongest in {and_list(skills)}.",
+                **{k: v for k, v in out.items() if v or k == "exp"}, edu=edu, **({"titles": titles} if titles else {}))
+
+
 def example(slug, name, family, rows, field_name):
     """The example as the resume builder stores it (see `blank` in assets/resume.js). `rows` is what asked() returned."""
     own = slug in ROLE
@@ -2332,7 +2570,8 @@ def example(slug, name, family, rows, field_name):
          "skills": ", ".join(skills),
          "exp": [{"role": title, "org": "Example Company", "dates": "2022 – now", "text": "\n".join(bullets[:3])},
                  {"role": title, "org": "Another Example Ltd", "dates": "2020 – 2022", "text": bullets[3]}],
-         "edu": [{"what": "Bachelor’s degree", "org": "Example University", "dates": "2016 – 2020"}], "tpl": "classic"}
+         "edu": studied(slug, family, 2020), "tpl": "classic"}
+    if slug in WORKED_AT and slug not in PLACE: d["exp"][0]["org"], d["exp"][1]["org"] = WORKED_AT[slug]
     if slug in PLACE:
         pl_ = PLACE[slug]
         d["summary"] = pl_["summary"].format(title=title, three=and_list(plain))
@@ -2378,6 +2617,21 @@ def test():
     assert "Machine Learning" not in json_of(d) and d["skills"].endswith("Excel"), d
     d = example("brand-new-work", "Brand new work", "sales", [], "sales")
     assert d["title"] == "Brand new work" and "the CRM" in d["exp"][1]["text"], d
+    # a beginner's example: every line under its own heading, a role that can be read, the education the work asks for (23 Dec 2026)
+    for slug, ls in ENTRY.items():
+        if slug not in ROLE: continue
+        d = example(slug, ROLE[slug][0], "sales", [], "sales")
+        b = beginner(slug, dict(d, family="sales"), [SLOT.sub(lambda m: m.group(2), ln) for ln in ls], d["skills"].split(", ")[:3])
+        got = [ln for k in ("exp", "proj", "vol") for x in b.get(k) or [] for ln in x["text"].split("\n")]
+        assert len(got) + len(b.get("course") or []) + (" with " in b["edu"][0]["what"]) >= 3, (slug, "a line of the beginner's example is lost", b)
+        roles_ = [x.get("role") or x.get("name") for k in ("exp", "proj", "vol", "course") for x in b.get(k) or []]
+        assert all(r_ and r_[0].isupper() or r_[:1].isdigit() or r_[:1] == "i" for r_ in roles_), (slug, roles_)
+        assert not any(re.search(r"(?i)\b(\w+) \1\b|seasonal (?:summer|weekend)|part-time junior|manager intern", r_) for r_ in roles_), (slug, roles_)
+        assert re.search(r"starting out, with .+ to show|looking for a first post", b["summary"]) and b["edu"][0]["what"], (slug, b["summary"])
+        assert not any("\n" in x["text"] for x in b.get("vol") or []), slug
+    for slug, words in (("barista", "High School"), ("welder", "Certificate"), ("physician", "Doctor of Medicine"), ("pharmacist", "PharmD"), ("legal-counsel", "Juris Doctor"), ("nurse-practitioner", "Master of Science in Nursing")):
+        assert words in example(slug, "", "sales", [], "sales")["edu"][0]["what"], slug
+    assert STUDIED.keys() <= ROLE.keys() and WORKED_AT.keys() <= ROLE.keys() and {s_ for s_, _ in LINE_IS} <= ROLE.keys(), (sorted((STUDIED.keys() | WORKED_AT.keys() | {s_ for s_, _ in LINE_IS}) - ROLE.keys()))
     print(f"resume_examples.py: {len(ROLE)} kinds of work, {len(ENTRY)} entry-level and {len(SENIOR)} senior sets, "
           f"{len(ENTRY_TITLE)} beginner titles, all checks passed")
 

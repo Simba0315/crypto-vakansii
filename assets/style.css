@@ -1039,8 +1039,9 @@ td s.was{font-size:.92em}
 .paper .pp-title{font:500 15px "Inter",system-ui,sans-serif;color:#333;margin:4px 0 0}
 .paper .pp-contact{font:12.5px "Inter",system-ui,sans-serif;color:#555;margin:8px 0 0}
 .paper .pp-h{font:700 12px "Inter",system-ui,sans-serif;color:#111;border-bottom:1px solid #111;padding-bottom:4px;margin:18px 0 8px}
-.paper .pp-job{margin:8px 0 0}
-.paper .pp-job span{float:right;font:12.5px "Inter",system-ui,sans-serif;color:#555}
+.paper .pp-job{margin:8px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:0 14px}
+.paper .pp-job span{flex:none;font:12.5px "Inter",system-ui,sans-serif;color:#555}
+.paper .pp-job .pp-t{flex:1 1 auto;min-width:0;font:inherit;color:inherit}      /* the job, its dates at the end of its first line (23 Dec 2026: long ones pushed the dates into the list) */
 .paper ul{margin:4px 0 0;padding-left:18px}
 .rexside h2{font-size:19px;margin:22px 0 6px}
 .rexside .invf{margin-top:0}
@@ -2763,7 +2764,7 @@ main.kw .rexside .tablewrap{margin:10px 0 8px;box-shadow:none}
   main.kw .paper{padding:20px 18px 18px}
   main.kw .paper .pp-name{font-size:22px}
   main.kw .rl-act .btn{min-height:42px;padding:0 16px}      /* Copy, Word, PDF: large enough for a thumb */
-  main.kw .paper .pp-job span{float:none;display:block}      /* the dates under the job: floated right they ran into the first line of the list */
+  main.kw .paper .pp-job{display:block} main.kw .paper .pp-job span{display:block}      /* the dates under the job: floated right they ran into the first line of the list */
 }
 
 /* the other levels of an example (entry-level, senior) side by side, their sheets starting on one line whatever the headings' length */
