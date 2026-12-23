@@ -18460,7 +18460,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    + f'<p class="note">The log only grows: a day, once written, is never computed again or changed. The whole log is also a file: <a href="{P}/data/fingerprints.json">fingerprints.json</a>. '
                    'Only today’s list is kept on the site, because every day’s list is several megabytes; to be able to check a past day later, save that day’s list '
                    '(or ask a web archive to save it) while it is up. A day missing from the log is a day on which the site was not rebuilt.</p>', label="Log", sid="log")
-         + section("Questions", fp_faq, label="FAQ")
+         + section("Questions about [[the daily fingerprint]]", fp_faq, label="FAQ")
          + cite("status/fingerprint/", "Daily fingerprint of the open-job list"), head=fp_ld, cls="hub sp status")
 
     lap('Monthly hiring report: one snapshot per month, updated daily')

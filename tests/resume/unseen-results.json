@@ -1,0 +1,4049 @@
+{
+  "unseen.js": [
+    {
+      "number": 1,
+      "before": {
+        "name": "James O'Connor",
+        "title": "",
+        "email": "jim.oconnor@example.com",
+        "phone": "(617) 555-0148",
+        "place": "Boston, MA 02118",
+        "links": "linkedin.com/in/jimoconnor",
+        "summary": "Union electrician looking for a foreman role.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Journeyman Electrician",
+            "org": "IBEW Local 103 / Fischbach & Moore, Boston, MA",
+            "dates": "March 2015 – Present",
+            "text": "Wired 14 floors of a hospital addition\nTrained 6 apprentices, two of whom passed the journeyman exam on the first try"
+          },
+          {
+            "role": "Apprentice Electrician",
+            "org": "Sullivan Electric Co., Quincy, MA",
+            "dates": "2010 – 2015",
+            "text": "Pulled cable and bent conduit"
+          }
+        ],
+        "edu": [
+          {
+            "what": "",
+            "org": "Greater Boston Joint Apprenticeship Training Center",
+            "dates": "2015"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Massachusetts Journeyman License #E45123",
+            "org": "",
+            "date": "2015"
+          },
+          {
+            "name": "OSHA 30",
+            "org": "",
+            "date": "2019"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "James O'Connor",
+        "title": "",
+        "email": "jim.oconnor@example.com",
+        "phone": "(617) 555-0148",
+        "place": "Boston, MA 02118",
+        "links": "linkedin.com/in/jimoconnor",
+        "summary": "Union electrician looking for a foreman role.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Journeyman Electrician",
+            "org": "IBEW Local 103 / Fischbach & Moore, Boston, MA",
+            "dates": "March 2015 – Present",
+            "text": "Wired 14 floors of a hospital addition\nTrained 6 apprentices, two of whom passed the journeyman exam on the first try"
+          },
+          {
+            "role": "Apprentice Electrician",
+            "org": "Sullivan Electric Co., Quincy, MA",
+            "dates": "2010 – 2015",
+            "text": "Pulled cable and bent conduit"
+          }
+        ],
+        "edu": [
+          {
+            "what": "",
+            "org": "Greater Boston Joint Apprenticeship Training Center",
+            "dates": "2015"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Massachusetts Journeyman License #E45123",
+            "org": "",
+            "date": "2015"
+          },
+          {
+            "name": "OSHA 30",
+            "org": "",
+            "date": "2019"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 2,
+      "before": {
+        "name": "Priya Raghunathan",
+        "title": "",
+        "email": "priya.r@example.com",
+        "phone": "+91 98765 43210",
+        "place": "Bengaluru, India",
+        "links": "github.com/priyar",
+        "summary": "",
+        "skills": "Java, Spring Boot, Go, Kafka, PostgreSQL, Kubernetes, AWS",
+        "exp": [
+          {
+            "role": "Senior Software Engineer",
+            "org": "Acme Payments Pvt Ltd",
+            "dates": "Jul 2021 – Present",
+            "text": "Own the ledger service: 40M entries a day, p99 under 30 ms\nMoved 12 services from EC2 to EKS"
+          },
+          {
+            "role": "Systems Engineer",
+            "org": "Infosys",
+            "dates": "Aug 2017 – Jun 2021",
+            "text": "Built REST APIs in Java and Spring Boot"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.E. Computer Science",
+            "org": "Anna University",
+            "dates": "2013 – 2017"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": "fluent"
+          },
+          {
+            "name": "Tamil",
+            "level": "native"
+          },
+          {
+            "name": "Hindi",
+            "level": "conversational"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Priya Raghunathan",
+        "title": "",
+        "email": "priya.r@example.com",
+        "phone": "+91 98765 43210",
+        "place": "Bengaluru, India",
+        "links": "github.com/priyar",
+        "summary": "",
+        "skills": "Java, Spring Boot, Go, Kafka, PostgreSQL, Kubernetes, AWS",
+        "exp": [
+          {
+            "role": "Senior Software Engineer",
+            "org": "Acme Payments Pvt Ltd",
+            "dates": "Jul 2021 – Present",
+            "text": "Own the ledger service: 40M entries a day, p99 under 30 ms\nMoved 12 services from EC2 to EKS"
+          },
+          {
+            "role": "Systems Engineer",
+            "org": "Infosys",
+            "dates": "Aug 2017 – Jun 2021",
+            "text": "Built REST APIs in Java and Spring Boot"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.E. Computer Science",
+            "org": "Anna University",
+            "dates": "2013 – 2017"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": "fluent"
+          },
+          {
+            "name": "Tamil",
+            "level": "native"
+          },
+          {
+            "name": "Hindi",
+            "level": "conversational"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 3,
+      "before": {
+        "name": "Maria Gonzalez, CNA",
+        "title": "",
+        "email": "mgonzalez@example.com",
+        "phone": "520-555-0199",
+        "place": "555 Elm Street, Apt 4B, Tucson, AZ 85701",
+        "links": "",
+        "summary": "Certified nursing assistant with 6 years in memory care.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Certified Nursing Assistant",
+            "org": "Sunrise Senior Living, Tucson, AZ",
+            "dates": "06/2020 – present",
+            "text": "Assist 12 residents each shift with bathing, meals and walking.\nChart vitals in PointClickCare."
+          },
+          {
+            "role": "Patient Care Technician",
+            "org": "Banner Health, Tucson, AZ",
+            "dates": "01/2018 – 05/2020",
+            "text": "Took vitals and drew blood for 20 patients a day."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CNA",
+            "org": "Arizona State Board of Nursing",
+            "date": ""
+          },
+          {
+            "name": "CPR/BLS",
+            "org": "American Heart Association",
+            "date": "exp. 2027"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "References available upon request"
+        ]
+      },
+      "after": {
+        "name": "Maria Gonzalez, CNA",
+        "title": "",
+        "email": "mgonzalez@example.com",
+        "phone": "520-555-0199",
+        "place": "555 Elm Street, Apt 4B, Tucson, AZ 85701",
+        "links": "",
+        "summary": "Certified nursing assistant with 6 years in memory care.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Certified Nursing Assistant",
+            "org": "Sunrise Senior Living, Tucson, AZ",
+            "dates": "06/2020 – present",
+            "text": "Assist 12 residents each shift with bathing, meals and walking.\nChart vitals in PointClickCare."
+          },
+          {
+            "role": "Patient Care Technician",
+            "org": "Banner Health, Tucson, AZ",
+            "dates": "01/2018 – 05/2020",
+            "text": "Took vitals and drew blood for 20 patients a day."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CNA",
+            "org": "Arizona State Board of Nursing",
+            "date": ""
+          },
+          {
+            "name": "CPR/BLS",
+            "org": "American Heart Association",
+            "date": "exp. 2027"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "References available upon request"
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "before": {
+        "name": "David Kim",
+        "title": "",
+        "email": "dkim@example.com",
+        "phone": "213.555.0170",
+        "place": "Los Angeles, CA",
+        "links": "",
+        "summary": "",
+        "skills": "POS systems, cash handling, latte art",
+        "exp": [
+          {
+            "role": "Crew Member",
+            "org": "Trader Joe's, Los Angeles, CA",
+            "dates": "Sept 2022 – Present",
+            "text": "Run register and stock dairy\nClosed 4 nights a week"
+          },
+          {
+            "role": "Barista",
+            "org": "Starbucks, Pasadena, CA",
+            "dates": "June 2021 – Aug 2022",
+            "text": "Served 90 customers an hour at peak"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Associate of Arts, Business Administration",
+            "org": "Pasadena City College, Pasadena, CA",
+            "dates": "Expected June 2025"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Korean",
+            "level": "native"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "David Kim",
+        "title": "",
+        "email": "dkim@example.com",
+        "phone": "213.555.0170",
+        "place": "Los Angeles, CA",
+        "links": "",
+        "summary": "",
+        "skills": "POS systems, cash handling, latte art",
+        "exp": [
+          {
+            "role": "Crew Member",
+            "org": "Trader Joe's, Los Angeles, CA",
+            "dates": "Sept 2022 – Present",
+            "text": "Run register and stock dairy\nClosed 4 nights a week"
+          },
+          {
+            "role": "Barista",
+            "org": "Starbucks, Pasadena, CA",
+            "dates": "June 2021 – Aug 2022",
+            "text": "Served 90 customers an hour at peak"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Associate of Arts, Business Administration",
+            "org": "Pasadena City College, Pasadena, CA",
+            "dates": "Expected June 2025"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Korean",
+            "level": "native"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 5,
+      "before": {
+        "name": "Thomas Becker",
+        "title": "",
+        "email": "t.becker@example.de",
+        "phone": "+49 30 5550 1234",
+        "place": "Berlin, Germany",
+        "links": "",
+        "summary": "Data analyst who writes SQL every day.",
+        "skills": "SQL, Python, Looker, dbt, Excel",
+        "exp": [
+          {
+            "role": "Data Analyst",
+            "org": "Zalando SE, Berlin",
+            "dates": "01/2022 – present",
+            "text": "Built 25 dashboards in Looker\nCut the weekly report from 5 hours to 20 minutes"
+          },
+          {
+            "role": "Junior Data Analyst",
+            "org": "HelloFresh, Berlin",
+            "dates": "09/2019 – 12/2021",
+            "text": "Kept the pricing data model"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.Sc. Economics",
+            "org": "Humboldt-Universität zu Berlin",
+            "dates": "10/2016 – 08/2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Thomas Becker",
+        "title": "",
+        "email": "t.becker@example.de",
+        "phone": "+49 30 5550 1234",
+        "place": "Berlin, Germany",
+        "links": "",
+        "summary": "Data analyst who writes SQL every day.",
+        "skills": "SQL, Python, Looker, dbt, Excel",
+        "exp": [
+          {
+            "role": "Data Analyst",
+            "org": "Zalando SE, Berlin",
+            "dates": "01/2022 – present",
+            "text": "Built 25 dashboards in Looker\nCut the weekly report from 5 hours to 20 minutes"
+          },
+          {
+            "role": "Junior Data Analyst",
+            "org": "HelloFresh, Berlin",
+            "dates": "09/2019 – 12/2021",
+            "text": "Kept the pricing data model"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.Sc. Economics",
+            "org": "Humboldt-Universität zu Berlin",
+            "dates": "10/2016 – 08/2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 6,
+      "before": {
+        "name": "Aisha Bello",
+        "title": "PRODUCT DESIGNER",
+        "email": "aisha@example.com",
+        "phone": "+234 803 555 0102",
+        "place": "Lagos, Nigeria",
+        "links": "aishabello.design",
+        "summary": "I design banking apps for people on slow phones.",
+        "skills": "Figma, Framer, Maze",
+        "exp": [
+          {
+            "role": "Product Designer",
+            "org": "Paystack, Remote",
+            "dates": "2021 – now",
+            "text": "Redesigned onboarding: finish rate 52% to 71%"
+          },
+          {
+            "role": "UI Designer",
+            "org": "Freelance",
+            "dates": "2018 – 2021",
+            "text": "30 projects for shops and schools"
+          }
+        ],
+        "edu": [],
+        "proj": [
+          {
+            "name": "Naira Notes",
+            "link": "nairanotes.app",
+            "text": "a budgeting app used by 4,000 students"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [
+          {
+            "name": "Best Fintech Design",
+            "org": "Lagos Design Week",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Aisha Bello",
+        "title": "PRODUCT DESIGNER",
+        "email": "aisha@example.com",
+        "phone": "+234 803 555 0102",
+        "place": "Lagos, Nigeria",
+        "links": "aishabello.design",
+        "summary": "I design banking apps for people on slow phones.",
+        "skills": "Figma, Framer, Maze",
+        "exp": [
+          {
+            "role": "Product Designer",
+            "org": "Paystack, Remote",
+            "dates": "2021 – now",
+            "text": "Redesigned onboarding: finish rate 52% to 71%"
+          },
+          {
+            "role": "UI Designer",
+            "org": "Freelance",
+            "dates": "2018 – 2021",
+            "text": "30 projects for shops and schools"
+          }
+        ],
+        "edu": [],
+        "proj": [
+          {
+            "name": "Naira Notes",
+            "link": "nairanotes.app",
+            "text": "a budgeting app used by 4,000 students"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [
+          {
+            "name": "Best Fintech Design",
+            "org": "Lagos Design Week",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    }
+  ],
+  "unseen2.js": [
+    {
+      "number": 1,
+      "before": {
+        "name": "Devon Whitfield",
+        "title": "CDL-A Truck Driver",
+        "email": "devonw77@example.com",
+        "phone": "417-555-0133",
+        "place": "Joplin, MO 64801",
+        "links": "",
+        "summary": "Class A driver, 9 years, 1.1 million accident-free miles. Hazmat and tanker endorsed.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "OTR Driver",
+            "org": "Prime Inc., Springfield, MO",
+            "dates": "08/2018 – Current",
+            "text": "Haul refrigerated freight to 48 states, about 2,800 miles a week\nZero preventable accidents in 6 years"
+          },
+          {
+            "role": "Company Driver",
+            "org": "Contract Freighters (CFI), Joplin, MO",
+            "dates": "05/2015 – 08/2018",
+            "text": "Ran dry van between Laredo and Chicago"
+          }
+        ],
+        "edu": [
+          {
+            "what": "High School Diploma",
+            "org": "Joplin High School",
+            "dates": "2012"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CDL Class A",
+            "org": "State of Missouri",
+            "date": "expires 2028"
+          },
+          {
+            "name": "TWIC Card",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Devon Whitfield",
+        "title": "CDL-A Truck Driver",
+        "email": "devonw77@example.com",
+        "phone": "417-555-0133",
+        "place": "Joplin, MO 64801",
+        "links": "",
+        "summary": "Class A driver, 9 years, 1.1 million accident-free miles. Hazmat and tanker endorsed.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "OTR Driver",
+            "org": "Prime Inc., Springfield, MO",
+            "dates": "08/2018 – Current",
+            "text": "Haul refrigerated freight to 48 states, about 2,800 miles a week\nZero preventable accidents in 6 years"
+          },
+          {
+            "role": "Company Driver",
+            "org": "Contract Freighters (CFI), Joplin, MO",
+            "dates": "05/2015 – 08/2018",
+            "text": "Ran dry van between Laredo and Chicago"
+          }
+        ],
+        "edu": [
+          {
+            "what": "High School Diploma",
+            "org": "Joplin High School",
+            "dates": "2012"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CDL Class A",
+            "org": "State of Missouri",
+            "date": "expires 2028"
+          },
+          {
+            "name": "TWIC Card",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 2,
+      "before": {
+        "name": "Leila Haddad, RN, BSN",
+        "title": "",
+        "email": "leila.haddad@example.com",
+        "phone": "(313) 555-0177",
+        "place": "Dearborn, MI",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Registered Nurse, Cardiac ICU",
+            "org": "Henry Ford Hospital, Detroit, MI",
+            "dates": "Feb 2021 – Present",
+            "text": "Care for 2 patients per shift after open-heart surgery\nPrecept new graduate nurses; 5 finished orientation on time"
+          },
+          {
+            "role": "Registered Nurse, Medical-Surgical",
+            "org": "Beaumont Hospital, Dearborn, MI",
+            "dates": "Jul 2018 – Jan 2021",
+            "text": "Managed 5–6 patients per shift"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Science in Nursing",
+            "org": "Wayne State University, Detroit, MI",
+            "dates": "May 2018"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CCRN",
+            "org": "AACN",
+            "date": "2022"
+          },
+          {
+            "name": "ACLS",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "BLS",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "PALS",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [
+          {
+            "name": "Arabic",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "fluent"
+          },
+          {
+            "name": "French",
+            "level": "basic"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Leila Haddad, RN, BSN",
+        "title": "",
+        "email": "leila.haddad@example.com",
+        "phone": "(313) 555-0177",
+        "place": "Dearborn, MI",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Registered Nurse, Cardiac ICU",
+            "org": "Henry Ford Hospital, Detroit, MI",
+            "dates": "Feb 2021 – Present",
+            "text": "Care for 2 patients per shift after open-heart surgery\nPrecept new graduate nurses; 5 finished orientation on time"
+          },
+          {
+            "role": "Registered Nurse, Medical-Surgical",
+            "org": "Beaumont Hospital, Dearborn, MI",
+            "dates": "Jul 2018 – Jan 2021",
+            "text": "Managed 5–6 patients per shift"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Science in Nursing",
+            "org": "Wayne State University, Detroit, MI",
+            "dates": "May 2018"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CCRN",
+            "org": "AACN",
+            "date": "2022"
+          },
+          {
+            "name": "ACLS",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "BLS",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "PALS",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [
+          {
+            "name": "Arabic",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "fluent"
+          },
+          {
+            "name": "French",
+            "level": "basic"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 3,
+      "before": {
+        "name": "Tom Ashworth",
+        "title": "",
+        "email": "tom.ashworth@example.co.uk",
+        "phone": "07700 900461",
+        "place": "Flat 3, 18 Mill Lane, Leeds LS2 7DJ",
+        "links": "",
+        "summary": "Warehouse team leader who has run night shifts of 25 people.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Night Shift Team Leader",
+            "org": "Asda Distribution, Leeds",
+            "dates": "March 2019 – present",
+            "text": "Responsible for picking and loading 40 trailers a night.\nCut picking errors from 2.1% to 0.6%."
+          },
+          {
+            "role": "Warehouse Operative",
+            "org": "Amazon UK, Doncaster",
+            "dates": "October 2015 – February 2019",
+            "text": "Picked, packed and scanned up to 120 items an hour."
+          }
+        ],
+        "edu": [
+          {
+            "what": "5 GCSEs including Maths and English",
+            "org": "Leeds City Academy",
+            "dates": "2013"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Counterbalance Forklift Licence (RTITB)",
+            "org": "",
+            "date": "2017"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Five-a-side football, brewing"
+      },
+      "after": {
+        "name": "Tom Ashworth",
+        "title": "",
+        "email": "tom.ashworth@example.co.uk",
+        "phone": "07700 900461",
+        "place": "Flat 3, 18 Mill Lane, Leeds LS2 7DJ",
+        "links": "",
+        "summary": "Warehouse team leader who has run night shifts of 25 people.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Night Shift Team Leader",
+            "org": "Asda Distribution, Leeds",
+            "dates": "March 2019 – present",
+            "text": "Responsible for picking and loading 40 trailers a night.\nCut picking errors from 2.1% to 0.6%."
+          },
+          {
+            "role": "Warehouse Operative",
+            "org": "Amazon UK, Doncaster",
+            "dates": "October 2015 – February 2019",
+            "text": "Picked, packed and scanned up to 120 items an hour."
+          }
+        ],
+        "edu": [
+          {
+            "what": "5 GCSEs including Maths and English",
+            "org": "Leeds City Academy",
+            "dates": "2013"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Counterbalance Forklift Licence (RTITB)",
+            "org": "",
+            "date": "2017"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Five-a-side football, brewing"
+      }
+    },
+    {
+      "number": 4,
+      "before": {
+        "name": "Wei Zhang",
+        "title": "Senior Data Engineer",
+        "email": "wei.zhang@example.com",
+        "phone": "+1 408 555 0126",
+        "place": "San Jose, CA",
+        "links": "linkedin.com/in/weizhang-data, github.com/wzhang",
+        "summary": "",
+        "skills": "Python, Scala, SQL, Spark, Airflow, Kafka, dbt, Snowflake, AWS (Glue, EMR, S3), Terraform",
+        "exp": [
+          {
+            "role": "Senior Data Engineer",
+            "org": "Intuit, Mountain View, CA",
+            "dates": "04/2020 – Present",
+            "text": "Built streaming pipelines with Kafka and Spark (3 TB a day)\nLed migration from Redshift to Snowflake, saving $400K a year"
+          },
+          {
+            "role": "Data Engineer",
+            "org": "Yelp, San Francisco, CA",
+            "dates": "07/2016 – 03/2020",
+            "text": "Rewrote 60 nightly jobs in Airflow"
+          }
+        ],
+        "edu": [
+          {
+            "what": "M.S. Computer Science",
+            "org": "University of Southern California",
+            "dates": "2014 – 2016"
+          },
+          {
+            "what": "B.Eng. Software Engineering",
+            "org": "Zhejiang University",
+            "dates": "2010 – 2014"
+          }
+        ],
+        "proj": [
+          {
+            "name": "airflow-lint",
+            "link": "github.com/wzhang/airflow-lint",
+            "text": "checks DAG files for common mistakes; 900 stars"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Wei Zhang",
+        "title": "Senior Data Engineer",
+        "email": "wei.zhang@example.com",
+        "phone": "+1 408 555 0126",
+        "place": "San Jose, CA",
+        "links": "linkedin.com/in/weizhang-data, github.com/wzhang",
+        "summary": "",
+        "skills": "Python, Scala, SQL, Spark, Airflow, Kafka, dbt, Snowflake, AWS (Glue, EMR, S3), Terraform",
+        "exp": [
+          {
+            "role": "Senior Data Engineer",
+            "org": "Intuit, Mountain View, CA",
+            "dates": "04/2020 – Present",
+            "text": "Built streaming pipelines with Kafka and Spark (3 TB a day)\nLed migration from Redshift to Snowflake, saving $400K a year"
+          },
+          {
+            "role": "Data Engineer",
+            "org": "Yelp, San Francisco, CA",
+            "dates": "07/2016 – 03/2020",
+            "text": "Rewrote 60 nightly jobs in Airflow"
+          }
+        ],
+        "edu": [
+          {
+            "what": "M.S. Computer Science",
+            "org": "University of Southern California",
+            "dates": "2014 – 2016"
+          },
+          {
+            "what": "B.Eng. Software Engineering",
+            "org": "Zhejiang University",
+            "dates": "2010 – 2014"
+          }
+        ],
+        "proj": [
+          {
+            "name": "airflow-lint",
+            "link": "github.com/wzhang/airflow-lint",
+            "text": "checks DAG files for common mistakes; 900 stars"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 5,
+      "before": {
+        "name": "Rosa Delgado",
+        "title": "",
+        "email": "rosa.d@example.com",
+        "phone": "956-555-0191",
+        "place": "McAllen, TX",
+        "links": "",
+        "summary": "To find a full-time office cleaning position.",
+        "skills": "Cleaning, laundry, cooking, bilingual English/Spanish",
+        "exp": [
+          {
+            "role": "Housekeeper",
+            "org": "Holiday Inn Express, McAllen TX",
+            "dates": "2019 – 2024",
+            "text": "Cleaned 16 rooms a day\nTrained two new housekeepers"
+          },
+          {
+            "role": "Line cook",
+            "org": "Luby's",
+            "dates": "2016 – 2019",
+            "text": "Prepared 200 meals a day"
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [
+          {
+            "name": "Carmen Ortiz",
+            "org": "Supervisor, Holiday Inn Express",
+            "contact": "956-555-0110"
+          }
+        ]
+      },
+      "after": {
+        "name": "Rosa Delgado",
+        "title": "",
+        "email": "rosa.d@example.com",
+        "phone": "956-555-0191",
+        "place": "McAllen, TX",
+        "links": "",
+        "summary": "To find a full-time office cleaning position.",
+        "skills": "Cleaning, laundry, cooking, bilingual English/Spanish",
+        "exp": [
+          {
+            "role": "Housekeeper",
+            "org": "Holiday Inn Express, McAllen TX",
+            "dates": "2019 – 2024",
+            "text": "Cleaned 16 rooms a day\nTrained two new housekeepers"
+          },
+          {
+            "role": "Line cook",
+            "org": "Luby's",
+            "dates": "2016 – 2019",
+            "text": "Prepared 200 meals a day"
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [
+          {
+            "name": "Carmen Ortiz",
+            "org": "Supervisor, Holiday Inn Express",
+            "contact": "956-555-0110"
+          }
+        ]
+      }
+    },
+    {
+      "number": 6,
+      "before": {
+        "name": "Hannah Lindqvist",
+        "title": "",
+        "email": "hannah@example.se",
+        "phone": "+46 70 555 01 23",
+        "place": "Stockholm, Sweden",
+        "links": "",
+        "summary": "Marketing manager with a focus on lifecycle email.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "MARKETING MANAGER",
+            "org": "Klarna, Stockholm",
+            "dates": "Jan. 2022 – Present",
+            "text": "Own email for 11 markets\nRaised repeat purchases by 9%"
+          },
+          {
+            "role": "CRM SPECIALIST",
+            "org": "H&M Group, Stockholm",
+            "dates": "Aug. 2018 – Dec. 2021",
+            "text": "Ran 40 campaigns a month"
+          }
+        ],
+        "edu": [
+          {
+            "what": "MSc in Marketing",
+            "org": "Stockholm School of Economics",
+            "dates": "2016 – 2018"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Mentor",
+            "org": "Mitt Liv",
+            "dates": "2020 – 2022",
+            "text": ""
+          }
+        ],
+        "award": [
+          {
+            "name": "Swedish Email Award",
+            "org": "",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Hannah Lindqvist",
+        "title": "",
+        "email": "hannah@example.se",
+        "phone": "+46 70 555 01 23",
+        "place": "Stockholm, Sweden",
+        "links": "",
+        "summary": "Marketing manager with a focus on lifecycle email.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "MARKETING MANAGER",
+            "org": "Klarna, Stockholm",
+            "dates": "Jan. 2022 – Present",
+            "text": "Own email for 11 markets\nRaised repeat purchases by 9%"
+          },
+          {
+            "role": "CRM SPECIALIST",
+            "org": "H&M Group, Stockholm",
+            "dates": "Aug. 2018 – Dec. 2021",
+            "text": "Ran 40 campaigns a month"
+          }
+        ],
+        "edu": [
+          {
+            "what": "MSc in Marketing",
+            "org": "Stockholm School of Economics",
+            "dates": "2016 – 2018"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Mentor",
+            "org": "Mitt Liv",
+            "dates": "2020 – 2022",
+            "text": ""
+          }
+        ],
+        "award": [
+          {
+            "name": "Swedish Email Award",
+            "org": "",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 7,
+      "before": {
+        "name": "Marcus T. Bell",
+        "title": "",
+        "email": "marcusbell@example.com",
+        "phone": "404.555.0182",
+        "place": "Atlanta, GA",
+        "links": "",
+        "summary": "Sales leader. President's Club 2021, 2022, 2023.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Regional Sales Director",
+            "org": "SALESFORCE, Atlanta, GA",
+            "dates": "2021 – Present",
+            "text": "Lead 9 account executives; $31M quota, 112% attained in FY24."
+          },
+          {
+            "role": "Senior Account Executive",
+            "org": "SALESFORCE, Atlanta, GA",
+            "dates": "2018 – 2021",
+            "text": "Closed 22 new logos."
+          },
+          {
+            "role": "Account Executive",
+            "org": "ORACLE, Atlanta, GA",
+            "dates": "2014 – 2018",
+            "text": "Sold ERP to mid-market manufacturers."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BBA, Finance",
+            "org": "University of Georgia",
+            "dates": "2014"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Marcus T. Bell",
+        "title": "",
+        "email": "marcusbell@example.com",
+        "phone": "404.555.0182",
+        "place": "Atlanta, GA",
+        "links": "",
+        "summary": "Sales leader. President's Club 2021, 2022, 2023.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Regional Sales Director",
+            "org": "SALESFORCE, Atlanta, GA",
+            "dates": "2021 – Present",
+            "text": "Lead 9 account executives; $31M quota, 112% attained in FY24."
+          },
+          {
+            "role": "Senior Account Executive",
+            "org": "SALESFORCE, Atlanta, GA",
+            "dates": "2018 – 2021",
+            "text": "Closed 22 new logos."
+          },
+          {
+            "role": "Account Executive",
+            "org": "ORACLE, Atlanta, GA",
+            "dates": "2014 – 2018",
+            "text": "Sold ERP to mid-market manufacturers."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BBA, Finance",
+            "org": "University of Georgia",
+            "dates": "2014"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 8,
+      "before": {
+        "name": "Nguyen Thi Mai",
+        "title": "",
+        "email": "mai.nguyen@example.com",
+        "phone": "0903 555 012",
+        "place": "Ho Chi Minh City, Vietnam",
+        "links": "",
+        "summary": "",
+        "skills": "Excel, SAP, IFRS, PowerPoint",
+        "exp": [
+          {
+            "role": "Audit Intern",
+            "org": "Deloitte Vietnam",
+            "dates": "Jun 2024 – Aug 2024",
+            "text": "Tested 150 invoices for two clients"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Accounting (GPA 3.6/4.0)",
+            "org": "University of Economics Ho Chi Minh City",
+            "dates": "2021 – 2025"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Vietnamese",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "IELTS 7.0"
+          }
+        ],
+        "vol": [
+          {
+            "role": "Treasurer",
+            "org": "Accounting Club",
+            "dates": "2022 – 2024",
+            "text": "Kept the books for a club of 200 members"
+          }
+        ],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Nguyen Thi Mai",
+        "title": "",
+        "email": "mai.nguyen@example.com",
+        "phone": "0903 555 012",
+        "place": "Ho Chi Minh City, Vietnam",
+        "links": "",
+        "summary": "",
+        "skills": "Excel, SAP, IFRS, PowerPoint",
+        "exp": [
+          {
+            "role": "Audit Intern",
+            "org": "Deloitte Vietnam",
+            "dates": "Jun 2024 – Aug 2024",
+            "text": "Tested 150 invoices for two clients"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Accounting (GPA 3.6/4.0)",
+            "org": "University of Economics Ho Chi Minh City",
+            "dates": "2021 – 2025"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Vietnamese",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "IELTS 7.0"
+          }
+        ],
+        "vol": [
+          {
+            "role": "Treasurer",
+            "org": "Accounting Club",
+            "dates": "2022 – 2024",
+            "text": "Kept the books for a club of 200 members"
+          }
+        ],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    }
+  ],
+  "unseen3.js": [
+    {
+      "number": 1,
+      "before": {
+        "name": "Marisol Vega",
+        "title": "Certified Nursing Assistant",
+        "email": "marisol.vega@example.com",
+        "phone": "(813) 555-0142",
+        "place": "Tampa, FL 33602",
+        "links": "",
+        "summary": "Bilingual CNA with six years in long-term care and memory care.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Certified Nursing Assistant",
+            "org": "Bayview Gardens Senior Living, Tampa, FL",
+            "dates": "05/2021 – Current",
+            "text": "Cared for 11 residents per shift.\nTrained five new assistants."
+          },
+          {
+            "role": "Home Health Aide",
+            "org": "Coastal Home Care, St. Petersburg, FL",
+            "dates": "02/2018 – 04/2021",
+            "text": "Helped clients with meals, bathing and rides."
+          }
+        ],
+        "edu": [
+          {
+            "what": "High School Diploma",
+            "org": "Hillsborough High School, Tampa, FL",
+            "dates": "06/2017"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CNA License",
+            "org": "State of Florida",
+            "date": ""
+          },
+          {
+            "name": "BLS",
+            "org": "American Heart Association",
+            "date": ""
+          }
+        ],
+        "lang": [
+          {
+            "name": "Spanish",
+            "level": "Native"
+          },
+          {
+            "name": "English",
+            "level": "Fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Marisol Vega",
+        "title": "Certified Nursing Assistant",
+        "email": "marisol.vega@example.com",
+        "phone": "(813) 555-0142",
+        "place": "Tampa, FL 33602",
+        "links": "",
+        "summary": "Bilingual CNA with six years in long-term care and memory care.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Certified Nursing Assistant",
+            "org": "Bayview Gardens Senior Living, Tampa, FL",
+            "dates": "05/2021 – Current",
+            "text": "Cared for 11 residents per shift.\nTrained five new assistants."
+          },
+          {
+            "role": "Home Health Aide",
+            "org": "Coastal Home Care, St. Petersburg, FL",
+            "dates": "02/2018 – 04/2021",
+            "text": "Helped clients with meals, bathing and rides."
+          }
+        ],
+        "edu": [
+          {
+            "what": "High School Diploma",
+            "org": "Hillsborough High School, Tampa, FL",
+            "dates": "06/2017"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CNA License",
+            "org": "State of Florida",
+            "date": ""
+          },
+          {
+            "name": "BLS",
+            "org": "American Heart Association",
+            "date": ""
+          }
+        ],
+        "lang": [
+          {
+            "name": "Spanish",
+            "level": "Native"
+          },
+          {
+            "name": "English",
+            "level": "Fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 2,
+      "before": {
+        "name": "Darnell Whitlock",
+        "title": "Class A CDL Driver",
+        "email": "darnell.w@example.com",
+        "phone": "901.555.0177",
+        "place": "Memphis, Tennessee",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "OTR Driver",
+            "org": "Southline Freight, Memphis, TN",
+            "dates": "Aug 2019 – Present",
+            "text": "480,000 miles with no preventable accidents\nFlatbed and dry van"
+          },
+          {
+            "role": "Delivery Driver",
+            "org": "Riverbend Beverage, Memphis, TN",
+            "dates": "Jan 2016 – Jul 2019",
+            "text": "22 stops a day"
+          }
+        ],
+        "edu": [
+          {
+            "what": "",
+            "org": "Mid-South Truck Driving School",
+            "dates": "2015"
+          },
+          {
+            "what": "GED",
+            "org": "",
+            "dates": "2012"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Class A CDL, Tennessee, endorsements H, N, T",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "TWIC card",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Darnell Whitlock",
+        "title": "Class A CDL Driver",
+        "email": "darnell.w@example.com",
+        "phone": "901.555.0177",
+        "place": "Memphis, Tennessee",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "OTR Driver",
+            "org": "Southline Freight, Memphis, TN",
+            "dates": "Aug 2019 – Present",
+            "text": "480,000 miles with no preventable accidents\nFlatbed and dry van"
+          },
+          {
+            "role": "Delivery Driver",
+            "org": "Riverbend Beverage, Memphis, TN",
+            "dates": "Jan 2016 – Jul 2019",
+            "text": "22 stops a day"
+          }
+        ],
+        "edu": [
+          {
+            "what": "",
+            "org": "Mid-South Truck Driving School",
+            "dates": "2015"
+          },
+          {
+            "what": "GED",
+            "org": "",
+            "dates": "2012"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Class A CDL, Tennessee, endorsements H, N, T",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "TWIC card",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 3,
+      "before": {
+        "name": "Aisha Rahman",
+        "title": "",
+        "email": "aisha.rahman@example.com",
+        "phone": "646-555-0121",
+        "place": "Brooklyn, NY",
+        "links": "linkedin.com/in/aisharahman-example, github.com/aisha-example",
+        "summary": "",
+        "skills": "Python, Go, Java, SQL, Git, Docker, Linux",
+        "exp": [
+          {
+            "role": "Software Engineering Intern",
+            "org": "Harborlight Analytics (New York, NY)",
+            "dates": "Jun 2026 – Aug 2026",
+            "text": "Wrote a Go service that cut report time from 40 s to 6 s"
+          },
+          {
+            "role": "Teaching Assistant",
+            "org": "Hunter College",
+            "dates": "Sep 2025 – May 2026",
+            "text": "Held weekly office hours for 60 students"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.A. in Computer Science, Minor in Mathematics; GPA: 3.7/4.0, Relevant Coursework: Data Structures, Algorithms, Operating Systems",
+            "org": "Hunter College, City University of New York",
+            "dates": "Expected May 2027"
+          }
+        ],
+        "proj": [
+          {
+            "name": "SubwayPulse | Python, Flask, PostgreSQL",
+            "link": "",
+            "text": "Shows train delays for 24 lines"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Relevant Coursework: Data Structures, Algorithms, Operating Systems"
+        ]
+      },
+      "after": {
+        "name": "Aisha Rahman",
+        "title": "",
+        "email": "aisha.rahman@example.com",
+        "phone": "646-555-0121",
+        "place": "Brooklyn, NY",
+        "links": "linkedin.com/in/aisharahman-example, github.com/aisha-example",
+        "summary": "",
+        "skills": "Python, Go, Java, SQL, Git, Docker, Linux",
+        "exp": [
+          {
+            "role": "Software Engineering Intern",
+            "org": "Harborlight Analytics (New York, NY)",
+            "dates": "Jun 2026 – Aug 2026",
+            "text": "Wrote a Go service that cut report time from 40 s to 6 s"
+          },
+          {
+            "role": "Teaching Assistant",
+            "org": "Hunter College",
+            "dates": "Sep 2025 – May 2026",
+            "text": "Held weekly office hours for 60 students"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.A. in Computer Science, Minor in Mathematics; GPA: 3.7/4.0, Relevant Coursework: Data Structures, Algorithms, Operating Systems",
+            "org": "Hunter College, City University of New York",
+            "dates": "Expected May 2027"
+          }
+        ],
+        "proj": [
+          {
+            "name": "SubwayPulse | Python, Flask, PostgreSQL",
+            "link": "",
+            "text": "Shows train delays for 24 lines"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Relevant Coursework: Data Structures, Algorithms, Operating Systems"
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "before": {
+        "name": "Tomasz Zielinski",
+        "title": "",
+        "email": "t.zielinski@example.com",
+        "phone": "+48 512 555 019",
+        "place": "Krakow, Poland",
+        "links": "",
+        "summary": "To get a job as a CNC operator.",
+        "skills": "G-code, Fanuc, SolidWorks, micrometer",
+        "exp": [
+          {
+            "role": "CNC Operator",
+            "org": "Metalex Sp. z o.o., Krakow",
+            "dates": "2020-03 – now",
+            "text": "Set up and ran three Haas mills."
+          },
+          {
+            "role": "Machine Operator",
+            "org": "Stalprod Parts, Bochnia",
+            "dates": "2016-09 – 2020-02",
+            "text": "Ran two lathes and checked parts with a micrometer."
+          }
+        ],
+        "edu": [
+          {
+            "what": "Mechanic",
+            "org": "Technical School No. 3, Krakow",
+            "dates": "2012 – 2016"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Tomasz Zielinski",
+        "title": "",
+        "email": "t.zielinski@example.com",
+        "phone": "+48 512 555 019",
+        "place": "Krakow, Poland",
+        "links": "",
+        "summary": "To get a job as a CNC operator.",
+        "skills": "G-code, Fanuc, SolidWorks, micrometer",
+        "exp": [
+          {
+            "role": "CNC Operator",
+            "org": "Metalex Sp. z o.o., Krakow",
+            "dates": "2020-03 – now",
+            "text": "Set up and ran three Haas mills."
+          },
+          {
+            "role": "Machine Operator",
+            "org": "Stalprod Parts, Bochnia",
+            "dates": "2016-09 – 2020-02",
+            "text": "Ran two lathes and checked parts with a micrometer."
+          }
+        ],
+        "edu": [
+          {
+            "what": "Mechanic",
+            "org": "Technical School No. 3, Krakow",
+            "dates": "2012 – 2016"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 5,
+      "before": {
+        "name": "Greta Lindqvist",
+        "title": "Executive Assistant | Office Manager",
+        "email": "greta@example.com",
+        "phone": "312-555-0109",
+        "place": "Chicago, IL",
+        "links": "",
+        "summary": "12 years supporting C-level executives\nCalendar, travel and board meetings",
+        "skills": "Microsoft Office, Concur, DocuSign",
+        "exp": [
+          {
+            "role": "Executive Assistant to the CEO",
+            "org": "MERIDIAN CAPITAL PARTNERS, Chicago, IL",
+            "dates": "2020 – Present",
+            "text": "Manage calendar for CEO and CFO"
+          },
+          {
+            "role": "Office Manager",
+            "org": "MERIDIAN CAPITAL PARTNERS, Chicago, IL",
+            "dates": "2017 – 2020",
+            "text": "Ran a 45-person office"
+          },
+          {
+            "role": "Legal Secretary",
+            "org": "LAKESHORE LAW GROUP, Chicago, IL",
+            "dates": "2012 – 2017",
+            "text": "Prepared filings for four attorneys"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Associate of Applied Science",
+            "org": "Harold Washington College, Chicago, IL",
+            "dates": ""
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Greta Lindqvist",
+        "title": "Executive Assistant | Office Manager",
+        "email": "greta@example.com",
+        "phone": "312-555-0109",
+        "place": "Chicago, IL",
+        "links": "",
+        "summary": "12 years supporting C-level executives\nCalendar, travel and board meetings",
+        "skills": "Microsoft Office, Concur, DocuSign",
+        "exp": [
+          {
+            "role": "Executive Assistant to the CEO",
+            "org": "MERIDIAN CAPITAL PARTNERS, Chicago, IL",
+            "dates": "2020 – Present",
+            "text": "Manage calendar for CEO and CFO"
+          },
+          {
+            "role": "Office Manager",
+            "org": "MERIDIAN CAPITAL PARTNERS, Chicago, IL",
+            "dates": "2017 – 2020",
+            "text": "Ran a 45-person office"
+          },
+          {
+            "role": "Legal Secretary",
+            "org": "LAKESHORE LAW GROUP, Chicago, IL",
+            "dates": "2012 – 2017",
+            "text": "Prepared filings for four attorneys"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Associate of Applied Science",
+            "org": "Harold Washington College, Chicago, IL",
+            "dates": ""
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 6,
+      "before": {
+        "name": "Kofi Mensah, PMP",
+        "title": "Project Manager",
+        "email": "kofi.mensah@example.com",
+        "phone": "404-555-0166",
+        "place": "Atlanta, GA",
+        "links": "www.kofimensah.example.com",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Senior Project Manager",
+            "org": "Peachtree Build Co., Atlanta, GA",
+            "dates": "March 2021 – Present",
+            "text": "Led $18M hospital wing on schedule.\nManaged 14 subcontractors."
+          },
+          {
+            "role": "Project Coordinator",
+            "org": "Dogwood Construction, Marietta, GA",
+            "dates": "June 2017 – February 2021",
+            "text": "Tracked permits, RFIs and change orders."
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Science in Construction Management",
+            "org": "Georgia State University",
+            "dates": "2017"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Site Leader",
+            "org": "Habitat for Humanity",
+            "dates": "2019 – 2022",
+            "text": ""
+          }
+        ],
+        "award": [
+          {
+            "name": "Project of the Year",
+            "org": "AGC Georgia",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Available upon request"
+        ]
+      },
+      "after": {
+        "name": "Kofi Mensah, PMP",
+        "title": "Project Manager",
+        "email": "kofi.mensah@example.com",
+        "phone": "404-555-0166",
+        "place": "Atlanta, GA",
+        "links": "www.kofimensah.example.com",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Senior Project Manager",
+            "org": "Peachtree Build Co., Atlanta, GA",
+            "dates": "March 2021 – Present",
+            "text": "Led $18M hospital wing on schedule.\nManaged 14 subcontractors."
+          },
+          {
+            "role": "Project Coordinator",
+            "org": "Dogwood Construction, Marietta, GA",
+            "dates": "June 2017 – February 2021",
+            "text": "Tracked permits, RFIs and change orders."
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Science in Construction Management",
+            "org": "Georgia State University",
+            "dates": "2017"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Site Leader",
+            "org": "Habitat for Humanity",
+            "dates": "2019 – 2022",
+            "text": ""
+          }
+        ],
+        "award": [
+          {
+            "name": "Project of the Year",
+            "org": "AGC Georgia",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Available upon request"
+        ]
+      }
+    }
+  ],
+  "unseen4.js": [
+    {
+      "number": 1,
+      "before": {
+        "name": "Rosa Delgado",
+        "title": "People Operations Manager | HRIS | Building kind workplaces",
+        "email": "",
+        "phone": "",
+        "place": "San Antonio, Texas, United States",
+        "links": "www.linkedin.com/in/rosa-delgado-0a1b2c, rosadelgado.example.com",
+        "summary": "I run people operations for a 300-person logistics company. I like clean data and short meetings.",
+        "skills": "Payroll, Employee Relations, Workday HCM",
+        "exp": [
+          {
+            "role": "People Operations Manager",
+            "org": "Lone Star Freight, San Antonio, Texas, United States",
+            "dates": "December 2023 – Present (3 years 1 month)",
+            "text": "5 years 1 month\nOwn payroll for 300 employees in four states.\nMoved the company from paper files to Workday."
+          },
+          {
+            "role": "HR Generalist",
+            "org": "Lone Star Freight",
+            "dates": "December 2021 – November 2023 (2 years)",
+            "text": "Handled 40 employee relations cases a year."
+          },
+          {
+            "role": "HR Assistant",
+            "org": "Hill Country Hotels, Kerrville, Texas",
+            "dates": "June 2018 – November 2021 (3 years 6 months)",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Business Administration - BBA, Human Resources Management",
+            "org": "Texas State University",
+            "dates": "2014 – 2018"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "SHRM-CP",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Payroll Compliance Certificate",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Rosa Delgado",
+        "title": "People Operations Manager | HRIS | Building kind workplaces",
+        "email": "",
+        "phone": "",
+        "place": "San Antonio, Texas, United States",
+        "links": "www.linkedin.com/in/rosa-delgado-0a1b2c, rosadelgado.example.com",
+        "summary": "I run people operations for a 300-person logistics company. I like clean data and short meetings.",
+        "skills": "Payroll, Employee Relations, Workday HCM",
+        "exp": [
+          {
+            "role": "People Operations Manager",
+            "org": "Lone Star Freight, San Antonio, Texas, United States",
+            "dates": "December 2023 – Present (3 years 1 month)",
+            "text": "5 years 1 month\nOwn payroll for 300 employees in four states.\nMoved the company from paper files to Workday."
+          },
+          {
+            "role": "HR Generalist",
+            "org": "Lone Star Freight",
+            "dates": "December 2021 – November 2023 (2 years)",
+            "text": "Handled 40 employee relations cases a year."
+          },
+          {
+            "role": "HR Assistant",
+            "org": "Hill Country Hotels, Kerrville, Texas",
+            "dates": "June 2018 – November 2021 (3 years 6 months)",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Business Administration - BBA, Human Resources Management",
+            "org": "Texas State University",
+            "dates": "2014 – 2018"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "SHRM-CP",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Payroll Compliance Certificate",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 2,
+      "before": {
+        "name": "Sam Okoro",
+        "title": "Site Reliability Engineer at Cloudberry",
+        "email": "sam.okoro@example.com",
+        "phone": "+1 555 0133",
+        "place": "Greater Toronto Area, Canada",
+        "links": "",
+        "summary": "",
+        "skills": "Kubernetes, Go (Programming Language)",
+        "exp": [
+          {
+            "role": "Site Reliability Engineer",
+            "org": "Cloudberry, Toronto, Ontario, Canada",
+            "dates": "March 2022 – Present (4 years 10 months)",
+            "text": "Cut pager noise by 60%\nOn call one week in five"
+          },
+          {
+            "role": "Web Developer",
+            "org": "Freelance",
+            "dates": "2019 – 2022 (3 years)",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Advanced Diploma, Computer Programming and Analysis",
+            "org": "Seneca Polytechnic",
+            "dates": "September 2016 – April 2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": "Native or Bilingual"
+          },
+          {
+            "name": "Igbo",
+            "level": "Native or Bilingual"
+          },
+          {
+            "name": "French",
+            "level": "Elementary"
+          }
+        ],
+        "vol": [],
+        "award": [
+          {
+            "name": "Hackathon Winner",
+            "org": "",
+            "date": "2024"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Sam Okoro",
+        "title": "Site Reliability Engineer at Cloudberry",
+        "email": "sam.okoro@example.com",
+        "phone": "+1 555 0133",
+        "place": "Greater Toronto Area, Canada",
+        "links": "",
+        "summary": "",
+        "skills": "Kubernetes, Go (Programming Language)",
+        "exp": [
+          {
+            "role": "Site Reliability Engineer",
+            "org": "Cloudberry, Toronto, Ontario, Canada",
+            "dates": "March 2022 – Present (4 years 10 months)",
+            "text": "Cut pager noise by 60%\nOn call one week in five"
+          },
+          {
+            "role": "Web Developer",
+            "org": "Freelance",
+            "dates": "2019 – 2022 (3 years)",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Advanced Diploma, Computer Programming and Analysis",
+            "org": "Seneca Polytechnic",
+            "dates": "September 2016 – April 2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": "Native or Bilingual"
+          },
+          {
+            "name": "Igbo",
+            "level": "Native or Bilingual"
+          },
+          {
+            "name": "French",
+            "level": "Elementary"
+          }
+        ],
+        "vol": [],
+        "award": [
+          {
+            "name": "Hackathon Winner",
+            "org": "",
+            "date": "2024"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 3,
+      "before": {
+        "name": "Ioana Marinescu",
+        "title": "Accountant",
+        "email": "ioana.marinescu@example.com",
+        "phone": "+40 721 555 010",
+        "place": "Strada Lalelelor 12, 400001 Cluj-Napoca (Romania)",
+        "links": "",
+        "summary": "",
+        "skills": "Excel, SAGA, SAP",
+        "exp": [
+          {
+            "role": "Accountant",
+            "org": "Contab Nord SRL, Cluj-Napoca (Romania)",
+            "dates": "01/02/2020 – Present",
+            "text": "Prepared monthly VAT returns for 35 clients\nClosed the books in SAGA"
+          },
+          {
+            "role": "Junior Accountant",
+            "org": "Fiscal Plus SRL, Turda (Romania)",
+            "dates": "15/06/2017 – 31/01/2020",
+            "text": "Entered invoices"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor's degree in Accounting",
+            "org": "Babeș-Bolyai University, Cluj-Napoca (Romania)",
+            "dates": "2013 – 2016"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Driving licence B",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [
+          {
+            "name": "Romanian",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "B2"
+          },
+          {
+            "name": "German",
+            "level": "A1"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Sex Female | Date of birth 04/05/1994 | Nationality Romanian"
+        ]
+      },
+      "after": {
+        "name": "Ioana Marinescu",
+        "title": "Accountant",
+        "email": "ioana.marinescu@example.com",
+        "phone": "+40 721 555 010",
+        "place": "Strada Lalelelor 12, 400001 Cluj-Napoca (Romania)",
+        "links": "",
+        "summary": "",
+        "skills": "Excel, SAGA, SAP",
+        "exp": [
+          {
+            "role": "Accountant",
+            "org": "Contab Nord SRL, Cluj-Napoca (Romania)",
+            "dates": "01/02/2020 – Present",
+            "text": "Prepared monthly VAT returns for 35 clients\nClosed the books in SAGA"
+          },
+          {
+            "role": "Junior Accountant",
+            "org": "Fiscal Plus SRL, Turda (Romania)",
+            "dates": "15/06/2017 – 31/01/2020",
+            "text": "Entered invoices"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor's degree in Accounting",
+            "org": "Babeș-Bolyai University, Cluj-Napoca (Romania)",
+            "dates": "2013 – 2016"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Driving licence B",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [
+          {
+            "name": "Romanian",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "B2"
+          },
+          {
+            "name": "German",
+            "level": "A1"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Sex Female | Date of birth 04/05/1994 | Nationality Romanian"
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "before": {
+        "name": "James T. Whitfield",
+        "title": "",
+        "email": "james.whitfield@example.com",
+        "phone": "910-555-0148",
+        "place": "1420 Cedar Hollow Rd, Fayetteville, NC 28301",
+        "links": "",
+        "summary": "Country of Citizenship: United States Veterans' Preference: 5-point Highest Grade: GS-11 Security Clearance: Secret",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Logistics Management Specialist",
+            "org": "Department of the Army, Fort Liberty, NC",
+            "dates": "08/2019 – Present",
+            "text": "Series: 0346 Pay Plan: GS Grade: 11\nHours per week: 40\nSalary: $78,592 Per Year\nSupervisor: Dana Pruitt (910-555-0101)\nOkay to contact this Supervisor: Contact me first\nDuties, Accomplishments and Related Skills:\nManage property worth $42M for three battalions.\nWrote the shipping plan used in two exercises."
+          },
+          {
+            "role": "Supply Sergeant",
+            "org": "U.S. Army, Fort Drum, NY",
+            "dates": "05/2011 – 07/2019",
+            "text": "Hours per week: 50\nDuties, Accomplishments and Related Skills:\nLed nine soldiers in a company supply room."
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor's Degree, Major: Business Administration GPA: 3.4 of a maximum 4.0",
+            "org": "Campbell University, Buies Creek, NC",
+            "dates": "05/2019"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Contracting Officer's Representative Course",
+            "org": "",
+            "date": "2021"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "James T. Whitfield",
+        "title": "",
+        "email": "james.whitfield@example.com",
+        "phone": "910-555-0148",
+        "place": "1420 Cedar Hollow Rd, Fayetteville, NC 28301",
+        "links": "",
+        "summary": "Country of Citizenship: United States Veterans' Preference: 5-point Highest Grade: GS-11 Security Clearance: Secret",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Logistics Management Specialist",
+            "org": "Department of the Army, Fort Liberty, NC",
+            "dates": "08/2019 – Present",
+            "text": "Series: 0346 Pay Plan: GS Grade: 11\nHours per week: 40\nSalary: $78,592 Per Year\nSupervisor: Dana Pruitt (910-555-0101)\nOkay to contact this Supervisor: Contact me first\nDuties, Accomplishments and Related Skills:\nManage property worth $42M for three battalions.\nWrote the shipping plan used in two exercises."
+          },
+          {
+            "role": "Supply Sergeant",
+            "org": "U.S. Army, Fort Drum, NY",
+            "dates": "05/2011 – 07/2019",
+            "text": "Hours per week: 50\nDuties, Accomplishments and Related Skills:\nLed nine soldiers in a company supply room."
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor's Degree, Major: Business Administration GPA: 3.4 of a maximum 4.0",
+            "org": "Campbell University, Buies Creek, NC",
+            "dates": "05/2019"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Contracting Officer's Representative Course",
+            "org": "",
+            "date": "2021"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 5,
+      "before": {
+        "name": "Lena Hoffmann, Ph.D.",
+        "title": "",
+        "email": "lena.hoffmann@example.com",
+        "phone": "",
+        "place": "Madison, WI 53706",
+        "links": "orcid.org/0000-0002-1825-0097",
+        "summary": "Department of Biology, Lakeshore University Professional Memberships: American Society of Plant Biologists",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Associate Professor",
+            "org": "Department of Biology, Lakeshore University",
+            "dates": "2022 – present",
+            "text": ""
+          },
+          {
+            "role": "Assistant Professor",
+            "org": "Department of Biology, Lakeshore University",
+            "dates": "2016 – 2022",
+            "text": ""
+          },
+          {
+            "role": "Postdoctoral Fellow",
+            "org": "Max Planck Institute for Plant Research, Cologne",
+            "dates": "2015 – 2016",
+            "text": ""
+          },
+          {
+            "role": "BIO 201 Plant Physiology (undergraduate, 90 students)",
+            "org": "",
+            "dates": "2017 – 2024",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Ph.D., Plant Biology, Dissertation: \"Root signalling under drought\"",
+            "org": "University of Freiburg",
+            "dates": "2015"
+          },
+          {
+            "what": "M.Sc., Biology",
+            "org": "University of Freiburg",
+            "dates": "2010"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "German",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [
+          {
+            "name": "\"Wheat roots under stress\", $480,000",
+            "org": "National Science Foundation",
+            "date": "2023 – 2026"
+          }
+        ],
+        "pub": [
+          {
+            "name": "Hoffmann L., Berg T. Drought memory in wheat roots.",
+            "org": "Plant Journal Example, 12(3), 44–58.",
+            "date": "2024"
+          },
+          {
+            "name": "Hoffmann L. Hormones at the root tip.",
+            "org": "Example Botany, 7, 101–119.",
+            "date": "2019"
+          }
+        ],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Lena Hoffmann, Ph.D.",
+        "title": "",
+        "email": "lena.hoffmann@example.com",
+        "phone": "",
+        "place": "Madison, WI 53706",
+        "links": "orcid.org/0000-0002-1825-0097",
+        "summary": "Department of Biology, Lakeshore University Professional Memberships: American Society of Plant Biologists",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Associate Professor",
+            "org": "Department of Biology, Lakeshore University",
+            "dates": "2022 – present",
+            "text": ""
+          },
+          {
+            "role": "Assistant Professor",
+            "org": "Department of Biology, Lakeshore University",
+            "dates": "2016 – 2022",
+            "text": ""
+          },
+          {
+            "role": "Postdoctoral Fellow",
+            "org": "Max Planck Institute for Plant Research, Cologne",
+            "dates": "2015 – 2016",
+            "text": ""
+          },
+          {
+            "role": "BIO 201 Plant Physiology (undergraduate, 90 students)",
+            "org": "",
+            "dates": "2017 – 2024",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Ph.D., Plant Biology, Dissertation: \"Root signalling under drought\"",
+            "org": "University of Freiburg",
+            "dates": "2015"
+          },
+          {
+            "what": "M.Sc., Biology",
+            "org": "University of Freiburg",
+            "dates": "2010"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "German",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [
+          {
+            "name": "\"Wheat roots under stress\", $480,000",
+            "org": "National Science Foundation",
+            "date": "2023 – 2026"
+          }
+        ],
+        "pub": [
+          {
+            "name": "Hoffmann L., Berg T. Drought memory in wheat roots.",
+            "org": "Plant Journal Example, 12(3), 44–58.",
+            "date": "2024"
+          },
+          {
+            "name": "Hoffmann L. Hormones at the root tip.",
+            "org": "Example Botany, 7, 101–119.",
+            "date": "2019"
+          }
+        ],
+        "course": [],
+        "ref": []
+      }
+    }
+  ],
+  "unseen5.js": [
+    {
+      "number": 1,
+      "before": {
+        "name": "Marcus Bell",
+        "title": "",
+        "email": "marcus.bell@example.com",
+        "phone": "(214) 555-0177",
+        "place": "Dallas, TX 75201",
+        "links": "",
+        "summary": "Warehouse lead with nine years in food distribution. Forklift certified.",
+        "skills": "Forklift (sit-down, reach), RF scanners, Inventory counts",
+        "exp": [
+          {
+            "role": "Warehouse Lead",
+            "org": "Trinity Foods, Dallas, TX",
+            "dates": "06/2019 – Current",
+            "text": "Lead 12 pickers on the night shift\nCut mis-picks from 3% to 0.8%"
+          },
+          {
+            "role": "Order Picker",
+            "org": "Lone Oak Logistics, Irving, TX",
+            "dates": "03/2015 – 05/2019",
+            "text": "Picked 180 lines an hour"
+          }
+        ],
+        "edu": [
+          {
+            "what": "GED",
+            "org": "Dallas College, Dallas, TX",
+            "dates": "2014"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "OSHA 10",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Forklift Operator",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Marcus Bell",
+        "title": "",
+        "email": "marcus.bell@example.com",
+        "phone": "(214) 555-0177",
+        "place": "Dallas, TX 75201",
+        "links": "",
+        "summary": "Warehouse lead with nine years in food distribution. Forklift certified.",
+        "skills": "Forklift (sit-down, reach), RF scanners, Inventory counts",
+        "exp": [
+          {
+            "role": "Warehouse Lead",
+            "org": "Trinity Foods, Dallas, TX",
+            "dates": "06/2019 – Current",
+            "text": "Lead 12 pickers on the night shift\nCut mis-picks from 3% to 0.8%"
+          },
+          {
+            "role": "Order Picker",
+            "org": "Lone Oak Logistics, Irving, TX",
+            "dates": "03/2015 – 05/2019",
+            "text": "Picked 180 lines an hour"
+          }
+        ],
+        "edu": [
+          {
+            "what": "GED",
+            "org": "Dallas College, Dallas, TX",
+            "dates": "2014"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "OSHA 10",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Forklift Operator",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 2,
+      "before": {
+        "name": "Amina Yusuf, RN, BSN",
+        "title": "REGISTERED NURSE – MEDICAL-SURGICAL",
+        "email": "amina.yusuf@example.com",
+        "phone": "612.555.0142",
+        "place": "Minneapolis, MN",
+        "links": "linkedin.com/in/aminayusuf",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Staff Nurse, Med-Surg (36 beds)",
+            "org": "Hennepin Example Hospital, Minneapolis, MN",
+            "dates": "Aug 2021 – Present",
+            "text": "Care for 5 patients a shift\nPrecept new graduates"
+          },
+          {
+            "role": "Certified Nursing Assistant",
+            "org": "Riverbend Nursing Home, St. Paul, MN",
+            "dates": "Jan 2018 – Jul 2021",
+            "text": "Helped 14 residents with daily care"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Science in Nursing",
+            "org": "Example State University, Mankato, MN",
+            "dates": "May 2021"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Registered Nurse, License #R-000000",
+            "org": "Minnesota Board of Nursing",
+            "date": "exp. 2028"
+          },
+          {
+            "name": "BLS",
+            "org": "American Heart Association",
+            "date": "2025"
+          },
+          {
+            "name": "ACLS",
+            "org": "American Heart Association",
+            "date": "2025"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Amina Yusuf, RN, BSN",
+        "title": "REGISTERED NURSE – MEDICAL-SURGICAL",
+        "email": "amina.yusuf@example.com",
+        "phone": "612.555.0142",
+        "place": "Minneapolis, MN",
+        "links": "linkedin.com/in/aminayusuf",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Staff Nurse, Med-Surg (36 beds)",
+            "org": "Hennepin Example Hospital, Minneapolis, MN",
+            "dates": "Aug 2021 – Present",
+            "text": "Care for 5 patients a shift\nPrecept new graduates"
+          },
+          {
+            "role": "Certified Nursing Assistant",
+            "org": "Riverbend Nursing Home, St. Paul, MN",
+            "dates": "Jan 2018 – Jul 2021",
+            "text": "Helped 14 residents with daily care"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of Science in Nursing",
+            "org": "Example State University, Mankato, MN",
+            "dates": "May 2021"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Registered Nurse, License #R-000000",
+            "org": "Minnesota Board of Nursing",
+            "date": "exp. 2028"
+          },
+          {
+            "name": "BLS",
+            "org": "American Heart Association",
+            "date": "2025"
+          },
+          {
+            "name": "ACLS",
+            "org": "American Heart Association",
+            "date": "2025"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 3,
+      "before": {
+        "name": "Tomás Rivera",
+        "title": "Full Stack Developer",
+        "email": "tomas.rivera@example.com",
+        "phone": "",
+        "place": "Austin, TX",
+        "links": "github.com/tomasrivera",
+        "summary": "",
+        "skills": "JavaScript, TypeScript, Python, React, Node.js, Django, PostgreSQL, Redis",
+        "exp": [
+          {
+            "role": "Software Engineer II",
+            "org": "Bluebonnet Labs, Austin, TX (Hybrid)",
+            "dates": "Jan 2023 – Present",
+            "text": "Built the billing service in Django; 40k invoices a month\nMoved the front end from Vue to React"
+          },
+          {
+            "role": "Software Engineer",
+            "org": "Pecan Apps, Remote",
+            "dates": "Jun 2020 – Dec 2022",
+            "text": "Shipped the mobile web version"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.S. Computer Science, GPA 3.6",
+            "org": "Texas Example University",
+            "dates": "2016 – 2020"
+          }
+        ],
+        "proj": [
+          {
+            "name": "Trail Finder | React, Mapbox",
+            "link": "github.com/tomasrivera/trails",
+            "text": "2,000 monthly users"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Tomás Rivera",
+        "title": "Full Stack Developer",
+        "email": "tomas.rivera@example.com",
+        "phone": "",
+        "place": "Austin, TX",
+        "links": "github.com/tomasrivera",
+        "summary": "",
+        "skills": "JavaScript, TypeScript, Python, React, Node.js, Django, PostgreSQL, Redis",
+        "exp": [
+          {
+            "role": "Software Engineer II",
+            "org": "Bluebonnet Labs, Austin, TX (Hybrid)",
+            "dates": "Jan 2023 – Present",
+            "text": "Built the billing service in Django; 40k invoices a month\nMoved the front end from Vue to React"
+          },
+          {
+            "role": "Software Engineer",
+            "org": "Pecan Apps, Remote",
+            "dates": "Jun 2020 – Dec 2022",
+            "text": "Shipped the mobile web version"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.S. Computer Science, GPA 3.6",
+            "org": "Texas Example University",
+            "dates": "2016 – 2020"
+          }
+        ],
+        "proj": [
+          {
+            "name": "Trail Finder | React, Mapbox",
+            "link": "github.com/tomasrivera/trails",
+            "text": "2,000 monthly users"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 4,
+      "before": {
+        "name": "Nguyen Thi Lan",
+        "title": "",
+        "email": "lan.nguyen@example.com",
+        "phone": "+84 90 555 0123",
+        "place": "District 3, Ho Chi Minh City, Vietnam",
+        "links": "",
+        "summary": "To work as a customer support specialist in an international team.",
+        "skills": "Zendesk, MS Office, live chat",
+        "exp": [
+          {
+            "role": "Customer Support Specialist",
+            "org": "Lotus Travel Co., Ltd",
+            "dates": "2021 – now",
+            "text": "Answer 60 emails and chats a day in English\nHandle refunds"
+          },
+          {
+            "role": "Receptionist",
+            "org": "Saigon Riverside Hotel",
+            "dates": "2019 – 2021",
+            "text": "Checked in guests"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of English Studies",
+            "org": "Example University of Social Sciences",
+            "dates": "2015 – 2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Vietnamese",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "IELTS 7.0"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "running, cooking",
+        "unplaced": [
+          "Date of birth: 12 March 1997"
+        ]
+      },
+      "after": {
+        "name": "Nguyen Thi Lan",
+        "title": "",
+        "email": "lan.nguyen@example.com",
+        "phone": "+84 90 555 0123",
+        "place": "District 3, Ho Chi Minh City, Vietnam",
+        "links": "",
+        "summary": "To work as a customer support specialist in an international team.",
+        "skills": "Zendesk, MS Office, live chat",
+        "exp": [
+          {
+            "role": "Customer Support Specialist",
+            "org": "Lotus Travel Co., Ltd",
+            "dates": "2021 – now",
+            "text": "Answer 60 emails and chats a day in English\nHandle refunds"
+          },
+          {
+            "role": "Receptionist",
+            "org": "Saigon Riverside Hotel",
+            "dates": "2019 – 2021",
+            "text": "Checked in guests"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Bachelor of English Studies",
+            "org": "Example University of Social Sciences",
+            "dates": "2015 – 2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Vietnamese",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "IELTS 7.0"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "running, cooking",
+        "unplaced": [
+          "Date of birth: 12 March 1997"
+        ]
+      }
+    }
+  ],
+  "unseen6.js": [
+    {
+      "number": 1,
+      "before": {
+        "name": "Elena Rodriguez, M.Ed.",
+        "title": "",
+        "email": "elena.rodriguez@example.com",
+        "phone": "520-555-0144",
+        "place": "Tucson, AZ 85704",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "4th Grade Teacher",
+            "org": "Desert Willow Elementary School, Tucson, AZ",
+            "dates": "August 2019 – Present",
+            "text": "Plan and teach all subjects to 28 students\nRaised reading scores 14% in one year"
+          },
+          {
+            "role": "Student Teacher, 2nd Grade",
+            "org": "Saguaro Vista K-8, Tucson, AZ",
+            "dates": "January 2019 – May 2019",
+            "text": "Taught math units under a mentor teacher"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Master of Education in Elementary Education",
+            "org": "University of Example, Tucson, AZ",
+            "dates": "May 2019"
+          },
+          {
+            "what": "Bachelor of Arts in Spanish",
+            "org": "University of Example, Tucson, AZ",
+            "dates": "May 2016"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Arizona Standard Elementary Education (K-8)",
+            "org": "",
+            "date": "valid through 2029"
+          },
+          {
+            "name": "Structured English Immersion (SEI) Endorsement",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "1420 Sycamore Lane"
+        ]
+      },
+      "after": {
+        "name": "Elena Rodriguez, M.Ed.",
+        "title": "",
+        "email": "elena.rodriguez@example.com",
+        "phone": "520-555-0144",
+        "place": "Tucson, AZ 85704",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "4th Grade Teacher",
+            "org": "Desert Willow Elementary School, Tucson, AZ",
+            "dates": "August 2019 – Present",
+            "text": "Plan and teach all subjects to 28 students\nRaised reading scores 14% in one year"
+          },
+          {
+            "role": "Student Teacher, 2nd Grade",
+            "org": "Saguaro Vista K-8, Tucson, AZ",
+            "dates": "January 2019 – May 2019",
+            "text": "Taught math units under a mentor teacher"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Master of Education in Elementary Education",
+            "org": "University of Example, Tucson, AZ",
+            "dates": "May 2019"
+          },
+          {
+            "what": "Bachelor of Arts in Spanish",
+            "org": "University of Example, Tucson, AZ",
+            "dates": "May 2016"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Arizona Standard Elementary Education (K-8)",
+            "org": "",
+            "date": "valid through 2029"
+          },
+          {
+            "name": "Structured English Immersion (SEI) Endorsement",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "1420 Sycamore Lane"
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "before": {
+        "name": "Darnell Washington",
+        "title": "CDL-A Driver",
+        "email": "darnell.w@example.com",
+        "phone": "(901) 555-0166",
+        "place": "Memphis, TN 38118",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Company Driver",
+            "org": "Bluff City Freight, Memphis TN",
+            "dates": "Mar 2020 – now",
+            "text": "48-state OTR, 2,600 miles a week, no accidents\nPre-trip and post-trip inspections, ELD logs"
+          },
+          {
+            "role": "Local Driver",
+            "org": "Delta Produce Co, Memphis TN",
+            "dates": "Jun 2016 – Feb 2020",
+            "text": "12-15 stops a day, liftgate deliveries"
+          },
+          {
+            "role": "Forklift Operator",
+            "org": "Midsouth Warehousing",
+            "dates": "2014 – 2016",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "CDL certificate",
+            "org": "Roadmaster-Example Driving School",
+            "dates": "2016"
+          },
+          {
+            "what": "diploma",
+            "org": "Central High School",
+            "dates": "2013"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Class A CDL, Tennessee - endorsements: Hazmat, Tanker, Doubles/Triples",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "TWIC card",
+            "org": "",
+            "date": "exp. 03/2028"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Darnell Washington",
+        "title": "CDL-A Driver",
+        "email": "darnell.w@example.com",
+        "phone": "(901) 555-0166",
+        "place": "Memphis, TN 38118",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Company Driver",
+            "org": "Bluff City Freight, Memphis TN",
+            "dates": "Mar 2020 – now",
+            "text": "48-state OTR, 2,600 miles a week, no accidents\nPre-trip and post-trip inspections, ELD logs"
+          },
+          {
+            "role": "Local Driver",
+            "org": "Delta Produce Co, Memphis TN",
+            "dates": "Jun 2016 – Feb 2020",
+            "text": "12-15 stops a day, liftgate deliveries"
+          },
+          {
+            "role": "Forklift Operator",
+            "org": "Midsouth Warehousing",
+            "dates": "2014 – 2016",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "CDL certificate",
+            "org": "Roadmaster-Example Driving School",
+            "dates": "2016"
+          },
+          {
+            "what": "diploma",
+            "org": "Central High School",
+            "dates": "2013"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Class A CDL, Tennessee - endorsements: Hazmat, Tanker, Doubles/Triples",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "TWIC card",
+            "org": "",
+            "date": "exp. 03/2028"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 3,
+      "before": {
+        "name": "Katie O'Brien",
+        "title": "Server / Bartender",
+        "email": "katie.obrien@example.com",
+        "phone": "617.555.0190",
+        "place": "Boston MA",
+        "links": "",
+        "summary": "Hard-working server with 6 years in busy restaurants. ServSafe and TIPS certified.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Server",
+            "org": "The Harbor Grille, Boston, MA",
+            "dates": "2021 – present",
+            "text": "Serve 60 guests a shift in a 180-seat dining room\nTrain new staff on Toast POS"
+          },
+          {
+            "role": "Bartender",
+            "org": "Murphy's Pub, Quincy MA",
+            "dates": "Summer 2019 – Fall 2021",
+            "text": "Poured 300 drinks on a Friday night\nClosed the bar and balanced the drawer"
+          },
+          {
+            "role": "Hostess",
+            "org": "Seaside Diner, Hull MA",
+            "dates": "2018 – 2019",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Associate's in Hospitality",
+            "org": "Quincy Example College",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Katie O'Brien",
+        "title": "Server / Bartender",
+        "email": "katie.obrien@example.com",
+        "phone": "617.555.0190",
+        "place": "Boston MA",
+        "links": "",
+        "summary": "Hard-working server with 6 years in busy restaurants. ServSafe and TIPS certified.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Server",
+            "org": "The Harbor Grille, Boston, MA",
+            "dates": "2021 – present",
+            "text": "Serve 60 guests a shift in a 180-seat dining room\nTrain new staff on Toast POS"
+          },
+          {
+            "role": "Bartender",
+            "org": "Murphy's Pub, Quincy MA",
+            "dates": "Summer 2019 – Fall 2021",
+            "text": "Poured 300 drinks on a Friday night\nClosed the bar and balanced the drawer"
+          },
+          {
+            "role": "Hostess",
+            "org": "Seaside Diner, Hull MA",
+            "dates": "2018 – 2019",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Associate's in Hospitality",
+            "org": "Quincy Example College",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 4,
+      "before": {
+        "name": "Aisha Khan",
+        "title": "",
+        "email": "aisha.khan@example.edu",
+        "phone": "(734) 555-0128",
+        "place": "",
+        "links": "linkedin.com/in/aishakhan-example, github.com/aishakhan-example",
+        "summary": "",
+        "skills": "Python, Go, C++, SQL, Git, Docker, AWS",
+        "exp": [
+          {
+            "role": "Software Engineering Intern",
+            "org": "Lakeshore Payments, Chicago, IL",
+            "dates": "May 2026 – Aug 2026",
+            "text": "Built a refund API in Go that handles 2k requests/s\nWrote integration tests that caught 11 bugs before release"
+          },
+          {
+            "role": "Teaching Assistant, EECS 280",
+            "org": "Example State University, Ann Arbor, MI",
+            "dates": "Sep 2025 – Present",
+            "text": "Hold weekly office hours for 40 students"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.S.E. in Computer Science, Minor in Mathematics; GPA: 3.82/4.00",
+            "org": "Example State University, Ann Arbor, MI",
+            "dates": "Expected May 2027"
+          }
+        ],
+        "proj": [
+          {
+            "name": "CourseMap",
+            "link": "",
+            "text": "React, Flask, PostgreSQL | Jan 2026\nCourse planner used by 600 students"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Treasurer",
+            "org": "Women in Computing",
+            "dates": "2025 – 2026",
+            "text": ""
+          }
+        ],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Relevant Coursework: Data Structures, Operating Systems, Machine Learning, Databases"
+        ]
+      },
+      "after": {
+        "name": "Aisha Khan",
+        "title": "",
+        "email": "aisha.khan@example.edu",
+        "phone": "(734) 555-0128",
+        "place": "",
+        "links": "linkedin.com/in/aishakhan-example, github.com/aishakhan-example",
+        "summary": "",
+        "skills": "Python, Go, C++, SQL, Git, Docker, AWS",
+        "exp": [
+          {
+            "role": "Software Engineering Intern",
+            "org": "Lakeshore Payments, Chicago, IL",
+            "dates": "May 2026 – Aug 2026",
+            "text": "Built a refund API in Go that handles 2k requests/s\nWrote integration tests that caught 11 bugs before release"
+          },
+          {
+            "role": "Teaching Assistant, EECS 280",
+            "org": "Example State University, Ann Arbor, MI",
+            "dates": "Sep 2025 – Present",
+            "text": "Hold weekly office hours for 40 students"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.S.E. in Computer Science, Minor in Mathematics; GPA: 3.82/4.00",
+            "org": "Example State University, Ann Arbor, MI",
+            "dates": "Expected May 2027"
+          }
+        ],
+        "proj": [
+          {
+            "name": "CourseMap",
+            "link": "",
+            "text": "React, Flask, PostgreSQL | Jan 2026\nCourse planner used by 600 students"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Treasurer",
+            "org": "Women in Computing",
+            "dates": "2025 – 2026",
+            "text": ""
+          }
+        ],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Relevant Coursework: Data Structures, Operating Systems, Machine Learning, Databases"
+        ]
+      }
+    },
+    {
+      "number": 5,
+      "before": {
+        "name": "Paul Novak",
+        "title": "Mechanical Engineer",
+        "email": "paul.novak@example.com",
+        "phone": "+1 312 555 0119",
+        "place": "Chicago, IL",
+        "links": "",
+        "summary": "Mechanical engineer with 9 years in building services.",
+        "skills": "AutoCAD, Revit, HVAC load calculation, Project scheduling",
+        "exp": [
+          {
+            "role": "Senior Mechanical Engineer",
+            "org": "Lakeview Consulting Engineers",
+            "dates": "04/2021 – present",
+            "text": "Lead HVAC design for hospitals and schools\nCheck drawings of three junior engineers"
+          },
+          {
+            "role": "Mechanical Engineer",
+            "org": "Prairie Design Group",
+            "dates": "07/2017 – 03/2021",
+            "text": "Designed ductwork for 20 office buildings"
+          }
+        ],
+        "edu": [
+          {
+            "what": "BSc Mechanical Engineering",
+            "org": "Example Institute of Technology",
+            "dates": "2013 – 2017"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": "native"
+          },
+          {
+            "name": "Polish",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Available on request"
+        ]
+      },
+      "after": {
+        "name": "Paul Novak",
+        "title": "Mechanical Engineer",
+        "email": "paul.novak@example.com",
+        "phone": "+1 312 555 0119",
+        "place": "Chicago, IL",
+        "links": "",
+        "summary": "Mechanical engineer with 9 years in building services.",
+        "skills": "AutoCAD, Revit, HVAC load calculation, Project scheduling",
+        "exp": [
+          {
+            "role": "Senior Mechanical Engineer",
+            "org": "Lakeview Consulting Engineers",
+            "dates": "04/2021 – present",
+            "text": "Lead HVAC design for hospitals and schools\nCheck drawings of three junior engineers"
+          },
+          {
+            "role": "Mechanical Engineer",
+            "org": "Prairie Design Group",
+            "dates": "07/2017 – 03/2021",
+            "text": "Designed ductwork for 20 office buildings"
+          }
+        ],
+        "edu": [
+          {
+            "what": "BSc Mechanical Engineering",
+            "org": "Example Institute of Technology",
+            "dates": "2013 – 2017"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": "native"
+          },
+          {
+            "name": "Polish",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Available on request"
+        ]
+      }
+    }
+  ],
+  "unseen7.js": [
+    {
+      "number": 1,
+      "before": {
+        "name": "Ravi Kumar",
+        "title": "",
+        "email": "ravi.kumar@example.com",
+        "phone": "+91 98450 55512",
+        "place": "Bengaluru, India",
+        "links": "",
+        "summary": "Seeking an entry-level software role where I can use Java and SQL.",
+        "skills": "Java, SQL, HTML, Spring Boot",
+        "exp": [
+          {
+            "role": "Java Intern",
+            "org": "Example Soft Pvt Ltd, Bengaluru",
+            "dates": "Jan 2026 – Jun 2026",
+            "text": "Wrote REST endpoints for an attendance app"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.Tech (Information Technology)",
+            "org": "Example Institute of Technology, Bengaluru, 2026, 8.4 CGPA",
+            "dates": ""
+          },
+          {
+            "what": "Class XII (CBSE)",
+            "org": "Example Public School, 2022, 88%",
+            "dates": ""
+          }
+        ],
+        "proj": [
+          {
+            "name": "Library Management System",
+            "link": "",
+            "text": "Java and MySQL application for 2,000 books"
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "PERSONAL DETAILS",
+          "Date of Birth: 12 March 2004",
+          "Languages Known: English, Hindi, Kannada"
+        ]
+      },
+      "after": {
+        "name": "Ravi Kumar",
+        "title": "",
+        "email": "ravi.kumar@example.com",
+        "phone": "+91 98450 55512",
+        "place": "Bengaluru, India",
+        "links": "",
+        "summary": "Seeking an entry-level software role where I can use Java and SQL.",
+        "skills": "Java, SQL, HTML, Spring Boot",
+        "exp": [
+          {
+            "role": "Java Intern",
+            "org": "Example Soft Pvt Ltd, Bengaluru",
+            "dates": "Jan 2026 – Jun 2026",
+            "text": "Wrote REST endpoints for an attendance app"
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.Tech (Information Technology), 8.4 CGPA",
+            "org": "Example Institute of Technology, Bengaluru",
+            "dates": "2026"
+          },
+          {
+            "what": "Class XII (CBSE), 88%",
+            "org": "Example Public School",
+            "dates": "2022"
+          }
+        ],
+        "proj": [
+          {
+            "name": "Library Management System",
+            "link": "",
+            "text": "Java and MySQL application for 2,000 books"
+          }
+        ],
+        "cert": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": ""
+          },
+          {
+            "name": "Hindi",
+            "level": ""
+          },
+          {
+            "name": "Kannada",
+            "level": ""
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "PERSONAL DETAILS",
+          "Date of Birth: 12 March 2004"
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "before": {
+        "name": "Jack Thompson",
+        "title": "Qualified Electrician",
+        "email": "jack.thompson@example.com",
+        "phone": "0412 555 019",
+        "place": "",
+        "links": "",
+        "summary": "Geelong VIC 3220 Tickets & Licences A-Grade Electrical Licence (VIC) White Card Working at Heights",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Barwon Electrical Services - Electrician",
+            "org": "EWP under 11m, Trade History",
+            "dates": "March 2021 – Present",
+            "text": "Domestic and light commercial fit-outs\nFault finding and switchboard upgrades"
+          },
+          {
+            "role": "Apprentice Electrician",
+            "org": "Surf Coast Power",
+            "dates": "Feb 2017 – March 2021",
+            "text": "Trade Qualifications"
+          },
+          {
+            "role": "Certificate III in Electrotechnology Electrician",
+            "org": "The Example Gordon TAFE",
+            "dates": "2021",
+            "text": "Referees\nAvailable on request"
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Jack Thompson",
+        "title": "Qualified Electrician",
+        "email": "jack.thompson@example.com",
+        "phone": "0412 555 019",
+        "place": "Geelong VIC 3220",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Electrician",
+            "org": "Barwon Electrical Services",
+            "dates": "March 2021 – Present",
+            "text": "Domestic and light commercial fit-outs\nFault finding and switchboard upgrades"
+          },
+          {
+            "role": "Apprentice Electrician",
+            "org": "Surf Coast Power",
+            "dates": "Feb 2017 – March 2021",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Certificate III in Electrotechnology Electrician",
+            "org": "The Example Gordon TAFE",
+            "dates": "2021"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "A-Grade Electrical Licence (VIC)",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "White Card",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Working at Heights",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "EWP under 11m",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Available on request"
+        ]
+      }
+    },
+    {
+      "number": 3,
+      "before": {
+        "name": "Monica Alvarez",
+        "title": "Store Manager",
+        "email": "monica.alvarez@example.com",
+        "phone": "602-555-0171",
+        "place": "Phoenix, AZ",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Store Manager",
+            "org": "TARGET EXAMPLE CORP, Phoenix, AZ",
+            "dates": "Jan 2022 – Present",
+            "text": "Lead a team of 85 in a $32M store"
+          },
+          {
+            "role": "Assistant Store Manager",
+            "org": "TARGET EXAMPLE CORP, Phoenix, AZ",
+            "dates": "Mar 2019 – Jan 2022",
+            "text": "Ran opening and closing for five departments"
+          },
+          {
+            "role": "Cashier",
+            "org": "QuickMart, Mesa, AZ",
+            "dates": "Jun 2016 – Mar 2019",
+            "text": ""
+          },
+          {
+            "role": "Shift Lead (part-time)",
+            "org": "TARGET EXAMPLE CORP, Phoenix, AZ",
+            "dates": "2014 – 2016",
+            "text": "Counted tills and trained six cashiers"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Associate of Applied Science, Business",
+            "org": "Mesa Example Community College",
+            "dates": "2016"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "ADDITIONAL INFORMATION",
+          "Bilingual: English and Spanish",
+          "Available weekends"
+        ]
+      },
+      "after": {
+        "name": "Monica Alvarez",
+        "title": "Store Manager",
+        "email": "monica.alvarez@example.com",
+        "phone": "602-555-0171",
+        "place": "Phoenix, AZ",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Store Manager",
+            "org": "TARGET EXAMPLE CORP, Phoenix, AZ",
+            "dates": "Jan 2022 – Present",
+            "text": "Lead a team of 85 in a $32M store"
+          },
+          {
+            "role": "Assistant Store Manager",
+            "org": "TARGET EXAMPLE CORP, Phoenix, AZ",
+            "dates": "Mar 2019 – Jan 2022",
+            "text": "Ran opening and closing for five departments"
+          },
+          {
+            "role": "Cashier",
+            "org": "TARGET EXAMPLE CORP, Phoenix, AZ",
+            "dates": "Jun 2016 – Mar 2019",
+            "text": ""
+          },
+          {
+            "role": "Shift Lead (part-time)",
+            "org": "QuickMart, Mesa, AZ",
+            "dates": "2014 – 2016",
+            "text": "Counted tills and trained six cashiers"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Associate of Applied Science, Business",
+            "org": "Mesa Example Community College",
+            "dates": "2016"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "ADDITIONAL INFORMATION",
+          "Bilingual: English and Spanish",
+          "Available weekends"
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "before": {
+        "name": "Dr. Hannah Weber",
+        "title": "Physiotherapist",
+        "email": "hannah.weber@example.com",
+        "phone": "+49 221 5550134",
+        "place": "Lindenstrasse 12, 50674 Cologne, Germany",
+        "links": "",
+        "summary": "Tel. Professional background 05/2020 - today Physiotherapist, Rheinpark Example Clinic, Cologne Treatment of orthopaedic patients Training of two new colleagues 09/2016 - 04/2020 Physiotherapist, Praxis Example, Bonn",
+        "skills": "",
+        "exp": [],
+        "edu": [
+          {
+            "what": "B.Sc. Physiotherapy",
+            "org": "Example University of Applied Sciences, Cologne",
+            "dates": "10/2012 – 07/2016"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "German",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "C1"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Dr. Hannah Weber",
+        "title": "Physiotherapist",
+        "email": "hannah.weber@example.com",
+        "phone": "+49 221 5550134",
+        "place": "Lindenstrasse 12, 50674 Cologne, Germany",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Physiotherapist",
+            "org": "Rheinpark Example Clinic, Cologne",
+            "dates": "05/2020 – today",
+            "text": "Treatment of orthopaedic patients\nTraining of two new colleagues"
+          },
+          {
+            "role": "Physiotherapist",
+            "org": "Praxis Example, Bonn",
+            "dates": "09/2016 – 04/2020",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "B.Sc. Physiotherapy",
+            "org": "Example University of Applied Sciences, Cologne",
+            "dates": "10/2012 – 07/2016"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "German",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "C1"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    }
+  ]
+}

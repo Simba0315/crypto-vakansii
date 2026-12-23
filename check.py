@@ -140,6 +140,8 @@ BEFORE_OK = [re.compile(x_, re.S) for x_ in (r'<div class="crumbs">.*?</div>', r
              r'<span class="lsave-n">.*?</span>',
              # 21 Dec 2026, list_head() and day_rows() in build.py: the numbers beside the heading, the last 14 days as dots, the first day's line
              r'<dl class="lfacts">.*?</dl>', r'<div class="ldays">.*?</p></div>', r'<li class="lday"[^>]*>.*?</li>', r'<p class="lline lchk">.*?</p>',
+             # the note that the employer's site is offline or could not be read (down_note, unseen_note): a warning about every job below it
+             r'<div class="banner down" role="note">.*?</div>',
              r'<div class="pillrow lnarrow".*?</div>', r'<form class="alertf alert1".*?</form>', r'<form class="searchbar lfind".*?</form>', r'<button[^>]*(?:data-save-list|id="follow")[^>]*>.*?</button>',
              r'<span class="ava[^"]*"[^>]*>.*?</span>', r"<!--.*?-->")]
 
@@ -158,7 +160,13 @@ pages = [p for p in SITE.rglob("index.html")]
 jobs = [str(p.relative_to(SITE)) for p in pages if p.relative_to(SITE).parts[0] == "job"] or [f"job/{s}/index.html" for s in sorted(REC)]
 others = [str(p.relative_to(SITE)) for p in pages if p.relative_to(SITE).parts[0] not in ("job", "embed")]
 sample = others + random.sample(jobs, min(600, len(jobs)))
-fails, counts, broken = defaultdict(Counter), Counter(), Counter()
+class Named(Counter):
+    """Counts the faults of one kind of page and keeps the first page with each: a count alone (a bare heading: 1, in 18,823 pages; 24 Dec 2026) does not say where to look."""
+    def __setitem__(self, k, v):
+        self.__dict__.setdefault("at", {}).setdefault(k, str(globals().get("rel") or "").removesuffix("index.html")); super().__setitem__(k, v)
+
+
+fails, counts, broken = defaultdict(Named), Counter(), Counter()
 not_for_map = set()          # pages a sitemap must not list: noindex, or a canonical that names another page (Bing: "only canonical URLs")
 for rel in sample:
     t = template(rel); counts[t] += 1
@@ -476,7 +484,7 @@ elif not all(w_ in pv_ for w_ in ("do not store those words", "read-only", "14 d
 print(f"checked {len(sample)} pages ({len(others)} non-job pages, {len(sample) - len(others)} job pages sampled" + (", built from records" if STORE else "") + ")")
 for t in sorted(counts):
     bad = fails[t]
-    print(f"  {t:16s} {counts[t]:6d} pages   " + ("OK" if not bad else "; ".join(f"{k}: {v}" for k, v in bad.most_common())))
+    print(f"  {t:16s} {counts[t]:6d} pages   " + ("OK" if not bad else "; ".join(f"{k}: {v}" + (f" (/{bad.at[k]})" if t not in ("job", "sitemap job pages") and bad.at.get(k) else "") for k, v in bad.most_common())))
 if broken:
     print("broken links (top):", broken.most_common(8))
 sys.exit(1 if any(fails.values()) else 0)

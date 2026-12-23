@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 18:19 UTC: Resume import tested on thousands of made-up resumes with known answers: 98 in 100 are read right in every field
 - 2026-12-23 18:09 UTC: Search: "Near you" no longer shows a number higher than the list itself; no gaps after short names on a phone
 - 2026-12-23 18:09 UTC: Seven more large employers (NVIDIA, Micron, Morgan Stanley, Northrop Grumman, GlobalFoundries, USAA, Kraft Heinz) are asked on their own careers sites whether a job is still open
 - 2026-12-23 18:04 UTC: Procter & Gamble and GE Aerospace are checked on their own careers sites too

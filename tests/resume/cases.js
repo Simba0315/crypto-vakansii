@@ -2036,3 +2036,40 @@ resume([
   cert: [item('CPR', 'Desert Aid', 'valid through June 2027')], lang: [{ name: 'English', level: 'fluent' }, { name: 'Spanish', level: 'native' }],
   unplaced: ['Relevant Coursework: Kinesiology, Patient Care, Therapeutic Exercise']
 });
+
+// 160–163. Eighth round, in file order.
+var unseen7 = require('./unseen7');
+resume(unseen7[0].split('\n'), {
+  name: 'Ravi Kumar', place: 'Bengaluru, India', email: 'ravi.kumar@example.com', phone: '+91 98450 55512',
+  summary: 'Seeking an entry-level software role where I can use Java and SQL.',
+  edu: [school('B.Tech (Information Technology), 8.4 CGPA', 'Example Institute of Technology, Bengaluru', '2026'),
+    school('Class XII (CBSE), 88%', 'Example Public School', '2022')],
+  skills: 'Java, SQL, HTML, Spring Boot',
+  exp: [job('Java Intern', 'Example Soft Pvt Ltd, Bengaluru', 'Jan 2026 – Jun 2026', 'Wrote REST endpoints for an attendance app')],
+  proj: [{ name: 'Library Management System', link: '', text: 'Java and MySQL application for 2,000 books' }],
+  lang: [{ name: 'English', level: '' }, { name: 'Hindi', level: '' }, { name: 'Kannada', level: '' }],
+  unplaced: ['PERSONAL DETAILS', 'Date of Birth: 12 March 2004']
+});
+resume(unseen7[1].split('\n'), {
+  name: 'Jack Thompson', title: 'Qualified Electrician', place: 'Geelong VIC 3220', phone: '0412 555 019', email: 'jack.thompson@example.com',
+  cert: [item('A-Grade Electrical Licence (VIC)', '', ''), item('White Card', '', ''), item('Working at Heights', '', ''), item('EWP under 11m', '', '')],
+  exp: [job('Electrician', 'Barwon Electrical Services', 'March 2021 – Present', 'Domestic and light commercial fit-outs\nFault finding and switchboard upgrades'),
+    job('Apprentice Electrician', 'Surf Coast Power', 'Feb 2017 – March 2021', '')],
+  edu: [school('Certificate III in Electrotechnology Electrician', 'The Example Gordon TAFE', '2021')], unplaced: ['Available on request']
+});
+resume(unseen7[2].split('\n'), {
+  name: 'Monica Alvarez', title: 'Store Manager', place: 'Phoenix, AZ', phone: '602-555-0171', email: 'monica.alvarez@example.com',
+  exp: [job('Store Manager', 'TARGET EXAMPLE CORP, Phoenix, AZ', 'Jan 2022 – Present', 'Lead a team of 85 in a $32M store'),
+    job('Assistant Store Manager', 'TARGET EXAMPLE CORP, Phoenix, AZ', 'Mar 2019 – Jan 2022', 'Ran opening and closing for five departments'),
+    job('Cashier', 'TARGET EXAMPLE CORP, Phoenix, AZ', 'Jun 2016 – Mar 2019', ''),
+    job('Shift Lead (part-time)', 'QuickMart, Mesa, AZ', '2014 – 2016', 'Counted tills and trained six cashiers')],
+  edu: [school('Associate of Applied Science, Business', 'Mesa Example Community College', '2016')],
+  unplaced: ['ADDITIONAL INFORMATION', 'Bilingual: English and Spanish', 'Available weekends']
+});
+resume(unseen7[3].split('\n'), {
+  name: 'Dr. Hannah Weber', title: 'Physiotherapist', place: 'Lindenstrasse 12, 50674 Cologne, Germany', phone: '+49 221 5550134', email: 'hannah.weber@example.com',
+  exp: [job('Physiotherapist', 'Rheinpark Example Clinic, Cologne', '05/2020 – today', 'Treatment of orthopaedic patients\nTraining of two new colleagues'),
+    job('Physiotherapist', 'Praxis Example, Bonn', '09/2016 – 04/2020', '')],
+  edu: [school('B.Sc. Physiotherapy', 'Example University of Applied Sciences, Cologne', '10/2012 – 07/2016')],
+  lang: [{ name: 'German', level: 'native' }, { name: 'English', level: 'C1' }]
+});

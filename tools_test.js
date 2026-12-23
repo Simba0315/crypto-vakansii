@@ -1127,6 +1127,15 @@ eq('import: matching blank lines end a section', [gapCV.skills, gapCV.exp[0].org
 var classCV = T.parseResume('JOY LI, M.Ed.\njoy@example.com . 410.555.0111 . Baltimore MD\nEXPERIENCE\nLab Assistant, BIO 102   May 2021 – now\nOak College\tBaltimore, MD\nPROJECTS\nFish Map | R, SQL   May 2023\nCERTIFICATIONS\nCPR, valid through 2028');
 eq('import: name, address and two-column rows', [classCV.name, classCV.place, classCV.exp[0].role, classCV.exp[0].org, classCV.proj[0], classCV.cert[0].date],
   ['Joy Li, M.Ed.', 'Baltimore MD', 'Lab Assistant, BIO 102', 'Oak College, Baltimore, MD', { name: 'Fish Map', link: '', text: 'R, SQL | May 2023' }, 'valid through 2028']);
+const storeCV = T.parseResume('Work History\nOak Market, Tempe, AZ\nManager   2021 - now\nCashier   2019 - 2021\n\nLake Cafe\nShift Lead (part-time)\n2017 - 2019');
+eq('import: the next employer cannot take the preceding role', storeCV.exp.map(x => [x.role, x.org]),
+  [['Manager', 'Oak Market, Tempe, AZ'], ['Cashier', 'Oak Market, Tempe, AZ'], ['Shift Lead (part-time)', 'Lake Cafe']]);
+const tradesCV = T.parseResume('May Lin\nGeelong VIC 3220\nTel.: 0412 555 010\n\nTickets & Licences\nWorking at Heights\n\nJobs on Site\n2021 - today    Electrician, Bright Power');
+eq('import: a gap before a new section, with no gap after it', [tradesCV.place, tradesCV.summary, tradesCV.cert[0].name, tradesCV.exp[0].org],
+  ['Geelong VIC 3220', '', 'Working at Heights', 'Bright Power']);
+const mixedResumes = require('./tests/resume/mix').run(T, 300);
+ok('import: at least 97% of 300 seeded resumes match in full', mixedResumes.right >= 291, mixedResumes);
+eq('import: account for every line in the seeded resumes', mixedResumes.lost, 0);
 
 /* ================================================================ the eleven tools added on 17 Nov 2026 ================================================================ */
 {      // a block of its own: the names below are short and some are used above for other tools
