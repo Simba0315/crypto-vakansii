@@ -4011,6 +4011,40 @@ assert [change_day(dict(o, active=True), {"rh": "b"}) for o in ({"changed": "202
     == [None, "2026-12-04", "2026-12-11", TODAY, None] and change_day({"active": False, "rh": "b"}, {"rh": "b"}) == TODAY
 
 
+def what_changed(old, new):
+    """What the employer changed in an open posting since the last run (23 Dec 2026): [[day, field, before, after], ...] for its pay, places,
+    workplace ("remote", "hybrid", "onsite") and title. The record keeps only its last state, so "the pay went from $150K - $180K to $165K - $195K
+    on 21 December", which no other site says, could never be told afterwards. Nothing when the feed's own entry is the same (altered), and
+    nothing when the two states were read by different rules ("rv"): then the difference may be ours, not the employer's."""
+    if not old.get("active") or not altered(old, new) or old.get("rv") != RULES[:4]: return []
+    parts = lambda j: sorted({p.strip().lower() for p in (j.get("location") or "").split(";") if p.strip()})
+    wp = lambda j: "remote" if j.get("remote") else "hybrid" if j.get("hybrid") else "onsite"
+    flat = lambda s: " ".join((s or "").lower().split())
+    got = []
+    if (old.get("salary") or "") != (new.get("salary") or ""): got.append(("pay", old.get("salary") or "", new.get("salary") or ""))
+    if parts(old) != parts(new) and parts(old) and parts(new): got.append(("place", old["location"], new["location"]))
+    if wp(old) != wp(new): got.append(("workplace", wp(old), wp(new)))
+    if flat(old.get("title")) != flat(new.get("title")): got.append(("title", old.get("title") or "", new.get("title") or ""))
+    return [[TODAY, *g_] for g_ in got]
+
+
+def note_changes(old, new):
+    """The posting's list of changes ("chg", the last eight), carried from run to run, with what this run found added."""
+    if new.get("h") != old.get("h"): new["rv"] = RULES[:4]          # read anew in this run, by these rules
+    if new.get("chg") is None and old.get("chg"): new["chg"] = old["chg"]
+    if got := what_changed(old, new): new["chg"] = ((new.get("chg") or []) + got)[-8:]
+    return len(got)
+
+
+_o = {"active": True, "rh": "a", "h": "1", "rv": RULES[:4], "salary": "$150K - $180K", "location": "Remote, US", "remote": True, "title": "Security Engineer"}
+_n = {"rh": "b", "h": "2", "salary": "$165K - $195K", "location": "Seattle, WA", "remote": False, "hybrid": True, "title": "Security  engineer"}
+assert note_changes(_o, _n) == 3 and [c_[1:] for c_ in _n["chg"]] == [["pay", "$150K - $180K", "$165K - $195K"], ["place", "Remote, US", "Seattle, WA"], ["workplace", "remote", "hybrid"]] and _n["rv"] == RULES[:4]
+_m = dict(_n, active=True); _m2 = {k: v for k, v in dict(_n, rh="c", h="3", salary="").items() if k != "chg"}
+assert note_changes(_m, _m2) == 1 and len(_m2["chg"]) == 4 and _m2["chg"][-1][1:] == ["pay", "$165K - $195K", ""]
+assert note_changes(dict(_o, rv="old"), dict(_n, chg=None)) == 0 and note_changes(dict(_o, rh="b"), dict(_n, chg=None)) == 0 and note_changes(dict(_o, active=False), dict(_n, chg=None)) == 0
+_n = dict(_n, chg=None, salary=_o["salary"], location="remote, us ", remote=True); assert note_changes(_o, _n) == 0 and not _n["chg"]
+
+
 def rename_records(db, files=None):
     """A company renamed in its sources file keeps its old name in "was" (20 Nov 2026: names given in capitals, "ARC OF CARROLL
     COUNTY" -> "ARC of Carroll County"). Every record of the old name takes the new one before anything is compared, so its jobs keep
@@ -4413,13 +4447,14 @@ def main():
                 # the day the job's page last changed, for the sitemap's lastmod (build.py, 26 Nov 2026): the posting's text changed, or it opened again
                 if ch_ := change_day(old, j): j["changed"] = ch_
                 else: j.pop("changed", None)                  # a record stored again as it was carries the old one
+                stats["altered"] = stats.get("altered", 0) + note_changes(old, j)
             else:
                 base = f"{slugify(j['title'])}-{slugify(name)}"
                 slug, i = base, 2
                 while slug in used_slugs:
                     slug, i = f"{base}-{i}", i + 1
                 used_slugs.add(slug)
-                j.update(slug=slug, first_seen=TODAY, first_seen_at=seen_at)
+                j.update(slug=slug, first_seen=TODAY, first_seen_at=seen_at, rv=RULES[:4])
                 stats["new"] += 1
             # checked_at: when this run read the job on the employer's list; the job page shows it as "checked 12 minutes ago" and the
             # site's freshness figure counts it (build.FACTS; teardown 26 Nov 2026: "re-checked every hour" was never measured)
@@ -4466,7 +4501,7 @@ def main():
           + f"; {len(to_server)} boards left to our server, {len(wd_wait)} for a later run (their data centre refused us, or their list would not be finished)")
     print(f"read {len(sources) - len(late)} boards in {read_s:.0f} s ({len(resting)} resting this hour, {len(late)} left for a later run); {stats['parsed']} postings parsed, the rest unchanged "
           f"since the last run; {not_en} left out as not in English")
-    print(f"active {active}, archived {len(db) - active}, new {stats['new']}, closed {stats['closed']}")
+    print(f"active {active}, archived {len(db) - active}, new {stats['new']}, closed {stats['closed']}, changes of pay, place, workplace or title noted: {stats.get('altered', 0)}")
     # what this run did, shown on the site's data status page
     (ROOT / "data" / "stats.json").write_text(json.dumps({"date": TODAY, "time": datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M UTC"), "sources": len(sources),
                                                           "failed": stats["failed"], "emptied": stats["emptied"], "down": stats.get("down", []), "gone": stats.get("gone", []),
