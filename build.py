@@ -10648,7 +10648,8 @@ def main():
               # 0.45 on a phone, most of the page's PageSpeed loss). The script needs only what is above this point.
               + '<script>' + (ROOT / "assets" / "fsel.js").read_text(encoding="utf-8").replace("</", "<\\/") + '</script>'
               # "job search" is the home page's query; this page is the full list with filters (one page per query, 18 Nov 2026)
-              '<div class="sx-h"><div class="sx-t"><h1 class="h1s" id="sx-h1">All jobs</h1><p class="note" id="count">Loading…</p>'
+              '<div class="sx-h"><div class="sx-t"><h1 class="h1s" id="sx-h1">All jobs</h1>'
+              f'<p class="note" id="count">{srch_n:,} jobs</p>'      # in the page itself (23 Dec 2026): it said "Loading…" to every reader that runs no scripts
               # 23 Dec 2026: the panel said "899,863 open jobs" and the count under it "654,993 jobs", with nothing to say why. The list
               # leaves out talent pools and postings older than 90 days (stale()) until asked; this says so, with how many, and the link
               # is the address that asks (old=1, which app.js reads; with scripts it unticks "Last 90 days only" and keeps the search)

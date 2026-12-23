@@ -34,6 +34,9 @@
   var xlBoxes = Array.prototype.slice.call(document.querySelectorAll('.f-xl'));
   var xlOf = function () { return xlBoxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); };
   var list = $('results'), count = $('count'), more = $('more'), skillbar = $('skills'), saveBtn = $('save-search'), down = $('srch-down');
+  // the page carries the count of every job; an address with a search gets its own from the server (data-was, search_page.py) or, when the
+  // server could not draw it, waits for the answer rather than show the whole site's count for a moment
+  if (count && location.search && !(h1 && h1.hasAttribute('data-was'))) count.textContent = 'Loading…';
   list.setAttribute('aria-busy', 'true');      // until the first results the empty list is drawn as rows still loading (style.css, main.srch); show() takes the mark off
   var ftoggle = $('ftoggle'), fwrap = $('fwrap');
   if (ftoggle && fwrap) ftoggle.addEventListener('click', function () {
