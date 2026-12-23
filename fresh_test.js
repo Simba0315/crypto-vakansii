@@ -98,6 +98,15 @@ const compact = S.card(longRow, 3, null, false, true);
 eq('list: uncut pay and location on a phone', [compact.includes(longRow[3]), compact.includes(longRow[8])], [true, true]);
 eq('list: one disclosure, beside the job link', (compact.match(/<\/a><details class="rowmore"><summary>Details<\/summary>/g) || []).length, 1);
 eq('list: the type of employment and the other locations', [compact.includes('Full-time'), compact.includes('+3 more locations')], [true, true]);
+// 23 Dec 2026: a reader without CSS sees one full value even when a phone and a computer show different forms.
+const rowText = s => s.replace(/<[^>]+>/g, '');
+eq('list: no second, cut location or salary in the text', [rowText(compact).split('Atlanta').length, rowText(compact).split('MXN').length], [2, 2]);
+eq('list: the location already says Remote', rowText(compact).match(/Remote/g), ['Remote']);
+const hourly = Object.assign(rows[0].slice(), { 3: 'Vienna, VA', 4: 0, 8: '$45 - $50 an hour', 25: 1 });
+const hourlyCard = S.card(hourly, 0, null, false, true);
+eq('list: full pay once, phone rate only in the attribute', [rowText(hourlyCard).includes(hourly[8]), rowText(hourlyCard).includes('/hr'), hourlyCard.includes('data-brief="$45–$50/hr"')], [true, false, true]);
+eq('list: Hybrid once beside the place', rowText(hourlyCard).match(/Hybrid/g), ['Hybrid']);
+eq('list: Remote once beside the place', rowText(S.card(Object.assign(hourly.slice(), { 4: 1, 25: 0 }), 0, null, false, true)).match(/Remote/g), ['Remote']);
 const liveRow = Object.assign(longRow.slice(), { lite: 1, 9: undefined, 29: 'Manage accounts…' });
 const liveCard = S.card(liveRow, 0, null, false, true);
 eq('live list: date from the numeric day alone', liveCard.includes('Full-time · Jan 15, 2027'), true);

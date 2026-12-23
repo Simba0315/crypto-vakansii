@@ -3969,8 +3969,11 @@ def card(j, extra=0, full=False, result=False):
     if j["featured"]: b.append('<span class="pill acc">Featured</span>')
     if j.get("urgent"): b.append('<span class="pill urg">Urgently hiring</span>')
     if not j["active"]: b.append('<span class="pill">Closed</span>')
-    if j["remote"]: b.append('<span class="pill ok">Remote, anywhere</span>' if j.get("anywhere") else '<span class="pill ok">Remote</span>')   # how the work is done
-    elif j.get("hybrid"): b.append('<span class="pill">Hybrid</span>')
+    # 23 Dec 2026: the list names the workplace once, beside the place. The wide row shows it in the original badge.
+    mode = ("Remote, anywhere" if j.get("anywhere") else "Remote") if j["remote"] else "Hybrid" if j.get("hybrid") else ""
+    if mode:
+        cls = "pill ok" if j["remote"] else "pill"
+        b.append(f'<span class="{cls}" data-work="{mode}"></span>' if full or result else f'<span class="{cls}">{mode}</span>')
     if j["level"]: b.append(f'<span class="pill">{e(LVL_NAME[j["level"]])}</span>')
     # what decides whether to open the posting at all (the outside look of 23 Dec 2026, finding 05): the years an entry-level title asks for, and
     # a security clearance, which stood behind three skills in the rows of 9,500 jobs. Each takes the place of a skill, so the row stays as long
@@ -3984,17 +3987,20 @@ def card(j, extra=0, full=False, result=False):
         line = '<span class="jx">' + re.sub("…$", '<span class="rwide">…</span>', e(du_)) + '</span>'
     ring = f' style="--o:{min(60, max(0, (NOW - search_engine.day_start(j["posted"])) // 86400))}"' if full and j["active"] and j["posted"] else ""
     # 23 Dec 2026, approved board: the list and the initial search results share the phone row with site.js card().
-    # Details is a sibling of the link: tapping it never opens the job. Keep the original short forms on the wide row.
+    # Details is a sibling of the link. Keep one full text value even for readers without CSS. Only abbreviations go in attributes.
     pay = pay_shown(j["salary"]) if j["salary"] else ""
     price, more = e(pay[:PAY_CUT]) or "—", ""
     place, work = e(loc), ""
     if full or result:
-        if loc and loc != j["location"]:
-            place = f'<span class="rwide">{place}</span><span class="rsmall">{e(j["location"])}</span>'
-        brief = pay if len(pay) > PAY_CUT else pay.replace(" - ", "–").replace(" an hour", "/hr")
-        if brief != pay[:PAY_CUT]: price = f'<span class="rwide">{price}</span><span class="rsmall">{e(brief)}</span>'
-        mode = ("Remote, anywhere" if j.get("anywhere") else "Remote") if j["remote"] else "Hybrid" if j.get("hybrid") else ""
-        if mode and mode.split(",")[0].lower() not in loc.lower(): work = f'<span class="rsmall"> · {mode}</span>'
+        location = j.get("location") or ""
+        if loc != location:
+            place = f'<span data-wide="{place}"><span>{e(location)}</span></span>'
+        if len(pay) > PAY_CUT:
+            price = f'<span data-wide="{price}"><span>{e(pay)}</span></span>'
+        elif (brief := pay.replace(" - ", "–").replace(" an hour", "/hr")) != pay:
+            price = f'<span data-brief="{e(brief)}"><span>{price}</span></span>'
+        if mode and mode.split(",")[0].lower() not in location.lower(): work = f'<span class="rsmall"> · {mode}</span>'
+        elif mode == "Remote, anywhere" and "anywhere" not in location.lower(): work = '<span class="rsmall"> · Anywhere</span>'
         info = " · ".join(x for x in (j.get("etype"), fdate(j["posted"]) if j.get("posted") else "") if x)
         more = (f'<details class="rowmore"><summary>Details</summary>{e(info)}'
                 f'<a href="{P}/job/{j["slug"]}/">View full job</a></details>')
@@ -8074,6 +8080,17 @@ def fed_note(j):
             'If that is not you, read “Who may apply” on USAJOBS before you spend time on it.</p>')
 
 
+def job_age(days, unconfirmed):
+    """23 Dec 2026: on an unconfirmed job we know when it was posted, but not how long it stayed open."""
+    if days == 0: return "Posted", "today"
+    return ("Posted", open_for(days) + " ago") if unconfirmed else ("Open for", open_for(days))
+
+
+assert job_age(0, False) == job_age(0, True) == ("Posted", "today")
+assert job_age(1, True) == ("Posted", "1 day ago") and job_age(1, False) == ("Open for", "1 day")
+assert job_age(37, True) == ("Posted", "37 days ago") and job_age(37, False) == ("Open for", "37 days")
+
+
 def job_ring(j, days_open):
     """The age of a posting as a picture and a few words (dial.life): how long it has been open, how long similar ones stay open, when we last
     read it on the employer's list. "" when the employer gives no date of posting (days_open None) or a closed job has no dates."""
@@ -8281,9 +8298,11 @@ def job_page(j, active_by_cat):
         # With an exact time from the feed the date carries it, and a posting under a day old gets a second line that freshen() in site.js
         # fills in: "35 minutes ago". It is empty in the file on purpose: a page built an hour ago must not state an age.
         # an iCIMS site that gives no real date: the day the posting last changed, said as such (collect.icims_placeholder)
-        rows.append(("Last updated" if j.get("posted_from") == "lastmod" else "Posted", (f'<time datetime="{j["posted_at"]}">{fdate(j["posted"])}</time>' if t else fdate(j["posted"]))
+        date_label = "Last updated" if j.get("posted_from") == "lastmod" else "Posting date" if us_ or (j["active"] and j["posted"][:10] == TODAY) else "Posted"
+        rows.append((date_label, (f'<time datetime="{j["posted_at"]}">{fdate(j["posted"])}</time>' if t else fdate(j["posted"]))
                      + (f'<br><time {when(j)} data-long></time>' if t and j["active"] and NOW - t < 86400 else "")))
     if apply_by(j): rows.append(("Apply by", f'<time datetime="{apply_by(j)}">{fdate(apply_by(j))}</time>'))        # the day the posting itself names
+    age_ = ""
     days_known = False                               # the posting's date could be read: only then does the facts row say how long it is open
     if j["active"] and j["posted"] and j.get("posted_from") != "lastmod":      # a last-changed day says nothing of how long a job is open
         try:
@@ -8297,7 +8316,9 @@ def job_page(j, active_by_cat):
             if days_open >= LONG_OPEN:
                 hint = ('<br><span class="note">Open much longer than most roles. Some employers keep a posting up all year to collect applications: '
                         "it is fair to ask the recruiter whether this seat is being filled now.</span>")
-            rows.append(("Since posting" if us_ else "Open for", open_for(days_open) + hint))     # "open" only while we can see it is
+            age_label, age_text = job_age(days_open, us_)
+            age_ = f"{age_label} {age_text}"
+            rows.append((age_label, age_text + hint))
         except Exception:
             days_open = 0
     else:
@@ -8408,7 +8429,7 @@ def job_page(j, active_by_cat):
     needs, full = job_needs(full, j.get("years"), j.get("excerpt") or "") if j["active"] else ("", full)
     hrs_ = hours_info.of_html(j.get("desc") or "", j["title"])
     hours, full = job_hours(j, full, hrs_)
-    about_h = f'<h2 class="jdesc" id="description" tabindex="-1"><span class="sr-only">{e(j["title"])}: </span>Job description</h2>'
+    about_h = f'<h2 class="jdesc" id="description" tabindex="-1"><span>{e(j["title"])}:</span> Job description</h2>'
     source = (f'<p class="jsource">From {e(j["company"])}’s careers page</p>' if full and not j.get("direct") and not j.get("tg") else "")
     about = ((f'<div itemscope itemtype="https://schema.org/JobPosting">{micro}{about_h}{source}<div class="prose desc" itemprop="description">{full}</div></div>'
               if micro else f'{about_h}{source}<div class="prose desc">{full}</div>')
@@ -8477,11 +8498,8 @@ def job_page(j, active_by_cat):
                  + (f' · <a href="mailto:{e(MAIL["abuse"])}?subject={e(quote("Listing: " + j["title"] + " at " + j["company"] + " (" + FULL + "/job/" + j["slug"] + "/)"))}" rel="nofollow">Report a problem with this listing</a>' if MAIL.get("abuse")
                     else f' · <a href="https://t.me/{e(CFG["contact_telegram"])}" rel="nofollow noopener">Report a problem with this listing</a>' if CFG.get("contact_telegram") else "") + "</p>") if j["active"] else "") + glance
     wp_ = "Remote, anywhere" if j["remote"] and j.get("anywhere") else workplace_said(j)
-    # Do not say "Open for 0 days" when it was posted today.
     posted_ = fdate(j["posted"]) if j["posted"] else ""
-    today_ = bool(j["active"] and posted_ and days_known and days_open == 0)
-    open_ = ((open_for(days_open) if days_known and not today_ else "") if j["active"] and j["posted"]
-             else (f"Closed {fdate(j['closed'])}" if j.get("closed") else "Closed") if not j["active"] else "")
+    if not j["active"]: age_ = f"Closed {fdate(j['closed'])}" if j.get("closed") else "Closed"
     ring_ = job_ring(j, days_open if days_known else None)
     resume_icon = job_icon("M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4")
     letter_icon = job_icon("M4 4h16v13H9l-5 4zM8 9h8m-8 4h5")
@@ -8514,7 +8532,7 @@ def job_page(j, active_by_cat):
     more_at, places_ = role_places(j)
     at_ = e(loc_)
     if loc_ and not re.search(r"[;|•()]", loc_) and (town := short_place(loc_)) != loc_ and re.search(r", [A-Z]{2}$", town):
-        at_ = f'<span class="jwide">{at_}</span><span class="jshort">{e(town)}</span>'
+        at_ = f'<span data-brief="{e(town)}"><span>{at_}</span></span>'
     if wp_ and wp_.split(",")[0].lower() not in loc_.lower(): at_ += (" · " if at_ else "") + e(wp_)
     if at_ or more_at:
         pin = job_icon("M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0")
@@ -8538,19 +8556,20 @@ def job_page(j, active_by_cat):
     check = heading = ""
     if j["active"]:
         if j.get("last_seen") and not j.get("direct") and not j.get("tg"):
-            shield = job_icon("M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 11l3 3 5-5")
-            check = f'<p class="jcheck">{shield}<span>Checked {checked_html(j, absolute=True)}</span></p>'
+            # The yellow notice says we could not confirm the job again. A green shield suggested we had.
+            shield = "" if un_ else job_icon("M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 11l3 3 5-5")
+            check = (f'<p class="jcheck{" un" if un_ else ""}">{shield}<span>{"Last checked" if un_ else "Checked"} '
+                     f'{checked_html(j, absolute=True)}</span></p>')
         heading = f'<h2>{"Apply directly to " + e(j["company"]) if not j.get("tg") else "View the Telegram post"}</h2>'
     dates = ""
     if posted_:
         calendar = job_icon("M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1")
-        label = "Updated" if j.get("posted_from") == "lastmod" else "Posted"
-        age_ = (("Since posting " if us_ else "Open for ") if j["active"] else "") + open_ if open_ else ""
+        label = "Updated " if j.get("posted_from") == "lastmod" else "" if days_known and (us_ or not days_open) else "Posted "
         med_ = CLOSE_DAYS.get(j["cat"])
         half_ = (f' Half of {"similar" if other_ else e(CAT[j["cat"]])} jobs close within {med_} days.'
                  if med_ and j["active"] and days_known and not j["pool"] else "")
         age_line = f'<span>{age_}.<span class="jwide">{half_}</span></span>' if age_ else f'<span class="jwide">{half_}</span>' if half_ else ""
-        date_line = f'{calendar}<span><b>{label} {posted_}</b>{age_line}</span>'
+        date_line = f'{calendar}<span><b>{label}{posted_}</b>{age_line}</span>'
         dates = (f'<details class="jdates"><summary>{date_line}</summary>{ring_}</details>' if ring_ else f'<p class="jdates">{date_line}</p>')
     actions = (f'<div class="jcard japply">{off_}{un_}{check}{heading}<div class="jact{" off" if off_ else ""}">{apply_btn}{goes_}{sideact}</div>'
                + ('<p class="note" id="apply-hint" hidden>Applied? Press “Mark as applied” to keep track of it in My jobs.</p>' if j["active"] else "")

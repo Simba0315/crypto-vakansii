@@ -490,25 +490,32 @@
       fb = fitBadges(j, null, H1BS, Date.now(), 2);
       if (h1bOf(j[2]) === undefined) { fw = 1; h1bLoad(); }
     }
+    var work = j[4] ? (j[20] ? 'Remote, anywhere' : 'Remote') : j[25] ? 'Hybrid' : '';
+    var workPill = work ? '<span class="pill' + (j[4] ? ' ok' : '') + '"' + (sum ? ' data-work="' + work + '">' : '>' + work) + '</span>' : '';
     var pills = (fb ? fb.map(fitPill).join('') : '') + src + (badge ? '<span class="pill acc">' + esc(badge) + '</span>' : '') + skillFit(j) + (j[11] ? '<span class="pill acc">Featured</span>' : '') + (j[26] ? '<span class="pill urg">Urgently hiring</span>' : '') +
-      (j[4] ? '<span class="pill ok">' + (j[20] ? 'Remote, anywhere' : 'Remote') + '</span>' : j[25] ? '<span class="pill">Hybrid</span>' : '') + (j[6] ? '<span class="pill">' + esc(j[6] === 'Lead' ? 'Lead and above' : j[6]) + '</span>' : '') +
+      workPill + (j[6] ? '<span class="pill">' + esc(j[6] === 'Lead' ? 'Lead and above' : j[6]) + '</span>' : '') +
       tagPills(j[7]);
     // a remote job whose remote part lies past the cut shows that part first (build.row_place, 23 Dec 2026: "HYBRID - Atlanta, GA; Boston, MA…"
     // on /remote/, whose "/REMOTE - U.S. Based" was cut away)
     var place = j[3], rmp = place.length > 60 && j[4] && !/\bremote\b/i.test(place.slice(0, 57)) ? /[^;|\/]*\bremote\b/i.exec(place) : null;
     if (rmp && rmp.index) place = place.slice(rmp.index).trim() + '; ' + place.slice(0, rmp.index).replace(/[\s;|\/]+$/, '');
-    place = place.length > 60 ? place.slice(0, 57) + '…' : place;
+    if (place.length > 60) {
+      place = place.slice(0, 57);
+      if (sum) place = place.replace(/[ ,;]+$/, '');
+      place += '…';
+    }
     var ag = ageOf(j[16]);
     // the exact time only when it falls on the employer's day or the day next to it (build.exact says why)
     var tx = j[23] && (!j[16] || Math.abs(j[23] * 60000 - Date.UTC(Math.floor(j[16] / 10000), Math.floor(j[16] / 100) % 100 - 1, j[16] % 100)) < 2 * 864e5) ? j[23] : 0;
-    // 23 Dec 2026: the same disclosure as build.card on list rows. The compact labels belong only to the desktop.
+    // 23 Dec 2026: as in build.card, keep the full text once. A short label is only for display.
     var loc = esc(place), pay = payShown(j[8] || ''), price = esc(pay.slice(0, 32)) || '—', mode = '', details = '';
     if (sum) {
-      if (place !== j[3]) loc = '<span class="rwide">' + loc + '</span><span class="rsmall">' + esc(j[3]) + '</span>';
-      var brief = pay.length > 32 ? pay : pay.replace(/ - /g, '–').replace(' an hour', '/hr');
-      if (brief !== pay.slice(0, 32)) price = '<span class="rwide">' + price + '</span><span class="rsmall">' + esc(brief) + '</span>';
-      var work = j[4] ? (j[20] ? 'Remote, anywhere' : 'Remote') : j[25] ? 'Hybrid' : '';
-      if (work && place.toLowerCase().indexOf(work.split(',')[0].toLowerCase()) < 0) mode = '<span class="rsmall"> · ' + work + '</span>';
+      if (place !== j[3]) loc = '<span data-wide="' + loc + '"><span>' + esc(j[3]) + '</span></span>';
+      var brief = pay.replace(/ - /g, '–').replace(/ an hour/g, '/hr');
+      if (pay.length > 32) price = '<span data-wide="' + price + '"><span>' + esc(pay) + '</span></span>';
+      else if (brief !== pay) price = '<span data-brief="' + esc(brief) + '"><span>' + price + '</span></span>';
+      if (work && j[3].toLowerCase().indexOf(work.split(',')[0].toLowerCase()) < 0) mode = '<span class="rsmall"> · ' + work + '</span>';
+      else if (work === 'Remote, anywhere' && j[3].toLowerCase().indexOf('anywhere') < 0) mode = '<span class="rsmall"> · Anywhere</span>';
       var pi = j[16];   // a live row has the day but no preformatted date at [9]
       var info = [j[19], pi ? MONTHS[Math.floor(pi / 100) % 100 - 1] + ' ' + (pi % 100) + ', ' + Math.floor(pi / 10000) : ''].filter(Boolean);
       details = '<details class="rowmore"><summary>Details</summary>' + esc(info.join(' · ')) + '<a href="' + P + '/job/' + j[0] + '/">View full job</a></details>';
@@ -525,7 +532,7 @@
     if (!d.open || !d.matches('.rowmore')) return;
     var a = d.previousElementSibling, facts = d.querySelector('.rfacts') || document.createElement('div');
     facts.className = 'rfacts'; facts.textContent = '';
-    var tags = Array.prototype.map.call(a.querySelectorAll('.pills .pill:not([hidden]):not(.saved-mark)'), function (p) { return p.textContent; });
+    var tags = Array.prototype.map.call(a.querySelectorAll('.pills .pill:not([hidden]):not(.saved-mark):not([data-work])'), function (p) { return p.textContent; });
     if (tags.length) facts.textContent = tags.join(' · ');
     var excerpt = a.querySelector('.jx');
     if (excerpt) {
