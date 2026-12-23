@@ -236,35 +236,82 @@
             return '<button type="button" class="chipbtn" data-add="' + k + '">+ ' + LISTS[k].chip + '</button>'; }).join('') + '</div>' : '')
         + '<datalist id="rb-levels"><option value="Native"><option value="Fluent"><option value="Professional"><option value="Conversational"><option value="Basic"><option value="C2"><option value="C1"><option value="B2"><option value="B1"><option value="A2"></datalist>') +
       sec('finish', finishUp());
+    if (pasteText) $('rb-pastetext').value = pasteText;
     drawTabs(); drawSet(); drawMode(); needSug(); growAll();
   };
   /* ---- Import an old resume, as resumai and Rezi offer it: a Word file is unzipped here (the browser's own DecompressionStream), a PDF
      is read with pdf.js, loaded only when a PDF is chosen; the text goes through HRNT.parseResume. Nothing leaves the browser. ---- */
-  var impMsg = '', pasteOpen = false;
+  var impMsg = '', pasteOpen = false, pasteText = '';
+  // Keep the source available for comparison, only in this tab. Never put it
+  // or the lines waiting for review in saved, shared or printed resumes.
+  var clearImport = function () { impMsg = pasteText = ''; pasteOpen = false; };
   var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-  var docxXml = function (buf) {
-    var v = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1, i, dec = new TextDecoder();
+  var docxXml = function (buf, warnings) {
+    var v = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1, i, dec = new TextDecoder(), files = {};
     for (i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
     if (eocd < 0) return Promise.reject(new Error('This is not a Word (.docx) file.'));
     var n = v.getUint16(eocd + 10, true), p = v.getUint32(eocd + 16, true);
     for (i = 0; i < n && v.getUint32(p, true) === 0x02014b50; i++) {
       var method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
-      if (dec.decode(u8.subarray(p + 46, p + 46 + nl)) === 'word/document.xml') {
-        var start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), raw = u8.slice(start, start + size);
-        if (method === 0) return Promise.resolve(dec.decode(raw));
-        if (method !== 8 || typeof DecompressionStream === 'undefined') return Promise.reject(new Error('This browser cannot open Word files. Paste the text instead.'));
-        return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      var name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+      if (/^word\/(?:document\.xml|(?:header|footer)\d*\.xml|_rels\/document\.xml\.rels)$/.test(name)) {
+        var start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true);
+        files[name] = { method: method, raw: u8.subarray(start, start + size) };
       }
       p += 46 + nl + xl + cl;
     }
-    return Promise.reject(new Error('This is not a Word (.docx) file.'));
+    if (!files['word/document.xml']) return Promise.reject(new Error('This is not a Word (.docx) file.'));
+    var read = function (key) {
+      var f = files[key];
+      if (!f) return Promise.resolve('');
+      if (f.method === 0) return Promise.resolve(dec.decode(f.raw));
+      if (f.method !== 8 || typeof DecompressionStream === 'undefined') return Promise.reject(new Error('This browser cannot open Word files. Paste the text instead.'));
+      return new Response(new Blob([f.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    };
+    // A template can contain unused headers. Only include ones the document
+    // references. A contact line in the footer also belongs above the jobs.
+    return read('word/document.xml').then(function (xml) {
+      var refs = [], body = docxText(xml, refs);
+      if (!refs.length) return body;
+      return read('word/_rels/document.xml.rels').then(function (rels) {
+        var parts = {}, doc = new DOMParser().parseFromString(rels, 'application/xml');
+        Array.prototype.forEach.call(doc.getElementsByTagNameNS('*', 'Relationship'), function (el) {
+          var target = el.getAttribute('Target') || '';
+          if (/^(?:\/word\/)?(?:header|footer)\d*\.xml$/.test(target)) parts[el.getAttribute('Id')] = 'word/' + target.replace(/^\/word\//, '');
+        });
+        return Promise.all(refs.map(function (id) { return read(parts[id]); }));
+      }).then(function (extras) {
+        var head = [];
+        extras.forEach(function (part) {
+          if (!part) { if (warnings) warnings.push('Check the header and footer. Some text could not be read.'); return; }
+          var s = docxText(part).trim();
+          if (s && !/^\d{1,3}$/.test(s) && head.indexOf(s) < 0) head.push(s);
+        });
+        return head.concat([body]).join('\n');
+      });
+    });
   };
-  var docxText = function (xml) {
-    var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', doc = new DOMParser().parseFromString(xml, 'application/xml');
+  var docxText = function (xml, refs) {
+    var doc = new DOMParser().parseFromString(xml, 'application/xml'), W = doc.documentElement.namespaceURI;
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('This Word file could not be read. Paste the text instead.');
+    if (refs) ['headerReference', 'footerReference'].forEach(function (tag) {
+      Array.prototype.forEach.call(doc.getElementsByTagNameNS(W, tag), function (el) {
+        var id = el.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+        if (refs.indexOf(id) < 0) refs.push(id);
+      });
+    });
     return Array.prototype.map.call(doc.getElementsByTagNameNS(W, 'p'), function (para) {
-      var s = para.getElementsByTagNameNS(W, 'numPr').length ? '• ' : '';          // a list item in Word has no bullet character, only list settings
+      var nested = para.getElementsByTagNameNS(W, 'p').length, s = '';
       Array.prototype.forEach.call(para.getElementsByTagNameNS(W, '*'), function (el) {
-        if (el.localName === 't') s += el.textContent; else if (el.localName === 'tab') s += ' '; else if (el.localName === 'br' || el.localName === 'cr') s += '\n';
+        if (nested) { // A text box has paragraphs of its own. Read each one only once.
+          var parent = el.parentNode;
+          while (parent !== para && parent.localName !== 'p') parent = parent.parentNode;
+          if (parent !== para) return;
+        }
+        if (el.localName === 'numPr') s += '• ';
+        else if (el.localName === 't') s += el.textContent;
+        else if (el.localName === 'tab' && el.parentNode.localName === 'r') s += '\t';  // not the tab stop in the paragraph settings
+        else if (el.localName === 'br' || el.localName === 'cr') s += '\n';
       });
       return s;
     }).join('\n');
@@ -278,33 +325,94 @@
       document.head.appendChild(sc);
     });
   };
-  var pdfText = function (buf) {
+  // pdf.js can emit an entire column before the next, or pieces of both on
+  // every line. Group by baseline first and join nearby runs left to right.
+  var pdfPage = function (items) {
+    var rows = [], last, starts = {}, split = 0, best = 2, margin = Infinity;
+    var date = /^\(?(?:(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|spring|summer|fall|autumn|winter)[a-z.]*\s+)?['’]?\d{1,4}|present|current|now)\b/i;
+    var join = function (a, b) { return a + (date.test(b) ? ' ' : '\t') + b; };
+    items.filter(function (it) { return typeof it.str === 'string' && it.str; }).sort(function (a, b) {
+      return b.transform[5] - a.transform[5];
+    }).forEach(function (it) {
+      var y = it.transform[5];
+      if (it.str.trim()) margin = Math.min(margin, it.transform[4]);
+      if (!last || last.y - y > 2) { last = { y: y, runs: [] }; rows.push(last); }
+      last.runs.push(it);
+    });
+    rows.forEach(function (row) {
+      var run = null;
+      row.parts = [];
+      row.runs.sort(function (a, b) { return a.transform[4] - b.transform[4]; }).forEach(function (it) {
+        var x = it.transform[4], gap = run && x - run.end;
+        if (!it.str.trim()) { if (run) run.s += ' '; return; }
+        if (!run || gap >= 24) { run = { x: x, s: '' }; row.parts.push(run); }
+        else if (gap > 1.5 && !/\s$/.test(run.s) && !/^\s/.test(it.str)) run.s += ' ';
+        run.s += it.str; run.end = x + (it.width || 0);
+      });
+      // Right-aligned cities and dates belong with the employer.
+      var right = row.parts[0] && row.parts[0].x >= margin + 100 ? row.parts[0] : row.parts[1];
+      if (right && right.x >= margin + 100) {
+        var x = Math.round(right.x / 6) * 6;
+        if (!date.test(right.s.trim()) && !/^[^,]+,\s*[A-Z]{2}$/.test(right.s.trim())) {
+          starts[x] = (starts[x] || 0) + 1;
+          if (starts[x] > best) { best = starts[x]; split = x - 6; }
+        }
+      }
+    });
+    // The columns may use different line spacing. Require a clear gutter
+    // below the header, even when their baselines never coincide.
+    var left = [], right = [], first = rows.length, count = 0, crossed = false;
+    if (split) rows.forEach(function (row, i) {
+      row.parts.forEach(function (p) {
+        if (p.x >= split && p.x <= split + 12 && first === rows.length) first = i;
+        if (p.x < split && p.end <= split) count++;
+        if (i > first && p.x < split && p.end > split) crossed = true;
+      });
+    });
+    if (count < 3 || crossed) split = 0;
+    rows.forEach(function (row, i) {
+      var a = [], b = [];
+      row.parts.forEach(function (p) { (split && i >= first && p.x >= split ? b : a).push(p.s.trim()); });
+      if (a.length) left.push(a.reduce(join));
+      if (b.length) right.push(b.reduce(join));
+    });
+    return left.concat(right).join('\n');
+  };
+  var pdfText = function (buf, warnings) {
     return pdfLib().then(function (lib) { return lib.getDocument({ data: new Uint8Array(buf) }).promise; }).then(function (doc) {
-      var pages = []; for (var i = 1; i <= Math.min(doc.numPages, 6); i++) pages.push(doc.getPage(i).then(function (pg) { return pg.getTextContent(); }));
-      return Promise.all(pages);
-    }).then(function (contents) {
-      return contents.map(function (c) {
-        var rows = [], last = null;                                                 // the pieces of text on one height make one line
-        c.items.forEach(function (it) {
-          if (typeof it.str !== 'string') return;
-          var x = it.transform[4], y = Math.round(it.transform[5]);
-          if (last && Math.abs(last.y - y) <= 2) last.s += (it.str && last.s && !/\s$/.test(last.s) && !/^\s/.test(it.str) && x - last.end > 1.5 ? ' ' : '') + it.str;
-          else { last = { y: y, s: it.str }; rows.push(last); }
-          last.end = x + (it.width || 0);
+      var pages = [];
+      // Keep only text between pages. A scanned page among readable ones needs a warning too.
+      var read = function (i) {
+        return doc.getPage(i).then(function (pg) { return pg.getTextContent(); }).then(function (c) {
+          var text = pdfPage(c.items);
+          if (!text && warnings) warnings.push('No text was found on page ' + i + '. Check that page for images or scans.');
+          pages.push(text);
+          return i < doc.numPages ? read(i + 1) : pages.join('\n\f\n');
         });
-        return rows.map(function (r) { return r.s; }).join('\n');
-      }).join('\n');
+      };
+      var close = function () { if (doc.destroy) doc.destroy(); };
+      return read(1).then(function (text) { close(); return text; }, function (error) { close(); throw error; });
     });
   };
-  var useImport = function (r, how, sureDone) {
-    if (!r || !(r.name || r.summary || r.skills || r.exp.length)) { impMsg = 'Nothing could be read from ' + esc(how) + '. Paste the text instead, or fill in the form.'; drawForm(); return; }
+  var importNotes = function (r, warnings) {
+    var left = r && r.unplaced || [], note = '';
+    if (warnings && warnings.length) note += '<br><b>' + warnings.map(esc).join('<br>') + '</b>';
+    if (left.length) note += '<br><b>These lines were left out. Copy what you need into the form before you leave.</b><br>' + left.map(esc).join('<br>');
+    return note;
+  };
+  var useImport = function (r, how, sureDone, source, warnings) {
+    if (!r || !(hasContent(r) || r.title)) {
+      impMsg = 'Nothing could be added from ' + esc(how) + '. Paste the text instead, or fill in the form.' + importNotes(r, warnings);
+      if (source) { pasteOpen = true; pasteText = source; }
+      drawForm(); return;
+    }
     if (hasContent(data) && !sureDone) {              // asked on the page; the answer calls this again
       H.sure(document.getElementById('rb-pasteread') || document.getElementById('rb-paste'), 'Open the resume from ' + how + ' as a new resume? The one you have now stays in the list above the form.', 'Open as new')
-        .then(function (ok) { if (ok) useImport(r, how, true); });
+        .then(function (ok) { if (ok) useImport(r, how, true, source, warnings); else { impMsg = ''; drawForm(); } });
       return;
     }
     if (hasContent(data) && !addResume({ tpl: data.tpl })) return;
-    setGhost('', null); pasteOpen = false;
+    setGhost('', null); pasteOpen = false; pasteText = source || '';
     ['name', 'title', 'email', 'phone', 'place', 'links', 'summary', 'skills', 'interests'].forEach(function (k) { data[k] = r[k] || ''; });
     data.exp = r.exp.length ? r.exp.map(function (x) { return { role: x.role || '', org: x.org || '', dates: x.dates || '', text: x.text || '' }; }) : copy(blank.exp);
     data.edu = r.edu.length ? r.edu.map(function (x) { return { what: x.what || '', org: x.org || '', dates: x.dates || '' }; }) : copy(blank.edu);
@@ -313,7 +421,8 @@
     impMsg = '<b>Read from ' + esc(how) + ':</b> ' + [r.exp.length + (r.exp.length === 1 ? ' job' : ' jobs'), r.edu.length + (r.edu.length === 1 ? ' school' : ' schools'), nsk + (nsk === 1 ? ' skill' : ' skills')]
       .concat(more('proj', 'project', 'projects'), more('cert', 'certificate', 'certificates'), more('lang', 'language', 'languages'), more('vol', 'volunteering role', 'volunteering roles'),
         more('award', 'award', 'awards'), more('course', 'course', 'courses'), more('pub', 'publication', 'publications'), more('ref', 'reference', 'references')).join(', ') +
-      '. An import is a first draft: check each section, above all the jobs.';
+      '. Check each section, especially the jobs.' + importNotes(r, warnings) +
+      (pasteText ? ' <button type="button" class="linkbtn" id="rb-original">Review the original text</button>' : '');
     save(); drawForm(); drawPreview(); drawDemand();
   };
   // 23 Dec 2026: only the name, summary and jobs were looked at, so a resume begun with its education, skills or contacts counted as empty:
@@ -331,7 +440,7 @@
   var curItem = function () { return SET.items.filter(function (x) { return x.id === SET.cur; })[0]; };
   var keepSet = function () { if (!viewing) H.set('hrn_resume_set', SET); };
   var labelOf = function (it) { var d = it.id === SET.cur ? data : it.data || {}; return it.label || d.title || d.name || 'Untitled resume'; };
-  var stash = function () { openLost = false; var c = curItem(); c.data = copy(data); c.jd = typeof jd === 'string' ? jd : ''; };
+  var stash = function () { openLost = false; clearImport(); var c = curItem(); c.data = copy(data); c.jd = typeof jd === 'string' ? jd : ''; };
   var redraw = function () { applyTpl(); drawForm(); drawPreview(); drawDemand(); if (chk) drawCheck(); };
   var setJd = function (v) { jd = v || ''; jdTitle = ''; H.set('hrn_rb_target', jd); };
   var addResume = function (start, label, post) {             // the current resume goes into the list; a new one opens
@@ -470,12 +579,13 @@
   var readFile = function (f) {
     var T = window.HRNT, name = f.name || 'the file', ext = (name.split('.').pop() || '').toLowerCase();
     impMsg = 'Reading ' + esc(name) + '…'; drawForm();
-    var done = function (text) { useImport(T.parseResume(text), name); };
+    var warnings = [];
+    var done = function (text) { useImport(T.parseResume(text), name, false, text, warnings); };
     var fail = function (err) { impMsg = esc(err && err.message || 'This file could not be read.') ; drawForm(); };
     if (f.size > 8e6) return fail(new Error('This file is over 8 MB. A resume is usually under 1 MB: save it again, or paste the text.'));
     if (ext === 'json') return f.text().then(function (t) { var o; try { o = JSON.parse(t); } catch (e) { return fail(new Error('This JSON file could not be read.')); } var r = T.fromJsonResume(o); return r ? useImport(r, name) : fail(new Error('This JSON file is not in the JSON Resume format.')); });
-    if (ext === 'docx') return f.arrayBuffer().then(docxXml).then(docxText).then(done).catch(fail);
-    if (ext === 'pdf') return f.arrayBuffer().then(pdfText).then(done).catch(fail);
+    if (ext === 'docx') return f.arrayBuffer().then(function (buf) { return docxXml(buf, warnings); }).then(done).catch(fail);
+    if (ext === 'pdf') return f.arrayBuffer().then(function (buf) { return pdfText(buf, warnings); }).then(done).catch(fail);
     if (ext === 'doc') return fail(new Error('An old .doc file cannot be read here. Open it in Word and save it as .docx or PDF, or paste the text.'));
     return f.text().then(done).catch(fail);
   };
@@ -618,14 +728,18 @@
   var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
   var ym = function (t, end) {
     t = String(t || '').trim().toLowerCase();
-    if (/now|present|current|today/.test(t)) { var d = new Date(); return [d.getFullYear(), d.getMonth() + 1]; }
+    if (/^(?:now|present|current|today|ongoing|date|to date)$/.test(t)) { var d = new Date(); return [d.getFullYear(), d.getMonth() + 1]; }
+    if (/^(spring|summer|fall|autumn|winter)\b/.test(t)) return null;
+    t = t.replace(/['’](\d{2})$/, function (_, y) { return (+y > new Date().getFullYear() % 100 ? '19' : '20') + y; });
     var m = t.match(/(\d{1,2})\s*[\/.]\s*(\d{4})/); if (m) return [+m[2], +m[1]];
+    m = t.match(/(\d{4})[/.](\d{1,2})$/); if (m) return [+m[1], +m[2]];
     m = t.match(/([a-z]{3})[a-z]*\.?\s+(\d{4})/); if (m && MON[m[1]]) return [+m[2], MON[m[1]]];
     m = t.match(/(\d{4})/); if (m) return [+m[1], end ? 12 : 1];
     return null;
   };
   var range = function (dates) {          // [first month, last month] as month numbers since year 0, or null
-    var parts = String(dates || '').split(/\s*(?:–|—|-|\bto\b)\s*(?=[a-z0-9])/i);
+    var parts = String(dates || '').replace(/\b((?:19|20)\d{2})-(\d{1,2})\b/g, '$1/$2')
+      .split(/\s*(?:–|—|-|\b(?:to|until|through|till)\b)\s*(?=[a-z0-9'’])/i);
     if (parts.length < 2) return null;
     var a = ym(parts[0], false), b = ym(parts[parts.length - 1], true);
     if (!a || !b) return null;
@@ -803,9 +917,16 @@
     if (!ptab) return; var pv = $('rb-preview');
     if (pv) ptab.parentNode.insertBefore(pv, ptab); ptab.remove(); ptab = null;
   };
+  // A literal Unicode property escape would prevent older browsers from
+  // parsing this script, even inside a try block.
+  var downloadName = function () {
+    var strip;
+    try { strip = new RegExp('[^\\p{L}\\p{N} -]+', 'gu'); } catch (e) { strip = /[^\w -]+/g; }
+    return String(data.name || '').replace(strip, '').trim().replace(/\s+/g, '-');
+  };
   window.addEventListener('beforeprint', function () {
     bare = true; drawPreview0 ? drawPreview0() : drawPreview(); printWrap();
-    var who = ''; try { who = String(data.name || '').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-'); } catch (e) {}
+    var who = downloadName();
     titleWas = document.title; document.title = (who ? who + '-' : '') + 'Resume';
   });
   window.addEventListener('afterprint', function () { printUnwrap(); bare = false; drawPreview0 ? drawPreview0() : drawPreview(); if (titleWas) { document.title = titleWas; titleWas = ''; } });
@@ -1119,8 +1240,7 @@
   };
   var wordFile = function () {
     counted('word');
-    var a = document.createElement('a'), who = '';
-    try { who = String(data.name || '').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-'); } catch (e) { who = String(data.name || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-'); }
+    var a = document.createElement('a'), who = downloadName();
     a.href = URL.createObjectURL(new Blob([docxOf(data)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
     a.download = (who ? who + '-' : '') + 'Resume.docx';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
@@ -1130,6 +1250,7 @@
   var htimer, stimer;
   root.addEventListener('input', function (ev) {
     var t = ev.target, blk = t.closest('.rblock');
+    if (t.id === 'rb-pastetext') { pasteText = t.value; return; }
     if (t.getAttribute('data-sect')) {                       // a section's own heading in Design; empty is the standard one
       var sk_ = t.getAttribute('data-sect'), v_ = t.value.trim();
       data.titles = data.titles || {};
@@ -1201,7 +1322,7 @@
         if (!ok) return;
         if (curItem().acc) SET.gone = (SET.gone || []).concat(curItem().acc).slice(-50);
         SET.items = SET.items.filter(function (x) { return x.id !== SET.cur; });
-        var nx = SET.items[0]; data = fill(nx.data); setJd(nx.jd); delete nx.data; delete nx.jd; SET.cur = nx.id; keepSet(); save(); redraw();
+        var nx = SET.items[0]; clearImport(); data = fill(nx.data); setJd(nx.jd); delete nx.data; delete nx.jd; SET.cur = nx.id; keepSet(); save(); redraw();
       });
     }
     else if (t.closest && t.closest('[data-tab]')) setTab(t.closest('[data-tab]').getAttribute('data-tab'));
@@ -1284,8 +1405,9 @@
     else if (t.getAttribute('data-gh') === 'off') { setGhost('', null); drawPreview(); }
     else if (t.getAttribute('data-gh') === 'use') { var gx = ghost; if (gx) { var o_ = copy(gx); Object.keys(blank).forEach(function (k) { var mine_ = Array.isArray(data[k]) ? data[k].filter(function (x) { return Object.keys(x).some(function (n) { return x[n]; }); }) : data[k]; if (mine_ && mine_.length) o_[k] = copy(mine_); }); o_.tpl = data.tpl; ['col', 'font', 'paper', 'fs', 'lh'].forEach(function (k) { if (data[k] != null) o_[k] = data[k]; }); if (ghostKey && ghostKey !== 'blank') o_.ex = ghostKey; data = fill(o_); setGhost('', null); save(); drawForm(); drawPreview(); drawDemand(); } }
     else if (t.getAttribute('data-dock')) { var toPage = t.getAttribute('data-dock') === 'page', to_ = toPage ? $('rb-pbox') : document.querySelector('.rb-left'); if (to_) to_.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    else if (t.id === 'rb-pasteread') { var txt = $('rb-pastetext').value; if (txt.trim()) useImport(window.HRNT.parseResume(txt), 'the pasted text'); }
-    else if (t.id === 'rb-clear') { H.sure(t, 'Erase this resume from this browser?', 'Erase').then(function (ok) { if (ok) { data = fill({ tpl: data.tpl }); setGhost('', null); impMsg = ''; pasteOpen = false; save(); setTab('contact'); drawForm(); drawPreview(); drawDemand(); if (rs) { openBench(false); window.scrollTo(0, 0); } } }); }
+    else if (t.id === 'rb-original') { pasteOpen = true; $('rb-pastebox').closest('details').open = true; $('rb-pastebox').hidden = false; $('rb-pastetext').focus(); }
+    else if (t.id === 'rb-pasteread') { var txt = $('rb-pastetext').value; if (txt.trim()) useImport(window.HRNT.parseResume(txt), 'the pasted text', false, txt); }
+    else if (t.id === 'rb-clear') { H.sure(t, 'Erase this resume from this browser?', 'Erase').then(function (ok) { if (ok) { data = fill({ tpl: data.tpl }); setGhost('', null); clearImport(); save(); setTab('contact'); drawForm(); drawPreview(); drawDemand(); if (rs) { openBench(false); window.scrollTo(0, 0); } } }); }
     else if (t.id === 'rb-match') {
       var text = [data.title, data.summary, data.skills].concat(data.exp.map(function (x) { return x.role + ' ' + x.text; }), data.proj.map(function (x) { return x.name + ' ' + x.text; })).join('\n');
       t.textContent = 'Matching…';
@@ -1357,9 +1479,10 @@
      list says what it found, so a line it cannot place is seen here and not at the employer. */
   var readRows = function (r) {
     var ex = r.exp || [], rs_ = ex.map(function (x) { return range(x.dates); }).filter(Boolean), n = union(rs_), sk = String(r.skills || '').split(',').filter(function (x) { return x.trim(); }).length;
+    var duration = n ? span(n) : ex.some(function (x) { return x.dates; }) ? 'check dates' : 'no dates';
     var con = [['email', r.email], ['phone', r.phone], ['city', r.place], ['link', r.links]].filter(function (x) { return x[1]; }).map(function (x) { return x[0]; }).join(', ');
     return [['Name', r.name], ['Job title', r.title], ['Contact', con ? con.charAt(0).toUpperCase() + con.slice(1) : ''],
-      ['Experience', ex.length ? ex.length + (ex.length === 1 ? ' job' : ' jobs') + (n ? ', ' + span(n) : ', no dates') : ''], ['Education', (r.edu || []).length ? r.edu[0].what || r.edu[0].org : ''], ['Skills', sk ? sk + (sk === 1 ? ' skill' : ' skills') : '']];
+      ['Experience', ex.length ? ex.length + (ex.length === 1 ? ' job' : ' jobs') + ', ' + duration : ''], ['Education', (r.edu || []).length ? r.edu[0].what || r.edu[0].org : ''], ['Skills', sk ? sk + (sk === 1 ? ' skill' : ' skills') : '']];
   };
   var drawReads = function (text) {
     var el = $('rb-reads'), T = window.HRNT; if (!el || !T || !T.parseResume) return;
@@ -1367,7 +1490,8 @@
     if (!data.name) { found.title = found.title || data.title; found.name = ''; }          // with no name yet the first line is the job title, and a parser would take it for one
     var rows = readRows(found), got = rows.filter(function (x) { return x[1]; }).length;
     el.innerHTML = '<p class="rbc-h"><b>What software reads</b> ' + got + ' of ' + rows.length + '</p><ul>' + rows.map(function (x) {
-      return '<li class="' + (x[1] ? 'ok' : '') + '"><span>' + x[0] + '</span><b>' + (x[1] ? esc(cutText(x[1], 60)) : 'not there yet') + '</b></li>'; }).join('') + '</ul>';
+      return '<li class="' + (x[1] ? 'ok' : '') + '"><span>' + x[0] + '</span><b>' + (x[1] ? esc(cutText(x[1], 60)) : 'not there yet') + '</b></li>'; }).join('') + '</ul>' +
+      (found.unplaced ? '<p class="note">Check these lines. The reader could not place them.<br>' + found.unplaced.map(esc).join('<br>') + '</p>' : '');
     el.hidden = false;
   };
   var drawCheck = function () {

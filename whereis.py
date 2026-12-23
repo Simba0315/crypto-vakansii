@@ -62,7 +62,9 @@ HOME = {"Rochester Regional Health": "US-NY", "Ohio State University": "US-OH", 
         "HCPSS": "US-MD", "ULSA University of Louisville": "US-KY", "Richland County": "US-SC", "Ideal Dental": "US", "University of New Hampshire": "US-NH",
         "WPI Worcester Polytechnic": "US-MA", "Richmond": "US-VA", "Veolia ES": "GB", "University of San Francisco": "US-CA", "Georgetown": "US-DC", "The City of Fort Worth": "US-TX",
         "Davies": "GB", "DICK'S Sporting Goods": "US", "Pennylane": "FR", "Austin Community College District": "US-TX", "Nueces County": "US-TX", "Aylo Health": "US-GA",
-        "Clark County, Washington": "US-WA", "Atlanta Falcons Stadium": "US-GA", "NiSource": "US", "Bath College": "GB", "Celnor": "GB+IE", "Evolent Health": "US",
+        "Clark County, Washington": "US-WA", "Memorial Hermann Health System": "US-TX", "City of Baltimore": "US-MD", "SJC San Juan College": "US-NM", "University of Arkansas System": "US-AR",
+        "Kamehameha Schools Trustees of the Estate of Bernice Pauahi Bishop dba Kamehameha Schools": "US-HI", "University of Arkansas for Medical Sciences": "US-AR",
+        "Goodwill of Central & Northern Arizona": "US-AZ", "Doña Ana County": "US-NM", "Atlanta Falcons Stadium": "US-GA", "NiSource": "US", "Bath College": "GB", "Celnor": "GB+IE", "Evolent Health": "US",
         "Carleton College": "US-MN", "Perry Weather": "US", "Ranch at Dome Mountain": "US-MT", "Pima County": "US-AZ", "Bucknell Founded": "US-PA", "LAcarGUY": "US-CA",
         "Florida Atlantic University": "US-FL", "Teleperformance": "IN", "Louisiana State University": "US-LA", "State of Georgia": "US-GA", "State of Oklahoma": "US-OK",
         "550 Madison": "US-NY", "Cloudten Residential": "US", "Motorway": "GB", "Capital on Tap": "GB", "Riverside Natural Foods": "CA", "Redmart": "SG", "Maxis": "MY", "Dexory": "GB",
@@ -88,6 +90,32 @@ WHERE = {
     "Topgolf": ((r"\bVenue - (?:Glasgow|Surrey|Watford|Chigwell)\b", "United Kingdom"), (r"\bVenue - Oberhausen\b", "Germany"), (r"\bVenue - Dubai\b", "United Arab Emirates")),
     "PUMA": ((r"^PUMA Way|^PEG - ", "Herzogenaurach, Germany"), (r"Algarve", "Portugal"), (r"\bPeru$", "Peru"), (r"^Pilar\b", "Argentina"), (r"^Store Vivo City|^Outlet IMM$|Changi", "Singapore"), (r"Middle East-FZ|HQ EEMEA|Headquarters EEMEA", "United Arab Emirates"),
              (r"^Tienda ", "Mexico"), (r"^NSW-|Homebush|Harbourtown", "Australia"), (r"Nagashima|Gotemba|Sendai|ShigaRyuo|Toki$|Harajuku|Iruma|\bAmi$", "Japan"))}
+# American places whose posting names a building or a town and no state, looked up by hand (23 Dec 2026, the largest of 6,200 such jobs in a
+# sample of 127,000): employer -> ((what the place says, the town and state), ...). An employer with all its places in one state has it in HOME
+AT = {
+    "Cleveland Clinic": ((r"Indian River", "Vero Beach, FL"), (r"Martin (?:Health|Hospital)", "Stuart, FL"), (r"Tradition Hospital", "Port St. Lucie, FL"), (r"Main Campus|Lutheran Hospital|Fairview Hospital", "Cleveland, OH"),
+                         (r"Medina Hospital", "Medina, OH"), (r"Hillcrest Hospital", "Mayfield Heights, OH"), (r"South Pointe", "Warrensville Heights, OH"), (r"Mercy Hospital", "Canton, OH"), (r"Beachwood", "OH"),
+                         (r"Marymount", "Garfield Heights, OH"), (r"Akron General", "Akron, OH"), (r"Euclid Hospital", "Euclid, OH")),
+    "WVU Medicine": ((r"Ruby Memorial|Golisano", "Morgantown, WV"), (r"Berkeley Medical", "Martinsburg, WV"), (r"United Hospital Center", "Bridgeport, WV"), (r"Thomas Memorial", "South Charleston, WV"),
+                     (r"Potomac Valley", "Keyser, WV"), (r"Wheeling Hospital", "WV"), (r"Weirton Medical", "WV"), (r"Camden Clark", "Parkersburg, WV"), (r"Uniontown", "PA"), (r"^Reynolds", "Glen Dale, WV")),
+    "Beth Israel Lahey Health": ((r"Deaconess Medical Center|New England Baptist", "Boston, MA"), (r"Hospital (?:Needham|Milton|Plymouth)", "MA"), (r"^Lahey Clinic$|^Lahey Hospital", "Burlington, MA"), (r"Lahey Clinic, Peabody", "MA"),
+                                 (r"Winchester Hospital", "MA"), (r"Mount Auburn", "Cambridge, MA"), (r"Anna Jaques", "Newburyport, MA"), (r"Addison Gilbert", "Gloucester, MA"), (r"Exeter Hospital", "NH"), (r"Beth Israel|Lahey", "MA")),
+    "Allina Health": ((r"Abbott Northwestern|Allina Commons", "Minneapolis, MN"), (r"^United Hospital", "St. Paul, MN"), (r"St\.? Francis Regional", "Shakopee, MN"), (r"^Mercy Hospital", "Coon Rapids, MN")),
+    "Advocate Health": ((r"^Aurora ", "WI"), (r"^Advocate ", "IL")),
+    "Methodist Le Bonheur Healthcare": ((r"Olive Branch", "MS"), (r"Germantown", "TN"), (r"Methodist (?:University|South|North) Hospital|Le Bonheur Children|Shelby Oaks", "Memphis, TN")),
+    "Bethesda Health Group": ((r"Alton Memorial", "IL"), (r"Barnes Jewish|Memorial Care Center", "St. Louis, MO")),
+    "Intermountain Health": ((r"Intermountain Medical Center", "Murray, UT"), (r"St\.? Mary.?s Regional", "Grand Junction, CO"), (r"St\.? Vincent Regional", "Billings, MT"), (r"Lutheran Hospital", "Wheat Ridge, CO"),
+                             (r"Good Samaritan", "Lafayette, CO"), (r"Saint Joseph Hospital", "Denver, CO")),
+    # its counties, written after the town: "Lake Success, Nassau", "Danbury, Fairfield"
+    "Northwell Health": ((r"\b(?:Suffolk|Nassau|Westchester|Queens|Kings|Richmond|Bronx|Dutchess|Putnam)$", "NY"), (r"\b(?:Fairfield|Litchfield)$", "CT")),
+    "Banner Health": ((r"Boswell", "Sun City, AZ"), (r"Thunderbird Med", "Glendale, AZ"), (r"Estrella Med", "Phoenix, AZ"), (r"Del E?\.? ?Webb", "Sun City West, AZ"), (r"Svcs Mesa|Desert Med|Baywood", "Mesa, AZ"),
+                      (r"Gateway Med", "Gilbert, AZ"), (r"Chandler|Ocotillo", "Chandler, AZ"), (r"Univ.*Phoenix", "Phoenix, AZ"), (r"Univ.*Tucson", "Tucson, AZ"), (r"Casa Grande|Payson", "AZ"),
+                      (r"McKee", "Loveland, CO"), (r"North(?:ern)? Colorado Med", "Greeley, CO"), (r"Sterling Regional", "Sterling, CO"), (r"East Morgan", "Brush, CO"), (r"Ogallala", "NE"), (r"Wyoming Med", "Casper, WY")),
+    "Benchmark Resorts": ((r"Naples Grande", "FL"), (r"^OKANA", "Oklahoma City, OK"), (r"Mission Inn Hotel", "Riverside, CA"), (r"Hammock Beach", "Palm Coast, FL"), (r"La Quinta Resort", "La Quinta, CA")),
+    "Washington University in St. Louis": ((r"^Washington University (?:Medical|Danforth) Campus", "St. Louis, MO"),), "Cornell University": ((r"^Ithaca", "NY"),),
+    "Abbott": ((r"^United States > Madison", "WI"),)}
+# no one place, whatever the employer's own state is
+NO_PLACE = re.compile(r"multiple|nationwide|national|remote|virtual|work from home|\bany\b|negotiable|flexible|\bfield\b|various|travel|talent pool|\bstates\b", re.I)
 # towns our own jobs write too seldom with their country to learn them, from the places still unread on 22 Dec 2026 (setup() turns this round)
 MORE = {
     "IN": "madhapur|ranjangaon|mansarovar|sitapura|pondicherry|pallavaram|padappai|farukh nagar|nashik|ludhiana|kanpur", "CN": "guangzhou juncheng|qinhuangdao|suizhou|rizhao|xiaogan|jinjiang|zhuji|minhang district",
@@ -347,6 +375,13 @@ def in_state(town, st):
     return KNOWN["towns"].get(n) == "US-" + st or KNOWN["both"].get(n, {}).get("US-" + st, 0) > 0
 
 
+def town_in(x, st=None):
+    """Whether x can be a town's name and, with a state, whether our jobs know it there (build.us_parts)."""
+    if not B: return False
+    if _wait[0]: use(json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {})
+    return is_town(norm(x)) and (st is None or in_state(x, st))
+
+
 def shape(part, home=""):
     """The place of a part written in a form of its own (see 1. above), or None."""
     if part in SAID: return SAID[part]
@@ -430,9 +465,36 @@ def fix(co, loc):
     if any(" | " in p and MODE.fullmatch(p.split(" | ")[-1].strip()) for p in parts):                                             # "Curitiba | Hybrid"
         return "; ".join(f"{fix(co, p.rsplit(' | ', 1)[0])} | {p.rsplit(' | ', 1)[1]}" if " | " in p and MODE.fullmatch(p.split(" | ")[-1].strip()) else fix(co, p) for p in parts if p)
     out = [next((f"{p}, {w}" for rx, w in said if re.search(rx, p) and not p.endswith(", " + w)), "") or one(p, home, first, len(parts) > 1 and parts, strict, co in HOME or co in KNOWN["wide"], norm(co)) if p else p for p in parts]
+    out = [with_state(co, p, home) for p in out]
     got = loc if out == [x.strip() for x in re.split(r";|•", loc)] else "; ".join(dict.fromkeys(re.sub(r"\s{2,}", " ", re.sub(r"\s*,(?:\s*,)+", ",", x)).strip(" ,") for x in out if x))
     _memo[key] = got
     return got
+
+
+def state_of(n):
+    """The one US state our jobs know a town in ("US-CA" for "truckee"), also where a few employers in a hundred write another; or ""."""
+    if len(k := KNOWN["towns"].get(n, "")) == 5: return k[3:] if k[:2] == "US" else ""
+    by = {s: k for s, k in KNOWN["both"].get(n, {}).items() if s[:3] == "US-"}
+    top = max(by, key=by.get, default="")
+    return top[3:] if top and by[top] >= 8 and by[top] / sum(by.values()) >= .95 else ""
+
+
+def with_state(co, part, home):
+    """A part that says the United States and no state ("Truckee, United States", "Ruby Memorial Hospital (WVUH), United States") with its state: by
+    hand (AT), by its town, or the employer's when all its places are in one."""
+    if m := re.fullmatch(r"(?:USA?|United States)[- –]([A-Z]{2})[- –]([A-Z][a-z]+(?:[ .']+[A-Z]?[a-z]+)*)|([A-Z]{2})-([A-Z][a-z]+(?:[ .']+[A-Z]?[a-z]+)*), USA", part):      # "US-MD-Hanover", "MN-Red Wing, USA"
+        st, town_ = m[1] or m[3], m[2] or m[4]
+        if st in ST and town_in(town_) and not re.match(r"US(?:A|) (?:OR|IN|HI|ME) ", part): return f"{town_}, {st}"
+    if (m := re.fullmatch(r"(?:USA|United States)-([A-Z][a-z]+(?: [A-Z][a-z]+)?)-([A-Z][a-z]+(?:[ .']+[A-Z]?[a-z]+)*)", part)) and (st := ST_NAME.get(norm(m[1]))) and town_in(m[2]): return f"{m[2]}, {st}"
+    end = re.search(r",\s*(United States(?: of America)?|USA|US)$", part)
+    base = part[:end.start()] if end else part
+    for rx, w in AT.get(co, ()):
+        if re.search(rx, base) and not re.search(r"\b[A-Z]{2}\b(?:,? \d{5})?$", base): return f"{base}, {w[-2:] if w[:-4] in base else w}"
+    if not end or NO_PLACE.search(base) or [c for c, _ in B["countries_of"](part)] != ["US"] or B["part_states"](part) or re.search(r"\bD\.?C\b|District of Columbia", part): return part
+    if base in ST or B["states_written"](part): return part                                                                        # "IL - Schaumburg, 1475 E Woodfield Rd, United States"
+    got = {st for x in pieces(base) if (st := state_of(norm(x)))}
+    st = got.pop() if len(got) == 1 else home[3:] if not got and re.fullmatch(r"US-[A-Z]{2}", home) else ""
+    return f"{base}, {st}, {end[1]}" if st and st != "DC" else part
 
 
 def one(part, home, first=0, beside=(), strict=False, sure=False, me=""):
@@ -528,8 +590,14 @@ SAMPLES = (
     ("Department of Defense", "Camp Darby", "Camp Darby, Italy"), ("Cardinal Health", "PR-Guaynabo-Bldg 03", "PR-Guaynabo-Bldg 03"), ("Topgolf", "TG Venue - Glasgow", "TG Venue - Glasgow, United Kingdom"),
     ("Motorola Solutions", "Ontario remote", "Ontario remote, Canada"), ("Canadian Solar", "CA Remote - New Brunswick", "Remote - New Brunswick, Canada"),
     ("Department of the Navy", "Location Negotiable After Selection", "Location Negotiable After Selection, United States"), ("Princess Cruises", ".", ""),
+    # a place that says the United States and no state (with_state)
+    ("", "Truckee, United States", "Truckee, CA, United States"), ("Northwell Health", "Lake Success, Nassau, United States", "Lake Success, Nassau, NY"), ("", "Springfield, United States", "Springfield, United States"),
+    ("WVU Medicine", "Ruby Memorial Hospital (WVUH), United States", "Ruby Memorial Hospital (WVUH), Morgantown, WV"), ("Cleveland Clinic", "Indian River Hospital", "Indian River Hospital, Vero Beach, FL"),
+    ("Memorial Hermann Health System", "TMC/Children's Hospital, United States", "TMC/Children's Hospital, TX, United States"), ("Owen Electric", "(Multiple states), United States", "(Multiple states), United States"),
+    ("", "US-MD-Hanover", "Hanover, MD"), ("", "MN-Red Wing, USA", "Red Wing, MN"), ("", "United States-Arizona-Chandler", "Chandler, AZ"), ("", "US-National", "US-National"), ("", "US-TX-Remote", "US-TX-Remote"),
+    ("Washington University in St. Louis", "Washington University Medical Campus", "Washington University Medical Campus, St. Louis, MO"), ("", "Washington, District of Columbia, United States", "Washington, District of Columbia, United States"),
     # an employer's own country, whatever its place is called
-    ("WVU Medicine", "Ruby Memorial Hospital (WVUH)", "Ruby Memorial Hospital (WVUH), United States"), ("Beth Israel Lahey Health", "Lahey Clinic", "Lahey Clinic, United States"),
+    ("WVU Medicine", "Ruby Memorial Hospital (WVUH)", "Ruby Memorial Hospital (WVUH), Morgantown, WV"), ("Beth Israel Lahey Health", "Lahey Clinic", "Lahey Clinic, Burlington, MA"),
     ("Teleperformance", "TPIN Malad", "TPIN Malad, India"), ("HLB", "HLT-Hong Leong Tower", "HLT-Hong Leong Tower, Malaysia"))
 
 

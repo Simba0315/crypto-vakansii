@@ -113,13 +113,15 @@ eq('every PDF button prints, every Word button makes the file', ids.map((id) => 
    ids.map((id) => (/doc/.test(id) ? 'wordFile' : 'pdf')));
 const rfrom = rjs.indexOf('  var counted = function'), rto = rjs.indexOf("  root.addEventListener('change'", rfrom);
 if (rfrom < 0 || rto < rfrom) throw new Error('resume.js: counted(), wordFile() and pdf() were not found');
+// the file's name is made by a function of its own, above them
+const nfrom = rjs.indexOf('  var downloadName = function'), rname = nfrom >= 0 && nfrom < rfrom ? rjs.slice(nfrom, rjs.indexOf('\n  };', nfrom) + 6) : '';
 const made = [], printed = [];
 const fake = { createElement: () => ({ click() {}, remove() {} }), body: { appendChild() {} } };
-const R = new Function('H', 'data', 'docxOf', 'document', 'URL', 'Blob', 'setTimeout', 'window', rjs.slice(rfrom, rto) + '\nreturn { pdf: pdf, wordFile: wordFile };')(
+const R = new Function('H', 'data', 'docxOf', 'document', 'URL', 'Blob', 'setTimeout', 'window', rname + rjs.slice(rfrom, rto) + '\nreturn { pdf: pdf, wordFile: wordFile };')(
   { countResume: (k) => made.push(k) }, { name: 'Jane Doe' }, () => 'docx', fake, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }, function () {}, () => 0, { print: () => printed.push(1) });
 R.pdf(); R.wordFile();
 eq('pdf() counts and prints, wordFile() counts', [made, printed.length], [['pdf', 'word'], 1]);
-const R2 = new Function('H', 'data', 'docxOf', 'document', 'URL', 'Blob', 'setTimeout', 'window', rjs.slice(rfrom, rto) + '\nreturn { pdf: pdf, wordFile: wordFile };')(
+const R2 = new Function('H', 'data', 'docxOf', 'document', 'URL', 'Blob', 'setTimeout', 'window', rname + rjs.slice(rfrom, rto) + '\nreturn { pdf: pdf, wordFile: wordFile };')(
   {}, { name: '' }, () => 'docx', fake, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }, function () {}, () => 0, { print: () => printed.push(1) });
 R2.pdf(); R2.wordFile();
 eq('without the statistics (hrn_nostats) the files are still made', printed.length, 2);

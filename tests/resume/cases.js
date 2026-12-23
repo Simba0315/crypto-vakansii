@@ -1,0 +1,675 @@
+/* Invented resumes. The first argument is the source, the second is a hand transcription into
+   builder fields. Omitted fields are empty. Company and location share the builder's org box.
+   Word joins runs, replaces a tab with one space and adds a bullet for a numbered paragraph.
+   PDF lines include physical wraps. For a page with columns we also keep the pieces and x positions. */
+var cases = module.exports = [];
+function resume(source, want) { cases.push({ source: source, want: want }); }
+function job(role, org, dates, text) { return { role: role, org: org, dates: dates, text: text }; }
+function school(what, org, dates) { return { what: what, org: org, dates: dates }; }
+function item(name, org, date) { return { name: name, org: org, date: date }; }
+
+// 1. Word, tab before the dates. Clinical rotations are experience.
+resume([
+  'Lucía M. Torres Vega, RN, BSN', 'Registered Nurse', 'Tucson, AZ | +1 (520) 555-0101 | lucia.vega@example.com',
+  'Professional Summary', 'Bilingual bedside nurse on a 32-bed surgical floor. Precept new nurses on nights.',
+  'Professional Experience', 'Staff RN | Arroyo Medical Center | Tucson, AZ Mar 2021 – Present',
+  '• Monitor five patients per shift after abdominal surgery.', '• Introduced a bedside handoff checklist.',
+  'Clinical Rotations', 'Student Nurse – Desert Creek Hospital Spring 2020', '• Completed 120 hours in pediatrics.',
+  'Licenses & Certifications', 'RN License AZ R448712, Arizona Board of Nursing, 2021', 'BLS, American Heart Association, 2025',
+  'Education', 'BSN, South Mesa University, May 2020', 'Skills', 'Epic • IV therapy • Patient education'
+], {
+  name: 'Lucía M. Torres Vega, RN, BSN', title: 'Registered Nurse', place: 'Tucson, AZ', email: 'lucia.vega@example.com', phone: '+1 (520) 555-0101',
+  summary: 'Bilingual bedside nurse on a 32-bed surgical floor. Precept new nurses on nights.',
+  exp: [job('Staff RN', 'Arroyo Medical Center, Tucson, AZ', 'Mar 2021 – Present', 'Monitor five patients per shift after abdominal surgery.\nIntroduced a bedside handoff checklist.'),
+    job('Student Nurse', 'Desert Creek Hospital', 'Spring 2020', 'Completed 120 hours in pediatrics.')],
+  cert: [item('RN License AZ R448712', 'Arizona Board of Nursing', '2021'), item('BLS', 'American Heart Association', '2025')],
+  edu: [school('BSN', 'South Mesa University', 'May 2020')], skills: 'Epic, IV therapy, Patient education'
+});
+
+// 2. Paste, street and city on separate lines.
+resume([
+  'Calvin R. Brooks Jr.', 'Class A Truck Driver', '118 Wagon Trail', 'Tulsa, OK 74103',
+  'Cell: 918.555.0102 ext. 42 | cal.brooks@example.com', 'Work History',
+  'Red Bluff Freight', 'Regional Driver', '03/2021 - Current', '- Haul feed across four states with a 53-foot trailer.',
+  '- Logged 310,000 miles without a preventable accident.', 'Licenses and Certifications',
+  'Class A CDL, Oklahoma, 2018', 'Endorsements: H (Hazmat), N (Tank), T (Doubles)', 'Skills: ELD | DOT inspections | Air brakes'
+], {
+  name: 'Calvin R. Brooks Jr.', title: 'Class A Truck Driver', place: '118 Wagon Trail, Tulsa, OK 74103',
+  phone: '918.555.0102 ext. 42', email: 'cal.brooks@example.com',
+  exp: [job('Regional Driver', 'Red Bluff Freight', '03/2021 – Current', 'Haul feed across four states with a 53-foot trailer.\nLogged 310,000 miles without a preventable accident.')],
+  cert: [item('Class A CDL', 'Oklahoma', '2018'), item('Endorsements: H (Hazmat), N (Tank), T (Doubles)', '', '')], skills: 'ELD, DOT inspections, Air brakes'
+});
+
+// 3. Word, short jobs and no extra gap between them.
+resume([
+  'Dante Hall', 'Line Cook', 'Boise, ID · dante.hall@example.com · (208) 555-0103',
+  'Employment History', 'Line Cook, The Cedar Pot Jun 2025 - Sep 2025', '• Worked grill for 90 covers nightly',
+  'Prep Cook, Lost Elk Cafe Feb 2025 - May 2025', '• Prepped sauces and portioned meats',
+  'Breakfast Cook, Baker Street Inn Nov 2024 - Jan 2025', '• Opened the kitchen at 5 am on weekends',
+  'Core Skills', 'Knife skills, FIFO, Grill, Sauté', 'Certifications', 'Food Handler Card (2024)'
+], {
+  name: 'Dante Hall', title: 'Line Cook', place: 'Boise, ID', email: 'dante.hall@example.com', phone: '(208) 555-0103',
+  exp: [job('Line Cook', 'The Cedar Pot', 'Jun 2025 – Sep 2025', 'Worked grill for 90 covers nightly'),
+    job('Prep Cook', 'Lost Elk Cafe', 'Feb 2025 – May 2025', 'Prepped sauces and portioned meats'),
+    job('Breakfast Cook', 'Baker Street Inn', 'Nov 2024 – Jan 2025', 'Opened the kitchen at 5 am on weekends')],
+  skills: 'Knife skills, FIFO, Grill, Sauté', cert: [item('Food Handler Card', '', '2024')]
+});
+
+// 4. PDF, first resume.
+resume([
+  'Nia Okafor', 'Civil Engineering Student', 'nia.okafor@example.com | 608-555-0104 | Madison, WI',
+  'Education', 'Great Pines University', 'BS in Civil Engineering, Expected May 2027', 'GPA: 3.7/4.0',
+  'Academic Projects', 'Runoff Map — https://example.com/nia/map', '• Mapped 19 storm drains for the campus watershed team.',
+  'Pedestrian Bridge Model', '• Load tested a basswood span to failure at 84 pounds.',
+  'Technical Skills', 'AutoCAD | QGIS | Excel', 'Volunteer Work', 'Math Tutor, North Block Center | 2024 – now', '• Tutor two middle school students.'
+], {
+  name: 'Nia Okafor', title: 'Civil Engineering Student', email: 'nia.okafor@example.com', phone: '608-555-0104', place: 'Madison, WI',
+  edu: [school('BS in Civil Engineering, GPA: 3.7/4.0', 'Great Pines University', 'Expected May 2027')],
+  proj: [{ name: 'Runoff Map', link: 'example.com/nia/map', text: 'Mapped 19 storm drains for the campus watershed team.' },
+    { name: 'Pedestrian Bridge Model', text: 'Load tested a basswood span to failure at 84 pounds.' }],
+  skills: 'AutoCAD, QGIS, Excel', vol: [job('Math Tutor', 'North Block Center', '2024 – now', 'Tutor two middle school students.')]
+});
+
+// 5. PDF, all caps and a wrapped bullet.
+resume([
+  'DENISE PARKS', 'WAREHOUSE LEAD', 'MEMPHIS, TN | 901-555-0105 | DENISE.PARKS@example.com',
+  'CAREER HIGHLIGHTS', 'PROMOTED TWICE IN FOUR YEARS. TRAINED 27 PICKERS.',
+  'WORK EXPERIENCE', 'WAREHOUSE LEAD | DELTA BOX SUPPLY | MEMPHIS, TN 2019 – NOW',
+  '▪ MOVED THE FASTEST SELLING PARTS CLOSER TO PACKING AND CUT AVERAGE WALK TIME',
+  'BY NINE MINUTES PER ORDER.', '▪ ASSIGN 16 PEOPLE TO SIX AISLES.', 'SKILLS', 'RF SCANNERS • CYCLE COUNTS • SAP'
+], {
+  name: 'Denise Parks', title: 'WAREHOUSE LEAD', place: 'MEMPHIS, TN', phone: '901-555-0105', email: 'DENISE.PARKS@example.com',
+  summary: 'PROMOTED TWICE IN FOUR YEARS. TRAINED 27 PICKERS.',
+  exp: [job('WAREHOUSE LEAD', 'DELTA BOX SUPPLY, MEMPHIS, TN', '2019 – NOW', 'MOVED THE FASTEST SELLING PARTS CLOSER TO PACKING AND CUT AVERAGE WALK TIME BY NINE MINUTES PER ORDER.\nASSIGN 16 PEOPLE TO SIX AISLES.')],
+  skills: 'RF SCANNERS, CYCLE COUNTS, SAP'
+});
+
+// 6. Paste, unlabelled and labelled links, ISO months and programming languages.
+resume([
+  'Arjun K. Mehta', 'Software Engineer', 'Seattle, WA | arjun.m@example.com | +1 206 555 0106',
+  'https://www.linkedin.com/in/arjun-k-mehta/ | github.com/akmehta | Portfolio: https://example.com/akm',
+  'Profile', 'Build payment services for independent bookstores.', 'Experience',
+  'Birch Ledger LLC — Backend Engineer 2021-03 – 2025-11', '- Reduced the checkout error rate from 1.2% to 0.3%.',
+  'Software Developer at Copper Finch', '2018-09 - 2021-02', '- Built reconciliation tools for 400 sellers.',
+  'Skills', 'Languages: Python, Go', 'Tools: Docker | PostgreSQL | Git',
+  'Projects', 'Queue Lens, github.com/akmehta/queue-lens', '- Plots retry delays from exported logs.'
+], {
+  name: 'Arjun K. Mehta', title: 'Software Engineer', place: 'Seattle, WA', email: 'arjun.m@example.com', phone: '+1 206 555 0106',
+  links: 'linkedin.com/in/arjun-k-mehta, github.com/akmehta, example.com/akm', summary: 'Build payment services for independent bookstores.',
+  exp: [job('Backend Engineer', 'Birch Ledger LLC', '2021-03 – 2025-11', 'Reduced the checkout error rate from 1.2% to 0.3%.'),
+    job('Software Developer', 'Copper Finch', '2018-09 – 2021-02', 'Built reconciliation tools for 400 sellers.')],
+  skills: 'Python, Go, Docker, PostgreSQL, Git', proj: [{ name: 'Queue Lens', link: 'github.com/akmehta/queue-lens', text: 'Plots retry delays from exported logs.' }]
+});
+
+// 7. Word, school before title and two degrees.
+resume([
+  'Tessa O’Neal', 'Elementary School Teacher', 'tessa.oneal@example.com · Providence, RI · 401-555-0107',
+  'Teaching Experience', 'River Bend Elementary School, Providence, RI', 'Fourth Grade Teacher Aug 2018 to Present',
+  '• Teach reading and math in a class of 23.', '• Started a family library night with the school librarian.',
+  'Education', 'M.Ed. Literacy, Ocean Point College, 2021', 'BA Elementary Education, Hilltop University, 2018',
+  'Professional Development', 'Reading Workshop, Teachers Circle, 2024', 'Languages', 'English (Native), Portuguese (B2)'
+], {
+  name: 'Tessa O’Neal', title: 'Elementary School Teacher', email: 'tessa.oneal@example.com', place: 'Providence, RI', phone: '401-555-0107',
+  exp: [job('Fourth Grade Teacher', 'River Bend Elementary School, Providence, RI', 'Aug 2018 – Present', 'Teach reading and math in a class of 23.\nStarted a family library night with the school librarian.')],
+  edu: [school('M.Ed. Literacy', 'Ocean Point College', '2021'), school('BA Elementary Education', 'Hilltop University', '2018')],
+  course: [item('Reading Workshop', 'Teachers Circle', '2024')], lang: [{ name: 'English', level: 'Native' }, { name: 'Portuguese', level: 'B2' }]
+});
+
+// 8. PDF, single header row and dates in parentheses.
+resume([
+  'Martin Y. Chen, CPA | Senior Accountant', 'Denver, CO | martin.chen@example.com | (303) 555-0108 x207',
+  'Summary', 'Manage close for five hotel properties with combined annual revenue of $18M.',
+  'Professional Experience', 'Senior Accountant – Peak Key Hotels (Mar 2021 – Present)',
+  '• Cut monthly close from eight days to five.', 'Mesa Linen Co., Staff Accountant (2016 - 2021)',
+  '• Reconciled bank accounts across four branches.', 'Licenses', 'CPA, Colorado Board of Accountancy, 2019',
+  'Skills', 'General ledger; GAAP; NetSuite; Excel'
+], {
+  name: 'Martin Y. Chen, CPA', title: 'Senior Accountant', place: 'Denver, CO', email: 'martin.chen@example.com', phone: '(303) 555-0108 x207',
+  summary: 'Manage close for five hotel properties with combined annual revenue of $18M.',
+  exp: [job('Senior Accountant', 'Peak Key Hotels', 'Mar 2021 – Present', 'Cut monthly close from eight days to five.'),
+    job('Staff Accountant', 'Mesa Linen Co.', '2016 – 2021', 'Reconciled bank accounts across four branches.')],
+  cert: [item('CPA', 'Colorado Board of Accountancy', '2019')], skills: 'General ledger, GAAP, NetSuite, Excel'
+});
+
+// 9. Word, tabs become spaces, a bullet contains dates.
+resume([
+  'Jordan Ellis Reed', 'Logistics Coordinator', 'Fayetteville, NC | jreed@example.com | 910.555.0109',
+  'Career Profile', 'Army veteran with eight years in supply and fleet operations.',
+  'Military Service', 'Supply Sergeant | U.S. Army 2016 – 2024', '• Maintained $2.4M in equipment.',
+  '• Led the 2020 – 2022 inventory audit and accounted for all radios.', 'Training',
+  'Advanced Leader Course, U.S. Army, 2020', 'Awards and Honors', 'Army Achievement Medal, U.S. Army, 2022',
+  'Skills', 'Dispatch | Fleet maintenance | Inventory control'
+], {
+  name: 'Jordan Ellis Reed', title: 'Logistics Coordinator', place: 'Fayetteville, NC', email: 'jreed@example.com', phone: '910.555.0109',
+  summary: 'Army veteran with eight years in supply and fleet operations.',
+  exp: [job('Supply Sergeant', 'U.S. Army', '2016 – 2024', 'Maintained $2.4M in equipment.\nLed the 2020 – 2022 inventory audit and accounted for all radios.')],
+  course: [item('Advanced Leader Course', 'U.S. Army', '2020')], award: [item('Army Achievement Medal', 'U.S. Army', '2022')],
+  skills: 'Dispatch, Fleet maintenance, Inventory control'
+});
+
+// 10. Paste, leave the gap as described. No job added for the years at home.
+resume([
+  'Bethany Cruz', 'Office Assistant', 'beth.cruz@example.com • Akron, OH • 330-555-0110',
+  'Objective: Returning to office work after caring for my children from 2020 to 2025.',
+  'Volunteer Work', 'Book Fair Coordinator, Linden PTA | Sep 2023 – May 2025', '* Scheduled 18 parent volunteers.',
+  'Work History', 'Office Assistant, Briar Plumbing | 2014 - 2020', '* Booked service calls and sent invoices.',
+  'Courses', 'Excel Refresher, County Library, 2025', 'Skills: QuickBooks, Outlook, Scheduling'
+], {
+  name: 'Bethany Cruz', title: 'Office Assistant', email: 'beth.cruz@example.com', place: 'Akron, OH', phone: '330-555-0110',
+  summary: 'Returning to office work after caring for my children from 2020 to 2025.',
+  vol: [job('Book Fair Coordinator', 'Linden PTA', 'Sep 2023 – May 2025', 'Scheduled 18 parent volunteers.')],
+  exp: [job('Office Assistant', 'Briar Plumbing', '2014 – 2020', 'Booked service calls and sent invoices.')],
+  course: [item('Excel Refresher', 'County Library', '2025')], skills: 'QuickBooks, Outlook, Scheduling'
+});
+
+// 11. PDF, one employer heading followed by three positions.
+resume([
+  'Patrick D. Lang', 'Operations Manager', 'Omaha, NE | pat.lang@example.com | 402-555-0111',
+  'Experience', 'Little Wind Packaging, Omaha, NE', 'Operations Manager | 2022 – Present',
+  '• Run two shifts at a plant with 64 employees.', 'Shift Supervisor | 2019 – 2022',
+  '• Trained four new leads on changeovers.', 'Machine Operator | 2016 – 2019', '• Set up die cutters and folding stations.',
+  'Education', 'AAS Manufacturing, Platte County College, 2016'
+], {
+  name: 'Patrick D. Lang', title: 'Operations Manager', place: 'Omaha, NE', email: 'pat.lang@example.com', phone: '402-555-0111',
+  exp: [job('Operations Manager', 'Little Wind Packaging, Omaha, NE', '2022 – Present', 'Run two shifts at a plant with 64 employees.'),
+    job('Shift Supervisor', 'Little Wind Packaging, Omaha, NE', '2019 – 2022', 'Trained four new leads on changeovers.'),
+    job('Machine Operator', 'Little Wind Packaging, Omaha, NE', '2016 – 2019', 'Set up die cutters and folding stations.')],
+  edu: [school('AAS Manufacturing', 'Platte County College', '2016')]
+});
+
+// 12. Paste, personal site and project URLs on separate lines.
+resume([
+  'Zoë García Soto', 'Freelance Designer', 'Remote · zoe.garcia@example.com · 512-555-0112', 'Portfolio: example.com/zoe',
+  'Summary', 'I design menus and packaging for neighborhood restaurants.',
+  'Experience', 'Graphic Designer | Self-employed | 2019 – now', '- Deliver print and web files for 12 recurring clients.',
+  'Selected Projects', 'Oak & Tin menu', 'https://example.com/zoe/oak', '• Illustrated a rotating lunch menu.',
+  'Canal Coffee labels', 'https://example.com/zoe/canal', '• Made four labels for a cold brew line.',
+  'Skills', 'Illustrator, InDesign, Prepress', 'Interests', 'Linocut prints · Trail running'
+], {
+  name: 'Zoë García Soto', title: 'Freelance Designer', place: 'Remote', email: 'zoe.garcia@example.com', phone: '512-555-0112', links: 'example.com/zoe',
+  summary: 'I design menus and packaging for neighborhood restaurants.',
+  exp: [job('Graphic Designer', 'Self-employed', '2019 – now', 'Deliver print and web files for 12 recurring clients.')],
+  proj: [{ name: 'Oak & Tin menu', link: 'example.com/zoe/oak', text: 'Illustrated a rotating lunch menu.' },
+    { name: 'Canal Coffee labels', link: 'example.com/zoe/canal', text: 'Made four labels for a cold brew line.' }],
+  skills: 'Illustrator, InDesign, Prepress', interests: 'Linocut prints · Trail running'
+});
+
+// 13. Word, right tab after company, stand-alone city line, short years.
+resume([
+  'Raymond Price, Jr.', 'Structural Welder', '53 Gray Street, Erie, PA 16501', 'ray.price@example.com | 814-555-0113',
+  'Employment', 'Welder II', "Lake Frame Works Mar '19 – Oct '23", 'Erie, PA',
+  '• Welded frames to AWS D1.1 with 98% first pass acceptance.', '• Read blueprints and set up jigs.',
+  'Certificates', 'Certified Welder, American Welding Society, 2019', 'Skills', '• MIG', '• TIG', '• Stick welding'
+], {
+  name: 'Raymond Price, Jr.', title: 'Structural Welder', place: '53 Gray Street, Erie, PA 16501', email: 'ray.price@example.com', phone: '814-555-0113',
+  exp: [job('Welder II', 'Lake Frame Works, Erie, PA', "Mar '19 – Oct '23", 'Welded frames to AWS D1.1 with 98% first pass acceptance.\nRead blueprints and set up jigs.')],
+  cert: [item('Certified Welder', 'American Welding Society', '2019')], skills: 'MIG, TIG, Stick welding'
+});
+
+// 14. Paste, concurrent part-time work.
+resume([
+  'Kayla Webb', 'Retail Associate', 'kwebb@example.com | 414.555.0114 | Milwaukee, WI',
+  'Work History', 'Sales Associate | Elm Corner Market | 2023 - Present', '- Restock dry goods on weekdays.',
+  'Cashier, Orchard Arena | Sep 2022 – Current', '- Balance the register after events.',
+  'Window Dresser - West Shore Vintage - 2021 to date', '- Change the display once a month.',
+  'Skills', 'Square | Cash handling | Merchandising'
+], {
+  name: 'Kayla Webb', title: 'Retail Associate', email: 'kwebb@example.com', phone: '414.555.0114', place: 'Milwaukee, WI',
+  exp: [job('Sales Associate', 'Elm Corner Market', '2023 – Present', 'Restock dry goods on weekdays.'),
+    job('Cashier', 'Orchard Arena', 'Sep 2022 – Current', 'Balance the register after events.'),
+    job('Window Dresser', 'West Shore Vintage', '2021 to date', 'Change the display once a month.')],
+  skills: 'Square, Cash handling, Merchandising'
+});
+
+// 15. PDF, across each row in the content stream. A sidebar plus right-aligned dates inside the main column.
+resume([
+  [36, 'Mei Santos'], [36, 'Medical Assistant'],
+  [36, 'CONTACT', 210, 'EXPERIENCE'],
+  [36, 'mei.s@example.com', 210, 'Medical Assistant, Cedar Clinic', 480, '2022 – Present'],
+  [36, '503-555-0115', 210, '• Prepare exam rooms for four providers.'],
+  [36, 'Portland, OR', 210, '• Check vital signs and update charts.'],
+  [36, 'SKILLS', 210, 'Receptionist, Eastway Dental', 480, '2020 – 2022'],
+  [36, 'Epic', 210, '• Confirmed 40 appointments a day.'],
+  [36, 'Phlebotomy', 210, 'EDUCATION'],
+  [36, 'CPR', 210, 'Medical Assisting Certificate, Alder College', 525, '2020']
+], {
+  name: 'Mei Santos', title: 'Medical Assistant', email: 'mei.s@example.com', phone: '503-555-0115', place: 'Portland, OR',
+  exp: [job('Medical Assistant', 'Cedar Clinic', '2022 – Present', 'Prepare exam rooms for four providers.\nCheck vital signs and update charts.'),
+    job('Receptionist', 'Eastway Dental', '2020 – 2022', 'Confirmed 40 appointments a day.')],
+  skills: 'Epic, Phlebotomy, CPR', edu: [school('Medical Assisting Certificate', 'Alder College', '2020')]
+});
+
+// 16. Plain text, no section headings at all.
+resume([
+  'Héctor Ruiz Mendoza', 'Maintenance Technician', 'Reno, NV | hector.rm@example.com | 775-555-0116',
+  'Repair pumps and motors in commercial laundries.', '',
+  'Maintenance Technician, Sierra Wash 2020 – Present', '- Service 35 machines at three sites.',
+  'Mechanic, Dry Lake Motors 2016 - 2020', '- Replaced belts and rebuilt water pumps.', '',
+  'High School Diploma, Valley View High School, 2015', 'Wiring, Pump repair, Preventive maintenance'
+], {
+  name: 'Héctor Ruiz Mendoza', title: 'Maintenance Technician', place: 'Reno, NV', email: 'hector.rm@example.com', phone: '775-555-0116',
+  summary: 'Repair pumps and motors in commercial laundries.',
+  exp: [job('Maintenance Technician', 'Sierra Wash', '2020 – Present', 'Service 35 machines at three sites.'),
+    job('Mechanic', 'Dry Lake Motors', '2016 – 2020', 'Replaced belts and rebuilt water pumps.')],
+  edu: [school('High School Diploma', 'Valley View High School', '2015')], skills: 'Wiring, Pump repair, Preventive maintenance'
+});
+
+// 17. Word table, each cell is a paragraph.
+resume([
+  'Irene Bell, RDH', 'Dental Hygienist', 'irene.bell@example.com', '(602) 555-0117', 'Phoenix, AZ',
+  'Professional Experience', 'Dental Hygienist', 'Sandstone Dental Group', 'Phoenix, AZ', '06/2019 - 08/2025',
+  '• Screened eight patients daily for periodontal disease.', '• Coached children on home care.',
+  'Education', 'Juniper College', 'Associate Degree in Dental Hygiene', '2019',
+  'Licenses & Certifications', 'RDH License DH78204', 'CPR, Red Cross, 2025'
+], {
+  name: 'Irene Bell, RDH', title: 'Dental Hygienist', email: 'irene.bell@example.com', phone: '(602) 555-0117', place: 'Phoenix, AZ',
+  exp: [job('Dental Hygienist', 'Sandstone Dental Group, Phoenix, AZ', '06/2019 – 08/2025', 'Screened eight patients daily for periodontal disease.\nCoached children on home care.')],
+  edu: [school('Associate Degree in Dental Hygiene', 'Juniper College', '2019')], cert: [item('RDH License DH78204', '', ''), item('CPR', 'Red Cross', '2025')]
+});
+
+// 18. PDF, repeated header, detached bullet glyph, wraps and page numbers.
+resume([
+  'Farah Ali | farah.ali@example.com | 312-555-0118', 'Data Analyst', 'Chicago, IL',
+  'Professional Experience', 'Senior Analyst, Copper Rail 2022 – Present',
+  '•', 'Built a pricing dashboard for 16 depots and brought weekly reporting',
+  'down to 45 minutes.', 'Page 1 of 2', 'Farah Ali | farah.ali@example.com | 312-555-0118',
+  '• Trained ten dispatchers to review exceptions.', 'Data Analyst, Green Arch 2017 – 2022',
+  '• Cleaned billing records from 26 vendors.', 'Skills', 'SQL • Tableau • Power Query', 'Page 2 of 2'
+], {
+  name: 'Farah Ali', email: 'farah.ali@example.com', phone: '312-555-0118', title: 'Data Analyst', place: 'Chicago, IL',
+  exp: [job('Senior Analyst', 'Copper Rail', '2022 – Present', 'Built a pricing dashboard for 16 depots and brought weekly reporting down to 45 minutes.\nTrained ten dispatchers to review exceptions.'),
+    job('Data Analyst', 'Green Arch', '2017 – 2022', 'Cleaned billing records from 26 vendors.')],
+  skills: 'SQL, Tableau, Power Query'
+});
+
+// 19. Paste, tab stops and an award.
+resume([
+  'Amina Diallo', 'Architect', 'aminad@example.com\t617-555-0119\tBoston, MA', 'www.example.com/amina',
+  'Education', 'South Harbor University | Master of Architecture | 2015 – 2017', 'BS Architecture, East Hill College, 2015',
+  'Experience', 'Project Architect\tAmber Field Studio\tOct 2019 - Present', '• Coordinate drawings for six library renovations.',
+  'Architectural Intern\tMeridian West\tJul 2017 - Sep 2019', '• Prepared zoning exhibits.',
+  'Honors', 'Small Spaces Prize, Harbor Design Society, 2023', 'Skills', 'Revit, Rhino, AutoCAD'
+], {
+  name: 'Amina Diallo', title: 'Architect', email: 'aminad@example.com', phone: '617-555-0119', place: 'Boston, MA', links: 'www.example.com/amina',
+  edu: [school('Master of Architecture', 'South Harbor University', '2015 – 2017'), school('BS Architecture', 'East Hill College', '2015')],
+  exp: [job('Project Architect', 'Amber Field Studio', 'Oct 2019 – Present', 'Coordinate drawings for six library renovations.'),
+    job('Architectural Intern', 'Meridian West', 'Jul 2017 – Sep 2019', 'Prepared zoning exhibits.')],
+  award: [item('Small Spaces Prize', 'Harbor Design Society', '2023')], skills: 'Revit, Rhino, AutoCAD'
+});
+
+// 20. Word, single seasons and a weekend role.
+resume([
+  'Evan McBride', 'Outdoor Guide', 'Bend, OR • evan.mcbride@example.com • 541 555 0120',
+  'Relevant Experience', 'Kayak Guide | Moss River Trips Summer 2019', '• Led groups of eight through flat water.',
+  'Ski Instructor, Grey Peak Lodge Winter 2018', '• Taught weekend classes for first-time skiers.',
+  'Volunteer Work', 'Trail Crew Volunteer, Basin Parks 2017 – 2019', '• Repaired boardwalks on public trails.',
+  'Certifications', 'Wilderness First Aid (2019)', 'Interests: Bird counts, river cleanup'
+], {
+  name: 'Evan McBride', title: 'Outdoor Guide', place: 'Bend, OR', email: 'evan.mcbride@example.com', phone: '541 555 0120',
+  exp: [job('Kayak Guide', 'Moss River Trips', 'Summer 2019', 'Led groups of eight through flat water.'),
+    job('Ski Instructor', 'Grey Peak Lodge', 'Winter 2018', 'Taught weekend classes for first-time skiers.')],
+  vol: [job('Trail Crew Volunteer', 'Basin Parks', '2017 – 2019', 'Repaired boardwalks on public trails.')],
+  cert: [item('Wilderness First Aid', '', '2019')], interests: 'Bird counts, river cleanup'
+});
+
+// 21. PDF, the only phone belongs to a reference.
+resume([
+  'Hazel Ward', 'Youth Librarian', 'hazelw@example.com | Ithaca, NY',
+  'Experience', 'Youth Librarian — Stone Walk Library 2018 – present', '• Lead weekly story time in English and Spanish.',
+  'Education', 'Master of Library Science, North County University, 2017',
+  'Selected Publications', 'Reading on the bus, Small Libraries Quarterly, 2024',
+  'Languages', 'English (native) | Spanish (fluent)', 'References', 'Roy Lane – Director, Stone Walk Library',
+  'roy.lane@example.com', '(607) 555-0121'
+], {
+  name: 'Hazel Ward', title: 'Youth Librarian', email: 'hazelw@example.com', place: 'Ithaca, NY',
+  exp: [job('Youth Librarian', 'Stone Walk Library', '2018 – present', 'Lead weekly story time in English and Spanish.')],
+  edu: [school('Master of Library Science', 'North County University', '2017')], pub: [item('Reading on the bus', 'Small Libraries Quarterly', '2024')],
+  lang: [{ name: 'English', level: 'native' }, { name: 'Spanish', level: 'fluent' }],
+  ref: [{ name: 'Roy Lane', org: 'Director, Stone Walk Library', contact: 'roy.lane@example.com · (607) 555-0121' }]
+});
+
+// 22. Word, plain sentences and a long skill.
+resume([
+  'Malcolm Shaw', 'Field Service Technician', 'Email: mal.shaw@example.com Phone: +1 713-555-0122', 'Houston, TX',
+  'Summary of Qualifications', 'Five years servicing variable speed drives in hot and dusty environments.',
+  'Employment History', 'Field Technician - Channel Pump Co. - Jan 2020 through Dec 2024',
+  'Repaired control panels on site.', 'Trained plant staff to replace seals.',
+  'Technical Skills', '• Programmable logic controller troubleshooting', '• Motor controls', '• Electrical testing',
+  'Training', 'Confined Space Entry, Gulf Safety Center, 2022'
+], {
+  name: 'Malcolm Shaw', title: 'Field Service Technician', email: 'mal.shaw@example.com', phone: '+1 713-555-0122', place: 'Houston, TX',
+  summary: 'Five years servicing variable speed drives in hot and dusty environments.',
+  exp: [job('Field Technician', 'Channel Pump Co.', 'Jan 2020 – Dec 2024', 'Repaired control panels on site.\nTrained plant staff to replace seals.')],
+  skills: 'Programmable logic controller troubleshooting, Motor controls, Electrical testing',
+  course: [item('Confined Space Entry', 'Gulf Safety Center', '2022')]
+});
+
+// 23. Paste, languages and an inline skills list.
+resume([
+  'Ana María Pérez Luna', 'Court Interpreter', 'El Paso, TX | 915-555-0123 | anaperez@example.com',
+  'About Me', 'Interpret arraignments and pretrial conferences in Spanish.',
+  'Experience', 'County Court Services | Staff Interpreter | 2019 – now', '- Helped 40 defendants a week follow proceedings.',
+  'Languages: Spanish (Native), English (Fluent), French – B1', 'Skills: Sight translation | Consecutive interpreting',
+  'Education', 'BA, Linguistics, Vista College, 2018', 'Hobbies', 'Community theater'
+], {
+  name: 'Ana María Pérez Luna', title: 'Court Interpreter', place: 'El Paso, TX', phone: '915-555-0123', email: 'anaperez@example.com',
+  summary: 'Interpret arraignments and pretrial conferences in Spanish.',
+  exp: [job('Staff Interpreter', 'County Court Services', '2019 – now', 'Helped 40 defendants a week follow proceedings.')],
+  lang: [{ name: 'Spanish', level: 'Native' }, { name: 'English', level: 'Fluent' }, { name: 'French', level: 'B1' }],
+  skills: 'Sight translation, Consecutive interpreting', edu: [school('BA, Linguistics', 'Vista College', '2018')], interests: 'Community theater'
+});
+
+// 24. PDF, company and location first. The short unlabelled introduction belongs in Summary.
+resume([
+  'Renée V. King', 'Customer Support Specialist', 'renee.king@example.com · 612-555-0124 · Minneapolis, MN',
+  'Available evenings and Saturdays.', 'Career History', 'Waterleaf Internet, Minneapolis, MN | Support Specialist | 2020 – 2025',
+  '• Resolved 45 tickets a day by chat and phone.', '• Wrote setup guides for new subscribers.',
+  'Skills', 'Zendesk | Live chat | Billing disputes', 'Education', 'High School Diploma, Lakeside High School, 2019',
+  '1'
+], {
+  name: 'Renée V. King', title: 'Customer Support Specialist', email: 'renee.king@example.com', phone: '612-555-0124', place: 'Minneapolis, MN',
+  summary: 'Available evenings and Saturdays.',
+  exp: [job('Support Specialist', 'Waterleaf Internet, Minneapolis, MN', '2020 – 2025', 'Resolved 45 tickets a day by chat and phone.\nWrote setup guides for new subscribers.')],
+  skills: 'Zendesk, Live chat, Billing disputes', edu: [school('High School Diploma', 'Lakeside High School', '2019')]
+});
+
+// 25–30. The six independent examples, in file order.
+var unseen = require('./unseen');
+resume(unseen[0].split('\n'), {
+  name: "James O'Connor", place: 'Boston, MA 02118', phone: '(617) 555-0148', email: 'jim.oconnor@example.com', links: 'linkedin.com/in/jimoconnor',
+  summary: 'Union electrician looking for a foreman role.',
+  exp: [job('Journeyman Electrician', 'IBEW Local 103 / Fischbach & Moore, Boston, MA', 'March 2015 – Present',
+    'Wired 14 floors of a hospital addition\nTrained 6 apprentices, two of whom passed the journeyman exam on the first try'),
+    job('Apprentice Electrician', 'Sullivan Electric Co., Quincy, MA', '2010 – 2015', 'Pulled cable and bent conduit')],
+  cert: [item('Massachusetts Journeyman License #E45123', '', '2015'), item('OSHA 30', '', '2019')],
+  edu: [school('', 'Greater Boston Joint Apprenticeship Training Center', '2015')]
+});
+resume(unseen[1].split('\n'), {
+  name: 'Priya Raghunathan', email: 'priya.r@example.com', phone: '+91 98765 43210', place: 'Bengaluru, India', links: 'github.com/priyar',
+  exp: [job('Senior Software Engineer', 'Acme Payments Pvt Ltd', 'Jul 2021 – Present',
+    'Own the ledger service: 40M entries a day, p99 under 30 ms\nMoved 12 services from EC2 to EKS'),
+    job('Systems Engineer', 'Infosys', 'Aug 2017 – Jun 2021', 'Built REST APIs in Java and Spring Boot')],
+  edu: [school('B.E. Computer Science', 'Anna University', '2013 – 2017')],
+  skills: 'Java, Spring Boot, Go, Kafka, PostgreSQL, Kubernetes, AWS',
+  lang: [{ name: 'English', level: 'fluent' }, { name: 'Tamil', level: 'native' }, { name: 'Hindi', level: 'conversational' }]
+});
+resume(unseen[2].split('\n'), {
+  name: 'Maria Gonzalez, CNA', place: '555 Elm Street, Apt 4B, Tucson, AZ 85701', phone: '520-555-0199', email: 'mgonzalez@example.com',
+  summary: 'Certified nursing assistant with 6 years in memory care.',
+  exp: [job('Certified Nursing Assistant', 'Sunrise Senior Living, Tucson, AZ', '06/2020 – present',
+    'Assist 12 residents each shift with bathing, meals and walking.\nChart vitals in PointClickCare.'),
+    job('Patient Care Technician', 'Banner Health, Tucson, AZ', '01/2018 – 05/2020', 'Took vitals and drew blood for 20 patients a day.')],
+  cert: [item('CNA', 'Arizona State Board of Nursing', ''), item('CPR/BLS', 'American Heart Association', 'exp. 2027')]
+});
+resume(unseen[3].split('\n'), {
+  name: 'David Kim', place: 'Los Angeles, CA', phone: '213.555.0170', email: 'dkim@example.com',
+  exp: [job('Crew Member', "Trader Joe's, Los Angeles, CA", 'Sept 2022 – Present', 'Run register and stock dairy\nClosed 4 nights a week'),
+    job('Barista', 'Starbucks, Pasadena, CA', 'June 2021 – Aug 2022', 'Served 90 customers an hour at peak')],
+  edu: [school('Associate of Arts, Business Administration', 'Pasadena City College, Pasadena, CA', 'Expected June 2025')],
+  skills: 'POS systems, cash handling, latte art', lang: [{ name: 'Korean', level: 'native' }]
+});
+resume(unseen[4].split('\n'), {
+  name: 'Thomas Becker', place: 'Berlin, Germany', email: 't.becker@example.de', phone: '+49 30 5550 1234',
+  summary: 'Data analyst who writes SQL every day.',
+  exp: [job('Data Analyst', 'Zalando SE, Berlin', '01/2022 – present', 'Built 25 dashboards in Looker\nCut the weekly report from 5 hours to 20 minutes'),
+    job('Junior Data Analyst', 'HelloFresh, Berlin', '09/2019 – 12/2021', 'Kept the pricing data model')],
+  edu: [school('B.Sc. Economics', 'Humboldt-Universität zu Berlin', '10/2016 – 08/2019')],
+  skills: 'SQL, Python, Looker, dbt, Excel'
+});
+resume(unseen[5].split('\n'), {
+  name: 'Aisha Bello', place: 'Lagos, Nigeria', email: 'aisha@example.com', phone: '+234 803 555 0102', links: 'aishabello.design',
+  title: 'PRODUCT DESIGNER', summary: 'I design banking apps for people on slow phones.',
+  exp: [job('Product Designer', 'Paystack, Remote', '2021 – now', 'Redesigned onboarding: finish rate 52% to 71%'),
+    job('UI Designer', 'Freelance', '2018 – 2021', '30 projects for shops and schools')],
+  proj: [{ name: 'Naira Notes', text: 'a budgeting app used by 4,000 students', link: 'nairanotes.app' }],
+  skills: 'Figma, Framer, Maze', award: [item('Best Fintech Design', 'Lagos Design Week', '2023')]
+});
+
+// 31. A home care nurse. One dated row per job, followed by prose.
+resume([
+  'Ruth Peña, DNP, RN', 'Spokane, WA    (509) 555-0131    r.pena@example.com',
+  'Home Health Nurse', 'Licenses & Certifications',
+  'WA RN 84176, Nursing Commission, expires May 2028', 'Basic Life Support, Heart Ready, valid until 04/2027',
+  'Professional Experience', 'Home Health Nurse     Lilac Home Visits     Spokane, WA     2022–Present',
+  'See six patients a day.  Share notes with the on-call nurse.', 'Review discharge orders before the first visit.',
+  'Clinic Nurse     Willow Family Practice     Cheney, WA     2016–2022', 'Ran the weekly blood pressure clinic.',
+  'Education', 'DNP, Cascade Health University, 2021', 'BSN, Little Bend College, 2016'
+], {
+  name: 'Ruth Peña, DNP, RN', title: 'Home Health Nurse', place: 'Spokane, WA', phone: '(509) 555-0131', email: 'r.pena@example.com',
+  cert: [item('WA RN 84176', 'Nursing Commission', 'expires May 2028'), item('Basic Life Support', 'Heart Ready', 'valid until 04/2027')],
+  exp: [job('Home Health Nurse', 'Lilac Home Visits, Spokane, WA', '2022 – Present',
+    'See six patients a day. Share notes with the on-call nurse.\nReview discharge orders before the first visit.'),
+    job('Clinic Nurse', 'Willow Family Practice, Cheney, WA', '2016 – 2022', 'Ran the weekly blood pressure clinic.')],
+  edu: [school('DNP', 'Cascade Health University', '2021'), school('BSN', 'Little Bend College', '2016')]
+});
+
+// 32. Driver. Employers without a city, all dates on separate lines.
+resume([
+  'Silas Dow', 'silas.dow@example.com | 207-555-0132 | Bangor, ME', 'Work History',
+  'Pine Street Transit', 'Bus Driver', 'Apr 2021 to Current',
+  'Cover three school routes and a late activity run.', 'Inspect the wheelchair lift at each pullout.', '',
+  'Twin Pines Produce Inc.', 'Delivery Driver', '05/2014 – 03/2021', 'Delivered fruit to grocers before opening.',
+  'Licenses', 'CDL Class B with P and S endorsements, Maine, exp. 2029', 'Skills', 'Defensive driving / Pre-trip inspections / Route planning'
+], {
+  name: 'Silas Dow', email: 'silas.dow@example.com', phone: '207-555-0132', place: 'Bangor, ME',
+  exp: [job('Bus Driver', 'Pine Street Transit', 'Apr 2021 – Current', 'Cover three school routes and a late activity run.\nInspect the wheelchair lift at each pullout.'),
+    job('Delivery Driver', 'Twin Pines Produce Inc.', '05/2014 – 03/2021', 'Delivered fruit to grocers before opening.')],
+  cert: [item('CDL Class B with P and S endorsements', 'Maine', 'exp. 2029')], skills: 'Defensive driving, Pre-trip inspections, Route planning'
+});
+
+// 33. British teaching CV. Qualifications before appointments.
+resume([
+  'CV – Imogen Price', 'Leeds, UK | imogen.price@example.com | imogenprice.co.uk', 'History Teacher',
+  'Personal Profile', 'I teach Key Stages 3 and 4 and run a lunchtime archive club.',
+  'Education and Qualifications', '2016 – 2017    PGCE Secondary History    Vale University',
+  '2013 – 2016    BA (Hons) History    North Beck College', 'Teaching Experience',
+  'September 2019 – Present    History Teacher    Holme Park Academy, Leeds',
+  '• Plan GCSE revision sessions for 68 pupils.', 'September 2017 – July 2019    Supply Teacher    Moss Lane School, York',
+  '• Covered history and geography lessons.', 'Interests', 'Oral history recordings'
+], {
+  name: 'Imogen Price', place: 'Leeds, UK', email: 'imogen.price@example.com', links: 'imogenprice.co.uk', title: 'History Teacher',
+  summary: 'I teach Key Stages 3 and 4 and run a lunchtime archive club.',
+  edu: [school('PGCE Secondary History', 'Vale University', '2016 – 2017'), school('BA (Hons) History', 'North Beck College', '2013 – 2016')],
+  exp: [job('History Teacher', 'Holme Park Academy, Leeds', 'September 2019 – Present', 'Plan GCSE revision sessions for 68 pupils.'),
+    job('Supply Teacher', 'Moss Lane School, York', 'September 2017 – July 2019', 'Covered history and geography lessons.')],
+  interests: 'Oral history recordings'
+});
+
+// 34. A veteran's assignments. Dates, installation and rank on different lines.
+resume([
+  'Morgan J. Willis', 'Norfolk, VA · mjw@example.com · 757.555.0134', 'Avionics Technician',
+  'Military Service', '07/2018 – 06/2024', 'U.S. Navy, Norfolk, VA', 'Petty Officer First Class',
+  'Supervised five sailors on the night maintenance shift.', 'Signed off 240 radio repairs.',
+  '06/2012 – 06/2018', 'U.S. Navy, Lemoore, CA', 'Avionics Technician', 'Tested navigation equipment before launch.',
+  'Training', 'Aircraft Wiring Repair, Naval Technical Center, 2015', 'Awards', 'Good Conduct Medal, U.S. Navy, 2021'
+], {
+  name: 'Morgan J. Willis', place: 'Norfolk, VA', email: 'mjw@example.com', phone: '757.555.0134', title: 'Avionics Technician',
+  exp: [job('Petty Officer First Class', 'U.S. Navy, Norfolk, VA', '07/2018 – 06/2024', 'Supervised five sailors on the night maintenance shift.\nSigned off 240 radio repairs.'),
+    job('Avionics Technician', 'U.S. Navy, Lemoore, CA', '06/2012 – 06/2018', 'Tested navigation equipment before launch.')],
+  course: [item('Aircraft Wiring Repair', 'Naval Technical Center', '2015')], award: [item('Good Conduct Medal', 'U.S. Navy', '2021')]
+});
+
+// 35. Law student. No jobs. Two types of school rows.
+resume([
+  'Curriculum Vitae of Harriet Finch', 'harriet.finch@example.com', 'Bristol, UK',
+  'Objective', 'Final-year law student seeking a placement in housing law.',
+  'Education', 'West Gate University             Bristol, UK', 'LLB Law                          Expected July 2027',
+  'A levels: History, English and Politics    Grove Sixth Form College    2024',
+  'Academic Projects', 'Tenant rights guide (example.com/hf/guide)', 'Produced a plain English leaflet with three classmates.',
+  'Skills & Interests', 'Research | Proofreading | French (B2)', 'Interests: Rowing, bookbinding'
+], {
+  name: 'Harriet Finch', email: 'harriet.finch@example.com', place: 'Bristol, UK',
+  summary: 'Final-year law student seeking a placement in housing law.',
+  edu: [school('LLB Law', 'West Gate University, Bristol, UK', 'Expected July 2027'), school('A levels: History, English and Politics', 'Grove Sixth Form College', '2024')],
+  proj: [{ name: 'Tenant rights guide', link: 'example.com/hf/guide', text: 'Produced a plain English leaflet with three classmates.' }],
+  skills: 'Research, Proofreading', lang: [{ name: 'French', level: 'B2' }], interests: 'Rowing, bookbinding'
+});
+
+// 36. Twenty years under one employer. Short unmarked descriptions.
+resume([
+  'Marta Silva', 'Print Production Manager', 'marta.silva@example.com | Albany, NY | 518-555-0136',
+  'Employment', 'Orchard Press Ltd.                Albany, NY',
+  'Production Manager               2018 – 2025', 'Oversaw the move to a smaller plant without missing a delivery.',
+  'Bindery Supervisor               2012 – 2018', 'Scheduled ten operators across two shifts.',
+  'Press Operator                   2008 – 2012', 'Set up a six-color press for short runs.',
+  'Bindery Assistant                2005 – 2008', 'Packed textbooks and recorded waste.',
+  'Core Competencies', 'Color matching • Job costing • Staff scheduling'
+], {
+  name: 'Marta Silva', title: 'Print Production Manager', email: 'marta.silva@example.com', place: 'Albany, NY', phone: '518-555-0136',
+  exp: [job('Production Manager', 'Orchard Press Ltd., Albany, NY', '2018 – 2025', 'Oversaw the move to a smaller plant without missing a delivery.'),
+    job('Bindery Supervisor', 'Orchard Press Ltd., Albany, NY', '2012 – 2018', 'Scheduled ten operators across two shifts.'),
+    job('Press Operator', 'Orchard Press Ltd., Albany, NY', '2008 – 2012', 'Set up a six-color press for short runs.'),
+    job('Bindery Assistant', 'Orchard Press Ltd., Albany, NY', '2005 – 2008', 'Packed textbooks and recorded waste.')],
+  skills: 'Color matching, Job costing, Staff scheduling'
+});
+
+// 37. Freelancer. Two project captions with links and no bullet lines.
+resume([
+  'Kit Navarro', 'kit.n@example.com | kitnavarro.studio | folio.example.works/kit', 'MOTION DESIGNER',
+  'Profile', 'Freelance animator for museum exhibits and public art commissions.',
+  'Professional Experience', '2017–now | Motion Designer | Independent | Remote', '• Deliver captioned films in three aspect ratios.',
+  'Selected Projects', 'Tide Clock (2024): looping projection for the harbor museum (tideclock.art)',
+  'Switchyard: animated safety briefing for depot visitors (example.com/kit/rail)',
+  'Tools', 'Blender, After Effects, DaVinci Resolve'
+], {
+  name: 'Kit Navarro', email: 'kit.n@example.com', links: 'kitnavarro.studio, folio.example.works/kit', title: 'MOTION DESIGNER',
+  summary: 'Freelance animator for museum exhibits and public art commissions.',
+  exp: [job('Motion Designer', 'Independent, Remote', '2017 – now', 'Deliver captioned films in three aspect ratios.')],
+  proj: [{ name: 'Tide Clock (2024)', text: 'looping projection for the harbor museum', link: 'tideclock.art' },
+    { name: 'Switchyard', text: 'animated safety briefing for depot visitors', link: 'example.com/kit/rail' }],
+  skills: 'Blender, After Effects, DaVinci Resolve'
+});
+
+// 38. Research CV. Preserve authors with the title and issue information with the journal.
+resume([
+  'Dr. Leona Adebayo', 'leona.a@example.com | leona-lab.info', 'Research Scientist',
+  'Education', 'PhD in Hydrology, Prairie State University, 2017',
+  'Research Experience', '2018 – Current   Research Scientist   Basin Water Institute', 'Maintained a network of 32 river gauges.',
+  'Selected Publications', '1. Adebayo L. and Shaw P. (2025). Winter flows in small streams. Water Notes, 18(2), 41–55.',
+  '2. Adebayo L. (2022). Reading urban flood maps. City Hydrology, 6(1), 9–14.',
+  '3. Adebayo L. Field checks after a drought, River Methods, 2020', 'Technical Skills', 'R, QGIS, HEC-RAS'
+], {
+  name: 'Dr. Leona Adebayo', email: 'leona.a@example.com', links: 'leona-lab.info', title: 'Research Scientist',
+  edu: [school('PhD in Hydrology', 'Prairie State University', '2017')],
+  exp: [job('Research Scientist', 'Basin Water Institute', '2018 – Current', 'Maintained a network of 32 river gauges.')],
+  pub: [item('Adebayo L. and Shaw P. Winter flows in small streams.', 'Water Notes, 18(2), 41–55.', '2025'),
+    item('Adebayo L. Reading urban flood maps.', 'City Hydrology, 6(1), 9–14.', '2022'),
+    item('Adebayo L. Field checks after a drought', 'River Methods', '2020')],
+  skills: 'R, QGIS, HEC-RAS'
+});
+
+// 39. A portal flattened the entire resume into one paragraph.
+resume([
+  'Delia Rowe | Pastry Cook | Durham, NC | delia.rowe@example.com | 919-555-0139 Summary: I bake for weddings and weekend markets. Experience: Pastry Cook, Ivy Bakery (2020 – Present) • Bake 120 buns each morning. • Fill custom cake orders. Education: Baking Certificate, Durham Arts College, 2019 Skills: Laminated dough, Buttercream, Fondant'
+], {
+  name: 'Delia Rowe', title: 'Pastry Cook', place: 'Durham, NC', email: 'delia.rowe@example.com', phone: '919-555-0139',
+  summary: 'I bake for weddings and weekend markets.',
+  exp: [job('Pastry Cook', 'Ivy Bakery', '2020 – Present', 'Bake 120 buns each morning.\nFill custom cake orders.')],
+  edu: [school('Baking Certificate', 'Durham Arts College', '2019')], skills: 'Laminated dough, Buttercream, Fondant'
+});
+
+// 40. German tabular layout. Dates on the left, places in the employer column.
+resume([
+  'CV: Felix Krämer', 'Hamburg, Germany · felix.k@example.com · fkraemer.de',
+  'Mechanical Engineer', 'Professional Experience',
+  '04.2020 – 09.2025\tMechanical Engineer\tKanalbau GmbH, Hamburg', 'Designed mounts for six ferry engines.',
+  '10.2017 – 03.2020\tCAD Technician\tTiefsee AG, Kiel', 'Converted ship drawings from paper to CAD.',
+  'Education', '10.2013 – 09.2017\tB.Eng. Mechanical Engineering\tHochschule Nord',
+  '2013\tAbitur\tAlster Gymnasium', 'Languages', 'German (native) | English (C1)'
+], {
+  name: 'Felix Krämer', place: 'Hamburg, Germany', email: 'felix.k@example.com', links: 'fkraemer.de', title: 'Mechanical Engineer',
+  exp: [job('Mechanical Engineer', 'Kanalbau GmbH, Hamburg', '04.2020 – 09.2025', 'Designed mounts for six ferry engines.'),
+    job('CAD Technician', 'Tiefsee AG, Kiel', '10.2017 – 03.2020', 'Converted ship drawings from paper to CAD.')],
+  edu: [school('B.Eng. Mechanical Engineering', 'Hochschule Nord', '10.2013 – 09.2017'), school('Abitur', 'Alster Gymnasium', '2013')],
+  lang: [{ name: 'German', level: 'native' }, { name: 'English', level: 'C1' }]
+});
+
+// 41. Specialty titles without a generic occupation word.
+resume([
+  'Devon Ames', 'Theater Wardrobe', '312-555-0141 | dames@example.com | Chicago, IL',
+  'Experience', 'Prairie Stage, Evanston, IL', 'Wardrobe Swing   2024 – Present',
+  'Cover four backstage tracks for a touring musical.', 'Keep a repair log for 55 costumes.',
+  'Loop Players     Chicago, IL', 'Stitcher   2021 – 2024', 'Altered donated garments for summer shows.',
+  'Skills and Interests', 'Machine sewing | Dyeing | Pattern grading', 'Hobbies: Book restoration'
+], {
+  name: 'Devon Ames', title: 'Theater Wardrobe', phone: '312-555-0141', email: 'dames@example.com', place: 'Chicago, IL',
+  exp: [job('Wardrobe Swing', 'Prairie Stage, Evanston, IL', '2024 – Present', 'Cover four backstage tracks for a touring musical.\nKeep a repair log for 55 costumes.'),
+    job('Stitcher', 'Loop Players, Chicago, IL', '2021 – 2024', 'Altered donated garments for summer shows.')],
+  skills: 'Machine sewing, Dyeing, Pattern grading', interests: 'Book restoration'
+});
+
+// 42. Pharmacy credentials. Degree first and school first in the same file.
+resume([
+  'Ishaan Malik, PharmD', 'isa.malik@example.com   Rochester, MN   507.555.0142', 'Hospital Pharmacist',
+  'Education', 'PharmD, Bluff College of Pharmacy, 2018', 'Prairie View University, BS Biochemistry, 2014',
+  'Licenses & Certifications', 'Pharmacist License MN 37462, Board of Pharmacy, valid until Dec 2028',
+  'Immunization Certificate, County Health Office, expires 2027',
+  'Experience', 'Hill Park Hospital     Rochester, MN', 'Staff Pharmacist', 'Aug 2018 – Present',
+  'Check medication histories at admission.', 'Teach two pharmacy residents each spring.'
+], {
+  name: 'Ishaan Malik, PharmD', title: 'Hospital Pharmacist', email: 'isa.malik@example.com', place: 'Rochester, MN', phone: '507.555.0142',
+  edu: [school('PharmD', 'Bluff College of Pharmacy', '2018'), school('BS Biochemistry', 'Prairie View University', '2014')],
+  cert: [item('Pharmacist License MN 37462', 'Board of Pharmacy', 'valid until Dec 2028'), item('Immunization Certificate', 'County Health Office', 'expires 2027')],
+  exp: [job('Staff Pharmacist', 'Hill Park Hospital, Rochester, MN', 'Aug 2018 – Present', 'Check medication histories at admission.\nTeach two pharmacy residents each spring.')]
+});
+
+// 43. Indian qualifications, website, company, role and dates in three columns.
+resume([
+  'Ananya Bose', 'Pune, India | ananya.bose@example.com | ananya-bose.in', 'Civil Engineer',
+  'Academic Qualifications', 'M.Tech Structural Engineering, Deccan Institute of Technology, 2019',
+  'B.Tech Civil Engineering, Western Plateau University, 2017',
+  'Employment History', 'Hill Road Engineers     Site Engineer     June 2019 – March 2023',
+  '– Checked concrete samples for two highway bridges.', '– Kept pour records for the site office.',
+  'Technical Skills: STAAD.Pro, Revit, AutoCAD'
+], {
+  name: 'Ananya Bose', place: 'Pune, India', email: 'ananya.bose@example.com', links: 'ananya-bose.in', title: 'Civil Engineer',
+  edu: [school('M.Tech Structural Engineering', 'Deccan Institute of Technology', '2019'), school('B.Tech Civil Engineering', 'Western Plateau University', '2017')],
+  exp: [job('Site Engineer', 'Hill Road Engineers', 'June 2019 – March 2023', 'Checked concrete samples for two highway bridges.\nKept pour records for the site office.')],
+  skills: 'STAAD.Pro, Revit, AutoCAD'
+});
+
+// 44. Hospitality jobs and volunteer assignments in parallel.
+resume([
+  'Summer Lin', 's.lin@example.com • 808-555-0144 • Hilo, HI', 'Work Experience',
+  'Garden Pier Cafe     Hilo, HI', 'Server     Jan 2024 – Current', '– Serve breakfast on the patio.',
+  'Pineapple Stand     Puna, HI', 'Team Member     Feb 2022 – Dec 2023', '– Weighed fruit and packed gift boxes.',
+  'Community Service', 'Food Pantry Collective\tHilo, HI', 'Intake Volunteer\t2023 – Current',
+  'Greet families and organize the waiting list.', 'Skills & Interests', 'Food safety • Square • Japanese (conversational)'
+], {
+  name: 'Summer Lin', email: 's.lin@example.com', phone: '808-555-0144', place: 'Hilo, HI',
+  exp: [job('Server', 'Garden Pier Cafe, Hilo, HI', 'Jan 2024 – Current', 'Serve breakfast on the patio.'),
+    job('Team Member', 'Pineapple Stand, Puna, HI', 'Feb 2022 – Dec 2023', 'Weighed fruit and packed gift boxes.')],
+  vol: [job('Intake Volunteer', 'Food Pantry Collective, Hilo, HI', '2023 – Current', 'Greet families and organize the waiting list.')],
+  skills: 'Food safety, Square', lang: [{ name: 'Japanese', level: 'conversational' }]
+});
+
+// 45. Mid-career change. Commas inside both a company and a degree.
+resume([
+  'Resume of Miles Reed, JD', 'miles.r@example.com | (202) 555-0145 | Washington, DC', 'Contracts Attorney',
+  'Career Summary', 'Former auditor focused on vendor contracts and renewals.',
+  'Experience', 'Mason, Wood & Dale LLP, Washington, DC', 'Associate Attorney   2019 – now',
+  'Review lease renewals for small retailers.', 'Civic Books, Arlington, VA', 'Staff Auditor   2010 – 2015',
+  'Prepared working papers for year-end audits.', 'Education', 'JD, Capital Law School, 2019',
+  'B.Com, Accounting, North Bay University, 2010', 'Licenses', 'District Bar Admission, 2019'
+], {
+  name: 'Miles Reed, JD', title: 'Contracts Attorney', email: 'miles.r@example.com', phone: '(202) 555-0145', place: 'Washington, DC',
+  summary: 'Former auditor focused on vendor contracts and renewals.',
+  exp: [job('Associate Attorney', 'Mason, Wood & Dale LLP, Washington, DC', '2019 – now', 'Review lease renewals for small retailers.'),
+    job('Staff Auditor', 'Civic Books, Arlington, VA', '2010 – 2015', 'Prepared working papers for year-end audits.')],
+  edu: [school('JD', 'Capital Law School', '2019'), school('B.Com, Accounting', 'North Bay University', '2010')],
+  cert: [item('District Bar Admission', '', '2019')]
+});
+
+// 46. Dot names in a headline and a project. Only the actual sites belong in links.
+resume([
+  'Noa Stein', 'noa@example.com | noa-stein.tech | code.noastein.eu/demo', 'Node.js and ASP.NET Developer',
+  'Experience', '2022 – Present    Full Stack Developer    East Loop, Inc.',
+  '• Replaced two desktop tools with Vue.js dashboards.', 'Projects',
+  'Vue.js starter (v2)   (example.com/noa/start)', '• Added a browser test for each sample page.',
+  'Skills: Node.js, Vue.js, ASP.NET, C#, SQL Server'
+], {
+  name: 'Noa Stein', email: 'noa@example.com', links: 'noa-stein.tech, code.noastein.eu/demo', title: 'Node.js and ASP.NET Developer',
+  exp: [job('Full Stack Developer', 'East Loop, Inc.', '2022 – Present', 'Replaced two desktop tools with Vue.js dashboards.')],
+  proj: [{ name: 'Vue.js starter (v2)', link: 'example.com/noa/start', text: 'Added a browser test for each sample page.' }],
+  skills: 'Node.js, Vue.js, ASP.NET, C#, SQL Server'
+});

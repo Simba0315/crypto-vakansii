@@ -397,7 +397,7 @@ PLACES = [
     ("San Francisco Bay Area", "san-francisco", (r"san francisco|bay area|palo alto|san jose|mountain view|sunnyvale|santa clara|menlo park|redwood city|\bsf\b|oakland|san mateo", "US")),
     ("California", "california", (r"california|(?-i:, CA\b)|san francisco|bay area|palo alto|san jose|mountain view|los angeles|san diego|sunnyvale|santa clara|irvine|hawthorne", "US")),
     ("Seattle, WA", "seattle", (r"seattle|bellevue|redmond|kirkland", "US")), ("Austin, TX", "austin", (r"\baustin\b|round rock|pflugerville|cedar park|\bleander\b|lakeway|bee cave|\bhutto\b|\b(?:georgetown|san marcos|kyle|buda|manor|del valle|taylor),? (?:tx|texas)\b", "US")), ("Chicago, IL", "chicago", (r"\bchicago\b", "US")),
-    ("Boston, MA", "boston", (r"\bboston\b|cambridge, ma", "US")), ("Washington, DC", "washington-dc", (r"washington,? ?d\.?c\.?|(?-i:\bDC\b)|arlington, va|mclean|reston", "US")),
+    ("Boston, MA", "boston", (r"\bboston\b|cambridge, ma", "US")), ("Washington, DC", "washington-dc", (r"washington,? ?d\.?c\.?|district of columbia|(?-i:\bDC\b)|arlington, va|mclean|reston", "US")),
     ("Denver, CO", "denver", (r"\bdenver\b|boulder", "US")), ("Los Angeles, CA", "los-angeles", (r"los angeles|santa monica|culver city|el segundo|hawthorne|irvine", "US")),
     ("Dallas, TX", "dallas", (r"\bdallas\b|plano|fort worth", "US")), ("Atlanta, GA", "atlanta", (r"\batlanta\b|alpharetta|sandy springs|kennesaw|dunwoody|norcross|\b(?:marietta|roswell|duluth|decatur|smyrna|peachtree corners),? (?:ga|georgia)\b", "US")), ("San Diego, CA", "san-diego", (r"san diego", "US")),
     ("Pittsburgh, PA", "pittsburgh", (r"pittsburgh", "US")), ("Portland, OR", "portland", (r"\bportland\b", "US")), ("Miami, FL", "miami", (r"\bmiami\b", "US")),
@@ -557,9 +557,31 @@ def part_states(part):
     return got - {"PR"} if "puerto rico" not in part.lower() else got
 
 
+# 23 Dec 2026, read against 127,000 open US jobs: a state that hiring systems write in their own way and the page of that state did not see
+# ("US-FL-Naples", "USA VA Arlington", "MN-Red Wing, USA", "OH-Dublin-Cardinal Place", "Remote - TX", "Wasilla, AK 2512"). LA alone after a dash is
+# as often Los Angeles, and DE is Germany's.
+STATE_PLACE = {PLACE_STATE[s_]: s_ for s_ in US_STATE_PLACES} | {"NY": "new-york"}
+STATE_FORMS = (r"^\s*(?:USA?|United States)(?:\s*[-–_/,>|:]\s*|\s+)([A-Z]{2})(?=\s*[-–_/,>|:]|\s*$|\s+[Rr]emote\b)", r"^\s*USA ([A-Z]{2}) (?=[A-Z][a-z])",
+               r"^\s*(?:USA?|United States)[-–]([A-Z]{2}) (?=[A-Z][a-z])", r"^\s*US (?!OR |IN |HI |ME )([A-Z]{2}) (?=[A-Z][a-z])",
+               r"^\s*([A-Z]{2})\s?[-–:]\s?(?=[A-Z0-9])", r",\s?([A-Z]{2})[\s.#-]+#?\d{3,5}\b", r"[-–]\s?((?!LA|DE)[A-Z]{2})\s*$", r"^\s*([A-Z]{2}), (?:United States|USA)$")
+STATE_FORMS = [re.compile(x_) for x_ in STATE_FORMS]
+
+
+def states_written(loc):
+    """The pages of the states a US location line writes in one of STATE_FORMS."""
+    return {STATE_PLACE[m_[1]] for p_ in re.split(r";|•", loc) for rx_ in STATE_FORMS if (m_ := rx_.search(p_)) and m_[1] in STATE_PLACE}
+
+
+CITY_LIST = frozenset("nyc|new york|new york city|san francisco|sf|los angeles|la|seattle|chicago|boston|austin|denver|atlanta|miami|dallas|houston|philadelphia|dc|washington dc|washington d.c.|san diego|"
+                      "oakland|brooklyn|palo alto|mountain view|san jose|portland|phoenix|london|toronto|remote|hybrid|us|usa|united states|ny|berlin|paris|dublin|singapore|sydney|bangalore|tel aviv|amsterdam".split("|"))
+
+
 def places_of(loc):
     """Slugs of every place page a location line belongs on. A town of a US metro area, named with its state, is on its metro's page
     too ("Irving, TX" on Dallas, "Jersey City, NJ" on New York: metros.py, the US Census Bureau's Metropolitan Statistical Areas)."""
+    if loc.count(",") >= 2 and ";" not in loc and all(b_.strip().lower() in CITY_LIST for b_ in loc.split(",")): loc = loc.replace(",", ";")
+    # above: "New York, San Francisco, Seattle" are cities, not a town and its state; below: "USCA > USA > Wisconsin > Wauwatosa 540"
+    if " > " in loc: loc = loc.replace(" > ", " / ")
     codes = {c for c, _ in countries_of(loc)}
     out = []
     parts = None
@@ -579,6 +601,11 @@ def places_of(loc):
                 st_ = PLACE_STATE[slug]
                 hit = any(re.search(rule[0], p_, re.I) and (lambda got_: not got_ or st_ in got_)(part_states(p_)) for p_ in parts)
         if hit: out.append(slug)
+    if codes == {"US"}:                                # the state written in a form the rules above do not read, and the state of a US city named alone
+        more = states_written(loc)
+        if not set().union(*(part_states(p_) for p_ in re.split(r";|•", loc))):
+            more |= {STATE_PLACE[PLACE_STATE[s_]] for s_ in out if PLACE_STATE.get(s_) in STATE_PLACE}
+        out += [s_ for _, s_, _ in PLACES if s_ in more and s_ not in out]
     return out
 
 
@@ -2115,6 +2142,16 @@ for _l, _no, _yes in (("Denver, CO", set(), {"colorado", "denver"}), ("Colorado 
                       ("Remote - Ohio", set(), {"ohio"}), ("Arizona or Colorado", set(), {"arizona", "colorado"}), ("US-VA-Virginia Beach", set(), {"virginia"}), ("Chicago, IL; Remote", set(), {"illinois", "chicago"})):
     _got = set(places_of(_l))
     assert not (_got & _no) and _yes <= _got, (_l, _got)
+# 23 Dec 2026: the states of STATE_FORMS, of a city named alone, and of the capital written in full
+for _l, _no, _yes in (("US-CA-Menlo Park", set(), {"california", "san-francisco"}), ("USA VA Arlington", {"texas"}, {"virginia"}), ("MN-Red Wing, USA", set(), {"minnesota"}),
+                      ("TX - Arlington - Loews Arlington Hotel", {"virginia"}, {"texas"}), ("Remote - TX", set(), {"texas"}), ("Rochester - NY", set(), {"new-york"}),
+                      ("Wasilla, AK 2512", set(), {"alaska"}), ("Retail - LA", {"louisiana"}, set()), ("SF", {"new-york"}, {"california", "san-francisco"}),
+                      ("Chicago; Redwood City", set(), {"illinois", "california"}), ("Washington, District of Columbia, United States", {"washington"}, {"washington-dc"}),
+                      ("New York, San Francisco, Seattle, Chicago", set(), {"new-york", "san-francisco", "california", "seattle", "washington", "chicago", "illinois"}),
+                      ("New York, New York, United States", {"california"}, {"new-york"}), ("NY, United States", set(), {"new-york"}), ("CA - Toronto", {"california"}, {"canada"}), ("DE - Berlin", {"delaware", "united-states"}, {"germany"}),
+                      ("IN - Pune", {"indiana"}, {"india"}), ("US-National", {"california"}, {"united-states"})):
+    _got = set(places_of(_l))
+    assert not (_got & _no) and _yes <= _got, (_l, _got)
 # cities postings name without their state; only names that mean one place in practice (no Cambridge, Portland or Springfield)
 CITY_REGION = {"US": {**{c: "CA" for c in ("san francisco", "los angeles", "san diego", "san jose", "palo alto", "mountain view", "sunnyvale", "santa clara",
                                            "menlo park", "redwood city", "san mateo", "bay area", "sf bay area", "san francisco bay area", "milpitas", "cupertino",
@@ -2200,7 +2237,44 @@ assert brief_place("Oakland, CA; Portland, OR") == "Oakland, CA; Portland, OR"
 assert brief_place("Rochester, Minnesota, United States of America; Phoenix, AZ; Jacksonville, FL") == "Rochester, Minnesota +2 more"
 
 
+US_END = re.compile(r"(?:,|\s[-–]|[-–]|\s)?\s*\b(?:United States(?: of America)?|U\.?S\.?A\.?|U\.S\.|US)\s*$")
+NO_LOCALITY = re.compile(r"(?:virtual|work from home|home|home office|nationwide|national|remote|field|flexible|various|multiple(?: \w+)?|any\w*(?: \w+)?|location negotiable.*|telework|corporate|headquarters|in the|"
+                         r"anywhere in the u\.?s\.?a?|(?:north|south|mid|new)?[ -]?(?:east|west|central|england)(?: coast| region)?)(?: office| locations?)?", re.I)
+
+
+def us_parts(part):
+    """The address of a US place that postal() cannot take apart by its commas (23 Dec 2026: 12 of 100 US places had no addressRegion in the markup,
+    most of them with their state written: "US-MD-Hanover", "United States-Arizona-Chandler", "Abbott Northwestern Hospital, Minneapolis, MN",
+    "Bear Hollow Farms - Pineville, Missouri"). The one state it names, and the town in it that our own jobs know (whereis.py); None when it
+    names no state or several. The place stays whole as the locality when no town is known."""
+    dc = re.search(r"washington,? ?d\.?\s?c\b|district of columbia|(?-i:\bDC$|, DC\b)", US_END.sub("", part), re.I)
+    at = places_of(part)
+    sts = {PLACE_STATE[x] for x in at if x in US_STATE_PLACES} - ({"WA"} if dc else set())
+    if "new-york" in at and (not sts or "NY" in part_states(part)) and re.search(r"new york|\bnyc\b|brooklyn|manhattan|bronx|queens|staten island|(?-i:\bNY\b)", part, re.I): sts.add("NY")
+    if dc and not sts and not set(at) - {"united-states", "washington-dc"}: return {"addressLocality": "Washington", "addressRegion": "DC", "addressCountry": "US"}
+    if len(sts) != 1: return None
+    st = sts.pop()
+    zip_ = re.search(rf"\b{st},? (\d{{5}})(?:-\d{{4}})?\b", part)
+    full = next(n for n, c in US_STATE_CODE.items() if c == st)
+    base = re.sub(rf"\b{st}\b(?:,? \d{{5}}(?:-\d{{4}})?)?|(?i:(?<=[,>:/–-])\s*\b{full}\b)|^(?:USCA|USA?|United States(?: of America)?)\b", " | ", US_END.sub("", part))
+    bits = [x for x in (re.sub(r"\s+", " ", y).strip(" .,'\"") for y in re.split(r"[,|:;>/()]|\s[-–~]\s|[-–~](?=[A-Z])", base)) if x and x not in US_ST and not NO_LOCALITY.fullmatch(x)]
+    known = lambda x: whereis.town_in(x, st)
+    town = next((x for x in bits if known(x)), "") or next((" ".join(w[-k:]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[-k:]))), "") \
+        or next((" ".join(w[:k]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[:k]))), "")
+    if not town and (m := re.fullmatch(rf"([A-Z][A-Za-z .']+), {st}", US_END.sub("", part))): town = m[1]                                     # "Ontario, CA, US"
+    if not town and len(bits) == 1 and not re.search(r"\d", bits[0]) and len(bits[0]) < 30 and whereis.town_in(bits[0]): town = bits[0]                 # "US-MD-Andrews AFB"
+    return {**({"addressLocality": town or US_END.sub("", part)} if bits else {}), "addressRegion": st, **({"postalCode": zip_[1]} if zip_ and collect.zip_state(zip_[1]) == st else {}), "addressCountry": "US"}
+
+
 def postal(part, here):
+    got = postal_read(part, here)
+    if [c for c, _ in here] == ["US"] and got.get("addressRegion", "ON") in CA_PROV and got.get("addressLocality"):           # also "Ontario, CA, US", which was the province
+        if NO_LOCALITY.fullmatch(got["addressLocality"]): return {"addressCountry": "US"}
+        if not re.search(r"\sor\s|\b[A-Z]{2} and |, [A-Z][a-z]+ and [A-Z][a-z]+, [A-Z]{2}", part): return us_parts(part) or got
+    return got
+
+
+def postal_read(part, here):
     """The PostalAddress of one place of a posting. In the United States and Canada: locality, state or province, and country, read from
     "City, ST", "City, State, Country", "US - City" and from a known city named alone ("San Francisco"); a place that is only a country
     ("Remote - US", "United States") gets the country alone. Elsewhere the place as written, with its country.
@@ -8735,6 +8809,14 @@ for _loc, _want in (("Cary,North Carolina,United States", "Cary, North Carolina,
 
 
 whereis.setup({**globals(), "zip_state": collect.zip_state, "US_STATE_NAMES": collect.US_STATE_NAMES, "icims_city": collect.icims_city})
+for _place, _want in {"US-MD-Hanover": ("Hanover", "MD"), "United States-Arizona-Chandler": ("Chandler", "AZ"), "US CA San Diego": ("San Diego", "CA"), "MN-Red Wing, USA": ("Red Wing", "MN"),
+                      "Abbott Northwestern Hospital, Minneapolis, MN": ("Minneapolis", "MN"), "Bear Hollow Farms - Pineville, Missouri": ("Pineville", "MO"), "Washington, D.C., DC, US": ("Washington", "DC"),
+                      "13945 W Sunrise Blvd Sunrise, FL 33323": ("Sunrise", "FL"), "New Hyde Park, Queens, NY": ("New Hyde Park", "NY"), "Work from Home, United States": (None, None),
+                      "Pensacola, FL or Houston, TX": ("Pensacola, FL or Houston, TX", None), "1100 Virginia Drive": ("1100 Virginia Drive", None), "Springfield, United States": ("Springfield", None),
+                      "US-GA-REMOTE": (None, "GA"), "Ontario, CA, US": ("Ontario", "CA"), "USCA > USA > Wisconsin > Wauwatosa 540 - TNF": ("Wauwatosa", "WI"), "Beachwood Family Health and Surgery Center, OH": ("Beachwood", "OH"), 
+                      "New York, San Francisco, Seattle, Chicago": ("New York, San Francisco, Seattle, Chicago", None)}.items():
+    _got = postal(_place, [("US", "United States")])
+    assert (_got.get("addressLocality"), _got.get("addressRegion")) == _want, (_place, _got)
 
 
 def clean_place(loc):
@@ -14827,14 +14909,22 @@ def main():
     # employers with the number of open roles each (from TrueUp) and groups them by sector; the first results are lists ("100 Companies
     # Now Hiring", "40+ Companies That Are Hiring Right Now"). The site had a ranking for the week and one per field, and no page that
     # answered the plain question for all open roles.
-    most_co = sorted(((c, js) for c, js in co_act.items() if js), key=lambda x: -len(x[1]))
+    # Only roles posted in the last twelve months are counted (23 Dec 2026): BoxLunch stood second with 4,644, of which 4,144 were
+    # posted more than three years ago and 327 in the last year. A posting nobody has touched since 2017 is not hiring "right now".
+    yr_ago = str(datetime.date.today() - datetime.timedelta(days=365))
+    co_year = {c: [j for j in js if (j["posted"] or j["first_seen"] or "")[:10] >= yr_ago] for c, js in co_act.items()}
+    most_co = sorted(((c, js) for c, js in co_year.items() if js), key=lambda x: -len(x[1]))
     if len(most_co) >= 10:
+        old_all, floor_ = n - sum(map(len, co_year.values())), len(most_co[:50][-1][1])
+        old_co = sorted((c for c, js in co_act.items() if len(js) >= max(floor_, 20) and len(co_year[c]) * 2 < len(js)), key=lambda c: -len(co_act[c]))[:3]
+        old_says = f"{old_all:,} of the {n:,} open postings are older than that and are left out" + (
+            ": " + "; ".join(f"{c} has {len(co_act[c]):,} open, {len(co_year[c]):,} of them from the last twelve months" for c in old_co) if old_co else "") + "."
         co_field = lambda js: Counter(CAT[j["cat"]] for j in js if j["cat"] != OTHER[0]).most_common(1)
         m_rows = [trow([rank(i), cl(c), f"<strong>{len(js):,}</strong>", f"{sum(1 for j in js if (j['posted'] or '') >= week):,}", f"{sum(j['remote'] for j in js):,}",
                         e(fld[0][0]) if (fld := co_field(js)) else "—"]) for i, (c, js) in enumerate(most_co[:50])]
         # the first three employers of each field, the way the AI answer lays it out
         by_f = defaultdict(Counter)
-        for c, js in co_act.items():
+        for c, js in co_year.items():
             for j in js:
                 if j["cat"] != OTHER[0]: by_f[j["cat"]][c] += 1
         f_rows = [trow([f'<a href="{P}/jobs/{ck}/">{e(CAT[ck])}</a>', f"{sum(cn.values()):,}", ", ".join(f"{cl(c)} ({k:,})" for c, k in cn.most_common(3))])
@@ -14844,16 +14934,17 @@ def main():
         big_f = sorted(by_f.items(), key=lambda kv: -sum(kv[1].values()))[:3]
         m_tail, m_ld = qa_sec("Questions about who is hiring", [
             ("What company is hiring the most right now?", f"{c1}, with {len(j1):,} open roles on {fdate(TODAY)}, then {c2} ({len(j2):,}) and {c3} ({len(j3):,}). "
-             f"The count is of open postings read from each employer’s own careers page, among the {len(co_act):,} employers this site reads."),
-            ("Which fields have the most open jobs right now?", ", ".join(f"{CAT[ck]} ({sum(cn.values()):,})" for ck, cn in big_f) + f": the three largest fields among the {n:,} open roles here today.") if len(big_f) == 3 else None,
+             f"The count is of open postings from the last twelve months, read from each employer’s own careers page, among the {len(co_act):,} employers this site reads."),
+            ("Which fields have the most open jobs right now?", ", ".join(f"{CAT[ck]} ({sum(cn.values()):,})" for ck, cn in big_f) + f": the three largest fields among the {n - old_all:,} open roles posted in the last twelve months.") if len(big_f) == 3 else None,
             ("How many new jobs were posted this week?", f"{new_all:,} of the {n:,} open roles were posted in the last seven days. The employers that posted the most are in the ranking for this week."),
             ("Does a large number of openings mean a company is easy to get into?", "No. It means the company has many roles open at once. A large employer can still take few people for each role, and some postings stay open for months; the page on how long postings stay open has the figures."),
-            ("How is this list counted?", f"Around the clock the site reads the careers pages of {len(co_act):,} employers and counts the postings that are open. A posting listed in several cities is one role. Employers the site does not read are not in the list, so it is not a count of the whole job market.")],
+            ("How is this list counted?", f"The site reads the careers pages of {len(co_act):,} employers in turn and counts the postings that are open and were posted in the last twelve months. " + (old_says + " " if old_all else "") + "A posting listed in several cities is one role. Employers the site does not read are not in the list, so it is not a count of the whole job market.")],
             label="Questions")
         INS.append(insight("companies-hiring-the-most", "Companies hiring the most right now", f"The {min(50, len(most_co))} employers with the most open jobs today, with new roles this week, remote roles and the field each hires most for. Recounted several times a day.",
-                           f"{e(c1)} has the most open roles today: {len(j1):,}. Then {e(c2)} ({len(j2):,}) and {e(c3)} ({len(j3):,}).",
+                           f"{e(c1)} has the most open roles today: {len(j1):,}. Then {e(c2)} ({len(j2):,}) and {e(c3)} ({len(j3):,}). Roles posted in the last twelve months are counted.",
                            ["#", "Company", "Open roles", "Posted this week", "Remote", "Hires most for"], m_rows, ("companies/", "All companies"),
                            tail=(section("The largest employers in [[each field]]", ttable(["Field", "Open roles", "Most roles at"], f_rows, "rkt"), sid="fields", label="By field") if len(f_rows) >= 4 else "")
+                           + (f'<p class="note">Counted: open roles posted in the last twelve months. {e(old_says)}</p>' if old_all else "")
                            + m_tail + f'<p class="note">Related: <a href="{P}/insights/companies-hiring-this-week/">who posted the most this week</a>, <a href="{P}/open-hiring-index/">the open hiring index</a> '
                            f'(who states pay and closes old postings), <a href="{P}/how-long-job-postings-stay-open/">how long postings stay open</a>.</p>',
                            head_ld=m_ld, title=f"Companies Hiring the Most Right Now ({month}): Top {min(50, len(most_co))} by Open Jobs | {SITE}", own_first=True))

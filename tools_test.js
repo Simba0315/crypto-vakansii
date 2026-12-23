@@ -1008,6 +1008,37 @@ eq('import: certificates with issuer and year', R3.cert, [{ name: 'AWS Certified
 eq('import: spoken languages with level; a programming language goes to the skills', [R3.lang, R3.skills], [[{ name: 'English', level: 'native' }, { name: 'Spanish', level: 'B2' }], 'React, TypeScript, CSS, JavaScript']);
 eq('import: the job is still read', R3.exp.map(function (x) { return [x.role, x.org]; }), [['Frontend Developer', 'Shopline']]);
 eq('import: no new sections in an old resume', [R1.proj, R1.cert, R1.lang], [[], [], []]);
+var nurse = T.parseResume('Ana Díaz Lima, RN, BSN | Clinic Nurse\nEl Paso, TX 79901 | +1 915.555.0123 ext. 4\nClinical Rotations\nStudent Nurse | Lake Hospital Summer 2019\n• Checked vital signs.');
+eq('import: credentials, ZIP and extension', [nurse.name, nurse.title, nurse.place, nurse.phone], ['Ana Díaz Lima, RN, BSN', 'Clinic Nurse', 'El Paso, TX 79901', '+1 915.555.0123 ext. 4']);
+var zipPhone = T.parseResume('Maya Linley\nAustin, TX 78701 512 555 0113 maya@example.com');
+eq('import: the ZIP ends before the phone even without a bar', [zipPhone.place, zipPhone.phone], ['Austin, TX 78701', '512 555 0113']);
+eq('import: a short rotation keeps its season', nurse.exp, [{ role: 'Student Nurse', org: 'Lake Hospital', dates: 'Summer 2019', text: 'Checked vital signs.' }]);
+var promoted = T.parseResume('Experience\nLake Books, Tacoma, WA\nStore Manager | 2021-03 – Present\n• Led the 2022 – 2023 move\ninto a larger store.\nCashier | 2019-06 - 2021-02\n• Closed the register.');
+eq('import: promotions share an employer, a wrap stays in the bullet', promoted.exp, [
+  { role: 'Store Manager', org: 'Lake Books, Tacoma, WA', dates: '2021-03 – Present', text: 'Led the 2022 – 2023 move into a larger store.' },
+  { role: 'Cashier', org: 'Lake Books, Tacoma, WA', dates: '2019-06 – 2021-02', text: 'Closed the register.' }]);
+var plain = T.parseResume("Maya Lane\nCook, Green Cafe Mar '19 to date\n- Opened at 5.\nPage 1 of 2\nMaya Lane\n- Prepared lunch.\nBS, West College, May 2018\nGPA: 3.7");
+eq('import: no headings, repeated name, degree notes', [plain.exp[0], plain.edu[0]], [
+  { role: 'Cook', org: 'Green Cafe', dates: "Mar '19 to date", text: 'Opened at 5.\nPrepared lunch.' }, { what: 'BS, GPA: 3.7', org: 'West College', dates: 'May 2018' }]);
+var ownContact = T.parseResume('Languages: Python, Go\nInterests: Trail running\nReferences\nSam Lane, Director, Lake Books\t206-555-0109\nAdditional Information\nAvailable Saturdays');
+eq('import: a reference is not the applicant, unmatched lines go to review', [ownContact.phone, ownContact.ref[0], ownContact.skills, ownContact.interests, ownContact.unplaced],
+  ['', { name: 'Sam Lane', org: 'Director, Lake Books', contact: '206-555-0109' }, 'Python, Go', 'Trail running', ['Additional Information', 'Available Saturdays']]);
+var manySkills = Array(42).join('x').split('').map(function (_, i) { return 'Tool ' + i; }).concat('Programmable logic controller troubleshooting');
+eq('import: no skill count or length cutoff', T.parseResume('Skills: ' + manySkills.join(' | ')).skills, manySkills.join(', '));
+var shifts = T.parseResume('Experience\nServer, Red Cafe 2022 - Present\nTake orders.  Clear tables.\nBay Store, Tulsa, OK\nCrew Member, 2019 to 2022\n– Packed orders\nNorth Hall    Ada, OK\nFloor Relief    2017 – 2019\n– Covered breaks');
+eq('import: the employer above a dated role starts a new job after prose or bullets', shifts.exp, [
+  { role: 'Server', org: 'Red Cafe', dates: '2022 – Present', text: 'Take orders. Clear tables.' },
+  { role: 'Crew Member', org: 'Bay Store, Tulsa, OK', dates: '2019 – 2022', text: 'Packed orders' },
+  { role: 'Floor Relief', org: 'North Hall, Ada, OK', dates: '2017 – 2019', text: 'Covered breaks' }]);
+var schools = T.parseResume('Education\nEast University    Denver, CO\nM.Tech Design    2024\nWest College\tArvada, CO\nB.E. Engineering\t2021\nSkills & Interests\nCAD, Italian cooking, Spanish (B2)');
+eq('import: school, city and degree columns stop at a combined heading', [schools.edu, schools.skills, schools.lang], [
+  [{ what: 'M.Tech Design', org: 'East University, Denver, CO', dates: '2024' }, { what: 'B.E. Engineering', org: 'West College, Arvada, CO', dates: '2021' }],
+  'CAD, Italian cooking', [{ name: 'Spanish', level: 'B2' }]]);
+var sites = T.parseResume('CV – Eliza Cole\neliza@example.com | ec.studio | work.ec.co.uk\nASP.NET Developer\nProjects\nVue.js kit (v2) (ec.design/kit)\n- Runs on Node.js');
+eq('import: keep domain suffixes and the project version', [sites.name, sites.title, sites.links, sites.proj[0]], [
+  'Eliza Cole', 'ASP.NET Developer', 'ec.studio, work.ec.co.uk', { name: 'Vue.js kit (v2)', link: 'ec.design/kit', text: 'Runs on Node.js' }]);
+eq('import: expiry stays with the date', T.parseResume('Licenses\nEMT, County Board, valid until June 2027').cert,
+  [{ name: 'EMT', org: 'County Board', date: 'valid until June 2027' }]);
 
 /* ================================================================ the eleven tools added on 17 Nov 2026 ================================================================ */
 {      // a block of its own: the names below are short and some are used above for other tools

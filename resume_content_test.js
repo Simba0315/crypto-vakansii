@@ -18,4 +18,29 @@ ok('education only', has(Object.assign(blank(), { edu: [{ what: 'BA', org: '', d
 ok('employer only', has(Object.assign(blank(), { exp: [{ role: '', org: 'Acme', dates: '', text: '' }] })), true);
 ['proj', 'cert', 'lang', 'vol', 'award', 'pub', 'course', 'ref'].forEach((k) => ok(k, has(Object.assign(blank(), { [k]: [{ name: 'x' }] })), true));
 ok('an old resume without the newer lists', has({ name: '', exp: [], edu: [] }), false);
+function part(start, end) {
+  var a = src.indexOf('  var ' + start + ' ='), b = src.indexOf('  var ' + end + ' =', a);
+  if (a < 0 || b < 0) throw new Error('Cannot find ' + start);
+  return src.slice(a, b);
+}
+var pdfPage = new Function(part('pdfPage', 'pdfText') + 'return pdfPage;')();
+function run(x, y, s) { return { transform: [10, 0, 0, 10, x, y], str: s, width: 5 * s.length }; }
+ok('PDF: read each column down, keeping dates beside jobs', pdfPage([
+  run(200, 80, 'Experience'), run(480, 60, '2021 – now'), run(200, 60, 'Cook, Diner'), run(200, 40, '• Opened early'),
+  run(30, 80, 'Skills'), run(30, 60, 'Prep'), run(30, 40, 'Grill')
+]), 'Skills\nPrep\nGrill\nExperience\nCook, Diner 2021 – now\n• Opened early');
+ok('PDF: columns with different line spacing', pdfPage([
+  run(30, 80, 'Skills'), run(200, 76, 'Education'), run(30, 66, 'SQL'), run(200, 56, 'City College'), run(30, 52, 'Excel'), run(200, 36, 'BS 2022')
+]), 'Skills\nSQL\nExcel\nEducation\nCity College\nBS 2022');
+ok('PDF: dates by themselves are not a second column', pdfPage([
+  run(30, 80, 'A'), run(420, 80, '2021 – now'), run(30, 60, 'B'), run(420, 60, 'Mar 2019 – Feb 2021'), run(30, 40, 'C'), run(420, 40, 'Summer 2018')
+]), 'A 2021 – now\nB Mar 2019 – Feb 2021\nC Summer 2018');
+ok('PDF: a right-aligned city stays in the employer row with a tab', pdfPage([
+  run(30, 80, 'A'), run(420, 80, 'Salem, OR'), run(30, 60, 'B'), run(420, 60, 'Bend, OR'), run(30, 40, 'C'), run(420, 40, 'Albany, OR')
+]), 'A\tSalem, OR\nB\tBend, OR\nC\tAlbany, OR');
+var months = new Function(part('MON', 'union') + 'return months;')();
+ok('read panel: ISO month boundaries', months('2021-03 – 2022-02'), 12);
+ok('read panel: short years', months("Nov '19 – Feb '20"), 4);
+var notes = new Function('esc', part('importNotes', 'useImport') + 'return importNotes;')(function (s) { return s.replace(/</g, '&lt;'); });
+ok('review shows the missing line as text', notes({ unplaced: ['<available>'] }).indexOf('&lt;available>') >= 0, true);
 console.log('resume_content_test.js: ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
