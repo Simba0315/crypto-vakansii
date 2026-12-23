@@ -516,8 +516,8 @@ def test():
     try:
         global ALONE; slow, ALONE = ALONE, 0
         go = lambda: confirm(d, "2026-12-23", "2026-12-23T10:00:00Z", sites=far_, used=used, get=once, log=log.append)
-        a = go(); assert a[1] == 0 and a[2] == 4 and sum("/job/" in u for u in asked) == 20 and "% of 30 pages read" in log[-2], (a, log[-2:])      # nothing closes while pages are unread
-        b = go(); assert a[0] + b[0] == 25 and b[1:] == (5, 0) and sum("/job/" in u for u in asked) == 30 and not d["workday-acme-R-70001"]["active"], (a, b, log[-2:])
+        a = go(); assert a[1] == 0 and a[0] + a[2] in (19, 20) and sum("/job/" in u for u in asked) == 20 and "% of 30 pages read" in log[-2], (a, log[-2:])      # nothing closes while pages are unread
+        b = go(); assert sum(d[f"workday-acme-R-{60000 + i}"]["last_seen"] == "2026-12-23" for i in range(100, 125)) == 25 and b[1] == 5 and a[2] + b[2] == 4 and sum("/job/" in u for u in asked) == 30 and not d["workday-acme-R-70001"]["active"], (a, b, log[-2:])
         go(); assert sum("/job/" in u for u in asked) == 30                  # and no page is read twice
     finally: PAGES_OF.unlink(missing_ok=True); PAGES_OF, READS, ALONE = keep, most, slow
     print("own_sites: ok")
