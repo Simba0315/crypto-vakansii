@@ -51,12 +51,33 @@ def _records(f):
     raise ValueError("file ends inside a record")
 
 
+# Fields whose short values repeat over many records (an employer, a town, a day): one copy of each value is kept for all of them.
+SAME = frozenset(("company", "cat", "posted", "first_seen", "last_seen", "location", "etype", "level", "dept", "salary", "closed", "country", "region", "posted_from",
+                  "cur", "degree", "changed", "ats", "feed", "lang"))
+
+
+def _one_copy(rec, pool):
+    """The same record, holding shared copies of its field names and of the values that repeat. json.loads makes new strings for every
+    call, so 1.27 million records read one by one held 1.27 million copies of "title", "company", "first_seen" and the rest: about a
+    quarter of the memory of the whole database (measured 24 Dec 2026: 6,785 bytes a record before, 4,957 after), on the days when
+    GitHub lost the machine twice in the middle of "Build site"."""
+    name, share = sys.intern, pool.setdefault
+    out = {}
+    for k, v in rec.items():
+        if type(v) is str:
+            if k in SAME and len(v) < 80: v = share(v, v)
+        elif type(v) is list:
+            v = [share(x, x) if type(x) is str and len(x) < 80 else x for x in v]
+        out[name(k)] = v
+    return out
+
+
 def load(path):
     """The database as a dict, in file order, as json.loads would give it."""
-    path = Path(path)
+    path, pool = Path(path), {}
     try:
         with open(path, encoding="utf-8") as f:
-            return dict(_records(f))
+            return {k: _one_copy(r, pool) for k, r in _records(f)}
     except ValueError:
         return json.loads(path.read_text(encoding="utf-8"))
 

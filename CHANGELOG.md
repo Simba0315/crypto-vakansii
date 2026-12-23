@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 23:41 UTC: The hourly build and the collecting run under a memory limit of their own, and a job record in memory takes a quarter less: two runs in a row had lost their machine in the middle of the build
 - 2026-12-23 23:15 UTC: Resume builder on paper: Safari prints the sheet in its true size, with margins on every page and no heading left alone at the foot of a page; a full page no longer prints a blank second one
 - 2026-12-23 23:02 UTC: Resume builder: in Safari a two-page resume lost its second page when printed or saved as PDF; all pages are printed now
 - 2026-12-23 22:40 UTC: Years of experience: '5 years in construction required, OSHA training preferred' stays a requirement, and a degree accepted in place of experience is no requirement. The last day to apply is not shown where later applications are still read.
