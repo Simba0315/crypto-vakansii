@@ -3320,8 +3320,7 @@ assert fit_desc("A cover letter from your resume and the posting, no sign-up", "
 # The home page's words about its jobs (23 Dec 2026). Its description began "Job search without ghost jobs:", and its first paragraph,
 # the investors page and the WebSite markup said the site "lists only the jobs that are still open": claims no count can prove, and the
 # site's own Ghost Jobs Index finds about a quarter of the open postings up more than 90 days. What can be shown is said instead: the jobs
-# come from the employers' own career pages, and each job page says when we last found it there ("Last checked"). The H1 and the title
-# are the owner's and stay as they are.
+# come from the employers' own career pages, and each job page says when we last found it there ("Last checked"). The title stays.
 HOME_SAYS = "shows the day it last found each job there"
 
 
@@ -4435,9 +4434,15 @@ def said_new(today, week):
 assert said_new(7, 59698) == ("59,698", "in the last 7 days") and said_new(1210, 59698) == ("1,210", "today")
 
 
-def home_card(j, r):
-    """A row of the home window's first tab, with what assets/site.js homePick() reads of it: the group, the marks and the time it sorts by."""
-    return card(j).replace("<li ", f'<li data-g="{r["g"]}" data-k="{" ".join(r["k"])}" data-ts="{r["ts"]}" ', 1)
+def home_card(j, r=None):
+    """The home window can wrap the whole place and pay (23 Dec 2026). Only its live tab needs the group, marks and time for homePick()."""
+    row = card(j)
+    loc = j.get("location") or ""
+    if len(loc) > 60: row = row.replace(e(row_place(j)) + "</span></span>", e(loc) + "</span></span>", 1)
+    pay = pay_shown(j["salary"]) if j["salary"] else ""
+    if len(pay) > PAY_CUT: row = row.replace(f'class="jp">{e(pay[:PAY_CUT])}</span>', f'class="jp">{e(pay)}</span>', 1)
+    if not r: return row
+    return row.replace("<li ", f'<li data-g="{r["g"]}" data-k="{" ".join(r["k"])}" data-ts="{r["ts"]}" ', 1)
 
 
 def home_feed(jobs, limit=30, now=None):
@@ -10387,21 +10392,20 @@ def main():
         f'<span class="bc">{e(j["company"])}{" · " + e(brief_place(j["location"])) if j["location"] else ""}</span></span>'
         f'<span class="bp">{e(pay_shown(j["salary"])[:20]) if j["salary"] else ""}</span></a>' for j in diverse(order(specific), 6, 1))
     lap('The hero shows the product instead of describing it: the sea')
-    # The hero shows the product instead of describing it: the search, four numbers, then a framed window with today's jobs and
-    # three doors beside it (the owner asked, many times, for the look of the sites he sends: light, large, the product on show).
+    # 23 Dec 2026: search first, then the window of jobs, with the four doors and the source note below it.
     # The order of the rows (the owner, 15 Nov and 18 Dec: IT and office vacancies first, everything else after): home_window(), for all four tabs.
     # The first tab's rows carry what the live refresh compares (data-g, data-k, data-ts), so a job that arrives later goes where this build would put it.
     shot_rows = "".join(home_card(j, r_) for j, r_ in home_window(specific))
     lap('Tabs over the same window: each tab is a real link (works wi')
     # Tabs over the same window: each tab is a real link (works without scripts) and a script swaps the list in place.
     SHOT_MORE = {"remote": "See all remote jobs", "with-salary": "See all jobs with pay listed", "entry-level": "See all entry-level jobs"}
-    shot_tabs = [("Latest jobs", "jobs", shot_rows)]
+    shot_tabs = [("Latest", "jobs", shot_rows)]
     for lab_, href_, pool_ in (("Remote", "remote", [j for j in specific if j["remote"]]),
                                ("With salary", "with-salary", [j for j in specific if j["salary"]]),
                                ("Entry-level", "entry-level", [j for j in specific if j["entry"]])):
         if len(pool_) >= 7:
-            shot_tabs.append((lab_, href_, "".join(card(j) for j, _ in home_window(pool_))))
-    shot_nav = "".join(f'<a{" class=on" if i_ == 0 else ""} href="{P}/{h_}/" data-tab="{i_}" data-more="{SHOT_MORE.get(h_, "")}">{l_}</a>' for i_, (l_, h_, _) in enumerate(shot_tabs))
+            shot_tabs.append((lab_, href_, "".join(home_card(j) for j, _ in home_window(pool_))))
+    shot_nav = "".join(f'<a{" class=on aria-current=true" if i_ == 0 else ""} href="{P}/{h_}/" data-tab="{i_}" data-more="{SHOT_MORE.get(h_, "")}">{l_}</a>' for i_, (l_, h_, _) in enumerate(shot_tabs))
     shot_panels = "".join(f'<ul class="jobs" data-panel="{i_}"{" data-live=home" if i_ == 0 else " hidden"}>{r_}</ul>' for i_, (_, _, r_) in enumerate(shot_tabs))   # "Latest jobs" takes new jobs live (site.js)
     rem_n = sum(1 for j in active if j["remote"])
     paid_n = sum(1 for j in active if j["salary"])
@@ -10412,32 +10416,44 @@ def main():
     dial_start, dial_bins, dial_last = dial.bins_of([search_engine.seen_at(j) for j in active if not j.get("pool") and (j["posted"] or "")[:10] >= dial_since], NOW)
     dial_k, dial_svg = dial.svg(dial_bins, dial_start, NOW)
     dial_html = (f'<div class="dy-r"><figure class="dial" id="dial">{dial_svg}<figcaption class="dial-c"><b>{sum(dial_bins):,}</b><span>new jobs in the last 24 hours</span>'
-                 + (f'<em><i></i>last one <time data-ck="{dial_last}">{fdate(TODAY, False)}</time></em>' if dial_last else "") + '</figcaption></figure>'
+                 + (f'<em><i></i>last one <time data-ck="{dial_last}">{fdate(TODAY, False)}</time></em>' if dial_last else "<em></em>") + '</figcaption></figure>'
                  f'<p class="dial-k">{"Each dot is a job" if dial_k == 1 else f"Each dot is {dial_k} jobs"}. Pick an hour to see them.</p></div>')
-    # The first screen (21 Dec 2026; the owner: the site looks raw and like every other job board): the words and the search beside the
-    # dial, the list right under them across the page, the four doors and the four numbers under the list. All the links stay.
+    # The openers own their summaries. near() replaces only #near with the country from the visitor's time zone or their choice.
+    # Without scripts give a named starting point, never a guess at the visitor's country. day.js needs the same dial at both widths
+    # and an em to fill even if this build found no new jobs.
+    pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>'
+    home_us = geo_c["US"]
+    home_countries = "".join(f'<option value="{sl_}"{" selected" if sl_ == home_us[1] else ""}>{e(nm_)}</option>'
+                             for nm_, sl_, *_ in sorted(geo_c.values()) if sl_ in live_slugs)
+    home_near = (f'<form action="{P}/jobs/" method="get"><select name="loc" id="near-sel" aria-label="Your country">{home_countries}</select><button class="btn">Change place</button></form>'
+                 + (f'<a href="{P}/locations/{home_us[1]}/">Jobs in the {fl("US")}United States</a>' if home_us[1] and home_us[2] else "")
+                 + (f'<a href="{P}/jobs/?remote&amp;loc={home_us[1]}">Remote jobs in the {fl("US")}United States</a>' if home_us[1] and home_us[3] else "")
+                 + f'<a href="{P}/jobs/?remote&amp;any">Remote jobs open to any country</a>')
+    # Native suggestions cost no requests and leave both fields free to take any other title or place.
+    home_what = "".join(f'<option value="{e(by_role[s_][0])}">' for s_ in by_n(CHIP_TECH + CHIP_OTHER))
+    home_where = "".join(f'<option value="{e(nm_.removeprefix("the "))}">' for nm_, _, _ in sorted(places, key=lambda p_: -len(p_[2]))[:20])
     hero = (f'<section class="dy"><div class="dy-top"><div class="dy-l">'
-            f'<p class="stamp"><i></i><b>{n:,}</b> open jobs, list updated {fdate(TODAY, False)}</p>'      # not "checked": a job we could not read for a week says so on its page
-            # the words people type ("job search": the home pages of Indeed, LinkedIn, ZipRecruiter and Monster stand first for it) are the heading;
-            # the sentence after it says what the site is in the form an answer engine quotes ("X is a job search engine that reads ...")
-            f'<h1>Job search without <span class="hl">ghost jobs</span></h1>'
-            # 23 Dec 2026: the sentence ended "and lists only the jobs that are still open", which the site cannot prove (its own Ghost Jobs
-            # Index counts a quarter of the open postings as up more than 90 days); it says what each job shows instead (HOME_SAYS)
-            f'<p class="sub">Stop applying to jobs that are already gone. {SITE} is a job search engine that reads the career pages of {m:,} companies<span class="wide-only"> (on Greenhouse, Lever, Ashby, Workday and other hiring systems)</span>' + (f', {m_hourly:,} of them every hour and the rest every four hours,' if ROTATING else f' {EVERY}') + f' and {HOME_SAYS}.</p>'
-            f'<form class="searchbar two" action="{P}/jobs/" method="get">{ICON_SEARCH}<input type="search" name="q" placeholder="Software engineer, data analyst, customer service…" aria-label="What: job title, skill or company">'
-            f'<span class="sb-sep" aria-hidden="true"></span><input type="search" name="where" placeholder="City, country or remote" aria-label="Where: city, country or remote"><button class="btn primary">Search jobs</button></form>'
+            f'<p class="stamp"><i></i><b>{n:,} open jobs</b> <span>· {m:,} companies</span></p>'
+            f'<h1>Find jobs on <span class="hl">company <span>career pages</span></span></h1>'
+            f'<form class="searchbar two" role="search" action="{P}/jobs/" method="get">{ICON_SEARCH}<input type="search" name="q" list="dy-what" placeholder="Job title, skill, or company" aria-label="What: job title, skill, or company">'
+            f'<span class="sb-sep" aria-hidden="true"></span>{pin}<input type="search" name="where" list="dy-where" placeholder="City, country, or remote" aria-label="Where: city, country, or remote"><button class="btn primary">Search jobs</button></form>'
+            f'<datalist id="dy-what">{home_what}</datalist><datalist id="dy-where"><option value="Remote">{home_where}</datalist></div>'
+            f'<div class="dy-links"><details><summary>Popular searches</summary>'
             f'<p class="popular"><a class="pop-tech" href="{P}/tech/">Tech jobs</a>{hero_chips}<a href="{P}/remote/">Remote</a><a href="{P}/new/">New this week</a><a href="{P}/with-salary/">Salary listed</a>'
-            f'<a href="{P}/entry-level/">Entry-level</a><a href="{P}/part-time/">Part-time</a>{say_chips}<a href="{P}/jobs-near-me/">Jobs near me</a><a href="{P}/categories/">All categories</a><a href="{P}/locations/">By country</a></p></div>'
-            f'{dial_html}<p class="near" id="near" hidden></p></div>'
-            f'<div class="shot"><div class="shot-bar"><div class="shot-tabs" id="shot-tabs">{shot_nav}</div><a class="dy-all" id="shot-more" href="{P}/jobs/">See all {n:,} jobs</a></div>'
+            f'<a href="{P}/entry-level/">Entry-level</a><a href="{P}/part-time/">Part-time</a>{say_chips}<a href="{P}/jobs-near-me/">Jobs near me</a><a href="{P}/categories/">All categories</a><a href="{P}/locations/">By country</a></p></details>'
+            f'<details><summary>{pin}Near you</summary><div class="near" id="near">{home_near}</div></details></div>'
+            f'<details class="dy-hour"><summary>By hour</summary>{dial_html}</details></div>'
+            f'<div class="shot"><div class="shot-bar"><h2>Latest jobs</h2><a class="dy-all" id="shot-more" href="{P}/jobs/">See all <span>{n:,} </span>jobs</a></div>'
+            f'<div class="shot-tabs" id="shot-tabs">{shot_nav}</div>'
             f'<div class="shot-body"><div id="shot-panels">{shot_panels}</div></div></div>'
             f'<div class="dy-doors">'
             f'<a class="scard" href="{P}/for-you/"><b>Not sure what to search for?</b><span>Answer six questions and see the jobs that fit you, each with the reasons.</span><em>Find my fit</em></a>'
             f'<a class="scard" href="{P}/resume/"><b>Resume builder</b><span>{RB_TPLS.capitalize()} templates, PDF and Word, and an example resume for your kind of work.</span><em>Build a resume</em></a>'
             f'<a class="scard" href="{P}/salaries/"><b>What jobs pay</b><span>{paid_n:,} postings state the pay. See the median for your work.</span><em>Check salaries</em></a>'
             f'<a class="scard" href="{P}/tools/"><b>{len(TOOLS) + len(tools_pages.EXTRA)} free tools</b><span>Resume review, offer check, letters, interview answers.</span><em>Open the tools</em></a></div>'
-            f'<div class="hstats"><div><b>{n:,}</b><span>open jobs today</span></div><div><b>{m:,}</b><span>companies, read {EVERY}</span></div>'
+            f'<div class="hstats"><div><b>{n:,}</b><span>open jobs today</span></div><div><b>{m:,}</b><span>companies</span></div>'
             f'<div><b>{rem_n:,}</b><span>can be done from home</span></div><div><b>{len(by_role)}</b><span>kinds of work</span></div></div>'
+            f'<p class="sub">{SITE} is a job search engine that reads the career pages of {m:,} companies, including those hosted by Greenhouse, Lever, Ashby, and Workday, and {HOME_SAYS}. <span>List updated {fdate(TODAY, False)}.</span></p>'
             f'<div class="hero-logos"><p>Read from the career pages of</p><div class="logorow">'
             + "".join(f'<a href="{P}/companies/{slugify(c)}/" title="{e(c)}: {sum(j["active"] for j in js):,} open roles">{ava(c)}<span>{e(c)}</span></a>' for c, js in logo_cos)
             + f'<a class="more" href="{P}/companies/">and {m - len(logo_cos):,} more</a></div></div></section>')
@@ -10449,7 +10465,7 @@ def main():
     # The owner, 14 Nov: "the green I do not like, and it must say that it is free". A light card; "free" first and big.
     band = ('<section class="sec kpanel soft kcta"><div class="kcta-t"><p class="sec-label">For employers</p><h2 class="tw">Post a job for <b class="free">free</b></h2>'
             + (f'<p>A job posted here costs nothing and sits next to {n:,} open jobs from {m:,} companies, in the lists and in search for 30 days. Nothing on this site is sold.</p>'
-               f'<p class="kact">{go("post-a-job/", "Post a job — free")}<a href="{P}/post-a-job/#how">How posting works</a></p></div>' if FREE else
+               f'<p class="kact">{go("post-a-job/", "Post a job")}<a href="{P}/post-a-job/#how">How posting works</a></p></div>' if FREE else
                f'<p>A standard listing costs nothing and sits next to {n:,} open jobs from {m:,} companies. Want it first in its list? A featured listing, from {price_of("Featured job")}, paid in crypto.</p>'
                f'<p class="kact">{go("post-a-job/", "Post a job — free")}<a href="{P}/pricing/#employers">See every price</a></p></div>')
             + '<ul class="kgets"><li><b>30 days</b> in the list and in search</li><li><b>Its own page</b>, readable by Google’s job box</li>'
@@ -10575,14 +10591,14 @@ def main():
               + f'<p class="tabmore"><a href="{P}/companies/">All {m:,} companies</a></p></div></div>')
     ghost = ('<div class="ktwo"><ol class="steps">'
              f'<li><b>Straight from the source.</b> {SOURCE_LINE[0]}.</li>'
-             f'<li><b>Checked {EVERY}.</b> {CHECK_LINE[0]}. A job the employer takes down leaves the list at the next check: {closed_today:,} so far today; employers posted {new_n} {new_when}.</li>'
+             f'<li><b>Checked against the listing.</b> {CHECK_LINE[0]}. We marked {closed_today:,} jobs closed today. Employers posted {new_n} {new_when}.</li>'
              f'<li><b>Old postings are marked.</b> {old90:,} open jobs were posted {LONG_OPEN} or more days ago; their pages say so.</li>'
              '<li><b>Reposts are shown.</b> When a company reposts a role it closed, the job page says when the earlier posting closed.</li>'
              f'<li><b>Scam signs are listed.</b> Requests for money, chat apps or software installs: <a href="{P}/safety/">how to check an offer</a>.</li>'
              '</ol><div class="kinstead"><h3>What people hate about job sites, and what we do instead</h3><div class="feats">'
              '<div class="feat"><h4>Redirects and second forms</h4><p>“Apply” here opens the employer’s own page, and the button says which address it opens. No middle site, no lead form.</p></div>'
              '<div class="feat"><h4>Sign-up walls and phone numbers</h4><p>No account and no phone number to search, save or apply: nothing to get locked out of, and nothing to sell to call centers.</p></div>'
-             f'<div class="feat"><h4>Jobs that closed long ago</h4><p>Every job is re-read {EVERY}; a closed one leaves the list, and every job shows how old it is.</p></div>'
+             '<div class="feat"><h4>Jobs that closed long ago</h4><p>Stop applying to jobs that are already gone. Each job page shows when we last saw the listing on the employer’s site. We remove it from the list when we find it has closed.</p></div>'
              + ('<div class="feat"><h4>Trials that turn into a yearly charge</h4><p>Nothing here is sold, so nothing renews and there is no card on file to cancel.</p></div>' if FREE else
                 '<div class="feat"><h4>Trials that turn into a yearly charge</h4><p>Every price is a single payment. Nothing renews by itself, and there is no card on file to cancel.</p></div>')
              + '</div></div></div>')
@@ -10617,7 +10633,7 @@ def main():
                       sub=(f"Jobs posted in the last {paid_days} days" if paid_days else "Open jobs") + " that state a yearly pay in US dollars, by the middle of the range, one from each employer. Very wide ranges, mostly commission estimates, are left out. The bar shows the range against the top one.")
             # 23 Dec 2026: "How ghost jobs are kept out" under the label "No ghost jobs" promised what no count can show: old postings stay
             # listed (marked as old), and a posting with no hiring behind it looks like any other. The block says what is done about them.
-            + kpanel(section("What we do about [[ghost jobs]]", ghost, ("promise/", "What we will never do"), sub="Five rules every listing passes, and four habits of job sites you will not meet here.", label="Ghost jobs"), "card")
+            + kpanel(section("What we do about [[ghost jobs]]", ghost, ("promise/", "What we will never do"), sub="A listing can still appear on a company’s site after hiring slows or stops.", label="Ghost jobs"), "card")
             + section("[[Free tools]], no sign-up", free_tabs, ("tools/", f"All {n_tools} tools"), sub="Nothing to sign up for: the tools work in your browser and send us nothing.", label="Free")
             + plus_band + band
             + section("Where the jobs come from and [[how the site works]]", faq_html

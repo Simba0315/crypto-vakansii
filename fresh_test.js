@@ -135,6 +135,17 @@ eq('New today: a clock two hours behind shows nothing', behind.hidden, true);
   ['MXN 100,000 - MXN 120,000 a month', 'MXN 100,000 - 120,000 a month'], ['CA$90K - CA$110K', 'CA$90K - CA$110K'], ['US$95K - US$105K', 'US$95K - US$105K'], ['BRL 95K', 'BRL 95K']]
   .forEach((x) => eq('pay: ' + x[0], S.payShown(x[0]), x[1]));
 
+/* 23 Dec 2026: the home window wraps long places and pay. The For you tab maps rows through the same renderer as the dial. */
+const homeCard = new Function('card', 'payShown', cut('esc') + '\n' + cut('homeCard') + '\nreturn homeCard;')(S.card, S.payShown);
+const homeLong = rows[0].slice();
+homeLong[3] = 'Atlanta, GA; Boston, MA; Chicago, IL; Denver, CO; Dallas, TX; New York, NY & remote';
+homeLong[8] = 'CA$100,000 - CA$120,000 a year plus bonus';
+homeLong[24] = ['US'];
+const homeHtml = [rows[0], homeLong].map(homeCard)[1];
+eq('home window: the last place is still there and escaped', homeHtml.includes('New York, NY &amp; remote</span>'), true);
+eq('home window: the whole pay', homeHtml.includes(homeLong[8]), true);
+eq('home window: map arguments do not add a place or badge', /more location|pill acc/.test(homeHtml), false);
+
 /* the order of the home page's window (21 Dec 2026: IT and office vacancies first): homePick() gives the rows build.py home_pick() gives, on the list written
    beside that function (HOME_CASE), so the live refresh never changes the order the page was built with */
 const homePick = new Function(cut('homePick') + '\nreturn homePick;')();
