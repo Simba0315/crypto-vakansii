@@ -27,6 +27,11 @@ const got = jobs[Object.keys(jobs)[0]], d = new Date(got.at);
 eq('title and note without the guard', [got.t, got.note, got.st], ['-Remote- Analyst', '+1 call back', 'applied']);
 eq('the Added day is the same day here', [d.getFullYear(), d.getMonth() + 1, d.getDate()], [2026, 12, 22]);
 eq('a second import adds nothing', f.importCsv(csv), { add: 0, had: 1 });
+// a day that does not exist is not rolled on into another month or year: the job is added today, as before
+const t0 = Date.now();
+eq('import with a day that does not exist', f.importCsv('Title;Company;Added\r\nCook;Diner;2026-13-45\r\n'), { add: 1, had: 0 });
+const odd = Object.keys(jobs).map((k) => jobs[k]).find((r) => r.t === 'Cook');
+eq('that job is added now, not in 2027', !!odd && odd.at >= t0 && odd.at <= Date.now() + 1000, true);
 
 // a file with the column names and no rows, and one without the columns
 eq('header only', f.importCsv('Title,Company\n'), { add: 0, had: 0, none: true });

@@ -2743,9 +2743,12 @@
     // formula) is taken off again, not only in the column names; its "Added" day (2026-12-22, a day of the visitor's own calendar) is read
     // as that day, where Date.parse took a bare date for midnight UTC, the day before anywhere west of it; and a file with the column
     // names but no rows says so, instead of "no job title and company columns were found".
+    // a day that does not exist (2026-13-45) is no day: new Date() would roll it on into the next year, where Date.parse gave NaN (now)
     var csvDay = function (v) {
       var m = /^\s*(\d{4})-(\d\d)-(\d\d)\s*$/.exec(String(v || ''));
-      return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : Date.parse(v);
+      if (!m) return Date.parse(v);
+      var d = new Date(+m[1], +m[2] - 1, +m[3]);
+      return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d.getTime() : NaN;
     };
     var importCsv = function (txt) {
       var rows = parseCsv(txt).map(function (r_) { return r_.map(function (x) { return String(x).replace(/^'(?=[=+\-@])/, ''); }); });

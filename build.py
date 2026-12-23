@@ -20629,8 +20629,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                  "Languages:\nTime zone and hours I can offer a week:")
     page("mentors/", f"Career Mentors for Job Seekers: how it will work | {SITE}",
          # 23 Dec 2026: "Not open yet" first and the line within 160 characters: at 198, fit_desc kept only the first sentence, and the
-         # snippet read as if sessions could be booked
-         "Not open yet: one-to-one sessions with people who do the job you want, for a resume read, a mock interview or a plan for changing field. Mentors can apply now.",
+         # snippet read as if sessions could be booked ("one-on-one", the American form the site uses elsewhere)
+         "Not open yet: one-on-one sessions with people who do the job you want, for a resume read, a mock interview or a plan for changing field. Mentors can apply now.",
          # Sections review, batch 5: the first screen is one framed panel that says at once that the page is not open and gives
          # the two ways on (what is free today; the application for mentors). The section with the application was called
          # "apply": site.js takes an element with that id for the Apply button of a job page and put the tools of a job page
@@ -21053,7 +21053,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("interview-practice/", "Interview practice out loud", "each likely question of a kind of work read aloud, the spoken answer timed and checked in the browser"),
         ("career-quiz/", "Career quiz", "seven questions; the three fields of work that fit, with today's open jobs and median pay"),
         # 23 Dec 2026: the resume words had their own section and sitemap but no line here
-        ("resume-words/", "Resume words", f"what to write instead of {len(resume_words.WORDS)} overused resume words, from “managed” and “responsible for” to “team player”: stronger words grouped by what you did, each with an example line"),
+        ("resume-words/", "Resume words", f"what to write instead of {len(resume_words.WORDS)} overused resume words, from “managed” and “responsible for” to “team player”: a page for each, with stronger words in groups and an example resume line for each group"),
         ("apps/", "Apps", "the free apps for iPhone, iPad and Mac (App Store) and for Windows (Microsoft Store), the browser extension for Chrome, Edge and Firefox, and a WordPress plugin that shows job lists on your own site; no account")) if u in URLS)
     llm_visa = (f"\n- [Jobs with visa sponsorship]({FULL}/perks/visa-sponsorship/): postings that mention it, by country and city"
                 + (f"; company pages show the employer's certified H-1B filings from the US Department of Labor ({FULL}/methodology/#h1b)" if H1B else "")
