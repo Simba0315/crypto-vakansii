@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 06:58 UTC: Entry-level lists: a title that starts with "Associate" is no longer entry level when the job needs a professional degree and licence (attorney, dentist, veterinarian, professor) or a team to manage (associate manager, nurse manager, store leader), nor a "Graduate Medical Education" office job. /entry-level/ has a table of how much experience the open postings ask for, internships apart from first jobs. Links inside sentences of a table are underlined.
 - 2026-12-23 06:49 UTC: Rows of jobs: a security clearance stands first among the marks, and a row with an entry-level title says how many years its posting asks for
 - 2026-12-23 06:45 UTC: Server: the program that draws job pages no longer keeps every open job in memory for the duplicate check, which made it stop for a few seconds several times a day; the check reads the records of that company when an employer posts a job
 - 2026-12-23 06:32 UTC: Years of experience: a posting's main requirement is read, not the lowest figure in it (Clinical Site Supervisor asked 3+ years and showed 1+), and years written in other ways are read too ("Two (2) years", "five to seven years", "8+ yrs", "5+ years in sales"): about half of the postings with a text name a figure now, a third did before. The skill Clinical trials comes only from words of trials. A remote job "World Wide - Remote" stands on /work-from-anywhere/.

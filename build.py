@@ -7251,6 +7251,41 @@ def state_pay(js, names, least=100, top=25):
                      'Pay is what the posting states in US dollars, not what people earn; the median is the middle of each yearly range.</p>', sid="statepay", label="Pay by state")
 
 
+def entry_asks(jr, noexp):
+    """"How much experience entry-level jobs ask for", on /entry-level/ (23 Dec 2026): each open entry-level posting in one row by the least number
+    of years its own words ask for, internships apart from first jobs. The complaint every beginner has ("entry level, three years required") as a
+    count, which no list of the same words has. noexp: the slugs of the postings that say no experience is needed (/no-experience-jobs/)."""
+    if len(jr) < 200: return ""
+    k_ = Counter()
+    for j in jr:
+        y_ = j.get("years") or 0
+        k_["y3" if y_ >= 3 else f"y{y_}" if y_ else "no" if j["slug"] in noexp else "none", j["level"] == "Intern"] += 1
+    n_ = {True: sum(c_ for (_, i_), c_ in k_.items() if i_), False: sum(c_ for (_, i_), c_ in k_.items() if not i_)}
+    if min(n_.values()) < 50: return ""
+    cell_ = lambda g_, i_: f'{k_[g_, i_]:,} <span class="note">({100 * k_[g_, i_] / n_[i_]:.0f}%)</span>' if 200 * k_[g_, i_] >= n_[i_] else f"{k_[g_, i_]:,}"
+    rows_ = [("no", "Says no experience is needed", f'Apply. List: <a href="{P}/no-experience-jobs/">no experience required</a>' if noexp else "Apply"),
+             ("none", "States no minimum number of years", "Read what it says about skills and school; the employer left the years open"),
+             ("y1", "At least 1 year", "Internships, part-time work and school projects are often counted: show them with dates"),
+             ("y2", "At least 2 years", "Worth a try when you match most of the skills it names"),
+             ("y3", "3 years or more", f'Entry level in name only. Before you spend an evening on it, read <a href="{P}/guides/how-to-get-a-job-with-no-experience/">how to get a job with no experience</a>')]
+    asks_ = sum(k_[g_, False] for g_ in ("y1", "y2", "y3"))
+    return section("How much experience [[entry-level jobs ask for]]", '<div class="tablewrap"><table><tr><th>What the posting asks</th><th class="num">Junior and graduate jobs</th><th class="num">Internships and trainees</th><th>What it means for you</th></tr>'
+                   + "".join(f'<tr><td>{t_}</td><td class="num">{cell_(g_, False)}</td><td class="num">{cell_(g_, True)}</td><td class="say">{w_}</td></tr>' for g_, t_, w_ in rows_ if k_[g_, False] + k_[g_, True])
+                   + f'</table></div><p class="note">Read from the words of the {len(jr):,} open entry-level postings, each in one row. {asks_:,} of the {n_[False]:,} junior and graduate jobs ask for at least a year. '
+                     f'In the list above, a posting that does so says “Asks 1+ year” or more in its row.</p>', sid="experience", label="Experience", sub="A junior title does not always mean a first job. This is what the postings open today ask for.")
+
+
+def _entry_check():
+    mk_ = lambda i_, y_, lv_="Junior": {"slug": f"{lv_}{i_}", "years": y_, "level": lv_}
+    js_ = [mk_(i_, 0) for i_ in range(120)] + [mk_(i_ + 200, 1 + i_ % 5) for i_ in range(80)] + [mk_(i_, 0, "Intern") for i_ in range(100)]
+    h_ = entry_asks(js_, {"Junior1", "Junior2", "Intern3", "Junior200"})
+    assert '<td class="num">2 <span class="note">(1%)</span></td><td class="num">1 <span class="note">(1%)</span></td>' in h_ and "80 of the 200 junior" in h_, h_
+    assert '118 <span class="note">(59%)' in h_ and '48 <span class="note">(24%)</span></td><td class="num">0</td>' in h_ and entry_asks(js_[:150], set()) == "", h_
+
+
+_entry_check()
+
+
 def intern_terms():
     """The terms the internships are for, on /internships/ (23 Dec 2026): how many open postings name each term with its year, how many of
     those state an hourly rate in US dollars, and the middle rate. The page had the seasons' names counted without a year (a posting for
@@ -8321,12 +8356,39 @@ def set_place(j):
 
 
 ASSOC_SENIOR = re.compile(r"(?i)associate (?:rvp|avp|svp|evp|regional vice president|area vice president|managing director|general manager|head|dean|chief)\b")
+# 23 Dec 2026: of 12,614 titles read as junior, 4,286 stood there for the word "Associate" alone, among them 700 associate attorneys, veterinarians,
+# dentists, doctors, professors and deans, who need a professional degree and a licence first, and 350 associate managers and store leaders.
+# "Associate Territory Manager", "Associate Product Manager" and the like are junior grades and stay.
+ASSOC_PRO = re.compile(r"(?i)associate\b[^()]*?\b(?:attorney|counsel|lawyer|solicitor|veterinarian|dvm|dentist|dmd|dds|doctor|physician|surgeon|optometrist|orthodontist|endodontist|"
+                       r"periodontist|prosthodontist|podiatrist|chiropractor|professor|dean|provost|chancellor|controller)\b(?! (?:recruit\w*|assistant|relations|services|liaison|engagement|"
+                       r"development|support|programs?|office|coordinator))")
+ASSOC_MGR = re.compile(r"(?i)associate (?:(?:general|district|regional|area|branch|store|nurse|plant|market|clinic|practice|restaurant|site|operations|quality|production) )?"
+                       r"(?:manager|leader|supervisor)\b")
+# "Graduate Medical Education Program Coordinator", "Graduate Admissions Officer": the word names a school's department, not the person hired
+GRAD_OFFICE = re.compile(r"(?i)\bgraduate (?:medical education|school|studies|admissions?|enrollment|education|faculty|programs? (?:coordinator|manager|director|administrator|specialist|advisor))\b")
+SAYS_JUNIOR = re.compile(r"(?i)\bjunior\b|\bjr\b|entry[- ]level|new[- ]grad|early[- ]career")
+
+
 def associate_not_junior(j):
     """A title is junior in collect.level() when it starts with "Associate", and in most firms it is; but "Associate Account Executive Manager" (Plaid,
     $266K - $360K, five years asked) and "Associate Counsel" (four years asked) stood among the entry-level jobs (21 Dec 2026). One that asks for three
     years or more, or pays from $150,000, is for nobody's first job. A title that says junior, entry level or new grad in words keeps its level."""
-    if j.get("level") != "Junior" or not re.match(r"(?i)associate\b", j.get("title") or "") or re.search(r"(?i)\bjunior\b|\bjr\b|entry[- ]level|new grad|\bgraduate\b|early[- ]career", j["title"]): return False
+    t_ = (j.get("title") or "").strip()
+    if j.get("level") != "Junior" or SAYS_JUNIOR.search(t_): return False
+    if GRAD_OFFICE.search(t_): return True
+    if not re.match(r"(?i)associate\b", t_) or re.search(r"(?i)\bgraduate\b", t_): return False
+    if ASSOC_PRO.match(t_) or ASSOC_MGR.match(t_): return True
     return (j.get("years") or 0) >= 3 or bool((u := usd_range(j.get("salary") or "")) and u[0] >= 150000)
+
+
+for _t, _no in (("Associate Veterinarian - West Point", True), ("Associate Attorney (General Liability)", True), ("Associate General Counsel", True), ("Associate Doctor Pedo", True),
+                ("Associate Professor", True), ("Associate Manager, Sales Strategy & Planning", True), ("Associate Nurse Manager - Inpatient Unit", True), ("Associate Store Leader", True),
+                ("Graduate Medical Education Program Coordinator II", True), ("Graduate Admissions Officer", True), ("Associate Product Manager", False),
+                ("Associate Territory Manager - Bethlehem, PA", False), ("Associate Attorney, Entry Level", False), ("Associate Physician Recruiter", False),
+                ("Associate Mental Health Therapist", False), ("Associate Software Engineer II", False), ("New Graduate Veterinarian", False), ("Graduate Nurse", False),
+                ("Graduate Engineer", False), ("Associate, Legal Operations", False), ("Associate Project Manager", False), ("Junior Attorney", False)):
+    assert associate_not_junior({"title": _t, "level": "Junior", "years": 0, "salary": ""}) is _no, (_t, _no)
+assert associate_not_junior({"title": "Associate Actuary", "level": "Junior", "years": 6}) and not associate_not_junior({"title": "Associate Actuary", "level": "Junior", "years": 2})
 
 
 # Behaviour analysts and technicians (ABA therapy, mostly for autistic children: BCBA, BCaBA, RBT) are clinical work, but collect.CATS
@@ -11021,7 +11083,7 @@ def main():
                  ("any", "Says worldwide, anywhere or global", f'No country is asked for. List: <a href="{P}/work-from-anywhere/">work from anywhere</a>'),
                  ("none", "Says “remote” and names no place we can read", "Ask the employer which countries it hires in before you spend an evening on the application.")]
         return section("Where a remote job lets you [[work from]]", '<div class="tablewrap"><table><tr><th>What the posting says about the place</th><th class="num">Open jobs</th><th class="num">Share</th><th>What it means for you</th></tr>'
-                       + "".join(f'<tr><td>{t_}</td><td class="num">{k_[g_]:,}</td><td class="num">{pc_(k_[g_])}</td><td>{w_}</td></tr>' for g_, t_, w_ in rows_ if k_[g_])
+                       + "".join(f'<tr><td>{t_}</td><td class="num">{k_[g_]:,}</td><td class="num">{pc_(k_[g_])}</td><td class="say">{w_}</td></tr>' for g_, t_, w_ in rows_ if k_[g_])
                        + f'</table></div><p class="note">Each of the {len(remote):,} open remote jobs is in one row. <a href="{P}/remote/map/">Your country on the world map</a> · <a href="{P}/remote/time-zones/">remote jobs by time zone</a></p>',
                        sid="work-from", label="Who can apply", sub="“Remote” alone does not mean any country. This is what the postings open today say.")
     listing("remote/", "Remote jobs", f"Remote & Work From Home Jobs: {len(remote):,} Hiring Now | {SITE}",
@@ -11317,8 +11379,9 @@ def main():
                "Handshake for students and new graduates, Snagajob for hourly work, USAJOBS and GovernmentJobs.com for public-sector jobs, and the large general sites Indeed, "
                f"LinkedIn and ZipRecruiter, each compared below from its own pages. This site lists {len(jr):,} entry-level jobs and internships read around the clock from employers’ "
                "own careers pages, free and with no account; apply on the employer’s page."),
-              ("What counts as an entry-level job here?", "A job whose title marks it as an internship or a junior role: intern, junior, graduate, new grad and similar words. Many jobs with no level in the title are open to beginners too "
-               "(associate and trainee roles, for example), which is why the kinds of work open to beginners, linked above, count more jobs.")]
+              ("What counts as an entry-level job here?", "A job whose title marks it as an internship or a junior role: intern, trainee, apprentice, junior, graduate, new grad or entry level. A title that starts with “Associate” counts too, "
+               "unless the posting asks for three years or more or the job needs a professional license or a team to manage (an associate attorney, dentist or store manager). Many jobs with no level "
+               "in the title are open to beginners as well, which is why the kinds of work open to beginners, linked above, count more jobs.")]
     if rr_e:
         ent_qa.append(("What's the easiest entry-level job to get?", "By openings today: " + ", ".join(f"{rlow(nm_)} ({c_:,})" for c_, _, nm_, _, _ in rr_e[:4])
                        + ". More openings means more chances, not fewer applicants; matching the skills a posting names matters most."))
@@ -11350,7 +11413,7 @@ def main():
                   # by field (21 Nov 2026): these 22 lists had two links each, from their field and from one guide
                   + labrow("By field", [f'<a href="{P}/categories/{fs_}/entry-level/">Entry-level {e(rlow(fn_))} jobs ({n_:,})</a>'
                                         for fs_, fn_, _, _, js_f in fam_rows if (n_ := sum(1 for j in js_f if j["entry"])) >= 20]),
-            pics=gl_e, list_title="Newest entry-level jobs and internships", hub=ent_top + tl_e, after=ent_after, faq="entry-level jobs", faq_extra=ent_qa)
+            pics=gl_e, list_title="Newest entry-level jobs and internships", hub=entry_asks(jr, {j["slug"] for j in noexp_jobs}) + ent_top + tl_e, after=ent_after, faq="entry-level jobs", faq_extra=ent_qa)
     def skill_more(t, js):
         """"What jobs can I get with SQL?" (People also ask): the kinds of work that ask for it, with counts and pay; and the skills asked with it."""
         kind_ = by_kind(js)

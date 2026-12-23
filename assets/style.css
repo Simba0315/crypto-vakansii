@@ -4254,6 +4254,8 @@ main.srch #fwrap .fx-n{display:none}
 /* links inside tables and in the glossary index: plain ink, the underline only on hover (the rows were a wall of underlines) */
 .tablewrap td a{text-decoration:none;font-weight:500}
 .tablewrap td a:hover{color:var(--ac);text-decoration:underline;text-underline-offset:3px}
+.tablewrap td.say a{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}      /* a link inside a sentence: nothing told it from the words around it (23 Dec 2026) */
+.tablewrap td.say a:hover{text-decoration-color:var(--ac)}
 /* a touch screen has no hover, so a name in a table (salaries, rankings, companies) did not look like a link at all: a hairline under it there */
 @media (hover:none){.tablewrap td a:not(.btn){text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}}
 .qa.gl-index dt a{text-decoration:none}
