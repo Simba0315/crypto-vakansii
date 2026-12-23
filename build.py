@@ -5869,6 +5869,9 @@ def sift(jobs):
         mend_clearance(j)
         mend_practice_tags(j)
         mend_hire_tags(j)
+        # the years a posting requires and "Clinical trials", read again from the text the record holds (collect.mend_read, 23 Dec 2026: the
+        # Clinical Site Supervisor showed "1+ years" for "3+ years of healthcare experience", and a clinic's operations as trials)
+        for f_ in collect.mend_read(j): MENDED["years_reread" if f_ == "years" else "trial_tag_dropped"] += 1
         out.append(j)
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays

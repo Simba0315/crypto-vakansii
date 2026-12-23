@@ -649,7 +649,15 @@ SKILLS = [
     ("TMS", r"\btransportation management systems?\b|\btms\b(?= systems?| software|,| and| or|/| platforms?)|\bmcleod\b|\bmercurygate\b|\boracle otm\b"),
     ("CDL", r"\bcdl\b|\bcommercial driver['’]?s licen[cs]e\b|\bclass [ab] licen[cs]e\b"),
     # healthcare
-    ("Clinical trials", r"\bclinical (?:trials?|research|studies|development|operations)\b|\bgood clinical practice\b|\bich[- ]gcp\b|\bctms\b|\bedc\b(?= systems?|,| and)|\bmedidata\b|\bveeva\b"),
+    # "Clinical trials" only from words of trials (23 Dec 2026): a clinic's "Clinical Site Supervisor" had it from "partnering with Clinical
+    # Operations Manager", which at a clinic is the one who runs it; "clinical development" is also a nurse's own growth ("our Clinical
+    # Development Program for new graduate nurses"), and Veeva also sells the CRM of drug makers' sales reps and a quality system (on the
+    # live site that day every "Veeva CRM" sales and "Vault QMS" posting had the skill). Trial work names its trials, GCP, its CTMS, EDC or
+    # Medidata, or Veeva's trial products. "Clinical study" too (review of the same day: a "Clinical Study Manager" says it, not "studies").
+    ("Clinical trials", r"\bclinical (?:trials?|research|stud(?:y|ies))\b|\bgood clinical practice\b|\bich[- ]gcp\b|\bctms\b|\bedc\b(?= systems?|,| and)|\bmedidata\b"
+                        r"|\bveeva (?:vault )?(?:clinical|ctms|etmf|edc|cdms|study|sitevault)\b|\bvault (?:clinical|ctms|etmf|cdms)\b|\bsitevault\b"
+                        r"|\b(?:early|late|global)[- ](?:stage )?clinical development\b"
+                        r"|\bclinical development (?:pipeline|of (?:new |novel )?(?:drugs|therapies|therapeutics|medicines|compounds|vaccines|candidates))\b"),
     ("Medical devices", r"\bmedical devices?\b|\bmedtech\b|\bdevice (?:design|development|regulations)\b"),
     ("Behavioral health", r"\bbehaviou?ral health (?:clinicians?|settings?|services|care|treatment|providers?|experience|conditions)\b|\bcognitive behaviou?ral therapy\b|\btrauma-informed\b|\bpsychotherapy\b|\baba therapy\b|\bapplied behaviou?r analysis\b|\bsubstance use disorders?\b"),
     ("CPR", r"\bcpr\b|\bfirst aid\b"),
@@ -836,14 +844,25 @@ for _t, _b, _no in (("Policy Analyst Supervisor", "Policy Analyst, MPLS FRB. Sup
                     ("Nurse Extern", "Apply on Workday. Create your Workday candidate profile.", "Workday"),
                     # 23 Dec 2026: "knowledge of greenhouse gas accounting" made a climate consultant a Greenhouse (hiring system) user
                     ("Sustainability Analyst", "Knowledge of greenhouse gas accounting and the GHG Protocol.", "Greenhouse"),
-                    ("Grower", "Experience in greenhouse operations and crop production.", "Greenhouse")):
+                    ("Grower", "Experience in greenhouse operations and crop production.", "Greenhouse"),
+                    # 23 Dec 2026: "Clinical trials" from a clinic's operations manager, a nurse's development program and Veeva's CRM
+                    ("Clinical Site Supervisor", "Responsible for analyzing staffing patterns and partnering with Clinical Operations Manager to evaluate and select talent.",
+                     "Clinical trials"),
+                    ("Clinical Operations Manager", "Run the daily clinical operations of our three primary care clinics.", "Clinical trials"),
+                    ("Registered Nurse - New Graduate", "Join our Clinical Development Program for new graduate nurses.", "Clinical trials"),
+                    ("Pharmaceutical Sales Representative", "Log every call in Veeva CRM.", "Clinical trials"),
+                    ("Sr Associate IS Analyst - Veeva Vault Quality", "Configure Veeva Vault QMS for our quality teams.", "Clinical trials")):
     assert _no not in tags_of(_t, _t + "\n" + _b, "Acme"), (_t, _no, tags_of(_t, _t + "\n" + _b, "Acme"))
 for _t, _b, _yes in (("Network Engineer", "Configure BGP and OSPF on MPLS networks.", "BGP"), ("Frontend Engineer", "Build accessible UIs to WCAG 2.1 AA.", "WCAG"),
                      ("Mobile Engineer", "Ship our Flutter app on iOS and Android with Dart.", "Flutter"), ("Backend Engineer", "Services in C# on ASP.NET Core.", ".NET"),
                      ("Operations Coordinator", "Tools: Jira, Confluence and Slack.", "Slack"), ("HRIS Analyst", "Hands-on Workday HCM configuration.", "Workday"),
                      ("Controls Engineer", "Design control systems and PID loops.", "Control systems"), ("Electronics Technician", "Through-hole and SMT soldering.", "Soldering"),
                      ("Web Developer", "HTML, CSS and JavaScript.", "CSS"), ("Accounts Payable Specialist", "Process invoices; accounts payable experience.", "Accounts payable"),
-                     ("Recruiting Coordinator", "Experience with Greenhouse or Lever.", "Greenhouse")):
+                     ("Recruiting Coordinator", "Experience with Greenhouse or Lever.", "Greenhouse"),
+                     ("Clinical Operations Manager", "Manage clinical trial operations under ICH-GCP.", "Clinical trials"),
+                     ("Clinical Research Associate", "Monitor sites in Medidata Rave and Veeva Vault eTMF.", "Clinical trials"),
+                     ("Clinical Trial Manager", "Oversee CROs and vendors.", "Clinical trials"),
+                     ("Director, Clinical Science", "Lead early-stage clinical development of our oncology portfolio.", "Clinical trials")):
     assert _yes in tags_of(_t, _t + "\n" + _b, "Acme"), (_t, _yes, tags_of(_t, _t + "\n" + _b, "Acme"))
 PERKS = [   # (name, page slug, pattern) detected in the posting text
     ("Visa sponsorship", "visa-sponsorship", r"visa sponsorship|sponsor (a |your )?(work )?visas?|sponsorship (is )?available|we (can|will|do) sponsor"),
@@ -1171,12 +1190,458 @@ def pay_from_greenhouse(ranges, location=""):
 
 
 YEARS_RX = re.compile(r"(\d{1,2})\s?\+?\s?(?:(?:-|–|to)\s?\d{1,2}\s?\+?\s?)?years?[’']?\s+(?:of\s+)?(?:[\w/&-]+\s+){0,4}?experience", re.I)
+# 23 Dec 2026: "Clinical Site Supervisor" (Midwest Ear, Nose & Throat Specialists, Paylocity) showed "1+ years" in its facts, card, side panel
+# and filters. Its posting asks for "3+ years of healthcare experience" and "1+ year of experience using electronic medical records software",
+# and under PREFERRED QUALIFICATIONS for "1+ year of clinical supervisory experience": years_asked() gave the lowest figure of all three. It
+# now gives the main requirement, the largest figure the posting requires, read with its words around it (checked on 67 live postings with
+# two or more figures that day; each of the 20 it changed was read by hand):
+# - a preferred figure never raises it: its own words ("preferred", "is a plus", "nice to have"; "Preferred:", "ideally" or "preferably" just
+#   before it) or a heading above it ("PREFERRED QUALIFICATIONS", "Nice to have:", "Bonus points") say so. "3+ years of experience, preferably
+#   in SaaS" asks 3, and "Bachelor's degree preferred" is an item, not a heading;
+# - routes to one requirement are one requirement, counted by its lowest route: "a Bachelor's degree and 5 years of experience, or a Master's
+#   degree and 3 years" asks 3 of someone with a master's degree, so does a line that begins with "or" after the line it is a route of, and
+#   the lines under "must meet one of the following";
+# - an opening offered at several levels ("Basic Qualifications for ... (Level 3)" and "(Level 4)", "Engineer II: 2+ years") asks what its
+#   lowest level asks;
+# - years that stand in for a degree ("6 years of experience may be substituted for the degree", "or in lieu of a degree, a combined minimum
+#   of 9 years"), the employer's own ("we have 15 years of experience", "With over 20 years of experience, Acme is ...") and pay steps
+#   ("$20/hr with 3+ years of experience") are not a requirement; a posting with no other figure gives the lowest of these and of the
+#   preferred ones, as before. A text with one figure gives that figure.
+# The value stays a whole number of years (0: none named), as every list, filter and median reads it.
+_YR_PREF = (r"preferred|desired|desirable|an? (?:big |strong |huge |real |definite )?(?:plus|bonus|advantage|asset)|advantageous|nice[- ]to[- ]haves?|"
+            r"beneficial|helpful|not (?:required|necessary|mandatory)|optional")
+# the words after a figure that make it a preference, not past "and", "but" or a comma ("3+ years of experience and a degree preferred" asks 3),
+# or "is preferred" at the end of its item when the item says nothing of "required"
+YEARS_PREF_AFTER = re.compile(rf"(?:(?!\b(?:and|but|as well as|along with)\b)[^;.,\n])*?\b(?:{_YR_PREF})\b|\s*[,(–-]\s*\(?(?:{_YR_PREF})\b", re.I)
+YEARS_PREF_TAIL = re.compile(rf"\b(?:is|are|would be|will be)\s+(?:strongly\s+|highly\s+)?(?:{_YR_PREF})\W*$", re.I)
+YEARS_REQ_TAIL = re.compile(r"\b(?:required|requires?|must|minimum|mandatory)\b", re.I)
+# ... and the words right before it: "Preferred: 5+ years", "Ideally, you have 3+ years", "Preferred qualifications include 5 years"
+YEARS_PREF_BEFORE = re.compile(r"\b(?:preferably|ideally|preferred|desired|desirable|nice[- ]to[- ]haves?|bonus(?: points)?|pluses|optional)\b"
+                               r"(?:\s+(?:qualifications?|experience|skills|requirements?|criteria))?\W{0,3}"
+                               r"(?:(?:include|includes|would be|would include|is|are|for|if you have|if you|with|you have|you(?:['’]ll| will) (?:have|bring)|you bring)\s+)?"
+                               r"(?:(?:at least|a minimum of|minimum of|minimum|over|more than|approximately|about|around|roughly|some|between)\s+)?\W{0,2}$", re.I)
+# headings (_years_head): of preferred things, and the others, which end a preferred part ("Desired Skills and Experience" is LinkedIn's
+# heading over the requirements)
+YEARS_PREF_HEAD = re.compile(r"(?:preferred|desired|desirable|bonus|nice[- ]to[- ]haves?|ideally|pluses|optional|helpful|even better|extra credit|"
+                             r"(?:it(?:['’]s| is| would be) )?(?:an? )?(?:big |huge )?plus(?:es)?(?: if you(?: have| bring)?)?\W*$|"
+                             r"what (?:would|will|could) (?:make you stand out|set you apart)|"
+                             r"you(?:['’]ll| will| would) stand out|"
+                             # the review of the same day on the stored records: Booz Allen's "Nice If You Have:" (413 postings), "Qualifications
+                             # We Prefer", NVIDIA's "Ways to stand out from the crowd:", "What sets you apart:" and "Preferences:" were read as
+                             # requirements, and Booz Allen's "15+ years" there beat the "10+ years" it asks
+                             r"nice (?:if|when) you(?: have| bring)?\W*$|qualifications we prefer|ways to stand out|what sets you apart|preferences\W*$)", re.I)
+YEARS_PREF_WORD = re.compile(r"\b(?:preferred|desired|desirable|nice[- ]to[- ]haves?|bonus|a plus|pluses|optional)\b", re.I)
+YEARS_HEAD = re.compile(r"(?:(?:basic|minimum|required|key|essential|core|must[- ]have|job|position|other|additional|general)\s+)?(?:qualifications?|requirements?|skills|"
+                        r"experience|education(?: and experience)?|knowledge,? skills,? (?:and|&) abilities|responsibilities|duties|benefits|about (?:you|us|the role)|"
+                        r"who you are|what you(?:['’]ll)? (?:need|bring|do)|what we(?:['’]re| are) looking for|must[- ]haves?|the role|compensation|perks)", re.I)
+# not a requirement: the employer's own years (no word of the candidate in its sentence), pay steps, and years that stand in for a degree
+YEARS_OURS = re.compile(r"\b(?:we|we['’]ve|we['’]re|our|us)\b", re.I)
+YEARS_THEIRS = re.compile(r"\b(?:you|your|you['’]ll|you['’]ve|candidates?|applicants?|individuals?|someone|person|professionals?|hire|minimum|min|required|requires?|"
+                          r"must|should|looking for|seeking|need|needs|qualif\w*|ideal|at least|prefer\w*)\b", re.I)
+YEARS_PAY = re.compile(r"[$£€]\s?\d|\b\d+(?:\.\d{1,2})?\s?(?:/|per\s)\s?(?:hr|hour)\b", re.I)
+YEARS_STAND_IN = re.compile(r"\b(?:in lieu|substitut\w*|in place of|instead of)\b", re.I)
+# a route to the requirement before it: "or" and a degree, a figure or "in lieu", with no ", and" after it ("5+ years of experience in finance
+# or accounting, and 2+ years of management experience" are two requirements); "or a minimum of 7 years of experience with an advanced
+# degree" is one too (RTX, review of 23 Dec 2026)
+YEARS_ROUTE = re.compile(r"(?:^|[\s,;(])or[,:]?\s+(?:an?\s+|the\s+|with\s+(?:an?\s+)?)?(?:(?:minimum of|minimum|at least|min\.?)\s+)?"
+                         r"(?:\d|in lieu|instead|in place|bachelor|master|associate|doctor|ph\.?\s?d|mba|"
+                         r"m\.?[sa]\.?\b|b\.?[sa]\.?\b|(?:advanced|graduate|university|college|relevant|related) degree|degree|high school|hs\b|ged|diploma|certificat|licen[cs])"
+                         r"(?!.*[,;]\s*(?:and|plus|as well as)\b)|\bwe (?:will|would|can|may) (?:also )?accept\b", re.I | re.S)
+_YR_ACCEPT = re.compile(r"\bwe (?:will|would|can|may) (?:also )?accept\b", re.I)      # "We will also accept a Bachelors ... with 3+ years": not the employer's own years
+# the levels of one opening: a heading over its lines that names a job and its level ("Basic Qualifications for a Mechanical Engineer:",
+# "Required for Senior Director Level:", "Accountant II"; not "Level II Trauma Center"), or a label before the figure on its own line
+_YR_JOB = (r"\b(?:associate|junior|senior|sr|jr|lead|principal|staff|chief|head|manager|director|engineer|analyst|specialist|coordinator|consultant|"
+           r"officer|technician|developer|scientist|designer|accountant|nurse|assistant|representative|administrator|supervisor|architect|machinist|operator)\b")
+_YR_TITLE = rf"(?:{_YR_JOB}|\b(?:level|grade|tier)\b|(?-i:\b(?:I{{1,3}}|IV|V)\b))"
+_YR_LEVEL_MARK = re.compile(r"\blevel\s*(?:[1-9]|(?-i:I{1,3}|IV|V))\b|(?-i:\b(?:II|III|IV)\b)|\blevel\W*$", re.I)
+# ... and, by the review of 23 Dec 2026, "Basic Qualifications Principal Aeronautical Engineer:" (Northrop Grumman), "Basic Qualifications Senior
+# Customer Success Manager" (Workday) and "the minimum requirements for the Senior Engineering Specialist:" (The Aerospace
+# Corporation), where the job follows at once
+_YR_LEVEL_FOR = re.compile(rf"\b(?:qualifications|requirements|required)\s+for\s+(?:the\s+(?=(?:[\w&/.’'()-]+\s+){{0,1}}?{_YR_JOB}))?"
+                           rf"(?!(?:this|the|our|all|these|each|every)\b)(?=.*{_YR_JOB})|\b(?:basic|minimum|required)\s+(?:qualifications|requirements)\s*[(:–-]?\s*"
+                           rf"(?=(?:[\w&/.’'()-]+\s+){{0,3}}?{_YR_JOB})(?!(?:for|this|the|our|all|these|each|every|include|includes|are|you|we|and|or|preferred|desired)\b)", re.I)
+_YR_LEVEL_ONLY = re.compile(r"\W*(?:level|grade|tier)\s*(?:[1-9]|(?-i:I{1,3}|IV|V))\W*", re.I)
+_YR_JOB_RX = re.compile(_YR_JOB, re.I)
+# ... or one named by its job alone ("Branch Operations Specialist Qualifications:" over 5 years and "Branch Operations Officer Qualifications:"
+# over 8 at Poppy Bank, "(P5) Principal SDE Basic Qualifications" at Workday; review of 23 Dec 2026), not a sentence or a preferred part
+_YR_LEVEL_HEAD = re.compile(rf"[\W_]*(?!(?:basic|minimum|required|preferred|desired|additional|job|position|key|general|other|education|experience|technical|"
+                            rf"special|the|all|our|your)\b)(?=[^:\n]{{0,60}}?{_YR_JOB})(?:[\w&/().-]+\s+){{1,6}}(?:basic\s+)?(?:qualifications|requirements)\W*", re.I)
+_YR_NOT_LEVEL = re.compile(r"\b(?:prefer\w*|desir\w*|must|following|knowledge|of)\b", re.I)
+
+
+def _years_level(line):
+    """True for a heading over the requirements of one level of the opening (years_asked)."""
+    return len(line.split()) <= 14 and bool(_YR_LEVEL_FOR.search(line) or _YR_LEVEL_ONLY.fullmatch(line) or _YR_LEVEL_MARK.search(line) and _YR_JOB_RX.search(line)
+                                            or len(line.split()) <= 8 and _YR_LEVEL_HEAD.fullmatch(line) and not _YR_NOT_LEVEL.search(line))
+
+
+YEARS_LEVEL_LABEL = re.compile(rf"^[\W_]*(?=[^:\n]{{0,60}}?{_YR_TITLE})[^:\n]{{1,60}}?(?:\s*\((?:level\s*)?\w{{1,4}}\))?\s*(?::|\s[–—-])\s*"
+                               r"(?:at least|a minimum of|minimum of|minimum|min\.?)?\s*$", re.I)
+_YR_CUT = re.compile(r"[.;!?](?=\s|$)")                        # where a sentence ends
+_YR_OR = re.compile(r"[\W_]*or\b", re.I)                       # a clause or a line that begins with "or"
+_YR_LONE_OR = re.compile(r"[\W_]*or[\W_]*", re.I)              # a line that is only "OR"
+_YR_TRAIL_OR = re.compile(r"\bor\W*$", re.I)                   # a line that ends with "or": the next one is its other route
+_YR_OR_CUT = re.compile(r"\bor\b", re.I)                       # where the next route begins: its "in lieu of a degree" is not this figure's
+_YR_WITH = re.compile(r"\W*with\s+(?:over\s+|more than\s+|nearly\s+|almost\s+)?$", re.I)
+_YR_FIRM = re.compile(r"[^,\n]*,[^,\n]*\b(?:is|are|has|have|we|our|offers?|provides?|serves?|specializes?|delivers?|helps?)\b", re.I)
+_YR_COMBINED = re.compile(r"\b(?:combined|collective)\b", re.I)
+# ... and the employer's own years named after it, not "we" (review of 23 Dec 2026: "Join a growing U.S.-based company with 9 years of
+# experience delivering custom glass" stood over the "3+ years" Crystalia Glass asks; "Acme, which has over 15 years of experience")
+_YR_FIRM_BEFORE = re.compile(r"(?:\b(?:company|firm|agency|organi[sz]ation)\s+with|\b(?:company|firm|agency|organi[sz]ation),?\s+(?:has|have|had|brings|boasts)|"
+                             r"\bwhich\s+(?:has|have|brings|boasts)|(?-i:\b(?!(?:Generally|Typically|Usually|Ideally|Normally|Often|Also|Must|Should|Will|Who|"
+                             r"Preferably|Successful|Ideal|Candidates?|Applicants?|Incumbents?|Employees?|Individuals?|Persons?)\b)[A-Z][\w&.’'-]*(?:\s+[A-Z][\w&.’'-]*){0,3})"
+                             r"\s+(?:has|brings|boasts))\s+(?:over\s+|more than\s+|nearly\s+|almost\s+|close to\s+)?$", re.I)
+_YR_LIEU = re.compile(r"\b(?:in lieu of|in place of|instead of|(?<!to )be considered)\b[^.;\n)]{0,40}$|\bcombined\b[^.;\n)]{0,25}$", re.I)
+_YR_PART = re.compile(r"\b(?:including|of which)\b[^.;\n]{0,30}$|,\s+with\s+(?:(?:at least|a minimum of|minimum of|minimum)\s+)?$", re.I)       # "15+ years ..., including 5+ years in a leadership role"
+_YR_ONE_OF = re.compile(r"\b(?:one|any|either) of the following\b", re.I)
+# Review of 23 Dec 2026, on the 23,073 stored postings that name two or more figures: about one in seven of the values the reading above
+# changed came out higher than the posting asks, from the forms of a few large employers:
+# - years by degree are routes of one requirement even without "or" before each: "HS diploma or GED and 9+ years ..., Associate's degree and
+#   7+ years ..., or Bachelor's degree and 3+ years" (Booz Allen) asks 3, and so do the routes the figure pattern does not read as figures
+#   ("12 years of relevant experience with HS" beside "3 years with PhD" at Peraton, "PhD with 2+ years, MS with 4+ years, or BS with 8+
+#   years of relevant experience" at NVIDIA): a figure paired with a degree takes the other degree-paired years of its sentence as routes;
+# - years that stand in for a degree: "Bachelor's degree or 4+ years of experience", "BA/BS Degree OR an associate's degree with 8+ years of
+#   experience; OR a high school diploma with 10+ years" (Pfizer), "Bachelor’s degree; or 4+ years of professional experience ... in lieu of a
+#   degree" (SpaceX), "With no degree, at least 10 years" (Leidos), "In lieu of Bachelors degree AND 5 years ..., High School/GED AND 9
+#   years" (Duke Energy), and the routes of such a figure.
+_YR_DEG = (r"(?<!\w)(?:bachelor\w*|master['’]?s\b|masters\b|master of\b|master degree\b|associate['’]?s?\s+(?:of\s+\w+\s+)?degree|associates\b|associate['’]s\b|"
+           r"doctor(?:ate|al)\w*|ph\.?\s?d\b\.?|mba\b|(?<!high )degree\w*|diploma\b|ged\b|high school\b|"
+           r"(?-i:(?:BA|BS|AS|AA|MS|MA)/(?:BA|BS|AS|AA|MS|MA)|BSN|MSN|AAS|HS|BA|BS|MA|MS(?!\s+(?:Office|Excel|Word|Project|SQL|Access|Teams|Outlook|Dynamics|Visio|PowerPoint|Windows|Azure|365)))(?!\w))")
+# its degree just before ("Bachelor's degree and 5 years", "MS with 4+ years"), or just after ("7 years of related experience with a Bachelor's
+# degree", "8 years with BS/BA")
+_YR_DEG_LED = re.compile(rf"{_YR_DEG}[^\d\n]{{0,200}}?\b(?:and|with|plus)\s+(?:an?\s+)?(?:(?:minimum of|minimum|at least|min\.?|over|more than)\s+)?\W{{0,2}}$", re.I)
+_YR_DEG_AFTER = re.compile(rf"['’]?\s*(?:\([^)\n]{{0,40}}\)\s*)?(?:of\s+)?(?:[\w-]+\s+){{0,3}}?,?\s*(?:with|and|plus)\s+(?:an?\s+|the\s+)?{_YR_DEG}", re.I)
+_YR_NUM = re.compile(r"(?<![\d.$,/-])(\d{1,2})\s?\+?\s?(?:years?|yrs?)\b", re.I)      # any "N years", for the routes of a degree-paired figure
+_YR_SENT = re.compile(r"[.!?](?=\s|$)")
+# the years that stand in for a degree, by the words before the figure in its clause
+_YR_DEG_OR = re.compile(rf"{_YR_DEG}[^\d\n.]{{0,100}}?\bor\s+(?:an?\s+|the\s+)?(?:equivalen(?:cy|ce|t)\s+of\s+)?(?:(?:minimum of|minimum|at least)\s+)?[(\s]{{0,2}}$", re.I)
+_YR_HI_LO = re.compile(r"(?<!\w)(?:bachelor\w*|(?-i:BA|BS|BA/BS|BS/BA)(?!\w)|(?:4|four)[- ]year|college|university)[^\d\n]{0,120}?\bor\s+(?:an?\s+)?"
+                       r"(?:associate|high school|(?-i:HS|AA|AS|AAS)\b|ged\b|diploma)[^\d\n;]{0,80}?\b(?:with|and|plus)\s+(?:an?\s+)?"
+                       r"(?:(?:minimum of|minimum|at least|min\.?)\s+)?\W{0,2}$", re.I)
+_YR_NO_DEG = re.compile(r"\b(?:with no|without an?|no|lacking an?|in the absence of an?)\s+(?:[\w’'-]+\s+){0,2}?degree\b[^.;\n)]{0,40}$", re.I)
+_YR_LIEU_START = re.compile(r"[\W_]*(?:in lieu of|in place of|instead of)\b", re.I)
+
+
+# 23 Dec 2026: "How many junior jobs ask for experience" was counted, and half of the postings that ask seemed to ask nothing: YEARS_RX reads
+# "3 years of ... experience" with at most four words between and a figure in digits. On 14,740 texts of the data, 5,442 gave a figure; with
+# the forms below 2,392 more do ("Two (2) years", "five to seven years", "5 or more years", "8+ yrs", "5+ years in sales", "at least 3 years
+# working with", "2 years of critical care or emergency department experience") and none is lost. years_text() writes them the one way
+# YEARS_RX reads; about 90 were read by hand. "4 years in a row", "over 40 years in business", "18 years of age" and "the past 5 years" stay.
+_YW = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "twelve": "12", "fifteen": "15"}
+_YN = r"(?:" + "|".join(_YW) + r")"
+_YU = r"(?:years?|yrs?\b\.?)"
+# "Two (2) years", "2 (two) years", "three years", "one-year", "five to seven years", "5 or more years", "3 yrs"
+_YR_WORDS = re.compile(rf"\b(?P<a>{_YN}|\d{{1,2}})(?:\s?\(\s?(?P<a2>\d{{1,2}}|{_YN})\s?\+?\s?\))?(?P<p>\s?\+)?"
+                       rf"(?:\s?(?:-|–|—|to|or)\s?(?P<b>{_YN}|\d{{1,2}})(?:\s?\(\s?(?:\d{{1,2}}|{_YN})\s?\+?\s?\))?(?P<p2>\s?\+)?)?"
+                       rf"(?P<m>\s?(?:or more|or greater|plus|\+))?[\s-]?(?P<u>{_YU})(?=[\s'’,;:)-]|$)", re.I)
+def _yr_digits(m):
+    g = m.groupdict(); n = lambda x: _YW.get(x.lower(), x)
+    if not (g["a2"] or g["m"] or g["a"].lower() in _YW or (g["b"] or "").lower() in _YW or g["u"].lower()[:2] == "yr"): return m.group(0)
+    return n(g["a"]) + ("+" if g["p"] or g["m"] and not g["b"] else "") + (f"-{n(g['b'])}" if g["b"] else "") + ("+" if g["b"] and (g["p2"] or g["m"]) else "") + " years"
+# "5+ years in sales", "at least 3 years working with", "2 years of critical care or emergency department experience"
+_YR_BARE = re.compile(r"(?P<l>\b(?:at least|minimum(?: of)?|min\.?|a minimum of)\s+)?\b(?P<f>\d{1,2}\s?(?P<p>\+|(?:-|–|to)\s?\d{1,2}\s?\+?)?\s?years)(?P<q>[’'])?(?P<t>\s+(?P<w>in|as|within|"
+                      r"(?!(?:running|serving|existing|following|ending|including|remaining|providing|preceding|beginning|starting|during|bring|ring|spring)\b)[a-z]{2,}ing)\b(?!\s+(?:a row|business|operation|existence|prison|the making|a career|age)\b))", re.I)
+_YR_FAR = re.compile(r"\b(?P<f>\d{1,2}\s?\+?\s?(?:(?:-|–|to)\s?\d{1,2}\s?\+?\s?)?years?[’']?)(?P<t>\s+(?!(?:of\s+)?(?:age|old|service|ago)\b|in\s+(?:a\s+row|business|operation|existence)\b)(?:of\s+)?(?:[\w/&().-]+,?\s+){5,9}?experience)", re.I)
+_YR_PAST = re.compile(r"\b(?:past|last|previous|preceding|prior|next|first|every|recent)\s+$", re.I)
+
+
+def years_text(text):
+    """The years a posting writes in another form, in the one form YEARS_RX reads (see the note above). Only a line that names years is
+    read: the rest of a posting would cost four times the reading itself."""
+    low = text.lower()
+    if "year" not in low and "yr" not in low: return text
+    return "\n".join(_years_line(x) if "year" in (l_ := x.lower()) or "yr" in l_ else x for x in text.split("\n"))
+
+
+def _years_line(text):
+    t = _YR_WORDS.sub(_yr_digits, text)
+    t = _YR_BARE.sub(lambda m: m.group(0) if not (m["l"] or m["p"]) or _YR_PAST.search(t, max(0, m.start() - 24), m.start()) else f'{m["l"] or ""}{m["f"]} experience{m["t"]}', t)
+    return _YR_FAR.sub(lambda m: m.group(0) if re.search(r"\byears?\b", m["t"][:-10], re.I) or _YR_PAST.search(t, max(0, m.start() - 24), m.start()) else f'{m["f"]} experience{m["t"]}', t)
+
+
+def _years_routes(text, ls, le, m, figs):
+    """The years of the degree-paired routes in the sentence of m, a degree-paired figure, that are not figures of their own (years_asked).
+    Not "0 Years with Masters": years 0 are "none named", and the posting still asks the years of its other routes."""
+    a, b = max(ls, m.start() - 300), min(le, m.end() + 300)
+    cuts = [x.end() for x in _YR_SENT.finditer(text, a, m.start())]
+    a = cuts[-1] if cuts else a
+    b = (nx.start() if (nx := _YR_SENT.search(text, m.end(), b)) else b)
+    starts, out, last = {f.start() for f in figs}, [], a
+    for g in _YR_NUM.finditer(text, a, b):
+        if g.start() not in starts and (_YR_DEG_LED.search(text, last, g.start()) or _YR_DEG_AFTER.match(text, g.end())) and 0 < int(g.group(1)) <= 20:
+            out.append(int(g.group(1)))
+        last = g.end()
+    return out
+
+
+_YR_RANK = [(re.compile(rx_, re.I), n_) for rx_, n_ in ((r"high school|\bged\b|(?-i:\bHS\b)|(?<!\w)diploma", 0), (r"associate|(?-i:\bA(?:A|S|AS)\b)", 1), (r"bachelor|(?-i:\bB(?:A|S|SN)\b)", 2),
+                                                             (r"master|\bmba\b|(?-i:\bM(?:A|S|SN)\b)", 3), (r"doctor|\bph\.?\s?d", 4))]
+
+
+def _years_degrees(text, m, a, b):
+    """Which degrees the figure m is paired with, between a and b: a set of 0 (high school) to 4 (doctor), empty for "a degree"."""
+    led, aft = _YR_DEG_LED.search(text, a, m.start()), _YR_DEG_AFTER.match(text, m.end(), b)
+    said = (led.group(0) if led else "") + " " + (aft.group(0) if aft else "")
+    return {n_ for rx_, n_ in _YR_RANK if rx_.search(said)}
+
+
+def _years_head(line):
+    """'pref' for a heading of preferred things, 'req' for another heading, None for any other line (years_asked)."""
+    s = line.strip(" \t•*·▪●○◦-–—").rstrip(":").strip()
+    if not s or ":" in s or any(c.isdigit() for c in s) or len(s.split()) > 8: return None
+    colon, caps = line.rstrip().endswith(":"), s.upper() == s and any(c.isalpha() for c in s)
+    if s.lower() == "desired skills and experience": return "req"
+    if YEARS_PREF_HEAD.match(s) or (colon or caps or re.search(r"\((?:preferred|desired|optional)\)$", s, re.I)) and YEARS_PREF_WORD.search(s): return "pref"
+    return "req" if colon or caps or YEARS_HEAD.fullmatch(s) else None
 
 
 def years_asked(text):
-    """The lowest number of years of experience the posting asks for ("5+ years of experience"), or 0 when it names none."""
-    vals = [int(m.group(1)) for m in YEARS_RX.finditer(text or "") if 0 < int(m.group(1)) <= 20]
-    return min(vals) if vals else 0
+    """The years of experience a posting requires ("5+ years of experience"), read as the note above says, or 0 when it names none.
+    text: the posting as plain text with a line break at the end of each paragraph and list item (strip_html)."""
+    text = years_text(text or "")
+    figs = [m for m in YEARS_RX.finditer(text) if 0 < int(m.group(1)) <= 20]
+    if len(figs) < 2: return int(figs[0].group(1)) if figs else 0
+    levels, rest = [[]], []           # levels: per level of the opening, its requirements, each a list of its routes' figures; rest: the others
+    sec, near, alone_or, at, one_of = "req", False, False, 0, None
+    # one degree on each line, no "or" between: "BS degree ... with 8-10 years", "An associate degree and 10-12 years", "A high school diploma
+    # with at least 16 years" are routes of one requirement too (23 Dec 2026: it read 16). The last line's degree routes and their degrees
+    deg_last, deg_seen = None, set()
+    fi, pos = 0, 0
+    for line in text.split("\n"):
+        if fi == len(figs): break                                  # what follows the last figure changes nothing
+        ls, le = pos, pos + len(line)
+        pos = le + 1
+        mine = []
+        while fi < len(figs) and figs[fi].start() <= le:
+            mine.append(fi); fi += 1
+        if not mine:
+            if len(line) > 160: near = alone_or = False            # a paragraph: no heading, no lone "or"
+            elif _YR_LONE_OR.fullmatch(line): alone_or = True
+            elif _YR_ONE_OF.search(line): one_of, near, alone_or = [], False, False
+            elif _years_level(line):
+                levels.append([]); at, sec, near, alone_or, one_of = len(levels) - 1, "req", False, False, None
+            elif (h := _years_head(line)): sec, near, alone_or, one_of = h, False, False, None
+            elif line.strip(): near = alone_or = False
+            if line.strip(): deg_last, deg_seen = None, set()
+            continue
+        prev_req, had_req, here, prev_rest = None, False, at, False
+        prev_other, deg_grp = None, None         # the last figure on this line that stands in for a degree; the line's degree routes
+        for k in mine:
+            m = figs[k]
+            n = int(m.group(1))
+            # its clause (the sentence or the list item), at most 200 characters on either side: what decides is near the figure, and a
+            # text with no line breaks would otherwise cost a scan of the whole text for each figure
+            lo, hi = max(ls, m.start() - 200), min(max(le, m.end()), m.end() + 200)
+            cuts = [x.end() for x in _YR_CUT.finditer(text, lo, m.start())]
+            cs, whole = (cuts[-1], True) if cuts else (lo, lo == ls)          # whole: the clause starts inside the window
+            nx = _YR_CUT.search(text, m.end(), hi)
+            ce = nx.start() if nx else hi
+            nxt = figs[k + 1].start() if k + 1 < len(figs) and figs[k + 1].start() < ce else ce
+            before, after, clause = text[cs:m.start()], text[m.end():nxt], text[cs:ce]
+            pref = (sec == "pref" or YEARS_PREF_BEFORE.search(before) or YEARS_PREF_AFTER.match(after)
+                    or YEARS_PREF_TAIL.search(after) and not YEARS_REQ_TAIL.search(after))
+            ours = not YEARS_THEIRS.search(clause) and not _YR_ACCEPT.search(before) and (YEARS_OURS.search(before) or whole and _YR_WITH.match(before) and _YR_FIRM.match(text, m.end(), ce)
+                                                        or _YR_FIRM_BEFORE.search(before))
+            own = _YR_OR_CUT.split(after, 1)[0]                        # its words up to the next route
+            other = ours or _YR_COMBINED.search(own[:40]) or YEARS_PAY.search(clause) or YEARS_STAND_IN.search(own) or _YR_LIEU.search(before)
+            part = _YR_PART.search(before)
+            # years that stand in for a degree, by the words before it, and the routes of such a figure (see the note above _years_routes)
+            stand = not ours and not part and bool(
+                _YR_LIEU_START.match(before) or _YR_NO_DEG.search(before) or _YR_DEG_OR.search(text, max(ls, m.start() - 200), m.start()) or _YR_HI_LO.search(before)
+                or prev_other is not None and (whole and _YR_OR.match(before) or YEARS_ROUTE.search(text, figs[prev_other].end(), m.end())))
+            # nor is a route of a preferred figure ("Associate degree and 2+ years of experience preferred OR 4+ years of relevant experience",
+            # Cedarhurst, review of 23 Dec 2026: the 4 was read as the requirement)
+            if stand or pref or YEARS_STAND_IN.search(own) or _YR_LIEU.search(before): prev_other = k
+            other = other or stand
+            # a route of the requirement before it, even the route the employer prefers ("Master's degree and 10 years of experience -
+            # required, or Doctorate degree and 2 years of experience - preferred")
+            route = (levels[here] and not part and not ours and (prev_req is not None and YEARS_ROUTE.search(text, figs[prev_req].end(), m.end())
+                                                                 or whole and _YR_OR.match(before) and (had_req or near) or alone_or and not had_req and near))
+            if route:
+                levels[here][-1].append(n); prev_req, had_req, prev_rest = k, True, False; continue
+            if pref or other or part and prev_rest:                  # a part of a figure that is not asked is not asked either, and no figure of its own
+                if not (part and prev_rest): rest.append(n)
+                prev_rest = True; continue
+            prev_rest = False
+            if not had_req and m.start() - ls <= 120 and YEARS_LEVEL_LABEL.search(text[ls:m.start()]):
+                levels.append([]); here, deg_grp = len(levels) - 1, None          # a level of its own, for this line
+            d_lo, d_hi = max(cs, figs[k - 1].end() if k and figs[k - 1].end() > ls else cs), min(len(text), m.end() + 120)
+            deg = _YR_DEG_LED.search(text, d_lo, m.start()) or _YR_DEG_AFTER.match(text, m.end(), d_hi)
+            kinds = _years_degrees(text, m, d_lo, d_hi) if deg else set()
+            if one_of is not None:
+                if not one_of: levels[here].append(one_of)
+                one_of.append(n)
+            elif deg and deg_grp is not None:                      # the line's degree routes are one requirement
+                deg_grp.append(n); deg_seen |= kinds
+            elif deg and near and deg_last is not None and kinds and not kinds & deg_seen and not YEARS_PREF_WORD.search(text, ls, m.start()):
+                # ... and so is a degree of its own on the next line, but not "Preferred: Master's degree ... and 5 years"
+                deg_grp = deg_last
+                deg_grp += [n] + _years_routes(text, ls, le, m, figs); deg_seen |= kinds
+            elif deg:
+                deg_grp = [n] + _years_routes(text, ls, le, m, figs)
+                levels[here].append(deg_grp); deg_seen = set(kinds)
+            else:
+                levels[here].append([n])
+            prev_req, had_req = k, True
+        near, alone_or, deg_last = had_req, bool(had_req and _YR_TRAIL_OR.search(line)), deg_grp
+    got = [max(min(g) for g in reqs) for reqs in levels if reqs]
+    return min(got) if got else min(rest)
+
+
+_t = strip_html("<p>Requirements</p><p><strong>BASIC QUALIFICATIONS</strong></p><ul><li>High School Diploma with post-secondary education</li><li>3+ years of healthcare "
+                "experience</li><li>1+ year of experience using electronic medical records software</li><li>Valid Driver’s License</li></ul><p><strong>PREFERRED "
+                "QUALIFICATIONS</strong></p><ul><li>Certified Medical Assistant (CMA) or Licensed Professional Nurse (LPN) strongly desired.</li><li>Experience in a "
+                "specialty care clinic</li><li>1+ year of clinical supervisory experience</li></ul><p><strong>Midwest Culture</strong></p>")
+assert years_asked(_t) == 3, years_asked(_t)                 # the Clinical Site Supervisor of 23 Dec 2026
+for _t, _w in (("5+ years of experience in sales", 5), ("Bachelor's degree in Nursing or a related field", 0), ("", 0),
+               ("Requirements:\n2+ years of experience in customer support\nPreferred Qualifications:\n5+ years of experience in SaaS", 2),
+               ("2+ years of experience required; 5+ years of experience preferred.", 2), ("Minimum 2 years of experience required, 5 years of experience preferred", 2),
+               ("Ideally, you have 5+ years of experience in fintech.\nYou have 2+ years of experience with Python.", 2),
+               ("Bachelor's degree preferred\n3+ years of experience in retail\n1 year of experience as a key holder", 3),
+               ("3+ years of experience, preferably in a hospital setting\n1+ year of Epic experience", 3),
+               ("3-5 years Relevant work experience in finance, accounting, or related field is preferred\n1-3 years Relevant work experience in finance is required", 1),
+               ("Bachelor's degree and 5 years of experience, or a Master's degree and 3 years of experience", 3),
+               ("- Bachelor's degree and 4 years of related experience\n- OR Master's degree and 2 years of related experience\n- 1 year of supervisory experience", 2),
+               ("Bachelor's degree and 4 years of related experience\nOR\nMaster's degree and 2 years of related experience", 2),
+               ("Associates degree and 7 years of related experience; or, 10 years of experience in the industry.", 7),
+               ("Master's degree and 10 years of experience - required, or Doctorate degree and 2 years of experience - preferred.", 2),
+               ("Bachelor's degree in finance or a related field and 4+ years of accounting experience\n2+ years of experience with NetSuite", 4),
+               ("5+ years of experience in finance or accounting, and 2+ years of management experience", 5),
+               ("15+ years of progressive accounting experience, including 5+ years of prior experience in a leadership capacity.", 15),
+               ("Bachelor's degree and a minimum of 9 years’ sales experience, or in lieu of a degree, a combined minimum of 13 years’ higher education and/or work "
+                "experience, including a minimum of 5 years’ sales experience", 9),
+               ("Bachelor's degree and 2 years of experience. 6 years of experience may be substituted for the degree.", 2),
+               ("Must meet one of the following:\nBachelor's Degree with at least 2 years of relevant experience\nLPN with at least 4 years of relevant experience", 2),
+               ("Engineer I: 1+ years of experience\nEngineer II: 3+ years of experience\nEngineer III: 6+ years of experience", 1),
+               ("Basic Qualifications for Engineer (Level 3)\n5 years of experience, or Master's degree plus 3 years of experience\n"
+                "Basic Qualifications for Engineer (Level 4)\n8 years of experience, or Master's degree plus 6 years of experience", 3),
+               ("5+ years of experience in emergency nursing\nLevel II Trauma Center\n2+ years of experience as a charge nurse", 5),
+               ("With over 20 years of experience, Acme is a leading provider of home care.\nRequirements:\n2+ years of experience as a caregiver", 2),
+               ("We have 15 years of experience in the industry. You need 3 years of experience in retail.", 3),
+               ("Pay: $18/hr with 1 year of experience, $20/hr with 3+ years of experience\n2 years of experience in a warehouse", 2)):
+    assert years_asked(_t) == _w, (_t, years_asked(_t), _w)
+# the forms of the review of 23 Dec 2026 (see the note above _years_routes), each as the stored posting says it
+for _t, _w in (("You Have:\n10+ years of experience managing Navy IT services\nNice If You Have:\n15+ years of experience leading Navy IT initiatives", 10),
+               ("What we need to see:\n3+ years of experience in CUDA\nWays to stand out from the crowd:\n8+ years of experience in HPC", 3),
+               ("3+ years of experience with wireless LAN controllers\nHS diploma or GED and 9+ years of experience with wireless networks, Associate’s degree "
+                "and 7+ years of experience with wireless networks, or Bachelor’s degree and 3+ years of experience with wireless networks", 3),
+               ("10 years with AS/AA; 8 years with BS/BA; 6 years with MS/MA; 3 years with PhD; 12 years of relevant experience with HS\n"
+                "At least 3 years of related experience in support of a DoD program", 3),
+               ("PhD with 2+ years, MS with 4+ years, or BS (or equivalent experience) with 8+ years of relevant experience in Computer Science\n"
+                "5+ years of experience with C++", 5),
+               ("Typically requires a University degree and a minimum of 10 years of experience or a minimum of 7 years of experience with an advanced degree\n"
+                "Minimum of 7 years’ experience leading product development programs", 7),
+               ("BA/BS Degree from an accredited institution OR an associate’s degree with 8+ years of experience; OR a high school diploma (or equivalent) with "
+                "10+ years of relevant experience.\nMinimum of 4 years of previous Pharmaceutical Sales experience", 4),
+               ("Bachelor's in Computer Science and 6+ years of relevant experience. With no degree, at least 10 years of relevant experience is required.", 6),
+               ("Bachelor’s degree in engineering required or equivalency of 12+ years prior relevant work experience\nMinimum of 3–5 years of experience in supplier quality", 3),
+               ("A bachelor's degree or 4+ years commensurate experience\n3+ years experience in operations", 3),
+               ("5 years related work experience\nIn lieu of Bachelors degree AND 5 years related work experience listed above, High School/GED AND 9 years related "
+                "work experience", 5),
+               ("• High school diploma or equivalent • 2 years of experience; 1 year of Admitting experience preferred", 2),
+               ("Join a growing U.S.-based company with 9 years of experience delivering custom glass.\nRequirements\n3+ years of experience in procurement", 3),
+               ("Generally has 7+ years of experience in a related field.\nPreferred Qualifications\n10+ years industry sales experience\n5+ years experience with area customers", 7),
+               ("Bachelor's degree with 7 years of experience in Project Management and business related activities or Master's degree with 4 years of experience", 4),
+               ("Branch Operations Specialist Qualifications:\nMinimum of 5 years banking experience\nMinimum of 2 years supervisory experience\n"
+                "Branch Operations Officer Qualifications:\nMinimum of 8 years banking experience", 5),
+               ("Basic Qualifications Aeronautical Engineer:\nBachelor’s Degree in a STEM discipline and 2 years of related engineering experience\n"
+                "Basic Qualifications Principal Aeronautical Engineer:\nBachelor’s Degree in a STEM discipline and 5 years of related engineering experience; "
+                "OR a Master’s degree in a STEM discipline and 3 years of related engineering experience.", 2),
+               ("BASIC QUALIFICATIONS:\nBachelor’s degree; or 4+ years of professional experience in a sales, marketing or customer success function in lieu "
+                "of a degree\n2+ years of people management experience", 2),
+               ("Associate degree and 2+ years of experience preferred OR 4+ years of relevant experience.", 2),
+               ("Bachelor’s Degree in a quantitative field (Statistics, Economics, Operations Research, Analytics, Mathematics, Computer Science or a related "
+                "quantitative field) plus at least 7 years of experience performing data analytics, or currently has, or is in the process of obtaining a "
+                "Master’s Degree plus at least 5 years of experience performing data analytics\nAt least 5 years of experience performing data analysis work", 5)):
+    assert years_asked(_t) == _w, (_t, years_asked(_t), _w)
+for _l, _w in (("Basic Qualifications Senior Customer Success Manager", True), ("the minimum requirements for the Senior Engineering Specialist:", True),
+               ("Requirements for the role of Senior Engineer:", False), ("Required Qualifications:", False), ("Basic Qualifications for the role", False),
+               ("Required Qualifications Preferred Senior skills", False)):
+    assert _years_level(_l) == _w, (_l, _w)                   # level headings of the review of 23 Dec 2026, and generic ones that are not
+
+
+for _t, _w in (("Two (2) years of experience", 2), ("2 (two) years experience", 2), ("five to seven years of experience", 5), ("5 or more years of experience", 5), ("8+ yrs of relevant experience", 8),
+               ("5+ years in sales engineering", 5), ("at least 3 years working with children", 3), ("Two (2) years of Critical Care or Emergency Department experience", 2),
+               ("Voted the best place to work 4 years in a row, with some experience", 0), ("over 40 years in business", 0), ("Must be 18 years of age and have some driving experience", 0),
+               ("over the past 5 years in the industry", 0), ("a four-year college", 0),
+               ("BS degree in a technical discipline with 8-10 years of experience in Quality Assurance\nAn associate degree and 10-12 years of practical experience\n"
+                "A high school diploma with at least 16 years of professional experience", 8),
+               ("Required: Bachelor's degree in engineering and a minimum of 7 years of experience\nPreferred: Master's degree in engineering and a minimum of 5 years of experience", 7),
+               ("Must have a High School Diploma or equivalent plus at least 7 years of relevant experience. We will also accept a Bachelors or Associates Degree in a scientific "
+                "discipline with 3+ years of experience, or a Master’s in STEM with 1+ years of experience.", 1),
+               ("Preferred Qualifications:\n5+ years in IT support or systems administration, including at least 3 years administering Microsoft Intune", 5),
+               ("Preferred Qualifications:\n5+ years of progressive accounting experience, with at least 2 years in a supervisory role", 5),
+               ("3+ years deploying robotic systems and automation equipment", 3), ("Family owned, 40 years running, and a place to gain experience", 0),
+               ("To be considered for this position, you must have 2 years of experience in primary care\nMinimum 1 year of work experience in a public contact job", 2)):
+    assert years_asked(_t) == _w, (_t, years_asked(_t), _w)
+
+
+# >>> not rules (23 Dec 2026: the records stored before the new reading of years and of "Clinical trials", mended from the text they hold)
+# A posting that has not changed keeps its record, and the boards whose list gives no text (detail_board: Paylocity, Breezy, BambooHR and
+# the others) never parse it again: the Clinical Site Supervisor would keep "1+ years" and "Clinical trials" for as long as it is open. While
+# a record holds its text (DESC_SINCE) both are read again from it, by main()'s reuse() for the record kept and by the build (build.sift) for
+# the pages. Only what the old reading gave on the same text changes: years equal to its lowest figure, and the skill where the text has one of
+# the words only the old rule took ("clinical operations", "clinical development", "Veeva").
+TRIAL_LOOSE = re.compile(r"\bclinical (?:development|operations)\b|\bveeva\b", re.I)
+_YR_ROUGH = re.compile(r"\d(?:[\s+\-–\d]|to|<[^>]{0,12}>){0,8}years?\b", re.I)    # "N years" in HTML, tags anywhere in it ("4-7</strong>+ Years"; mend_read)
+# a figure of years in any of the forms years_text() reads, not "18 years" (of age), for a record that holds no years
+_YR_SOME = re.compile(r"(?<![\d.$,/-])(?!1[89]\b|21\b)(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen)\b(?:[\s+()\-–\d]|to|or|more|greater|plus|one|two|three|four|five|"
+                      r"six|seven|eight|nine|ten|&nbsp;|<[^>]{0,12}>){0,12}$", re.I)
+_YR_WORD = re.compile(r"(?:years?|yrs?)\b")
+
+
+def _names_years(desc):
+    """True when the HTML of a posting names a number of years and experience: a cheap look before its text is made."""
+    low = desc.lower()
+    return "experience" in low and any(_YR_SOME.search(low, max(0, m.start() - 40), m.start()) for m in _YR_WORD.finditer(low))
+
+
+_TRIALS = next(s_ for s_ in _SKILL_M if s_.name == "Clinical trials")
+
+
+def mend_read(rec):
+    """A stored record's years of experience and its "Clinical trials" skill, read again from the text it holds (see above). Returns the
+    names of the fields it changed."""
+    desc, got, text = rec.get("desc") or "", [], None
+    if not desc: return got
+    # two "N years" in the stored HTML before the text is made (review, 23 Dec 2026): of the 326,477 stored records with a text, 23,073 name
+    # two figures, and making the text of all the others cost the build about three minutes
+    rough = _YR_ROUGH.finditer(desc)
+    if rec.get("years") and next(rough, None) and next(rough, None):
+        text = strip_html(desc)
+        figs = [int(m.group(1)) for m in YEARS_RX.finditer(text) if 0 < int(m.group(1)) <= 20]
+        if len(figs) >= 2 and rec["years"] == min(figs) and (y_ := years_asked(text)) != rec["years"]:
+            rec["years"] = y_; got.append("years")
+    elif not rec.get("years") and _names_years(desc):
+        text = strip_html(desc)
+        if (y_ := years_asked(text)): rec["years"] = y_; got.append("years")
+    tags = rec.get("tags") or []
+    if "Clinical trials" in tags:
+        blob = work_text(f"{rec.get('title') or ''}\n{strip_html(desc) if text is None else text}")
+        if TRIAL_LOOSE.search(blob) and not _TRIALS.found(blob, blob.lower()):
+            rec["tags"] = [t_ for t_ in tags if t_ != "Clinical trials"]; got.append("tags")
+    return got
+
+
+_r = {"title": "Clinical Site Supervisor", "years": 1, "tags": ["Driver's license", "Clinical trials", "EHR"],
+      "desc": "<p>Responsible for analyzing staffing patterns and partnering with Clinical Operations Manager to evaluate and select talent.</p><p>Requirements</p>"
+              "<p><strong>BASIC QUALIFICATIONS</strong></p><ul><li>3+ years of healthcare experience</li><li>1+ year of experience using electronic medical records "
+              "software</li></ul><p><strong>PREFERRED QUALIFICATIONS</strong></p><ul><li>1+ year of clinical supervisory experience</li></ul>"}
+assert mend_read(_r) == ["years", "tags"] and _r["years"] == 3 and _r["tags"] == ["Driver's license", "EHR"], _r
+assert mend_read(_r) == []                                    # read again: nothing more to change
+_r = {"title": "Embedded Engineer", "years": 2, "tags": [], "desc": "<ul><li><strong>4-7</strong>+ Years of Hands-on embedded experience</li><li>2+ years of "
+      "experience with RTOS</li></ul>"}                          # a tag inside the figure still passes the HTML check of mend_read
+assert mend_read(_r) == ["years"] and _r["years"] == 4, _r
+_r = {"title": "Clinical Research Coordinator", "years": 3, "tags": ["Clinical trials"],        # already read the new way, and a real trial job
+      "desc": "<ul><li>2+ years of experience required; 3+ years of clinical research experience at a site</li><li>Report to the Clinical Operations Manager</li></ul>"}
+assert mend_read(_r) == [] and _r["years"] == 3 and _r["tags"] == ["Clinical trials"], _r
+_r = {"title": "Registered Nurse", "years": 0, "tags": [], "desc": "<ul><li>Two (2) years of Critical Care or Emergency Department experience</li><li>Must be 18 years old</li></ul>"}
+assert mend_read(_r) == ["years"] and _r["years"] == 2 and mend_read(_r) == [], _r
+_r = {"title": "Driver", "years": 0, "tags": [], "desc": "<p>Must be 21 years of age and have driving experience</p>"}
+assert mend_read(_r) == [] and _r["years"] == 0, _r
+assert mend_read({"title": "Clinical Operations Manager", "years": 1, "tags": ["Clinical trials"], "desc": ""}) == []      # no text held: kept
+del _r
+# <<< not rules
 
 
 # >>> not rules (21 Dec 2026: whose dollar a pay is in. No posting is parsed again for this: Ashby's and Breezy's lists hold the pay, so
@@ -1372,9 +1837,9 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     hybrid = bool(hybrid) or bool(re.search(r"\bhybrid\b", location, re.I))
     remote = (bool(remote) or bool(re.search(r"\bremote\b", location, re.I))) and not (hybrid and not re.search(r"\bremote\b", location, re.I))
     if remote and says_hybrid(text): remote, hybrid = False, True
-    elif (remote and not re.search(r"\bremote\b|worldwide|world-wide|\banywhere\b|any location", location, re.I) and says_onsite(text)):
+    elif (remote and not re.search(r"\bremote\b|world[\s-]?wide|\banywhere\b|any location", location, re.I) and says_onsite(text)):
         remote = False                          # the hiring system's remote field, against "Workplace model: On-site" in the posting (says_onsite)
-    limited = re.search(r"\b(us|usa|u\.s\.|united states|eu|europe|emea|apac|canada|uk|americas|latam|time ?zone|est|pst|cet)\b|anywhere in", location, re.I)
+    limited = re.search(r"\b(us|usa|u\.s\.|united states|eu|europe|emea|apac|canada|uk|americas|latam|time ?zone|est|pst|cet)\b|anywhere in\b(?! the world\b)", location, re.I)      # "World Wide - Remote" (198 jobs), "Anywhere in the World" (23 Dec 2026)
     if location.lower() in {"n/a", "na", "none", "tbd", "-", "null", "not specified"}: location = ""
     blob = title + "\n" + text
     return {
@@ -1390,7 +1855,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
         "perks": perks(text), "etype": etype(title, hint), "years": years_asked(text),
         # the full description is kept only for recent postings: that is where it matters most (DESC_SINCE says why not for all)
         "desc": clean_html(desc) if desc and (posted or "")[:10] >= DESC_SINCE else "",
-        "anywhere": bool(re.search(r"worldwide|world-wide|\banywhere\b|\bglobal\b|any location", location, re.I)) and not limited,
+        "anywhere": bool(re.search(r"world[\s-]?wide|\banywhere\b|\bglobal(?:ly)?\b|any location", location, re.I)) and not limited,
         "_crypto": bool(CRYPTO_RE.search(blob)),
     }
 
@@ -3398,6 +3863,7 @@ def main():
         if not old or (h is not None and old.get("h") != h): return None
         rec = dict(old, _crypto=True)          # only the boards of sources.json are checked for crypto, and those are always parsed
         if (rec.get("posted") or "") < DESC_SINCE: rec["desc"] = ""
+        elif h is None: mend_read(rec)         # kept whatever changed, so not parsed by today's rules: years and "Clinical trials" (23 Dec 2026)
         return rec
     # A run has a budget for reading (18 Nov 2026: with 184 boards filling, reading took 90 to 105 minutes, the run reached its limit while
     # building, and the site stayed at 287,730 jobs while 338,970 were already collected). After it no new board outside the hourly list is

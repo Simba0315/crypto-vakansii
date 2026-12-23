@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 06:32 UTC: Years of experience: a posting's main requirement is read, not the lowest figure in it (Clinical Site Supervisor asked 3+ years and showed 1+), and years written in other ways are read too ("Two (2) years", "five to seven years", "8+ yrs", "5+ years in sales"): about half of the postings with a text name a figure now, a third did before. The skill Clinical trials comes only from words of trials. A remote job "World Wide - Remote" stands on /work-from-anywhere/.
 - 2026-12-23 06:18 UTC: Remote jobs: a table of where a remote job lets you work from: how many of the open postings name a country, a part of the world, any country, or say only remote, and what each means for the reader. Counted as on the world map, one row for each job. /remote/.
 - 2026-12-23 06:15 UTC: Resume builder on a phone: the bar at the bottom has one Download button that opens PDF, Word and the backup file, each with a line on when to use it. Before, the bar gave the PDF alone and Word stood further down among other buttons. /resume/.
 - 2026-12-23 06:13 UTC: A job page starts with "Hours and shifts, in the posting's words": up to three lines of the posting that name its schedule, nights, weekends, overtime or on-call work, quoted as they are (28% of the postings with a text name them). A nurse or a driver decides by the shift, and it stood under "About us". Job pages and the job beside the list on /jobs/.
