@@ -6380,7 +6380,7 @@ main.srch #fwrap .morefilters .mf .fgroup:has(+ .mf-foot){border-bottom:0}
 .dy.dy .shot-tabs{display:flex;gap:0 30px;flex-wrap:wrap;overflow:visible;margin:0 0 4px;padding:0}
 .dy.dy .shot-tabs a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:49px;padding:2px 0 0;border:0;border-bottom:2px solid transparent;border-radius:0;white-space:normal;font-size:15px;font-weight:550;color:var(--muted);background:none;box-shadow:none}
 .dy.dy .shot-tabs a.on{border-color:var(--brand);color:var(--green);font-weight:700}
-.dy.dy .shot-tabs a:hover{color:var(--text);border-color:var(--line2)}
+.dy.dy .shot-tabs a:not(.on):hover{color:var(--text);border-color:var(--line2)}
 .dy.dy .shot-body{display:block;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .dy #shot-panels .jobs{margin:0;padding:0 12px;border:0;box-shadow:none;background:none}
 .dy #shot-panels .job{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;margin:0;padding:0;border:0}

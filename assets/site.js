@@ -2959,7 +2959,8 @@
       }
     };
     var draw = function (focusKey, control) {
-      var boardOn = get('hrn_mj_view', '') === 'board';
+      var boardOn = get('hrn_mj_view', '') === 'board', rowsNow = function () { return Array.prototype.slice.call((boardOn ? board : list).querySelectorAll('[data-s]')); };
+      var place = focusKey ? rowsNow().map(function (el) { return el.dataset.s; }).indexOf(focusKey) : -1;
       var keys = Object.keys(jobs).filter(mjVisible).sort(function (a, b) { return jobs[b].at - jobs[a].at; });
       var counts = { all: keys.length };
       STATUS.forEach(function (s) { counts[s[0]] = 0; });
@@ -3018,8 +3019,11 @@
       }).join('') + (counts.closed ? '<p class="note mj-closed">' + counts.closed + ' marked “Not moving forward”: switch to the list view to see them.</p>' : '');
       // data-s, not the list index: a change can move the card to a different column or out of the current stage.
       if (focusKey) {
-        var row = Array.prototype.find.call((boardOn ? board : list).querySelectorAll('[data-s]'), function (el) { return el.dataset.s === focusKey; });
+        var rows = rowsNow(), row = rows.filter(function (el) { return el.dataset.s === focusKey; })[0], next = rows[Math.min(place, rows.length - 1)];
         if (row) (row.querySelector(control || '.mj-status') || row.querySelector('.mj-status')).focus();
+        // the job left this view (Applied to Not moving forward): the one that took its place has the focus, so the page does not jump to the
+        // filters above the list or under the board (23 Dec 2026). Not its status menu: an arrow key there would change the next job too
+        else if (place >= 0 && next && (next = next.querySelector('.mj-dots, a, button'))) next.focus({ preventScroll: true });
         else if (!$('mj-stage').hidden) $('mj-stage').querySelector('button').focus();
         else (boardOn ? vb : selectedFilter()).focus();
       }
