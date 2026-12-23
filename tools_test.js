@@ -1039,6 +1039,26 @@ eq('import: keep domain suffixes and the project version', [sites.name, sites.ti
   'Eliza Cole', 'ASP.NET Developer', 'ec.studio, work.ec.co.uk', { name: 'Vue.js kit (v2)', link: 'ec.design/kit', text: 'Runs on Node.js' }]);
 eq('import: expiry stays with the date', T.parseResume('Licenses\nEMT, County Board, valid until June 2027').cert,
   [{ name: 'EMT', org: 'County Board', date: 'valid until June 2027' }]);
+var jobLines = T.parseResume('Experience\nSales Manager\nLake Co.\nBerlin, Germany\nJan. 2022 – Present\n– Open new accounts\nPine Co.\nAustin, TX\nSales Lead\n2019 to 2021\n2016 to 2019\nAnalyst\nHill Group\nLeeds');
+eq('import: four-line jobs in three orders', jobLines.exp, [
+  { role: 'Sales Manager', org: 'Lake Co., Berlin, Germany', dates: 'Jan. 2022 – Present', text: 'Open new accounts' },
+  { role: 'Sales Lead', org: 'Pine Co., Austin, TX', dates: '2019 – 2021', text: '' },
+  { role: 'Analyst', org: 'Hill Group, Leeds', dates: '2016 – 2019', text: '' }]);
+eq('import: a description is not a city', T.parseResume('Experience\n2019 to 2021\nSales Manager\nWest Books\nClosed six stores').exp,
+  [{ role: 'Sales Manager', org: 'West Books', dates: '2019 – 2021', text: 'Closed six stores' }]);
+var ukCV = T.parseResume('Kim Dale\nFlat 2, 15 Mill Road, Leeds LS2 7DJ\n07700 900461\nEmployment History\nShift Team Leader, Oak Depot, Leeds\n2019 to 2022\nEducation and Qualifications\nForklift Licence (RTITB), 2017\nBBA, Finance, Hill University (2014)');
+eq('import: UK address, mobile and job', [ukCV.place, ukCV.phone, ukCV.exp[0]], ['Flat 2, 15 Mill Road, Leeds LS2 7DJ', '07700 900461',
+  { role: 'Shift Team Leader', org: 'Oak Depot, Leeds', dates: '2019 – 2022', text: '' }]);
+eq('import: a licence and a degree', [ukCV.cert[0], ukCV.edu[0]], [{ name: 'Forklift Licence (RTITB)', org: '', date: '2017' },
+  { what: 'BBA, Finance', org: 'Hill University', dates: '2014' }]);
+var training = T.parseResume('Certifications\nCCRN, AACN, 2022\nBLS | ACLS / PALS · CPR, AED\nCampus Involvement\nTreasurer, Hiking Club, 2020 – 2021');
+eq('import: short certificates, issuer and campus role', [training.cert.map(function (c) { return c.name; }), training.cert[0].org, training.vol],
+  [['CCRN', 'BLS', 'ACLS', 'PALS', 'CPR', 'AED'], 'AACN', [{ role: 'Treasurer', org: 'Hiking Club', dates: '2020 – 2021', text: '' }]]);
+var shortProject = T.parseResume('Skills\nData: SQL, Spark\nTest tools: Jest\nProjects\nlog-check (example.com/log) – finds repeated lines.');
+eq('import: skill labels and a project caption', [shortProject.skills, shortProject.proj[0]], ['SQL, Spark, Jest',
+  { name: 'log-check', link: 'example.com/log', text: 'finds repeated lines.' }]);
+var firstPerson = 'I baked bread at North Loft from 2020 to 2023';
+eq('import: keep first-person prose with dates intact', T.parseResume(firstPerson).summary, firstPerson);
 
 /* ================================================================ the eleven tools added on 17 Nov 2026 ================================================================ */
 {      // a block of its own: the names below are short and some are used above for other tools

@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 17:00 UTC: Reading an old resume: 12 more layouts (city on a line of its own, British CVs, several certificates on one line, activities, project descriptions): 97 of 100 fields right on 66 resumes, 57 before today
 - 2026-12-23 16:54 UTC: Companies hiring the most right now: only roles posted in the last twelve months are counted, and the page says how many older ones are left out (BoxLunch stood second with 4,644 open postings, 327 of them from the last year)
 - 2026-12-23 16:50 UTC: Reading an old resume into the builder: employers, columns by spaces, dates and headings read right on 54 more resumes; lines it cannot place stay visible instead of being dropped (tests/resume)
 - 2026-12-23 16:50 UTC: Places of US jobs: the state is read from the forms hiring systems use (US-MD-Hanover, MN-Red Wing USA, Remote - TX), from the town, the hospital or the employer; read against 127,000 open US jobs: 2.8 in 100 gain their state's page, and the JobPosting address without a state falls from 11.6 to 2.5 in 100 (Ontario, CA is California again; Washington, District of Columbia is on the DC page)
