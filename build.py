@@ -14043,51 +14043,87 @@ def main():
          '<meta name="robots" content="noindex">', sitemap=False)
     # 25 Nov 2026: the search "job application tracker" now has its own page (/job-application-tracker/, the tool explained with an example and
     # other trackers compared); this tool page carries its own name in the title so the two do not compete for the same words.
-    # Redesigned 27 Nov 2026 (the owner: "the design is all broken" at 1280 px: recently viewed titles one word to a line, one heading with a
-    # label and its neighbour without, big grey empty boxes, Board view adrift in the tab row). Now: the panel; one quiet line about keeping
-    # the lists on every device; "Get set up" (four steps that tick themselves from this browser's data and go away when all four are done;
-    # no prizes); the match profile beside the saved resumes (the primary one's skills count in every "Fits you" mark); the tracker, its tabs
-    # with Board view and Export CSV together on one row; then a grid of four labelled parts, two to a row: companies you follow, saved
-    # searches, recently viewed jobs, your data. Each empty part is one line and one button. Nothing was removed.
+    # 23 Dec 2026, approved board M01–M13. The heading belongs to the tracker: its Add button and the form both
+    # use the listener on mj-root. Keep the links, instructions and first visit usable before site.js reads this browser.
     mj_part = lambda title_, label_, inner_, sid_="": section(title_, inner_, sid=sid_, label=label_)
     mj_empty = lambda id_, text_, url_, btn_, cls_="ghost": (f'<div class="empty" id="{id_}"><p>{text_}</p><a class="btn {cls_} sm" href="{P}/{url_}">{btn_}</a></div>')
+    mj_stages = (("saved", "Saved"), ("applied", "Applied"), ("interview", "Interviewing"), ("offer", "Offer"), ("closed", "Not moving forward"))
+    def mj_filter(k_, t_):
+        return f'<button type="button" data-tab="{k_}" aria-pressed="{"true" if k_ == "all" else "false"}">{t_} <i>0</i></button>'
+    def mj_icon(path_):
+        return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{path_}"/></svg>'
     page("my-jobs/", f"My Jobs: Saved Jobs, Applications and Notes | {SITE}", "My jobs: the jobs you saved, where each application stands, your notes and saved searches. No account needed; signed in, the list is the same on every device.",
-         crumbs(("My jobs", "")) + '<h1>My jobs: your <span class="hl">application tracker</span></h1><p class="lead">Saved jobs, applications, notes and searches in one place, so you know what you applied to and who answered. With no account it is all kept in this browser and nothing is uploaded; signed in, it is also kept in your account, so your other devices show the same list.</p>'
-         f'<p class="note">Want more to save? <a href="{P}/swipe/">Swipe through the newest jobs</a> one at a time. New here? <a href="{P}/job-application-tracker/">How the tracker works, with an example</a>.</p>'
-         # signed out: the way to keep the lists on every device (the account merges them, account.js autoSync); site.js says so when signed in
-         f'<p class="note mj-sync" id="mj-sync">Keep your jobs on every device: <a href="{P}/account/?sso=google">Continue with Google</a>, free.</p>'
-         + mj_part("Four steps to [[the jobs that fit you]]", "Get set up", '<p class="note mj-setup-n" id="mj-setup-n"></p><ol class="setup" id="mj-setup-list">'
-                   + "".join(f'<li data-step="{k_}"><a href="{P}/{u_}"><i aria-hidden="true"></i><span><b>{t_}</b><span>{d_}</span></span></a></li>' for k_, u_, t_, d_ in (
-                       ("answers", "for-you/", "Answer the six questions", "Every job then shows how well it fits you"),
-                       ("resume", "my-jobs/#resumes", "Add a resume", "Its skills count in every match"),
-                       ("alert", "jobs/#alert-search-h", "Turn on an email alert", "New jobs for a search, daily or weekly"),
-                       ("save", "jobs/", "Save a job", "It waits here, with where you stand"))) + "</ol>", "mj-setup")
+         '<div id="mj-root">'
+         # Reserve the first rows while the deferred script loads. A returning visitor should never see "Save your first job" flash.
+         '<script>try{let n=Object.keys(JSON.parse(localStorage.getItem("hrn_jobs"))||{}).length;'
+         'if(n){let r=document.currentScript.parentNode;r.classList.add("has-jobs");r.style.setProperty("--mj-rows",Math.min(n,10))}}catch(e){}</script>'
+         + crumbs(("My jobs", "")) + '<div class="mj-head"><h1>My jobs</h1>'
+         '<button class="btn" id="mj-add-b" type="button" aria-expanded="false" aria-controls="mj-add">'
+         + mj_icon("M12 5v14M5 12h14") + 'Add a job</button></div>'
+         '<div id="mj-sync">' + mj_icon("M12 2 3.5 5v6c0 5 3.5 9 8.5 11 5-2 8.5-6 8.5-11V5zM8 11l3 3 5-5")
+         + '<details><summary>Saved in this browser. <span>Sign in to sync</span></summary>'
+         f'<p>Keep your jobs on every device: <a href="{P}/account/?sso=google">Continue with Google</a>, free.</p></details></div>'
+         '<form class="mj-add" id="mj-add" hidden novalidate><h2>Add a job from another site</h2><label>Job title<input name="t" type="text" maxlength="140" required autocomplete="off" placeholder="Product designer"></label>'
+         '<label>Company<input name="c" type="text" maxlength="100" required autocomplete="off" placeholder="Acme"></label>'
+         # "Link" and "(optional)" in one line like the other labels (23 Dec 2026): as two items of the label's column, "Link" sat a line above them
+         '<label><span class="mj-l">Link <span>(optional)</span></span><input name="u" type="url" maxlength="600" autocomplete="off" placeholder="https://"></label>'
+         '<label>Status<select name="st">' + "".join(f'<option value="{k_}">{t_}</option>' for k_, t_ in mj_stages) + '</select></label>'
+         '<p class="mj-add-b"><button class="btn primary sm" type="submit">Add to My jobs</button> <button class="linkbtn" type="button" id="mj-add-x">Cancel</button></p></form>'
+         '<p class="note" id="mj-form-n" role="status"></p>'
+         '<div class="mj-layout"><div class="mj-track"><div class="mj-panel">'
+         '<div id="mj-tabs" role="group" aria-label="Filter jobs by status">'
+         + "".join(mj_filter(*s_) for s_ in (("all", "All"),) + mj_stages[:2])
+         + '<button type="button" id="mj-more" aria-controls="mj-extra" aria-expanded="false">More</button><div id="mj-extra">'
+         + "".join(mj_filter(*s_) for s_ in mj_stages[2:]) + '</div></div>'
+         '<div class="mj-board" id="mj-board" hidden></div><ul id="mj-list"></ul>'
+         '<div id="mj-empty">'
+         '<svg class="mj-bookmark" viewBox="0 0 140 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'
+         '<rect x="9" y="15" width="98" height="64" rx="9" transform="rotate(-13 58 47)" fill="var(--green-soft)"/>'
+         '<g transform="rotate(6 80 53)"><rect x="29" y="20" width="102" height="65" rx="10" fill="var(--card)"/>'
+         '<path d="M42 38h20M42 50h56M42 62h36"/><path d="M97 20v30l9-6 9 6V20Z" fill="var(--hl)"/></g>'
+         '<path stroke="var(--green)" stroke-width="2.2" d="M6 16l6 5M17 8l2 7M125 5v9m-4.5-4.5h9"/></svg>'
+         '<h2>Save your first job</h2><p>Use the bookmark on a job to save it here. You can add notes and track your application.</p>'
+         f'<a class="btn primary" href="{P}/jobs/">{ICON_SEARCH}Find jobs</a>'
+         '<a class="mj-go" href="#example">See how the tracker works</a></div>'
+         '<div id="mj-stage" hidden><h2>No jobs in this stage yet</h2><button type="button" class="btn" data-tab="all">Show all jobs</button></div></div>'
+         '<p class="note" id="mj-nudge" hidden></p>'
+         '<div class="mj-acts"><button id="mj-view" type="button" aria-pressed="false">'
+         + mj_icon("M3 4h18v16H3zM9 4v16m6-16v16") + '<span>Board view</span></button>'
+         '<button id="mj-files" type="button" aria-controls="mj-io" aria-expanded="false">Import / export</button>'
+         '<div id="mj-io"><label class="mj-csv" title="Add jobs from a spreadsheet file (CSV) saved from another tracker or from here">'
+         + mj_icon("M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6") + 'Import CSV<input type="file" id="mj-csv" aria-label="Import from a file (CSV)" accept=".csv,text/csv"></label>'
+         '<button id="mj-export" type="button" aria-label="Export to a file (CSV)" title="Download your jobs as a spreadsheet file (CSV)">'
+         + mj_icon("M12 3v13m-5-5 5 5 5-5M4 14v6h16v-6") + 'Export CSV</button></div></div><p class="note" id="mj-add-n" role="status"></p>'
+         f'<div class="mj-help"><a class="mj-go" href="{P}/swipe/">Swipe through the newest jobs</a>'
+         '<details id="example"><summary>How the tracker works</summary>'
+         '<div class="khero phero"><div class="khero-t"><p class="sec-label">Your tracker</p><h2>My jobs: your application tracker</h2>'
+         '<p class="lead">Saved jobs, applications, notes and searches in one place, so you know what you applied to and who answered. With no account it is all kept in this browser and nothing is uploaded; signed in with sync on, it is also kept in your account, so your other devices show the same list.</p>'
+         f'<p>Nothing here yet? Open any job and press “Save job” or “Mark as applied”. <a href="{P}/jobs/">Search the jobs</a></p>'
+         f'<p>Want more to save? <a href="{P}/swipe/">Swipe through the newest jobs</a> one at a time.</p>'
+         f'<p>New here? <a href="{P}/job-application-tracker/">How the tracker works, with an example</a>.</p></div></div></details></div>'
+         '<p class="note" id="mj-hidden" hidden></p></div>'
+         '<aside><details id="mj-setup" open><summary><strong>Get set up</strong><span id="mj-setup-n">0 of 4 done</span></summary>'
+         '<progress max="4" value="0" aria-label="Setup progress"></progress><h2 class="sr-only">Four steps to the jobs that fit you</h2><ol class="setup" id="mj-setup-list">'
+         + "".join(f'<li data-step="{k_}"><a href="{P}/{u_}"><i aria-hidden="true"></i>{t_} <small>{d_}</small></a></li>' for k_, u_, t_, d_ in (
+             ("answers", "for-you/", "Answer the six questions", "Every job then shows how well it fits you"),
+             ("resume", "my-jobs/#resumes", "Add a resume", "Its skills count in every match"),
+             ("alert", "jobs/#alert-search-h", "Turn on an email alert", "New jobs for a search, daily or weekly"),
+             ("save", "jobs/", "Save a job", "It waits here, with where you stand")))
+         + '</ol></details><div class="mj-jumps">'
+         f'<a href="#searches">{ICON_SEARCH}Saved searches</a>'
+         f'<a href="#following">{mj_icon("M3 7h18v13H3zM9 7V4h6v3M3 13h18m-9-1v3")}Companies you follow</a>'
+         f'<a href="#recent">{mj_icon("M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2")}Recently viewed jobs</a></div></aside></div>'
          + '<div class="mj-two mj-me">'
          + mj_part("Your job match [[profile]]", "Profile", '<div id="mj-prof">'
                    f'<p class="note">Answer six questions on <a href="{P}/for-you/">For you</a> (the work, your level, where, full-time or part-time, the pay you need, your skills) and every job here shows how well it fits you.</p></div>', "profile")
          + mj_part("Your saved [[resumes]]", "Resumes", '<div id="mj-cvs">'
                    f'<p class="note">Keep up to five resumes in this browser, each for a kind of job. The skills of the primary one count in every match. Paste one in the <a href="{P}/tools/resume-match/">resume match checker</a> to start.</p></div>', "resumes")
          + '</div>'
-         '<div id="mj-root"><div class="rbar"><div class="tabs" id="mj-tabs"></div><div class="mj-acts"><button class="btn ghost sm" id="mj-view" type="button" aria-pressed="false">Board view</button>'
-         '<button class="btn ghost sm" id="mj-export" type="button" title="Download your jobs as a spreadsheet file (CSV)">Export to a file (CSV)</button></div></div>'
-         # a job from another site, by hand or from a CSV of another tracker (22 Dec 2026: the FAQ on /job-application-tracker/ promised it)
-         '<div class="mj-addbar"><button class="btn ghost sm" id="mj-add-b" type="button" aria-expanded="false" aria-controls="mj-add">+ Add a job from another site</button>'
-         '<label class="btn ghost sm mj-csv" title="Add jobs from a spreadsheet file (CSV) saved from another tracker or from here">Import from a file (CSV)<input type="file" id="mj-csv" accept=".csv,text/csv"></label><span class="note" id="mj-add-n" role="status"></span></div>'
-         '<form class="mj-add" id="mj-add" hidden novalidate><label>Job title<input name="t" type="text" maxlength="140" required autocomplete="off" placeholder="Product designer"></label>'
-         '<label>Company<input name="c" type="text" maxlength="100" required autocomplete="off" placeholder="Acme"></label>'
-         # "Link" and "(optional)" in one line like the other labels (23 Dec 2026): as two items of the label's column, "Link" sat a line above them
-         '<label><span class="mj-l">Link <span>(optional)</span></span><input name="u" type="url" maxlength="600" autocomplete="off" placeholder="https://"></label>'
-         '<label>Status<select name="st"><option value="saved">Saved</option><option value="applied">Applied</option><option value="interview">Interviewing</option><option value="offer">Offer</option><option value="closed">Not moving forward</option></select></label>'
-         '<p class="mj-add-b"><button class="btn primary sm" type="submit">Add to My jobs</button> <button class="linkbtn" type="button" id="mj-add-x">Cancel</button></p></form>'
-         '<div class="mj-board" id="mj-board" hidden></div>'
-         '<p class="note" id="mj-nudge" hidden></p>'
-         '<ul class="jobs" id="mj-list"></ul>' + mj_empty("mj-empty", "Nothing here yet. Open any job and press “Save job” or “Mark as applied”.", "jobs/", "Search the jobs", "primary")
-         + '<p class="note" id="mj-hidden" hidden></p>'
          '<div class="mj-two mj-grid">'
-         + mj_part("Companies you [[follow]]", "Follows", '<ul class="jobs" id="fc-list"></ul>' + mj_empty("fc-empty", "No company yet. Press “Follow” on a company’s page.", "companies/", "Browse companies"))
-         + mj_part("Your saved [[searches]]", "Searches", '<ul class="jobs" id="ss-list"></ul>' + mj_empty("ss-empty", "No saved search. Set filters and press “Save this search”.", "jobs/", "Open the search"))
-         + mj_part("Recently viewed [[jobs]]", "History", '<ul class="jobs" id="seen-list"></ul>' + mj_empty("seen-empty", "No jobs viewed yet.", "new/", "See the newest jobs"))
-         + mj_part("Your [[data]]", "Backup", '<p class="mjdata-t">Everything on this page is kept in this browser (and, signed in, the saved jobs, statuses and searches also in your account). Keep a copy, move it to another device, or wipe it.</p>'
+         + mj_part("Companies you [[follow]]", "Follows", '<ul class="jobs" id="fc-list"></ul>' + mj_empty("fc-empty", "No company yet. Press “Follow” on a company’s page.", "companies/", "Browse companies"), "following")
+         + mj_part("Your saved [[searches]]", "Searches", '<ul class="jobs" id="ss-list"></ul>' + mj_empty("ss-empty", "No saved search. Set filters and press “Save this search”.", "jobs/", "Open the search"), "searches")
+         + mj_part("Recently viewed [[jobs]]", "History", '<ul class="jobs" id="seen-list"></ul>' + mj_empty("seen-empty", "No jobs viewed yet.", "new/", "See the newest jobs"), "recent")
+         + mj_part("Your [[data]]", "Backup", '<p class="mjdata-t">Everything on this page is kept in this browser (and, signed in with sync on, the saved jobs, statuses and searches also in your account). Keep a copy, move it to another device, or wipe it.</p>'
                    '<p class="mjdata"><button class="btn ghost sm" id="mj-backup" type="button">Download a backup</button> <button class="btn ghost sm" id="mj-restore" type="button">Restore from a backup</button> '
                    '<button class="btn ghost sm" id="mj-erase" type="button">Erase everything</button><input type="file" id="mj-file" aria-label="Backup file to restore" accept="application/json,.json" hidden></p>'
                    '<p class="note" id="mj-data-note" role="status"></p>', "data").replace('<section class="sec hsec" id="data">', '<section class="sec hsec mj-data" id="data">', 1)
