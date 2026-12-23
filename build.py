@@ -378,12 +378,34 @@ def reach_of(loc):
     return named, wider, names
 
 
+_WW = re.compile(r"\bworld[\s-]?wide\b|\bglobal(?:ly)?\b|\banywhere\b|\bany location\b", re.I)
+_WW_NAME = re.compile(r"\bglobal (?:business|services?|city|team|functions?|office|it|custom|village|life|market|cent(?:er|re)|hospitality|partners)\b|\bworldwide (?:blvd|boulevard|dr|drive|way)\b", re.I)
+_WW_FIRM = re.compile(r"\bworld[\s-]?wide\b|\bremote\W+global\b|\bglobal\W+remote\b", re.I)
+
+
+def says_worldwide(loc):
+    """A place line open to any country: "World Wide - Remote", "Any Location / Remote", "Remote, Global". Not when the same piece names one
+    country ("Any Location (Remote), Canada", "Work From Anywhere-India", "Remote - Anywhere, in South Africa": anywhere in that country;
+    45 of 574 on 24 Dec 2026), and not a name ("Bonifacio Global City", "MUFG Global Service", "1405 Worldwide Blvd"). "Remote (Global),
+    United States" stays: the employer wrote global, the country after it is the hiring system's own."""
+    for part in re.split(r"[;|]", loc or ""):
+        part = _WW_NAME.sub(" ", part)
+        if _WW.search(part) and (_WW_FIRM.search(part) or not (countries_of(part) or reach_of(part)[1])): return True
+    return False
+
+
 for _l, _n, _w in (("Remote, Germany, EMEA", ["DE"], []), ("Remote, California, United States, AMER", ["US"], []), ("UNITED STATES - Remote, EMEA - Remote, LATAM - Remote", ["US"], ["EMEA", "Latin America"]),
                    ("Remote - Canada; Remote - Europe; Remote - Germany", ["CA", "DE"], ["Europe"]), ("South Africa (Remote)", ["ZA"], []), ("Northeast Asia (Remote)", [], ["East Asia"]),
                    ("Remote - Southeast Asia", [], ["Southeast Asia"]), ("NAMER and LatAm", [], ["North America", "Latin America"]), ("East Coast US & Europe (Remote)", ["US"], ["Europe"]),
                    ("Remote - EMEA/APAC timezones", [], ["EMEA", "Asia-Pacific"]), ("India or EU", ["IN"], ["EU"]), ("Remote, Japan, APAC", ["JP"], []), ("Remote, Global", [], []),
                    ("Remote - Singapore, Remote - APAC", ["SG"], ["Asia-Pacific"])):
     assert (sorted(reach_of(_l)[0]), reach_of(_l)[2]) == (sorted(_n), _w), (_l, reach_of(_l))
+for _l in ("World Wide - Remote", "Any Location / Remote", "Global", "Remote, Global", "Work From Anywhere", "New York, NY; Remote - Global; San Francisco, CA", "Remote (Global), United States", "worldwide, Vietnam", "Global | Remote",
+           "Remote (Global); Remote (India)", "Global - Remote Work, United States", "Remote Anywhere in the World"):
+    assert says_worldwide(_l), _l
+for _l in ("Work From Anywhere-India", "ARG - Any Location (Remote), Argentina", "Yellowknife, NT, Canada; Remote (Any Location), Canada", "Remote - Anywhere, in South Africa, South Africa", "Philippines-Bonifacio Global City-Taguig",
+           "MUFG Global Service Private Ltd. - Pune", "CVG2 - Hebron, KY - 1405 Worldwide Blvd", "Berlin | Global Team", "Any location, Germany", "Amsterdam, Netherlands; Anywhere, United Kingdom", ""):
+    assert not says_worldwide(_l), _l
 # (name, slug, rule). A rule is a country code, a region key, or (pattern, country the match must agree with).
 PLACES = [
     ("the United States", "united-states", "US"), ("Canada", "canada", "CA"), ("the United Kingdom", "united-kingdom", "GB"), ("Europe", "europe", "region"),
@@ -10291,6 +10313,7 @@ def main():
         elif (j["remote"] and j["active"] and not j.get("anywhere") and not re.search(r"\bremote\b", j["location"] or "", re.I) and (j.get("desc") or j.get("excerpt"))
               and collect.says_onsite(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or "")))):
             j["remote"] = False
+        if j.get("anywhere") and j["active"] and not says_worldwide(j["location"]): j["anywhere"] = False; MENDED["anywhere_in_one_country"] += 1
         j["places"] = places_of(j["location"]) if j["active"] and j["location"] else []
         j["t"], j["ts"] = exact(j), stamp(j)
     PAY_BONUS_FILE.write_text(json.dumps(sorted(pay_bonus)))
@@ -11580,6 +11603,31 @@ def main():
     GRAPHIC_RX = re.compile(r"graphic|visual design|brand design|web design|presentation design|motion design|illustrat|art director|digital design|marketing design", re.I)
     UX_RX = re.compile(r"\bux\b|\bui\b|user experience|user interface|product design|interaction design", re.I)
     ASSIST_RX = re.compile(r"virtual assistant|(?:executive|administrative|personal|admin|office|team|legal|sales|marketing) assistant|data entry|secretar|administrative (?:coordinator|specialist|support)", re.I)
+    # "Remote jobs open to people living in Kenya" (24 Dec 2026, twelve questions to ChatGPT with its search on: it named RemoteHunt, Fuzu
+    # and Secret Remote). The list of a country held only the postings that name it (Kenya: 34), and a reader there can also apply to
+    # those open to every country and to those that name the country's part of the world ("Africa", "EMEA"). Counted as on the world map.
+    cc_of_slug = {slug_: rule_ for _, slug_, rule_ in PLACES if isinstance(rule_, str) and rule_ != "region"}
+    rem_any = [j for j in remote if j.get("anywhere")]
+    rem_wide = [(j, *reach_of(j["location"])) for j in remote if j["location"] and not j.get("anywhere")]
+    rem_wide = [x for x in rem_wide if x[2]]
+    def open_from(cc, nm, own):
+        """The section and the answer for one country's remote list: the remote jobs open to people there beside those that name it."""
+        ids_ = {j["id"] for j in own}
+        reg_ = [(j, " and ".join(nms_[:2])) for j, named_, wide_, nms_ in rem_wide if cc in wide_ and j["id"] not in ids_]
+        any_ = [j for j in rem_any if j["id"] not in ids_]
+        if len(reg_) + len(any_) < 5: return "", None
+        said, seen_, rows_ = {j["id"]: w_ for j, w_ in reg_}, Counter(), []
+        for j in order([j for j, _ in reg_] + any_):
+            if seen_[j["company"]] >= 2: continue
+            seen_[j["company"]] += 1
+            rows_.append(f'<li><a href="{P}/job/{j["slug"]}/">{e(j["title"])}</a> <span>{e(j["company"])} · {e("Open to " + said[j["id"]] if j["id"] in said else "Open to any country")}</span></li>')
+            if len(rows_) == 12: break
+        parts_ = [x for x in ((f"{len(any_):,} open to any country" if any_ else ""), (f"{len(reg_):,} open to a part of the world that includes {nm}" if reg_ else "")) if x]
+        return (section(f"Remote jobs open to [[people in {nm}]]", f'<ul class="xl">{"".join(rows_)}</ul>'
+                        + f'<p class="kact"><a href="{P}/work-from-anywhere/">All jobs open to any country</a><a href="{P}/remote/map/">Your country on the map</a></p>', sid="open-to", label="From where you live",
+                        sub=f"The list above holds the postings that name {nm}. These name a wider area: {and_(parts_)}. Read the requirements all the same: some ask for certain hours or a right to work."),
+                (f"Which remote jobs are open to people living in {nm}?",
+                 f"{len(own) + len(reg_) + len(any_):,} on this site today: {len(own):,} that name {nm}, and {and_(parts_)}. The employer decides whom it can hire in {nm}, so check the location line and the requirements before you apply."))
     for path_e, h1_e, js_e, *_r in combos:
         m_e = re.fullmatch(r"locations/([^/]+)/(.+)/", path_e)
         if not m_e or not js_e or " in " not in h1_e: continue
@@ -11609,6 +11657,11 @@ def main():
             va_ = [j for j in js_e if ASSIST_RX.search(j["title"])]
             cs_ = sum(1 for j in js_e if j["cat"] == "support")
             va_all = next((p_ for p_ in ("roles/administrative-assistant/remote/", "roles/executive-assistant/remote/") if p_ in COMBO_PATHS), "")
+            cc_e = cc_of_slug.get(m_e.group(1), "")
+            of_, of_q = open_from(cc_e, nm_e, js_e) if cc_e and cc_e != "US" else ("", None)
+            if of_:
+                COMBO_AFTER[path_e] = COMBO_AFTER.get(path_e, "") + of_
+                COMBO_QA[path_e] = [of_q] + list(COMBO_QA.get(path_e, ()))
             if va_ or cs_: COMBO_QA[path_e] = list(COMBO_QA.get(path_e, ())) + [(
                 f"Are there virtual assistant jobs in {nm_e} you can do from home?",
                 (f"Yes: {len(va_):,} of the {len(js_e):,} remote jobs in {nm_e} today are assistant or admin roles, such as "

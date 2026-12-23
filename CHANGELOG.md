@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 17:10 UTC: Remote jobs by country: each list now also shows the remote jobs open to people living there (open to any country, or to Africa, EMEA, APAC and so on), with the count in the questions; 'anywhere in Canada' or 'Work From Anywhere-India' no longer counts as open to any country (43 of 574)
 - 2026-12-23 17:00 UTC: Reading an old resume: 12 more layouts (city on a line of its own, British CVs, several certificates on one line, activities, project descriptions): 97 of 100 fields right on 66 resumes, 57 before today
 - 2026-12-23 16:54 UTC: Companies hiring the most right now: only roles posted in the last twelve months are counted, and the page says how many older ones are left out (BoxLunch stood second with 4,644 open postings, 327 of them from the last year)
 - 2026-12-23 16:50 UTC: Reading an old resume into the builder: employers, columns by spaces, dates and headings read right on 54 more resumes; lines it cannot place stay visible instead of being dropped (tests/resume)
