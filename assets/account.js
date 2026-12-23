@@ -223,7 +223,7 @@
         (google || linked ? '<div class="acc-sso">' + (google ? '<button class="btn sso" type="button" id="acc-google"><span class="sso-i g">G</span>Continue with Google</button>' : '') +
           (linked ? '<button class="btn sso" type="button" id="acc-li"><span class="sso-i in">in</span>Continue with LinkedIn</button>' : '') + '</div><p class="acc-or"><span>or with your email</span></p>' : '') +
         '<form novalidate aria-label="' + (up ? 'Create an account' : 'Sign in') + '">' +
-        field(emp ? 'Work email' : 'Email', 'email', 'type="email" autocomplete="email" required value="' + esc(typed) + '"', up && emp ? 'Your address at your company (you@yourcompany.com): your jobs go live without waiting. A personal address works too; its jobs are read by a person first.' : '') +
+        field(emp ? 'Work email' : 'Email', 'email', 'type="email" autocomplete="email" required value="' + esc(typed) + '"', up && emp ? 'Your address at your company (you@yourcompany.com). A person reads the first jobs of every new account, usually within a day. After that, jobs from a company address go live at once; jobs from a personal address are always read first.' : '') +
         field('Password', 'password', 'type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" required' + (up ? ' minlength="8"' : ''), up ? 'At least 8 characters.' : '') +
         (up && emp ? field('Company', 'company', 'type="text" autocomplete="organization" maxlength="80"', 'As it should read on the site. You can leave it empty for now.') : '') +
         err + '<button class="btn primary lg wide" type="submit">' + (up ? (emp ? 'Create employer account' : 'Create free account') : 'Sign in') + '</button></form>' +
@@ -394,7 +394,7 @@
       });
       row = nums([[live, plural(live, 'job live', 'jobs live'), '#jobs'], [wait, 'waiting for review', '#jobs'], [views, plural(views, 'view of your jobs', 'views of your jobs'), '#jobs'], [applies, plural(applies, 'click on Apply', 'clicks on Apply'), '#jobs']]);
       if (!S.jobs.length) steps.push(['Post your first job', 'Free for 30 days. Its status, views and clicks on Apply show here.', '#post']);
-      if (!me.verified) steps.push(['Add your work email', 'Jobs from a company address go live without the wait.', '#hiring']);
+      if (!me.verified) steps.push(['Add your work email', 'After its first jobs, an account with a company address publishes without the wait.', '#hiring']);
       if (S.jobs.some(function (j) { return j.status === 'live' || j.status === 'review'; }) && !S.placements.length && products.featured) steps.push(['Promote a job', 'More views and clicks on Apply' + (products.bump ? ', from ' + money(products.bump.usd) : '') + '. One payment, nothing renews.', '#promote']);
       if (me.verified && !S.claims.length) steps.push(S.jobs.length ? ['Claim your company page', 'Your logo and text on it, and views and clicks for every job.', '#company'] :
         ['Your company page', 'It is made with your first job. A company the site already lists can claim its page now.', '#company']);
@@ -644,20 +644,20 @@
       '</fieldset>' + promoBox(false) : '';
     return head('Post a job', 'Post a job, <b>free for 30 days</b>', 'We check that the job is not on the site already and open your link to see that it is really there.') +
       (!me.confirmed ? '<p class="acc-quiet">You can fill the job in now: it is kept in this browser. Publishing opens once your email is confirmed.</p>' :
-        !me.verified && !me.posts_as.length ? callout('<b>You can post now.</b> Jobs from a personal address (Gmail and the like) are read by a person before they go live, usually within a day. With your work email they go live without the wait.', '<a class="btn ghost sm" href="#hiring">Add my work email</a>', 'soft') : '') +
+        !me.verified && !me.posts_as.length ? callout('<b>You can post now.</b> Jobs from a personal address (Gmail and the like) are always read by a person before they go live, usually within a day. With your work email only the first ones are.', '<a class="btn ghost sm" href="#hiring">Add my work email</a>', 'soft') : '') +
       '<div class="card acc-paste"><p class="acc-lbl sm">Quick start</p><h2 class="acc-h2">Paste the <b>posting</b></h2><label class="fld"><span class="fld-l">Have the posting as text? Paste it and the form fills itself</span>' +
       '<textarea id="job-paste" rows="4" placeholder="The whole posting, as it is on your site or in your message: the title on the first line, then the text."></textarea>' +
       '<span class="hint">The title, place, pay, employment type and the link are read from it right here in your browser; nothing is sent anywhere. Check each field after.</span></label>' +
       '<p class="acc-btns"><button class="btn ghost" type="button" id="job-paste-go">Fill the form from this text</button><span class="note" id="job-paste-out" role="status"></span></p></div>' +
       '<form class="card acc-form" id="acc-job" novalidate><p class="acc-lbl sm">The job</p><h2 class="acc-h2">Check the <b>details</b></h2>' + jobFields(draft, me.domain) + boosts + err +
       '<p class="acc-btns"><button class="btn primary lg" type="submit" id="acc-publish">' + (me.confirmed ? 'Publish the job' : 'Check the job') + '</button></p>' +
-      '<p class="note">Posting is free for 30 days' + (boosts ? '; a boost is one payment, and nothing renews' : '') + '. The first jobs of a new account are read by a person before they appear, usually within a day.' + (pub.payments === 'test' && boosts ? ' Test mode: payments are simulated on this machine, no money moves.' : '') + '</p></form>' +
+      '<p class="note">Posting is free for 30 days' + (boosts ? '; a boost is one payment, and nothing renews' : '') + '. The first jobs of a new account, and every job of a recruiter, are read by a person before they appear, usually within a day. <a href="' + H.base + '/terms/#s-posting-a-job-here">The rules</a>.' + (pub.payments === 'test' && boosts ? ' Test mode: payments are simulated on this machine, no money moves.' : '') + '</p></form>' +
       (!me.verified ? hiringPart() : '');
   }
   // an account with no company domain yet: how to get one (the site's own rules for who may post)
   function hiringPart() {
     var sentTo = S.domain && S.domain.pending_email ? S.domain.pending_email.email : '';
-    return part('Tie the account to your company', '<p class="acc-sub">Add your work email and press the link we send to it: your jobs then go live without waiting. One minute, nothing to install.</p>' +
+    return part('Tie the account to your company', '<p class="acc-sub">Add your work email and press the link we send to it: only the first jobs of the account are then read by a person, the later ones go live at once. One minute, nothing to install.</p>' +
       (sentTo ? callout('A link is on its way to <b>' + esc(sentTo) + '</b>. Open it to finish.', '', 'soft') : '') +
       '<form class="card acc-inline" id="work-email" novalidate>' + field('Your work email', 'email', 'type="email" autocomplete="email" placeholder="you@yourcompany.com" required') + err + '<button class="btn ghost" type="submit">Send me the link</button></form>' +
       '<details class="acc-more"><summary>Other ways to show the company is yours</summary><form class="card acc-form" id="domain" novalidate>' + field('Your company’s domain', 'domain', 'type="text" placeholder="yourcompany.com" required') + err +

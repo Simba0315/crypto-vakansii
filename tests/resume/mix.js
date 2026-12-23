@@ -1,4 +1,4 @@
-/* node tests/resume/mix.js [count] [seed] [tools.js] [example number]
+/* node tests/resume/mix.js [count] [seed] [tools.js] [example number] [mix|held|held40|legacy]
    Build the answer from the facts, before choosing how to print them. */
 const assert = require('assert');
 const path = require('path');
@@ -73,7 +73,27 @@ const regions = [
 const schools = list('Oak Valley|Mountain View|Central City|Lakeside|Harbor|Northside|East Bay|Kingsbridge|Stanton|South Coast')
   .flatMap(town => list('Technical College|University|Community College|Institute of Technology').map(type => town + ' ' + type));
 
-function generator(seed) {
+// Exercise conflicting headings independently of the section order.
+const alternate = {
+  exp: ['Career Summary', 'Career Highlights', 'Personal Profile', 'Qualifications', 'Professional Summary',
+    'My Time at Work', "Where I've Worked", 'Companies I Joined', 'What I Bring', 'My Employment Record'],
+  summary: ['Career History', 'Professional Background', 'Career Summary', 'A Bit About Me',
+    'What I Bring', 'What Matters to Me', 'My Goals', 'Why I Do This'],
+  skills: ['What I Use', 'Tools I Use', 'Things I Can Handle'],
+  edu: ['Where I Trained', 'My School Years', 'How I Got Qualified']
+};
+function generator(seed, mode = 'mix') {
+  assert(['mix', 'held', 'held40', 'legacy'].includes(mode));
+  const legacy = mode === 'legacy';
+  let held, index = 0;
+  if (mode === 'held' || mode === 'held40') {
+    const set = mode === 'held' ? require('./held-out') : require('./held-out-40');
+    held = Object.entries(set).flatMap(([key, titles]) => titles.map(title => ({ key, title })));
+    assert.equal(new Set(held.map(b => b.title.toLowerCase())).size, mode === 'held' ? 60 : 40);
+    const known = new Set([...Object.values(headings), ...Object.values(alternate)].flat().map(s => s.toLowerCase()));
+    if (mode === 'held40') Object.values(require('./held-out')).flat().forEach(s => known.add(s.toLowerCase()));
+    assert(held.every(b => !known.has(b.title.toLowerCase())));
+  }
   function roll(n) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return Math.floor(seed / 4294967296 * n);
@@ -88,8 +108,7 @@ function generator(seed) {
     }
     return a;
   }
-  function heading(kind) {
-    const phrase = pick(headings[kind]);
+  function heading(kind, phrase = pick(headings[kind])) {
     const casing = roll(3), gap = roll(4), rule = one('|||---|===');
     let title = phrase[0].toUpperCase() + phrase.slice(1);
     if (casing === 0) title = phrase.toUpperCase();
@@ -154,6 +173,11 @@ function generator(seed) {
     return { jobs, lines, layouts, group };
   }
   function school(trade) {
+    if (!legacy && !roll(4)) {
+      const name = pick(schools).split(' ').slice(0, 2).join(' ');
+      const [what, org] = roll(2) ? [trade[4] + ' Certificate', name + ' Tech'] : ['GED', name + ' City Colleges'];
+      return { lines: [org + ', ' + what + ', 2011'], value: [{ what, org, dates: '2011' }], variant: 'school before credential' };
+    }
     const org = pick(schools), what = one('BSc|Diploma in|Certificate in|BA') + ' ' + trade[4], dates = one('2010|2011|2012');
     const grade = one('|||8.4 CGPA|91%');
     const lines = grade ? [[what, org, dates, grade].join(' - ')] :
@@ -184,22 +208,117 @@ function generator(seed) {
     sections.vol = { value: [{ role, org, dates: '2017 – 2019', text: '' }], lines: [role + ', ' + org + ', 2017 - 2019'] };
     const ref = { name: one('Linda Webb|Harold Park|Sid Lopez'), org: 'Regional Manager', contact: 'ref@example.com' };
     sections.ref = { value: [ref], lines: [ref.name + ' - ' + ref.org, ref.contact] };
+    if (!legacy) {
+      plain('summary', pick([sections.summary.value, 'I work well with small teams. I also train new staff.',
+        'Experienced in ' + trade[4].toLowerCase() + '. I like a busy workplace.']));
+      if (roll(2)) {
+        const [name, date] = pick([['State license ST014217', 'active through 03/2027'],
+          ['Work permit', 'active until May 2028'], ['First aid certification', 'renewed 2025'],
+          ['ASE A1, A4, A6', ''], ['CDL Class A, H, N, T', '']]);
+        sections.cert = { value: [{ name, org: '', date }], variant: date ? 'license status' : 'endorsement codes',
+          lines: [name + (!date ? '' : date.startsWith('renewed') ? ' (' + date + ')' : ', ' + date)] };
+      }
+      if (!roll(3)) sections.course = { value: [{ name: 'Safety training', org: '', date: 'renewed 2024' }],
+        lines: ['Safety training (renewed 2024)'], variant: 'renewal in parentheses' };
+    }
     return sections;
+  }
+  // Copied profiles put the town before the dates. PDF exports put it after.
+  function linkedWork(trade, person, pdf) {
+    const companies = shuffle(list(trade[1])), roles = shuffle(list(trade[0]));
+    const towns = shuffle(list(person.towns)).map(t => t.split(',')[0].replace(/^\d+ | [A-Z]{1,3}\d? .*$|\s[A-Z]{1,2}\d\w+ .*$/, ''));
+    const total = pdf && roll(2), count = total ? 3 : 2 + roll(2);
+    const year = 2025 + roll(2), lines = [], jobs = [];
+    const periods = [
+      ['March ' + (year - 3), 'Present', '3 years 2 months'],
+      ['April ' + (year - 5), 'February ' + (year - 3), '1 year 11 months'],
+      ['June ' + (year - 6), 'March ' + (year - 5), '10 months']
+    ];
+    const prose = [[trade[3].slice(0, -1), 'Lead a small team on weekends'],
+      ['Worked with customers across the county', 'Prepared weekly reports'], ['Kept records for the day team']];
+    for (let i = 0; i < count; i++) {
+      const company = companies[total && i === 1 ? 0 : i], role = roles[i];
+      const city = i && !roll(4) ? '' : towns[i];
+      const [from, to, duration] = periods[i], suffix = pdf ? ' (' + duration + ')' : '';
+      const body = i && !roll(4) ? [] : prose[i].slice(0, 1 + roll(2));
+      const span = total && !i ? '5 years 1 month' : '';
+      jobs.push({ role, org: city ? company + ', ' + city : company, dates: from + ' – ' + to + suffix,
+        text: [span, ...body].filter(Boolean).join('\n') });
+      if (i && roll(2)) lines.push('');
+      if (!total || i !== 1) lines.push(company);
+      if (span) lines.push(span);
+      lines.push(role);
+      if (!pdf && city) lines.push(city);
+      lines.push(from + (pdf ? ' - ' : ' – ') + to + suffix);
+      if (pdf && city) lines.push(city);
+      lines.push(...body);
+    }
+    const variant = !pdf ? 'copied town before dates' : total ? 'PDF multiple roles' : 'PDF town after dates';
+    return { jobs, lines, variant };
+  }
+  function sidebar(person, parts, jobs) {
+    const facts = person.facts;
+    facts.title = jobs.jobs[0].role + (roll(2) ? ' | ' + parts.skills.value.split(',')[0] : '');
+    facts.links = 'www.linkedin.com/in/' + facts.name.toLowerCase().replace(' ', '-') + '-example';
+    const contact = ['Contact', facts.phone + ' (Mobile)', facts.email, facts.links + ' (LinkedIn)'];
+    const main = [facts.name, facts.title, facts.place];
+    person.lines = [...contact, ...main];
+    parts.skills.lines = parts.skills.value.split(', ');
+    parts.lang.value.forEach((x, i) => { x.level = i ? 'Professional Working' : 'Native or Bilingual'; });
+    parts.lang.lines = parts.lang.value.map(x => x.name + ' (' + x.level + ')');
+    return { contact, main };
+  }
+  // Keep the first evaluation set reproducible. Only the new set varies these entries.
+  function extraBlock(key) {
+    if (key === 'interests') {
+      const value = shuffle(list('Climbing|Reading|Cycling|Baking|Painting|Camping|Knitting|Swimming')).slice(0, 2 + roll(3)).join(', ');
+      return { value, lines: [value] };
+    }
+    if (key === 'vol') {
+      const role = one('Volunteer Driver|Coordinator|Cook|Volunteer Tutor|Treasurer');
+      const org = one('Valley Food Bank|City Animal Shelter|Red Cross|Community Foundation');
+      const text = roll(2) ? 'Helped every Saturday.' : '';
+      return { value: [{ role, org, dates: '2020 – 2022', text }],
+        lines: [role + ' | ' + org + ' | 2020 - 2022', ...(text ? ['• ' + text] : [])] };
+    }
+    const pub = key === 'pub';
+    const names = shuffle(list(pub ? 'Safer Streets|The Urban Forest|A New Library' : 'Public Speaking|Project Planning|Business English'));
+    const value = names.slice(0, 1 + roll(3)).map((name, i) => ({
+      name, org: pub ? one('Journal of Public Policy|Urban Planning Quarterly|Western Arts Review') :
+        pick(['Coursera', 'edX', 'LinkedIn Learning', pick(schools)]), date: String(2025 - i)
+    }));
+    return { value, lines: value.map(x => [x.name, x.org, x.date].join(', ')) };
   }
   const chance = { exp: 96, edu: 78, skills: 77, summary: 54, lang: 40, cert: 41, proj: 23,
     vol: 18, award: 13, course: 15, pub: 6, ref: 21, interests: 18 };
   return function build() {
-    const person = contact(), trade = pick(trades), jobs = work(trade, person.towns);
-    const parts = sections(person, trade, jobs), want = { ...person.facts }, lines = person.lines.slice();
-    const keys = shuffle(Object.keys(parts).filter(key => roll(100) < chance[key]));
+    const test = held && held[index++ % held.length];
+    const person = contact(), trade = pick(trades), layout = legacy ? 0 : roll(4);
+    const pdf = layout === 3 && !test;
+    const jobs = layout < 2 ? work(trade, person.towns) : linkedWork(trade, person, pdf);
+    const parts = sections(person, trade, jobs);
+    if (mode === 'held40') parts[test.key] = extraBlock(test.key);
+    const side = pdf && sidebar(person, parts, jobs), want = { ...person.facts };
+    const lines = pdf ? side.contact.slice() : person.lines.slice();
+    const pdfTitles = { skills: 'Top Skills', lang: 'Languages', cert: 'Certifications', summary: 'Summary', exp: 'Experience', edu: 'Education' };
+    const keys = pdf ? Object.keys(pdfTitles) : shuffle(Object.keys(parts).filter(key => roll(100) < chance[key]));
+    if (test && !keys.includes(test.key)) keys.splice(roll(keys.length + 1), 0, test.key);
+    if (test && test.key === 'summary') keys.unshift(...keys.splice(keys.indexOf('summary'), 1));
     if (!keys.length) keys.push('exp');
     const blocks = keys.map(key => {
-      const h = heading(key), part = parts[key];
+      const custom = test && key === test.key ? test.title :
+        !legacy && alternate[key] && !roll(key === 'skills' || key === 'edu' ? 5 : 2) ? pick(alternate[key]) : undefined;
+      const h = pdf ? { title: pdfTitles[key], lines: [pdfTitles[key]] } : heading(key, custom), part = parts[key];
+      if (pdf && key === 'summary') lines.push(...side.main);
       want[key] = part.value;
       lines.push(...h.lines, ...part.lines);
-      return { key, ...h, body: part.lines };
+      return { key, ...h, body: part.lines, variant: part.variant };
     });
-    return { input: lines.join('\n'), person, want, blocks, jobs };
+    if (pdf) {
+      const size = Math.ceil(lines.length / 3);
+      for (let page = 3; page; page--) lines.splice(page * size, 0, 'Page ' + page + ' of 3');
+    }
+    return { input: lines.join('\n'), person, want, blocks, jobs, pdf, test };
   };
 }
 
@@ -228,30 +347,32 @@ function missingLines(c, got) {
 // heading. This separates a bad boundary from a bad entry inside the boundary.
 function diagnose(c, got, parse) {
   const causes = new Set();
-  const contact = parse(c.person.lines.join('\n'));
-  if (Object.keys(c.person.facts).some(k => contact[k] !== c.want[k]) || contact.title || contact.summary)
-    causes.add('contact ' + c.person.region);
+  const contact = c.pdf ? got : parse(c.person.lines.join('\n'));
+  if (Object.keys(c.person.facts).some(k => contact[k] !== c.want[k]) || !c.pdf && (contact.title || contact.summary))
+    causes.add(c.pdf ? 'PDF sidebar' : 'contact ' + c.person.region);
   for (const b of c.blocks) {
     const key = b.key;
     if (same(got[key], c.want[key])) continue;
     const works = rows => same(filled(parse([...rows, ...b.body].join('\n'))), { [key]: c.want[key] });
     if (works(b.lines)) continue;
-    if (b.rule && works([b.title])) causes.add('underline');
+    if (key === 'exp' && c.jobs.variant && !works(['Experience'])) causes.add(c.jobs.variant);
+    else if (b.rule && works([b.title])) causes.add('underline');
     else if (works([headings[key][0]])) causes.add('heading ' + key);
     else if (key === 'exp') {
       const rows = parse(['Experience', ...b.body].join('\n')).exp;
       const index = c.jobs.jobs.findIndex((j, i) => !same(j, rows[i]));
       causes.add(c.jobs.group ? 'shared employer' : 'job ' + (c.jobs.layouts[index] || 'extra').split('/')[0]);
-    } else causes.add('entry ' + key);
+    } else causes.add(b.variant || 'entry ' + key);
   }
   if (!causes.size) causes.add('section boundary');
   return [...causes];
 }
-function run(T, count = 3000, seed = SEED, detail = false, show = 0) {
-  const build = generator(seed), causes = {}, examples = {};
-  let right = 0, lost = 0;
+function run(T, count = 3000, seed = SEED, detail = false, show = 0, mode = 'mix') {
+  const build = generator(seed, mode), causes = {}, examples = {};
+  let right = 0, lost = 0, heldSection = 0;
   for (let i = 1; i <= count; i++) {
     const c = build(), got = filled(T.parseResume(c.input));
+    if (c.test && same(got[c.test.key], c.want[c.test.key])) heldSection++;
     const missing = missingLines(c, got);
     if (missing.length) lost++;
     if (!missing.length && same(got, c.want)) right++;
@@ -261,11 +382,12 @@ function run(T, count = 3000, seed = SEED, detail = false, show = 0) {
     }
     if (i === show) console.log(c.input, '\n', JSON.stringify({ want: c.want, got, missing }, null, 2));
   }
-  return { seed, count, right, lost, causes: Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([cause, n]) => [cause, n, examples[cause]]) };
+  return { mode, seed, count, right, lost, heldSection: mode.startsWith('held') ? heldSection : undefined,
+    causes: Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([cause, n]) => [cause, n, examples[cause]]) };
 }
-module.exports = { generator, run, SEED };
+module.exports = { generator, run, missingLines, SEED };
 if (require.main === module) {
-  const [, , count, seed, file, show] = process.argv;
+  const [, , count, seed, file, show, mode] = process.argv;
   const T = require(path.resolve(file || path.join(__dirname, '../../assets/tools.js')));
-  console.log(JSON.stringify(run(T, Number(count) || 3000, Number(seed) || SEED, true, Number(show))));
+  console.log(JSON.stringify(run(T, Number(count) || 3000, Number(seed) || SEED, true, Number(show), mode)));
 }

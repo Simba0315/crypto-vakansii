@@ -2073,3 +2073,49 @@ resume(unseen7[3].split('\n'), {
   edu: [school('B.Sc. Physiotherapy', 'Example University of Applied Sciences, Cologne', '10/2012 – 07/2016')],
   lang: [{ name: 'German', level: 'native' }, { name: 'English', level: 'C1' }]
 });
+
+// 164–167. Ninth round, in file order.
+var unseen8 = require('./unseen8');
+resume(unseen8[0].split('\n'), {
+  name: 'Tanya Brooks, LPN', place: 'Atlanta, GA 30310', phone: '(404) 555-0133', email: 'tanya.brooks@example.com',
+  summary: 'Licensed practical nurse, 8 years in long-term care. I like night shifts and calm units.',
+  exp: [job('LPN, night shift', 'Peachtree Example Care Center, Atlanta, GA', 'Apr 2019 – now',
+    '30 residents a night, two CNAs under me\nMedication pass, wound care, charting in PointClickCare'),
+    job('Certified Nursing Assistant', 'Sunrise Example Living, Decatur, GA', '2016 – 2019', 'Helped 12 residents with daily living')],
+  edu: [school('Practical Nursing diploma', 'Atlanta Example Technical College', '2018')],
+  cert: [item('Georgia LPN license LPN012345', '', 'active through 03/2027'), item('CPR/BLS', 'American Heart Association', '2026')]
+});
+resume(unseen8[1].split('\n'), {
+  name: 'Marcus Lee', email: 'marcus.lee@example.com', phone: '312-555-0147', place: 'Chicago, IL', links: 'linkedin.com/in/marcuslee-example',
+  summary: 'Warehouse supervisor who cut picking errors by 40%.',
+  exp: [job('Warehouse Supervisor', 'Lakeside Example Logistics, Chicago, IL', '2021 – Present',
+    'Run a 22-person night team\nCut picking errors by 40% with a new label check'),
+    job('Forklift Operator', 'Lakeside Example Logistics, Chicago, IL', '2018 – 2021', ''),
+    job('Order Picker', 'Midway Example Foods, Cicero, IL', '2015 – 2018', '')],
+  course: [item('OSHA 30-Hour General Industry', '', '2022'), item('Forklift certification', '', 'renewed 2025')],
+  edu: [school('GED', 'City Colleges Example', '2014')], skills: 'Manhattan WMS, RF scanners, Excel'
+});
+resume(unseen8[2].split('\n'), {
+  name: 'Sofia Rossi', title: 'Graphic designer', place: 'Milan, Italy', email: 'sofia.rossi@example.com', phone: '+39 02 5550 1234',
+  links: 'sofiarossi-example.com',
+  exp: [job('Senior Graphic Designer', 'Studio Example, Milan', 'June 2022 – Present',
+    'Brand identities for 14 food companies\nLead two junior designers'),
+    job('Graphic Designer', 'Freelance', 'January 2019 – May 2022', 'Packaging and posters for small shops')],
+  edu: [school('BA in Visual Communication', 'Example Academy of Design', '2015 – 2018')],
+  lang: [{ name: 'Italian', level: 'native' }, { name: 'English', level: 'C1' }, { name: 'French', level: 'B1' }],
+  interests: 'Letterpress, hiking'
+});
+resume(unseen8[3].split('\n'), {
+  name: 'John P. Carter', place: '4417 Oak Hollow Dr., Tulsa, OK 74105', phone: '918-555-0162', email: 'jpcarter@example.com',
+  summary: 'To obtain a position as a diesel mechanic.',
+  exp: [job('Diesel Mechanic', 'Route 66 Example Truck Repair, Tulsa, OK', '8/2017 – Present',
+    'Rebuild engines and transmissions on Class 8 trucks.\nDOT inspections, about 15 a week.'),
+    job('Mechanic Helper', 'Green Country Example Tire, Broken Arrow, OK', '5/2014 – 8/2017', 'Changed tires, oil and brakes.'),
+    job('Wheeled Vehicle Mechanic (91B)', 'US Army, Fort Hood, TX', '2009 – 2014', '')],
+  edu: [school('Diesel Technology Certificate', 'Tulsa Example Tech', '2015'), school('Diploma', 'Union Example High School', '2009')],
+  cert: [item('ASE T2, T4, T6', '', ''), item('CDL Class B', '', '')], unplaced: ['Available upon request.']
+});
+
+// 168–227. Complete resumes and independently transcribed answers for round eleven.
+var answers11 = require('./answers11');
+require('./unseen11').forEach(function (text, i) { resume(text.split('\n'), answers11[i]); });

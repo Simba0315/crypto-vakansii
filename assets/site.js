@@ -239,7 +239,7 @@
     var f = a[4], pi = a[9];
     return [a[0], a[1], a[2], a[3], f & 1, a[5], a[6], a[7], a[8], pi ? MONTHS[Math.floor(pi / 100) % 100 - 1] + ' ' + (pi % 100) : '', a[6] === 'Intern' || a[6] === 'Junior' ? 1 : 0,
       f & 2 ? 1 : 0, hue(a[2]), a[10], a[11], f & 4 ? 1 : 0, pi, '', a[12], a[13], f & 8 ? 1 : 0, a[16] ? slugOf(a[2]) : '', f & 16 ? 1 : 0, a[14], a[15], f & 32 ? 1 : 0, f & 64 ? 1 : 0, '', a[18] || 0,
-      typeof a[19] === 'string' ? a[19] : '', a[20] || 0];
+      typeof a[19] === 'string' ? a[19] : '', a[20] || 0, a[21] || 0];
   }
   // The open jobs among these slugs, as rows, from the server (60 to a request): for a page that needs a few jobs, not every job.
   // A slug that is missing from the answer is a job that is closed (or never was).
@@ -317,7 +317,7 @@
       q: p.get('q') || '', words: (p.get('q') || '').toLowerCase().split(/\s+/).filter(Boolean),
       cat: p.get('cat') || '', lvl: p.get('lvl') || '', loc: p.get('loc') || '', sal: sal || 0, age: age, since: age ? since(age) : 0,
       rc: (p.get('rc') || '').toUpperCase(), city: (p.get('city') || '').trim(), cityRx: cityRx((p.get('city') || '').trim()), cityStRx: cityState((p.get('city') || '').trim()),
-      remote: p.has('remote'), hybrid: p.has('hybrid'), xl: (p.get('xl') || '').split(',').filter(Boolean), entry: p.has('entry'), crypto: p.has('crypto'), any: p.has('any'), perk: p.get('perk') || '', etype: p.get('etype') || '',
+      remote: p.has('remote'), hybrid: p.has('hybrid'), xl: (p.get('xl') || '').split(',').filter(Boolean), entry: p.has('entry'), crypto: p.has('crypto'), any: p.has('any'), perk: p.get('perk') || '', kind: p.get('kind') || '', co: p.get('co') || '', etype: p.get('etype') || '',
       skills: (p.get('skills') || '').split(',').filter(Boolean), sort: p.get('sort') || 'new',
       titles: p.has('ti'), nosal: p.has('nosal'), real: p.has('real'), realSince: since(90),         // "fresh openings only": no talent pools, nothing open 90+ days
       done: doneSet()                                                                               // jobs already applied to, when the visitor hides them
@@ -1817,7 +1817,8 @@
     }
     var none = $('dirnone'); if (none) none.hidden = shown > 0;
     if (none && !none.hidden) none.querySelectorAll('a[href$="/jobs/"], a[href*="/jobs/?q="]').forEach(function (a) {      // the job search link carries the typed word, so one tap searches for it
-      a.href = a.href.split('?')[0] + (q ? '?q=' + encodeURIComponent(dirfilter.value.trim()) : '');
+      var qs = a.getAttribute('data-qs') || '';
+      a.href = a.href.split('?')[0] + (q ? '?q=' + encodeURIComponent(dirfilter.value.trim()) + (qs ? '&' + qs : '') : '');
     });
     var leveled = document.querySelector('[data-lv]');       // the directory whose pages hold an entry-level and a senior example (/resume/examples/, /cv-examples/)
     if (leveled) leveled.querySelectorAll('li a').forEach(function (a) { a.hash = q && ask.work ? ask.lv : ''; if (a.href.slice(-1) === '#') a.href = a.href.slice(0, -1); });
@@ -2948,6 +2949,8 @@
   /* ---------- My jobs page ---------- */
   var root = $('mj-root');
   if (root) {
+    // is the saved job still open, and when was that seen (a visitor's walk, 24 Dec 2026: only the job's own page said it)
+    var listed = function (d) { return '<span class="mj-on">On the employer’s list on ' + MONTHS[Math.floor(d / 100) % 100 - 1] + ' ' + (d % 100) + '</span>'; };
     var tab = 'all', openSet = null;
     var daysSince = function (ts) { return Math.floor((Date.now() - ts) / 864e5); };
     var when = function (ts) { try { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
@@ -3090,7 +3093,7 @@
         var date = at ? 'Applied ' + (new Date(at).toDateString() === new Date().toDateString() ? 'today' : when(at)) :
           r.st !== 'saved' && r.sa ? 'Updated ' + when(r.sa) : r.at ? 'Added ' + when(r.at) : '';
         var sub = '<span class="js">' + [esc(r.c), r.u ? 'your own entry' : '', esc(date)].filter(Boolean).join(' · ') + '</span>';
-        var gone = openSet && openSet[k] === false ? '<span class="pill warn">Closed by the employer</span>' : '';
+        var gone = openSet && openSet[k] === false ? '<span class="pill warn">Closed by the employer</span>' : openSet && openSet[k] > 1 ? listed(openSet[k]) : '';
         var step = r.st === 'interview' ? '<div class="mj-rv">Interview step ' + pick(STEPS, r.iv || '', 'Interview step', 'class="iv"') + '</div>' : '';
         return '<li class="trow" data-s="' + esc(k) + '" data-status="' + esc(r.st) + '">' +
           '<div class="main">' + jobLink(k, r, sub) + gone + follow(r) + '</div>' +
@@ -3248,9 +3251,9 @@
     if (askedJobs.length) rowsOf(askedJobs).then(function (rows) {
       openSet = Object.create(null);
       askedJobs.forEach(function (k) { openSet[k] = false; });
-      rows.forEach(function (j) { openSet[j[0]] = true; });
+      rows.forEach(function (j) { openSet[j[0]] = j[31] || true; });
       Array.prototype.forEach.call(root.querySelectorAll('[data-s]'), function (row) {
-        if (openSet[row.dataset.s] !== false) return;
+        if (openSet[row.dataset.s] !== false) { if (openSet[row.dataset.s] > 1 && !row.matches('.mj-card')) row.querySelector('.main').insertAdjacentHTML('beforeend', listed(openSet[row.dataset.s])); return; }
         if (row.matches('.mj-card')) row.querySelector('.js').append(' · closed by the employer');
         else row.querySelector('.main').insertAdjacentHTML('beforeend', '<span class="pill warn">Closed by the employer</span>');
       });

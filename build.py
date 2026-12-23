@@ -17,8 +17,9 @@ import jobsdb
 BUILD_PERKS = [("Tuition assistance", "tuition-assistance",
                 r"tuition (reimbursement|assistance|support|benefits?|program|aid)|educational? (reimbursement|assistance program)|(pays?|covers?|reimburses?) (for )?(your )?(college|university) (tuition|courses|degree)"),
                ("Student loan help", "student-loan-help",
-                r"student loan (repayment|assistance|contributions?|support|benefits?|paydown|reimbursement|relief)|(help|assist)(s|ing)? (you )?(with|to pay (down|off)) (your )?student loans?")]
-BUILD_PERK_KEYS = {"Tuition assistance": ("tuition", "education", "college", "university"), "Student loan help": ("student loan",)}   # a word each pattern cannot match without
+                r"student loan (repayment|assistance|contributions?|support|benefits?|paydown|reimbursement|relief)|(help|assist)(s|ing)? (you )?(with|to pay (down|off)) (your )?student loans?"),
+               ("Degree or equivalent experience", "degree-or-equivalent-experience", r"(?!)")]      # put on a job by collect.mend_degree, never read here
+BUILD_PERK_KEYS = {"Tuition assistance": ("tuition", "education", "college", "university"), "Student loan help": ("student loan",), "Degree or equivalent experience": ()}   # a word each pattern cannot match without
 PERKS = list(PERKS) + BUILD_PERKS
 import bls_wages                        # US government wage figures beside advertised pay (/salaries/<role>/)
 import tools_pages                      # the free tools section: /tools/ and one page per tool
@@ -407,6 +408,15 @@ for _l in ("Work From Anywhere-India", "ARG - Any Location (Remote), Argentina",
            "MUFG Global Service Private Ltd. - Pune", "CVG2 - Hebron, KY - 1405 Worldwide Blvd", "Berlin | Global Team", "Any location, Germany", "Amsterdam, Netherlands; Anywhere, United Kingdom", ""):
     assert not says_worldwide(_l), _l
 # (name, slug, rule). A rule is a country code, a region key, or (pattern, country the match must agree with).
+# 24 Dec 2026, read against the 25,949 open jobs then on the Washington, DC page: "DC" is also a distribution center ("Waterloo Pork DC" of Tyson Foods, "00630 Atlanta DC", "R2 Perishable DC
+# Elkton, MD", "8810-Cranbury, NJ - DC", "Almelo DC"), and those jobs stood in Washington, with job alerts for it on their pages. DC is the city at the start of a part or after a comma, a slash or a
+# dash, and after a word that goes with a place ("City Office DC", "Remote DC"); not right after the name of a town, nor after a town and its state.
+DC_CITY = (r"(?-i:(?:^|[,;/|(•&+]\s*|(?<!, (?!US)[A-Z]{2})\s[-–]\s*|(?<=\w)[-–]|\b(?:[Ww]ashington|WASHINGTON|USA?|U\.S\.|States|or|and|in|[Dd]owntown|[Rr]emote|REMOTE|[Oo]ffice|OFFICE|[Hh]ome|HOME|[Mm]etro|[Hh]ybrid|[Nn]ear|[Gg]reater|"
+           r"NW|NE|SW|SE|Mapbox|Digital|Anacostia|Crossing),?\s)DC\b(?![-–\s]*(?:MS\b|[Dd]istrib|[Rr]egional)))")
+# the city written another way round, which the page of Washington State took for the state: "US-DC-Washington", "USA DC Washington", "US - DC, Washington", "Washington, Dist. of Columbia"
+DC_SAID = re.compile(r"\bwashington,? ?\(?d\.?\s?c\b|\bdist(?:rict|\.)? of columbia|\bwashington\b[^;]*,\s?(?-i:DC)\b|(?-i:\bDC)\b[\s,.–-]{1,4}washington\b", re.I)
+_DC_CITY = re.compile(DC_CITY)
+
 PLACES = [
     ("the United States", "united-states", "US"), ("Canada", "canada", "CA"), ("the United Kingdom", "united-kingdom", "GB"), ("Europe", "europe", "region"),
     ("Germany", "germany", "DE"), ("France", "france", "FR"), ("Switzerland", "switzerland", "CH"), ("Austria", "austria", "AT"), ("Poland", "poland", "PL"),
@@ -419,7 +429,7 @@ PLACES = [
     ("San Francisco Bay Area", "san-francisco", (r"san francisco|bay area|palo alto|san jose|mountain view|sunnyvale|santa clara|menlo park|redwood city|\bsf\b|oakland|san mateo", "US")),
     ("California", "california", (r"california|(?-i:, CA\b)|san francisco|bay area|palo alto|san jose|mountain view|los angeles|san diego|sunnyvale|santa clara|irvine|hawthorne", "US")),
     ("Seattle, WA", "seattle", (r"seattle|bellevue|redmond|kirkland", "US")), ("Austin, TX", "austin", (r"\baustin\b|round rock|pflugerville|cedar park|\bleander\b|lakeway|bee cave|\bhutto\b|\b(?:georgetown|san marcos|kyle|buda|manor|del valle|taylor),? (?:tx|texas)\b", "US")), ("Chicago, IL", "chicago", (r"\bchicago\b", "US")),
-    ("Boston, MA", "boston", (r"\bboston\b|cambridge, ma", "US")), ("Washington, DC", "washington-dc", (r"washington,? ?d\.?c\.?|district of columbia|(?-i:\bDC\b)|arlington, va|mclean|reston", "US")),
+    ("Boston, MA", "boston", (r"\bboston\b|cambridge, ma", "US")), ("Washington, DC", "washington-dc", (r"washington,? ?d\.?c\.?|district of columbia|dist\. of columbia|" + DC_CITY + r"|arlington, va|mclean|reston", "US")),
     ("Denver, CO", "denver", (r"\bdenver\b|boulder", "US")), ("Los Angeles, CA", "los-angeles", (r"los angeles|santa monica|culver city|el segundo|hawthorne|irvine", "US")),
     ("Dallas, TX", "dallas", (r"\bdallas\b|plano|fort worth", "US")), ("Atlanta, GA", "atlanta", (r"\batlanta\b|alpharetta|sandy springs|kennesaw|dunwoody|norcross|\b(?:marietta|roswell|duluth|decatur|smyrna|peachtree corners),? (?:ga|georgia)\b", "US")), ("San Diego, CA", "san-diego", (r"san diego", "US")),
     ("Pittsburgh, PA", "pittsburgh", (r"pittsburgh", "US")), ("Portland, OR", "portland", (r"\bportland\b", "US")), ("Miami, FL", "miami", (r"\bmiami\b", "US")),
@@ -496,7 +506,7 @@ STATE_PAGES = [(nm_, sl_, c_, state_rule(nm_.removesuffix(" State"), c_, *more_)
     ("Virginia", "virginia", "VA", r"mclean|reston|virginia beach|herndon|fairfax|chantilly|ashburn|tysons|leesburg|charlottesville|roanoke", r"(?<!west )\bvirginia\b"),
     # the state, never Washington, DC ("Washington, D.C.", "Washington DC"); "Washington State" is how people search for it
     ("Washington State", "washington", "WA", r"\bseattle\b|bellevue|redmond|kirkland|\btacoma\b|spokane|\beverett\b",
-     r"(?<!port )(?<!fort )(?<!mount )\bwashington\b(?!,? ?d\.?\s?c\b)", None, ("perth", "fremantle", "joondalup", "bunbury", "karratha", "kalgoorlie", "mandurah", "geraldton")),
+     r"(?<!port )(?<!fort )(?<!mount )(?<!\bdc[ -])(?<!\bdc - )(?<!\bdc, )\bwashington\b(?!,? ?\(?d\.?\s?c\b)(?!,? dist)", None, ("perth", "fremantle", "joondalup", "bunbury", "karratha", "kalgoorlie", "mandurah", "geraldton")),
     ("West Virginia", "west-virginia", "WV", r"morgantown"), ("Wisconsin", "wisconsin", "WI", r"milwaukee|green bay|waukesha"),
     ("Wyoming", "wyoming", "WY", r"cheyenne|laramie"))]
 PLACES += [(nm_, sl_, rule_) for nm_, sl_, _, rule_ in STATE_PAGES]
@@ -574,8 +584,9 @@ def part_states(part):
     got = set(US_ABBR.findall(part))
     m_ = re.match(r"\s*([A-Z]{2})-(?=[A-Z][a-z])", part) or re.search(r"(?<=[a-z)]) ([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?\s*$", part)
     if m_ and m_.group(1) in US_ST: got.add(m_.group(1))
+    if "DC" in got and not _DC_CITY.search(part): got.discard("DC")
     got |= {US_STATE_CODE[n.lower()] for n in _ST_NAME.findall(part) if n.lower() in US_STATE_CODE}
-    if re.search(r"\bwashington\b(?!,? ?d\.?c\b)(?! dc\b)", part, re.I) and not re.search(r"washington,? ?d\.?\s?c\b|district of columbia", part, re.I): got.add("WA")
+    if re.search(r"\bwashington\b", part, re.I) and not DC_SAID.search(part): got.add("WA")
     return got - {"PR"} if "puerto rico" not in part.lower() else got
 
 
@@ -601,10 +612,11 @@ CITY_LIST = frozenset("nyc|new york|new york city|san francisco|sf|los angeles|l
 def places_of(loc):
     """Slugs of every place page a location line belongs on. A town of a US metro area, named with its state, is on its metro's page
     too ("Irving, TX" on Dallas, "Jersey City, NJ" on New York: metros.py, the US Census Bureau's Metropolitan Statistical Areas)."""
-    if loc.count(",") >= 2 and ";" not in loc and all(b_.strip().lower() in CITY_LIST for b_ in loc.split(",")): loc = loc.replace(",", ";")
+    if loc.count(",") >= 2 and ";" not in loc and all(b_.strip().lower() in CITY_LIST for b_ in loc.split(",")): said, loc = countries_of(loc), loc.replace(",", ";")
+    else: said = ()
     # above: "New York, San Francisco, Seattle" are cities, not a town and its state; below: "USCA > USA > Wisconsin > Wauwatosa 540"
     if " > " in loc: loc = loc.replace(" > ", " / ")
-    codes = {c for c, _ in countries_of(loc)}
+    codes = {c for c, _ in (*countries_of(loc), *said)}
     out = []
     parts = None
     metro = {s_ for s_, _, _ in metros.metro_of(loc, part_states)} if "US" in codes or not codes else ()
@@ -1721,6 +1733,8 @@ PERK_INFO = {
                         "Ask the yearly amount and whether you need approval for each purchase."),
     "No degree required": ("The posting says a college degree is not needed.",
                            "Ask whether experience, certifications or training count in place of a degree, and read the skills and years asked: they weigh most in screening."),
+    "Degree or equivalent experience": ("The posting asks for a degree or the same in experience, so years of related work can stand in for the diploma.",
+                                        "Put the years of related work at the top of your resume, in the words of the posting, and ask how many years count in place of the degree."),
     "Home office stipend": ("Money to set up a desk and equipment at home when you work remotely.",
                             "Ask whether it is paid once or every year, and who keeps the equipment when you leave."),
 }
@@ -2169,6 +2183,12 @@ for _l, _no, _yes in (("US-CA-Menlo Park", set(), {"california", "san-francisco"
                       ("TX - Arlington - Loews Arlington Hotel", {"virginia"}, {"texas"}), ("Remote - TX", set(), {"texas"}), ("Rochester - NY", set(), {"new-york"}),
                       ("Wasilla, AK 2512", set(), {"alaska"}), ("Retail - LA", {"louisiana"}, set()), ("SF", {"new-york"}, {"california", "san-francisco"}),
                       ("Chicago; Redwood City", set(), {"illinois", "california"}), ("Washington, District of Columbia, United States", {"washington"}, {"washington-dc"}),
+                      ("Waterloo Pork DC", {"washington-dc"}, set()), ("00630 Atlanta DC", {"washington-dc"}, {"atlanta"}), ("8810-Cranbury, NJ - DC", {"washington-dc"}, {"new-jersey"}),
+                      ("R2 Perishable DC Elkton, MD #0762", {"washington-dc"}, {"maryland"}), ("Memphis DC (TP), TN", {"washington-dc"}, {"tennessee"}), ("Remote - DC; Remote - NYC", set(), {"washington-dc", "new-york"}),
+                      ("US-DC-Washington", {"washington"}, {"washington-dc"}), ("USA DC Washington; USA VA Springfield", {"washington"}, {"washington-dc", "virginia"}), ("US - DC, Washington", {"washington"}, {"washington-dc"}),
+                      ("Washington, Dist. of Columbia, United States", {"washington"}, {"washington-dc"}), ("Law Center, DC", {"washington"}, {"washington-dc"}), ("US DC Main Office", set(), {"washington-dc"}),
+                      ("San Francisco, Washington D.C.", {"washington"}, {"california", "san-francisco", "washington-dc"}), ("NY, DC, Oakland", set(), {"united-states", "washington-dc", "san-francisco"}), ("Remote, US - DC Metro Area", set(), {"washington-dc"}),
+                      ("City Office DC, Arlington, VA", set(), {"washington-dc", "virginia"}), ("Vancouver, Washington, United States", {"washington-dc"}, {"washington"}), ("MD - DC Area - Laurel", set(), {"washington-dc", "maryland"}),
                       ("New York, San Francisco, Seattle, Chicago", set(), {"new-york", "san-francisco", "california", "seattle", "washington", "chicago", "illinois"}),
                       ("New York, New York, United States", {"california"}, {"new-york"}), ("NY, United States", set(), {"new-york"}), ("CA - Toronto", {"california"}, {"canada"}), ("DE - Berlin", {"delaware", "united-states"}, {"germany"}),
                       ("IN - Pune", {"indiana"}, {"india"}), ("US-National", {"california"}, {"united-states"})):
@@ -2269,7 +2289,7 @@ def us_parts(part):
     most of them with their state written: "US-MD-Hanover", "United States-Arizona-Chandler", "Abbott Northwestern Hospital, Minneapolis, MN",
     "Bear Hollow Farms - Pineville, Missouri"). The one state it names, and the town in it that our own jobs know (whereis.py); None when it
     names no state or several. The place stays whole as the locality when no town is known."""
-    dc = re.search(r"washington,? ?d\.?\s?c\b|district of columbia|(?-i:\bDC$|, DC\b)", US_END.sub("", part), re.I)
+    dc = DC_SAID.search(part) or _DC_CITY.search(US_END.sub("", part))
     at = places_of(part)
     sts = {PLACE_STATE[x] for x in at if x in US_STATE_PLACES} - ({"WA"} if dc else set())
     if "new-york" in at and (not sts or "NY" in part_states(part)) and re.search(r"new york|\bnyc\b|brooklyn|manhattan|bronx|queens|staten island|(?-i:\bNY\b)", part, re.I): sts.add("NY")
@@ -5205,6 +5225,14 @@ def job_links(xs, n=8):
     return '<ul class="xl">' + "".join(f'<li><a href="{P}/job/{j["slug"]}/">{e(j["title"])}</a> <span>{e(j["company"])}</span></li>' for j in order(xs)[:n]) + "</ul>"
 
 
+# The lists of open jobs that no filter of the search could show: their "See all 22,166 in search" opened all 652,048 jobs (24 Dec 2026, a visitor's
+# walk: a person without experience in Columbus had to begin again). Each job now carries the lists it is on (j["lists"], main()), the search
+# takes ?kind=, and "All filters" has them as one more menu.
+JOB_LISTS = {"night-shift": "Night shift", "weekend": "Weekend work", "temporary": "Temporary and seasonal", "summer": "Summer jobs", "no-experience-jobs": "No experience needed", "hiring-immediately": "Hiring immediately",
+             "weekly-pay-jobs": "Weekly pay", "daily-pay-jobs": "Daily pay", "sign-on-bonus-jobs": "Sign-on bonus", "prn-jobs": "PRN and per diem", "government-jobs": "Government", "nonprofit-jobs": "Nonprofit",
+             "startup-jobs": "Startups", "fair-chance-jobs": "Fair chance employers", "h1b-jobs": "Employers that file H-1B visas"}
+
+
 def auto_more(path, h1):
     """The search filters that reproduce a list page, for its "see all in search" link."""
     seg = path.strip("/").split("/")
@@ -5223,6 +5251,7 @@ def auto_more(path, h1):
     if seg[0] == "skills" and len(seg) == 2 and h1.endswith(" jobs"): return f"skills={q(h1[:-5])}"
     if seg[0] == "roles" and len(seg) == 2 and h1.endswith(" jobs"): return f"q={q(h1[:-5])}"
     if seg[0] == "perks" and len(seg) == 2: return next((f"perk={q(nm)}" for nm, sl, _ in PERKS if sl == seg[1]), "")
+    if len(seg) == 1 and seg[0] in JOB_LISTS: return f"kind={seg[0]}"
     return {"contract": "etype=Contract", "part-time": "etype=Part-time", "internships": "etype=Internship"}.get(seg[0], "") if len(seg) == 1 else ""
 
 
@@ -5438,7 +5467,8 @@ def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_h
              + ([("Typical pay", e(pay) if pay.endswith("an hour") else e(pay) + "<small> a year</small>", ' title="The middle half of the pay these postings state"')] if pay else [])
              if act else [("Closed jobs, kept for reference", f"{len(jobs):,}", "")] if jobs else [])
     facts = (f'<p class="lline">{line}</p>' if line else '<dl class="lfacts">' + "".join(f"<div{a_}><dt>{t_}</dt><dd>{v_}</dd></div>" for t_, v_, a_ in cells) + "</dl>" if cells else "")
-    seen = f'<p class="lline lchk">Checked {fdate(checked or TODAY, False)} <a href="{P}/methodology/">How we check</a></p>' if act or line else ""
+    old_ = bool(checked) and str(checked)[:10] < (datetime.date.today() - datetime.timedelta(days=UNSEEN_DAYS)).isoformat()          # its dot is grey, not green
+    seen = f'<p class="lline lchk{" lchk-o" if old_ else ""}">Checked {fdate(checked or TODAY, False)} <a href="{P}/methodology/">How we check</a></p>' if act or line else ""
     return (f'<div class="lhead{" long" if len(h1) > 30 else ""}"><div class="lh-top">{crumbs(*trail, (name or h1, ""))}{seen}</div><div class="lh-t">{h1_html or f"<h1>{e(h1)}</h1>"}{facts}</div>'
             f'{day_strip(jobs, here) if act else ""}{find}</div>')
 
@@ -5571,7 +5601,8 @@ def list_narrow(qs, jobs):
     week = HUB["week"] or (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     # an entry-level list holds two different searches, a first job and an internship (30,157 jobs on /entry-level/, 18,101 of them internships): each
     # gets its button, and the list itself stays whole (outside look, 23 Dec 2026)
-    kinds_ = [("lvl=Junior", "Junior roles", sum(1 for j in jobs if j.get("level") == "Junior")), ("lvl=Intern", "Internships", sum(1 for j in jobs if j.get("level") == "Intern"))] if "entry=1" in qs.split("&") else []
+    kinds_ = [("lvl=Junior", "Junior roles", sum(1 for j in jobs if j.get("level") == "Junior")), ("lvl=Intern", "Internships", sum(1 for j in jobs if j.get("level") == "Intern")),
+              ("kind=no-experience-jobs", "No experience needed", sum(1 for j in jobs if "no-experience-jobs" in (j.get("lists") or ())))] if "entry=1" in qs.split("&") else []
     opts = kinds_ + [("remote=1", "Remote", sum(1 for j in jobs if j["remote"])), ("hybrid=1", "Hybrid", sum(1 for j in jobs if j.get("hybrid") and not j["remote"]) if "remote=1" not in qs.split("&") else 0), ("entry=1", "Entry-level", sum(1 for j in jobs if j.get("entry"))),
             ("salary=1", "Pay stated", sum(1 for j in jobs if j.get("salary"))), ("age=7", "Posted this week", sum(1 for j in jobs if (j["posted"] or "") >= week))]
     have = {kv.split("=")[0] for kv in qs.split("&")}
@@ -6162,6 +6193,9 @@ def sift(jobs):
         # the skills whose rules changed on 23 Dec 2026, in the records no reading parses again ("Rails" of bed rails, "Go" of "as you go")
         if (n_ := collect.mend_tags(j)): MENDED["skill_tags_dropped"] += n_
         if collect.mend_lead(j): MENDED["opening_lines_whole"] += 1
+        if collect.mend_paid(j): MENDED["pay_from_its_text"] += 1
+        if collect.mend_level(j): MENDED["no_rank_in_title"] += 1
+        if collect.mend_degree(j): MENDED["asks_for_a_degree"] += 1
         if collect.mend_closes(j): MENDED["last_day_read"] += 1
         if collect.mend_hands(j): MENDED["hands_on_not_remote"] += 1
         if collect.mend_hybrid(j): MENDED["hybrid_read"] += 1
@@ -6338,6 +6372,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
     if max_pages is None and head_html is None: max_pages = LIST_PAGES
     elif max_pages: max_pages = min(max_pages, LIST_PAGES)
     if more is None: more = auto_more(path, h1)       # False: the list has no equivalent in the search filters
+    if more == "" and path != "jobs/": more = False   # "See all 3,582 in search" must not open every job there is
     if max_pages: rows = rows[:per * max_pages]
     pages = max(1, -(-len(rows) // per))
     note = ((f'<p class="note">Showing the newest {len(rows):,} of {total:,}. The <a href="{P}/jobs/">search</a> holds only the jobs that are open; '
@@ -6373,6 +6408,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
         the_list = ((f'<div class="lsec">{own_}{slim_}</div>' if own_ or slim_ else "")
                     + (f'<ul class="jobs"{live if n == 1 else ""}>{rows_}</ul>' if chunk else empty or '<p class="lead">Nothing here today. The list is rebuilt several times a day.</p>')
                     + pager_html(path, n, pages) + note)
+        if n == 1 and path.startswith("companies/"): the_list = '<div id="jobs"></div>' + the_list      # where "Jobs 648" of the page's own menu goes: it stood after the list (24 Dec 2026)
         if n == 1:
             save_ = act_html or (f'<button class="btn ghost sm" type="button" data-save-list="{e(more)}" data-label="{e(h1)}">Save this list</button>'
                                  + SAVE_NOTE if more else "")
@@ -8303,6 +8339,49 @@ def job_icon(d):
 
 # Keep the employer's whole condition, including alternatives. Only a requirement heading or an explicit obligation qualifies.
 # Keep the paragraph offset so the link lands in the employer's text, with no second copy of that text in the JobPosting.
+# A range that already holds the bonus or the commission ("The compensation range ..., which includes base pay plus variable incentive pay, if eligible") was turned into a monthly income as if
+# all of it were regular pay (a visitor's walk, 24 Dec 2026). The page says so beside the figure.
+_VAR = r"(?:variable|incentives?|commissions?|bonus(?:es)?|tips)"
+VAR_PAY = re.compile(r"(?:\b(?:range|salary|compensation|pay|earnings|OTE|package)\b[^.;•]{0,110}?\b(?:includes?|including|inclusive of|(?:is |are )?made up of|(?:is |are )?comprised of|consists? of|reflects?|represents?|combines)\b[^.;•]{0,30}?\bbase\b[^.;•]{0,40}?(?:\bplus\b|\band\b|\+|&|,)[^.;•]{0,30}?\b" + _VAR + r"\b"
+                     r"|\b(?:OTE|on[- ]target[- ]earnings?|total target (?:cash|compensation|earnings?))\b(?: \(OTE\))?(?: range| pay)?(?: for this (?:role|position))?(?: (?:is|of|between|from|range))*:? ?(?:\w+ ){0,3}(?:US|USD|CA|CAD|AU)? ?[$£€] ?\d"
+                     r"|[$£€] ?\d[\d,.]*[kK]?(?: ?(?:-|–|—|to|and) ?[$£€]? ?\d[\d,.]*[kK]?)?(?: ?(?:USD|CAD|per year|a year|annually))? ?\(?(?:OTE|on[- ]target[- ]earnings?|total target (?:cash|compensation))\b)", re.I)
+VAR_NOT = re.compile(r"\b(?:not|excl\w+|does ?n.t|in addition|additional(?:ly)?|also)\b", re.I)
+_VAR_FIG = re.compile(r"(\d[\d,]*(?:\.\d+)?) ?([kK]\b)?")
+
+
+def _figs(s):
+    out = []
+    for n_, k_ in _VAR_FIG.findall(s):
+        try: v_ = float(n_.replace(",", ""))
+        except ValueError: continue
+        out.append(v_ * 1000 if k_ else v_)
+    return out
+
+
+def var_pay(text, shown):
+    """Does the posting say that the pay shown (shown: "$108K - $148K") already includes pay that depends on results? The figure beside those words must be the one shown: a posting often gives
+    its base pay first and the on-target earnings after it."""
+    top = max(_figs(shown or ""), default=0)
+    if not top: return False
+    near = 600 if "K" in shown else 0.01
+    for m in VAR_PAY.finditer(text):
+        if VAR_NOT.search(m[0]): continue
+        if re.search(r"\d[kK]? base\b", m[0]): continue                  # "an $50k base salary with $80k OTE"
+        after = text[m.end():m.end() + 70]
+        if m[0][0] in "$£€" and re.match(r"[^.;•]{0,45}?[$£€] ?\d", after): continue                 # "Base Pay: $52,500 Total Target Compensation: $86,500": the figure before is the base
+        around = m[0] + (after[:32] if m[0][-1].isdigit() else "" if re.search(r"\d", m[0]) or re.search(r"\bbase\b", after, re.I) else after)
+        if not re.search(r"\d", around): around = text[max(0, m.start() - 60):m.start()]
+        if any(abs(v_ - top) <= near for v_ in _figs(around)): return True
+    return False
+
+
+for _t, _s, _w in (("The compensation range for this position is $107,600 - $147,950, which includes base pay plus variable incentive pay, if eligible.", "$108K - $148K", 1), ("The OTE for this role is $120,000 - $150,000", "$120K - $150K", 1),
+                   ("$100,000 - $140,000 OTE", "$100K - $140K", 1), ("Our compensation package also includes base salary, bonus and equity", "$100K", 0), ("The base salary range is $100K to $120K. We offer a bonus.", "$100K - $120K", 0),
+                   ("The range does not include base plus bonus", "$90K", 0), ("On-target earnings: $90,000", "$90K", 1), ("$26.44 per hour + Bonus (approx. OTE $70,000+)", "$26.44 an hour", 0),
+                   ("between $100,500 and $143,000/year, with an expected On Target Earnings (OTE) between $201,000 and $286,000/year", "$100K - $143K", 0), ("Base Pay: $52,500.00 Total Target Compensation: $86,500.00", "$52K", 0)):
+    assert var_pay(_t, _s) == bool(_w), _t
+
+
 JOB_LINE = re.compile(r"<(h3|p|li)>(.*?)</\1>", re.S)
 MUST_HEAD = re.compile(r"(?:(?:required|minimum|basic|essential|job|key|core) )?(?:qualifications?|requirements?)|must[- ]haves?|what you(?:’ll|'ll)? need", re.I)
 MUST_FACT = re.compile(r"\b(?:licen[cs]e|certification|certified|authorization to work|authori[sz]ed to work|work authorization|eligible to work|"
@@ -8314,7 +8393,9 @@ NOT_MUST = re.compile(r"\b(?:preferred|preferably|ideally|optional|desir\w+|a pl
 def job_needs(full, years=0, excerpt=""):
     found, section, start, preferred = [], "", None, ""
     for m in JOB_LINE.finditer(full):
-        s = " ".join(html.unescape(re.sub("<[^>]+>", "", m[2])).split()).strip(" •·▪-")
+        s = " ".join(html.unescape(re.sub("<[^>]+>", "", m[2])).split())
+        dot_ = s[:1] in "•·▪-" and len(s) > 1          # "<p><strong>• Minimum of 2 years of Emergency Room (ER) nursing experience.</strong></p>" is a line of the list, not a heading (24 Dec 2026)
+        s = s.strip(" •·▪-")
         head = s.rstrip(":").strip()
         if MUST_HEAD.fullmatch(head):
             section, start = "required", m.start()
@@ -8322,7 +8403,7 @@ def job_needs(full, years=0, excerpt=""):
         if collect.YEARS_PREF_HEAD.match(head):
             section = "preferred"
             continue
-        if m[1] == "h3" or (m[1] == "p" and (s.endswith(":") or re.fullmatch(r"<strong>.*?</strong>", m[2]))) or collect.YEARS_HEAD.fullmatch(head):
+        if m[1] == "h3" or (m[1] == "p" and not dot_ and (s.endswith(":") or re.fullmatch(r"<strong>.*?</strong>", m[2]))) or collect.YEARS_HEAD.fullmatch(head):
             section, start = "", None
         if not 8 <= len(s) <= 112 or s.endswith((",", ":", ";")) or re.search(r"\b(?:or|and)$", s, re.I): continue
         if section == "preferred":
@@ -8637,9 +8718,12 @@ def job_page(j, active_by_cat):
         rng_ = f"${lo_n:,.0f}" if round(lo_n, -1) == round(hi_n, -1) else f"${lo_n:,.0f} to ${hi_n:,.0f}"
         thline = (f'<p class="pb-th">After federal tax, Social Security and Medicare, a single filer keeps about <b>{rng_} a month</b> of this pay. '
                   f'Your state’s tax comes off as well. <a href="{P}/tools/take-home-pay/?salary={int(j["usd"][0])}">Work it out for your state and filing status</a>.</p>')
+    if j["active"] and var_pay(" ".join(html.unescape(re.sub(r"<[^>]+>", " ", full or j.get("desc") or "")).split()), j.get("salary") or ""):
+        thline += ('<p class="pb-th">This figure already includes pay that depends on results, such as a bonus or commission, so the part you can count on every month is lower. '
+                   'Ask the employer for the base pay.</p>')
     data = f'data-slug="{j["slug"]}" data-title="{e(j["title"])}" data-company="{e(j["company"])}"'
     more_roles = OPEN[j["company"]] - (1 if j["active"] else 0)
-    glance = (f'<p class="note"><a href="{comp_url}">{roles(more_roles, "more open role")} at {e(j["company"])}</a></p>' if more_roles > 0 else "")
+    glance = (f'<p class="note"><a href="{comp_url}">{roles(more_roles, "more role" if us_ else "more open role")} at {e(j["company"])}</a>{f", not confirmed since {fdate(us_, us_[:4] != TODAY[:4])}" if us_ else ""}</p>' if more_roles > 0 else "")
     save_btn = ((f'<div class="sideact"><button class="btn ghost" id="save" type="button" title="Keep this job in My jobs, in this browser, to come back to it" {data}>Save job</button>'
                  f'<button class="btn ghost" id="applied" type="button" title="Tell My jobs you applied, so you can track it and get a reminder to follow up">Mark as applied</button></div>'
                  f'<p class="note">Saved and applied jobs are kept in <a href="{P}/my-jobs/">My jobs</a>, in this browser, with no account.</p>'
@@ -8872,11 +8956,46 @@ def clean_place(loc):
     return tidy_location(re.sub(r"(?<=[A-Za-z])- (?=\w)", " - ", collect.known_place(loc)))
 
 
+# The country a remote posting names in its title alone: "Data Analyst - Remote USA", "Creative Strategist (Canada)", "Software Engineer, AI Data - Munich, Germany". 24 Dec 2026: of 13,560 open
+# remote jobs without a country in their place about 1,000 name one so, and stood in "Remote, open to <my country>" for everybody. Only a part of the title that is nothing but places counts
+# ("US Taxation", "Non-US" and "(US or AU Accounting)" are none), and a part of the world only beside a word of where the person is: "Sales Engineer, EMEA" may be the market.
+BARE_REMOTE = re.compile(r"(?i)\b(?:fully|100%|remote(?:ly)?|work(?:ing)? from home|home|office|based|virtual|telecommute|jobs?|location|hq|or|and|n/?a)\b|[\W_]")
+TL_WORDS = re.compile(r"(?i)\b(?:fully|100%|remote(?:ly)?|only|based|within|in|from|applicants?|candidates?|residents?|home|office|work|nationwide|anywhere|the|any|states?|locations?|full[- ]?time|part[- ]?time|"
+                      r"contract|temporary|permanent|central|northern|southern|eastern|western|north|south|east|west|northeast|northwest|southeast|southwest|mid[- ]?west|and|or|m/[wf]/[dx]|[fw]/m/[dx])\b|[\W_]")
+TL_HERE = re.compile(r"(?i)\b(?:remote(?:ly)?|only|based|within|anywhere|applicants?|candidates?|residents?)\b")
+TL_NAMES = [("US", "United States", re.compile(rf"(?i)\b(?:{US_NAME}|(?-i:USA?|U\.S\.A?\.?))(?!\w)")), *((c, nm, LAND_RX[c]) for c, nm, _, _ in COUNTRIES)]
+TL_REGION = [(re.compile(rf"(?i){rx}"), nm) for nm, rx in (("North America", r"\bnorth america\b"), ("Latin America", r"\blatam\b|\blatin america\b"), ("EMEA", r"\bemea\b"), ("Europe", r"\beurope\b|\beu\b"), ("APAC", r"\bapac\b"))]
+
+
+def title_lands(title):
+    """The countries, or the one part of the world, that a title says the person is in: ["United States"], ["Colombia", "Costa Rica"], ["Europe"], []."""
+    t = re.sub(r"[–—]", "-", title or ""); t = re.sub(r"\([mfwdx](?:\s*/\s*[a-z*]+)+\)", " ", t, flags=re.I); inside = re.findall(r"[(\[]([^()\[\]]*)[)\]]", t); rest = re.sub(r"[(\[][^()\[\]]*[)\]]", " - ", t)
+    names, world = {}, set()
+    for part in inside + [x for x in re.split(r"\s-+\s|\s-|-\s|[,|:;]|\s/\s", rest)]:
+        left, here, wide = part, {}, set()
+        for rx, nm in TL_REGION:
+            if rx.search(left): wide.add(nm); left = rx.sub(" ", left)
+        for c, nm, rx in TL_NAMES:
+            if rx.search(left): here[c] = nm; left = rx.sub(" ", left)
+        if not here and not wide or TL_WORDS.sub("", left): continue
+        if wide and not (part in inside or TL_HERE.search(part)): return []
+        names.update(here); world |= wide
+    return list(names.values()) if names and not world else list(world) if len(world) == 1 and not names else []
+
+
+for _t, _w in (("Data Analyst - Remote USA", ["United States"]), ("Creative Strategist (Canada)", ["Canada"]), ("Software Engineer, AI Data - Munich, Germany", ["Germany"]), ("SecOps Engineer - North Central region (Remote in the U.S.)", ["United States"]),
+               ("Technical Engineering Manager - Cloud/Dev Ops, Remote: Colombia - Costa Rica, Fulltime", ["Colombia", "Costa Rica"]), ("Technical SEO Manager - fully remote within Europe (m/f/d)", ["Europe"]), ("Senior Tax Analyst (LatAm Only)", ["Latin America"]),
+               ("US Taxation - Team Lead", []), ("Non-US - Technical Product Owner", []), ("Bookkeeper / CPA (US or AU Accounting)", []), ("Lead Process Owner - US Customs", []), ("Regional Sales Manager - Latin America", []), ("Chemistry Expert (Remote - Europe/LATAM)", []),
+               ("Account Executive (UK/EU)", []), ("Nurse Practitioner - New Mexico", []), ("Teacher", []), ("", [])):
+    assert title_lands(_t) == _w, (_t, title_lands(_t))
+
+
 def set_place(j):
     """The job's place as the site shows it, with the country or US state its employer left out (whereis.py). A country without pages of its
     own here (Malta, Ecuador) goes into j["lands"], for the flag in the lists and "remote open to my country". For the build and live.py."""
     j["location"] = whereis.fix(j.get("company") or "", clean_place(j.get("location")))
     j.pop("lands", None)
+    if j.get("remote") and not j.get("anywhere") and not BARE_REMOTE.sub("", j["location"]) and (named := title_lands(j.get("title"))): j["location"] = "Remote, " + ", ".join(named[:4])
     if j["location"] and not countries_of(j["location"]) and (more := markup_lands(j["location"])): j["lands"] = [c for c, _ in more[:3]]
 
 
@@ -10434,19 +10553,6 @@ def main():
     # the perks read here (BUILD_PERKS), from the full text or the opening lines. Each pattern needs one of its words (BUILD_PERK_KEYS),
     # so a plain test on the lower-cased text comes first: 7.8 s -> 1.7 s on the local sample, the same perks (24 Nov 2026)
     bp_rx = [(nm, re.compile(rx, re.I)) for nm, _, rx in BUILD_PERKS]
-    # "No degree required" also came from "or equivalent experience", which most postings write right after "Bachelor's degree in ...":
-    # the page then said no degree was needed while the text asked for one (ArcherGrey, 8 Dec 2026). The mark stays when the posting says
-    # outright that no degree is needed, or asks for no degree at all; it goes only where a degree is asked for and nothing says it is not
-    nd_say = re.compile(r"no (college |university |formal )?degree (is )?(required|needed|necessary)|degree (is )?not (required|needed|necessary)|(with or )?without a (college |university )?degree", re.I)
-    nd_ask = re.compile(r"\b(?:bachelor'?s?|master'?s?|b\.?s\.?|m\.?s\.?|ph\.?d)\b[^.\n]{0,40}\bdegree\b|\b(?:college|university|four-year|4-year) degree\b|\bdegree in\b|\bundergraduate degree\b", re.I)
-    nd_mended = 0
-    for j in active:
-        if "No degree required" in (j.get("perks") or ()):
-            t_nd = (j.get("desc") or "") + " " + (j.get("excerpt") or "")
-            if nd_ask.search(t_nd) and not nd_say.search(t_nd):
-                j["perks"] = [x for x in j["perks"] if x != "No degree required"]
-                nd_mended += 1
-    print(f"'No degree required' taken off postings that ask for a degree and only say 'or equivalent experience': {nd_mended}")
     for j in active:
         tx_ = (j.get("desc") or "") + " " + (j.get("excerpt") or "")
         low_ = tx_.lower()
@@ -10578,6 +10684,15 @@ def main():
     h1b_cos = {c for c in companies if (d_ := H1B.get(slugify(c))) and d_["fy"].get(str(H1B_FY), [0])[0]}
     h1b_ = [j for j in active if j["company"] in h1b_cos and any(c_ == "US" for c_, _ in countries_of(j["location"] or ""))]
     H1B_PAGE = len(h1b_) >= 20
+    on_list, same_ = defaultdict(list), {}                # the lists each job is on (JOB_LISTS), for the search: ?kind=night-shift
+    for p_, js_ in [(p_, js_) for p_, _, _, js_ in HOURS] + [("government-jobs/", gov_), ("nonprofit-jobs/", np_), ("startup-jobs/", su_), ("h1b-jobs/", h1b_)]:
+        if p_.strip("/") in JOB_LISTS and len(js_) >= 20:
+            for j in js_: on_list[j["id"]].append(p_.strip("/"))
+    for j in active:
+        if (l_ := on_list.get(j["id"])): j["lists"] = same_.setdefault(tuple(l_), l_)      # one list object for all the jobs with the same ones
+        else: j.pop("lists", None)
+    print("the search's own filter by list (?kind=): " + ", ".join(f"{k_} {n_:,}" for k_, n_ in Counter(x_ for l_ in on_list.values() for x_ in l_).most_common()))
+    del on_list, same_
     TYPE_NAMES = {"night-shift/": "Night shift jobs", "weekend/": "Weekend jobs", "prn-jobs/": "PRN jobs", "sign-on-bonus-jobs/": "Sign-on bonus jobs",
                   "weekly-pay-jobs/": "Weekly pay jobs", "daily-pay-jobs/": "Daily pay jobs", "summer/": "Summer jobs", "temporary/": "Temporary jobs",
                   "hiring-immediately/": "Jobs hiring immediately", "no-experience-jobs/": "No experience jobs", "fair-chance-jobs/": "Fair chance jobs"}
@@ -11285,6 +11400,7 @@ def main():
                                 f'<datalist id="skill-list">{skill_list}</datalist><p class="note skill-hint" id="skill-hint" hidden></p>'
                                 f'<div class="skillbar" id="skills">{skill_chips}</div><p class="note skill-note">The 30 skills open jobs ask for most. Pick several and a job must list them all.</p>')
               + group("Perk", '<select id="perk" aria-label="Perk"><option value="">Any perk</option>' + "".join(f'<option value="{e(nm)}">{e(nm)}</option>' for nm, _, _ in PERKS) + "</select>")
+              + group("Kind of work", '<select id="kind" aria-label="Kind of work"><option value="">Any kind</option>' + "".join(f'<option value="{k_}">{e(nm)}</option>' for k_, nm in JOB_LISTS.items() if f"{k_}/" in KIND_N) + "</select>")
               + group("Leave out", '<div class="filters"><label title="Talent pools are standing invitations to send a CV, not a specific opening. Untick to see them and old postings too."><input type="checkbox" id="f-real" checked> Hide old postings (open 90+ days) and talent pools (standing CV invitations, not a specific opening)</label></div>'
                                    '<div class="filters"><label title="Jobs you marked Applied in My jobs stay out of the results"><input type="checkbox" id="f-ha"> Hide jobs I already applied to</label></div>'
                                    '<div class="filters xlv"><span class="note">Levels to leave out:</span>' + "".join(f'<label><input type="checkbox" class="f-xl" value="{x}"> {LVL_NAME[x]}</label>' for x in ("Intern", "Junior", "Senior", "Lead")) + '</div>'
@@ -12573,7 +12689,7 @@ def main():
                                    "Most remote postings still limit the countries or time zones you can work from; the location line says which."))
         listing("startup-jobs/", "Startup jobs", f"Startup Jobs ({len(su_):,} open): Venture-Backed Companies | {SITE}",
                 f"{roles(len(su_), 'open startup job')} at venture-backed companies, read from their own careers pages: funding stage, pay and who hires. Updated several times a day.", su_,
-                intro_for(su_, "", " at venture-backed startups", row=row_s), trail=(("All jobs", "jobs/"),), more=False,
+                intro_for(su_, "", " at venture-backed startups", row=row_s), trail=(("All jobs", "jobs/"),), 
                 faq="startup jobs", faq_first=su_first, faq_extra=tuple(su_extra), links=su_links, **kw_s)
         if len(rem_s) >= 20:      # "remote startup jobs" is its own search (Wellfound has the list)
             rrow_s, rkw_s = list_parts("Remote startup jobs", rem_s)
@@ -12674,7 +12790,7 @@ def main():
         h1b_extra = [x_ for x_ in h1b_extra if x_ and x_[1]]
         listing("h1b-jobs/", "H-1B jobs", f"H-1B Jobs ({len(h1b_):,} open): Companies That Sponsor H-1B | {SITE}",
                 f"{roles(len(h1b_), 'open US job')} at {len(cos_h):,} employers with certified H-1B filings in fiscal year {H1B_FY}, from Department of Labor records: who files most, for which jobs, where.", h1b_,
-                intro_for(h1b_, "US ", " at employers that file H-1B visas", row=row_h), trail=(("All jobs", "jobs/"),), more=False,
+                intro_for(h1b_, "US ", " at employers that file H-1B visas", row=row_h), trail=(("All jobs", "jobs/"),), 
                 faq="H-1B jobs", faq_first=h1b_first, faq_extra=tuple(h1b_extra),
                 links=(("perks/visa-sponsorship/", "Jobs that mention visa sponsorship"), ("companies/", "All companies")), **kw_h)
     lap('Jobs by level: senior, lead, executive')
@@ -13480,7 +13596,7 @@ def main():
         sal_mid = [(lo + hi) / 2 for j in act if j["usd"] for lo, hi in [j["usd"]]]
         top_cats = Counter(CAT[j["cat"]] for j in act).most_common(3)
         rem_c = sum(j["remote"] for j in act)
-        facts = [("Open roles", f"{len(act):,}"), ("Remote", f"{rem_c:,}")]
+        facts = [("Listed when last read" if act and all(x_["id"] in UNSEEN for x_ in act) else "Open roles", f"{len(act):,}"), ("Remote", f"{rem_c:,}")]
         if len(act) >= 10:
             facts.append(("State the pay", f"{100 * sum(bool(j['salary']) for j in act) / len(act):.0f}%"))
             old_ = sum(1 for j in act if (j["posted"] or j["first_seen"])[:10] <= (datetime.date.today() - datetime.timedelta(days=LONG_OPEN)).isoformat())
@@ -13617,8 +13733,9 @@ def main():
             duo += section(f"Tech stack at {c}", sid="stack", inner='<div class="rel chips">' + "".join(f'<a href="{P}/skills/{tslug(t)}/">{e(t)}</a>' for t in stack) + "</div>"
                            '<p class="note">Skills mentioned most often across its open roles.</p>')
         if where:
-            duo += section(f"Where {c} is hiring", '<div class="rel chips">' + "".join(f'<a href="{P}/locations/{p_}/">{pfl(p_)}{e(PLACE_NAME[p_])} <b>{k:,}</b></a>' for p_, k in where) + "</div>"
-                           '<p class="note">Open roles in each place; a role that lists several places is counted in each.</p>', sid="where")
+            duo += section(f"Where {c} is hiring", '<div class="rel chips">' + "".join(f'<a href="{P}/jobs/?co={quote(c)}&amp;loc={p_}" rel="nofollow">{pfl(p_)}{e(PLACE_NAME[p_])} <b>{k:,}</b></a>' for p_, k in where) + "</div>"
+                           f'<p class="note">Open roles of {e(c)} in each place; a role that lists several places is counted in each. Every employer there: '
+                           + ", ".join(f'<a href="{P}/locations/{p_}/">jobs in {e(PLACE_NAME_THE.get(p_) or PLACE_NAME[p_])}</a>' for p_, _ in where) + ".</p>", sid="where")
         if duo: overview += f'<div class="duo">{duo}</div>'
         # How hiring works here and the way in for beginners, from the postings themselves (plan, part 1, item 16)
         hire_qa = []
@@ -13647,7 +13764,7 @@ def main():
         # 21 Dec 2026: list_head(), the same first block as every list, with the company's mark beside its name
         pay_h = sorted((lo + hi) / 2 for j in act if j["usd"] for lo, hi in [j["usd"]])
         top_c = partial(list_head, [("Companies", "companies/")], f"Jobs at {c}", act or js, f"{money(pay_h[len(pay_h) // 4])}–{money(pay_h[3 * len(pay_h) // 4])}" if len(pay_h) >= 5 else "",
-                        name=c, what="Open roles", checked=checked_day(c, act or js), h1_html=f'<div class="jhead cohead">{ava(c, "lg")}<h1>Jobs at {e(c)}</h1></div>',
+                        name=c, what=f"Listed when last read" if un_c else "Open roles", checked=checked_day(c, act or js), h1_html=f'<div class="jhead cohead">{ava(c, "lg")}<h1>Jobs at {e(c)}</h1></div>',
                         line="" if act else f"No open roles today · {len(arc):,} closed, kept below")
         follow_c = f'<button class="btn ghost sm" id="follow" type="button" data-slug="{slug}" data-name="{e(c)}">Follow {e(c)}</button>'
         head_html = (f'<div class="lintro cintro"><div class="cintro-t"><div class="cintro-h"><div><p class="lead">{lead}</p>'
@@ -13674,7 +13791,7 @@ def main():
                      # a <div>, not a <nav>: the phone menu's styles caught the <nav> and stood the links in a tall sticky column
                      + (('<div class="anch" role="navigation" aria-label="On this page">' + (f'<a href="#jobs">Jobs <b>{len(act):,}</b></a>' if act else "")
                      + ('<a href="#pay">Pay</a>' if pay_rows else "") + ('<a href="#h1b">H-1B</a>' if h1b_years(slug) else "") + ('<a href="#stack">Tech stack</a>' if stack else "") + ('<a href="#where">Locations</a>' if where else "") + ('<a href="#similar">Similar companies</a>' if sim else "")
-                     + (f'<a href="#closed">Closed <b>{len(arc):,}</b></a>' if arc else "") + '</div>') if act else "") + '<div id="jobs"></div>')
+                     + (f'<a href="#closed">Closed <b>{len(arc):,}</b></a>' if arc else "") + '</div>') if act else ""))
         wk7 = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
         new7_ = sum(1 for j in act if (j["posted"] or "") >= wk7)
         shut7_ = sum(1 for j in arc if (j.get("closed") or "") >= wk7)
@@ -13997,7 +14114,7 @@ def main():
                   pay_land(all_m, {int(k_) for k_ in re.findall(r"^salary/(\d+)k/$", "\n".join(COMBO_PATHS), re.M)}),
                   ('<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job title' + (f", for example {e(rlow(next((r_[2] for r_ in common_t if not re.search(r' and |&|/', r_[2])), common_t[0][2])))}" if common_t else "") + '" aria-label="Find a job title"></p>' if sal_t else "")      # the example is a title the table has today, and a plain one: not a whole field such as "Healthcare and clinical" (28 Nov 2026)
                   + act_row("salaries/explorer/", "Open the salary explorer", note="Filter by role, place, skill and level, free."))
-         + (f'<p class="lead" id="dirnone" hidden>No job title with these words has 20 postings that state pay today. The <a href="{P}/salaries/explorer/">salary explorer</a> counts by skill, place and field too.</p>'
+         + (f'<p class="lead" id="dirnone" hidden>No job title with these words has 20 postings that state pay today. <a href="{P}/jobs/" data-qs="salary=1">Search the open jobs with these words that state pay</a>, or use the <a href="{P}/salaries/explorer/">salary explorer</a>, which counts by skill, place and field.</p>'
             + section(f"Salary by job title: [[{len(sal_t)} jobs]], highest first",
                       f'<div class="tablewrap"><table class="dirt plt" style="--g:{round(100 * (100000 if sal_top > 260000 else 50000) / sal_top, 2):g}%"><tr><th>#</th><th>Job title</th><th>Median advertised salary</th>'
                       f'<th class="pl-c">{pay_axis(sal_top)}</th><th>Middle half</th><th>Postings with pay</th></tr>'
@@ -14791,12 +14908,13 @@ def main():
                        "Labor Condition Application with the Department of Labor, registers you for the cap if the employer is not exempt and, once selected, files the H-1B petition with USCIS. "
                        "After approval you get the visa abroad or change status in the US. Check uscis.gov before you rely on any step: rules and fees changed in 2026.")]
             pk_qa = [x_ for x_ in pk_qa if x_]
-        listing(f"perks/{slug}/", f"Jobs with {name[0].lower() + name[1:]}", f"Jobs With {tcase(name)} ({len(pj):,} open) | {SITE}",
-                f"Jobs with {name[0].lower() + name[1:]}: {len(pj):,} open now at companies, each posting naming it in its own text."
+        jw_ = "Jobs that accept experience instead of a degree" if slug == "degree-or-equivalent-experience" else f"Jobs with {name[0].lower() + name[1:]}"
+        listing(f"perks/{slug}/", jw_, (f"{tcase(jw_)} ({len(pj):,}) | {SITE}" if slug == "degree-or-equivalent-experience" else f"Jobs With {tcase(name)} ({len(pj):,} open) | {SITE}"),
+                f"{jw_}: {len(pj):,} open now at companies, each posting naming it in its own text."
                 + (f" {name}: {PERK_INFO[name][0][:1].lower() + PERK_INFO[name][0][1:]}" if name in PERK_INFO else ""), pj,       # like places and skills (24 Nov 2026)
                 (f"<strong>{e(name)}</strong>: {e(PERK_INFO[name][0])} " if name in PERK_INFO else "") + intro_for(pj, "", f" that mention {e(name.lower())} in the posting", row=row_p) + " We read this from the job text, so check the details with the employer.",
-                trail=(("Perks", "perks/"),), feed=True, faq=f"jobs with {name[0].lower() + name[1:]}", faq_extra=pk_qa, stats="rest" if row_p else False, pics=gl_p, hub=tl_p,
-                list_title=f"Newest jobs with {name[0].lower() + name[1:]}" if len(pj) >= 20 else "", links=(("perks/", "All perks"),),
+                trail=(("Perks", "perks/"),), feed=True, faq=jw_[0].lower() + jw_[1:], faq_extra=pk_qa, stats="rest" if row_p else False, pics=gl_p, hub=tl_p,
+                list_title=f"Newest {jw_[0].lower() + jw_[1:]}" if len(pj) >= 20 else "", links=(("perks/", "All perks"),),
                 after=visa_kinds(pj) if "visa" in name.lower() else "")
     if perk_tiles:
         page("perks/", f"Jobs by Perk — visa sponsorship, equity, 4-day week | {SITE}", "Browse jobs by what the employer offers: visa sponsorship, relocation, equity, 4-day week and more.",
@@ -16056,7 +16174,7 @@ def main():
         q_ = lambda q: mids_[min(len(mids_) - 1, int(len(mids_) * q))]
         cnt_ = Counter(t for j in rj for t in j["tags"])
         top_ = [(t, k) for t, k in resume_examples.asked(slug_r, cnt_.most_common(), n_)][:4]
-        perk_ = Counter(x for j in rj for x in j.get("perks", []) if x != "No degree required").most_common(3)      # a requirement, not a benefit
+        perk_ = Counter(x for j in rj for x in j.get("perks", []) if "egree" not in x).most_common(3)      # a requirement, not a benefit
         rem_pct = pc_(sum(1 for j in rj if j["remote"]), n_)
         lvl_ = Counter(j["level"] for j in rj if j["level"]).most_common(1)
         titles_ = [t for t, _ in Counter(j["title"] for j in rj).most_common(60) if len(t) <= 50][:6]
@@ -16750,7 +16868,7 @@ def main():
         y_med = yrs[len(yrs) // 2] if len(yrs) >= 10 else None
         cnt_ = Counter(t for j in rj for t in j["tags"])
         top_ = resume_examples.asked(slug_r, cnt_.most_common(), n_)[:5]
-        perk_ = Counter(x for j in rj for x in j.get("perks", []) if x != "No degree required").most_common(4)
+        perk_ = Counter(x for j in rj for x in j.get("perks", []) if "egree" not in x).most_common(4)
         ages_ = sorted(x for x in (days_up(j) for j in rj) if x is not None and 0 <= x <= 730)
         age_med = ages_[len(ages_) // 2] if len(ages_) >= 15 else None
         closed_ = [x for x in (days_up(j, j.get("last_seen")) for j in jobs if not j["active"] and role_hit(rname, None, j["title"])) if x is not None and 0 <= x <= 730]
@@ -18761,7 +18879,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                                            if api_on else "What this site stores and what it does not: no accounts, no tracking cookies, your saved jobs stay in your browser."),
          crumbs(("Privacy", "")) + "<h1>Privacy</h1>"
          + f'<p class="note">Effective {fdate(LEGAL_DATE)}.</p>'
-         + ("<p class=\"lead\">Short version: searching and applying need no account, there are no tracking cookies, and your saved jobs never leave your browser. "
+         + ("<p class=\"lead\">Short version: searching and applying need no account, there are no tracking cookies, and your saved jobs stay in your browser unless you open an account and turn on sync between your devices. "
             "If you ask for job alerts or open an account, we keep your email address and what you asked for, use them for that and nothing else, and delete them when you ask.</p>" if api_on else
             "<p class=\"lead\">Short version: we do not ask for an account, we do not set tracking cookies, and your saved jobs never leave your browser.</p>")
          # who is responsible (trust teardown, 26 Nov 2026: no operator, no date, no country). Only what is true: the founder by the name he
@@ -20938,7 +21056,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         lap('---- /post-a-job/ while everything is free')
         free_steps = ('<ol class="steps"><li><b>Create an employer account.</b> With your work email<span data-if-google hidden>, or with Google</span>.</li>'
                       "<li><b>Paste the job.</b> Title, link to apply, location, description. We open the link to check the job is really there.</li>"
-                      "<li><b>It goes live after the check,</b> usually within minutes. The first jobs of a new account are read by a person before they appear, usually within a day.</li>"
+                      "<li><b>It goes live after the check,</b> usually within minutes. The first jobs of a new account, and every job of a recruiter, are read by a person before they appear, usually within a day (<a href='" + P + "/terms/#s-posting-a-job-here'>the rules</a>).</li>"
                       "<li><b>It stays 30 days</b> in the lists and in search. Edit it, close it or post it again from your account at any time. Nothing is charged.</li></ol>")
         free_how = (('<section class="sec hsec kpanel soft kcta" id="how"><div class="kcta-t"><p class="sec-label">Four steps</p><h2 class="tw">How to <b>post a job</b></h2>'
                      f'<p>Posting a job is open in the employer account, and it is free.</p><p class="kact">{go("account/?as=employer#post", "Post a job now")}</p></div>{free_steps}</section>') if app_url else

@@ -13,7 +13,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var q = $('q'), cat = $('cat'), lvl = $('lvl'), loc = $('loc'), sal = $('sal'), age = $('age'), sort = $('sort');
   var city = $('city') || { value: '', addEventListener: function () {} };      // a city typed by the visitor (any city in a posting's place line)
-  var fRemote = $('f-remote'), fEntry = $('f-entry'), fCrypto = $('f-crypto'), fAny = $('f-any'), perk = $('perk'), etype = $('etype');
+  var fRemote = $('f-remote'), fEntry = $('f-entry'), fCrypto = $('f-crypto'), fAny = $('f-any'), perk = $('perk'), kind = $('kind'), etype = $('etype');
   var fHa = $('f-ha'); if (fHa) { fHa.checked = !!H.get('hrn_hide_applied', false); fHa.addEventListener('change', function () { H.set('hrn_hide_applied', fHa.checked); run(); }); }
   // "Remote" means remote open to the visitor's country when the page knows it (teardown, 26 Nov 2026: Remote for a visitor in Texas began
   // with Canada, the Philippines and Dhaka). The country comes from an earlier visit or the time zone (geo.json below); the address carries
@@ -52,7 +52,8 @@
     Array.prototype.forEach.call(sal.options, function (o) { var v = Number(o.value); if (v > near0 && v <= f0.sal + 1000) near0 = v; });
     if (near0) sal.value = String(near0);
   }
-  fRemote.checked = f0.remote; fEntry.checked = f0.entry; fCrypto.checked = f0.crypto; fAny.checked = f0.any; perk.value = f0.perk; etype.value = f0.etype;
+  fRemote.checked = f0.remote; fEntry.checked = f0.entry; fCrypto.checked = f0.crypto; fAny.checked = f0.any; perk.value = f0.perk; if (kind) kind.value = f0.kind; etype.value = f0.etype;
+  var coOne = { value: f0.co || '' };          // one company, by its name as we write it: the numbers beside the places on a company's page link here (24 Dec 2026)
   // "Leave out roles open 90+ days and talent pools" is on unless the address says old=1 (teardown, 26 Nov 2026: with it off by default
   // the first results of "nurse" and "customer service" were postings from 2021-2023 labelled "Hiring now")
   if (fReal) fReal.checked = f0.real || !new URLSearchParams(location.search).has('old');
@@ -124,6 +125,8 @@
     if (fTi && fTi.checked) p.set('ti', '1');
     if (fNosal && fNosal.checked && Number(sal.value) > 1) p.set('nosal', '1');
     if (perk.value) p.set('perk', perk.value);
+    if (kind && kind.value) p.set('kind', kind.value);
+    if (coOne.value) p.set('co', coOne.value);
     if (etype.value) p.set('etype', etype.value);
     if (skills.length) p.set('skills', skills.join(','));
     if (sort.value !== 'new') p.set('sort', sort.value);
@@ -133,8 +136,9 @@
   var describe = function () {
     var parts = [];
     if (q.value.trim()) parts.push('“' + q.value.trim() + '”');
-    [cat, lvl, loc, age, sal, perk, etype].forEach(function (el) { if (el.value) parts.push(text(el)); });
+    [cat, lvl, loc, age, sal, perk, kind, etype].forEach(function (el) { if (el && el.value) parts.push(text(el)); });
     if (city.value.trim()) parts.push('in ' + city.value.trim());
+    if (coOne.value) parts.push('at ' + coOne.value);
     if (fAny.checked) parts.push('Work from anywhere');
     if (oldOn.checked) parts.push('With roles open 90+ days');
     if (fRemote.checked) parts.push('Remote');
@@ -159,9 +163,10 @@
     if (etype.value && etype.value !== 'Internship') put(etype.value.toLowerCase());
     if (lvl.value === 'Lead' || lvl.value === 'Exec') tail = ', ' + text(lvl).toLowerCase(); else if (lvl.value && lvl.value !== 'Intern') put(lvl.value.toLowerCase()); else if (fEntry.checked) put('entry-level');
     if (fCrypto.checked) put('crypto');
+    if (kind && kind.value) tail += ', ' + text(kind).replace(/^[A-Z](?=[a-z])/, function (x) { return x.toLowerCase(); });
     var field = cat.value ? (pre.length ? text(cat).replace(/\b[A-Z][a-z]+/g, function (x) { return x.toLowerCase(); }) : text(cat)) + ' ' : '';
     var what = !w ? field + noun : noun === 'jobs' || /\bintern(?:s|ships?)?\b/i.test(w) ? w : w + ' internships';
-    var t = (pre.length ? pre.join(' ') + ' ' : '') + what + (where ? ' in ' + where : '') + tail;
+    var t = (pre.length ? pre.join(' ') + ' ' : '') + what + (coOne.value ? ' at ' + coOne.value : '') + (where ? ' in ' + where : '') + tail;
     return t === 'jobs' ? '' : t.charAt(0).toUpperCase() + t.slice(1);
   };
   var paintHead = function () {
@@ -255,7 +260,8 @@
   var paintCount = function () {
     // Nothing found: when the search words are the only thing chosen there is no filter to remove, so say what to try instead
     var onlyWords = q.value.trim() && !applied.querySelector('.achip');
-    count.textContent = total ? total.toLocaleString('en-US') + (total === 1 ? ' job' : ' jobs') :
+    var folded = 0; extra.forEach(function (n) { folded += n; });
+    count.textContent = total ? total.toLocaleString('en-US') + (total === 1 ? ' job' : ' jobs') + (folded && got + folded === total ? ' in ' + got + (got === 1 ? ' card' : ' cards') + ': a role open in several places is one card' : '') :
       (onlyWords ? 'No jobs match “' + q.value.trim() + '”. Check the spelling, or try fewer or different words.' : 'No jobs match. Try removing a filter.');
     if (exD) exD.hidden = oldOn.checked;
     paintMetro();
@@ -390,13 +396,13 @@
   if (down) down.addEventListener('click', function (ev) { if (ev.target.getAttribute && ev.target.getAttribute('data-retry')) run(); });
   var run = function () {
     var qs = query();
-    var active = [cat, lvl, loc, city, sal, age, perk, etype].filter(function (el) { return el.value; }).length + [fRemote, fHybrid, fEntry, fCrypto, fAny, oldOn].filter(function (el) { return el && el.checked; }).length + (xlOf().length ? 1 : 0) + skills.length;
+    var active = [cat, lvl, loc, city, sal, age, perk, kind, etype].filter(function (el) { return el && el.value; }).length + [fRemote, fHybrid, fEntry, fCrypto, fAny, oldOn].filter(function (el) { return el && el.checked; }).length + (xlOf().length ? 1 : 0) + (coOne.value ? 1 : 0) + skills.length;
     if (ftoggle) ftoggle.textContent = 'Filters' + (active ? ' (' + active + ')' : '');
     if (fwrap) {                                  // the filter bar: a chosen filter is a filled pill, "Clear all" shows only when one is chosen,
       fwrap.classList.toggle('has-on', active > 0);  // and "All filters" counts the chosen ones it hides
-      [cat, lvl, loc, city, sal, age, perk, etype].forEach(function (el) { el.classList.toggle('on', !!el.value); });
+      [cat, lvl, loc, city, sal, age, perk, kind, etype].forEach(function (el) { if (el) el.classList.toggle('on', !!el.value); });
       var mfs = fwrap.querySelector('.morefilters summary');
-      var hid = [perk].filter(function (el) { return el.value; }).length + [oldOn, fTi].filter(function (el) { return el && el.checked; }).length + (xlOf().length ? 1 : 0) + skills.length;
+      var hid = [perk, kind].filter(function (el) { return el && el.value; }).length + [oldOn, fTi].filter(function (el) { return el && el.checked; }).length + (xlOf().length ? 1 : 0) + skills.length;
       if (mfs) mfs.setAttribute('data-n', hid ? String(hid) : '');
     }
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);       // keep #alert-search-h (site.js jumps to it once the list has settled)
@@ -421,8 +427,9 @@
   var paintApplied = function () {
     var items = [];
     if (q.value.trim()) items.push(['q', '“' + q.value.trim() + '”']);
-    [['cat', cat], ['lvl', lvl], ['loc', loc], ['sal', sal], ['age', age], ['perk', perk], ['etype', etype]].forEach(function (x) { if (x[1].value) items.push([x[0], text(x[1])]); });
+    [['cat', cat], ['lvl', lvl], ['loc', loc], ['sal', sal], ['age', age], ['perk', perk], ['kind', kind], ['etype', etype]].forEach(function (x) { if (x[1] && x[1].value) items.push([x[0], text(x[1])]); });
     if (city.value.trim()) items.push(['city', city.value.trim()]);
+    if (coOne.value) items.push(['co', 'At ' + coOne.value]);
     [['remote', fRemote, fRc && fRc.checked && rcCC && rcName ? 'Remote, open to ' + rcName : 'Remote'], ['hybrid', fHybrid, 'Hybrid'], ['entry', fEntry, 'Entry-level'], ['crypto', fCrypto, 'Crypto'], ['any', fAny, 'Work from anywhere'], ['old', oldOn, 'With roles open 90+ days']].forEach(function (x) { if (x[1] && x[1].checked) items.push([x[0], x[2]]); });
     if (xlOf().length) items.push(['xl', 'No ' + xlOf().join(', ').toLowerCase()]);
     skills.forEach(function (s) { items.push(['skill:' + s, s]); });
@@ -451,10 +458,10 @@
   applied.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-rm]'); if (!b) return;
     var k = b.getAttribute('data-rm');
-    var boxes = { remote: fRemote, hybrid: fHybrid, entry: fEntry, crypto: fCrypto, any: fAny, real: fReal }, sels = { cat: cat, lvl: lvl, loc: loc, city: city, sal: sal, age: age, perk: perk, etype: etype };
+    var boxes = { remote: fRemote, hybrid: fHybrid, entry: fEntry, crypto: fCrypto, any: fAny, real: fReal }, sels = { cat: cat, lvl: lvl, loc: loc, city: city, sal: sal, age: age, perk: perk, kind: kind, etype: etype, co: coOne };
     if (k === 'xl' || k === '*') xlBoxes.forEach(function (x) { x.checked = false; });
     if (k === '*' || k === 'old') { if (fReal) fReal.checked = true; }
-    if (k === '*') { q.value = ''; skills = []; Object.keys(boxes).forEach(function (n) { if (boxes[n] && n !== 'real') boxes[n].checked = false; }); Object.keys(sels).forEach(function (n) { sels[n].value = ''; }); if (!sortTouched) sort.value = 'new'; }
+    if (k === '*') { q.value = ''; skills = []; Object.keys(boxes).forEach(function (n) { if (boxes[n] && n !== 'real') boxes[n].checked = false; }); Object.keys(sels).forEach(function (n) { if (sels[n]) sels[n].value = ''; }); if (!sortTouched) sort.value = 'new'; }
     else if (k === 'q') { q.value = ''; if (!sortTouched) sort.value = 'new'; }
     else if (k.indexOf('skill:') === 0) skills = skills.filter(function (s) { return s !== k.slice(6); });
     else if (boxes[k]) boxes[k].checked = false; else if (sels[k]) sels[k].value = '';
@@ -470,7 +477,7 @@
       hint.hidden = false; return;
     }
     if (total || !d.without) return;
-    var names = { q: 'the words “' + words + '”', cat: text(cat), lvl: text(lvl), loc: text(loc), city: city.value.trim(), sal: text(sal), age: text(age), perk: text(perk), etype: text(etype),
+    var names = { q: 'the words “' + words + '”', cat: text(cat), lvl: text(lvl), loc: text(loc), city: city.value.trim(), sal: text(sal), age: text(age), perk: text(perk), kind: kind ? text(kind) : '', etype: text(etype), co: 'at ' + coOne.value,
       remote: 'Remote', hybrid: 'Hybrid', xl: 'the levels left out', entry: 'Entry-level', crypto: 'Crypto', any: 'Work from anywhere', real: 'the 90-day freshness limit', skills: skills.join(' + ') };
     var out = Object.keys(d.without).filter(function (k) { return names[k] && d.without[k] > 0; }).map(function (k) { return [d.without[k], k, names[k]]; });
     if (!out.length) return;
@@ -485,7 +492,7 @@
     if (ev.target.getAttribute && ev.target.getAttribute('data-newest')) { sort.value = 'new'; sortTouched = true; run(); return; }
     if (fixQ) { q.value = fixQ; run(); return; }
     var k = ev.target.getAttribute && ev.target.getAttribute('data-drop'); if (!k) return;
-    var boxes = { remote: fRemote, hybrid: fHybrid, entry: fEntry, crypto: fCrypto, any: fAny, real: fReal }, sels = { cat: cat, lvl: lvl, loc: loc, city: city, sal: sal, age: age, perk: perk, etype: etype };
+    var boxes = { remote: fRemote, hybrid: fHybrid, entry: fEntry, crypto: fCrypto, any: fAny, real: fReal }, sels = { cat: cat, lvl: lvl, loc: loc, city: city, sal: sal, age: age, perk: perk, kind: kind, etype: etype, co: coOne };
     if (k === 'xl') xlBoxes.forEach(function (x) { x.checked = false; });
     if (k === 'q') q.value = ''; else if (k === 'skills') { skills = []; paintChips(); } else if (boxes[k]) boxes[k].checked = false; else if (sels[k]) sels[k].value = '';
     run();
@@ -495,7 +502,7 @@
   q.addEventListener('input', function () { if (!sortTouched) sort.value = q.value.trim() ? 'rel' : 'new'; clearTimeout(timer); timer = setTimeout(run, 300); });
   sort.addEventListener('change', function () { sortTouched = true; });
   var ctimer; city.addEventListener('input', function () { clearTimeout(ctimer); ctimer = setTimeout(run, 400); });
-  [cat, lvl, loc, sal, age, perk, etype, sort, fRemote, fHybrid, fEntry, fCrypto, fAny, fReal, fTi, fNosal, fRc].concat(xlBoxes).forEach(function (el) { if (el) el.addEventListener('change', run); });
+  [cat, lvl, loc, sal, age, perk, kind, etype, sort, fRemote, fHybrid, fEntry, fCrypto, fAny, fReal, fTi, fNosal, fRc].concat(xlBoxes).forEach(function (el) { if (el) el.addEventListener('change', run); });
   // words and companies the visitor never wants to see: remembered in this browser, applied to every list
   var drawMuted = function () {
     if (!xcos) return;
@@ -533,7 +540,7 @@
   });
   var clearBtn = $('fclear');
   if (clearBtn) clearBtn.addEventListener('click', function () {
-    [cat, lvl, loc, city, sal, age, perk, etype].forEach(function (el) { el.value = ''; });
+    [cat, lvl, loc, city, sal, age, perk, kind, etype, coOne].forEach(function (el) { if (el) el.value = ''; });
     [fRemote, fHybrid, fEntry, fCrypto, fAny].concat(xlBoxes).forEach(function (el) { if (el) el.checked = false; });
     if (fReal) fReal.checked = true;
     skills = []; paintChips(); run();
@@ -693,7 +700,9 @@
     take(/\b(?:(?:aged? )?under[- ](?:1[5-9]|eighteen)s?|1[4-7] (?:and|or) (?:under|younger))(?!\w|\s*(?:hours?|hrs?|h\b|min|%|\/))/i, function () { text += ' teens '; });
     take(/\b(?:(?:near|close to|around) (?:me|my (?:area|location|home))|nearby|in my area)\b/i, function () { wantNear = true; });
     // "graduate scheme / programme / trainee" and "for beginners" mean the same wish; as plain words "scheme finance" and "beginners" found 58 and 17 jobs
-    take(/\b(?:entry[- ]level|new[- ]grad(?:uate)?s?|graduate(?: (?:scheme|programme|program|trainee|trainees))?|(?:for )?beginners?|first[- ]job|no experience(?: needed| required)?)\b/i, function () { fEntry.checked = true; });
+    take(/\b(?:entry[- ]level|new[- ]grad(?:uate)?s?|graduate(?: (?:scheme|programme|program|trainee|trainees))?|(?:for )?beginners?|first[- ]job)\b/i, function () { fEntry.checked = true; });
+    // "no experience" asked for the entry-level list, whose first job said "Asks 1+ year" (24 Dec 2026): now for the postings that say none is needed
+    take(/\b(?:(?:with |requiring )?no (?:work |prior |previous )?experience(?: (?:is )?(?:needed|required|necessary))?|without (?:any )?experience)\b/i, function () { if (kind && !kind.value) kind.value = 'no-experience-jobs'; if (!kind || !kind.value) fEntry.checked = true; });
     // LinkedIn's search reads a plain sentence ("entry level design jobs in the US", 20 Nov 2026): the same here for the type of work,
     // how recent, the perks and "pay listed", each only when its filter is still empty
     if (!etype.value) {

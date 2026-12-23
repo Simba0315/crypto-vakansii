@@ -1133,9 +1133,47 @@ eq('import: the next employer cannot take the preceding role', storeCV.exp.map(x
 const tradesCV = T.parseResume('May Lin\nGeelong VIC 3220\nTel.: 0412 555 010\n\nTickets & Licences\nWorking at Heights\n\nJobs on Site\n2021 - today    Electrician, Bright Power');
 eq('import: a gap before a new section, with no gap after it', [tradesCV.place, tradesCV.summary, tradesCV.cert[0].name, tradesCV.exp[0].org],
   ['Geelong VIC 3220', '', 'Working at Heights', 'Bright Power']);
-const mixedResumes = require('./tests/resume/mix').run(T, 300);
-ok('import: at least 97% of 300 seeded resumes match in full', mixedResumes.right >= 291, mixedResumes);
-eq('import: account for every line in the seeded resumes', mixedResumes.lost, 0);
+const switchedCV = T.parseResume('Anne Ray\nProfessional Background\nI run the evening shift.\nCareer Summary\nBay Foods\nShift Lead\nMilan\n2021 - Present\nLead four cooks');
+eq('import: follow the content when the two headings disagree', [switchedCV.summary, switchedCV.exp],
+  ['I run the evening shift.', [{ role: 'Shift Lead', org: 'Bay Foods, Milan', dates: '2021 – Present', text: 'Lead four cooks' }]]);
+const repairCV = T.parseResume('Education\nValley Tech, Welding Certificate, 2020\nCertifications\nASE A1, A4, A6\nFirst Aid (renewed 2025)\nPermit, active through 03/2027');
+eq('import: keep certificate codes together and dates out of issuer names', [repairCV.edu[0].org, repairCV.cert],
+  ['Valley Tech', [{ name: 'ASE A1, A4, A6', org: '', date: '' }, { name: 'First Aid', org: '', date: 'renewed 2025' },
+    { name: 'Permit', org: '', date: 'active through 03/2027' }]]);
+for (const title of ['Warehouse Associate', 'Host', 'Bartender', 'Retail Sales Associate, Electronics']) {
+  const person = T.parseResume('Priya\n' + title + '\npriya@example.com');
+  eq('import: one-word name and ' + title, [person.name, person.title, person.place], ['Priya', title, '']);
+}
+const reversedCV = T.parseResume('CV\nWarehouse Associate\nPriya\npriya@example.com');
+eq('import: title before the name', [reversedCV.name, reversedCV.title], ['Priya', 'Warehouse Associate']);
+const bareCV = T.parseResume('Jordan Ray\n\nGreen Market\nCashier\nAustin\n2023 - present');
+eq('import: a company after a blank line is still part of the job', [bareCV.name, bareCV.exp[0].org], ['Jordan Ray', 'Green Market, Austin']);
+const datedCV = T.parseResume('Work History\n2021 to Present\nLine Cook at Laurel Inn\nServer, The Blue Fish, Salem OR 97301    2019 – 2021\n2017 - 2019    Cashier @ Oak Grill');
+eq('import: a role after dates cannot be a heading for the next jobs', datedCV.exp.map(x => x.role), ['Line Cook', 'Server', 'Cashier']);
+const personalCV = T.parseResume('Mina Park\nSkills\nExcel\n\nLocal Connections\n• Teacher, Eastside Youth Club, 2018 - 2022\n• Taught art.\nExtra Classes\nDrawing, City College, 2017\nTechnical Writing\nMixing Paint, Art Journal, 2023\nTime at Home\nCycling, chess, cooking\n\nOTHER REQUESTS\nMorning shifts only.\nWeekends by arrangement.');
+eq('import: let the entries identify unfamiliar sections', [personalCV.vol[0].org, personalCV.course[0].name, personalCV.pub[0].org, personalCV.interests],
+  ['Eastside Youth Club', 'Drawing', 'Art Journal', 'Cycling, chess, cooking']);
+eq('import: retain an ambiguous heading and all its lines', personalCV.unplaced, ['OTHER REQUESTS', 'Morning shifts only.', 'Weekends by arrangement.']);
+const bakerCV = T.parseResume('Teacher Assistant\nGrace Baker\nlinkedin.com/in/grace-baker-b1234');
+eq('import: the profile identifies a name that ends in a job word', [bakerCV.name, bakerCV.title], ['Grace Baker', 'Teacher Assistant']);
+const familyCV = T.parseResume('Mason Carpenter\nCarpenter\nfamily.carpenter@example.com');
+eq('import: a shared surname alone cannot reverse the header', [familyCV.name, familyCV.title], ['Mason Carpenter', 'Carpenter']);
+const termCV = T.parseResume('Camp Counselor — Pine Camp\nSchool year 2021-22');
+eq('import: a school year is one date range', termCV.exp, [{ role: 'Camp Counselor', org: 'Pine Camp', dates: 'School year 2021 – 22', text: '' }]);
+eq('import: unclear community note stays with the heading', T.parseResume('Skills\nExcel\nCommunity\nMeet by appointment only.').unplaced,
+  ['Community', 'Meet by appointment only.']);
+const round11 = require('./tests/resume/unseen11'), answers11 = require('./tests/resume/answers11');
+eq('import: complete resumes and answers', [round11.length, answers11.length], [60, 60]);
+round11.forEach((source, i) => {
+  const got = Object.fromEntries(Object.entries(T.parseResume(source)).filter(([, value]) => value.length));
+  ok('import: complete resume ' + (i + 1) + ' including unplaced lines', require('util').isDeepStrictEqual(got, answers11[i]), got);
+});
+const resumeMix = require('./tests/resume/mix');
+for (const mode of ['legacy', 'mix']) {
+  const sample = resumeMix.run(T, 300, resumeMix.SEED, false, 0, mode);
+  ok('import: at least 97% of 300 seeded resumes match in full (' + mode + ')', sample.right >= 291, sample);
+  eq('import: account for every line in the seeded resumes (' + mode + ')', sample.lost, 0);
+}
 
 /* ================================================================ the eleven tools added on 17 Nov 2026 ================================================================ */
 {      // a block of its own: the names below are short and some are used above for other tools

@@ -139,7 +139,7 @@ LIST_FIRST = re.compile(r"^(?:(?:locations|categories|roles|skills|companies|job
 BEFORE_OK = [re.compile(x_, re.S) for x_ in (r'<div class="crumbs">.*?</div>', r"<h1[\s>].*?</h1>", r'<p class="lline">.*?</p>', r'<div class="sec-head lst"[^>]*>.*?</div>',
              r'<span class="lsave-n">.*?</span>',
              # 21 Dec 2026, list_head() and day_rows() in build.py: the numbers beside the heading, the last 14 days as dots, the first day's line
-             r'<dl class="lfacts">.*?</dl>', r'<div class="ldays">.*?</p></div>', r'<li class="lday"[^>]*>.*?</li>', r'<p class="lline lchk">.*?</p>',
+             r'<dl class="lfacts">.*?</dl>', r'<div class="ldays">.*?</p></div>', r'<li class="lday"[^>]*>.*?</li>', r'<p class="lline lchk(?: lchk-o)?">.*?</p>',
              # the note that the employer's site is offline or could not be read (down_note, unseen_note): a warning about every job below it
              r'<div class="banner down" role="note">.*?</div>',
              r'<div class="pillrow lnarrow".*?</div>', r'<form class="alertf alert1".*?</form>', r'<form class="searchbar lfind".*?</form>', r'<button[^>]*(?:data-save-list|id="follow")[^>]*>.*?</button>',

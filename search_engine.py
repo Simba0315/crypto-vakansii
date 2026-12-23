@@ -64,7 +64,7 @@ SETTINGS = {
         "body": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
         "cat": {"type": "keyword"}, "level": {"type": "keyword"}, "posted": {"type": "date", "ignore_malformed": True},
         "pay_mid": {"type": "float"}, "pay_hi": {"type": "float"}, "has_pay": {"type": "boolean"},
-        "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "perks": {"type": "keyword"}, "etype": {"type": "keyword"}, "roles": {"type": "keyword"},
+        "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "perks": {"type": "keyword"}, "lists": {"type": "keyword"}, "etype": {"type": "keyword"}, "roles": {"type": "keyword"},
         "crypto": {"type": "boolean"}, "anywhere": {"type": "boolean"}, "pool": {"type": "boolean"}, "exec": {"type": "boolean"},
         "featured": {"type": "boolean"}, "premium": {"type": "boolean"}, "pinned": {"type": "boolean"},
         "ts": {"type": "long"}, "fs": {"type": "long"}, "rot": {"type": "keyword"}, "ckey": {"type": "keyword"}}},
@@ -260,14 +260,14 @@ def doc(rec, descr, codes=None, day=""):
             "pay_mid": (usd[0] + usd[1]) / 2 if usd else None, "pay_hi": float(usd[1]) if usd else None,
             "salary": rec.get("salary") or "", "has_pay": bool(rec.get("salary")),
             "places": places, "cc": list(dict.fromkeys(c for c in ((codes or {}).get(p) for p in places) if c)) or rec.get("lands") or [],
-            "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "etype": rec.get("etype") or "", "roles": roles_of(rec, title),
+            "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "lists": rec.get("lists") or [], "etype": rec.get("etype") or "", "roles": roles_of(rec, title),
             "crypto": bool(rec.get("crypto")), "anywhere": bool(rec.get("anywhere")), "pool": bool(rec.get("pool")), "exec": bool(EXEC.search(title)),
             "featured": bool(rec.get("featured")), "urgent": bool(rec.get("urgent")), "premium": premium, "pinned": bool(rec.get("pinned")),
             # the order of "Newest first", as build.order(): paid first, then the newest, a bumped job as new as its bump
             "t": int(rec.get("t") or 0), "fs": seen_at(rec), "ts": max(int(rec.get("ts") or 0) or day_start(posted), int(rec.get("bump") or 0)),
             "rot": hashlib.md5(f"{day}-{rec['slug']}".encode()).hexdigest() if premium else "",
             # the line under the title in the results (summary): stored, not searched (no mapping, and the index is "dynamic": false)
-            "sum": duties(rec, body if descr else ""), "yrs": int(rec.get("years") or 0),
+            "sum": duties(rec, body if descr else ""), "yrs": int(rec.get("years") or 0), "ck": int(re.sub(r"\D", "", str(rec.get("last_seen") or "")[:10]) or 0) if rec.get("active") else 0,      # the day it was last found on its employer's list
             "ckey": (company + SEP + (rec.get("rkey") or role_key(title, rec.get("location") or "")))[:2000]}      # the same role posted once per city is one row with "+N more locations"
 
 
@@ -532,9 +532,9 @@ BOOLS = ("ti", "nosal", "real", "remote", "hybrid", "entry", "crypto", "any",
          "np", "onsite", "count", "sum")       # the rest are for the site's other lists (assets/site.js): no talent pools, not remote, only
                                                # the number, and a summary of the matches (how many remote, state pay, are new, who hires most)
 # what "Nothing fits all of that" offers to drop, one at a time, with the number of jobs left without it
-RELAX = ("q", "cat", "lvl", "loc", "city", "sal", "age", "perk", "etype", "remote", "hybrid", "xl", "entry", "crypto", "any", "real", "skills")
+RELAX = ("q", "cat", "lvl", "loc", "city", "sal", "age", "perk", "kind", "co", "etype", "remote", "hybrid", "xl", "entry", "crypto", "any", "real", "skills")
 SRC = ["slug", "title", "company", "place", "remote", "hybrid", "featured", "crypto", "anywhere", "pool", "urgent", "cat", "level", "tags",
-       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum", "yrs"]
+       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum", "yrs", "ck"]
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,199}")
 NEWEST = [{"premium": "desc"}, {"rot": "asc"}, {"pinned": "desc"}, {"featured": "desc"}, {"ts": "desc"}, {"slug": "asc"}]   # build.order()
 WEEK = 7 * 86400
@@ -559,6 +559,7 @@ def params(qs):
     p["age"] = min(num("age"), 3650)
     p["xl"] = [x for x in listed("xl", 4, 10) if x in LEVELS]
     p["perk"], p["etype"] = one("perk")[:60], one("etype")[:30]
+    p["kind"] = one("kind") if re.fullmatch(r"[a-z0-9-]{3,40}", one("kind")) else ""      # one of our lists of jobs (build.JOB_LISTS): night-shift, no-experience-jobs
     p["skills"] = listed("skills", 10, 60)
     p["xc"], p["xw"] = repeated("xc", 50, 120), sorted({w.lower() for w in repeated("xw", 20, 60)})
     p["sort"] = one("sort") if one("sort") in SORTS else "new"
@@ -617,6 +618,7 @@ def list_filters(p, today, drop="", said_remote=False, read=None):
     if on("crypto"): f.append({"term": {"crypto": True}})
     if on("any"): f += [{"term": {"anywhere": True}}, {"term": {"remote": True}}]
     if on("perk"): f.append({"term": {"perks": p["perk"]}})
+    if on("kind"): f.append({"term": {"lists": p["kind"]}})
     if on("etype"): f.append({"term": {"etype": p["etype"]}})
     elif read.get("etype") and drop not in ("q", "etype"): f.append({"term": {"etype": read["etype"]}})
     if on("age"): f.append({"range": {"posted": {"gte": (today - datetime.timedelta(days=p["age"])).isoformat()}}})
@@ -805,7 +807,7 @@ def row(src, extra=0, logo=False, now=None):
     pay as written, posted yyyymmdd, top of the pay range in USD, place slugs, perks, type of work, the exact posting time in minutes
     (only in its first week, else 0), country codes, has a logo, other postings of the same role, the time we first saw it in minutes (only
     in its first week, else 0; an index loaded before 27 Nov 2026 has none), a line of the duties (summary; "" from an index loaded
-    before 17 Dec 2026), the years of experience the posting asks for (24 Dec 2026)]. flags as in data/index.json:
+    before 17 Dec 2026), the years of experience the posting asks for, the day the job was last found on its employer's list as yyyymmdd (both 24 Dec 2026)]. flags as in data/index.json:
     1 remote, 2 featured, 4 crypto, 8 anywhere, 16 talent pool, 32 hybrid, 64 urgently hiring."""
     b = lambda k: int(bool(src.get(k)))
     t, fs, now = int(src.get("t") or 0), int(src.get("fs") or 0), now or int(time.time())
@@ -815,7 +817,7 @@ def row(src, extra=0, logo=False, now=None):
             src.get("cat") or "", src.get("level") or "", list(src.get("tags") or [])[:8], src.get("salary") or "",
             int(posted) if posted.isdigit() else 0, int(src.get("pay_hi") or 0), list(src.get("places") or []), list(src.get("perks") or []),
             src.get("etype") or "", t // 60 if t and now - t < WEEK else 0, list(src.get("cc") or [])[:3], int(bool(logo)), int(extra),
-            fs // 60 if fs and now - fs < WEEK else 0, (src.get("sum") or "")[:160], int(src.get("yrs") or 0)]
+            fs // 60 if fs and now - fs < WEEK else 0, (src.get("sum") or "")[:160], int(src.get("yrs") or 0), int(src.get("ck") or 0)]
 
 
 _READY = {"at": -1e9, "ok": False, "v": 0, "fields": None}
@@ -1137,7 +1139,7 @@ def _test():
     assert duties({"company": "Chainguard", "title": "Sr. Growth Operations Manager", "excerpt": "The role, in a nutshell: We're hiring a Sr. Growth Operations Manager to own the systems and data behind our growth team."}, "").startswith("We're hiring a Sr. Growth")
     assert duties({"company": "Unstructured", "title": "AI Engineer", "excerpt": "In just two years, we've raised over $65M from world-class investors. We turn documents into data that models can read, for banks."}, "").startswith("We turn documents")
     assert duties({"company": "Acme", "title": "Deal Desk", "excerpt": "Please rea d more about our benefits here . For US based candidates, the base salary range is shown. The Deal Desk prices every large contract and keeps its terms in order."}, "").startswith("The Deal Desk prices")
-    assert len(row({"slug": "a", "sum": "Line"})) == 21 and row({"slug": "a"})[20] == 0 and row({"slug": "a", "yrs": 5})[20] == 5 and row({"slug": "a", "sum": "Line"})[19] == "Line" and row({"slug": "a"})[19] == ""
+    assert len(row({"slug": "a", "sum": "Line"})) == 22 and row({"slug": "a", "ck": 20261223})[21] == 20261223 and row({"slug": "a"})[20] == 0 and row({"slug": "a", "yrs": 5})[20] == 5 and row({"slug": "a", "sum": "Line"})[19] == "Line" and row({"slug": "a"})[19] == ""
     print("search_engine: query builder checks passed")
 
 

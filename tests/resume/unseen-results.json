@@ -1735,10 +1735,7 @@
         "award": [],
         "pub": [],
         "course": [],
-        "ref": [],
-        "unplaced": [
-          "Relevant Coursework: Data Structures, Algorithms, Operating Systems"
-        ]
+        "ref": []
       }
     },
     {
@@ -3647,14 +3644,14 @@
         ],
         "edu": [
           {
-            "what": "B.Tech (Information Technology)",
-            "org": "Example Institute of Technology, Bengaluru, 2026, 8.4 CGPA",
-            "dates": ""
+            "what": "B.Tech (Information Technology), 8.4 CGPA",
+            "org": "Example Institute of Technology, Bengaluru",
+            "dates": "2026"
           },
           {
-            "what": "Class XII (CBSE)",
-            "org": "Example Public School, 2022, 88%",
-            "dates": ""
+            "what": "Class XII (CBSE), 88%",
+            "org": "Example Public School",
+            "dates": "2022"
           }
         ],
         "proj": [
@@ -3665,7 +3662,20 @@
           }
         ],
         "cert": [],
-        "lang": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": ""
+          },
+          {
+            "name": "Hindi",
+            "level": ""
+          },
+          {
+            "name": "Kannada",
+            "level": ""
+          }
+        ],
         "vol": [],
         "award": [],
         "pub": [],
@@ -3673,8 +3683,7 @@
         "ref": [],
         "unplaced": [
           "PERSONAL DETAILS",
-          "Date of Birth: 12 March 2004",
-          "Languages Known: English, Hindi, Kannada"
+          "Date of Birth: 12 March 2004"
         ]
       },
       "after": {
@@ -3746,14 +3755,14 @@
         "title": "Qualified Electrician",
         "email": "jack.thompson@example.com",
         "phone": "0412 555 019",
-        "place": "",
+        "place": "Geelong VIC 3220",
         "links": "",
-        "summary": "Geelong VIC 3220 Tickets & Licences A-Grade Electrical Licence (VIC) White Card Working at Heights",
+        "summary": "",
         "skills": "",
         "exp": [
           {
-            "role": "Barwon Electrical Services - Electrician",
-            "org": "EWP under 11m, Trade History",
+            "role": "Electrician",
+            "org": "Barwon Electrical Services",
             "dates": "March 2021 – Present",
             "text": "Domestic and light commercial fit-outs\nFault finding and switchboard upgrades"
           },
@@ -3761,24 +3770,48 @@
             "role": "Apprentice Electrician",
             "org": "Surf Coast Power",
             "dates": "Feb 2017 – March 2021",
-            "text": "Trade Qualifications"
-          },
-          {
-            "role": "Certificate III in Electrotechnology Electrician",
-            "org": "The Example Gordon TAFE",
-            "dates": "2021",
-            "text": "Referees\nAvailable on request"
+            "text": ""
           }
         ],
-        "edu": [],
+        "edu": [
+          {
+            "what": "Certificate III in Electrotechnology Electrician",
+            "org": "The Example Gordon TAFE",
+            "dates": "2021"
+          }
+        ],
         "proj": [],
-        "cert": [],
+        "cert": [
+          {
+            "name": "A-Grade Electrical Licence (VIC)",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "White Card",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Working at Heights",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "EWP under 11m",
+            "org": "",
+            "date": ""
+          }
+        ],
         "lang": [],
         "vol": [],
         "award": [],
         "pub": [],
         "course": [],
-        "ref": []
+        "ref": [],
+        "unplaced": [
+          "Available on request"
+        ]
       },
       "after": {
         "name": "Jack Thompson",
@@ -3870,13 +3903,13 @@
           },
           {
             "role": "Cashier",
-            "org": "QuickMart, Mesa, AZ",
+            "org": "TARGET EXAMPLE CORP, Phoenix, AZ",
             "dates": "Jun 2016 – Mar 2019",
             "text": ""
           },
           {
             "role": "Shift Lead (part-time)",
-            "org": "TARGET EXAMPLE CORP, Phoenix, AZ",
+            "org": "QuickMart, Mesa, AZ",
             "dates": "2014 – 2016",
             "text": "Counted tills and trained six cashiers"
           }
@@ -3968,9 +4001,22 @@
         "phone": "+49 221 5550134",
         "place": "Lindenstrasse 12, 50674 Cologne, Germany",
         "links": "",
-        "summary": "Tel. Professional background 05/2020 - today Physiotherapist, Rheinpark Example Clinic, Cologne Treatment of orthopaedic patients Training of two new colleagues 09/2016 - 04/2020 Physiotherapist, Praxis Example, Bonn",
+        "summary": "",
         "skills": "",
-        "exp": [],
+        "exp": [
+          {
+            "role": "Physiotherapist",
+            "org": "Rheinpark Example Clinic, Cologne",
+            "dates": "05/2020 – today",
+            "text": "Treatment of orthopaedic patients\nTraining of two new colleagues"
+          },
+          {
+            "role": "Physiotherapist",
+            "org": "Praxis Example, Bonn",
+            "dates": "09/2016 – 04/2020",
+            "text": ""
+          }
+        ],
         "edu": [
           {
             "what": "B.Sc. Physiotherapy",
@@ -4043,6 +4089,5478 @@
         "pub": [],
         "course": [],
         "ref": []
+      }
+    }
+  ],
+  "unseen8.js": [
+    {
+      "number": 1,
+      "before": {
+        "name": "Tanya Brooks, LPN",
+        "title": "",
+        "email": "tanya.brooks@example.com",
+        "phone": "(404) 555-0133",
+        "place": "Atlanta, GA 30310",
+        "links": "",
+        "summary": "Licensed practical nurse, 8 years in long-term care. I like night shifts and calm units.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "LPN, night shift",
+            "org": "Peachtree Example Care Center, Atlanta, GA",
+            "dates": "Apr 2019 – now",
+            "text": "30 residents a night, two CNAs under me\nMedication pass, wound care, charting in PointClickCare"
+          },
+          {
+            "role": "Certified Nursing Assistant",
+            "org": "Sunrise Example Living, Decatur, GA",
+            "dates": "2016 – 2019",
+            "text": "Helped 12 residents with daily living"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Practical Nursing diploma",
+            "org": "Atlanta Example Technical College",
+            "dates": "2018"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Georgia LPN license LPN012345",
+            "org": "",
+            "date": "active through 03/2027"
+          },
+          {
+            "name": "CPR/BLS",
+            "org": "American Heart Association",
+            "date": "2026"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Tanya Brooks, LPN",
+        "title": "",
+        "email": "tanya.brooks@example.com",
+        "phone": "(404) 555-0133",
+        "place": "Atlanta, GA 30310",
+        "links": "",
+        "summary": "Licensed practical nurse, 8 years in long-term care. I like night shifts and calm units.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "LPN, night shift",
+            "org": "Peachtree Example Care Center, Atlanta, GA",
+            "dates": "Apr 2019 – now",
+            "text": "30 residents a night, two CNAs under me\nMedication pass, wound care, charting in PointClickCare"
+          },
+          {
+            "role": "Certified Nursing Assistant",
+            "org": "Sunrise Example Living, Decatur, GA",
+            "dates": "2016 – 2019",
+            "text": "Helped 12 residents with daily living"
+          }
+        ],
+        "edu": [
+          {
+            "what": "Practical Nursing diploma",
+            "org": "Atlanta Example Technical College",
+            "dates": "2018"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Georgia LPN license LPN012345",
+            "org": "",
+            "date": "active through 03/2027"
+          },
+          {
+            "name": "CPR/BLS",
+            "org": "American Heart Association",
+            "date": "2026"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 2,
+      "before": {
+        "name": "Marcus Lee",
+        "title": "",
+        "email": "marcus.lee@example.com",
+        "phone": "312-555-0147",
+        "place": "Chicago, IL",
+        "links": "linkedin.com/in/marcuslee-example",
+        "summary": "Warehouse supervisor who cut picking errors by 40%.",
+        "skills": "Manhattan WMS, RF scanners, Excel",
+        "exp": [
+          {
+            "role": "Warehouse Supervisor",
+            "org": "Lakeside Example Logistics, Chicago, IL",
+            "dates": "2021 – Present",
+            "text": "Run a 22-person night team\nCut picking errors by 40% with a new label check"
+          },
+          {
+            "role": "Forklift Operator",
+            "org": "Lakeside Example Logistics, Chicago, IL",
+            "dates": "2018 – 2021",
+            "text": ""
+          },
+          {
+            "role": "Order Picker",
+            "org": "Midway Example Foods, Cicero, IL",
+            "dates": "2015 – 2018",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "GED",
+            "org": "City Colleges Example",
+            "dates": "2014"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "OSHA 30-Hour General Industry",
+            "org": "",
+            "date": "2022"
+          },
+          {
+            "name": "Forklift certification",
+            "org": "",
+            "date": "renewed 2025"
+          }
+        ],
+        "ref": []
+      },
+      "after": {
+        "name": "Marcus Lee",
+        "title": "",
+        "email": "marcus.lee@example.com",
+        "phone": "312-555-0147",
+        "place": "Chicago, IL",
+        "links": "linkedin.com/in/marcuslee-example",
+        "summary": "Warehouse supervisor who cut picking errors by 40%.",
+        "skills": "Manhattan WMS, RF scanners, Excel",
+        "exp": [
+          {
+            "role": "Warehouse Supervisor",
+            "org": "Lakeside Example Logistics, Chicago, IL",
+            "dates": "2021 – Present",
+            "text": "Run a 22-person night team\nCut picking errors by 40% with a new label check"
+          },
+          {
+            "role": "Forklift Operator",
+            "org": "Lakeside Example Logistics, Chicago, IL",
+            "dates": "2018 – 2021",
+            "text": ""
+          },
+          {
+            "role": "Order Picker",
+            "org": "Midway Example Foods, Cicero, IL",
+            "dates": "2015 – 2018",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "GED",
+            "org": "City Colleges Example",
+            "dates": "2014"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "OSHA 30-Hour General Industry",
+            "org": "",
+            "date": "2022"
+          },
+          {
+            "name": "Forklift certification",
+            "org": "",
+            "date": "renewed 2025"
+          }
+        ],
+        "ref": []
+      }
+    },
+    {
+      "number": 3,
+      "before": {
+        "name": "Sofia Rossi",
+        "title": "Graphic designer",
+        "email": "sofia.rossi@example.com",
+        "phone": "+39 02 5550 1234",
+        "place": "Milan, Italy",
+        "links": "sofiarossi-example.com",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Senior Graphic Designer",
+            "org": "Studio Example, Milan",
+            "dates": "June 2022 – Present",
+            "text": "Brand identities for 14 food companies\nLead two junior designers"
+          },
+          {
+            "role": "Graphic Designer",
+            "org": "Freelance",
+            "dates": "January 2019 – May 2022",
+            "text": "Packaging and posters for small shops"
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA in Visual Communication",
+            "org": "Example Academy of Design",
+            "dates": "2015 – 2018"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Italian",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "C1"
+          },
+          {
+            "name": "French",
+            "level": "B1"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Letterpress, hiking"
+      },
+      "after": {
+        "name": "Sofia Rossi",
+        "title": "Graphic designer",
+        "email": "sofia.rossi@example.com",
+        "phone": "+39 02 5550 1234",
+        "place": "Milan, Italy",
+        "links": "sofiarossi-example.com",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Senior Graphic Designer",
+            "org": "Studio Example, Milan",
+            "dates": "June 2022 – Present",
+            "text": "Brand identities for 14 food companies\nLead two junior designers"
+          },
+          {
+            "role": "Graphic Designer",
+            "org": "Freelance",
+            "dates": "January 2019 – May 2022",
+            "text": "Packaging and posters for small shops"
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA in Visual Communication",
+            "org": "Example Academy of Design",
+            "dates": "2015 – 2018"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Italian",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "C1"
+          },
+          {
+            "name": "French",
+            "level": "B1"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Letterpress, hiking"
+      }
+    },
+    {
+      "number": 4,
+      "before": {
+        "name": "John P. Carter",
+        "title": "",
+        "email": "jpcarter@example.com",
+        "phone": "918-555-0162",
+        "place": "4417 Oak Hollow Dr., Tulsa, OK 74105",
+        "links": "",
+        "summary": "To obtain a position as a diesel mechanic.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Diesel Mechanic",
+            "org": "Route 66 Example Truck Repair, Tulsa, OK",
+            "dates": "8/2017 – Present",
+            "text": "Rebuild engines and transmissions on Class 8 trucks.\nDOT inspections, about 15 a week."
+          },
+          {
+            "role": "Mechanic Helper",
+            "org": "Green Country Example Tire, Broken Arrow, OK",
+            "dates": "5/2014 – 8/2017",
+            "text": "Changed tires, oil and brakes."
+          },
+          {
+            "role": "Wheeled Vehicle Mechanic (91B)",
+            "org": "US Army, Fort Hood, TX",
+            "dates": "2009 – 2014",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Diesel Technology Certificate",
+            "org": "Tulsa Example Tech",
+            "dates": "2015"
+          },
+          {
+            "what": "Diploma",
+            "org": "Union Example High School",
+            "dates": "2009"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "ASE T2, T4, T6",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "CDL Class B",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Available upon request."
+        ]
+      },
+      "after": {
+        "name": "John P. Carter",
+        "title": "",
+        "email": "jpcarter@example.com",
+        "phone": "918-555-0162",
+        "place": "4417 Oak Hollow Dr., Tulsa, OK 74105",
+        "links": "",
+        "summary": "To obtain a position as a diesel mechanic.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Diesel Mechanic",
+            "org": "Route 66 Example Truck Repair, Tulsa, OK",
+            "dates": "8/2017 – Present",
+            "text": "Rebuild engines and transmissions on Class 8 trucks.\nDOT inspections, about 15 a week."
+          },
+          {
+            "role": "Mechanic Helper",
+            "org": "Green Country Example Tire, Broken Arrow, OK",
+            "dates": "5/2014 – 8/2017",
+            "text": "Changed tires, oil and brakes."
+          },
+          {
+            "role": "Wheeled Vehicle Mechanic (91B)",
+            "org": "US Army, Fort Hood, TX",
+            "dates": "2009 – 2014",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "Diesel Technology Certificate",
+            "org": "Tulsa Example Tech",
+            "dates": "2015"
+          },
+          {
+            "what": "Diploma",
+            "org": "Union Example High School",
+            "dates": "2009"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "ASE T2, T4, T6",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "CDL Class B",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Available upon request."
+        ]
+      }
+    }
+  ],
+  "unseen11.js": [
+    {
+      "number": 1,
+      "before": {
+        "name": "Mateo Cruz",
+        "title": "Waiter",
+        "email": "mateo.cruz@example.com",
+        "phone": "309-555-0101",
+        "place": "Peoria, IL",
+        "links": "",
+        "summary": "",
+        "skills": "Toast, wine service, cash handling",
+        "exp": [
+          {
+            "role": "Waiter",
+            "org": "Elm Terrace",
+            "dates": "May 2025 – Aug 2025",
+            "text": "Handled patio tables during festivals."
+          },
+          {
+            "role": "Banquet Server",
+            "org": "Lake Lodge",
+            "dates": "Feb 2025 – Apr 2025",
+            "text": "Served weddings for up to 130 guests."
+          },
+          {
+            "role": "Waiter",
+            "org": "The Clay Pot",
+            "dates": "Oct 2024 – Jan 2025",
+            "text": ""
+          },
+          {
+            "role": "Server",
+            "org": "North Gate Cafe",
+            "dates": "Jun 2024 – Sep 2024",
+            "text": ""
+          },
+          {
+            "role": "Host",
+            "org": "Maple Kitchen",
+            "dates": "Mar 2024 – May 2024",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Mateo Cruz",
+        "title": "Waiter",
+        "email": "mateo.cruz@example.com",
+        "phone": "309-555-0101",
+        "place": "Peoria, IL",
+        "links": "",
+        "summary": "",
+        "skills": "Toast, wine service, cash handling",
+        "exp": [
+          {
+            "role": "Waiter",
+            "org": "Elm Terrace",
+            "dates": "May 2025 – Aug 2025",
+            "text": "Handled patio tables during festivals."
+          },
+          {
+            "role": "Banquet Server",
+            "org": "Lake Lodge",
+            "dates": "Feb 2025 – Apr 2025",
+            "text": "Served weddings for up to 130 guests."
+          },
+          {
+            "role": "Waiter",
+            "org": "The Clay Pot",
+            "dates": "Oct 2024 – Jan 2025",
+            "text": ""
+          },
+          {
+            "role": "Server",
+            "org": "North Gate Cafe",
+            "dates": "Jun 2024 – Sep 2024",
+            "text": ""
+          },
+          {
+            "role": "Host",
+            "org": "Maple Kitchen",
+            "dates": "Mar 2024 – May 2024",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 2,
+      "before": {
+        "name": "Banquet Server",
+        "title": "Evelyn Cook",
+        "email": "evelyn.cook@example.com",
+        "phone": "",
+        "place": "Providence, RI",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Server",
+            "org": "Pine Point Resort",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "Summers",
+            "org": "",
+            "dates": "2019 – 2021",
+            "text": "Served breakfast and lunch for tour groups."
+          },
+          {
+            "role": "Host",
+            "org": "Loom House",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "Winters",
+            "org": "Certificate",
+            "dates": "2018 – 2020",
+            "text": "Food Handler Card, Bay County, 2023"
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Evelyn Cook",
+        "title": "Banquet Server",
+        "email": "evelyn.cook@example.com",
+        "phone": "",
+        "place": "Providence, RI",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Server",
+            "org": "Pine Point Resort",
+            "dates": "Summers 2019 – 2021",
+            "text": "Served breakfast and lunch for tour groups."
+          },
+          {
+            "role": "Host",
+            "org": "Loom House",
+            "dates": "Winters 2018 – 2020",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Food Handler Card",
+            "org": "Bay County",
+            "date": "2023"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 3,
+      "before": {
+        "name": "",
+        "title": "",
+        "email": "",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "I cover weekend shifts during the ski season.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Server",
+            "org": "Ridge Cabin",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "Seasonal",
+            "org": "",
+            "dates": "2019 – 2021",
+            "text": "Closed the dining room each night."
+          },
+          {
+            "role": "Runner",
+            "org": "Parkway Diner",
+            "dates": "Summer 2018",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [
+          {
+            "name": "niko.g@example.com",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Summit, NJ",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": [
+          {
+            "name": "Dana Frost",
+            "org": "Owner",
+            "contact": "dana.frost@example.com"
+          }
+        ]
+      },
+      "after": {
+        "name": "Niko Grant",
+        "title": "",
+        "email": "niko.g@example.com",
+        "phone": "",
+        "place": "Summit, NJ",
+        "links": "",
+        "summary": "I cover weekend shifts during the ski season.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Server",
+            "org": "Ridge Cabin",
+            "dates": "Seasonal, 2019 – 2021",
+            "text": "Closed the dining room each night."
+          },
+          {
+            "role": "Runner",
+            "org": "Parkway Diner",
+            "dates": "Summer 2018",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [
+          {
+            "name": "Dana Frost",
+            "org": "Owner",
+            "contact": "dana.frost@example.com"
+          }
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "before": {
+        "name": "Priyanka",
+        "title": "Line Cook",
+        "email": "priyanka@example.com",
+        "phone": "512.555.0104",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Line Cook",
+            "org": "Valley Fair",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "Every",
+            "org": "",
+            "dates": "fall, 2017 – 2019",
+            "text": "Kept fryers and grills stocked."
+          },
+          {
+            "role": "Prep Cook",
+            "org": "Cedar Grove School",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "School year 2016-17",
+            "org": "",
+            "dates": "",
+            "text": "Prepared lunches for 140 students."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Cooking, hiking, live music"
+      },
+      "after": {
+        "name": "Priyanka",
+        "title": "Line Cook",
+        "email": "priyanka@example.com",
+        "phone": "512.555.0104",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Line Cook",
+            "org": "Valley Fair",
+            "dates": "Every fall, 2017 – 2019",
+            "text": "Kept fryers and grills stocked."
+          },
+          {
+            "role": "Prep Cook",
+            "org": "Cedar Grove School",
+            "dates": "School year 2016 – 17",
+            "text": "Prepared lunches for 140 students."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Cooking, hiking, live music"
+      }
+    },
+    {
+      "number": 5,
+      "before": {
+        "name": "Tomas Hill",
+        "title": "",
+        "email": "tomas.hill@example.com",
+        "phone": "208-555-0105",
+        "place": "Boise, ID",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Barista",
+            "org": "Milk Street",
+            "dates": "2023 – present",
+            "text": "Trained two openers."
+          },
+          {
+            "role": "Counter Server",
+            "org": "Fern Bakery",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "Part-time",
+            "org": "Cashier | Elm Food Hall",
+            "dates": "2020 – 2022",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Spanish",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Summer 2020"
+        ]
+      },
+      "after": {
+        "name": "Tomas Hill",
+        "title": "",
+        "email": "tomas.hill@example.com",
+        "phone": "208-555-0105",
+        "place": "Boise, ID",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Barista",
+            "org": "Milk Street",
+            "dates": "2023 – present",
+            "text": "Trained two openers."
+          },
+          {
+            "role": "Counter Server",
+            "org": "Fern Bakery",
+            "dates": "Part-time, 2020 – 2022",
+            "text": ""
+          },
+          {
+            "role": "Cashier",
+            "org": "Elm Food Hall",
+            "dates": "Summer 2020",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Spanish",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 6,
+      "before": {
+        "name": "Rosa Nurse-Martinez",
+        "title": "Registered Nurse, ICU",
+        "email": "rosa.nurse-martinez@example.com",
+        "phone": "",
+        "place": "Tucson, AZ",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "RN 82741",
+            "org": "Arizona",
+            "dates": "active through 06/2027",
+            "text": ""
+          },
+          {
+            "role": "RN 55213",
+            "org": "New Mexico",
+            "dates": "expires 02/2028",
+            "text": ""
+          },
+          {
+            "role": "ICU Nurse",
+            "org": "Delta County Hospital",
+            "dates": "2020 – Present",
+            "text": "Manage two ventilated patients per shift."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BSN",
+            "org": "Arroyo College",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Rosa Nurse-Martinez",
+        "title": "Registered Nurse, ICU",
+        "email": "rosa.nurse-martinez@example.com",
+        "phone": "",
+        "place": "Tucson, AZ",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "ICU Nurse",
+            "org": "Delta County Hospital",
+            "dates": "2020 – Present",
+            "text": "Manage two ventilated patients per shift."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BSN",
+            "org": "Arroyo College",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "RN 82741",
+            "org": "Arizona",
+            "date": "active through 06/2027"
+          },
+          {
+            "name": "RN 55213",
+            "org": "New Mexico",
+            "date": "expires 02/2028"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 7,
+      "before": {
+        "name": "Nurse Educator",
+        "title": "",
+        "email": "anne.porter@example.com",
+        "phone": "",
+        "place": "Anne Porter, RN",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Nurse Educator",
+            "org": "North Cross Clinic",
+            "dates": "2021 – current",
+            "text": "Wrote patient guides in plain language."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "RN 68421",
+            "org": "Tennessee Board of Nursing",
+            "date": "2020"
+          },
+          {
+            "name": "RN 37091",
+            "org": "Kentucky Board of Nursing",
+            "date": "2017"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Trauma Care",
+            "org": "Harbor College",
+            "date": "2024"
+          }
+        ],
+        "ref": [],
+        "unplaced": [
+          "Nashville, TN"
+        ]
+      },
+      "after": {
+        "name": "Anne Porter, RN",
+        "title": "Nurse Educator",
+        "email": "anne.porter@example.com",
+        "phone": "",
+        "place": "Nashville, TN",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Nurse Educator",
+            "org": "North Cross Clinic",
+            "dates": "2021 – current",
+            "text": "Wrote patient guides in plain language."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "RN 68421",
+            "org": "Tennessee Board of Nursing",
+            "date": "2020"
+          },
+          {
+            "name": "RN 37091",
+            "org": "Kentucky Board of Nursing",
+            "date": "2017"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Trauma Care",
+            "org": "Harbor College",
+            "date": "2024"
+          }
+        ],
+        "ref": []
+      }
+    },
+    {
+      "number": 8,
+      "before": {
+        "name": "Devon Marsh, LPN",
+        "title": "",
+        "email": "dev.marsh@example.com",
+        "phone": "(414) 555-0108",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Medication reconciliation, Vital signs",
+        "exp": [
+          {
+            "role": "Student Nurse",
+            "org": "Gold Leaf Care Center",
+            "dates": "Spring 2023",
+            "text": "Helped patients with wound dressings."
+          }
+        ],
+        "edu": [
+          {
+            "what": "Practical Nursing Diploma",
+            "org": "Lake Technical College",
+            "dates": "2023"
+          },
+          {
+            "what": "LPN WI-4012, Wisconsin",
+            "org": "License",
+            "dates": "exp. 2027"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Devon Marsh, LPN",
+        "title": "",
+        "email": "dev.marsh@example.com",
+        "phone": "(414) 555-0108",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Medication reconciliation, Vital signs",
+        "exp": [
+          {
+            "role": "Student Nurse",
+            "org": "Gold Leaf Care Center",
+            "dates": "Spring 2023",
+            "text": "Helped patients with wound dressings."
+          }
+        ],
+        "edu": [
+          {
+            "what": "Practical Nursing Diploma",
+            "org": "Lake Technical College",
+            "dates": "2023"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "LPN WI-4012",
+            "org": "Wisconsin",
+            "date": "exp. 2027"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 9,
+      "before": {
+        "name": "Sana Bridge",
+        "title": "",
+        "email": "sana.b@example.com",
+        "phone": "",
+        "place": "Baltimore, MD",
+        "links": "",
+        "summary": "",
+        "skills": "BLS, ACLS, PALS",
+        "exp": [
+          {
+            "role": "RN",
+            "org": "Rose Surgical Unit, Baltimore, MD",
+            "dates": "03/2021 to date",
+            "text": "Updated charts at handover."
+          },
+          {
+            "role": "Agency Nurse",
+            "org": "City Home Health",
+            "dates": "2019 – 2021",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Nurse",
+            "org": "Mobile Food Bank",
+            "dates": "2021 – 2024",
+            "text": "Checked blood pressure at monthly drives."
+          }
+        ],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Sana Bridge",
+        "title": "",
+        "email": "sana.b@example.com",
+        "phone": "",
+        "place": "Baltimore, MD",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "RN",
+            "org": "Rose Surgical Unit, Baltimore, MD",
+            "dates": "03/2021 to date",
+            "text": "Updated charts at handover."
+          },
+          {
+            "role": "Agency Nurse",
+            "org": "City Home Health",
+            "dates": "2019 – 2021",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "BLS",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "ACLS",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "PALS",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Nurse",
+            "org": "Mobile Food Bank",
+            "dates": "2021 – 2024",
+            "text": "Checked blood pressure at monthly drives."
+          }
+        ],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 10,
+      "before": {
+        "name": "Felix Bell, BSN",
+        "title": "Registered Nurse",
+        "email": "felix.bell@example.com",
+        "phone": "(303) 555-0110",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "School Nurse",
+            "org": "Dawn Charter School, Denver, CO",
+            "dates": "Aug 2020 – June 2024",
+            "text": "Held first aid classes for staff."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "RN License CO-805",
+            "org": "Colorado",
+            "date": ""
+          },
+          {
+            "name": "RN License WY-241",
+            "org": "Wyoming",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [
+          {
+            "name": "Care Champion",
+            "org": "Dawn Charter School",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Felix Bell, BSN",
+        "title": "Registered Nurse",
+        "email": "felix.bell@example.com",
+        "phone": "(303) 555-0110",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "School Nurse",
+            "org": "Dawn Charter School, Denver, CO",
+            "dates": "Aug 2020 – June 2024",
+            "text": "Held first aid classes for staff."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "RN License CO-805",
+            "org": "Colorado",
+            "date": ""
+          },
+          {
+            "name": "RN License WY-241",
+            "org": "Wyoming",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [
+          {
+            "name": "Care Champion",
+            "org": "Dawn Charter School",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 11,
+      "before": {
+        "name": "Patrick Field",
+        "title": "",
+        "email": "patrick.f@example.com",
+        "phone": "",
+        "place": "Tacoma, WA",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Supply Sergeant",
+            "org": "42nd Signal Company",
+            "dates": "2018 – 2024",
+            "text": "Accounted for 31 radios and 14 vehicles."
+          },
+          {
+            "role": "7th Support Battalion",
+            "org": "Unit Armorer",
+            "dates": "2015 – 2018",
+            "text": "Reconciled weekly inventories."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Forklift Safety",
+            "org": "Army Logistics Center",
+            "date": "2019"
+          }
+        ],
+        "ref": []
+      },
+      "after": {
+        "name": "Patrick Field",
+        "title": "",
+        "email": "patrick.f@example.com",
+        "phone": "",
+        "place": "Tacoma, WA",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Supply Sergeant",
+            "org": "42nd Signal Company",
+            "dates": "2018 – 2024",
+            "text": "Accounted for 31 radios and 14 vehicles."
+          },
+          {
+            "role": "Unit Armorer",
+            "org": "7th Support Battalion",
+            "dates": "2015 – 2018",
+            "text": "Reconciled weekly inventories."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Forklift Safety",
+            "org": "Army Logistics Center",
+            "date": "2019"
+          }
+        ],
+        "ref": []
+      }
+    },
+    {
+      "number": 12,
+      "before": {
+        "name": "Owen Hunter",
+        "title": "Vehicle Mechanic",
+        "email": "owen.hunter@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Wheeled Vehicle Mechanic (91B)",
+            "org": "US Army, Fort Carson, CO",
+            "dates": "2016 – 2023",
+            "text": "Maintained the unit recovery truck."
+          }
+        ],
+        "edu": [
+          {
+            "what": "GED",
+            "org": "Canyon Community College",
+            "dates": "2015"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "ASE T4, T6, T8",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Owen Hunter",
+        "title": "Vehicle Mechanic",
+        "email": "owen.hunter@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Wheeled Vehicle Mechanic (91B)",
+            "org": "US Army, Fort Carson, CO",
+            "dates": "2016 – 2023",
+            "text": "Maintained the unit recovery truck."
+          }
+        ],
+        "edu": [
+          {
+            "what": "GED",
+            "org": "Canyon Community College",
+            "dates": "2015"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "ASE T4, T6, T8",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 13,
+      "before": {
+        "name": "Diana Lake",
+        "title": "",
+        "email": "d.lake@example.com",
+        "phone": "214-555-0113",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Logistics Officer",
+            "org": "18th Sustainment Brigade",
+            "dates": "2019 – 2025",
+            "text": "Arranged freight for three field exercises."
+          },
+          {
+            "role": "Platoon Leader",
+            "org": "3rd Transport Company",
+            "dates": "2014 – 2019",
+            "text": "Led 28 soldiers.\nLanguage\nFrench (B2)"
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Diana Lake",
+        "title": "",
+        "email": "d.lake@example.com",
+        "phone": "214-555-0113",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Logistics Officer",
+            "org": "18th Sustainment Brigade",
+            "dates": "2019 – 2025",
+            "text": "Arranged freight for three field exercises."
+          },
+          {
+            "role": "Platoon Leader",
+            "org": "3rd Transport Company",
+            "dates": "2014 – 2019",
+            "text": "Led 28 soldiers."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "French",
+            "level": "B2"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 14,
+      "before": {
+        "name": "Corey North",
+        "title": "",
+        "email": "corey.n@example.com",
+        "phone": "",
+        "place": "Dayton, OH",
+        "links": "",
+        "summary": "I repair small engines and train new mechanics.",
+        "skills": "Hydraulics, diagnostics, shop safety",
+        "exp": [
+          {
+            "role": "Mechanic",
+            "org": "Cedar Power Equipment",
+            "dates": "2019 – Present",
+            "text": ""
+          },
+          {
+            "role": "Crew Chief, 62nd Reserve Wing",
+            "org": "Part-time",
+            "dates": "2017 – 2023",
+            "text": "Coordinated drill weekend inspections."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Corey North",
+        "title": "",
+        "email": "corey.n@example.com",
+        "phone": "",
+        "place": "Dayton, OH",
+        "links": "",
+        "summary": "I repair small engines and train new mechanics.",
+        "skills": "Hydraulics, diagnostics, shop safety",
+        "exp": [
+          {
+            "role": "Mechanic",
+            "org": "Cedar Power Equipment",
+            "dates": "2019 – Present",
+            "text": ""
+          },
+          {
+            "role": "Crew Chief",
+            "org": "62nd Reserve Wing",
+            "dates": "Part-time, 2017 – 2023",
+            "text": "Coordinated drill weekend inspections."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 15,
+      "before": {
+        "name": "Mae Lin",
+        "title": "Electronics Technician",
+        "email": "mae.lin@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Electronics Technician",
+            "org": "Coastal Patrol Unit 8",
+            "dates": "Jan 2017 – Dec 2022",
+            "text": "Serviced navigation consoles."
+          },
+          {
+            "role": "Coast Guard",
+            "org": "Service Medal",
+            "dates": "2021",
+            "text": ""
+          },
+          {
+            "role": "Mentor at Veterans Center",
+            "org": "Community",
+            "dates": "2023 – now",
+            "text": "Help veterans prepare for technical interviews."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Mae Lin",
+        "title": "Electronics Technician",
+        "email": "mae.lin@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Electronics Technician",
+            "org": "Coastal Patrol Unit 8",
+            "dates": "Jan 2017 – Dec 2022",
+            "text": "Serviced navigation consoles."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Mentor",
+            "org": "Veterans Center",
+            "dates": "2023 – now",
+            "text": "Help veterans prepare for technical interviews."
+          }
+        ],
+        "award": [
+          {
+            "name": "Service Medal",
+            "org": "Coast Guard",
+            "date": "2021"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 16,
+      "before": {
+        "name": "Calvin Pierce",
+        "title": "Class A Driver",
+        "email": "calvin.p@example.com",
+        "phone": "901-555-0116",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Driver",
+            "org": "River Tank Lines, Memphis TN",
+            "dates": "2019 – now",
+            "text": "Deliver bulk liquids to three states."
+          }
+        ],
+        "edu": [
+          {
+            "what": "",
+            "org": "Delta Truck Driving School",
+            "dates": "2018"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Class A CDL, Tennessee, endorsements H, N, T",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "TWIC card",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Calvin Pierce",
+        "title": "Class A Driver",
+        "email": "calvin.p@example.com",
+        "phone": "901-555-0116",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Driver",
+            "org": "River Tank Lines, Memphis TN",
+            "dates": "2019 – now",
+            "text": "Deliver bulk liquids to three states."
+          }
+        ],
+        "edu": [
+          {
+            "what": "",
+            "org": "Delta Truck Driving School",
+            "dates": "2018"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Class A CDL, Tennessee, endorsements H, N, T",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "TWIC card",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 17,
+      "before": {
+        "name": "Teresa Mason",
+        "title": "Truck Driver",
+        "email": "teresa.mason@example.com",
+        "phone": "",
+        "place": "Tulsa, OK",
+        "links": "",
+        "summary": "",
+        "skills": "ELD, trip planning, load securement",
+        "exp": [
+          {
+            "role": "Owner Operator",
+            "org": "Maple Freight",
+            "dates": "2018 – 2025",
+            "text": "Logged 480000 miles without a preventable collision."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CDL Class A, Oklahoma - endorsements: Hazmat, Tanker, Doubles/Triples",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Teresa Mason",
+        "title": "Truck Driver",
+        "email": "teresa.mason@example.com",
+        "phone": "",
+        "place": "Tulsa, OK",
+        "links": "",
+        "summary": "",
+        "skills": "ELD, trip planning, load securement",
+        "exp": [
+          {
+            "role": "Owner Operator",
+            "org": "Maple Freight",
+            "dates": "2018 – 2025",
+            "text": "Logged 480000 miles without a preventable collision."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CDL Class A, Oklahoma - endorsements: Hazmat, Tanker, Doubles/Triples",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 18,
+      "before": {
+        "name": "Ari Bell",
+        "title": "",
+        "email": "ari.bell@example.com",
+        "phone": "",
+        "place": "Buffalo, NY",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Snowplow Driver",
+            "org": "Summit County",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "Winters",
+            "org": "",
+            "dates": "2019 – 2024",
+            "text": "Cleared a 24-mile county route."
+          },
+          {
+            "role": "Delivery Driver",
+            "org": "Blue Farm Cooperative",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "Summers",
+            "org": "",
+            "dates": "2018 – 2023",
+            "text": "Delivered produce to eight markets.\nLicense\nCDL Class B, New York, 2018"
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Ari Bell",
+        "title": "",
+        "email": "ari.bell@example.com",
+        "phone": "",
+        "place": "Buffalo, NY",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Snowplow Driver",
+            "org": "Summit County",
+            "dates": "Winters 2019 – 2024",
+            "text": "Cleared a 24-mile county route."
+          },
+          {
+            "role": "Delivery Driver",
+            "org": "Blue Farm Cooperative",
+            "dates": "Summers 2018 – 2023",
+            "text": "Delivered produce to eight markets."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CDL Class B",
+            "org": "New York",
+            "date": "2018"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 19,
+      "before": {
+        "name": "Luis Fajardo",
+        "title": "",
+        "email": "luisf@example.com",
+        "phone": "916-555-0119",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Transit Operator",
+            "org": "West Loop Transit",
+            "dates": "01/2022 – Current",
+            "text": "Operate accessible buses on split shifts."
+          },
+          {
+            "role": "School Bus Driver",
+            "org": "Orange County Schools",
+            "dates": "2016 – 2021",
+            "text": "Completed pre-trip checks each morning."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CDL B, endorsements P, S",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Language",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Spanish (native)",
+            "org": "English (C1)",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Luis Fajardo",
+        "title": "",
+        "email": "luisf@example.com",
+        "phone": "916-555-0119",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Transit Operator",
+            "org": "West Loop Transit",
+            "dates": "01/2022 – Current",
+            "text": "Operate accessible buses on split shifts."
+          },
+          {
+            "role": "School Bus Driver",
+            "org": "Orange County Schools",
+            "dates": "2016 – 2021",
+            "text": "Completed pre-trip checks each morning."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CDL B, endorsements P, S",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [
+          {
+            "name": "Spanish",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "C1"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 20,
+      "before": {
+        "name": "Kim Jordan",
+        "title": "",
+        "email": "kim.jordan@example.com",
+        "phone": "",
+        "place": "Fargo, ND",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Dispatch Supervisor",
+            "org": "Field Cargo",
+            "dates": "Jun 2022 – now",
+            "text": "Cover weather delays on 16 routes."
+          },
+          {
+            "role": "Truck Driver",
+            "org": "Field Cargo",
+            "dates": "Feb 2016 – May 2022",
+            "text": "Drove refrigerated loads."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Class A CDL with tanker endorsement",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Cold Chain Basics",
+            "org": "Northern Technical College",
+            "date": "2022"
+          }
+        ],
+        "ref": []
+      },
+      "after": {
+        "name": "Kim Jordan",
+        "title": "",
+        "email": "kim.jordan@example.com",
+        "phone": "",
+        "place": "Fargo, ND",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Dispatch Supervisor",
+            "org": "Field Cargo",
+            "dates": "Jun 2022 – now",
+            "text": "Cover weather delays on 16 routes."
+          },
+          {
+            "role": "Truck Driver",
+            "org": "Field Cargo",
+            "dates": "Feb 2016 – May 2022",
+            "text": "Drove refrigerated loads."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Class A CDL with tanker endorsement",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Cold Chain Basics",
+            "org": "Northern Technical College",
+            "date": "2022"
+          }
+        ],
+        "ref": []
+      }
+    },
+    {
+      "number": 21,
+      "before": {
+        "name": "Neha Patel",
+        "title": "",
+        "email": "neha.patel@example.com",
+        "phone": "609-555-0121",
+        "place": "Edison, NJ",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [],
+        "edu": [
+          {
+            "what": "High School Diploma, GPA: 3.9, Relevant Coursework: Statistics, Studio Art, Business Law",
+            "org": "North Canal High School",
+            "dates": "Expected June 2027"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Relevant Coursework: Statistics, Studio Art, Business Law"
+        ]
+      },
+      "after": {
+        "name": "Neha Patel",
+        "title": "",
+        "email": "neha.patel@example.com",
+        "phone": "609-555-0121",
+        "place": "Edison, NJ",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [],
+        "edu": [
+          {
+            "what": "High School Diploma, GPA: 3.9",
+            "org": "North Canal High School",
+            "dates": "Expected June 2027"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Relevant Coursework: Statistics, Studio Art, Business Law"
+        ]
+      }
+    },
+    {
+      "number": 22,
+      "before": {
+        "name": "Noah King",
+        "title": "Student",
+        "email": "noah.king@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Excel, Word, citation checking",
+        "exp": [],
+        "edu": [
+          {
+            "what": "AAS in Paralegal Studies, Coursework: Legal Research, Civil Procedure, Project, Tenant Guide — Wrote a plain language booklet for first-time renters.",
+            "org": "River County College",
+            "dates": "Expected May 2027"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Coursework: Legal Research, Civil Procedure"
+        ]
+      },
+      "after": {
+        "name": "Noah King",
+        "title": "Student",
+        "email": "noah.king@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Excel, Word, citation checking",
+        "exp": [],
+        "edu": [
+          {
+            "what": "AAS in Paralegal Studies",
+            "org": "River County College",
+            "dates": "Expected May 2027"
+          }
+        ],
+        "proj": [
+          {
+            "name": "Tenant Guide",
+            "link": "",
+            "text": "Wrote a plain language booklet for first-time renters."
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Coursework: Legal Research, Civil Procedure"
+        ]
+      }
+    },
+    {
+      "number": 23,
+      "before": {
+        "name": "Tara Singh",
+        "title": "",
+        "email": "tara.singh@example.com",
+        "phone": "",
+        "place": "Sacramento, CA",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [],
+        "edu": [
+          {
+            "what": "BA in History, Minor: Geography",
+            "org": "Willow University",
+            "dates": "2023 – 2027"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Tutor",
+            "org": "South Library",
+            "dates": "2024 – Present",
+            "text": "Help students with reading comprehension."
+          }
+        ],
+        "award": [],
+        "pub": [
+          {
+            "name": "Mapping the Old Pier",
+            "org": "Undergraduate Review",
+            "date": "2025"
+          }
+        ],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Tara Singh",
+        "title": "",
+        "email": "tara.singh@example.com",
+        "phone": "",
+        "place": "Sacramento, CA",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [],
+        "edu": [
+          {
+            "what": "BA in History, Minor: Geography",
+            "org": "Willow University",
+            "dates": "2023 – 2027"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Tutor",
+            "org": "South Library",
+            "dates": "2024 – Present",
+            "text": "Help students with reading comprehension."
+          }
+        ],
+        "award": [],
+        "pub": [
+          {
+            "name": "Mapping the Old Pier",
+            "org": "Undergraduate Review",
+            "date": "2025"
+          }
+        ],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 24,
+      "before": {
+        "name": "Idris Hall",
+        "title": "",
+        "email": "idris.hall@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "I am seeking my first summer internship in a lab.",
+        "skills": "",
+        "exp": [],
+        "edu": [
+          {
+            "what": "BSc Chemistry",
+            "org": "Oak State University",
+            "dates": "Expected 2028"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [
+          {
+            "name": "First Year Scholarship",
+            "org": "Oak State University",
+            "date": "2025"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Chess, cycling, birdwatching"
+      },
+      "after": {
+        "name": "Idris Hall",
+        "title": "",
+        "email": "idris.hall@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "I am seeking my first summer internship in a lab.",
+        "skills": "",
+        "exp": [],
+        "edu": [
+          {
+            "what": "BSc Chemistry",
+            "org": "Oak State University",
+            "dates": "Expected 2028"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [
+          {
+            "name": "First Year Scholarship",
+            "org": "Oak State University",
+            "date": "2025"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Chess, cycling, birdwatching"
+      }
+    },
+    {
+      "number": 25,
+      "before": {
+        "name": "Jun Cao",
+        "title": "",
+        "email": "jun.cao@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [],
+        "edu": [
+          {
+            "what": "Welding Certificate, Relevant Coursework: Shop Math, Blueprint Reading",
+            "org": "Central Technical College",
+            "dates": "2025"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "OSHA 10",
+            "org": "East County Center",
+            "date": "2024"
+          },
+          {
+            "name": "Project",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Steel Plant Stand",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Fabricated a folding stand from reclaimed tubing.",
+            "org": "",
+            "date": ""
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Relevant Coursework: Shop Math, Blueprint Reading"
+        ]
+      },
+      "after": {
+        "name": "Jun Cao",
+        "title": "",
+        "email": "jun.cao@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [],
+        "edu": [
+          {
+            "what": "Welding Certificate",
+            "org": "Central Technical College",
+            "dates": "2025"
+          }
+        ],
+        "proj": [
+          {
+            "name": "Steel Plant Stand",
+            "link": "",
+            "text": "Fabricated a folding stand from reclaimed tubing."
+          }
+        ],
+        "cert": [
+          {
+            "name": "OSHA 10",
+            "org": "East County Center",
+            "date": "2024"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "Relevant Coursework: Shop Math, Blueprint Reading"
+        ]
+      }
+    },
+    {
+      "number": 26,
+      "before": {
+        "name": "Pia Hart",
+        "title": "Freelance Illustrator",
+        "email": "pia.hart@example.com",
+        "phone": "",
+        "place": "",
+        "links": "example.com/pia",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Illustrator",
+            "org": "Penny Press",
+            "dates": "2023 – Present",
+            "text": "Draw spot illustrations for classroom readers."
+          },
+          {
+            "role": "Graphic Designer",
+            "org": "Far Bank Books",
+            "dates": "2020 – 2023",
+            "text": "Designed 26 book covers.\nProject\nPark Signs (example.com/parks) — Painted a trail map for the county."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Pia Hart",
+        "title": "Freelance Illustrator",
+        "email": "pia.hart@example.com",
+        "phone": "",
+        "place": "",
+        "links": "example.com/pia",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Illustrator",
+            "org": "Penny Press",
+            "dates": "2023 – Present",
+            "text": "Draw spot illustrations for classroom readers."
+          },
+          {
+            "role": "Graphic Designer",
+            "org": "Far Bank Books",
+            "dates": "2020 – 2023",
+            "text": "Designed 26 book covers."
+          }
+        ],
+        "edu": [],
+        "proj": [
+          {
+            "name": "Park Signs",
+            "link": "example.com/parks",
+            "text": "Painted a trail map for the county."
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 27,
+      "before": {
+        "name": "Blake Miller",
+        "title": "",
+        "email": "blake.m@example.com",
+        "phone": "",
+        "place": "Miami, FL",
+        "links": "",
+        "summary": "",
+        "skills": "JavaScript, CSS, SQL",
+        "exp": [
+          {
+            "role": "Web Developer",
+            "org": "Self-employed",
+            "dates": "2018 – now",
+            "text": "Client: Coast Properties\nBuilt a rental calendar."
+          },
+          {
+            "role": "Client: Rain Garden Supply",
+            "org": "",
+            "dates": "",
+            "text": "Migrated a catalog of 430 plants."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Blake Miller",
+        "title": "",
+        "email": "blake.m@example.com",
+        "phone": "",
+        "place": "Miami, FL",
+        "links": "",
+        "summary": "",
+        "skills": "JavaScript, CSS, SQL",
+        "exp": [
+          {
+            "role": "Web Developer",
+            "org": "Self-employed",
+            "dates": "2018 – now",
+            "text": "Client: Coast Properties\nBuilt a rental calendar.\nClient: Rain Garden Supply\nMigrated a catalog of 430 plants."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 28,
+      "before": {
+        "name": "Copy Editor",
+        "title": "Hannah Baker",
+        "email": "hb44@example.com",
+        "phone": "",
+        "place": "",
+        "links": "linkedin.com/in/hannah-baker-442",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Copy Editor",
+            "org": "Blue Journal",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "Part-time",
+            "org": "",
+            "dates": "2020 – 2022",
+            "text": "Edited the quarterly print edition."
+          },
+          {
+            "role": "Proofreader",
+            "org": "Common Books",
+            "dates": "2017 – 2019",
+            "text": "Cut turnaround to three days."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Reading, swimming"
+      },
+      "after": {
+        "name": "Hannah Baker",
+        "title": "Copy Editor",
+        "email": "hb44@example.com",
+        "phone": "",
+        "place": "",
+        "links": "linkedin.com/in/hannah-baker-442",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Copy Editor",
+            "org": "Blue Journal",
+            "dates": "Part-time, 2020 – 2022",
+            "text": "Edited the quarterly print edition."
+          },
+          {
+            "role": "Proofreader",
+            "org": "Common Books",
+            "dates": "2017 – 2019",
+            "text": "Cut turnaround to three days."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Reading, swimming"
+      }
+    },
+    {
+      "number": 29,
+      "before": {
+        "name": "Terry Brooks",
+        "title": "",
+        "email": "terry.brooks@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Data Analyst",
+            "org": "North Rail (contract)",
+            "dates": "Jan 2025 – Jun 2025",
+            "text": "Audited fuel usage records."
+          },
+          {
+            "role": "Data Analyst",
+            "org": "City Water (contract)",
+            "dates": "Oct 2024 – Dec 2024",
+            "text": "Prepared daily meter reports."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Applied Forecasting",
+            "org": "edX",
+            "date": "2024"
+          }
+        ],
+        "ref": [
+          {
+            "name": "Leah Liu",
+            "org": "Operations Manager",
+            "contact": "leah.liu@example.com"
+          }
+        ]
+      },
+      "after": {
+        "name": "Terry Brooks",
+        "title": "",
+        "email": "terry.brooks@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Data Analyst",
+            "org": "North Rail (contract)",
+            "dates": "Jan 2025 – Jun 2025",
+            "text": "Audited fuel usage records."
+          },
+          {
+            "role": "Data Analyst",
+            "org": "City Water (contract)",
+            "dates": "Oct 2024 – Dec 2024",
+            "text": "Prepared daily meter reports."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Applied Forecasting",
+            "org": "edX",
+            "date": "2024"
+          }
+        ],
+        "ref": [
+          {
+            "name": "Leah Liu",
+            "org": "Operations Manager",
+            "contact": "leah.liu@example.com"
+          }
+        ]
+      }
+    },
+    {
+      "number": 30,
+      "before": {
+        "name": "Silvia Ramos",
+        "title": "Spanish Interpreter",
+        "email": "silvia.ramos@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Certificate, Medical Interpretation, Valley Center, 2021",
+        "exp": [
+          {
+            "role": "Interpreter",
+            "org": "Bright Family Clinic",
+            "dates": "2021 – Present",
+            "text": "Interpret at pediatric visits twice a week."
+          },
+          {
+            "role": "Translator",
+            "org": "Crown Legal Aid",
+            "dates": "2020 – 2021",
+            "text": "Translated tenant notices."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Spanish",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Silvia Ramos",
+        "title": "Spanish Interpreter",
+        "email": "silvia.ramos@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Interpreter",
+            "org": "Bright Family Clinic",
+            "dates": "2021 – Present",
+            "text": "Interpret at pediatric visits twice a week."
+          },
+          {
+            "role": "Translator",
+            "org": "Crown Legal Aid",
+            "dates": "2020 – 2021",
+            "text": "Translated tenant notices."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Medical Interpretation",
+            "org": "Valley Center",
+            "date": "2021"
+          }
+        ],
+        "lang": [
+          {
+            "name": "Spanish",
+            "level": "native"
+          },
+          {
+            "name": "English",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 31,
+      "before": {
+        "name": "Teacher Assistant",
+        "title": "Grace Baker",
+        "email": "grace.baker@example.com",
+        "phone": "",
+        "place": "Dallas, TX",
+        "links": "",
+        "summary": "In the classroom",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Teacher Assistant",
+            "org": "Fair Meadow Middle School",
+            "dates": "2018 – 2023",
+            "text": "Led small reading groups during homeroom."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA in English",
+            "org": "Lone Pine University",
+            "dates": "2017"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Teaching License",
+            "org": "Texas",
+            "date": "2018"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Grace Baker",
+        "title": "Teacher Assistant",
+        "email": "grace.baker@example.com",
+        "phone": "",
+        "place": "Dallas, TX",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Teacher Assistant",
+            "org": "Fair Meadow Middle School",
+            "dates": "2018 – 2023",
+            "text": "Led small reading groups during homeroom."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA in English",
+            "org": "Lone Pine University",
+            "dates": "2017"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Teaching License",
+            "org": "Texas",
+            "date": "2018"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 32,
+      "before": {
+        "name": "Simon King, Ph.D.",
+        "title": "",
+        "email": "simon.k@example.com",
+        "phone": "",
+        "place": "Seattle, WA",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Assistant Professor",
+            "org": "Red Cliff University",
+            "dates": "2020 – Present",
+            "text": "Teach undergraduate hydrology."
+          }
+        ],
+        "edu": [
+          {
+            "what": "PhD in Geography",
+            "org": "Wood Lake University",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [
+          {
+            "name": "King S. Water in the Valley.",
+            "org": "Journal of River Studies.",
+            "date": "2023"
+          },
+          {
+            "name": "King S. Measuring Inflow.",
+            "org": "Water Review.",
+            "date": "2021"
+          }
+        ],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Simon King, Ph.D.",
+        "title": "",
+        "email": "simon.k@example.com",
+        "phone": "",
+        "place": "Seattle, WA",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Assistant Professor",
+            "org": "Red Cliff University",
+            "dates": "2020 – Present",
+            "text": "Teach undergraduate hydrology."
+          }
+        ],
+        "edu": [
+          {
+            "what": "PhD in Geography",
+            "org": "Wood Lake University",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [
+          {
+            "name": "King S. Water in the Valley.",
+            "org": "Journal of River Studies.",
+            "date": "2023"
+          },
+          {
+            "name": "King S. Measuring Inflow.",
+            "org": "Water Review.",
+            "date": "2021"
+          }
+        ],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 33,
+      "before": {
+        "name": "Lila Wong",
+        "title": "",
+        "email": "lila.wong@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Lab Manager",
+            "org": "East Harbor University",
+            "dates": "2020 – 2025",
+            "text": "Maintained the microscopy suite."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [
+          {
+            "name": "Light in Cell Cultures",
+            "org": "Imaging Quarterly",
+            "date": "2024"
+          }
+        ],
+        "course": [
+          {
+            "name": "Laboratory Management",
+            "org": "Open College",
+            "date": "2021"
+          }
+        ],
+        "ref": [
+          {
+            "name": "Ed Grant",
+            "org": "Principal Investigator",
+            "contact": "ed.grant@example.com"
+          }
+        ]
+      },
+      "after": {
+        "name": "Lila Wong",
+        "title": "",
+        "email": "lila.wong@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Lab Manager",
+            "org": "East Harbor University",
+            "dates": "2020 – 2025",
+            "text": "Maintained the microscopy suite."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [
+          {
+            "name": "Light in Cell Cultures",
+            "org": "Imaging Quarterly",
+            "date": "2024"
+          }
+        ],
+        "course": [
+          {
+            "name": "Laboratory Management",
+            "org": "Open College",
+            "date": "2021"
+          }
+        ],
+        "ref": [
+          {
+            "name": "Ed Grant",
+            "org": "Principal Investigator",
+            "contact": "ed.grant@example.com"
+          }
+        ]
+      }
+    },
+    {
+      "number": 34,
+      "before": {
+        "name": "Kerry Stone",
+        "title": "",
+        "email": "kerry.stone@example.com",
+        "phone": "",
+        "place": "Reno, NV",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Teacher",
+            "org": "Sage Middle School",
+            "dates": "2018 – 2023",
+            "text": "Coached the district math team."
+          },
+          {
+            "role": "Substitute Teacher",
+            "org": "Canyon High School",
+            "dates": "2016 – 2018",
+            "text": "Covered algebra and geometry."
+          }
+        ],
+        "edu": [
+          {
+            "what": "MEd",
+            "org": "Desert University",
+            "dates": "2020"
+          },
+          {
+            "what": "BA Mathematics",
+            "org": "Summit College",
+            "dates": "2015"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Kerry Stone",
+        "title": "",
+        "email": "kerry.stone@example.com",
+        "phone": "",
+        "place": "Reno, NV",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Teacher",
+            "org": "Sage Middle School",
+            "dates": "2018 – 2023",
+            "text": "Coached the district math team."
+          },
+          {
+            "role": "Substitute Teacher",
+            "org": "Canyon High School",
+            "dates": "2016 – 2018",
+            "text": "Covered algebra and geometry."
+          }
+        ],
+        "edu": [
+          {
+            "what": "MEd",
+            "org": "Desert University",
+            "dates": "2020"
+          },
+          {
+            "what": "BA Mathematics",
+            "org": "Summit College",
+            "dates": "2015"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 35,
+      "before": {
+        "name": "Morgan Reed",
+        "title": "",
+        "email": "m.reed@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Music Teacher",
+            "org": "Hill High School",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "School year 2021-22",
+            "org": "",
+            "dates": "",
+            "text": "Directed the spring concert."
+          }
+        ],
+        "edu": [
+          {
+            "what": "MA in Music",
+            "org": "Coastal College",
+            "dates": "2018"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Choir Director",
+            "org": "Harbor Community Center",
+            "dates": "2022 – Present",
+            "text": "Run weekly rehearsals."
+          }
+        ],
+        "award": [
+          {
+            "name": "Arts Prize",
+            "org": "County Arts Council",
+            "date": "2024"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Morgan Reed",
+        "title": "",
+        "email": "m.reed@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Music Teacher",
+            "org": "Hill High School",
+            "dates": "School year 2021 – 22",
+            "text": "Directed the spring concert."
+          }
+        ],
+        "edu": [
+          {
+            "what": "MA in Music",
+            "org": "Coastal College",
+            "dates": "2018"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Choir Director",
+            "org": "Harbor Community Center",
+            "dates": "2022 – Present",
+            "text": "Run weekly rehearsals."
+          }
+        ],
+        "award": [
+          {
+            "name": "Arts Prize",
+            "org": "County Arts Council",
+            "date": "2024"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 36,
+      "before": {
+        "name": "Eli Morris",
+        "title": "",
+        "email": "eli.morris@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "I am returning to accounting after five years caring for my parents.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Bookkeeper",
+            "org": "Lantern Foods",
+            "dates": "2012 – 2019",
+            "text": "Reconciled supplier statements.\nLicense\nCPA, New York, 2018"
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Excel for Finance",
+            "org": "City College",
+            "date": "2025"
+          }
+        ],
+        "ref": []
+      },
+      "after": {
+        "name": "Eli Morris",
+        "title": "",
+        "email": "eli.morris@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "I am returning to accounting after five years caring for my parents.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Bookkeeper",
+            "org": "Lantern Foods",
+            "dates": "2012 – 2019",
+            "text": "Reconciled supplier statements."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CPA",
+            "org": "New York",
+            "date": "2018"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Excel for Finance",
+            "org": "City College",
+            "date": "2025"
+          }
+        ],
+        "ref": []
+      }
+    },
+    {
+      "number": 37,
+      "before": {
+        "name": "Audrey Parks",
+        "title": "",
+        "email": "audrey.p@example.com",
+        "phone": "",
+        "place": "Augusta, GA",
+        "links": "",
+        "summary": "I want to return to office work after moving back to Georgia.",
+        "skills": "Scheduling, filing, Word",
+        "exp": [
+          {
+            "role": "Receptionist",
+            "org": "Clover Dental",
+            "dates": "2011 – 2016",
+            "text": "Scheduled appointments and verified insurance."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Office Assistant",
+            "org": "Town Food Bank",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "Part-time",
+            "org": "",
+            "dates": "2023 – 2025",
+            "text": "Filed donation receipts."
+          }
+        ],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Audrey Parks",
+        "title": "",
+        "email": "audrey.p@example.com",
+        "phone": "",
+        "place": "Augusta, GA",
+        "links": "",
+        "summary": "I want to return to office work after moving back to Georgia.",
+        "skills": "Scheduling, filing, Word",
+        "exp": [
+          {
+            "role": "Receptionist",
+            "org": "Clover Dental",
+            "dates": "2011 – 2016",
+            "text": "Scheduled appointments and verified insurance."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Office Assistant",
+            "org": "Town Food Bank",
+            "dates": "Part-time, 2023 – 2025",
+            "text": "Filed donation receipts."
+          }
+        ],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 38,
+      "before": {
+        "name": "Mason Carpenter",
+        "title": "Carpenter",
+        "email": "family.box@example.com",
+        "phone": "414-555-0138",
+        "place": "",
+        "links": "",
+        "summary": "I took time off to care for twins and am available again.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Carpenter",
+            "org": "South Mill",
+            "dates": "2010 – 2018",
+            "text": "Installed doors and trim in new homes."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Site Safety",
+            "org": "Trade Council",
+            "date": "2024"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Mason Carpenter",
+        "title": "Carpenter",
+        "email": "family.box@example.com",
+        "phone": "414-555-0138",
+        "place": "",
+        "links": "",
+        "summary": "I took time off to care for twins and am available again.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Carpenter",
+            "org": "South Mill",
+            "dates": "2010 – 2018",
+            "text": "Installed doors and trim in new homes."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Site Safety",
+            "org": "Trade Council",
+            "date": "2024"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 39,
+      "before": {
+        "name": "Avery Blake",
+        "title": "",
+        "email": "avery.blake@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Payroll, QuickBooks, Excel",
+        "exp": [
+          {
+            "role": "Payroll Clerk",
+            "org": "Station Stores",
+            "dates": "2024 – now",
+            "text": "Check weekly hours for 52 staff."
+          },
+          {
+            "role": "Career Break",
+            "org": "Family care",
+            "dates": "2019 – 2024",
+            "text": ""
+          },
+          {
+            "role": "Accounts Clerk",
+            "org": "Stone Works",
+            "dates": "2015 – 2019",
+            "text": "Matched purchase orders to invoices."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Avery Blake",
+        "title": "",
+        "email": "avery.blake@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Payroll, QuickBooks, Excel",
+        "exp": [
+          {
+            "role": "Payroll Clerk",
+            "org": "Station Stores",
+            "dates": "2024 – now",
+            "text": "Check weekly hours for 52 staff."
+          },
+          {
+            "role": "Career Break",
+            "org": "Family care",
+            "dates": "2019 – 2024",
+            "text": ""
+          },
+          {
+            "role": "Accounts Clerk",
+            "org": "Stone Works",
+            "dates": "2015 – 2019",
+            "text": "Matched purchase orders to invoices."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 40,
+      "before": {
+        "name": "Rina Ford",
+        "title": "",
+        "email": "rina.ford@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "I taught adults before a long career break.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Adult Education Instructor",
+            "org": "Lakeview School",
+            "dates": "2004 – 2011",
+            "text": "Taught evening computer classes."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Spreadsheet Basics",
+            "org": "River Technical College",
+            "date": "2024"
+          },
+          {
+            "name": "Customer Care",
+            "org": "Coursera",
+            "date": "2025"
+          }
+        ],
+        "ref": [],
+        "interests": "Gardening, travel"
+      },
+      "after": {
+        "name": "Rina Ford",
+        "title": "",
+        "email": "rina.ford@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "I taught adults before a long career break.",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Adult Education Instructor",
+            "org": "Lakeview School",
+            "dates": "2004 – 2011",
+            "text": "Taught evening computer classes."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Spreadsheet Basics",
+            "org": "River Technical College",
+            "date": "2024"
+          },
+          {
+            "name": "Customer Care",
+            "org": "Coursera",
+            "date": "2025"
+          }
+        ],
+        "ref": [],
+        "interests": "Gardening, travel"
+      }
+    },
+    {
+      "number": 41,
+      "before": {
+        "name": "Bruno West",
+        "title": "Fleet Coordinator",
+        "email": "bruno.west@example.com",
+        "phone": "971-555-0141",
+        "place": "Salem, OR",
+        "links": "",
+        "summary": "",
+        "skills": "Dispatch, Route planning",
+        "exp": [
+          {
+            "role": "Fleet Coordinator",
+            "org": "Ridge Haul, Portland",
+            "dates": "May 2021 – Present (4 years 3 months)",
+            "text": "Booked service calls for 30 trucks."
+          }
+        ],
+        "edu": [
+          {
+            "what": "AAS in Logistics",
+            "org": "Green Hill College",
+            "dates": "2018 – 2020"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": "native"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Bruno West",
+        "title": "Fleet Coordinator",
+        "email": "bruno.west@example.com",
+        "phone": "971-555-0141",
+        "place": "Salem, OR",
+        "links": "",
+        "summary": "",
+        "skills": "Dispatch, Route planning",
+        "exp": [
+          {
+            "role": "Fleet Coordinator",
+            "org": "Ridge Haul, Portland",
+            "dates": "May 2021 – Present (4 years 3 months)",
+            "text": "Booked service calls for 30 trucks."
+          }
+        ],
+        "edu": [
+          {
+            "what": "AAS in Logistics",
+            "org": "Green Hill College",
+            "dates": "2018 – 2020"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "English",
+            "level": "native"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 42,
+      "before": {
+        "name": "Dana Knight",
+        "title": "Lab Technician",
+        "email": "dana.knight@example.com",
+        "phone": "",
+        "place": "Knoxville, TN",
+        "links": "",
+        "summary": "",
+        "skills": "Pipetting, Labeling, Excel",
+        "exp": [
+          {
+            "role": "Lab Technician",
+            "org": "Elm Pathology",
+            "dates": "2022 – now",
+            "text": "Log samples before processing."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BSc Biology",
+            "org": "Elm State University",
+            "dates": "2021"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Dana Knight",
+        "title": "Lab Technician",
+        "email": "dana.knight@example.com",
+        "phone": "",
+        "place": "Knoxville, TN",
+        "links": "",
+        "summary": "",
+        "skills": "Pipetting, Labeling, Excel",
+        "exp": [
+          {
+            "role": "Lab Technician",
+            "org": "Elm Pathology",
+            "dates": "2022 – now",
+            "text": "Log samples before processing."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BSc Biology",
+            "org": "Elm State University",
+            "dates": "2021"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 43,
+      "before": {
+        "name": "Lauren Fox",
+        "title": "Preschool Teacher",
+        "email": "lauren.fox@example.com",
+        "phone": "",
+        "place": "Trenton, NJ",
+        "links": "www.linkedin.com/in/lauren-fox-example",
+        "summary": "I teach mixed age classes.",
+        "skills": "Meal planning, Child care",
+        "exp": [
+          {
+            "role": "Preschool Teacher",
+            "org": "Orchard School, Trenton",
+            "dates": "August 2022 – Present (3 years)",
+            "text": "Set up indoor play stations."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CPR",
+            "org": "Red Cross",
+            "date": "2025"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Lauren Fox",
+        "title": "Preschool Teacher",
+        "email": "lauren.fox@example.com",
+        "phone": "",
+        "place": "Trenton, NJ",
+        "links": "www.linkedin.com/in/lauren-fox-example",
+        "summary": "I teach mixed age classes.",
+        "skills": "Meal planning, Child care",
+        "exp": [
+          {
+            "role": "Preschool Teacher",
+            "org": "Orchard School, Trenton",
+            "dates": "August 2022 – Present (3 years)",
+            "text": "Set up indoor play stations."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CPR",
+            "org": "Red Cross",
+            "date": "2025"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 44,
+      "before": {
+        "name": "Marta Vega",
+        "title": "",
+        "email": "m.vega@example.com",
+        "phone": "(202) 555-0144",
+        "place": "Washington, DC",
+        "links": "",
+        "summary": "",
+        "skills": "Invoice entry, payroll, Spanish",
+        "exp": [
+          {
+            "role": "Junior Accountant",
+            "org": "Yellow Pine Foods",
+            "dates": "2021 – Present",
+            "text": "Enter vendor payments."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA Accounting",
+            "org": "North Harbor College",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Spanish",
+            "level": "native"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Marta Vega",
+        "title": "",
+        "email": "m.vega@example.com",
+        "phone": "(202) 555-0144",
+        "place": "Washington, DC",
+        "links": "",
+        "summary": "",
+        "skills": "Invoice entry, payroll, Spanish",
+        "exp": [
+          {
+            "role": "Junior Accountant",
+            "org": "Yellow Pine Foods",
+            "dates": "2021 – Present",
+            "text": "Enter vendor payments."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA Accounting",
+            "org": "North Harbor College",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "Spanish",
+            "level": "native"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 45,
+      "before": {
+        "name": "Nadine Bell",
+        "title": "Android Developer",
+        "email": "nadine.bell@example.com",
+        "phone": "",
+        "place": "Tampa, FL",
+        "links": "example.com/notes",
+        "summary": "Project Field Notes ( ) – Saved offline records.",
+        "skills": "Java, Kotlin, SQLite, Language, German (B2)",
+        "exp": [
+          {
+            "role": "Developer",
+            "org": "Key Mobile",
+            "dates": "2022 – current",
+            "text": "Added voice navigation."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Nadine Bell",
+        "title": "Android Developer",
+        "email": "nadine.bell@example.com",
+        "phone": "",
+        "place": "Tampa, FL",
+        "links": "",
+        "summary": "",
+        "skills": "Java, Kotlin, SQLite",
+        "exp": [
+          {
+            "role": "Developer",
+            "org": "Key Mobile",
+            "dates": "2022 – current",
+            "text": "Added voice navigation."
+          }
+        ],
+        "edu": [],
+        "proj": [
+          {
+            "name": "Field Notes",
+            "link": "example.com/notes",
+            "text": "Saved offline records."
+          }
+        ],
+        "cert": [],
+        "lang": [
+          {
+            "name": "German",
+            "level": "B2"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 46,
+      "before": {
+        "name": "Anil Verma",
+        "title": "",
+        "email": "anil.verma@example.com",
+        "phone": "(503) 555-0146",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Electrician",
+            "org": "Town Light, Portland, OR",
+            "dates": "Jan 2022 – now",
+            "text": "Service retail buildings."
+          },
+          {
+            "role": "Apprentice",
+            "org": "Redwood Electric, Salem, OR",
+            "dates": "Jun 2018 – Dec 2021",
+            "text": "Installed conduit.\nLicense"
+          },
+          {
+            "role": "Journeyman Electrician",
+            "org": "Oregon",
+            "dates": "2022",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Anil Verma",
+        "title": "",
+        "email": "anil.verma@example.com",
+        "phone": "(503) 555-0146",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Electrician",
+            "org": "Town Light, Portland, OR",
+            "dates": "Jan 2022 – now",
+            "text": "Service retail buildings."
+          },
+          {
+            "role": "Apprentice",
+            "org": "Redwood Electric, Salem, OR",
+            "dates": "Jun 2018 – Dec 2021",
+            "text": "Installed conduit."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Journeyman Electrician",
+            "org": "Oregon",
+            "date": "2022"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 47,
+      "before": {
+        "name": "Jules Webb",
+        "title": "",
+        "email": "jules.webb@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Librarian",
+            "org": "Bay Public Library",
+            "dates": "2018 – Present",
+            "text": "Lead the Saturday reading club."
+          },
+          {
+            "role": "Library Assistant",
+            "org": "Grove Academy",
+            "dates": "2016 – 2018",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "MA Library Science",
+            "org": "West State University",
+            "dates": "2018"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "French",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Jules Webb",
+        "title": "",
+        "email": "jules.webb@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Librarian",
+            "org": "Bay Public Library",
+            "dates": "2018 – Present",
+            "text": "Lead the Saturday reading club."
+          },
+          {
+            "role": "Library Assistant",
+            "org": "Grove Academy",
+            "dates": "2016 – 2018",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "MA Library Science",
+            "org": "West State University",
+            "dates": "2018"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "French",
+            "level": "fluent"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 48,
+      "before": {
+        "name": "Kiran Ray",
+        "title": "",
+        "email": "k.ray@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Science Teacher, School year 2023-24",
+            "org": "Oak Hill High School, Albany, NY",
+            "dates": "",
+            "text": "Built a portable weather station."
+          },
+          {
+            "role": "Science Teacher",
+            "org": "Lake School, Troy, NY",
+            "dates": "2020 – 2023",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "MEd",
+            "org": "Lake State University",
+            "dates": "2020"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Kiran Ray",
+        "title": "",
+        "email": "k.ray@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Science Teacher",
+            "org": "Oak Hill High School, Albany, NY",
+            "dates": "School year 2023 – 24",
+            "text": "Built a portable weather station."
+          },
+          {
+            "role": "Science Teacher",
+            "org": "Lake School, Troy, NY",
+            "dates": "2020 – 2023",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "MEd",
+            "org": "Lake State University",
+            "dates": "2020"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 49,
+      "before": {
+        "name": "Inez Foster",
+        "title": "",
+        "email": "inez.foster@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Stock control, Insurance billing, Cash handling",
+        "exp": [
+          {
+            "role": "Pharmacy Technician",
+            "org": "Park Pharmacy, Akron, OH",
+            "dates": "2022 – 2025",
+            "text": "Counted and labeled daily orders."
+          },
+          {
+            "role": "Cashier",
+            "org": "River Mart, Akron, OH",
+            "dates": "2019 – 2021",
+            "text": "Certificate"
+          },
+          {
+            "role": "Pharmacy Technician",
+            "org": "Ohio",
+            "dates": "2021",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Inez Foster",
+        "title": "",
+        "email": "inez.foster@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Stock control, Insurance billing, Cash handling",
+        "exp": [
+          {
+            "role": "Pharmacy Technician",
+            "org": "Park Pharmacy, Akron, OH",
+            "dates": "2022 – 2025",
+            "text": "Counted and labeled daily orders."
+          },
+          {
+            "role": "Cashier",
+            "org": "River Mart, Akron, OH",
+            "dates": "2019 – 2021",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "Pharmacy Technician",
+            "org": "Ohio",
+            "date": "2021"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 50,
+      "before": {
+        "name": "Brianna Walsh",
+        "title": "",
+        "email": "b.walsh@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Camp Counselor\tSummers",
+            "org": "Pine Woods Camp, Bend, OR",
+            "dates": "2019 – 2021",
+            "text": "Guided groups of ten campers."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA Recreation",
+            "org": "Central College",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "First Aid",
+            "org": "Valley Rescue",
+            "date": "2022"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Brianna Walsh",
+        "title": "",
+        "email": "b.walsh@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Camp Counselor",
+            "org": "Pine Woods Camp, Bend, OR",
+            "dates": "Summers 2019 – 2021",
+            "text": "Guided groups of ten campers."
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA Recreation",
+            "org": "Central College",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "First Aid",
+            "org": "Valley Rescue",
+            "date": "2022"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 51,
+      "before": {
+        "name": "Roofing Supervisor",
+        "title": "",
+        "email": "",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "ESTIMATES, FLASHING, ROOF REPAIR",
+        "exp": [
+          {
+            "role": "ROOFING SUPERVISOR",
+            "org": "COPPER ROOFING",
+            "dates": "2017 – PRESENT",
+            "text": "CHECKED SAFETY LINES EACH MORNING."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CONTRACTOR LICENSE",
+            "org": "NEVADA",
+            "date": "2018"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "unplaced": [
+          "CURTIS MASON",
+          "CURTIS.MASON@EXAMPLE.COM"
+        ]
+      },
+      "after": {
+        "name": "Curtis Mason",
+        "title": "ROOFING SUPERVISOR",
+        "email": "CURTIS.MASON@EXAMPLE.COM",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "ESTIMATES, FLASHING, ROOF REPAIR",
+        "exp": [
+          {
+            "role": "ROOFING SUPERVISOR",
+            "org": "COPPER ROOFING",
+            "dates": "2017 – PRESENT",
+            "text": "CHECKED SAFETY LINES EACH MORNING."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "CONTRACTOR LICENSE",
+            "org": "NEVADA",
+            "date": "2018"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 52,
+      "before": {
+        "name": "Victor Quinn",
+        "title": "",
+        "email": "VICTOR.Q@EXAMPLE.COM",
+        "phone": "",
+        "place": "DETROIT, MI",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "FORKLIFT OPERATOR",
+            "org": "EAST DEPOT",
+            "dates": "2020 – NOW",
+            "text": "UNLOADED 18 TRAILERS A SHIFT."
+          }
+        ],
+        "edu": [
+          {
+            "what": "GED",
+            "org": "MOTOR CITY COLLEGE",
+            "dates": "2017"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "FORKLIFT SAFETY",
+            "org": "DEPOT TRAINING CENTER",
+            "date": "2020"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Victor Quinn",
+        "title": "",
+        "email": "VICTOR.Q@EXAMPLE.COM",
+        "phone": "",
+        "place": "DETROIT, MI",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "FORKLIFT OPERATOR",
+            "org": "EAST DEPOT",
+            "dates": "2020 – NOW",
+            "text": "UNLOADED 18 TRAILERS A SHIFT."
+          }
+        ],
+        "edu": [
+          {
+            "what": "GED",
+            "org": "MOTOR CITY COLLEGE",
+            "dates": "2017"
+          }
+        ],
+        "proj": [],
+        "cert": [
+          {
+            "name": "FORKLIFT SAFETY",
+            "org": "DEPOT TRAINING CENTER",
+            "date": "2020"
+          }
+        ],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 53,
+      "before": {
+        "name": "Maya Hart",
+        "title": "",
+        "email": "MAYA@EXAMPLE.COM",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "CAMP COUNSELOR",
+            "org": "YMCA NORTH CAMP",
+            "dates": "",
+            "text": ""
+          },
+          {
+            "role": "SUMMERS",
+            "org": "",
+            "dates": "2019 – 2021",
+            "text": "ORGANIZED EVENING GAMES."
+          },
+          {
+            "role": "MENTOR",
+            "org": "TEEN CENTER",
+            "dates": "2022 – PRESENT",
+            "text": "READ WITH HIGH SCHOOL STUDENTS."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "CHESS, TENNIS"
+      },
+      "after": {
+        "name": "Maya Hart",
+        "title": "",
+        "email": "MAYA@EXAMPLE.COM",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "CAMP COUNSELOR",
+            "org": "YMCA NORTH CAMP",
+            "dates": "SUMMERS 2019 – 2021",
+            "text": "ORGANIZED EVENING GAMES."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "MENTOR",
+            "org": "TEEN CENTER",
+            "dates": "2022 – PRESENT",
+            "text": "READ WITH HIGH SCHOOL STUDENTS."
+          }
+        ],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "CHESS, TENNIS"
+      }
+    },
+    {
+      "number": 54,
+      "before": {
+        "name": "Dean Price",
+        "title": "",
+        "email": "DEAN.P@EXAMPLE.COM",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "COOK",
+            "org": "NIGHT OWL GRILL",
+            "dates": "2021 – CURRENT",
+            "text": "ORDERED PRODUCE TWICE A WEEK."
+          },
+          {
+            "role": "COOK",
+            "org": "OLD MILL CAFE",
+            "dates": "2018 – 2021",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "ENGLISH",
+            "level": "NATIVE"
+          }
+        ],
+        "vol": [],
+        "award": [
+          {
+            "name": "TEAM PRIZE",
+            "org": "OLD MILL CAFE",
+            "date": "2020"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Dean Price",
+        "title": "",
+        "email": "DEAN.P@EXAMPLE.COM",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "COOK",
+            "org": "NIGHT OWL GRILL",
+            "dates": "2021 – CURRENT",
+            "text": "ORDERED PRODUCE TWICE A WEEK."
+          },
+          {
+            "role": "COOK",
+            "org": "OLD MILL CAFE",
+            "dates": "2018 – 2021",
+            "text": ""
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [
+          {
+            "name": "ENGLISH",
+            "level": "NATIVE"
+          }
+        ],
+        "vol": [],
+        "award": [
+          {
+            "name": "TEAM PRIZE",
+            "org": "OLD MILL CAFE",
+            "date": "2020"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 55,
+      "before": {
+        "name": "Sonia West",
+        "title": "DENTAL ASSISTANT",
+        "email": "SONIA.WEST@EXAMPLE.COM",
+        "phone": "520-555-0155",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "DENTAL ASSISTANT",
+            "org": "PEARL DENTAL",
+            "dates": "2019 – PRESENT",
+            "text": "PREPARE ROOMS FOR EXAMS."
+          }
+        ],
+        "edu": [
+          {
+            "what": "DENTAL ASSISTING CERTIFICATE",
+            "org": "DESERT COLLEGE",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [
+          {
+            "name": "ANNE WOOD",
+            "org": "OFFICE MANAGER",
+            "contact": "ANNE.WOOD@EXAMPLE.COM"
+          }
+        ]
+      },
+      "after": {
+        "name": "Sonia West",
+        "title": "DENTAL ASSISTANT",
+        "email": "SONIA.WEST@EXAMPLE.COM",
+        "phone": "520-555-0155",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "DENTAL ASSISTANT",
+            "org": "PEARL DENTAL",
+            "dates": "2019 – PRESENT",
+            "text": "PREPARE ROOMS FOR EXAMS."
+          }
+        ],
+        "edu": [
+          {
+            "what": "DENTAL ASSISTING CERTIFICATE",
+            "org": "DESERT COLLEGE",
+            "dates": "2019"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [
+          {
+            "name": "ANNE WOOD",
+            "org": "OFFICE MANAGER",
+            "contact": "ANNE.WOOD@EXAMPLE.COM"
+          }
+        ]
+      }
+    },
+    {
+      "number": 56,
+      "before": {
+        "name": "Kai Miller",
+        "title": "Warehouse Associate",
+        "email": "kai.miller@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Picker",
+            "org": "Beltway Parts",
+            "dates": "2021 – now",
+            "text": "Scan cartons before shipping."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Stock Control",
+            "org": "Harbor College",
+            "date": "2023"
+          },
+          {
+            "name": "Project",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Bin Map",
+            "org": "Labeled 450 storage slots.",
+            "date": ""
+          }
+        ],
+        "ref": [],
+        "interests": "Woodworking, fishing"
+      },
+      "after": {
+        "name": "Kai Miller",
+        "title": "Warehouse Associate",
+        "email": "kai.miller@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Picker",
+            "org": "Beltway Parts",
+            "dates": "2021 – now",
+            "text": "Scan cartons before shipping."
+          }
+        ],
+        "edu": [],
+        "proj": [
+          {
+            "name": "Bin Map",
+            "link": "",
+            "text": "Labeled 450 storage slots."
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [
+          {
+            "name": "Stock Control",
+            "org": "Harbor College",
+            "date": "2023"
+          }
+        ],
+        "ref": [],
+        "interests": "Woodworking, fishing"
+      }
+    },
+    {
+      "number": 57,
+      "before": {
+        "name": "",
+        "title": "",
+        "email": "",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Assistant Manager",
+            "org": "Park Shoes",
+            "dates": "2020 – now",
+            "text": "Train staff on returns."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Volunteer",
+            "org": "City Pantry",
+            "dates": "2019 – Present",
+            "text": "Pack boxes for home delivery."
+          }
+        ],
+        "award": [
+          {
+            "name": "holly.g@example.com",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Retail Star",
+            "org": "Park Shoes",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": [
+          {
+            "name": "Ada Penn",
+            "org": "Store Manager",
+            "contact": "ada.penn@example.com"
+          }
+        ]
+      },
+      "after": {
+        "name": "Holly Grant",
+        "title": "",
+        "email": "holly.g@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Assistant Manager",
+            "org": "Park Shoes",
+            "dates": "2020 – now",
+            "text": "Train staff on returns."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [
+          {
+            "role": "Volunteer",
+            "org": "City Pantry",
+            "dates": "2019 – Present",
+            "text": "Pack boxes for home delivery."
+          }
+        ],
+        "award": [
+          {
+            "name": "Retail Star",
+            "org": "Park Shoes",
+            "date": "2023"
+          }
+        ],
+        "pub": [],
+        "course": [],
+        "ref": [
+          {
+            "name": "Ada Penn",
+            "org": "Store Manager",
+            "contact": "ada.penn@example.com"
+          }
+        ]
+      }
+    },
+    {
+      "number": 58,
+      "before": {
+        "name": "Office Manager",
+        "title": "Jordan Cook",
+        "email": "jordan.cook@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Scheduling, hiring, budget tracking",
+        "exp": [
+          {
+            "role": "Office Manager",
+            "org": "Fern Health",
+            "dates": "2020 – now",
+            "text": "Track invoices and interview staff."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "First Aid",
+            "org": "City Rescue",
+            "date": "2024"
+          }
+        ],
+        "lang": [
+          {
+            "name": "English",
+            "level": "native"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      },
+      "after": {
+        "name": "Jordan Cook",
+        "title": "Office Manager",
+        "email": "jordan.cook@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "Scheduling, hiring, budget tracking",
+        "exp": [
+          {
+            "role": "Office Manager",
+            "org": "Fern Health",
+            "dates": "2020 – now",
+            "text": "Track invoices and interview staff."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [
+          {
+            "name": "First Aid",
+            "org": "City Rescue",
+            "date": "2024"
+          }
+        ],
+        "lang": [
+          {
+            "name": "English",
+            "level": "native"
+          }
+        ],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": []
+      }
+    },
+    {
+      "number": 59,
+      "before": {
+        "name": "Nina Diaz",
+        "title": "",
+        "email": "n.diaz@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Research Assistant",
+            "org": "Park University",
+            "dates": "2024 – 2025",
+            "text": "Checked consent forms."
+          }
+        ],
+        "edu": [],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [
+          {
+            "name": "Walking to Work",
+            "org": "City Health Journal",
+            "date": "2025"
+          },
+          {
+            "name": "Project",
+            "org": "",
+            "date": ""
+          },
+          {
+            "name": "Bus Access",
+            "org": "Mapped travel times to clinics.",
+            "date": ""
+          }
+        ],
+        "course": [
+          {
+            "name": "Research Ethics",
+            "org": "Park University",
+            "date": "2024"
+          }
+        ],
+        "ref": []
+      },
+      "after": {
+        "name": "Nina Diaz",
+        "title": "",
+        "email": "n.diaz@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Research Assistant",
+            "org": "Park University",
+            "dates": "2024 – 2025",
+            "text": "Checked consent forms."
+          }
+        ],
+        "edu": [],
+        "proj": [
+          {
+            "name": "Bus Access",
+            "link": "",
+            "text": "Mapped travel times to clinics."
+          }
+        ],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [
+          {
+            "name": "Walking to Work",
+            "org": "City Health Journal",
+            "date": "2025"
+          }
+        ],
+        "course": [
+          {
+            "name": "Research Ethics",
+            "org": "Park University",
+            "date": "2024"
+          }
+        ],
+        "ref": []
+      }
+    },
+    {
+      "number": 60,
+      "before": {
+        "name": "Aaron Green",
+        "title": "",
+        "email": "aaron.green@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Teacher",
+            "org": "Meadow High School",
+            "dates": "2017 – 2020",
+            "text": ""
+          },
+          {
+            "role": "Teacher",
+            "org": "Lake Elementary School",
+            "dates": "2014 – 2017",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA in Education",
+            "org": "Mount College",
+            "dates": "2014"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Piano, cycling",
+        "unplaced": [
+          "Other arrangements:",
+          "Available for weekday mornings.",
+          "Please call after four."
+        ]
+      },
+      "after": {
+        "name": "Aaron Green",
+        "title": "",
+        "email": "aaron.green@example.com",
+        "phone": "",
+        "place": "",
+        "links": "",
+        "summary": "",
+        "skills": "",
+        "exp": [
+          {
+            "role": "Teacher",
+            "org": "Meadow High School",
+            "dates": "2017 – 2020",
+            "text": ""
+          },
+          {
+            "role": "Teacher",
+            "org": "Lake Elementary School",
+            "dates": "2014 – 2017",
+            "text": ""
+          }
+        ],
+        "edu": [
+          {
+            "what": "BA in Education",
+            "org": "Mount College",
+            "dates": "2014"
+          }
+        ],
+        "proj": [],
+        "cert": [],
+        "lang": [],
+        "vol": [],
+        "award": [],
+        "pub": [],
+        "course": [],
+        "ref": [],
+        "interests": "Piano, cycling",
+        "unplaced": [
+          "Other arrangements:",
+          "Available for weekday mornings.",
+          "Please call after four."
+        ]
       }
     }
   ]

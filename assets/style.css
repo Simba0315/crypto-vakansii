@@ -556,6 +556,7 @@ nav a.nl[aria-current]{color:var(--text);background-image:linear-gradient(var(--
 .mjdata{display:flex;flex-wrap:wrap;gap:8px}
 .mjdata .btn.ghost{margin-top:0}
 .trow .pill.warn{margin-left:6px;vertical-align:middle}
+.trow .mj-on{display:block;margin-top:3px;font-size:13px;color:var(--faint)}
 
 /* full job description from the employer */
 .prose.desc h3{font-family:var(--display);font-size:18px;letter-spacing:-.01em;margin:22px 0 6px}
@@ -6611,6 +6612,7 @@ main.lp .lh-top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baselin
 main.lp .lh-top .crumbs{margin:0;padding:0;min-height:0}
 main.lp .lh-top .lchk{margin:0;font-size:13px;white-space:nowrap}
 main.lp .lchk::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:var(--brand)}
+main.lp .lchk-o::before{background:var(--muted)}
 main.lp .lchk a{margin-left:6px}
 main.lp .lh-t{min-width:0;align-self:center}
 main.lp .lhead h1{max-width:26ch;font-size:clamp(28px,3.3vw,42px);line-height:1.08}

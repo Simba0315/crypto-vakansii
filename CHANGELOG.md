@@ -1,6 +1,11 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 19:08 UTC: Resume import: name and title told apart by the email, seasons in dates, headings in the singular, work at a school is work
+- 2026-12-23 19:08 UTC: Company pages: "Listed when last read" where the list could not be read lately, links to its jobs by place; My jobs says on which day a saved job was last on the employer list
+- 2026-12-23 19:08 UTC: Search: "Kind of work" in All filters (15 kinds, as the lists of the same names), jobs of one company with a place, and "See all" of a list opens the same list in the search
+- 2026-12-23 19:08 UTC: 12,594 older jobs show the pay their posting states; a job whose stated figure includes a bonus or commission says so beside the pay
+- 2026-12-23 19:08 UTC: Perk "No degree required" stood on jobs whose own text asks for a degree (two in three of them); they now say "Degree or equivalent experience", with a list of their own (/perks/degree-or-equivalent-experience/), or lose the mark
 - 2026-12-23 18:50 UTC: Job page on a phone: the employer and the field of work stand on two lines, one under the other, instead of a lone "·" left hanging at the end of the first line when the field did not fit beside the name (assets/style.css only; every /job/ page, phone width).
 - 2026-12-23 18:19 UTC: Resume import tested on thousands of made-up resumes with known answers: 98 in 100 are read right in every field
 - 2026-12-23 18:09 UTC: Search: "Near you" no longer shows a number higher than the list itself; no gaps after short names on a phone

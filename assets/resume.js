@@ -411,7 +411,11 @@
         .then(function (ok) { if (ok) useImport(r, how, true, source, warnings); else { impMsg = ''; drawForm(); } });
       return;
     }
-    if (hasContent(data) && !addResume({ tpl: data.tpl })) return;
+    // "Tailor my resume" on a job, then an old resume brought in as a new one: the posting goes with it (a visitor's walk, 24 Dec 2026: the head still
+    // named the job while "Target job" asked for a posting)
+    var forPost = /[?&]job=/.test(location.search) ? jd : '', forTitle = jdTitle;
+    if (hasContent(data) && !addResume({ tpl: data.tpl }, '', forPost)) return;
+    if (forPost) jdTitle = forTitle;
     setGhost('', null); pasteOpen = false; pasteText = source || '';
     ['name', 'title', 'email', 'phone', 'place', 'links', 'summary', 'skills', 'interests'].forEach(function (k) { data[k] = r[k] || ''; });
     data.exp = r.exp.length ? r.exp.map(function (x) { return { role: x.role || '', org: x.org || '', dates: x.dates || '', text: x.text || '' }; }) : copy(blank.exp);

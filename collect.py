@@ -2224,6 +2224,179 @@ def mend_pay(rec, ats, said):
     return rec
 
 
+# The base wage of a tipped job, which pay_from_text() leaves out for being under $7 ("Competitive pay - $6.05 per hour plus tips", "a tipped position paid at the rate of $5.35/hour",
+# 24 Dec 2026: 107 open jobs of servers, hosts and bartenders said "Salary: not listed"). Only with tips in the same breath, and never the tips themselves ("an average of $3.00 per hour in tips").
+# The page explains such a wage (build.tip_pay_note).
+TIP_WAGE = re.compile(r"\$\s?([2-6](?:\.\d{1,2})?)(?:\s?(?:-|–|to)\s?\$?\s?(\d{1,2}(?:\.\d{1,2})?))?(?![\d,.]*\d|\s?[kK%]\b)\s?(?:/\s?(?:hour|hr)\b|per hour\b|an hour\b|hourly\b)(?!\s?(?:(?:in|of|from) (?:cash )?(?:tips|gratuit)|raise|increase|more\b|bonus|premium))", re.I)
+TIP_NOT = re.compile(r"(?:differential|premium|bonus|plus|average|averag\w+|additional|extra|raise|increase|tips?|\+)[^.;$]{0,25}$", re.I)
+
+
+def tip_wage(text):
+    """The base wage by the hour, from $2 to under $7, that a posting states beside its tips, or ""."""
+    if "tip" not in (text or "").lower() and "gratuit" not in (text or "").lower(): return ""
+    for m in TIP_WAGE.finditer(text):
+        if TIP_NOT.search(re.sub(r"(?i)\btipped\b", " ", text[max(0, m.start() - 45):m.start()])) or PAY_HR_EXTRA.match(text[m.end():m.end() + 40]): continue
+        if not re.search(r"\btip(?:s|ped)?\b|gratuit", text[max(0, m.start() - 120):m.end() + 120], re.I): continue
+        lo, hi = float(m.group(1)), float(m.group(2) or m.group(1))
+        if lo <= hi <= 3 * lo: return f"${_cents(lo)} - ${_cents(hi)} an hour" if hi > lo else f"${_cents(lo)} an hour"
+    return ""
+
+
+for _t, _w in (("Competitive pay – $6.05 per hour plus tips (pay will equal at least minimum wage)", "$6.05 an hour"), ("This is a tipped position paid at the rate of $5.35/hour.", "$5.35 an hour"), ("Pay Rate: $6.00 - $15.00 per hour plus cash tips", "$6 - $15 an hour"),
+               ("SERVER - starting at $2.13/hr plus tips", "$2.13 an hour"), ("$15.00 per hour base pay + an average of $3.00 per hour in tips", ""), ("+ $2.50 - $3.00/hour in tips", ""), ("Tips and a $2/hour night differential", ""),
+               ("Pay: $20 per hour. Tips for your interview", ""), ("$5 per hour shift premium plus tips", ""), ("Pay: $3,500 per hour with tips", ""), ("a $2.00 per hour raise after 90 days, tips", ""), ("Earn $5 per hour", ""), ("", "")):
+    assert tip_wage(_t) == _w, (_t, tip_wage(_t), _w)
+
+
+# The pay of the jobs stored before the reading of hourly pay came (26 Nov 2026) on boards whose records no reading parses again (Workday, iCIMS, JazzHR, Paylocity ...): 24 Dec 2026, 12,594 open jobs
+# said "Salary: not listed" while their text, kept on our server, states it. Read there once by pay_from_text() and tip_wage() of that day; two samples (1,200 rows) read by eye. Left out: flat rate and piece pay,
+# pay with commission or a differential in it, rates that differ by role, "up to" amounts, a yearly figure without its thousands.
+PAY_STORED = Path(__file__).with_name("pay_stored.json")      # {pay: [ids]}
+_paid = None
+
+
+def mend_paid(rec):
+    """A stored record without pay gets the one its posting states: from pay_stored.json, or the base wage of a tipped job from the text it holds."""
+    global _paid
+    if _paid is None:
+        try: _paid = {i_: p_ for p_, ids_ in json.loads(PAY_STORED.read_text(encoding="utf-8")).items() for i_ in ids_}
+        except (OSError, ValueError): _paid = {}
+    if (rec.get("salary") or "").strip(): return False
+    pay = _paid.get(rec.get("id"))
+    if not pay and "tip" in (rec.get("desc") or "").lower(): pay = tip_wage(strip_html(rec["desc"]))
+    if not pay: return False
+    rec["salary"] = pay
+    return True
+
+
+# "Staff" is a grade above senior for engineers, scientists, designers and product people ("Staff Software Engineer"); in most other titles it only says "employed here": "Floor Staff", "RN Staff - Oncology",
+# "Campus Staff Minister", "Staff Physical Therapist", "Staff Accountant", and a "Staff Civil Engineer" of a design firm is a beginner. 24 Dec 2026: 2,500 of the 79,200 open jobs shown as "Lead and above" stood
+# there for that word alone, so a visitor who asked for work without experience did not see a job as bar floor staff.
+STAFF_TECH = re.compile(r"(?i)\b(?:software|firmware|hardware|back-?end|front-?end|full[- ]?stack|machine learning|ml|ai|data|devops|sre|sde|swe|sdet|cloud|platform|infrastructure|embedded|robotics|asic|fpga|silicon|cryptograph\w*|product (?:manage\w*|design\w*|marketing|owner)|"
+                        r"program manage\w*|security (?:engineer|researcher|architect|analyst)|applied|systems? engineer)\b")
+STAFF_PLAIN = re.compile(r"(?i)\b(?:rn|lpn|lvn|cna|nurse|floor|kitchen|wait|culinary|bank|barn|event|banquet|camp|student|support|teaching|medical|desk|circle|shared|visiting|maintenance|warehouse|housekeeping|security|house|talent|services)(?:[ /-]+(?:\w+[ /-]+)?)staff\b|"
+                         r"\bstaff\b[ ,–-]+(?:\w+[ ,&/–-]+){0,3}?(?:civil|geotechnical|geolog\w*|environmental|structural|hydro\w*|water|wastewater|transportation|traffic|survey\w*|bridge|roadway|highway|nurs\w*|rn|lpn|cna|crna|midwi\w*|clinic\w*|therap\w*|pharmac\w*|physician|psychiatr\w*|psycholog\w*|"
+                         r"veterinar\w*|\w*ologist|optometr\w*|minister|chaplain|pastor|apprais\w*|accountant|auditor|attorney|counsel|writer|interpreter|photographer|pianist|landman|assistant|associate|secretary|recruiter|teacher|instructor|tutor|technician|chef|cook|planner|engineer in training)\b")
+STAFF_GRADE = re.compile(r"(?i)\b(?:engineer\w*|developer|programmer|scientist|architect\w*|designer|researcher|physicist|technolog\w*|technical|cyber\w*|network|solutions|analytics|quant\w*|mts)\b|\bstaff\b[ ,]+(?:[\w&/-]+[ ,]+){1,4}?(?:manager|strategist|analyst|partner|specialist|administrator)\b")
+LEAD_WORD = re.compile(r"(?i)head of|\bdirector\b|\bvp\b|vice president|\bchief\b(?! of staff)|\bprincipal\b|\blead\b(?!(?:[ -](?:gen(?:eration|erator)?s?|qualif\w*|abatement|poison\w*|nurtur\w*))\b)")
+
+
+def lead_by_word(j):
+    """The level of a title that collect.level() reads as Lead for a word that is no rank there: "" or "Senior"; None when Lead stays."""
+    t_ = j.get("title") or ""
+    if j.get("level") != "Lead" or LEAD_WORD.search(t_): return None
+    staff = re.search(r"(?i)\bstaff\b", t_)
+    if not staff and not re.search(r"(?i)\blead\b", t_): return None
+    if staff and (STAFF_TECH.search(t_) or not STAFF_PLAIN.search(t_) and STAFF_GRADE.search(t_)): return None
+    return "Senior" if re.search(r"(?i)\bsenior\b|\bsr\b", t_) else ""
+
+
+for _t, _w in (("Floor Staff - GasWerks, Columbus, OH", ""), ("RN Staff - Oncology - FT - 1st Shift", ""), ("Campus Staff Minister - Ohio", ""), ("Staff Civil Engineer", ""), ("Senior Staff Geotechnical Engineer", "Senior"), ("Staff Accountant", ""),
+               ("Sales Lead Generator - Ft. Myers", ""), ("B2B Lead Generation Specialist", ""), ("Staff Software Engineer, Traffic", None), ("Senior Staff Engineer, SoC", None), ("Staff Product Designer", None), ("Staff Data Scientist", None), ("Lead Generation Team Lead", None),
+               ("Director, Staff Nursing", None), ("Shift Lead", None), ("Staff Engineer", None), ("Principal Staff Accountant", None)):
+    assert lead_by_word({"title": _t, "level": "Lead"}) == _w, (_t, lead_by_word({"title": _t, "level": "Lead"}), _w)
+assert lead_by_word({"title": "Floor Staff", "level": "Senior"}) is None
+
+
+def mend_level(rec):
+    """A stored record whose title says "Staff" or "Lead" for something else than a rank loses "Lead"."""
+    lv = lead_by_word(rec)
+    if lv is None: return False
+    rec["level"] = lv
+    return True
+
+
+# "No degree required" is also what collect.PERKS reads from "or equivalent experience", which most postings write right after "Bachelor's degree in ...". 24 Dec 2026: of the 35,079 open jobs
+# with the mark, 23,010 ask for a degree in their own text. The build took the mark off only where the record still held its text (14 days), so it came back later, and a person who
+# filtered by "No degree required" met a posting that asks for one (a visitor's walk). Such a posting now carries what it says: "Degree or equivalent experience".
+DEGREE_ASK = re.compile(r"\b(?:bachelor.?s?|master.?s?|b\.?[sa]\.?|m\.?[sa]\.?|ph\.?d|associate.?s?)\b[^.\n;•]{0,40}?\bdegree\b|\b(?:college|university|four-year|4-year|4 year|undergraduate|graduate|advanced|technical) degree\b|\bdegree in\b|\bbachelor.?s?\b(?= (?:in|of|or|and|required)\b)|(?-i:\bB\.?[SA]\.?(?:c\.?)?(?: ?/ ?(?:BA|BS|MS|MA|B\.[SA]\.))?(?= (?:in|or|from|required|with) ))|\bdegree or (?:\w+ ){0,2}equivalen|\b(?:relevant|related|engineering|science|stem) degree\b", re.I)
+DEGREE_NONE = re.compile(r"\bno (?:college |university |formal |bachelor.?s )?degree (?:is )?(?:required|needed|necessary)|(?:^|[.;,:(•–-] *|\b(?:a|an|the|college|university|bachelor.?s|formal|four-year|4-year|though|although|but|and) )degree (?:is )?not (?:required|needed|necessary|mandatory)(?! (?:as long as|if|when|with|provided))", re.I)
+# not a demand: help with a degree, the students it is for, the people who are welcome without one, what the school teaches
+DEGREE_TALK = re.compile(r"\bthose (?:with|without)|\bpeople with disabilities|\btuition|\breimburse|\bpath to|\b(?:offers?|awards?|earn(?:ing)?|getting) (?:an? )?(?:bachelor|associate|master|undergraduate|graduate)|\bstudents? (?:who|pursuing)|\bprograms? (?:leading|in)\b", re.I)
+DEGREE_SOFT = re.compile(r"\b(?:prefer(?:red|able|ably)|ideally|a (?:big |huge |strong )?plus|nice[- ]to[- ]have|desir(?:able|ed)|optional|helpful|an asset|not (?:required|mandatory)|advantag\w+)\b", re.I)
+DEGREE_HARD = re.compile(r"\b(?:required|must|minimum)\b", re.I)
+DEGREE_HEAD_SOFT = re.compile(r"\b(?:prefer\w*|desir\w+|nice[- ]to[- ]haves?|bonus|plus(?:es)?|optional|additional|helpful|stand out|sets? you apart|extra credit|good to have|even better|great to have|advantag\w+)\b", re.I)
+DEGREE_HEAD_HARD = re.compile(r"\b(?:qualifications?|requirements?|required|minimum|basic|must|need|bring|looking for|education|experience|about you|who you are|benefits?|offer|responsibilities)\b", re.I)
+DEGREE_EQUAL = re.compile(r"\bequivalen\w+\b|\bin lieu\b|\bsubstitut\w+|\bin place of\b|\bor (?:related|relevant|comparable|commensurate|significant|proven) (?:\w+ ){0,2}experience|\bor (?:at least |approximately |a minimum of )?(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\+? ?(?:(?:-|–|to) ?\d+)?(?: \(\d+\))?\+? years|\b(?:and/)?or (?:\w+ ){0,3}(?:work |professional |industry |hands-on |practical )experience|\bwithout (?:an? |the )?(?:\w+.?s? )?degree\b|\bcombination of", re.I)
+DEGREE_SWAP = re.compile(r"\bexperience\b[^.\n]{0,80}\bsubstitut\w+[^.\n]{0,40}\b(?:degree|education)|\b(?:degree|education)(?: requirement)?s?\b[^.\n]{0,40}\b(?:substituted|waived)|\bin lieu of (?:an? |the )?(?:\w+.?s? ){0,2}(?:degree|education)|(?<!those )(?<!disabilities, )\bwithout (?:an? |the )(?:bachelor.?s? |\w+-year )?degree\b|\bdegree is not required (?:as long as|if|when|provided)|\bwelcom\w+ (?:\w+ )?candidates with equivalent|\bequivalent (?:\w+ ){0,2}experience (?:will be |may be |is )(?:considered|accepted)", re.I)
+
+
+def degree_lines(htm):
+    """The lines of a posting, a list item with a dot before it: a list item, a paragraph and a line break each end one."""
+    t_ = re.sub(r"(?i)<li\b[^>]*>", "\n• ", htm)
+    t_ = re.sub(r"(?i)</(?:li|p|h[1-6]|div|tr|ul|ol)>|<(?:p|h[1-6]|div|tr|br)\b[^>]*>", "\n", t_)
+    out, dot = [], False
+    for x_ in t_.split("\n"):
+        s_ = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", x_)).split())
+        if s_[:1] in "•·▪-*" and len(s_.strip("•·▪-* ")) < 2: dot = dot or bool(s_); continue      # "<li><p>…": the dot belongs to the paragraph inside
+        if s_ and out and s_.strip("•·▪-* ")[:1].islower() and re.search(r"[\w,]$" if not dot and s_[0] not in "•·▪-*" else r"(?:,|\b(?:or|and|or an?|in|of))$", out[-1]): out[-1] += " " + s_.strip("•·▪-* "); dot = False; continue          # a sentence cut by a line break
+        if s_: out.append(("• " if dot or s_[0] in "•·▪-*" else "") + s_.strip("•·▪-* ")); dot = False
+    return out
+
+
+def degree_says(htm):
+    """What a posting says of a degree: "none" (none asked for, or only preferred), "equal" (a degree or the same in experience), "asks"."""
+    lines, soft, hard, equal, was_soft = degree_lines(htm), False, False, False, False
+    if any(DEGREE_NONE.search(s_) for s_ in lines): return "none"
+    for n_, s_ in enumerate(lines):
+        asks = DEGREE_ASK.search(s_)
+        if not asks:            # a heading changes what follows: "Preferred qualifications", "Requirements"; a list item is none
+            if (s_[0] != "•" or s_.endswith(":")) and len(s_) <= 70 and not re.search(r"\d", s_) and (s_.endswith(":") or len(s_.split()) <= 6):
+                if DEGREE_HEAD_SOFT.search(s_): soft = True
+                elif DEGREE_HEAD_HARD.search(s_): soft = False
+            continue
+        if was_soft and len(s_) <= 80 and re.match(r"(?:• )?(?:Bachelor|Master|Associate).?s? of ", s_): continue         # the fields of a degree that was only preferred, one to a line
+        for part in re.split(r"(?<=[a-z)])\. (?=[A-Z])|; ", re.sub(r"\((?!(?:strongly |highly )?preferred\))[^()]*\b(?:prefer|a plus)[^()]*\)|\bMBA or equivalent[^.;]*", "", s_, flags=re.I)):        # a sentence at a time
+            m = DEGREE_ASK.search(part)
+            if not m or DEGREE_TALK.search(part): continue
+            rest = part[m.end():]
+            nxt = DEGREE_ASK.search(rest)
+            own, before = rest[:nxt.start()] if nxt else rest, part[max(0, m.start() - 40):m.start()]
+            if re.search(r"\b(?:high[- ]school|HS|GED)\b[^.;]*\bor\b[^.;]{0,30}$", part[:m.start()], re.I): was_soft = True; continue        # "High school diploma or associate's degree"
+            w_ = DEGREE_SOFT.search(re.sub(r"\bideally\b", "", own))
+            near = w_ and not DEGREE_HARD.search(own[:w_.start()]) and not re.search(r"\d|\byears?\b", own[:w_.start()])
+            was_soft = bool(near or (DEGREE_SOFT.search(before) and not DEGREE_HARD.search(part)) or (soft and not re.search(r"\brequire[sd]\b", part, re.I)))
+            if was_soft: continue
+            hard = True
+            if DEGREE_EQUAL.search(re.sub(r"\bMBA or equivalent[^.;]*", "", s_)) or (re.match(r"(?:• )?(?:and/)?or\b", s_, re.I) and n_ and not DEGREE_ASK.search(lines[n_ - 1])) or (n_ + 1 < len(lines) and re.match(r"(?:• )?(?:or|and/or|equivalent|additional)\b", lines[n_ + 1], re.I) and DEGREE_EQUAL.search("or " + lines[n_ + 1].strip("• "))) \
+                    or any(re.match(r"(?:• )?(?:or )?equivalent (?:\w+ ){0,2}experience", x_, re.I) for x_ in lines[n_ + 1:n_ + 4]): equal = True
+    if not hard: return "none"
+    return "equal" if equal or any(DEGREE_SWAP.search(s_) and not DEGREE_TALK.search(s_) for s_ in lines) else "asks"
+
+
+for _t, _w in (("Bachelor’s degree or equivalent experience. Minimum 1 year of accounting experience", "equal"), ("Bachelor's degree in computer science, engineering, or a related program; or equivalent work experience.", "equal"),
+               ("No degree required. We train.", "none"), ("<li>High School Diploma or equivalent required.</li><li>Bachelor's degree a plus</li>", "none"), ("High school diploma, college degree preferred but not necessary.", "none"), ("Knows Python or equivalent experience", "none"),
+               ("Bachelor’s degree in marketing, Communications, Business, or related field. 2-5 years of experience in B2B marketing", "asks"), ("<p>Requirements:</p><li>Bachelor's degree preferred or equivalent experience</li><li>Exceptional skills</li>", "none"),
+               ("You hold a bachelor’s degree", "asks"), ("Minimum of a Bachelor's degree in software engineering (or related) 10+ years of experience", "asks"), ("GED accepted", "none"), ("<h3>Preferred Qualifications</h3><li>Bachelor's degree in Law, or equivalent experience</li>", "none"),
+               ("Bachelor's degree in Business required, Master's degree preferred", "asks"), ("Bachelor’s degree and 5+ years of experience, or 8+ years of experience without a degree.", "equal"), ("Bachelor’s Degree in business or seven years of relevant work experience", "equal"),
+               ("<p>We welcome people with disabilities, those without a college degree, and veterans.</p><p>Bachelor’s degree required</p>", "asks"), ("<p>a degree is not required as long as the candidate meets the required years.</p><p>Bachelor's degree</p>", "equal"),
+               ("<p>Preferred:</p><li>Associates Degree.</li>", "none"), ("<p>Bachelors degree in Law and five years in HR.</p><p>Additional equivalent work experience may be substituted for the degree requirement.</p>", "equal")):
+    assert degree_says(_t) == _w, (_t, degree_says(_t), _w)
+
+
+DEGREE_STORED = Path(__file__).with_name("degree_stored.json")      # {"asks"|"equal": [ids]}: the open jobs of 24 Dec 2026, read on our server from their full texts, which the records keep for 14 days only
+_degrees = None
+
+
+def mend_degree(rec, text=None):
+    """"No degree required" goes from a posting that asks for one; where the same in experience will do, "Degree or equivalent experience" takes its place."""
+    global _degrees
+    if "No degree required" not in (rec.get("perks") or ()): return False
+    if _degrees is None:
+        try: _degrees = {i_: k_ for k_, ids_ in json.loads(DEGREE_STORED.read_text(encoding="utf-8")).items() for i_ in ids_}
+        except (OSError, ValueError): _degrees = {}
+    says = (None if text else _degrees.get(rec.get("id"))) or degree_says(text or rec.get("desc") or rec.get("excerpt") or "")
+    if says == "none": return False
+    rec["perks"] = [y for x in rec["perks"] for y in (["Degree or equivalent experience"] if says == "equal" else []) if x == "No degree required"] + [x for x in rec["perks"] if x != "No degree required"]
+    return True
+
+
+_r = {"id": "t", "perks": ["Equity", "No degree required"], "desc": "<p>Bachelor’s degree or equivalent experience.</p>"}
+assert mend_degree(_r) and _r["perks"] == ["Degree or equivalent experience", "Equity"] and not mend_degree(_r)
+_r = {"id": "t", "perks": ["No degree required"]}
+assert mend_degree(_r, "You hold a bachelor’s degree") and _r["perks"] == [] and not mend_degree({"id": "t", "perks": ["No degree required"]}, "No degree required")
+
+
 # <<< not rules
 def tidy_pay(s):
     """One short, consistent pay string from whatever the feed gave: "$152K - $239K" for a year, "$38 - $55 an hour" otherwise.
@@ -2395,9 +2568,10 @@ _norm = norm
 def norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary="", *a, **k):      # noqa: F811
     """A posting's record (the function above), its pay with the currency the posting names."""
     rec = _norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary, *a, **k)
-    rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"])
+    rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"]) or tip_wage(text)
     rec["closes"] = closes_on(text, rec["location"], rec["posted"])
     mend_hands(rec, text)
+    mend_level(rec); mend_degree(rec, text)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 
@@ -4464,6 +4638,9 @@ def main():
     n_ = sum(mend_tags(j) for j in db.values())
     if (h_ := sum(mend_hands(j) for j in db.values())): print(f"remote taken off {h_} records of work done with the hands at a place (mend_hands)")
     if n_: print(f"{n_:,} skills dropped from stored records by the rules of today")
+    if (p_ := sum(mend_paid(j) for j in db.values())): print(f"{p_:,} stored records take the pay their text states (mend_paid)")
+    if (g_ := sum(mend_degree(j) for j in db.values())): print(f"{g_:,} stored records lose \"No degree required\": their text asks for a degree or the same in experience (mend_degree)")
+    if (l_ := sum(mend_level(j) for j in db.values())): print(f"{l_:,} stored records lose a rank that their title does not give (mend_level)")
     if (l_ := sum(mend_lead(j) for j in db.values())): print(f"{l_:,} stored records take their opening lines from the start of a sentence (mend_lead)")
     renamed = rename_records(db)
     if renamed: print(f"{renamed:,} records took their company's new name")
