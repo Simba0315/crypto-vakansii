@@ -562,6 +562,13 @@
     var card = pane.querySelector('.pbar .jstick'), own = pane.querySelector('#apply');
     if (card && own) card.classList.toggle('off', own.getBoundingClientRect().bottom > pane.getBoundingClientRect().top);
   }, { passive: true });
+  if (pane) pane.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.pane-copy'); if (!b) return;
+    var link = pane.querySelector('.pane-open').href;                // whole address: https://…/job/…/
+    var done = function () { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Copy job link'; }, 1800); };
+    var ask = function () { window.prompt('Copy this link', link); };
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, ask); else ask();
+  });
   var preview = function (a) {
     var href = a.getAttribute('href');
     if (!pane || !href || href === current) return;
@@ -578,7 +585,8 @@
       Array.prototype.forEach.call(main.querySelectorAll('h1'), function (h) {       // one H1 per page: the job's title becomes an H2 in the preview
         var h2 = main.ownerDocument.createElement('h2'); h2.className = 'pane-h'; h2.innerHTML = h.innerHTML; h.replaceWith(h2);
       });
-      pane.innerHTML = '<p><a class="pane-open" href="' + href + '">Open full page ↗</a></p>' + main.innerHTML;
+      // the address bar holds the search, not the job: a job shown here had no link to send to somebody (23 Dec 2026)
+      pane.innerHTML = '<p><button class="pane-copy" type="button">Copy job link</button> <a class="pane-open" href="' + href + '">Open full page ↗</a></p>' + main.innerHTML;
       keepApply(); pane.scrollTop = 0; H.bindJob(pane); H.decorate(list); ready();
     }).catch(function () { ready(); pane.innerHTML = '<p class="pane-empty">Could not load this job. <a href="' + href + '">Open it in a new page</a>.</p>'; });
   };
