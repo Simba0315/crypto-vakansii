@@ -4682,7 +4682,9 @@ def faq_for(label, jobs, first=None, extra=()):
         qa.append((f"Are there remote {label}?",
                    (f"{r:,} of the {n_:,} open {label} ({100 * r / n_:.0f}%) are listed as remote. Remote roles are often limited to certain countries or time zones, so check the location line of each job."
                     if r else f"None of the {n_:,} open {label} are listed as remote at the moment. Remote roles appear here as soon as employers post them.")))
-    for sym_, word_ in (("£", "pounds"), ("€", "euros")):
+    # not on a list of US jobs (23 Dec 2026: /locations/united-states/ asked "What do jobs in the United States pay in pounds?", from 11 postings of 600,000)
+    us_only = sum(1 for j in jobs if "united-states" in (j.get("places") or ())) > .9 * len(jobs)
+    for sym_, word_ in () if us_only else (("£", "pounds"), ("€", "euros")):
         lm_ = sorted(m_ for j in jobs if (m_ := local_mid(j.get("salary"), sym_)))
         if len(lm_) >= 10:
             qa.append((f"What do {label} pay in {word_}?", f"{len(lm_):,} of the open postings state a yearly range in {word_}: the median midpoint is {sym_}{median(lm_):,.0f}, and the middle half "
@@ -7186,6 +7188,36 @@ def season_row(kinds=("season",), label="By season"):
     return labrow(label, [f'<a href="{P}/{p_}">{e(d_["h1"])} <b>{len(d_["js"]):,}</b></a>' for p_, d_ in SEASON.items() if d_["kind"] in kinds])
 
 
+def state_pay(js, names, least=100, top=25):
+    """Where employers say what they pay, by US state, on /locations/united-states/ (23 Dec 2026): of the open postings that name one state,
+    how many state a yearly range or an hourly rate in US dollars, and the middle of the yearly ones. names: the slug of each state's own
+    page and its name; a state with fewer than `least` postings is left out, and the `top` states with the most openings are shown, the one
+    that states pay most often first. "" with fewer than five states."""
+    st = defaultdict(lambda: [0, 0, 0, []])
+    one = 0
+    for j in js:
+        got = [s_ for s_ in (j.get("places") or ()) if s_ in names]
+        if len(set(got)) != 1: continue
+        one += 1
+        c = st[got[0]]
+        c[0] += 1
+        if usd_hourly(j.get("salary")): c[2] += 1
+        elif j.get("usd"): c[1] += 1; c[3].append((j["usd"][0] + j["usd"][1]) / 2)
+    big = sorted((s_ for s_, c in st.items() if c[0] >= least), key=lambda s_: -st[s_][0])[:top]
+    if len(big) < 5: return ""
+    share = lambda s_: (st[s_][1] + st[s_][2]) / st[s_][0]
+    big.sort(key=lambda s_: (-share(s_), names[s_]))
+    pc = lambda a_, b_: f"{100 * a_ / b_:.0f}%"
+    a_, z_ = big[0], big[-1]
+    return section("Which states [[state the pay]] in job postings",
+                   f'<p>Employers in {e(names[a_])} state pay in {pc(st[a_][1] + st[a_][2], st[a_][0])} of their open postings here, and in {e(names[z_])} in {pc(st[z_][1] + st[z_][2], st[z_][0])}.</p>'
+                   '<div class="tablewrap"><table><tr><th>State</th><th>Open jobs</th><th>State any pay</th><th>A yearly range</th><th>An hourly rate</th><th>Median yearly pay</th></tr>'
+                   + "".join(f'<tr><td><a href="{P}/locations/{s_}/">{e(names[s_])}</a></td><td>{st[s_][0]:,}</td><td><strong>{pc(st[s_][1] + st[s_][2], st[s_][0])}</strong></td>'
+                             f'<td>{pc(st[s_][1], st[s_][0])}</td><td>{pc(st[s_][2], st[s_][0])}</td><td>{money(median(st[s_][3])) if len(st[s_][3]) >= 15 else "Too few to say"}</td></tr>' for s_ in big)
+                   + f'</table></div><p class="note">{one:,} of the {len(js):,} open US jobs name one state with a page here; the {len(big)} states with the most of them are shown, the one where pay is stated most often first. '
+                     'Pay is what the posting states in US dollars, not what people earn; the median is the middle of each yearly range.</p>', sid="statepay", label="Pay by state")
+
+
 def term_table():
     """The terms the internships are for, on /internships/ (23 Dec 2026): how many open postings name each term with its year, how many of
     those state an hourly rate in US dollars, and the middle rate. The page had the seasons' names counted without a year (a posting for
@@ -7201,6 +7233,21 @@ def term_table():
     return ('<div class="tablewrap"><table><tr><th>Term</th><th>Open internships</th><th>State an hourly rate</th><th>Median hourly rate</th></tr>' + "".join(rows)
             + '</table></div><p class="note">Postings of the last 90 days that name both the season and the year; a posting for two terms counts in each. Rates are in US dollars, from the middle of each posting’s range. '
               'An internship that states no rate isn’t necessarily unpaid: ask in the first call.</p>')
+
+
+def _state_check():
+    mk = lambda st_, y_=None, h_="": {"places": ["united-states", *st_], "usd": y_, "salary": h_}
+    names = {"colorado": "Colorado", "texas": "Texas", "ohio": "Ohio", "iowa": "Iowa", "utah": "Utah", "maine": "Maine"}
+    js = ([mk(["colorado"], (100000, 120000))] * 90 + [mk(["colorado"], None, "US$20 - US$30 an hour")] * 5 + [mk(["colorado"])] * 5
+          + [mk([s_]) for s_ in ("texas", "ohio", "iowa") for _ in range(100)] + [mk(["utah"], (50000, 60000))] * 10 + [mk(["utah"])] * 90
+          + [mk(["maine"])] * 20 + [mk(["texas", "ohio"], (1, 2))] * 30 + [mk([])] * 7)
+    h_ = state_pay(js, names)
+    assert h_.index("Colorado</a>") < h_.index("Utah</a>") < h_.index("Iowa</a>") and "Maine" not in h_, h_
+    assert '<td>100</td><td><strong>95%</strong></td><td>90%</td><td>5%</td><td>$110K</td>' in h_ and "Too few to say" in h_ and "520 of the 557" in h_, h_
+    assert state_pay(js[:200], names) == ""
+
+
+_state_check()
 
 
 def _term_check():
@@ -12116,6 +12163,7 @@ def main():
             pl_qa.append((f"What do hourly jobs in {name} pay?", f"{len(hl_p):,} of the {len(js):,} open jobs in {name} here state an hourly rate in US dollars: the median is ${hl_p[len(hl_p) // 2]:,.2f} an hour, "
                           f"and the middle half pay ${hl_p[len(hl_p) // 4]:,.2f} to ${hl_p[3 * len(hl_p) // 4]:,.2f}. At the median, 40 hours a week for a year is about ${hl_p[len(hl_p) // 2] * 2080:,.0f} before tax. "
                           "Yearly salaries on this page run higher because more of them are professional and technical jobs."))
+        if slug == "united-states": pl_after += state_pay(js, {s_: n_ for n_, s_, _ in places if s_ in US_STATE_PLACES})
         # 27 Nov 2026: a US city's list holds its whole metro area (metros.py). The towns it holds, with their open jobs, each one click from
         # its own jobs (the search's City box), and which area and counties that is, so a reader knows why a job in Irving is on Dallas.
         mt_ = metros.names()["metros"].get(slug)
