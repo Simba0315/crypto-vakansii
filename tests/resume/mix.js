@@ -228,6 +228,7 @@ function generator(seed, mode = 'mix') {
     const companies = shuffle(list(trade[1])), roles = shuffle(list(trade[0]));
     const towns = shuffle(list(person.towns)).map(t => t.split(',')[0].replace(/^\d+ | [A-Z]{1,3}\d? .*$|\s[A-Z]{1,2}\d\w+ .*$/, ''));
     const total = pdf && roll(2), count = total ? 3 : 2 + roll(2);
+    const totalLine = total ? '5 years 1 month' : '';
     const year = 2025 + roll(2), lines = [], jobs = [];
     const periods = [
       ['March ' + (year - 3), 'Present', '3 years 2 months'],
@@ -241,12 +242,11 @@ function generator(seed, mode = 'mix') {
       const city = i && !roll(4) ? '' : towns[i];
       const [from, to, duration] = periods[i], suffix = pdf ? ' (' + duration + ')' : '';
       const body = i && !roll(4) ? [] : prose[i].slice(0, 1 + roll(2));
-      const span = total && !i ? '5 years 1 month' : '';
       jobs.push({ role, org: city ? company + ', ' + city : company, dates: from + ' – ' + to + suffix,
-        text: [span, ...body].filter(Boolean).join('\n') });
+        text: body.join('\n') });
       if (i && roll(2)) lines.push('');
       if (!total || i !== 1) lines.push(company);
-      if (span) lines.push(span);
+      if (totalLine && !i) lines.push(totalLine);
       lines.push(role);
       if (!pdf && city) lines.push(city);
       lines.push(from + (pdf ? ' - ' : ' – ') + to + suffix);
@@ -254,7 +254,7 @@ function generator(seed, mode = 'mix') {
       lines.push(...body);
     }
     const variant = !pdf ? 'copied town before dates' : total ? 'PDF multiple roles' : 'PDF town after dates';
-    return { jobs, lines, variant };
+    return { jobs, lines, variant, totalLine };
   }
   function sidebar(person, parts, jobs) {
     const facts = person.facts;
@@ -312,7 +312,9 @@ function generator(seed, mode = 'mix') {
       if (pdf && key === 'summary') lines.push(...side.main);
       want[key] = part.value;
       lines.push(...h.lines, ...part.lines);
-      return { key, ...h, body: part.lines, variant: part.variant };
+      // The PDF prints an automatic total above the roles, like its page counters.
+      const body = key === 'exp' && jobs.totalLine ? part.lines.filter(line => line !== jobs.totalLine) : part.lines;
+      return { key, ...h, body, variant: part.variant };
     });
     if (pdf) {
       const size = Math.ceil(lines.length / 3);

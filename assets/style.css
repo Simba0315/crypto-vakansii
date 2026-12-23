@@ -229,6 +229,9 @@ dl.meta time.new{color:var(--green)}
 .pane .crumbs,.pane .sec{display:none}
 .pane.pane-wait{opacity:.45;transition:opacity .15s .12s;pointer-events:none}
 .pane-empty{color:var(--faint);font-size:14.5px;text-align:center;padding:60px 10px}
+.pane-back{position:absolute;left:-9999px}
+.pane-back:focus{position:static;display:inline-block;margin:0 0 10px;padding:8px 14px;border:0;border-radius:9px;background:var(--text);color:var(--bg);font:600 14px/1.3 inherit;font-family:inherit;cursor:pointer}
+.pane-h:focus{outline:none}
 .pane-open{font-size:13.5px;font-weight:500;text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:4px}
 @media(max-width:1239px){.sgrid.haspane{grid-template-columns:250px minmax(0,1fr)}.pane{display:none}}
 @media(max-width:860px){.sgrid,.sgrid.haspane{grid-template-columns:1fr;gap:0}#ftoggle{display:inline-flex}#fwrap{display:none;position:static;max-height:none;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px;background:var(--card)}#fwrap.open{display:block}}
@@ -465,6 +468,7 @@ nav a.nl[aria-current]{color:var(--text);background-image:linear-gradient(var(--
 @media(max-width:860px){
   .mbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
   .mbar .btn{width:100%;padding:13px}
+  .mbar.shut{display:grid;gap:8px;text-align:center}
   body:has(.mbar){padding-bottom:72px}
 }
 .pal{position:fixed;inset:0;z-index:60;background:rgba(14,14,12,.45);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 0}
@@ -4175,7 +4179,7 @@ main.srch #fwrap .fx-n{display:none}
   background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23807b70' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 15px center/10px auto;
   font-family:inherit;font-size:14px;font-weight:550;line-height:1;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .15s,background-color .15s}
 .fx:hover{border-color:var(--text)}
-.fx:focus-visible{outline:0;border-color:var(--text);box-shadow:0 0 0 3px var(--hl)}
+.fx:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-color:var(--text)}
 .fx[aria-expanded=true]{border-color:var(--text);box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 10%,transparent)}
 .fx.on{background-color:var(--hl);border-color:var(--ac);color:var(--hl-ink)}
 .fx-loc{padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23807b70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23807b70' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -4453,6 +4457,9 @@ main.lp .sec-head.lst{margin-top:64px;margin-bottom:22px}
 .jstick span{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
 .jstick .btn.go{flex:none;width:auto;margin:0;padding:6px 6px 6px 18px;font-size:14.5px}
 .jstick .btn.go i{width:34px;height:34px}
+.jstick.shut .btn{flex:none;padding:9px 18px;font-size:14.5px}
+.jstick.shut p{flex:1}
+.shut .alt{font-size:14px;font-weight:500;color:var(--text);text-decoration:underline;text-underline-offset:4px}
 @media (prefers-reduced-motion:reduce){.jstick{transition:none}}
 /* the search page's preview pane shows the same page: no panel, the decision first */
 .pane .jhero{margin:0;padding:0;border-radius:0;background:none}
@@ -5947,7 +5954,12 @@ main.mjp{padding-top:12px;overflow-wrap:anywhere}
 .mjp .mj-dots:hover,.mjp .mj-dots[aria-expanded=true]{background:var(--bg2);border-radius:50%;text-decoration:none}
 .mjp :is(.mj-text,.mj-info,.mj-rv,.nt){grid-column:1/-1}
 .mjp .mj-text{margin:0;white-space:pre-wrap;font-size:15px}
-.mjp .mj-text:empty,.mjp p[role=status]:empty,.mjp ul.jobs:empty{display:none}
+.mjp .mj-pn{grid-column:1/-1;margin:0;font-size:15px;overflow-wrap:anywhere}.mjp .mj-pn a{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.mjp .mj-whof{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mjp .mj-whof[hidden]{display:none}
+.mjp .mj-note i{font-style:normal}
+.mjp .mj-whof label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.mjp .mj-whof input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:16px}
+.mjp :is(.mj-text,.mj-pn):empty,.mjp p[role=status]:empty,.mjp ul.jobs:empty{display:none}
 .mjp #mj-list .nt{margin:0;font-size:16px;border-color:var(--line2)}
 .mjp .mj-info,.mjp .mj-rv{gap:6px 10px;font-size:14px;color:var(--muted)}
 .mjp .mj-info{border-top:1px solid var(--line);padding-top:10px}
@@ -6043,7 +6055,9 @@ main.mjp .mj-data .mjdata .btn{margin:0}
   .mjp #mj-list .trow:first-child{min-height:128px}
   .mjp #mj-list .main{grid-area:1/1}
   .mjp #mj-list .mj-dots{grid-area:1/2;align-self:start;margin-top:-8px}
-  .mjp #mj-list .ctl{grid-column:1/-1;justify-content:flex-start;gap:18px;max-width:none}
+  .mjp #mj-list .ctl{grid-column:1/-1;justify-content:flex-start;gap:0 18px;max-width:none;flex-wrap:wrap}
+  .mjp .mj-whof{grid-template-columns:1fr}
+  .mjp .mj-note i{display:none}.mjp .mj-note span{text-transform:capitalize}
   .mjp .mj-pick span{min-height:44px;min-width:114px}
   .mjp .trow .tt{font-size:17px;line-height:21px;min-height:44px}
   .mjp #mj-list .js{font-size:14px;line-height:19px}
@@ -6550,7 +6564,7 @@ main.srch #results .job time{--o:0;display:inline-flex;align-items:center;justif
 main.srch #results .job time[style]::after{content:"";flex:none;box-sizing:border-box;width:15px;height:15px;border:1.5px solid;border-radius:50%;
   background:conic-gradient(currentColor calc(var(--o)*6deg + 14deg),transparent 0) content-box;padding:1.5px}
 main.srch #results .job.sel>a{box-shadow:inset 3px 0 0 var(--brand)}
-main.srch .pane>p:first-child:has(.pane-open),main.srch .pane>.pbar+p:has(.pane-open){position:absolute;z-index:1;top:26px;right:30px;margin:0}
+main.srch .pane>.pane-back+p:has(.pane-open){position:absolute;z-index:1;top:26px;right:30px;margin:0}
 main.srch .pane .jv-co{padding-right:224px}
 main.srch .pane-copy{margin:0 14px 0 0;padding:0;border:0;background:none;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:500;line-height:1.5;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
 main.srch .pane-copy:hover{color:var(--text)}
@@ -6771,6 +6785,14 @@ main.lp .jobs .job time[style]::after{content:"";flex:none;box-sizing:border-box
 :is(.jsum,.rowmore,.jdates)[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
 :is(.jsum,.rowmore,.jdates)>summary::-webkit-details-marker{display:none}
 .jv .banner{margin:16px 0 0;border-radius:14px}
+.nowopen{margin:12px 0 0;padding:14px 16px 6px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.nowopen p{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
+.nowopen ul{list-style:none;margin:0;padding:0}
+.nowopen li+li{border-top:1px solid var(--line)}
+.nowopen a{display:block;padding:10px 0;text-decoration:none;color:var(--text)}
+.nowopen b{display:block;font-weight:600;line-height:1.35}
+.nowopen a:hover b{text-decoration:underline;text-underline-offset:3px}
+.nowopen span{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
 .jv .japply .banner.down{margin:0 0 14px;padding:12px 14px;font-size:14px}
 .jv .jhelp .askai{padding:4px 14px}
 .jv .jhelp .askai[open]{padding-bottom:12px}
@@ -7358,6 +7380,18 @@ main.dh .dh-p:has(>.rwk){width:430px}
 .gj-facts li{position:relative;padding:12px 14px 12px 46px;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.5;counter-increment:gf}
 .gj-facts li::before{content:counter(gf);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--bg2);font:700 12px/22px var(--display,inherit);text-align:center}
 .gj-facts li a{font-size:13px;margin-left:4px;white-space:nowrap}
+/* /certifications/ (24 Dec 2026): a name with its full form, who issues it and the kinds of work it belongs to, in one cell */
+.ct .ct-n{display:block;font-weight:650}.ct .ct-f,.ct .ct-b,.ct .ct-r{display:block;font-size:13.5px;font-weight:400;line-height:1.45;color:var(--muted)}
+.ct .ct-f{color:var(--text)}.ct .ct-r{margin-top:2px}.ct td:not(:first-child){white-space:nowrap}.ct.rk1 td:nth-child(2){white-space:normal}.ct .ct-go{font-weight:600}
+.rel.chips.ct-nav{margin:20px 0 0}
+@media(max-width:640px){                         /* a card holds its three figures in one row: 79 of them made a page of 25 screens */
+  .ct.rkt tr:not(:first-child){display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 12px}
+  .ct.rkt.ct2 tr:not(:first-child){grid-template-columns:1fr 1fr}      /* two figures, on the pages of one kind of work: in the same place on every card */
+  .tablewrap .ct.rkt.rk1 td:nth-child(2),.tablewrap .ct.rkt:not(.rk1) td:first-child,.tablewrap .ct.rkt td:last-child{grid-column:1/-1}
+  .tablewrap .ct.rkt td:not(:first-child):not(:last-child):not(:nth-child(2)),.tablewrap .ct.rkt:not(.rk1) td:nth-child(2){display:block;text-align:left;font-weight:600}
+  .ct.rkt td:not(:first-child):not(:last-child)::before{display:block;max-width:none;margin:0 0 1px;font-size:12.5px;font-weight:400;white-space:nowrap}
+  .ct.rkt.rk1 td:nth-child(3)::before{content:"Named in"}      /* "Share of US postings" pushed the pay out of the card at 375 px */
+  .tablewrap .ct td:last-child{justify-content:flex-start}.tablewrap .ct td:last-child::before{content:none}}
 /* My jobs, saved searches: the letter of one search opens under its row (strategy item 23, 23 Dec 2026; assets/site.js) */
 #ss-list .ss-mailf{padding:14px 16px;margin:6px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);content-visibility:visible}
 .ss-mailf .ss-mh{margin:0 0 10px;font-size:15px;overflow-wrap:anywhere}

@@ -62,7 +62,7 @@ SETTINGS = {
         "tags": {"type": "text", "analyzer": "job", "search_analyzer": "job_search", "fields": {"raw": {"type": "keyword"}}},
         "place": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
         "body": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
-        "cat": {"type": "keyword"}, "level": {"type": "keyword"}, "posted": {"type": "date", "ignore_malformed": True},
+        "cat": {"type": "keyword"}, "level": {"type": "keyword"}, "posted": {"type": "date", "ignore_malformed": True}, "closes": {"type": "date", "ignore_malformed": True},
         "pay_mid": {"type": "float"}, "pay_hi": {"type": "float"}, "has_pay": {"type": "boolean"},
         "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "perks": {"type": "keyword"}, "lists": {"type": "keyword"}, "etype": {"type": "keyword"}, "roles": {"type": "keyword"},
         "crypto": {"type": "boolean"}, "anywhere": {"type": "boolean"}, "pool": {"type": "boolean"}, "exec": {"type": "boolean"},
@@ -256,11 +256,11 @@ def doc(rec, descr, codes=None, day=""):
     return {"slug": rec["slug"], "active": bool(rec.get("active")), "remote": bool(rec.get("remote")), "hybrid": bool(rec.get("hybrid")),
             "title": title, "company": company, "tags": rec.get("tags") or [],
             "place": rec.get("location") or "", "body": body,
-            "cat": rec.get("cat") or "", "level": rec.get("level") or "", "posted": posted or None,
+            "cat": rec.get("cat") or "", "level": rec.get("level") or "", "posted": posted or None, "closes": (rec.get("closes") or "")[:10] or None,
             "pay_mid": (usd[0] + usd[1]) / 2 if usd else None, "pay_hi": float(usd[1]) if usd else None,
             "salary": rec.get("salary") or "", "has_pay": bool(rec.get("salary")),
             "places": places, "cc": list(dict.fromkeys(c for c in ((codes or {}).get(p) for p in places) if c)) or rec.get("lands") or [],
-            "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "lists": rec.get("lists") or [], "etype": rec.get("etype") or "", "roles": roles_of(rec, title),
+            "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "lists": rec.get("lists") or [], "etype": ["Full-time", "Part-time"] if rec.get("fullpart") else rec.get("etype") or "", "roles": roles_of(rec, title),
             "crypto": bool(rec.get("crypto")), "anywhere": bool(rec.get("anywhere")), "pool": bool(rec.get("pool")), "exec": bool(EXEC.search(title)),
             "featured": bool(rec.get("featured")), "urgent": bool(rec.get("urgent")), "premium": premium, "pinned": bool(rec.get("pinned")),
             # the order of "Newest first", as build.order(): paid first, then the newest, a bumped job as new as its bump
@@ -532,6 +532,7 @@ BOOLS = ("ti", "nosal", "real", "remote", "hybrid", "entry", "crypto", "any",
          "np", "onsite", "count", "sum")       # the rest are for the site's other lists (assets/site.js): no talent pools, not remote, only
                                                # the number, and a summary of the matches (how many remote, state pay, are new, who hires most)
 # what "Nothing fits all of that" offers to drop, one at a time, with the number of jobs left without it
+BOTH_HOURS = "Full-time or part-time"          # a job offered either way holds both types; its row says this (build.BOTH_HOURS, assets/site.js etIs)
 RELAX = ("q", "cat", "lvl", "loc", "city", "sal", "age", "perk", "kind", "co", "etype", "remote", "hybrid", "xl", "entry", "crypto", "any", "real", "skills")
 SRC = ["slug", "title", "company", "place", "remote", "hybrid", "featured", "crypto", "anywhere", "pool", "urgent", "cat", "level", "tags",
        "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum", "yrs", "ck"]
@@ -622,8 +623,8 @@ def list_filters(p, today, drop="", said_remote=False, read=None):
     if on("etype"): f.append({"term": {"etype": p["etype"]}})
     elif read.get("etype") and drop not in ("q", "etype"): f.append({"term": {"etype": read["etype"]}})
     if on("age"): f.append({"range": {"posted": {"gte": (today - datetime.timedelta(days=p["age"])).isoformat()}}})
-    if on("real"):                                                           # fresh openings only: no talent pools, nothing open 90+ days
-        f.append({"range": {"posted": {"gte": (today - datetime.timedelta(days=90)).isoformat()}}}); no.append({"term": {"pool": True}})
+    if on("real"):                                                           # fresh openings only: no talent pools, nothing open 90+ days, nothing past the last day to apply its text names
+        f.append({"range": {"posted": {"gte": (today - datetime.timedelta(days=90)).isoformat()}}}); no += [{"term": {"pool": True}}, {"range": {"closes": {"lt": today.isoformat()}}}]
     if on("sal"):
         if p["sal"] == 1: f.append({"term": {"has_pay": True}})
         else:
@@ -816,7 +817,7 @@ def row(src, extra=0, logo=False, now=None):
             b("remote") | 2 * b("featured") | 4 * b("crypto") | 8 * b("anywhere") | 16 * b("pool") | 32 * b("hybrid") | 64 * b("urgent"),
             src.get("cat") or "", src.get("level") or "", list(src.get("tags") or [])[:8], src.get("salary") or "",
             int(posted) if posted.isdigit() else 0, int(src.get("pay_hi") or 0), list(src.get("places") or []), list(src.get("perks") or []),
-            src.get("etype") or "", t // 60 if t and now - t < WEEK else 0, list(src.get("cc") or [])[:3], int(bool(logo)), int(extra),
+            BOTH_HOURS if isinstance(src.get("etype"), list) else src.get("etype") or "", t // 60 if t and now - t < WEEK else 0, list(src.get("cc") or [])[:3], int(bool(logo)), int(extra),
             fs // 60 if fs and now - fs < WEEK else 0, (src.get("sum") or "")[:160], int(src.get("yrs") or 0), int(src.get("ck") or 0)]
 
 

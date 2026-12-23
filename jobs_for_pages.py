@@ -39,7 +39,7 @@ EXTRA = {
     "nodegree": {"th": "Say no degree is needed", "test": lambda j, ctx: "No degree required" in j.get("perks", []),
                  "sum": "say in the posting that a degree is not required or that equivalent experience counts",
                  "note": "Say no degree is needed: the posting says a degree is not required, or accepts equivalent experience in its place."},
-    "parttime": {"th": "Part-time", "test": lambda j, ctx: j.get("etype") == "Part-time",
+    "parttime": {"th": "Part-time", "test": lambda j, ctx: j.get("etype") == "Part-time" or bool(j.get("fullpart")),
                  "sum": "are marked part-time by the employer",
                  "note": "Part-time: postings the employer marks as part-time. Many postings do not state the hours, so the real number may be higher."},
     "anywhere": {"th": "Open to any country", "test": lambda j, ctx: bool(j.get("anywhere") and j.get("remote")),

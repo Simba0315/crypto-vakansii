@@ -269,6 +269,13 @@ eq('identical texts score 100', same.score, 100);
 eq('identical texts: nothing missing', [same.missing.length, same.terms.filter(function (t) { return !t.found; }).length], [0, 0]);
 const none = T.matchResume('I am a pastry chef with ten years of work in hotel kitchens. I bake bread, laminate dough, plan menus, order stock, train junior cooks and keep the kitchen spotless during service every single day of the week.', JD, pats, '');
 ok('unrelated résumé scores low', none.score < 20, none.score);
+// one sum for the builder and the match checker (24 Dec 2026): the skills line counts as written, and the builder's record gives the text the checker reads
+eq('listed skills', Object.keys(T.listedSkills('Ann Lee\n\nTechnical Skills\nGo, Excel; Rust\n- Cash handling\n\nExperience\nCook')).join('|'), 'go|excel|rust|cash handling');
+eq('listed skills on one line', Object.keys(T.listedSkills('Skills: Go, Excel.')).join('|'), 'go|excel');
+eq('no skills section', Object.keys(T.listedSkills('I have good skills in talking\nand more')).length, 0);
+const rec_ = { name: 'Ann Lee', title: 'Cook', email: 'ann@example.com', summary: 'Cooks well.', skills: 'Go, Excel', exp: [{ role: 'Cook', org: 'Example Diner', dates: '2020 – 2024', text: 'Ran the grill\nTrained two' }], edu: [{ what: 'GED', dates: '2018' }], cert: [{ name: 'ServSafe' }], lang: [], hide: ['edu'] };
+eq('text of a builder record', T.resumeText(rec_), 'Ann Lee\nCook\nann@example.com\n\nSummary\nCooks well.\n\nSkills\nGo, Excel\n\nExperience\nCook, Example Diner | 2020 – 2024\nRan the grill\nTrained two\n\nCertifications\nServSafe');
+eq('text of no record', T.resumeText(null), '');
 eq('short résumé', T.matchResume('too short', JD, pats).error, 'resume');
 eq('short posting', T.matchResume(CV, 'short', pats).error, 'jd');
 eq('empty inputs', T.matchResume('', '', pats).error, 'resume');
@@ -1064,8 +1071,8 @@ eq('import: sidebar stops at the name, even with a split link and a bar in the h
   [sidebarCV.name, sidebarCV.title, sidebarCV.place, sidebarCV.phone, sidebarCV.links, sidebarCV.skills],
   ['Sam Baker', 'Sales Manager | Retail', 'Greater Seattle Area', '415-555-0137', 'www.linkedin.com/in/sam-baker', 'Leadership, Interviews']);
 var twoRoles = T.parseResume('Experience\nOak\n6 years\nSales Manager\n2020 - 2023 (3 years)\nBoston, MA\nManaged a team\nAssociate\n2017 - 2020 (3 years)\nNew York, NY\nRecruited staff.');
-eq('import: company tenure and two roles with their own dates and cities', twoRoles.exp, [
-  { role: 'Sales Manager', org: 'Oak, Boston, MA', dates: '2020 – 2023 (3 years)', text: '6 years\nManaged a team' },
+eq('import: company tenure groups roles without entering their descriptions', twoRoles.exp, [
+  { role: 'Sales Manager', org: 'Oak, Boston, MA', dates: '2020 – 2023 (3 years)', text: 'Managed a team' },
   { role: 'Associate', org: 'Oak, New York, NY', dates: '2017 – 2020 (3 years)', text: 'Recruited staff.' }]);
 var euCV = T.parseResume('Work Experience\n03/04/2017 – Current\nField Guide\nCity Parks\nCITY: Berlin | WEBSITE: example.com/park\nPersonal skills\nMother tongue(s): German\nOther language(s)\nEnglish\nB2 C1 B2 B1 B2');
 eq('import: day first and a language grid', [euCV.exp[0], euCV.lang], [
@@ -1162,12 +1169,96 @@ const termCV = T.parseResume('Camp Counselor — Pine Camp\nSchool year 2021-22'
 eq('import: a school year is one date range', termCV.exp, [{ role: 'Camp Counselor', org: 'Pine Camp', dates: 'School year 2021 – 22', text: '' }]);
 eq('import: unclear community note stays with the heading', T.parseResume('Skills\nExcel\nCommunity\nMeet by appointment only.').unplaced,
   ['Community', 'Meet by appointment only.']);
-const round11 = require('./tests/resume/unseen11'), answers11 = require('./tests/resume/answers11');
-eq('import: complete resumes and answers', [round11.length, answers11.length], [60, 60]);
-round11.forEach((source, i) => {
-  const got = Object.fromEntries(Object.entries(T.parseResume(source)).filter(([, value]) => value.length));
-  ok('import: complete resume ' + (i + 1) + ' including unplaced lines', require('util').isDeepStrictEqual(got, answers11[i]), got);
-});
+const clinicCV = T.parseResume('Previous Roles\nCardinal Clinic\nStaff Nurse    2022 - Present\nNurse Care Agency\nPCT, Float    2020 - 2022');
+eq('import: use the order of earlier jobs for local abbreviations', clinicCV.exp.map(x => [x.org, x.role]),
+  [['Cardinal Clinic', 'Staff Nurse'], ['Nurse Care Agency', 'PCT, Float']]);
+const pronounCV = T.parseResume('Jordan Lee (they/them) | jlee@example.com');
+eq('import: keep pronouns for review and read the rest of the line', [pronounCV.name, pronounCV.email, pronounCV.unplaced],
+  ['Jordan Lee', 'jlee@example.com', ['(they/them)']]);
+const freightCV = T.parseResume('Yard hostler, Red Freight, 2012-2014.\nI drove in St. Louis, Missouri from 2010 to 2011.');
+eq('import: distinguish a job ending in a period from prose', freightCV.exp,
+  [{ role: 'Yard hostler', org: 'Red Freight', dates: '2012 – 2014', text: 'I drove in St. Louis, Missouri from 2010 to 2011.' }]);
+const clientsCV = T.parseResume('Selected Clients\nStar Press\n2019 - 2022\nPine Graphics\n2016 - 2019');
+eq('import: clients with no job titles each own the dates below', clientsCV.exp.map(x => [x.org, x.dates]),
+  [['Star Press', '2019 – 2022'], ['Pine Graphics', '2016 – 2019']]);
+const functionalCV = T.parseResume('Key Skills\nMechanical\nRebuilt gearboxes and pumps; read blueprints\nLeadership\nCoached five new hires.\nExperience\nMechanic | Main Motors | 2014-2023');
+eq('import: keep each skill with its evidence', [functionalCV.skills, functionalCV.exp[0].org],
+  ['Mechanical: Rebuilt gearboxes and pumps; read blueprints, Leadership: Coached five new hires', 'Main Motors']);
+const federalCV = T.parseResume('Ari Tate\nCitizenship: US\nProgram Analyst, GS-0343-12\nOffice of Planning\nFrom: 08/2019\nTo: Present\nSupervisor: Jay Lee, 202-555-0134');
+eq('import: labelled dates without a work heading, supervisor phone stays with the job',
+  [federalCV.phone, federalCV.summary, federalCV.unplaced, federalCV.exp],
+  ['', '', ['Citizenship: US'], [{ role: 'Program Analyst', org: 'Office of Planning', dates: '08/2019 – Present', text: 'GS-0343-12\nSupervisor: Jay Lee, 202-555-0134' }]]);
+const rightDates = T.parseResume('Experience\nTeacher | Elm School       2022 - Present\nTutor | Learners Club      2020 - 2022\nEducation\nBA, West College           2020');
+eq('import: aligned dates do not start a second column', [rightDates.exp.map(x => x.dates), rightDates.edu[0].dates],
+  [['2022 – Present', '2020 – 2022'], '2020']);
+{
+const round14 = require('./tests/resume/round14_in').map(T.parseResume);
+const [medic, studio, depot, cfo, assistant, markdown, form, researcher, educator, rep, changer, tabbed] = round14;
+eq('import: retain the paramedic duties and certificates', [medic.exp[1].role, medic.cert.length], ['EMT-Basic', 6]);
+eq('import: a credentialed name, a lone city and projects inside a job',
+  [studio.name, studio.title, studio.place, studio.proj.length, studio.exp[1].text, studio.cert[0].org, studio.skills],
+  ['Ingrid Solberg, AIA, LEED AP BD+C', 'Project Architect', 'Seattle', 0,
+    'Selected projects:\nLakeview Library, 24,000 sf, $18M, completed 2023\nHarbor Elementary, 61,000 sf, $42M, in construction\nDuties: Revit models, consultant coordination, permit sets.',
+    'Washington', 'Revit, Rhino, Enscape, Bluebeam']);
+eq('import: capitalized duties do not swallow a second employer', depot.exp, [
+  {role:'FORKLIFT OPERATOR', org:'EXAMPLE FULFILLMENT, MEMPHIS TN', dates:'10/2022 – PRESENT', text:'LOAD AND UNLOAD TRAILERS\nCYCLE COUNTS WITH RF SCANNER'},
+  {role:'PICKER PACKER', org:'EXAMPLE STAFFING, MEMPHIS TN', dates:'02/2021 – 09/2022', text:'MET 130 UNITS AN HOUR'}]);
+eq('import: executive departments, board seats and separate degrees',
+  [cfo.exp.length, cfo.exp[1].role, cfo.exp[1].org === cfo.exp[0].org, cfo.vol.length, cfo.edu.map(x=>x.what), cfo.cert[0].name],
+  [3, 'Vice President, Finance', true, 2, ['MBA','BS, Accounting'], 'CPA']);
+eq('import: Philippine education levels, seminars and chat metrics',
+  [assistant.title, assistant.exp[0].dates, assistant.exp[0].text, assistant.edu.map(x=>x.org), assistant.course[0].name, assistant.ref[0].name],
+  ['Virtual Assistant / Customer Support','June 2019 – present','Handles 80-90 chats daily\nCSAT of 94% average',
+    ['Example University','Example National High School'],'Bookkeeping NC III','Mr. Juan Cruz']);
+eq('import: Markdown headings, dates and labels', [markdown.name, markdown.exp[1].dates, markdown.links, markdown.skills],
+  ['Jordan Blake','Jul 2019 – Feb 2022','github.com/jblake-example','Python, SQL, Scala, Airflow, dbt, Kafka, Snowflake']);
+eq('import: repeated application fields', [form.title, form.exp.map(x=>x.org), form.exp[1].text, form.edu[0].org, form.cert[0].name, form.unplaced],
+  ['Line Cook',['Example Steakhouse, Las Vegas NV','Example Buffet, Las Vegas NV'],'Cold prep, salads, dish pit\nClosed during pandemic',
+    'Example High School','Food Handler Card',['Available: Immediately']]);
+eq('import: open start and continental employer', researcher.exp.map(x=>[x.org,x.dates]),
+  [['Example Biotech GmbH, Munich','Since 04/2021'],['Example Pharma AG, Basel, Switzerland','01/2017 – 03/2021']]);
+eq('import: grade before the school', [educator.exp[1].role, educator.exp[1].org], ['Student Teacher, Second Grade','Sample Elementary School']);
+eq('import: awards remain with their quotas', [rep.exp.length, rep.exp[0].text],
+  [2,"FY2024: 118% of $1.1M quota\nFY2023: 104% of $900K quota\nPresident's Club 2024"]);
+eq('import: a course within one year and two summers', [changer.course[0], changer.exp[1].dates],
+  [{name:'Full-Stack Web Development',org:'Example Bootcamp',date:'Jan–Jun 2026'},'summers 2016 and 2017']);
+eq('import: inline tab labels and clearance', [tabbed.title, tabbed.unplaced, tabbed.cert.map(x=>x.name), tabbed.skills],
+  ['', ['Clearance: Active TS/SCI (CI poly)'], ['Security+ CE','CISSP','RHCSA'], 'RHEL, Windows Server, Bash, PowerShell, Ansible']);
+
+// Neighbors that must remain distinct from the new layouts.
+const ordinary = T.parseResume('Wes Bell\nwes__b@example.com | https://example.com/dev_team\nTechnical Skills\nC#\tF#, .NET\nWork\nClerk, South Team, 2019-2022\n* #1 in sales');
+eq('import: punctuation inside real values, plus a single bullet', [ordinary.email, ordinary.links, ordinary.skills, ordinary.exp[0].text],
+  ['wes__b@example.com','example.com/dev_team','C#, F#, .NET','#1 in sales']);
+const standalone = T.parseResume('Experience\nManager, Oak Ltd, 2020-2025\nSince 2021 I have led two teams.\n\nSelected Projects:\nInvoice Bot\n• Prepared invoices.');
+eq('import: prose with a year and a separate portfolio', [standalone.exp.length, standalone.exp[0].text, standalone.proj[0].name],
+  [1,'Since 2021 I have led two teams.','Invoice Bot']);
+const adjacent = T.parseResume('Work\nAnalyst | Gray Unit | 2018–2024\nKey Projects:\nStock Report\n• Automated the daily update.');
+eq('import: a project title and its bullet can follow a job without a blank line', adjacent.proj,
+  [{name:'Stock Report', link:'', text:'Automated the daily update.'}]);
+const icons = T.parseResume('💼 **Experience**\n### Engineer | Canyon Ltd\n*Mar–Jun 2026*\n* Tested routers.\n🛠️ **Skills**\nC#, F#');
+eq('import: icons, a short date, and one star for a bullet', [icons.exp[0].dates, icons.exp[0].text, icons.skills],
+  ['Mar–Jun 2026', 'Tested routers.', 'C#, F#']);
+const changedCompany = T.parseResume('Experience\nOld Foods\nDirector (2021-2025)\nManager, Cedar Clinic (2019-2021)\n• Managed six people.');
+eq('import: an actual employer after an executive role', changedCompany.exp.map(x=>x.org), ['Old Foods','Cedar Clinic']);
+const club = T.parseResume('Experience\nStore Manager, Red Club, 2024\nReached 115% of target.\nSales Manager, West Club, 2021');
+eq('import: a club can also be an employer', club.exp.map(x=>x.org), ['Red Club','West Club']);
+const level = T.parseResume('Education\nCertificate in Carpentry, Lake School\nMinor: Media; Dean’s List 2022');
+eq('import: a semicolon in a note does not start another degree',level.edu.length,1);
+}
+for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144]]) {
+  const sources = require('./tests/resume/unseen' + round), answers = require('./tests/resume/answers' + round);
+  eq('import: complete resumes and answers', [sources.length, answers.length], [count, count]);
+  sources.forEach((source, i) => {
+    const got = Object.fromEntries(Object.entries(T.parseResume(source)).filter(([, value]) => value.length));
+    // The builder displays all-capital names in title case. Strict comparison
+    // against the original all-capital transcription stays in compare.js.
+    const want = { ...answers[i] };
+    if (/^[A-Z]+( [A-Z]+)+$/.test(want.name)) {
+      want.name = want.name.toLowerCase().replace(/\b[a-z]/g, x => x.toUpperCase());
+    }
+    ok('import: round ' + round + ' resume ' + (i + 1) + ' including unplaced lines', require('util').isDeepStrictEqual(got, want), got);
+  });
+}
 const resumeMix = require('./tests/resume/mix');
 for (const mode of ['legacy', 'mix']) {
   const sample = resumeMix.run(T, 300, resumeMix.SEED, false, 0, mode);
@@ -1622,7 +1713,8 @@ eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: ne
     const end = src.indexOf('\n  }\n', at);
     return src.slice(at + 1, end + 4);
   };
-  const F = new Function(['fitQuery', 'fitTest', 'fitPlace', 'fitCat', 'fitAnswers', 'fitOf', 'fitNew', 'fitBadges', 'askApplied', 'followDue'].map(cut).join('\n') +
+  const cut1 = (name) => { const at = src.indexOf('\n  function ' + name + '('); return src.slice(at + 1, src.indexOf('\n', at + 1)); };      // a function on one line
+  const F = new Function(cut1('etIs') + '\n' + ['fitQuery', 'fitTest', 'fitPlace', 'fitCat', 'fitAnswers', 'fitOf', 'fitNew', 'fitBadges', 'askApplied', 'followDue'].map(cut).join('\n') +
     '\nreturn { fitQuery: fitQuery, fitTest: fitTest, fitPlace: fitPlace, fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, askApplied: askApplied, followDue: followDue };')();
   // a row as site.js keeps it: [0 slug, 1 title, 2 company, 3 place, 4 remote, 5 field, 6 level, 7 skills, 8 pay text, ... 13 top of the pay in USD,
   // 14 place slugs, ... 16 posted yyyymmdd, ... 19 job type, 20 remote anywhere, ... 25 hybrid, ... 28 first seen, minutes since 1970]
@@ -1695,7 +1787,7 @@ eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: ne
   eq('badges: the H-1B mark says how many filings, which year, whose data, and what it does not say', F.fitBadges(fresh, A, H1B, now, 3)[2][2],
     'Big Co had 312 certified H-1B filings in FY 2026 (US Department of Labor). This posting doesn’t confirm sponsorship.');
   const visaRow = row({ co: 'Big Co' }); visaRow[18] = ['Visa sponsorship'];
-  eq('badges: the posting’s own words come first', F.fitBadges(visaRow, null, H1B, now, 2), [['fitb h1b', 'Visa sponsorship', 'The posting mentions visa sponsorship. Big Co had 312 certified H-1B filings in FY 2026 (US Department of Labor).']]);
+  eq('badges: the posting’s own words come first', F.fitBadges(visaRow, null, H1B, now, 2), [['fitb h1b', 'Visa sponsorship', 'The posting offers visa sponsorship or says it may be possible. Big Co had 312 certified H-1B filings in FY 2026 (US Department of Labor).']]);
   eq('badges: one answer only gives no fit mark', F.fitBadges(fresh, F.fitAnswers({ where: 'remote' }), H1B, now, 2).map((x) => x[1]), ['New today · apply early', 'Past H-1B filings']);
   eq('badges: a contradiction gives the quiet look', F.fitBadges(row({ cat: 'sales' }), A, {}, now, 2)[0].slice(0, 2), ['fitb no', 'Fits you 1/5']);
   eq('badges: nothing to say', F.fitBadges(row({ co: 'Small' }), null, H1B, now, 2), []);

@@ -20,6 +20,9 @@
   // rc only when the visitor chose another country (rc=XX) or turned it off (rc=0), and the request to the server carries it always.
   var rcQ = new URLSearchParams(location.search).get('rc') || '', rcOff = rcQ === '0', rcSaid = /^[A-Za-z]{2}$/.test(rcQ);
   var fRc = $('f-rc'), rcCC = rcSaid ? rcQ.toUpperCase() : (H.get('hrn_cc', '') || ''), rcName = rcSaid ? '' : (H.get('hrn_ccn', '') || '');
+  // "Remote open to my country" is our default, not the visitor's word: a place they name goes before it (24 Dec 2026: a visitor in Egypt who opened
+  // the jobs in Germany saw 54 of 91, as the remote ones among them are closed to Egypt). Ticked by hand, or named in the address, it holds beside a place.
+  var rcHand = false, rcTick = function () { if (fRc && rcCC && !rcSaid && !rcHand && !rcOff) fRc.checked = !(loc.value || city.value.trim()); };
   if (fRc) { fRc.checked = !!rcCC && !rcOff; if (rcCC) $('f-rc-w').hidden = false; if (rcName) $('f-rc-l').textContent = 'Remote open to ' + rcName; }
   // The head of the results (21 Dec 2026): what is listed in words and how many (h1, #count), the sort and the two buttons, and one line
   // (#sx-made) for what the visitor chose: each filter with a cross, the last search, the visitor's country.
@@ -111,8 +114,9 @@
     if (lvl.value) p.set('lvl', lvl.value);
     if (loc.value) p.set('loc', loc.value);
     if (city.value.trim()) p.set('city', city.value.trim());
-    if (fRc && rcCC && rcSaid && fRc.checked) p.set('rc', rcCC);          // a country the address named
-    else if (fRc && rcCC && !fRc.checked) p.set('rc', '0');                  // the visitor turned "remote open to my country" off
+    rcTick();
+    if (fRc && rcCC && fRc.checked && (rcSaid || rcHand && (loc.value || city.value.trim()))) p.set('rc', rcCC);          // a country the address named, or ticked beside a place
+    else if (fRc && rcCC && !fRc.checked && (rcHand || rcOff || rcSaid)) p.set('rc', '0');                  // the visitor turned "remote open to my country" off
     if (sal.value) p.set('sal', sal.value);
     if (age.value) p.set('age', age.value);
     if (fRemote.checked) p.set('remote', '1');
@@ -163,9 +167,12 @@
     if (etype.value && etype.value !== 'Internship') put(etype.value.toLowerCase());
     if (lvl.value === 'Lead' || lvl.value === 'Exec') tail = ', ' + text(lvl).toLowerCase(); else if (lvl.value && lvl.value !== 'Intern') put(lvl.value.toLowerCase()); else if (fEntry.checked) put('entry-level');
     if (fCrypto.checked) put('crypto');
-    if (kind && kind.value) tail += ', ' + text(kind).replace(/^[A-Z](?=[a-z])/, function (x) { return x.toLowerCase(); });
+    if (kind && kind.value) {
+      var kn = text(kind).replace(/^[A-Z](?=[a-z])/, function (x) { return x.toLowerCase(); });
+      if (/^(?:internships-|new-grad)/.test(kind.value) && !w && noun !== 'internships') noun = kn; else tail += ', ' + kn;      // "Summer 2027 internships in Texas"
+    }
     var field = cat.value ? (pre.length ? text(cat).replace(/\b[A-Z][a-z]+/g, function (x) { return x.toLowerCase(); }) : text(cat)) + ' ' : '';
-    var what = !w ? field + noun : noun === 'jobs' || /\bintern(?:s|ships?)?\b/i.test(w) ? w : w + ' internships';
+    var what = !w ? field + noun : noun !== 'internships' || /\bintern(?:s|ships?)?\b/i.test(w) ? w : w + ' internships';
     var t = (pre.length ? pre.join(' ') + ' ' : '') + what + (coOne.value ? ' at ' + coOne.value : '') + (where ? ' in ' + where : '') + tail;
     return t === 'jobs' ? '' : t.charAt(0).toUpperCase() + t.slice(1);
   };
@@ -449,7 +456,7 @@
       // 23 Dec 2026: with no search the heading said "new jobs for this search" above the note "No search chosen yet": it names what is sent
       var hb = af.querySelector('h2 b'); if (hb) hb.textContent = kept.length ? 'new jobs for ' + kept.join(' · ') : 'the newest jobs of every kind';
       var ln = af.querySelector('[data-alert-lost]');
-      if (!ln) { ln = document.createElement('p'); ln.className = 'note'; ln.setAttribute('data-alert-lost', ''); var rw = af.querySelector('.alertf-row'); if (rw) rw.parentNode.insertBefore(ln, rw.nextSibling); }
+      if (!ln) { ln = document.createElement('p'); ln.className = 'note'; ln.setAttribute('data-alert-lost', ''); var rw = af.querySelector('.alertf-row'); if (rw) rw.parentNode.insertBefore(ln, rw); }
       ln.textContent = lost.length ? 'An alert keeps the words, field, place, remote and pay of this search. It does not keep: ' + lost.join(', ') + '.'
         : (kept.length ? '' : 'No search chosen yet, so this alert would send the newest jobs of every kind. Type words, or pick a field, place or pay at the top of the page, to narrow it.');
       ln.hidden = !ln.textContent;
@@ -502,6 +509,7 @@
   q.addEventListener('input', function () { if (!sortTouched) sort.value = q.value.trim() ? 'rel' : 'new'; clearTimeout(timer); timer = setTimeout(run, 300); });
   sort.addEventListener('change', function () { sortTouched = true; });
   var ctimer; city.addEventListener('input', function () { clearTimeout(ctimer); ctimer = setTimeout(run, 400); });
+  if (fRc) fRc.addEventListener('change', function () { rcHand = true; });      // before run() below
   [cat, lvl, loc, sal, age, perk, kind, etype, sort, fRemote, fHybrid, fEntry, fCrypto, fAny, fReal, fTi, fNosal, fRc].concat(xlBoxes).forEach(function (el) { if (el) el.addEventListener('change', run); });
   // words and companies the visitor never wants to see: remembered in this browser, applied to every list
   var drawMuted = function () {
@@ -579,9 +587,19 @@
     var ask = function () { window.prompt('Copy this link', link); };
     if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, ask); else ask();
   });
-  var preview = function (a) {
+  // With a keyboard (24 Dec 2026, a visitor's walk): Enter on a row left the focus there, 32 Tabs away from the posting beside it, and Escape in the
+  // posting did nothing. Enter now moves into the posting; Escape, or the first thing in it, goes back to the row.
+  var intoPane = function () { var h = pane.querySelector('.pane-h'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+  var toRow = function () {
+    var a = list.querySelector('.job.sel > a'); if (!a) return;
+    a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'center' });
+  };
+  if (pane) pane.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !ev.defaultPrevented && !pane.querySelector('dialog[open]')) { ev.preventDefault(); toRow(); } });
+  if (pane) pane.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('.pane-back')) toRow(); });
+  var preview = function (a, keys) {
     var href = a.getAttribute('href');
-    if (!pane || !href || href === current) return;
+    if (!pane || !href) return;
+    if (href === current) { if (keys) intoPane(); return; }
     current = href;
     list.querySelectorAll('.job.sel').forEach(function (li) { li.classList.remove('sel'); });
     a.parentNode.classList.add('sel');
@@ -602,9 +620,10 @@
         ['itemscope', 'itemprop', 'itemtype', 'itemid', 'itemref'].forEach(function (k) { x.removeAttribute(k); });
       });
       // the address bar holds the search, not the job: a job shown here had no link to send to somebody (23 Dec 2026)
-      pane.innerHTML = '<p><button class="pane-copy" type="button">Copy job link</button> <a class="pane-open" href="' + href + '">Open full page ↗</a></p>' + main.innerHTML;
+      pane.innerHTML = '<button class="pane-back" type="button">Back to this job in the list</button><p><button class="pane-copy" type="button">Copy job link</button> <a class="pane-open" href="' + href + '">Open full page ↗</a></p>' + main.innerHTML;
       if (H.fitMine && H.fitMine()) { var ask = pane.querySelector('.fitask'); if (ask) ask.remove(); }      // already answered
       keepApply(); pane.scrollTop = 0; H.bindJob(pane); H.decorate(list); ready();
+      if (keys) intoPane();
     }).catch(function () { ready(); pane.innerHTML = '<p class="pane-empty">Could not load this job. <a href="' + href + '">Open it in a new page</a>.</p>'; });
   };
   // Save a job, or leave it out of your searches, without opening it (2 Dec 2026, after Indeed's result rows): two buttons at the end of a
@@ -648,7 +667,7 @@
   list.addEventListener('click', function (ev) {
     var a = ev.target.closest('.job > a');
     if (!a || !wide.matches || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
-    ev.preventDefault(); preview(a);
+    ev.preventDefault(); preview(a, ev.detail === 0);
   });
   // Smart search: words that are really filters move out of the text box and into the filters, where the visitor can see and undo them.
   // "remote senior python jobs in berlin 150k" becomes: text "python", Remote, Senior, Berlin, $150K+.
@@ -839,7 +858,7 @@
       if (!rcSaid) { H.set('hrn_cc', cc0); H.set('hrn_ccn', G.c[cc0][0]); rcName = G.c[cc0][0]; }
       $('f-rc-l').textContent = 'Remote open to ' + (G.c[rcCC] || G.c[cc0])[0]; $('f-rc-w').title = 'Hide remote jobs that are closed to this country';
       $('f-rc-w').hidden = false;
-      if (fresh && !rcOff) { fRc.checked = true; run(); }               // first visit: the list again, now for this country
+      if (fresh && !rcOff) { fRc.checked = true; rcTick(); if (fRc.checked) run(); }               // first visit: the list again, now for this country
     }
     if (!c || !c[1] || !c[2] || !Array.prototype.some.call(loc.options, function (o) { return o.value === c[1]; })) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn nearbtn';

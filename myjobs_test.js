@@ -33,6 +33,14 @@ eq('import with a day that does not exist', f.importCsv('Title;Company;Added\r\n
 const odd = Object.keys(jobs).map((k) => jobs[k]).find((r) => r.t === 'Cook');
 eq('that job is added now, not in 2027', !!odd && odd.at >= t0 && odd.at <= Date.now() + 1000, true);
 
+// 24 Dec 2026: the person at the employer, from this page's own export and from another tracker's column
+f.importCsv('Title,Company,Contact\nBaker,Oven,Ana Ruiz; Recruiter; ana@example.com\nClerk,Desk,sam@example.com\nDriver,Road,Kim Lee\nCoach,Gym,\n');
+const who = (t) => Object.keys(jobs).map((k) => jobs[k]).find((r) => r.t === t).pn;
+eq('a contact in three parts', who('Baker'), { n: 'Ana Ruiz', w: 'Recruiter', l: 'ana@example.com' });
+eq('a contact that is an address', who('Clerk'), { l: 'sam@example.com' });
+eq('a contact that is a name', who('Driver'), { n: 'Kim Lee' });
+eq('no contact', who('Coach'), undefined);
+
 // a file with the column names and no rows, and one without the columns
 eq('header only', f.importCsv('Title,Company\n'), { add: 0, had: 0, none: true });
 eq('no such columns', f.importCsv('Name,Place\nA,B\n'), { add: 0, had: 0, bad: true });
@@ -69,6 +77,14 @@ const kept = (mem) => JSON.parse(mem.hrn_jobs), rec = (st, note) => ({ t: 'T', c
   eq('the account\'s news reaches the open page', [p.keep.fresh(), Object.keys(p.jobs).sort()], [true, ['a', 'x']]);
   delete p.jobs.x; p.keep.save();
   eq('a job from the account can be removed on the same page', [Object.keys(kept(m)), JSON.parse(m.hrn_sync_meta).hrn_jobs.x < 0], [['a'], true]);
+}
+
+// "I applied" keeps what the person wrote about a saved job (24 Dec 2026: the recruiter's name and email were gone)
+{
+  const line = src.split('\n').find((l) => /function nowApplied\(/.test(l)), go = new Function(line + '\nreturn nowApplied;')();
+  const was = { t: 'Old', c: 'Acme', l: 'x', st: 'saved', at: 5, note: 'call', pn: { n: 'Ann', e: 'a@example.com' }, p: 'Austin, TX' };
+  eq('the contact and the town stay', go(was, { t: 'Cook', c: 'Acme', l: 'x' }, 9), { at: 5, note: 'call', t: 'Cook', c: 'Acme', l: 'x', st: 'applied', pn: { n: 'Ann', e: 'a@example.com' }, p: 'Austin, TX', sa: 9 });
+  eq('a job that was not saved', go(undefined, { t: 'Cook', c: 'Acme', l: 'x' }, 9), { at: 9, note: '', t: 'Cook', c: 'Acme', l: 'x', st: 'applied', sa: 9 });
 }
 
 console.log('myjobs_test.js: ' + pass + ' passed, ' + fail + ' failed');

@@ -84,10 +84,13 @@ def headline(qs, p, menu):
     elif p["lvl"] and p["lvl"] != "Intern": put(p["lvl"].lower())
     elif p["entry"]: put("entry-level")
     if p["crypto"]: put("crypto")
-    if p["kind"] and (k := menu.get("kind", {}).get(p["kind"], "")): tail += ", " + (k[:1].lower() + k[1:] if k[1:2].islower() else k)
+    if p["kind"] and (k := menu.get("kind", {}).get(p["kind"], "")):
+        k = k[:1].lower() + k[1:] if k[1:2].islower() else k
+        if re.match(r"internships-|new-grad", p["kind"]) and not w and noun != "internships": noun = k          # "Summer 2027 internships in Texas"
+        else: tail += ", " + k
     cat = menu["cat"].get(p["cat"][0], "") if len(p["cat"]) == 1 else ""
     field = (re.sub(r"\b[A-Z][a-z]+", lambda m: m.group(0).lower(), cat) if pre else cat) + " " if cat else ""
-    what = field + noun if not w else w if noun == "jobs" or re.search(r"\bintern(?:s|ships?)?\b", w, re.I) else w + " internships"
+    what = field + noun if not w else w if noun != "internships" or re.search(r"\bintern(?:s|ships?)?\b", w, re.I) else w + " internships"
     # the order of the address, as app.js holds them; params() sorts them
     sk = [s for s in (x.strip() for x in one(qs, "skills").split(",")) if s in p["skills"]]
     ask = " that ask for " + (sk[0] if len(sk) == 1 else ", ".join(sk[:-1]) + " and " + sk[-1]) if sk else ""

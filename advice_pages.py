@@ -113,7 +113,7 @@ def _pay(ctx, e, P):
 
 def _open(ctx, e, P):
     return (f'<h2>How long postings stay open</h2><p>Of the {ctx["n"]:,} jobs open today, half were posted within the last <b>{ctx["age_med"]} days</b>, and '
-            f'{ctx["old_pct"]}% have been open for 90 days or more. A role that stays open that long is often filled slowly, paused, or kept open on purpose. '
+            f'{ctx["old_pct"]}% have been open for more than 90 days. A role that stays open that long is often filled slowly, paused, or kept open on purpose. '
             f'The full figures are in <a href="{P}/guides/how-long-jobs-stay-open/">how long jobs stay open</a>.</p>')
 
 
@@ -506,7 +506,7 @@ ARTICLES += [
      "after": [("When and how to follow up", ["After applying: about a week later, if you have a name to write to; one short message saying you applied and why you fit. "
                                              "After an interview: the day after the date they gave, or a week after the interview if they gave none. Never more than twice."]),
                ("Why you may hear nothing", ["Many roles get hundreds of applications, and some employers only reply to the people they invite. Roles also pause: budgets change and hiring managers leave. "
-                                            "A posting that has been open for months is more likely to be one of those. That is why this site shows the age of every posting and lets you hide roles open 90 days or more."])],
+                                            "A posting that has been open for months is more likely to be one of those. That is why this site shows the age of every posting and lets you hide roles open more than 90 days."])],
      "mistakes": ["Waiting for one answer before applying anywhere else.", "Following up every few days.", "Reading silence as a judgment of your worth: it is usually about volume or timing.",
                   "Applying to a posting open for months without checking the company’s own careers page."],
      "tool": ("tools/follow-up-email/", "Follow-up email", "Pick your situation, a week after applying or after an interview with no reply: a short, polite email, with the day to send it."),

@@ -983,7 +983,7 @@ resume([
   edu: [school('Bachelor of Business Administration - BBA, Marketing', 'Hill Bend University', '2011 – 2015')]
 });
 
-// 68. LinkedIn. Keep total tenure once, with the first description.
+// 68. LinkedIn. The total tenure is not a duty of the first role.
 resume([
   'Contact', 'ben.north@example.com', 'www.linkedin.com/in/ben-north (LinkedIn)', 'example.com/ben (Personal)',
   'Top Skills', 'Test Automation', 'Playwright', 'Accessibility', 'Certifications', 'Web Accessibility Specialist',
@@ -998,7 +998,7 @@ resume([
   links: 'www.linkedin.com/in/ben-north, example.com/ben', skills: 'Test Automation, Playwright, Accessibility',
   cert: [item('Web Accessibility Specialist', '', '')],
   exp: [job('Quality Lead', 'Sound Map Labs, Greater Seattle Area', 'June 2022 – December 2024 (2 years 7 months)',
-    '4 years 2 months\nCoordinated releases for three teams.'),
+    'Coordinated releases for three teams.'),
     job('QA Engineer', 'Sound Map Labs, Remote', 'November 2020 – May 2022 (1 year 7 months)', 'Wrote the first keyboard navigation tests.'),
     job('Software Tester', 'Copper Dock, Tacoma, WA', 'November 2019 – October 2020 (1 year)', 'Tested marine instruments.')],
   edu: [school('AAS, Software Testing', 'Rain Valley College', '2017 – 2019')]
@@ -1085,7 +1085,7 @@ resume([
   'Education', 'MPA, Potomac Valley University, 2016'
 ], {
   name: 'Renée Ellis', email: 'renee.ellis@example.com', phone: '703-555-0173', place: 'Arlington, VA',
-  summary: "Country of citizenship: United States Veterans' Preference: None Security Clearance: Public Trust",
+  unplaced: ["Country of citizenship: United States", "Veterans' Preference: None", "Security Clearance: Public Trust"],
   exp: [job('Management and Program Analyst', 'Office of Public Buildings, 420 Basin Road, Washington, DC 20001', '09/2018 – Present',
     'Salary: $98,500.00 Per Year\nHours per week: 40\nSeries: 0343 Pay Plan: GS Grade: 12\nSupervisor: Drew Klein (202-555-0101)\nOkay to contact this Supervisor: Yes\nDuties, Accomplishments and Related Skills:\nReviewed leasing costs for 14 offices.\nBriefed the director on lease renewals.')],
   edu: [school('MPA', 'Potomac Valley University', '2016')]
@@ -1101,7 +1101,7 @@ resume([
   'Salary: $22.50 Per Hour', 'Hours per week: 32', 'Supervisor: Jo Patel (720-555-0102)',
   'Resolved vendor payment questions.', 'Skills', 'Excel, Fund accounting, SAP'
 ], {
-  name: 'Simon Bellamy', email: 's.bellamy@example.com', place: 'Denver, CO', summary: 'Country of citizenship: USA',
+  name: 'Simon Bellamy', email: 's.bellamy@example.com', place: 'Denver, CO', unplaced: ["Country of citizenship: USA"],
   exp: [job('Budget Analyst', 'Western Water Office, Denver, CO 80202', '01/2021 – Current',
     'Hours per week: 40\nSeries: 0560\nPay Plan: GS\nGrade: 11\nSupervisor: Mira Penn (303-555-0174)\nOkay to contact this Supervisor: No\nReconciled 32 accounts each month.'),
     job('Accounting Clerk', 'Boulder Lake District, Boulder, CO', '06/2017 – 12/2020',
@@ -1117,7 +1117,7 @@ resume([
   'Duties, Accomplishments and Related Skills: Inspected warehouses and docks.', 'Page 1 of 2',
   'Trained eight forklift operators.', 'Certifications', 'Safety Auditor, Coastal Safety Board, 2020', 'Page 2 of 2'
 ], {
-  name: 'Rosa Benítez', email: 'rosa.b@example.com', place: 'San Juan, PR', summary: 'Veterans’ Preference: 5 points Security Clearance: Secret',
+  name: 'Rosa Benítez', email: 'rosa.b@example.com', place: 'San Juan, PR', unplaced: ["Veterans’ Preference: 5 points", "Security Clearance: Secret"],
   exp: [job('Safety Inspector', 'Atlantic Ports Office, 65 Wharf Street, San Juan, PR 00901', '03/2015 – 08/2022',
     'Supervisor: Noel Suárez (787-555-0175)\nHours per week: 40\nDuties, Accomplishments and Related Skills: Inspected warehouses and docks.\nTrained eight forklift operators.')],
   cert: [item('Safety Auditor', 'Coastal Safety Board', '2020')]
@@ -1204,7 +1204,7 @@ resume([
   lang: [{ name: 'Mandarin', level: 'Native or Bilingual' }, { name: 'English', level: 'Full Professional' }],
   award: [item('Plant Safety Award', '', '')], summary: 'I help small suppliers meet food safety standards.',
   exp: [job('Quality Assurance Lead', 'Prairie Mill, Minneapolis, Minnesota, United States', 'January 2022 – January 2025 (3 years 1 month)',
-    '5 years 1 month\nLed annual audits of nine suppliers.'),
+    'Led annual audits of nine suppliers.'),
     job('Food Safety Technician', 'Prairie Mill, St. Paul, Minnesota, United States', 'January 2020 – December 2021 (2 years)', 'Calibrated temperature sensors on three lines.')],
   edu: [school('Bachelor of Science - BS, Food Science', 'West Shore University', '2015 – 2019')]
 });
@@ -1242,7 +1242,7 @@ resume([
   'Maintained a catalog of 700 products.', 'Education', 'BBA, Procurement, Mesa Ridge University, 2015'
 ], {
   name: 'Marvin J. Price', email: 'marv.p@example.com', phone: '505-555-0181', place: 'Albuquerque, NM',
-  summary: "Country of citizenship: United States Veterans' Preference: 10 points Security Clearance: Secret",
+  unplaced: ["Country of citizenship: United States", "Veterans' Preference: 10 points", "Security Clearance: Secret"],
   exp: [job('Contract Specialist', 'Southwest Procurement Center, 88 Copper Avenue NW, Albuquerque, NM 87102-2411', '11/2020 – Present',
     'Salary: $81,400 Per Year\nHours per week: 40\nSeries: 1102 Pay Plan: GS Grade: 11\nSupervisor: Willa Day (505-555-0108)\nOkay to contact this Supervisor: Yes\nDuties, Accomplishments and Related Skills:\nReviewed bids for emergency equipment.\nNegotiated service agreements with 18 vendors.'),
     job('Purchasing Agent', 'Desert Basin Medical Center, Santa Fe, NM 87501', '04/2016 – 10/2020',
@@ -1335,7 +1335,7 @@ resume(unseen4[0].split('\n'), {
   cert: [item('SHRM-CP', '', ''), item('Payroll Compliance Certificate', '', '')],
   summary: 'I run people operations for a 300-person logistics company. I like clean data and short meetings.',
   exp: [job('People Operations Manager', 'Lone Star Freight, San Antonio, Texas, United States', 'December 2023 – Present (3 years 1 month)',
-    '5 years 1 month\nOwn payroll for 300 employees in four states.\nMoved the company from paper files to Workday.'),
+    'Own payroll for 300 employees in four states.\nMoved the company from paper files to Workday.'),
     job('HR Generalist', 'Lone Star Freight', 'December 2021 – November 2023 (2 years)', 'Handled 40 employee relations cases a year.'),
     job('HR Assistant', 'Hill Country Hotels, Kerrville, Texas', 'June 2018 – November 2021 (3 years 6 months)', '')],
   edu: [school('Bachelor of Business Administration - BBA, Human Resources Management', 'Texas State University', '2014 – 2018')]
@@ -1362,7 +1362,7 @@ resume(unseen4[2].split('\n'), {
 });
 resume(unseen4[3].split('\n'), {
   name: 'James T. Whitfield', place: '1420 Cedar Hollow Rd, Fayetteville, NC 28301', email: 'james.whitfield@example.com', phone: '910-555-0148',
-  summary: "Country of Citizenship: United States Veterans' Preference: 5-point Highest Grade: GS-11 Security Clearance: Secret",
+  unplaced: ["Country of Citizenship: United States", "Veterans' Preference: 5-point", "Highest Grade: GS-11", "Security Clearance: Secret"],
   exp: [job('Logistics Management Specialist', 'Department of the Army, Fort Liberty, NC', '08/2019 – Present',
     'Series: 0346 Pay Plan: GS Grade: 11\nHours per week: 40\nSalary: $78,592 Per Year\nSupervisor: Dana Pruitt (910-555-0101)\nOkay to contact this Supervisor: Contact me first\nDuties, Accomplishments and Related Skills:\nManage property worth $42M for three battalions.\nWrote the shipping plan used in two exercises.'),
     job('Supply Sergeant', 'U.S. Army, Fort Drum, NY', '05/2011 – 07/2019',
@@ -2119,3 +2119,15 @@ resume(unseen8[3].split('\n'), {
 // 168–227. Complete resumes and independently transcribed answers for round eleven.
 var answers11 = require('./answers11');
 require('./unseen11').forEach(function (text, i) { resume(text.split('\n'), answers11[i]); });
+
+// 228–327. Round twelve. Both sources and answers predate the first run.
+var answers12 = require('./answers12');
+require('./unseen12').forEach(function (text, i) { resume(text.split('\n'), answers12[i]); });
+
+// 328–471. Twelve families of complete resumes.
+var answers13 = require('./answers13');
+require('./unseen13').forEach(function (text, i) { resume(text.split('\n'), answers13[i]); });
+
+// 472–615. Keep the original spelling, including all-capital names, for strict scoring.
+var answers14 = require('./answers14');
+require('./unseen14').forEach(function (text, i) { resume(text.split('\n'), answers14[i]); });

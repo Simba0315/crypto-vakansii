@@ -1,6 +1,29 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 21:33 UTC: New page /certifications/: 79 licenses and certifications counted in the full text of 60,000 open US postings, how often each is named and how often it is a must. The pages of 128 kinds of work and their how-to-become guides show the certificates their own postings name.
+- 2026-12-23 21:33 UTC: Years of experience and the last day to apply were read again from the full text of every open job: 140,000 jobs show other years than before, half of them had none, and 13,000 name the day applications close.
+- 2026-12-23 21:33 UTC: Pay estimates say how wide the market is ("the middle half of them $61K to $82K") and are left out where employers of the same work pay too differently for one figure to help; titles such as "Part-Time Concierge", "Talent Acquisition Consultant" and "Key Lead" are compared with their own kind of work.
+- 2026-12-23 21:33 UTC: Hourly pay keeps its cents: 4,200 open jobs showed whole dollars ($9 for $8.75, $17 to $22 for $17.25 to $21.80). Extra pay for a night, a weekend or a call, and pay for a class or a visit, is no longer shown as an hourly wage.
+- 2026-12-23 20:56 UTC: A posting offered full-time or part-time is listed under both; jobs whose hiring system names no hours take them from their text.
+- 2026-12-23 20:56 UTC: More like this on a job page leaves out jobs that closed since the last upload; a job marked as applied keeps its contact, town and note; jobs past their last day to apply are out of the default search.
+- 2026-12-23 20:56 UTC: Measured speed on /status/ and /methodology/: how long after the employer puts a job online it is on this site, counted from the hiring systems that give the minute.
+- 2026-12-23 21:20 UTC: An old posting that its employer puts up again with a new date: its page names both days ('Posted Dec 16', 'First seen here Nov 28'), the rankings of who hires most this week no longer count it as a new role, and /ghost-jobs/ counts such postings (13% of the open jobs dated in the last four weeks).
+- 2026-12-23 20:25 UTC: After a restart of the page server the job pages asked for in the meantime wait for their turn for up to five seconds instead of being answered 'busy' (955 such answers on 23 December).
+- 2026-12-23 20:25 UTC: The page of a closed job names the three open jobs nearest to it right under the notice (15% of the job pages ChatGPT opens for people are of closed jobs).
+- 2026-12-23 20:18 UTC: A cover letter is kept for each employer; My jobs shows the town of a job and which resume was probably sent; lost filters and focus outlines are back.
+- 2026-12-23 20:18 UTC: The job search works from the keyboard: Enter opens a job in the side pane and moves there, Escape returns to the same row.
+- 2026-12-23 20:18 UTC: When an employer's hiring system is down, the bar at the foot of a job page offers to save the job first and says which system is offline.
+- 2026-12-23 20:18 UTC: A part-time job that states its pay by the year says so and gives the month's figure for 20 hours, not for a full week.
+- 2026-12-23 20:18 UTC: Tiles for internships, part-time and entry-level roles on the season and location lists open the job search with that filter set.
+- 2026-12-23 20:18 UTC: More like this on a job page starts with the same work in the same town and state, then the wider field nearby, before jobs far away.
+- 2026-12-23 20:18 UTC: Resume import: a fourteenth round of unseen resumes (trades, military, academic, two-column files) is read whole; the match checker and the builder now give one resume one score, as both count the skills listed in it the same way.
+- 2026-12-23 19:41 UTC: Resume import: US federal resumes, two and three columns, LinkedIn PDFs, trades, students and military resumes are read whole (144 new test resumes in twelve families).
+- 2026-12-23 19:41 UTC: Relocation support marks go from the 2,161 open jobs whose posting says 'Relocation assistance: No'; a four-day weekend is no 4-day week; 'must be 18 years old' is no 18 years of experience (175 jobs).
+- 2026-12-23 19:41 UTC: Visa sponsorship marks: a job keeps the mark only when its posting offers sponsorship or says it may be possible; 'Sponsorship available: No' and 'without the need for sponsorship' no longer count (about 4,700 of 8,000 open jobs lose it).
+- 2026-12-23 19:27 UTC: Towns of Germany, India and Colombia written with two letters that are also a US state's (Leipzig, DE; Indore, IN; Barranquilla, CO) are no longer listed as United States jobs.
+- 2026-12-23 19:27 UTC: Resume import: a button swaps the name and the job title when they were read the wrong way round; short credentials, freelancers' clients, citations and contacts at the end of the text are read right.
+- 2026-12-23 19:27 UTC: My jobs keeps a contact person for each job: the name, their role and an email, phone or LinkedIn link, shown on the list and the board, exported to CSV and read from another tracker's Contact column.
 - 2026-12-23 19:08 UTC: Resume import: name and title told apart by the email, seasons in dates, headings in the singular, work at a school is work
 - 2026-12-23 19:08 UTC: Company pages: "Listed when last read" where the list could not be read lately, links to its jobs by place; My jobs says on which day a saved job was last on the employer list
 - 2026-12-23 19:08 UTC: Search: "Kind of work" in All filters (15 kinds, as the lists of the same names), jobs of one company with a place, and "See all" of a list opens the same list in the search

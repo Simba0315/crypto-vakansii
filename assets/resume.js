@@ -207,7 +207,8 @@
     var fileIn = '<input type="file" id="rb-file" accept=".docx,.pdf,.txt,.md,.json" hidden>';
     $('rb-form').innerHTML =
       // the first screen of the page asks how to start (21 Dec 2026), so the first step is only the fields; the other ways in are folded under them
-      sec('contact', (impMsg ? '<p class="note rb-impmsg" role="status">' + impMsg + '</p>' : '') +
+      sec('contact', (impMsg ? '<p class="note rb-impmsg" role="status">' + impMsg + (/^<b>Read from/.test(impMsg) && data.name && data.title
+        ? '<br>Name: <b>' + esc(data.name) + '</b>, job title: <b>' + esc(data.title) + '</b>. <button type="button" class="linkbtn" id="rb-swap">Wrong way round? Swap them</button>' : '') + '</p>' : '') +
         // the job you want comes first (CVMaker asks for the desired job title before anything else): it is the headline under the name,
         // and it brings the example, the skills employers ask for in that work and lines to start from
         field('Target job title (the headline under your name)', 'title', 'text', 'SEO Specialist') + field('Full name', 'name', 'text', 'Alex Morgan') +
@@ -1415,6 +1416,7 @@
     else if (t.getAttribute('data-gh') === 'use') { var gx = ghost; if (gx) { var o_ = copy(gx); Object.keys(blank).forEach(function (k) { var mine_ = Array.isArray(data[k]) ? data[k].filter(function (x) { return Object.keys(x).some(function (n) { return x[n]; }); }) : data[k]; if (mine_ && mine_.length) o_[k] = copy(mine_); }); o_.tpl = data.tpl; ['col', 'font', 'paper', 'fs', 'lh'].forEach(function (k) { if (data[k] != null) o_[k] = data[k]; }); if (ghostKey && ghostKey !== 'blank') o_.ex = ghostKey; data = fill(o_); setGhost('', null); save(); drawForm(); drawPreview(); drawDemand(); } }
     else if (t.getAttribute('data-dock')) { var toPage = t.getAttribute('data-dock') === 'page', to_ = toPage ? $('rb-pbox') : document.querySelector('.rb-left'); if (to_) to_.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (t.id === 'rb-original') { pasteOpen = true; $('rb-pastebox').closest('details').open = true; $('rb-pastebox').hidden = false; $('rb-pastetext').focus(); }
+    else if (t.id === 'rb-swap') { var nm_ = data.name; data.name = data.title; data.title = nm_; save(); drawForm(); drawPreview(); drawDemand(); if ($('rb-swap')) $('rb-swap').focus(); }
     else if (t.id === 'rb-pasteread') { var txt = $('rb-pastetext').value; if (txt.trim()) useImport(window.HRNT.parseResume(txt), 'the pasted text', false, txt); }
     else if (t.id === 'rb-clear') { H.sure(t, 'Erase this resume from this browser?', 'Erase').then(function (ok) { if (ok) { data = fill({ tpl: data.tpl }); setGhost('', null); clearImport(); save(); setTab('contact'); drawForm(); drawPreview(); drawDemand(); if (rs) { openBench(false); window.scrollTo(0, 0); } } }); }
     else if (t.id === 'rb-match') {
@@ -1527,10 +1529,7 @@
         + (r.fixes.length ? '<ol class="rbc-fix">' + r.fixes.slice(0, 3).map(function (f) { return '<li><b>' + esc(f.t) + '</b> ' + esc(f.d || '') + '</li>'; }).join('') + '</ol>' : '<p class="note">Nothing important to fix.</p>');
     }
     html += '<p class="note"><a href="' + H.base + '/tools/resume-review/">The full review</a> lists every check.</p></div><div class="rbc-target">';
-    // a skill written in the skills line counts as the resume's, even where the posting's pattern needs context ("advanced Excel")
-    var listed = {}; String(data.skills || '').split(',').forEach(function (x) { x = x.trim().toLowerCase(); if (x) listed[x] = 1; });
-    var pats2 = skillPats && skillPats.map(function (p) { return listed[p[0].toLowerCase()] ? [p[0], new RegExp(p[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^(\w)/, '\\b$1').replace(/(\w)$/, '$1\\b') + '|' + p[1].source, 'i')] : p; });
-    var m = jd && pats2 ? T.matchResume(text, jd, pats2, jdTitle) : null;
+    var m = jd && skillPats ? T.matchResume(text, jd, skillPats, jdTitle) : null;          // the match checker (/tools/resume-match/) does the same sum on the same text
     if (!jd) html += '<p class="rbc-h"><b>Target job</b></p><p class="note">Paste the posting you are applying for: you will see how well this resume matches it and which of its skills are missing.</p>';
     else if (!m) html += '<p class="rbc-h"><b>Target job</b></p><p class="note">Reading the skills list…</p>';
     else if (m.error) html += '<p class="rbc-h"><b>Target job</b></p><p class="note">' + (m.error === 'resume' ? 'Write at least 30 words of resume to compare.' : m.error === 'jd' ? 'Paste the whole posting: at least 30 words.' : 'The posting names too few skills or repeated terms to compare.') + '</p>';

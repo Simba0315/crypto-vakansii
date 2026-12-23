@@ -202,7 +202,8 @@ jobs:
           key: paybonus-${{ github.run_id }}
           restore-keys: paybonus-
       - name: Build site
-        run: python3 build.py
+        # nice: the machine's own agent, which must answer GitHub or the run is lost, gets the processor first
+        run: nice -n 5 python3 build.py
       - name: Keep the pay read as a bonus
         continue-on-error: true
         uses: actions/cache/save@v4

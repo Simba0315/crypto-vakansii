@@ -50,6 +50,11 @@ def find(q, remote=False, limit=20, offset=0):
 DUPES = dedupe.Lookup(ROOT / "data" / "jobs.db", lambda loc: {c for c, _ in build.countries_of(loc)})
 JOB_MAX = int(os.environ.get("HRN_JOB_PAGES") or 24)
 JOB_SLOTS = threading.BoundedSemaphore(JOB_MAX)
+# A request for a job page waits this long for a slot: a moment, so that a flood of a crawler is refused at once. But in the first minute after a
+# start the requests of the 13 seconds it took have piled up on the socket, and all but 24 of them were answered "busy": 955 job pages on
+# 23 Dec 2026, in bursts of 40 to 200 right after each of the twelve restarts, 39 of them to ChatGPT. They are drawn in two seconds, so they wait.
+START_AT, SLOT_WAIT, SLOT_WAIT_START = [0.0], 0.05, 5.0
+slot_wait = lambda now=None: SLOT_WAIT_START if (time.monotonic() if now is None else now) - START_AT[0] < 60 else SLOT_WAIT
 BUSY_N = [0]            # requests answered 503 Busy by a handler (for the log line of report())
 LATEST_ANSWER = {}      # /api/latest: (limit, for the home window or not) -> (when, answer)
 DAY_ANSWER = [0.0, None]       # /api/search?list=1&hours=1: (when, answer), kept 45 seconds
@@ -326,7 +331,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send(301, "", extra=[("Location", path + "/" + self.path[len(path):])])
             # at most JOB_MAX job pages at once: drawing is one at a time, so more would only wait, and the slots left keep the search,
             # the newest jobs and the assistants' connector answering while a crawler asks for thousands of job pages (27 Nov 2026)
-            if not JOB_SLOTS.acquire(timeout=0.05): raise records.Busy("too many job pages at once")
+            if not JOB_SLOTS.acquire(timeout=slot_wait()): raise records.Busy("too many job pages at once")
             try:
                 html, kept, ms = STORE.page_bytes(m.group(1))
             except records.Busy:
@@ -533,6 +538,7 @@ def main():
     if os.environ.get("HRN_WATCH") == "1":
         threading.Thread(target=watch, args=([f.stat().st_mtime_ns for f in CODE],), daemon=True).start()
     server = listening_server(host, port)
+    START_AT[0] = time.monotonic()
     threading.Thread(target=report, args=(server,), daemon=True).start()
     server.serve_forever()
 

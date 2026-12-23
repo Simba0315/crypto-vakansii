@@ -1905,6 +1905,56 @@ def _names_years(desc):
 _TRIALS = next(s_ for s_ in _SKILL_M if s_.name == "Clinical trials")
 
 
+# the ages a posting asks for: "Must be at least 18 years old" above "Previous warehouse experience is a plus" was read as 18 years of experience
+AGE_YEARS = re.compile(r"\b(?:1[4-9]|2[0-5])\s?\+?\s?(?:\(?[\w-]+\)?\s?)?years?['’]?\s+(?:of age|old|or older|and older|and up|or over|or above|age)\b"
+                       r"|\b(?:must be|you(?:['’]re| are)|be|are|minimum age(?: of| is|:)?|aged?|at least|age requirement:?|over)\s+(?:at least |a minimum of |minimum of |minimum |over |the age of |age )?(?:1[4-9]|2[0-5])\s?\+?\s?(?:\(\w+\)\s?)?years?\b(?=\s*(?:\n|[.;,!)]|$))|\b(?:must be|minimum age(?: of| is|:)?)\s+(?:at least |a minimum of |over )?(?:1[4-9]|2[0-5])\s?\+?\s?years?\b(?!\s+(?:of\s+)?(?:\w+\s+){0,2}experience)",re.I)
+# What else the reading of years took wrong, found by a second reader in 130 postings read blind (24 Dec 2026), put right in the text before it is read:
+# two items on one line parted by a bullet ("GED preferred.• Minimum 3 years carpentry experience"); "a related field (preferred) with 3 years"; an aside
+# about something else ("1-3 years operating CNC machinery (Waterjet experience preferred)"); "5+years"; and the two fields of one hiring form
+# ("Minimum Years of Work Experience: 3 / Preferred Years of Work Experience: 5"), which hold the figure alone
+_YP_ASIDE = re.compile(r"\(([^()]*)\)(?=(\s+(?:with|and)\s)?)", re.I)
+_YP_ASIDE_Y, _YP_ASIDE_P = re.compile(r"\b(?:years?|yrs?)\b", re.I), re.compile(r"\s\S*?\b(?:preferred|a plus|desired)\b", re.I)
+
+
+def _yp_aside(m):
+    """A bracket that names a preference and no years goes: "a degree (Engineering preferred)"; "(preferred)" only before "with" or "and"."""
+    in_ = m.group(1)
+    return " " if (in_.strip().lower() == "preferred" and m.group(2) or _YP_ASIDE_P.search(in_.lstrip()) and not _YP_ASIDE_Y.search(in_)) else m.group(0)
+
+
+_YP_FIELD = re.compile(r"\b(minimum|preferred) years of (?:work )?experience\s*:?\s*\n?\s*(\d{1,2})\+?\s*(?:\n|$)", re.I)
+_YP_GLUED = re.compile(r"\b(\d{1,2}\+)(?=years?\b)", re.I)
+_YP_BACK = re.compile(r"\b(\d{1,2}\+?\s+years?)(?=\s+(?!of\s+age|ago)[^\n.;:]{0,80}\bbackground\b(?!\s+(?:check|screen|investig|report|verif)))(?![^\n.;:]{0,80}experience)", re.I)      # "5+ years consulting background"
+# "Two years of experience in programming development and implementation preferred": the word stands too far from the figure for the reading's own rule
+_YP_FAR = re.compile(r"^(?P<l>[^\n]{0,60}?)(?P<y>\b(?:\d{1,2}|one|two|three|four|five|six|seven|eight|ten)\+?(?:\s?\(\d+\))?(?:\s?(?:-|–|to|or)\s?(?:\d{1,2}|more)\+?)?\s+years?\b[^\n,;()•:]{40,160}?\bpreferred)(?=\W*$)", re.I | re.M)
+
+
+# "Minimum 10 years of experience in design, preferably in EPC settings": the ten are asked; "commercial construction ($10M+)": no figure of years;
+# "backed by over 15 years of industry experience": the firm's; "degree preferred2+ years" (a lost line break); "What Makes You Stand Out" heads wishes,
+# and a long heading ("You will be successful in this role if you have:") ends the wishes before it
+_YP_EASE = re.compile(r"(\byears?\b[^\n.;]{0,140}\bexperience\b[^\n.;(]{0,140}?),?\s*\(?\bpreferably (?:in|with|at|as|within|on|from|for)\b[^\n.;)]*\)?", re.I)
+_YP_MONEY = re.compile(r"\s*\((?![^()\n]*\byears?\b)[^()\n]{0,24}[$€£]\s?\d[^()\n]{0,24}\)")
+_YP_FIRM = re.compile(r"\bbacked by (?:over |more than |nearly |almost |our )*\d{1,3}\+? years[^\n.,;]*", re.I)
+_YP_STUCK = re.compile(r"\b(preferred|required)(?=\d{1,2}\+? ?(?:years|yrs))", re.I)
+_YP_STAND = re.compile(r"(?m)^[ \t]*what (?:makes|sets|helps) you (?:stand out|shine|apart)[ \t:!?.]*$", re.I)
+_YP_HEAD = re.compile(r"(?m)^(?=[^\n]{30,120}:[ \t]*$)(?!.*(?:\d|prefer|desir|bonus|nice to|plus|ideal|stand out|apart|optional|asset))[ \t]*(?=\S+(?:[ \t]+\S+){8,15}[ \t]*$)[^\n]*\b(?:you|role|must|requirements?|qualif\w+)\b[^\n]*:[ \t]*$", re.I)
+
+
+def years_prep(text):
+    """The posting's plain text as years_read is given it: see the notes above."""
+    low = (text or "").lower()
+    if "year" not in low and "yr" not in low: return text or ""
+    t = _YP_STUCK.sub(r"\1\n", _YP_MONEY.sub("", _YP_FIRM.sub("backed by many of them", AGE_YEARS.sub(" ", text))))
+    t = _YP_HEAD.sub("Requirements:", _YP_STAND.sub("Preferred qualifications", t))
+    t = _YP_BACK.sub(r"\1 experience", _YP_GLUED.sub(r"\1 ", re.sub(r"[ \t]*•[ \t]*(?=\S)", "\n", t)))
+    if "preferably" in low: t = _YP_EASE.sub(r"\1", t)
+    t = _YP_FIELD.sub(lambda m: f"Requirements:\nMinimum of {m[2]} years of experience is required.\n" if m[1].lower() == "minimum" else f"\n{m[2]} years of experience preferred\n", t)
+    if "preferred" not in low and "plus" not in low and "desired" not in low: return t
+    t = _YP_ASIDE.sub(_yp_aside, t)
+    return _YP_FAR.sub(lambda m: m[0] if re.search(r"required|\bmust\b|minimum|at least|degree|licen[sc]e|certif", m[0], re.I) else f'{m["l"]}Preferred: {m["y"]}', t)
+
+
+
 def mend_read(rec):
     """A stored record's years of experience and its "Clinical trials" skill, read again from the text it holds (see above). Returns the
     names of the fields it changed."""
@@ -1913,9 +1963,11 @@ def mend_read(rec):
     # ... and what is only preferred told apart from what is asked (years_read), one figure too: only a figure the stored text itself holds is
     # read again, as the years of some boards come from a field beside the text
     if rec.get("years") and _YR_ROUGH.search(desc) or _names_years(desc):
-        text = strip_html(desc)
-        figs = [int(m.group(1)) for t_ in (text, years_text(text)) for m in YEARS_RX.finditer(t_) if 0 < int(m.group(1)) <= 20]
-        if figs and (not rec.get("years") or rec["years"] == min(figs)):
+        raw = strip_html(desc); text = years_prep(raw)
+        figs_of = lambda t_: [int(m.group(1)) for x_ in (t_, years_text(t_)) for m in YEARS_RX.finditer(x_) if 0 < int(m.group(1)) <= 20]
+        figs = figs_of(text)
+        # ... or the figure was read before the text was put in order: "Must be 18 years old. Experience required" is no 18 years of experience
+        if figs and (not rec.get("years") or rec["years"] == min(figs)) or rec.get("years") and text != raw and rec["years"] == min(figs_of(raw), default=0):
             y_, p_ = years_read(text)
             if y_ != (rec.get("years") or 0): rec["years"] = y_; got.append("years")
             if p_ != (rec.get("years_pref") or 0):
@@ -2048,8 +2100,8 @@ CLOSE_WORDS = re.compile(
     r"|\b(?:closing date|close date|closes? on|unposting date|deadline to apply|deadline for appl\w+|last (?:date|day) to apply)\b[^.;•\d]{0,60}"
     r"|\b(?:apply|applications?|resumes?|materials|submissions?|posted|posting|position|vacancy|role)\b[^.;•\d]{0,70}\b(?:by|until|through|thru|before|no later than|not later than|past)\b[^.;•\d]{0,28})$", re.I)
 CLOSE_FROM = re.compile(r"\b(?:posting|application|advertis\w+) (?:dates?(?: range)?|period|window)\s*[:\-–]?\s*(?:is\s+|from\s+)?$", re.I)      # "Posting Dates: November 17, 2026 - December 2, 2026"
-_NOT_LAST = re.compile(r"at least|\breview|\bbeg[ia]n|\bstart|\bbonus|\boffers?\b|\binternal\b|\bpriority|preferred deadline|\bvisa\b|\benrol|\bbenefits?\b|scholarship|graduat|degree|\bcomplet|licens|certif|hired|original posting|"
-                       r"\bholiday|offices? (?:is|are|will)|\binterview|training|\bcontract\b|\bterm\b|assignment|project|funding|\bfunded|eligib|born|orientation|onboard|vaccin|valid|event|open house|previous|\bconsideration|\bfill(?:ed)? (?:by|date)|filled by|\b(?:position|job|role|employment|contract) ends?\b|date posted|posted on|posting date\W*$", re.I)
+_NOT_LAST = re.compile(r"at least|\bafter\W*$|\breview|\bbeg[ia]n|\bstart|\bbonus|\boffers?\b|\binternal\b|\bpriority|preferred deadline|\bvisa\b|\benrol|\bbenefits?\b|scholarship|graduat|degree|\bcomplet|licens|certif|hired|original posting|"
+                       r"\bholiday|offices? (?:is|are|will)|\binterview|training|\bcontract\b|\bterm\b|assignment|project|funding|\bfunded|eligib|born|orientation|onboard|vaccin|valid|event|open house|previous|\bconsideration|\bfill(?:ed)? (?:by|date)|\bintends? to fill|filled by|\b(?:position|job|role|assignment|employment) (?:has|with) an? (?:\w+ )?end date|anticipated end date|\b(?:position|job|role|employment|contract) ends?\b|date posted|posted on|posting date\W*$", re.I)
 # 02/12/2027 is 12 February where the place or the text is of the United States; elsewhere it may be 2 December, and is left out
 _US_DATES = re.compile(r"\bUSA?\b|United States|\b(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b")
 _US_WORDS = re.compile(r"\b401 ?\(?k\b|E-Verify|\bADA\b|Fair Labor Standards", re.I)
@@ -2090,6 +2142,8 @@ def closes_on(text, place="", posted=""):
             if _NOT_LAST.search(lead + pre[w.start():]): continue
         days = [d for d in map(datetime.date.isoformat, _days_of(m, us)) if lo <= d <= hi]
         if len(days) == 1 and days[0] > best: best = days[0]          # two: 08/12/2026 in London is 8 December or 12 August
+    # "effective until 11:59:59PM on the day BEFORE the listed job posting end date" (Merck, on every posting)
+    if best and re.search(r"\bday before the (?:listed |stated )?(?:job )?(?:posting )?end date", text, re.I): best = (datetime.date.fromisoformat(best) - datetime.timedelta(days=1)).isoformat()
     return best
 
 
@@ -2100,7 +2154,9 @@ for _t, _p, _w in (("Openings: 1. Applications close on 2027-01-15. The full ann
                    ("Applications for this job will be accepted at least until January 20, 2027.", "", ""), ("The first review of applications will be on January 20, 2027", "", ""),
                    ("Bonus for offers accepted by January 31, 2027", "", ""), ("Date Posted: January 5, 2027", "", ""), ("To ensure consideration: Applications received by January 20, 2027", "", ""),
                    ("Position End Date (If applicable): 2027-10-15", "", ""), ("This position is expected to be filled by 01/16/2027", "Albany, NY", ""), ("Closing date 02/03/2027", "Leeds", ""), ("Closing date 28/02/2027", "Leeds", "2027-02-28"),
-                   ("Candidates must graduate by May 15, 2027 to apply", "", ""), ("Application deadline: January 15, 2020", "", "")):
+                   ("THE EMPLOYER INTENDS TO FILL THIS POSITION BY 1/30/27.", "Austin, TX", ""), ("This position has an end date of June 30, 2027, with the possibility of renewal", "", ""),
+                   ("Candidates must graduate by May 15, 2027 to apply", "", ""), ("Application deadline: January 15, 2020", "", ""),
+                   ("the position may close at any time after January 17, 2027 based on", "Atlanta, GA", ""), ("Job Posting End Date: 1/21/2027 *A job posting is effective until 11:59:59PM on the day BEFORE the listed job posting end date.", "Rahway, NJ", "2027-01-20")):
     if TODAY < "2027-01-05" or not _w: assert closes_on(_t, _p, "2026-11-01") == _w, (_t, closes_on(_t, _p, "2026-11-01"))      # a made-up day is soon too old to be read
 
 
@@ -2138,11 +2194,19 @@ def mend_hybrid(rec):
     return True
 
 
+_CLOSES_AGAIN = re.compile(r"\bday before the (?:listed |stated )?(?:job )?(?:posting )?end date|\bintends? to fill|\bfill(?:ed)? (?:by|date)|\bend date|\bends?\b", re.I)          # the words by which a stored day may be none (_NOT_LAST)
+
+
 def mend_closes(rec):
-    """The last day to apply of a record stored before it was read ("closes" is there, empty or not, once it was looked for)."""
-    if "closes" in rec or not rec.get("desc"): return False
+    """The last day to apply of a record stored before it was read ("closes" is there, empty or not, once it was looked for); of one whose text
+    is gone, from YEARS_STORED (read there from its whole text, 24 Dec 2026)."""
+    if not rec.get("desc"):
+        if rec.get("closes") or not (d_ := years_stored("closes").get(rec.get("id"))): return False
+        rec["closes"] = d_; return True
+    if "closes" in rec and not (rec["closes"] and _CLOSES_AGAIN.search(rec["desc"])): return False
+    was_ = rec.get("closes")
     rec["closes"] = closes_on(strip_html(rec["desc"]), rec.get("location"), rec.get("posted") or rec.get("first_seen")) if CLOSE_DAY.search(rec["desc"]) else ""
-    return bool(rec["closes"])
+    return (rec["closes"] or "") != (was_ or "")
 
 
 # <<< not rules
@@ -2219,7 +2283,7 @@ def ashby_pay(j):
 def mend_pay(rec, ats, said):
     """A stored record of a posting that has not changed, read before 21 Dec 2026: a pay with a bare "$" is written again from what the
     board's list says of it (no request: the list holds the pay). A stand-in without a pay (live.py) stays as it is."""
-    if rec and str(rec.get("salary") or "").startswith("$") and (pay := tidy_pay(said)):
+    if rec and str(rec.get("salary") or "").startswith("$") and (pay := pay_words.cents(tidy_pay(said), said)):
         rec["salary"] = said_pay(pay, ats, said, "", rec.get("location") or "")
     return rec
 
@@ -2397,6 +2461,228 @@ _r = {"id": "t", "perks": ["No degree required"]}
 assert mend_degree(_r, "You hold a bachelor’s degree") and _r["perks"] == [] and not mend_degree({"id": "t", "perks": ["No degree required"]}, "No degree required")
 
 
+# What a posting says of visa sponsorship. "Visa sponsorship" stood on every posting with those two words and no refusal in the few forms
+# NO_VISA reads: "Sponsorship Available: No", "without the need for employer visa sponsorship" and "does not provide employment-based visa
+# sponsorship" kept it. 24 Dec 2026: of 8,005 open jobs with the mark about 4,000 refuse and 700 say nothing, and a visitor who needs a visa applied there for nothing.
+VISA_SAY = re.compile(r"sponsor", re.I)
+VISA_TOPIC = re.compile(r"\bvisas?\b|immigra|\bh-?\s?1-?b\b|\bh-?1b1\b|\btn\b|\be-?3\b|\bo-?1\b|\bj-?1\b|\bopt\b|\bcpt\b|green card|permanent residen|work[- ](?:permit|authori[sz]ation|eligibility|status)|authori[sz](?:ed|ation)\b|right to work|legally (?:authori[sz]ed|eligible|able)|eligible to work|skilled worker|international (?:candidate|applicant|student|hire)|foreign national|employment (?:status|eligibility)", re.I)
+VISA_OTHER = re.compile(r"clearance|licens(?:e|ure)|certificat|executive sponsor|sponsors?(?:ed|ing)?\s+(?:by|events?|activit\w+|clinical|trials?|stud(?:y|ies)|projects?|research|programs?|programmes?|health|medical|insurance|plans?|benefits?|training|social|teams?|initiatives?|content|coverage|retirement|401)|(?:company|employer|school|government|state|federally|university|industry|utility|uams|firm|bank|corporate|investigator|hospital)[- ]sponsored (?!(?:\w+ ){0,2}(?:visa|work|h-?1b|immigration|employment))|sponsorship (?:deals?|sales|partner\w*|packages?|activation|opportunit\w+ for (?:events|brands)|negotiation|revenue|agreements?|propert\w+|contracts?|program)|brand|event sponsor|sponsors? (?:and|or|of|to) (?:partners|stakeholders|clients|donors|vendors|the study|investigators|project)", re.I)
+_VW = r"(?:[\w'’&/().,+-]+[ ]+)"
+VISA_NO = re.compile(
+    r"\b(?:not|no|never|neither|nor|unable|cannot|can['’]?t|won['’]?t|don['’]?t|doesn['’]?t|isn['’]?t|aren['’]?t|ineligible|decline[sd]?)\b[ :,]*" + _VW + r"{0,14}?[\w'’(/-]*sponsor"
+    r"|without\b[ :,]*" + _VW + r"{0,14}?[\w'’(/-]*sponsor"
+    r"|\bunable to (?:hire|consider|accept|employ)\b[^.;]{0,240}sponsor"
+    r"|sponsor\w*[^.;!?]{0,90}?\b(?:not|no longer|unable|cannot|can['’]?t|won['’]?t|isn['’]?t|aren['’]?t|unavailable|ineligible|n/a)\b"
+    r"|sponsor\w*(?: (?:is |are |be )?(?:available|offered|provided|eligib\w+|status))?(?: for this (?:role|position|job))?\s*[:?–-]+\s*(?:no\b|none|n/a|not |unavailable|false)"
+    r"|\bno (?:\w+ ){0,3}sponsor"
+    r"|\b(?:prohibits?|precludes?|forbids?|disallows?|excludes?|rules? out)\b[^.;!?]{0,60}\bsponsor|sponsor\w*[^.;!?]{0,40}\b(?:prohibited|precluded|forbidden|excluded)\b", re.I)
+# "We offer visa sponsorship, but not relocation assistance": the refusal is of something else
+VISA_ELSE = re.compile(r"(?i)(sponsor\w*[^.;!?]{0,40}?)[,;(–-]*\s*\b(?:but|though|although|however)\b(?:(?!sponsor|\bvisas?\b|h-?1b|\bit\b|\bthis\b)[^.;!?])*\b(?:relocat\w*|housing|accommodation|moving|travel|airfare|flights?)\b[^.;!?]*")
+VISA_PART = re.compile(r"(?:\bnot\b|n['’]t\b|\bunable\b)[^.;,]{0,60}\b(?:every|each|all (?:\w+ )?(?:roles?|positions?|jobs?|candidates?|applicants?|cases|locations|hires)|guarantee\w*|always|cover)\b|\bcannot cover\b|\bnot all\b|\b(?:every|all) (?:roles?|positions?|candidates?)\b[^.;]{0,30}\bnot\b|regardless of (?:your |the )?(?:visa|immigration|sponsorship|need)|\bnot (?:be )?(?:a )?(?:problem|barrier|issue)|hesitate|at no (?:additional )?(?:cost|fee)|\bif (?:you|a candidate|the candidate|candidates)[^.;]{0,20}(?:\bnot\b|n['’]t)", re.I)
+VISA_YES = re.compile(
+    r"\b(?:we|company|university|employer|team|hospital|office|firm|and|also|to|will|can|may|does|do|happy|able|willing|open|proud|gladly|it|[A-Z]\w+)\s+(?:gladly |also |currently |actively |fully |successfully |regularly )?sponsors?\b(?! licen)"
+    r"|sponsor\w*[^.;!?]{0,90}?\b(?:available|offered|provided|possible|considered|eligible|considers?|supported|included|welcome|accommodated|case[- ]by[- ]case|individual basis|optional|depend\w*)(?![a-z])"
+    r"|\b(?:offers?|offering|provides?|providing|supports?|supporting|considers?|eligible for|includ\w+|with|full|plus|comprehensive|help with|assist\w* with|covers?|open to|welcome|accommodate|accepting (?:candidates|applicants)|optional)\b[^.;!?]{0,60}?sponsor"
+    r"|sponsor\w*(?: (?:is |are )?(?:available|offered|provided))?\s*[:?–-]+\s*(?:yes\b|available|provided|we |possible|true)"
+    r"|\bwill consider\b[^.;]{0,90}sponsor|\b(?:visa|h-?1b|work permit|immigration)[^.;!?]{0,25}sponsorship is required\b[^.;]{0,170}\bwill (?:manage|submit|handle|support|cover)", re.I)
+VISA_BARE = re.compile(r"\b(?:visa|h-?1b|work permit|green card|immigration)s?\b[^.;!?]{0,25}\bsponsorships?\b", re.I)
+VISA_DUTY = re.compile(r"\b(?:own|manag\w+|coordinat\w+|prepar\w+|advis\w+|partner(?:ing)? with|experience|knowledge|familiar\w*|expertise|process\w*|compliance|overs\w+|respond|(?<!fast-)track\w*|case management|immigration cases?|maintain\w*|ensur\w+|administ\w+|petitions?|assessments?|counsel|questions?|understanding of|contact|inquir\w+)\b", re.I)
+VISA_ASK = re.compile(r"\?\s*$|\bwill you\b|\bdo you\b|\bwhether\b|\b(?:requir\w+|need\w*|seek\w*|looking for)\b[^.;!?]{0,60}sponsor|see below|details? (?:will|were)|\bnot provided\b|\bif (?:applicable )?(?:visa )?sponsorship\b", re.I)
+VISA_SURE = re.compile(r"(?<!whether )(?<!whether visa )sponsor\w*[^.;!?]{0,90}\b(?:available|offered|provided|possible|considered|reviewed|welcome\w*|encouraged|eligible|individual basis)\b|(?<!whether you )(?<!if you )\b(?:we|will|can|happy to|able to|open to|accepting (?:candidates|applicants) requiring)\b(?! you\b)[^.;!?]{0,40}sponsor|sponsorship is required\b[^.;]{0,170}\bwill\b|\bwill consider\b[^.;]{0,90}sponsor", re.I)
+FIELD_SAYS = re.compile(r"(?i)(?:yes|no|none|n/a|not (?:available|offered|authori[sz]ed|eligible|provided|applicable|at this time)|unavailable|available|true|false)\b[.,!]?\s*(?:$|[(–-]|for\b|at\b)")         # the answer on the line below "Sponsorship available:"
+VISA_ABBR = re.compile(r"\b(U\.S\.A?|U\.K|etc|e\.g|i\.e|Inc|Ltd|Co|vs|approx|No)\.(?=[\s,)])", re.I)
+
+
+def visa_lines(htm):
+    """The sentences of a posting that speak of sponsoring, a short heading ("Sponsorship available:") with the answer below it."""
+    L = degree_lines(htm); out = []
+    for i, s in enumerate(L):
+        if not VISA_SAY.search(s): continue
+        s = re.sub(r"(?i)\bbut (?:is |are )?not limited to\b|\bwhether or not\b|\bnot only\b|\bno matter\b", "", VISA_ABBR.sub(lambda m: m.group(1).replace(".", ""), s.replace("U.S.", "US").replace("U.K.", "UK")))
+        head = len(s) <= 90 and (s.rstrip()[-1:] in ":?" or not re.search(r"[.!;]", s)) and s[0] != "•"
+        nxt = L[i + 1].strip("•·▪-* ") if i + 1 < len(L) else ""
+        if head and FIELD_SAYS.match(nxt): out.append((s.rstrip(" :?") + ": " + nxt, False)); continue
+        for p in re.split(r"(?<=[a-z0-9)!?])[.!]\s+(?=[A-Z\"“(•*])|(?<=\?)\s+|\s•\s|;\s|\s[*|]\s", s):
+            if VISA_SAY.search(p): out.append((p, head))
+    return out
+
+
+def visa_says(htm):
+    """What a posting says of visa sponsorship: "yes" (offered, or possible), "no", or "" (nothing that answers)."""
+    yes = no = bare = False
+    for s, head in visa_lines(htm):
+        s = VISA_ELSE.sub(r"\1", s)
+        if not VISA_TOPIC.search(s) and (VISA_OTHER.search(s) or not re.search(r"(?i)sponsorships?\b(?: is| are)?(?: \w+){0,3} ?(?:available|offered|provided|eligib|:|\?)|\bsponsorship\b.{0,40}\bnot\b|\b(?:no|not|without|future)\b.{0,60}sponsorship", s)): continue
+        if re.search(r"(?i)clearance|licensure", s) and not re.search(r"(?i)\bvisas?\b|h-?1b", s): continue
+        if VISA_PART.search(s):
+            if re.search(r"(?i)we can (?:support|help|assist)", s) or re.search(r"(?i)\b(?:we|do|can|will|may)\b[^.;]{0,40}(?<!not )sponsor|sponsor\w* may\b", re.sub(r"(?i)\b(?:not|n['’]t)\b.*", "", s)): yes = True
+            continue
+        if VISA_NO.search(s): no = True; continue
+        if s.rstrip()[-1:] == ":" or VISA_ASK.search(s) and not VISA_SURE.search(s): continue
+        if VISA_YES.search(s) and not (VISA_DUTY.search(s) and not re.search(r"(?i)\b(?:we|will|can|may|is|are|offer\w*|provides?|considers?)\b|\bavailable", s)): yes = True
+        elif VISA_BARE.search(s) and not VISA_DUTY.search(s) and (s[0] == "•" or len(s) <= 90): bare = True
+    return "" if yes and no else "yes" if yes else "no" if no else "yes" if bare else ""
+
+
+# The same of "Relocation support": "Relocation Assistance Provided: No" kept the mark, for perks() looks for the two words and NO_RELO for a few forms of refusal
+# (about 2,600 of 22,518 open jobs, 24 Dec 2026). And "a four-day weekend every fifth week" is no 4-day week.
+RELO_NO = re.compile(r"\brelocat\w*(?:[ /,&-]+(?:and|or|assistance|support|package|benefits?|bonus|allowance|expenses?|reimbursement|offered|provided|available|eligib\w+|authori[sz]ed|is|for|this|position|role|job|visa|sponsorship|immigration|housing|stipends?)){0,9}\s*(?:[:?–-]+\s*(?:is )?(?:no\b|none|n/a|not |unavailable|false)|\b(?:is|are|will|has|have)?\s?(?:not|n['’]t|unavailable)\b)"
+                     r"|\b(?:not|no|unable|cannot|can['’]?t|won['’]?t|don['’]?t|doesn['’]?t|isn['’]?t|neither|nor|without|ineligible)\b" + r"(?:[ :,]+(?!but\b|however\b)[\w'’&/().-]+){0,9}?[ ,:]+relocation (?:assistance|support|package|benefits?|bonus|allowance|expenses?|reimbursement)", re.I)
+RELO_YES = re.compile(r"relocat\w*(?: \w+){0,3} (?:is |are |may |will |can )(?:be )?(?:available|offered|provided|considered|authori[sz]ed|included)|relocat\w*(?: \w+){0,4}\s*[:?-]+\s*(?:yes|available|up to|\$|may )|\b(?:offer\w*|provid\w+|includ\w+|eligible for|generous|paid|competitive|up to)\b[^.;!?]{0,60}relocat", re.I)
+
+
+def relo_refused(htm):
+    """True when a posting that speaks of help with a move says that it gives none."""
+    L = degree_lines(htm); no = yes = False
+    for i, s in enumerate(L):
+        if "relocat" not in s.lower(): continue
+        s = VISA_ABBR.sub(lambda m: m.group(1).replace(".", ""), s.replace("U.S.", "US")); nxt = L[i + 1].strip("•·▪-* ") if i + 1 < len(L) else ""
+        if len(s) <= 90 and s[0] != "•" and not re.search(r"[.!;]$", s) and FIELD_SAYS.match(nxt): s = s.rstrip(" :?") + ": " + nxt
+        for p in re.split(r"(?<=[a-z0-9)!?])[.!]\s+(?=[A-Z\"“(•*])|(?<=\?)\s+|\s•\s|;\s|\s[*|]\s", s):
+            if "relocat" not in p.lower() or re.search(r"(?i)\bnot (?:all|every|required|only|necessary|be required)\b|\bwhether or not\b|\bguarantee|(?:not|n['’]t) (?:be )?(?:need|have to|require|worry|want|looking|let)", p): continue
+            if RELO_NO.search(p): no = True
+            elif RELO_YES.search(p): yes = True
+    return no and not yes
+
+
+for _t, _w in (("<p>Sponsorship Available:</p><p>No</p>", "no"), ("Company policy prohibits visa sponsorship.", "no"), ("We offer visa sponsorship, but not relocation assistance.", "yes"), ("We offer visa sponsorship, but not for this role.", "no"), ("<p>VISA Sponsorship:</p><p>Travel Requirements:</p>", ""), ("Sponsorship Available: Yes", "yes"), ("Authorized to work in the U.S. without the need for employer visa sponsorship now or in the future.", "no"),
+               ("<p>Work Authorization and Visa Sponsorship</p><p>At this time, Acme, Inc. does not provide employment-based visa sponsorship for this position.</p>", "no"), ("<li>Visa sponsorship and relocation support.</li>", "yes"),
+               ("Visa sponsorship: We do sponsor visas! However, we aren't able to successfully sponsor visas for every role and every candidate.", "yes"), ("Visa sponsorship may be available depending on individual circumstances.", "yes"),
+               ("This role will consider visa sponsorship for the right person.", "yes"), ("<li>Own visa sponsorship, renewals and relocations with outside counsel.</li>", ""), ("We will sponsor your Top Secret clearance. Clearance sponsorship available.", ""),
+               ("Please tell us whether you will now or in the future require visa sponsorship.", ""), ("Lead the valuation of sponsorship packages and executive sponsors.", ""), ("H-1B sponsorship available. J-1 waiver sponsorship is not available.", ""),
+               ("U.S. work visa sponsorship (such as TN, O-1, H-1B, etc.) is not available for this role.", "no"), ("We are unable to consider applicants with a Green Card, on a work visa, or who need work visa sponsorship now or later.", "no")):
+    assert visa_says(_t) == _w, (_t, visa_says(_t), _w)
+for _t, _w in (("Relocation Assistance Provided: No", True), ("<p>Relocation Assistance Eligible:</p><p>No</p>", True), ("<p>Relocation Assistance Available</p><p>No Stone Unturned Foundation</p>", False), ("We are not able to offer visa sponsorship or relocation assistance at this time.", True),
+               ("Not based in Denver? We offer a relocation bonus.", False), ("<li>Relocation assistance</li>", False), ("While we are unable to provide visa sponsorship, we are happy to support relocation to Prague.", False), ("Not all positions are eligible for relocation assistance.", False)):
+    assert relo_refused(_t) == _w, (_t, relo_refused(_t), _w)
+
+
+PERK_STORED = Path(__file__).with_name("perk_stored.json")      # {mark: [ids]}: the open jobs of 24 Dec 2026 whose full text, read on our server, does not bear the mark out; the records keep their texts for 14 days only
+WEEK_4 = re.compile(PERKS[3][2].replace("week", r"week(?!\s?end)"), re.I)
+_perk_off = None
+
+
+def mend_perks(rec, text=None):
+    """The marks "Visa sponsorship", "Relocation support" and "4-day week" go from a posting whose text refuses them or speaks of something else."""
+    global _perk_off
+    if not any(p_ in ("Visa sponsorship", "Relocation support", "4-day week") for p_ in rec.get("perks") or ()): return False
+    if _perk_off is None:
+        try: _perk_off = {k_: set(ids_) for k_, ids_ in json.loads(PERK_STORED.read_text(encoding="utf-8")).items()}
+        except (OSError, ValueError): _perk_off = {}
+    t_ = text or rec.get("desc") or ""
+    off = lambda p_: rec.get("id") in _perk_off.get(p_, ()) and not t_ or bool(t_) and (
+        p_ == "Visa sponsorship" and visa_says(t_) != "yes" or p_ == "Relocation support" and relo_refused(t_) or p_ == "4-day week" and not WEEK_4.search(t_))
+    keep_ = [p_ for p_ in rec["perks"] if not off(p_)]
+    if len(keep_) == len(rec["perks"]): return False
+    rec["perks"] = keep_
+    return True
+
+
+_r = {"id": "t", "perks": ["Equity", "Visa sponsorship", "Relocation support", "4-day week"]}
+assert not mend_perks(_r) and mend_perks(_r, "Visa sponsorship: No. Relocation assistance: No. A four-day weekend every fifth week.") and _r["perks"] == ["Equity"]
+assert not mend_perks({"id": "t", "perks": ["Visa sponsorship", "4-day week"]}, "We offer visa sponsorship and a 4-day work week.")
+
+
+# The years of the records whose text is no longer kept (24 Dec 2026). A record keeps what it was read as on its first day, and the reading of years was put
+# right many times since: of 11,292 open jobs read again from their full texts on our server 15.5% said other years, 926 of them asked for some where
+# the record said none ("no experience asked"). A second reader agreed with the new figure in 9 of 10 and with the old one in 1 of 5.
+# {"years": {id: [years asked, years preferred]}, "closes": {id: the last day to apply, for a job whose record names none},
+# "hours": {id: "F", "P" or "FP"}}, made there by the reading below, closes_on() and work_hours.hours_offered() for every open job whose record says otherwise.
+import gzip
+import work_hours
+YEARS_STORED = Path(__file__).with_name("years_stored.json.gz")
+_years_st = None
+
+
+def years_stored(of="years"):
+    global _years_st
+    if _years_st is None:
+        try: _years_st = json.loads(gzip.decompress(YEARS_STORED.read_bytes()))
+        except (OSError, ValueError, EOFError): _years_st = {}
+    return _years_st.get(of) or {}
+
+
+def mend_hours(rec, text=None):
+    """The hours a job is offered in, where its hiring system names none or only one of the two (work_hours.py, 24 Dec 2026): from its text, or for a
+    stored record whose text is gone from YEARS_STORED. A job with no type takes the one its posting states; one offered both ways is marked
+    "fullpart" and counts under both types (build.et_of). A contract or an internship keeps its type."""
+    if rec.get("fullpart") or rec.get("etype") not in ("", None, "Full-time", "Part-time"): return False
+    if text is None and rec.get("desc"): text = strip_html(rec["desc"])
+    if text and rec.get("etype"):          # nine in ten texts never name the other one: nothing to look for
+        other_ = "part" if rec["etype"] == "Full-time" else "full"
+        if other_ not in text.lower() and other_ not in (rec.get("title") or "").lower() and not re.search(r"\bF/?T\b|\bP/?T\b", f"{rec.get('title') or ''}\n{text}"): return False
+    got, one = work_hours.hours_offered(text, rec.get("title") or "") if text else (years_stored("hours").get(rec.get("id")) or "", True)
+    if got == "FP" and (one or not rec.get("etype")): rec["etype"], rec["fullpart"] = rec.get("etype") or "Full-time", True          # one: a single phrase names both
+    elif got in ("F", "P") and not rec.get("etype"): rec["etype"] = "Full-time" if got == "F" else "Part-time"
+    else: return False
+    return True
+
+
+import pay_words
+WAGE_STORED = Path(__file__).with_name("wage_stored.json.gz")      # {"the hourly pay a record holds|the one its text states": [ids]}: every open hourly job of 24 Dec 2026, read on our server
+_wage_st = None
+
+
+def mend_wage(rec, text=None, field=""):
+    """The hourly pay of a record put right (pay_words.py, 24 Dec 2026): with its cents ("$8.75", not "$9"), and never the extra pay for a night, a weekend or a call, nor
+    the pay for an order. field: the board's own pay field, for a posting read now; a stored record whose text is gone takes the answer of WAGE_STORED."""
+    global _wage_st
+    old = rec.get("salary") or ""
+    if not old.endswith("an hour"): return False
+    new = pay_words.cents(old, field) if field else old
+    if text is None and rec.get("desc"): text = strip_html(rec["desc"])
+    if text: new = pay_words.fix(new, text, lambda t_: pay_from_text(t_, rec.get("location") or ""))
+    elif not field:
+        if _wage_st is None:
+            try: _wage_st = {i_: k_.split("|") for k_, ids_ in json.loads(gzip.decompress(WAGE_STORED.read_bytes())).items() for i_ in ids_}
+            except (OSError, ValueError, EOFError): _wage_st = {}
+        was, now = _wage_st.get(rec.get("id")) or ("", "")
+        if was == old: new = now
+    if new == old: return False
+    rec["salary"] = new
+    return True
+
+
+_r = {"id": "t", "salary": "$9 an hour", "location": "Pikeville, KY"}
+assert mend_wage(_r, "Pay Rate: $8.75/hour") and _r["salary"] == "$8.75 an hour" and not mend_wage(_r, "Pay Rate: $8.75/hour") and mend_wage(_r, "Pay: $21.50 per hour and an extra $8.75/hour on weekends") and _r["salary"] == "$21.50 an hour", _r
+_r = {"id": "t", "salary": "$17 - $22 an hour"}; assert mend_wage(_r, None, "$17.25 - $21.80 per hour") and _r["salary"] == "$17.25 - $21.80 an hour", _r
+
+
+def mend_years(rec, text=None):
+    """The years of experience a record asks for, read from its whole text (text: a posting read now) or, for a stored one whose text is gone, from
+    YEARS_STORED. A figure that did not come from the text (some boards have a field for it) stays."""
+    if text is not None:
+        if "year" not in text.lower() or (t_ := years_prep(text)) == text or (rec.get("years") or 0, rec.get("years_pref") or 0) != years_read(text): return False
+        got = years_read(t_)
+    else:
+        got = None if rec.get("desc") else years_stored().get(rec.get("id"))
+    if not got or list(got) == [rec.get("years") or 0, rec.get("years_pref") or 0]: return False
+    rec["years"] = got[0]; rec.pop("years_pref", None)
+    if got[1]: rec["years_pref"] = got[1]
+    return True
+
+
+for _t, _w in (("Must be at least 18 years old\nPrevious warehouse experience is a plus", (0, 0)), ("Must be 18+ years\nHealthcare experience preferred", (0, 0)), ("Must be 18 years or older\n3 years experience in legal intake", (3, 0)),
+               ("Minimum of 15 years of experience in construction.", (15, 0)), ("At least 15 years of engineering management experience, and must be 21 years of age.", (15, 0)), ("18+ years of industry experience", (18, 0)),
+               ("High School Diploma, or GED preferred.• Minimum 3 years carpentry experience.• Carpenter apprenticeship training preferred.", (3, 0)), ("5+years customer facing pre-sales or consulting background required", (5, 0)),
+               ("Bachelor’s degree in Computer Science or a related field (preferred) with 3 - 5 years of full-stack software development experience.", (3, 0)),
+               ("Experience: 1–3 years of experience operating CNC machinery (Waterjet experience preferred; OMAX, Flow)", (1, 0)), ("5 years of experience in sales (8 years preferred)", (5, 0)),
+               ("Preferred Qualifications:\n5 years of professional work experience\nMinimum Years of Work Experience:\n2\nPreferred Years of Work Experience:\n5\nMinimum Leadership Experience:\nNone", (2, 0)),
+               ("Two years of experience in programming development and implementation preferred.", (0, 2)),
+               ("Nice to have\nExperience with AWS.\nYou will be successful in this role if you have:\nBA/BS degree and 6-8 years’ relevant experience OR equivalent combination of education and experience", (6, 0)),
+               ("At least 5 years of experience in LARGE ($10M+) commercial construction with some experience in higher education.", (5, 0)),
+               ("Minimum 10 years of experience in high voltage electrical design, preferably in EPC environments", (10, 0)),
+               ("Undergraduate degree (in a related field) preferred2+ years of relevant experience", (2, 0)), ("What Makes You Stand Out\nYou have Three or more years of experience inspecting fire sprinkler systems.", (0, 3)),
+               ("IC is a leading brand, backed by over 15 years of industry experience, and a team.\n3+ years of total software engineering experience", (3, 0))):
+    assert years_read(years_prep(_t)) == _w, (_t, years_read(years_prep(_t)), _w)
+_r = {"id": "t", "years": 18, "years_pref": 0}; assert mend_years(_r, "Must be 18+ years\nHealthcare experience preferred") and _r["years"] == 0, _r
+_r = {"id": "t", "years": 18, "desc": "<p>Must be 18 years old.</p><p>Experience required</p>"}; assert (YEARS_RX.search(strip_html(_r["desc"])) is None or "years" in mend_read(_r) and _r["years"] == 0), _r
+_r = {"id": "t", "closes": "2027-01-30", "posted": "2026-12-01", "location": "Austin, TX", "desc": "<p>THE EMPLOYER INTENDS TO FILL THIS POSITION BY 1/30/27.</p>"}; assert mend_closes(_r) and _r["closes"] == "", _r
+_r = {"id": "t", "etype": "Full-time", "title": "Cashier"}; assert not mend_hours(_r, "Paid time off for full-time staff.") and mend_hours(_r, "Job Type: Full-Time / Part-Time") and _r["fullpart"], _r
+_r = {"id": "t", "etype": "", "title": "Analyst"}; assert not mend_hours(_r, "Job Type: Contract\nSchedule: Full-time") and not _r["etype"], _r
+_r = {"id": "t", "years": 4}; assert not mend_years(_r, "Must be 18+ years\nHealthcare experience preferred") and _r["years"] == 4, _r          # a board's own field
+
+
 # <<< not rules
 def tidy_pay(s):
     """One short, consistent pay string from whatever the feed gave: "$152K - $239K" for a year, "$38 - $55 an hour" otherwise.
@@ -2568,10 +2854,13 @@ _norm = norm
 def norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary="", *a, **k):      # noqa: F811
     """A posting's record (the function above), its pay with the currency the posting names."""
     rec = _norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary, *a, **k)
+    mend_wage(rec, text, salary)
     rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"]) or tip_wage(text)
     rec["closes"] = closes_on(text, rec["location"], rec["posted"])
+    hint_ = str((a[0] if a else k.get("hint")) or "").upper().split()
+    if set(hint_) == {"FULL_TIME", "PART_TIME"} and rec["etype"] in ("Full-time", "Part-time"): rec["etype"], rec["fullpart"] = "Full-time", True          # the hiring system names both
     mend_hands(rec, text)
-    mend_level(rec); mend_degree(rec, text)
+    mend_level(rec); mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 
@@ -3902,7 +4191,7 @@ def fetch_icims(src, reuse=None):
         text = strip_html(desc)
         if not english(f"{title}\n{text}"): return "not english"
         et = d.get("employmentType")
-        et = (et[0] if isinstance(et, list) and et else et) or ""
+        et = (" ".join(et) if isinstance(et, list) and set(map(str, et)) == {"FULL_TIME", "PART_TIME"} else et[0] if isinstance(et, list) and et else et) or ""
         remote = str(d.get("jobLocationType") or "").upper() == "TELECOMMUTE"
         posted = str(d.get("datePosted") or "")
         if icims_placeholder(posted, d.get("validThrough")):
@@ -4248,7 +4537,7 @@ def fetch_wpjm(src, reuse=None):
         text = strip_html(desc)
         if not english(f"{title}\n{text}"): return "not english"
         et = d.get("employmentType")
-        et = (et[0] if isinstance(et, list) and et else et) or ""
+        et = (" ".join(et) if isinstance(et, list) and set(map(str, et)) == {"FULL_TIME", "PART_TIME"} else et[0] if isinstance(et, list) and et else et) or ""
         remote = str(d.get("jobLocationType") or "").upper() == "TELECOMMUTE"
         posted = str(d.get("datePosted") or "") or raw["mod"]
         rec = parse(name, "wpjm", jid, title, raw["url"], wp_place(d), remote, "", posted[:10], text, jazz_pay(d),
@@ -4639,7 +4928,12 @@ def main():
     if (h_ := sum(mend_hands(j) for j in db.values())): print(f"remote taken off {h_} records of work done with the hands at a place (mend_hands)")
     if n_: print(f"{n_:,} skills dropped from stored records by the rules of today")
     if (p_ := sum(mend_paid(j) for j in db.values())): print(f"{p_:,} stored records take the pay their text states (mend_paid)")
+    if (g_ := sum(mend_wage(j) for j in db.values())): print(f"{g_:,} stored records take the hourly wage their text states: with its cents, not the extra pay for a shift (mend_wage)")
     if (g_ := sum(mend_degree(j) for j in db.values())): print(f"{g_:,} stored records lose \"No degree required\": their text asks for a degree or the same in experience (mend_degree)")
+    if (g_ := sum(mend_perks(j) for j in db.values())): print(f"{g_:,} stored records lose a mark their text refuses: visa sponsorship, help with a move, a 4-day week (mend_perks)")
+    if (g_ := sum(mend_years(j) for j in db.values())): print(f"{g_:,} stored records take the years of experience read again from their whole text (mend_years)")
+    if (g_ := sum(mend_hours(j) for j in db.values())): print(f"{g_:,} stored records take the hours their text offers: full-time, part-time or either (mend_hours)")
+    if (g_ := sum(mend_closes(j) for j in db.values())): print(f"{g_:,} stored records take the last day to apply that their text names (mend_closes)")
     if (l_ := sum(mend_level(j) for j in db.values())): print(f"{l_:,} stored records lose a rank that their title does not give (mend_level)")
     if (l_ := sum(mend_lead(j) for j in db.values())): print(f"{l_:,} stored records take their opening lines from the start of a sentence (mend_lead)")
     renamed = rename_records(db)

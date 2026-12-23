@@ -12,7 +12,7 @@
     return v;
   }
   function set(k, v) {
-    var was = SYNCED[k] ? localStorage.getItem(k) : null;
+    var was = null; if (SYNCED[k]) try { was = localStorage.getItem(k); } catch (e) {}
     // written from a copy read before the last merge (or built without reading): the merged news in it is kept
     if (SYNCED[k] && syncFresh[k] && !(v && v.__g === (syncGen[k] || 0) && syncGen[k])) v = syncKeep(k, v);
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
@@ -235,6 +235,8 @@
   //  exact time in minutes, country codes, has a logo, other postings of the same role, the time we first saw it in minutes,
   //  a line of the duties (search_engine.summary; 17 Dec 2026), kept as row[29] and shown only in the search page's results (card(.., sum)),
   //  the years of experience the posting asks for, kept as row[30]]
+  // a job offered full-time or part-time (build.BOTH_HOURS) counts under both types
+  function etIs(has, want) { return has === want || has === 'Full-time or part-time' && (want === 'Full-time' || want === 'Part-time'); }
   function fromApi(a) {
     var f = a[4], pi = a[9];
     return [a[0], a[1], a[2], a[3], f & 1, a[5], a[6], a[7], a[8], pi ? MONTHS[Math.floor(pi / 100) % 100 - 1] + ' ' + (pi % 100) : '', a[6] === 'Intern' || a[6] === 'Junior' ? 1 : 0,
@@ -352,7 +354,7 @@
     if (f.crypto && !j[15]) return false;
     if (f.any && !(j[20] && j[4])) return false;
     if (f.perk && j[18].indexOf(f.perk) < 0) return false;
-    if (f.etype && j[19] !== f.etype) return false;
+    if (f.etype && !etIs(j[19], f.etype)) return false;
     if (hidden[j[0]]) return false;
     if (f.since && !(j[16] >= f.since)) return false;
     if (f.sal === 1 && !j[8]) return false;
@@ -707,7 +709,7 @@
     return function (j) {
       if (j[22] || (cats.length && cats.indexOf(j[5]) < 0)) return false;
       if ((p.where === 'remote' && !j[4]) || (p.where === 'hybrid' && !j[25]) || (p.where === 'office' && j[4])) return false;
-      if (p.etype && j[19] !== p.etype) return false;
+      if (p.etype && !etIs(j[19], p.etype)) return false;
       if (pay && j[13] && j[13] < pay) return false;
       return !skills.length || j[7].some(function (t) { return skills.indexOf(t) >= 0; });
     };
@@ -788,7 +790,7 @@
     if (A.etype) {                 // about six postings in ten do not say: a question mark, never a guess
       var et = { Contract: 'contract work', Internship: 'an internship' }[A.etype] || A.etype.toLowerCase();
       if (!j[19]) put(0, 'Does not say if it is ' + et, 'etype');
-      else if (j[19] === A.etype) put(1, j[19], 'etype');
+      else if (etIs(j[19], A.etype)) put(1, j[19], 'etype');
       else put(-1, j[19] + ', you want ' + et, 'etype');
     }
     if (A.pay || A.nopay) {
@@ -838,7 +840,7 @@
     // posting text, so the build's "No visa sponsorship" (a posting that refuses it) cannot be drawn here: such a card says "Past H-1B filings".
     if (h && h[0] > 0) {
       var past = j[2] + ' had ' + h[0].toLocaleString('en-US') + ' certified H-1B ' + (h[0] === 1 ? 'filing' : 'filings') + ' in FY ' + h[1] + ' (US Department of Labor).';
-      out.push((j[18] || []).indexOf('Visa sponsorship') >= 0 ? ['fitb h1b', 'Visa sponsorship', 'The posting mentions visa sponsorship. ' + past]
+      out.push((j[18] || []).indexOf('Visa sponsorship') >= 0 ? ['fitb h1b', 'Visa sponsorship', 'The posting offers visa sponsorship or says it may be possible. ' + past]
         : ['fitb h1b', 'Past H-1B filings', past + ' This posting doesn’t confirm sponsorship.']);
     }
     return out.slice(0, max || 2);
@@ -904,8 +906,10 @@
     return out.filter(function (x) { return typeof x === 'string' && x.trim(); }).join('\n');
   }
   function rbHref(r) { return P + '/resume/' + (r.far && r.acc ? '#acc=' + encodeURIComponent(r.acc) : r.cur ? '' : '#open=' + encodeURIComponent(r.id)); }
+  // a saved job becomes an applied one: the contact, the town, the note and the rest that the person kept with it stay (24 Dec 2026)
+  function nowApplied(rec, me, now) { return Object.assign({ at: now, note: '' }, rec || {}, { t: me.t, c: me.c, l: me.l, st: 'applied', sa: now }); }
   function sentWith(rec) {      // the builder resume open when a job is marked Applied: most often the one sent; My jobs lets it be changed
-    if (rec && rec.st === 'applied' && !rec.rv) { var c = rbList().filter(function (r) { return r.cur; })[0]; if (c) rec.rv = { id: c.id, n: c.n }; }
+    if (rec && rec.st === 'applied' && !rec.rv) { var c = rbList().filter(function (r) { return r.cur; })[0]; if (c) rec.rv = { id: c.id, n: c.n, g: 1 }; }      // g: our guess, until the person says so
     return rec;
   }
 
@@ -1316,7 +1320,7 @@
   (function () {
     var meta = document.querySelector('aside dl.meta'), apply = $('apply');
     if (!meta || !apply || !window.fetch || document.querySelector('.banner.down')) return;      // not beside "Not confirmed since" or an outage note
-    var tm = meta.querySelector('time[datetime]'), crumb = document.querySelector('.crumbs a[href*="/jobs/"]');
+    var tm = meta.querySelector('time[data-posted]'), crumb = document.querySelector('.crumbs a[href*="/jobs/"]');
     if (!tm) return;
     var posted = new Date(tm.getAttribute('datetime').slice(0, 10) + 'T00:00:00Z'), cat = crumb ? (crumb.getAttribute('href').match(/\/jobs\/([^/]+)\//) || [])[1] : '';
     fetch(P + '/data/survival.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (S) {
@@ -2111,7 +2115,7 @@
       if (movedOn(me.s)) { label(); return; }
       var rec = jobs[me.s];
       if (rec && rec.st !== 'saved') rec.st = 'saved';
-      else jobs[me.s] = sentWith({ t: me.t, c: me.c, l: me.l, st: 'applied', at: Date.now(), note: rec ? rec.note : '' });
+      else jobs[me.s] = sentWith(nowApplied(rec, me, Date.now()));
       store(); label();
     });
     var applyLink = q1('#apply'), hint = q1('#apply-hint');
@@ -2229,7 +2233,17 @@
   }
   HRN.jobExtras = jobExtras;
   var bindJob0 = bindJob;
-  bindJob = function (root) { bindJob0(root); jobExtras(root); };
+  // While the employer's application site is offline, the bar that stays in view keeps the job instead of only leading there (data-press): the job's own
+  // Save button does it, and its words are repeated here.
+  var pressed = function (root) {
+    var keep = root.querySelectorAll('[data-press="save"]'), mine = root.querySelector('#save');
+    if (!mine || !keep.length) return;
+    var said = function () { Array.prototype.forEach.call(keep, function (b) { b.textContent = mine.textContent; b.setAttribute('aria-pressed', mine.getAttribute('aria-pressed') || 'false'); }); };
+    Array.prototype.forEach.call(keep, function (b) { b.addEventListener('click', function () { mine.click(); setTimeout(said, 0); }); });
+    if (window.MutationObserver) new MutationObserver(said).observe(mine, { childList: true, characterData: true, subtree: true });
+    said();
+  };
+  bindJob = function (root) { bindJob0(root); jobExtras(root); pressed(root); };
   HRN.bindJob = bindJob;
   /* The rows of the search list save and hide jobs too (app.js, 2 Dec 2026). My jobs and the hidden list are kept in memory here, so the rows
      ask these functions and never write the two keys themselves: a second copy would erase the first. The open job's buttons follow. */
@@ -2241,7 +2255,7 @@
     if (hb) hb.textContent = hidden[s] ? 'Hidden from your searches · undo' : 'Not interested';
   };
   // kept: the record holds more than "saved" (a status, a note, a follow-up day), so a click on a row must not remove it
-  HRN.jobState = function (s) { var r = jobs[s]; return { saved: !!r, kept: !!(r && (r.st !== 'saved' || r.note || r.fu)), hidden: !!hidden[s] }; };
+  HRN.jobState = function (s) { var r = jobs[s]; return { saved: !!r, kept: !!(r && (r.st !== 'saved' || r.note || r.fu || r.pn)), hidden: !!hidden[s] }; };
   document.addEventListener('hrn:jobs', function () { var sb = document.getElementById('save'); if (sb) syncJob(sb.getAttribute('data-slug')); });
   HRN.saveJob = function (j) {
     if (movedOn(j.s) || HRN.jobState(j.s).kept) return;
@@ -2317,7 +2331,7 @@
           return;
         }
         if (what === 'yes') {
-          jobs[me.s] = sentWith({ t: me.t, c: me.c, l: me.l, st: 'applied', at: rec ? rec.at : now, sa: now, note: rec ? rec.note || '' : '', rv: rec && rec.rv });
+          jobs[me.s] = sentWith(nowApplied(rec, me, now));
           store(); labels(me.s);
           box.querySelector('.aa-h').innerHTML = 'Saved to <a href="' + P + '/my-jobs/">My jobs</a> as applied, today.';
           box.querySelector('.aa-act').innerHTML = '<button class="btn ghost sm" type="button" data-aa="fu" aria-pressed="false">Remind me to follow up in 7 days</button>' +
@@ -2972,7 +2986,7 @@
       return /offer/.test(v) ? 'offer' : /interview|screen|onsite|assessment/.test(v) ? 'interview' : /reject|declin|closed|not moving|archiv|ghost|withdr/.test(v) ? 'closed' : /appl/.test(v) ? 'applied' : 'saved';
     };
     // one job into the list; returns 1 when it is new. A link to a job page of this site keeps the site's own key (re-importing our export)
-    var addOne = function (t, c, u, st, note, at, step) {
+    var addOne = function (t, c, u, st, note, at, step, who) {
       t = String(t || '').trim().slice(0, 140); c = String(c || '').trim().slice(0, 100); if (!t || !c) return 0;
       u = cleanUrl(u);
       var own = u && u.indexOf(location.origin + P + '/job/') === 0 ? decodeURIComponent(u.slice((location.origin + P + '/job/').length).replace(/\/.*$/, '')) : '';
@@ -2983,6 +2997,11 @@
       if (jobs[k].st !== 'saved') jobs[k].sa = jobs[k].at;
       // 23 Dec 2026: keep the interview step on a round trip through this page's own CSV.
       if (st === 'interview' && step) STEPS.forEach(function (x) { if (x[0] && x[1] === step) jobs[k].iv = x[0]; });
+      // the Contact column: "name; role; how to reach" as the export here writes it, or the one thing another tracker keeps there
+      var w_ = String(who || '').split(/\s*;\s*/).map(function (x) { return x.trim(); }), pn = {};
+      if (w_.length === 1 && /@|linkedin\.com|^\+?[\d\s().-]{7,20}$/i.test(w_[0])) w_ = ['', '', w_[0]];
+      ['n', 'w', 'l'].forEach(function (x, i) { if (w_[i]) pn[x] = w_[i].slice(0, i === 2 ? 300 : 80); });
+      if (Object.keys(pn).length) jobs[k].pn = pn;
       return 1;
     };
     // a CSV of another tracker (Huntr, Teal, a spreadsheet) or of this one: the columns are found by their names.
@@ -3028,10 +3047,10 @@
       if (ct < 0 || cc < 0) return { add: 0, had: 0, bad: true };
       if (rows.length < 2) return { add: 0, had: 0, none: true };
       var cs = col(/^(status|stage|state|list)$/), cu = col(/^(link|url|job url|job link|posting|posting url|job posting url)$/), cn = col(/^(note|notes)$/), cd = col(/^(added|date|date added|created|created at|date saved)$/);
-      var ci = col(/^interview step$/), add = 0, had = 0;
+      var ci = col(/^interview step$/), cp = col(/^(contacts?|contact name|contact person|recruiter|hiring manager)$/), add = 0, had = 0;
       rows.slice(1, 1001).forEach(function (r_) {
         var d = cd >= 0 ? csvDay(r_[cd]) : NaN;
-        var n_ = addOne(r_[ct], r_[cc], cu >= 0 ? r_[cu] : '', cs >= 0 ? ST_OF(r_[cs]) : 'saved', cn >= 0 ? r_[cn] : '', isNaN(d) ? Date.now() : d, ci >= 0 ? r_[ci] : '');
+        var n_ = addOne(r_[ct], r_[cc], cu >= 0 ? r_[cu] : '', cs >= 0 ? ST_OF(r_[cs]) : 'saved', cn >= 0 ? r_[cn] : '', isNaN(d) ? Date.now() : d, ci >= 0 ? r_[ci] : '', cp >= 0 ? r_[cp] : '');
         if (n_) add++; else if (String(r_[ct] || '').trim()) had++;
       });
       return { add: add, had: had };
@@ -3046,6 +3065,21 @@
     var follow = function (r) {
       if (r.st !== 'applied' || !r.fu) return '';
       return r.fu <= Date.now() ? '<a class="fu-due" href="' + P + '/tools/follow-up-email/">Follow up today: write the email</a>' : '<span>Follow up on ' + esc(when(r.fu)) + '</span>';
+    };
+    // the person at the employer (24 Dec 2026): name, what they do and one way to reach them, kept with the job in rec.pn = { n, w, l }
+    var reach = function (l) {
+      l = String(l || '').trim();
+      if (!l) return '';
+      if (/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(l)) return '<a href="mailto:' + esc(l) + '">' + esc(l) + '</a>';
+      if (/^\+?[\d\s().-]{7,20}$/.test(l)) return '<a href="tel:' + esc(l.replace(/[^\d+]/g, '')) + '">' + esc(l) + '</a>';
+      var u = !/\s/.test(l) && /\.[a-z]{2,}/i.test(l) && cleanUrl(l);
+      return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer nofollow">' + (/(?:^|[/.])linkedin\.com\//i.test(u) ? 'LinkedIn' : 'Link') + '</a>' : esc(l);
+    };
+    // "Add note", "Edit contact": a phone shows the second word alone, so both buttons stay beside the status (style.css)
+    var verb = function (has, what) { return '<span><i>' + (has ? 'Edit' : 'Add') + ' </i>' + what + '</span>'; };
+    var whoLine = function (r) {
+      var p = r.pn; if (!p) return '';
+      return [[p.n, p.w].filter(Boolean).map(esc).join(', '), reach(p.l)].filter(Boolean).join(' · ');
     };
     var filters = $('mj-tabs'), more = $('mj-more'), list = $('mj-list'), board = $('mj-board');
     var selectedFilter = function () {
@@ -3085,25 +3119,30 @@
         var on = r.rv && rbs.filter(function (x) { return x.id === r.rv.id; })[0];
         var options = [['', 'Not noted']].concat(rbs.map(function (x) { return [x.id, x.n]; }));
         if (r.rv && !on) options.push([r.rv.id, r.rv.n + ' (not in this browser)']);
-        return '<div class="mj-rv">Sent with ' + pick(options, r.rv ? r.rv.id : '', 'The resume sent with this application', 'data-rv="1"') +
-          (on ? ' <a href="' + rbHref(on) + '">Open it</a>' : '') + '</div>';
+        return '<div class="mj-rv">' + (r.rv && r.rv.g ? 'Probably sent with ' : 'Sent with ') + pick(options, r.rv ? r.rv.id : '', 'The resume sent with this application', 'data-rv="1"') +
+          (r.rv && r.rv.g ? ' <button class="linkbtn" type="button" data-rvok="1">Yes, this one</button>' : '') +
+          (on ? ' <a href="' + rbHref(on) + '" title="The resume as it is now, with the changes made since">Open today’s version</a>' : '') + '</div>';
       };
       list.innerHTML = shownKeys.map(function (k, i) {
         var r = jobs[k], applied = r.st === 'applied', at = applied ? r.sa || r.at : null;
         var date = at ? 'Applied ' + (new Date(at).toDateString() === new Date().toDateString() ? 'today' : when(at)) :
           r.st !== 'saved' && r.sa ? 'Updated ' + when(r.sa) : r.at ? 'Added ' + when(r.at) : '';
-        var sub = '<span class="js">' + [esc(r.c), r.u ? 'your own entry' : '', esc(date)].filter(Boolean).join(' · ') + '</span>';
+        var sub = '<span class="js">' + [esc(r.c), esc(r.p || ''), r.u ? 'your own entry' : '', esc(date)].filter(Boolean).join(' · ') + '</span>';
         var gone = openSet && openSet[k] === false ? '<span class="pill warn">Closed by the employer</span>' : openSet && openSet[k] > 1 ? listed(openSet[k]) : '';
         var step = r.st === 'interview' ? '<div class="mj-rv">Interview step ' + pick(STEPS, r.iv || '', 'Interview step', 'class="iv"') + '</div>' : '';
         return '<li class="trow" data-s="' + esc(k) + '" data-status="' + esc(r.st) + '">' +
           '<div class="main">' + jobLink(k, r, sub) + gone + follow(r) + '</div>' +
           '<div class="ctl">' + pick(STATUS, r.st, 'Status', 'class="mj-status"') +
-          '<button class="mj-note" type="button" aria-expanded="false" aria-controls="mj-edit-' + i + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v10l-6 6H4zM14 20v-6h6M8 9h8"/></svg><span>' + (r.note ? 'Edit note' : 'Add note') + '</span></button></div>' +
+          '<button class="mj-note" type="button" aria-expanded="false" aria-controls="mj-edit-' + i + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v10l-6 6H4zM14 20v-6h6M8 9h8"/></svg>' + verb(r.note, 'note') + '</button>' +
+          '<button class="mj-note mj-who" type="button" aria-expanded="false" aria-controls="mj-who-' + i + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>' + verb(r.pn, 'contact') + '</button></div>' +
           '<button class="mj-dots" type="button" aria-expanded="false" aria-label="More actions for ' + esc(r.t) + '" aria-controls="mj-info-' + i + '">···</button>' +
           '<div class="mj-info" id="mj-info-' + i + '" hidden>' + avatar(r.c, r.l ? slugOf(r.c) : '', false) + (r.at ? 'Added ' + esc(when(r.at)) : '') +
           '<button class="unsave" type="button">Remove</button></div>' +
-          step + sentRow(r) + '<p class="mj-text">' + esc(r.note || '') + '</p>' +
-          '<input class="nt" id="mj-edit-' + i + '" type="text" placeholder="Add a note: contact, next step, salary discussed…" value="' + esc(r.note || '') + '" aria-label="Note" hidden></li>';
+          step + sentRow(r) + '<p class="mj-pn">' + whoLine(r) + '</p>' +
+          '<div class="mj-whof" id="mj-who-' + i + '" hidden>' + [['n', 'Name', 'Ana Ruiz'], ['w', 'Their role', 'Recruiter'], ['l', 'Email, phone or LinkedIn', 'ana@example.com']].map(function (x) {
+            return '<label>' + x[1] + '<input type="text" data-pn="' + x[0] + '" maxlength="' + (x[0] === 'l' ? 300 : 80) + '" autocomplete="off" placeholder="' + x[2] + '" value="' + esc(r.pn && r.pn[x[0]] || '') + '"></label>';
+          }).join('') + '</div><p class="mj-text">' + esc(r.note || '') + '</p>' +
+          '<input class="nt" id="mj-edit-' + i + '" type="text" placeholder="Add a note: next step, salary discussed…" value="' + esc(r.note || '') + '" aria-label="Note" hidden></li>';
       }).join('');
       $('mj-empty').hidden = !!keys.length;
       $('mj-stage').hidden = boardOn || !keys.length || !!shownKeys.length;
@@ -3114,7 +3153,7 @@
         var ks = keys.filter(function (k) { return jobs[k].st === s[0]; });
         return '<section class="mj-col" data-col="' + s[0] + '"><h2>' + s[1] + ' <i>' + ks.length + '</i></h2>' + ks.map(function (k) {
           var r = jobs[k], gone = openSet && openSet[k] === false;
-          return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '">' + jobLink(k, r) + '<span class="js">' + esc(r.c) + (r.u ? ' · your own entry' : '') + (r.st === 'interview' && stepName(r.iv) ? ' · ' + esc(stepName(r.iv)) : '') + (gone ? ' · closed by the employer' : '') + (r.rv && r.st !== 'saved' ? ' · sent with ' + esc(r.rv.n) : '') + '</span>' +
+          return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '">' + jobLink(k, r) + '<span class="js">' + esc(r.c) + (r.p ? ' · ' + esc(r.p) : '') + (r.u ? ' · your own entry' : '') + (r.st === 'interview' && stepName(r.iv) ? ' · ' + esc(stepName(r.iv)) : '') + (gone ? ' · closed by the employer' : '') + (r.rv && r.st !== 'saved' ? ' · sent with ' + esc(r.rv.n) : '') + (r.pn && r.pn.n ? ' · contact: ' + esc(r.pn.n) : '') + '</span>' +
             follow(r) + pick(STATUS, r.st, 'Move to', 'class="mj-status"') + '</div>';
         }).join('') + (ks.length ? '' : '<p class="note">Nothing here yet.</p>') + '</section>';
       }).join('') + (counts.closed ? '<p class="note mj-closed">' + counts.closed + ' marked “Not moving forward”: switch to the list view to see them.</p>' : '');
@@ -3143,12 +3182,12 @@
       var panel = $(button.getAttribute('aria-controls'));
       if (button === more || button.id === 'mj-files') return;   // always visible on wide screens
       panel.hidden = !open;
-      if (open && button.matches('.mj-note')) panel.focus();
+      if (open && button.matches('.mj-note')) (panel.querySelector('input') || panel).focus();
       if (open && button.id === 'mj-add-b') panel.querySelector('input').focus();
     };
     root.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Escape') return;
-      var button = ev.target.closest('button[aria-expanded="true"]'), block = ev.target.closest('#mj-add,#mj-io,#mj-extra,.mj-info,.nt');
+      var button = ev.target.closest('button[aria-expanded="true"]'), block = ev.target.closest('#mj-add,#mj-io,#mj-extra,.mj-info,.mj-whof,.nt');
       if (block) button = root.querySelector('[aria-controls="' + block.id + '"]');
       if (button && button.offsetWidth && button.hasAttribute('aria-controls')) {
         fold(button, false); button.focus();
@@ -3169,15 +3208,18 @@
       if (t.hasAttribute('data-tab')) {
         tab = t.getAttribute('data-tab'); fold(more, false); draw(); selectedFilter().focus(); return;
       }
+      if (t.hasAttribute('data-rvok')) {           // the resume we guessed is the one that was sent
+        var kr = t.closest('.trow').dataset.s; if (jobs[kr] && jobs[kr].rv) { delete jobs[kr].rv.g; store(); draw(kr, '[data-rv]'); } return;
+      }
       if (t.classList.contains('unsave') && t.closest('#mj-list')) {
         var row = t.closest('.trow'), next = row.nextElementSibling || row.previousElementSibling;
         delete jobs[row.dataset.s]; store(); addNote(''); formNote(''); draw((next || row).dataset.s, '.mj-dots'); return;
       }
       if (t.id === 'mj-export') {
-        var rows = [['Title', 'Company', 'Status', 'Interview step', 'Added', 'Note', 'Link']].concat(Object.keys(jobs).map(function (k) {
+        var rows = [['Title', 'Company', 'Status', 'Interview step', 'Added', 'Note', 'Contact', 'Link']].concat(Object.keys(jobs).map(function (k) {
           var r = jobs[k], d = new Date(r.at);
           var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-          return [r.t, r.c, r.st, r.st === 'interview' ? stepName(r.iv) : '', day, r.note || '', r.u ? r.url || '' : location.origin + P + '/job/' + k + '/'];
+          return [r.t, r.c, r.st, r.st === 'interview' ? stepName(r.iv) : '', day, r.note || '', r.pn ? [r.pn.n, r.pn.w, r.pn.l].map(function (x) { return x || ''; }).join('; ').replace(/(?:; )+$/, '') : '', r.u ? r.url || '' : location.origin + P + '/job/' + k + '/'];
         }));
         if (rows.length < 2) return;
         var cell = function (c) { c = String(c); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; };   // a title starting with "=" must not run as a formula
@@ -3231,10 +3273,18 @@
         store(); draw(row.dataset.s, '[data-rv]');
       }
       else if (ev.target.tagName === 'SELECT') { rec.st = ev.target.value; rec.sa = Date.now(); sentWith(rec); store(); draw(row.dataset.s); }
+      else if (ev.target.hasAttribute('data-pn')) {
+        var pn = {};
+        Array.prototype.forEach.call(row.querySelectorAll('[data-pn]'), function (el) { var v = el.value.trim(); if (v) pn[el.getAttribute('data-pn')] = v; });
+        if (Object.keys(pn).length) rec.pn = pn; else delete rec.pn;
+        store();
+        row.querySelector('.mj-pn').innerHTML = whoLine(rec);
+        row.querySelector('.mj-who span').outerHTML = verb(rec.pn, 'contact');
+      }
       else if (ev.target.classList.contains('nt')) {
         rec.note = ev.target.value; store();
         row.querySelector('.mj-text').textContent = rec.note;
-        row.querySelector('.mj-note span').textContent = rec.note ? 'Edit note' : 'Add note';
+        row.querySelector('.mj-note span').outerHTML = verb(rec.note, 'note');
       }
     });
     draw();
@@ -3251,7 +3301,14 @@
     if (askedJobs.length) rowsOf(askedJobs).then(function (rows) {
       openSet = Object.create(null);
       askedJobs.forEach(function (k) { openSet[k] = false; });
-      rows.forEach(function (j) { openSet[j[0]] = j[31] || true; });
+      // the town (24 Dec 2026): two openings of one caregiver job in two towns looked the same. Kept with the job, as a closed one has no answer.
+      var towns = 0;
+      rows.forEach(function (j) { openSet[j[0]] = j[31] || true; var r = jobs[j[0]], at = String(j[3] || '').slice(0, 60); if (r && at && r.p !== at) { r.p = at; towns++; } });
+      // not a change by the person: it must not outdo a newer status or contact on another device (syncMark), so it is written without a mark
+      if (towns) { jobsKeep.fresh(); put('hrn_jobs', jobs); Array.prototype.forEach.call(root.querySelectorAll('.trow[data-s] .main .js'), function (el) {
+        var r = jobs[el.closest('[data-s]').dataset.s], t = el.textContent; if (!r || !r.p || r.u || t.indexOf(' · ' + r.p) >= 0) return;
+        el.textContent = t.replace(r.c, function (m) { return m + ' · ' + r.p; });
+      }); }
       Array.prototype.forEach.call(root.querySelectorAll('[data-s]'), function (row) {
         if (openSet[row.dataset.s] !== false) { if (openSet[row.dataset.s] > 1 && !row.matches('.mj-card')) row.querySelector('.main').insertAdjacentHTML('beforeend', listed(openSet[row.dataset.s])); return; }
         if (row.matches('.mj-card')) row.querySelector('.js').append(' · closed by the employer');
@@ -3330,23 +3387,24 @@
     // the lists (server/src/alerts.js). Signed in with a confirmed address it starts at once (POST /api/me/alerts); otherwise the address gets a
     // link to confirm first (POST /api/alerts). The row keeps a note of it (mail: how often, the day, waiting for the link), synced with the list.
     // An alert knows words, kind of work, place, remote and pay; a search with none of the first three would send every new job, so it has no button.
-    var SS_ALERT = { q: 1, cat: 1, loc: 1, remote: 1, sal: 1 }, SS_SKIP = { sort: 1, after: 1, count: 1, age: 1, page: 1, old: 1, any: 1 };
+    var SS_ALERT = { q: 1, cat: 1, loc: 1, remote: 1, sal: 1 }, SS_SKIP = { sort: 1, after: 1, count: 1, age: 1, page: 1, old: 1, any: 1, rc: 1 },
+      SS_LOST = { lvl: 'the level', city: 'the city', perk: 'the benefit', kind: 'the kind of work', hybrid: 'hybrid', entry: 'entry-level', crypto: 'crypto' };
     var ssAlert = function (s) {
-      var p = new URLSearchParams(s.qs || ''), a = { q: p.get('q') || '', cat: p.get('cat') || '', loc: p.get('loc') || '', remote: p.has('remote') ? '1' : '', sal: p.get('sal') || '' }, other = 0;
-      p.forEach(function (v, k) { if (v && !SS_ALERT[k] && !SS_SKIP[k]) other++; });
-      return { a: a, ok: !!(a.q || a.cat || a.loc), other: other };
+      var p = new URLSearchParams(s.qs || ''), a = { q: p.get('q') || '', cat: p.get('cat') || '', loc: p.get('loc') || '', remote: p.has('remote') ? '1' : '', sal: p.get('sal') || '' }, other = 0, lost = [];
+      p.forEach(function (v, k) { if (v && !SS_ALERT[k] && !SS_SKIP[k]) { other++; if (SS_LOST[k]) lost.push(SS_LOST[k]); else if (k === 'etype' || k === 'skills' || k === 'co') lost.push(v.replace(/,/g, ', ')); } });
+      return { a: a, lost: lost, ok: !!(a.q || a.cat || a.loc), other: other };
     };
     var ssDay = function (t) { try { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
     var ssMailForm = function (s, i) {
       var inn = syncOn(), em = get('hrn_me_email', ''), x = ssAlert(s);
       return '<li class="ss-mailf" data-i="' + i + '"><form novalidate><p class="ss-mh"><b>Email me the new jobs of this search</b>' + (inn && em ? ' at ' + esc(em) : '') + '<span class="js">' + esc(s.label) + '</span></p>' +
+        (x.other ? '<p class="note">The letter follows the words, field, place, remote and pay of this search. It does not keep: ' + esc(x.lost.join(', ') || 'its other filters') + '.</p>' : '') +
         '<div class="ss-mrow">' + (inn ? '' : '<input type="email" name="email" required autocomplete="email" maxlength="254" placeholder="Your email" aria-label="Your email">') +
         '<select name="freq" aria-label="How often"><option value="daily">Daily</option><option value="weekly">Weekly</option></select>' +
         '<button class="btn primary" type="submit">' + (inn ? 'Start the letters' : 'Send me the link') + '</button><button class="btn ghost ss-mx" type="button">Cancel</button></div>' +
         // the stop is in every letter, not beside every job (23 Dec 2026: "jobs in a letter, each with a one-click stop" read as the latter)
         '<p class="note">' + (inn ? 'Up to 20 new jobs in a letter; every letter has a one-click stop. Your account lists this alert under Job alerts.' :
           'We send a link to confirm first, and nothing comes until you open it. Up to 20 new jobs in a letter; every letter has a one-click stop.') +
-        (x.other ? ' The letter follows the words, kind of work, place, remote and pay of this search; its other filters are left out.' : '') +
         ' <a href="' + P + '/privacy/#alerts">How we keep your address</a></p><p class="note" role="status" aria-live="polite" data-ss-out></p></form></li>';
     };
     var ssNote = document.createElement('p'); ssNote.id = 'ss-note'; ssNote.className = 'note ss-note'; ssNote.setAttribute('role', 'status'); ssNote.setAttribute('aria-live', 'polite');

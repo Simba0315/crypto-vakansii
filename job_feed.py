@@ -65,7 +65,8 @@ def posted(j):
 def item(j, b, full, addr):
     """One <job> as text: the fields Indeed lists, plus <updated> (Jooble, Jobsora, Jobisjob ask for it). Empty values are left out."""
     tag = lambda k, v: f"<{k}>{cdata(v)}</{k}>" if v else ""
-    kind = JOBTYPE.get(b.etype_ld(j, full) or "", "")
+    kind_ = b.etype_ld(j, full) or ""
+    kind = ", ".join(x for x in (JOBTYPE.get(k_, "") for k_ in (kind_ if isinstance(kind_, list) else [kind_])) if x)
     return ("<job>" + tag("title", j["title"]) + tag("date", posted(j)) + tag("referencenumber", j["id"]) + tag("url", f'{b.FULL}/job/{j["slug"]}/')
             + tag("company", j["company"]) + tag("city", addr.get("addressLocality")) + tag("state", addr.get("addressRegion"))
             + tag("country", addr["addressCountry"]) + tag("postalcode", addr.get("postalCode")) + tag("streetaddress", addr.get("streetAddress"))

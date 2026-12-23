@@ -28,6 +28,8 @@ CREATE TABLE moved (slug TEXT PRIMARY KEY, to_slug TEXT NOT NULL);
 CREATE TABLE links (h INTEGER PRIMARY KEY, r INTEGER NOT NULL);
 -- the open postings of one role at one employer, in the order build.RoleAt gives them (h: role_hash of the two), 23 Dec 2026: the other places on a job page
 CREATE TABLE places (h INTEGER NOT NULL, place TEXT NOT NULL, slug TEXT NOT NULL, title TEXT NOT NULL, pay TEXT NOT NULL, posted TEXT NOT NULL);
+-- the newest open postings near a job (build.NearBy; h: role_hash of the group, n: their order, r: the row of the job), 24 Dec 2026
+CREATE TABLE near (h INTEGER NOT NULL, n INTEGER NOT NULL, r INTEGER NOT NULL, PRIMARY KEY (h, n)) WITHOUT ROWID;
 CREATE VIRTUAL TABLE jobs_fts USING fts5 (title, company, place, tags, body, content='', tokenize='porter unicode61 remove_diacritics 2');
 """
 # Word search over every job, the kind of index Lucene keeps (Lucene is what Elasticsearch, Solr and the search of large job sites are
@@ -78,6 +80,9 @@ def save(path, jobs, b):
     con.executemany("INSERT OR REPLACE INTO moved VALUES (?, ?)", sorted((getattr(b, "MOVED_JOB", None) or {}).items()))
     con.executemany("INSERT INTO places VALUES (?,?,?,?,?,?)", ((role_hash(k), *r) for k, rows in b.SIM["role"].items() for r in rows))
     con.execute("CREATE INDEX places_h ON places (h)")
+    row_of = dict(con.execute("SELECT slug, rowid FROM jobs WHERE active = 1"))
+    con.executemany("INSERT OR REPLACE INTO near VALUES (?,?,?)", ((role_hash(k), i, row_of[x["slug"]]) for k, xs in b.SIM["near"].items() for i, x in enumerate(xs) if x["slug"] in row_of))
+    del row_of
     key = lambda k: SEP.join(k)
     ctx = {
         "now": b.NOW, "today": b.TODAY, "v": b.V,
@@ -118,10 +123,13 @@ def put_ctx(path, items):
 
 def index(con):
     """Fill the word index from the jobs table (the text without its few tags)."""
+    # a few thousand rows at a time: all of them at once were some 3 GB of the build's memory (code review, 24 Dec 2026)
+    last = con.execute("SELECT MAX(rowid) FROM jobs").fetchone()[0] or 0
+    parts = lambda: (x for a in range(0, last, 5000) for x in con.execute("SELECT rowid, company, rec, descr FROM jobs WHERE rowid > ? AND rowid <= ?", (a, a + 5000)).fetchall())
     con.execute("DELETE FROM jobs_fts")
     con.executemany("INSERT INTO jobs_fts (rowid, title, company, place, tags, body) VALUES (?,?,?,?,?,?)",
                     ((rid, spell(r["title"]), company, r.get("location") or "", spell(" ".join(r.get("tags") or [])), spell(html.unescape(TAGS.sub(" ", body))))
-                     for rid, company, rec, body in con.execute("SELECT rowid, company, rec, descr FROM jobs").fetchall() for r in [json.loads(rec)]))
+                     for rid, company, rec, body in parts() for r in [json.loads(rec)]))
     con.execute("INSERT INTO jobs_fts (jobs_fts) VALUES ('optimize')")
 
 
@@ -206,6 +214,18 @@ def live_back():
     return {a: b for a, _, b in live_downs() if b}
 
 
+GONE_KEPT = [0.0, {}]
+
+
+def live_gone():
+    """{address: the day live.py saw the job leave its board}, of the last two weeks, kept a minute (24 Dec 2026: "More like this" named jobs that had closed
+    since the last upload)."""
+    if time.monotonic() - GONE_KEPT[0] > 60 or not GONE_KEPT[0]:
+        since = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
+        GONE_KEPT[:] = [time.monotonic(), dict(live_row("SELECT slug, closed FROM live WHERE closed >= ?", (since,)) or [])]
+    return GONE_KEPT[1]
+
+
 def live_pace():
     """[[Workday data centre, requests, refusals, seconds between two requests, when kept]] since live.py started (its table pace)."""
     return [list(r) for r in live_row("SELECT node, asked, refused, gap, CAST(at AS INTEGER) FROM pace ORDER BY asked DESC", ()) or []]
@@ -247,6 +267,20 @@ class Places:
     def get(self, key, default=()):
         try:
             return self.con.execute("SELECT place, slug, title, pay, posted FROM places WHERE h = ? ORDER BY rowid", (role_hash(key),)).fetchall() or default
+        except sqlite3.OperationalError:
+            return default
+
+
+class Near:
+    """The postings near a job (build.NearBy), read when a job page asks for them, by the same rule as Cards. A file written before 24 Dec 2026 has no such
+    table: no list then, and the block falls back to the field's newest."""
+
+    def __init__(self, con):
+        self.con = con
+
+    def get(self, key, default=()):
+        try:
+            return [json.loads(r) for r, in self.con.execute("SELECT j.rec FROM near n JOIN jobs j ON j.rowid = n.r WHERE n.h = ? ORDER BY n.n", (role_hash(key),))] or default
         except sqlite3.OperationalError:
             return default
 
@@ -390,7 +424,7 @@ class Store:
             part = want[i:i + 900]
             cards.update((s, json.loads(r)) for s, r in con.execute(f"SELECT slug, rec FROM jobs WHERE slug IN ({','.join('?' * len(part))})", part))
         new = {"SIM": {"cat": {c: [cards[s] for s in xs if s in cards] for c, xs in ctx["sim_cat"].items()},
-                       "comp": Cards(con, {tup(k): xs for k, xs in ctx.pop("sim_comp").items()}), "role": Places(con)},
+                       "comp": Cards(con, {tup(k): xs for k, xs in ctx.pop("sim_comp").items()}), "role": Places(con), "near": Near(con)},
                "CHURN": set(ctx.get("churn", ())),      # absent in a store built before 21 Dec 2026
                "OPEN": collections.Counter(ctx["open"]), "FACT": ctx["fact"], "CATMED": ctx["catmed"], "CLOSE_DAYS": ctx["close_days"],
                "CO_CLOSE": {c: tuple(v) for c, v in ctx.get("co_close", {}).items()},   # how long each employer's closed roles stayed open (absent before 21 Nov)
@@ -601,6 +635,7 @@ class Store:
             j.update(active=False, closed=live[0][2])
         at = self._read_on(j)
         down, back = (live_down(), live_back()) if self.live else ({}, {})
+        gone = live_gone() if self.live else {}
         with self.lock:
             b, out = self.b, {}
             if self.live:
@@ -608,6 +643,7 @@ class Store:
                 b.TODAY = datetime.date.today().isoformat()
                 b.VALID_TO = (datetime.date.today() + datetime.timedelta(days=30)).isoformat()
                 b.DOWN, b.BACK, b.READ_AT = down, back, {j.get("company"): at}      # the note on a job whose employer's site is offline (build.down_note)
+                b.GONE = lambda x: live_closed(gone.get(x.get("slug")), x)
             else:
                 b.NOW, b.TODAY = self.when["now"], self.when["today"]
                 b.VALID_TO = (datetime.date.fromisoformat(b.TODAY) + datetime.timedelta(days=30)).isoformat()

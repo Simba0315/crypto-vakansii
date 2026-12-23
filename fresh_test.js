@@ -138,7 +138,7 @@ const h1 = S.card(seenRow(3));
 eq('card: Past H-1B filings from the list, after New today, with its source', /fitb nw.*<span class="pill fitb h1b" title="Acme had 120 certified H-1B filings in FY 2026 \(US Department of Labor\)\. This posting doesn’t confirm sponsorship\.">Past H-1B filings<\/span>/.test(h1), true);
 eq('card: no "H-1B sponsor" left', /H-1B sponsor/.test(h1), false);
 const visa = S.card(S.expand(Object.assign(idx([base.slice(0, 12).concat([[0]], base.slice(13), [0, Math.floor((clock - 3 * 3600000) / 60000)])]), { x: ['Visa sponsorship'] }))[0]);
-eq('card: a posting that mentions sponsorship says so instead', /<span class="pill fitb h1b" title="The posting mentions visa sponsorship\. Acme had 120[^"]*">Visa sponsorship<\/span>/.test(visa), true);
+eq('card: a posting that mentions sponsorship says so instead', /<span class="pill fitb h1b" title="The posting offers visa sponsorship or says it may be possible\. Acme had 120[^"]*">Visa sponsorship<\/span>/.test(visa), true);
 eq('card: drawn whole, nothing waits', [/data-fb="1"/.test(h1), /data-fw/.test(h1)], [true, false]);
 const other = S.expand({ c: ['Other'], k: ['engineering'], l: [''], t: [], p: [], x: [], e: [''], g: [0], r: [base] })[0];
 S.h1bAll();

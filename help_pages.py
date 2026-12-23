@@ -124,7 +124,7 @@ def groups(c):
           ["can-i-find-remote-jobs-open-to-my-country", "how-can-i-be-told-about-new-jobs", "how-do-i-apply-for-a-job", "do-i-need-an-account"]),
         x("where-is-my-data-kept-and-how-do-i-delete-it", "Where is my data kept, and how do I delete it?",
           ("Without an account, in this browser only. " if API else "In this browser only. ") + "“My jobs” has a button that erases everything, and another that saves a backup file.",
-          ["That covers saved jobs, application statuses and notes, saved searches, your answers on “For you” and your resumes: all of it in this "
+          ["That covers saved jobs, application statuses, notes and contact people, saved searches, your answers on “For you” and your resumes: all of it in this "
            "browser’s local storage, never sent to us."
            + (" With a free account, the saved jobs, statuses and searches you choose to keep in step, and the resumes you make in the builder while signed in, are kept with it; on the account page you can "
               "download everything the account holds and delete the account yourself." if API else "")],
