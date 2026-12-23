@@ -1118,7 +1118,12 @@
       ref: (o.references || []).map(function (r) {
         r = r || {}; var p = s(r.reference).split(' · ');
         return { name: s(r.name), org: p.length > 1 ? p[0] : '', contact: p.length > 1 ? p.slice(1).join(' · ') : p[0] };
-      }).filter(function (x) { return x.name; })
+      }).filter(function (x) { return x.name; }),
+      // 23 Dec 2026: Interests were lost on the way back from a JSON file; an interest's keywords follow its name in brackets
+      interests: (o.interests || []).map(function (i) {
+        i = i || {}; var k = (i.keywords || []).map(s).filter(Boolean);
+        return s(i.name) + (k.length ? (s(i.name) ? ' (' + k.join(', ') + ')' : k.join(', ')) : '');
+      }).filter(Boolean).join(' · ')
     };
   };
   // The builder's resume as a JSON Resume file (jsonresume.org): other tools and AI assistants read it, and fromJsonResume reads it back.
@@ -1145,7 +1150,10 @@
       publications: list(d.pub).filter(function (x) { return x.name; }).map(function (x) { return { name: str(x.name), publisher: str(x.org), releaseDate: str(x.date) }; }),
       references: list(d.ref).filter(function (x) { return x.name; }).map(function (x) { return { name: str(x.name), reference: [str(x.org), str(x.contact)].filter(Boolean).join(' · ') }; }),
       courses: list(d.course).filter(function (x) { return x.name; }).map(function (x) { return { name: str(x.name), issuer: str(x.org), date: str(x.date) }; }),     // not in the schema; kept so the file reads back whole
-      skills: str(d.skills).split(',').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return { name: x }; })
+      skills: str(d.skills).split(',').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return { name: x }; }),
+      // 23 Dec 2026: the Interests line was left out of the file. One interest per item, split where the builder's own line splits them
+      // (" · ", ";" or a new line); a comma stays inside an item ("Volunteer soccer coach, two seasons").
+      interests: str(d.interests).split(/\s+·\s+|\s*[;\n]\s*/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return { name: x }; })
     };
   };
 

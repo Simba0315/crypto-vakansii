@@ -898,7 +898,11 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paginate(); });       // the page count with the real fonts
   // The same resume in the open JSON Resume format (jsonresume.org): a file other tools and AI assistants can read
   var jsonFile = function () {
-    var out = window.HRNT.toJsonResume(data);
+    // 23 Dec 2026: a section hidden in Design was still written into the JSON file, though the note there says a hidden section
+    // is left off the page and the files (the share link and the Word file already left it out)
+    var hid = data.hide || [], src = {};
+    Object.keys(data).forEach(function (k) { if (hid.indexOf(k) < 0) src[k] = data[k]; });
+    var out = window.HRNT.toJsonResume(src);
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
     a.download = (data.name ? data.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'resume') + '.json';

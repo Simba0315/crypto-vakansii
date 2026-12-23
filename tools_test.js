@@ -990,6 +990,12 @@ const back = T.fromJsonResume(JSON.parse(JSON.stringify(jout)));
 eq('JSON Resume: out and back gives the same resume', [back.exp, back.edu, back.proj, back.cert, back.lang, back.skills],
   [[{ role: 'Analyst', org: 'Acme', dates: '2021 – now', text: 'Cut costs 10%\nBuilt the weekly report' }], fullCv.edu, [{ name: 'Rent tracker', link: 'github.com/alexm/rent', text: 'Charts rents in 12 cities\nUsed by 300 people' }], fullCv.cert, fullCv.lang, 'SQL, Excel']);
 eq('JSON Resume out: an old resume without the new sections', [T.toJsonResume({ name: 'X', exp: 'broken' }).projects, T.toJsonResume({}).work], [[], []]);
+// 23 Dec 2026: Interests go into the JSON file and come back the same; an outside file's keywords are kept
+const ints = 'Volunteer soccer coach, two seasons · Half-marathons, three finished';
+eq('JSON Resume out: interests, one per item', T.toJsonResume({ interests: ints }).interests, [{ name: 'Volunteer soccer coach, two seasons' }, { name: 'Half-marathons, three finished' }]);
+eq('JSON Resume: interests out and back', T.fromJsonResume(JSON.parse(JSON.stringify(T.toJsonResume({ name: 'A', interests: ints })))).interests, ints);
+eq('import JSON Resume: interests with keywords', T.fromJsonResume({ basics: {}, interests: [{ name: 'Wildlife', keywords: ['Ferrets', 'Unicorns'] }, { name: 'Chess' }, {}] }).interests, 'Wildlife (Ferrets, Unicorns) · Chess');
+eq('JSON Resume: no interests', [T.toJsonResume({}).interests, T.fromJsonResume({ basics: {} }).interests], [[], '']);
 const CV3 = ['Sam Lee', 'Frontend Developer', 'sam@lee.dev', '', 'Experience', 'Frontend Developer at Shopline', '2021 – present', '- Built the checkout in React, lifting conversion 8%', '',
   'Projects', 'Budget Buddy — github.com/samlee/budget-buddy', '- A budgeting app in React Native with 2,000 downloads', 'Open-source date picker', 'Used by 40 projects on npm.', '',
   'Certifications', 'AWS Certified Developer – Associate, Amazon Web Services, 2023', 'Google UX Design Certificate — Coursera (2021)', 'Scrum Master', '',
