@@ -14787,6 +14787,13 @@ def main():
     # document on the left and what today's postings say beside it (.rexgrid); the other levels stand side by side (.kwlv).
     # <main> carries the class "kw" on these pages and "hub" on their seven directories: the styles of the review are scoped by them.
     MED_PAY = f'<a href="{P}/glossary/median/">median</a> advertised pay'
+    # the example starts a resume as gray hints (?example=): until 23 Dec 2026 it was poured into the visitor's own fields, name, employers and
+    # numbers, and one button later it was in their PDF (found by ChatGPT's check of the site). "&fill=1" opens it filled in, as it did
+    def rex_start(slug_, level_="", label_="Start my resume from this example"):
+        q_ = f"{P}/resume/?example={slug_}" + (f"&amp;level={level_}" if level_ else "")
+        return (f'<p class="rexgo"><a class="btn primary" href="{q_}">{label_}</a>'
+                + ("" if level_ else f'<a class="rexfill" href="{q_}&amp;fill=1">Open it filled in instead</a>') + "</p>")
+    REX_SAYS = ('<p class="note rexsays"><b>{who} is invented,</b> and so are the employers and the numbers. In the builder this example stays gray: it shows what goes where, and only what you type is in your file.</p>')
     FREE_RB = "Free, with no account."      # said next to the button that opens the resume builder (the owner: where something is free, the word is visible)
 
     def kind_dir(dir_, base, unit, by_name=False, frag="", zero=True):
@@ -14962,7 +14969,7 @@ def main():
             d_e = resume_examples.beginner(slug_r, dict(d, family=fs), ent_l, skills_)
             d_e.pop("family", None)
             rex_lv[slug_r]["entry"] = d_e
-            levels_ += section(f"Entry-level {low} resume example (no experience)", paper(d_e) + '<p class="note">With no job of this kind yet, lead with projects, an internship or part-time work, each with a number.</p>')
+            levels_ += section(f"Entry-level {low} resume example (no experience)", paper(d_e) + '<div class="rexlv"><p class="note">With no job of this kind yet, lead with projects, an internship or part-time work, each with a number.</p>' + rex_start(slug_r, "entry", "Start from this entry-level example") + "</div>", sid="entry")
         if len(sen_l) >= 3 and slug_r != "intern":
             # "Senior" goes in front only where it reads right: not "Senior Senior Accountant", "Senior Chief of Staff" or "Senior Tech Lead"
             st_ = d["title"] if re.match(r"(?i)(senior|lead|head|chief|principal|director|vp|vice)\b", d["title"]) or slug_r in ("engineering-manager", "tech-lead", "software-architect", "chief-of-staff", "staff-engineer") else f"Senior {d['title']}"
@@ -14972,15 +14979,16 @@ def main():
             pl_ = getattr(resume_examples, "PLACE", {}).get(slug_r)
             if pl_ and "intern" not in pl_:     # the training six years earlier too, so it comes before the first job (2016)
                 d_s = dict(d_s, exp=[dict(d_s["exp"][0], org=pl_["org"]), dict(d_s["exp"][1], org=pl_["org2"])],
-                           edu=[dict(d["edu"][0], dates=re.sub(r"\d{4}", lambda m_: str(int(m_.group()) - 6), d["edu"][0]["dates"]))])
+                           edu=resume_examples.aged({"edu": d["edu"]}, 2020 - resume_examples.FIVE - 6)["edu"])
             elif pl_:
                 d_s = dict(d_s, summary=f"{st_} with ten years in hospital medicine and research, leading junior doctors and audit. Strongest in {resume_examples.and_list(skills_)}.",
-                           exp=[dict(d_s["exp"][0], org=pl_["org"]), dict(d_s["exp"][1], org=pl_["org2"])])
+                           exp=[dict(d_s["exp"][0], org=pl_["org"]), dict(d_s["exp"][1], org=pl_["org2"])], edu=resume_examples.aged({"edu": d["edu"]}, 2020 - resume_examples.FIVE - 4)["edu"])
             else:           # the degree before the first job (2016): it overlapped by four years
                 at_ = resume_examples.WORKED_AT.get(slug_r)
                 d_s = dict(d_s, edu=resume_examples.studied(slug_r, fs, 2016), exp=[dict(d_s["exp"][0], org=at_[0]), dict(d_s["exp"][1], org=at_[1])] if at_ else d_s["exp"])
+            d_s = resume_examples.senior_dates(d_s)        # ten full years of work on the day of the build
             rex_lv[slug_r]["senior"] = d_s
-            levels_ += section(f"Experienced {low} resume example" if st_ == d["title"] else f"Senior {low} resume example", paper(d_s) + '<p class="note">At this level the lines are about people led, budgets owned and results across teams.</p>')
+            levels_ += section(f"Experienced {low} resume example" if st_ == d["title"] else f"Senior {low} resume example", paper(d_s) + '<div class="rexlv"><p class="note">At this level the lines are about people led, budgets owned and results across teams.</p>' + rex_start(slug_r, "senior", "Start from this senior example") + "</div>", sid="senior")
         n_ex = 1 + (len(ent_l) >= 3) + (len(sen_l) >= 3 and slug_r != "intern")
         rex_three += n_ex == 3
         if levels_: levels_ = f'<div class="kwlv">{levels_}</div>'       # the other levels stand side by side on wide screens
@@ -15011,9 +15019,9 @@ def main():
               f"{art(low).capitalize()} {low} resume example with measured results, next to what {len(rj):,} open postings for this work offer today. Open it in the free builder and make it yours."),
              crumbs(("Resume builder", "resume/"), ("Examples", "resume/examples/"), (rname, "")) + f"<h1>{e(rname)} <span class=\"lt\">resume example</span></h1>"
              f'<p class="lead">' + (f"A person in this job {e(w_)}. " if w_ else "") + f"Below: an example to start from, and what {len(rj):,} open postings for this work ask for today.</p>"
-             + nums(facts_) + act_row(f"resume/?example={slug_r}", "Open this example in the builder", [("tools/resume-review/", "Check your own resume")], note=FREE_RB)
-             + '<div class="rexgrid"><div>' + paper(d) + '<p class="note">Example. The person, the employers and the numbers are invented; replace them with yours.</p>'
-             f'<p><a class="btn primary" href="{P}/resume/?example={slug_r}">Open this example in the builder</a> <button class="btn ghost" style="margin-top:0" type="button" data-clip="rex-text" data-raw>Copy as text</button> '
+             + nums(facts_) + act_row(f"resume/?example={slug_r}", "Start my resume from this example", ([("#entry", "No experience yet?")] if rex_lv[slug_r].get("entry") else []) + [("tools/resume-review/", "Check your own resume")], note=FREE_RB)
+             + '<div class="rexgrid"><div>' + REX_SAYS.format(who=e(d["name"])) + paper(d) + rex_start(slug_r) +
+             f'<p><button class="btn ghost" style="margin-top:0" type="button" data-clip="rex-text" data-raw>Copy as text</button> '
              f'<a class="btn ghost" style="margin-top:0" href="{P}/tools/resume-review/">Check your own resume</a></p><pre id="rex-text" hidden>{e(paper_text(d))}</pre>' + why_works(d, top_, tech_) + "</div>"
              '<div class="rexside">' + rex_pic(slug_r, d, rname) + ask_
              + (f"<h2>{e(rname)} job titles employers use</h2><p>" + e("; ".join(titles_)) + ".</p>" if titles_ else "")
@@ -15028,8 +15036,10 @@ def main():
              + f'<p class="note cmpl">Next: <a href="{P}/roles/{slug_r}/">{len(rj):,} open {e(low)} jobs</a> · <a href="{P}/resume/examples/">all resume examples</a> · <a href="{P}/resume/">the resume builder</a> · '
                f'<a href="{P}/job-application-tracker/">a free tracker for the jobs you apply to</a></p>', head=ld_, cls="kw")
     # "f": the field of the work, so the builder's ready lines can offer the nearest kinds of work after the one asked for (strategy item 11)
-    write("data/resume-examples.json", json.dumps({k_: {**{f_: v_ for f_, v_ in d_.items() if f_ != "groups"}, "f": fam_of.get(k_, ("operations-administration", ""))[0]}
+    write("data/resume-examples.json", json.dumps({k_: {**{f_: v_ for f_, v_ in d_.items() if f_ != "groups"}, "f": fam_of.get(k_, ("operations-administration", ""))[0], "n": by_role[k_][0]}
                                                    for k_, d_ in rex_data.items()}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
+    for k_, lv_ in rex_lv.items():
+        if lv_: write(f"data/resume-levels/{k_}.json", json.dumps({n_: {f_: v_ for f_, v_ in d_.items() if f_ != "groups"} for n_, d_ in lv_.items()}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     # the stronger words of /resume-words/ for the builder: a line that opens with one of these words gets its alternatives, grouped by
     # meaning, one click from the job box (strategy item 11, 23 Dec 2026). Traits ("hardworking") are not line openers: they were left out,
     # and "Ready lines with “honest”" on /resume-words/honest/ found nothing (23 Dec 2026). Each word now says what it is: "t" a trait
@@ -15094,9 +15104,9 @@ def main():
         lv_ = rex_lv.get(slug_r, {})
         cv_lv = ""
         if lv_.get("entry"):
-            cv_lv += section(f"Entry-level {low} CV example (no experience)", uk_form(paper(lv_["entry"])) + '<p class="note">With no job of this kind yet, lead with projects, a placement or part-time work, each with a number.</p>')
+            cv_lv += section(f"Entry-level {low} CV example (no experience)", uk_form(paper(lv_["entry"])) + '<div class="rexlv"><p class="note">With no job of this kind yet, lead with projects, a placement or part-time work, each with a number.</p>' + rex_start(slug_r, "entry", "Start from this entry-level example") + "</div>", sid="entry")
         if lv_.get("senior"):
-            cv_lv += section(f"Senior {low} CV example", uk_form(paper(lv_["senior"])) + '<p class="note">At this level the lines are about people led, budgets owned and results across teams; two pages are normal.</p>')
+            cv_lv += section(f"Senior {low} CV example", uk_form(paper(lv_["senior"])) + '<div class="rexlv"><p class="note">At this level the lines are about people led, budgets owned and results across teams; two pages are normal.</p>' + rex_start(slug_r, "senior", "Start from this senior example") + "</div>", sid="senior")
         if cv_lv: cv_lv = f'<div class="kwlv">{cv_lv}</div>'
         cv_three = len(lv_) == 2
         cv_dir[fs].append((slug_r, rname, len(uk_)))
@@ -15105,9 +15115,9 @@ def main():
              crumbs(("Resume builder", "resume/"), ("CV examples", "cv-examples/"), (rname, "")) + f"<h1>{e(rname)} <span class=\"lt\">CV example (UK format)</span></h1>"
              f'<p class="lead">The same document Americans call a resume, written the way UK and European employers expect it: a personal profile first, your employment history with results, '
              f'no photo, age or marital status. Below, an example to start from and what {len(rj):,} open {e(low)} postings ask for.</p>'
-             + nums(facts_cv) + act_row(f"resume/?example={slug_r}", "Open this CV in the builder", [(f"resume/examples/{slug_r}/", "US resume version")], note=FREE_RB)
-             + '<div class="rexgrid"><div>' + paper_cv + '<p class="note">Example. The person, the employers and the numbers are invented; replace them with yours.</p>'
-             f'<p><a class="btn primary" href="{P}/resume/?example={slug_r}">Open this CV in the builder</a> <button class="btn ghost" style="margin-top:0" type="button" data-clip="cv-text" data-raw>Copy as text</button> '
+             + nums(facts_cv) + act_row(f"resume/?example={slug_r}", "Start my CV from this example", [(f"resume/examples/{slug_r}/", "US resume version")], note=FREE_RB)
+             + '<div class="rexgrid"><div>' + REX_SAYS.format(who=e(d_cv["name"])) + paper_cv + rex_start(slug_r, label_="Start my CV from this example") +
+             f'<p><button class="btn ghost" style="margin-top:0" type="button" data-clip="cv-text" data-raw>Copy as text</button> '
              f'<a class="btn ghost" style="margin-top:0" href="{P}/resume/examples/{slug_r}/">US resume version</a></p><pre id="cv-text" hidden>{e(cv_text)}</pre>'
              + why_works(d_cv, top_cv, slug_r in resume_examples.TECH).replace("Why this example works", "Why this CV works") + "</div>"
              '<div class="rexside">'
@@ -15120,7 +15130,7 @@ def main():
              + section(f"Questions about {art(low)} {low} CV", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in cv_qa) + "</dl>")
              + role_kit(slug_r, low, "cv")
              + f'<p class="note cmpl">Next: <a href="{P}/locations/united-kingdom/">jobs in the United Kingdom</a> · <a href="{P}/cover-letter-examples/{slug_r}/">{e(low)} cover letter</a> · <a href="{P}/cv-examples/">all CV examples</a></p>', head=ld_, cls="kw")
-    cv_html = kind_dir(cv_dir, "cv-examples", ("UK job", "UK jobs"), zero=False)
+    cv_html = kind_dir(cv_dir, "cv-examples", ("UK job", "UK jobs"), zero=False).replace('id="dir"', 'id="dir" data-lv', 1)
     cv_n, cv_uk = sum(len(v) for v in cv_dir.values()), sum(1 for j in active if "united-kingdom" in j["places"])
     page("cv-examples/", f"CV Examples (UK Format) for {sum(len(v) for v in cv_dir.values())} Jobs, Free Template | {SITE}",
          f"CV examples in UK format for {sum(len(v) for v in cv_dir.values())} kinds of work: personal profile, employment history with results, no photo. Free to open in the builder.",
@@ -15136,11 +15146,11 @@ def main():
              ("What is the difference between a CV and a resume?", f'In the UK, Ireland and most of Europe a CV is the document a US reader calls a resume: about two pages of experience, education and skills. In the US a CV is the long academic record used for research and teaching posts. <a href="{P}/glossary/cv/">More on the word CV</a>.'),
              ("Can I use these CV examples for jobs in Ireland?", "Yes. Employers in Ireland read the same two-page format as in the UK."),
              ("What if my job is not in the list?", f'Open the closest example in the <a href="{P}/resume/">free builder</a> and change the title and every line: the layout works for any job.'))) + "</dl>"), cls="hub")
-    rex_html = kind_dir(rex_dir, "resume/examples", ("job", "jobs"))
+    rex_html = kind_dir(rex_dir, "resume/examples", ("job", "jobs")).replace('id="dir"', 'id="dir" data-lv', 1)       # a typed "new grad" or "senior" opens that level's example (site.js)
     page("resume/examples/", f"Resume Examples for {len(rex_data)} Kinds of Work | {SITE}",
          f"{len(rex_data)} resume examples, each with the skills employers name in today’s open postings for that work. Open any of them in the free resume builder.",
          crumbs(("Resume builder", "resume/"), ("Examples", "")) + f'<h1>Resume examples for <span class="hl">{len(rex_data)} kinds of work</span></h1>'
-         '<p class="lead">Each example comes with the skills employers name for that work in today’s open postings, counted again at every update. Pick your work, open the example in the builder and replace it line by line.</p>'
+         '<p class="lead">Each example comes with the skills employers name for that work in today’s open postings, counted again at every update. Pick your work and start from it: in the builder the example stays gray until you type over it.</p>'
          + nums([(f"{len(rex_data)}", "resume examples"), (f"{n_fields(rex_dir)}", "fields of work"), (f"{rex_three}", "pages that also have an entry-level and a senior example"),
                  ("Free", "to open in the resume builder, with no account")]) +
          '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job, for example nurse, accountant or designer" aria-label="Find an example"></p>'

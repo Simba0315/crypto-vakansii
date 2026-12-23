@@ -31,7 +31,7 @@ drafted by Claude in one batch (ai_fill.py) under the rules above, each line che
 through. They are added to ROLE, ENTRY, SENIOR, ENTRY_TITLE and TECH below and pass the same test(); an entry written here by hand
 always wins over one in the file.
 """
-import json, re
+import datetime, json, re
 from pathlib import Path
 
 KIND = {
@@ -2388,6 +2388,20 @@ WORKED_AT = {s_: v_ for ss_, v_ in {
     "chemist biologist lab-technician life-sciences": ("Example Laboratories", "Another Example Lab")}.items() for s_ in ss_.split()}
 
 
+# The invented people's years follow the calendar (23 Dec 2026, found by ChatGPT's check of the site): the example said "five years of
+# experience" over jobs that ran from 2020 to now, which is seven, and the builder counted seven beside the sentence. The dates below are
+# written for a first job in 2020 (mid level), in 2016 (senior) and for a graduation in 2026, and aged() moves them to where the words are true.
+_DAY = datetime.date.today()
+FIVE, TEN = (_DAY + datetime.timedelta(days=31)).year - 5, (_DAY + datetime.timedelta(days=31)).year - 10       # the January since which five (ten) full years have passed
+GRAD = _DAY.year - (_DAY.month < 6)                                                                            # the last class to graduate
+
+
+def aged(d, n):
+    """The same example with every year in its dates moved by n."""
+    move = lambda t: re.sub(r"\b20\d\d\b", lambda m: str(int(m.group()) + n), t)
+    return {k: [{f: move(v) if f in ("dates", "date") or (f == "what" and "expected" in v) else v for f, v in x.items()} for x in xs] if k in ("exp", "edu", "proj", "vol", "course") else xs for k, xs in d.items()}
+
+
 def studied(slug, family, end):
     """The education line of an invented person who finished in `end`."""
     what, school, years = STUDIED.get(slug) or (f"Bachelor’s degree in {FIELD_DEGREE.get(family, 'Business Administration')}", "Example University", 4)
@@ -2492,9 +2506,9 @@ def beginner(slug, d, lines, skills):
     title = ENTRY_TITLE.get(slug) or (d["title"] if slug in JUST_TITLE or re.match(r"(?i)junior|associate|assistant|apprentice", d["title"]) else f"Junior {d['title']}")
     pl = PLACE.get(slug) or {}
     if pl and "intern" in pl:           # a doctor in training: posts in hospitals, research
-        return dict(d, title=title, summary=f"{title} looking for a first post, with clinical placements and research in {and_list(skills)}.",
+        return aged(dict(d, title=title, summary=f"{title} looking for a first post, with clinical placements and research in {and_list(skills)}.",
                     exp=[{"role": pl["intern"], "org": pl["org"], "dates": "2026 – now", "text": lines[0]}, {"role": pl["proj"][0], "org": pl["proj"][1], "dates": "2020 – 2026", "text": "\n".join(lines[1:3])}],
-                    edu=[{"what": pl["edu"], "org": pl["school"], "dates": "2020 – 2026"}])
+                    edu=[{"what": pl["edu"], "org": pl["school"], "dates": "2020 – 2026"}]), GRAD - 2026)
     org, org2 = (pl["org"], pl["org2"]) if pl else WORKED_AT.get(slug) or ("Example Company", "Another Example Ltd")
     out, edu, have = {"exp": [], "proj": [], "vol": [], "course": []}, [], []
     if pl: edu = [{"what": pl["edu"], "org": pl["school"], "dates": pl.get("entry_dates") or "2025 – 2026"}]
@@ -2545,8 +2559,8 @@ def beginner(slug, d, lines, skills):
     titles = {}
     if out["vol"] and any(line_kind(ln, i) == "act" for i, ln in enumerate(lines[:3])): titles["vol"] = "Activities and volunteering" if any(z["role"].startswith("Volunteer") for z in out["vol"]) else "Activities"
     if out["course"]: titles["course"] = "Training and certificates"
-    return dict({k: v for k, v in d.items() if k != "exp"}, title=title, summary=f"{title} starting out, with {and_list(have)} to show. Strongest in {and_list(skills)}.",
-                **{k: v for k, v in out.items() if v or k == "exp"}, edu=edu, **({"titles": titles} if titles else {}))
+    return aged(dict({k: v for k, v in d.items() if k != "exp"}, title=title, summary=f"{title} starting out, with {and_list(have)} to show. Strongest in {and_list(skills)}.",
+                **{k: v for k, v in out.items() if v or k == "exp"}, edu=edu, **({"titles": titles} if titles else {})), GRAD - 2026)
 
 
 def example(slug, name, family, rows, field_name):
@@ -2583,7 +2597,13 @@ def example(slug, name, family, rows, field_name):
                     {"role": "Course and student projects", "org": "Example University", "dates": "2023 – 2026", "text": "\n".join(bullets[1:3])},
                     {"role": "Customer Service Assistant, part-time", "org": "Another Example Ltd", "dates": "2023 – 2025", "text": bullets[3]}]
         d["edu"] = [{"what": "BSc Computer Science, expected 2027", "org": "Example University", "dates": "2023 – 2027"}]
-    return d
+        return aged(d, GRAD - 2026)
+    return aged(d, FIVE - 2020)
+
+
+def senior_dates(d):
+    """A senior example written for a first job in 2016 and a training that ended before it, moved so that ten full years have passed."""
+    return aged(d, TEN - 2016)
 
 
 def test():
@@ -2617,6 +2637,9 @@ def test():
     assert "Machine Learning" not in json_of(d) and d["skills"].endswith("Excel"), d
     d = example("brand-new-work", "Brand new work", "sales", [], "sales")
     assert d["title"] == "Brand new work" and "the CRM" in d["exp"][1]["text"], d
+    # the years add up to what the summary says, whatever day the site is built on
+    assert d["exp"][1]["dates"] == f"{FIVE} – {FIVE + 2}" and d["exp"][0]["dates"] == f"{FIVE + 2} – now" and d["edu"][0]["dates"].endswith(str(FIVE)), d
+    assert 60 <= (_DAY.year - FIVE) * 12 + _DAY.month < 72 and 120 <= (_DAY.year - TEN) * 12 + _DAY.month < 132, (FIVE, TEN)
     # a beginner's example: every line under its own heading, a role that can be read, the education the work asks for (23 Dec 2026)
     for slug, ls in ENTRY.items():
         if slug not in ROLE: continue

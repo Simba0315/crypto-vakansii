@@ -395,6 +395,14 @@ main.rbp.rbp .rs .lead{max-width:44ch;margin:0 0 28px;font-size:17px;line-height
 .rs-in input{flex:1;min-width:0;height:48px;padding:0 6px 0 14px;border:0;background:none;color:var(--text);font:inherit;font-size:17px;outline:0}
 .rs-in input::placeholder{color:var(--faint)}
 main.rbp.rbp .rs-in .btn{flex:none;min-height:48px;margin:0;padding:0 20px;border-radius:13px;font-size:15.5px}
+.rs-lv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;margin:12px 0 0;padding:0;border:0}
+.rs-lv legend{float:left;margin:0 8px 0 2px;padding:0;font-size:14.5px;line-height:40px;color:var(--muted)}
+.rs-ask .rs-lv label{position:relative;display:block;margin:0}
+.rs-lv input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.rs-lv span{display:flex;align-items:center;min-height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text);font:600 14.5px/1 "Public Sans","Public Sans Fallback",system-ui,sans-serif;letter-spacing:0}
+.rs-lv label:hover span{border-color:var(--text)}
+.rs-lv input:checked+span{border-color:var(--text);background:var(--text);color:var(--bg)}
+.rs-lv input:focus-visible+span{outline:3px solid var(--ac);outline-offset:2px}
 .rs-ask p{margin:9px 2px 0;font-size:14px;color:var(--muted)}
 .rs-ask p.bad{color:#a4372b;font-weight:600}
 .rs-or{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
@@ -479,6 +487,8 @@ main.rbp.rbp .rb-pvbar{flex:1;justify-content:flex-end;margin:0;gap:6px 16px}
 .rb-gh{margin:0 0 10px;padding:9px 14px;border-radius:12px;background:var(--bg2);color:var(--muted);font-size:14px;line-height:1.45}
 .rb-gh b{color:var(--text)}
 .rb-gh .linkbtn{margin-left:6px;font-size:14px}
+.rb-ghlv{white-space:normal}
+.rb-ghlv .linkbtn{margin-left:0}
 main.rbp.rbp .rb-pbox{padding:26px;border:0;border-radius:26px;background:var(--dots),var(--bg2)}
 main.rbp.rbp #rb-preview{border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 24px 60px -20px rgba(0,0,0,.3)}
 .rbs .gh,.rbs h3.gh,.rbs.rbs .gh *{color:#a9a69d!important}
@@ -575,6 +585,9 @@ main.rbp.rbp .rb-imp[open] summary{margin:0 0 12px}
   .rs-in input{flex:1 0 100%;height:50px;font-size:17px}
   main.rbp.rbp .rs-in .btn{flex:1;min-height:50px;font-size:16px}
   .rs-b{flex:1 1 auto;justify-content:center}
+  .rs-lv legend{float:none;width:100%;margin:0 0 6px 2px;line-height:1.3}
+  .rs-lv label{flex:1 1 auto}
+  .rs-lv span{justify-content:center;min-height:44px;padding:0 10px}
   .rs-r{--z:.43;margin:0 -20px;padding:20px 12px 20px;border-radius:0}
   .rs-read{margin-top:-14px;padding:16px 18px 18px}
   .rs-read ul{grid-template-columns:1fr 1fr;gap:10px 16px}

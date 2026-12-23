@@ -877,7 +877,7 @@
   }
   if (fitMine()) fitReady();
   window.HRN = { fitAnswers: fitAnswers, fitOf: fitOf, fitNew: fitNew, fitBadges: fitBadges, fitMine: fitMine, fitReady: fitReady, h1bSeed: h1bSeed, cvList: cvList, cvPrimary: cvPrimary, cvSave: cvSave, cvSkillsOf: cvSkillsOf,
-    fitTest: fitTest, readPosting: readPosting, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, payShown: payShown, get: get, set: set, syncNow: syncNow, syncOn: syncOn, syncApi: syncApi, esc: esc, today: today, base: P };
+    fitTest: fitTest, readPosting: readPosting, jobAsk: jobAsk, sure: sure, askText: askText, mute: mute, saveMute: function () { set('hrn_mute', mute); }, parse: parse, match: match, load: load, loadHead: loadHead, fromApi: fromApi, rowsOf: rowsOf, listOf: listOf, fitQuery: fitQuery, heavyOk: heavyOk, collapse: collapse, card: card, decorate: decorate, payShown: payShown, get: get, set: set, syncNow: syncNow, syncOn: syncOn, syncApi: syncApi, esc: esc, today: today, base: P };
 
   /* (the search page's own line for a visitor without answers stands among the results since 21 Dec 2026: assets/app.js, askFit) */
 
@@ -1537,6 +1537,47 @@
   });
   var palBtn = $('palbtn'); if (palBtn) palBtn.addEventListener('click', palette);
 
+  /* A job as people type it (23 Dec 2026; ChatGPT's check of the site typed "new grad RN" into /resume/examples/ and got "Intern and new
+     grad"). The words for how far along the person is come off the front of it and are kept as the level, a short name is written out, and
+     the rest is the work itself. The directories' search box and the resume builder's first screen read a typed job with it. */
+  var JOB_ENTRY = /(^|[^\w-])(?:new[- ]?grad(?:uate)?s?|recent (?:college )?graduates?|entry[- ]level|junior|jr\.?|(?:with )?no experience|without experience|first job|trainee|apprentice|beginner|student|graduate|intern(?:ship)?)(?![\w-])/g,
+    JOB_SENIOR = /(^|[^\w-])(?:senior|sr\.?|experienced)(?![\w-])/g,
+    JOB_SHORT = { rn: 'registered nurse', lpn: 'licensed practical nurse', lvn: 'licensed practical nurse', cna: 'certified nursing assistant', stna: 'certified nursing assistant', np: 'nurse practitioner', fnp: 'nurse practitioner', crna: 'nurse anesthetist',
+      ma: 'medical assistant', cma: 'medical assistant', hha: 'home health aide', pca: 'caregiver', dsp: 'direct support professional', pt: 'physical therapist', pta: 'physical therapist assistant', ot: 'occupational therapist', cota: 'occupational therapy assistant',
+      slp: 'speech language pathologist', bcba: 'behavior analyst', rbt: 'behavior technician', emt: 'emt', pa: 'physician assistant', md: 'physician', swe: 'software engineer', sde: 'software engineer', sre: 'site reliability engineer', dba: 'database administrator',
+      pm: 'project manager', tpm: 'technical program manager', ba: 'business analyst', ae: 'account executive', am: 'account manager', csm: 'customer success manager', csr: 'customer support', sdr: 'sales development representative', bdr: 'sales development representative',
+      hr: 'human resources', ea: 'executive assistant', cpa: 'accountant', gm: 'general manager', cdl: 'truck driver', ux: 'ux designer', ui: 'ui designer', ml: 'machine learning', cfo: 'chief financial officer', coo: 'chief operating officer', ciso: 'chief information security officer' };
+  function jobAsk(t) {
+    var lv = '', work = String(t || '').toLowerCase().replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+    work = work.replace(JOB_ENTRY, function (m, a) { lv = 'entry'; return a; }).replace(JOB_SENIOR, function (m, a) { lv = lv || 'senior'; return a; }).replace(/\s+/g, ' ').replace(/^[\s,\/-]+|[\s,\/-]+$/g, '');
+    var other = function (w) { return Object.prototype.hasOwnProperty.call(JOB_SYN, w) ? JOB_SYN[w] : ''; };
+    if (Object.prototype.hasOwnProperty.call(JOB_SHORT, work)) work = JOB_SHORT[work];
+    else work = work.split(' ').map(function (w) { return w.length > 1 && w !== 'ma' && w !== 'am' && w !== 'pt' && w !== 'pa' && w !== 'ux' && w !== 'ui' && Object.prototype.hasOwnProperty.call(JOB_SHORT, w) ? JOB_SHORT[w] : w; }).join(' ');
+    return { lv: lv, work: work, same: other(other(work)) || other(work) };
+  }
+  var JOB_SYN = { nurse: 'registered nurse', lawyer: 'legal counsel', 'software developer': 'software engineer', 'customer service': 'customer support', 'warehouse worker': 'warehouse associate', 'personal assistant': 'administrative assistant', 'uber driver': 'delivery driver',
+    waiter: 'restaurant server', waitress: 'restaurant server', server: 'restaurant server', attorney: 'lawyer', cop: 'police', barber: 'hair stylist', hairdresser: 'hair stylist', hairstylist: 'hair stylist', babysitter: 'nanny',
+    // other names for work that the lists carry under one name (found 12 Dec 2026 by typing common job names into /resume/examples/)
+    'web designer': 'designer', sre: 'site reliability', 'ml engineer': 'machine learning', copywriter: 'content writer', 'line cook': 'chef and cook', 'sous chef': 'chef', hostess: 'restaurant host',
+    'assistant manager': 'manager', 'picker packer': 'warehouse associate', 'virtual assistant': 'administrative assistant', firefighter: 'fire protection', fireman: 'fire protection', sysadmin: 'system administrator', realtor: 'real estate', fresher: 'intern',
+    // the names people use for the free tools (/tools/): the page names them resume builder, take-home pay calculator, paid time off calculator...
+    cv: 'resume', 'cv builder': 'resume builder', 'cv maker': 'resume builder', 'resume maker': 'resume builder', 'resume generator': 'resume builder', 'resume creator': 'resume builder', 'resume checker': 'resume review', 'ats checker': 'resume review', 'resume scanner': 'resume review',
+    'cover letter generator': 'cover letter builder', 'cover letter maker': 'cover letter builder', 'cover letter writer': 'cover letter builder', 'resignation letter generator': 'resignation letter builder', 'resignation letter maker': 'resignation letter builder',
+    'recommendation letter': 'letter of recommendation', 'rejection letter': 'rejection email', 'job tracker': 'application tracker', 'paycheck calculator': 'take-home pay', paycheck: 'take-home pay', 'tax calculator': 'take-home pay', 'net salary': 'take-home pay', 'salary after tax': 'take-home pay',
+    'pto calculator': 'paid time off', pto: 'paid time off', '401k': '401(k)', '401k calculator': '401(k) match', 'hourly to salary': 'salary converter', 'hourly rate calculator': 'salary converter', 'wage calculator': 'salary converter', timezone: 'time zone', 'timezone converter': 'time zone', student: 'intern', coder: 'programmer', developer: 'software engineer', dev: 'software engineer', swe: 'software engineer', 'dev ops': 'devops',
+    // found 20 Dec 2026 on the live /salaries/ and /resume/examples/: everyday job names that matched nothing (each is shown with a "shown as" note)
+    cashier: 'retail sales associate', 'customer service rep': 'customer support', 'customer service representative': 'customer support', csr: 'customer support',
+    'call center agent': 'call center representative', 'call centre agent': 'call center representative', 'bus driver': 'driver and chauffeur',
+    housekeeper: 'janitor and cleaner', custodian: 'janitor and cleaner', groundskeeper: 'janitor and cleaner', caregiver: 'home health aide', 'front desk': 'receptionist',
+    'forklift operator': 'warehouse associate', loader: 'warehouse associate', stocker: 'warehouse associate', mover: 'warehouse associate', baker: 'chef and cook',
+    'software tester': 'qa engineer', 'content creator': 'content writer', translator: 'translation', interpreter: 'translation', videographer: 'video',
+    auditor: 'audit', cpa: 'accountant', 'legal secretary': 'paralegal', 'paralegal assistant': 'paralegal', 'supply chain analyst': 'supply chain', 'inventory clerk': 'inventory',
+    'seo specialist': 'seo', 'teaching assistant': 'teacher assistant', host: 'restaurant host', 'event planner': 'events manager', mason: 'construction',
+    'solar installer': 'solar', lineman: 'electrician', 'electrical lineman': 'electrician', 'yoga instructor': 'fitness', 'personal trainer': 'fitness',
+    surgeon: 'physician', radiologist: 'physician', 'loss prevention': 'security guard', pastor: 'chaplain', sdr: 'sales development', bdr: 'business development',
+    // found 17 Dec 2026: common names that matched nothing on /resume/examples/ (each is shown with a "shown as" note)
+    'ux designer': 'product designer', 'ui designer': 'product designer', 'ui ux designer': 'product designer', 'ux ui designer': 'product designer', 'ux/ui designer': 'product designer', 'data analyst': 'analyst', barista: 'food service', dishwasher: 'food service', tutor: 'teacher' };
+
   /* ---------- categories page: type a few letters, keep the kinds of work that contain them ---------- */
   var dirfilter = $('dirfilter');
   if (dirfilter) dirfilter.addEventListener('input', function () {
@@ -1559,7 +1600,7 @@
         var n = li.getAttribute('data-n'), hit = whole || (n != null && has(n));
         li.hidden = !hit; if (hit) any++;
       });
-      b.hidden = !any; if (any) shown++;
+      b.hidden = !any; shown += any;
     });
     document.querySelectorAll('dl#dir > div').forEach(function (row) {      // the glossary index: one row per term
       var hit = !q || has(row.textContent.toLowerCase());
@@ -1579,38 +1620,18 @@
         var hit = !q || has(el.getAttribute('data-n'));
         el.hidden = !hit; if (hit) any++;
       });
-      g.hidden = !!q && !any; if (any) shown++;
+      g.hidden = !!q && !any; shown += any;
     });
     }
     pass();
+    var ask = q ? jobAsk(q) : { lv: '', work: '', same: '' };
+    if (q && !shown && ask.work && ask.work !== q) { qw = ask.work.split(/\s+/); mkres(); pass(); if (shown) alt = ask.work; else { qw = q.split(/\s+/); mkres(); } }
     if (q && !shown && res) { strict = false; pass(); }
     if (q && !shown) {
       // nothing carries the typed words: try the plural ("nurses") and the other name people use for the same work ("waiter" is a restaurant server,
       // "software developer" a software engineer), then say which name was used
-      var SYN = { 'software developer': 'software engineer', 'customer service': 'customer support', 'warehouse worker': 'warehouse associate', 'personal assistant': 'administrative assistant', 'uber driver': 'delivery driver',
-        waiter: 'restaurant server', waitress: 'restaurant server', server: 'restaurant server', attorney: 'lawyer', cop: 'police', barber: 'hair stylist', hairdresser: 'hair stylist', hairstylist: 'hair stylist', babysitter: 'nanny',
-        // other names for work that the lists carry under one name (found 12 Dec 2026 by typing common job names into /resume/examples/)
-        'web designer': 'designer', sre: 'site reliability', 'ml engineer': 'machine learning', copywriter: 'content writer', 'line cook': 'chef and cook', 'sous chef': 'chef', hostess: 'restaurant host',
-        'assistant manager': 'manager', 'picker packer': 'warehouse associate', 'virtual assistant': 'administrative assistant', firefighter: 'fire protection', fireman: 'fire protection', sysadmin: 'system administrator', realtor: 'real estate', fresher: 'intern',
-        // the names people use for the free tools (/tools/): the page names them resume builder, take-home pay calculator, paid time off calculator...
-        cv: 'resume', 'cv builder': 'resume builder', 'cv maker': 'resume builder', 'resume maker': 'resume builder', 'resume generator': 'resume builder', 'resume creator': 'resume builder', 'resume checker': 'resume review', 'ats checker': 'resume review', 'resume scanner': 'resume review',
-        'cover letter generator': 'cover letter builder', 'cover letter maker': 'cover letter builder', 'cover letter writer': 'cover letter builder', 'resignation letter generator': 'resignation letter builder', 'resignation letter maker': 'resignation letter builder',
-        'recommendation letter': 'letter of recommendation', 'rejection letter': 'rejection email', 'job tracker': 'application tracker', 'paycheck calculator': 'take-home pay', paycheck: 'take-home pay', 'tax calculator': 'take-home pay', 'net salary': 'take-home pay', 'salary after tax': 'take-home pay',
-        'pto calculator': 'paid time off', pto: 'paid time off', '401k': '401(k)', '401k calculator': '401(k) match', 'hourly to salary': 'salary converter', 'hourly rate calculator': 'salary converter', 'wage calculator': 'salary converter', timezone: 'time zone', 'timezone converter': 'time zone', student: 'intern', coder: 'programmer', developer: 'software engineer', dev: 'software engineer', swe: 'software engineer', 'dev ops': 'devops',
-        // found 20 Dec 2026 on the live /salaries/ and /resume/examples/: everyday job names that matched nothing (each is shown with a "shown as" note)
-        cashier: 'retail sales associate', 'customer service rep': 'customer support', 'customer service representative': 'customer support', csr: 'customer support',
-        'call center agent': 'call center representative', 'call centre agent': 'call center representative', 'bus driver': 'driver and chauffeur',
-        housekeeper: 'janitor and cleaner', custodian: 'janitor and cleaner', groundskeeper: 'janitor and cleaner', caregiver: 'home health aide', 'front desk': 'receptionist',
-        'forklift operator': 'warehouse associate', loader: 'warehouse associate', stocker: 'warehouse associate', mover: 'warehouse associate', baker: 'chef and cook',
-        'software tester': 'qa engineer', 'content creator': 'content writer', translator: 'translation', interpreter: 'translation', videographer: 'video',
-        auditor: 'audit', cpa: 'accountant', 'legal secretary': 'paralegal', 'paralegal assistant': 'paralegal', 'supply chain analyst': 'supply chain', 'inventory clerk': 'inventory',
-        'seo specialist': 'seo', 'teaching assistant': 'teacher assistant', host: 'restaurant host', 'event planner': 'events manager', mason: 'construction',
-        'solar installer': 'solar', lineman: 'electrician', 'electrical lineman': 'electrician', 'yoga instructor': 'fitness', 'personal trainer': 'fitness',
-        surgeon: 'physician', radiologist: 'physician', 'loss prevention': 'security guard', pastor: 'chaplain', sdr: 'sales development', bdr: 'business development',
-        // found 17 Dec 2026: common names that matched nothing on /resume/examples/ (each is shown with a "shown as" note)
-        'ux designer': 'product designer', 'ui designer': 'product designer', 'ui ux designer': 'product designer', 'ux ui designer': 'product designer', 'ux/ui designer': 'product designer', 'data analyst': 'analyst', barista: 'food service', dishwasher: 'food service', tutor: 'teacher' };
       var one = qw.join(' '), plain = qw.map(function (w) { return w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w; }).join(' ');
-      alt = SYN[one] || SYN[plain] || (plain !== one ? plain : '');
+      alt = JOB_SYN[one] || JOB_SYN[plain] || ask.same || JOB_SYN[ask.work] || (plain !== one ? plain : '');
       if (alt && alt !== one) {
         qw = alt.split(/\s+/); mkres(); strict = true; pass();
         if (!shown) { strict = false; pass(); }
@@ -1621,6 +1642,8 @@
     if (none && !none.hidden) none.querySelectorAll('a[href$="/jobs/"], a[href*="/jobs/?q="]').forEach(function (a) {      // the job search link carries the typed word, so one tap searches for it
       a.href = a.href.split('?')[0] + (q ? '?q=' + encodeURIComponent(dirfilter.value.trim()) : '');
     });
+    var leveled = document.querySelector('[data-lv]');       // the directory whose pages hold an entry-level and a senior example (/resume/examples/, /cv-examples/)
+    if (leveled) leveled.querySelectorAll('li a').forEach(function (a) { a.hash = q && ask.work ? ask.lv : ''; if (a.href.slice(-1) === '#') a.href = a.href.slice(0, -1); });
     /* a line under the box says what the typing did, and where the matches are when they sit below the first screen */
     var stat = $('dirstat'), box = dirfilter.closest('.dirfind') || dirfilter.parentNode;
     if (!stat) {
@@ -1638,7 +1661,19 @@
       if (firstHit && firstHit.getBoundingClientRect().top > window.innerHeight - 120) {
         var go = document.createElement('button'); go.type = 'button'; go.textContent = 'Show them';
         go.addEventListener('click', function () { window.scrollTo({ top: Math.max(0, firstTop - 96), behavior: 'smooth' }); });
-        stat.appendChild(document.createTextNode(' · ')); stat.appendChild(go);
+        // the best few of them right here (23 Dec 2026): on /resume/examples/ a gallery of other jobs stood between the box and the match
+        var want = qw.join(' '), hits = Array.prototype.map.call(document.querySelectorAll('#dir .dirb:not([hidden]) li:not([hidden]) a, #rolelist > li:not([hidden]) a, table.dirt tr[data-n]:not([hidden]) td:first-child a, [data-dirg]:not([hidden]) [data-n]:not([hidden])'), function (el) {
+          var a = el.tagName === 'A' ? el : el.querySelector('a'), t = a ? a.textContent.trim() : '', l = t.toLowerCase().replace(/ \(.*$/, '');
+          var open = el.closest('li') && el.closest('li').querySelector('span'), n = open ? parseInt(open.textContent.replace(/,/g, ''), 10) || 0 : 0;       // "1,204 jobs": the work with more open jobs first
+          return a && t ? [l === want ? 0 : (' ' + l + ' ').indexOf(' ' + want + ' ') >= 0 ? 1 : 2, n, t, a.href] : null;
+        }).filter(Boolean).sort(function (a, b) { return a[0] - b[0] || b[1] - a[1] || a[2].length - b[2].length; }).slice(0, 5);
+        if (hits.length) {
+          var top_ = document.createElement('span'); top_.className = 'dirtop';
+          hits.forEach(function (h) { var a = document.createElement('a'); a.href = h[3]; a.textContent = h[2] + (leveled && ask.lv && ask.work ? (ask.lv === 'entry' ? ', entry level' : ', senior') : ''); top_.appendChild(a); });
+          stat.appendChild(top_);
+        }
+        go.textContent = !hits.length ? 'Show them' : shown > hits.length ? 'Show all ' + shown : 'Show in the list';
+        stat.appendChild(document.createTextNode(hits.length ? ' ' : ' · ')); stat.appendChild(go);
       }
     }
   });

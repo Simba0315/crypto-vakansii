@@ -35,6 +35,7 @@
       Object.keys(d.titles).forEach(function (k) { var v = d.titles[k]; if (!SECNAME[k] || typeof v !== 'string' || !v.trim() || v.length > 40) delete d.titles[k]; });
       if (!Object.keys(d.titles).length) delete d.titles;
     } else delete d.titles;
+    if (typeof d.ex !== 'string' || !/^[a-z0-9-]+(:entry|:senior)?$/.test(d.ex)) delete d.ex;          // the example this resume was opened from, filled in
     return d;
   };
   // Letter where the visitor's browser says US, Canada, Mexico or the Philippines (or just "en"), A4 everywhere else, until they pick one
@@ -716,6 +717,28 @@
     edu: [{ what: 'Degree or course', org: 'School', dates: '2022' }], proj: [], cert: [], lang: [] };
   var ghost = null, ghostKey = H.get('hrn_rb_ghost', ''), bare = false;
   var setGhost = function (key, ex) { ghostKey = key; ghost = ex; H.set('hrn_rb_ghost', key); };
+  /* An example is asked for by its kind of work and, since 23 Dec 2026, by the level: "registered-nurse", "registered-nurse:entry",
+     "registered-nurse:senior". The middle one is in the file of all examples; the other two of one kind of work are in a small file of
+     their own. A level that does not come gives way to the middle one. */
+  var exFor = function (key) {
+    var p = String(key || '').split(':');
+    return exList().then(function (all) {
+      var mid = all[p[0]] || null;
+      if (!mid || !p[1]) return mid;
+      return fetch(H.base + '/data/resume-levels/' + p[0] + '.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { return d[p[1]] || mid; }, function () { return mid; });
+    });
+  };
+  // the kind of work and the level in a typed job: "new grad RN" is a registered nurse with no job yet (H.jobAsk, site.js)
+  var askExample = function (t, lv) {
+    var ask = H.jobAsk ? H.jobAsk(t) : { lv: '', work: t, same: '' };
+    return exList().then(function (all) {
+      var rows = []; Object.keys(all).forEach(function (k) { rows.push([k, all[k].title || '', 0]); if (all[k].n) rows.push([k, String(all[k].n).replace(/\s*\(.*$/, ''), 1]); });       // the name of the page wins over an equal title on another page's sheet
+      var b = null; [t, ask.work, ask.same].forEach(function (x) { if (b && b.sc >= 1) return; var m = x ? bestOf(x, rows) : null; if (m && (!b || m.sc > b.sc)) b = m; });        // the whole name found ends the search
+      if (!b) return null;
+      var l = lv == null ? ask.lv : lv, key = b.key + (l ? ':' + l : '');
+      return exFor(key).then(function (ex) { return ex ? { key: key, ex: ex } : null; });
+    });
+  };
   var gw = function (t) { return '\u0001' + t + '\u0002'; };
   var gwList = function (t, sep, out) { return String(t || '').split(sep).map(function (x) { return x.trim(); }).filter(Boolean).map(gw).join(out); };
   var withGhost = function (d, g) {
@@ -731,7 +754,11 @@
         var a = all(k, m); Object.keys(a).forEach(function (n) { if (!x[n] && a[n]) x[n] = a[n]; });
       });
     });
-    ['proj', 'cert', 'lang'].forEach(function (k) { if (!o[k].length && (g[k] || []).length) o[k] = g[k].map(function (x) { return all(k, x); }); });
+    ['proj', 'cert', 'lang'].concat(EXTRA).forEach(function (k) {
+      if (filledOf(k, o).length || !(g[k] || []).length) return;
+      o[k] = g[k].map(function (x) { return all(k, x); });
+      if (g.titles && g.titles[k] && !(o.titles && o.titles[k])) { o.titles = o.titles || {}; o.titles[k] = g.titles[k]; }
+    });
     return o;
   };
   var drawGhost = function (pv, g) {
@@ -751,7 +778,9 @@
     var left = !!pv.querySelector('.gh'), note = $('rb-gh');
     if (note) {
       note.hidden = !left;
-      if (left) note.innerHTML = ghost && ghost !== PLAIN ? 'Gray text is our <b>' + esc(ghost.title) + '</b> example. It never prints. <button class="linkbtn" type="button" data-gh="use">Use it as my text</button> <button class="linkbtn" type="button" data-gh="off">Hide it</button>'
+      var lvNow = (ghostKey.split(':')[1] || '');
+      if (left) note.innerHTML = ghost && ghost !== PLAIN ? 'Gray text is our <b>' + esc(ghost.title) + '</b> example. It never prints. <span class="rb-ghlv">Level: ' + [['entry', 'just starting'], ['', 'some experience'], ['senior', 'senior']].map(function (x) {
+          return x[0] === lvNow ? '<b>' + x[1] + '</b>' : '<button class="linkbtn" type="button" data-ghlv="' + x[0] + '">' + x[1] + '</button>'; }).join(' · ') + '</span> <button class="linkbtn" type="button" data-gh="use">Use it as my text</button> <button class="linkbtn" type="button" data-gh="off">Hide it</button>'
         : 'Gray text shows what goes where. It never prints.' + (ghost ? ' <button class="linkbtn" type="button" data-gh="off">Hide it</button>' : '');
     }
     applyTpl(); paginate();
@@ -1049,11 +1078,44 @@
   var bodyless = function (d) {
     return !['summary', 'skills', 'interests'].some(function (k) { return String(d[k] || '').trim(); }) && !Object.keys(LISTS).some(function (k) { return filledOf(k, d).length; });
   };
+  /* What in the resume is still the example's and not the visitor's (23 Dec 2026, from ChatGPT's check of the site: an example opened in
+     the builder went into the PDF with its invented person, employers and results, and nothing said so). Every invented employer and
+     school has the word "Example" in its name and every invented address ends in example.com, so a resume opened before this, one from
+     another device and one read from a file are checked too; the lines and the summary are compared with the example it was opened from. */
+  var theirs = function (d, ex) {
+    var out = [], hid = d.hide || [], on = function (k) { return hid.indexOf(k) < 0; }, n = function (c, one, many) { if (c) out.push(c + ' ' + (c === 1 ? one : many)); };
+    var made = function (v) { return /\bexample\b/i.test(String(v || '')); }, has = {}, all = function (k) { return on(k) ? filledOf(k, d) : []; };
+    if (/^(alex example|morgan lee)$/i.test(String(d.name || '').trim())) out.push('the name');
+    if (/@example\.(com|org|net)\s*$/i.test(String(d.email || ''))) out.push('the email');
+    if (/^city, country$/i.test(String(d.place || '').trim())) out.push('the city');
+    n(all('exp').filter(function (x) { return made(x.org); }).length, 'employer', 'employers');
+    n(all('edu').filter(function (x) { return made(x.org); }).length, 'school', 'schools');
+    n(all('vol').concat(all('course')).filter(function (x) { return made(x.org); }).length, 'organization', 'organizations');
+    var lines = [];
+    ['exp', 'proj', 'vol'].forEach(function (k) { all(k).forEach(function (x) { String(x.text || '').split('\n').forEach(function (l) { if (l.trim()) lines.push(l.trim()); }); }); });
+    if (ex) {
+      ['exp', 'proj', 'vol'].forEach(function (k) { (ex[k] || []).forEach(function (x) { String(x.text || '').split('\n').forEach(function (l) { if (l.trim()) has[l.trim()] = 1; }); }); });
+      if (on('summary') && d.summary && d.summary.trim() === String(ex.summary || '').trim()) out.push('the summary');
+      n(lines.filter(function (l) { return has[l]; }).length, 'line about results', 'lines about results');
+    }
+    return { from: out, gaps: lines.concat(on('summary') ? [String(d.summary || '')] : []).filter(function (l) { return /\[number\]/.test(l); }).length };
+  };
+  var listed = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+  var exOwn = function () { return !data.ex ? Promise.resolve(null) : data.ex === 'sample' ? Promise.resolve(SAMPLE) : exFor(data.ex).catch(function () { return null; }); };
+  // resolves true when the file may be made: at once, or after the visitor said so
+  var mayMake = function (btn, yes) {
+    if (viewing || !btn || !H.sure) return Promise.resolve(true);
+    if (bodyless(data)) return H.sure(btn, hasContent(data) ? 'The file would hold your contact details only: no jobs, school or skills yet.' : 'The resume is still empty, so the page would be blank.', yes);
+    return exOwn().then(function (ex) {
+      var t = theirs(data, ex), say = (t.from.length ? 'Still from our example, not from you: ' + listed(t.from) + '. An employer will read it as true.' : '')
+        + (t.gaps ? (t.from.length ? ' ' : '') + (t.gaps === 1 ? 'One line still says [number]' : t.gaps + ' lines still say [number]') + ' where your figure goes.' : '');
+      return say ? H.sure(btn, say, yes) : true;
+    });
+  };
   var file = function (btn, make_) {
     var menu = btn && btn.closest && btn.closest('#rb-dl'), make = function () { if (menu) menu.open = false; make_(); };
-    if (viewing || !btn || !H.sure || !bodyless(data)) { make(); return; }
-    H.sure(btn, hasContent(data) ? 'The file would hold your contact details only: no jobs, school or skills yet.' : 'The resume is still empty, so the page would be blank.', 'Download anyway')
-      .then(function (ok) { if (ok) make(); });
+    if (viewing || !btn || !H.sure || (!bodyless(data) && !data.ex && !theirs(data, null).from.length && !theirs(data, null).gaps)) { make(); return; }
+    mayMake(btn, 'Download anyway').then(function (ok) { if (ok) make(); });
   };
   var wordFile = function () {
     counted('word');
@@ -1179,7 +1241,9 @@
       var so = $('rb-share-out'), priv = $('rb-share-priv');
       so.hidden = false;
       if (!hasContent(data)) { so.textContent = 'Fill in the resume first.'; return; }
-      shareLink(data, priv && priv.checked).then(function (u) {
+      so.textContent = '';
+      mayMake(t, 'Make the link anyway').then(function (ok) { return ok ? shareLink(data, priv && priv.checked) : null; }).then(function (u) {
+        if (!u) { so.hidden = true; return; }
         var rest = 'Anyone with the link can open this resume. It lives in the link itself, not on our server, so after a change, share a new link.';
         so.innerHTML = '<input type="text" readonly id="rb-share-url" aria-label="Link to this resume" value="' + esc(u) + '"><span id="rb-share-msg">Copy the link above. ' + rest + '</span>';
         var inp = $('rb-share-url'); if (inp) { inp.focus(); inp.select(); }
@@ -1189,7 +1253,7 @@
     else if (t.id === 'rb-doc2' || t.id === 'rb-doc3') file(t, wordFile);
     else if (t.id === 'rb-doc' || t.id === 'rb-doc4') file(t, wordFile);
     // plain text for the application forms that ask for the resume pasted into a box (Workday, Taleo, many small employers)
-    else if (t.id === 'rb-plain') copyText(asText(), function () { t.textContent = 'Copied: paste it into the form'; setTimeout(function () { t.textContent = 'Copy as plain text'; }, 2500); });
+    else if (t.id === 'rb-plain') mayMake(t, 'Copy anyway').then(function (ok) { if (ok) copyText(asText(), function () { t.textContent = 'Copied: paste it into the form'; setTimeout(function () { t.textContent = 'Copy as plain text'; }, 2500); }); });
     else if (t.id === 'rb-myjobs') {
       var mj = $('rb-myjobs-n'), txt = asText();
       if (!hasContent(data)) { mj.textContent = 'Fill in the resume first.'; return; }
@@ -1205,19 +1269,20 @@
       exList().then(function (all) {
         var slug_ = Object.keys(all).filter(function (k) { return (all[k].title || '').toLowerCase() === pick || k === pick; })[0] ||
                     Object.keys(all).filter(function (k) { return (all[k].title || '').toLowerCase().indexOf(pick) >= 0; })[0];
-        if (slug_) location.href = location.pathname + '?example=' + slug_;
+        if (slug_) openExample(copy(all[slug_]), false, slug_);
         else { $('rb-expick').setCustomValidity('No example with these words: try another job.'); $('rb-expick').reportValidity(); setTimeout(function () { $('rb-expick').setCustomValidity(''); }, 2500); }
       });
     }
-    else if (t.closest && t.closest('#rb-sample')) openExample(copy(SAMPLE), false);
+    else if (t.closest && t.closest('#rb-sample')) openExample(copy(SAMPLE), false, 'sample');
     else if (t.getAttribute('data-exopen')) {
       var exs = t.getAttribute('data-exopen'); t.disabled = true;
-      exList().then(function (all) { if (all[exs]) openExample(copy(all[exs]), false); else location.href = H.base + '/resume/examples/'; }).catch(function () { location.href = H.base + '/resume/examples/' + exs + '/'; });
+      exList().then(function (all) { if (all[exs]) openExample(copy(all[exs]), false, exs); else location.href = H.base + '/resume/examples/'; }).catch(function () { location.href = H.base + '/resume/examples/' + exs + '/'; });
     }
     else if (t.closest && t.closest('#rb-paste')) { var pb = $('rb-pastebox'); pb.hidden = !pb.hidden; pasteOpen = !pb.hidden; if (!pb.hidden) $('rb-pastetext').focus(); }
     else if (t.getAttribute('data-flip')) { data.tpl = TPLS[(TPLS.indexOf(data.tpl) + Number(t.getAttribute('data-flip')) + TPLS.length) % TPLS.length]; save(); drawPreview(); restyleDesign(); }
+    else if (t.getAttribute('data-ghlv') != null) { var gk_ = ghostKey.split(':')[0] + (t.getAttribute('data-ghlv') ? ':' + t.getAttribute('data-ghlv') : ''); exFor(gk_).then(function (x) { if (!x) return; if (ghost && data.title && data.title === ghost.title) { data.title = x.title; save(); drawForm(); } setGhost(gk_, x); drawPreview(); }).catch(function () {}); }
     else if (t.getAttribute('data-gh') === 'off') { setGhost('', null); drawPreview(); }
-    else if (t.getAttribute('data-gh') === 'use') { var gx = ghost; if (gx) { var o_ = copy(gx); Object.keys(blank).forEach(function (k) { var mine_ = Array.isArray(data[k]) ? data[k].filter(function (x) { return Object.keys(x).some(function (n) { return x[n]; }); }) : data[k]; if (mine_ && mine_.length) o_[k] = copy(mine_); }); o_.tpl = data.tpl; ['col', 'font', 'paper', 'fs', 'lh'].forEach(function (k) { if (data[k] != null) o_[k] = data[k]; }); data = fill(o_); setGhost('', null); save(); drawForm(); drawPreview(); drawDemand(); } }
+    else if (t.getAttribute('data-gh') === 'use') { var gx = ghost; if (gx) { var o_ = copy(gx); Object.keys(blank).forEach(function (k) { var mine_ = Array.isArray(data[k]) ? data[k].filter(function (x) { return Object.keys(x).some(function (n) { return x[n]; }); }) : data[k]; if (mine_ && mine_.length) o_[k] = copy(mine_); }); o_.tpl = data.tpl; ['col', 'font', 'paper', 'fs', 'lh'].forEach(function (k) { if (data[k] != null) o_[k] = data[k]; }); if (ghostKey && ghostKey !== 'blank') o_.ex = ghostKey; data = fill(o_); setGhost('', null); save(); drawForm(); drawPreview(); drawDemand(); } }
     else if (t.getAttribute('data-dock')) { var toPage = t.getAttribute('data-dock') === 'page', to_ = toPage ? $('rb-pbox') : document.querySelector('.rb-left'); if (to_) to_.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (t.id === 'rb-pasteread') { var txt = $('rb-pastetext').value; if (txt.trim()) useImport(window.HRNT.parseResume(txt), 'the pasted text'); }
     else if (t.id === 'rb-clear') { H.sure(t, 'Erase this resume from this browser?', 'Erase').then(function (ok) { if (ok) { data = fill({ tpl: data.tpl }); setGhost('', null); impMsg = ''; pasteOpen = false; save(); setTab('contact'); drawForm(); drawPreview(); drawDemand(); if (rs) { openBench(false); window.scrollTo(0, 0); } } }); }
@@ -1843,10 +1908,7 @@
     var t = title.replace(/\s*[(\[|].*$/, '').replace(/\s+[-–—]\s.*$/, '').replace(/,.*$/, '').trim();
     if (t.length < 3 || t.length > 60) t = title.slice(0, 60);
     data.title = t; save(); drawForm(); drawPreview();
-    exList().then(function (all) {
-      var b = bestOf(t, Object.keys(all).map(function (k) { return [k, all[k].title || '', 0]; }));
-      if (b && !hasContent(data)) { setGhost(b.key, all[b.key]); drawPreview(); }
-    }).catch(function () {});
+    askExample(t).then(function (b) { if (b && !hasContent(data)) { setGhost(b.key, b.ex); drawPreview(); } }).catch(function () {});
   }
   /* An example from /resume/examples/<role>/ opens here: ?example=<role>. A resume that is already in this browser is replaced
      only if the visitor agrees. */
@@ -1921,7 +1983,7 @@
   var rs = $('rs');
   if (ghostKey) {
     if (ghostKey === 'blank') ghost = PLAIN;
-    else exList().then(function (all) { if (ghostKey && all[ghostKey] && !viewing) { ghost = all[ghostKey]; drawPreview(); } }).catch(function () {});
+    else (function (k) { exFor(k).then(function (x) { if (x && ghostKey === k && !viewing) { ghost = x; drawPreview(); } }).catch(function () {}); })(ghostKey);
   }
   /* ?w=<word>: "Find lines with this word" on /resume-words/<slug>/ opens Experience with the ready lines that use it. */
   var wq = ''; try { wq = (new URLSearchParams(location.search).get('w') || '').replace(/[^a-z -]/gi, ' ').replace(/-/g, ' ').trim().slice(0, 40); } catch (e) {}
@@ -1994,11 +2056,13 @@
       var t = jobIn.value.replace(/\s+/g, ' ').trim();
       if (!t) { note.textContent = 'Type the job first, or start with a blank page.'; note.className = 'bad'; jobIn.focus(); return; }
       data.title = t.charAt(0).toUpperCase() + t.slice(1); save();
-      exList().catch(function () { return {}; }).then(function (all) {
-        var b = bestOf(t, Object.keys(all).map(function (k) { return [k, all[k].title || '', 0]; }));
-        setGhost(b ? b.key : 'blank', b ? all[b.key] : PLAIN); begin('[data-k="name"]');
-      });
+      askExample(t, lvOf()).catch(function () { return null; }).then(function (b) { setGhost(b ? b.key : 'blank', b ? b.ex : PLAIN); begin('[data-k="name"]'); });
     });
+    // how far along: the answer picked, or the one the typed words give ("new grad RN", "senior accountant") until the visitor picks one
+    var lvs = document.querySelectorAll('input[name="rs-lv"]'), lvSaid = false;
+    var lvOf = function () { var v = ''; Array.prototype.forEach.call(lvs, function (r) { if (r.checked) v = r.value; }); return v; };
+    Array.prototype.forEach.call(lvs, function (r) { r.addEventListener('change', function () { lvSaid = true; }); });
+    jobIn.addEventListener('input', function () { if (lvSaid || !H.jobAsk) return; var l = H.jobAsk(jobIn.value).lv; Array.prototype.forEach.call(lvs, function (r) { r.checked = r.value === l; }); });
     $('rs-blank').addEventListener('click', function () { setGhost('blank', PLAIN); begin('[data-k="title"]'); });
     $('rs-text').addEventListener('click', function () { pasteOpen = true; begin('#rb-pastetext'); });
     $('rs-file').addEventListener('change', function () { var f = this.files && this.files[0]; if (f) { begin('[data-k="name"]'); readFile(f); } });
@@ -2007,13 +2071,32 @@
     rs.addEventListener('dragleave', function (ev) { if (!rs.contains(ev.relatedTarget)) rs.classList.remove('drag'); });
     rs.addEventListener('drop', function (ev) { var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; rs.classList.remove('drag'); if (f) { ev.preventDefault(); begin('[data-k="name"]'); readFile(f); } });
   })();
-  if (exq) fetch(H.base + '/data/resume-examples.json').then(function (r) { return r.json(); }).then(function (all) {
-    var ex = all[exq]; if (!ex) { openBench(!rs || hasContent(data) || !!data.title); return; }          // no such example: the first screen, where a job can be typed
-    openExample(ex, true);
-  }).catch(function () {});
+  /* The link of an example page (23 Dec 2026): the example stays gray and the resume starts with its job title only; "&fill=1" opens it
+     filled in, as every link did before. */
+  if (exq) {
+    var exl = '', exf = false; try { var qs_ = new URLSearchParams(location.search); exl = qs_.get('level') || ''; exf = qs_.get('fill') === '1'; } catch (e) {}
+    var exk = exq + (exl === 'entry' || exl === 'senior' ? ':' + exl : '');
+    exFor(exk).then(function (ex) {
+      if (!ex) { openBench(!rs || hasContent(data) || !!data.title); return; }          // no such example: the first screen, where a job can be typed
+      if (exf) openExample(copy(ex), true, exk); else startFrom(ex, exk);
+    }).catch(function () {});
+  }
+  function startFrom(ex, key) {
+    var kept = hasContent(data), job = ex.title || '';
+    openBench(true);
+    if (kept) { if (!addResume({ tpl: data.tpl, title: job }, job)) return; }          // a resume in progress is never replaced
+    else { data = fill({ tpl: data.tpl, title: job }); save(); }
+    setGhost(key, ex);
+    if (mode !== 'content') setMode('content');
+    setTab('contact'); redraw();
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    told('Started from the example: <b>' + esc(job || 'resume') + '</b>. The gray text on the page shows what goes where; type yours and it gives way. Only your words are in the file.'
+      + (kept ? ' Your other resume is kept: pick it in “Your resume”.' : '')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   // an example opens as the resume being edited, or as another resume when one is in progress; the note says which
-  function openExample(ex, fromLink) {
+  function openExample(ex, fromLink, key) {
     var kept = hasContent(data);
+    ex = Object.assign({}, ex, { ex: key || '' });
     setGhost('', null); openBench(true);
     if (kept) {                                             // a resume in progress is never replaced: the example opens as another resume, no question asked
       if (!addResume(Object.assign({ tpl: data.tpl }, ex), (ex.title || 'Example') + ' (example)')) return;

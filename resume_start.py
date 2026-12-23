@@ -44,7 +44,9 @@ def html(P, words, count, RT, crumbs, actions, plain):
         f'<p class="lead">{words.capitalize()} one-column templates, a free PDF and a free Word file. No account, no watermark; nothing leaves this browser.</p>'
         f'<form class="rs-ask" id="rs-ask" action="{P}/resume/examples/"><label for="rs-job">What job do you want?</label>'
         '<div class="rs-in"><input id="rs-job" type="text" list="rs-jobs" placeholder="Registered nurse" autocomplete="off" maxlength="80"><datalist id="rs-jobs"></datalist><button class="btn primary">Start my resume</button></div>'
-        '<p id="rs-note">The page opens with an example for that work in gray, and you type over it.</p></form>'
+        '<fieldset class="rs-lv"><legend>Your experience in it</legend>'
+        + "".join(f'<label><input type="radio" name="rs-lv" value="{v}"{" checked" if not v else ""}><span>{t}</span></label>' for v, t in (("entry", "Just starting"), ("", "Some years"), ("senior", "Senior"))) + '</fieldset>'
+        '<p id="rs-note">The page opens with an example for that work and level in gray, and you type over it.</p></form>'
         '<p class="rs-or"><label class="rs-b">Upload my old resume<input type="file" id="rs-file" accept=".docx,.pdf,.txt,.md,.json"></label>'
         '<button class="rs-b" type="button" id="rs-text">Paste it as text</button><button class="rs-b" type="button" id="rs-blank">Blank page</button></p>'
         f'{actions}</div>'
@@ -91,6 +93,7 @@ def _test():
         assert i in ids, i
     r = dict(reads(RT.PEOPLE[PERSON], RT))
     assert r["Name"] == "Ravi Kumar" and r["Experience"].startswith("3 jobs, ") and r["Skills"] == "8 skills", r
+    assert out.count('name="rs-lv"') == 3 and out.count(' checked') == 1
     assert out.count("data-look=") == len(RT.TEMPLATES) and out.count("<section") == out.count("</section")
 
 

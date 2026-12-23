@@ -3921,6 +3921,13 @@ main.nfp .kact>a:not(.btn){color:var(--text)}
 .cosrc{margin:2px 0 14px}
 
 /* ---- Search and AI answers check, 18 Nov 2026: "Why this example works" under a resume example ---- */
+.rexsays{margin:0 0 14px}
+.rexsays b{color:var(--text)}
+.rexgo .rexfill{font-size:15px;line-height:1.5}
+.rexlv .rexgo{margin:12px 0 0}
+.dirtop{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.dirtop a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text);font-weight:600;text-decoration:none}
+.dirtop a:hover{border-color:var(--text)}
 .rexwhy{margin:18px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .rexwhy .flabel{margin:0 0 8px}
 .rexwhy ul{margin:0}
@@ -5010,6 +5017,7 @@ main.rbp .rb-plus a:hover{border-color:var(--text)}
    the other levels' headings set alike (one had the label and two weights, the other was a plain bold line) ---- */
 main.kw .rexgrid>div>p:has(>.btn){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
 main.kw .rexgrid>div>p:has(>.btn)>.btn{margin:0}
+main.kw .rexgrid>div>p.rexgo{gap:12px;margin:20px 0 14px}
 main.kw .rexgrid>div>p>a.btn.primary{gap:10px;padding:6px 6px 6px 18px}
 main.kw .rexgrid>div>p>a.btn.primary::after{content:"\2192";display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--btn-ink);color:var(--btn);font-size:14px;line-height:1}
 main.kw .rexside>h2{margin:34px 0 10px;padding-top:26px;border-top:1px solid var(--line);font-size:20px}
