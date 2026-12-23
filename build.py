@@ -7916,14 +7916,38 @@ def co_more(active):
 VIRTUAL_PLACE = re.compile(r"\bvirtual\b", re.I)
 
 
+# 23 Dec 2026: "On-site" stood for every job that gives a place and is neither remote nor hybrid: in the sample 920 search lines said it and
+# only 55 of those postings do. Now it is written when the posting's own text says it.
+ONSITE_HINT = re.compile(r"on[ -]?site|in[- ](?:person|office)|n(?:o|['’])t (?:a )?remote|remote work is not|our clinics")
+ONSITE_PLAIN = re.compile(r"\bon[- ]?site (?:position|role|job)\b|\b(?:position|role|job) is (?:based in one of our clinics|on[- ]?site)\b", re.I)
+
+
+@lru_cache(maxsize=4)            # the page and its search line ask about the same text
+def onsite_told(text):
+    """Does the posting's own text say the work is done on site? Only the words around a hint are read: this runs on every job page."""
+    low = text.lower()
+    near = [re.sub(r"^[^<]*?>|<[^>]*>|<[^>]*$", " ", text[max(0, m_.start() - 130):m_.end() + 90]) for m_ in ONSITE_HINT.finditer(low)]
+    if not near: return False
+    near = [html.unescape(x_) for x_ in near]
+    if not any(collect.says_onsite(x_) or any(not collect._NOT_ONLY.match(x_, m_.end()) for m_ in ONSITE_PLAIN.finditer(x_)) for x_ in near): return False
+    if "remote" not in low: return True
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    return not (collect.FULLY_REMOTE.search(text) or collect.SAYS_REMOTE.search(text))
+
+
 def workplace_said(j, none=""):
-    """Where the work is done, in the words of a job page: Remote, Hybrid, Virtual (the employer's word in the location), On-site, or `none`."""
+    """Where the work is done, in the words of a job page: Remote, Hybrid, Virtual (the employer's word in the location), On-site (when the
+    posting says it), or `none`."""
     if j.get("remote"): return "Remote"
     if j.get("hybrid"): return "Hybrid"
-    return ("Virtual" if VIRTUAL_PLACE.search(j["location"]) else "On-site") if j.get("location") else none
+    if j.get("location") and VIRTUAL_PLACE.search(j["location"]): return "Virtual"
+    return "On-site" if j.get("location") and onsite_told(j.get("desc") or j.get("excerpt") or "") else none
 
 
-assert [workplace_said(dict(location=l_, remote=r_)) for l_, r_ in (("USA - VA - Virtual; USA - NC - Virtual", False), ("Gilbert, Arizona", False), ("USA - Virtual", True), ("", False))] == ["Virtual", "On-site", "Remote", ""]
+assert [workplace_said(dict(location=l_, remote=r_, desc=d_)) for l_, r_, d_ in (
+    ("USA - VA - Virtual; USA - NC - Virtual", False, ""), ("Gilbert, Arizona", False, "<p>This is an on-site position.</p>"), ("Gilbert, Arizona", False, "<p>Lift 50 lb</p>"),
+    ("USA - Virtual", True, ""), ("", False, "This role is on-site."), ("Vienna, Virginia", False, "The position is based in one of our clinics."),
+    ("Paris", False, "On-site or remote role"))] == ["Virtual", "On-site", "", "Remote", "", "On-site", ""]
 
 
 def job_desc(j):
