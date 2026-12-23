@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 06:49 UTC: Rows of jobs: a security clearance stands first among the marks, and a row with an entry-level title says how many years its posting asks for
 - 2026-12-23 06:45 UTC: Server: the program that draws job pages no longer keeps every open job in memory for the duplicate check, which made it stop for a few seconds several times a day; the check reads the records of that company when an employer posts a job
 - 2026-12-23 06:32 UTC: Years of experience: a posting's main requirement is read, not the lowest figure in it (Clinical Site Supervisor asked 3+ years and showed 1+), and years written in other ways are read too ("Two (2) years", "five to seven years", "8+ yrs", "5+ years in sales"): about half of the postings with a text name a figure now, a third did before. The skill Clinical trials comes only from words of trials. A remote job "World Wide - Remote" stands on /work-from-anywhere/.
 - 2026-12-23 06:50 UTC: Build fix: the table of internship terms added to /internships/ at 05:12 UTC was named term_table, like the table of contract and temporary job lengths, and replaced it: the build stopped with a TypeError at the temporary-jobs list, so no page since then could be built. The internship table is now intern_terms(); both tables are on their pages. /internships/, /temporary/, /contract/, /summer-jobs/.

@@ -466,6 +466,9 @@
     return hit ? '<span class="pill fit" title="Skills you have, of the skills this job names">' + hit + ' of ' + j[7].length + ' skills</span>' : '';
   }
   function tagPills(tags) {        // a job's first three skills; with a resume or answers, the ones you have first (✓), the rest "to grow"
+    // a security clearance decides whether to apply at all: it stands first, as in the rows the build writes (build.card, 23 Dec 2026)
+    var sc = tags.indexOf('Security clearance');
+    if (sc > 0) tags = [tags[sc]].concat(tags.slice(0, sc), tags.slice(sc + 1));
     if (!knowsSkills) return tags.slice(0, 3).map(function (t) { return '<span class="pill">' + esc(t) + '</span>'; }).join('');
     return tags.filter(have).concat(tags.filter(function (t) { return !have(t); })).slice(0, 3).map(function (t) {
       return have(t) ? '<span class="pill have" title="On your resume">✓ ' + esc(t) + '</span>' : '<span class="pill grow" title="To grow: not on your resume yet">' + esc(t) + '</span>';

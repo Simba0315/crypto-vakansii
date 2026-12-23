@@ -3926,7 +3926,11 @@ def card(j, extra=0, full=False):
     if j["remote"]: b.append('<span class="pill ok">Remote, anywhere</span>' if j.get("anywhere") else '<span class="pill ok">Remote</span>')   # how the work is done
     elif j.get("hybrid"): b.append('<span class="pill">Hybrid</span>')
     if j["level"]: b.append(f'<span class="pill">{e(LVL_NAME[j["level"]])}</span>')
-    b += [f'<span class="pill">{e(t)}</span>' for t in j["tags"][:3]]
+    # what decides whether to open the posting at all (the outside look of 23 Dec 2026, finding 05): the years an entry-level title asks for, and
+    # a security clearance, which stood behind three skills in the rows of 9,500 jobs. Each takes the place of a skill, so the row stays as long
+    ask = f'<span class="pill" title="Read from the words of the posting">Asks {j["years"]}+ year{"s" if j["years"] > 1 else ""}</span>' if j.get("entry") and j["active"] and (j.get("years") or 0) >= 1 else ""
+    if ask: b.append(ask)
+    b += [f'<span class="pill">{e(t)}</span>' for t in sorted(j["tags"], key=lambda t_: t_ != "Security clearance")[:2 if ask else 3]]
     loc = row_place(j)
     sub = e(j["company"]) + (f" · {loc_flags(j['location'])}{e(loc)}" if loc else "") + (f" · +{extra} more location{'s' if extra > 1 else ''}" if extra else "")
     label, fresh = age(j["posted"])
@@ -22261,6 +22265,15 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     print("slowest stages: " + "; ".join(f"{s_:.0f} s {n_}" for s_, n_ in sorted(LAPS, reverse=True)[:30] if s_ >= 1))
     print(f"built {len(URLS)} pages: {n} active jobs, {len(archived)} archived, {len(companies)} companies, {len(places)} locations")
 
+
+def _names_check():
+    """Two functions of one name: the later one silently takes the place of the first (23 Dec 2026: a second term_table() stopped the build
+    20 minutes in). Read when the module is, so it is seen before a push. One that is meant says noqa: F811."""
+    n_ = Counter(re.findall(r"^def (\w+)\((?!.*noqa: F811)", Path(__file__).read_text(encoding="utf-8"), re.M))
+    assert not (two_ := [k_ for k_, c_ in n_.items() if c_ > 1]), f"two functions of one name in build.py: {two_}"
+
+
+_names_check()
 
 if __name__ == "__main__":
     main()
