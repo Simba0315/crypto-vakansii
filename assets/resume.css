@@ -552,6 +552,9 @@ main.rbp.rbp .rb-imp[open] summary{margin:0 0 12px}
 .rb-viewbar{max-width:900px;margin:8px auto 18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .rb-viewbar p{margin:0 0 6px}.rb-viewbar .note{margin:0;color:var(--muted);font-size:14px}
 .rb-viewb{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0!important}
+/* 23 Dec 2026: "Edit a copy" and "Make my own resume" sat 10px lower than "Download PDF", which stretched to a taller pill: .btn.ghost
+   has margin-top:10px (style.css) for a button under a paragraph, and the row had none of its own */
+.rb-viewbar .rb-viewb{align-items:center}.rb-viewbar .rb-viewb .btn{margin:0}
 .rb-share{margin:14px 0 0}.rb-share p{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0}
 .rb-sharep{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer}
 #rb-share-out{display:block;margin:10px 0 0}#rb-share-out[hidden]{display:none}

@@ -3177,6 +3177,9 @@ def fit_desc(d, tail=True):
                   f". From the employer's own career page, updated around the clock on {SITE}.", f". Updated around the clock on {SITE}.")
         if tail == "free":         # resume, cover letter and tool pages (22 Dec 2026): "collected from career pages" was not true of a resume page
             tails_ = (f". No account needed on {SITE}.", f". On {SITE}.") if re.search(r"\bfree\b", base, re.I) else (f". Free on {SITE}, no account needed.", f". Free on {SITE}.")
+            # 23 Dec 2026: /resume/ read "..., free PDF and Word download, no account. No account needed on Jobs Every Hour." (its line
+            # was cut to the first sentence, which already says it). A line that says "no account" or "no sign-up" is not told it again.
+            if re.search(r"\bno (?:account|sign-?up)\b", base, re.I): tails_ = tails_[1:]
         if re.search(r"every hour|hourly|around the clock|several times a day", base, re.I):        # the line already says it (/new/, company lists): "Updated every hour" twice read as a slip
             tails_ = ()
         for t_ in tails_:
@@ -3196,6 +3199,10 @@ def fit_desc(d, tail=True):
         head_ = re.sub(r"\s+(?:and|or|with|to|of|for|in|at|the|a|an)$", "", d[:c_].rstrip(" ,;:–—"))
         return head_ + "." if len(head_) >= 109 else fit_desc(head_ + ".", tail)
     return d[:157].rsplit(" ", 1)[0].rstrip(",.;:–—") + "…"
+assert fit_desc("Build an ATS-friendly resume in your browser: thirty-one templates, free PDF and Word download, no account. Nothing is uploaded, and one click matches it to open jobs.", "free") \
+    == f"Build an ATS-friendly resume in your browser: thirty-one templates, free PDF and Word download, no account. On {SITE}."
+assert fit_desc("A cover letter from your resume and the posting, no sign-up", "free") == f"A cover letter from your resume and the posting, no sign-up. Free on {SITE}." \
+    and fit_desc("Resume words for nurses, free to copy", "free") == f"Resume words for nurses, free to copy. No account needed on {SITE}."
 
 
 # while everything is free (FREE): no Plus in the menu or the footer; the pricing page says what is free, and the scripts are told by <html data-free>
@@ -17769,7 +17776,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               f'<a href="{P}/free-resume-builders/">All {len(builders_check.BUILDERS)} builders, with the sources</a>.</p>')
     rb_steps = ('<ol class="steps">'
                 f'<li><b>Pick a template.</b> All {RB_N} are one column with standard headings, so screening software reads them. Switch at any time with the arrows over the page; the colour, font and size are under Design, and the text stays.</li>'
-                '<li><b>Start with the job you want, your old resume or a blank page.</b> Type the job, and the page opens with an example for that work in grey: you type over it, and what you leave grey never prints. Or give it your old resume: a Word or PDF file is read in your browser, never uploaded, and pasted text is sorted into sections. The builder suggests the skills employers ask for in that job and lines to start from.</li>'
+                '<li><b>Start with the job you want, your old resume or a blank page.</b> Type the job, and the page opens with an example for that work in gray: you type over it, and what you leave gray never prints. Or give it your old resume: a Word or PDF file is read in your browser, never uploaded, and pasted text is sorted into sections. The builder suggests the skills employers ask for in that job and lines to start from.</li>'
                 '<li><b>See what software reads.</b> The panel beside the page lists what a program finds on it (name, title, contact, jobs and years, education, skills), gives a score and says what to fix while you write.</li>'
                 '<li><b>Download.</b> A PDF through your browser’s print window (choose “Save as PDF”), or a Word file. Free, with no watermark and no account.</li></ol>')
     rb_links = '<p class="lact">' + "".join(f'<a href="{P}/{h_}">{e(t_)}</a>' for h_, t_ in (("resume-templates/", f"All {RB_N} templates"), ("resume/examples/", "Examples by job"),

@@ -77,11 +77,13 @@
     exp: { f: [['role', 'Job title'], ['org', 'Company'], ['dates', '2022 – now', 'Dates']], text: 'One achievement per line. Start with a verb, add a number where you can.', add: '+ Add a job', del: 'Remove this job', hints: true, one: 'job' },
     edu: { f: [['what', 'Degree or course'], ['org', 'School'], ['dates', '2018 – 2022', 'Dates']], add: '+ Add education', del: 'Remove', one: 'school' },
     proj: { f: [['name', 'Project name'], ['link', 'github.com/you/project', 'Link']], text: 'What it does and what came of it: users, downloads, time saved. One point per line.', add: '+ Add a project', del: 'Remove this project', hints: true, one: 'project' },
-    cert: { f: [['name', 'Certificate or licence'], ['org', 'Issued by'], ['date', '2024', 'Year']], add: '+ Add a certificate', del: 'Remove', one: 'certificate' },
+    cert: { f: [['name', 'Certificate or license'], ['org', 'Issued by'], ['date', '2024', 'Year']], add: '+ Add a certificate', del: 'Remove', one: 'certificate' },
     lang: { f: [['name', 'Language'], ['level', 'Native, fluent, B2…', 'Level']], add: '+ Add a language', del: 'Remove', levels: true, one: 'language' },
-    // five more sections (strategy item 34, 23 Dec 2026): each shows in the form only once it is added, and on the sheet only when filled
-    vol: { f: [['role', 'Role'], ['org', 'Organisation'], ['dates', '2022 – now', 'Dates']], text: 'What you did and what came of it: people helped, money raised. One point per line.', add: '+ Add volunteering', del: 'Remove', hints: true, one: 'role', head: 'Volunteering', chip: 'Volunteering' },
-    award: { f: [['name', 'Award or honour'], ['org', 'Given by'], ['date', '2024', 'Year']], add: '+ Add an award', del: 'Remove', one: 'award', head: 'Awards', chip: 'Awards' },
+    // five more sections (strategy item 34, 23 Dec 2026): each shows in the form only once it is added, and on the sheet only when filled.
+    // The builder's words are in American spelling, as the rest of the site (23 Dec 2026: "Organisation", "Award or honour", "licence",
+    // "Colour of the headings", "centred" and "grey" were British)
+    vol: { f: [['role', 'Role'], ['org', 'Organization'], ['dates', '2022 – now', 'Dates']], text: 'What you did and what came of it: people helped, money raised. One point per line.', add: '+ Add volunteering', del: 'Remove', hints: true, one: 'role', head: 'Volunteering', chip: 'Volunteering' },
+    award: { f: [['name', 'Award or honor'], ['org', 'Given by'], ['date', '2024', 'Year']], add: '+ Add an award', del: 'Remove', one: 'award', head: 'Awards', chip: 'Awards' },
     course: { f: [['name', 'Course or training'], ['org', 'Given by'], ['date', '2024', 'Year']], add: '+ Add a course', del: 'Remove', one: 'course', head: 'Courses', chip: 'Courses' },
     pub: { f: [['name', 'Title'], ['org', 'Journal, site or publisher'], ['date', '2024', 'Year']], add: '+ Add a publication', del: 'Remove', one: 'publication', head: 'Publications', chip: 'Publications' },
     ref: { f: [['name', 'Name'], ['org', 'Their job title and company'], ['contact', 'Email or phone', 'Contact']], add: '+ Add a reference', del: 'Remove', one: 'reference', head: 'References', chip: 'References' }
@@ -160,6 +162,7 @@
     return { role: role, n: n, sk: sk, best: best, first: first, org: org, cur: cur, curRole: cur ? String(data.exp[0].role || '').trim() : '' };
   };
   var lc1 = function (l) { return /^[A-Z][a-z]/.test(l) ? l.charAt(0).toLowerCase() + l.slice(1) : l; };
+  var uc1 = function (l) { return /^[a-z]+(?=[\s,;:.]|$)/.test(l) ? l.charAt(0).toUpperCase() + l.slice(1) : l; };      // "cut late shipments" starts a sentence; "eBay", "iOS" keep theirs
   var dot = function (l) { l = String(l).trim().replace(/[;,]$/, ''); return /[.!?]$/.test(l) ? l : l + '.'; };
   var yrs = function (n) { var y = Math.floor(n / 12); return n < 12 ? '' : (y === 1 ? '1 year' : y + ' years'); };
   var sumDrafts = function () {
@@ -168,11 +171,13 @@
     var R = early ? 'Early-career ' + p.role.charAt(0).toLowerCase() + p.role.slice(1) : p.role.charAt(0).toUpperCase() + p.role.slice(1);
     var base = p.role.replace(/^(senior|junior|lead|principal|staff)\s+/i, '');
     var with_ = y ? ' with ' + y + ' of experience' : '';
-    // 1. plain: who, how long, best at, one result
+    // 1. plain: who, how long, best at, one result. The result is its own sentence, as a resume line reads (23 Dec 2026: "... in forklift
+    // operation. For example: cut late shipments by 18% in six months." did not read like a summary, and a line typed in lower case
+    // began the second summary with a small letter)
     out.push(!ks && !p.best && p.first ? dot(R + with_ + ' who ' + lc1(p.first))
-      : dot(R + with_ + (ks ? (y ? ' in ' : ', skilled in ') + ks : '')) + (p.best ? ' For example: ' + dot(lc1(p.best)) : p.first ? ' Recent work: ' + dot(lc1(p.first)) : ''));
+      : dot(R + with_ + (ks ? (y ? ' in ' : ', skilled in ') + ks : '')) + (p.best ? ' ' + dot(uc1(p.best)) : p.first ? ' Recent work: ' + dot(lc1(p.first)) : ''));
     // 2. the result first
-    if (p.best) out.push(dot(p.best) + ' ' + dot(R + with_ + (ks ? ', strongest in ' + ks : '')));
+    if (p.best) out.push(dot(uc1(p.best)) + ' ' + dot(R + with_ + (ks ? ', strongest in ' + ks : '')));
     // 3. where now, and what next
     var now_ = p.cur && p.curRole ? p.curRole.charAt(0).toUpperCase() + p.curRole.slice(1) + ' at ' + p.cur : R;        // the job held now, by its own name
     out.push(dot(now_ + (y ? (p.cur ? ', ' : ' with ') + y + ' in the field' : '') + (ks ? ', known for ' + ks : '')) + ' Open to ' + (now_ === R ? 'new ' + base : p.role) + ' roles.');
@@ -221,7 +226,7 @@
       sec('skills', '<span class="flabel">Skills</span>' + field('Comma-separated', 'skills', 'text', 'Python, PostgreSQL, AWS, Kubernetes') +
         '<div id="rb-ssug" class="rb-tsug no-print" aria-live="polite">' + sugHtml(true) + '</div>') +
       sec('more', '<p class="note rb-more-n">Each of these is optional: a section with nothing in it is left off the page.</p>'
-        + '<span class="flabel">Projects</span>' + listOf('proj') + '<span class="flabel">Certificates and licences</span>' + listOf('cert')
+        + '<span class="flabel">Projects</span>' + listOf('proj') + '<span class="flabel">Certificates and licenses</span>' + listOf('cert')
         + '<span class="flabel">Languages</span>' + listOf('lang')
         + '<span class="flabel">Interests</span>' + field('Two to four, each specific (optional)', 'interests', 'text', 'Volunteer soccer coach, two seasons · Half-marathons, three finished')
         + EXTRA.filter(function (k) { return data[k].length; }).map(function (k) { return '<span class="flabel">' + LISTS[k].head + '</span>' + listOf(k); }).join('')
@@ -490,20 +495,20 @@
      its page at /resume-templates/<id>/). */
   var TPL_NAMES = { classic: ['Classic', 'Serif text, calm headings, for any field'], modern: ['Modern', 'Clean sans-serif, a bar on each heading'],
     simple: ['Simple', 'The plainest page: Arial, bold headings, no lines'], professional: ['Professional', 'Serif, small capitals, a rule under the header'],
-    compact: ['Compact', 'Smaller type that fits more on one page'], executive: ['Executive', 'Centred name and headings, for senior roles'],
-    student: ['Student', 'Education and projects first, for a first job'], creative: ['Creative', 'A coloured header band, the rest plain'],
-    elegant: ['Elegant', 'Serif throughout, centred, thin rules'], bold: ['Bold', 'A large name and heavy headings'],
+    compact: ['Compact', 'Smaller type that fits more on one page'], executive: ['Executive', 'Centered name and headings, for senior roles'],
+    student: ['Student', 'Education and projects first, for a first job'], creative: ['Creative', 'A colored header band, the rest plain'],
+    elegant: ['Elegant', 'Serif throughout, centered, thin rules'], bold: ['Bold', 'A large name and heavy headings'],
     fresh: ['Fresh', 'Teal headings on a light band'], heritage: ['Heritage', 'Burgundy and serif, a double rule'],
     developer: ['Developer', 'Monospace type, for engineers'], timeline: ['Timeline', 'Dates and time in each job on the left'],
     minimal: ['Minimal', 'Light lines and space, for design and product'], accent: ['Accent', 'Navy name and headings, for sales and business'],
-    traditional: ['Traditional', 'Times New Roman, centred name, education first'], hybrid: ['Skills first', 'Skills under the summary, for a career change'],
+    traditional: ['Traditional', 'Times New Roman, centered name, education first'], hybrid: ['Skills first', 'Skills under the summary, for a career change'],
     clean: ['Clean', 'Arial, headings in capitals over a full rule'],
     harvard: ['Harvard', 'Garamond-style serif, name in capitals, education first'], basic: ['Basic', 'Times New Roman, bold headings, nothing else'],
     highschool: ['High school', 'Friendly sans-serif, school and activities up front'], federal: ['Federal', 'Plain Times New Roman, for USAJOBS applications'],
     functional: ['Functional', 'Skills and results first, jobs after, for a career change'], academic: ['Academic CV', 'Georgia serif, education and research first'],
     entry: ['Entry level', 'A blue accent on the header, education next to an internship'], internship: ['Internship', 'An orange rule under the header, school and projects first'],
-    veteran: ['Veteran', 'Navy headings, skills first, military work in civilian words'], cv: ['UK CV', 'Arial, grey heading bands, A4 and a personal statement'],
-    twopage: ['Two-page', 'Roomier type and spacing for a long career'], mono: ['Monochrome', 'Black heading bars and a heavy name, no colour'] };
+    veteran: ['Veteran', 'Navy headings, skills first, military work in civilian words'], cv: ['UK CV', 'Arial, gray heading bands, A4 and a personal statement'],
+    twopage: ['Two-page', 'Roomier type and spacing for a long career'], mono: ['Monochrome', 'Black heading bars and a heavy name, no color'] };
   var fmtRow = function () {
     return '<div class="fmtrow"><span>Text size</span><button class="btn ghost sm" type="button" data-fs="-1" aria-label="Smaller text">A−</button><b id="rb-fs">' + sizeNow() + '</b><button class="btn ghost sm" type="button" data-fs="1" aria-label="Larger text">A+</button>'
       + '<span>Spacing</span><button class="btn ghost sm" type="button" data-lh="-0.05" aria-label="Less space between lines">−</button><b id="rb-lh">' + (data.lh || 1.5).toFixed(2) + '</b><button class="btn ghost sm" type="button" data-lh="0.05" aria-label="More space between lines">+</button></div>';
@@ -555,7 +560,7 @@
         return '<div class="tplcard' + (data.tpl === t ? ' on' : '') + '" data-pick="' + t + '"><div class="tplsheet" aria-hidden="true"><div data-mini="' + t + '">' + sheetHtml(src, t) + '</div></div>'
           + '<button type="button" class="tpln" data-pick="' + t + '" aria-pressed="' + (data.tpl === t) + '" title="' + esc(TPL_NAMES[t][1]) + '"><b>' + TPL_NAMES[t][0] + '</b></button></div>';
       }).join('') + '</div><p class="rb-dnote" id="rb-tplnote"></p>'
-      + '<span class="flabel">Colour of the headings</span><div class="rb-swatch" role="group" aria-label="Colour of the headings">' + COLS.map(function (c) {
+      + '<span class="flabel">Color of the headings</span><div class="rb-swatch" role="group" aria-label="Color of the headings">' + COLS.map(function (c) {
         return '<button type="button" data-col="' + c[0] + '"' + (c[0] ? ' style="background:' + c[0] + '"' : ' class="none"') + ' aria-pressed="' + ((data.col || '') === c[0]) + '" aria-label="' + esc(c[1]) + '" title="' + esc(c[1]) + '"></button>';
       }).join('') + '</div>'
       + '<span class="flabel">Font</span><div class="rb-dsel" role="group" aria-label="Font">' + FONTS.map(function (f) {
@@ -731,8 +736,8 @@
     var left = !!pv.querySelector('.gh'), note = $('rb-gh');
     if (note) {
       note.hidden = !left;
-      if (left) note.innerHTML = ghost && ghost !== PLAIN ? 'Grey text is our <b>' + esc(ghost.title) + '</b> example. It never prints. <button class="linkbtn" type="button" data-gh="use">Use it as my text</button> <button class="linkbtn" type="button" data-gh="off">Hide it</button>'
-        : 'Grey text shows what goes where. It never prints.' + (ghost ? ' <button class="linkbtn" type="button" data-gh="off">Hide it</button>' : '');
+      if (left) note.innerHTML = ghost && ghost !== PLAIN ? 'Gray text is our <b>' + esc(ghost.title) + '</b> example. It never prints. <button class="linkbtn" type="button" data-gh="use">Use it as my text</button> <button class="linkbtn" type="button" data-gh="off">Hide it</button>'
+        : 'Gray text shows what goes where. It never prints.' + (ghost ? ' <button class="linkbtn" type="button" data-gh="off">Hide it</button>' : '');
     }
     applyTpl(); paginate();
   };
@@ -1197,40 +1202,39 @@
      out of 10 with the first fixes, and a pasted posting (or ?job=<slug> from a job page here) gives the match and the missing
      skills, each one button away from the skills line. The same checks as the tools, so the numbers agree. */
   var chk = $('rb-check'), jd = H.get('hrn_rb_target', ''), jdTitle = '', skillPats = null, ctimer;
-  var asText = function (of) {
-    var d = of || data;
-    if (d.hide) { d = copy(d); d.hide.forEach(function (k) { d[k] = Array.isArray(d[k]) ? [] : ''; }); }      // a hidden section is not on the page, so it is not checked or copied
-    var L = [d.name, d.title, [d.email, d.phone, d.place, d.links].filter(Boolean).join(' · '), ''];
-    if (d.summary) L.push('Summary', d.summary, '');
-    if (d.skills) L.push('Skills', d.skills, '');
-    var ex = d.exp.filter(function (x) { return x.role || x.org || x.text; });
-    if (ex.length) {
-      L.push('Experience');
-      ex.forEach(function (x) {
-        L.push([x.role, x.org].filter(Boolean).join(', ') + (x.dates ? ' ' + x.dates : ''));
-        String(x.text || '').split('\n').forEach(function (l) { l = l.replace(/^[-•*\s]+/, '').trim(); if (l) L.push('- ' + l); });
-      });
-      L.push('');
-    }
-    var ed = d.edu.filter(function (x) { return x.what || x.org; });
-    if (ed.length) { L.push('Education'); ed.forEach(function (x) { L.push([x.what, x.org, x.dates].filter(Boolean).join(', ')); }); }
-    var pj = d.proj.filter(function (x) { return x.name || x.text; });
-    if (pj.length) { L.push('', 'Projects'); pj.forEach(function (x) { L.push([x.name, x.link].filter(Boolean).join(', ')); linesOf(x.text).forEach(function (l) { L.push('- ' + l); }); }); }
-    var ce = d.cert.filter(function (x) { return x.name; });
-    if (ce.length) { L.push('', 'Certifications'); ce.forEach(function (x) { L.push([x.name, x.org, x.date].filter(Boolean).join(', ')); }); }
-    var la = d.lang.filter(function (x) { return x.name; });
-    if (la.length) L.push('', 'Languages: ' + la.map(function (x) { return x.name + (x.level ? ' (' + x.level + ')' : ''); }).join(', '));
-    if (d.interests) L.push('', 'Interests: ' + d.interests);
+  /* The resume as plain text: "Copy as plain text", the text kept in My jobs and sent with a summary request, and what the score and
+     "What software reads" check. 23 Dec 2026: it had its own fixed order (Summary, Skills, Experience, Education ...) and the standard
+     headings, so the copy differed from the sheet, the Word file and the shared link once a section was moved or renamed under Design;
+     a job with no lines left two blank lines, and the dates were joined to the job by a bare space. Now the sections come in the
+     sheet's order (orderOf leaves the hidden ones out) under its headings, one blank line apart, a job's dates after " | ".
+     std: the standard headings, for the checks, whose parser knows only those; the order is the sheet's for them too. */
+  var asText = function (of, std) {
+    var d = of || data, out = [], B = {};
+    var cat = function (a, s) { return a.filter(Boolean).join(s); };
+    var bul = function (L, t) { linesOf(t).forEach(function (l) { L.push('- ' + l); }); };
+    B.summary = function (L) { L.push(d.summary); };
+    B.exp = function (L) { d.exp.filter(function (x) { return x.role || x.org || x.text; }).forEach(function (x) { L.push(cat([cat([x.role, x.org], ', '), x.dates], ' | ')); bul(L, x.text); }); };
+    B.edu = function (L) { d.edu.filter(function (x) { return x.what || x.org; }).forEach(function (x) { L.push(cat([x.what, x.org, x.dates], ', ')); }); };
+    B.proj = function (L) { d.proj.filter(function (x) { return x.name || x.text; }).forEach(function (x) { L.push(cat([x.name, x.link], ', ')); bul(L, x.text); }); };
+    B.cert = function (L) { d.cert.filter(function (x) { return x.name; }).forEach(function (x) { L.push(cat([x.name, x.org, x.date], ', ')); }); };
+    B.skills = function (L) { L.push(cat(String(d.skills || '').split(',').map(function (x) { return x.trim(); }), ', ')); };
+    B.lang = function (L) { L.push(cat(d.lang.filter(function (x) { return x.name; }).map(function (x) { return x.name + (x.level ? ' (' + x.level + ')' : ''); }), ', ')); };
+    B.interests = function (L) { L.push(d.interests); };
     EXTRA.forEach(function (k) {
-      var l = filledOf(k, d); if (!l.length) return;
-      L.push('', LISTS[k].head);
-      l.forEach(function (x) {
-        if (k === 'vol') { L.push([x.role, x.org].filter(Boolean).join(', ') + (x.dates ? ' ' + x.dates : '')); linesOf(x.text).forEach(function (z) { L.push('- ' + z); }); }
-        else if (k === 'ref') { L.push([x.name, x.org].filter(Boolean).join(' – ')); if (x.contact) L.push(x.contact); }
-        else L.push([x.name, x.org, x.date].filter(Boolean).join(', '));
-      });
+      B[k] = function (L) {
+        filledOf(k, d).forEach(function (x) {
+          if (k === 'vol') { L.push(cat([cat([x.role, x.org], ', '), x.dates], ' | ')); bul(L, x.text); }
+          else if (k === 'ref') { L.push(cat([x.name, x.org], ' – ')); L.push(x.contact); }
+          else L.push(cat([x.name, x.org, x.date], ', '));
+        });
+      };
     });
-    return L.join('\n');
+    out.push(cat([d.name, d.title, cat([d.email, d.phone, d.place, d.links], ' · ')], '\n'));
+    orderOf(d.tpl, d).forEach(function (k) {
+      var L = []; if (B[k]) B[k](L); L = L.filter(Boolean);
+      if (L.length) out.push((std ? SECNAME[k] : titleOf(d, k)) + '\n' + L.join('\n'));
+    });
+    return cat(out, '\n\n');
   };
   // the score on the site's clock face: sixty ticks, as many of them dark as the score has sixtieths
   var ringSvg = function (v) {
@@ -1261,7 +1265,7 @@
   var drawCheck = function () {
     var T = window.HRNT;
     if (!chk || !T) return;
-    var text = asText(), r = T.resumeReview(text), html = '<div class="rbc-score">';
+    var text = asText(null, true), r = T.resumeReview(text), html = '<div class="rbc-score">';
     drawReads(text);
     if (r.error) {
       // before 80 words: how complete the resume is and the one next step, on the same clock face (22 Dec 2026; there was only "You have 19 words so far")
@@ -1718,7 +1722,7 @@
     data.tpl = tq; save(); applyTpl(); drawPreview(); restyleDesign();
     if (!exq) try { history.replaceState(null, '', location.pathname); } catch (e) {}
     told('Template: <b>' + esc(TPL_NAMES[tq][0]) + '</b>. ' + (hasContent(data) ? 'Your resume is shown in it.' : 'Fill in the form; the page takes its look as you type.')
-      + ' Change the template, colour or font any time under Design.');
+      + ' Change the template, color or font any time under Design.');
   }
   /* A file dropped anywhere on the builder is read like "Upload my resume". */
   var dragN = 0;
@@ -1794,7 +1798,13 @@
     viewBar('<p><b>This resume link is incomplete.</b></p><p class="note">Part of the address was probably cut off when it was copied. Ask for the link again; below is your own resume.</p>');
     openBench(true);
   });
-  window.addEventListener('hashchange', function () { if (/^#view=/.test(location.hash)) location.reload(); });
+  // 23 Dec 2026: only a change to a #view= address reloaded, so Back from a shared resume to #rb-app kept the shared sheet, read-only,
+  // under the visitor's own address. Leaving a view now reloads too, into their own builder; the skip link (#main) and other anchors to
+  // a part of the page do not leave it. "Edit a copy" changes the address with replaceState, which fires no hashchange.
+  window.addEventListener('hashchange', function () {
+    var h = location.hash;
+    if (/^#view=/.test(h) || (viewing && !(h.length > 1 && h !== '#rb-app' && document.getElementById(h.slice(1))))) location.reload();
+  });
   if (rs) (function () {
     var paper = $('rs-paper'), row = $('rs-row'), who = null, note = $('rs-note'), jobIn = $('rs-job');
     try { who = JSON.parse($('rs-who').textContent); } catch (e) {}
@@ -1805,7 +1815,7 @@
     };
     // the list is what the parser found in the text of this sheet; the marks light each part as the line passes it, and its row in the list
     var T = window.HRNT;
-    if (who && T && T.parseResume) readRows(T.parseResume(asText(who)) || {}).forEach(function (x, i) { var li = $('rs-read').children[i]; if (li) { li.lastChild.textContent = x[1] ? cutText(x[1], 40) : 'not found'; li.classList.toggle('no', !x[1]); } });
+    if (who && T && T.parseResume) readRows(T.parseResume(asText(who, true)) || {}).forEach(function (x, i) { var li = $('rs-read').children[i]; if (li) { li.lastChild.textContent = x[1] ? cutText(x[1], 40) : 'not found'; li.classList.toggle('no', !x[1]); } });
     var read = function (still) {
       var sheet = paper.querySelector('.rbs'), rows = $('rs-read').children, at = 3, last = {};
       var line = paper.querySelector('.rs-line'); if (line) line.remove();
