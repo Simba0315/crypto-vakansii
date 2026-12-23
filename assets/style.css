@@ -7002,6 +7002,8 @@ p.jdates svg{top:18px}
   main.srch .job .ract [data-act=hide],main.srch .job.rgone:has(>.rowmore) .ract{display:none}
 }
 @media(max-width:700px){
+  .tablewrap td code{white-space:normal;overflow-wrap:anywhere}      /* an address in a table was cut at the edge of the phone (/api/) */
+  main img[src^="/badge/"]{max-width:100%;height:auto}
   main.lp .lsec .lnarrow{margin:6px -16px 0;padding:0 16px}
   main.lp .lsec{margin:12px 0 7px}
   main.lp .lsec .sec-head.lst h2{max-width:none;line-height:1.18;font-size:17px;text-wrap:pretty}
@@ -7245,7 +7247,8 @@ main.dh .dirb li:last-child{border-bottom:0}
   main.dh .dh-p .ldays .ld-n{text-align:right}
   main.dh .dh-p .ldays .ld-n .lw{display:none}
   main.dh .dh-f{order:3;gap:9px;margin:13px 0 0;padding:0;border:0}
-  main.dh .dh-f .cbar{gap:9px}
+  main.dh .dh-f .cbar{gap:9px;min-width:0}      /* else the row of orders, which runs to the edge, makes the search box wider than the page's column */
+  main.hub #clist .cot .n{white-space:normal;overflow:visible}      /* the H-1B mark goes under a long name instead of being cut to H-… */
   main.dh .dh-f #cfield{flex:1 1 170px}
   main.dh .dh-f #ch1b{flex:none}
   main.dh .dh-f .dirfind{flex:1 1 100%;max-width:none}

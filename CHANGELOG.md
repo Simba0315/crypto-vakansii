@@ -1,6 +1,8 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 15:45 UTC: Employers' own careers sites: twelve faults a second reader proved before the first run are mended, each with its test: half a sitemap, a page that shows nothing, a refusal in the middle, a number inside another number, Atlanta in Gabon, a list that is behind, a run that was cancelled
+- 2026-12-23 15:45 UTC: Phones: the addresses in the tables of /api/ are whole, the H-1B mark in the list of companies is not cut, the search box there is as wide as the page
 - 2026-12-23 15:36 UTC: Employers' own careers sites (own_sites.py): a list never proves itself. Only what Workday confirmed counts as evidence that a list is whole; a job closes on the second day a list leaves it out; a page that answers without naming the job confirms nothing; a posting left out for lack of room is read again; a job that closed in the last three days is not opened again. Found by a second reader before the first run
 - 2026-12-23 15:27 UTC: Resume builder: the location box shows a US example (Austin, TX) to visitors whose sheet is US Letter, and the three experience buttons stand on one line on a laptop
 - 2026-12-23 15:18 UTC: 27 more large employers (Target, Petco, Amgen, Leidos, Geisinger, 3M, McKesson, Comcast, Boeing and others, 28,000 open jobs) are checked against their own careers sites: each posting's page is read once for the Workday number it names, after that the site's list alone tells what is open; new postings are also read at GE Vernova, IQVIA, Labcorp, Hitachi and four others

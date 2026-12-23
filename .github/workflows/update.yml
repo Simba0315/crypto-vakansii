@@ -131,15 +131,6 @@ jobs:
       - name: Collect jobs (closed ones move to the archive)
         if: github.event_name != 'push' || env.STALE == 'true'
         run: python3 collect.py
-      - name: Keep the postings left out
-        if: github.event_name != 'push' || env.STALE == 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            data/own_sites_skip.json
-            data/own_sites_pages.json
-          key: ownskip-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Save jobs database
         if: github.event_name != 'push' || env.STALE == 'true'
         env:
@@ -164,6 +155,16 @@ jobs:
           git add -A
           git commit -q -m "Jobs database"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+      # After the database: kept without it, they would say "read" of postings nobody has saved
+      - name: Keep the postings left out
+        if: github.event_name != 'push' || env.STALE == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/own_sites_skip.json
+            data/own_sites_pages.json
+          key: ownskip-${{ github.run_id }}-${{ github.run_attempt }}
       # Which site to build. Switched (config.json names the new domain) and the server is set: the site is built for the server
       # with job records instead of 42,000 job pages, and GitHub Pages serves redirects from the old address (pages_redirect.py).
       # Server set, not switched yet: the pages as before plus the records, so the server can be tried. Otherwise: as before.
