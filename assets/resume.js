@@ -330,7 +330,7 @@
   var curItem = function () { return SET.items.filter(function (x) { return x.id === SET.cur; })[0]; };
   var keepSet = function () { if (!viewing) H.set('hrn_resume_set', SET); };
   var labelOf = function (it) { var d = it.id === SET.cur ? data : it.data || {}; return it.label || d.title || d.name || 'Untitled resume'; };
-  var stash = function () { var c = curItem(); c.data = copy(data); c.jd = typeof jd === 'string' ? jd : ''; };
+  var stash = function () { openLost = false; var c = curItem(); c.data = copy(data); c.jd = typeof jd === 'string' ? jd : ''; };
   var redraw = function () { applyTpl(); drawForm(); drawPreview(); drawDemand(); if (chk) drawCheck(); };
   var setJd = function (v) { jd = v || ''; jdTitle = ''; H.set('hrn_rb_target', jd); };
   var addResume = function (start, label, post) {             // the current resume goes into the list; a new one opens
@@ -349,6 +349,10 @@
     data = fill(it.data); setJd(it.jd); delete it.data; delete it.jd; SET.cur = id;
     keepSet(); save(); redraw(); accFresh(it);
   };
+  // a link to a resume this browser does not hold (#open=: made in another browser, or deleted since) opened the current one without a
+  // word, and it was taken for the one asked for (23 Dec 2026); the line under the list says so until another resume is opened
+  var openLost = false;
+  var lostLine = function (n) { return 'We couldn’t find that resume in this browser. ' + (n > 1 ? 'Choose another one from the list above.' : 'The one below is the one kept here.') + ' A resume saved to your account opens after you sign in.'; };
   var drawSet = function () {
     var el = $('rb-set'); if (!el) return;
     var n = SET.items.length;
@@ -357,7 +361,8 @@
       + '<span class="rb-setb"><button class="linkbtn" type="button" id="rb-new" title="A new resume with your contact details filled in">New</button>'
       + '<button class="linkbtn" type="button" id="rb-dup" title="A copy of this resume to aim at another kind of job">Duplicate</button>'
       + '<button class="linkbtn" type="button" id="rb-ren">Rename</button>' + (n > 1 ? '<button class="linkbtn" type="button" id="rb-delr">Delete</button>' : '') + '</span>'
-      + (n === 1 && hasContent(data) ? '<p class="note">Applying for two kinds of jobs? Duplicate this resume and aim the copy at the other posting: each keeps its own target job.</p>' : '')
+      + (openLost ? '<p class="note rb-lost" role="status">' + lostLine(n) + '</p>' : '')
+      + (n === 1 && !openLost && hasContent(data) ? '<p class="note">Applying for two kinds of jobs? Duplicate this resume and aim the copy at the other posting: each keeps its own target job.</p>' : '')
       + '<p class="note rb-accl" id="rb-accl" hidden></p>';
     if (typeof drawAcc === 'function') drawAcc();
   };
@@ -1214,6 +1219,7 @@
   if (openQ && !viewing) {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     if (SET.items.some(function (it) { return it.id === openQ && !it.far; })) openItem(openQ);
+    else { openLost = true; drawSet(); }
   }
   drawForm(); drawPreview(); accLoad();
   document.addEventListener('hrn:auth', function () { if (accOn()) accLoad(); else drawAcc(); });
@@ -1888,6 +1894,7 @@
   });
   if (rs) (function () {
     var paper = $('rs-paper'), row = $('rs-row'), who = null, note = $('rs-note'), jobIn = $('rs-job');
+    if (openLost) { note.textContent = 'We couldn’t find that resume in this browser. Start a new one here, or sign in if you saved it to your account.'; note.className = 'bad'; }
     try { who = JSON.parse($('rs-who').textContent); } catch (e) {}
     if (who) who = fill(copy(who));
     var begin = function (focus) {

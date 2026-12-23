@@ -2,7 +2,7 @@
 
 The page opens with the product instead of a paragraph about it: one question (the job you want), two other ways in (your old resume, a
 blank page), a real sheet beside them and what software reads from that sheet, field by field. assets/resume.js runs the parser that reads
-an uploaded resume on the text of this sheet, so the list is what it found, not a drawing of it. The nineteen templates stand on a shelf
+an uploaded resume on the text of this sheet, so the list is what it found, not a drawing of it. The templates (31 on 23 Dec 2026) stand on a shelf
 under it: a click changes the sheet at once. When the visitor starts, the workbench takes the screen (the html element gets the class
 "rb-on"; HEAD sets it before the first paint when a resume is already in this browser, so the page does not jump).
 
@@ -33,7 +33,7 @@ def reads(d, RT):
 
 
 def html(P, words, count, RT, crumbs, actions, plain):
-    """words: "nineteen"; count: 19; crumbs, actions (the bar of the page's links) and plain (the paragraph in plain words) come from build.py."""
+    """words: "thirty-one"; count: 31; crumbs, actions (the bar of the page's links) and plain (the paragraph in plain words) come from build.py."""
     d = RT.PEOPLE[PERSON]
     rows = "".join(f"<li><span>{e(k)}</span><b>{e(v)}</b></li>" for k, v in reads(d, RT))
     shelf = "".join(f'<a href="{P}/resume-templates/{t["id"]}/" data-look="{t["id"]}"{" class=on" if t["id"] == LOOK else ""}><span class="rs-mini"></span><b>{e(t["name"])}</b></a>' for t in RT.TEMPLATES)
@@ -80,7 +80,7 @@ def bench(P, templates):
 
 def _test():
     import resume_templates as RT
-    out = html("", "nineteen", 19, RT, "", "", "") + bench("", RT.TEMPLATES)
+    out = html("", "thirty-one", len(RT.TEMPLATES), RT, "", "", "") + bench("", RT.TEMPLATES)
     ids = re.findall(r'\bid="([^"]+)"', out)
     assert len(ids) == len(set(ids)), "an id is there twice"
     for i in ("rs", "rs-who", "rs-note", "rs-jobs", "rs-ask", "rs-job", "rs-file", "rs-text", "rs-blank", "rs-paper", "rs-read", "rs-row", "rb", "rb-app", "rb-set", "rb-mode", "rb-tabs", "rb-form", "rb-design", "rb-tpl",
