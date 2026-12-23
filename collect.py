@@ -2006,6 +2006,13 @@ for _t, _p, _w in (("Openings: 1. Applications close on 2027-01-15. The full ann
     if TODAY < "2027-01-05" or not _w: assert closes_on(_t, _p, "2026-11-01") == _w, (_t, closes_on(_t, _p, "2026-11-01"))      # a made-up day is soon too old to be read
 
 
+def mend_hybrid(rec):
+    """A record stored as on site whose text names the job hybrid (labelled_hybrid): hybrid from now on."""
+    if rec.get("remote") or rec.get("hybrid") or "ybrid" not in (rec.get("desc") or "").lower() or not labelled_hybrid(strip_html(rec["desc"])): return False
+    rec["hybrid"] = True
+    return True
+
+
 def mend_closes(rec):
     """The last day to apply of a record stored before it was read ("closes" is there, empty or not, once it was looked for)."""
     if "closes" in rec or not rec.get("desc"): return False
@@ -2166,6 +2173,29 @@ for _t in ("Support our Companies in a remote or hybrid role.", "Experience with
     assert not says_hybrid(_t), _t
 
 
+# A plain label in the text of a posting whose hiring system says nothing of the workplace (23 Dec 2026): "Work Arrangement: Hybrid" (Hitachi
+# Rail, Systems Engineering's internship), "Position Role Type: Hybrid" (RTX), "#LI-Hybrid" (KeyBank, Gartner). Of 5,163 open jobs we called on
+# site whose text had the word, 1,212 said so this plainly. "Hybrid or remote", "Hybrid-eligible" and a posting with several LinkedIn tags do not.
+_HY = r"hybrid\b(?!\s*(?:/|,|or|and|&)\s*(?:fully )?(?:remote|on-?\s?site|in[- ](?:office|person))|[- ]eligible)"
+HYBRID_LABEL = re.compile(
+    r"\b(?:work(?:ing|place)?|position|job|role|flex(?:ible)?(?: work(?:ing)?)?|telecommut\w+|remote option|remote)\s+(?:location\s+|role\s+)?(?:arrangements?|models?|types?|styles?|structure|modality|mode|"
+    r"solution|assignment|classification|options?|availability|designation|setting)\s*[:\-–]\s*(?:full[- ]time,?\s*)?" + _HY + r"|\blocation(?: type)?\s*:\s*" + _HY +
+    r"|\bthis (?:is an? |role is (?:an? )?|position is (?:an? )?|job is (?:an? )?|position is classified as:? )(?:full[- ]time,? |permanent,? )?" + _HY + r"|(?-i:#\s?LI-Hybrid\b)", re.I)
+_LI_OTHER = re.compile(r"#\s?LI-(?:Remote|On-?site)\b", re.I)
+
+
+def labelled_hybrid(text):
+    """Does the text of a posting name its workplace hybrid in a label or a plain sentence about this job?"""
+    return bool(text) and "ybrid" in text.lower() and bool(HYBRID_LABEL.search(text)) and not _LI_OTHER.search(text) and not FULLY_REMOTE.search(text)
+
+
+for _t in ("Work Arrangement: Hybrid About Us", "Position Role Type: Hybrid Support", "Flexible Work Arrangements: Hybrid Shift", "Telecommuting Options: Hybrid Work Location: USA", "click here. #LI-Hybrid Equal", "Location: Hybrid at the center",
+           "This is a hybrid role (2 - 3 days per week)", "Workplace model: Hybrid", "This position is classified as: Hybrid: Employees"):
+    assert labelled_hybrid(_t), _t
+for _t in ("Work Style: Remote/Hybrid.", "Work Location: Hybrid or Remote", "#LI-Onsite; #LI-Remote; #LI-Hybrid", "In the HPE Hybrid Cloud, we lead", "Flex Designation: Hybrid-Eligible Or On-Site Eligible", "Experience with hybrid cloud", "Some teams have a hybrid schedule"):
+    assert not labelled_hybrid(_t), _t
+
+
 # A posting the hiring system marks remote that says in its own text that the work is done on site (4 Dec 2026: the first job on /remote/,
 # ICEYE's "VP Operations", read "Location: Munich, Germany ... Workplace model: On-site"). We Work Remotely's rule, read the same day: a job
 # that needs you in a city or an office is "not remote enough" and leaves the remote lists. Only a plain statement about this job counts:
@@ -2211,6 +2241,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     if remote and says_hybrid(text): remote, hybrid = False, True
     elif (remote and not re.search(r"\bremote\b|world[\s-]?wide|\banywhere\b|any location", location, re.I) and says_onsite(text)):
         remote = False                          # the hiring system's remote field, against "Workplace model: On-site" in the posting (says_onsite)
+    if not remote and not hybrid and labelled_hybrid(text): hybrid = True
     limited = re.search(r"\b(us|usa|u\.s\.|united states|eu|europe|emea|apac|canada|uk|americas|latam|time ?zone|est|pst|cet)\b|anywhere in\b(?! the world\b)", location, re.I)      # "World Wide - Remote" (198 jobs), "Anywhere in the World" (23 Dec 2026)
     if location.lower() in {"n/a", "na", "none", "tbd", "-", "null", "not specified"}: location = ""
     blob = title + "\n" + text
@@ -4277,7 +4308,7 @@ def main():
         if not old or (h is not None and old.get("h") != h): return None
         rec = dict(old, _crypto=True)          # only the boards of sources.json are checked for crypto, and those are always parsed
         if h is None: mend_tags(rec)           # while it still holds its text
-        mend_closes(rec)
+        mend_closes(rec); mend_hybrid(rec)
         if (rec.get("posted") or "") < DESC_SINCE: rec["desc"] = ""
         elif h is None: mend_read(rec)         # kept whatever changed, so not parsed by today's rules: years and "Clinical trials" (23 Dec 2026)
         return rec

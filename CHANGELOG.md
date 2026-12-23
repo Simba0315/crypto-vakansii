@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 09:11 UTC: Hybrid jobs: a posting that says "Work arrangement: Hybrid", "This is a hybrid role" or #LI-Hybrid is shown and found as hybrid; it stood as on site when the hiring system gave no workplace
 - 2026-12-23 09:03 UTC: /internships/: a table of the internships that close soon, nearest day first
 - 2026-12-23 09:03 UTC: Job pages say "Apply by" with the last day to apply where the posting’s own text names one (about one posting in thirty of those outside USAJOBS), and the job markup and feed carry that day instead of 30 days from now
 - 2026-12-23 07:50 UTC: Pay tables by job title: "Part-Time Sales Associate" counts as Sales Associate (the table showed a job called "Part"); the job shown beside a list no longer brings its own page’s markup into the list
