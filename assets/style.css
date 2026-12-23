@@ -6602,6 +6602,10 @@ main.lp .lh-t{min-width:0;align-self:center}
 main.lp .lhead h1{max-width:26ch;font-size:clamp(28px,3.3vw,42px);line-height:1.08}
 main.lp .lhead.long h1{max-width:36ch;font-size:clamp(25px,2.6vw,33px);line-height:1.12}
 main.lp .lhead .cohead{display:flex;align-items:center;gap:16px;margin:0}
+/* the search of the list itself, on /remote/ and /entry-level/ (build.py list_find, 23 Dec 2026) */
+main.lp .lhead .lfind{grid-column:1/-1;max-width:none;margin:16px 0 3px;border:1px solid var(--line2);border-radius:999px;background:var(--card);padding:5px 5px 5px 18px}
+main.lp .lhead .lfind:focus-within{border-color:var(--text)}
+main.lp .lhead .lfind .btn{gap:.28em;border-radius:999px}
 main.lp .lhead .cohead h1{margin:0;min-width:0;overflow-wrap:anywhere}
 main.lp .lhead .cohead .ava.lg{flex:none;width:60px;height:60px;border:1px solid var(--line);border-radius:16px;background:#fff}
 main.lp .lhead .cohead .ava.lg:not(.has){background:var(--card);color:var(--muted)}
@@ -6666,6 +6670,9 @@ main.lp .jobs .job time[style]::after{content:"";flex:none;box-sizing:border-box
   .ld-c{grid-column:2;grid-row:3}
   main.lp .lhead h1{max-width:none;font-size:28px;line-height:1.12}
   main.lp .lhead .cohead{gap:12px}
+  main.lp .lhead .lfind{grid-row:6;margin:12px 0 2px;padding:4px 4px 4px 14px}
+  main.lp .lhead .lfind .btn{padding:0 18px;min-height:44px}
+  main.lp .lhead .lfind .lw{display:none}
   main.lp .lhead .cohead .ava.lg{width:48px;height:48px;border-radius:14px}
   main.lp .lhead .cohead .ava.lg img{padding:6px}
   .lfacts{--fg:0px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-end;gap:5px;align-self:end;margin:4px 0 2px;clip-path:none}

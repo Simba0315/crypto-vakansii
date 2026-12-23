@@ -133,14 +133,14 @@ def standard2(h):
 # Jobs first on the lists people reach from search engines (track "one button", 26 Nov 2026: the first job stood at 1,064 to 5,736 px,
 # under a paragraph, four big numbers, charts and cards of definitions). On the first page of a list, nothing comes before the first
 # job card but the trail, the H1, the one line under it, the ways to narrow the list, the alert line (with Save this list or Follow) and
-# the list's own heading.
+# the list's own heading; on /remote/ and /entry-level/ also the search of that list (build.py list_find, 23 Dec 2026).
 LIST_FIRST = re.compile(r"^(?:(?:locations|categories|roles|skills|companies|jobs|remote|crypto|perks|new)/[^/]+/(?:[a-z][^/]*/)?|"
                         r"(?:remote|entry-level|new|part-time|internships|with-salary|contract|hybrid|work-from-anywhere|tech)/|internships/[a-z0-9-]+/|new-grad/(?:[a-z0-9-]+/)?)index\.html$")
 BEFORE_OK = [re.compile(x_, re.S) for x_ in (r'<div class="crumbs">.*?</div>', r"<h1[\s>].*?</h1>", r'<p class="lline">.*?</p>', r'<div class="sec-head lst"[^>]*>.*?</div>',
              r'<span class="lsave-n">.*?</span>',
              # 21 Dec 2026, list_head() and day_rows() in build.py: the numbers beside the heading, the last 14 days as dots, the first day's line
              r'<dl class="lfacts">.*?</dl>', r'<div class="ldays">.*?</p></div>', r'<li class="lday"[^>]*>.*?</li>', r'<p class="lline lchk">.*?</p>',
-             r'<div class="pillrow lnarrow".*?</div>', r'<form class="alertf alert1".*?</form>', r'<button[^>]*(?:data-save-list|id="follow")[^>]*>.*?</button>',
+             r'<div class="pillrow lnarrow".*?</div>', r'<form class="alertf alert1".*?</form>', r'<form class="searchbar lfind".*?</form>', r'<button[^>]*(?:data-save-list|id="follow")[^>]*>.*?</button>',
              r'<span class="ava[^"]*"[^>]*>.*?</span>', r"<!--.*?-->")]
 
 

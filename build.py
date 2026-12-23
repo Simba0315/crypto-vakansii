@@ -5135,7 +5135,20 @@ def checked_day(company, jobs):
     return day if day and day < TODAY else TODAY
 
 
-def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_html="", line="", checked=""):
+# the two hubs people come to with a kind of work still in mind have a search of their own list in the head (23 Dec 2026: on a phone the only
+# search was behind the glass in the header, and that one searched every job)
+LIST_FIND = {"remote/": ("remote", "Search remote jobs", "Customer support, designer, SQL…"),
+             "entry-level/": ("entry", "Search entry-level jobs", "Sales, nurse, warehouse, data…")}
+
+
+def list_find(path):
+    if path not in LIST_FIND: return ""
+    key, label, hint = LIST_FIND[path]
+    return (f'<form class="searchbar lfind" action="{P}/jobs/" method="get" role="search">{ICON_SEARCH}<input type="search" name="q" placeholder="{e(hint)}" aria-label="{e(label)}" autocomplete="off">'
+            f'<input type="hidden" name="{key}" value="1"><button class="btn primary">Search<span class="lw"> {e(label.split(" ", 1)[1])}</span></button></form>')
+
+
+def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_html="", line="", checked="", find=""):
     """The first block of a list: the trail and when the list was checked; the heading (h1_html: with a flag or a logo) and its numbers; the
     last 14 days. pay: a range as the titles write it (title_pay). line: one sentence in place of the numbers."""
     act = sum(1 for j in jobs if j.get("active", True))
@@ -5151,7 +5164,7 @@ def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_h
     facts = (f'<p class="lline">{line}</p>' if line else '<dl class="lfacts">' + "".join(f"<div{a_}><dt>{t_}</dt><dd>{v_}</dd></div>" for t_, v_, a_ in cells) + "</dl>" if cells else "")
     seen = f'<p class="lline lchk">Checked {fdate(checked or TODAY, False)} <a href="{P}/methodology/">How we check</a></p>' if act or line else ""
     return (f'<div class="lhead{" long" if len(h1) > 30 else ""}"><div class="lh-top">{crumbs(*trail, (name or h1, ""))}{seen}</div><div class="lh-t">{h1_html or f"<h1>{e(h1)}</h1>"}{facts}</div>'
-            f'{day_strip(jobs, here) if act else ""}</div>')
+            f'{day_strip(jobs, here) if act else ""}{find}</div>')
 
 
 # The directories (/companies/, /salaries/, /categories/, /locations/; 21 Dec 2026, the same day and the same hand as the lists). They opened with a
@@ -5313,7 +5326,7 @@ def alert_form(what, cat="", loc="", search=False, q="", remote=False, sal=0, co
         lab_ = label or f"Email me {what}"
         # "Email me jobs like this" does not say which jobs: the note under the field names them (the job's field and place, not its title)
         sends_ = f"You get {e(what)}. " if label and what.lower() not in label.lower() else ""
-        lab_h = re.sub(r"(?: from this list|(?<=the next job) at .+)$", lambda m_: f'<span class="lw">{m_.group(0)}</span>', e(lab_))      # a phone's narrow button drops the tail (style.css)
+        lab_h = re.sub(r"(?: from this list|(?<=the next job) at .+|(?<=new jobs) (?:that|with|in|at|hiring) .+|(?<=summer jobs) and .+)$|(?<=Email me new) [\w -]+(?= jobs$)", lambda m_: f'<span class="lw">{m_.group(0)}</span>', e(lab_))      # a phone's narrow button drops the tail (style.css)
         return (f'<form class="alertf alert1" method="post" action="{e(CFG["api_url"])}/api/alerts" data-alert{" data-alert-search" if search else ""} data-what="{e(what)}" aria-label="{e(lab_)}">'
                 f'<label class="alert1-l" for="{uid}-e">{lab_h}</label><span class="alert1-f"><input id="{uid}-e" type="email" name="email" required autocomplete="email" maxlength="254" placeholder="Your email">'
                 f'<select name="freq" aria-label="How often"><option value="weekly">Weekly</option><option value="daily">Daily</option></select>'
@@ -5338,7 +5351,7 @@ if CFG["api_url"]:
         f_ = words_alert(p_, [{}] * 5)
         assert f_.startswith('<form class="alertf alert1"') and f_.count('type="email"') == 1, p_          # the line check.py lets stand above the first job
         assert re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', f_) == ([("q", q_)] if q_ else [("sal", sal_)]), (p_, f_)
-        assert f">Email me {LIST_WORDS[p_][0]}</label>" in f_, p_
+        assert f">Email me {LIST_WORDS[p_][0]}</label>" in re.sub(r'<span class="lw">(.*?)</span>', r"\1", f_), p_
     # look-alikes that keep the alert they have, or none: a list with a place or a category of its own, a list no word describes, a list of four jobs
     assert not any(words_alert(p_, [{}] * 50) for p_ in ("remote/part-time/", "remote/entry-level/", "locations/texas/", "jobs/retail/", "contract/", "government-jobs/", "startup-jobs/", "new/"))
     assert words_alert("part-time/", [{}] * 4) == "" and list_alert("Contract jobs", "etype=Contract", [{}] * 50, compact=True) == ""
@@ -6055,7 +6068,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
             # charts and 36 cards of definitions): the trail, the heading, one line, the ways to narrow, the alert line, then the jobs. The
             # opening paragraph, the figures, the charts and the cards follow the list; every word is still in the page. check.py keeps it so.
             # 21 Dec 2026: the head is list_head(), and the ways to narrow stand beside the list's own heading, right above the jobs.
-            top = list_head(trail, h1, jobs, "" if path == "archive/" else title_pay(path, "", jobs), here_, h1_html=f"<h1>{path_fl(path)}{e(h1)}</h1>")
+            top = list_head(trail, h1, jobs, "" if path == "archive/" else title_pay(path, "", jobs), here_, h1_html=f"<h1>{path_fl(path)}{e(h1)}</h1>", find=list_find(path))
         else: top = crumbs(*trail, (h1, "")) + f"<h1>{path_fl(path)}{e(h1)}</h1>"
         if n > 1: top = top.replace("</h1>", f", page {n}</h1>", 1)        # page 2 and later do not repeat the first page's heading word for word (one page per query, 18 Nov 2026)
         own_ = f'<div class="sec-head lst" id="list"><h2>{e(list_title)}</h2></div>' if list_title and n == 1 and chunk else ""
