@@ -1919,7 +1919,7 @@
    the width of its frame, and the filters show the templates for one experience level and one style. */
 (function () {
   var pics = document.querySelectorAll('.tg-pic'); if (!pics.length) return;
-  var fit = function () { Array.prototype.forEach.call(pics, function (a) { var w = a.clientWidth; if (w) a.style.setProperty('--z', (w / 816).toFixed(4)); }); };
+  var fit = function () { Array.prototype.forEach.call(pics, function (a) { var w = a.clientWidth; if (w) a.style.setProperty('--z', (w / (a.querySelector('.rbs.a4') ? 794 : 816)).toFixed(4)); }); };     // an A4 sheet is 794 px wide (23 Dec 2026)
   fit(); window.addEventListener('resize', fit);
   var f = document.getElementById('tg-filter'), none = document.getElementById('tg-none'); if (!f) return;
   f.hidden = false;

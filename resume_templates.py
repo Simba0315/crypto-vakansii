@@ -13,13 +13,15 @@ Fields: id, name, title (the search phrase the page answers, for its <title> and
 three sentences on what the template is for), level (entry, mid, senior: who it suits), style (simple, modern, classic, colour),
 font, colour (the template's own), order (the sections in the order the page shows them), ats (what to know for screening software),
 suits (kinds of work, each with the role slug of one of our resume examples where we have one), person (a key of PEOPLE), qa (two
-questions of its own, on top of the ones every template page answers).
+questions of its own, on top of the ones every template page answers), and paper ("a4" where the template is printed on A4: its picture
+and its Word file are drawn on A4, 23 Dec 2026). A person of PEOPLE may carry titles (the builder's own renamed headings, data.titles):
+the sample then shows the sections the page names under "Sections, in order", not the builder's default headings (23 Dec 2026).
 """
 import html
 
 LEVELS = (("entry", "Student or first job"), ("mid", "Experienced"), ("senior", "Senior or manager"))
 STYLES = (("simple", "Simple"), ("modern", "Modern"), ("classic", "Classic serif"), ("colour", "With colour"))
-STD_ORDER = "Summary, experience, projects, education, certifications, skills, languages"
+STD_ORDER = "Summary, experience, projects, education, certifications, skills, languages, interests"     # 23 Dec 2026: interests were left out, while the Two-page and UK CV samples end with them
 
 TEMPLATES = [
     dict(id="classic", name="Classic", title="Classic resume template", line="Serif text, calm headings, for any field",
@@ -61,7 +63,7 @@ TEMPLATES = [
     dict(id="student", name="Student", title="Student resume template", line="Education and projects first, for a first job",
          about="For students, school leavers and anyone looking for a first job: education comes first, then projects, then any work, so the page leads with what you have. It suits a high school, college or internship resume.",
          level=("entry",), style=("modern", "colour"), font="Inter throughout", colour="Blue headings (you can pick another)",
-         order="Summary, education, projects, experience, skills, certifications, languages", ats="The usual section names in a different order: screening software reads each section by its heading, so putting Education first changes nothing for it.",
+         order="Summary, education, projects, experience, skills, certifications, languages, interests", ats="The usual section names in a different order: screening software reads each section by its heading, so putting Education first changes nothing for it.",
          suits=[("Internships", "intern"), ("Summer internships", "summer-intern"), ("Engineering internships", "engineering-intern"), ("Retail and first jobs", "retail-sales-associate")],
          person="jamie", qa=[("What should a student put on a resume with no work experience?", "School and the grades or honours worth naming, projects (class, personal or volunteer) with what came of them, clubs and teams, part-time or summer work of any kind, and skills. This template puts education and projects first for that reason.")]),
     dict(id="creative", name="Creative", title="Creative resume template", line="A coloured header band, the rest plain",
@@ -122,14 +124,14 @@ TEMPLATES = [
     dict(id="traditional", name="Traditional", title="Traditional resume template", line="Times New Roman, centred name, education first",
          about="The format university career offices teach: Times New Roman, a centred name, headings in capitals over a full rule and education at the top. It suits recent graduates, graduate-school applicants and fields such as law, finance, policy and research, where the degree is read first.",
          level=("entry", "mid"), style=("classic", "simple"), font="Times New Roman throughout", colour="Black (you can colour the rules and headings)",
-         order="Summary, education, experience, projects, certifications, skills, languages",
+         order="Summary, education, experience, projects, certifications, skills, languages, interests",
          ats="One column of real text in a font every computer has. Education comes first, but each section keeps its standard heading, so screening software files it in the right place.",
          suits=[("Policy and research", "research-analyst"), ("Finance", "financial-analyst"), ("Consulting", "technology-consultant"), ("Legal", "paralegal")],
          person="grace", qa=[("Should education go first on a resume?", "Yes when it is your strongest qualification: you graduated in the last two or three years, the degree is required for the job, or you are applying to graduate school. After a few years of work, experience usually goes first; switch to another template then and nothing you wrote is lost.")]),
     dict(id="hybrid", name="Skills first", title="Combination resume template", line="Skills under the summary, for a career change",
          about="A combination (hybrid) resume: the skills come right under the summary, before the jobs, so a reader sees what you can do before where you did it. It suits a career change, a return to work after a gap, and jobs where a list of tools or licences is checked first.",
          level=("entry", "mid"), style=("modern", "colour"), font="Inter throughout", colour="Slate (you can pick another)",
-         order="Summary, skills, experience, projects, certifications, education, languages",
+         order="Summary, skills, experience, projects, certifications, education, languages, interests",
          ats="Still a reverse-chronological list of jobs with dates, which screening software and recruiters expect; only the skills move up. A purely functional resume without dates is the one that reads badly, and this is not that.",
          suits=[("Instructional design", "instructional-designer"), ("Recruiting", "recruiter"), ("Human resources", "human-resources"), ("Product management", "product-manager")],
          person="omar", qa=[("What is a combination resume?", "A resume that leads with a skills section and then lists your jobs in reverse order with dates, as a chronological resume does. It shows transferable skills first without hiding your history, which is why recruiters accept it more readily than a functional resume.")]),
@@ -143,7 +145,7 @@ TEMPLATES = [
     dict(id="harvard", name="Harvard", title="Harvard resume template", line="Garamond-style serif, name in capitals, education first",
          about="The one-page format career offices at business and law schools hand out: the name in spaced capitals, a serif throughout, education at the top with the GPA, then experience and leadership. It suits students and graduates applying to consulting, banking and law.",
          level=("entry", "mid"), style=("classic",), font="Garamond where the computer has it, else Times New Roman", colour="Black",
-         order="Summary, education, experience, leadership and projects, certifications, skills, interests",
+         order="Summary, education, experience, leadership and activities, certifications, skills, languages, interests",
          ats="One column of real text with standard headings; the capitals of the name are a style, so screening software still reads the name as typed.",
          suits=[("Consulting", "business-analyst"), ("Investment banking and finance", "financial-analyst"), ("Law school and legal", None), ("Graduate school applications", None)],
          person="henry", qa=[("What is the Harvard resume format?", "A one-page resume in a serif font with the name centred at the top, education first (school, degree, GPA, honours), then experience with short results, then leadership and activities, and last a line of skills and interests. Career offices of many universities teach it because recruiters in consulting, banking and law read it quickly.")]),
@@ -177,8 +179,8 @@ TEMPLATES = [
     dict(id="academic", name="Academic CV", title="Academic CV template", line="Georgia serif, education and research first",
          about="An academic CV for research and teaching positions, graduate school and fellowships: education first, then research and publications, teaching, grants and skills. A Georgia serif with small-capital headings keeps a long record easy to scan.",
          level=("entry", "mid", "senior"), style=("classic",), font="Georgia throughout", colour="Black",
-         order="Summary, education, research and publications, experience and teaching, grants and certifications, skills, languages, interests",
-         ats="Universities often read CVs as PDFs; one column of real text keeps them searchable. Put each publication as a project with its link.",
+         order="Summary, education, publications, research and teaching experience, grants and fellowships, skills, languages, interests",
+         ats="Universities often read CVs as PDFs; one column of real text keeps them searchable. Put each publication under Projects with its link, then rename that heading Publications under Design, as in this sample.",
          suits=[("Research science", "research-scientist"), ("Clinical research", "clinical-research"), ("Life sciences", "life-sciences"), ("Graduate school applications", None)],
          person="elena", qa=[("What is the difference between an academic CV and a resume?", "A resume is short and picks what fits one job. An academic CV is a full record: every degree, publication, talk, grant and course taught, so it grows over a career and can run to several pages. Put education and research first, because that is what a committee reads first.")]),
     dict(id="entry", name="Entry level", title="Entry-level resume template", line="A blue accent on the header, education next to an internship",
@@ -197,7 +199,7 @@ TEMPLATES = [
          person="chloe", qa=[("What should an internship resume include?", "Your school, degree, GPA if it is 3.5 or more and expected graduation, then two or three projects, clubs or competitions with results, then any job, even part-time, and the skills and languages the posting asks for.")]),
     dict(id="veteran", name="Veteran", title="Military to civilian resume template", line="Navy headings, skills first, military work in civilian words",
          about="A resume for a move from the military to a civilian job: a summary in plain words, the key skills right under it, then each military role with its results translated into the terms employers use. Navy headings and a strong name line keep it formal.",
-         level=("mid", "senior"), style=("classic", "colour"), font="Arial throughout", colour="Navy (you can pick another)",
+         level=("mid", "senior"), style=("simple", "colour"), font="Arial throughout", colour="Navy (you can pick another)",     # 23 Dec 2026: was tagged "Classic serif", in Arial
          order="Summary, skills, experience, certifications, education, projects, languages, interests",
          ats="Write the civilian job title the posting uses in the summary and keep ranks in brackets after the role, so the software matches the words the employer searches.",
          suits=[("Logistics and supply chain", "supply-chain"), ("Operations management", "operations-manager"), ("Security", "security-analyst"), ("Project management", "project-manager")],
@@ -205,7 +207,8 @@ TEMPLATES = [
     dict(id="cv", name="UK CV", title="CV template", line="Arial, grey heading bands, A4 and a personal statement",
          about="A CV in the British style: a personal statement at the top, then experience, education and skills, on A4 paper with no photo, date of birth or marital status. Grey bands behind the headings make a two-page CV easy to scan.",
          level=("entry", "mid", "senior"), style=("simple", "modern"), font="Arial throughout", colour="Grey bands (you can colour the headings)",
-         order=STD_ORDER, ats="The bands are a background behind ordinary text, so the headings read as words. Pick A4 under Design before you download.",
+         order="Personal statement, experience, projects, education, certifications, skills, languages, interests", paper="a4",
+         ats="The bands are a background behind ordinary text, so the headings read as words. Under Design, pick A4 and rename Summary to Personal statement before you download.",
          suits=[("Marketing", "marketing-manager"), ("Sales", "account-executive"), ("Customer service", "customer-support"), ("Project management", "project-manager")],
          person="oliver", qa=[("What is the difference between a CV and a resume?", "In the UK, Ireland and much of Europe a CV is what Americans call a resume: one or two pages for a job application, starting with a personal statement. In the US a CV usually means a long academic record; for that, use the Academic CV template.")]),
     dict(id="twopage", name="Two-page", title="Two-page resume template", line="Roomier type and spacing for a long career",
@@ -225,6 +228,8 @@ TEMPLATES = [
 # The invented people who fill the pictures. Names, companies and numbers are made up for this site; phone numbers are in the 555-01xx
 # range set aside for fiction; every email is at example.com. Each one-page resume is written to fill its page (about 300 to 400 words
 # on the sheet), and the two-page one fills two; universities, certification bodies and the U.S. Army are real, every employer is invented.
+# titles (23 Dec 2026): the sheet and the Word file titled every such block "Projects", so the Academic CV listed its papers under Projects
+# and the UK CV opened with "Summary"; now a sample renames its headings as a visitor can under Design, to the words its page names.
 PEOPLE = {
     "thomas": dict(name="Thomas Reed", title="Project Manager", email="thomas.reed@example.com", phone="(555) 010-0131", place="Columbus, OH", links="linkedin.com/in/thomas-reed-example",
         summary="Project manager with 11 years in commercial construction and facilities work. Has delivered 27 projects worth $50M since 2017, 24 of them on or ahead of schedule, by keeping owners, architects and trades on one shared plan. Strongest at fit-outs and upgrades in buildings that stay open during the work.",
@@ -404,7 +409,7 @@ PEOPLE = {
              dict(role="Data Intern", org="Back Bay Analytics", dates="Jun 2021 – Aug 2021", text="Cleaned survey data from 5,000 respondents in Excel and R for 2 client reports\nBuilt 12 Tableau charts used in a client's annual report\nWrote a short guide to the firm's survey cleaning steps, used by the next 3 interns")],
         proj=[dict(name="President, Undergraduate Economics Society", link="2021 – 2023", text="Grew the society from 40 to 115 members and started a speaker series with 12 alumni\nRaised $6,000 from 4 sponsors for a case competition with 18 teams")],
         edu=[dict(what="B.A. in Economics, minor in Statistics, GPA 3.8", org="Boston University", dates="May 2023"), dict(what="Semester abroad, economics courses taught in Spanish", org="Madrid study center", dates="Spring 2022")],
-        interests="Marathon running (3 finished), chess, monthly volunteering at a local food bank"),
+        interests="Marathon running (3 finished), chess, monthly volunteering at a local food bank", titles=dict(proj="Leadership and activities")),
     "lauren": dict(name="Lauren Mitchell", title="Administrative Assistant", email="lauren.mitchell@example.com", phone="(555) 010-0292", place="Tampa, FL", links="",
         summary="Administrative assistant with nine years in medical, legal and insurance offices. Keeps calendars, files and supplies in order for teams of up to 15, answers 60 calls a day without a backlog and types 70 words a minute. Moved 4,000 paper patient files into an electronic records system in 5 months while keeping the front desk running.",
         skills="Calendar management, Microsoft Office, Outlook, Data entry, Filing systems, Phones and reception, QuickBooks, Electronic health records, Travel booking, Typing 70 wpm",
@@ -422,7 +427,7 @@ PEOPLE = {
              dict(role="Babysitter", org="Self-employed", dates="Jun 2023 – now", text="Look after 3 children from 2 families after school and on weekend evenings\nHelp with homework, make simple meals and leave a daily note for the parents, 10 hours a week")],
         proj=[dict(name="Build Lead, Robotics Club", link="2024 – 2026", text="Led a team of 8 that built the club's robot and placed 3rd of 24 teams in the regional event\nTaught 10 new members to use the CAD software and the 3D printer"),
               dict(name="Captain, Varsity Soccer", link="2023 – 2026", text="Played midfield for 3 seasons and captained the team of 22 in senior year\nOrganized 2 weekend car washes that raised $1,800 for team travel")],
-        edu=[dict(what="High School Diploma, GPA 3.7", org="Lincoln High School", dates="Expected Jun 2027")]),
+        edu=[dict(what="High School Diploma, GPA 3.7", org="Lincoln High School", dates="Expected Jun 2027")], titles=dict(proj="Activities")),
     "denise": dict(name="Denise Carter", title="Program Analyst", email="denise.carter@example.com", phone="(555) 010-0314", place="Arlington, VA", links="",
         summary="Program analyst with twelve years in federal benefits programs. Turns processing data into decisions: a backlog review that cut average claim time from 112 to 71 days, dashboards read by 40 supervisors and procedures used by 220 claims staff. Briefs senior leaders every month and writes files that pass audits without follow-up questions.",
         skills="Program evaluation, Data analysis, Excel, Power BI, SQL, Federal budget process, Performance measures, Policy writing, Process improvement, Strategic planning, Audit liaison, Briefing senior leaders",
@@ -440,10 +445,10 @@ PEOPLE = {
              dict(role="Assistant Manager", org="Lone Star Grill", dates="May 2018 – Mar 2021", text="Ran shifts of 15 staff and handled all hiring for the front of the house, about 30 hires a year\nPlanned takeout-only shifts in 2020 that kept 25 of 28 staff employed"),
              dict(role="Shift Supervisor", org="Pecan Street Coffee House", dates="Jun 2016 – Apr 2018", text="Led shifts of 6 baristas, trained 10 new hires and counted the till at every close")],
         edu=[dict(what="B.A. in Communication", org="Texas State University", dates="2017")],
-        cert=[dict(name="aPHR (Associate Professional in Human Resources)", org="HRCI", date="2025")]),
+        cert=[dict(name="aPHR (Associate Professional in Human Resources)", org="HRCI", date="2025")], titles=dict(proj="Key results")),
     "elena": dict(name="Elena Petrova", title="Ph.D. Candidate, Molecular Biology", email="elena.petrova@example.com", phone="(555) 010-0336", place="Madison, WI", links="orcid.org/0000-0000-0000-0000",
-        summary="Molecular biologist studying how plant roots respond to drought. Two first-author papers, four conference talks and three years of teaching genetics; seeking a postdoctoral position from fall 2027.",
-        skills="RNA-seq, CRISPR-Cas9, qPCR, Confocal microscopy, Root imaging, R, Python, Snakemake, Grant writing, Teaching, Russian (native), German (basic)",
+        summary="Molecular biologist studying how plant roots respond to drought. Three published papers, two of them as first author, and three years of teaching genetics; seeking a postdoctoral position from fall 2027.",
+        skills="RNA-seq, CRISPR-Cas9, qPCR, Confocal microscopy, Root imaging, R, Python, Snakemake, Grant writing, Teaching",
         edu=[dict(what="Ph.D. in Molecular Biology", org="University of Wisconsin–Madison", dates="Expected 2027"), dict(what="B.S. in Biology, summa cum laude", org="University of Minnesota", dates="2020")],
         proj=[dict(name="Root gene networks under drought stress (first author)", link="doi.org/10.5555/example-2025", text="Published 2025; mapped 340 genes that switch on in maize roots within 6 hours of drought"),
               dict(name="A faster CRISPR screen for root traits (first author)", link="doi.org/10.5555/example-2024", text="Published 2024; cut the time to screen a mutant line from 8 weeks to 3"),
@@ -451,9 +456,11 @@ PEOPLE = {
         exp=[dict(role="Graduate Research Assistant", org="Root Biology Lab", dates="Sep 2020 – now", text="Run drought experiments on 3 maize lines in growth chambers, about 2,000 plants a year\nMentored 5 undergraduate researchers; 2 are co-authors and 3 went on to graduate school\nBuilt the lab's RNA-seq pipeline in Snakemake and manage a $60,000 yearly sequencing budget\nWrote the methods and preliminary data for a $750,000 grant renewed in 2025"),
              dict(role="Graduate Teaching Assistant, Genetics", org="Department of Genetics", dates="Sep 2021 – May 2024", text="Taught 4 lab sections of 24 students a term; teaching rating 4.8 of 5\nWrote 10 new lab exercises still used in the course"),
              dict(role="Visiting Researcher (summer)", org="Lower Rhine Plant Research Institute, Cologne", dates="Jun 2023 – Aug 2023", text="Learned live root imaging in soil columns and collected 300 root scans used in the 2025 paper")],
-        cert=[dict(name="Graduate Research Fellowship", org="National research fund", date="2022")]),
+        cert=[dict(name="Graduate Research Fellowship", org="National research fund", date="2022")],
+        lang=[dict(name="Russian", level="Native"), dict(name="German", level="Basic")],
+        titles=dict(proj="Publications", exp="Research and teaching experience", cert="Grants and fellowships")),
     "malik": dict(name="Malik Johnson", title="Marketing Coordinator", email="malik.johnson@example.com", phone="(555) 010-0347", place="Atlanta, GA", links="linkedin.com/in/malik-johnson-example",
-        summary="Marketing graduate with a six-month internship, a year of social media for a local bakery and 18 months of freelance clients. Writes, schedules and measures campaigns; grew the bakery's Instagram from 900 to 6,400 followers.",
+        summary="Marketing graduate with a six-month internship, ten months of social media for a local bakery and 18 months of freelance clients. Writes, schedules and measures campaigns; grew the bakery's Instagram from 900 to 6,400 followers.",
         skills="Social media, Email marketing, Copywriting, Canva, CapCut, Google Analytics 4, Meta Business Suite, Mailchimp, Basic SEO, Excel, Short-form video, Content calendars",
         edu=[dict(what="B.B.A. in Marketing, GPA 3.5", org="Georgia State University", dates="2025")],
         exp=[dict(role="Freelance Social Media Manager", org="Self-employed", dates="Jul 2025 – now", text="Run social media for 3 local businesses, about 40 posts and 12 short videos a month\nRaised a gym's class bookings from Instagram by 35% in 4 months with weekly member stories\nCut a salon's ad cost per booking from $14 to $8 by testing 6 versions of each ad\nReport results to all 3 clients every month from Google Analytics and Meta Business Suite"),
@@ -489,7 +496,7 @@ PEOPLE = {
              dict(role="Marketing Placement", org="Aire Valley Events", dates="Jul 2017 – Jun 2018", text="Ran the social media of a festival of 12,000 visitors during my placement year\nWrote 25 press releases, 6 of them picked up by regional papers")],
         edu=[dict(what="BA (Hons) Marketing, 2:1", org="University of Leeds", dates="2019"), dict(what="A levels: Business (A), English Literature (B), Mathematics (B)", org="Sixth form college, Bolton", dates="2015")],
         cert=[dict(name="Certificate in Professional Marketing", org="Chartered Institute of Marketing", date="2021"), dict(name="Google Ads Search Certification", org="Google", date="2024")],
-        interests="Fell running, five-a-side football, food photography"),
+        interests="Fell running, five-a-side football, food photography", titles=dict(summary="Personal statement")),
     "natalie": dict(name="Natalie Brooks", title="Senior Operations Manager", email="natalie.brooks@example.com", phone="(555) 010-0381", place="Phoenix, AZ", links="linkedin.com/in/natalie-brooks-example",
         summary="Operations leader with 15 years in distribution and e-commerce fulfillment. Runs a 400-person site on a $38M budget; opened a second center on time and under budget, cut cost per order by 23% over three years and lowered recordable injuries by 46%. Has trained 11 supervisors who now run sites or departments of their own.",
         skills="Operations strategy, Distribution centers, E-commerce fulfillment, Labor planning, WMS (Manhattan and Blue Yonder), Budgeting and P&L, Lean and Six Sigma, Automation projects, Safety programs, Vendor management, Union and non-union workforces, Team building",
@@ -516,11 +523,29 @@ PEOPLE = {
         edu=[dict(what="B.F.A. in Graphic Design", org="Portland State University", dates="2020")]),
 }
 
-# Every template page answers these, in its own words (the name is put in)
+# Every template page answers these, in its own words (the name is put in: {tn} is the whole phrase of names(), 23 Dec 2026, so the
+# Academic CV page no longer asked "Is the Academic CV resume template free?"; "Fill it in in the resume builder" read as a slip)
 COMMON_QA = [
-    ("Is the {name} resume template free?", "Yes. Fill it in in the resume builder and download it as a PDF or a Word file for free, with no account, no trial and no watermark. Without an account nothing you type is uploaded: the resume stays in your browser. Signed in, it is also kept in your account, the same on every device."),
+    ("Is the {tn} free?", "Yes. Fill it in with the resume builder and download it as a PDF or a Word file for free, with no account, no trial and no watermark. Without an account nothing you type is uploaded: the resume stays in your browser. Signed in, it is also kept in your account, the same on every device."),
     ("Can I change the colour and the font of the {name} template?", "Yes, under Design in the builder: one of eight heading colours or the template's own, the template's font or Inter, Arial, Georgia or Times New Roman, the text size, the line spacing, and US Letter or A4 paper."),
 ]
+
+# who a template suits, in a sentence (23 Dec 2026): the level labels lowercased into "It suits student or first job, experienced, senior or
+# manager candidates" read badly
+LEVEL_WHO = {("entry",): "students and people looking for a first job", ("mid",): "experienced candidates", ("senior",): "senior candidates and managers",
+             ("entry", "mid"): "students, first-job seekers and experienced candidates", ("mid", "senior"): "experienced and senior candidates, managers included",
+             ("entry", "senior"): "students and first-job seekers, and senior candidates", ("entry", "mid", "senior"): "candidates at every level, from a first job to a senior role"}
+
+
+def names(t):
+    """(name, phrase) of a template inside a sentence (23 Dec 2026): the name as its search phrase spells it ("Entry-level", where the
+    builder's label is "Entry level": the page read "Entry-level resume template: Entry level, free" and "Who the Entry level template
+    suits"), and the phrase "<name> resume template", or "<name> template" for a CV ("Is the UK CV resume template free?")."""
+    nm, ti = t["name"], t["title"]
+    i = ti.lower().replace("-", " ").find(nm.lower().replace("-", " "))
+    if i >= 0: nm = ti[i].upper() + ti[i + 1:i + len(nm)]
+    return nm, nm + (" template" if nm.endswith("CV") else " resume template")
+
 
 MONTH_RX = None
 
@@ -565,6 +590,10 @@ def _span(n):
     return " ".join(x for x in ((f"{y} yr" + ("s" if y != 1 else "")) if y else "", (f"{m} mo" + ("s" if m != 1 else "")) if m else "") if x)
 
 
+# the builder's own section headings (resume.js SECNAME), and the first word of each item of a template's "order" -> the section it names (23 Dec 2026, for test())
+SECNAME = {"summary": "Summary", "exp": "Experience", "proj": "Projects", "edu": "Education", "cert": "Certifications", "skills": "Skills", "lang": "Languages", "interests": "Interests"}
+ORDER_WORD = {"summary": "summary", "personal": "summary", "experience": "exp", "research": "exp", "projects": "proj", "publications": "proj", "leadership": "proj",
+              "activities": "proj", "key": "proj", "education": "edu", "certifications": "cert", "grants": "cert", "skills": "skills", "languages": "lang", "interests": "interests"}
 # the order of the sections, as resume.js ORDERS: Student and Traditional put school first, Skills first puts the skills under the summary
 ORDERS = {"std": ["summary", "exp", "proj", "edu", "cert", "skills", "lang", "interests"], "student": ["summary", "edu", "proj", "exp", "skills", "cert", "lang", "interests"],
           "traditional": ["summary", "edu", "exp", "proj", "cert", "skills", "lang", "interests"], "hybrid": ["summary", "skills", "exp", "proj", "cert", "edu", "lang", "interests"], "harvard": ["summary", "edu", "exp", "proj", "cert", "skills", "lang", "interests"], "highschool": ["summary", "edu", "exp", "proj", "skills", "cert", "interests", "lang"], "federal": ["summary", "exp", "edu", "cert", "skills", "proj", "lang", "interests"], "functional": ["summary", "skills", "proj", "exp", "edu", "cert", "lang", "interests"], "academic": ["summary", "edu", "proj", "exp", "cert", "skills", "lang", "interests"], "entry": ["summary", "edu", "exp", "proj", "skills", "cert", "lang", "interests"], "internship": ["summary", "edu", "proj", "exp", "skills", "cert", "lang", "interests"], "veteran": ["summary", "skills", "exp", "cert", "edu", "proj", "lang", "interests"]}
@@ -597,11 +626,12 @@ def sheet_html(d, tpl):
             if cur: total += cur[1] - cur[0] + 1
             cur = r
     if cur: total += cur[1] - cur[0] + 1
-    S = {"summary": f'<p class="pv-h">Summary</p><p>{e(d["summary"])}</p>' if d.get("summary") else "",
-         "exp": ('<p class="pv-h">Experience' + (f" <small>{_span(total)}</small>" if tl and total else "") + "</p>" + exp) if exp else "",
-         "proj": '<p class="pv-h">Projects</p>' + "" + proj if proj else "", "edu": '<p class="pv-h">Education</p>' + "" + edu if edu else "", "cert": '<p class="pv-h">Certifications</p>' + "" + cert if cert else "",
-         "skills": ('<p class="pv-h">Skills</p>' + "" + ('<p class="pv-tags">' + "".join(f"<span>{e(k)}</span>" for k in skills) + "</p>" if tl else "<p>" + " · ".join(e(k) for k in skills) + "</p>")) if skills else "",
-         "lang": '<p class="pv-h">Languages</p>' + "<p>" + " · ".join(lang) + "</p>" if lang else "", "interests": f'<p class="pv-h">Interests</p><p>{e(d["interests"])}</p>' if d.get("interests") else ""}
+    T = lambda k: e((d.get("titles") or {}).get(k) or SECNAME[k])     # a renamed heading, as resume.js titleOf() (23 Dec 2026: every sample said "Projects")
+    S = {"summary": f'<p class="pv-h">{T("summary")}</p><p>{e(d["summary"])}</p>' if d.get("summary") else "",
+         "exp": (f'<p class="pv-h">{T("exp")}' + (f" <small>{_span(total)}</small>" if tl and total else "") + "</p>" + exp) if exp else "",
+         "proj": f'<p class="pv-h">{T("proj")}</p>' + proj if proj else "", "edu": f'<p class="pv-h">{T("edu")}</p>' + edu if edu else "", "cert": f'<p class="pv-h">{T("cert")}</p>' + cert if cert else "",
+         "skills": (f'<p class="pv-h">{T("skills")}</p>' + ('<p class="pv-tags">' + "".join(f"<span>{e(k)}</span>" for k in skills) + "</p>" if tl else "<p>" + " · ".join(e(k) for k in skills) + "</p>")) if skills else "",
+         "lang": f'<p class="pv-h">{T("lang")}</p>' + "<p>" + " · ".join(lang) + "</p>" if lang else "", "interests": f'<p class="pv-h">{T("interests")}</p><p>{e(d["interests"])}</p>' if d.get("interests") else ""}
     order = ORDERS.get(tpl, ORDERS["std"])
     return (f'<div class="pv-head"><p class="pv-name">{e(d.get("name") or "Your name")}</p>' + (f'<p class="pv-title">{e(d["title"])}</p>' if d.get("title") else "")
             + (f'<p class="pv-contact">{contact}</p>' if contact else "") + "</div>" + "".join(S[k] for k in order))
@@ -609,7 +639,8 @@ def sheet_html(d, tpl):
 
 def sheet(t):
     """The template filled with its person, as the element the gallery and the page show (aria-hidden: the page says in words what it shows)."""
-    return f'<div class="rbs tpl-{t["id"]}" aria-hidden="true">{sheet_html(PEOPLE[t["person"]], t["id"])}</div>'
+    a4 = " a4" if t.get("paper") == "a4" else ""         # 23 Dec 2026: the UK CV page promises A4, and its picture was Letter (resume.css .rbs.a4)
+    return f'<div class="rbs tpl-{t["id"]}{a4}" aria-hidden="true">{sheet_html(PEOPLE[t["person"]], t["id"])}</div>'
 
 
 def test(js_text=None):
@@ -623,6 +654,26 @@ def test(js_text=None):
         assert 2 <= len(t["about"].split(".")) and len(t["qa"]) >= 1 and len(t["suits"]) >= 3, t["id"]
         p = PEOPLE[t["person"]]
         assert p["email"].endswith("@example.com") and "555" in p["phone"], t["id"]
+        # 23 Dec 2026: "Sections, in order" named sections the sample did not show (the Academic CV's "research and publications" over a
+        # block titled Projects, "interests" left out of the list while the Two-page sample ends with them). Each item of the order now
+        # names the template's sections in its own order, and a word other than the builder's heading is the heading of its sample.
+        items = [x.strip().lower() for x in t["order"].split(",")]
+        keys = [ORDER_WORD[x.split()[0]] for x in items]
+        assert keys == ORDERS.get(t["id"], ORDERS["std"]), (t["id"], keys)
+        ti = p.get("titles") or {}
+        assert set(ti) <= set(SECNAME) and all(0 < len(v) <= 40 for v in ti.values()), t["id"]       # as resume.js fill() keeps them
+        for k, x in zip(keys, items):
+            w = x.split()[0]
+            assert (ti[k].lower().split()[0] == w) if k in ti else (w == SECNAME[k].lower()), (t["id"], k, x, ti.get(k))
+        assert t["level"] in LEVEL_WHO, t["id"]
+        assert t.get("paper", "letter") in ("letter", "a4"), t["id"]
+        assert "classic" not in t["style"] or any(f in t["font"] for f in ("Georgia", "Times", "Garamond")), ("tagged Classic serif, set in", t["id"], t["font"])   # 23 Dec 2026: Veteran, in Arial
+    nm = {t["id"]: names(t) for t in TEMPLATES}
+    assert nm["entry"] == ("Entry-level", "Entry-level resume template") and nm["cv"] == ("UK CV", "UK CV template"), nm
+    assert nm["academic"] == ("Academic CV", "Academic CV template") and nm["hybrid"] == ("Skills first", "Skills first resume template") and nm["developer"][0] == "Developer", nm
+    h = sheet_html(PEOPLE["elena"], "academic")
+    assert ">Publications<" in h and ">Projects<" not in h and ">Grants and fellowships<" in h and ">Languages<" in h, h[:300]
+    assert ">Personal statement<" in sheet_html(PEOPLE["oliver"], "cv") and ' a4"' in sheet(next(t for t in TEMPLATES if t["id"] == "cv"))
     if js_text is not None:
         import re
         m = re.search(r"var TPLS = \[(.*?)\];", js_text, re.S)
@@ -630,6 +681,7 @@ def test(js_text=None):
         assert js_ids == ids, ("assets/resume.js TPLS and resume_templates.TEMPLATES differ", js_ids, ids)
         for k, v in ORDERS.items():                            # the section order of each template is the same in resume.js
             assert k + ": [" + ", ".join(f"'{x}'" for x in v) + "]" in js_text, ("resume.js ORDERS differs", k)
+        assert all(f"{k}: '{v}'" in js_text for k, v in SECNAME.items()), "resume.js SECNAME differs"
     return True
 
 

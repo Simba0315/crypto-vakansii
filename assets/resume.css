@@ -325,6 +325,9 @@ main.rbp #rb-preview{position:relative;top:0;margin:0 auto;border:0;border-radiu
 .tg-pic{display:block;position:relative;aspect-ratio:816/1056;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 26px rgba(0,0,0,.07);transition:transform .15s,box-shadow .15s}
 a.tg-pic:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(0,0,0,.08),0 14px 32px rgba(0,0,0,.12)}
 .tg-pic .rbs{width:816px;min-height:1056px;zoom:var(--z,.33);pointer-events:none}
+/* a template printed on A4 (the UK CV) is drawn on A4 (23 Dec 2026: its page promised A4 and the picture was Letter); resume.js zooms it by 794 */
+.tg-pic:has(>.rbs.a4){aspect-ratio:794/1123}
+.tg-pic .rbs.a4{width:794px;min-height:1123px}
 .tg-card h3{margin:0;font:650 18px/1.25 var(--display);letter-spacing:-.01em}
 .tg-card h3 a{color:var(--text)}
 .tg-card p{margin:0;font-size:14px;color:var(--muted)}

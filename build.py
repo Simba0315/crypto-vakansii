@@ -4576,6 +4576,29 @@ RB_N = len(re.findall(r"(\w+): \[", _rb_m.group(1))) if _rb_m else 0
 RB_TPLS = _NUM_WORD.get(RB_N, "several")
 
 
+def rt_page_desc(t):
+    """The meta description of a resume template's page (23 Dec 2026). It was "The {name} resume template: {line}. {about}. Free PDF and
+    Word download, no account.", which ran past 160 characters, and fit_desc cut it: Bold read as a page "for sales.", and Simple, Modern,
+    Creative, Elegant and Fresh repeated the line in the about sentence and lost "Free". Now the line and the longest closing sentence that
+    fits, written whole, so the page passes it with desc_tail=False. Font names keep their capitals ("arial, headings in capitals")."""
+    ln = t["line"] if re.match(r"(?:Arial|Times|Georgia|Garamond)\b", t["line"]) else rlow(t["line"])
+    d0 = f"Free {resume_templates.names(t)[1]}" + (" – " if ":" in ln else ": ") + ln + "."
+    return next(d0 + x for x in (" Download this sample as a Word file, or fill it in online and download a PDF, with no account.",
+                                 " Download it as a Word file, or fill it in online for a PDF, with no account.",
+                                 " Download it as a Word file or a PDF, with no account.", " Word and PDF download, no account.", "") if len(d0 + x) <= 160)
+
+
+for _t in resume_templates.TEMPLATES:          # each whole and under 160, naming its template once, with no phrase said twice
+    _d, _w = rt_page_desc(_t), re.findall(r"[a-z0-9]+", rt_page_desc(_t).lower())
+    assert 120 <= len(_d) <= 160 and fit_desc(_d, False) == _d and _d.count(resume_templates.names(_t)[1]) == 1, _d
+    assert len({tuple(_w[i:i + 3]) for i in range(len(_w) - 2)}) == len(_w) - 2, ("a phrase twice", _d)
+_rtd = {t["id"]: rt_page_desc(t) for t in resume_templates.TEMPLATES}
+assert _rtd["bold"].startswith("Free Bold resume template: a large name and heavy headings. Download") and "Times New Roman, centred" in _rtd["traditional"], _rtd
+assert _rtd["academic"].startswith("Free Academic CV template: Georgia") and _rtd["entry"].startswith("Free Entry-level resume template: a blue"), _rtd
+# the role names on a template page keep their capitals (23 Dec 2026: "see the it support resume example", "vp of sales", "fp&a")
+assert [rlow_all(x) for x in ("IT support", "Sales leader and VP of sales", "UX designer", "Financial analyst (FP&A)")] == ["IT support", "sales leader and VP of sales", "UX designer", "financial analyst (FP&A)"]
+
+
 LIST_LABEL = {"jobs": "Field", "roles": "Kind of work", "skills": "Skill", "locations": "Place", "remote": "Remote work", "crypto": "Crypto and web3",
               "perks": "Perk", "salary": "Pay", "jobs-that-pay": "Hourly pay", "companies": "Company", "new": "New today", "entry-level": "First jobs",
               "internships": "Internships", "part-time": "Part-time", "contract": "Contract", "hybrid": "Hybrid", "tech": "Tech",
@@ -17789,7 +17812,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     def rt_card(t_):
         tags_ = [rt_lvl[x_] for x_ in t_["level"]] + [rt_sty[x_] for x_ in t_["style"]]
         return (f'<li class="tg-card" data-lvl="{" ".join(t_["level"])}" data-sty="{" ".join(t_["style"])}">'
-                f'<a class="tg-pic" href="{P}/resume-templates/{t_["id"]}/" tabindex="-1" aria-label="{e(t_["name"])} resume template, filled in with an invented example">{RT.sheet(t_)}</a>'
+                f'<a class="tg-pic" href="{P}/resume-templates/{t_["id"]}/" tabindex="-1" aria-label="{e(RT.names(t_)[1])}, filled in with an invented example">{RT.sheet(t_)}</a>'
                 f'<h3><a href="{P}/resume-templates/{t_["id"]}/">{e(t_["name"])}</a></h3><p>{e(t_["line"])}.</p>'
                 '<p class="tg-tags">' + "".join(f"<span>{e(x_)}</span>" for x_ in tags_) + "</p>"
                 f'<p class="tg-act"><a class="btn primary sm" href="{P}/resume/?tpl={t_["id"]}">Use this template</a><a href="{P}/resume-templates/{t_["id"]}/">Details</a></p></li>')
@@ -17829,7 +17852,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     ]
     rt_qh, rt_ld = qa_sec("Questions about [[resume templates]]", rt_qa, label="Questions", sid="questions")
     rt_ld += ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": "Free resume templates",
-              "itemListElement": [{"@type": "ListItem", "position": i_ + 1, "name": f'{t_["name"]} resume template', "url": f'{FULL}/resume-templates/{t_["id"]}/'} for i_, t_ in enumerate(RT.TEMPLATES)]},
+              "itemListElement": [{"@type": "ListItem", "position": i_ + 1, "name": RT.names(t_)[1], "url": f'{FULL}/resume-templates/{t_["id"]}/'} for i_, t_ in enumerate(RT.TEMPLATES)]},
               ensure_ascii=False).replace("</", "<\\/") + "</script>")
     rt_head = f'<link rel="stylesheet" href="{P}/resume.css?v={V}">'
     page("resume-templates/", f"Resume Templates: {RB_N} Free & ATS-Friendly | {SITE}",
@@ -17857,38 +17880,41 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         # the sample as a real Word file, one click and no account: people search for "<template> resume template word"
         docx_ = f"resume-templates/{t_['id']}/{t_['id']}-resume-template.docx"
         (OUT / docx_).parent.mkdir(parents=True, exist_ok=True)
-        (OUT / docx_).write_bytes(resume_docx.docx(RT.PEOPLE[t_["person"]], t_["id"], RT.ORDERS))
-        suits_ = "".join(f"<li><b>{e(n_)}</b>" + (f': see the <a href="{P}/resume/examples/{sl_}/">{e(by_role[sl_][0].lower())} resume example</a>' if sl_ in rex_data and sl_ in by_role else "") + "</li>" for n_, sl_ in t_["suits"])
+        (OUT / docx_).write_bytes(resume_docx.docx(RT.PEOPLE[t_["person"]], t_["id"], RT.ORDERS, paper=t_.get("paper", "letter")))     # 23 Dec 2026: the UK CV's was Letter
+        # rlow_all, not .lower() (23 Dec 2026): "see the it support resume example", "vp of sales", "ux designer", "financial analyst (fp&a)"
+        suits_ = "".join(f"<li><b>{e(n_)}</b>" + (f': see the <a href="{P}/resume/examples/{sl_}/">{e(rlow_all(by_role[sl_][0]))} resume example</a>' if sl_ in rex_data and sl_ in by_role else "") + "</li>" for n_, sl_ in t_["suits"])
         facts_ = [("Suits", ", ".join(rt_lvl[x_] for x_ in t_["level"]).lower().capitalize()), ("Look", t_["line"]), ("Font", t_["font"]), ("Colour", t_["colour"]),
                   ("Sections, in order", t_["order"]), ("Download", "PDF and Word, free, no account")]
         pp_ = RT.PEOPLE[t_["person"]]
         near_ = sorted((x_ for x_ in RT.TEMPLATES if x_["id"] != t_["id"]), key=lambda x_: -(len(set(x_["style"]) & set(t_["style"])) * 2 + len(set(x_["level"]) & set(t_["level"]))))[:4]
-        qa_ = [(q_.format(name=t_["name"]), a_) for q_, a_ in RT.COMMON_QA] + [(f"Is the {t_['name']} resume template ATS-friendly?", "Yes. " + t_["ats"])] + list(t_["qa"])
-        qh_, ld_ = qa_sec(f"Questions about the [[{t_['name']} template]]", qa_, label="Questions", sid="questions")
-        ld_ += ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "CreativeWork", "name": f'{t_["name"]} resume template',
+        # the name as a sentence needs it (23 Dec 2026): "Who the Entry-level template suits", not "Entry level"; "Is the UK CV template
+        # free?", not "UK CV resume template"
+        nm_, tn_ = RT.names(t_)
+        qa_ = [(q_.format(name=nm_, tn=tn_), a_) for q_, a_ in RT.COMMON_QA] + [(f"Is the {tn_} ATS-friendly?", "Yes. " + t_["ats"])] + list(t_["qa"])
+        qh_, ld_ = qa_sec(f"Questions about the [[{nm_} template]]", qa_, label="Questions", sid="questions")
+        ld_ += ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "CreativeWork", "name": tn_,
                 "description": t_["about"], "url": f'{FULL}/resume-templates/{t_["id"]}/', "isAccessibleForFree": True, "inLanguage": "en",
-                "encoding": {"@type": "MediaObject", "contentUrl": f"{FULL}/{docx_}", "encodingFormat": resume_docx.MIME, "name": f'{t_["name"]} resume template (Word)'},
+                "encoding": {"@type": "MediaObject", "contentUrl": f"{FULL}/{docx_}", "encodingFormat": resume_docx.MIME, "name": f'{tn_} (Word)'},
                 "publisher": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
-        ln_ = t_["line"] if re.match(r"(?:Arial|Times|Georgia|Garamond)\b", t_["line"]) else rlow(t_["line"])     # 23 Dec 2026: "arial, headings in capitals" read as a slip
         page(f"resume-templates/{t_['id']}/", f"{ttl_} | {SITE}",
-             f"The {t_['name']} resume template: {ln_}. {t_['about'].split('. ')[0]}. Free PDF and Word download, no account.",
+             rt_page_desc(t_),
              crumbs(("Resume builder", "resume/"), ("Resume templates", "resume-templates/"), (t_["name"], ""))
              + '<div class="tp-hero"><div>'
-             + f'<h1>{e(T_)}<span class="lt">: {e(t_["name"]) + ", " if t_["name"].lower() not in t_["title"].lower() else ""}free, with PDF and Word</span></h1>'
+             + f'<h1>{e(T_)}<span class="lt">: {e(t_["name"]) + ", " if t_["name"].lower().replace("-", " ") not in t_["title"].lower().replace("-", " ") else ""}free, with PDF and Word</span></h1>'     # "-": 23 Dec 2026, "Entry-level resume template: Entry level, free"
              + f'<p class="tldr"><strong>{e(t_["about"])}</strong> Fill it in and download it as a PDF or a Word file for free, with no account and no watermark.</p>'
              + act_row(f"resume/?tpl={t_['id']}", "Use this template", [(docx_, "Download the Word file"), ("resume-templates/", f"All {RB_N} templates"), ("resume/examples/", "Examples by job")],
                        note="Free, no account. The Word file is this sample, ready to edit in Word or Google Docs.")
              + '<dl class="tp-facts">' + "".join(f"<div><dt>{e(k_)}</dt><dd>{e(v_)}</dd></div>" for k_, v_ in facts_) + "</dl></div>"
-             + f'<figure><a class="tg-pic" href="{P}/resume/?tpl={t_["id"]}" tabindex="-1" aria-label="Open the {e(t_["name"])} template in the builder">{RT.sheet(t_)}</a>'
-               f'<figcaption class="note">The {e(t_["name"])} template with an invented example: {e(pp_["name"])}, {e(rlow_all(pp_["title"]))}.</figcaption></figure></div>'
-             + section(f"Who the {t_['name']} template [[suits]]", f'<ul class="ticks">{suits_}</ul><p>It suits {e(", ".join(rt_lvl[x_] for x_ in t_["level"]).lower())} candidates. '
+             + f'<figure><a class="tg-pic" href="{P}/resume/?tpl={t_["id"]}" tabindex="-1" aria-label="Open the {e(nm_)} template in the builder">{RT.sheet(t_)}</a>'
+               f'<figcaption class="note">The {e(nm_)} template with an invented example: {e(pp_["name"])}, {e(rlow_all(pp_["title"]))}.</figcaption></figure></div>'
+             + section(f"Who the {nm_} template [[suits]]", f'<ul class="ticks">{suits_}</ul><p>It suits {e(RT.LEVEL_WHO[t_["level"]])}. '
                        'The template is only the frame: what gets you called is the results under each job, written with a number where you have one.</p>', sid="suits", label="Who it suits")
-             + section(f"How the {t_['name']} template reads in [[screening software]]", f'<p>{e(t_["ats"])}</p>' + rt_ats, sid="ats", label="ATS")
-             + section(f"How to fill in the {t_['name']} template", rt_how, sid="how", label="Five steps")
+             + section(f"How the {nm_} template reads in [[screening software]]", f'<p>{e(t_["ats"])}</p>' + rt_ats, sid="ats", label="ATS")
+             + section(f"How to fill in the {nm_} template", rt_how, sid="how", label="Five steps")
              + qh_
              + section("Other resume templates [[like this one]]", '<ul class="tg-grid">' + "".join(rt_card(x_) for x_ in near_) + "</ul>"
                        + '<p class="note">All of them: ' + " · ".join(f'<a href="{P}/resume-templates/{x_["id"]}/">{e(x_["name"])}</a>' for x_ in RT.TEMPLATES if x_["id"] != t_["id"]) + "</p>", sid="more", label="More templates")
-             + f'<script src="{P}/resume.js?v={V}" defer></script>', head=ld_ + rt_head, cls="hub rtg rtp")
+             + f'<script src="{P}/resume.js?v={V}" defer></script>', head=ld_ + rt_head, cls="hub rtg rtp", desc_tail=False)
 
     lap('"Which free resume builders let you download the PDF": the q')
     # "Which free resume builders let you download the PDF": the question every "best free resume builder" list argues about (owner,
