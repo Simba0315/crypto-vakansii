@@ -5657,7 +5657,7 @@ del _t, _c, _w
 # brought searchers; Avis Budget Group, its owner since 2013, posts on its own board): an empty brand page points to the parent's jobs
 CO_PARENT = {"Zipcar": "Avis Budget Group"}
 CO_RENAME = {"United States 7  Zipcar": "Zipcar", "1US0 PerkinElmer U.S": "PerkinElmer", "253B AllianceBernstein": "AllianceBernstein",
-             "ICH0102 InnovaCare Management Services": "InnovaCare Management Services", "3II MPM Innovation": "MPM Innovation", "Arktura BV 1": "Arktura",
+             "ICH0102 InnovaCare Management Services": "InnovaCare Management Services", "3II MPM Innovation": "Mainsail Lodging & Development", "Arktura BV 1": "Arktura",
              # Teardown, 26 Nov 2026: a board named after a hiring system's folder ("Z. Do Not Use", "Default - DO NOT USE") or cut at a
              # preposition ("Law Society of"). The employer is the one its own postings name (Paylocity's hiringOrganization and page title,
              # BambooHR's text, the board's own title), read on 26 Nov 2026. A placeholder board that repeats an employer's own board loses
@@ -5730,12 +5730,20 @@ CO_RENAME.update(json.loads((ROOT / "company_names.json").read_text(encoding="ut
 CO_WAS = {}                                        # the way back: the name shown -> the names its boards stand under in the sources files and live.db
 for o_, n_ in CO_RENAME.items(): CO_WAS.setdefault(n_, []).append(o_)
 assert not [n_ for n_ in CO_WAS if CO_RENAME.get(n_, n_) != n_], [n_ for n_ in CO_WAS if CO_RENAME.get(n_, n_) != n_]       # a name mended twice leads to the last one at once
+# 23 Dec 2026: boards that stood under the name of one brand, clinic or sister company of the employer that hires on them ("Qdoba" for Doherty
+# Enterprises, whose board has Applebee's, Panera and Wendy's too). That company's own things stay its own: nothing goes along with the name.
+CO_OTHER = {"Qdoba", "DUAL North America", "Big Bowl", "Nazareth Living Center", "Utility Fleet Services", "Band-It-IDEX", "BAND-IT", "Halkey-Roberts", "Bandera Healthcare", "Protech Electronics", "Greenfields of Geneva",
+            "Bethlehem Animal Hospital", "Fidelity Motors", "Manatee Memorial Hospital", "Festival Fun Parks", "Global Draw", "Verdipapirsentralen ASA", "Hawks Prairie Veterinary Hospital", "ASAS Health", "YCL York China Comm",
+            "LEGOLAND Parks", "Chessington World of Adventures Resort", "Trans World International", "ONSITE", "Select Eye Care", "Hunt Community", "R & C Trading", "Atlanta Falcons Stadium",
+            "Coppermine Dental Studio - Madera Canyon"}
+assert not CO_OTHER - set(CO_RENAME), CO_OTHER - set(CO_RENAME)
 # what is kept by an employer's name or by its slug goes with it: its site, its H-1B filings, the lists it is on, its logo (copied in main() from the old file)
-for s_ in (LISTED, FOR_CLIENTS, AGENTS_ONLY, KNOWN): s_ |= {CO_RENAME[c_] for c_ in s_ if c_ in CO_RENAME}
+for s_ in (LISTED, FOR_CLIENTS, AGENTS_ONLY, KNOWN): s_ |= {CO_RENAME[c_] for c_ in s_ if c_ in CO_RENAME and c_ not in CO_OTHER}
 for o_, n_ in CO_RENAME.items():
+    if o_ in CO_OTHER: continue
     if o_ in LOGO_SITE: LOGO_SITE.setdefault(n_, LOGO_SITE[o_])
     if slugify(o_) != slugify(n_) and slugify(o_) in H1B: H1B.setdefault(slugify(n_), H1B[slugify(o_)]); del H1B[slugify(o_)]
-LOGO_AS = {slugify(n_): slugify(o_) for o_, n_ in CO_RENAME.items() if slugify(o_) in LOGOS and slugify(n_) not in LOGOS}
+LOGO_AS = {slugify(n_): slugify(o_) for o_, n_ in CO_RENAME.items() if o_ not in CO_OTHER and slugify(o_) in LOGOS and slugify(n_) not in LOGOS}
 LOGOS |= set(LOGO_AS)
 
 # Records that are not job openings, or not from an employer (teardown, 26 Nov 2026). A recruiter's cold email posted as a job ("TiffanyKnaul",
@@ -5777,9 +5785,10 @@ SANDBOX_MIN = 3         # a board with at least this many test postings, a third
 # Sandbox", "myInterview - Staging" ("Testing close and re-open jobs"), "NCC 2024 - Test 1" ("testjob42"), "ats_sandbox_yello.co", and Gem's
 # own test company "Oats Testing" (106 open: "Adam Oats Test Job (Copy) (Copy)", "Brad bug bash perms"). 22 Dec 2026: "Gem (Smb)" ("Demo Job"),
 # "HappyDance [Partnership] (Integration)" (every text is "***DEMO JOB POST***") and "TestBox (Buffer2)", a seller of demo copies of programs,
-# whose twelve jobs were made within ninety seconds. Not "Sandbox Mutual Insurance",
+# whose twelve jobs were made within ninety seconds. 23 Dec 2026: "Bubba Gump Shrimp", Rippling's demo account ("dunder-mifflin…"), whose ten
+# jobs ("Butterfly effects", "LOVB Test") share one invented text. Not "Sandbox Mutual Insurance",
 # "SandboxAQ", "Learning Sandbox", "The Sandbox" or a testing laboratory ("Atlantic Testing Laboratories", "Inspired Testing").
-SANDBOX_CO = re.compile(r"(?i)^gem \((?:smb|oats|gabs)\)$|\[partnership\] \(integration\)$|\(buffer ?\d*\)$|[\[(]\s*sandbox\s*[\])]|\bats sandbox$|hr sandbox$|^(?:[a-z]+_)*sandbox_|\s[-–]\s*(?:sandbox|staging)$|\s[-–]\s*test \d+$|^oats testing$")
+SANDBOX_CO = re.compile(r"(?i)^gem \((?:smb|oats|gabs)\)$|\[partnership\] \(integration\)$|\(buffer ?\d*\)$|[\[(]\s*sandbox\s*[\])]|\bats sandbox$|hr sandbox$|^(?:[a-z]+_)*sandbox_|\s[-–]\s*(?:sandbox|staging)$|\s[-–]\s*test \d+$|^oats testing$|^bubba gump shrimp$")
 # A title the hiring system did not give ("Unavailable": 135 open iCIMS jobs on 27 Nov 2026, 120 of them at S&B Engineers and Constructors);
 # iCIMS writes the real one in the posting's address (/jobs/14717/project-expeditor/job), which is read instead. The record's slug stays.
 LOST_TITLE = re.compile(r"(?i)^\W*(?:unavailable|untitled|no title|n/?a|null|none)\W*$")

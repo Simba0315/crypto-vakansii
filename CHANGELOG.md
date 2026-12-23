@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 14:30 UTC: More than a hundred employers show under their own name: boards that stood under one clinic, restaurant or sister company of the group that hires on them (Doherty Enterprises, Benedictine, Quanta Services, IDEX, MB2 Dental, Universal Health Services, Howden, Nordson and others), and names without slogans, departments and capitals. 31 of them got their own logo; a brand's logo, site and visa filings stay with the brand. Rippling's demo board is no longer listed as an employer.
 - 2026-12-23 13:55 UTC: Phone lists keep in sight what decides (Applied, Featured, Urgently hiring, Telegram post, Asks N+ years, Security clearance); a list's bookmark follows My jobs; a job page on a phone never cuts a place that names several towns or "Hybrid", a talent pool says so under its title, and a job not found for days shows no green check during an outage
 - 2026-12-23 13:52 UTC: The opening lines of a job (lists, search, cards) start at the start of a sentence: one posting in eight began inside one ("Is filled. To be in consideration ..."), because "the role" was looked for as a heading and stands in ordinary sentences too
 - 2026-12-23 13:52 UTC: Five new first screens, drawn with a second pair of eyes and checked against the old pages link by link: the home page, a job page (pay, hours and key requirements first, one Apply card), the search pane, the lists on phones, and My jobs
