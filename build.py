@@ -46,6 +46,7 @@ import quiz_pages                        # skill self-tests (/skill-tests/)
 import glossary_terms                   # the glossary, one page per term (/glossary/)
 import startups                         # employers whose own postings say they are venture-backed (/startup-jobs/)
 import fingerprint                      # the daily fingerprint of the open-job list (/status/fingerprint/)
+import hours_info                       # the hours and shifts a posting names, in its own words (the top of a job page)
 import dedupe                           # when two titles are the same one (dedupe.title_key), for the short lists
 # training, licences and exams of each kind of work for /how-to-become/<role>/: drafted by Claude and read for wrong facts by a second
 # request (ai_fill.py become); a kind of work without an entry keeps the page as it was
@@ -8159,7 +8160,10 @@ def job_page(j, active_by_cat):
              f'<a class="btn primary go" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post" if j.get("tg") else "Apply"}<i aria-hidden="true"></i></a></div>' if j["active"] and j["url"] else "")
     # The first screen (21 Dec 2026): who hires and where, the title, its marks, the pay and the facts, Apply and Save, with the ring of the
     # posting's age beside them; on a phone the ring stands under the buttons, small, with its words at its side.
-    ask_ = ((f'<div class="jask-r"><p class="jask-h">{"Skill" if len(skills_) == 1 else "Skills"} it names</p><div class="pills">{"".join(skills_)}</div>' if skills_ else "")
+    # the hours come first (23 Dec 2026, a nurse's walk through the site: the shift decides, and it stood under "About us" and the duties)
+    hrs_ = hours_info.of_html(j.get("desc") or "", j["title"])
+    ask_ = ((f'<div class="jask-r"><p class="jask-h">Hours and shifts, in the posting’s words</p><ul class="jhrs">{"".join(f"<li>{e(x_)}</li>" for x_ in hrs_)}</ul></div>' if hrs_ else "")
+            + (f'<div class="jask-r"><p class="jask-h">{"Skill" if len(skills_) == 1 else "Skills"} it names</p><div class="pills">{"".join(skills_)}</div>' if skills_ else "")
             + (f'<p class="note" id="match" data-tags="{e("|".join(j["tags"]))}" hidden></p>' if j["tags"] and j["active"] else "") + ("</div>" if skills_ else "")
             + (f'<div class="jask-r"><p class="jask-h">It offers</p><div class="pills">{"".join(offers_)}</div></div>' if offers_ else ""))
     if ask_: ask_ = f'<div class="jask">{ask_}</div>'

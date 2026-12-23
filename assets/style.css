@@ -6390,6 +6390,9 @@ main.kp.home>.sec,main.kp.home>.sec:first-child{margin-top:62px}
 .jask-h{margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--faint)}
 .jask .pills{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:0}
 .jask .fitline{margin:12px 0 0}
+.jhrs{display:grid;gap:7px;margin:0;padding:0;list-style:none;font-size:16.5px;line-height:1.45;color:var(--text)}
+.jhrs li{position:relative;margin:0;padding-left:16px}
+.jhrs li::before{content:"";position:absolute;left:0;top:.56em;width:6px;height:6px;border-radius:50%;background:var(--green)}
 .jask~.tldr,.jpost .jask+.tldr{margin-bottom:30px;padding-bottom:0;border-bottom:0;font-size:17px;line-height:1.6}
 .jpost [itemscope]>h2,.jpost>h2{font-size:clamp(21px,2vw,26px);line-height:1.2}
 /* the pay on its scale: a row of dots, the range in green, the median as a mark */
