@@ -4406,10 +4406,7 @@ main.lp .sec-head.lst{margin-top:64px;margin-bottom:22px}
 .jhero a.pill:hover{border-color:var(--text);color:var(--text)}
 .jhero .banner{margin:28px 0 0}
 .jhero+.cols,.jhero~.cols{margin-top:28px}
-.cols:has(>.jside){grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:stretch}
-.jpost{padding:40px 48px 34px;border:1px solid var(--line);border-radius:28px;background:var(--card)}
-.jpost .tldr{max-width:none;margin:0 0 32px;padding:0 0 30px;border-bottom:1px solid var(--line);font-size:18px;line-height:1.6}
-.jpost>h2,.jpost [itemscope]>h2{margin:0 0 20px;font-size:clamp(24px,2.4vw,30px);letter-spacing:-.035em}
+.jpost .tldr{max-width:none;border-bottom:1px solid var(--line);line-height:1.6}
 .jpost .prose{font-size:16.5px;line-height:1.72}
 .jpost .desc h2,.jpost .desc h3,.jpost .desc h4{margin:34px 0 12px;font-size:19px;letter-spacing:-.015em}
 .jpost .desc>:first-child{margin-top:0}
@@ -4418,9 +4415,7 @@ main.lp .sec-head.lst{margin-top:64px;margin-bottom:22px}
 .jpost>.note{margin:28px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:13.5px}
 .jpost .h2s{margin:44px 0 12px;font-size:22px;letter-spacing:-.025em}
 .jpost .tbadges{margin:18px 0 0}
-.jpost+.sec{margin-top:72px}
 /* the side column: three cards, not one long box of fourteen parts */
-.side.jside{position:static;display:flex;flex-direction:column;gap:14px;min-width:0}
 .jcard{padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--card)}
 .jcard-h{margin:0 0 14px;font:650 15.5px/1.3 var(--display);letter-spacing:-.01em}
 .jdec .paybar{margin:0 0 18px}
@@ -4430,15 +4425,6 @@ main.lp .sec-head.lst{margin-top:64px;margin-bottom:22px}
 .jdec .pb-t i{border-radius:999px}
 .jdec .pb-s{font-size:13.5px}
 .jdec .pb-th{margin:0 0 18px;padding:14px 0 0;border-top:1px solid var(--line);font-size:13.5px}
-.jdec #apply{width:100%;justify-content:space-between;padding:8px 8px 8px 24px;font-size:16px}
-.jdec #apply i,.jstick .btn.go i{width:40px;height:40px}
-.jdec .note.goes{margin:10px 0 0;font-size:12.5px}
-.jdec .sideact{gap:8px;margin-top:14px}
-.jdec .sideact .btn{margin:0;padding:10px 12px;font-size:14px}
-.jdec #apply-hint{margin:12px 0 0;font-size:13px}
-.jdec .applyfit{margin:12px 0 0}
-.jhelp .jtools{margin:0 0 12px;border-radius:16px}
-.jhelp .jtools .linkbtn{padding:12px 16px}
 .jhelp .rmbox,.jhelp .fitbox{margin:10px 0 0;padding:14px 16px;border-radius:16px}
 .jhelp .askai{margin:10px 0 0;padding:14px 16px;border-radius:16px;border-style:solid;border-color:var(--line);background:var(--bg)}
 .jfacts dl.meta{grid-template-columns:minmax(96px,max-content) 1fr;gap:0 16px;margin:0;font-size:14.5px}
@@ -4457,7 +4443,6 @@ main.lp .sec-head.lst{margin-top:64px;margin-bottom:22px}
 .rplm>summary{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;cursor:pointer;font-weight:600;font-size:15px;list-style:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .rplm>summary::-webkit-details-marker{display:none}
 .rplm>summary:hover{text-decoration-color:var(--brand);text-decoration-thickness:2px}
-.jv .jv-co .js a.rpl-n{font:inherit;font-weight:600;letter-spacing:0;color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
 /* once the cards have scrolled away, a small card with Apply stays in view (site.js hides it while the main button is on screen) */
 .jstick{position:sticky;top:84px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:6px;padding:14px 14px 14px 20px;
   border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:0 20px 40px -28px rgba(14,14,12,.35);transition:opacity .2s ease}
@@ -4474,8 +4459,6 @@ main.lp .sec-head.lst{margin-top:64px;margin-bottom:22px}
 .pane .jhero .sec-label{display:none}
 .pane .jhero .pills{margin-top:14px}
 .pane .cols{display:flex;flex-direction:column;gap:14px;margin-top:18px}
-.pane .side.jside{display:contents}
-.pane .jdec{order:-1}
 .pane .jpost{padding:0;border:0;border-radius:0}
 .pane .jstick{display:none}
 /* ...but once Apply has scrolled above the pane, the small card is there at its top (app.js, keepApply); the bar has no height, so nothing moves */
@@ -4506,14 +4489,6 @@ main.srch .job.rgone>a,main.srch .job.rgone>.ract{display:none}
 main.srch .rgone-t{margin:0;padding:14px 16px;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){main.srch .ract{transition:none}}
 @media (max-width:860px){
-  .cols:has(>.jside){grid-template-columns:minmax(0,1fr);gap:14px}
-  .cols>aside.side.jside{display:contents}
-  .cols>aside.side.jside>*{order:2;margin-top:0}
-  .cols>aside.side.jside>.jdec{order:-1;display:flex;flex-direction:column}
-  .cols:has(>.jside)>article{order:0}
-  .jdec #apply{order:-3}
-  .jdec .note.goes{order:-2;margin:10px 0 0;text-align:center}
-  .jdec .sideact{order:-1;margin:12px 0 18px}
   .jdec .paybar{margin-top:4px;padding-top:18px;border-top:1px solid var(--line)}
   .jstick{display:none}
   .jhero .jhead{flex-direction:column;gap:16px}
@@ -4529,8 +4504,6 @@ main.srch .rgone-t{margin:0;padding:14px 16px;font-size:14px;color:var(--muted)}
   .jhero .pills{gap:6px;margin-top:16px}
   .jhero .pill{padding:4px 10px;font-size:12.5px}
   .jcard{margin:0 -10px;padding:20px;border-radius:22px}
-  .jpost{margin:0 -10px;padding:26px 20px 24px;border-radius:24px}
-  .jpost .tldr{margin-bottom:24px;padding-bottom:22px;font-size:16.5px}
   .jpost .prose{font-size:16px}
 }
 .pane .jhero::after,.pane .jhero::before{display:none}
@@ -4543,11 +4516,7 @@ main.srch .rgone-t{margin:0;padding:14px 16px;font-size:14px;color:var(--muted)}
 .jfrow dd{margin:0;font:650 16.5px/1.25 var(--display);letter-spacing:-.01em;color:var(--text);overflow-wrap:anywhere}
 .jfrow dd.nd{font-weight:500;color:var(--faint)}
 .jpaynote{margin:10px 2px 0;line-height:1.4;max-width:62ch}
-.jdec .jtwo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.jdec .jtwo .btn{margin:0;padding:10px 12px;border-color:var(--line2);font-size:14px;line-height:1.25;white-space:nowrap}
-.jdec .jtwo+.sideact{margin-top:8px}
 @media (max-width:1100px){.jfrow>div{flex-basis:calc(33.34% - 1px)}}
-@media (max-width:860px){.jdec .jtwo{order:-1;margin-top:12px}.jdec .jtwo+.sideact{margin-top:8px}}
 @media (max-width:700px){
   .jfrow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;border:0;border-radius:0;background:none;overflow:visible}
   .jfrow>div{flex:1 1 calc(33.3% - 6px);margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
@@ -5640,7 +5609,6 @@ table.adm-log td:last-child{min-width:280px}
    the like: 40 px, their counts in 12 px type) ---- */
 @media(max-width:720px){
   header.site a.logo{min-height:44px}
-  .jdec .jtwo .btn,.jdec .sideact .btn{min-height:44px}
   .share .share-i{gap:4px}
   .shbtn{width:42px;height:42px}
   .share .linkbtn{min-height:44px}
@@ -5722,7 +5690,6 @@ main.lp .sec-head.lst h2{margin:0;font-size:clamp(19px,1.9vw,23px);font-weight:7
 
 /* ---- the job page: Apply first in its card, Save and Mark as applied, Tailor my resume and Cover letter under it, then "Email me jobs
    like this" in one line, then the pay; every action in sight (job_page in build.py) ---- */
-.jdec .jtwo+.alertf.alert1,.jdec .sideact+.alertf.alert1,.jdec #apply-hint+.alertf.alert1{margin:14px 0 0}
 .jdec .alertf.alert1{padding:12px 0 0;border-top:1px solid var(--line)}
 .jdec .alert1-l{font-size:14px;white-space:normal}
 .jdec .alert1-f{flex-basis:100%;max-width:none}
@@ -5730,7 +5697,6 @@ main.lp .sec-head.lst h2{margin:0;font-size:clamp(19px,1.9vw,23px);font-weight:7
 .jdec .alert1-f select{padding:0 6px}
 .jdec .alertf.alert1 .btn{flex:none;width:auto;min-height:42px;margin:0;padding:0 14px;font-size:14px}
 .jdec .alertf.alert1+.paybar{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.jdec #apply+.note.goes{margin-bottom:4px}
 
 
 /* ---- one filled button a screen: the jobs menu's Search (and Search jobs on the home page, Apply on a job page). Post a job is a quiet
@@ -6201,9 +6167,6 @@ header.site .hact .icon:hover,header.site .hact .hmy:hover{border-color:transpar
   main.help .qa.one dt a{display:inline-block;padding:12px 0;margin:-12px 0}
 }
 
-.jdec .note.elig{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:13.5px;line-height:1.45;text-align:left}
-.jdec .note.elig b{font-weight:700}
-@media (max-width:860px){.jdec .note.elig{order:-2}}
 
 /* 5 Dec 2026 (evening): on a phone, home: the five pay links under the pay figures ("$100K or more" ... "$300K or more") were 15 px high and 22 px apart, so a thumb often opened the neighbour. Same look and order; each line is a little taller and the area that answers a tap is about 30 px high, with no overlap between rows. */
 @media(max-width:700px){
@@ -6514,165 +6477,6 @@ main.kp.home>.sec,main.kp.home>.sec:first-child{margin-top:62px}
 .flds-all input:focus-visible+.btn{outline:3px solid var(--brand);outline-offset:2px}}
 @media(pointer:coarse),(max-width:700px){.flds h3 a{padding:10px 0;margin:-10px 0}}      /* the field names on the home page were 23 px high: a finger needs about 40 px; margins keep the layout */
 
-/* ===== The job page, 21 Dec 2026: the first screen answers what a reader asks before the text: who hires and where, the pay, how to apply, and
-   how fresh the posting is (.life, dial.life: a dot a day, green for the days it has been open, pale for the days until half of similar jobs are
-   closed). What it offers and the skills it names open the posting itself. The names are new (.jv), so the older rules of the first screen
-   (.jhero, .jfrow) are left out of the page by the cut. The pane of the search page shows the same markup, small. ===== */
-.jv{--ld:#1f9d55;--lh:#a6d8bb;--lr:#d8d5cb;position:relative;margin:18px 0 0;padding:26px 44px 36px;border-radius:28px;background:var(--bg2)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .jv{--ld:#5fdc9a;--lh:#286b48;--lr:#3b3d38}}
-:root[data-theme=dark] .jv{--ld:#5fdc9a;--lh:#286b48;--lr:#3b3d38}
-.jv .crumbs{margin:0 0 24px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.jv-g{display:contents}
-@media(min-width:701px){
-  .jv:has(.life){display:grid;grid-template-columns:minmax(0,1fr) 256px;column-gap:48px;align-items:start}
-  .jv:has(.life)>*{grid-column:1}
-  .jv:has(.life)>.crumbs,.jv:has(.life)>.banner{grid-column:1/-1}
-  .jv .jhead{grid-column:1}
-  .jv .life{grid-column:2;grid-row:2/span 5;align-self:center}
-}
-.jv .jhead{display:block;margin:0;min-width:0}
-.jv-co{display:flex;align-items:center;gap:14px;margin:0 0 22px}
-.jv .jv-co .ava.lg{flex:none;width:56px;height:56px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:none}
-.jv .jv-co .ava.lg img{padding:7px;border-radius:16px}
-.jv .jv-co .ava.lg:not(.has),.chead .cohead .ava.lg:not(.has){background:var(--card);color:var(--muted)}      /* the icon of the field, not a white square, in the dark theme */
-.jv .jv-co .js{display:block;min-width:0;font-size:16px;line-height:1.4;color:var(--muted);white-space:normal;overflow:visible}
-.jv .jv-co .js a{font:650 18px/1.3 var(--display);letter-spacing:-.01em;color:var(--text);text-decoration:none}
-.jv .jv-co .js a:hover{text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:4px}
-.jv-at{display:block}.jv-at i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.jv .sec-label{margin:0 0 12px}
-.jv h1{max-width:24ch;margin:0;font-size:clamp(32px,3.7vw,48px);line-height:1.04;letter-spacing:-.042em;text-wrap:balance}
-.jv.jv h1:has(+.pills){margin-bottom:18px}
-.jv.shut .sec-label{background:var(--card);color:var(--muted)}
-.jv .pills{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:0}
-.jv .pill,.jask .pill{padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;line-height:1.35;color:var(--muted)}
-.jv .pill.ok,.jv .pill.fitb,.jask .pill.perk{border-color:transparent;background:var(--green-soft);color:var(--green)}
-.jv .pill.warn,.jv .pill.urg{border-color:transparent}
-.jv .pill.warn{background:var(--amber-soft);color:var(--amber)}
-.jv .pill.urg{background:var(--amber-soft);color:var(--amber)}
-.jask a.pill{text-decoration:none}.jv a.pill{text-decoration:none}
-.jask a.pill:hover,.jv a.pill:hover{border-color:var(--text);color:var(--text)}
-/* the facts: the pay large, the rest beside it, no boxes */
-.jv-f{--fg:24px;display:flex;flex-wrap:wrap;gap:18px 0;margin:28px 0 0 calc(-1px - var(--fg));padding:0;clip-path:inset(-4px 0 -4px calc(1px + var(--fg)))}      /* the line at the start of a row is cut off */
-.jv-f>div{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;padding:0 var(--fg);border-left:1px solid var(--line2)}
-.jv-f dt{margin:0 0 5px;font-size:13px;font-weight:500;color:var(--faint)}
-.jv-f dd{margin:0;font:600 17px/1.2 var(--display);letter-spacing:-.01em;color:var(--text);overflow-wrap:anywhere}
-.jv-f>div:first-child dd{font-size:clamp(25px,2.5vw,32px);line-height:1;font-weight:700;letter-spacing:-.035em}
-.jv-f>div:first-child dd.nd{font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--muted)}
-.jv-f dd small{display:block;margin-top:7px;font:500 13.5px/1.3 "Public Sans","Public Sans Fallback",system-ui,sans-serif;letter-spacing:0;color:var(--muted)}
-.jv .jpaynote{margin:12px 0 0}
-/* Apply, Save, Applied */
-.jact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:28px 0 0}
-.jact .btn.go{min-width:310px;margin:0;justify-content:space-between;padding:8px 8px 8px 26px;font-size:17px}
-.jact .btn.go i{width:44px;height:44px}
-.jact .sideact{display:flex;gap:10px;margin:0}
-.jact .sideact .btn{flex:none;min-height:60px;margin:0;padding:0 24px;border-radius:999px;border-color:var(--line2);background:var(--card);font-size:15.5px}
-.jact .sideact .btn[aria-pressed=true]{border-color:var(--text)}
-.jact .applyfit{flex:1 1 100%;margin:2px 0 0}
-.jv>.note{margin:10px 0 0;font-size:13.5px;text-align:left}
-.jv .note.goes b{font:inherit;font-weight:650;color:var(--text)}
-.jv .note.elig{max-width:70ch;margin:14px 0 0;padding:11px 14px;border-radius:12px;background:var(--amber-soft);color:var(--amber);font-size:14px;line-height:1.45}
-.jv .note.elig b{font-weight:700}
-.jv .banner{margin:26px 0 0;padding:14px 18px;border-radius:14px;font-size:15px}
-.jv .fit1{margin:12px 0 0}
-/* the ring of days */
-.life{display:grid;grid-template-columns:100%;justify-items:center;align-content:center;margin:0;text-align:center}
-.life figcaption{display:contents}
-.life p{margin:0}
-.lf-r{grid-area:1/1;width:240px;max-width:100%}
-.lf-r svg{display:block;width:100%;overflow:visible}
-.lf-r path{fill:none;stroke-width:5.4;stroke-linecap:round}
-.lf-r .lr{stroke:var(--lr)}.lf-r .lh{stroke:var(--lh)}.lf-r .ld{stroke:var(--ld)}
-.lf-r .old .ld{stroke:var(--amber)}.lf-r .off .ld{stroke:var(--faint)}
-.lf-r .ln{fill:var(--ld);transform-box:fill-box;transform-origin:center;animation:lfp 2.6s ease-in-out infinite}
-@keyframes lfp{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
-.lf-n{grid-area:1/1;align-self:center;display:flex;flex-direction:column;gap:5px}
-.lf-n b{font:700 38px/1 var(--display);letter-spacing:-.04em;color:var(--text)}
-.lf-n span{font-size:13.5px;line-height:1.3;color:var(--muted)}
-.lf-h{padding-top:16px;font-size:14px;line-height:1.45;color:var(--muted);text-wrap:balance}
-.lf-c{display:flex;align-items:center;gap:8px;padding-top:8px;font-size:14px;line-height:1.4;color:var(--text)}
-.lf-c i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--brand)}
-/* the posting: the skills and the offers first */
-.jv~.cols{margin-top:28px}
-.jask{display:grid;gap:18px;margin:0 0 28px;padding:0 0 28px;border-bottom:1px solid var(--line)}
-.jask-h{margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--faint)}
-.jask .pills{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:0}
-.jask .fitline{margin:12px 0 0}
-.jhrs{display:grid;gap:7px;margin:0;padding:0;list-style:none;font-size:16.5px;line-height:1.45;color:var(--text)}
-.jhrs li{position:relative;margin:0;padding-left:16px}
-.jhrs li::before{content:"";position:absolute;left:0;top:.56em;width:6px;height:6px;border-radius:50%;background:var(--green)}
-.jask~.tldr,.jpost .jask+.tldr{margin-bottom:30px;padding-bottom:0;border-bottom:0;font-size:17px;line-height:1.6}
-.jpost [itemscope]>h2,.jpost>h2{font-size:clamp(21px,2vw,26px);line-height:1.2}
-/* the pay on its scale: a row of dots, the range in green, the median as a mark */
-.jdec .pb-h b{font-size:24px}
-.jdec .pb-t,.pb-t:has(>.pb-d){height:10px;border-radius:0;background:none;box-shadow:none}
-.pb-d{position:absolute;inset:0;background:var(--line2);-webkit-mask:radial-gradient(circle,#000 3px,transparent 3.4px) 0 0/10px 10px repeat-x;mask:radial-gradient(circle,#000 3px,transparent 3.4px) 0 0/10px 10px repeat-x}
-.jdec .pb-t .pb-d i{border-radius:0;background:var(--brand)}
-.jdec>.paybar:first-child{margin-top:0;padding-top:0;border-top:0}
-.jdec .pb-th{margin-bottom:0}
-.jdec .jtwo{margin-top:18px}
-.jdec>.jtwo:first-child{margin-top:0}
-.jdec>.alertf.alert1:first-child{margin:0;padding:0;border-top:0}
-/* the side column scrolls with the posting and stays at its own end while a long posting goes on */
-@media(min-width:861px){
-  .jv~.cols>.side.jside{position:sticky;bottom:20px;align-self:end;top:auto}
-  .jv~.cols:has(>.jside){min-height:0}
-}
-/* Apply stays in reach: a bar under the header once the button has left the screen (a phone has its own at the bottom, .mbar) */
-.jside>.jstick{position:fixed;z-index:12;top:60px;left:0;right:0;margin:0;padding:9px max(20px,calc(50vw - 570px));border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);box-shadow:0 14px 30px -26px rgba(14,14,12,.5);transition:transform .22s ease,opacity .18s ease,visibility .18s}
-.jside>.jstick.off{transform:translateY(-100%)}
-.jside>.jstick b{-webkit-line-clamp:1;font:650 16px/1.3 var(--display);letter-spacing:-.01em}
-@media(prefers-reduced-motion:reduce){.jside>.jstick{transition:none}.lf-r .ln{animation:none}}
-.jv~.sec{margin-top:72px}
-@media(max-width:1000px){.jv{padding:24px 30px 32px}.jv-f{--fg:18px}}
-@media(min-width:701px) and (max-width:1000px){.jv:has(.life){grid-template-columns:minmax(0,1fr) 180px;column-gap:28px}.lf-n b{font-size:29px}.jact .btn.go{min-width:260px}}
-/* the ring small, its words beside it: a phone, and the pane of the search page */
-@media(max-width:700px){
-  .jv{display:flex;flex-direction:column;margin:8px -10px 0;padding:16px 20px 24px;border-radius:24px}
-  .jv .crumbs{margin:0 0 16px}
-  .jv-co{gap:12px;margin:0 0 16px}
-  .jv .jv-co .ava.lg,.jv .jv-co .ava.lg img{border-radius:13px}
-  .jv .jv-co .ava.lg{width:46px;height:46px}
-  .jv .jv-co .ava.lg img{padding:5px}
-  .jv .jv-co .js a{font-size:17px}.jv .jv-co .js{font-size:15px}
-  .jv .sec-label{margin:0 0 10px}
-  .jv h1{max-width:none;font-size:clamp(28px,8vw,34px)}
-  .jv.jv h1:has(+.pills){margin-bottom:14px}
-  .jv .pills,.jask .pills{gap:6px}
-  .jv .pill{padding:5px 11px;font-size:13px}
-  .jv-f{--fg:16px;gap:16px 0;margin-top:22px}
-  .jv-f>div:first-child{flex:1 1 100%}
-  .jv-f>div:first-child dd{font-size:30px}
-  .jv-f dd{font-size:16px}
-  .jact{gap:8px;margin:22px 0 0}
-  .jact .btn.go{flex:1 1 100%;min-width:0}
-  .jact .sideact{flex:1 1 100%;gap:8px}
-  .jact .sideact .btn{flex:1 1 0;min-height:48px;padding:0 10px;font-size:15px}
-  .jv>.note{text-align:center}.jv>.note.elig,.jv>.jpaynote{text-align:left}
-  .jv .life{order:5;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--line2)}
-  .jask{gap:16px;margin-bottom:22px;padding-bottom:22px}
-  .jask~.tldr,.jpost .jask+.tldr{margin-bottom:24px;font-size:16px}
-  .jv~.sec{margin-top:52px}
-}
-@media(max-width:700px){.life{grid-template-columns:74px minmax(0,1fr);gap:0 16px;justify-items:start;align-items:center;text-align:left}.lf-r{grid-area:1/1/span 3/auto;width:74px}.lf-r path{stroke-width:6.4}.lf-n{grid-area:auto/2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 7px}.lf-n b{font-size:20px}.lf-n span{font-size:14.5px}.lf-h{grid-column:2;padding-top:3px}.lf-c{grid-column:2;padding-top:3px}}
-.pane .jv.jv{display:flex;flex-direction:column;margin:0;padding:0;border-radius:0;background:none}
-.pane .jv .sec-label{display:none}
-.pane .jv h1,.pane .jv h2.pane-h{max-width:none;margin:0;font:700 27px/1.12 var(--display);letter-spacing:-.035em}
-.pane .jv h2.pane-h+.pills{margin-top:14px}
-.pane .jv-co{margin-bottom:14px}
-.pane .jv-f{--fg:16px;margin-top:22px}
-.pane .jact{margin-top:20px}.pane .jact .btn.go{min-width:0;flex:1 1 240px}.pane .jact .sideact .btn{min-height:56px;padding:0 16px;font-size:14.5px}
-.pane .jv .life{order:5;align-self:stretch;grid-template-columns:74px minmax(0,1fr);gap:0 16px;justify-items:start;align-items:center;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--line);text-align:left}
-.pane .lf-r{grid-area:1/1/span 3/auto;width:74px}.pane .lf-r path{stroke-width:6.4}
-.pane .lf-n{grid-area:auto/2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 7px}.pane .lf-n b{font-size:20px}.pane .lf-n span{font-size:14.5px}
-.pane .lf-h,.pane .lf-c{grid-column:2;padding-top:3px}
-.pane .jside>.jstick{display:none}
-/* on a phone the posting comes right after the first screen, the pay on its scale and the tools after the posting (they stood between the two) */
-@media(max-width:860px){
-  .jv~.cols>aside.side.jside>.jdec{order:2;display:block}
-  .jv~.cols .jdec .paybar{margin-top:0;padding-top:0;border-top:0}
-  .jv~.cols .jdec .jtwo{margin-top:18px}
-  .jv~.cols .jdec>.jtwo:first-child{margin-top:0}
-}
 /* ===== Search, 21 Dec 2026 =====
    The first job stood 783 px down on a computer and below the second screen on a phone. The panel holds only the search: the box and the
    six menus are one card, the quick filters one line under it. The title, the count, the sort and the two buttons head the results, the
@@ -6746,7 +6550,7 @@ main.srch #results .job time[style]::after{content:"";flex:none;box-sizing:borde
   background:conic-gradient(currentColor calc(var(--o)*6deg + 14deg),transparent 0) content-box;padding:1.5px}
 main.srch #results .job.sel>a{box-shadow:inset 3px 0 0 var(--brand)}
 main.srch .pane>p:first-child:has(.pane-open),main.srch .pane>.pbar+p:has(.pane-open){position:absolute;z-index:1;top:26px;right:30px;margin:0}
-main.srch .pane .jv-co{padding-right:236px}
+main.srch .pane .jv-co{padding-right:224px}
 main.srch .pane-copy{margin:0 14px 0 0;padding:0;border:0;background:none;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:500;line-height:1.5;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
 main.srch .pane-copy:hover{color:var(--text)}
 main.srch .sx-ask{border-top:1px solid var(--line)}
@@ -6921,6 +6725,310 @@ main.lp .jobs .job time[style]::after{content:"";flex:none;box-sizing:border-box
    last of the block (row 5: nothing else in the block uses it). A block without the dots (too few jobs posted in the 14 days to draw them)
    keeps the day on row 4: an empty row would add its gap. */
 @media(max-width:400px){main.lp .lhead:has(.ld-n) .lh-top .lchk{grid-row:5}}
+
+/* 23 Dec 2026, approved board: the job and the phone rows. The title, terms and requirements stay together.
+   One set of actions, between the terms and the posting in the pane and on a phone. */
+.jv{margin:24px 0 0;overflow-wrap:anywhere;--ld:var(--brand);--lh:var(--green-soft);--lr:var(--line2)}
+.jv .crumbs{margin:0 0 25px;font-size:13px;line-height:1.385;color:var(--muted)}
+.jv .jhead{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr;gap:0 50px;margin:0;align-items:start}
+.jside{grid-area:1/2/3/3;display:flex;flex-direction:column;gap:14px;min-width:0}
+.jv .jhead>*,.jv .jside>*{min-width:0}
+.jv-co,.jv-at,.jhours,.jcheck,.jdates summary,p.jdates{display:flex;align-items:center;gap:10px}
+.jv .jv-co .ava.lg{flex:none;width:44px;height:44px;border-radius:12px}
+.jv-co .js{margin:0;line-height:24px;color:var(--muted)}
+.jv-co .js a:first-child{font:650 18px/1.3 var(--display);color:var(--text)}
+.jv-co .js a+a{margin-left:5px}
+.jv-co .js a:first-child{margin-right:5px}
+.jv-co a:hover,.jneeds a:hover,.jv-at a:hover,.jsum summary:hover{text-decoration:underline;text-underline-offset:4px}
+.jv .jhead h1{margin:8px 0 0;font:700 49px/1.12 var(--display);letter-spacing:-.045em}
+.jv-at{flex-wrap:wrap;gap:4px 9px;font-size:17px;line-height:1.45;color:var(--muted);margin:13px 0 0}
+.jv-at span{max-width:100%}
+.jv-at>a{font-size:15px;font-weight:600;color:var(--green)}
+.jv :is(.jv-at,.jhours,.jcheck,.jdates,.jtwo,.jtools) svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jintro :is(.jrate,.jhours,.jdue):not(:is(.jrate,.jhours,.jdue)~*){border-top:1px solid var(--line2);margin-top:25px;padding-top:18px}
+.jrate{font:700 40px/1.2 var(--display);color:var(--green);letter-spacing:-.04em;margin:18px 0 0}
+.jrate small{font:600 20px/1.2 var(--display);letter-spacing:-.015em}
+.jv .jpaynote,.jdue{margin:12px 0 0}
+.jhours{align-items:flex-start;gap:12px;font-size:17px;line-height:1.58;margin:18px 0 0}
+.jhours svg{margin-top:.25em}
+.jhours b{font-weight:650}
+.jhours b a{display:inline-block;min-height:44px;margin:-11px 0;padding:11px 0;color:inherit;text-decoration:underline dotted var(--muted);text-underline-offset:4px}
+.jhours span span{display:block;color:var(--muted)}
+.jneeds{margin:26px 0 0;padding:21px 25px 12px;border-radius:16px;background:var(--bg2)}
+.jneeds h2,.jcard .jcard-h{font:700 22px/1.25 var(--display);letter-spacing:-.025em;margin:0 0 10px}
+.jneeds ul{display:grid;list-style:none;padding:0;margin:0;gap:6px}
+.jneeds li,.jneeds p{position:relative;margin:0;padding-left:26px;font-size:16px;line-height:1.5}
+.jneeds li::before{content:"";position:absolute;top:.34em;left:3px;width:11px;height:6px;transform:rotate(-45deg);border:solid var(--green);border-width:0 0 2px 2px}
+.jneeds p{margin:10px 0 0;color:var(--muted)}
+.jneeds p b{margin-right:6px}
+.jneeds a,.jsum summary,.rowmore summary{display:flex;align-items:center;gap:9px;width:fit-content;min-height:44px;font-size:15px;font-weight:650;color:var(--green);cursor:pointer;list-style:none}
+.jneeds a{margin-top:4px}
+.jneeds a::after,.jsum summary::after,.rowmore summary::after,.jdates summary::after{content:"";flex:none;width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 3px 4px 0}
+:is(.jsum,.rowmore,.jdates)[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+:is(.jsum,.rowmore,.jdates)>summary::-webkit-details-marker{display:none}
+.jv .banner{margin:16px 0 0;border-radius:14px}
+.jv .japply .banner.down{margin:0 0 14px;padding:12px 14px;font-size:14px}
+.jv .jhelp .askai{padding:4px 14px}
+.jv .jhelp .askai[open]{padding-bottom:12px}
+.jv .askai-l a,.jv .fitask a,.jv .jfoot .linkbtn{display:inline-flex;align-items:center;min-height:44px}
+.jv .jhead .jv-co .js{min-width:0;white-space:normal}
+.jv .jhead .jv-co .js a{max-width:100%}
+.jv .jhours>span,.jv .jcheck>span,.jv .jdates b,.jv .jact .goes{min-width:0;overflow-wrap:anywhere}
+.jv .jv-at>span{min-width:0;max-width:calc(100% - 28px)}
+.jv .jv-at svg{align-self:flex-start;margin-top:3px}
+.jv .jdates summary{min-height:44px}
+.jv .jdates summary::after{top:14px}
+.jv .jdates summary:has(b+span)::after{top:7px}
+.jv .jdates summary:not(:has(b+span)) svg{top:12px}
+.jv .jdec .alert1-f{flex-wrap:wrap}
+.jv .jdec .alert1-f input[type=email]{flex:1 1 100%}
+.jv .jdec .alert1-f select,.jv .jdec .alertf .btn{flex:1 1 7em;max-width:100%;min-height:44px;white-space:normal}
+.jv .jdec .alert1-f input[type=email]{height:44px}
+.jv .jdec .alert1-l{font:650 17px/1.3 var(--display)}
+.jv .jdec .pb-th+.alertf{margin-top:14px}
+.jv .jfoot .share-i{flex-wrap:wrap}
+.jv .jfoot .shbtn{min-width:44px;min-height:44px}
+.jv .jfoot .note,.jv .pb-s,.jv .pb-th{font-size:14px;line-height:1.5}
+.jcard{border-radius:18px}
+.jcheck{margin:0;color:var(--green);font-size:14px;line-height:1.43;font-weight:600}
+.jcheck.un{color:var(--muted)}
+.japply h2{font:700 23px/1.28 var(--display);letter-spacing:-.03em;margin:23px 0 18px}
+.japply h2:first-child{margin-top:0}
+.jact .btn.go{width:100%;min-height:56px;padding:10px 14px;white-space:normal;font-size:16px;text-align:center}
+.jact .btn.go i,.jact .btn.go:hover i{color:inherit;background:none;width:20px;height:20px}
+.jact .btn.go i::before{content:"↗";font-size:20px;font-weight:400}
+.jact .note.goes{margin:10px 0 0;text-align:center;font-size:13.5px;line-height:1.48;color:var(--muted)}
+.jact .sideact{flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.jact .sideact .btn{flex:1 1 8.5em;min-width:0;min-height:46px;margin:0;padding:6px;white-space:normal;line-height:1.3;font-size:14px}
+.jact .sideact .btn::before{content:"";width:14px;height:16px;flex:none;background:currentColor;clip-path:polygon(12% 0,88% 0,88% 100%,50% 76%,12% 100%,12% 0,23% 10%,23% 80%,50% 63%,77% 80%,77% 10%,23% 10%)}
+.jact .sideact #applied::before{width:12px;height:6px;background:none;clip-path:none;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg);margin-bottom:3px}
+.jact .sideact .btn[aria-pressed=true]::before{content:none}
+.jv .note.elig{margin:14px 0 0;padding:11px 14px;border-radius:12px;background:var(--amber-soft);color:var(--amber);font-size:14px;line-height:1.45}
+.jv .fit1{margin:12px 0 0}
+.jdates{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.5}
+.jdates summary{position:relative;list-style:none;cursor:pointer}
+.jdates summary::after{position:absolute;right:1px;top:7px}
+.jdates svg{position:absolute;top:2px;left:0;color:var(--text)}
+.jdates b{display:block;padding:0 20px 0 27px;color:var(--text);font-size:15px}
+.jdates b+span{display:block;margin-top:6px}
+p.jdates{position:relative}
+p.jdates svg{top:18px}
+.jdates .life{margin:14px 0 0}
+.jhelp .jtwo .btn,.jhelp .jtools .linkbtn{display:flex;width:100%;min-height:45px;margin:0;gap:12px;justify-content:flex-start;align-items:center;border:0;padding:8px 0;border-radius:0;white-space:normal;text-align:left;font-size:15px;font-weight:500}
+.jhelp .jtwo a::after,.jhelp .jtools .linkbtn::after{content:"›";margin-left:auto;color:var(--muted);font-size:19px;line-height:1}
+.jhelp .jtools{border:0;margin:0;overflow:visible}
+.jhelp .jextra>summary{min-height:44px;cursor:pointer;border-top:1px solid var(--line);padding:12px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
+@media(scripting:none){.jhelp .jtools [data-act=ics]{display:none}}
+.jhelp .jtools .linkbtn:not([data-act=ics]){border-top:1px solid var(--line);font-size:14px}
+.jhelp .jtwo .btn:hover,.jhelp .jtools .linkbtn:hover{color:var(--green);background:none;text-decoration:underline}
+.jhelp .askai summary{cursor:pointer;font-weight:600;min-height:44px;line-height:1.5;padding:10px 0}
+.jv .jfacts .pills{gap:7px;margin:10px 0 18px}
+.jv .pill{white-space:normal;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;line-height:1.35;color:var(--muted)}
+.jv .pill.ok,.jv .pill.fitb,.jask .pill.perk{border-color:transparent;background:var(--green-soft);color:var(--green)}
+.jv .pill.warn,.jv .pill.urg{background:var(--amber-soft);color:var(--amber)}
+.jv a.pill{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.jv a.pill:hover{border-color:var(--text);color:var(--text)}
+.jv .jpost{margin:0;padding:2px 0 0;background:none;border:0}
+.jsum{margin:0 0 2px}
+.jsum summary{font-size:14px;color:var(--muted)}
+.jsum .jask{margin:8px 0 16px;padding-bottom:16px}
+.jsum .tldr{margin:0 0 20px;padding-bottom:16px;font-size:16px}
+.jv .jpost .jdesc{margin:0;font-size:30px;line-height:1.22;letter-spacing:-.035em}
+.jv .jpost .jdesc>span{display:block;margin-bottom:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-size:14px;line-height:1.4;font-weight:500;letter-spacing:normal}
+.jsource{margin:6px 0 24px;color:var(--muted);font-size:15px}
+.jv .desc{margin-top:20px}
+.jv .desc>p:first-child:has(strong){font-family:var(--display)}
+.jv~.sec{margin-top:62px}
+.jv :is([id],a,summary,button,input,select),.jv~.sec{scroll-margin-top:156px}
+.jv .jstick .btn.go{white-space:normal;max-width:50%}
+.jside>.jstick{position:fixed;z-index:12;top:60px;left:0;right:0;margin:0;padding:9px max(20px,calc(50vw - 570px));border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);box-shadow:var(--shadow)}
+.jside>.jstick b{display:block;font:650 16px/1.3 var(--display);letter-spacing:-.01em}
+/* A short excerpt otherwise scrolls away to leave an empty column beside the facts. */
+@media(min-width:1100px) and (min-height:720px){
+  main.wrap>.jv .jpost:not(:has(.desc,.jsum[open])){position:sticky;top:150px}
+}
+@media(prefers-reduced-motion:reduce){.lf-r .ln{animation:none}}
+.pane .jv{margin:0}
+.pane .jstick b{display:block}
+.pane #places{display:block}
+.pane .jv .jhead{display:flex;flex-direction:column;align-items:stretch}
+.pane .jv .jside{display:contents}
+.pane .jv .jside>*{order:2;margin-top:14px}
+.pane .jv .jside>.japply{order:0}
+.pane .jv .pane-h{margin:6px 0 0;font:700 29px/1.16 var(--display);letter-spacing:-.035em}
+.pane .jv .jrate{font-size:30px}
+.pane .jv .jneeds{margin-top:14px;padding:14px 16px 6px}
+.pane .jv .japply{padding:0;border:0}
+.pane .japply h2{margin:10px 0}
+.pane .jv .jv-at{margin-top:8px}
+.pane .jintro :is(.jrate,.jhours,.jdue):not(:is(.jrate,.jhours,.jdue)~*){margin-top:14px;padding-top:12px}
+.pane .jv .jhours{margin-top:10px}
+.pane .jv .jneeds h2{font-size:19px}
+.pane .jv .jneeds li{font-size:15px}
+.pane .jv .jdates{margin-top:14px;padding-top:8px}
+.pane .jv .japply .btn.go{min-height:50px}
+@media(max-width:1099px){
+  .jv .jhead{display:flex;flex-direction:column;align-items:stretch;max-width:710px;margin:auto}
+  .jv .crumbs{max-width:710px;margin:0 auto 24px}
+  .jv .jside{display:contents}
+  .jv .jside>*{order:2;margin:16px 0 0}
+  .jv .jside>.japply{order:0}
+}
+@media(max-width:860px){
+  html:has(.mbar){scroll-padding-bottom:calc(var(--apply-height,72px) + 16px)}
+  .mbar .btn{white-space:normal;overflow-wrap:anywhere}
+  body:has(.mbar){padding-bottom:var(--apply-height,calc(5em + env(safe-area-inset-bottom)))}
+  .jv :is([id],a,summary,button,input,select),.jv~.sec{scroll-margin-top:72px}
+}
+@media(max-width:759px){
+  main.wrap:has(>.jv){padding:0 16px}
+  .jv{margin-top:14px}
+  .jv .crumbs{margin-bottom:18px}
+  .jv .crumbs a,.jv-co .js a,.jv-at a{display:inline-block;min-height:44px;padding:12px 0;margin:-12px 0}
+  .jv .crumbs a{padding:13px 0;margin:-13px 0}
+  .jv .crumbs a,.jv .jfacts dd a{min-width:44px}
+  .jv .jfacts dd a,.jv .alert1-n a,.jv .tapl{display:inline-block;min-height:44px;margin:-10px 0;padding:10px 0}
+  .jv .jv-co .js,.jv .jv-co .js a:first-child{font-size:16px;line-height:1.3125}
+  .jv .jhead .jv-co .js{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;margin:-12px 0}
+  .jv .jhead .jv-co .js a{margin-block:0;min-width:44px}
+  .jv .jhead h1{margin:6px 0 0;font-size:31px;line-height:1.13}
+  .jwide,.jdates b+span.jwide,.jneeds p{display:none}
+  .jv-at [data-brief]>span,.job [data-brief]>span{display:none}
+  .jv-at [data-brief]::after,.job [data-brief]::after{content:attr(data-brief)}
+  .jv-at{font-size:15px;line-height:1.4;margin-top:8px;gap:4px 7px}
+  .jv-at a{font-size:14px}
+  .jintro :is(.jrate,.jhours,.jdue):not(:is(.jrate,.jhours,.jdue)~*){margin-top:16px;padding-top:13px}
+  .jrate{font-size:32px}
+  .jrate small{font-size:16px}
+  .jhours{font-size:15px;line-height:1.467;gap:7px;margin-top:12px}
+  .jhours svg{width:16px;height:16px}
+  .jneeds{padding:14px 12px 2px;margin-top:18px;border-radius:13px}
+  .jneeds h2{font-size:18px;margin-bottom:9px}
+  .jneeds li{font-size:14px;line-height:1.5;padding-left:21px}
+  .jneeds li::before{width:9px;height:5px}
+  .jneeds a{font-size:14px;margin-top:0}
+  .jv .japply{padding:0;border:0;background:none}
+  .japply h2{display:none}
+  .jcheck{gap:8px;margin-bottom:12px}
+  .jact .btn.go{min-height:50px}
+  .jact .sideact{margin-top:13px}
+  .jdates{margin-top:16px;padding:0}
+  .jdates summary,p.jdates{min-height:48px}
+  .jdates svg,.jdates summary::after{position:static}
+  .jdates summary::after{margin-left:auto}
+  .jdates b,.jdates b+span{display:inline;margin:0;padding:0;font-size:14px;font-weight:500;color:var(--muted)}
+  .jdates b+span::before{content:" · "}
+  .jv .jpost{padding-top:0}
+  .jv .jpost .jdesc{font-size:25px}
+  .jsum{margin-bottom:0}
+  .jv .jcard:not(.japply){padding:16px}
+  .jv .jfacts dl.meta{grid-template-columns:minmax(0,35%) minmax(0,1fr);column-gap:12px}
+  .jv .jfoot{padding:0}
+  .jv .jfoot .note a{display:inline-flex;align-items:center;min-height:44px}
+  .jv~.sec{margin-top:44px}
+  .jv~.sec .sec-head>a{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+/* the ring of days */
+.life{display:grid;grid-template-columns:100%;justify-items:center;align-content:center;margin:0;text-align:center}
+.life figcaption{display:contents}
+.life p{margin:0}
+.lf-r{grid-area:1/1;width:240px;max-width:100%}
+.lf-r svg{display:block;width:100%;overflow:visible}
+.lf-r path{fill:none;stroke-width:5.4;stroke-linecap:round}
+.lf-r .lr{stroke:var(--lr)}.lf-r .lh{stroke:var(--lh)}.lf-r .ld{stroke:var(--ld)}
+.lf-r .old .ld{stroke:var(--amber)}.lf-r .off .ld{stroke:var(--faint)}
+.lf-r .ln{fill:var(--ld);transform-box:fill-box;transform-origin:center;animation:lfp 2.6s ease-in-out infinite}
+@keyframes lfp{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
+.lf-n{grid-area:1/1;align-self:center;display:flex;flex-direction:column;gap:5px}
+.lf-n b{font:700 38px/1 var(--display);letter-spacing:-.04em;color:var(--text)}
+.lf-n span{font-size:13.5px;line-height:1.3;color:var(--muted)}
+.lf-h{padding-top:16px;font-size:14px;line-height:1.45;color:var(--muted);text-wrap:balance}
+.lf-c{display:flex;align-items:center;gap:8px;padding-top:8px;font-size:14px;line-height:1.4;color:var(--text)}
+.lf-c i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--brand)}
+/* the posting: the skills and the offers first */
+.jask{display:grid;gap:18px;margin:0 0 28px;padding:0 0 28px;border-bottom:1px solid var(--line)}
+.jask-h{margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--faint)}
+.jask .pills{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:0}
+.jask .fitline{margin:12px 0 0}
+.jhrs{display:grid;gap:7px;margin:0;padding:0;list-style:none;font-size:16.5px;line-height:1.45;color:var(--text)}
+.jhrs li{position:relative;margin:0;padding-left:16px}
+.jhrs li::before{content:"";position:absolute;left:0;top:.56em;width:6px;height:6px;border-radius:50%;background:var(--green)}
+/* the pay on its scale: a row of dots, the range in green, the median as a mark */
+.jdec .pb-h b{font-size:24px}
+.jdec .pb-t,.pb-t:has(>.pb-d){height:10px;border-radius:0;background:none;box-shadow:none}
+.pb-d{position:absolute;inset:0;background:var(--line2);-webkit-mask:radial-gradient(circle,#000 3px,transparent 3.4px) 0 0/10px 10px repeat-x;mask:radial-gradient(circle,#000 3px,transparent 3.4px) 0 0/10px 10px repeat-x}
+.jdec .pb-t .pb-d i{border-radius:0;background:var(--brand)}
+.jdec>.paybar:first-child{margin-top:0;padding-top:0;border-top:0}
+.jdec .pb-th{margin-bottom:0}
+.jdec>.alertf.alert1:first-child{margin:0;padding:0;border-top:0}
+@media(max-width:700px){.life{grid-template-columns:74px minmax(0,1fr);gap:0 16px;justify-items:start;align-items:center;text-align:left}.lf-r{grid-area:1/1/span 3/auto;width:74px}.lf-r path{stroke-width:6.4}.lf-n{grid-area:auto/2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 7px}.lf-n b{font-size:20px}.lf-n span{font-size:14.5px}.lf-h{grid-column:2;padding-top:3px}.lf-c{grid-column:2;padding-top:3px}}
+.rowmore,.rsmall,.rmark{display:none}
+/* 23 Dec 2026: the text holds the full amount and location once. Only the displayed form changes with the column width. */
+@media(min-width:760px){
+  .job [data-wide]>span{display:none}
+  .job [data-wide]::after{content:attr(data-wide)}
+  .job .pill[data-work]::after{content:attr(data-work)}
+}
+@media(max-width:759px){
+  main.lp.wrap,main.srch.wrap{padding-left:16px;padding-right:16px}
+  .jobs>.job:has(>.rowmore)>a{display:block;padding:13px 13px 0;overflow-wrap:anywhere}
+  .jobs>li.job:has(>.rowmore)>a>.ava:not([hidden]),.job:has(>.rowmore) .rwide,.job:has(>.rowmore) .fl{display:none}
+  .job:has(>.rowmore) .rsmall{display:inline}
+  .job .pill[data-work]{display:none}
+  .jobs>.job:has(>.rowmore) .jt{padding-right:31px;font:700 17px/1.2353 var(--display);letter-spacing:-.02em;overflow:visible;white-space:normal}
+  .jobs>.job:has(>.rowmore) .js,.jobs>.job:has(>.rowmore) .jf,.jobs>.job:has(>.rowmore) .jx{display:block;margin-top:3px;white-space:normal;overflow:visible;font-size:14px;line-height:1.3572;color:var(--muted)}
+  .jobs>.job:has(>.rowmore) .jr{display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-start;min-height:44px;gap:2px 11px}
+  .jobs>.job:has(>.rowmore) .jr::after{content:"";order:2;flex:none;width:4.9em;height:44px}
+  .jobs>.job:has(>.rowmore) .jr .jp{order:0;max-width:100%;flex:0 1 auto;font:700 15px/1.267 var(--display);white-space:normal;overflow:visible}
+  .jobs>.job:has(>.rowmore) .jr time{margin:0;order:1;max-width:100%;white-space:normal;font:400 14px/1.3572 var(--mono);color:var(--muted)}
+  .jobs>.job:has(>.rowmore) .jr .pills{display:flex;order:-1;flex:1 0 100%;max-height:none;gap:5px 12px;margin-top:8px;justify-content:flex-start;overflow:visible}
+  .jobs>.job:has(>.rowmore) .jr .pills>.pill{max-width:100%;font-size:14px;line-height:1.3572;white-space:normal;overflow:visible}
+  .jobs>.job:has(>.rowmore) .pills::after,.jobs>.job:has(>.rowmore) .pill::before{content:none}
+  .jobs>.job:has(>.rowmore:not([open]),.rfacts)>a :is(.jr .pills,.jx){display:none}
+  .jobs>.job:not(.rgone)>.rowmore{display:block;margin:-44px 13px 0;font-size:14px;line-height:1.3572;pointer-events:none;color:var(--muted)}
+  .rowmore summary,.rowmore a{position:relative;pointer-events:auto;font-size:14px}
+  .rowmore summary{margin-left:auto;max-width:100%}
+  .rowmore[open]{overflow-wrap:anywhere}
+  .rowmore .rfacts:not(:empty){padding:9px 0 6px;border-top:1px solid var(--line);color:var(--text);pointer-events:auto}
+  .jobs>.job:has(>.rowmore) .rfacts .jx{margin:5px 0 0;max-width:none;max-height:none;-webkit-line-clamp:unset}
+  .rowmore .jx b{margin-right:5px;color:var(--text)}
+  .rowmore a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:600;color:var(--green)}
+  .job .rmark,main.srch .job:has(>.rowmore) .ract{position:absolute;top:4px;right:3px;bottom:auto;display:grid;place-items:center;opacity:1;pointer-events:auto}
+  .job .rmark,main.srch .job .ract [data-act=save]{width:44px;height:44px;padding:0;border:0;background:none;color:var(--text);cursor:pointer}
+  .job .rmark svg{stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;fill:none}
+  .job .rmark[aria-pressed=true] svg{fill:currentColor;color:var(--green)}
+  main.srch .job .ract [data-act=hide],main.srch .job.rgone:has(>.rowmore) .ract{display:none}
+}
+@media(max-width:700px){
+  main.lp .lsec .lnarrow{margin:6px -16px 0;padding:0 16px}
+  main.lp .lsec{margin:12px 0 7px}
+  main.lp .lsec .sec-head.lst h2{max-width:none;line-height:1.18;font-size:17px;text-wrap:pretty}
+  main.lp .jobs>.lday{padding:6px 13px}
+  main.lp .lhead:has(.lfind){gap:4px 12px;margin-top:6px}
+  main.lp .lhead,main.lp .lhead:has(+.lalert){grid-template-columns:fit-content(65%) minmax(0,1fr);overflow-wrap:anywhere;container:lhead / inline-size}
+  main.lp .lhead :is(.lfacts,.lchk,.lfind),main.lp .lhead .lfacts :is(dt,dd){min-width:0;white-space:normal}
+  main.lp .lhead .lh-top .lchk{white-space:normal}
+  main.lp .lhead .ld-c{height:auto;min-height:78px}
+  main.lp .lhead+.lalert{flex-wrap:wrap}
+  main.lp .lhead+.lalert:not(.open) .alertf:not(:focus-within){flex-basis:6em;min-width:0}
+  main.lp .lalert .alert1-l,main.lp .lalert>.btn.ghost{height:auto;white-space:normal;overflow:visible;text-align:center;padding:5px 9px;line-height:1.25}
+  main.lp .lhead .lfind .btn{height:auto;min-width:0;white-space:normal;max-width:55%}
+  main.lp .lhead .lfind input{min-width:0}
+  main.lp .jobs>.lday{flex-wrap:wrap;overflow-wrap:anywhere}
+  main.lp .lhead .lfind{margin:4px 0 0}
+  main.lp .lhead:has(.lfind)+.lalert{margin-top:8px}
+  main.lp .lhead:has(.lfind)~.lsec{margin-top:10px}
+  main.lp .lhead:has(.lfind)~.lsec .lnarrow{margin-top:5px}
+  main.lp .lsec .sec-head.lst{max-width:none}
+}
+/* When text is enlarged the chart needs a line of its own. */
+@container lhead (width < 16em){
+  main.lp .lhead .lfacts{grid-column:1/-1}
+  main.lp .lhead .ld-c{grid-area:4/1/5/-1}
+  main.lp .lhead .ld-n{grid-row:5}
+  main.lp .lhead:has(.ld-n) .lh-top .lchk{grid-row:6}
+  main.lp .lhead .lfind{grid-row:7}
+}
 
 /* ===== The first block of every other page, 21 Dec 2026 =====
    The panels of 17 to 26 Nov opened a page with a trail, a label, a 46 to 56 px heading, a paragraph and a row of framed figures, a ring behind them:

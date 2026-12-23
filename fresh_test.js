@@ -89,6 +89,29 @@ eq('expand: 0 stays 0', rows[1][23], 0);
 eq('expand: an index written before this field existed', rows[2][23], 0);
 eq('card with an exact time', /<time data-t="1800000000"[ >]/.test(S.card(rows[0])), true);
 eq('card without one has no data-t', /data-t=/.test(S.card(rows[1]) + S.card(rows[2])), false);
+// 23 Dec 2026: the search results and the rows of a list keep a phone's disclosure outside the job link.
+const longRow = rows[0].slice();
+longRow[3] = 'Atlanta, GA; Boston, MA; Denver, CO; Kansas City, MO; New York, NY / Remote - US';
+longRow[8] = 'MXN 100,000 - 120,000 a month before tax';
+longRow[19] = 'Full-time';
+const compact = S.card(longRow, 3, null, false, true);
+eq('list: uncut pay and location on a phone', [compact.includes(longRow[3]), compact.includes(longRow[8])], [true, true]);
+eq('list: one disclosure, beside the job link', (compact.match(/<\/a><details class="rowmore"><summary>Details<\/summary>/g) || []).length, 1);
+eq('list: the type of employment and the other locations', [compact.includes('Full-time'), compact.includes('+3 more locations')], [true, true]);
+// 23 Dec 2026: a reader without CSS sees one full value even when a phone and a computer show different forms.
+const rowText = s => s.replace(/<[^>]+>/g, '');
+eq('list: no second, cut location or salary in the text', [rowText(compact).split('Atlanta').length, rowText(compact).split('MXN').length], [2, 2]);
+eq('list: the location already says Remote', rowText(compact).match(/Remote/g), ['Remote']);
+const hourly = Object.assign(rows[0].slice(), { 3: 'Vienna, VA', 4: 0, 8: '$45 - $50 an hour', 25: 1 });
+const hourlyCard = S.card(hourly, 0, null, false, true);
+eq('list: full pay once, phone rate only in the attribute', [rowText(hourlyCard).includes(hourly[8]), rowText(hourlyCard).includes('/hr'), hourlyCard.includes('data-brief="$45–$50/hr"')], [true, false, true]);
+eq('list: Hybrid once beside the place', rowText(hourlyCard).match(/Hybrid/g), ['Hybrid']);
+eq('list: Remote once beside the place', rowText(S.card(Object.assign(hourly.slice(), { 4: 1, 25: 0 }), 0, null, false, true)).match(/Remote/g), ['Remote']);
+const liveRow = Object.assign(longRow.slice(), { lite: 1, 9: undefined, 29: 'Manage accounts…' });
+const liveCard = S.card(liveRow, 0, null, false, true);
+eq('live list: date from the numeric day alone', liveCard.includes('Full-time · Jan 15, 2027'), true);
+eq('live list: the excerpt marker is only for the desktop', liveCard.includes('Manage accounts<span class="rwide">…</span>'), true);
+eq('the home panel keeps its own row', /rowmore/.test(S.card(rows[0])), false);
 // teardown, 26 Nov 2026: a posting the employer dated in July with a time from the day it was republished read "3 h"
 const july = S.expand(idx([base.slice(0, 9).concat([20260710], base.slice(10), [30000000])]));
 eq('card: an exact time months after the employer\'s day is not used', /data-t=/.test(S.card(july[0])), false);

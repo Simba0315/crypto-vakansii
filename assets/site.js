@@ -520,21 +520,74 @@
       fb = fitBadges(j, null, H1BS, Date.now(), 2);
       if (h1bOf(j[2]) === undefined) { fw = 1; h1bLoad(); }
     }
+    var work = j[4] ? (j[20] ? 'Remote, anywhere' : 'Remote') : j[25] ? 'Hybrid' : '';
+    var workPill = work ? '<span class="pill' + (j[4] ? ' ok' : '') + '"' + (sum ? ' data-work="' + work + '">' : '>' + work) + '</span>' : '';
     var pills = (fb ? fb.map(fitPill).join('') : '') + src + (badge ? '<span class="pill acc">' + esc(badge) + '</span>' : '') + skillFit(j) + (j[11] ? '<span class="pill acc">Featured</span>' : '') + (j[26] ? '<span class="pill urg">Urgently hiring</span>' : '') +
-      (j[4] ? '<span class="pill ok">' + (j[20] ? 'Remote, anywhere' : 'Remote') + '</span>' : j[25] ? '<span class="pill">Hybrid</span>' : '') + (j[6] ? '<span class="pill">' + esc(j[6] === 'Lead' ? 'Lead and above' : j[6]) + '</span>' : '') +
+      workPill + (j[6] ? '<span class="pill">' + esc(j[6] === 'Lead' ? 'Lead and above' : j[6]) + '</span>' : '') +
       tagPills(j[7]);
     // a remote job whose remote part lies past the cut shows that part first (build.row_place, 23 Dec 2026: "HYBRID - Atlanta, GA; Boston, MA…"
     // on /remote/, whose "/REMOTE - U.S. Based" was cut away)
     var place = j[3], rmp = place.length > 60 && j[4] && !/\bremote\b/i.test(place.slice(0, 57)) ? /[^;|\/]*\bremote\b/i.exec(place) : null;
     if (rmp && rmp.index) place = place.slice(rmp.index).trim() + '; ' + place.slice(0, rmp.index).replace(/[\s;|\/]+$/, '');
-    place = place.length > 60 ? place.slice(0, 57) + '…' : place;
+    if (place.length > 60) {
+      place = place.slice(0, 57);
+      if (sum) place = place.replace(/[ ,;]+$/, '');
+      place += '…';
+    }
     var ag = ageOf(j[16]);
     // the exact time only when it falls on the employer's day or the day next to it (build.exact says why)
     var tx = j[23] && (!j[16] || Math.abs(j[23] * 60000 - Date.UTC(Math.floor(j[16] / 10000), Math.floor(j[16] / 100) % 100 - 1, j[16] % 100)) < 2 * 864e5) ? j[23] : 0;
+    // 23 Dec 2026: as in build.card, keep the full text once. A short label is only for display.
+    var loc = esc(place), pay = payShown(j[8] || ''), price = esc(pay.slice(0, 32)) || '—', mode = '', details = '';
+    if (sum) {
+      if (place !== j[3]) loc = '<span data-wide="' + loc + '"><span>' + esc(j[3]) + '</span></span>';
+      var brief = pay.replace(/ - /g, '–').replace(/ an hour/g, '/hr');
+      if (pay.length > 32) price = '<span data-wide="' + price + '"><span>' + esc(pay) + '</span></span>';
+      else if (brief !== pay) price = '<span data-brief="' + esc(brief) + '"><span>' + price + '</span></span>';
+      if (work && j[3].toLowerCase().indexOf(work.split(',')[0].toLowerCase()) < 0) mode = '<span class="rsmall"> · ' + work + '</span>';
+      else if (work === 'Remote, anywhere' && j[3].toLowerCase().indexOf('anywhere') < 0) mode = '<span class="rsmall"> · Anywhere</span>';
+      var pi = j[16];   // a live row has the day but no preformatted date at [9]
+      var info = [j[19], pi ? MONTHS[Math.floor(pi / 100) % 100 - 1] + ' ' + (pi % 100) + ', ' + Math.floor(pi / 10000) : ''].filter(Boolean);
+      details = '<details class="rowmore"><summary>Details</summary>' + esc(info.join(' · ')) + '<a href="' + P + '/job/' + j[0] + '/">View full job</a></details>';
+    }
     return '<li class="job' + (j[11] ? ' feat' : '') + '"><a href="' + P + '/job/' + j[0] + '/"' + (fw ? ' data-fw="1"' : fb ? ' data-fb="1"' : '') + '>' + avatar(j[2], j[21], false, j[5]) +
-      '<span><span class="jt">' + esc(j[1]) + '</span><span class="js">' + esc(j[2]) + (place ? ' · ' + flags(j[24]) + esc(place) : '') +
-      (more ? ' · +' + more + ' more location' + (more > 1 ? 's' : '') : '') + '</span>' + (sum && j[29] ? '<span class="jx">' + esc(j[29]) + '</span>' : '') + '</span>' +
-      '<span class="jr"><span class="jp' + (j[8] ? '' : ' none') + '">' + (j[8] ? esc(payShown(j[8]).slice(0, 32)) : '—') + '</span><span class="pills">' + pills + '</span><time' + (tx ? ' data-t="' + tx * 60 + '"' : '') + (ag[1] ? ' class="new"' : '') + '>' + esc(ag[0]) + '</time></span></a></li>';
+      '<span><span class="jt">' + esc(j[1]) + '</span><span class="js">' + esc(j[2]) + (place ? ' · ' + flags(j[24]) + loc : '') +
+      (more ? ' · +' + more + ' more location' + (more > 1 ? 's' : '') : '') + mode + '</span>' + (sum && j[29] ? '<span class="jx">' + esc(j[29]).replace(/…$/, '<span class="rwide">…</span>') + '</span>' : '') + '</span>' +
+      '<span class="jr"><span class="jp' + (j[8] ? '' : ' none') + '">' + price + '</span><span class="pills">' + pills + '</span><time' + (tx ? ' data-t="' + tx * 60 + '"' : '') + (ag[1] ? ' class="new"' : '') + '>' + esc(ag[0]) + '</time></span></a>' + details + '</li>';
+  }
+  // 23 Dec 2026: without scripts the disclosure reveals the row's own tags and excerpt above it. Keep the
+  // opener under the thumb by putting them below it when possible. Read the current tags, including personal ones.
+  document.addEventListener('toggle', function (ev) {
+    var d = ev.target;
+    if (!d.open || !d.matches('.rowmore')) return;
+    var a = d.previousElementSibling, facts = d.querySelector('.rfacts') || document.createElement('div');
+    facts.className = 'rfacts'; facts.textContent = '';
+    var tags = Array.prototype.map.call(a.querySelectorAll('.pills .pill:not([hidden]):not(.saved-mark):not([data-work])'), function (p) { return p.textContent; });
+    if (tags.length) facts.textContent = tags.join(' · ');
+    var excerpt = a.querySelector('.jx');
+    if (excerpt) {
+      var copy = facts.appendChild(excerpt.cloneNode(true));
+      // The search record sometimes ends partway through a sentence. Label that fragment even without the desktop ellipsis.
+      if (copy.querySelector('.rwide')) copy.insertAdjacentHTML('afterbegin', '<b>Excerpt</b> ');
+    }
+    d.insertBefore(facts, d.firstElementChild.nextSibling);
+  }, true);
+  // The search page has rowActs (app.js). Ready-made lists use the very same saved record, including its notes and status.
+  function listBookmark(a, slug, company) {
+    var li = a.parentNode, title = a.querySelector('.jt').textContent;
+    var b = document.createElement('button'); b.className = 'rmark'; b.type = 'button';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>';
+    var paint = function () {
+      var st = HRN.jobState(slug);
+      b.disabled = st.kept; b.setAttribute('aria-pressed', st.saved ? 'true' : 'false');
+      b.setAttribute('aria-label', (st.kept ? 'In My jobs' : st.saved ? 'Remove saved job' : 'Save job') + ': ' + title);
+    };
+    b.addEventListener('click', function () {
+      HRN.saveJob({ s: slug, t: title, c: company, l: a.querySelector('.ava.has') ? 1 : 0 }); paint();
+      var old = a.querySelector('.saved-mark');
+      if (old && !HRN.jobState(slug).saved) old.remove();
+    });
+    li.appendChild(b); paint();
   }
   // mark cards of jobs the visitor already saved, applied to or opened (works for static and script-built lists)
   function decorate(scope) {
@@ -549,8 +602,9 @@
       var sub = a.querySelector('.js');                       // rows of a company the visitor chose to hide disappear from ready-made lists too
       if (sub && mute.c[sub.textContent.split(' · ')[0]]) { a.parentNode.hidden = true; return; }
       var slug = decodeURIComponent(m[1]), rec = mine[slug], pills = a.querySelector('.pills');
+      if (sub && a.parentNode.querySelector('.rowmore') && !a.closest('#results')) listBookmark(a, slug, sub.textContent.split(' · ')[0]);
       var fbs = pills ? pills.querySelectorAll('.fitb') : [];
-      if (rec && pills) (fbs.length ? fbs[fbs.length - 1] : pills).insertAdjacentHTML(fbs.length ? 'afterend' : 'afterbegin', '<span class="pill acc">' + (rec.st === 'saved' ? 'Saved' : rec.st === 'closed' ? 'Closed out' : rec.st === 'offer' ? 'Offer' : rec.st === 'interview' ? 'Interviewing' : 'Applied') + '</span>');
+      if (rec && pills) (fbs.length ? fbs[fbs.length - 1] : pills).insertAdjacentHTML(fbs.length ? 'afterend' : 'afterbegin', '<span class="pill acc saved-mark">' + (rec.st === 'saved' ? 'Saved' : rec.st === 'closed' ? 'Closed out' : rec.st === 'offer' ? 'Offer' : rec.st === 'interview' ? 'Interviewing' : 'Applied') + '</span>');
       else if (seen[slug]) a.parentNode.classList.add('seen');
     });
     fitMark(scope);
@@ -999,7 +1053,7 @@
       j[7] = o.tags || []; j[8] = o.salary || ''; j[11] = o.featured ? 1 : 0; j[16] = p ? p[0] * 10000 + p[1] * 100 + p[2] : 0;
       j[20] = o.anywhere ? 1 : 0; j[25] = o.hybrid ? 1 : 0; j[26] = o.urgent ? 1 : 0;
       j[21] = o.logo || ''; j[23] = o.t && Date.now() / 1000 - o.t < 7 * 86400 ? Math.floor(o.t / 60) : 0; j[24] = o.cc || []; j.lite = 1;
-      var box = document.createElement('ul'); box.innerHTML = home ? homeCard(j) : card(j);
+      var box = document.createElement('ul'); box.innerHTML = home ? homeCard(j) : card(j, 0, null, false, !!ul.closest('main.lp'));
       var li = box.firstChild, ft = foundText(o);
       li.setAttribute('data-ts', o.ts || 0); if (!still) li.classList.add('lv');
       if (ft) {
@@ -1131,36 +1185,59 @@
     if (ev.target !== header || !header.classList.contains('open')) return;
     header.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false');
   });
+  // 23 Dec 2026: reveal the target of an incoming link in the summary, including on browsers that leave details closed.
+  function jobTarget(hash) {
+    var el = document.getElementById(hash.slice(1));
+    if (!el || !el.closest('.jv')) return;
+    var fold = el.closest('details:not([open])');
+    if (!fold) return;
+    while (fold) { fold.open = true; fold = fold.parentNode.closest('details:not([open])'); }
+    el.scrollIntoView();
+  }
+  if (document.querySelector('.jv, #pane')) {
+    window.addEventListener('hashchange', function () { jobTarget(location.hash); });
+    if (location.hash) jobTarget(location.hash);
+  }
   /* ---------- job page on a phone: the sticky Apply bar only while the page's own Apply button is out of view (24 Nov 2026: since the
      button moved to the top on phones, both showed at once on the first screen) ---------- */
   (function () {
     // v4: the same goes for the small Apply card that stays in view in the side column on wide screens (.jstick)
     var own = document.getElementById('apply'), bars = document.querySelectorAll('.mbar, .jstick');
-    if (!own || !bars.length || !window.IntersectionObserver) return;
-    new IntersectionObserver(function (en) { Array.prototype.forEach.call(bars, function (b) { b.classList.toggle('off', en[0].isIntersecting); }); }).observe(own);
+    if (!own || !bars.length) return;
+    // 23 Dec 2026: below a long title the button may still be ahead. A jump to an anchor can skip the intersection altogether.
+    var check = function () {
+      var off = own.getBoundingClientRect().bottom > 0;
+      Array.prototype.forEach.call(bars, function (b) { b.classList.toggle('off', off); });
+    };
+    check();
+    if (window.IntersectionObserver) new IntersectionObserver(check).observe(own);
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    // A long service name or larger type can make Apply two lines tall. Keep focused links and the last line clear of it.
+    var phone = document.querySelector('.mbar');
+    if (phone && window.ResizeObserver) new ResizeObserver(function () {
+      document.documentElement.style.setProperty('--apply-height', phone.offsetHeight + 'px');
+    }).observe(phone);
   })();
   /* ---------- job page: where the posting comes from, and a ready question for an AI assistant ---------- */
-  (function () {
-    var apply = $('apply'), h1 = document.querySelector('.jhead h1'), co = document.querySelector('.jhead .js a');
-    if (!apply || !h1) return;
+  function jobQuestion(root, apply, title, company, url) {
     var host = ''; try { host = new URL(apply.href).hostname.replace(/^www\./, ''); } catch (e) {}
     var ats = /greenhouse\.io$/.test(host) ? 'Greenhouse' : /lever\.co$/.test(host) ? 'Lever' : /ashbyhq\.com$/.test(host) ? 'Ashby' : '';
-    var pills = document.querySelector('.jhead .pills');
+    var pills = root.querySelector('.jhead .pills');
     var tg = host === 't.me';                 // a post read from a public Telegram channel: said plainly, no check mark
     if (pills && !pills.querySelector('.pill.src')) pills.insertAdjacentHTML('afterbegin', tg
       ? '<span class="pill src" title="Read from the public page of a Telegram job channel; not checked with the employer">From a Telegram channel</span>'
       : '<span class="pill ok src" title="Read from ' + (ats ? ats + ', the hiring system the employer itself uses' : 'the employer’s own careers site') + '">✓ Employer’s own posting</span>');
-    var title = h1.textContent.trim(), company = co ? co.textContent.trim() : '', url = location.href.split('#')[0].split('?')[0];
     var ask = 'I am looking at this job: "' + title + '"' + (company ? ' at ' + company : '') + ' (' + url + '). Explain in plain words what the role involves and what it requires, which interview questions I should prepare for, and what I should ask the employer. Then ask me about my experience and tell me how well I fit.';
     var q = encodeURIComponent(ask);
-    var box = document.createElement('div');
+    var box = document.createElement('details');
     box.className = 'askai';
-    box.innerHTML = '<p><b>Ask an AI assistant about this job</b><span>Opens with a ready question; what you type there goes to that service.</span></p>'
+    box.innerHTML = '<summary>Ask about this job</summary><p>Opens with a ready question. What you type there goes to that service.</p>'
       + '<p class="askai-l"><a href="https://chatgpt.com/?q=' + q + '" target="_blank" rel="nofollow noopener">ChatGPT</a><a href="https://claude.ai/new?q=' + q + '" target="_blank" rel="nofollow noopener">Claude</a>'
       + '<a href="https://www.perplexity.ai/search?q=' + q + '" target="_blank" rel="nofollow noopener">Perplexity</a></p>';
-    var after = document.querySelector('aside .rmbox') || apply;
+    var after = root.querySelector('.jhelp .fitask') || root.querySelector('.jhelp .rmbox') || apply;
     after.parentNode.insertBefore(box, after.nextSibling);
-  })();
+  }
 
   /* ---------- interview questions: practise out loud. The browser reads each question, listens to the answer (where it can),
      and checks it the way the interview answer builder does: 60 to 90 seconds, a number, "I" more than "we". This site keeps nothing; the browser's own speech service turns the words into text. ---------- */
@@ -2077,20 +2154,23 @@
     if ((m = /(?:job-boards|boards)(?:\.eu)?\.greenhouse\.io\/([^\/?#]+)\/jobs\/(\d+)/.exec(href))) api = 'https://boards-api.greenhouse.io/v1/boards/' + m[1] + '/jobs/' + m[2];
     else if ((m = /jobs(\.eu)?\.lever\.co\/([^\/?#]+)\/([0-9a-f-]{36})/.exec(href))) api = 'https://api' + (m[1] || '') + '.lever.co/v0/postings/' + m[2] + '/' + m[3];
     else if ((m = /jobs\.ashbyhq\.com\/([^\/?#]+)\/([0-9a-f-]{36})/.exec(href))) { api = 'https://api.ashbyhq.com/posting-api/job-board/' + m[1]; ashby = m[2]; }
-    var h1 = q1('h1'), title = h1 ? h1.textContent : document.title, saveB = q1('#save'), company = saveB ? saveB.getAttribute('data-company') : '';
+    var h1 = q1('.jhead h1, .pane-h'), title = h1 ? h1.textContent : document.title, saveB = q1('#save'), company = saveB ? saveB.getAttribute('data-company') : '';
     var tagsEl = q1('#match'), tags = tagsEl ? (tagsEl.getAttribute('data-tags') || '').split('|').filter(Boolean) : [];
-    var box = document.createElement('div'); box.className = 'jtools';
-    box.innerHTML = (api ? '<button type="button" class="linkbtn" data-act="live">Check with the employer right now</button>' : '') +
+    var page = q1('.pane-open'), url = page ? page.href : location.href.split('#')[0].split('?')[0];
+    jobQuestion(root, ap, title, company, url);
+    var box = q1('.jhelp .jtools');
+    if (!box) return;
+    box.querySelector('[data-act=ics]').disabled = false;
+    box.querySelector('.jextra summary').insertAdjacentHTML('afterend',
+      (api ? '<button type="button" class="linkbtn" data-act="live">Check with the employer right now</button>' : '') +
       (window.speechSynthesis ? '<button type="button" class="linkbtn" data-act="listen">Listen to this posting</button>' : '') +
-      '<button type="button" class="linkbtn" data-act="ics">Remind me to follow up in 7 days</button>' +
-      (tags.length ? '<button type="button" class="linkbtn" data-act="plain">What these skills mean</button>' : '') + '<p class="jout" aria-live="polite" hidden></p>';
-    var after = q1('.jhelp .jcard-h') || q1('#apply-hint') || q1('.note.goes') || ap;      // v4: the tools open the job page's "Before you apply" card
-    after.parentNode.insertBefore(box, after.nextSibling);
+      (tags.length ? '<button type="button" class="linkbtn" data-act="plain">What these skills mean</button>' : ''));
     var out = box.querySelector('.jout'), say = function (html) { out.innerHTML = html; out.hidden = false; };
     var hhmm = function () { try { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (e) { return 'now'; } };
     box.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-act]'); if (!b) return;
       var act = b.getAttribute('data-act');
+      b.after(out);
       if (act === 'live') {
         say('Asking the employer’s hiring system…');
         fetch(api, { cache: 'no-store' }).then(function (r) {
@@ -2114,7 +2194,7 @@
         var p2 = function (n) { return (n < 10 ? '0' : '') + n; }, stamp = function (x) { return x.getFullYear() + p2(x.getMonth() + 1) + p2(x.getDate()) + 'T' + p2(x.getHours()) + p2(x.getMinutes()) + '00'; };
         var clean = function (t) { return String(t).replace(/[\\;,]/g, ' ').replace(/\s+/g, ' ').trim(); };
         var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jobs Every Hour//EN', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@hrn', 'DTSTAMP:' + stamp(new Date()), 'DTSTART:' + stamp(d),
-          'DURATION:PT15M', 'SUMMARY:' + clean('Follow up: ' + title + (company ? ' at ' + company : '')), 'DESCRIPTION:' + clean('You applied a week ago. If there is no answer, write a short follow-up. ' + location.href),
+          'DURATION:PT15M', 'SUMMARY:' + clean('Follow up: ' + title + (company ? ' at ' + company : '')), 'DESCRIPTION:' + clean('You applied a week ago. If there is no answer, write a short follow-up. ' + url),
           'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Follow up on your application', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
         var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'follow-up.ics';
         document.body.appendChild(a); a.click(); a.remove();
@@ -2271,7 +2351,7 @@
         var codes = rows.length ? rows[0][24].slice(0, 1) : [];
         head.innerHTML = (et ? esc(et) + ' jobs in ' : 'Jobs in ') + (tileOf(slug) && tileOf(slug).querySelector('.fl') ? tileOf(slug).querySelector('.fl').outerHTML : flags(codes)) + esc(name) +
           ' <span class="pill">' + num(n) + '</span>';
-        list.innerHTML = rows.slice(0, 20).map(function (j) { return card(j); }).join('') ||
+        list.innerHTML = rows.slice(0, 20).map(function (j) { return card(j, 0, null, false, true); }).join('') ||
           '<li class="job"><span class="js" style="padding:16px">No ' + (et ? esc(et.toLowerCase()) + ' ' : '') + 'jobs in ' + esc(name) + ' today. The lists below cover other places and work from home.</span></li>';
         more.innerHTML = n > 20 ? '<a href="' + P + '/jobs/?loc=' + slug + (et ? '&etype=' + encodeURIComponent(et) : '') + '">All ' + num(n) + ' in ' + esc(name) + '</a>' : '';
         // a short summary of the place (plan item 1.13, 20 Nov 2026: the page gave only a count and twenty jobs): counted by the server
@@ -2280,7 +2360,7 @@
         if (!sum) { sum = document.createElement('p'); sum.id = 'nearme-sum'; sum.className = 'note'; head.parentNode.insertBefore(sum, head.nextSibling); }
         sum.innerHTML = summary(got.sum, n); sum.hidden = !sum.innerHTML;
         if (how && note) note.textContent = how;
-        box.hidden = false; freshen(list);
+        box.hidden = false; decorate(list);
       }).catch(function () {});
     }
     function summary(S, n) {
@@ -3475,12 +3555,8 @@
   var H = window.HRN, save = document.getElementById('save'), help = document.querySelector('.rmbox') || document.getElementById('apply');
   if (!H || !save || !help || !H.fitMine) return;
   var me = H.fitMine(), slug = save.getAttribute('data-slug'), P = H.base, esc = H.esc;
-  if (!me) {
-    var ask = document.createElement('p'); ask.className = 'note fitask';
-    ask.innerHTML = '<a href="' + P + '/for-you/">See how well each job fits you: answer 6 questions</a>';
-    help.parentNode.insertBefore(ask, help.nextSibling);
-    return;
-  }
+  if (!me) return;
+  var ask = document.querySelector('.jhelp .fitask'); if (ask) ask.remove();
   var A = me.A, tagsEl = document.getElementById('match'), tags = tagsEl ? (tagsEl.getAttribute('data-tags') || '').split('|').filter(Boolean) : [];
   var LBL = { work: 'Work', level: 'Level', place: 'Place', etype: 'Type', pay: 'Pay', skills: 'Skills' }, SIGN = { '1': 'y', '0': 'q', '-1': 'n' };
   var asked = [A.cats.length || A.roles.length ? 'work' : '', A.exp !== '' ? 'level' : '', A.where || A.slug ? 'place' : '', A.etype ? 'etype' : '', A.pay || A.nopay ? 'pay' : '', A.skills.length ? 'skills' : ''].filter(Boolean);
@@ -3501,7 +3577,7 @@
     '<ul class="fit-rows">' + rowsHtml(asked.map(function (q) { return [0, '…', q]; })).replace(/class="q"/g, 'class="w"') + '</ul>' + chips(tags) +
     '<p class="fit-more"><a href="' + P + '/for-you/">' + (asked.length < 5 ? 'Answer the other ' + (6 - asked.length) + ' questions' : 'Change your answers') + '</a>' +
     (me.cv ? ' · skills from your resume “' + esc(me.cv.name || 'Primary') + '”, <a href="' + P + '/my-jobs/#resumes">My jobs</a>' : '') + '</p>';
-  var dec = document.querySelector('.jdec');
+  var dec = document.querySelector('.jv .jdec') || document.querySelector('.jv .jhelp');
   if (dec && dec.parentNode) dec.parentNode.insertBefore(box, dec.nextSibling); else help.parentNode.insertBefore(box, help.nextSibling);
   // on a phone the card stands after the posting; a line under Apply gives the marks and leads to it
   var line = null;

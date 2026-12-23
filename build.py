@@ -3684,7 +3684,7 @@ def stamp(j):
         return 0
 
 
-def checked_html(j):
+def checked_html(j, absolute=False):
     """When we last read a job on the employer's own list. The file says "Nov 26, 14:03 UTC"; site.js (freshen, data-ck) turns it into
     "12 minutes ago" while it is under a day old. Only the day when the record has no time of the reading (before 26 Nov 2026)."""
     at = str(j.get("checked_at") or "")
@@ -3693,6 +3693,8 @@ def checked_html(j):
     except ValueError:
         t = 0
     if t and str(j.get("last_seen") or "")[:10] <= at[:10]:
+        if absolute:     # 23 Dec 2026: the first screen has the date and UTC time even in a cached page, without freshen()
+            return f'<time datetime="{e(at)}">{fdate(at)} at {at[11:16]} UTC</time>' if len(at) >= 16 else fdate(at)
         return f'<time datetime="{at}" data-ck="{t}">{fdate(at, False)}, {at[11:16]} UTC</time>'
     return fdate(j["last_seen"]) if j.get("last_seen") else ""
 
@@ -3957,7 +3959,7 @@ assert row_place({"location": _merge, "remote": True}) == "REMOTE - U.S. Based; 
 assert row_place({"location": _merge, "remote": False}) == "HYBRID - Atlanta, GA; Boston, MA; Chicago, IL; Denver, CO…" and row_place({"location": "Remote - US"}) == "Remote - US"
 
 
-def card(j, extra=0, full=False):
+def card(j, extra=0, full=False, result=False):
     """One row of a list. full: the rows of a list page (21 Dec 2026), with the line of duties under the company and the days the posting has
     been open as a small ring beside its age (--o, of the 60 days of the ring on the job's own page), as in the search's results."""
     b = [x_ for x_ in (new_mark(j), h1b_pill(j)) if x_]       # the marks first, as site.js draws them (two at most)
@@ -3967,8 +3969,11 @@ def card(j, extra=0, full=False):
     if j["featured"]: b.append('<span class="pill acc">Featured</span>')
     if j.get("urgent"): b.append('<span class="pill urg">Urgently hiring</span>')
     if not j["active"]: b.append('<span class="pill">Closed</span>')
-    if j["remote"]: b.append('<span class="pill ok">Remote, anywhere</span>' if j.get("anywhere") else '<span class="pill ok">Remote</span>')   # how the work is done
-    elif j.get("hybrid"): b.append('<span class="pill">Hybrid</span>')
+    # 23 Dec 2026: the list names the workplace once, beside the place. The wide row shows it in the original badge.
+    mode = ("Remote, anywhere" if j.get("anywhere") else "Remote") if j["remote"] else "Hybrid" if j.get("hybrid") else ""
+    if mode:
+        cls = "pill ok" if j["remote"] else "pill"
+        b.append(f'<span class="{cls}" data-work="{mode}"></span>' if full or result else f'<span class="{cls}">{mode}</span>')
     if j["level"]: b.append(f'<span class="pill">{e(LVL_NAME[j["level"]])}</span>')
     # what decides whether to open the posting at all (the outside look of 23 Dec 2026, finding 05): the years an entry-level title asks for, and
     # a security clearance, which stood behind three skills in the rows of 9,500 jobs. Each takes the place of a skill, so the row stays as long
@@ -3976,13 +3981,34 @@ def card(j, extra=0, full=False):
     if ask: b.append(ask)
     b += [f'<span class="pill">{e(t)}</span>' for t in sorted(j["tags"], key=lambda t_: t_ != "Security clearance")[:2 if ask else 3]]
     loc = row_place(j)
-    sub = e(j["company"]) + (f" · {loc_flags(j['location'])}{e(loc)}" if loc else "") + (f" · +{extra} more location{'s' if extra > 1 else ''}" if extra else "")
     label, fresh = age(j["posted"])
-    line = f'<span class="jx">{e(du_)}</span>' if full and j["active"] and (du_ := duty(j)) else ""
+    line = ""
+    if full and j["active"] and (du_ := duty(j)):
+        line = '<span class="jx">' + re.sub("…$", '<span class="rwide">…</span>', e(du_)) + '</span>'
     ring = f' style="--o:{min(60, max(0, (NOW - search_engine.day_start(j["posted"])) // 86400))}"' if full and j["active"] and j["posted"] else ""
+    # 23 Dec 2026, approved board: the list and the initial search results share the phone row with site.js card().
+    # Details is a sibling of the link. Keep one full text value even for readers without CSS. Only abbreviations go in attributes.
+    pay = pay_shown(j["salary"]) if j["salary"] else ""
+    price, more = e(pay[:PAY_CUT]) or "—", ""
+    place, work = e(loc), ""
+    if full or result:
+        location = j.get("location") or ""
+        if loc != location:
+            place = f'<span data-wide="{place}"><span>{e(location)}</span></span>'
+        if len(pay) > PAY_CUT:
+            price = f'<span data-wide="{price}"><span>{e(pay)}</span></span>'
+        elif (brief := pay.replace(" - ", "–").replace(" an hour", "/hr")) != pay:
+            price = f'<span data-brief="{e(brief)}"><span>{price}</span></span>'
+        if mode and mode.split(",")[0].lower() not in location.lower(): work = f'<span class="rsmall"> · {mode}</span>'
+        elif mode == "Remote, anywhere" and "anywhere" not in location.lower(): work = '<span class="rsmall"> · Anywhere</span>'
+        info = " · ".join(x for x in (j.get("etype"), fdate(j["posted"]) if j.get("posted") else "") if x)
+        more = (f'<details class="rowmore"><summary>Details</summary>{e(info)}'
+                f'<a href="{P}/job/{j["slug"]}/">View full job</a></details>')
+    sub = e(j["company"]) + (f" · {loc_flags(j['location'])}{place}" if loc else "") + (f" · +{extra} more location{'s' if extra > 1 else ''}" if extra else "") + work
     return (f'<li class="job{" feat" if j["featured"] else ""}"><a href="{P}/job/{j["slug"]}/">{ava(j["company"], cat=j.get("cat") or "")}'
             f'<span><span class="jt">{e(j["title"])}</span><span class="js">{sub}</span>{line}</span>'
-            f'<span class="jr"><span class="jp{"" if j["salary"] else " none"}">{e(pay_shown(j["salary"])[:PAY_CUT]) if j["salary"] else "—"}</span><span class="pills">{"".join(b)}</span><time {when(j)}{ring}{" class=\"new\"" if fresh and j["active"] else ""}>{label}</time></span></a></li>')
+            f'<span class="jr"><span class="jp{"" if j["salary"] else " none"}">{price}</span><span class="pills">{"".join(b)}</span><time {when(j)}{ring}{" class=\"new\"" if fresh and j["active"] else ""}>{label}</time></span></a>{more}</li>')
+
 
 
 def eg(html):
@@ -8054,6 +8080,17 @@ def fed_note(j):
             'If that is not you, read “Who may apply” on USAJOBS before you spend time on it.</p>')
 
 
+def job_age(days, unconfirmed):
+    """23 Dec 2026: on an unconfirmed job we know when it was posted, but not how long it stayed open."""
+    if days == 0: return "Posted", "today"
+    return ("Posted", open_for(days) + " ago") if unconfirmed else ("Open for", open_for(days))
+
+
+assert job_age(0, False) == job_age(0, True) == ("Posted", "today")
+assert job_age(1, True) == ("Posted", "1 day ago") and job_age(1, False) == ("Open for", "1 day")
+assert job_age(37, True) == ("Posted", "37 days ago") and job_age(37, False) == ("Open for", "37 days")
+
+
 def job_ring(j, days_open):
     """The age of a posting as a picture and a few words (dial.life): how long it has been open, how long similar ones stay open, when we last
     read it on the employer's list. "" when the employer gives no date of posting (days_open None) or a closed job has no dates."""
@@ -8115,6 +8152,111 @@ def more_row(j, r_):
             + "".join(f'<a href="{P}/{u_}">{e(t_)}' + (f"<i>{n_}</i>" if n_ else "") + "</a>" for u_, t_, n_ in links_) + "</nav>")
 
 
+# 23 Dec 2026, approved board: the link can go to the company even when the feed is Greenhouse. Name the destination, not the feed.
+APPLY_SITES = {"greenhouse.io": "Greenhouse", "lever.co": "Lever", "ashbyhq.com": "Ashby", "myworkdayjobs.com": "Workday",
+               "myworkdaysite.com": "Workday", "workable.com": "Workable", "usajobs.gov": "USAJOBS", "smartrecruiters.com": "SmartRecruiters",
+               "bamboohr.com": "BambooHR", "teamtailor.com": "Teamtailor", "recruitee.com": "Recruitee", "icims.com": "iCIMS",
+               "applytojob.com": "JazzHR", "breezy.hr": "Breezy", "paylocity.com": "Paylocity", "taleo.net": "Taleo",
+               "oraclecloud.com": "Oracle Recruiting Cloud", "rippling.com": "Rippling", "pinpointhq.com": "Pinpoint",
+               "personio.de": "Personio", "personio.com": "Personio", "gem.com": "Gem", "hire.trakstar.com": "Trakstar"}
+
+
+def apply_site(url):
+    host = urlparse(url or "").hostname or ""
+    name = next((v for k, v in APPLY_SITES.items() if host == k or host.endswith("." + k)), "")
+    return host, "Open the post in Telegram" if host == "t.me" else "Apply on " + (name or "company site")
+
+
+def job_icon(d):
+    return f'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="{d}"/></svg>'
+
+
+# Keep the employer's whole condition, including alternatives. Only a requirement heading or an explicit obligation qualifies.
+# Keep the paragraph offset so the link lands in the employer's text, with no second copy of that text in the JobPosting.
+JOB_LINE = re.compile(r"<(h3|p|li)>(.*?)</\1>", re.S)
+MUST_HEAD = re.compile(r"(?:(?:required|minimum|basic|essential|job|key|core) )?(?:qualifications?|requirements?)|must[- ]haves?|what you(?:’ll|'ll)? need", re.I)
+MUST_FACT = re.compile(r"\b(?:licen[cs]e|certification|certified|authorization to work|authori[sz]ed to work|work authorization|eligible to work|"
+                       r"degree|diploma|GED|bachelor['’]?s|master['’]?s|security clearance|enrolled|years?\b.{0,45}\bexperience)\b", re.I)
+NOT_MUST = re.compile(r"\b(?:preferred|preferably|ideally|optional|desir\w+|a plus|plus if|helpful|nice to have|bonus|advantage|not|no|without|"
+                      r"in lieu|substitut\w*|may|we offer|reimbursement|equal opportunity|discrimination)\b", re.I)
+
+
+def job_needs(full, years=0, excerpt=""):
+    found, section, start, preferred = [], "", None, ""
+    for m in JOB_LINE.finditer(full):
+        s = " ".join(html.unescape(re.sub("<[^>]+>", "", m[2])).split()).strip(" •·▪-")
+        head = s.rstrip(":").strip()
+        if MUST_HEAD.fullmatch(head):
+            section, start = "required", m.start()
+            continue
+        if collect.YEARS_PREF_HEAD.match(head):
+            section = "preferred"
+            continue
+        if m[1] == "h3" or (m[1] == "p" and (s.endswith(":") or re.fullmatch(r"<strong>.*?</strong>", m[2]))) or collect.YEARS_HEAD.fullmatch(head):
+            section, start = "", None
+        if not 8 <= len(s) <= 112 or s.endswith((",", ":", ";")) or re.search(r"\b(?:or|and)$", s, re.I): continue
+        if section == "preferred":
+            if not preferred and len(s) <= 76 and re.match(r"Experience (?:working )?(?:in|with|as) ", s, re.I):
+                preferred = re.sub(r" is a (?:big )?plus[.!]?$", "", s.replace("Experience working in ", "Experience in ")).rstrip(".")
+            continue
+        if not (section or re.search(r"\b(?:must (?:have|hold|be|possess)|required|requires)\b", s, re.I)): continue
+        if NOT_MUST.search(s) or not MUST_FACT.search(s): continue
+        if re.search(r"\byears?\b", s, re.I) and not collect.years_asked(s): continue
+        if re.match(r"(?:and|or|either|one of)\b", s, re.I): continue
+        line = s.removesuffix(".") if not s.endswith("U.S.") else s
+        if line == "Authorization to work in the United States on a full-time basis":
+            line = "Authorization to work full time in the U.S."
+        line = line.replace("Registered Nurse (RN) license", "RN license")
+        if found and found[-1][1].endswith(" license") and re.fullmatch(r"Current [A-Z]{2,8} certification", line):
+            found[-1] = (found[-1][0], found[-1][1] + " and " + line[8:])
+        elif all(x[1] != line for x in found):
+            found.append((start if start is not None else m.start(), line))
+        if len(found) == 3: break
+    # Older records keep a short excerpt and the years read from the posting (collect.years_read), not its full text.
+    # Never turn years_pref into a minimum. Keep alternatives and subject areas in the employer's own words when present.
+    if not full and (m := re.search(r"\b(?:Qualifications|Requirements): (Current (?:RN|LPN) license in (?:the )?state of practice)\b", excerpt)):
+        found.append((None, m[1]))
+    if years and years > 0 and not any(re.search(r"\byears?\b", line, re.I) for _, line in found):
+        found.append((None, f"{years}+ year{'s' if years != 1 else ''} of experience"))
+    if not found: return "", full
+    at = found[0][0]
+    if at is not None: full = full[:at] + full[at:].replace('>', ' id="requirements" tabindex="-1">', 1)
+    link = ('<a href="#requirements">See all requirements</a>' if at is not None else
+            '<a href="#description">See job description</a>' if full or excerpt else '<a href="#job-facts">See job details</a>')
+    return ('<section class="jneeds"><h2>Key requirements</h2><ul>' + "".join(f'<li>{e(line)}</li>' for _, line in found[:2]) + '</ul>'
+            + (f'<p><b>Preferred</b> {e(preferred)}.</p>' if preferred else "")
+            + link + "</section>"), full
+
+
+def job_hours(j, full, hrs):
+    # Benefits for full-time employees and full-time work authorization alone say nothing about the hours of this job.
+    kind, shift = j.get("etype") or "", ""
+    if not kind and full:
+        m = ET_LABEL.search(full) or re.search(r"\b(?:this is an? |this |the )(full[- ]time|part[- ]time) (?:position|role|job)\b", full, re.I)
+        if m and not (FT_RX.search(full) and other_type(j["title"] + " " + full)):
+            kind = re.sub(r"^(full|part) ?time$", r"\1-time", m[1].lower()).capitalize()
+    m = re.search(r"\bduration of (?:a|the) shift \((\d{1,2})[-–](\d{1,2}) hours\)", full, re.I)
+    if m and 0 < int(m[1]) < int(m[2]) <= 24:
+        shift = f'<a href="#shift">{m[1]}–{m[2]}-hour shifts</a>'
+        full = full[:m.start()] + f'<span id="shift" tabindex="-1">{m[0]}</span>' + full[m.end():]
+    line = " · ".join(x for x in (e(kind), shift) if x)
+    detail = next((x for x in hrs if x.lower() != kind.lower()), "")
+    if detail == "Availability to work overtime/weekends as needed": detail = "Overtime and weekends as needed."
+    if not line and not detail: return "", full
+    clock = job_icon("M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2")
+    return (f'<p class="jhours">{clock}<span><b>{line or e(detail)}</b>'
+            + (f'<span>{e(detail)}</span>' if line and detail else "") + '</span></p>'), full
+
+
+assert apply_site("https://boards.greenhouse.io/test") == ("boards.greenhouse.io", "Apply on Greenhouse")
+assert apply_site("https://notgreenhouse.io/greenhouse.io")[1] == "Apply on company site"
+assert not job_needs("<p>Preferred Qualifications:</p><li>RN license</li><p>No degree required</p>")[0]
+assert "or equivalent experience" in job_needs("<h3>Minimum qualifications</h3><li>Degree or equivalent experience</li>")[0]
+assert not job_needs("", 0, "Experience preferred")[0] and "2+ years of experience" in job_needs("", 2)[0]
+assert not job_hours({"title": "Cashier"}, "<p>Benefits for full-time staff</p>", [])[0]
+assert 'id="shift"' in job_hours({"title": "Nurse"}, "<p>For the duration of a shift (8-12 hours)</p>", [])[1]
+
+
 def job_page(j, active_by_cat):
     canonical = f"{FULL}/job/{j['slug']}/"
     read_pay(j)         # a record written before 25 Nov 2026 may hold an impossible range, one before 21 Dec 2026 pesos that read as dollars
@@ -8156,9 +8298,11 @@ def job_page(j, active_by_cat):
         # With an exact time from the feed the date carries it, and a posting under a day old gets a second line that freshen() in site.js
         # fills in: "35 minutes ago". It is empty in the file on purpose: a page built an hour ago must not state an age.
         # an iCIMS site that gives no real date: the day the posting last changed, said as such (collect.icims_placeholder)
-        rows.append(("Last updated" if j.get("posted_from") == "lastmod" else "Posted", (f'<time datetime="{j["posted_at"]}">{fdate(j["posted"])}</time>' if t else fdate(j["posted"]))
+        date_label = "Last updated" if j.get("posted_from") == "lastmod" else "Posting date" if us_ or (j["active"] and j["posted"][:10] == TODAY) else "Posted"
+        rows.append((date_label, (f'<time datetime="{j["posted_at"]}">{fdate(j["posted"])}</time>' if t else fdate(j["posted"]))
                      + (f'<br><time {when(j)} data-long></time>' if t and j["active"] and NOW - t < 86400 else "")))
     if apply_by(j): rows.append(("Apply by", f'<time datetime="{apply_by(j)}">{fdate(apply_by(j))}</time>'))        # the day the posting itself names
+    age_ = ""
     days_known = False                               # the posting's date could be read: only then does the facts row say how long it is open
     if j["active"] and j["posted"] and j.get("posted_from") != "lastmod":      # a last-changed day says nothing of how long a job is open
         try:
@@ -8172,7 +8316,9 @@ def job_page(j, active_by_cat):
             if days_open >= LONG_OPEN:
                 hint = ('<br><span class="note">Open much longer than most roles. Some employers keep a posting up all year to collect applications: '
                         "it is fair to ask the recruiter whether this seat is being filled now.</span>")
-            rows.append(("Since posting" if us_ else "Open for", open_for(days_open) + hint))     # "open" only while we can see it is
+            age_label, age_text = job_age(days_open, us_)
+            age_ = f"{age_label} {age_text}"
+            rows.append((age_label, age_text + hint))
         except Exception:
             days_open = 0
     else:
@@ -8239,16 +8385,9 @@ def job_page(j, active_by_cat):
         if not mark_ok: head, micro = "", ""
         elif full: head, micro = "", microdata(ld)          # description is marked up in place, see microdata()
         else: head, micro = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>", ""
-        host_ = re.sub(r"^www\.", "", re.sub(r"^https?://([^/?#]+).*$", r"\1", j["url"] or "")).lower()
-        # the Apply button is the pill with its arrow in a circle (go()); it stands under the title (21 Dec 2026), and the side column holds the
-        # pay on its scale, the help before applying and the facts. site.js adds its tools to the help card.
-        apply_btn = (f'<a class="btn primary lg go" id="apply" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}<i aria-hidden="true"></i></a>')
-        goes_ = (f'<p class="note goes">Opens <b>{e(host_)}</b> in a new tab</p>' if host_ and "/" not in host_ and " " not in host_ else "") + fed_note(j)
-        # Rezi's best-converting box, done our way: no account, the posting goes straight into the checker
-        # "Prepare to apply" (27 Nov 2026, was "Before you apply"): the resume check, and site.js adds the live check with the employer,
-        # listen, remind me, the skills in plain words, how well it fits and ask an AI to it
-        help_box = ('<div class="jcard jhelp"><p class="jcard-h">Prepare to apply</p>'
-                    f'<a class="rmbox" href="{P}/tools/resume-match/?job={j["slug"]}"><b>Check my resume for this job</b><span>See which of its words your resume is missing</span></a></div>')
+        host_, apply_label = apply_site(j["url"])
+        apply_btn = (f'<a class="btn primary lg go" id="apply" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{apply_label}<i aria-hidden="true"></i></a>')
+        goes_ = (f'<p class="note goes">Opens {e(host_)} in a new tab.</p>' if host_ else "") + fed_note(j)
         banner = ""
     else:
         apply_btn = (f'<a class="btn primary lg go" href="{P}/jobs/">Search the open jobs<i aria-hidden="true"></i></a>' if j["cat"] == OTHER[0] else
@@ -8261,7 +8400,7 @@ def job_page(j, active_by_cat):
     similar = similar_jobs(j)
     other_ = j["cat"] == OTHER[0]                    # "Other" is no kind of work to name: "Open Other jobs" read badly
     sim = (section(f"Similar [[{CAT[j['cat']]} jobs]]" if j["active"] else "Open jobs [[like this one]]" if other_ else f"Open [[{CAT[j['cat']]} jobs]] like this one",
-                   f'<ul class="jobs">{"".join(card(x) for x in similar)}</ul>', ("jobs/", "All open jobs") if other_ else (f"jobs/{j['cat']}/", f"All {CAT[j['cat']]} jobs"),
+                   f'<ul class="jobs">{"".join(card(x, result=True) for x in similar)}</ul>', ("jobs/", "All open jobs") if other_ else (f"jobs/{j['cat']}/", f"All {CAT[j['cat']]} jobs"),
                    label="More like this" if j["active"] else "Still open") if similar else "")
     loc_ = j["location"]
     placeless = bool(re.match(r"\s*(remote|hybrid|distributed|anywhere|worldwide|global|in-office|multiple|blank)", loc_, re.I))
@@ -8287,13 +8426,17 @@ def job_page(j, active_by_cat):
         tldr = (f'<p class="tldr"><strong>{e(j["title"])}</strong> at {e(j["company"])}{where} is closed. '
                 f'{"It closed on " + fdate(j["closed"]) if j.get("closed") else "The employer took it down"} and it no longer takes applications.</p>')
     # the heading names the job (perfect-page standard, 26 Nov 2026: every H2 carries the page's key, never a bare "About the role")
-    about_h = f'<h2>{e(j["title"])}: job description</h2>' if j.get("title") else "<h2>Job description</h2>"
-    about = tldr + ((f'<div itemscope itemtype="https://schema.org/JobPosting">{micro}{about_h}<div class="prose desc" itemprop="description">{full}</div></div>'
-                     if micro else f'{about_h}<div class="prose desc">{full}</div>')
-                    + f'<p class="note">The employer’s own description, as published on {e(j["company"])}’s careers page.</p>' if full else
-                    f'{about_h}<div class="prose"><p>{e(collect.whole_start(j["excerpt"]))}</p></div><p class="note">'
-                    + ("A few lines of the post. The whole post, with the contact to apply, is in the Telegram channel.</p>" if j.get("tg") else f"The opening lines of the posting. The rest is on {e(j['company'])}’s careers page.</p>")
-                    if j["excerpt"] else "")
+    needs, full = job_needs(full, j.get("years"), j.get("excerpt") or "") if j["active"] else ("", full)
+    hrs_ = hours_info.of_html(j.get("desc") or "", j["title"])
+    hours, full = job_hours(j, full, hrs_)
+    about_h = f'<h2 class="jdesc" id="description" tabindex="-1"><span>{e(j["title"])}:</span> Job description</h2>'
+    source = (f'<p class="jsource">From {e(j["company"])}’s careers page</p>' if full and not j.get("direct") and not j.get("tg") else "")
+    about = ((f'<div itemscope itemtype="https://schema.org/JobPosting">{micro}{about_h}{source}<div class="prose desc" itemprop="description">{full}</div></div>'
+              if micro else f'{about_h}{source}<div class="prose desc">{full}</div>')
+             + f'<p class="note">The employer’s own description, as published on {e(j["company"])}’s careers page.</p>' if full else
+             f'{about_h}<div class="prose"><p>{e(collect.whole_start(j["excerpt"]))}</p></div><p class="note">'
+             + ("A few lines of the post. The whole post, with the contact to apply, is in the Telegram channel.</p>" if j.get("tg") else f"The opening lines of the posting. The rest is on {e(j['company'])}’s careers page.</p>")
+             if j["excerpt"] else "")
     if FACT.get(j["company"]):
         fact_ = FACT[j["company"]]
         if us_ and fact_.startswith(f'{e(j["company"])} has '):         # not "right now" beside "Not confirmed since" (22 Dec 2026)
@@ -8354,31 +8497,14 @@ def job_page(j, active_by_cat):
                  f'<p class="note"><a href="{P}/safety/">How to check that a job offer is real</a>'
                  + (f' · <a href="mailto:{e(MAIL["abuse"])}?subject={e(quote("Listing: " + j["title"] + " at " + j["company"] + " (" + FULL + "/job/" + j["slug"] + "/)"))}" rel="nofollow">Report a problem with this listing</a>' if MAIL.get("abuse")
                     else f' · <a href="https://t.me/{e(CFG["contact_telegram"])}" rel="nofollow noopener">Report a problem with this listing</a>' if CFG.get("contact_telegram") else "") + "</p>") if j["active"] else "") + glance
-    # v4: the first screen is one framed panel (the trail, a label, the logo, the title, the pills), as the hubs and the key pages open;
-    # the posting is a white sheet; the side column is cards; once those have scrolled away a small card with Apply stays in view.
-    # the facts row (v4, the owner's backlog): pay, workplace, level, type, date posted and how long it has been open, under the title
-    wp_ = ("Remote, anywhere" if j.get("anywhere") else "Remote") if j["remote"] else workplace_said(j, "Not stated")
-    # posted today: "Posted: Today" and no "Open for" (26 Nov 2026: "Open for: Posted today" read oddly); then "Open for: 1 day", "12 days"
+    wp_ = "Remote, anywhere" if j["remote"] and j.get("anywhere") else workplace_said(j)
     posted_ = fdate(j["posted"]) if j["posted"] else ""
-    today_ = bool(j["active"] and posted_ and days_known and days_open == 0)
-    open_ = ((open_for(days_open) if days_known and not today_ else "") if j["active"] and j["posted"]
-             else (f"Closed {fdate(j['closed'])}" if j.get("closed") else "Closed") if not j["active"] else "")
-    # only the facts the posting gives (the owner's helper, 26 Nov 2026: "Not stated" under Level and Type on half the jobs read as an
-    # unfinished row): a missing workplace, level or type leaves its cell out and the others widen; with no level word in the title the
-    # years of experience the posting asks for stand in its place. Pay stays: "Not listed" is itself the answer to the first question.
+    if not j["active"]: age_ = f"Closed {fdate(j['closed'])}" if j.get("closed") else "Closed"
     ring_ = job_ring(j, days_open if days_known else None)
-    pay_c = e(pay_shown(j["salary"])) if j["salary"] else "Not listed" + (f' <small>{fam_words(j, fam_est)[2]}</small>' if fam_est else "")
-    facts_ = ([("Pay", pay_c)] + ([("Workplace", wp_)] if wp_ != "Not stated" else [])
-              + ([("Level", e(LVL_NAME[j["level"]]))] if j["level"] else [("Experience", f'{j["years"]}+ year{"s" if j["years"] > 1 else ""}')] if j.get("years") else [])
-              + ([("Type", e(j["etype"]))] if j.get("etype") else []) + ([("Updated" if j.get("posted_from") == "lastmod" else "Posted", "Today" if today_ else posted_)] if posted_ else [])
-              + ([("Apply by", "Today" if apply_by(j) == TODAY else fdate(apply_by(j)))] if apply_by(j) else [])
-              + ([(("Since posting" if us_ else "Open for") if j["active"] else "Status", open_)] if open_ and not ring_ else [])
-              # when we last read it on the employer's list (teardown, 26 Nov 2026: the promise is a fresh job, so the page shows the check)
-              + ([("Checked", checked_html(j))] if j["active"] and j.get("last_seen") and not j.get("direct") and not j.get("tg") and not ring_ else []))
-    facts_row = '<dl class="jv-f">' + "".join(f'<div><dt>{k}</dt><dd{" class=" + chr(34) + "nd" + chr(34) if v.startswith("Not listed") else ""}>{v}</dd></div>' for k, v in facts_) + "</dl>"
-    facts_row += tip_pay_note(j)
-    two_ = (f'<div class="jtwo"><a class="btn ghost" href="{P}/resume/?job={j["slug"]}">Tailor my resume</a>'
-            f'<a class="btn ghost" href="{P}/tools/cover-letter/?job={j["slug"]}" title="Write a cover letter for this job">Cover letter</a></div>' if j["active"] and not j.get("tg") else "")
+    resume_icon = job_icon("M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4")
+    letter_icon = job_icon("M4 4h16v13H9l-5 4zM8 9h8m-8 4h5")
+    two_ = (f'<div class="jtwo"><a class="btn ghost" href="{P}/resume/?job={j["slug"]}">{resume_icon}Tailor my resume</a>'
+            f'<a class="btn ghost" href="{P}/tools/cover-letter/?job={j["slug"]}" title="Write a cover letter for this job">{letter_icon}Cover letter</a></div>' if j["active"] and not j.get("tg") else "")
     # "Hiring now" only for a fresh opening: a talent pool says so, a posting dated 90+ days ago gives its month (stale()), one not found on
     # its employer's list for UNSEEN_DAYS the day it last was
     live_ = ("Talent pool" if j.get("pool") else ("Posted " + month_of(j["posted"]))) if stale(j) else ("Not confirmed since " + fdate(us_, us_[:4] != TODAY[:4])) if us_ else "Hiring now"
@@ -8387,42 +8513,84 @@ def job_page(j, active_by_cat):
     # "Email me jobs like this": an alert for the job's field in its city or country (the most exact place page it is on), or remote
     pl_ = j.get("places") or (places_of(j["location"]) if j["location"] else [])
     loc_a = next((x_ for x_ in pl_ if PLACE_KIND.get(x_) == "city"), next((x_ for x_ in pl_ if PLACE_KIND.get(x_) == "country"), "")) if not j["remote"] else ""
-    like_ = (alert_form(f"new {CAT[j['cat']]} jobs" + (f" in {PLACE_TITLE[loc_a]}" if loc_a in PLACE_TITLE else " (remote)" if j["remote"] else ""),
-                        cat=j["cat"] if j["cat"] != OTHER[0] else "", loc=loc_a, remote=bool(j["remote"]), compact=True, label="Email me jobs like this")
-             if not j.get("tg") else "")
+    scope_ = kind_ + "jobs" + (f" in {PLACE_TITLE[loc_a]}" if loc_a in PLACE_TITLE else " (remote)" if j["remote"] else "")
+    like_ = (alert_form("new " + scope_, cat=j["cat"] if not other_ else "", loc=loc_a, remote=bool(j["remote"]), compact=True,
+                        label="Email me " + scope_) if not j.get("tg") else "")
     sideact = save_btn.split("</div>", 1)[0] + "</div>" if '<div class="sideact">' in save_btn else ""
     side_rest = save_btn.split("</div>", 1)[1] if '<div class="sideact">' in save_btn else save_btn
     stick = (f'<div class="jstick off"><p><b>{e(j["title"])}</b><span>{e(j["company"])}{" · " + e(pay_shown(j["salary"])) if j["salary"] else ""}</span></p>'
              f'<a class="btn primary go" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post" if j.get("tg") else "Apply"}<i aria-hidden="true"></i></a></div>' if j["active"] and j["url"] else "")
-    # The first screen (21 Dec 2026): who hires and where, the title, its marks, the pay and the facts, Apply and Save, with the ring of the
-    # posting's age beside them; on a phone the ring stands under the buttons, small, with its words at its side.
-    # the hours come first (23 Dec 2026, a nurse's walk through the site: the shift decides, and it stood under "About us" and the duties)
-    hrs_ = hours_info.of_html(j.get("desc") or "", j["title"])
     ask_ = ((f'<div class="jask-r"><p class="jask-h">Hours and shifts, in the posting’s words</p><ul class="jhrs">{"".join(f"<li>{e(x_)}</li>" for x_ in hrs_)}</ul></div>' if hrs_ else "")
             + (f'<div class="jask-r"><p class="jask-h">{"Skill" if len(skills_) == 1 else "Skills"} it names</p><div class="pills">{"".join(skills_)}</div>' if skills_ else "")
             + (f'<p class="note" id="match" data-tags="{e("|".join(j["tags"]))}" hidden></p>' if j["tags"] and j["active"] else "") + ("</div>" if skills_ else "")
             + (f'<div class="jask-r"><p class="jask-h">It offers</p><div class="pills">{"".join(offers_)}</div></div>' if offers_ else ""))
     if ask_: ask_ = f'<div class="jask">{ask_}</div>'
-    dec_ = f'{paybar}{thline}{two_}{like_}'
+    dec_ = f'{paybar}{thline}{like_}'
     off_ = down_note(j) if j["active"] else ""
     un_ = unseen_note(j) if us_ and not off_ else ""          # an outage note says more, and wins
+    # 23 Dec 2026: one set of actions. The narrow page and the search pane put the posting between those and the tools.
     more_at, places_ = role_places(j)
-    at_ = f'<span class="jv-at"><i> · </i>{e(j["location"])}{" " + more_at if more_at else ""}</span>' if j["location"] else ""
+    at_ = e(loc_)
+    if loc_ and not re.search(r"[;|•()]", loc_) and (town := short_place(loc_)) != loc_ and re.search(r", [A-Z]{2}$", town):
+        at_ = f'<span data-brief="{e(town)}"><span>{at_}</span></span>'
+    if wp_ and wp_.split(",")[0].lower() not in loc_.lower(): at_ += (" · " if at_ else "") + e(wp_)
+    if at_ or more_at:
+        pin = job_icon("M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0")
+        at_ = f'<div class="jv-at">{pin}<span>{at_}</span>{more_at}</div>'
+    company = (f'<div class="jv-co">{ava(j["company"], "lg", j["cat"])}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>'
+               + (f' · <a href="{P}/jobs/{j["cat"]}/">{e(CAT[j["cat"]])}</a>' if not other_ else "") + '</span></div>')
+    marks = f'<div class="pills">{"".join(pills)}</div>' if pills else ""
+    if pills and 'id="jnew"' in pills[0]:
+        marks += '<script>(function(s){if(s){var a=Date.now()/1e3-s.getAttribute("data-seen");s.hidden=!(a<=86400&&a>=-3600)}})(document.getElementById("jnew"))</script>'
+    pay = ""
+    if j["salary"]:
+        rate = re.sub(r"(?<=[\dK]) *[-–] *(?=\$?\d)", "–", e(pay_shown(j["salary"])))
+        rate = re.sub(r" (an? (?:hour|day|week|month|year))$", r" <small>\1</small>", rate)
+        pay = f'<p class="jrate"><span class="sr-only">Pay </span>{rate}</p>' + tip_pay_note(j)
+    elif fam_est:
+        meta += f'<dt>Pay estimate</dt><dd>{fam_words(j, fam_est)[2]}</dd>'
+    else:
+        meta += '<dt>Pay</dt><dd>Not listed</dd>'
+    if wp_ and not (j["remote"] or j.get("hybrid")): meta += f'<dt>Workplace</dt><dd>{e(wp_)}</dd>'
+    if apply_by(j): pay += f'<p class="jdue">Apply by {fdate(apply_by(j))}</p>'
+    check = heading = ""
+    if j["active"]:
+        if j.get("last_seen") and not j.get("direct") and not j.get("tg"):
+            # The yellow notice says we could not confirm the job again. A green shield suggested we had.
+            shield = "" if un_ else job_icon("M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 11l3 3 5-5")
+            check = (f'<p class="jcheck{" un" if un_ else ""}">{shield}<span>{"Last checked" if un_ else "Checked"} '
+                     f'{checked_html(j, absolute=True)}</span></p>')
+        heading = f'<h2>{"Apply directly to " + e(j["company"]) if not j.get("tg") else "View the Telegram post"}</h2>'
+    dates = ""
+    if posted_:
+        calendar = job_icon("M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1")
+        label = "Updated " if j.get("posted_from") == "lastmod" else "" if days_known and (us_ or not days_open) else "Posted "
+        med_ = CLOSE_DAYS.get(j["cat"])
+        half_ = (f' Half of {"similar" if other_ else e(CAT[j["cat"]])} jobs close within {med_} days.'
+                 if med_ and j["active"] and days_known and not j["pool"] else "")
+        age_line = f'<span>{age_}.<span class="jwide">{half_}</span></span>' if age_ else f'<span class="jwide">{half_}</span>' if half_ else ""
+        date_line = f'{calendar}<span><b>{label}{posted_}</b>{age_line}</span>'
+        dates = (f'<details class="jdates"><summary>{date_line}</summary>{ring_}</details>' if ring_ else f'<p class="jdates">{date_line}</p>')
+    actions = (f'<div class="jcard japply">{off_}{un_}{check}{heading}<div class="jact{" off" if off_ else ""}">{apply_btn}{goes_}{sideact}</div>'
+               + ('<p class="note" id="apply-hint" hidden>Applied? Press “Mark as applied” to keep track of it in My jobs.</p>' if j["active"] else "")
+               + f'{dates}</div>')
+    if j["active"]:
+        # The browser fills the optional tools inside the disclosure. Its arrival cannot push the next card down.
+        bell = job_icon("M4 17l2-4V9a6 6 0 0 1 12 0v4l2 4zM10 20q2 2 4 0")
+        help_box = (f'<div class="jcard jhelp"><h2 class="jcard-h">Prepare to apply</h2>{two_}'
+                    f'<div class="jtools"><button type="button" class="linkbtn" data-act="ics" disabled>{bell}Remind me to follow up in 7 days</button>'
+                    '<p class="jout" aria-live="polite" hidden></p><details class="jextra"><summary>More tools</summary>'
+                    f'<a class="rmbox" href="{P}/tools/resume-match/?job={j["slug"]}"><b>Check my resume for this job</b><span>See which of its words your resume is missing</span></a>'
+                    f'<p class="note fitask"><a href="{P}/for-you/">See how well each job fits you: answer 6 questions</a></p></details></div></div>')
+    cover = f'<p class="jcover"><img src="{e(j["cover"])}" alt="{e(j["company"])}" width="1200" height="400" style="height:auto"></p>' if j.get("cover") and j["active"] else ""
+    summary = f'<details class="jsum"><summary>Skills and job summary</summary>{ask_}{tldr}</details>'
     body = (f'<div class="jv{"" if j["active"] else " shut"}">' + crumbs((CAT[j["cat"]], f"jobs/{j['cat']}/"), *role_crumb_, (j["title"], ""))
-            + f'<div class="jv-g"><div class="jhead"><div class="jv-co">{ava(j["company"], "lg", j["cat"])}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>{at_}</span></div>'
-            + f'{eyebrow}<h1>{e(j["title"])}</h1>' + (f'<div class="pills">{"".join(pills)}</div>' if pills else "")
-            # the visitor's clock shows "New today" before the first paint (new_mark), so the row of marks never moves after it
-            + ('<script>(function(s){if(s){var a=Date.now()/1e3-s.getAttribute("data-seen");s.hidden=!(a<=86400&&a>=-3600)}})(document.getElementById("jnew"))</script>'
-               if pills and 'id="jnew"' in pills[0] else "")
-            + f'</div>{ring_}</div>{facts_row}{off_}{un_}<div class="jact{" off" if off_ else ""}">{apply_btn}{sideact}</div>{goes_}'
-            + ('<p class="note" id="apply-hint" hidden>Applied? Press “Mark as applied” to keep track of it in My jobs.</p>' if j["active"] else "") + f"{banner}</div>"
-            + (f'<p class="jcover"><img src="{e(j["cover"])}" alt="{e(j["company"])}" width="1200" height="400" style="height:auto"></p>' if j.get("cover") and j["active"] else "")
-            # the posting on a white sheet; beside it the pay on its scale and what it leaves after tax, Tailor my resume and Cover letter, the
-            # alert for jobs like this one, the help before applying, the facts. The column scrolls with the posting and then stays (style.css).
-            + more_row(j, role_) + f'<div class="cols"><article><div class="jpost">{ask_}{about}</div></article><aside class="side jside">'
-            + (f'<div class="jcard jdec">{dec_}</div>' if dec_ else "") + help_box
-            + f'<div class="jcard jfacts"><p class="jcard-h">At a glance</p><dl class="meta">{meta}</dl></div><div class="jfoot">{side_rest}</div>{stick}</aside></div>{places_}{sim}'
-            + (f'<div class="mbar off"><a class="btn primary" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{"Open the post in Telegram" if j.get("tg") else "Apply on USAJOBS" if str(j.get("id") or "").startswith("usajobs-") else "Apply on company site"}</a></div>' if j["active"] else ""))
+            + f'<div class="jhead"><div class="jintro">{company}<h1>{e(j["title"])}</h1>{at_}{banner}{pay}{hours}{needs}</div>'
+            + f'<aside class="jside">{actions}{help_box}' + (f'<div class="jcard jdec">{dec_}</div>' if dec_ else "")
+            + f'<div class="jcard jfacts" id="job-facts"><h2 class="jcard-h">At a glance</h2>{eyebrow}{marks}<dl class="meta">{meta}</dl></div>'
+            + f'<div class="jfoot">{side_rest}</div>{stick}</aside>'
+            + f'<article class="jpost">{cover}{more_row(j, role_)}{summary}{about}</article></div></div>{places_}{sim}'
+            + (f'<div class="mbar off"><a class="btn primary" href="{e(j["url"])}" target="_blank" rel="nofollow noopener">{apply_label}</a></div>' if j["active"] else ""))
     title = job_page_title(j["title"], j["company"], j["location"], j["active"])
     # the search line of a job: what a searcher compares first, the pay, then the place of work and the skills (24 Nov 2026: it read
     # "… — London. Engineering role. Apply on the company site." on every job); fit_desc drops whole sentences from the end when it is long
@@ -10742,7 +10910,7 @@ def main():
         if (j["company"], j["rkey"]) in seen_: continue
         seen_.add((j["company"], j["rkey"]))
         first_rows.append(search_engine.row(search_engine.doc(j, "", PLACE_CODE, TODAY), same_n[(j["company"], j["rkey"])] - 1, slugify(j["company"]) in LOGOS, NOW))
-        first_cards.append(card(j, same_n[(j["company"], j["rkey"])] - 1))
+        first_cards.append(card(j, same_n[(j["company"], j["rkey"])] - 1, result=True))
         if len(first_rows) == search_engine.PAGE: break
     # v4 (design night, 25 Nov 2026): the trail, a label with today's count, the title and the box open the page as one framed panel
     # 21 Dec 2026 (the owner: "a raw, unfinished site"): the first job stood 783 px down on a computer and below the second screen on a
@@ -12986,7 +13154,7 @@ def main():
                     if time.time() - READ_AT.get(c, 0) < 7 * 86400 else "Its past openings are below.")
                  + (f' {e(c)} is part of <a href="{P}/companies/{slugify(CO_PARENT[c])}/">{e(CO_PARENT[c])}</a>, which has {roles(OPEN[CO_PARENT[c]], "open role")} today.'
                     if OPEN.get(CO_PARENT.get(c, ""), 0) else "")))
-        closed = section(f"Closed jobs at {c}", f'<ul class="jobs">{"".join(card(j) for j in arc[:200])}</ul>', sid="closed") if arc else ""
+        closed = section(f"Closed jobs at {c}", f'<ul class="jobs">{"".join(card(j, result=True) for j in arc[:200])}</ul>', sid="closed") if arc else ""
         careers_link = f'<a href="{FULL}/companies/{slug}/">Open roles at {c}</a>'
         embed = (f'<details class="embed"><summary>Work at {e(c)}? Link your careers page to this list</summary>'
                  '<p class="note">Three ways, simplest first. Each one stays up to date by itself, because this page is re-read from your careers page around the clock.</p>'
@@ -13096,7 +13264,7 @@ def main():
                 hire_qa.append((f"What is the hiring process at {c}?", f"Its open postings most often name these steps: " + ", ".join(n_[0].lower() + n_[1:] for n_, _ in steps_c[:5]) + ". The order and the details differ by team, so ask the recruiter in the first call."))
         ent_c = [j for j in act if j.get("entry")]
         if len(ent_c) >= 3:
-            overview += section(f"Internships and first jobs at {c}", f'<ul class="jobs">{"".join(card(j) for j in sorted(ent_c, key=lambda j: j["posted"] or "", reverse=True)[:6])}</ul>'
+            overview += section(f"Internships and first jobs at {c}", f'<ul class="jobs">{"".join(card(j, result=True) for j in sorted(ent_c, key=lambda j: j["posted"] or "", reverse=True)[:6])}</ul>'
                                 + (f'<p class="note">{len(ent_c):,} junior roles and internships are open at {e(c)} today. More at other companies: <a href="{P}/entry-level/">entry-level jobs</a>.</p>'), sid="entry")
         if sim:
             overview += section(f"Companies like {c}", '<ul class="tiles">' + "".join(tile(f"companies/{slugify(o)}/", o, OPEN[o], True) for _, _, o in sim) + "</ul>"
