@@ -212,7 +212,7 @@
         // and it brings the example, the skills employers ask for in that work and lines to start from
         field('Target job title (the headline under your name)', 'title', 'text', 'SEO Specialist') + field('Full name', 'name', 'text', 'Alex Morgan') +
         '<div class="rrow">' + field('Email', 'email', 'text', 'you@example.com') + field('Phone', 'phone', 'text', '+1 555 010 0199') + '</div>' +
-        '<div class="rrow">' + field('Location', 'place', 'text', 'Berlin, open to remote') + field('Links', 'links', 'text', 'github.com/you') + '</div>',
+        '<div class="rrow">' + field('Location', 'place', 'text', paperOf(data) === 'letter' ? 'Austin, TX' : 'Berlin, open to remote') + field('Links', 'links', 'text', 'github.com/you') + '</div>',
       '<details class="rb-imp no-print"' + (pasteOpen ? ' open' : '') + '><summary>Bring in an old resume, or open an example</summary>' +
         '<p><b>Already have a resume?</b><span>Word, PDF, text or JSON Resume: it is read in this browser, nothing is uploaded.</span></p>' +
         '<p class="rb-imp-a"><label class="btn ghost sm">Import a file' + fileIn + '</label>' +

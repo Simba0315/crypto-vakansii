@@ -399,7 +399,7 @@ main.rbp.rbp .rs-in .btn{flex:none;min-height:48px;margin:0;padding:0 20px;borde
 .rs-lv legend{float:left;margin:0 8px 0 2px;padding:0;font-size:14.5px;line-height:40px;color:var(--muted)}
 .rs-ask .rs-lv label{position:relative;display:block;margin:0}
 .rs-lv input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-.rs-lv span{display:flex;align-items:center;min-height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text);font:600 14.5px/1 "Public Sans","Public Sans Fallback",system-ui,sans-serif;letter-spacing:0}
+.rs-lv span{display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text);font:600 14.5px/1 "Public Sans","Public Sans Fallback",system-ui,sans-serif;letter-spacing:0}
 .rs-lv label:hover span{border-color:var(--text)}
 .rs-lv input:checked+span{border-color:var(--text);background:var(--text);color:var(--bg)}
 .rs-lv input:focus-visible+span{outline:3px solid var(--ac);outline-offset:2px}
