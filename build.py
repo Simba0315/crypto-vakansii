@@ -15195,7 +15195,7 @@ def main():
                  ("Free", "to open in the resume builder, with no account")]) +
          '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job, for example nurse, accountant or designer" aria-label="Find an example"></p>'
          f'<p class="lead" id="dirnone" hidden>No example with these words. The <a href="{P}/resume/">resume builder</a> works for any job.</p>'
-         + (section("The most asked-for examples", '<div class="rexgal">' + "".join(
+         + (section("Examples for the work with the most open jobs", '<div class="rexgal">' + "".join(
                f'<a href="{P}/resume/examples/{sl_}/"><img src="{P}/resume/examples/{sl_}/preview.svg" width="153" height="198" loading="lazy" alt="{e(by_role[sl_][0])} resume example"><span>{e(by_role[sl_][0])}</span></a>'
                for sl_ in sorted(rex_data, key=lambda s_: -len(by_role[s_][1]))[:12]) + "</div>") if len(rex_data) >= 12 else "")
          + dir_sec(f"[[{len(rex_data)} resume examples]] by field of work", rex_html, ("resume/", "Open the resume builder"), "The number next to each name is how many jobs of that kind are open today."), cls="hub")

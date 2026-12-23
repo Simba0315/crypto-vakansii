@@ -1100,14 +1100,14 @@
     }
     return { from: out, gaps: lines.concat(on('summary') ? [String(d.summary || '')] : []).filter(function (l) { return /\[number\]/.test(l); }).length };
   };
-  var listed = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+  var inWords = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
   var exOwn = function () { return !data.ex ? Promise.resolve(null) : data.ex === 'sample' ? Promise.resolve(SAMPLE) : exFor(data.ex).catch(function () { return null; }); };
   // resolves true when the file may be made: at once, or after the visitor said so
   var mayMake = function (btn, yes) {
     if (viewing || !btn || !H.sure) return Promise.resolve(true);
     if (bodyless(data)) return H.sure(btn, hasContent(data) ? 'The file would hold your contact details only: no jobs, school or skills yet.' : 'The resume is still empty, so the page would be blank.', yes);
     return exOwn().then(function (ex) {
-      var t = theirs(data, ex), say = (t.from.length ? 'Still from our example, not from you: ' + listed(t.from) + '. An employer will read it as true.' : '')
+      var t = theirs(data, ex), say = (t.from.length ? 'Still from our example, not from you: ' + inWords(t.from) + '. An employer will read it as true.' : '')
         + (t.gaps ? (t.from.length ? ' ' : '') + (t.gaps === 1 ? 'One line still says [number]' : t.gaps + ' lines still say [number]') + ' where your figure goes.' : '');
       return say ? H.sure(btn, say, yes) : true;
     });
@@ -1385,9 +1385,11 @@
         + '<p class="note">The full resume score starts at 80 words. You have ' + r.words + (r.words === 1 ? ' word' : ' words') + ' so far.</p>';
     }
     else {
-      var v = Math.round(r.score * 10);
+      // an example opened filled in scored "82, Good" before the visitor had typed a word (ChatGPT's check, 23 Dec 2026): say whose words these are
+      var v = Math.round(r.score * 10), ours = theirs(data, data.ex === 'sample' ? SAMPLE : exAll && exAll[data.ex] || null).from;
       html += '<div class="gauge ring' + (v >= 75 ? '' : v >= 50 ? ' mid' : ' low') + '">' + ringSvg(v)
-        + '<p><b>' + v + '</b><span>' + (v >= 90 ? 'Excellent' : v >= 75 ? 'Good' : v >= 50 ? 'Fair' : 'Needs work') + '</span></p></div>'
+        + '<p><b>' + v + '</b><span>' + (ours.length ? 'Our example' : v >= 90 ? 'Excellent' : v >= 75 ? 'Good' : v >= 50 ? 'Fair' : 'Needs work') + '</span></p></div>'
+        + (ours.length ? '<p class="note">The score counts our example’s words too: ' + inWords(ours) + '. Type yours over them and it becomes your score.</p>' : '')
         + '<ul class="gcat">' + r.checks.map(function (c) { var p = c.max ? Math.round(100 * c.points / c.max) : 0; return '<li><span>' + esc(c.name) + '</span><i><em style="width:' + p + '%"></em></i><b>' + p + '</b></li>'; }).join('') + '</ul>'
         + (r.fixes.length ? '<ol class="rbc-fix">' + r.fixes.slice(0, 3).map(function (f) { return '<li><b>' + esc(f.t) + '</b> ' + esc(f.d || '') + '</li>'; }).join('') + '</ol>' : '<p class="note">Nothing important to fix.</p>');
     }

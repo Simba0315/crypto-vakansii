@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 11:18 UTC: Resume builder: the score no longer calls our example's words "Good"; while they are in the resume it says whose words it counts and which parts are still the example's. Resume examples: the first shelf is named for what it is, the work with the most open jobs
 - 2026-12-23 11:17 UTC: Job search: /jobs/ states the number of open jobs in the page itself; a reader that runs no scripts saw "Loading…" there
 - 2026-12-23 11:14 UTC: Upload: when the machine that built the site cannot reach our server (four builds were lost this way on 22 and 23 December), the finished site is handed to other machines with other addresses, up to twelve, until one gets through
 - 2026-12-23 11:08 UTC: Job search: an address that holds a search (/jobs/?q=nurse&loc=texas) can now be drawn on the server with that search's own jobs, title and count. Until now a reader that runs no scripts, such as an AI assistant, got the same 50 newest jobs for every search (17,518 different searches on 22 December). It starts once the server's settings send such addresses to the program
