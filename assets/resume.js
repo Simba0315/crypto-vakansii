@@ -304,7 +304,7 @@
     }
     if (hasContent(data) && !addResume({ tpl: data.tpl })) return;
     setGhost('', null); pasteOpen = false;
-    ['name', 'title', 'email', 'phone', 'place', 'links', 'summary', 'skills'].forEach(function (k) { data[k] = r[k] || ''; });
+    ['name', 'title', 'email', 'phone', 'place', 'links', 'summary', 'skills', 'interests'].forEach(function (k) { data[k] = r[k] || ''; });
     data.exp = r.exp.length ? r.exp.map(function (x) { return { role: x.role || '', org: x.org || '', dates: x.dates || '', text: x.text || '' }; }) : copy(blank.exp);
     data.edu = r.edu.length ? r.edu.map(function (x) { return { what: x.what || '', org: x.org || '', dates: x.dates || '' }; }) : copy(blank.edu);
     ['proj', 'cert', 'lang'].concat(EXTRA).forEach(function (k) { data[k] = (r[k] || []).map(function (x) { var o = emptyOf(k); Object.keys(o).forEach(function (f) { o[f] = String(x[f] || ''); }); return o; }); });
@@ -315,7 +315,16 @@
       '. An import is a first draft: check each section, above all the jobs.';
     save(); drawForm(); drawPreview(); drawDemand();
   };
-  var hasContent = function (d) { return !!(d.name + d.summary + d.exp.map(function (x) { return x.role + x.text; }).join('')).trim(); };
+  // 23 Dec 2026: only the name, summary and jobs were looked at, so a resume begun with its education, skills or contacts counted as empty:
+  // an example or the account's latest resume could take its place without a question. Any field that is filled in counts now. The job title
+  // alone does not: the first screen and a "?job=" link write it themselves.
+  var hasContent = function (d) {
+    var txt = function (v) { return typeof v === 'string' && !!v.trim(); };
+    return ['name', 'email', 'phone', 'place', 'links', 'summary', 'skills', 'interests'].some(function (k) { return txt(d[k]); })
+      || ['exp', 'edu', 'proj', 'cert', 'lang'].concat(EXTRA).some(function (k) { return (d[k] || []).some(function (x) { return x && Object.keys(x).some(function (f) { return txt(x[f]); }); }); });
+  };
+  // enough on the page to judge a template by: until then the small pictures of the templates show the sample resume
+  var hasBody = function (d) { return !!(d.name + d.summary + d.exp.map(function (x) { return x.role + x.text; }).join('')).trim(); };
 
   /* Several resumes: a list above the form, with New (your contact details, the rest blank), Duplicate, Rename and Delete. */
   var curItem = function () { return SET.items.filter(function (x) { return x.id === SET.cur; })[0]; };
@@ -556,7 +565,7 @@
   var drawSecs = function (focusSel) { var el = $('rb-secs'); if (!el) return; el.innerHTML = secsHtml(); if (focusSel) { var f = el.querySelector(focusSel); if (f && !f.disabled) f.focus(); } };
   var drawDesign = function () {
     var el = $('rb-design'); if (!el || el.hidden) return;
-    var src = hasContent(data) ? data : SAMPLE;
+    var src = hasBody(data) ? data : SAMPLE;
     el.innerHTML = '<span class="flabel">Template</span><div class="tplgal">' + TPLS.map(function (t) {
         return '<div class="tplcard' + (data.tpl === t ? ' on' : '') + '" data-pick="' + t + '"><div class="tplsheet" aria-hidden="true"><div data-mini="' + t + '">' + sheetHtml(src, t) + '</div></div>'
           + '<button type="button" class="tpln" data-pick="' + t + '" aria-pressed="' + (data.tpl === t) + '" title="' + esc(TPL_NAMES[t][1]) + '"><b>' + TPL_NAMES[t][0] + '</b></button></div>';
