@@ -9133,6 +9133,15 @@ def lap(name):
     LAPS.append((now - LAP_NOW[0], LAP_NOW[1])); LAP_NOW[0], LAP_NOW[1] = now, name
 
 
+# 23 Dec 2026: the log's count of where the markup's dates come from (job_dates_audit, after the job pages) asks valid_to, as job_page does:
+# a job found today ends 30 days after today, one last found in early November 30 days after that day
+import job_dates_audit as _jda
+assert _jda.audit([{"id": "lever-a-1", "slug": "a", "active": True, "posted": TODAY, "last_seen": TODAY},
+                   {"id": "icims-b-2", "slug": "b", "active": True, "posted": "2026-11-01", "posted_from": "lastmod", "last_seen": "2026-11-02"}],
+                  valid_to, VALID_TO, FULL)["ends"] == Counter(sliding=1, last_found=1)
+assert valid_to({"active": True, "last_seen": "2026-11-02"}) == "2026-12-02" and _jda.posted_from({"posted": "2026-11-01", "posted_from": "lastmod"}) == "changed"
+
+
 DOUBLE_ESC = re.compile(r"&amp;(amp|lt|gt|quot|apos|nbsp|#\d{2,5}|#x[0-9a-fA-F]{2,4});")
 
 ENTITY_TEXT = re.compile(r"&(?:amp|lt|gt|quot|apos|nbsp|#\d{2,5}|#x[0-9a-fA-F]{2,4});")
@@ -12671,6 +12680,13 @@ def main():
         URLS.extend(f"job/{j['slug']}/" for j in jobs if job_in_sitemap(j))        # the pages are not files, but they are in the sitemap all the same (open jobs only: not closed ones, Telegram posts or repeats)
     else:
         for j in jobs: job_page(j, by_cat)
+    # 23 Dec 2026: where the datePosted and validThrough of the open jobs come from (the employer's date, the day a posting last changed,
+    # the day we first read it; 30 days after today or after the day last found), by hiring system, into this log only (job_dates_audit.py):
+    # the markup changes only when the owner has seen the numbers. Counting never stops the build.
+    try:
+        for ln_ in _jda.lines(_jda.audit(active, valid_to, VALID_TO, FULL)): print(ln_)
+    except Exception as jd_x:
+        print(f"job dates audit: not counted ({type(jd_x).__name__}: {jd_x})")
     # Sections review, batch 5: the page was a heading, one line and a list. Under the line now stand the archive's own figures
     # and the one action (the way back to the jobs that are open), then the list under its heading.
     wk_ = (datetime.date.today() - datetime.timedelta(days=6)).isoformat()      # today and the six days before: 7 days, as on /status/ (days=7 counted 8)

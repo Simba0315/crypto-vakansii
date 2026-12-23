@@ -16,6 +16,8 @@ An address sent once is not sent again for 30 days, by either of them.
 Since 22 Dec 2026 the hourly sender puts the jobs in the United States first among the fresh ones, skips a page whose board no longer
 confirms the job ("Not confirmed since"), and with every round also sends IndexNow (Bing, and the assistants that search through it)
 every job posted in the last 48 hours it has not sent before (indexnow_send).
+Since 23 Dec 2026 it also forms up to 10 pairs of new jobs a day for gsc_report.py's control groups: of two matched pages a coin
+sends one, and the other is held out of the Indexing API for 17 days (pair_up, held).
 Until 27 Nov 2026 only the second one existed: it sent 20 a run, and only runs that collected and uploaded reached it (about 5 a day,
 pushes cancel the rest), so Google got 20 to 100 a day of its 200 (380 in the week of 20 to 26 Nov).
 
@@ -31,7 +33,7 @@ an owner of the site in Search Console. Without the secret nothing is sent.
     python3 indexing.py --test              checks the signing, the choice, the markup reader and the day's budget on made-up data
     python3 indexing.py --check             with the key: is it right, and is the site ours in Search Console (nothing is sent)
 """
-import base64, datetime, html.parser, json, math, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
+import base64, datetime, html.parser, json, math, os, random, re, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -117,6 +119,7 @@ def save_state(s, now, path=None):
     cut, cut_day = iso(now - KEEP_DAYS * 86400), quota_day(now - 7 * 86400)
     s["sent"] = {u: t for u, t in s["sent"].items() if t >= cut}
     if isinstance(s.get("inow"), dict): s["inow"] = {u: t for u, t in s["inow"].items() if t >= iso(now - 7 * 86400)}
+    if isinstance(s.get("pairs"), list): s["pairs"] = [p for p in s["pairs"] if isinstance(p, dict) and str(p.get("cohort") or "") >= iso(now - PAIR_KEEP * 86400)[:10]]
     s["days"] = {d: n for d, n in s["days"].items() if d >= cut_day}
     p = Path(path or STATE)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -371,9 +374,17 @@ def fetch(url, timeout=30):
         return r.status, r.geturl(), r.headers, r.read(4_000_000).decode("utf-8", "replace")
 
 
-def page_check(url, today=None):
+def job_id(ld):
+    """The job's id in its markup's identifier (build.job_page: {"name": company, "value": id}), or ""."""
+    x = ld.get("identifier")
+    x = x[0] if isinstance(x, list) and x else x
+    return str((x.get("value") if isinstance(x, dict) else x) or "").strip()
+
+
+def page_check(url, today=None, about=None):
     """None when the job page is fit to be sent to Google, else why not: it must answer 200 under its own address (no redirect, canonical
-    itself, no noindex) and carry JobPosting markup with nothing required missing."""
+    itself, no noindex) and carry JobPosting markup with nothing required missing. about (a dict): given the job's id from its markup and
+    its hiring system (the id's first part), for the control pairs (23 Dec 2026)."""
     try:
         code, final, head, page = fetch(url)
     except urllib.error.HTTPError as e:
@@ -389,7 +400,11 @@ def page_check(url, today=None):
     items = job_items(page)
     if not items: return "no JobPosting markup (closed, or no full text or country)"
     err = problems(items[0], today)[0]
-    return "markup: " + "; ".join(err) if err else None
+    if err: return "markup: " + "; ".join(err)
+    if about is not None:
+        about["id"] = job_id(items[0])
+        about["ats"] = about["id"].split("-", 1)[0] if "-" in about["id"] else ""
+    return None
 
 
 # ---- the hourly sender: the newest jobs of the live site ----
@@ -402,7 +417,8 @@ def candidates(get=None, want=250):
     out, errors = [], []
     try:
         out += [{"slug": j.get("slug"), "title": j.get("title") or "", "company": j.get("company") or "", "salary": j.get("salary") or "",
-                 "posted": j.get("posted") or "", "t": int(j.get("t") or 0), "pool": bool(j.get("pool")), "cc": list(j.get("cc") or [])}
+                 "posted": j.get("posted") or "", "t": int(j.get("t") or 0), "pool": bool(j.get("pool")), "cc": list(j.get("cc") or []),
+                 "found": str(j.get("found_at") or "")}
                 for j in get(f"{SITE}/api/latest?limit=100").get("jobs") or [] if j.get("slug")]
     except Exception as ex:                         # noqa: BLE001  (any failure of one source: the other may still answer)
         errors.append(f"/api/latest: {type(ex).__name__}")
@@ -417,7 +433,8 @@ def candidates(get=None, want=250):
             p = str(r[9] or "")
             out.append({"slug": r[0], "title": r[1] or "", "company": r[2] or "", "salary": r[8] or "", "pool": bool(int(r[4] or 0) & 16),
                         "posted": f"{p[:4]}-{p[4:6]}-{p[6:8]}" if len(p) == 8 else "", "t": int(r[14] or 0) * 60,
-                        "cc": list(r[15] or []) if isinstance(r[15], list) else []})
+                        "cc": list(r[15] or []) if isinstance(r[15], list) else [],
+                        "found": iso(int(r[18]) * 60) if len(r) > 18 and isinstance(r[18], int) and r[18] > 0 else ""})
         if not rows: break
     return out, errors
 
@@ -446,6 +463,79 @@ def live_choose(jobs, skip, now):
     return out
 
 
+# ---- the control groups of gsc_report.py (23 Dec 2026) ----
+# Whether a job sent through this API reaches Google's index sooner was never measured: the daily Search Console record inspected only
+# jobs that had been sent, with nothing to set them against. So each UTC day the hourly sender forms up to PAIRS_DAY pairs (PAIRS_ROUND a
+# round, spread over the day): a page it picked to send and another new job fit to be sent, of the same hiring system (the id in its
+# markup), the same market (its first country) and the same posting day, not the same role of the same company. A coin decides which of
+# the two is sent; the other is held: neither sender gives Google a notice for it for HOLD_DAYS, while gsc_report.py inspects both 2, 7 and
+# 14 days after the pair was formed. A held job stays in the sitemaps and in IndexNow (Bing, not Google) like every other job, and nothing
+# here sends a notice of a closed job, so a hold never delays one. A pair is kept only when its sent page went out (pairs_done).
+PAIRS_DAY = 10
+PAIRS_ROUND = 2
+PAIR_TRIES = 20                # other pages opened in one round to find the twins
+HOLD_DAYS = 17                 # day 14, and the two days gsc_report.py may make it up late (its PAIR_LATE)
+PAIR_KEEP = 30                 # days a pair stays in the record (its day 14, and the days gsc_report.py may make up)
+
+
+def utc_day(now):
+    return datetime.datetime.fromtimestamp(now, datetime.timezone.utc).date().isoformat()
+
+
+def held(s, now):
+    """The addresses held out of the notices as the unsent half of a pair formed in the last HOLD_DAYS days."""
+    cut = utc_day(now - HOLD_DAYS * 86400)
+    return {p["held"]["url"] for p in s.get("pairs") or [] if isinstance(p, dict) and str(p.get("cohort") or "") > cut
+            and isinstance(p.get("held"), dict) and p["held"].get("url")}
+
+
+def pairs_left(s, now):
+    """How many pairs this UTC day may still form."""
+    day = utc_day(now)
+    return max(0, PAIRS_DAY - sum(1 for p in s.get("pairs") or [] if isinstance(p, dict) and p.get("cohort") == day))
+
+
+def pair_up(pick, about, rest, check, room, rnd=None):
+    """Up to room pairs: for each page picked to send (pick: [(address, job)], about: {address: page_check's about}), the first job of rest
+    (the other candidates, best first, none opened yet) with its posting day and first country that check(address) -> (why not, about) finds
+    fit and of the same hiring system; at most PAIR_TRIES pages opened. The coin (rnd) may send the twin instead: it takes the picked page's
+    place in pick. Returns (pick, the pairs, not recorded yet)."""
+    rnd, pick, pairs, used, seen = rnd or random.SystemRandom(), list(pick), [], {u for u, _ in pick}, {}     # seen: each page opened once
+    arm = lambda u, j, a: {"url": u, "id": a.get("id", ""), "found": j.get("found", ""), "posted": j.get("posted", ""), "t": j.get("t", 0)}
+    for i, (u, j) in enumerate(list(pick)):
+        a = about.get(u) or {}
+        if len(pairs) >= room or len(seen) >= PAIR_TRIES: break
+        if not a.get("ats") or not j.get("posted"): continue
+        cc = (j.get("cc") or [""])[0]
+        for o in rest:
+            ou = f"{SITE}/job/{o['slug']}/"
+            if ou in used or o.get("posted") != j["posted"] or (o.get("cc") or [""])[0] != cc: continue
+            if (o["company"].lower(), o["title"].lower()) == (j["company"].lower(), j["title"].lower()): continue
+            if ou not in seen:
+                if len(seen) >= PAIR_TRIES: break
+                seen[ou] = check(ou)
+            bad, oa = seen[ou]
+            if bad or oa.get("ats") != a["ats"]: continue
+            used.add(ou)
+            two = [(u, j, a), (ou, o, oa)]
+            rnd.shuffle(two)
+            pick[i] = two[0][:2]
+            pairs.append({"ats": a["ats"], "cc": cc, "posted": j["posted"], "sent": arm(*two[0]), "held": arm(*two[1])})
+            break
+    return pick, pairs
+
+
+def pairs_done(s, pairs, sent, now):
+    """Into the record: the pairs whose sent page went out, each with its UTC day (cohort), an id and when it was sent."""
+    if not isinstance(s.get("pairs"), list): s["pairs"] = []
+    day = utc_day(now)
+    k = sum(1 for p in s["pairs"] if isinstance(p, dict) and p.get("cohort") == day)
+    for p in pairs:
+        if p["sent"]["url"] not in sent: continue
+        k += 1
+        s["pairs"].append({**p, "id": f"{day}-{k}", "cohort": day, "sent_at": s["sent"].get(p["sent"]["url"]) or iso(now)})
+
+
 # ---- IndexNow for the new jobs, with every round of the hourly sender (22 Dec 2026) ----
 # Until now Bing (and the assistants that search through it) heard of new jobs once a day, from update.yml's list, and only from the
 # runs that got as far as an upload. IndexNow is meant for "URLs added, updated or removed" as they happen: every round now sends the
@@ -454,10 +544,10 @@ INDEXNOW = "https://api.indexnow.org/indexnow"
 INOW_MAX = 2000
 
 
-def indexnow_send(jobs, s, now, dry=False, post=None):
-    """Send the fresh jobs not sent before to IndexNow; returns how many were sent (or would be, with dry)."""
-    cfg = json.loads((ROOT / "config.json").read_text())
-    key = cfg.get("indexnow_key") or ""
+def indexnow_send(jobs, s, now, dry=False, post=None, key=None):
+    """Send the fresh jobs not sent before to IndexNow; returns how many were sent (or would be, with dry). key: config.json's indexnow_key
+    unless given (the checks give their own, 23 Dec 2026: with a config that had none, the first check stopped on a KeyError)."""
+    key = (json.loads((ROOT / "config.json").read_text()).get("indexnow_key") or "") if key is None else key
     if not key: return 0
     if not isinstance(s.get("inow"), dict): s["inow"] = {}
     done = s["inow"]
@@ -514,25 +604,36 @@ def live(argv):
         print("indexing: the live site gave no jobs, nothing sent"); return 0
     if not dry:
         s["live_at"] = iso(now)                   # the collecting run's fallback stays out while this one works
-    pick, why = [], {}
+    pick, why, about, tried = [], {}, {}, set()
     today = datetime.date.fromtimestamp(now)
-    for j in live_choose(jobs, set(s["sent"]), now)[:3 * n + 10]:
+    ranked = live_choose(jobs, set(s["sent"]) | held(s, now), now)       # the held half of a pair gets no notice (control groups above)
+    for j in ranked[:3 * n + 10]:
         u = f"{SITE}/job/{j['slug']}/"
-        bad = page_check(u, today)
+        tried.add(u)
+        bad = page_check(u, today, about.setdefault(u, {}))
         if bad:
             why[bad.split(":")[0]] = why.get(bad.split(":")[0], 0) + 1
             print(f"indexing: skipped {u}: {bad}")
             continue
         pick.append((u, j))
         if len(pick) >= n: break
+    pairs = []
+    if pick and (room := min(PAIRS_ROUND, pairs_left(s, now))):
+        def check(u):
+            a_ = {}
+            return page_check(u, today, a_), a_
+        pick, pairs = pair_up(pick, about, [j for j in ranked if f"{SITE}/job/{j['slug']}/" not in tried], check, room)
+        print(f"indexing: {len(pairs)} control pairs formed this round (one page sent, its twin held for {HOLD_DAYS} days)")
     fresh = sum(1 for j in jobs if (live_rank(j, now) or (False,))[0])
     print(f"indexing: {len(jobs)} newest jobs read ({fresh} posted in the last {FRESH_H} h), {len(pick)} pages checked good"
           + (" (skipped: " + ", ".join(f"{k} {v}" for k, v in why.items()) + ")" if why else ""))
     if dry:
         for u, j in pick: print(f"would send {u}   [{j['posted'] or 'no date'}{', ' + j['salary'] if j['salary'] else ''}]")
+        for p in pairs: print(f"would hold {p['held']['url']}, the twin of {p['sent']['url']} ({p['ats']}, {p['cc'] or 'no country'}, posted {p['posted']})")
         return 0
     try:
         sent = publish([u for u, _ in pick], raw, s) if pick else []
+        pairs_done(s, pairs, sent, now)
     finally:
         save_state(s, now)
     print(f"indexing: {len(sent)} of {len(pick)} sent to Google; {s['days'].get(day, 0)} of {DAILY} today")
@@ -562,7 +663,7 @@ def main(argv):
         print(f"indexing: Google's day {quota_day(now)} has no notifications left ({DAILY} a day), nothing sent"); return 0
     prev = set(PREV.read_text().split())
     urls = []
-    for j in choose(load(), prev, 3 * n + 10, skip=set(s["sent"])):       # each page opened first, as the hourly sender does
+    for j in choose(load(), prev, 3 * n + 10, skip=set(s["sent"]) | held(s, now)):       # each page opened first, as the hourly sender does; no held twin
         u = f"{SITE}/job/{j['slug']}/"
         bad = page_check(u)
         if bad: print(f"indexing: skipped {u}: {bad}"); continue
@@ -708,19 +809,53 @@ def test():
             f"{SITE}/api/search?list=1&sort=new&age=2&offset=0": {"jobs": [["b", "B", "Y", "Austin", 16, "eng", "", [], "$1", 20261126, 0, [], [], "", 7, ["US"], 0, 0]]},
             f"{SITE}/api/search?list=1&sort=new&age=2&offset=50": {"jobs": []}}
     got, errs = candidates(lambda u: feed[u])
-    assert not errs and got[0]["slug"] == "a" and got[1] == {"slug": "b", "title": "B", "company": "Y", "salary": "$1", "pool": True, "posted": "2026-11-26", "t": 420, "cc": ["US"]}, got
+    assert not errs and got[0]["slug"] == "a" and got[1] == {"slug": "b", "title": "B", "company": "Y", "salary": "$1", "pool": True, "posted": "2026-11-26", "t": 420, "cc": ["US"], "found": ""}, got
     # 22 Dec 2026: of two fresh jobs, the one in the United States goes first, even without pay; an older one in the US stays behind both
     now_ = datetime.datetime(2026, 11, 27, 12, tzinfo=datetime.timezone.utc).timestamp()
     jb = lambda sl, cc, sal, age: {"slug": sl, "title": sl, "company": sl, "salary": sal, "posted": "", "t": int(now_ - age * 3600), "pool": False, "cc": cc}
     order = [j["slug"] for j in live_choose([jb("de", ["DE"], "$9", 2), jb("us", ["US"], "", 3), jb("us-old", ["US"], "$9", 72)], set(), now_)]
     assert order == ["us", "de", "us-old"], order
-    # IndexNow: the fresh ones only, each once; a failed answer leaves them to the next round
+    # IndexNow: the fresh ones only, each once; a failed answer leaves them to the next round. 23 Dec 2026: the checks give a key of their
+    # own (with a config.json that had none, the first one stopped on a KeyError); without a key nothing is posted and the record is left as it was
     st_, got_ = {"sent": {}, "days": {}}, []
     jobs_ = [jb("de", ["DE"], "$9", 2), jb("us", ["US"], "", 3), jb("us-old", ["US"], "$9", 72)]
-    assert indexnow_send(jobs_, st_, now_, post=lambda d: got_.append(json.loads(d)) or 500) == 0 and not st_["inow"]
-    assert indexnow_send(jobs_, st_, now_, post=lambda d: got_.append(json.loads(d)) or 202) == 2 and len(st_["inow"]) == 2
-    assert got_[-1]["urlList"] == [f"{SITE}/job/de/", f"{SITE}/job/us/"] and got_[-1]["keyLocation"].endswith(".txt"), got_[-1]
-    assert indexnow_send(jobs_, st_, now_, post=lambda d: 1 / 0) == 0          # nothing new: nothing posted
+    assert indexnow_send(jobs_, st_, now_, post=lambda d: 1 / 0, key="") == 0 and "inow" not in st_
+    assert indexnow_send(jobs_, st_, now_, post=lambda d: got_.append(json.loads(d)) or 500, key="k1") == 0 and not st_["inow"]
+    assert indexnow_send(jobs_, st_, now_, post=lambda d: got_.append(json.loads(d)) or 202, key="k1") == 2 and len(st_["inow"]) == 2
+    assert got_[-1]["urlList"] == [f"{SITE}/job/de/", f"{SITE}/job/us/"] and got_[-1]["keyLocation"] == f"{SITE}/k1.txt", got_[-1]
+    assert indexnow_send(jobs_, st_, now_, post=lambda d: 1 / 0, key="k1") == 0          # nothing new: nothing posted
+
+    # the control pairs (23 Dec 2026): the twin has the same hiring system, posting day and first country, and is not the same role
+    assert job_id(ld[0]) == "" and job_id({"identifier": {"@type": "PropertyValue", "name": "Acme", "value": "lever-acme-7"}}) == "lever-acme-7"
+    tw = lambda sl, co, cc="US", posted="2026-11-27": {"slug": sl, "company": co, "title": "Nurse", "posted": posted, "cc": [cc], "t": 0, "found": "2026-11-27T01:00:00Z"}
+    pk = [(f"{SITE}/job/a/", tw("a", "A")), (f"{SITE}/job/b/", tw("b", "B"))]
+    ab = {f"{SITE}/job/a/": {"id": "greenhouse-a-1", "ats": "greenhouse"}, f"{SITE}/job/b/": {"id": "lever-b-1", "ats": "lever"}}
+    rest = [tw("a2", "A"), tw("de", "C", cc="DE"), tw("old", "D", posted="2026-11-26"), tw("lv", "E"), tw("gh", "F"), tw("gh2", "G")]
+    sys_ = {"a2": "greenhouse", "lv": "lever", "gh": "greenhouse", "gh2": "greenhouse"}
+    opened = []
+    def chk(u):
+        opened.append(u); sl = u.rstrip("/").rsplit("/", 1)[-1]
+        return ("" if sl in sys_ else "no markup"), {"id": f"{sys_.get(sl)}-x-1", "ats": sys_.get(sl, "")}
+    class Coin:
+        def __init__(self, swap): self.swap = swap
+        def shuffle(self, x):
+            if self.swap: x.reverse()
+    p2, prs = pair_up(pk, ab, rest, chk, 2, Coin(False))
+    assert p2 == pk and [(p["sent"]["url"], p["held"]["url"], p["ats"]) for p in prs] == [(f"{SITE}/job/a/", f"{SITE}/job/gh/", "greenhouse"), (f"{SITE}/job/b/", f"{SITE}/job/lv/", "lever")], prs
+    assert opened == [f"{SITE}/job/lv/", f"{SITE}/job/gh/", f"{SITE}/job/a2/"], opened    # each page once (lv, seen for A, is B's twin); not A's own
+    # other "Nurse" for A, the job abroad or the one posted a day before
+    p2, prs = pair_up(pk, ab, rest, chk, 1, Coin(True))
+    assert p2[0][0] == f"{SITE}/job/gh/" and p2[1] == pk[1] and prs[0]["held"]["url"] == f"{SITE}/job/a/" and prs[0]["held"]["found"] == "2026-11-27T01:00:00Z"
+    assert pair_up(pk, ab, rest, chk, 0)[1] == [] and pair_up(pk, {}, rest, chk, 2)[1] == []
+    st_ = {"sent": {f"{SITE}/job/gh/": iso(now_)}, "days": {}}
+    pairs_done(st_, prs + [{**prs[0], "sent": {"url": f"{SITE}/job/never/"}}], [f"{SITE}/job/gh/"], now_)
+    assert [(p["id"], p["cohort"], p["sent_at"]) for p in st_["pairs"]] == [("2026-11-27-1", "2026-11-27", iso(now_))], st_["pairs"]
+    assert held(st_, now_) == {f"{SITE}/job/a/"} and held(st_, now_ + HOLD_DAYS * 86400) == set() and pairs_left(st_, now_) == PAIRS_DAY - 1
+    assert [j["slug"] for j in live_choose([jb("a", ["US"], "", 2), jb("z", ["US"], "", 2)], set(st_["sent"]) | held(st_, now_), now_)] == ["z"]
+    save_state(st_, now_ + 29 * 86400, d / "pairs.json")
+    assert len(load_state(d / "pairs.json")["pairs"]) == 1
+    save_state(st_, now_ + 31 * 86400, d / "pairs.json")
+    assert load_state(d / "pairs.json")["pairs"] == []
     print("indexing.py: all checks passed")
     return 0
 
