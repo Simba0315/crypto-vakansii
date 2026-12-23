@@ -239,12 +239,23 @@
   // "What's excluded?" under the count (build.py, 23 Dec 2026): it says why the count is lower than the site's total, so it stands only
   // while the old postings and talent pools are left out; its link (the address with old=1) takes them in and keeps the rest of the search
   var exD = $('sx-ex'), exA = $('sx-old');
+  // a US city's list holds its whole metro area (build.sx_metro): said under the count, with the way to its towns.
+  // No "only this city" button: the search reads a city that has a page as its metro area too (search_engine.city_clause)
+  var mtP = $('sx-metro'), mtOf = {};
+  if (mtP) mtP.getAttribute('data-m').split('|').forEach(function (x) { var i = x.indexOf(':'); mtOf[x.slice(0, i)] = x.slice(i + 1); });
+  var paintMetro = function () {
+    if (!mtP) return;
+    var nm = total && !city.value.trim() && mtOf[loc.value];
+    mtP.hidden = !nm;
+    if (nm) mtP.innerHTML = 'The ' + H.esc(nm) + ' list covers the whole metro area, nearby towns included. <a href="' + H.base + '/locations/' + loc.value + '/#towns">Jobs by town</a>';
+  };
   var paintCount = function () {
     // Nothing found: when the search words are the only thing chosen there is no filter to remove, so say what to try instead
     var onlyWords = q.value.trim() && !applied.querySelector('.achip');
     count.textContent = total ? total.toLocaleString('en-US') + (total === 1 ? ' job' : ' jobs') :
       (onlyWords ? 'No jobs match “' + q.value.trim() + '”. Check the spelling, or try fewer or different words.' : 'No jobs match. Try removing a filter.');
     if (exD) exD.hidden = oldOn.checked;
+    paintMetro();
     paintHead();
   };
   // The list leaves out roles open 90+ days and talent pools unless asked; the figure is then lower than the site's total. The chip

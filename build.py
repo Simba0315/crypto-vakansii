@@ -4063,6 +4063,18 @@ def sx_excluded(total, listed):
 assert "244,870 of the 899,863 open jobs" in sx_excluded(899_863, 654_993) and 'href="/jobs/?old=1" id="sx-old"' in sx_excluded(9, 9).replace(P, ""), sx_excluded(899_863, 654_993)
 
 
+def sx_metro(places):
+    """The line under the count of /jobs/ when the place chosen is a US city whose list holds its whole metro area (23 Dec 2026: a search
+    for Dallas showed jobs in Plano and nothing said why). data-m carries "slug:City" for each; assets/app.js fills the line in, with a
+    link to the towns' part of the city's page. Empty and hidden until then."""
+    said = {"raleigh-durham": "Raleigh", "minneapolis": "Minneapolis", "san-francisco": "San Francisco"}
+    got = [f"{sl_}:{said.get(sl_) or nm_.split(',')[0]}" for nm_, sl_, _ in sorted(places, key=lambda x: x[1]) if sl_ in metros.names()["metros"]]
+    return f'<p class="note sx-ex" id="sx-metro" data-m="{e("|".join(got))}" hidden></p>' if got else ""
+
+
+assert 'data-m="dallas:Dallas|raleigh-durham:Raleigh" hidden' in sx_metro([("Raleigh-Durham, NC", "raleigh-durham", []), ("Dallas, TX", "dallas", []), ("Texas", "texas", [])])
+
+
 def order(jobs):
     """Paid first, then the newest; roles open 90+ days, talent pools, jobs not found on their employer's list for UNSEEN_DAYS (UNSEEN) and
     the jobs of boards that repost most of their jobs every week (CHURN) after all the others (stale()). Premium jobs lead and take turns:
@@ -10451,7 +10463,7 @@ def main():
               # 23 Dec 2026: the panel said "899,863 open jobs" and the count under it "654,993 jobs", with nothing to say why. The list
               # leaves out talent pools and postings older than 90 days (stale()) until asked; this says so, with how many, and the link
               # is the address that asks (old=1, which app.js reads; with scripts it unticks "Last 90 days only" and keeps the search)
-              + sx_excluded(n, srch_n) + '</div><div class="rtools">'
+              + sx_metro(places) + sx_excluded(n, srch_n) + '</div><div class="rtools">'
               '<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="rel">Best match</option><option value="sal">Highest salary</option></select>'
               '<button class="btn ghost sm" id="save-search" type="button">Save this search</button>'
               # the alert form stands under the list, which can be screens long: one link takes a visitor to it (the form reads the current search)
