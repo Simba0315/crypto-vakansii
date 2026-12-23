@@ -1063,8 +1063,12 @@ PAY_HR_BEFORE_NOT = re.compile(r"(?:bonus|stipend|allowance|referral|reimburs\w*
 # shift differential" (Hims & Hers, a pharmacist by night) was the job's pay, "$9 an hour", on its page, in its markup and in the search:
 # PAY_HR_NOT was read only where no unit is written, and this one has "/hour".
 # A bonus by the hour counts only with its shift ("a $2/hour night bonus"): "$20/hour bonus eligible" is a wage.
+# Only on the figure's own line (strip_html ends a paragraph or a list item with a line break): "Starting pay: $18/hour", then a point
+# "Shift differential for nights", is the wage; so is "$22.50 per hour" before "Premium benefits" or "Premium-free medical".
 _SHIFT = r"(?:night|evening|weekend|overnight|holiday|on[- ]call|2nd|3rd|second|third)"
-PAY_HR_EXTRA = re.compile(rf"^\s*(?:(?:{_SHIFT}\s+)?(?:shift\s+)?(?:differential|diff\b|premium)|(?:{_SHIFT}|shift)\s+(?:shift\s+)?(?:bonus|stipend|incentive))", re.I)
+_SP = r"[^\S\n]"
+_PREM = r"premium(?![- ]free|" + _SP + r"+(?:benefits?|health|healthcare|medical|dental|vision|insurance|coverage|plans?)\b)"
+PAY_HR_EXTRA = re.compile(rf"^{_SP}*(?:(?:{_SHIFT}{_SP}+)?(?:shift{_SP}+)?(?:differential|diff\b|{_PREM})|(?:{_SHIFT}|shift){_SP}+(?:shift{_SP}+)?(?:bonus|stipend|incentive))", re.I)
 PAY_MINMAX = re.compile(rf"\bmin(?:imum)?\b\W{{0,12}}(?:usd\s*)?({_CUR})\s?(\d{{2,3}}(?:,\d{{3}})+(?:\.\d+)?)[^$€£]{{0,60}}?\bmax(?:imum)?\b\W{{0,12}}(?:usd\s*)?(?:{_CUR})?\s?(\d{{2,3}}(?:,\d{{3}})+(?:\.\d+)?)", re.I)
 PAY_ONE = re.compile(rf"({_CUR})\s?(\d{{2,3}},\d{{3}}(?:\.\d{{2}})?)(?!,?\d)(?!\s?(?:-|–|—|to)\s?(?:{_CUR})?\s?\d)\s?(USD|CAD|AUD|GBP|EUR)?", re.I)
 PAY_ONE_NOT = re.compile(r"^\s*(?:\+|plus|bonus|sign|relocation|stipend|tuition|401|match|revenue|billion|million|in (?:funding|revenue|sales|assets)|per (?:month|week)|a month|monthly|"
@@ -1145,7 +1149,9 @@ for _t, _w in (("Salary Range: USD $19.17/hr The salary range above reflects", "
                ("Base pay for this role is $55,000 CAD per year", "CA$55K"), ("In-Office Lunch (5 days per week) Compensation Base salary: $82,000 - $107,000 (before equity)", "$82K - $107K"),
                ("Hourly rate: $95,000 - $120,000", ""), ("This role is eligible for a $9/hour shift differential. The hours for this shift are 5:30pm-4:00am.", ""),
                ("Pay: $45/hour plus a $9/hour shift differential.", "$45 an hour"), ("Rate: $12 per hour night premium", ""),
-               ("Pay: $8/hour night shift bonus", ""), ("Pay: $20/hour bonus eligible", "$20 an hour")):
+               ("Pay: $8/hour night shift bonus", ""), ("Pay: $20/hour bonus eligible", "$20 an hour"),
+               ("Starting pay: $18/hour\nShift differential for nights and weekends", "$18 an hour"), ("Pay: $22.50 per hour\nPremium benefits", "$22.50 an hour"),
+               ("Pay: $25/hour Premium-free medical", "$25 an hour")):
     assert pay_from_text(_t) == _w, (_t, pay_from_text(_t), _w)
 assert pay_from_text("Hiring Range: $55,062.53 – $68,828.16", "Waterloo, Ontario, Canada") == "CA$55K - CA$69K"
 
@@ -1303,8 +1309,9 @@ HYBRID_TEXT = re.compile(
     r"(?:a|per|each|every) week (?:in|at|on)[- ](?:the |our )?(?:office|site|person|campus|location)\b|\b(?:minimum|at least) (?:of )?(?:\d|one|two|three|four) days? "
     r"(?:a week |per week |weekly |each week )?(?:in|at|on)[- ](?:the |our )?(?:office|site)\b|\b(?:\d|one|two|three|four) days? in[- ](?:the[- ])?office\b|\bmandatory in[- ]office\b|"
     r"\bin[- ]office (?:days|requirement|attendance|presence)\b|(?-i:#?\bLI-Hybrid\b)|\b(?:mondays?|tuesdays?|wednesdays?|thursdays?|fridays?)\b[^.]{0,40}\bin[- ](?:the[- ])?office\b|"
-    # 23 Dec 2026: "100% Center-based; Remote Days ... 2 remote days per week" (Atlanta Autism Center's analysts) was a remote job
-    r"\b(?:\d|one|two|three|four)\s+remote days? (?:a|per|each|every) week\b", re.I)
+    # 23 Dec 2026: "100% Center-based; Remote Days ... 2 remote days per week" (Atlanta Autism Center's analysts) was a remote job; one to four
+    # (five remote days a week is a remote job)
+    r"\b(?:[1-4]|one|two|three|four)\s+remote days? (?:a|per|each|every) week\b", re.I)
 FULLY_REMOTE = re.compile(r"\b(?:fully|100%|completely|entirely|permanently) remote\b|\bremote[- ]first\b|\bno (?:office|in-office) (?:attendance|requirement)", re.I)
 
 
@@ -1317,7 +1324,8 @@ for _t in ("This is a hybrid role requiring Tuesdays and Thursdays in-office in 
            "Location: Hybrid - Onsite minimum of 2 days a week", "We offer a hybrid work environment, a flexible work schedule. #LI-Hybrid",
            "100% Center-based; Remote Days: 2 remote days per week for documentation"):
     assert says_hybrid(_t), _t
-for _t in ("Support our Companies in a remote or hybrid role.", "Experience with hybrid cloud environments.", "This role is fully remote; our offices use a hybrid work model.", ""):
+for _t in ("Support our Companies in a remote or hybrid role.", "Experience with hybrid cloud environments.", "This role is fully remote; our offices use a hybrid work model.",
+           "Work from home: 5 remote days per week.", ""):
     assert not says_hybrid(_t), _t
 
 
@@ -1330,7 +1338,10 @@ _NOT_EVENT = r"(?! (?:interviews?|visits?|meetings?|training|events?|days?|work 
 ONSITE_TEXT = re.compile(
     r"\bworkplace (?:model|type|arrangement|setting|policy)\s*[:\-–]\s*" + _OS + r"\b|"
     r"\bthis (?:is an? |role is (?:an? )?|position is (?:an? )?|job is (?:an? )?)(?:fully |100% )?" + _OS + r"(?: role| position| job| opportunity)?\b" + _NOT_EVENT + "|"
-    r"\b(?:fully|100%|entirely|completely|five days?|5 days?|full[- ]time)[ -](?:a week |per week )?" + _OS + r"\b" + _NOT_EVENT + "|"      # "Job Type: Full-time onsite in the Bronx!" (23 Dec 2026)
+    r"\b(?:fully|100%|entirely|completely|five days?|5 days?)[ -](?:a week |per week )?" + _OS + r"\b" + _NOT_EVENT + "|"
+    # "Job Type: Full-time onsite in the Bronx!" (23 Dec 2026); only before the end, a stop or a word of place or role: "a full-time on-site gym"
+    # or "full-time onsite childcare" is a perk of an office
+    r"\bfull[- ]time[ -]" + _OS + r"(?=\s*$|\s*[.,;:!)]|\s+(?:in|at|role|position|job|work|schedule|opportunity)\b)|"
     r"\bwork location\s*:\s*in[- ]person\b|"
     r"\bthis (?:role|position|job) (?:is not|isn['’]t) (?:a )?remote\b|\bnot (?:a )?remote (?:role|position|job)\b|\bremote work is not (?:available|possible|an option|offered)\b|"
     r"(?-i:#?\bLI-Onsite\b)", re.I)
@@ -1350,7 +1361,8 @@ for _t in ("Location: Munich, Germany (regular travel to Berlin and Espoo) Workp
     assert says_onsite(_t), _t
 for _t in ("Workplace type: On-site or Remote", "This role is fully remote, with on-site visits to clients twice a year.", "Occasional on-site travel to customers.",
            "This is an on-site interview process.", "This is a remote role; our Munich team works on-site.", "Hybrid or on-site options exist in some offices.",
-           "Workplace model: On-site/Hybrid", "#LI-Remote This role is on-site for the first week.", "We hold fully in-person workshops each quarter.", ""):
+           "Workplace model: On-site/Hybrid", "#LI-Remote This role is on-site for the first week.", "We hold fully in-person workshops each quarter.",
+           "Perks: a full-time on-site gym and free lunch", "Our campus has full-time onsite childcare.", ""):
     assert not says_onsite(_t), _t
 
 

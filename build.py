@@ -1922,11 +1922,16 @@ def extra_as_pay(j):
     ("Pay: $9 an hour, and a $9/hour weekend premium") is left alone."""
     m = re.fullmatch(r"\$(\d{1,3}(?:\.\d{1,2})?) an hour", (j.get("salary") or "").strip())
     if not m: return False
-    text = html.unescape(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or "")))
+    # the text with a line break at the end of each paragraph and list item (collect.strip_html), and the words of extra pay only on the
+    # figure's own line: "<li>Starting pay: $18/hour</li><li>Shift differential for nights</li>" is the wage (review, 23 Dec 2026)
+    text = collect.strip_html((j.get("desc") or "") + "\n" + (j.get("excerpt") or ""))
+    if not re.search(r"differential|\bdiff\b|premium", text, re.I): return False
     fig = re.escape(m.group(1)) + (r"(?:\.0{1,2})?" if "." not in m.group(1) else "") + r"(?![\d,]|\.\d)"
-    unit = r"(?:\s?(?:/|per\b|an?\b)\s?(?:hour|hr)\b|\s?hourly\b)?"
-    extra = re.compile(rf"\${fig}{unit}\s*(?:(?:night|evening|weekend|overnight|holiday|on[- ]call|2nd|3rd|second|third)\s+)?(?:shift\s+)?(?:differential|diff\b|premium)"
-                       rf"|\b(?:shift\s+)?(?:differential|premium)\W{{0,3}}(?:(?:pay|of|is)\W{{1,3}})?(?:up to\s+)?\${fig}", re.I)
+    sp, sh = collect._SP, collect._SHIFT
+    unit = rf"(?:{sp}?(?:/|per\b|an?\b){sp}?(?:hour|hr)\b|{sp}?hourly\b)?"
+    # before the figure, a premium only with its shift ("Weekend premium of $2.00"): "Earn premium pay: $25/hour" is the wage
+    extra = re.compile(rf"\${fig}{unit}{sp}*(?:{sh}{sp}+)?(?:shift{sp}+)?(?:differential|diff\b|{collect._PREM})"
+                       rf"|\b(?:(?:{sh}{sp}+)?(?:shift{sp}+)?differential|(?:{sh}|shift){sp}+premium)[^\w\n]{{0,3}}(?:(?:pay|of|is)[^\w\n]{{1,3}})?(?:up to{sp}+)?\${fig}", re.I)
     dollar = lambda x: x.start() + x.group(0).rfind("$")             # where the figure's own "$" stands in a match
     extras = {dollar(x) for x in extra.finditer(text)}
     said = re.compile(rf"(?:\bpay\b|\bwage|\bsalary|\brate\b|compensation)[^$.]{{0,30}}\${fig}", re.I)
@@ -2030,7 +2035,9 @@ assert [extra_as_pay({"salary": p_, "desc": d_}) for p_, d_ in (
     ("$9 an hour", _hims), ("$9 an hour", "Shift differential pay: $9/hour for nights"), ("$3.50 an hour", "a $3.50 per hour night shift differential"),
     ("$2 an hour", "Weekend premium of $2.00"), ("$9 an hour", "Pay: $9 an hour, and a $9/hour weekend premium"), ("$90 an hour", _hims),
     ("$27.70 an hour", "Automation Maintenance Technician, $27.70/hr + Shift Premiums"), ("$45 an hour", "Pay: $45/hour plus a $9/hour shift differential"),
-    ("$9 - $12 an hour", _hims), ("$9 an hour", ""))] == [True, True, True, True, False, False, False, False, False, False]
+    ("$9 - $12 an hour", _hims), ("$9 an hour", ""), ("$18 an hour", "<ul><li>Starting pay: $18/hour</li><li>Shift differential for nights and weekends</li></ul>"),
+    ("$25 an hour", "Earn premium pay: $25/hour as a travel nurse"), ("$22.50 an hour", "<p>Pay: $22.50 per hour</p><p>Premium benefits: medical, dental</p>"),
+    ("$18 an hour", "<p>Shift differential</p><p>Pay: $18/hour</p>"))] == [True, True, True, True, False, False, False, False, False, False, False, False, False, False]
 read_pay(_j := {"id": "ashby-hims-hers-x", "title": "Pharmacist, Compounding (Nights), $15K Signing Bonus + Equity", "location": "Gilbert, Arizona", "salary": "$9 an hour", "desc": _hims})
 assert not (_j["salary"] or _j["usd"] or _j["usd_h"])
 assert "ashby-hims-hers-4bc5746e-932d-4db6-bfe8-ba79d3aabe6b" in PAY_BONUS_SEED      # its text is no longer held, so the build mends it by its id
@@ -2280,22 +2287,30 @@ HYBRID_JOB = (r"board certified|bcba\b|behavior|registered|licensed|physical the
               r"customer (?:service|success|support)|office|administrative|executive assistant|paralegal|attorney|accountant|bookkeeper|pharmacist|"
               r"social worker|counselor|psychologist|case manager|care coordinator|human resources|account (?:manager|executive)|sales (?:representative|associate)")
 HYBRID_TITLE = re.compile(WORK_SEP + r"hybrid(?:\s+(?:position|role|schedule|opportunity|work|working|model))?\s*(?=$|[-–—|,/:()\[\]])|\bhybrid (?:position|role|schedule)\b|"
-                          + WORK_SEP + r"hybrid\s+(?:in|from|at|near)\s+[a-z]|\shybrid" + WORK_END + r"|^\s*hybrid\s+(?=" + HYBRID_JOB + ")", re.I)
-ONSITE_TITLE = re.compile(WORK_SEP + r"(?:100%\s+|fully\s+)?on[- ]?site(?:\s+only)?\s*(?=$|[-–—|,/:()\[\]])|\(\s*[a-z .']+\s+on[- ]?site\s*\)|"
-                          r"\s(?:100%\s+|fully\s+)?on[- ]?site(?:\s+only)?" + WORK_END + r"|\(\s*(?:100%\s+|fully\s+)?on[- ]?site\s+(?:in\s+)?[a-z][a-z .,']*\)", re.I)
+                          + WORK_SEP + r"hybrid\s+(?:in|from|at|near)\s+[a-z]", re.I)
+ONSITE_TITLE = re.compile(WORK_SEP + r"(?:100%\s+|fully\s+)?on[- ]?site(?:\s+only)?\s*(?=$|[-–—|,/:()\[\]])|\(\s*[a-z .']+\s+on[- ]?site\s*\)", re.I)
+# the looser forms of 23 Dec 2026, only in a title that does not also say remote: "Implementation Consultant - Remote with travel on-site" and
+# "Field Engineer (Remote, travel onsite)" are remote jobs (review, 23 Dec 2026)
+HYBRID_LOOSE = re.compile(r"\shybrid" + WORK_END + r"|^\s*hybrid\s+(?=" + HYBRID_JOB + ")", re.I)
+ONSITE_LOOSE = re.compile(r"\s(?:100%\s+|fully\s+)?on[- ]?site(?:\s+only)?" + WORK_END + r"|\(\s*(?:100%\s+|fully\s+)?on[- ]?site\s+(?:in\s+)?[a-z][a-z .,']*\)", re.I)
+# a technology joined to "hybrid" by a slash, "or", "&", "and", a hyphen or a space ("Electric & Hybrid", "Plug-in Hybrid", "Diesel/Hybrid"),
+# but not by a spaced dash, which separates the arrangement from the job: "Accountant, Oil & Gas - Hybrid", "Senior Engineer, Cloud - Hybrid"
 WORK_CHOICE = re.compile(r"\b(?:hybrid|remote|on[- ]?site)\s*(?:/|or|&|and)\s*(?:hybrid|remote|on[- ]?site)\b|\bhybrid\s+(?:cloud|it|infrastructure|vehicles?|electric|apps?|mobile|"
                          r"solutions?|systems?|environments?|networks?|storage|cars?|power|energy|integration|microelectronics?|circuits?)\b|"
-                         r"\b(?:electric|ev|gas|diesel|plug[- ]in|mild|cloud|azure)\s*(?:/|or|&|and|-)?\s*hybrid\b", re.I)      # "Technician - Electric & Hybrid" (23 Dec 2026)
+                         r"\b(?:electric|ev|gas|diesel|plug[- ]in|mild|cloud|azure|mobile)(?:\s*(?:/|or|&|and)\s*|-|\s+)hybrid\b", re.I)      # "Technician - Electric & Hybrid" (23 Dec 2026)
+REMOTE_WORD = re.compile(r"\bremote\b", re.I)
 
 
 def title_says_hybrid(title):
     """Does the title itself say the work is hybrid (not a hybrid technology, not "hybrid or remote")?"""
-    return bool(title) and bool(HYBRID_TITLE.search(title)) and not WORK_CHOICE.search(title)
+    return (bool(title) and bool(HYBRID_TITLE.search(title) or HYBRID_LOOSE.search(title) and not REMOTE_WORD.search(title))
+            and not WORK_CHOICE.search(title))
 
 
 def title_says_onsite(title):
     """Does the title itself say the work is on site (not "remote or on-site")?"""
-    return bool(title) and bool(ONSITE_TITLE.search(title)) and not WORK_CHOICE.search(title)
+    return (bool(title) and bool(ONSITE_TITLE.search(title) or ONSITE_LOOSE.search(title) and not REMOTE_WORD.search(title))
+            and not WORK_CHOICE.search(title))
 
 
 for _t, _h, _o in (("Program Manager II - Hybrid", True, False), ("Agent, Client Experience - Toronto, ON - Hybrid (Fixed Term Contract)", True, False),
@@ -2312,7 +2327,9 @@ for _t, _h, _o in (("Program Manager II - Hybrid", True, False), ("Agent, Client
                    ("Hybrid Board Certified Behavior Analyst (BCBA)", True, False), ("Sr. Accountant - Insurance HYBRID (Peak Health)", True, False),
                    ("Software Engineer III - India Hyderabad Hybrid", True, False), ("Automotive Technician - Electric & Hybrid", False, False),
                    ("Plug-in Hybrid (PHEV) Calibration Engineer", False, False), ("Field Service Engineer - Onsite Support (Dallas)", False, False),
-                   ("Manager, On Site Services", False, False), ("Hybrid Medical Imaging Physicist", False, False)):
+                   ("Manager, On Site Services", False, False), ("Hybrid Medical Imaging Physicist", False, False),
+                   ("Accountant, Oil & Gas - Hybrid", True, False), ("Senior Engineer, Cloud - Hybrid", True, False), ("Software Engineer - Mobile Hybrid", False, False),
+                   ("Implementation Consultant - Remote with travel on-site", False, False), ("Field Engineer (Remote, travel onsite)", False, False)):
     assert (title_says_hybrid(_t), title_says_onsite(_t)) == (_h, _o), (_t, title_says_hybrid(_t), title_says_onsite(_t))
 
 
@@ -20174,7 +20191,10 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         # postings of each week and the number of employers read were not in this one
         ("employers whose public job lists are read", FACTS["companies"], "", "", TODAY, "the employers' own hiring systems, read in turn around the clock"),
         ("employers that took down and put up most of their jobs in the last 14 days", len(CHURN), "", "", TODAY,
-         f"posted and took down at least {CHURN_MIN} jobs each in 14 days, and at least half as many as they have open"),
+         f"posted at least {CHURN_MIN} jobs in the last 7 days, and posted and took down at least {CHURN_MIN} each in 14 days and at least half as many as they have open"),
+        # and the two shares of the answer on how the lists are read (CHECK_LINE), which the page also gives (review, 23 Dec 2026)
+        ("open postings re-checked on the employer's own list in the last 24 hours", FACTS["checked_24h"], FACTS["open"], FACTS["checked_24h_pct"], TODAY, "the job seen on its employer's list, or that list read to the end"),
+        ("open postings re-checked on the employer's own list in the last 7 days", "", FACTS["open"], FACTS["checked_7d_pct"], TODAY, "the job seen on its employer's list, or that list read to the end"),
     ] + [(f"open postings with the employer's date, {b_} old", c_, FACTS["dated_open"], round(100 * c_ / max(FACTS["dated_open"], 1), 1), TODAY, "employer's own posting date against the day of the count")
          for b_, c_ in zip(GJ_BANDS, FACTS.get("age_bands") or [])]) + "\n" + "\n".join(",".join(csv_cell(x_) for x_ in (f"postings taken down in the week of {a_.isoformat()}" + (" (so far)" if now_ else " (from the start of the record)" if part_ else ""),
                                                           k_, "", "", TODAY, "Monday to Sunday")) for a_, k_, _, now_, part_ in gj_weeks) + "\n" + \
