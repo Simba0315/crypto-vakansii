@@ -40,11 +40,14 @@ jobs:
     # A public repository pays nothing for the longer runs; concurrency still lets only one run at a time.
     # 330 since 23 Dec 2026: run 51100160493 built the site, then port 22 of our server timed out on all 18 upload tries from 18:23
     # to 19:48 UTC (85 minutes; nothing reached the server's sshd or its firewall log, and the server itself was up), and the job's
-    # limit ended the tries. The extra time is spent only while an upload keeps failing; GitHub's ceiling is 360.
+    # limit ended the tries. The extra time is spent only while an upload keeps failing; GitHub's ceiling is 360. (Later that
+    # day the tries moved to other machines, see the job "upload"; the limit stayed.)
     timeout-minutes: 330       # 75 until the evening of 18 Nov 2026, then 110, then 150, then 240 (see above); a run stopped at the limit builds nothing
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      packed: ${{ steps.packed.outcome }}       # "success" when this machine could not reach our server and handed the site to the job "upload"
     env:
       # "true" only in the run started by the 03:17 line of the schedule above, or by hand. Steps that must not happen 24 times a day
       # are guarded with it. The check is on which schedule line fired, not on the clock: GitHub often starts a scheduled run late,
@@ -56,9 +59,6 @@ jobs:
       HRN_SERVER_ON: ${{ secrets.HRN_SERVER != '' }}
     steps:
       - uses: actions/checkout@v4
-      # When the job started: "Upload to our server" tries again until 15 minutes before the job's limit (timeout-minutes above).
-      - name: Note when the job started
-        run: echo "JOB_T0=$(date +%s)" >> "$GITHUB_ENV"
       # Since 23 Nov 2026 01:47 UTC (about 645,000 open jobs) the build outgrew the runner's 16 GB of memory: the runner was
       # killed during "Build site" ("The hosted runner lost communication with the server") and nothing was uploaded.
       # 24 GB of swap on the runner's spare disk (/mnt) lets it finish; it is slower only while it pages.
@@ -246,15 +246,14 @@ jobs:
           umask 077
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/hrn_key"
           if [ -n "$HOSTKEY" ]; then printf '%s\n' "$HOSTKEY" > "$RUNNER_TEMP/hrn_known"; chk="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hrn_known"; else chk="-o StrictHostKeyChecking=accept-new"; fi
-          # Tries again, with longer waits, until 15 minutes before the job's limit (an upload takes about 7 minutes). 3 Dec 2026: run
-          # 46987610028 built the site, then "ssh: connect to host port 22: Connection timed out" once, and the new pages never reached
-          # the server while the run stayed green; three tries a minute apart followed. 22 Dec 2026: run 50989339629 built for two hours,
-          # then port 22 timed out on all three tries (09:56-09:59 UTC), no attempt reached the server's sshd, the site itself was
-          # serving pages, and from the Mac the server answered at 10:02: the whole build was lost for want of a few minutes.
-          # 23 Dec 2026: the limit is 330 (timeout-minutes above; keep the two equal). After a failed try the log says whether the
-          # server answers on port 22 and on 443 from the runner, so the next outage shows whether only SSH is cut or the whole address.
-          ok=0; try=0; until_=$(( ${JOB_T0:-$(date +%s)} + (330 - 15) * 60 ))
-          for wait in 60 120 180 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300; do
+          # Four tries in about ten minutes, then a machine with another address takes over (the job "upload" below). 3 Dec 2026: run
+          # 46987610028 built the site, then "ssh: connect to host port 22: Connection timed out", and the new pages never reached the
+          # server while the run stayed green. 22 Dec 2026: runs 50989339629 and 51100160493 were lost the same way, the second after 18
+          # tries in 85 minutes. 23 Dec 2026: run 51267974427 said after each try whether the server answers from this machine: neither
+          # port 22 nor port 443 did for an hour, while the server took connections from elsewhere, had blocked nobody and saw none of
+          # the tries. So the way from this one machine's address is cut, and waiting on the same machine does not help.
+          ok=0; try=0
+          for wait in 60 120 180 0; do
             try=$((try + 1))
             if rsync -az --delete --delay-updates -e "ssh -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 -i $RUNNER_TEMP/hrn_key $chk" \
                  --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/logos/***' \
@@ -263,11 +262,37 @@ jobs:
             timeout 10 bash -c "exec 3<>/dev/tcp/$HOST/22" 2>/dev/null && p22=open
             timeout 10 bash -c "exec 3<>/dev/tcp/$HOST/443" 2>/dev/null && p443=open
             echo "upload try $try failed at $(date -u +%H:%M:%S) UTC; from this runner the server's port 22 is $p22, port 443 is $p443"
-            [ $(( $(date +%s) + wait )) -lt "$until_" ] || { echo "no time left for another try before the job's limit"; break; }
             sleep "$wait"
           done
           rm -f "$RUNNER_TEMP/hrn_key" "$RUNNER_TEMP/hrn_known"
           [ "$ok" = 1 ]
+      # The same files in one archive for the job "upload", which sends them from another machine. count is the number of files, checked
+      # there before rsync --delete runs: half an archive must never replace the site.
+      - name: Pack the site for another machine
+        id: pack
+        if: steps.upload.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          set -eo pipefail
+          sudo mkdir -p /mnt/pack && sudo chown "$(id -u)" /mnt/pack
+          df -h / /mnt
+          { [ -d site/job ] && echo "--exclude=site/job"; true; } > "$RUNNER_TEMP/skip"
+          what="site assets data/jobs.db"; [ -d data/logos ] && what="$what data/logos"
+          tar $(cat "$RUNNER_TEMP/skip") -cf - $what *.py *.json | zstd -q -T0 -3 -o /mnt/pack/site.tar.zst
+          tar --zstd -tf /mnt/pack/site.tar.zst | grep -vc '/$' > /mnt/pack/count
+          ls -l /mnt/pack; cat /mnt/pack/count
+          [ "$(cat /mnt/pack/count)" -gt 50000 ]
+      - name: Keep the packed site for the job "upload"
+        id: packed
+        if: steps.pack.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-packed
+          path: /mnt/pack
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
       # Switched: the old address turns into redirects only once the new site reached the server; if the upload failed, GitHub
       # Pages keeps what it served before (the previous redirects, or the old site) rather than send people to a stale server.
       - name: Redirects from the old address
@@ -396,9 +421,96 @@ jobs:
           git commit -q -m "Jobs database"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
       # The upload above may fail without stopping the steps after it (continue-on-error), but then the live site was not updated:
-      # the run must end red so the failure is seen (3 Dec 2026).
+      # the run must end red so the failure is seen (3 Dec 2026). When the site was packed, the job "upload-result" says it.
       - name: Fail the run when the site did not reach our server
-        if: always() && steps.upload.outcome == 'failure'
+        if: always() && steps.upload.outcome == 'failure' && steps.packed.outcome != 'success'
         run: |
-          echo "::error::The upload to our server failed on every try until the job was near its limit; the live site was not updated."
+          echo "::error::The upload to our server failed on every try and the site could not be handed to another machine; the live site was not updated."
+          exit 1
+  # Only when the machine that built the site could not reach our server (23 Dec 2026, see "Upload to our server"): up to twelve machines, one
+  # after another, each with an address of its own. One that cannot reach the server ends in under two minutes; the first that can sends
+  # the packed site, and the rest see that and end at once. Later ones wait first, in case every address is cut for a while.
+  upload:
+    needs: update
+    if: always() && needs.update.outputs.packed == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      actions: read
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - name: Can this machine reach the server, and is it still needed
+        id: look
+        env:
+          HOST: ${{ secrets.HRN_SERVER }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sent=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=site-sent" --jq .total_count || echo 0)
+          if [ "${sent:-0}" != 0 ]; then echo "the site was sent by an earlier machine"; exit 0; fi
+          [ "${{ matrix.machine }}" -le 5 ] || sleep 480
+          for i in 1 2 3; do
+            if timeout 15 bash -c "exec 3<>/dev/tcp/$HOST/22" 2>/dev/null; then echo "port 22 answers"; echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 10
+          done
+          echo "port 22 does not answer this machine at $(date -u +%H:%M:%S) UTC; the next machine tries"
+      - name: Room for the site
+        if: steps.look.outputs.go == '1'
+        run: sudo mkdir -p /mnt/up /mnt/pack && sudo chown "$(id -u)" /mnt/up /mnt/pack && df -h / /mnt
+      - uses: actions/download-artifact@v4
+        if: steps.look.outputs.go == '1'
+        with:
+          name: site-packed
+          path: /mnt/pack
+      - name: Send the site
+        id: send
+        if: steps.look.outputs.go == '1'
+        continue-on-error: true
+        env:
+          KEY: ${{ secrets.HRN_DEPLOY_KEY }}
+          HOST: ${{ secrets.HRN_SERVER }}
+          HOSTKEY: ${{ secrets.HRN_SERVER_HOSTKEY }}
+        run: |
+          set -eo pipefail
+          tar --zstd -xpf /mnt/pack/site.tar.zst -C /mnt/up
+          have=$(find /mnt/up -not -type d | wc -l)
+          echo "unpacked $have files of $(cat /mnt/pack/count)"
+          if [ "$have" -ne "$(cat /mnt/pack/count)" ] || [ ! -s /mnt/up/site/index.html ] || [ ! -s /mnt/up/serve.py ] || [ ! -s /mnt/up/data/jobs.db ]; then
+            echo "::error::the packed site is not whole; nothing is sent"; exit 1
+          fi
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/hrn_key"
+          trap 'rm -f "$RUNNER_TEMP/hrn_key" "$RUNNER_TEMP/hrn_known"' EXIT
+          if [ -n "$HOSTKEY" ]; then printf '%s\n' "$HOSTKEY" > "$RUNNER_TEMP/hrn_known"; chk="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hrn_known"; else chk="-o StrictHostKeyChecking=accept-new"; fi
+          cd /mnt/up
+          for wait in 30 60 0; do
+            if rsync -az --delete --delay-updates -e "ssh -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 -i $RUNNER_TEMP/hrn_key $chk" \
+                 --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/logos/***' \
+                 --include='/*.py' --include='/*.json' --include='/assets/***' --exclude='*' ./ "hrn@$HOST:/"; then date -u > "$RUNNER_TEMP/site-sent"; exit 0; fi
+            sleep "$wait"
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: steps.send.outcome == 'success'
+        with:
+          name: site-sent
+          path: ${{ runner.temp }}/site-sent
+          retention-days: 1
+  upload-result:
+    needs: [update, upload]
+    if: always() && needs.update.outputs.packed == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sent=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=site-sent" --jq .total_count)
+          [ "$sent" != 0 ] && echo "the site reached our server from another machine" && exit 0
+          echo "::error::None of the machines could reach our server; the live site was not updated."
           exit 1

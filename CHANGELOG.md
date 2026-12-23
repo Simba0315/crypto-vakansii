@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 11:14 UTC: Upload: when the machine that built the site cannot reach our server (four builds were lost this way on 22 and 23 December), the finished site is handed to other machines with other addresses, up to twelve, until one gets through
 - 2026-12-23 11:08 UTC: Job search: an address that holds a search (/jobs/?q=nurse&loc=texas) can now be drawn on the server with that search's own jobs, title and count. Until now a reader that runs no scripts, such as an AI assistant, got the same 50 newest jobs for every search (17,518 different searches on 22 December). It starts once the server's settings send such addresses to the program
 - 2026-12-23 10:14 UTC: Internships: one rule for every page. Trainees and apprentices (an apprentice electrician, a manager trainee) counted as internships on /entry-level/ and in the search filter, about one in five; they now stand with first jobs, and /entry-level/ and /internships/ name the same number. People who run internship programs are no longer listed as interns, and real interns in campus recruiting are.
 - 2026-12-23 09:50 UTC: My jobs: the buttons "Import CSV" and "Export CSV" now read "Import from a file (CSV)" and "Export to a file (CSV)", each with a short hint on hover, so a visitor who does not know the term CSV understands what they do. /my-jobs/.
