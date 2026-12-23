@@ -2357,7 +2357,7 @@
   function download(name, text) {
     var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);   // an iPhone asks "Do you want to download…?" first, and a file taken back after 2 seconds failed when the answer took longer (23 Dec 2026)
   }
   root.addEventListener('click', function (ev) {
     var t = ev.target.closest ? ev.target.closest('[data-copy],[data-dl],[data-print]') : null;

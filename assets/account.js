@@ -1100,7 +1100,7 @@
       var cell = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };      // a leading = would be a formula in a spreadsheet
       var rows = [['Job', 'Company', 'Location', 'Status', 'Posted', 'On the site until', 'Views', 'Clicks on Apply']].concat(S.jobs.map(function (j) { return [j.title, j.company, j.location, j.status, j.posted, j.until, j.views || 0, j.applies || 0]; }));
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-      a.download = 'jobs-every-hour-jobs.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      a.download = 'jobs-every-hour-jobs.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
     });
     on('[data-pay-copy]', function (b) {
       var done = function () { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Copy the link for whoever pays'; }, 1800); };

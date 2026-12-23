@@ -3185,7 +3185,7 @@
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type: 'application/msword' }));
       a.download = name + '.doc'; document.body.appendChild(a); a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);   // an iPhone asks "Do you want to download…?" first, and a file taken back after a second failed when the answer took longer (23 Dec 2026)
     } else {
       var w = window.open('', '_blank'); if (!w) return;
       w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(name) + '</title><style>' + css + '@media print{body{margin:0 auto}}</style></head><body>' + body(text) + '</body></html>');

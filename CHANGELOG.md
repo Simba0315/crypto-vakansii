@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 05:55 UTC: a file made on the site (Word, backup, letters, the jobs table) stays ready for a minute instead of 1 to 5 seconds: an iPhone asks before it downloads, and a slower answer found the file gone. The resume builder says when the PDF or Word file would hold contact details only, or nothing, with "Download anyway". Pages: /resume/, cover letters, resignation letters, the account's table.
 - 2026-12-23 05:47 UTC: a job open beside the list has "Copy job link" next to "Open full page": the address bar holds the search, so there was no link to that job to send to anybody. Page: /jobs/ on wide screens.
 - 2026-12-23 05:44 UTC: a search for one of the 22 US cities whose list holds its whole metro area says so under the count, with a link to the jobs by town (a search for Dallas showed jobs in Plano and nothing said why). Page: /jobs/.
 - 2026-12-23 05:42 UTC: "Tailor my resume" on a job names it when the resume in the form is for another kind of work ("This job is for Senior Penetration Tester. Your resume says Junior Analyst.") and offers a copy for this job, or the resume of the list that fits; the first resume keeps its words. "Did you apply?" no longer opens over the resume builder, and it no longer puts the focus on "Yes, I applied", where an Enter marked a job as applied. Pages: /resume/, and every page for the question.

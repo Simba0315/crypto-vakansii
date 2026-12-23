@@ -910,6 +910,7 @@
   var rtimer;
   window.addEventListener('resize', function () { clearTimeout(rtimer); rtimer = setTimeout(function () { if (zoomPref === 'fit') { setZoom(); drawBar(); } }, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paginate(); });       // the page count with the real fonts
+  var KEEP = 60000;   // an iPhone asks "Do you want to download…?" first, and a file taken back after 2 seconds failed when the answer took longer (23 Dec 2026)
   // The same resume in the open JSON Resume format (jsonresume.org): a file other tools and AI assistants can read
   var jsonFile = function () {
     // 23 Dec 2026: a section hidden in Design was still written into the JSON file, though the note there says a hidden section
@@ -920,7 +921,7 @@
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
     a.download = (data.name ? data.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'resume') + '.json';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, KEEP);
   };
   // the template's look in Word's terms: its font, its accent colour, a centred header where the template centres it
   var SERIF = { classic: 1, executive: 1, professional: 1, elegant: 1, heritage: 1, academic: 1 };
@@ -1038,13 +1039,23 @@
   // four of the eight were never counted: rb-print3, rb-print4 (the phone's PDF button), rb-doc3 and rb-vprint. Only the kind of file is
   // sent (HRN.countResume, there only when the statistics run), never the resume, its name or the file's name.
   var counted = function (kind) { if (H.countResume) try { H.countResume(kind); } catch (e) {} };
+  /* Nothing but contacts (or nothing at all) on the sheet: said before the file is made, on the page, with a way to take it anyway
+     (23 Dec 2026: a visitor who had filled in the first step got a file with a name and an email and no word about it). */
+  var bodyless = function (d) {
+    return !['summary', 'skills', 'interests'].some(function (k) { return String(d[k] || '').trim(); }) && !Object.keys(LISTS).some(function (k) { return filledOf(k, d).length; });
+  };
+  var file = function (btn, make) {
+    if (viewing || !btn || !H.sure || !bodyless(data)) { make(); return; }
+    H.sure(btn, hasContent(data) ? 'The file would hold your contact details only: no jobs, school or skills yet.' : 'The resume is still empty, so the page would be blank.', 'Download anyway')
+      .then(function (ok) { if (ok) make(); });
+  };
   var wordFile = function () {
     counted('word');
     var a = document.createElement('a'), who = '';
     try { who = String(data.name || '').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-'); } catch (e) { who = String(data.name || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-'); }
     a.href = URL.createObjectURL(new Blob([docxOf(data)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
     a.download = (who ? who + '-' : '') + 'Resume.docx';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, KEEP);
   };
   var pdf = function () { counted('pdf'); window.print(); };          // every "Download PDF" of the builder and of a shared resume
   root.addEventListener('change', function (ev) { if (ev.target.id === 'rb-tpl') { data.tpl = ev.target.value; save(); drawPreview(); } });      // a template can change the markup (Timeline), not only the style
@@ -1156,7 +1167,7 @@
     }
     else if (t.getAttribute('data-vsw') != null) swapWord(t);
     else if (t.closest && t.closest('#rb-scratch')) { var ti = document.querySelector('#rb-form [data-k="title"]'); if (ti) ti.focus(); }
-    else if (/^rb-print[234]?$/.test(t.id) || t.id === 'rb-vprint') pdf();
+    else if (/^rb-print[234]?$/.test(t.id) || t.id === 'rb-vprint') file(t, pdf);
     else if (t.id === 'rb-vcopy') copyShared();
     else if (t.id === 'rb-share') {
       var so = $('rb-share-out'), priv = $('rb-share-priv');
@@ -1169,8 +1180,8 @@
         copyText(u, function () { var m = $('rb-share-msg'); if (m) m.textContent = 'Link copied. ' + rest; });
       }, function () { so.textContent = 'This browser could not make the link. Download the PDF instead.'; });
     }
-    else if (t.id === 'rb-doc2' || t.id === 'rb-doc3') wordFile();
-    else if (t.id === 'rb-doc') wordFile();
+    else if (t.id === 'rb-doc2' || t.id === 'rb-doc3') file(t, wordFile);
+    else if (t.id === 'rb-doc') file(t, wordFile);
     // plain text for the application forms that ask for the resume pasted into a box (Workday, Taleo, many small employers)
     else if (t.id === 'rb-plain') copyText(asText(), function () { t.textContent = 'Copied: paste it into the form'; setTimeout(function () { t.textContent = 'Copy as plain text'; }, 2500); });
     else if (t.id === 'rb-myjobs') {
