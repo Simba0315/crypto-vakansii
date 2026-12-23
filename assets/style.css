@@ -6996,3 +6996,11 @@ main.dh .dh-p:has(>.rwk){width:430px}
 .gj-chart{margin:18px 0 4px}
 .gj-chart img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
 .gj-chart figcaption{margin-top:8px;font-size:13.5px;color:var(--muted)}
+/* the chart's six bands as text, for a phone, where the chart's own labels are too small to read (23 Dec 2026) */
+.gj-bands{display:none}
+@media(max-width:700px){.gj-bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0;padding:0;list-style:none}
+  .gj-bands li{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.35;color:var(--muted)}
+  .gj-bands li.old{border-color:var(--text)}
+  .gj-bands b{display:block;font:700 18px/1.2 var(--display,inherit);color:var(--text)}
+  .gj-bands span{display:block;color:var(--faint)}}
+@media(max-width:400px){.gj-bands{grid-template-columns:repeat(2,minmax(0,1fr))}}

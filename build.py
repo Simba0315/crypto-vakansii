@@ -1914,14 +1914,36 @@ def bonus_as_pay(j):
     return bool(re.search(rf"\bbonus\b[^$]{{0,80}}\${m.group(1)}(?![\d,]|\.\d*[1-9])|\${m.group(1)}(?:\.00)? (?:(?!an?\b|per\b|hour)[\w-]+ ){{0,4}}bonus\b", text, re.I))
 
 
+def extra_as_pay(j):
+    """True when a job's one hourly figure is the extra pay the posting adds to the wage for a shift: a shift differential or premium. 23 Dec 2026:
+    "Pharmacist, Compounding (Nights)" of Hims & Hers showed "Pay $9 an hour" on its page, in its markup and in the search, and "about $19K a year";
+    the only $9 of its text is "This role is eligible for a $9/hour shift differential". collect.pay_from_text() no longer reads it so, and records
+    stored before then are mended here (with the text held) and by pay_bonus_mend() (without it). A figure the text also gives as the pay itself
+    ("Pay: $9 an hour, and a $9/hour weekend premium") is left alone."""
+    m = re.fullmatch(r"\$(\d{1,3}(?:\.\d{1,2})?) an hour", (j.get("salary") or "").strip())
+    if not m: return False
+    text = html.unescape(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or "")))
+    fig = re.escape(m.group(1)) + (r"(?:\.0{1,2})?" if "." not in m.group(1) else "") + r"(?![\d,]|\.\d)"
+    unit = r"(?:\s?(?:/|per\b|an?\b)\s?(?:hour|hr)\b|\s?hourly\b)?"
+    extra = re.compile(rf"\${fig}{unit}\s*(?:(?:night|evening|weekend|overnight|holiday|on[- ]call|2nd|3rd|second|third)\s+)?(?:shift\s+)?(?:differential|diff\b|premium)"
+                       rf"|\b(?:shift\s+)?(?:differential|premium)\W{{0,3}}(?:(?:pay|of|is)\W{{1,3}})?(?:up to\s+)?\${fig}", re.I)
+    dollar = lambda x: x.start() + x.group(0).rfind("$")             # where the figure's own "$" stands in a match
+    extras = {dollar(x) for x in extra.finditer(text)}
+    said = re.compile(rf"(?:\bpay\b|\bwage|\bsalary|\brate\b|compensation)[^$.]{{0,30}}\${fig}", re.I)
+    return bool(extras) and all(dollar(s) in extras for s in said.finditer(text))
+
+
 # The jobs whose one hourly figure is a bonus (bonus_as_pay), remembered while the build still holds the posting's text. collect.py keeps a
 # text only for 14 days after posting (DESC_SINCE), so from day 15 such a job showed the bonus as its pay again, in the lists and the search,
 # while its page, which the server renders with the whole text, said "Not listed". 22 Dec 2026, read against the server's texts of all 701
 # open jobs paying one figure of $100 an hour or more: three, Holbrook's nail technician ("a one-time sign-on bonus in the gross amount of
 # $500.00") and two coaches of Amazing Athletes ("Coach referral program from $100 up to $200"), whose texts no build had held since the
 # rule came. They are the seed; the file is carried from run to run in the Actions cache (update.yml), like data/lastmod.json.
+# 23 Dec 2026: a shift differential read as the pay (extra_as_pay) is remembered the same way; Hims & Hers' night pharmacist ("a $9/hour shift
+# differential", posted Aug 17, so no build holds its text) is in the seed.
 PAY_BONUS_FILE = ROOT / "data" / "pay_bonus.json"
-PAY_BONUS_SEED = {"paylocity-holbrook-life-management-4677812", "workable-amazing-athletes-3D0F70A7C9", "workable-amazing-athletes-0F5003D3C5"}
+PAY_BONUS_SEED = {"paylocity-holbrook-life-management-4677812", "workable-amazing-athletes-3D0F70A7C9", "workable-amazing-athletes-0F5003D3C5",
+                  "ashby-hims-hers-4bc5746e-932d-4db6-bfe8-ba79d3aabe6b"}
 
 
 def pay_bonus_known():
@@ -1934,7 +1956,7 @@ def pay_bonus_mend(j, known, now):
     """Before read_pay() in the build: with the text held, bonus_as_pay() decides and the answer is remembered; without it, a job remembered
     as paying a bonus keeps no pay."""
     if j.get("desc"):
-        if bonus_as_pay(j): now.add(j["id"])
+        if bonus_as_pay(j) or extra_as_pay(j): now.add(j["id"])
     elif j.get("id") in known and (j.get("salary") or "").strip():
         j["salary"] = ""; now.add(j["id"]); MENDED["pay_bonus_kept"] += 1
 
@@ -1943,7 +1965,7 @@ def read_pay(j):
     """What a record says of its pay, set the same way by the build, the server's job pages and live.py: the text with its money named
     (own_dollars), emptied when it cannot be one person's pay (sane_pay); "usd", the same by the year in US dollars, and "usd_h", by the hour, which
     every ranking, median and pay filter reads. Pay in another money has neither, like pounds and euros."""
-    j["salary"] = "" if bonus_as_pay(j) else sane_pay(own_dollars(j))
+    j["salary"] = "" if bonus_as_pay(j) or extra_as_pay(j) else sane_pay(own_dollars(j))
     j["usd"] = usd_range(j["salary"])
     j["usd_h"] = None if j["usd"] else usd_hourly(j["salary"])
 
@@ -2003,6 +2025,15 @@ assert [bonus_as_pay({"title": t_, "salary": p_, "desc": d_}) for t_, p_, d_ in 
     ("Psychologist", "$110 an hour", "a performance bonus and $110 per session"), ("Barber", "$1,000 an hour", "a sign-on bonus of $1,000 after 90 days"))] == [True, False, True, False, False, False, False, False, False, False, True]
 read_pay(_j := {"id": "paylocity-x-1", "title": "Licensed Nail Technician - Signing Bonus!", "location": "Acworth, GA, USA", "salary": "$500 an hour", "desc": _spa})
 assert not (_j["salary"] or _j["usd"] or _j["usd_h"])
+_hims = "<p><strong>This role is eligible for a $9/hour shift differential.</strong></p><p>The hours for this shift are 5:30pm-4:00am.</p>"
+assert [extra_as_pay({"salary": p_, "desc": d_}) for p_, d_ in (
+    ("$9 an hour", _hims), ("$9 an hour", "Shift differential pay: $9/hour for nights"), ("$3.50 an hour", "a $3.50 per hour night shift differential"),
+    ("$2 an hour", "Weekend premium of $2.00"), ("$9 an hour", "Pay: $9 an hour, and a $9/hour weekend premium"), ("$90 an hour", _hims),
+    ("$27.70 an hour", "Automation Maintenance Technician, $27.70/hr + Shift Premiums"), ("$45 an hour", "Pay: $45/hour plus a $9/hour shift differential"),
+    ("$9 - $12 an hour", _hims), ("$9 an hour", ""))] == [True, True, True, True, False, False, False, False, False, False]
+read_pay(_j := {"id": "ashby-hims-hers-x", "title": "Pharmacist, Compounding (Nights), $15K Signing Bonus + Equity", "location": "Gilbert, Arizona", "salary": "$9 an hour", "desc": _hims})
+assert not (_j["salary"] or _j["usd"] or _j["usd_h"])
+assert "ashby-hims-hers-4bc5746e-932d-4db6-bfe8-ba79d3aabe6b" in PAY_BONUS_SEED      # its text is no longer held, so the build mends it by its id
 
 
 US_STATE_CODE = dict(zip([x.replace("_", " ") for x in "alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois "
@@ -2240,11 +2271,21 @@ MARKUP_NOISE = re.compile(r"\((?:remote|hybrid|on-?site)\)|^(?:remote|hybrid|on-
 # The work arrangement a title states (22 Dec 2026): "(Hybrid)", "- Hybrid", "| Hybrid |", "Hybrid Position"; "(On-Site)", "- Onsite".
 # Not a technology ("Hybrid Cloud Storage", "Hybrid Vehicle Technician") and not a choice ("Hybrid/Remote", "Remote or Hybrid").
 WORK_SEP = r"(?:^|[-–—|,/:(\[]\s*)"
+# 23 Dec 2026: also the word after a plain space when it ends the title or comes before "!", a bracket or " - " ("... Speaking) Onsite!",
+# "Dialysis Coordinator I Sacramento Onsite", "Customer Account Specialist (PHILIPPINES Hybrid)", "Sr. Accountant - Insurance HYBRID (Peak Health)",
+# "Software Engineer III - India Hyderabad Hybrid"), "(Onsite Singapore)", and "Hybrid" before the name of a job that is never a technology
+# ("Hybrid Board Certified Behavior Analyst (BCBA)"): all of them were remote jobs on the site, with "Workplace Remote" and TELECOMMUTE.
+WORK_END = r"\s*!*\s*(?=$|[()\[\]|]|[-–—]\s)"
+HYBRID_JOB = (r"board certified|bcba\b|behavior|registered|licensed|physical therap|occupational|speech|nurse|therapist|teacher|tutor|recruiter|"
+              r"customer (?:service|success|support)|office|administrative|executive assistant|paralegal|attorney|accountant|bookkeeper|pharmacist|"
+              r"social worker|counselor|psychologist|case manager|care coordinator|human resources|account (?:manager|executive)|sales (?:representative|associate)")
 HYBRID_TITLE = re.compile(WORK_SEP + r"hybrid(?:\s+(?:position|role|schedule|opportunity|work|working|model))?\s*(?=$|[-–—|,/:()\[\]])|\bhybrid (?:position|role|schedule)\b|"
-                          + WORK_SEP + r"hybrid\s+(?:in|from|at|near)\s+[a-z]", re.I)
-ONSITE_TITLE = re.compile(WORK_SEP + r"(?:100%\s+|fully\s+)?on[- ]?site(?:\s+only)?\s*(?=$|[-–—|,/:()\[\]])|\(\s*[a-z .']+\s+on[- ]?site\s*\)", re.I)
+                          + WORK_SEP + r"hybrid\s+(?:in|from|at|near)\s+[a-z]|\shybrid" + WORK_END + r"|^\s*hybrid\s+(?=" + HYBRID_JOB + ")", re.I)
+ONSITE_TITLE = re.compile(WORK_SEP + r"(?:100%\s+|fully\s+)?on[- ]?site(?:\s+only)?\s*(?=$|[-–—|,/:()\[\]])|\(\s*[a-z .']+\s+on[- ]?site\s*\)|"
+                          r"\s(?:100%\s+|fully\s+)?on[- ]?site(?:\s+only)?" + WORK_END + r"|\(\s*(?:100%\s+|fully\s+)?on[- ]?site\s+(?:in\s+)?[a-z][a-z .,']*\)", re.I)
 WORK_CHOICE = re.compile(r"\b(?:hybrid|remote|on[- ]?site)\s*(?:/|or|&|and)\s*(?:hybrid|remote|on[- ]?site)\b|\bhybrid\s+(?:cloud|it|infrastructure|vehicles?|electric|apps?|mobile|"
-                         r"solutions?|systems?|environments?|networks?|storage|cars?|power|energy|integration|microelectronics?|circuits?)\b", re.I)
+                         r"solutions?|systems?|environments?|networks?|storage|cars?|power|energy|integration|microelectronics?|circuits?)\b|"
+                         r"\b(?:electric|ev|gas|diesel|plug[- ]in|mild|cloud|azure)\s*(?:/|or|&|and|-)?\s*hybrid\b", re.I)      # "Technician - Electric & Hybrid" (23 Dec 2026)
 
 
 def title_says_hybrid(title):
@@ -2265,7 +2306,13 @@ for _t, _h, _o in (("Program Manager II - Hybrid", True, False), ("Agent, Client
                    ("Risk Adjustment Medical Record Coder (Chattanooga On-Site)-3", False, True), ("Field Technician - Onsite", False, True),
                    ("Onsite Support Engineer", False, False), ("Remote/Onsite IT Support", False, False), ("IT Specialist (100% On-Site)", False, True),
                    ("Behavioral Health Specialist (LCPC / LCSW) - Hybrid Cook County", False, False), ("Microelectronics Assembler - Hybrid Circuits", False, False), ("Account Executive - Hybrid in Austin, TX", True, False),
-                   ("Customer Sales and Support Specialist [Hybrid-Providence-US]", True, False), ("Engineering Manager, Quality (Hybrid @ Bellevue or Remote @ Florida)", False, False)):
+                   ("Customer Sales and Support Specialist [Hybrid-Providence-US]", True, False), ("Engineering Manager, Quality (Hybrid @ Bellevue or Remote @ Florida)", False, False),
+                   ("Integrated Care Coordinator (Chinese & Russian Speaking) Onsite!", False, True), ("Project Manager (Onsite Singapore)", False, True),
+                   ("Dialysis Coordinator I Sacramento Onsite", False, True), ("Customer Account Specialist (PHILIPPINES Hybrid)", True, False),
+                   ("Hybrid Board Certified Behavior Analyst (BCBA)", True, False), ("Sr. Accountant - Insurance HYBRID (Peak Health)", True, False),
+                   ("Software Engineer III - India Hyderabad Hybrid", True, False), ("Automotive Technician - Electric & Hybrid", False, False),
+                   ("Plug-in Hybrid (PHEV) Calibration Engineer", False, False), ("Field Service Engineer - Onsite Support (Dallas)", False, False),
+                   ("Manager, On Site Services", False, False), ("Hybrid Medical Imaging Physicist", False, False)):
     assert (title_says_hybrid(_t), title_says_onsite(_t)) == (_h, _o), (_t, title_says_hybrid(_t), title_says_onsite(_t))
 
 
@@ -2933,6 +2980,9 @@ def finish_html(content):
 JOB_LIST_RX = re.compile(r'<ul class="jobs[ "][^>]*>.*?</ul>', re.S)       # a list of job cards (card() holds no list of its own)
 NEW_LIST_JS = ('<script>(function(u){[].forEach.call(u.querySelectorAll(".fitb.nw[data-seen]"),function(s){var a=Date.now()/1e3-s.getAttribute("data-seen");'
                's.hidden=!(a<=86400&&a>=-3600)})})(document.currentScript.previousElementSibling)</script>')
+
+
+GJ_BANDS = ["up to 7 days", "8 to 30 days", "31 to 90 days", "91 to 180 days", "181 to 365 days", "over a year"]      # FACTS["age_bands"], in words
 
 
 def ghost_age_svg(counts, total, day, host):
@@ -3719,6 +3769,22 @@ def duty(j):
     return DUTY[j["slug"]]
 
 
+def row_place(j, n=60):
+    """The place in a list row, cut to n characters. 23 Dec 2026: two remote jobs of MERGE World stood on /remote/ as "HYBRID - Atlanta, GA;
+    Boston, MA; Chicago, IL; Denver, CO…": the cut took away "/REMOTE - U.S. Based" at the end of the location, which is why they are remote.
+    For a remote job whose remote part lies past the cut, that part comes first. site.js draws its rows the same way."""
+    loc = j.get("location") or ""
+    if len(loc) <= n: return loc
+    if j.get("remote") and not re.search(r"\bremote\b", loc[:n - 3], re.I) and (m := re.search(r"[^;|/]*\bremote\b", loc, re.I)) and m.start():
+        loc = loc[m.start():].strip() + "; " + loc[:m.start()].rstrip(" ;|/")
+    return loc[:n - 3].rstrip(" ,;") + "…"
+
+
+_merge = "HYBRID - Atlanta, GA; Boston, MA; Chicago, IL; Denver, CO; Kansas City, MO; New York City, NY; Raleigh, NC; St. Louis, MO/REMOTE - U.S. Based"
+assert row_place({"location": _merge, "remote": True}) == "REMOTE - U.S. Based; HYBRID - Atlanta, GA; Boston, MA; Ch…"
+assert row_place({"location": _merge, "remote": False}) == "HYBRID - Atlanta, GA; Boston, MA; Chicago, IL; Denver, CO…" and row_place({"location": "Remote - US"}) == "Remote - US"
+
+
 def card(j, extra=0, full=False):
     """One row of a list. full: the rows of a list page (21 Dec 2026), with the line of duties under the company and the days the posting has
     been open as a small ring beside its age (--o, of the 60 days of the ring on the job's own page), as in the search's results."""
@@ -3733,7 +3799,7 @@ def card(j, extra=0, full=False):
     elif j.get("hybrid"): b.append('<span class="pill">Hybrid</span>')
     if j["level"]: b.append(f'<span class="pill">{e(LVL_NAME[j["level"]])}</span>')
     b += [f'<span class="pill">{e(t)}</span>' for t in j["tags"][:3]]
-    loc = j["location"] if len(j["location"]) <= 60 else j["location"][:57].rstrip(" ,;") + "…"
+    loc = row_place(j)
     sub = e(j["company"]) + (f" · {loc_flags(j['location'])}{e(loc)}" if loc else "") + (f" · +{extra} more location{'s' if extra > 1 else ''}" if extra else "")
     label, fresh = age(j["posted"])
     line = f'<span class="jx">{e(du_)}</span>' if full and j["active"] and (du_ := duty(j)) else ""
@@ -7395,6 +7461,22 @@ def co_more(active):
         else: j.pop("co_more", None)
 
 
+# 23 Dec 2026: a location the employer calls virtual ("USA - VA - Virtual; USA - NC - Virtual", Takeda's territory manager, who lives in the
+# territory and travels it) said "Workplace On-site" on its page and "On-site." in its search line. It is not marked remote either: the
+# workplace says the employer's own word.
+VIRTUAL_PLACE = re.compile(r"\bvirtual\b", re.I)
+
+
+def workplace_said(j, none=""):
+    """Where the work is done, in the words of a job page: Remote, Hybrid, Virtual (the employer's word in the location), On-site, or `none`."""
+    if j.get("remote"): return "Remote"
+    if j.get("hybrid"): return "Hybrid"
+    return ("Virtual" if VIRTUAL_PLACE.search(j["location"]) else "On-site") if j.get("location") else none
+
+
+assert [workplace_said(dict(location=l_, remote=r_)) for l_, r_ in (("USA - VA - Virtual; USA - NC - Virtual", False), ("Gilbert, Arizona", False), ("USA - Virtual", True), ("", False))] == ["Virtual", "On-site", "Remote", ""]
+
+
 def job_desc(j):
     """The search line of a job page (Search Console, 27 Nov 2026: 2,130 pages crawled and not indexed, most of them jobs, whose line read
     "Part-Time Sales Associate at Loris Gifts — Fort Worth, TX, USA. Skills: POS systems and Customer service. Apply on the company
@@ -7414,7 +7496,7 @@ def job_desc(j):
     if j.get("posted"):
         yr_ = j["posted"][:4] != TODAY[:4]
         facts.append(("Updated " if j.get("posted_from") == "lastmod" else "Posted ") + fdate(j["posted"], year=yr_) + ".")
-    wp = "Remote" if j.get("remote") else "Hybrid" if j.get("hybrid") else "On-site" if j.get("location") else ""
+    wp = workplace_said(j)
     if wp and wp.lower() in head.lower().replace(j["title"].lower(), ""): wp = ""       # "Cribl, Remote - United States." says it already
     lv = LEVEL_SAID.get(j.get("level") or "", "")
     if wp or lv: facts.append((f"{wp}, {lv}" if wp and lv else wp or lv.capitalize()) + ".")
@@ -7793,7 +7875,7 @@ def job_page(j, active_by_cat):
     # v4: the first screen is one framed panel (the trail, a label, the logo, the title, the pills), as the hubs and the key pages open;
     # the posting is a white sheet; the side column is cards; once those have scrolled away a small card with Apply stays in view.
     # the facts row (v4, the owner's backlog): pay, workplace, level, type, date posted and how long it has been open, under the title
-    wp_ = ("Remote, anywhere" if j.get("anywhere") else "Remote") if j["remote"] else "Hybrid" if j.get("hybrid") else "On-site" if j["location"] else "Not stated"
+    wp_ = ("Remote, anywhere" if j.get("anywhere") else "Remote") if j["remote"] else workplace_said(j, "Not stated")
     # posted today: "Posted: Today" and no "Open for" (26 Nov 2026: "Open for: Posted today" read oddly); then "Open for: 1 day", "12 days"
     posted_ = fdate(j["posted"]) if j["posted"] else ""
     today_ = bool(j["active"] and posted_ and days_known and days_open == 0)
@@ -16926,7 +17008,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     lap('Facts for investors and partners: what exists, in numbers co')
     # Facts for investors and partners: what exists, in numbers counted on this build. No forecasts, no revenue claims.
     n_pages_ = len(URLS)
-    inv_facts = [("Open jobs", f"{n:,}"), ("Employers read", f"{m:,}"), ("Pages", f"{n_pages_:,}"), ("Fields and kinds of work", f"{len(fam_rows)} / {len(by_role)}"), ("Free tools", f"{len(TOOLS) + len(tools_pages.EXTRA)}"), (f"Founder, {FOUNDER}", "1")]   # was "People on the payroll: 0", which read as nobody behind the site (critique, Nov 2026)
+    inv_facts = [("Open jobs", f"{n:,}"), ("Employers read", f"{m:,}"), ("Pages", f"{n_pages_:,}"), ("Fields and kinds of work", f"{len(fam_rows)} / {len(by_role)}"), ("Free tools", f"{len(TOOLS) + len(tools_pages.EXTRA)}"), ("Founder", FOUNDER)]   # was "People on the payroll: 0", which read as nobody behind the site (critique, Nov 2026)
+    # 23 Dec 2026: the founder's tile was "Founder, Adam Shanin: 1", a big "1" under a name among the counts; it gives the name now
     page("investors/", f"For Investors and Partners: the facts | {SITE}",
          f"{SITE} in numbers counted today: {n:,} open jobs from {m:,} employers, {n_pages_:,} pages, how it is built, {"what it charges" if FREE else "how it will earn"} and what stage it is at.",
          # Sections review, batch 5: the same words and figures; the first screen is one framed panel with the six facts as the
@@ -16945,7 +17028,11 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          + section(f"Where {SITE} [[stands]]", '<dl class="qa"><div><dt>Built</dt><dd>The site, the hourly collection, the directory of fields and roles, ' + str(len(TOOLS) + len(tools_pages.EXTRA)) + ' tools and a resume builder, rankings and charts, the accounts and payments server with fraud checks and its tests.</dd></div>'
                    + ("<div><dt>Today</dt><dd>Free for job seekers and for employers. The site is on its own domain, jobseveryhour.com.</dd></div>" if FREE else
                       "<div><dt>Not yet</dt><dd>Payments are not switched on, so there is no revenue to report. The site is on its own domain, jobseveryhour.com.</dd></div>")
-                   + "<div><dt>Costs</dt><dd>Hosting and collection run on free tiers; the site is built and maintained by automation, with nobody on the payroll.</dd></div></dl>", label="Today")
+                   # 23 Dec 2026: this row said "Hosting and collection run on free tiers; the site is built and maintained by automation, with nobody on
+                   # the payroll", against the lead above, which names the founder. The site is served from the Hostinger server already paid for
+                   # another project, behind Cloudflare's free plan, and built on GitHub Actions (HOSTING.md).
+                   + "<div><dt>Costs</dt><dd>Hosting adds no cost: the site is served from a server already paid for under another project, through Cloudflare’s free plan. "
+                     "The pages are built on GitHub Actions.</dd></div></dl>", label="Today")
          + f'<p class="note">Data and method: <a href="{P}/methodology/">how the numbers are made</a>, <a href="{P}/status/">what the last update did</a>, <a href="{P}/insights/">charts</a>. ' + (f"To talk: {contact}." if contact else "") + "</p>", cls="kp sp investors")
 
     lap('Data status: what the last run really did. "Updated daily" i')
@@ -17117,6 +17204,10 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
     mlabel = lambda k: f"{MONTH_NAMES[int(k[5:7]) - 1]} {k[:4]}"
     rep_months = sorted(REPORTS, reverse=True)
+    # 23 Dec 2026: the months whose report is written now with its "Ghost jobs" section. /ghost-jobs/ linked "December 2026" to
+    # /reports/2026-12/#ghost, a section that page did not have: the month's figures are set further down, after the reports are written,
+    # so a month's first build has none. Only these months are linked from there.
+    rep_ghost = {k for k in rep_months if (REPORTS[k].get("ghost") or {}).get("facts")}
     for i, k in enumerate(rep_months):
         R, prev_k = REPORTS[k], rep_months[i + 1] if i + 1 < len(rep_months) else None
         prev = REPORTS[prev_k] if prev_k else None
@@ -17689,7 +17780,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    '<li>In My jobs, move each job from saved to applied, interviewing, offer or not moving forward, and add notes: who you spoke to, what they asked, when to follow up.</li>'
                    '<li>Export to CSV whenever you want a copy in a spreadsheet.</li></ol>' + at_ex, sid="example", label="Example")
          + section("Application trackers [[compared]]", lp_table(["Tracker", "Price", "Account", "What it keeps", "Where it is stored"], at_rows)
-                   + f'<p class="note">From each tool’s own pages, read {lp_when}; Teal, Huntr and Simplify read {fdate(compare_sites.R23D)}. Each name opens the full comparison.</p>', sid="compare", label="Compared")
+                   # 23 Dec 2026: "Each name opens the full comparison", but the first name, this site's, opens My jobs
+                   + f'<p class="note">From each tool’s own pages, read {lp_when}; Teal, Huntr and Simplify read {fdate(compare_sites.R23D)}. '
+                     f'The name of each other tool opens its full comparison with {e(SITE)}; ours opens My jobs.</p>', sid="compare", label="Compared")
          + at_qh
          + lp_src(["https://app.jobscan.co/plan", "https://www.jobscan.co/job-search", "https://hiringcafe.com/about", ("https://www.tealhq.com/pricing", compare_sites.R23D),
                    ("https://www.tealhq.com/tools/job-tracker", compare_sites.R23D), ("https://huntr.co/pricing", compare_sites.R23D), ("https://simplify.jobs/job-application-tracker", compare_sites.R23D)],
@@ -20077,8 +20170,16 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("open postings that repeat a role the employer took down before", sum(gj_rep.values()), FACTS["open"], round(100 * sum(gj_rep.values()) / max(FACTS["open"], 1), 1), TODAY, "same employer, title and place, the earlier posting closed before this one was first read"),
         ("postings taken down in the last 7 days", gj_cl7, "", "", TODAY, "left the employer's list; whole boards that moved to another hiring system left out"),
         ("median days a closed posting had been up", gj_med if gj_med is not None else "", gj_ncl, "", TODAY, f"postings closed since {gj_since.isoformat() if gj_since else TODAY}, employer's date to the day it closed"),
-    ]) + "\n" + "\n".join(",".join(csv_cell(x_) for x_ in (f"postings taken down in the week of {a_.isoformat()}" + (" (so far)" if now_ else " (from the start of the record)" if part_ else ""),
-                                                          k_, "", "", TODAY, "Monday to Sunday")) for a_, k_, _, now_, part_ in gj_weeks) + "\n"
+        # 23 Dec 2026: the page's FAQ says these files have every figure on it, but the chart's six bands, the employers that repost in bulk, the
+        # postings of each week and the number of employers read were not in this one
+        ("employers whose public job lists are read", FACTS["companies"], "", "", TODAY, "the employers' own hiring systems, read in turn around the clock"),
+        ("employers that took down and put up most of their jobs in the last 14 days", len(CHURN), "", "", TODAY,
+         f"posted and took down at least {CHURN_MIN} jobs each in 14 days, and at least half as many as they have open"),
+    ] + [(f"open postings with the employer's date, {b_} old", c_, FACTS["dated_open"], round(100 * c_ / max(FACTS["dated_open"], 1), 1), TODAY, "employer's own posting date against the day of the count")
+         for b_, c_ in zip(GJ_BANDS, FACTS.get("age_bands") or [])]) + "\n" + "\n".join(",".join(csv_cell(x_) for x_ in (f"postings taken down in the week of {a_.isoformat()}" + (" (so far)" if now_ else " (from the start of the record)" if part_ else ""),
+                                                          k_, "", "", TODAY, "Monday to Sunday")) for a_, k_, _, now_, part_ in gj_weeks) + "\n" + \
+        "\n".join(",".join(csv_cell(x_) for x_ in (f"postings posted by employers in the week of {a_.isoformat()}" + (" (so far)" if now_ else " (from the start of the record)" if part_ else ""),
+                                                   p_, "", "", TODAY, "Monday to Sunday, by the employer's own date")) for a_, _, p_, now_, part_ in gj_weeks) + "\n"
     write("data/ghost-jobs.csv", gj_csv, sitemap=False)
     gj_emp_csv = ("company,open_postings,reposted_open_postings,open_with_employer_date,of_them_up_90_plus_days,posted_last_7_days,closed_last_7_days,reposts_most_jobs_every_two_weeks,page\n"
                   + "".join(",".join(csv_cell(x_) for x_ in (c_, OPEN[c_], k_, gj_dated[c_][0], gj_dated[c_][1], PULSE.get(c_, (0, 0, ""))[0], PULSE.get(c_, (0, 0, ""))[1],
@@ -20116,7 +20217,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                                   gj_measure("postings taken down per week", "postings", "postings that left the employer’s list, Monday to Sunday"),
                                   gj_measure("median days a closed posting had been up", "days", "from the employer’s date to the day the posting left the list")],
              "keywords": ["ghost jobs", "ghost job index", "job postings", "reposted jobs", "talent pools", "hiring data", "time to fill", "job market", "United States"],
-             "distribution": [{"@type": "DataDownload", "name": "ghost-jobs.csv", "description": "The index: each measure with its value, base, share, date and method, and postings taken down week by week.",
+             "distribution": [{"@type": "DataDownload", "name": "ghost-jobs.csv", "description": "The index: each measure with its value, base, share, date and method, open postings by how long they had been up, and postings taken down and posted week by week.",
                                "encodingFormat": "text/csv", "contentUrl": f"{FULL}/data/ghost-jobs.csv", "contentSize": f"{len(gj_csv.encode())} B"},
                               {"@type": "DataDownload", "name": "ghost-jobs-employers.csv", "description": "The 500 employers with the most open postings that repeat a closed role: open, reposted, "
                                f"up {LONG_OPEN}+ days, posted and taken down in 7 days, whether they repost most jobs every two weeks, and their page here.",
@@ -20135,7 +20236,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     if CHURN: gj_facts.append(f"{len(CHURN):,} employers took down and put up most of their jobs in the two weeks to {fdate(TODAY)}.")
     REPORTS[ym]["ghost"] = {"date": TODAY, "pct90": pct90, "facts": gj_facts}
     rep_file.write_text(json.dumps(REPORTS, ensure_ascii=False))
-    gj_months = [k_ for k_ in sorted(REPORTS, reverse=True) if (REPORTS[k_].get("ghost") or {}).get("facts")]
+    gj_months = [k_ for k_ in sorted(REPORTS, reverse=True) if k_ in rep_ghost]          # only a report that has the section (rep_ghost)
     gj_kept_note = (' Each month’s figures are kept unchanged in that month’s hiring report: '
                     + ", ".join(f'<a href="{P}/reports/{k_}/#ghost">{mlabel(k_)}</a>' + (" (until the month ends)" if k_ == ym else "") for k_ in gj_months) + "." if gj_months else "")
     gj_age = FACTS.get("age_bands") or []
@@ -20143,9 +20244,13 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     if len(gj_age) == 6 and FACTS["dated_open"]:
         write("ghost-jobs/ghost-jobs-age.svg", ghost_age_svg(gj_age, FACTS["dated_open"], fdate(TODAY), FULL.split("//", 1)[-1]), sitemap=False)
         gj_alt = ("Bar chart of how long the " + f"{FACTS['dated_open']:,}" + " open postings with the employer’s date had been up on " + fdate(TODAY) + ": "
-                  + "; ".join(f"{l_} {round(100 * c_ / FACTS['dated_open'])}%" for l_, c_ in zip(["up to 7 days", "8 to 30 days", "31 to 90 days", "91 to 180 days", "181 to 365 days", "over a year"], gj_age)) + ".")
-        gj_chart = (f'<figure class="gj-chart"><img src="{P}/ghost-jobs/ghost-jobs-age.svg" width="1200" height="630" alt="{e(gj_alt)}" loading="lazy" decoding="async">'
-                    f'<figcaption>How long open postings had been up on {fdate(TODAY)}, by the employer’s own posting date; redrawn with every count. '
+                  + "; ".join(f"{l_} {round(100 * c_ / FACTS['dated_open'])}%" for l_, c_ in zip(GJ_BANDS, gj_age)) + ".")
+        # 23 Dec 2026: on a phone the 1200 x 630 chart is drawn about 335 px wide, and its labels and counts came out 4 to 5 px high: the six
+        # bands are also a list under it there (style.css .gj-bands; on a wide screen the chart itself is readable)
+        gj_bands = ('<ul class="gj-bands">' + "".join(('<li class="old">' if i_ >= 3 else "<li>") + f'<b>{"&lt;1" if 0 < c_ * 100 < FACTS["dated_open"] else round(100 * c_ / FACTS["dated_open"])}%</b> {e(l_)}<span>{c_:,}</span></li>'
+                                                    for i_, (l_, c_) in enumerate(zip(GJ_BANDS, gj_age))) + "</ul>")
+        gj_chart = (f'<figure class="gj-chart"><img src="{P}/ghost-jobs/ghost-jobs-age.svg" width="1200" height="630" alt="{e(gj_alt)}" loading="lazy" decoding="async">' + gj_bands
+                    + f'<figcaption>How long open postings had been up on {fdate(TODAY)}, by the employer’s own posting date; redrawn with every count. '
                     f'Free to reuse with a link to this page: <a href="{P}/ghost-jobs/ghost-jobs-age.svg" download>download the chart (SVG)</a>.</figcaption></figure>')
     page("ghost-jobs/", f"Ghost Job Statistics ({gj_mon}): {pct90}% of Open Jobs Up {LONG_OPEN}+ Days",
          f"Ghost job statistics for {gj_mon} from employers’ own careers pages: {pct90}% of open postings up {LONG_OPEN}+ days, {gj_cl7:,} taken down in 7 days, who reposts most.",

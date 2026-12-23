@@ -490,7 +490,11 @@
     var pills = (fb ? fb.map(fitPill).join('') : '') + src + (badge ? '<span class="pill acc">' + esc(badge) + '</span>' : '') + skillFit(j) + (j[11] ? '<span class="pill acc">Featured</span>' : '') + (j[26] ? '<span class="pill urg">Urgently hiring</span>' : '') +
       (j[4] ? '<span class="pill ok">' + (j[20] ? 'Remote, anywhere' : 'Remote') + '</span>' : j[25] ? '<span class="pill">Hybrid</span>' : '') + (j[6] ? '<span class="pill">' + esc(j[6] === 'Lead' ? 'Lead and above' : j[6]) + '</span>' : '') +
       tagPills(j[7]);
-    var place = j[3].length > 60 ? j[3].slice(0, 57) + '…' : j[3];
+    // a remote job whose remote part lies past the cut shows that part first (build.row_place, 23 Dec 2026: "HYBRID - Atlanta, GA; Boston, MA…"
+    // on /remote/, whose "/REMOTE - U.S. Based" was cut away)
+    var place = j[3], rmp = place.length > 60 && j[4] && !/\bremote\b/i.test(place.slice(0, 57)) ? /[^;|\/]*\bremote\b/i.exec(place) : null;
+    if (rmp && rmp.index) place = place.slice(rmp.index).trim() + '; ' + place.slice(0, rmp.index).replace(/[\s;|\/]+$/, '');
+    place = place.length > 60 ? place.slice(0, 57) + '…' : place;
     var ag = ageOf(j[16]);
     // the exact time only when it falls on the employer's day or the day next to it (build.exact says why)
     var tx = j[23] && (!j[16] || Math.abs(j[23] * 60000 - Date.UTC(Math.floor(j[16] / 10000), Math.floor(j[16] / 100) % 100 - 1, j[16] % 100)) < 2 * 864e5) ? j[23] : 0;

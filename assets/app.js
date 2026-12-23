@@ -420,7 +420,8 @@
     if (af) {
       var kept = [], lost = [];
       items.forEach(function (x) { (/^(q|cat|loc|sal)$/.test(x[0]) || x[0] === 'remote' ? kept : lost).push(x[1]); });
-      var hb = af.querySelector('h2 b'); if (hb) hb.textContent = kept.length ? 'new jobs for ' + kept.join(' · ') : 'new jobs for this search';
+      // 23 Dec 2026: with no search the heading said "new jobs for this search" above the note "No search chosen yet": it names what is sent
+      var hb = af.querySelector('h2 b'); if (hb) hb.textContent = kept.length ? 'new jobs for ' + kept.join(' · ') : 'the newest jobs of every kind';
       var ln = af.querySelector('[data-alert-lost]');
       if (!ln) { ln = document.createElement('p'); ln.className = 'note'; ln.setAttribute('data-alert-lost', ''); var rw = af.querySelector('.alertf-row'); if (rw) rw.parentNode.insertBefore(ln, rw.nextSibling); }
       ln.textContent = lost.length ? 'An alert keeps the words, field, place, remote and pay of this search. It does not keep: ' + lost.join(', ') + '.'

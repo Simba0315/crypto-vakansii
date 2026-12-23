@@ -37,7 +37,9 @@ R24 = "2026-11-24"  # the 16 sites added that day, read on their own pages (some
 R25 = "2026-11-25"  # the 9 sites AI answers name that had no page (Google for Jobs, Ladders, Craigslist, Levels.fyi, GovernmentJobs.com,
                     # HiringCafe, Drivetube, Jobright, Jobscan), read in a real browser on their own pages and help centres
 R27 = "2026-11-27"  # Enhancv, whose job search says "7.5M postings checked every hour": read in a real browser on its own pages
-R23D = "2026-12-23"  # Teal, Huntr and Simplify (job trackers; strategy item 30), read in a real browser on their own pages
+R23D = "2026-12-22"  # Teal, Huntr and Simplify (job trackers; strategy item 30), read in a real browser on their own pages
+                    # 23 Dec 2026: the date was "2026-12-23", the reader's own date at UTC+7; the site's dates are UTC, and the pages built on
+                    # Dec 22 said "read Dec 23, 2026" under "Facts about Jobs Every Hour are from this site on Dec 22, 2026". Read on Dec 22, UTC.
 
 QUESTIONS = [
     "Who pays",

@@ -1059,6 +1059,12 @@ PAY_HR_NOT = re.compile(r"^\s*(?:\+|plus\b|k\b|,\d|million|billion|bn\b|m\b|in\b
                         r"per (?:month|week|day|year|mile|visit|session|shift|diem|unit|case|delivery)|a (?:month|week|day|year)|/ ?(?:month|mo|week|wk|day|year|yr|mile)\b|"
                         r"monthly|weekly|daily|annual|yearly|tips?\b|toward|towards|match|fee|deposit|cash)", re.I)
 PAY_HR_BEFORE_NOT = re.compile(r"(?:bonus|stipend|allowance|referral|reimburs\w*|up to|discount|credit|fee|tuition|deposit|gift card|incentive|differential|premium|shift diff\w*)\W{0,12}$", re.I)
+# 23 Dec 2026: what an hourly figure is when the words right after it name extra pay on top of the wage. "This role is eligible for a $9/hour
+# shift differential" (Hims & Hers, a pharmacist by night) was the job's pay, "$9 an hour", on its page, in its markup and in the search:
+# PAY_HR_NOT was read only where no unit is written, and this one has "/hour".
+# A bonus by the hour counts only with its shift ("a $2/hour night bonus"): "$20/hour bonus eligible" is a wage.
+_SHIFT = r"(?:night|evening|weekend|overnight|holiday|on[- ]call|2nd|3rd|second|third)"
+PAY_HR_EXTRA = re.compile(rf"^\s*(?:(?:{_SHIFT}\s+)?(?:shift\s+)?(?:differential|diff\b|premium)|(?:{_SHIFT}|shift)\s+(?:shift\s+)?(?:bonus|stipend|incentive))", re.I)
 PAY_MINMAX = re.compile(rf"\bmin(?:imum)?\b\W{{0,12}}(?:usd\s*)?({_CUR})\s?(\d{{2,3}}(?:,\d{{3}})+(?:\.\d+)?)[^$€£]{{0,60}}?\bmax(?:imum)?\b\W{{0,12}}(?:usd\s*)?(?:{_CUR})?\s?(\d{{2,3}}(?:,\d{{3}})+(?:\.\d+)?)", re.I)
 PAY_ONE = re.compile(rf"({_CUR})\s?(\d{{2,3}},\d{{3}}(?:\.\d{{2}})?)(?!,?\d)(?!\s?(?:-|–|—|to)\s?(?:{_CUR})?\s?\d)\s?(USD|CAD|AUD|GBP|EUR)?", re.I)
 PAY_ONE_NOT = re.compile(r"^\s*(?:\+|plus|bonus|sign|relocation|stipend|tuition|401|match|revenue|billion|million|in (?:funding|revenue|sales|assets)|per (?:month|week)|a month|monthly|"
@@ -1116,7 +1122,7 @@ def pay_from_text(text, location=""):
         lo = float(m.group(2) if rng else m.group(6)); hi = float(m.group(3)) if rng else lo
         unit = (m.group(4) if rng else m.group(7)) or (re.search(_HR_UNIT, text[m.start():m.start() + 40], re.I) and "hour" if rng else None)
         before, after = text[max(0, m.start() - 90):m.start()], text[m.end():m.end() + 30]
-        if PAY_HR_BEFORE_NOT.search(before) or (not unit and PAY_HR_NOT.search(after)) or re.match(r"\s*(?:k\b|,\d{3})", after): continue
+        if PAY_HR_BEFORE_NOT.search(before) or (not unit and PAY_HR_NOT.search(after)) or PAY_HR_EXTRA.match(after) or re.match(r"\s*(?:k\b|,\d{3})", after): continue
         # without "an hour" written, a dollar figure with cents or under $150 right after a word about pay is a wage by the hour
         if not unit and not (PAY_CTX.search(before[-70:]) and (("." in m.group(0)) or hi <= 150) and re.search(r"\bpay\b|wage|rate|hourly|compensation|salary|range|earn", before[-70:], re.I)):
             continue
@@ -1137,7 +1143,9 @@ for _t, _w in (("Salary Range: USD $19.17/hr The salary range above reflects", "
                ("revenues of more than $3 billion", ""), ("A $100 referral bonus. Competitive pay.", ""), ("Pay: $25 gift card for applying", ""),
                ("Shift differential: $2.00 per hour for nights", ""), ("Salary: competitive. Raised $25,000,000 in funding", ""),
                ("Base pay for this role is $55,000 CAD per year", "CA$55K"), ("In-Office Lunch (5 days per week) Compensation Base salary: $82,000 - $107,000 (before equity)", "$82K - $107K"),
-               ("Hourly rate: $95,000 - $120,000", "")):
+               ("Hourly rate: $95,000 - $120,000", ""), ("This role is eligible for a $9/hour shift differential. The hours for this shift are 5:30pm-4:00am.", ""),
+               ("Pay: $45/hour plus a $9/hour shift differential.", "$45 an hour"), ("Rate: $12 per hour night premium", ""),
+               ("Pay: $8/hour night shift bonus", ""), ("Pay: $20/hour bonus eligible", "$20 an hour")):
     assert pay_from_text(_t) == _w, (_t, pay_from_text(_t), _w)
 assert pay_from_text("Hiring Range: $55,062.53 – $68,828.16", "Waterloo, Ontario, Canada") == "CA$55K - CA$69K"
 
@@ -1294,7 +1302,9 @@ HYBRID_TEXT = re.compile(
     r"work arrangement|work environment|working environment)\b(?!s? (?:for|across) (?:some|other|many|most) )|\bhybrid\s*[-–:]\s*on-?site\b|\b(?:\d|one|two|three|four)\s*\+?\s*days? "
     r"(?:a|per|each|every) week (?:in|at|on)[- ](?:the |our )?(?:office|site|person|campus|location)\b|\b(?:minimum|at least) (?:of )?(?:\d|one|two|three|four) days? "
     r"(?:a week |per week |weekly |each week )?(?:in|at|on)[- ](?:the |our )?(?:office|site)\b|\b(?:\d|one|two|three|four) days? in[- ](?:the[- ])?office\b|\bmandatory in[- ]office\b|"
-    r"\bin[- ]office (?:days|requirement|attendance|presence)\b|(?-i:#?\bLI-Hybrid\b)|\b(?:mondays?|tuesdays?|wednesdays?|thursdays?|fridays?)\b[^.]{0,40}\bin[- ](?:the[- ])?office\b", re.I)
+    r"\bin[- ]office (?:days|requirement|attendance|presence)\b|(?-i:#?\bLI-Hybrid\b)|\b(?:mondays?|tuesdays?|wednesdays?|thursdays?|fridays?)\b[^.]{0,40}\bin[- ](?:the[- ])?office\b|"
+    # 23 Dec 2026: "100% Center-based; Remote Days ... 2 remote days per week" (Atlanta Autism Center's analysts) was a remote job
+    r"\b(?:\d|one|two|three|four)\s+remote days? (?:a|per|each|every) week\b", re.I)
 FULLY_REMOTE = re.compile(r"\b(?:fully|100%|completely|entirely|permanently) remote\b|\bremote[- ]first\b|\bno (?:office|in-office) (?:attendance|requirement)", re.I)
 
 
@@ -1304,7 +1314,8 @@ def says_hybrid(text):
 
 
 for _t in ("This is a hybrid role requiring Tuesdays and Thursdays in-office in Fenton, Missouri.", "Tuesdays, Wednesdays, and Thursdays being mandatory in-office days",
-           "Location: Hybrid - Onsite minimum of 2 days a week", "We offer a hybrid work environment, a flexible work schedule. #LI-Hybrid"):
+           "Location: Hybrid - Onsite minimum of 2 days a week", "We offer a hybrid work environment, a flexible work schedule. #LI-Hybrid",
+           "100% Center-based; Remote Days: 2 remote days per week for documentation"):
     assert says_hybrid(_t), _t
 for _t in ("Support our Companies in a remote or hybrid role.", "Experience with hybrid cloud environments.", "This role is fully remote; our offices use a hybrid work model.", ""):
     assert not says_hybrid(_t), _t
@@ -1319,7 +1330,7 @@ _NOT_EVENT = r"(?! (?:interviews?|visits?|meetings?|training|events?|days?|work 
 ONSITE_TEXT = re.compile(
     r"\bworkplace (?:model|type|arrangement|setting|policy)\s*[:\-–]\s*" + _OS + r"\b|"
     r"\bthis (?:is an? |role is (?:an? )?|position is (?:an? )?|job is (?:an? )?)(?:fully |100% )?" + _OS + r"(?: role| position| job| opportunity)?\b" + _NOT_EVENT + "|"
-    r"\b(?:fully|100%|entirely|completely|five days?|5 days?)[ -](?:a week |per week )?" + _OS + r"\b" + _NOT_EVENT + "|"
+    r"\b(?:fully|100%|entirely|completely|five days?|5 days?|full[- ]time)[ -](?:a week |per week )?" + _OS + r"\b" + _NOT_EVENT + "|"      # "Job Type: Full-time onsite in the Bronx!" (23 Dec 2026)
     r"\bwork location\s*:\s*in[- ]person\b|"
     r"\bthis (?:role|position|job) (?:is not|isn['’]t) (?:a )?remote\b|\bnot (?:a )?remote (?:role|position|job)\b|\bremote work is not (?:available|possible|an option|offered)\b|"
     r"(?-i:#?\bLI-Onsite\b)", re.I)
@@ -1335,7 +1346,7 @@ def says_onsite(text):
 
 for _t in ("Location: Munich, Germany (regular travel to Berlin and Espoo) Workplace model: On-site Employment is subject to screening",
            "This is an on-site position at our Austin plant.", "This role is 100% on-site in Dallas.", "Work Location: In person", "The job is fully onsite, 5 days a week.",
-           "Please note this position is not a remote role.", "#LI-Onsite"):
+           "Please note this position is not a remote role.", "#LI-Onsite", "Job Type: Full-time onsite in the Bronx!"):
     assert says_onsite(_t), _t
 for _t in ("Workplace type: On-site or Remote", "This role is fully remote, with on-site visits to clients twice a year.", "Occasional on-site travel to customers.",
            "This is an on-site interview process.", "This is a remote role; our Munich team works on-site.", "Hybrid or on-site options exist in some offices.",
