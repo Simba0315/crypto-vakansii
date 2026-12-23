@@ -3277,6 +3277,14 @@ assert job_page_title("Broista – Palmdale, CA", "Dutch Bros", "Palmdale, CA") 
 assert job_page_title("Dermatologist", "Berman Skin Institute", "Los Altos, California, United States", False) == "Dermatologist at Berman Skin Institute (Los Altos, CA) (closed)"
 
 
+def indexnow_parts(urls, size=10000, most=6):
+    """The addresses for IndexNow in messages of at most `size` (its limit), at most `most` of them a day."""
+    return [urls[i:i + size] for i in range(0, min(len(urls), size * most), size)]
+
+
+assert [len(x_) for x_ in indexnow_parts(["u"] * 25, 10, 6)] == [10, 10, 5] and len(indexnow_parts(["u"] * 99, 10, 6)) == 6 and indexnow_parts([]) == []
+
+
 def fit_desc(d, tail=True):
     """A meta description of at most 160 characters that ends on a whole sentence. tail=False (job pages, whose line is all facts, 27 Nov
     2026): the closing sentence about the site only for a line under 70 characters. 22 Nov 2026: 35,000 of 58,800 job pages ended on a
@@ -22531,12 +22539,20 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
         # changed, a privacy page that did not, did not. Then the new and the closed jobs, then the other pages that changed. Never a page
         # under the line (THIN), a twin (DUP_PAGES) or a job page that repeats another (same_text_jobs): those are not in URLS.
         changed += [u for u in core_urls if u not in changed and job_mod.get(u, TODAY) >= YDAY]
-        changed += [f"job/{j['slug']}/" for j in jobs if (j.get("first_seen") in (YDAY, TODAY) or j.get("closed") in (YDAY, TODAY) or (j.get("changed") or "") >= YDAY)
-                    and job_indexable(j) and not j.get("dup_of")]
+        # 23 Dec 2026: the list was cut at 10,000 (the most IndexNow takes in one message) in the order of the record, while two days bring
+        # about 17,000 new jobs and as many closed ones, so Bing never heard of more than half. Now the new jobs stand first, then the closed,
+        # then the changed, and the list goes out in messages of 10,000 (indexnow.json, indexnow-2.json, ...; update.yml sends them in turn).
+        day2 = (YDAY, TODAY)
+        for want_ in (lambda j: j["active"] and j.get("first_seen") in day2, lambda j: j.get("closed") in day2, lambda j: (j.get("changed") or "") >= YDAY or j.get("first_seen") in day2):
+            seen_c = set(changed)
+            changed += [u for j in jobs if want_(j) and job_indexable(j) and not j.get("dup_of") and (u := f"job/{j['slug']}/") not in seen_c]
         seen_c = set(changed)
         changed += [u for u in page_urls if u not in seen_c and job_mod.get(u, TODAY) >= YDAY]
-        (ROOT / "data" / "indexnow.json").write_text(json.dumps({"host": BASE.split("//", 1)[-1], "key": CFG["indexnow_key"], "keyLocation": f'{FULL}/{CFG["indexnow_key"]}.txt',
-                                                                 "urlList": [f"{FULL}/{u}" for u in changed[:10000]]}))
+        for old_ in (ROOT / "data").glob("indexnow*.json"): old_.unlink()
+        for i_, part_ in enumerate(indexnow_parts([f"{FULL}/{u}" for u in changed]), 1):
+            (ROOT / "data" / ("indexnow.json" if i_ == 1 else f"indexnow-{i_}.json")).write_text(json.dumps(
+                {"host": BASE.split("//", 1)[-1], "key": CFG["indexnow_key"], "keyLocation": f'{FULL}/{CFG["indexnow_key"]}.txt', "urlList": part_}))
+        print(f"indexnow: {len(changed):,} addresses new or changed in two days")
     lap('stylesheets cut to each kind of page')
     cut_files()                       # after crosslinks.py, which adds blocks to written pages
     lap("end")

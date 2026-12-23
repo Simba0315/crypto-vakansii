@@ -335,12 +335,18 @@ jobs:
         if: steps.insent.outputs.cache-hit != 'true' && ((env.SWITCHED == '1' && steps.upload.outcome == 'success') || (env.SWITCHED != '1' && steps.deploy.outcome == 'success'))
         continue-on-error: true
         run: |
-          if [ -s data/indexnow.json ]; then
-            code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "https://api.indexnow.org/indexnow" \
-              -H "Content-Type: application/json; charset=utf-8" --data-binary @data/indexnow.json)
-            echo "IndexNow answered $code"
-            if [ "$code" = "200" ] || [ "$code" = "202" ]; then mkdir -p .indexnow-sent && date -u > .indexnow-sent/day && echo "ok=1" >> "$GITHUB_OUTPUT"; fi
-          fi
+          # the list in messages of 10,000 addresses, the new jobs first (build.py); the day counts as sent once the first is taken, and
+          # the rest stop at the first refusal
+          n=0
+          for f in data/indexnow.json data/indexnow-?.json; do
+            [ -s "$f" ] || continue
+            code=$(curl -s -m 60 -o /dev/null -w "%{http_code}" -X POST "https://api.indexnow.org/indexnow" \
+              -H "Content-Type: application/json; charset=utf-8" --data-binary @"$f") || true
+            echo "IndexNow answered $code to ${f##*/}"
+            if [ "$code" = "200" ] || [ "$code" = "202" ]; then n=$((n+1)); else break; fi
+            sleep 5
+          done
+          if [ "$n" -gt 0 ]; then mkdir -p .indexnow-sent && date -u > .indexnow-sent/day && echo "ok=1" >> "$GITHUB_OUTPUT"; fi
       - name: Remember that today's IndexNow list was sent
         if: steps.indexnow.outputs.ok == '1'
         continue-on-error: true
