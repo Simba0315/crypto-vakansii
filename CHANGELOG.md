@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 07:29 UTC: Skills are read by their meaning, not by a bare word: Rails, Go, Agile, dbt, Airflow, Cypress and about 25 more need a technical sign next to them, and about 80 skills no longer count jobs that name only a rival's product (Primavera for MS Project, Wireshark for Metasploit). The skill lists now hold jobs that really ask for the skill.
 - 2026-12-23 07:05 UTC: Years of experience: a posting that only prefers them is no longer shown as asking for them ("1 or more years ... is helpful"), the job page says "preferred, not required"; an employer's own years ("with over 20 years of experience, Acme ..."), a ceiling ("less than one year", "up to 2 years") and years that stand in for a degree are no requirement. Every stored text is read again.
 - 2026-12-23 06:58 UTC: Entry-level lists: a title that starts with "Associate" is no longer entry level when the job needs a professional degree and licence (attorney, dentist, veterinarian, professor) or a team to manage (associate manager, nurse manager, store leader), nor a "Graduate Medical Education" office job. /entry-level/ has a table of how much experience the open postings ask for, internships apart from first jobs. Links inside sentences of a table are underlined.
 - 2026-12-23 06:49 UTC: Rows of jobs: a security clearance stands first among the marks, and a row with an entry-level title says how many years its posting asks for

@@ -190,14 +190,14 @@ SKILLS = [
     ("Kubernetes", r"kubernetes|\bk8s\b"), ("AWS", r"\baws\b"), ("DeFi", r"\bdefi\b"), ("Smart contracts", r"smart contract"),
     ("NFT", r"\bnfts?\b"), ("Trading", r"\btrading\b"), ("AML/KYC", r"\baml\b|\bkyc\b"), ("AI", r"\bai\b|machine learning|\bllm"),
     ("Spring", r"\bspring (boot|framework|mvc|cloud)\b|springboot"), ("Rails", r"ruby on rails|\brails\b"), ("Laravel", r"laravel"), ("Flask", r"\bflask\b"), ("Svelte", r"svelte"),
-    ("Unity", r"unity ?3d|unity engine|\bunity (developer|engineer|programmer)"), ("Unreal Engine", r"unreal engine|\bue[45]\b"), ("CUDA", r"\bcuda\b"), ("LangChain", r"langchain"),
+    ("Unity", r"\bunity ?3d\b|\bunity engine\b|(?-i:\bUnity\b)"), ("Unreal Engine", r"unreal engine|\bue[45]\b"), ("CUDA", r"\bcuda\b"), ("LangChain", r"langchain"),
     ("RAG", r"(?-i:\bRAG\b)|retrieval[- ]augmented"), ("Bash", r"\bbash\b"), ("Ansible", r"\bansible\b"), ("Jenkins", r"\bjenkins\b"), ("GitHub Actions", r"github actions"),
     ("Datadog", r"\bdatadog\b"), ("Prometheus", r"\bprometheus\b"), ("Grafana", r"\bgrafana\b"), ("Elasticsearch", r"elasticsearch|opensearch"), ("DynamoDB", r"dynamodb"),
     ("BigQuery", r"bigquery"), ("Redshift", r"\bredshift\b"), ("Databricks", r"\bdatabricks\b"), ("SAP", r"(?-i:\bSAP\b)"), ("MATLAB", r"\bmatlab\b"),
     ("ROS", r"(?-i:\bROS\b)|robot operating system"), ("Verilog", r"verilog"), ("Objective-C", r"objective[- ]c"), ("Perl", r"\bperl\b"), ("Power BI", r"power ?bi\b"),
     ("ClickHouse", r"clickhouse"), ("gRPC", r"\bgrpc\b"), ("WebAssembly", r"webassembly|\bwasm\b"), ("Playwright", r"\bplaywright\b"), ("Selenium", r"\bselenium\b"),
     ("Cypress", r"\bcypress\b(?! semiconductor)"), ("Pandas", r"\bpandas\b"), ("Hadoop", r"\bhadoop\b"), ("OpenTelemetry", r"opentelemetry"), ("Zendesk", r"\bzendesk\b"),
-    ("NetSuite", r"netsuite"), ("Workday", r"(?-i:\bWorkday\b)(?= (?:HCM|HRIS|Financials?|Payroll|Recruiting|Studio|Integrations?|Reporting|Adaptive|Prism|Extend|implementation|configuration|security|reports?|system|experience|certification|certified|modules?|administrat\w*|consultant|analyst))|(?:HRIS|experience with|experience in|knowledge of|proficien\w* (?:in|with)|systems? (?:such as|like|including)|e\.g\.,?|SAP|Oracle|ADP|UKG|PeopleSoft|SuccessFactors|NetSuite)\W{1,4}(?:\w+\W{1,3}){0,3}(?-i:\bWorkday\b)(?! (?:careers?|site|portal|account|application|profile|candidate)\b)"), ("Shopify", r"\bshopify\b"), ("Solana", r"\bsolana\b"), ("Ethereum", r"\bethereum\b|\bevm\b"),
+    ("NetSuite", r"netsuite"), ("Workday", r"(?-i:\bWorkday\b)(?= (?:HCM|HRIS|Financials?|Payroll|Recruiting|Studio|Integrations?|Reporting|Adaptive|Prism|Extend|implementation|configuration|security|reports?|system|experience|certification|certified|modules?|administrat\w*|consultant|analyst))|(?:HRIS|experience with|experience in|knowledge of|proficien\w* (?:in|with)|systems? (?:such as|like|including)|e\.g\.,?|SAP|Oracle|ADP|UKG|PeopleSoft|SuccessFactors|NetSuite)\W{1,4}(?:\w+\W{1,3}){0,3}(?-i:\bWorkday\b)(?! (?:careers?|site|portal|account|application|profile|candidate)\b)"), ("Shopify", r"\bshopify\b"), ("Solana", r"\bsolana\b"), ("Ethereum", r"\bethereum\b|\bevm\b(?=[- ](?:chains?|compatible|equivalent|smart|networks?|blockchains?|ecosystems?|bytecode|opcodes?|wallets?|protocols?|development|based l))|\b(?:solidity|solana|web3|blockchain|non|cosmos|move)[- ,/&]+(?:and |or )?evm\b|\bevm\b(?:,| and| or| &| /|/) ?(?:solana|solidity|non-evm|svm|move|cosmos|rust|web3|l2s?|defi)\b"),
     ("Zero-knowledge", r"zero[- ]knowledge|zk-?snarks?|\bzkp\b"), ("Embedded C", r"embedded c\b"), ("Computer Vision", r"computer vision"), ("NLP", r"(?-i:\bNLP\b)|natural language processing"),
     # added 15 Nov 2026. Certificates, licenses and spoken languages come first among the new skills: when a posting names more than MAX_TAGS,
     # the later ones are left out, and a required certificate or language says more than one more tool.
@@ -205,28 +205,28 @@ SKILLS = [
     ("Security clearance", r"\bsecurity clearance\b|\bts/sci\b|\b(?:top secret|secret|ts|dod|government|federal|active|current|nv[12]|baseline|sc|dv) clearances?\b"),
     ("Driver's license", r"\bvalid (?:\w+ )?driver['’]?s['’]? licen[cs]e\b|\bdriving licen[cs]e\b|\bclean driving record\b|\bdriver['’]?s licen[cs]e (?:and|with) (?:a )?(?:clean|good)\b|\bown (?:reliable )?(?:transportation|vehicle)\b"),
     ("CPA", r"\bcertified public accountant\b|\bcpa (?:licen[cs]e|certification|certificate|designation|qualification|credential|exam|candidate|eligible|required|preferred|a plus|strongly preferred|or equivalent)\b|\b(?:active|licensed|current|qualified|valid) cpa\b|\bcpa(?:,| or| and| /) ?(?:cma|cfa|acca|ca|cia|cisa|mba|chartered|aca)\b|\b(?:cma|cfa|acca|cia|cisa|mba),? (?:and |or |/)?cpa\b|\bcpa\b(?= \(|\)|/ca\b)|\bchartered professional accountant\b"),
-    ("PMP", r"\bpmp\b|\bproject management professional\b|\bcapm\b|\bpgmp\b|\bpmi-acp\b|\bpmi\b(?= certif)"), ("CISSP", r"\bcissp\b|\bccsp\b|\bsscp\b|\b\(isc\)2\b|\bisc2\b"),
-    ("CISM", r"\bcism\b|\bcrisc\b|\bcgeit\b|\bisaca\b"), ("CFA", r"\bcfa\b(?! institute)|\bchartered financial analyst\b"),
+    ("PMP", r"\bpmp\b|\bproject management professional\b|\bpmi\b(?= certif)"), ("CISSP", r"\bcissp\b|\bcertified information systems security professional\b"),
+    ("CISM", r"\bcism\b|\bcertified information security manager\b"), ("CFA", r"\bcfa\b(?! institute)|\bchartered financial analyst\b"),
     ("GIAC", r"\bgiac\b|\bgcih\b|\bgcia\b|\bgpen\b|\bgsec\b|\bgcfa\b|\bgrem\b|\bgnfa\b|\bgwapt\b|\bsans\b(?= certifi|,| training| courses?)"),
     ("CISA", r"\bcisa\b(?= certif|,? (?:cism|cissp|crisc|cpa|cia|cgrc)\b| or (?:equivalent|similar))|\b(?:cissp|cism|crisc|cpa|cia|cgeit),? (?:and |or |/)?cisa\b|\bcertified information systems auditor\b"),
-    ("Security+", r"\bsecurity\+|\bsec\+|\bcomptia security\b|\bcysa\+|\bcasp\+|\bpentest\+"),
-    ("Six Sigma certification", r"\b(?:lean )?six sigma (?:green|black|yellow) belt\b|\b(?:green|black) belt certifi|\bcssbb\b|\bcssgb\b|\basq\b|\bcqe\b|\bcqa\b(?=,| certif)"),
-    ("CCNA", r"\bccna\b|\bccnp\b|\bccie\b|\bcisco certifi(?:ed|cation)\b|\bjncia\b|\bjncis\b|\bjncip\b"), ("ITIL", r"\bitil\b"),
+    ("Security+", r"\bsecurity\+|\bsec\+|\bcomptia security\b"),
+    ("Six Sigma certification", r"\b(?:lean )?six sigma (?:green|black|yellow) belt\b|\b(?:green|black) belt certifi|\bcssbb\b|\bcssgb\b"),
+    ("CCNA", r"\bccna\b|\bcisco certified network associate\b"), ("ITIL", r"\bitil\b"),
     ("APICS", r"\bapics\b|\bcpim\b|\bcscp\b|\bcltd\b|\bcpsm\b|\bcips\b|\bascm\b"),
     ("AWS Certified", r"\baws certifi(?:ed|cation|cations)\b|\baws (?:certified )?(?:solutions architect|developer|sysops administrator|devops engineer|security|machine learning|data engineer|cloud practitioner|advanced networking)(?: -| –)? (?:associate|professional|specialty)\b|\baws certs?\b|\baws-(?:saa|sap|dva|soa|dop|scs)\b"),
-    ("CompTIA A+", r"\bcomptia a\+|\ba\+ certifi|\bcomptia (?:a|network)\b|\bnetwork\+|\bcomptia\b(?! security)|\bserver\+|\blinux\+"),
-    ("ACCA", r"\bacca\b|\bcima (?:qualified|member|certif\w*)\b|\bacca/cima\b|\bcima/acca\b|\bicaew\b|\bchartered accountants?\b|\bca\b(?= qualified|,? acca)|\bqualified accountant\b|\bcpa australia\b"),
-    ("CCSK", r"\bccsk\b|\bcloud\+|\bcomptia cloud\b|\bccsp\b"),
-    ("PE license", r"\bprofessional engineer(?:ing)? licen[cs](?:e|ure)\b|\b(?:licensed |registered )professional engineer\b|\bp\.e\.(?= licen| \(|,| required| preferred)|\bpe licen[cs](?:e|ure)\b|\beit\b|\bengineer[- ]in[- ]training\b|\bfe exam\b|\bpe (?:certification|stamp|registration)\b|\bchartered engineer\b|\bceng\b"),
-    ("OSCP", r"\boscp\b|\boswe\b|\bosep\b|\boscp\+\b|\boffsec\b|\bcrto\b|\bpnpt\b"),
-    ("CAMS", r"\bcams\b(?= certif|,? (?:cfe|ica|cgss|cpa)\b| or (?:equivalent|similar))|\b(?:cfe|ica|cgss),? (?:and |or |/)?cams\b|\bcertified anti-money laundering specialist\b|\bcertified fraud examiner\b"),
-    ("CIPP", r"\bcipp(?:/(?:e|us|c|a))?\b|\bcipm\b|\bcipt\b|\biapp\b"),
+    ("CompTIA A+", r"\bcomptia a\+|\ba\+ certifi|\bcomptia (?:a|network)\+?,? (?:and |or |& |/)?a\+|\ba\+(?=,? (?:and |or |& |/)?(?:network|security|net|sec|server|linux)\+)|(?:network|security|net|sec|server|linux)\+,? ?(?:and |or |& |/ ?)?a\+"),
+    ("ACCA", r"\bacca\b|\bassociation of chartered certified accountants\b"),
+    ("CCSK", r"\bccsk\b"),
+    ("PE license", r"\bprofessional engineer(?:ing)? licen[cs](?:e|ure)\b|\b(?:licensed |registered )professional engineer\b|\bp\.e\.(?= licen| \(|,| required| preferred)|\bpe licen[cs](?:e|ure)\b|\bpe (?:certification|stamp|registration)\b"),
+    ("OSCP", r"\boscp\b"),
+    ("CAMS", r"\bcams\b(?= certif|,? (?:cfe|ica|cgss|cpa)\b| or (?:equivalent|similar))|\b(?:cfe|ica|cgss),? (?:and |or |/)?cams\b|\bcertified anti-money laundering specialist\b"),
+    ("CIPP", r"\bcipp(?:/(?:e|us|c|a))?\b"),
     ("Salesforce certification", r"\bsalesforce certifi(?:ed|cation|cations)\b|\bcertified salesforce\b|\bsalesforce (?:administrator|admin|platform developer|consultant|architect) certif|\bsalesforce certified\b"),
-    ("CKA", r"\bcka\b|\bckad\b|\bcks\b|\bcertified kubernetes\b"),
+    ("CKA", r"\bcka\b|\bcertified kubernetes administrator\b"),
     ("Azure certification", r"\bazure certifi(?:ed|cation|cations)\b|\baz-\d{3}\b|\bdp-\d{3}\b|\bai-\d{3}\b|\bmicrosoft certified\b|\bazure (?:administrator|solutions architect|developer|data engineer|fundamentals|security engineer) (?:associate|expert)\b|\bmcse\b|\bmcsa\b"),
-    ("CEH", r"\bceh\b|\bcertified ethical hacker\b"), ("FRM", r"\bfrm\b|\bcaia\b"),
-    ("SHRM certification", r"\bshrm-?(?:cp|scp)\b|\bshrm certifi|\b(?:s?phr|gphr|aphr)\b|\bcipd\b|\bcebs\b|\bccp\b(?= certif|,)"),
-    ("Scrum Master certification", r"\bcertified scrum ?master\b|\bpsm ?(?:i|ii|iii|1|2|3)\b|\bprofessional scrum master\b|\bscrum master certifi(?:ed|cation)\b|\bcsm certifi|\bcspo\b|\bpspo\b|\bcertified scrum product owner\b|\bsafe (?:agilist|scrum master|spc|popm)\b"),
+    ("CEH", r"\bceh\b|\bcertified ethical hacker\b"), ("FRM", r"\bfrm\b|\bfinancial risk manager\b(?= \(|,? certif| designation)"),
+    ("SHRM certification", r"\bshrm-?(?:cp|scp)\b|\bshrm certifi"),
+    ("Scrum Master certification", r"\bcertified scrum ?master\b|\bpsm ?(?:i|ii|iii|1|2|3)\b|\bprofessional scrum master\b|\bscrum master certifi(?:ed|cation)\b|\bcsm certifi|\bsafe scrum master\b"),
     ("Google Cloud certification", r"\b(?:google cloud|gcp) certifi(?:ed|cation|cations)\b|\bgoogle cloud (?:professional|associate) [a-z]+\b|\bprofessional cloud (?:architect|engineer|developer|data engineer|security engineer)\b|\bgcp certs?\b"),
     # spoken languages: only when the posting asks for the language ("fluent in German", "German (C1)"), never the bare word, which is also a nationality or a place
     ("English", _spoken(r"english")),
@@ -268,7 +268,7 @@ SKILLS = [
     ("AWS Bedrock", r"\b(?:aws|amazon) bedrock\b|\bbedrock(?:,| and| or| /) ?(?:sagemaker|vertex|openai|azure openai|anthropic)\b|\b(?:sagemaker|vertex ai|openai|azure openai|anthropic),? (?:and |or |/)?bedrock\b"),
     ("NumPy", r"\bnumpy\b"), ("Vertex AI", r"\bvertex ai\b(?! platforms before)|\bvertex\b(?= pipelines| endpoints)"), ("LlamaIndex", r"\bllama ?index\b"),
     ("Hugging Face", r"\bhugging ?face (?:transformers|hub|datasets|models?|libraries|ecosystem|tokenizers|accelerate|trl|peft|spaces|inference)\b|\b(?:pytorch|tensorflow|jax|langchain|vllm|transformers),? (?:and |or |/)?hugging ?face\b|\bhugging ?face,? (?:and |or |/)?(?:pytorch|tensorflow|jax|langchain|vllm|transformers|openai|scikit)\b|\b(?:e\.g\.,?|such as) hugging ?face\b"),
-    ("SageMaker", r"\bsage ?maker\b"), ("Diffusion models", r"\bdiffusion models?\b|\bstable diffusion\b|\blatent diffusion\b"), ("XGBoost", r"\bxgboost\b|\blightgbm\b|\bcatboost\b"),
+    ("SageMaker", r"\bsage ?maker\b"), ("Diffusion models", r"\bdiffusion models?\b|\bstable diffusion\b|\blatent diffusion\b"), ("XGBoost", r"\bxgboost\b"),
     ("ONNX", r"\bonnx\b"), ("SciPy", r"\bscipy\b"), ("Kubeflow", r"\bkubeflow\b"), ("Keras", r"\bkeras\b"),
     ("Triton", r"\btriton (?:inference server|kernels?|language)\b|\bopenai triton\b|\bnvidia triton\b|\bcuda,? (?:and|or|/) triton\b|\btriton,? (?:and|or|/) cuda\b"),
     ("OpenCV", r"\bopencv\b"),
@@ -282,16 +282,16 @@ SKILLS = [
     ("Quantitative analysis", r"\bquantitative (?:analysis|research|modell?ing|methods|finance|strategies|trading)\b|\bstochastic calculus\b|\bmonte carlo simulations?\b"),
     ("Causal inference", r"\bcausal inference\b|\bcausal (?:modell?ing|analysis|methods)\b|\bdifference[- ]in[- ]differences\b"), ("Flink", r"\bflink\b"),
     ("Time series", r"\btime[- ]series\b"), ("Pivot tables", r"\bpivot ?tables?\b|\bv-?lookups?\b|\bxlookups?\b|\bindex[/ -]match\b"),
-    ("Trino", r"\btrino\b|\bpresto(?:db)?\b|\bstarburst\b"),
+    ("Trino", r"\btrino\b|\bprestosql\b"),
     ("Iceberg", r"\bapache iceberg\b|\biceberg (?:tables?|format|catalogs?)\b|\b(?:delta lake|delta|hudi|parquet),? (?:and |or |/)?iceberg\b|\biceberg,? (?:and |or |/)?(?:delta|hudi|parquet)\b"),
     ("Delta Lake", r"\bdelta lake\b|\bdelta tables?\b|\bdelta live tables\b"), ("Pub/Sub", r"\bpub ?/ ?sub\b|\bpubsub\b"),
     ("Amplitude", r"\bamplitude\b(?! (?:of|and phase|modulation|signals?))"), ("Hex", r"\bhex\b(?= notebooks?|,| and| or| /|\))(?! (?:key|keys|codes?|values?|string))|\bhex\.tech\b"),
-    ("Kinesis", r"\bkinesis\b"), ("Dagster", r"\bdagster\b"), ("Fivetran", r"\bfivetran\b"), ("Hightouch", r"\bhightouch\b|\bcensus\b(?=,| and| or|/)(?<! the census)|\breverse etl\b"),
-    ("Pendo", r"\bpendo\b|\bfullstory\b|\bhotjar\b|\bsession replays?\b|\bheatmaps?\b"), ("Mixpanel", r"\bmixpanel\b"), ("Metabase", r"\bmetabase\b"),
+    ("Kinesis", r"\bkinesis\b"), ("Dagster", r"\bdagster\b"), ("Fivetran", r"\bfivetran\b"), ("Hightouch", r"\bhightouch\b"),
+    ("Pendo", r"\bpendo\b"), ("Mixpanel", r"\bmixpanel\b"), ("Metabase", r"\bmetabase\b"),
     ("Sigma Computing", r"(?<!\bat )\bsigma computing\b|\bsigma (?:bi|dashboards?|workbooks?)\b|\b(?:looker|tableau|mode|hex),? (?:and |or |/)?sigma\b|\bsigma,? (?:and |or |/)?(?:looker|tableau|mode|hex)\b"),
     ("Prefect", r"\bprefect\b"),
     ("Ray", r"\bray (?:serve|tune|train|data|cluster|core|rllib)\b|\banyscale\b|\b(?:spark|dask|kubernetes),? (?:and|or|/) ray\b|\bray,? (?:and|or|/) (?:spark|dask|kubernetes)\b"),
-    ("Jupyter", r"\bjupyter(?:lab| notebooks?)?\b|\bipython\b"), ("Parquet", r"\bparquet\b(?! floor)"), ("Matplotlib", r"\bmatplotlib\b|\bplotly\b"),
+    ("Jupyter", r"\bjupyter(?:lab| notebooks?)?\b|\bipython\b"), ("Parquet", r"\bparquet\b(?! floor)"), ("Matplotlib", r"\bmatplotlib\b"),
     ("Hive", r"\bapache hive\b|\bhiveql\b|\bhive metastore\b|\b(?:hadoop|spark|presto|hdfs|impala|pig),? (?:and |or |/)?hive\b|\bhive,? (?:and |or |/)?(?:hadoop|spark|presto|hdfs|impala|pig)\b"),
     ("Mode", r"\bmode analytics\b|\b(?:looker|tableau|metabase|periscope|hex),? (?:and |or |/)?mode\b(?! (?:of|for|to)\b)|\bmode,? (?:and |or |/)?(?:looker|tableau|metabase|periscope|hex)\b"),
     ("Informatica", r"\binformatica\b"), ("Power Query", r"\bpower ?query\b"), ("Apache Beam", r"\bapache beam\b|\bbeam pipelines?\b|\bgoogle (?:cloud )?dataflow\b|\bcloud dataflow\b"),
@@ -302,15 +302,15 @@ SKILLS = [
     ("SQL Server", r"\bsql server\b|\bmssql\b|\bms sql\b|\bt-?sql\b"), ("Cassandra", r"\bcassandra\b"),
     ("Oracle Database", r"\boracle (?:database|db|dbs|sql|rac|exadata|11g|12c|19c)\b|\bpl/?sql\b|\boracle(?:,| and| or| /) ?(?:sql server|mysql|postgres(?:ql)?|db2|teradata)\b|\b(?:sql server|mysql|postgres(?:ql)?|db2|teradata|mssql),? (?:and |or |/)?oracle\b"),
     ("Graph databases", r"\bgraph databases?\b|\bgraph dbs?\b|\bneptune\b(?=,| and| or|/)"), ("Firebase", r"\bfirebase\b|\bfirestore\b"),
-    ("TimescaleDB", r"\btimescale(?:db)?\b|\binfluxdb\b|\btime[- ]series databases?\b|\bquestdb\b"), ("CockroachDB", r"\bcockroach ?db\b"),
-    ("Druid", r"\bapache druid\b|\bdruid\b(?=,| and| or|/)|\bapache pinot\b|\bpinot\b(?=,| and| or|/)"), ("Memcached", r"\bmemcached?\b"),
+    ("TimescaleDB", r"\btimescale(?:db)?\b"), ("CockroachDB", r"\bcockroach ?db\b"),
+    ("Druid", r"\bapache druid\b|\bdruid\b(?=,| and| or|/)"), ("Memcached", r"\bmemcached?\b"),
     ("Aurora", r"\b(?:amazon|aws|rds) aurora\b|\baurora (?:postgres(?:ql)?|mysql|serverless|db)\b"), ("Neo4j", r"\bneo4j\b|\bcypher queries\b"), ("Teradata", r"\bteradata\b"),
     ("Bigtable", r"\bbigtable\b"),
     # cloud and operations
     ("Infrastructure as code", r"\binfrastructure[- ]as[- ]code\b|\biac\b"),
-    ("Observability", r"\bobservability (?:tools|tooling|stack|platforms?|practices|pipelines?|systems|solutions)\b|\b(?:monitoring|logging|metrics|alerting),? (?:and |& )?observability\b|\bobservability,? (?:and|&) (?:monitoring|alerting|logging)\b|\b(?:experience|expertise) (?:with|in) observability\b"),
+    ("Observability", r"\bobservability (?:tools|tooling|stack|platforms?|practices|pipelines?|systems|solutions)\b|\b(?:monitoring|logging|metrics|alerting),? (?:and |& )?observability\b|\bobservability,? (?:and|&) (?:monitoring|alerting|logging)\b|\b(?:experience|expertise) (?:with|in) observability\b|\bdistributed tracing\b"),
     ("Git", r"\bgit\b(?![-.]?(?:hub|lab|ops))"), ("Serverless", r"\bserverless\b"), ("Load balancing", r"\bload[- ]balanc(?:ers?|ing)\b|\bf5 big-?ip\b|\bf5\b(?= ,|,| and| or| load)"),
-    ("EKS", r"\beks\b"), ("GitOps", r"\bgitops\b|\bflux ?cd\b"), ("Istio", r"\bistio\b|\blinkerd\b|\bservice mesh(?:es)?\b|\benvoy proxy\b|\benvoy\b(?=,| and| or|/)"),
+    ("EKS", r"\beks\b"), ("GitOps", r"\bgitops\b|\bflux ?cd\b"), ("Istio", r"\bistio\b"),
     ("S3", r"\b(?:aws |amazon )?s3\b(?= buckets?|,| and| or|\)| /|/| storage| api)"),
     ("Message queues", r"\bmessage (?:queues?|brokers?|queuing|queueing|bus)\b|\bevent[- ]driven architecture\b|\bevent streaming\b"), ("GitLab", r"\bgitlab\b"),
     ("CDN", r"\bcdns?\b(?!\.\w)|\bcontent delivery networks?\b|\bfastly\b|\bakamai\b|\bcloudfront\b"), ("Argo CD", r"\bargo ?cd\b|\bargo (?:workflows|rollouts|events)\b|\bargoproj\b"),
@@ -318,15 +318,15 @@ SKILLS = [
     ("Feature flags", r"\bfeature flags?\b|\bfeature toggles?\b|\blaunchdarkly\b|\bstatsig\b|\bgrowthbook\b|\boptimizely\b"), ("Bazel", r"\bbazel\b|\bbuck2\b|\bpants build\b"),
     ("Helm", r"\bhelm charts?\b|\bhelm(?:,| and| or| /) ?(?:kubernetes|k8s|argo ?cd|terraform|kustomize|docker)\b|\b(?:kubernetes|k8s|argo ?cd|terraform|kustomize|docker),? (?:and |or |/)?helm\b"),
     ("Puppet", r"\bpuppet\b"), ("CloudFormation", r"\bcloud ?formation\b"), ("Pulumi", r"\bpulumi\b"), ("API gateways", r"\bapi gateways?\b|\bkong (?:gateway|konnect|mesh)\b|\bapigee\b"),
-    ("RabbitMQ", r"\brabbitmq\b|\bactivemq\b|\bamqp\b"), ("SQS", r"\bsqs\b|\bsns\b(?=,| and| or|/|\))"), ("EC2", r"\bec2\b"),
+    ("RabbitMQ", r"\brabbitmq\b"), ("SQS", r"\bsqs\b|\bsns\b(?=,| and| or|/|\))"), ("EC2", r"\bec2\b"),
     ("AWS Lambda", r"\baws lambda\b|\blambda functions?\b|\blambda(?:,| and| /) ?(?:dynamodb|s3|api gateway|sqs|sns|step functions|ecs|ec2)\b|\b(?:s3|ec2|dynamodb|sqs|sns|ecs|api gateway|step functions)(?:,| and| /) ?lambda\b"),
-    ("ECS", r"\becs\b(?=,| and| or|/|\)| fargate| clusters?| services?| tasks?)|\bfargate\b"), ("Jaeger", r"\bjaeger\b|\bzipkin\b|\bdistributed tracing\b"), ("Buildkite", r"\bbuildkite\b"),
-    ("GKE", r"\bgke\b|\bgoogle kubernetes engine\b"), ("CircleCI", r"\bcircle ?ci\b"), ("Loki", r"\bloki\b|\bmimir\b"),
-    ("Maven", r"\bmaven\b(?=,| or| and| /|/|\)| build| central| repositor)|\b(?:gradle|ant|sbt|npm),? (?:and |or |/)?maven\b"), ("Nginx", r"\bnginx\b|\bhaproxy\b"),
-    ("CloudWatch", r"\bcloudwatch\b"), ("OpenShift", r"\bopenshift\b|\brancher\b"),
+    ("ECS", r"\becs\b(?=,| and| or|/|\)| fargate| clusters?| services?| tasks?)|\bfargate\b"), ("Jaeger", r"\bjaeger\b"), ("Buildkite", r"\bbuildkite\b"),
+    ("GKE", r"\bgke\b|\bgoogle kubernetes engine\b"), ("CircleCI", r"\bcircle ?ci\b"), ("Loki", r"\bloki\b"),
+    ("Maven", r"\bmaven\b(?=,| or| and| /|/|\)| build| central| repositor)|\b(?:gradle|ant|sbt|npm),? (?:and |or |/)?maven\b"), ("Nginx", r"\bnginx\b"),
+    ("CloudWatch", r"\bcloudwatch\b"), ("OpenShift", r"\bopenshift\b"),
     ("Cloudflare", r"\bcloudflare (?:workers|waf|dns|cdn|tunnels?|zero trust|access|r2|pages|warp|gateway)\b|\bcloudflare(?:,| or| and| /) ?(?:akamai|fastly|cloudfront|aws|gcp|azure|vercel|netlify)\b|\b(?:akamai|fastly|cloudfront|aws|gcp|azure|vercel|netlify),? (?:and |or |/)?cloudflare\b|\b(?:experience|familiarity) (?:with|using) (?:\w+ ){0,3}?cloudflare\b"),
     ("Chef", r"\b(?:puppet|saltstack|salt|ansible),? (?:and |or |/)?chef\b|\bchef(?:,| and| or| /) ?(?:ansible|puppet|salt(?:stack)?|terraform)\b|\bchef (?:cookbooks?|infra|recipes|inspec)\b"),
-    ("AKS", r"\baks\b|\bazure kubernetes service\b"), ("Sentry", r"\bsentry\b"), ("PagerDuty", r"\bpagerduty\b|\bopsgenie\b"), ("New Relic", r"\bnew ?relic\b"),
+    ("AKS", r"\baks\b|\bazure kubernetes service\b"), ("Sentry", r"\bsentry\b"), ("PagerDuty", r"\bpagerduty\b"), ("New Relic", r"\bnew ?relic\b"),
     ("Azure DevOps", r"\bazure devops\b|\bazure pipelines\b|\bvsts\b|\btfs\b"),
     ("AWS CDK", r"\baws cdk\b|\bcdk(?:,| and| or| /) ?(?:terraform|cloudformation|pulumi)\b|\b(?:terraform|cloudformation|pulumi),? (?:and |or |/)?cdk\b|\bcdktf\b"),
     ("Bitbucket", r"\bbitbucket\b"), ("SaltStack", r"\bsalt ?stack\b|\b(?:puppet|chef|ansible),? (?:and |or |/)?salt\b|\bsalt(?:,| and| or| /) ?(?:ansible|puppet|chef)\b"),
@@ -343,7 +343,7 @@ SKILLS = [
     ("SD-WAN", r"\bsd-?wan\b|\bsase\b"), ("Microsoft 365", r"\b(?:microsoft|office|ms|o) ?365\b|\bm365\b|\bexchange online\b"),
     ("Linux administration", r"\blinux (?:administration|system administration|sysadmin|admin|servers?)\b|\bred hat\b|\brhel\b|\bcentos\b|\bubuntu\b|\bdebian\b"),
     ("Cisco", r"\bcisco (?:ios|nx-os|asa|meraki|routers?|switches|catalyst|nexus|ise|networking|certifi\w*|equipment|webex|cimc|ucs)\b|\bmeraki\b|\bcisco,? (?:and |or |/)?(?:juniper|arista|palo alto|fortinet)\b|\b(?:juniper|arista|palo alto|fortinet),? (?:and |or |/)?cisco\b"),
-    ("Jamf", r"\bjamf\b|\bkandji\b"), ("Intune", r"\bintune\b|\bsccm\b|\bmecm\b|\bendpoint manager\b"), ("VMware", r"\bvmware\b|\bvsphere\b|\besxi\b|\bvcenter\b"),
+    ("Jamf", r"\bjamf\b"), ("Intune", r"\bintune\b|\bendpoint manager\b"), ("VMware", r"\bvmware\b|\bvsphere\b|\besxi\b|\bvcenter\b"),
     ("ITSM", r"\bitsm\b|\bit service management\b"),
     ("Juniper", r"\bjuniper (?:networks|routers?|switches|srx|mx|junos)\b|\bjunos\b|\b(?:cisco|arista|palo alto),? (?:and |or |/)?juniper\b|\bjuniper,? (?:and |or |/)?(?:cisco|arista|palo alto)\b"),
     ("Windows Server", r"\bwindows server\b|\bhyper-?v\b"),
@@ -359,7 +359,7 @@ SKILLS = [
     ("Vulnerability management", r"\bvulnerability (?:management|assessments?|scanning|remediation)\b|\bnessus\b|\btenable\b|\bqualys\b|\brapid7\b"),
     ("Threat intelligence", r"\bthreat intel(?:ligence)?\b|\bthreat hunting\b|\bcti\b(?=,| and| or|/| team| analyst)"), ("SIEM", r"\bsiem\b|\bsecurity information and event management\b"),
     ("Threat modeling", r"\bthreat model(?:l)?ing\b|\bthreat models?\b"), ("NIST", r"\bnist\b"), ("Firewalls", r"\bfirewalls?\b"),
-    ("FedRAMP", r"\bfedramp\b|\bcmmc\b|\bstateramp\b|\bil[245]\b(?= authori|,| and)"),
+    ("FedRAMP", r"\bfedramp\b"),
     ("EDR", r"\bedr\b|\bxdr\b|\bendpoint detection\b|\bendpoint security\b|\bendpoint protection\b|\bmicrosoft defender\b|\bdefender for (?:endpoint|cloud|office)\b|\bsentinel ?one\b"),
     ("SAST/DAST", r"\bsast\b|\bdast\b|\bsca\b(?= tools?|,| and|/)|\bstatic (?:application security|code analysis)\b|\bsnyk\b|\bsemgrep\b|\bsonarqube\b|\bcheckmarx\b|\bveracode\b"),
     ("Penetration testing", r"\bpen(?:etration)?[- ]?test(?:s|ing|ers?)?\b|\bpentest(?:s|ing|ers?)?\b|\bred team(?:ing)?\b|\bethical hacking\b"), ("Okta", r"\bokta\b"),
@@ -370,14 +370,14 @@ SKILLS = [
     ("MITRE ATT&CK", r"\bmitre att&ck\b|\bmitre attack\b|\batt&ck\b|\bmitre\b(?= framework)"), ("CrowdStrike", r"\bcrowdstrike\b|\bfalcon (?:edr|insight|complete)\b"),
     ("SOAR", r"\bsoar (?:platforms?|playbooks?|tools?|solutions?)\b|\bsiem(?:,| and| or| /) ?soar\b|\bsoar(?:,| and| or| /) ?(?:siem|edr|xdr)\b"),
     ("Digital forensics", r"\bdigital forensics\b|\bcomputer forensics\b|\bforensic (?:analysis|investigations?) of (?:systems|devices|computers)\b|\bencase\b|\bcellebrite\b"),
-    ("Wiz", r"\bwiz\b(?=,| and| or|/|\))(?<!\bexcel wiz)|\bwiz\.io\b"), ("Metasploit", r"\bmetasploit\b|\bnmap\b|\bwireshark\b|\bkali(?: linux)?\b"),
+    ("Wiz", r"\bwiz\b(?=,| and| or|/|\))(?<!\bexcel wiz)|\bwiz\.io\b"), ("Metasploit", r"\bmetasploit\b"),
     ("Malware analysis", r"\bmalware analysis\b|\breverse engineering (?:of )?malware\b|\bmalware reverse\b|\bghidra\b|\bida pro\b"), ("Burp Suite", r"\bburp(?: suite)?\b"),
     ("HashiCorp Vault", r"\bhashicorp vault\b|\bvault(?:,| and| or| /) ?(?:consul|terraform|nomad|kubernetes|packer)\b|\b(?:consul|terraform|nomad|packer|hashicorp),? (?:and |or |/)?vault\b"),
     # testing
     ("Test planning", r"\bmanual (?:testing|tests|qa)\b|\bexploratory testing\b|\bregression testing\b|\btest cases?\b|\btest plans?\b"),
     ("Load testing", r"\b(?:load|performance|stress|soak) test(?:s|ing)\b|\bk6\b|\bjmeter\b|\bgatling\b|\bloadrunner\b|\blocust\b(?=,| and| or|/|\))"),
-    ("Postman", r"\bpostman\b|\binsomnia\b(?=,| and| or|/)|\bsoapui\b"), ("TDD", r"\btdd\b|\btest[- ]driven development\b|\btest[- ]driven\b"), ("pytest", r"\bpytest\b|\bunittest\b"),
-    ("Jest", r"\bjest\b"), ("JUnit", r"\bjunit\b|\btestng\b|\bmockito\b"),
+    ("Postman", r"\bpostman\b"), ("TDD", r"\btdd\b|\btest[- ]driven development\b|\btest[- ]driven\b"), ("pytest", r"\bpytest\b"),
+    ("Jest", r"\bjest\b"), ("JUnit", r"\bjunit\b"),
     # design
     ("Design systems", r"\bdesign systems?\b|\bcomponent librar(?:y|ies)\b|\bdesign tokens?\b"),
     ("User research", r"\buser research\b|\bux research\b|\buser interviews?\b|\bcustomer interviews?\b|\bethnographic\b|\bdiary studies\b"),
@@ -399,9 +399,9 @@ SKILLS = [
     ("Canva", r"\bcanva(?:,| or| and| /) ?(?:figma|adobe|photoshop|illustrator|capcut|premiere|indesign|google slides|powerpoint|miro)\b|\b(?:figma|adobe|photoshop|illustrator|capcut|premiere|indesign|google slides|powerpoint|miro)(?: \w+)?,? (?:and |or |/)?canva\b|\b(?:experience|proficien\w+|skills?|familiarity) (?:with|in|using) (?:\w+ ){0,3}?canva\b|\bcanva (?:pro|designs?|templates?)\b"),
     ("InDesign", r"\bindesign\b"),
     ("Maya", r"\bautodesk maya\b|\bmaya(?:,| and| or| /) ?(?:blender|houdini|3ds max|zbrush|unreal|unity|cinema 4d|substance|nuke|motionbuilder)\b|\b(?:blender|houdini|3ds max|zbrush|cinema 4d|substance painter|nuke),? (?:and |or |/)?maya\b"),
-    ("Lottie", r"\blottie\b|\brive\b(?=,| and| or|/)"),
+    ("Lottie", r"\blottie\b"),
     # project management and office tools
-    ("Slack", r"\b(?:jira|confluence|notion|zoom|microsoft teams|teams|asana|trello|google workspace|g ?suite|github|gitlab|linear|loom|figma|discord|email|e-mail|gmail|clickup|monday\.com|airtable|hubspot|outlook|salesforce|dropbox|excel|zendesk|intercom|sharepoint|office 365|microsoft office|google docs)\s?(?:,|/|and|or|&)\s?(?:[a-z.]+\s?(?:,|/|and|or|&)\s?)?slack\b|\bslack\s?(?:,|/|and|or|&)\s?(?:jira|confluence|notion|zoom|microsoft teams|teams|asana|trello|google|github|gitlab|linear|loom|figma|discord|email|e-mail|clickup|airtable|hubspot|outlook|salesforce|dropbox|excel|zendesk|intercom|sharepoint|office|monday)\b|\bslack (?:channels?|workspaces?|apps?|bots?|integrations?|api|messages?|communities|community)\b|\b(?:via|over|using|on|through|in) slack\b(?! (?:time|off|season|period|tide)\b)"), ("PRDs", r"\bprds?\b|\bproduct requirements? documents?\b|\buser stories\b|\bacceptance criteria\b"),
+    ("Slack", r"\b(?:jira|confluence|notion|zoom|microsoft teams|teams|asana|trello|google workspace|g ?suite|github|gitlab|linear|loom|figma|discord|email|e-mail|gmail|clickup|monday\.com|airtable|hubspot|outlook|salesforce|dropbox|excel|zendesk|intercom|sharepoint|office 365|microsoft office|google docs)\s?(?:,|/|and|or|&)\s?(?:[a-z.]+\s?(?:,|/|and|or|&)\s?)?slack\b|\bslack\s?(?:,|/|and|or|&)\s?(?:jira|confluence|notion|zoom|microsoft teams|teams|asana|trello|google|github|gitlab|linear|loom|figma|discord|email|e-mail|clickup|airtable|hubspot|outlook|salesforce|dropbox|excel|zendesk|intercom|sharepoint|office|monday)\b|\bslack (?:channels?|workspaces?|apps?|bots?|integrations?|api|messages?|communities|community)\b|\b(?:via|over|using|on|through|in) slack\b(?! (?:time|off|season|period|tide)\b)"), ("PRDs", r"\bprds?\b|\bproduct requirements? documents?\b"),
     ("PowerPoint", r"\bpowerpoint\b|\bkeynote\b(?=,| and| or|/)|\bgoogle slides\b"),
     ("Microsoft Word", r"\b(?:microsoft|ms) word\b|\bword(?:,| and| /) ?(?:excel|powerpoint|outlook)\b|\b(?:excel|powerpoint|outlook),? (?:and |/)?word\b|\bgoogle docs\b"),
     ("Confluence", r"\bconfluence\b"), ("Low-code tools", r"\blow-code\b|\bno-code\b|\bretool\b|\bbubble\.io\b|\bappsmith\b"),
@@ -409,9 +409,9 @@ SKILLS = [
     ("Technical writing", r"\btechnical writing\b|\bapi documentation\b|\bdocs-as-code\b|\bdocumentation sites?\b|\bmadcap flare\b|\bdita\b"), ("OKRs", r"\bokrs?\b"),
     ("Scrum", r"\bscrum\b"), ("Asana", r"(?<![./])\basana\b(?!\.com)"), ("Smartsheet", r"\bsmartsheets?\b"),
     ("Notion", r"\bnotion(?:,| and| or| /) ?(?:jira|confluence|asana|linear|slack|google|airtable|coda|clickup|figma|miro|loom)\b|\b(?:jira|confluence|asana|linear|slack|google docs|airtable|coda|clickup|figma|miro|loom|gsuite),? (?:and |or |/|&)?notion\b|\bnotion (?:docs|databases?|workspace|ai|pages?)\b"),
-    ("Zapier", r"\bzapier\b|\bmake\.com\b|\btray\.io\b"), ("MS Project", r"\b(?:microsoft|ms) project\b|\bprimavera\b|\bp6\b(?= ,|,| scheduling| and)"),
-    ("SharePoint", r"\bsharepoint\b(?!\.\w)|\bonedrive\b"), ("Visio", r"\bvisio\b|\blucid ?chart\b|\bdraw\.io\b"), ("Airtable", r"\bairtable\b"),
-    ("Miro", r"\bmiro\b|\bfigjam\b|\bmural\b(?=,| and| or|/)"), ("Kanban", r"\bkanban\b"), ("Monday.com", r"\bmonday\.com\b|\bmonday (?:work os|crm)\b"), ("PRINCE2", r"\bprince ?2\b"),
+    ("Zapier", r"\bzapier\b"), ("MS Project", r"\b(?:microsoft|ms) project\b"),
+    ("SharePoint", r"\bsharepoint\b(?!\.\w)|\bonedrive\b"), ("Visio", r"\bvisio\b"), ("Airtable", r"\bairtable\b"),
+    ("Miro", r"(?-i:\bMiro\b)"), ("Kanban", r"\bkanban\b"), ("Monday.com", r"\bmonday\.com\b|\bmonday (?:work os|crm)\b"), ("PRINCE2", r"\bprince ?2\b"),
     ("Power Automate", r"\bpower automate\b|\bmicrosoft flow\b|\bpower platform\b"), ("Microsoft Teams", r"(?<!via )(?<!on )(?<!over )(?<!through )\b(?:microsoft|ms) teams\b"),
     ("Linear", r"\b(?:jira|asana),? (?:or |and |/)?linear\b(?! (?:algebra|regression|models?|programming|systems?|actuators?|motors?|equations?|time|scale))|\blinear(?:,| or| and| /) ?(?:jira|asana)\b|\blinear\.app\b|\blinear (?:tickets|issues)\b"),
     # sales
@@ -424,16 +424,16 @@ SKILLS = [
     ("Salesforce administration", r"\bsalesforce (?:admin|administration|administrator|development|developer|flows?|apex|lightning|reports? and dashboards|cpq|service cloud|sales cloud|experience cloud|health cloud|marketing cloud|data cloud|einstein)\b|\bapex\b(?= ,|,| triggers?| classes| code| and)|\blwc\b|\blightning web components\b|\bsoql\b|\bsales cloud\b"),
     ("Sales Navigator", r"\bsales navigator\b"),
     ("Outreach", r"\boutreach\.io\b|\boutreach(?:,| and| or| /) ?(?:salesloft|gong|apollo|zoominfo|salesforce|hubspot|linkedin sales navigator|sales navigator|clari|seamless)\b|\b(?:salesloft|gong|apollo(?:\.io)?|zoominfo|sales navigator|clari),? (?:and |or |/)?outreach\b(?! (?:to|efforts?|campaigns?|activities|and|strategies|programs?|initiatives)\b)"),
-    ("CPQ", r"\bcpq\b|\bconfigure,? price,? quote\b"), ("Clari", r"\bclari\b"), ("6sense", r"\b6sense\b|\bdemandbase\b|\bbombora\b|\bintent data\b"), ("Salesloft", r"\bsalesloft\b"),
+    ("CPQ", r"\bcpq\b|\bconfigure,? price,? quote\b"), ("Clari", r"\bclari\b"), ("6sense", r"\b6sense\b"), ("Salesloft", r"\bsalesloft\b"),
     ("Challenger Sale", r"\bchallenger (?:sale|selling|methodology|model|sales)\b"),
     ("Clay", r"\bclay(?:\.com)?(?:,| and| or| /) ?(?:apollo|zoominfo|outreach|hubspot|salesforce|n8n|zapier)\b|\b(?:apollo|zoominfo|outreach|hubspot|salesforce|n8n|zapier),? (?:and |or |/)?clay\b|\bclay\.com\b|\bclay tables?\b"),
-    ("Highspot", r"\bhighspot\b|\bseismic(?:,| and| or| /) ?(?:highspot|showpad|gong|salesforce)\b|\bshowpad\b"),
+    ("Highspot", r"\bhighspot\b"),
     ("Apollo.io", r"\bapollo\.io\b|\bapollo(?:,| and| or| /) ?(?:zoominfo|outreach|salesloft|clay|sales navigator|lusha|seamless)\b|\b(?:zoominfo|outreach|salesloft|clay|sales navigator|lusha|seamless(?:\.ai)?),? (?:and |or |/)?apollo\b"),
     ("DocuSign", r"\b(?:docusign|pandadoc|adobe sign)(?:,| and| or| /) ?(?:salesforce|ironclad|pandadoc|docusign|hubspot|cpq|gong)\b|\b(?:salesforce|ironclad|pandadoc|hubspot|cpq|gong|clm),? (?:and |or |/)?(?:docusign|pandadoc)\b|\bdocusign (?:clm|cpq|admin|integration)\b|\bpandadoc\b"),
     # marketing
     ("Performance marketing", r"\bperformance marketing\b|\bgrowth marketing\b|\buser acquisition\b|\bpaid acquisition\b|\bpaid media\b|\bpaid channels?\b"),
     ("Event marketing", r"\bevent marketing\b|\btrade shows?\b|\bfield marketing\b|\bconferences and events\b|\bexperiential marketing\b"),
-    ("Product marketing", r"\bproduct marketing (?:experience|background|skills|expertise)\b|\b(?:experience|background|years) in (?:b2b |saas |technical )?product marketing\b|\bpositioning (?:and|&) messaging\b|\bmessaging (?:and|&) positioning\b|\bproduct positioning\b|\bcompetitive intelligence\b"),
+    ("Product marketing", r"\bproduct marketing (?:experience|background|skills|expertise)\b|\b(?:experience|background|years) in (?:b2b |saas |technical )?product marketing\b|\bpositioning (?:and|&) messaging\b|\bmessaging (?:and|&) positioning\b|\bproduct positioning\b"),
     ("Marketing automation", r"\bmarketing automation\b"), ("Content marketing", r"\bcontent (?:marketing|strategy|calendar)\b|\beditorial calendar\b"),
     ("Account-based marketing", r"\baccount[- ]based (?:marketing|experience)\b|\babm\b"),
     ("Marketing attribution", r"\b(?:multi-touch )?attribution model(?:l)?(?:ing|s)?\b|\bmarketing mix model(?:l)?ing\b|\bmarketing attribution\b|\bincrementality\b|\bmmm\b"),
@@ -445,19 +445,19 @@ SKILLS = [
     ("Email marketing", r"\bemail (?:marketing|campaigns?|automation|nurture)\b|\bnurture (?:campaigns?|streams|programs)\b|\bdrip campaigns?\b"),
     ("Paid social", r"\bpaid social\b|\bsocial ads\b|\bsocial media advertising\b"),
     ("Social media marketing", r"\bsocial media (?:marketing|management|strategy|campaigns?|content)\b|\borganic social\b"),
-    ("Contentful", r"\bcontentful\b|\bsanity\.io\b|\bstrapi\b|\bheadless cms\b|\bstoryblok\b"), ("PPC", r"\bppc\b|\bpay[- ]per[- ]click\b|\bpaid search\b|\bsearch engine marketing\b"),
+    ("Contentful", r"\bcontentful\b"), ("PPC", r"\bppc\b|\bpay[- ]per[- ]click\b|\bpaid search\b|\bsearch engine marketing\b"),
     ("Braze", r"\bbraze\b"), ("Google Ads", r"\bgoogle ads\b|\badwords\b|\bgoogle ad manager\b|\bsearch ads 360\b"),
-    ("AppsFlyer", r"\bappsflyer\b|\bkochava\b|\bbranch\.io\b|\bsingular\b(?= ,|,| and| or|/)|\b(?:appsflyer|kochava|branch|singular),? (?:and |or |/)?adjust\b|\bmobile measurement partners?\b|\bmmps?\b"),
+    ("AppsFlyer", r"\bappsflyer\b"),
     ("Iterable", r"\biterable\b(?! (?:objects?|protocol))"),
     ("Affiliate marketing", r"\baffiliate (?:marketing|programs?|networks?|partnerships|channels?)\b|\bimpact\.com\b|\bpartnerize\b|\bcj affiliate\b|\brakuten advertising\b"),
     ("Programmatic advertising", r"\bprogrammatic (?:advertising|ads|media|buying|display|campaigns|channels|video)\b|\bdv360\b|\bthe trade desk\b"),
     ("Google Tag Manager", r"\bgoogle tag manager\b|\btag management\b|\btealium\b"), ("WordPress", r"\bwordpress\b"),
     ("Meta Ads", r"\b(?:meta|facebook|fb|instagram) ads\b|\bmeta ads manager\b|\bmeta business (?:manager|suite)\b|\bfacebook (?:and|&) instagram ads\b|\bmeta advertising\b|\bfacebook advertising\b"),
-    ("Customer.io", r"\bcustomer\.io\b|\bonesignal\b|\bairship\b(?=,| and| or|/)|\bmoengage\b|\bclevertap\b"),
+    ("Customer.io", r"\bcustomer\.io\b"),
     ("Salesforce Marketing Cloud", r"\bsalesforce marketing cloud\b|\bmarketing cloud\b(?!-native)|\bsfmc\b|\bexacttarget\b"),
     ("Segment", r"\bsegment(?:\.io|\.com| cdp)\b|\btwilio segment\b|\bsegment(?:,| and| or| /) ?(?:amplitude|mixpanel|braze|rudderstack|hightouch|census|mparticle|heap|snowplow)\b|\b(?:amplitude|mixpanel|braze|rudderstack|hightouch|census|mparticle|heap|snowplow|google analytics),? (?:and |or |/)?segment\b(?! (?:of|the|our|your|by|level|growth|strategy|leads?|owners?|marketing))"),
-    ("LinkedIn Ads", r"\blinkedin ads\b|\blinkedin campaign manager\b|\blinkedin advertising\b"), ("Semrush", r"\bsem ?rush\b|\bahrefs\b|\bmoz\b|\bscreaming frog\b|\bsimilarweb\b"),
-    ("Google Search Console", r"\b(?:google )?search console\b|\bwebmaster tools\b"), ("Hootsuite", r"\bhootsuite\b|\bsprinklr\b|\bbrandwatch\b|\btalkwalker\b"),
+    ("LinkedIn Ads", r"\blinkedin ads\b|\blinkedin campaign manager\b|\blinkedin advertising\b"), ("Semrush", r"\bsem ?rush\b"),
+    ("Google Search Console", r"\b(?:google )?search console\b|\bwebmaster tools\b"), ("Hootsuite", r"\bhootsuite\b"),
     ("Adobe Analytics", r"\badobe analytics\b|\bomniture\b|\badobe experience (?:platform|cloud)\b|\badobe target\b"),
     ("App store optimization", r"\bapp store optimi[sz]ation\b|\baso\b(?= (?:strategy|experience|operational|operations|assets?|campaigns|tools?|specialist|manager))|\b(?:ua|seo),? (?:and |or |/)?aso\b|\baso,? (?:and |or |/)?(?:ua|seo)\b"),
     ("Conversion rate optimization", r"\bconversion rate optimi[sz]ation\b|\blanding page optimi[sz]ation\b"),
@@ -466,13 +466,13 @@ SKILLS = [
     ("CSAT", r"\bcsat\b|\bnps\b|\bnet promoter\b|\bcustomer satisfaction scores?\b|\bces\b(?=,| and| or|/)"),
     ("Ticketing systems", r"\bticketing (?:systems?|tools?|software)\b|\bticket management\b"),
     ("Escalation management", r"\bescalation management\b|\bhandl(?:e|ing) escalations\b|\bescalated (?:issues|cases|tickets)\b"),
-    ("Gainsight", r"\bgainsight\b|\bchurnzero\b|\btotango\b|\bvitally\b|\bplanhat\b"),
+    ("Gainsight", r"\bgainsight\b"),
     ("Contact center software", r"\bfive9\b|\btalkdesk\b|\bgenesys\b|\bnice (?:incontact|cxone)\b|\baircall\b|\bdialpad\b|\bringcentral\b|\bamazon connect\b|\bcontact cent(?:er|re) (?:software|platforms?|technology)\b|\bccaas\b"),
     ("Salesforce Service Cloud", r"\bservice cloud\b"), ("Jira Service Management", r"\bjira service (?:management|desk)\b|\bjsm\b"), ("Intercom", r"\bintercom\b(?! systems?)"),
     # business systems
     ("ERP", r"\berps?\b|\benterprise resource planning\b"),
     ("E-commerce", r"\b(?:experience|background) (?:in|with) (?:\w+ ){0,2}?e-?commerce\b|\be-?commerce (?:experience|platforms?|operations|marketing|analytics|management|merchandising|brands)\b|\bdtc\b|\bd2c\b"),
-    ("SAP S/4HANA", r"\bs/?4 ?hana\b|\bsap hana\b|\bsap (?:fico|fi/co|mm|sd|pp|wm|ewm|basis|abap|bw|ecc|successfactors|ariba|concur|fiori|btp|crm|scm|ibp|hcm|qm|pm)\b|\babap\b"),
+    ("SAP S/4HANA", r"\bs/?4 ?hana\b|\bsap hana\b"),
     ("Oracle NetSuite", r"\bnetsuite (?:erp|administrator|admin|suitescript|saved searches|implementation|oneworld)\b|\bsuitescript\b|\bsuiteflow\b|\bsaved searches\b"),
     # finance and accounting
     ("Reconciliations", r"(?<!medication )(?<!medicine )(?<!med )(?<!drug )(?<!allergy )\breconciliations?\b(?! loops?)|\breconcil(?:e|ing) accounts\b"),
@@ -486,22 +486,22 @@ SKILLS = [
     ("Tax compliance", r"\btax (?:compliance|returns?|filings?|provisions?|planning|research)\b|\bindirect tax\b|\bsales (?:and use )?tax\b|\bvat\b|\bgst\b(?=,| and| or|/| returns?| compliance)|\basc ?740\b"),
     ("Big Four", r"\bbig (?:4|four)\b"), ("Underwriting", r"\bunderwriting\b|\bcredit (?:analysis|decisioning|underwriting|memos?)\b"), ("Derivatives", r"\bderivatives\b"),
     ("Accounts payable", r"\baccounts payable\b|\b(?<!\w)a/p\b|\bvendor payments\b|\binvoice processing\b|\bthree-way match\b|\b3-way match\b"),
-    ("Treasury", r"\btreasury (?:management|operations|systems?)\b|\bcash management\b|\bkyriba\b|\bfx hedging\b|\bliquidity management\b"),
+    ("Treasury", r"\btreasury (?:management|operations|systems?)\b|\bcorporate treasury\b|\bcash (?:and|&) liquidity management\b|\bkyriba\b|\bfx hedging\b|\bliquidity management\b"),
     ("Payroll", r"\bpayroll (?:processing|operations|administration|systems?|experience|compliance|tax(?:es)?|software|platforms?|providers?|cycles?|reconciliations?)\b|\b(?:process|run|running|processing) payroll\b|\bmulti-country payroll\b|\bglobal payroll\b"),
     ("Investor relations", r"\binvestor relations\b|\bearnings calls?\b|\bboard materials\b|\binvestor (?:reporting|updates|presentations)\b"),
     ("Accounts receivable", r"\baccounts receivable\b|\b(?<!\w)a/r\b|\bcash application\b|\bcredit control\b|\bcollections (?:process|operations|team|specialist|management)\b"),
-    ("Fixed income", r"\bfixed income\b|\bbonds? markets?\b|\bcredit markets\b|\binterest rate products\b"), ("Coupa", r"\bcoupa\b|\bariba\b|\bjaggaer\b|\bzip\b(?= procurement)"),
+    ("Fixed income", r"\bfixed income\b|\bbonds? markets?\b|\bcredit markets\b|\binterest rate products\b"), ("Coupa", r"\bcoupa\b"),
     ("Consolidation", r"\bfinancial consolidation\b|\bconsolidations? (?:of|and) (?:financial|entities|subsidiaries)\b|\bintercompany (?:transactions|eliminations|accounting|reconciliations?)\b|\bmulti-entity (?:consolidation|accounting|close)\b|\bconsolidation (?:modules?|process|accounting)\b"),
     ("HFT", r"\bhft\b|\bhigh[- ]frequency trading\b|\balgorithmic trading\b|\balgo trading\b|\bsystematic trading\b"),
     ("ACH", r"\bach\b(?= (?:payments?|transfers?|transactions?|files?|network|returns|processing|debits?|credits?|rails?)|,| and| or|/|\))|\bnacha\b|\bfedwire\b|\bwire transfers?\b"),
     ("IFRS", r"\bifrs\b|\binternational financial reporting standards\b"),
     ("Oracle ERP", r"\boracle (?:fusion|ebs|e-business suite|erp|cloud erp|financials|hcm|scm|epm|cloud|r12|jd edwards)\b|\bjd edwards\b|\bpeoplesoft\b"), ("Anaplan", r"\banaplan\b"),
-    ("Concur", r"\bconcur\b|\bexpensify\b|\bnavan\b"), ("Adaptive Planning", r"\badaptive (?:insights|planning)\b|\bworkday adaptive\b|\bpigment\b(?=,| and| or|/)|\bplanful\b|\bvena\b"),
+    ("Concur", r"\bsap concur\b|(?-i:\bConcur\b)(?! with)"), ("Adaptive Planning", r"\badaptive insights\b|\bworkday adaptive\b|(?-i:\bAdaptive Planning\b)"),
     ("Transfer pricing", r"\btransfer pricing\b"), ("Lease accounting", r"\basc ?842\b|\bifrs ?16\b|\blease accounting\b"), ("QuickBooks", r"\bquick ?books\b|\bqbo\b"),
-    ("Carta", r"\bcarta\b|\bpulley\b(?=,| and| or|/)|\bcap tables?\b"),
-    ("DCF", r"\bdcf\b|\bdiscounted cash flows?\b|\bvaluation (?:methods|methodologies|models?|analysis)\b|\blbo models?\b"), ("Avalara", r"\bavalara\b|\bvertex\b(?= tax| o series|,| and)"),
-    ("BlackLine", r"\bblackline\b|\bfloqast\b"), ("Xero", r"\bxero\b"), ("Sage Intacct", r"\bsage intacct\b|\bintacct\b|\bsage (?:50|100|200|300|x3|accounting)\b"),
-    ("SEPA", r"\bsepa\b|\bfaster payments\b|\bbacs\b|\bchaps\b"), ("OneStream", r"\bonestream\b|\bhyperion\b|\boracle epm\b|\bessbase\b|\btagetik\b"),
+    ("Carta", r"(?-i:\bCarta\b)(?! (?:de|di|da|do|del))"),
+    ("DCF", r"\bdcf\b|\bdiscounted cash flows?\b|\bvaluation (?:methods|methodologies|models?|analysis)\b|\blbo models?\b"), ("Avalara", r"\bavalara\b"),
+    ("BlackLine", r"\bblackline\b"), ("Xero", r"\bxero\b"), ("Sage Intacct", r"\bintacct\b"),
+    ("SEPA", r"\bsepa\b|\bfaster payments\b|\bbacs\b|\bchaps\b"), ("OneStream", r"\bonestream\b"),
     ("SWIFT payments", r"\bswift (?:payments?|messages?|messaging|network|mt\d*|mx|codes?|gpi|transfers?)\b|\bswift ?/ ?(?:sepa|ach|iso ?20022)\b|\b(?:sepa|ach|fedwire|iso ?20022),? (?:and |or |/)?swift\b|\biso ?20022\b"),
     # HR and recruiting
     ("Performance management", r"(?<!application )\bperformance management\b(?! (?:tools|platforms?|software|solutions))"),
@@ -512,21 +512,21 @@ SKILLS = [
     ("Compensation", r"\bcompensation (?:design|planning|analysis|analytics|benchmarking|modell?ing|strategy|reviews?|cycles?)\b|\bsalary benchmarking\b|\bjob level(?:l)?ing\b|\bjob architecture\b|\bequity administration\b|\bstock (?:plan )?administration\b"),
     ("Greenhouse", r"\b(?:experience|familiarity|proficiency|knowledge|expertise) (?:with|in|using|of) (?:\w+(?:,| or| and|/) ?){0,4}?greenhouse\b(?![\s-]+(?:gas|gases|ghg|emissions?|effect|operations?|grow\w*|crops?|production|horticultur\w*|plants?|vegetables?|flowers?|nurser\w*|structures?|construction|climate|cultivat\w*|hemp|cannabis|produce|environments?|technicians?|workers?|crew))|\bgreenhouse(?:,| or| and| /|/) ?(?:lever|ashby|workday|icims|gem|linkedin|bamboohr|rippling|smartrecruiters|jobvite|modernloop|goodtime)\b|\b(?:lever|ashby|workday|icims|gem|bamboohr|rippling|smartrecruiters|jobvite|successfactors),? (?:and |or |/)?greenhouse\b|\b(?:ats|applicant tracking systems?)(?: platforms?| tools?)?,? (?:such as|like|e\.g\.,?|including) (?:\w+,? (?:or |and )?){0,3}?greenhouse\b|\bats: greenhouse\b|\bgreenhouse (?:ats|admin\w*|recruiting|reports?|reporting)\b"),
     ("Applicant tracking systems", r"(?<!our )(?<!its )(?<!through )\bapplicant tracking systems?\b|\b(?:recruiting|recruitment|hiring|sourcing|candidates?|talent)\b[^.\n]{0,60}(?<!our )\bats\b(?!/)|(?<!our )\bats\b(?!/)[^.\n]{0,60}\b(?:recruiting|recruitment|hiring|sourcing|candidates?|talent)\b"),
-    ("LinkedIn Recruiter", r"\blinkedin recruiter\b|\blinkedin talent\b|\bsourcing tools\b|\bgem\b(?= ,|,| and| or|/)|\bseekout\b|\bhireez\b"),
+    ("LinkedIn Recruiter", r"\blinkedin recruiter\b|\blinkedin talent\b"),
     ("Technical recruiting", r"\btechnical recruit(?:ing|ment)\b|\btech(?:nical)? hiring\b|\bengineering (?:hiring|recruiting)\b"),
-    ("Deel", r"\bdeel\b|\bremote\.com\b|\boyster hr\b|\bvelocity global\b|\bemployer of record\b|\beor\b(?=,| and| or|/| providers?| partners?| services?)"),
+    ("Deel", r"\bdeel\b"),
     ("Employment law", r"\b(?:knowledge|understanding|experience|expertise|familiarity) (?:of|with|in) (?:\w+ ){0,4}?(?:employment|labou?r) laws?\b|\bemployment law (?:experience|expertise|knowledge|matters|issues|compliance|advice)\b|\bwage and hour (?:laws?|compliance|claims)\b"),
     ("Benefits administration", r"\bbenefits administration\b|\bbenefits? (?:program|plan) (?:design|management|administration)\b|\bopen enrollment (?:process|administration|period)\b|\bleave (?:administration|management)\b|\bcobra administration\b|\b401\(k\) administration\b"),
     ("Boolean search", r"\bboolean (?:search|strings?|sourcing|logic)\b|\bx-ray search"),
     ("ADP", r"\badp (?:workforce now|payroll|vantage|celergo|globalview|run)\b|\b(?:rippling|workday|gusto|paylocity|paycom|paychex|ukg|ceridian|dayforce|bamboohr),? (?:and |or |/)?adp\b|\badp,? (?:and |or |/)?(?:rippling|workday|gusto|paylocity|paycom|paychex|ukg|ceridian|dayforce|bamboohr|successfactors)\b"),
     ("Ashby", r"\bashby(?:hq)?(?:,| and| or| /) ?(?:greenhouse|lever|workday|icims|gem)\b|\b(?:greenhouse|lever|workday|icims|gem),? (?:and |or |/)?ashby\b|\bashby (?:ats|recruiting)\b"),
-    ("UKG", r"\bukg\b|\bultipro\b|\bkronos\b|\bdayforce\b|\bceridian\b|\bpaycom\b|\bpaychex\b"),
+    ("UKG", r"\bukg\b|\bultipro\b|\bkronos\b"),
     ("Lever", r"\blever(?:,| and| or| /) ?(?:greenhouse|ashby|workday|icims|gem|smartrecruiters|workable)\b|\b(?:greenhouse|ashby|workday|icims|gem|smartrecruiters|workable),? (?:and |or |/)?lever\b(?!age)"),
-    ("BambooHR", r"\bbamboo ?hr\b|\bhibob\b|\bpersonio\b"), ("SuccessFactors", r"\bsuccess ?factors\b"),
+    ("BambooHR", r"\bbamboo ?hr\b"), ("SuccessFactors", r"\bsuccess ?factors\b"),
     # legal and compliance
     ("Regulatory compliance", r"\bregulatory (?:compliance|frameworks?|reporting|change|filings|submissions|affairs|examinations?|exams?)\b|\bcompliance (?:monitoring|testing)\b"),
     ("SOX", r"\bsox\b|\bsarbanes[- ]oxley\b|\bj-?sox\b"), ("HIPAA", r"\bhipaa\b"),
-    ("KYC", r"\bkyc\b(?= (?:procedures|processes|checks|reviews|requirements|policies|operations|onboarding|refresh|analyst|verification|programs?|documentation)|/|,| and)|\bknow your customer\b|\bcustomer due diligence\b|\bcdd\b|\benhanced due diligence\b|\bedd\b"),
+    ("KYC", r"\bkyc\b(?= (?:procedures|processes|checks|reviews|requirements|policies|operations|onboarding|refresh|analyst|verification|programs?|documentation)|/|,| and)|\bknow your customer\b|\bcustomer due diligence\b|\benhanced due diligence\b|\b(?:cdd)(?:,| and| or| /|/) ?(?:edd|kyc|aml)\b|\b(?:edd|kyc|aml),? (?:and |or |/ ?)?(?:cdd)\b"),
     ("Fraud prevention", r"\bfraud (?:prevention|investigations?|analytics|operations|risk|monitoring|models?|strategy|rules)\b|\banti-fraud\b|\bfraud detection (?:models?|systems?|rules)\b"),
     ("GRC", r"\bgrc\b|\bgovernance,? risk,? (?:and|&) compliance\b"),
     ("Law degree", r"\bjuris doctor(?:ate)?\b|\bj\.d\.(?= |,|\))|\bjd (?:degree|from|or|required)\b|\b(?:jd|j\.d\.|llb|ll\.b\.?|llm|ll\.m\.?) (?:or|and|/) (?:jd|llb|llm|j\.d\.|ll\.b|ll\.m)\b|\blaw degree\b|\bllb\b|\bll\.b\b|\bqualified (?:lawyer|solicitor|attorney)\b"),
@@ -539,7 +539,7 @@ SKILLS = [
     ("CCPA", r"\bccpa(?:,| and| or| /) ?(?:gdpr|hipaa|lgpd)\b|\b(?:gdpr|hipaa|lgpd|privacy laws? such as),? (?:and |or |/)?ccpa\b"),
     ("Contract drafting", r"\bdraft(?:ing)?,? (?:review(?:ing)?,? )?(?:and )?negotiat(?:e|ing) (?:\w+ ){0,3}?(?:contracts|agreements)\b|\bcontract drafting\b|\bdrafting (?:and reviewing )?(?:contracts|agreements)\b|\b(?:draft|review) (?:and (?:draft|review|negotiate) )?(?:commercial )?contracts\b"),
     ("Sanctions screening", r"\bofac\b|\bsanctions (?:screening|compliance|regimes?|programs?|lists?|regulations|risk|laws?)\b"),
-    ("MiCA", r"\bmica\b|\bmarkets in crypto-?assets\b|\btravel rule\b|\bvasps?\b|\bcasps?\b"),
+    ("MiCA", r"(?-i:\bMiCAR?\b)|\bmarkets in crypto-?assets\b"),
     ("Corporate governance", r"\bcorporate governance\b|\bboard governance\b|\bcorporate secretar(?:y|ial)\b|\bentity management\b|\bboard minutes\b"),
     ("SEC regulations", r"\bsec (?:regulations|rules|reporting|filings|compliance|registered|registration)\b|(?<!\$)\b10-k\b|(?<!\$)\b10-q\b|\binvestment advisers act\b|\bexchange act\b|\breg (?:bi|nms|sho)\b"),
     ("FINRA", r"\bfinra\b|\bseries (?:7|24|57|63|65|66|79|82|99)\b|\bsie (?:exam|licen[cs]e)\b"),
@@ -548,20 +548,20 @@ SKILLS = [
     ("eDiscovery", r"\be-?discovery\b|\brelativity\b(?= ,|,| and| or|/| review| one)|\blitigation support\b|\blegal holds?\b"),
     ("FCA regulations", r"\bfca\b|\bfinancial conduct authority\b|\bconsumer duty\b|\bsm&cr\b|\bprudential regulation authority\b"),
     ("Export controls", r"\b(?:knowledge|understanding|experience|familiarity|expertise) (?:of|with|in) (?:\w+ ){0,4}?(?:export controls?|itar|ear)\b|\beccns?\b|\bexport classification\b|\bexport licen[cs]ing\b"),
-    ("CFTC", r"\bcftc\b|\bcommodity futures trading commission\b|\bnfa\b(?= rules|,| and)"),
+    ("CFTC", r"\bcftc\b|\bcommodity futures trading commission\b"),
     ("Legal research", r"\blegal research\b|\bwestlaw\b|\blexis ?nexis\b|\blexis\+?\b|\bpractical law\b"),
     ("Anti-bribery", r"\bfcpa\b|\bforeign corrupt practices act\b|\banti[- ](?:bribery|corruption)\b|\buk bribery act\b"),
     ("Licensing", r"\bmoney transmitter licen[cs](?:e|es|ing)\b|\bregulatory licen[cs](?:e|es|ing)\b|\be-?money licen[cs]e\b|\bemi licen[cs]e\b"),
     # crypto
-    ("Crypto custody", r"\b(?:digital asset|crypto(?:currency)?) custody\b|\bcustody (?:solutions?|platforms?|wallets?|operations|technology)\b|\bhot wallets?\b|\bfireblocks\b|\bself-custody\b"),
+    ("Crypto custody", r"\b(?:digital[- ]assets?|crypto\w*|bitcoin|stablecoins?) custody\b|\bcustody (?:of|for) (?:digital assets|crypto\w*)\b|\bhot wallets?\b|\bfireblocks\b|\bself-custody\b"),
     ("Staking", r"\bstaking\b|\bvalidators?\b(?= nodes?| operations| infrastructure|,| and)|\bliquid staking\b|\brestaking\b"),
-    ("On-chain analytics", r"\bon-?chain (?:analytics|analysis|data|metrics|investigations?)\b|\bdune(?: analytics)?\b(?=,| and| or|/|\))|\bnansen\b|\bblockchain analytics\b|\bchainalysis\b|\belliptic\b|\btrm labs\b|\bthe graph\b|\bsubgraphs?\b"),
+    ("On-chain analytics", r"\bon-?chain (?:analytics|analysis|data|metrics|investigations?)\b|\bdune analytics\b|\bnansen\b|\bblockchain analytics\b|\bchainalysis\b|\btrm labs\b|\bsubgraphs?\b(?=[^.]{0,60}(?:chain|web3|protocol))"),
     ("DEX", r"\bdexs?\b|\bdecentrali[sz]ed exchanges?\b|\bamms?\b|\bautomated market makers?\b|\buniswap\b|\bperps?\b(?= dex|,| and| exchanges?| trading)|\bperpetual (?:futures|swaps|contracts)\b"),
     ("Market making", r"\bmarket[- ]making\b|\bliquidity provi(?:sion|ders?|ding)\b"),
     ("Wallets", r"\bwallet (?:development|infrastructure|integrations?|sdks?|security|apps?)\b|\bnon-custodial wallets?\b|\bsmart wallets?\b|\bembedded wallets?\b|\bmetamask\b|\bwalletconnect\b"),
     ("MPC", r"\bmpc\b|\bmulti-?party computation\b|\bthreshold signatures?\b|\btss\b(?=,| and| wallets?)"),
     ("Rollups", r"\brollups?\b|\blayer[- ]?2 (?:scaling|networks?|solutions?|chains?|protocols?|blockchains?|ecosystems?)\b|\bl2 (?:chains?|networks?|scaling|rollups?|solutions?|blockchains?|ecosystems?)\b|\bzk-?evm\b"),
-    ("Arbitrum", r"\barbitrum\b|\boptimism\b(?= (?:superchain|stack|network|mainnet|collective)|,)|\bop stack\b|\bbase chain\b|\bzksync\b|\bstarknet\b|\bpolygon (?:pos|zkevm|cdk|network|chain|labs)\b|\bscroll\b(?= zkevm)"),
+    ("Arbitrum", r"\barbitrum\b"),
     ("Tokenomics", r"\btokenomics\b|\btoken (?:design|launches|listings?|generation event)\b|\btge\b|\bairdrops?\b"),
     ("Smart contract auditing", r"\bsmart contract (?:audit(?:s|ing|ors?)?|security|vulnerabilit(?:y|ies)|reviews?)\b|\bsecurity audits? of smart contracts\b|\bslither\b|\bechidna\b|\bcertora\b"),
     ("Web3", r"\bweb ?3\b(?!\.js|js|\.py)"), ("Blockchain", r"\bblockchains?\b"),
@@ -572,29 +572,29 @@ SKILLS = [
     ("Test equipment", r"\boscilloscopes?\b|\bspectrum analy[sz]ers?\b|\blogic analy[sz]ers?\b|\bnetwork analy[sz]ers?\b|\bfunction generators?\b|\btest equipment\b|\blab equipment\b"),
     ("High-performance computing", r"\bhpc\b|\bhigh[- ]performance computing\b|\bslurm\b|\bmpi\b|\binfiniband\b|\brdma\b|\bnccl\b"),
     ("Storage systems", r"\bstorage systems?\b|\bdistributed storage\b|\bobject storage\b|\bblock storage\b|\bceph\b|\bnvme\b|\bfile systems? (?:development|design|internals)\b"),
-    ("Hardware interfaces", r"\bi2c\b|\bspi\b(?=,| and| or|/| bus)|\buart\b|\busb\b(?=,| and| or|/| protocols?)|\bpcie\b|\bethernet\b(?=,| and| or|/| phy)|\bjtag\b|\bgpio\b|\bmipi\b|\bddr\d?\b"),
-    ("PCB design", r"\bpcbs?\b|\bprinted circuit boards?\b|\baltium\b|\bkicad\b|\borcad\b|\ballegro\b(?= pcb|,| and)|\bpads\b(?= layout|,)|\bmentor (?:graphics|xpedition)\b|\bboard (?:design|layout|bring-?up)\b"),
-    ("Operating systems", r"\boperating systems? (?:internals|development|design|concepts|kernels?)\b|\bos internals\b|\bkernel internals\b|\bsystems programming\b|\bmemory management\b|\bvirtual memory\b|\bschedulers?\b(?= and| ,|,)"),
+    ("Hardware interfaces", r"\bi2c\b|\buart\b|\bpcie\b|\bjtag\b|\bgpio\b|\bmipi\b|\bddr\d?\b|\bethernet phy\b|\bspi bus\b|\busb protocols?\b|\b(?:usb|spi|ethernet)(?:,| and| or| /|/) ?(?:i2c|uart|pcie|spi|jtag|gpio|can|rs-?(?:232|485))\b|\b(?:i2c|uart|pcie|spi|jtag|gpio|can|rs-?(?:232|485)),? (?:and |or |/ ?)?(?:usb|spi|ethernet)\b"),
+    ("PCB design", r"\bpcbs?\b|\bprinted circuit boards?\b|\baltium\b|\bkicad\b|\borcad\b|\ballegro\b(?= pcb)|\bpads (?:layout|pcb)\b|\b(?:altium|orcad|kicad)(?:,| and| or| /|/) ?(?:cadence )?(?:allegro|pads)\b|\b(?:allegro|pads)(?:,| and| or| /|/) ?(?:altium|orcad|kicad)\b|\bmentor (?:graphics|xpedition)\b|\bboard (?:layout|bring-?up)\b|\bcircuit board design\b"),
+    ("Operating systems", r"\boperating systems? (?:internals|development|design|concepts|kernels?)\b|\bos internals\b|\bkernel internals\b|\bsystems programming\b|\bmemory management\b|\bvirtual memory\b|\b(?:kernel|cpu|os|process|thread) schedulers?\b"),
     ("Optics", r"\boptical (?:design|engineering|systems|components|metrology|testing|alignment)\b|\bphotonics\b|\bzemax\b|\bcode v\b|\boptics (?:design|engineering|experience)\b|\b(?:lasers?|optics),? (?:and|&) (?:optics|lasers?|photonics)\b"),
-    ("RF engineering", r"\brf (?:design|engineering|circuits?|systems|testing|front[- ]end|hardware|ic)\b|\bradio frequency\b|\bantennas?\b|\bmicrowave\b(?= engineering| circuits| design|,)|\bbluetooth low energy\b|\bble\b|\blora\b(?=wan|,| and)|\bzigbee\b|\b5g nr\b|\blte\b"),
+    ("RF engineering", r"\brf (?:design|engineering|circuits?|systems|testing|front[- ]end|hardware|ic)\b|\bradio frequency\b|\bantennas?\b|\bmicrowave (?:engineering|circuits?|design|systems|components|frequenc\w+)\b|\bbluetooth low energy\b|\bble\b|\blorawan\b|\bzigbee\b|\b5g nr\b|\blte\b"),
     ("Robotics", r"\brobotics (?:experience|software|engineering|systems|stack|background|middleware|research|frameworks?)\b|\b(?:experience|background) (?:in|with) robotics\b|\bmotion planning\b|\bpath planning\b|\binverse kinematics\b|\bgazebo\b|\bmoveit\b|\bisaac sim\b|\bmujoco\b|\brobot(?:ic)? (?:arms?|manipulators?|manipulation)\b"),
     ("Networking protocols", r"\bnetworking (?:stack|protocols)\b|\bnetwork stack\b|\bquic\b|\bhttp/?[23]\b|\bdpdk\b|\bebpf\b|\bxdp\b|\bsmartnics?\b|\btcp\b(?= ,|,| stack| and udp)"),
     ("Analog design", r"\banalog (?:design|circuits?|ic|electronics|mixed[- ]signal|front[- ]end)\b|\bmixed[- ]signal\b|\bpower electronics\b|\bpmics?\b|\bdc-dc\b"),
-    ("Compilers", r"\bcompilers?\b|\bllvm\b|\bmlir\b|\bgcc\b(?=,| or| and| /|/|\))|\bclang\b|\bjit compil\w+"),
+    ("Compilers", r"\bcompilers?\b|\bllvm\b|\bmlir\b|\bclang\b|\bjit compil\w+|\b(?:gcc)(?:,| and| or| /|/) ?(?:gdb|make|cmake|g\+\+|binutils|msvc|iar|keil)\b|\b(?:gdb|make|cmake|g\+\+|binutils|msvc|iar|keil),? (?:and |or |/ ?)?(?:gcc)\b"),
     ("ASIC", r"\basics?\b|\bsoc design\b|\bsystem[- ]on[- ]chip\b|\btape-?out\b|\bsilicon (?:validation|bring-?up|design)\b"),
     ("Computer architecture", r"\bcomputer architecture\b|\bcpu (?:architecture|design|microarchitecture)\b|\barm architecture\b|\brisc-?v\b|\bx86(?:-64)?\b|\bcache coherence\b|\binstruction sets?\b"),
     ("Embedded Linux", r"\bembedded linux\b|\byocto\b|\bbuildroot\b|\blinux kernel\b|\bkernel (?:development|drivers?|modules?)\b|\bdevice drivers?\b|\bdevice tree\b|\bu-?boot\b"),
     ("FPGA", r"\bfpgas?\b|\bxilinx\b|\bvivado\b|\bquartus\b|\bintel psg\b|\baltera\b"),
     ("RTL design", r"\brtl\b|\bregister transfer level\b|\bmicroarchitecture\b|\bstatic timing analysis\b"),
-    ("AUTOSAR", r"\bautosar\b|\biso ?26262\b|\baspice\b|\bfunctional safety\b|\bmisra\b|\basil\b"),
+    ("AUTOSAR", r"\bautosar\b"),
     ("Microcontrollers", r"\bmicrocontrollers?\b|\bmcus?\b|\bstm32\b|\barm cortex(?:-m)?\b|\besp32\b|\bnrf52\b|\barduino\b|\braspberry pi\b|\bpic\d+\b|\bavr\b"),
     ("DSP", r"\bdigital signal processing\b|\bsignal processing\b|\bdsp (?:algorithms|firmware|programming|cores?|processors?|blocks|engineers?)\b"),
-    ("GPU programming", r"\bgpu (?:programming|kernels?|architecture|computing|optimi[sz]ation|performance)\b|\bopencl\b|\brocm\b|\bhip\b(?= ,|,| kernels?| and)|\bmetal shaders?\b|\bcutlass\b"),
+    ("GPU programming", r"\bgpu (?:programming|kernels?|architecture|computing|optimi[sz]ation|performance)\b|\bopencl\b|\brocm\b|\b(?:cuda|sycl),? (?:and |or |/ ?)?hip\b|\bhip(?:,| and| or| /|/) ?(?:cuda|sycl)\b|\bmetal shaders?\b|\bcutlass\b"),
     ("Lidar", r"\blidars?\b|\bpoint clouds?\b"), ("RTOS", r"\brtos\b|\bfreertos\b|\bzephyr\b|\bthreadx\b|\bvxworks\b|\bqnx\b|\breal-?time operating systems?\b"),
-    ("CAN bus", r"\bcan bus\b|\bcan-?fd\b|\bcanopen\b|\bj1939\b|\blin bus\b|\bautomotive ethernet\b|\bflexray\b|\bcanoe\b|\bcanalyzer\b|\bvector tools\b"),
+    ("CAN bus", r"\bcan bus\b|\bcan-?fd\b|\bcanopen\b|\bj1939\b|\blin bus\b|\bautomotive ethernet\b|\bflexray\b|\bvector canoe\b|\bcanoe(?:,| and| or| /|/) ?(?:canalyzer|canape|capl)\b|\bcanalyzer\b"),
     ("Sensor fusion", r"\bsensor fusion\b|\bvisual (?:slam|odometry)\b|\bslam (?:algorithms|systems|pipelines)\b|\bsimultaneous locali[sz]ation and mapping\b"),
     ("SystemVerilog", r"\bsystemverilog\b|\bsystem verilog\b"),
-    ("Cadence", r"\bcadence (?:virtuoso|innovus|genus|xcelium|spectre|allegro|tools|design systems)\b|\bsynopsys\b|\bvirtuoso\b|\bdesign compiler\b|\bprimetime\b|\bmentor (?:questa|calibre)\b|\bcalibre\b(?= drc|,| and)"),
+    ("Cadence", r"\bcadence (?:virtuoso|innovus|genus|xcelium|spectre|allegro|tools|design systems|suite|custom|pegasus|quantus|voltus|tempus|eda|pvs|conformal|incisive|and/or synopsys)\b|\b(?:cadence \(|cadence[^.\n]{0,60}[ (])virtuoso\b|\bvirtuoso (?:layout|schematic|ade)\b|(?-i:\bVirtuoso\b)(?=[^.\n]{0,40}\b(?:spectre|calibre|layout|schematics?)\b)|\b(?:cadence)(?:,| and| or| /|/) ?(?:synopsys|mentor(?: graphics)?|siemens eda|virtuoso)\b|\b(?:synopsys|mentor(?: graphics)?|siemens eda|virtuoso),? (?:and |or |/ ?)?(?:cadence)\b"),
     ("LabVIEW", r"\blabview\b|\bteststand\b|\bnational instruments\b|\bni daq\b"), ("SPICE", r"\bspice\b(?= simulations?|,| models?| and| or)|\bltspice\b|\bhspice\b|\bpspice\b|\bspectre\b"),
     ("Simulink", r"\bsimulink\b|\bstateflow\b"), ("UVM", r"\buvm\b|\buniversal verification methodology\b"), ("VHDL", r"\bvhdl\b"),
     # manufacturing, trades and logistics
@@ -617,35 +617,35 @@ SKILLS = [
     ("Welding", r"\bwelding\b|\bmig\b|\btig\b|\bsmaw\b|\bgmaw\b|\bgtaw\b|\bfcaw\b|\baws d1\.\d\b|\bbrazing\b"),
     ("SPC", r"\bspc\b|\bstatistical process control\b|\bcpk\b|\bmsa\b(?=,| and| or| studies| \()|\bgauge r&r\b|\bppap\b|\bapqp\b"),
     ("Hydraulics", r"\bhydraulics?\b|\bpneumatics?\b|\bhydraulic (?:systems|equipment|presses)\b"),
-    ("Siemens NX", r"\bsiemens nx\b|\bunigraphics\b|\bnx cad\b|\bteamcenter\b|\bnx(?:,| and| or| /) ?(?:catia|creo|solidworks)\b|\b(?:catia|creo|solidworks),? (?:and |or |/)?nx\b"),
+    ("Siemens NX", r"\bsiemens nx\b|\bunigraphics\b|\bnx cad\b|\bnx(?:,| and| or| /) ?(?:catia|creo|solidworks)\b|\b(?:catia|creo|solidworks),? (?:and |or |/)?nx\b"),
     ("Construction management", r"\bconstruction (?:management|scheduling|documents|drawings|safety|administration)\b|\bprocore\b|\bbluebeam\b|\bpunch lists?\b"),
     ("SolidWorks", r"\bsolid ?works\b"),
     ("Industrial automation", r"\bindustrial automation\b|\bindustrial controls?\b|\bcontrols engineering\b|\bmotion control\b|\bservo (?:drives?|motors?|systems)\b|\bvfds?\b|\bvariable frequency drives?\b"),
     ("Quality inspection", r"\bquality inspections?\b|\bfirst article inspections?\b|\bfai\b(?=,| and| or|/| reports?)|\bincoming inspection\b|\bcmm\b|\bcoordinate measuring\b|\bcalipers?\b|\bmicrometers?\b|\bheight gauges?\b"),
     ("Facilities management", r"\bfacilities management\b|\bfacility management\b|\bbuilding management systems?\b|\bbuilding automation\b|\bbms\b(?=/epms| and epms|,? scada)"),
     ("PLC", r"\bplcs?\b|\bprogrammable logic controllers?\b|\bladder logic\b|\ballen[- ]bradley\b|\brockwell (?:automation|studio)\b|\bstudio ?5000\b|\bsiemens (?:s7|tia portal|step 7)\b|\btia portal\b"),
-    ("OSHA", r"\bosha\b"), ("ISO 9001", r"\biso ?9001\b|\bas ?9100\b|\biatf ?16949\b|\biso ?14001\b|\biso ?45001\b"), ("MRP", r"\bmrp\b|\bmaterial requirements planning\b"),
+    ("OSHA", r"\bosha\b"), ("ISO 9001", r"\biso ?9001\b"), ("MRP", r"\bmrp\b|\bmaterial requirements planning\b"),
     ("Low voltage", r"\blow[- ]voltage\b|\bcctv\b|\bfire alarm (?:systems?|panels?|install\w*|technicians?|wiring|devices)\b|\bstructured wiring\b|\bfiber optic\b|\bfibre optic\b"), ("AutoCAD", r"\bauto ?cad\b"),
-    ("NFPA 70E", r"\bnfpa ?70e\b|\barc flash\b|\blockout/?tagout\b|\bloto\b|\block-?out,? tag-?out\b"),
+    ("NFPA 70E", r"\bnfpa ?70e\b|\barc flash\b"),
     ("National Electrical Code", r"\bnational electric(?:al)? code\b|\bnec\b(?= code|,| and| standards| requirements| compliance)|\bjourneyman (?:electrician|licen[cs]e)\b|\bmaster electrician\b|\belectrical licen[cs]e\b"),
     ("Demand planning", r"\bdemand (?:planning|forecasting|planners?)\b|\bsupply planning\b|\bs&op\b|\bsales and operations planning\b|\bibp\b(?=,| and| process)|\bkinaxis\b|\bsap ibp\b|\bsap apo\b"),
     ("Quality management systems", r"\bqms\b|\bquality management systems?\b|\biso ?13485\b|\biso ?14971\b|\biec ?62304\b"),
-    ("SCADA", r"\bscada\b|\bhmi\b|\bdcs\b(?= systems?|,| and)|\bignition\b(?= scada|,| and| or)|\bwonderware\b|\bfactorytalk\b"), ("CATIA", r"\bcatia\b|\b3dexperience\b"),
-    ("CFD", r"\bcfd\b|\bcomputational fluid dynamics\b|\bstar-?ccm\b|\bopenfoam\b|\bfluent\b(?= ,|,| and| or|/| cfd)"),
+    ("SCADA", r"\bscada\b|\bhmis?\b|\bdistributed control systems?\b|\bdcs systems?\b|\b(?:dcs)(?:,| and| or| /|/) ?(?:plcs?|scada|hmi)\b|\b(?:plcs?|scada|hmi),? (?:and |or |/ ?)?(?:dcs)\b|\binductive automation\b|\b(?:ignition)(?:,| and| or| /|/) ?(?:scada|hmi|plcs?|wonderware|factorytalk|aveva|wincc)\b|\b(?:scada|hmi|plcs?|wonderware|factorytalk|aveva|wincc),? (?:and |or |/ ?)?(?:ignition)\b|\bwonderware\b|\bfactorytalk\b"), ("CATIA", r"\bcatia\b|\b3dexperience\b"),
+    ("CFD", r"\bcfd\b|\bcomputational fluid dynamics\b|\bstar-?ccm\b|\bopenfoam\b|\bansys,? (?:and |or |/ ?)?fluent\b|\bfluent cfd\b|\bfluent(?:,| and| or| /|/) ?(?:cfx|comsol|icepak)\b|\b(?:cfx|comsol|icepak),? (?:and |or |/ ?)?fluent\b"),
     ("Hazmat", r"\bhaz ?mat\b|(?<!bio )(?<!bio-)\bhazardous (?:materials?|waste|goods)\b|\bdangerous goods\b|\biata dgr\b|\bdot hazmat\b"),
-    ("Revit", r"\brevit\b|\bbim\b(?= ,|,| and| or| modell?ing| models?| software| 360| coordination)|\bbuilding information model"),
+    ("Revit", r"\brevit\b"),
     ("Additive manufacturing", r"\badditive manufacturing\b|\b3d printing\b"),
     ("Freight", r"\bfreight (?:forwarding|brokerage|operations|logistics|audit|management|experience)\b|\bltl\b|\bftl\b|\bdrayage\b|\bintermodal\b|\b(?:ocean|air) freight\b"),
     ("WMS", r"\bwms\b|\bwarehouse management systems?\b|\bmanhattan (?:associates|scale|active|wms)\b|\bblue yonder\b|\bjda\b|\bhighjump\b|\bkorber\b|\bkörber\b"),
-    ("Last-mile delivery", r"\blast[- ]mile\b|\broute planning\b|\broute optimi[sz]ation\b|\bdispatching\b"),
-    ("Composites", r"\bcomposites?\b(?= manufacturing|,| layup| materials| fabrication| repair)|\bcarbon fib(?:er|re)\b|\blay-?up\b|\bautoclave\b|\bprepreg\b"),
-    ("Creo", r"\bcreo\b|\bptc creo\b|\bpro/?engineer\b|\bwindchill\b"),
+    ("Last-mile delivery", r"\blast[- ]mile\b|\broute planning\b|\broute optimi[sz]ation\b"),
+    ("Composites", r"\bcomposites?\b(?= manufacturing| layup| materials| fabrication| repair)|\bcarbon fib(?:er|re)\b|\blay-?up\b|\bautoclave (?:cur\w+|layup)\b|\bprepreg\b"),
+    ("Creo", r"\bcreo\b(?! que)|\bpro/?engineer\b(?!ing)"),
     ("Cost estimating", r"\bcost estimat(?:ing|es|ion)\b|\bconstruction estimating\b|\bquantity takeoffs?\b|\bestimating (?:software|experience)\b|\bbid estimat\w+"),
     ("GMP", r"\bc?gmp\b|\bgood manufacturing practices?\b|\bglp\b(?!-)|\bgxp\b"),
     ("Customs compliance", r"\bcustoms (?:clearance|brokerage|compliance|regulations|documentation|entries|declarations)\b|\bhts codes?\b|\btariff classification\b|\bimport/export\b|\bimport and export\b"),
     ("RF scanners", r"\brf (?:scanners?|guns?)\b|\bhandheld scanners?\b|\bbarcode scanners?\b|\bscanning equipment\b"),
     ("DOT regulations", r"\bdot (?:regulations|compliance|physical|medical card|requirements|drug test(?:ing)?)\b|\bdepartment of transportation\b|\bfmcsa\b|\bhours of service\b|\beld\b"),
-    ("Onshape", r"\bonshape\b|\bfusion ?360\b|\bautodesk inventor\b"),
+    ("Onshape", r"\bonshape\b"),
     ("TMS", r"\btransportation management systems?\b|\btms\b(?= systems?| software|,| and| or|/| platforms?)|\bmcleod\b|\bmercurygate\b|\boracle otm\b"),
     ("CDL", r"\bcdl\b|\bcommercial driver['’]?s licen[cs]e\b|\bclass [ab] licen[cs]e\b"),
     # healthcare
@@ -679,7 +679,7 @@ SKILLS = [
     # teaching
     ("Instructional design", r"\binstructional design\b|\baddie\b|\blearning design\b|\bcurriculum (?:design|development)\b|\bblended learning\b|\be-?learning (?:design|development|modules|courses|content)\b"),
     ("LMS", r"\blearning management systems?\b|\blms (?:platforms?|administration|content|tools?)\b|\bmoodle\b|\bdocebo\b|\btalentlms\b|\bcornerstone ondemand\b|\bworkday learning\b"),
-    ("Articulate 360", r"\barticulate(?: 360| storyline| rise)\b|\bstoryline 360\b|\badobe captivate\b|\bcamtasia\b|\bscorm\b"),
+    ("Articulate 360", r"\barticulate(?: 360| storyline| rise)\b|\bstoryline 360\b"),
     # broad skills last: when a posting names more than MAX_TAGS, these are the ones left out, and job cards show the first three
     ("CRM", r"\bcrms?\b|\bcustomer relationship management\b"), ("Project management", r"\bproject management\b|\bproject planning\b|\bgantt\b"),
     ("Prospecting", r"\bprospecting\b|\blead generation\b|\boutbound sales\b"), ("Customer service", r"\bcustomer service\b"),
@@ -813,6 +813,131 @@ SOFTWARE_TITLE = re.compile(r"\b(?:software|full[- ]?stack|back[- ]?end|front[- 
 NOT_SOFTWARE = {"Accounts payable", "Reconciliations", "Soldering", "Low voltage", "Hazmat", "Forklift", "Cash handling"}
 
 
+# A skill whose name is also an ordinary word (23 Dec 2026: 11 of the 13 jobs on the page of Rails jobs in Taiwan were about payment rails,
+# rails of server racks and guide rails; a hospital named Ruby, paint and rust, "clean as you go, and", airflow in a duct, DBT the therapy).
+# Such a word counts when the words around it speak of software: a named technology within NEAR_SPAN characters, or, for the skills marked
+# soft, a posting that is about software as a whole. `sure` is a phrase that needs nothing else, `no` what stands around the other meaning.
+NEAR_SPAN = 80
+_STACK = (r"\b(?:python|java|javascript|typescript|golang|kotlin|php|node(?:\.?js)?|react(?:\.?js| native)|next\.?js|angular\.?js|vue\.?js|django|fastapi|postgres\w*|mysql|mongodb|redis|"
+          r"graphql|docker|kubernetes|k8s|terraform|jenkins|github|gitlab|git|html5?|nosql|sql|linux|unix|aws|gcp|azure|pyspark|spark|hadoop|kafka|databricks|bigquery|redshift|snowflake|"
+          r"selenium|playwright|webpack|npm|microservices|objective-c|swiftui|xcode|spring boot|sidekiq|rspec|sinatra|pandas|numpy|pytorch|svelte|laravel|elasticsearch|haskell|clojure|erlang|"
+          r"powershell|bash|ansible|grafana|prometheus|datadog|opentelemetry|splunk|pytest|jest|junit|cassandra|fortran|assembly language|webassembly|solidity|rest(?:ful)? apis?)\b|"
+          r"c\+\+|\bc#|\.net\b|\bc/c")
+_PEERS = r"(?-i:\b(?:React|Redux|Angular|Vue|Ruby|Rails|Scala|Rust|Go|Swift|Flask|Elixir|Perl|Lua|Cypress|Sentry|Airflow|dbt|Groovy|CSS|JS|iOS|Android)\b)"
+
+
+_CODE = r"\b(?:programming|coding|scripting|back-?end|front-?end|codebase|web (?:apps?|applications?|frameworks?|development|developers?|technolog\w+)|frameworks?|(?:compiled|typed|scripting|development|systems) languages?|languages (?:such|like)|hands-on)\b"
+
+
+class _Near:
+    def __init__(self, more="", no="", sure="", soft=True, code=False):
+        self.near = re.compile("|".join(x for x in (_STACK, _PEERS, _CODE if code else "", more) if x), re.I)
+        self.no, self.sure, self.soft = re.compile(no, re.I) if no else None, re.compile(sure, re.I) if sure else None, soft
+
+    def ok(self, name, text, a, b):
+        """Is the word at text[a:b] the skill `name`? None: nothing near it says so, and nothing says it is the other meaning."""
+        lo = max(0, a - NEAR_SPAN); win = text[lo:b + NEAR_SPAN]; a, b = a - lo, b - lo
+        if self.sure and any(x.start() < b and x.end() > a for x in self.sure.finditer(win)): return True
+        if self.no and self.no.search(win): return False
+        return True if any(not x.group(0).lower().startswith(name) for x in self.near.finditer(win)) else None
+
+
+NEAR = {
+    "Rails": _Near(sure=r"ruby on rails|\bror\b|\brails (?:developer|engineer|programmer|app|apps|applications?|api|monolith|framework|codebase|back-?end|stack|upgrades?|engines?|console|[4-8]\b)",
+                   no=r"(?:payments?|financ\w*|bank\w*|crypto|blockchain|settlement|stablecoins?|cards?|money|funding|payouts?|fiat|on-?chain|messaging|identity|checkout|transfer|ach|sepa|swift|"
+                      r"hand|side|guard|bed|guide|linear|slide|drawer|server|rack|mount\w*|din|power|voltage|supply|safety|crane|stairs?|steel|wooden|door|roof|train|railroad|track|freight|"
+                      r"ports?|industry|compliance|data|third-party|private|loan|distribution|regulat\w*|trust|commerce|domestic) (?:and \w+ )?rails\b|\b(?:own|our|new|global|local|existing|multiple|these|those|right|same|other|core|modern) (?-i:rails)\b|"
+                      r"\brails (?:up|down|that|for (?:payments?|money)|and (?:stairs|windows|doors|platforms))\b|\b(?:on|off|across|over) (?:the )?rails\b(?! (?:and|or|/))|guard ?rails"),
+    "Airflow": _Near(sure=r"apache airflow", more=r"\b(?:orchestrat\w*|dagster|prefect|luigi|argo|metaflow|etl|elt|dbt|fivetran|data (?:pipelines?|engineer\w*|warehous\w*)|mlflow|kubeflow|dags?)\b", no=r"\b(?:hvac|duct\w*|cooling|coolant|fans?|cfm|ventilat\w*|aerodynam\w*|humidity|thermals?|refrigerant|filters?|filtration|blowers?|air handl\w*|static pressure|chillers?|"
+                              r"temperature|heat|pneumatic\w*|combustion|breathing|patient|respiratory|vrf|vav|vents?|lasers?|pressures?|vacuum|cleanrooms?|laminar)\b"),
+    "Cypress": _Near(more=r"\b(?:test\w*|automation|e2e|end-to-end|appium|qa)\b",
+                     no=r"\bcypress,? (?:ca|tx|california|texas|hills?|mill|creek|trees?|pointe?|gardens?|bay|ave|avenue|street|st|blvd|lakes?|station|fairbanks|college|school|springs|road|rd|semiconductor|grove|"
+                        r"village|health\w*|swamp|bend|run|park|north|south|landing|cove|office|location|store|campus|clinic|area|houston)\b|\b(?:in|near|at|of|old|lagoons and) cypress\b"),
+    "Flask": _Near(no=r"\b(?:shake|spinner|erlenmeyer|cultures?|volumetric|t-?\d+|hip|cells?|beakers?|pipett\w*|media|bioreactors?|glassware)\b"),
+    "ROS": _Near(more=r"\b(?:robot\w*|gazebo|autonom\w*|slam|ubuntu|embedded|perception|lidar|nav2|moveit|qnx|drones?|uavs?|simulat\w*|gstreamer|rviz|middleware|motion planning|isaac|sensors?|cameras?|px4|ardupilot|"
+                      r"mavlink|protocol buffers|kinematics?|manipulation|software|agile)\b", sure=r"\bros ?[12]\b|robot operating system",
+                 no=r"return on sales|review of systems|\b(?:hpi|physical exam|scribe|charting|oxidative|reactive oxygen)\b", soft=False),
+    "Swift": _Near(code=True, more=r"\b(?:ios|macos|apple|xctest|uikit|mobile (?:app|dev|eng)\w*|native app\w*)\b", sure=r"\bswift (?:ui|developer|engineer|programming|concurrency|language|[3-6]\b)",
+                   no=r"taylor swift|plan ?swift|swift (?:transportation|payments?|codes?|messag\w+|mt|mx|gpi|network|wires?|csp|response|action|current|river|delivery|growth)\b|"
+                      r"\b(?:fedwire|sepa|ach|chaps|iso ?20022|correspondent bank\w*|wire transfers?|nostro|remittance)\b"),
+    "Sentry": _Near(more=r"\b(?:monitor\w*|error tracking|alerting|observability|vercel|posthog|pagerduty|new ?relic|honeycomb|logging)\b", no=r"\b(?:roadrunner|anvil|pulsar|wisp|anduril|cyberark|art sentry|counter-?uas|missiles?|insurance|sentry (?:mode|link|safe|duty|tower|equipment)|patrol)\b"),
+    "dbt": _Near(more=r"\b(?:fivetran|looker|warehous\w*|data (?:models?|modeling|modelling|transformation|pipelines?|build tool|vault|quality|stack|engineer\w*)|elt|etl|dagster|semantic layer|metabase|tableau|model(?:l)?ing|analytics engineer\w*)\b", sure=r"\bdbt[ -](?:core|cloud|models?|projects?|tests?|macros?)\b",
+                 no=r"\b(?:cbt|cbt-\w+|therap\w*|dialectical|emdr|motivational|behaviou?r\w*|trauma\w*|mindfulness|psych\w*|counsel\w*|act|modalit\w*|dbt[- ](?:skills|informed|trained|a|c|group|groups|program)|crisis|self-harm|iop|php program|dearman|dbt labs)\b"),
+    "Go": _Near(no=r"\b(?:as you|as we|as they|on the|pay as you|grab and|grab n|'n|n|’n|to|let|ready to|touch and|good to|wings|rx|pokemon|pok[eé]mon|cash|never|come and|stop and) go\b|\bgo[- ](?:getters?|gurt|live|paperless|kart|to|the extra|above|beyond|ahead|back|out|home|further|green|big|places?)\b|\bgo/no\b|no[- ]go\b",
+                sure=r"golang|goroutine|\bgo (?:developer|engineer|programmer|programming|microservices?|backend|codebase|stdlib|runtime)\b|\b(?:experience|proficien\w+|fluen\w+|expertise|written|services|pipeline|code|coding|programming) (?:with|in) (?-i:Go)\b", soft=False, code=True),
+    "Rust": _Near(code=True, sure=r"\brust (?:developer|engineer|programmer|programming|language|crates?|codebase|toolchain)\b|\b(?:tokio|cargo)\b",
+                  no=r"\b(?:remov\w*|paint\w*|grease|corros\w*|dirt|sandblast\w*|inhibitors?|burrs?|debris|coatings?|stains?|dents?|weld\w*|leaks?|wear|cracks?|damage|metals?|lubricat\w*|forklift|melissa)\b|"
+                     r"\brust(?:[- ](?:proof\w*|prevent\w*|belt|resistant|free|removal|spots?|bucket)|ed\b)"),
+    "React": _Near(code=True, sure=r"\breact(?:\.?js| native| hooks?| components?| developer| engineer| front-?end| apps?| router| query| redux)\b",
+                   no=r"\breact (?:quickly|swiftly|appropriately|promptly|calmly|immediately|rapidly|fast|accordingly|effectively|positively|as (?:needed|required)|and (?:move|respond|adapt|adjust|act)|or respond|in (?:a|an|real|emerg\w*)|under|well)\b"),
+    "Vue": _Near(code=True, sure=r"\bvue(?:\.js|js| ?[23]\b)", no=r"\bhire ?vue|\b(?:point|points|prise|prises|belle|perte|garde) de vue\b|\b(?:en|à|a|la|une|de|bonne|belle) vue\b|\bvue (?:de|des|du|d['’]|sur|d’ensemble|globale|interview|system|cinemas?|entertainment)"),
+    "Ruby": _Near(code=True, sure=r"ruby on rails|\bruby (?:developer|engineer|programmer|programming|gems?|language)\b",
+                  no=r"\bruby(?: (?:memorial|tuesday\w*|hospital|hall|princess|falls|ridge|valley|receptionists?|mountains?|street|road|lane|life|arden|red)|['’]s)\b|\b(?:j\. ?w\.?|princess) ruby\b"),
+    "Scala": _Near(code=True, sure=r"\bscala (?:developer|engineer|programmer|programming|language|play)\b",
+                   no=r"\b(?:breed|brede|breder|heel|larga|vasta|su|una|ampia|grande|piccola|teatro alla|economie di) scala\b(?! (?:and|or|/))|\bscala (?:aan|van|globale|nazionale|reale|internazionale|mobile|industriale|di|de|del|salariale|rider)\b"),
+    "Angular": _Near(code=True, sure=r"\bangular(?:\.?js| ?\d+\+?)\b|\bangular (?:developer|engineer|framework|material|front-?end|apps?|components?)\b",
+                     no=r"\bangular (?:dimensions?|momentum|velocit\w+|measure\w*|position\w*|contact|accurac\w+|misalign\w*|rates?|displacement|resolution|geometr\w+|holes?|cuts?|motion|toleranc\w+|cheilitis|alignment|grind\w*|"
+                        r"features?|surfaces?|error|deformit\w+|shapes?)\b"),
+    "Amplitude": _Near(more=r"\b(?:mixpanel|segment|looker|tableau|ga4|google analytics|posthog|heap|pendo|hex|optimizely|braze|metabase|power ?bi|product analytics|analytics (?:tools?|platforms?|stack)|appsflyer|fullstory|hotjar|launchdarkly|statsig|stripe|"
+                            r"behaviou?ral analytics|dashboards?|a/b|experiment\w*|funnels?)\b",
+                       no=r"\b(?:high|low|large|small|vibration|wave|signal|peak|phase,?|frequency,?|frequency and|the|greater|joint|full) amplitudes?\b|\bamplitude (?:modulat\w*|and (?:phase|frequency|duration))"),
+    "Honeycomb": _Near(more=r"\b(?:observability|tracing|lightstep|new ?relic|pagerduty|jaeger|honeycomb\.io|logging|telemetry|sentry|monitoring|clickhouse|quicksight)\b",
+                       no=r"\b(?:carbon|fiber\w*|composites?|manufactur\w*|fiberglass|laminat\w*|adhesives?|bond\w*|panels?|cores?|sandwich|aerospace|sheet metal|blinds|shades|tile)\b", soft=False),
+    "Jaeger": _Near(more=r"\b(?:tracing|zipkin|tempo|observability|telemetry|monitoring|apm|kiali|elk|loki)\b", no=r"\b(?:eyes?|vision|visual|snellen|acuity|orthorater|jaeger (?:no|number|type|test|chart|[jn]?[1-9])|nas ?-?410)\b|\bj-?[1-9]\b", soft=False),
+    "Maven": _Near(more=r"\b(?:gradle|sonatype|maven central|artifactory|nexus|build tools?|ant|sbt|eclipse|intellij|hibernate|spring)\b", no=r"\b(?:mission command|palantir|tak|wintak|maven smart|clinic|warfight\w*|targeting|combatant)\b"),
+    "CSS": _Near(sure=r"style ?sheets?,? \(css\)|html\d?\W{1,3}(?:and |& )?css|\bcss3?\W{1,3}(?:and |& )?html|\bcss3\b",
+                 more=r"\b(?:sass|scss|tailwind\w*|bootstrap|wordpress|web (?:design\w*|develop\w*|pages?|technolog\w+)|webflow|shopify|front-?end|figma|jquery|xhtml|drupal|joomla|liquid|email templates?|style ?sheets?|responsive|landing pages?)\b",
+                 no=r"\bnsa ?/ ?css\b|\(css\)|\bcss,? (?:supervisor|team|associate|manager|representative|ste|staff|role|specialist|department|employees?|division|project|program)\b|(?-i:\bCSs\b)|central security service|sewer"),
+    "Elixir": _Near(code=True, sure=r"\belixir (?:developer|engineer|programmer|language)\b", more=r"\b(?:phoenix|erlang|otp|liveview|beam)\b"),
+    "Lua": _Near(more=r"\b(?:roblox|scripting|luau|game (?:engine|dev\w*)|love2d|nginx|script\w*|slurm|plugins?)\b"), "Groovy": _Near(more=r"\b(?:gradle|sap cpi|cpi|script\w*|grails|spock|xslt|jira|hyperion|epm)\b"),
+    "Storybook": _Near(more=r"\b(?:component\w*|design systems?|figma|front-?end|ui)\b", no=r"\b(?:children|kids|reading|read aloud|stories|fairy|characters?|disney)\b"),
+    "Puppet": _Near(more=r"\b(?:chef|salt\w*|configuration management|sccm|automation)\b", no=r"\b(?:puppet (?:shows?|theat\w+|mak\w+)|puppeteer\w*|crafts?|children|kids|storytelling|animatronic\w*|costumes?)\b"),
+    "Cassandra": _Near(more=r"\b(?:databases?|dynamodb|scylla\w*|hbase|couchbase|data stores?|datastax)\b"),
+    "Unity": _Near(more=r"\b(?:unreal|godot|games?|gaming|gameplay|3d|shaders?|vr|ar|xr|augmented reality|virtual reality|blender|maya|simulat\w*|playable\w*|animations?)\b", sure=r"\bunity ?3d\b|\bunity (?:engine|developer|engineer|programmer|game|sdk|editor)s?\b",
+                   no=r"\bunity (?:catalog|health\w*|point|place|bank|church|hospital|council|connection|and (?:diversity|inclusion|respect|integrity))\b|\b(?:community|in|of|with|and|national) unity\b(?! (?:3d|and c#|or|engine))", soft=False),
+    "DEX": _Near(more=r"\b(?:crypto\w*|blockchains?|web3|defi|ethereum|solana|bitcoin|tokens?|smart contracts?|on-?chain|uniswap|cosmos|l2s?|zk|evm|rollups?|optimistic|staking|nodes?|validators?|consensus|amms?|swaps?|liquidity|perps?|wallets?)\b", no=r"\b(?:employee experience|nexthink|maintenance manual|aircraft|dexter|disaster)\b", soft=False),
+    "Rollups": _Near(more=r"\b(?:crypto\w*|blockchains?|web3|defi|ethereum|solana|bitcoin|tokens?|smart contracts?|on-?chain|uniswap|cosmos|zk|evm|optimistic|staking|nodes?|validators?|consensus|amms?|swaps?|liquidity|perps?|wallets?)\b", no=r"\b(?:switch\w*|vlans?|routing|cisco|layer 3|osi|spreadsheets?|reports?|reporting|dashboards?)\b", soft=False),
+    "Staking": _Near(more=r"\b(?:crypto\w*|blockchains?|web3|defi|ethereum|solana|bitcoin|tokens?|smart contracts?|on-?chain|uniswap|cosmos|l2s?|zk|evm|rollups?|optimistic|nodes?|consensus|amms?|swaps?|liquidity|perps?|wallets?)\b", no=r"\b(?:survey\w*|construction|grading|layout|wooden stakes|schema|w3c|html)\b", soft=False),
+    "MPC": _Near(more=r"\b(?:crypto\w*|blockchains?|web3|defi|ethereum|solana|bitcoin|tokens?|smart contracts?|on-?chain|uniswap|cosmos|l2s?|zk|evm|rollups?|optimistic|staking|nodes?|validators?|consensus|amms?|swaps?|liquidity|perps?|wallets?|cryptograph\w*|key management|multi-?party|threshold|fhe|signatures?|custody|privacy-preserving)\b", no=r"\b(?:predictive control|robot\w*|controls?|trajector\w*|merchandise|material planning|municipal|pid|lqr|kalman)\b", soft=False),
+    "Tokenomics": _Near(more=r"\b(?:crypto\w*|blockchains?|web3|defi|ethereum|solana|bitcoin|tokens?|smart contracts?|on-?chain|uniswap|cosmos|l2s?|zk|evm|rollups?|optimistic|staking|nodes?|validators?|consensus|amms?|swaps?|liquidity|perps?|wallets?)\b", soft=False),
+    "TMS": _Near(more=r"\b(?:freight|logistics|wms|erp|transport\w*|dispatch\w*|carriers?|shipping|shipments?|supply chain|loads?|truck\w*|brokerage|3pl|edi|mcleod|mercurygate|fleet)\b", no=r"\b(?:transcranial|psychiat\w*|depress\w*|neurostar|magnetic|ketamine|spravato|talent management)\b", soft=False),
+    "FRM": _Near(more=r"\b(?:cfa|prm|cpa|caia|cfp|cqf|fsa|acca|cera|garp|certif\w*|designations?|qualifications?|charter\w*|credentials?|professional)\b", sure=r"financial risk manager",
+                 no=r"\breimbursement\b|\bmanagement \(frm\)|\bfraud\b|\bcovermymeds\b", soft=False),
+    "Agile": _Near(sure=r"\bscrum\b|\bagile[ -/]+(?:method\w*|develop\w*|scrum|frameworks?|practices?|ceremon\w*|process\w*|deliver\w*|coach\w*|release|sprints?|software|projects?|product|principles?|transformation|program|approach\w*|squads?|"
+                        r"tools?|planning|metrics|cadence|workflows?|backlog|life ?cycle|manifesto|models?|project|engineering|kanban|waterfall|devops|safe|lean|jira|pods?|rituals?|sdlc|collaboration|iterations?|execution|leadership|cert\w*|experience|ways? of working|teams\b|or (?:hybrid|product|lean|scrum|waterfall|kanban))\b|"
+                        r"\b(?:kanban|waterfall|devops|safe|lean|jira|scaled|hybrid|using|follow\w*|experience (?:with|in)|knowledge of|familiarity with|proficien\w+ in|trained in|understanding of|principles of|working in(?: an?)?)[ ,/&]+(?:and |or )?agile\b(?! (?:and|enough|mindset))",
+                   more=r"\b(?:scrum|kanban|sprints?|waterfall|methodolog\w*|backlogs?|jira|sdlc|ci/cd|user stories|product owners?|stand-?ups?|retrospectives?|software|devops|pmp|itil|prince ?2)\b",
+                   no=r"\b(?:we are|we're|we’re|stay|stays|staying|remain|remains|being|be|is|are|yet|still|more|truly|enough|highly|its|nimble,|fast,|lean,|(?-i:and|but)) (?-i:agile)\b(?! (?:method|develop|scrum|team|sprint|software|project|product))|"
+                      r"\bagile (?:enough|thinking|mindset|to|in|at|and (?:adapt\w*|comfortable|flexible|responsive|nimble|collaborative|fast|able|innovative|resilient)|learners?|workforce|workplace|organi[sz]ation|compan\w+|culture|combat|weapons|plm)\b|learning agile\b"),
+    "Hibernate": _Near(more=r"\b(?:spring|jpa|orm|j2ee|jdbc|struts)\b"),
+}
+# "SAP" stands for two more things: a Special Access Program next to a clearance, and the substance abuse professional of a truck driver
+SAP_NO = re.compile(r"special access|\bsci\b|\bsar\b|\bsaps\b|\bsap (?:drivers?|program (?:security|manager)|security|clearance|accounts?|facilit\w+|environments?|indoctrinat\w*|nomination)\b|substance abuse|return[- ]to[- ]duty|"
+                    r"\b(?:no|active) sap\b|\bcdl\b|\bdot (?:medical|physical)\b|\bpoly(?:graph)?\b|\bprogram\b[^.]{0,20}\(sap\)", re.I)
+_SOFT = re.compile(_STACK, re.I)
+
+
+def about_software(title, text):
+    """A posting about software: its title says so, or it names three technologies."""
+    if SOFTWARE_TITLE.search(title or ""): return True
+    got = set()
+    for m in _SOFT.finditer(text):
+        got.add(m.group(0).lower())
+        if len(got) >= 3: return True
+    return False
+
+
+def really(skill, title, text, low):
+    """Does the posting mean the skill by this word (NEAR)? One match that does is enough; without a sign either way a posting about software counts."""
+    near, src, hay, name = NEAR[skill.name], low if skill.low else text, text if len(text) == len(low) else low, skill.name.lower()
+    open_ = False
+    for m in skill.rx.finditer(src):
+        got = near.ok(name, hay, m.start(), m.end())
+        if got: return True
+        open_ = open_ or (got is None and (skill.name == "dbt" or m.group(0) != hay[m.start():m.end()] or m.group(0) != m.group(0).lower()))      # written with a capital
+    return open_ and near.soft and about_software(title, hay)
+
+
 def tags_of(title, blob, company):
     """The skills a posting names, in the order of SKILLS, at most MAX_TAGS. A company's own name in its postings is not a skill
     ("Gong" at Gong), and it is a whole word: the letter C inside "Coinbase" no longer hides the skill C, nor "go" in "Google" Go."""
@@ -821,7 +946,7 @@ def tags_of(title, blob, company):
     co, out, tl, bl = company.lower(), [], title.lower(), blob.lower()
     for s in _SKILL_M:
         if s.name in drop: continue
-        if s.found(*((title, tl) if s.title_only else (blob, bl))) and not s.own.search(co):
+        if s.found(*((title, tl) if s.title_only else (blob, bl))) and not s.own.search(co) and (s.name not in NEAR or really(s, title, blob, bl)) and (s.name != "SAP" or any(not SAP_NO.search(blob[max(0, m.start() - 90):m.end() + 90]) for m in s.rx.finditer(blob))):
             out.append(s.name)
             if len(out) == MAX_TAGS: break
     return out
@@ -851,7 +976,42 @@ for _t, _b, _no in (("Policy Analyst Supervisor", "Policy Analyst, MPLS FRB. Sup
                     ("Clinical Operations Manager", "Run the daily clinical operations of our three primary care clinics.", "Clinical trials"),
                     ("Registered Nurse - New Graduate", "Join our Clinical Development Program for new graduate nurses.", "Clinical trials"),
                     ("Pharmaceutical Sales Representative", "Log every call in Veeva CRM.", "Clinical trials"),
-                    ("Sr Associate IS Analyst - Veeva Vault Quality", "Configure Veeva Vault QMS for our quality teams.", "Clinical trials")):
+                    ("Sr Associate IS Analyst - Veeva Vault Quality", "Configure Veeva Vault QMS for our quality teams.", "Clinical trials"),
+                    # 23 Dec 2026: names of skills that are also ordinary words (NEAR), each from the posting that gave it
+                    ("Technical Product Manager", "Licensing, compliance, and third-party rails are core product constraints.", "Rails"),
+                    ("Senior Software Engineer", "Python and Go services that move money over our own rails.", "Rails"),
+                    ("Emergency Department Technician", "Orient patients to call light and side rails.", "Rails"),
+                    ("Mechanical Engineer", "Linear motion systems, rails, guides, and slides.", "Rails"),
+                    ("GPU Server Hardware Engineer", "Understanding of server thermal management, airflow and cooling constraints. Python, SQL, Linux.", "Airflow"),
+                    ("Speech Language Pathologist", "Benefits: Rx 'n Go, and Teladoc.", "Go"), ("Pizza Maker", "Food prep, clean as you go, and expo.", "Go"),
+                    ("Senior Software Engineer", "Lead go/no-go reviews before each release.", "Go"), ("Data Engineer", "Mail's inbox management, and Go, the proactive assistant.", "Go"),
+                    ("Warehouse Associate", "Apply paint/rust preventative.", "Rust"), ("Machine Operator", "Must be able to React quickly in an emergency.", "React"),
+                    ("Physician, Neurosurgery", "J.W. Ruby Memorial Hospital welcomes you.", "Ruby"), ("Physician Recruiter", "Hiring for J.W. Ruby Memorial Hospital.", "Ruby"),
+                    ("Senior Medical Coding Auditor", "We use an interviewing technology called Hire Vue.", "Vue"), ("Conseiller", "Partager votre point de vue.", "Vue"),
+                    ("Claims Adjuster", "AIG biedt een breed scala aan verzekeringen.", "Scala"), ("CNC Machinist", "Check Angular dimensions on parts.", "Angular"),
+                    ("Registered Behavior Technician", "Our clinics are in Cypress, Katy and Richmond, Texas.", "Cypress"), ("Mailroom Associate - Cypress, CA", "Sort the mail.", "Cypress"),
+                    ("Manufacturing Associate", "Media preparation, shake flask operations and seed expansion.", "Flask"), ("Branch Manager", "Meet return on sales (ROS) goals.", "ROS"),
+                    ("Driver - ROS", "Great company. Great people.", "ROS"), ("Director of Event Sales", "The museum has the Taylor Swift Education Center.", "Swift"),
+                    ("IT Data Specialist", "Payment messaging formats such as Swift and systems such as ACH.", "Swift"), ("Technical Program Manager", "Roadrunner, Sentry, Anvil and Wisp.", "Sentry"),
+                    ("PAM Engineer", "CyberArk Defender or Sentry certification.", "Sentry"), ("Outpatient Therapist", "Modalities: CBT, DBT, motivational interviewing.", "dbt"),
+                    ("CNC Machine Operator", "The world leader in honeycomb manufacturing for aerospace.", "Honeycomb"), ("Nuclear Inspector", "Pass a Jaeger color vision eye examination.", "Jaeger"),
+                    ("Software Engineer", "Use profiling and distributed tracing.", "Jaeger"), ("Kubernetes Engineer", "Run our service mesh.", "Istio"), ("Loan Originator", "In the interest of Envoy, with integrity.", "Istio"),
+                    ("Customer Service Supervisor", "As a Customer Service Supervisor (CSS), you lead the team.", "CSS"), ("Systems Engineer", "Follow NSA/CSS policy.", "CSS"),
+                    ("Aeronautical Engineer", "Obtain and maintain Special Access Program (SAP) clearance.", "SAP"), ("CDL-A Driver", "Valid DOT Medical Card. No SAP drivers.", "SAP"),
+                    ("Welder", "Our behaviors: curious, empowered, inclusive and agile.", "Agile"), ("Mortgage Sales Manager", "We are inclusive. We are agile. We are ethical.", "Agile"),
+                    ("Field Reimbursement Manager", "The Field Reimbursement Manager (FRM) manages a territory.", "FRM"), ("Fund Accountant", "CFA, CAIA or CPA preferred.", "FRM"),
+                    ("Internal Auditor", "Certified Fraud Examiner (CFE) preferred.", "CAMS"), ("Tax Senior", "Chartered accountant with Big Four experience.", "ACCA"),
+                    ("Head of Engineer Relations", "Build a community engineers actually turn up to.", "Unity"), ("Data Engineer", "Databricks with Unity Catalog and SQL.", "Unity"), ("Pastor", "We value Unity and service.", "Unity"),
+                    # a rival's product, or a word that is something else as often: the skill's page is for the people who know that one product
+                    ("Project Planner", "Schedules in Primavera P6.", "MS Project"), ("Financial Analyst", "Earned Value Management (EVM), EACs and forecasts.", "Ethereum"),
+                    ("Security Officer", "CASP+, CISSP or Security+ certification.", "MiCA"), ("SOC Analyst", "Read captures in Wireshark and Nmap.", "Metasploit"),
+                    ("Senior Analyst", "Fluent, highly articulate English.", "CFD"), ("Nursing Technician", "Replaces electrode pads, wires and batteries.", "PCB design"),
+                    ("AI Engineer", "Fine-tuning with PEFT, LoRA, QLoRA.", "RF engineering"), ("Psychology Resident", "PhD/PsyD/EdD in Clinical Psychology.", "KYC"),
+                    ("Direct Tax Lead", "Leads the tax GCC, or shared services center.", "Compilers"), ("Logistic Executive", "Warehouse operations across DCs and CFAs.", "SCADA"),
+                    ("Installer", "Wiring from basic (power, ignition, ground) to complex.", "SCADA"), ("Medical Scribe", "Partners who trust in optimism, courage and care.", "Arbitrum"),
+                    ("HPC Administrator", "Managing Ethernet, Fibre Channel and Infiniband networks.", "Hardware interfaces"), ("Clinic Technician", "Hiring a TMS technician for transcranial treatment.", "TMS"),
+                    ("Layout Carpenter", "Grading, staking and layout of the site.", "Staking"), ("Controls Engineer", "Model predictive control (MPC) and LQR.", "MPC"),
+                    ("Business Analyst", "Write user stories with acceptance criteria.", "PRDs"), ("AML Lead", "Review and concur with the case disposition.", "Concur"), ("Joint Target Analyst", "Targeting tools: NPW, MARS, MAVEN, and JTT.", "Maven")):
     assert _no not in tags_of(_t, _t + "\n" + _b, "Acme"), (_t, _no, tags_of(_t, _t + "\n" + _b, "Acme"))
 for _t, _b, _yes in (("Network Engineer", "Configure BGP and OSPF on MPLS networks.", "BGP"), ("Frontend Engineer", "Build accessible UIs to WCAG 2.1 AA.", "WCAG"),
                      ("Mobile Engineer", "Ship our Flutter app on iOS and Android with Dart.", "Flutter"), ("Backend Engineer", "Services in C# on ASP.NET Core.", ".NET"),
@@ -862,7 +1022,27 @@ for _t, _b, _yes in (("Network Engineer", "Configure BGP and OSPF on MPLS networ
                      ("Clinical Operations Manager", "Manage clinical trial operations under ICH-GCP.", "Clinical trials"),
                      ("Clinical Research Associate", "Monitor sites in Medidata Rave and Veeva Vault eTMF.", "Clinical trials"),
                      ("Clinical Trial Manager", "Oversee CROs and vendors.", "Clinical trials"),
-                     ("Director, Clinical Science", "Lead early-stage clinical development of our oncology portfolio.", "Clinical trials")):
+                     ("Director, Clinical Science", "Lead early-stage clinical development of our oncology portfolio.", "Clinical trials"),
+                     ("Backend Engineer", "Our Rails and PostgreSQL platform.", "Rails"), ("Lead Engineer, Podcasts", "Comfortable in a large Rails codebase.", "Rails"),
+                     ("Product Manager, Payments", "Card rails and settlement. Our web app is built on Ruby on Rails.", "Rails"), ("Staff Engineer", "Rails, React, Next.js and GraphQL.", "Rails"),
+                     ("Data Scientist", "Model orchestration tools (e.g., Metaflow, Airflow).", "Airflow"), ("Data Engineer", "ETL with Apache Airflow.", "Airflow"),
+                     ("Engineering Manager", "Systems development languages (Rust, Go, etc.).", "Go"), ("SRE", "Automation using Python, Go, or similar.", "Go"), ("Junior Backend Engineer", "Experience with Go or another language.", "Go"),
+                     ("Systems Engineer", "Rust and C++ on Linux.", "Rust"), ("Graphics Journalist", "Visualisations using React or similar web frameworks.", "React"),
+                     ("ASIC Engineer", "Proficiency in Python, Perl, or Ruby is preferred.", "Ruby"), ("Machine Learning Engineer", "Experience coding in Scala, Java, and/or C++.", "Scala"),
+                     ("Frontend Engineer", "React, Angular, Vue or Svelte.", "Vue"), ("QA Engineer", "Test automation with Selenium or Cypress.", "Cypress"), ("Backend Developer", "FastAPI, Flask or Django.", "Flask"),
+                     ("Embedded Engineer", "Experience with ROS, sensor fusion, or camera calibration.", "ROS"), ("Mobile Engineer", "Kotlin and/or Swift.", "Swift"),
+                     ("Product Engineer", "Monitor system health with tools such as Sentry.", "Sentry"), ("Analytics Engineer", "Build dbt models and dashboards.", "dbt"),
+                     ("SRE", "Tracing with Jaeger and OpenTelemetry.", "Jaeger"), ("Platform Engineer", "Kubernetes and Istio.", "Istio"), ("Software Engineer", "Use profiling and distributed tracing.", "Observability"),
+                     ("UI Developer", "Cascading Style Sheets (CSS), React and TypeScript.", "CSS"), ("Email Marketing Specialist", "Working knowledge of HTML and CSS.", "CSS"),
+                     ("Supply Chain Planner", "Experience with SAP or Oracle.", "SAP"), ("Project Manager", "Experience with Agile and Waterfall.", "Agile"), ("Software Engineer", "Git, CI/CD, and Agile.", "Agile"),
+                     ("Risk Analyst", "CFA, FRM or similar certification.", "FRM"), ("Game Developer", "Ship games in Unity and C#.", "Unity"), ("Unity Developer", "Build games with the Unity engine.", "Unity"),
+                     ("Project Planner", "Schedules in Microsoft Project.", "MS Project"), ("Protocol Engineer", "Smart contracts for EVM chains.", "Ethereum"), ("Product Manager", "Familiarity with EVM and Solana transactions.", "Ethereum"),
+                     ("Compliance Lead", "Licensing under MiCA in the EU.", "MiCA"), ("Pentester", "Metasploit, Burp Suite and Nmap.", "Metasploit"), ("CFD Analyst", "ANSYS Fluent and STAR-CCM+.", "CFD"),
+                     ("Hardware Engineer", "Schematics in Altium, OrCAD or PADS.", "PCB design"), ("Toolchain Engineer", "LLVM, GCC and GDB.", "Compilers"), ("Analog Designer", "Proficient with Cadence Suite (Virtuoso ADE Spectre).", "Cadence"),
+                     ("Embedded Engineer", "Drivers for I2C, SPI and UART.", "Hardware interfaces"), ("Embedded Engineer", "Bring up USB, SPI and Ethernet.", "Hardware interfaces"), ("Controls Engineer", "HMI and DCS programming.", "SCADA"),
+                     ("Validator Engineer", "Run staking and validator nodes for proof-of-stake chains.", "Staking"), ("Cryptographer", "MPC and threshold signatures for wallets.", "MPC"), ("Logistics Analyst", "Freight loads in our TMS, McLeod or MercuryGate.", "TMS"),
+                     ("Product Manager", "Write PRDs with engineering.", "PRDs"), ("AP Specialist", "Expense reports in SAP Concur.", "Concur"),
+                     ("Java Developer", "Build with Maven or Gradle.", "Maven")):
     assert _yes in tags_of(_t, _t + "\n" + _b, "Acme"), (_t, _yes, tags_of(_t, _t + "\n" + _b, "Acme"))
 PERKS = [   # (name, page slug, pattern) detected in the posting text
     ("Visa sponsorship", "visa-sponsorship", r"visa sponsorship|sponsor (a |your )?(work )?visas?|sponsorship (is )?available|we (can|will|do) sponsor"),
