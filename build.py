@@ -1501,11 +1501,20 @@ def fam_words(j, est):
     if how == "own":
         s = (f"another {work} posting at {co} states {said}" if n == 1 else f"{n:,} other {work} postings at {co} state pay, a median of {said}")
         return s + ".", s[0].upper() + s[1:] + ".", f"{said} in its other postings"
+    # beside "Not listed": "others advertise", not "others pay" (23 Dec 2026): the figure is the pay other postings advertise, not what anyone is paid
     if how == "all":
         s = f"employers in the United States that state pay for {work} work advertise a median of {said} ({est[5]:,} employers, {n:,} postings)"
-        return s + ".", s[0].upper() + s[1:] + ".", f"others pay {said}"
+        return s + ".", s[0].upper() + s[1:] + ".", f"others advertise {said}"
     s = f"{work} postings in the United States that state pay advertise a median of {said}"
-    return s + ".", f"{n:,} {s}.", f"others pay {said}"
+    return s + ".", f"{n:,} {s}.", f"others advertise {said}"
+
+
+def sal_how(n, what="job postings"):
+    """How a salary page's median is counted, said right under it (23 Dec 2026: "/salaries/ shows $130K as if it were what people earn")."""
+    return f"Calculated from the midpoint of each of the {n:,} annual US-dollar pay ranges in open {what}. Actual offers may differ."
+
+
+assert sal_how(179589) == "Calculated from the midpoint of each of the 179,589 annual US-dollar pay ranges in open job postings. Actual offers may differ."
 
 
 def fam_said(est):
@@ -1600,7 +1609,7 @@ def _fam_check():
     assert w[0] == ("2 other sales account specialist postings at Varsity state pay, a median of $57K.", "2 other sales account specialist postings at "
                     "Varsity state pay, a median of $57K.", "$57K in its other postings"), w[0]
     assert w[1][0] == "employers in the United States that state pay for account specialist work advertise a median of $70K (15 employers, 74 postings).", w[1]
-    assert w[1] == w[2] and w[1][2] == "others pay $70K" and fam_words(mk("AI Engineer", "Z"), ("y", 192000, 431, "ai engineer", "all", 230))[0].startswith(
+    assert w[1] == w[2] and w[1][2] == "others advertise $70K" and fam_words(mk("AI Engineer", "Z"), ("y", 192000, 431, "ai engineer", "all", 230))[0].startswith(
         "employers in the United States that state pay for AI engineer work"), w[2]
     assert fam_compare(mk("Account Specialist", "X", (60000, 70000)), "y") == (70000, "account specialist work at US employers")
     FAM.clear(); EMP_FAM.clear()
@@ -3278,6 +3287,34 @@ assert fit_desc("Build an ATS-friendly resume in your browser: thirty-one templa
 assert fit_desc("A cover letter from your resume and the posting, no sign-up", "free") == f"A cover letter from your resume and the posting, no sign-up. Free on {SITE}." \
     and fit_desc("Resume words for nurses, free to copy", "free") == f"Resume words for nurses, free to copy. No account needed on {SITE}."
 
+# The home page's words about its jobs (23 Dec 2026). Its description began "Job search without ghost jobs:", and its first paragraph,
+# the investors page and the WebSite markup said the site "lists only the jobs that are still open": claims no count can prove, and the
+# site's own Ghost Jobs Index finds about a quarter of the open postings up more than 90 days. What can be shown is said instead: the jobs
+# come from the employers' own career pages, and each job page says when we last found it there ("Last checked"). The H1 and the title
+# are the owner's and stay as they are.
+HOME_SAYS = "shows the day it last found each job there"
+
+
+def home_line(n, m, every, tail):
+    """The home page's meta description (and og:description): the count, where the jobs come from, the last check, and the new ones (tail)."""
+    return f"Job search: {n:,} jobs hiring now at {m:,} companies, read from their own career pages {every}. See when each was last checked. {tail}"
+
+
+_hl = home_line(999_999, 99_999, "around the clock", "99,999 new in 7 days")
+assert "ghost" not in _hl.lower() and "still open" not in _hl and fit_desc(_hl) == _hl, (len(_hl), fit_desc(_hl))      # whole up to a million jobs: the count of new ones is not cut
+
+
+def gj_head(mon, pct, closed7):
+    """The title and the description of /ghost-jobs/ (23 Dec 2026). They said "Up 90+ Days", 90 or more, while the count is of postings up
+    more than 90 days (an employer's date before the day 90 days back: FACTS open_90d, the CSV, the chart); "over 90 days" in both now,
+    short enough that "September" and a count of six figures keep the share in the title and the description whole."""
+    return (f"Ghost Job Statistics ({mon}): {pct}% of Jobs Open Over {LONG_OPEN} Days",
+            f"Ghost job statistics for {mon} from employers’ own careers pages: {pct}% of open postings up over {LONG_OPEN} days, {closed7:,} taken down in 7 days, who reposts most.")
+
+
+_gt, _gd = gj_head("September 2026", 99, 99_999)
+assert fit_title(_gt) == _gt and fit_desc(_gd) == _gd and "90+" not in _gt + _gd, (fit_title(_gt), fit_desc(_gd))
+
 
 # while everything is free (FREE): no Plus in the menu or the footer; the pricing page says what is free, and the scripts are told by <html data-free>
 FREE_ATTR = ' data-free="1"' if FREE else ""
@@ -3766,24 +3803,77 @@ def new_mark(j, full=False):
 
 @lru_cache(maxsize=None)
 def h1b_tip(company):
-    """The tip of the "H-1B sponsor" mark, or "" for an employer with no certified H-1B filings in data/h1b.json (the rule of
-    data/h1b-co.json, which site.js reads for the cards it draws itself)."""
+    """The employer's certified H-1B filings in words, or "" for an employer with none in data/h1b.json (the rule of data/h1b-co.json,
+    which site.js reads for the cards it draws itself)."""
     ys = h1b_years(slugify(company))
     if not ys: return ""
     n_, fy_ = ys[0][1], ys[0][0]
-    return f"{n_:,} certified H-1B {'filing' if n_ == 1 else 'filings'}, fiscal year {fy_}, US Department of Labor"
+    return f"{company} had {n_:,} certified H-1B {'filing' if n_ == 1 else 'filings'} in FY {fy_} (US Department of Labor)."
+
+
+# The H-1B mark (23 Dec 2026). It read "H-1B sponsor" on every US job of an employer with certified H-1B filings, while the posting itself
+# said nothing of sponsorship, and its only explanation was a title, which a phone does not show. It reads "Past H-1B filings" now, with
+# the reason in words, and the posting's own words come first: "Visa sponsorship" when it mentions sponsorship (its perk, collect.PERKS)
+# and "No visa sponsorship" when one of its sentences says sponsorship is not offered. The job page says it in its "At a glance" list too,
+# so a tap on a card (which opens the job) shows the words. site.js fitBadges draws the same; the rows it reads carry the perks but not the
+# text, so a card it draws says "Past H-1B filings" where the build's says "No visa sponsorship" (both true).
+VISA_WORD = re.compile(r"\bvisas?\b|immigration|\bh-?1b\b|authori[sz](?:ed|ation)|work permit", re.I)
+H1B_SAID = {}
+
+
+def says_sponsor(j):
+    """What the posting itself says of visa sponsorship: "yes" (the perk "Visa sponsorship"), "no" (a sentence that collect.NO_VISA reads
+    as a refusal and that names visas or work authorization: "not only will you manage sponsorships" says nothing), or ""."""
+    if "Visa sponsorship" in (j.get("perks") or ()): return "yes"
+    k_ = j.get("slug") or j.get("id")
+    if k_ not in H1B_SAID:
+        tx_ = (j.get("desc") or "") + "\n" + (j.get("excerpt") or "")
+        H1B_SAID[k_] = "no" if "sponsor" in tx_.lower() and any(
+            "sponsor" in s_.lower() and collect.NO_VISA.search(s_) and VISA_WORD.search(s_)
+            for s_ in re.split(r"(?<=[.!?;])\s+|\n", re.sub(r"[^\S\n]+", " ", html.unescape(TAG_RX.sub(" ", tx_))))) else ""
+    return H1B_SAID[k_]
+
+
+def h1b_say(j):
+    """(the mark's words, the reason in a sentence) for an open US job of an employer with certified H-1B filings, or None."""
+    tip = h1b_tip(j["company"]) if j.get("active") else ""
+    if not tip: return None
+    lands = {c_ for c_, _ in countries_of(j.get("location") or "")}
+    if lands and not lands & {"US", "PR"}: return None         # a US visa says nothing about a job in Madrid (22 Dec 2026); site.js fitBadges, the same
+    said = says_sponsor(j)
+    if said == "yes": return "Visa sponsorship", "The posting mentions visa sponsorship. " + tip
+    if said == "no": return "No visa sponsorship", "The posting says it does not offer visa sponsorship. " + tip
+    return "Past H-1B filings", tip + " This posting doesn’t confirm sponsorship."
 
 
 def h1b_pill(j, link=False):
-    """"H-1B sponsor" on an open job of an employer with certified H-1B filings; on the job page it leads to the visa sponsorship jobs."""
-    tip = h1b_tip(j["company"]) if j.get("active") else ""
-    if not tip: return ""
-    lands = {c_ for c_, _ in countries_of(j.get("location") or "")}
-    if lands and not lands & {"US", "PR"}: return ""           # a US visa says nothing about a job in Madrid (22 Dec 2026); site.js fitBadges, the same
-    return (f'<a class="pill fitb h1b" href="{P}/perks/visa-sponsorship/" title="{e(tip)}">H-1B sponsor</a>' if link
-            else f'<span class="pill fitb h1b" title="{e(tip)}">H-1B sponsor</span>')
+    """The H-1B mark (h1b_say) on an open US job of an employer with certified H-1B filings; on the job page it leads to the visa sponsorship jobs."""
+    say = h1b_say(j)
+    if not say: return ""
+    return (f'<a class="pill fitb h1b" href="{P}/perks/visa-sponsorship/" title="{e(say[1])}">{say[0]}</a>' if link
+            else f'<span class="pill fitb h1b" title="{e(say[1])}">{say[0]}</span>')
 
 
+def _h1b_check():
+    """h1b_say on made-up postings of a made-up employer with 120 certified filings in FY 2026 (23 Dec 2026)."""
+    H1B["acme-h1b-test"] = {"name": "Acme H1B Test", "fy": {"2026": [120, 0]}}
+    mk = lambda i_, desc="", perks=(), loc="Austin, TX": {"slug": f"h1b-test-{i_}", "company": "Acme H1B Test", "active": True, "location": loc, "desc": desc, "perks": list(perks)}
+    try:
+        tip_ = "Acme H1B Test had 120 certified H-1B filings in FY 2026 (US Department of Labor)."
+        assert h1b_say(mk(1, "<p>Build our data platform.</p>")) == ("Past H-1B filings", tip_ + " This posting doesn’t confirm sponsorship.")
+        assert h1b_say(mk(2, "Visa sponsorship available.", ["Visa sponsorship"]))[0] == "Visa sponsorship"
+        for i_, d_ in enumerate(("<p>We are unable to sponsor work visas for this role.</p>", "Candidates must be authorized to work in the US without sponsorship.",
+                                 "This position is not eligible for visa  sponsorship.\nApply today.")):
+            assert h1b_say(mk(10 + i_, d_)) == ("No visa sponsorship", "The posting says it does not offer visa sponsorship. " + tip_), d_
+        # a marketing job's "sponsorships" names no visa, and a job in Madrid says nothing of a US visa
+        assert h1b_say(mk(20, "Not only will you manage sponsorships, you will grow our events."))[0] == "Past H-1B filings"
+        assert h1b_say(mk(21, "", (), "Madrid, Spain")) is None and h1b_say(dict(mk(22), active=False)) is None
+        assert h1b_pill(mk(1), link=True).endswith('>Past H-1B filings</a>') and "H-1B sponsor<" not in h1b_pill(mk(1))
+    finally:
+        del H1B["acme-h1b-test"]; h1b_tip.cache_clear(); H1B_SAID.clear()
+
+
+_h1b_check()
 DUTY = {}
 
 
@@ -3947,6 +4037,17 @@ def stale(j):
     newest-first order went by the hour we first read a job, so a board read for the first time this week put its postings from 2021-2023
     at the top of "nurse" and "customer service" with "Hiring now" and "Open for 2,073 days"."""
     return bool(j.get("pool")) or bool(j.get("posted")) and j["posted"][:10] < STALE_DAY
+
+
+def sx_excluded(total, listed):
+    """ "What's excluded?" under the count of /jobs/ (23 Dec 2026): the panel above gives every open job, the count only what the search
+    lists, which leaves out the stale ones (talent pools, an employer's date more than LONG_OPEN days back) until asked. This says which, how
+    many, and links to the address that asks for them (old=1; assets/app.js reads it, and with scripts the link unticks the filter)."""
+    return (f'<details class="note sx-ex" id="sx-ex"><summary>What’s excluded?</summary><p>We hide talent pools and postings older than {LONG_OPEN} days '
+            f'by default: {total - listed:,} of the {total:,} open jobs today. <a href="{P}/jobs/?old=1" id="sx-old">Include them</a></p></details>')
+
+
+assert "244,870 of the 899,863 open jobs" in sx_excluded(899_863, 654_993) and 'href="/jobs/?old=1" id="sx-old"' in sx_excluded(9, 9).replace(P, ""), sx_excluded(899_863, 654_993)
 
 
 def order(jobs):
@@ -7723,6 +7824,7 @@ def job_page(j, active_by_cat):
     again = REPOST.get((j["company"], j["title"].lower(), j["location"].lower())) if j["active"] else None
     if again and again < (j.get("first_seen") or ""): rows.append(("History", f"Posted again: an earlier posting of this role closed on {fdate(again)}"))
     if j["active"] and j.get("last_seen"): rows.append(("Last checked", checked_html(j)))
+    if (h1b_ := h1b_say(j)): rows.append(("H-1B", e(h1b_[1])))         # the mark's reason in words: a phone shows no title (23 Dec 2026, h1b_say)
     ats = j["id"].split("-", 1)[0]
     if j["active"]:
         rows.append(("Source", (f'A post in the public Telegram channel <a href="https://t.me/{e(j["tg"])}" rel="nofollow noopener">@{e(j["tg"])}</a>; not checked with {e(j["company"])}' if j.get("tg") else
@@ -7730,7 +7832,7 @@ def job_page(j, active_by_cat):
                                 f"{e(j['company'])}’s own posting, read from {SOURCE_NAME[ats]}, the hiring software it uses" if ats in SOURCE_NAME else "Posted here by the employer; the link was checked" if j.get("direct")
                                 else f"{e(j['company'])}’s own posting")))
     meta = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
-    # "New today · apply early" and "H-1B sponsor" first, for every visitor (new_mark, h1b_pill; 1 Dec 2026)
+    # "New today · apply early" and the H-1B mark ("Past H-1B filings", h1b_say) first, for every visitor (new_mark, h1b_pill; 1 Dec 2026)
     pills = [x_ for x_ in (new_mark(j, full=True), h1b_pill(j, link=True)) if x_]
     # where the posting comes from, written into the page: site.js added this pill after load and the row below it jumped 28 px
     # (Lighthouse CLS 0.116 on a job page on a phone, 24 Nov 2026); site.js now finds it and adds nothing
@@ -9929,7 +10031,9 @@ def main():
             # the words people type ("job search": the home pages of Indeed, LinkedIn, ZipRecruiter and Monster stand first for it) are the heading;
             # the sentence after it says what the site is in the form an answer engine quotes ("X is a job search engine that reads ...")
             f'<h1>Job search without <span class="hl">ghost jobs</span></h1>'
-            f'<p class="sub">Stop applying to jobs that are already gone. {SITE} is a job search engine that reads the career pages of {m:,} companies<span class="wide-only"> (on Greenhouse, Lever, Ashby, Workday and other hiring systems)</span>' + (f', {m_hourly:,} of them every hour and the rest every four hours,' if ROTATING else f' {EVERY}') + ' and lists only the jobs that are still open.</p>'
+            # 23 Dec 2026: the sentence ended "and lists only the jobs that are still open", which the site cannot prove (its own Ghost Jobs
+            # Index counts a quarter of the open postings as up more than 90 days); it says what each job shows instead (HOME_SAYS)
+            f'<p class="sub">Stop applying to jobs that are already gone. {SITE} is a job search engine that reads the career pages of {m:,} companies<span class="wide-only"> (on Greenhouse, Lever, Ashby, Workday and other hiring systems)</span>' + (f', {m_hourly:,} of them every hour and the rest every four hours,' if ROTATING else f' {EVERY}') + f' and {HOME_SAYS}.</p>'
             f'<form class="searchbar two" action="{P}/jobs/" method="get">{ICON_SEARCH}<input type="search" name="q" placeholder="Software engineer, data analyst, customer service…" aria-label="What: job title, skill or company">'
             f'<span class="sb-sep" aria-hidden="true"></span><input type="search" name="where" placeholder="City, country or remote" aria-label="Where: city, country or remote"><button class="btn primary">Search jobs</button></form>'
             f'<p class="popular"><a class="pop-tech" href="{P}/tech/">Tech jobs</a>{hero_chips}<a href="{P}/remote/">Remote</a><a href="{P}/new/">New this week</a><a href="{P}/with-salary/">Salary listed</a>'
@@ -10121,18 +10225,20 @@ def main():
             + anatomy
             + section("[[Highest paid]] right now", paid_board, ("salaries/", "Salary data"), label="Pay",
                       sub=(f"Jobs posted in the last {paid_days} days" if paid_days else "Open jobs") + " that state a yearly pay in US dollars, by the middle of the range, one from each employer. Very wide ranges, mostly commission estimates, are left out. The bar shows the range against the top one.")
-            + kpanel(section("How ghost jobs are [[kept out]]", ghost, ("promise/", "What we will never do"), sub="Five rules every listing passes, and four habits of job sites you will not meet here.", label="No ghost jobs"), "card")
+            # 23 Dec 2026: "How ghost jobs are kept out" under the label "No ghost jobs" promised what no count can show: old postings stay
+            # listed (marked as old), and a posting with no hiring behind it looks like any other. The block says what is done about them.
+            + kpanel(section("What we do about [[ghost jobs]]", ghost, ("promise/", "What we will never do"), sub="Five rules every listing passes, and four habits of job sites you will not meet here.", label="Ghost jobs"), "card")
             + section("[[Free tools]], no sign-up", free_tabs, ("tools/", f"All {n_tools} tools"), sub="Nothing to sign up for: the tools work in your browser and send us nothing.", label="Free")
             + plus_band + band
             + section("Where the jobs come from and [[how the site works]]", faq_html
                       + f'<p class="note">More: <a href="{P}/guides/how-we-check-jobs-every-hour/">how the check works</a> · <a href="{P}/job-search-engines/">job search engines that read company career pages, compared</a></p>', sid="faq", label="Questions")
             + f'<script src="{P}/day.js?v={V}" defer></script>')
-    home_desc = f"Job search without ghost jobs: {n:,} jobs hiring now at {m:,} companies, read from their own career pages {EVERY}. " + (f"{new_today:,} posted today" if new_today >= 100 else f"{FACTS['posted_7d']:,} new in 7 days")       # early in the day "0 posted today" read as a dead site (5 Dec 2026); check.py allows 170 + ". Free, no account."
+    home_desc = home_line(n, m, EVERY, f"{new_today:,} posted today" if new_today >= 100 else f"{FACTS['posted_7d']:,} new in 7 days")       # early in the day "0 posted today" read as a dead site (5 Dec 2026); check.py allows 170 + ". Free, no account."
     if len(home_desc) > 165: home_desc = home_desc.removesuffix(" Remote and salary filters.")
     page("", f"Job Search: {n:,} Jobs Hiring Now, Checked Around the Clock | {SITE}",
          home_desc, home, hero=hero, cls="kp home",
          head='<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": FULL + "/",
-               "description": f"A job search engine that reads the career pages of {m:,} companies {EVERY} and lists only the jobs that are still open.",
+               "description": f"A job search engine that reads the career pages of {m:,} companies {EVERY} and {HOME_SAYS}.",      # was "lists only the jobs that are still open" (23 Dec 2026, HOME_SAYS)
                "publisher": {"@id": ORG_ID}, "potentialAction": {"@type": "SearchAction", "target": FULL + "/jobs/?q={search_term_string}", "query-input": "required name=search_term_string"}}) + "</script>" + faq_ld + ORG_LD[0])
     rss("feed.xml", f"{SITE} — latest jobs", "", active)
 
@@ -10188,6 +10294,7 @@ def main():
         if name_.isupper() and not c_.isupper(): name_ = c_          # "AUSTIN" and "Austin" are one city: show the mixed-case spelling
         city_best[c_.casefold()] = (name_.title() if name_.isupper() and len(name_) > 3 else name_, n_ + k_)
     city_opts = "".join(f'<option value="{e(c_)}">' for c_, _k in sorted(city_best.values(), key=lambda x: -x[1])[:600])
+    srch_n = sum(1 for j in active if not stale(j))            # what the search lists with no filter (its "total"; the rest is "What's excluded?")
     # the first page of results, as the server would answer it with no filter: the newest 50 roles, each with its other postings
     same_n, first_rows, seen_ = Counter((j["company"], j["rkey"]) for j in active), [], set()      # one row per role, as the server's (role_key)
     first_cards = []          # the same rows as real cards in the page (17 Dec 2026), see the list below
@@ -10245,7 +10352,11 @@ def main():
               # 0.45 on a phone, most of the page's PageSpeed loss). The script needs only what is above this point.
               + '<script>' + (ROOT / "assets" / "fsel.js").read_text(encoding="utf-8").replace("</", "<\\/") + '</script>'
               # "job search" is the home page's query; this page is the full list with filters (one page per query, 18 Nov 2026)
-              '<div class="sx-h"><div class="sx-t"><h1 class="h1s" id="sx-h1">All jobs</h1><p class="note" id="count">Loading…</p></div><div class="rtools">'
+              '<div class="sx-h"><div class="sx-t"><h1 class="h1s" id="sx-h1">All jobs</h1><p class="note" id="count">Loading…</p>'
+              # 23 Dec 2026: the panel said "899,863 open jobs" and the count under it "654,993 jobs", with nothing to say why. The list
+              # leaves out talent pools and postings older than 90 days (stale()) until asked; this says so, with how many, and the link
+              # is the address that asks (old=1, which app.js reads; with scripts it unticks "Last 90 days only" and keeps the search)
+              + sx_excluded(n, srch_n) + '</div><div class="rtools">'
               '<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="rel">Best match</option><option value="sal">Highest salary</option></select>'
               '<button class="btn ghost sm" id="save-search" type="button">Save this search</button>'
               # the alert form stands under the list, which can be screens long: one link takes a visitor to it (the form reads the current search)
@@ -10272,8 +10383,8 @@ def main():
               # the first screen comes with the page: the newest jobs, one row per role, in the rows the server answers searches with
               # (search_engine.row). Filters and words go to the server (/api/search?list=1); no list of every job is downloaded.
               # "deepest": the engine lists no further than this many rows, so app.js stops "Show more" there and says so (26 Nov 2026)
-              + '<script type="application/json" id="srch-first">' + json.dumps({"total": sum(1 for j in active if not stale(j)), "deepest": search_engine.DEEPEST, "jobs": first_rows,
-                                                                    # "H-1B sponsor" on these cards at once: each employer's filings or 0 (h1b_tip's rule, site.js h1bSeed)
+              + '<script type="application/json" id="srch-first">' + json.dumps({"total": srch_n, "deepest": search_engine.DEEPEST, "jobs": first_rows,
+                                                                    # the H-1B mark on these cards at once: each employer's filings or 0 (h1b_tip's rule, site.js h1bSeed)
                                                                     "h1b": {r_[2]: ([ys_[0][1], ys_[0][0]] if (ys_ := h1b_years(slugify(r_[2]))) else 0) for r_ in first_rows}},
                                                                    ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + '</script>'
               + f'<script src="{P}/app.js?v={V}" defer></script>')
@@ -12772,12 +12883,14 @@ def main():
     lap('Salaries')
     # Salaries
     paid = [(j, j["usd"]) for j in active if j["usd"]]
+    # the column of the tables below (and of the table by level) was "Median salary" (23 Dec 2026): it is "Median advertised salary", as
+    # in the table of job titles, since every figure is of the ranges postings advertise
     def table(groups, link=None, minimum=15, top=40):  # median salary per group, and the middle half of its postings on one line for the whole table
         rows_ = sorted(((k, median([(lo + hi) / 2 for _, (lo, hi) in v]), len(v), sorted((lo + hi) / 2 for _, (lo, hi) in v)) for k, v in groups.items() if len(v) >= minimum), key=lambda r: -r[1])[:top]
         top_ = pay_top([r[3][min(len(r[3]) - 1, len(r[3]) * 3 // 4)] for r in rows_])
         name = lambda k: (path_icon(link(k)) + '<a href="' + P + "/" + link(k) + '">' + path_fl(link(k)) + e(k) + "</a>") if link else e(k)
         body_ = "".join(f'<tr><td>{name(k)}</td><td><strong>{money(m_)}</strong></td><td class="pl-c">{pay_dots(ms_, top_)}</td><td>{c:,}</td></tr>' for k, m_, c, ms_ in rows_)
-        return f'<div class="tablewrap"><table class="plt" style="--g:{round(100 * (100000 if top_ > 260000 else 50000) / top_, 2):g}%"><tr><th>Name</th><th>Median salary</th><th class="pl-c" title="The middle half of the postings; the large dot is the median">{pay_axis(top_)}</th><th>Roles counted</th></tr>{body_}</table></div>'
+        return f'<div class="tablewrap"><table class="plt" style="--g:{round(100 * (100000 if top_ > 260000 else 50000) / top_, 2):g}%"><tr><th>Name</th><th>Median advertised salary</th><th class="pl-c" title="The middle half of the postings; the large dot is the median">{pay_axis(top_)}</th><th>Roles counted</th></tr>{body_}</table></div>'
     g_cat, g_tag, g_comp = defaultdict(list), defaultdict(list), defaultdict(list)
     for j, r in paid:
         g_cat[CAT[j["cat"]]].append((j, r)); g_comp[j["company"]].append((j, r))
@@ -12799,7 +12912,7 @@ def main():
             answer = (f"<p>{hi_} roles advertise a median of {money(med[hi_])}, {round((med[hi_] / med[lo_] - 1) * 100)}% more than {lo_.lower()} roles ({money(med[lo_])}). "
                       "The level comes from the job title; titles without a level word are counted separately.</p>")
         body_ = "".join(f'<tr><td>{e(name)}</td><td><strong>{money(m_)}</strong></td><td style="white-space:nowrap">{money(q1)}–{money(q3)}</td><td>{c:,}</td></tr>' for _, name, m_, q1, q3, c in rows_)
-        return answer + f'<div class="tablewrap t4"><table><tr><th>Level</th><th>Median salary</th><th>Middle half</th><th>Roles</th></tr>{body_}</table></div>'
+        return answer + f'<div class="tablewrap t4"><table><tr><th>Level</th><th>Median advertised salary</th><th>Middle half</th><th>Roles</th></tr>{body_}</table></div>'
     def pay_pic(mids_, title):
         """A card with the spread of advertised pay: postings per band, the band that holds the median marked."""
         md_ = median(mids_)
@@ -12872,10 +12985,12 @@ def main():
     page("salaries/", f"Salary by Job Title: {len(sal_t)} Jobs From Live Postings | {SITE}",
          f"Median salary by job title for {len(sal_t)} jobs, plus by category, level, skill and company, from the pay ranges in {len(paid):,} open job postings. Updated daily.",
          hub_head((("Salaries", ""),), 'Salaries from <span class="hl">live job postings</span>',
-                  f'Job postings that state pay advertise a median of {money(median(all_m))} a year, counted from the {len(paid):,} open roles that publish a yearly US-dollar range; '
+                  # 23 Dec 2026: the first figure stood as "Median $130K" as if it were what people earn; it is the median of the midpoints
+                  # of the yearly US-dollar ranges that postings advertise, and the words under the figures now say so (sal_how)
+                  f'Job postings that state pay advertise a median of {money(median(all_m))} a year. {sal_how(len(all_m))} '
                   f'{100 - SALPCT}% of open postings state no salary at all, which leaves candidates guessing. '
                   f'Each figure is a <a href="{P}/glossary/median/">median</a>: half of the postings advertise more than it, half less. These are advertised ranges, not what people are actually paid.',
-                  [("Median", f"{money(median(all_m))}<small> a year</small>", ' class="g"'), ("Middle half", f"{money(sal_q(.25))}–{money(sal_q(.75))}", ' title="Half of the postings lie between these two figures"'),
+                  [("Median advertised pay", f"{money(median(all_m))}<small> a year</small>", ' class="g"'), ("Middle half", f"{money(sal_q(.25))}–{money(sal_q(.75))}", ' title="Half of the postings lie between these two figures"'),
                    ("Top tenth", f"{money(sal_q(.9))}+", ' title="One posting in ten advertises this much or more"'), ("Job titles", f"{len(sal_t)}", ""), ("Employers", f"{len(g_comp):,}", ' title="Employers whose postings state a yearly range"')],
                   pay_land(all_m, {int(k_) for k_ in re.findall(r"^salary/(\d+)k/$", "\n".join(COMBO_PATHS), re.M)}),
                   ('<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job title' + (f", for example {e(rlow(next((r_[2] for r_ in common_t if not re.search(r' and |&|/', r_[2])), common_t[0][2])))}" if common_t else "") + '" aria-label="Find a job title"></p>' if sal_t else "")      # the example is a title the table has today, and a plain one: not a whole field such as "Healthcare and clinical" (28 Nov 2026)
@@ -12897,7 +13012,7 @@ def main():
                    sub="The open roles with the highest advertised pay, at most two from one employer. Very wide ranges, mostly commission estimates, come after the others.")
          + cite("salaries/", "Salaries from live job postings",
                 f"Job postings that state pay advertise a median of {money(median([(lo + hi) / 2 for _, (lo, hi) in paid]))} a year; {100 - SALPCT}% of open postings state no pay at all. "
-                f"Counted from {len(paid):,} open postings, {MONTH_YEAR}.")
+                f"Counted from the midpoint of each of the {len(paid):,} annual US-dollar pay ranges in open postings, {MONTH_YEAR}.")      # how, not only how many (23 Dec 2026, sal_how)
          + section("Questions about salaries", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in sal_qa) + "</dl>"), head=sal_ld, cls="hub sal dh")
 
     def sal_related(slug, group, k=10):
@@ -12976,8 +13091,8 @@ def main():
         top_jobs = diverse_pairs(best_paid((j for j, _ in group), PAY_TOPS), 20)
         # People type "average <job> salary" and writers quote the answer: the page states it in words, as questions, and for search engines.
         best_c = sorted(((median([(lo + hi) / 2 for _, (lo, hi) in v]), k) for k, v in comp.items() if len(v) >= 3), reverse=True)[:3]
-        sal_qa = [(f"What is the average {label} salary?", f"{money(mean_)} a year on average and {money(median(mids))} at the median, across {len(mids):,} open {label} postings that state pay "
-                   f"({MONTH_YEAR}). The median is the better guide: a few very high offers pull the average up."),
+        sal_qa = [(f"What is the average {label} salary?", f"Advertised pay averages {money(mean_)} a year, with a median of {money(median(mids))}, across {len(mids):,} open {label} postings that state pay "
+                   f"({MONTH_YEAR}), counted from the midpoint of each yearly range; actual offers may differ. The median is the better guide: a few very high offers pull the average up."),      # "advertised" and how (23 Dec 2026)
                   ("What is the typical range?", f"The middle half of the postings offer {money(pct(.25))} to {money(pct(.75))} a year. A quarter offer less and a quarter offer more."),
                   ("Where do these figures come from?", "From the pay ranges employers print in their own job postings, read from their careers pages. The midpoint of each range is counted. "
                    "These are advertised ranges for open roles, mostly in the United States and in US dollars, not what people are actually paid.")]
@@ -13040,7 +13155,7 @@ def main():
             {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in sal_qa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
         if role:      # a kind of work, so the page can also be read as an occupation with its pay
             sal_ld += ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "Occupation", "name": label,
-                "description": f"Advertised pay for {label} roles, from {len(mids):,} open job postings that state a yearly range in US dollars.",
+                "description": f"Median advertised pay for {label} roles, calculated from the midpoint of each of the {len(mids):,} annual US-dollar pay ranges in open job postings.",      # how it is counted (23 Dec 2026)
                 "mainEntityOfPage": {"@type": "WebPage", "url": f"{FULL}/salaries/{slug}/", "lastReviewed": TODAY},
                 "estimatedSalary": [{"@type": "MonetaryAmountDistribution", "name": "base", "currency": "USD", "duration": "P1Y",
                                      "percentile25": round(pct(.25)), "median": round(median(mids)), "percentile75": round(pct(.75))}]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
@@ -13054,8 +13169,10 @@ def main():
              f"The average {lt_} salary is {money(mean_)} a year and the median {money(median(mids))}; the middle half of postings offer {money(pct(.25))} to {money(pct(.75))}. "
              f"Counted from {len(mids):,} postings.",          # the longer second sentence ran past 160 and was dropped, leaving 118 characters (26 Nov 2026)
              crumbs(("Salaries", "salaries/"), (label, "")) + f'<h1>{e(label)} salary: <span class="hl">{money(median(mids))} median</span></h1>'
-             f'<p class="lead">The median advertised {e(lt_)} salary is {money(median(mids))} a year, and the middle half of postings offer {money(pct(.25))} to {money(pct(.75))}, '
-             f'counted from {len(mids):,} open roles that publish a yearly US-dollar range. Advertised ranges, not verified pay.{gov_lead}</p>'
+             # 23 Dec 2026: "counted from N open roles" did not say how; the median is of each range's midpoint (sal_how), as on /salaries/, and
+             # "Actual offers may differ" stands for "Advertised ranges, not verified pay"
+             f'<p class="lead">The median advertised {e(lt_)} salary is {money(median(mids))} a year, and the middle half of postings offer {money(pct(.25))} to {money(pct(.75))}. '
+             f'{sal_how(len(mids), e(lt_) + " job postings")}{gov_lead}</p>'
              + act_row("tools/offer-check/", "Check an offer against these figures", [back] if isinstance(back, tuple) else ()) + stats + pics
              + gov_html + cut
              + (section(f"What changes the pay of {lt_} work", '<ul class="ticks">' + "".join(f"<li><b>{e(x['label'])}.</b> {e(x['text'])}</li>" for x in sm_["factors"]) + "</ul>"
@@ -13071,7 +13188,7 @@ def main():
              + (role_kit(slug, lt_, "salary") if role and slug in by_role and has_rex(slug) else "")      # a kind of work's salary page linked none of its other pages (26 Nov 2026)
              + cite(f"salaries/{slug}/", f"{label} salaries",
                     f"The median advertised salary for {label} roles is {money(median(mids))} a year, and the middle half of postings offer {money(pct(.25))} to {money(pct(.75))}. "
-                    f"Counted from {len(mids):,} open job postings that state pay, {MONTH_YEAR}."), head=sal_ld, cls="sal")
+                    f"Counted from the midpoint of each of the {len(mids):,} annual US-dollar pay ranges in open job postings, {MONTH_YEAR}."), head=sal_ld, cls="sal")      # how (23 Dec 2026)
     lap('a skill that shares its address with a field or a kind of wo')
     # a skill that shares its address with a field or a kind of work ("Payroll", "Procurement") leaves /salaries/<slug>/ to that page,
     # which used to be written over it anyway; the skill page's "salaries" link then leads there
@@ -17114,7 +17231,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          # Sections review, batch 5: the same words and figures; the first screen is one framed panel with the six facts as the
          # row of numbers every page uses, the pictures and the two lists under section headers.
          khero(crumbs(("For investors and partners", "")), "For investors and partners", 'For investors and partners: <span class="hl">the facts</span>',
-               f'A job site that reads employers’ own hiring systems around the clock and shows only what is still open. It is built and run by its founder, <a href="{P}/about/">{FOUNDER}</a>; '
+               f'A job site that reads employers’ own hiring systems around the clock and {HOME_SAYS}. It is built and run by its founder, <a href="{P}/about/">{FOUNDER}</a>; '      # was "shows only what is still open" (23 Dec 2026, HOME_SAYS)
                'software does the reading, and there is no other staff. The numbers below are counted on this page’s build, not written by hand.',
                after=nums([(e(v_), e(k_)) for k_, v_ in inv_facts]))
          + section("The job market [[today]]", market_pics, ("insights/", "All rankings and charts"), label="The data")
@@ -20237,8 +20354,10 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     gj_rows = [trow([rank(i_), cl(c_), f"{OPEN[c_]:,}", f"<strong>{k_:,}</strong>", pctf(gj_dated[c_][1], gj_dated[c_][0]) if gj_dated[c_][0] else "—",
                      f"+{PULSE.get(c_, (0, 0, ''))[0]:,} / −{PULSE.get(c_, (0, 0, ''))[1]:,}", "Yes" if c_ in CHURN else "—"]) for i_, (c_, k_) in enumerate(gj_top)]
     pct90 = FACTS["open_90d_pct"]
+    # 23 Dec 2026: the second sentence read as if the old postings were the ones with no hiring behind them; the measure is only their age
     gj_lead = (f"{pct90}% of the {FACTS['dated_open']:,} open job postings on employers’ own careers pages that carry the employer’s date had been up for more than "
-               f"{LONG_OPEN} days on {fdate(TODAY)}. That is the plainest sign of a ghost job we can measure: a posting kept up with no hiring behind it. "
+               f"{LONG_OPEN} days on {fdate(TODAY)}. Age alone doesn’t show whether an employer plans to hire, but it is the plainest sign we can measure of a ghost job, "
+               "a posting kept up with no hiring behind it. "
                f"In the last 7 days employers took {gj_cl7:,} postings down" + (f", and the postings that closed since {fdate(gj_since.isoformat())} had been up a median of {gj_med} days" if gj_med is not None else "") + ".")
     gj_quote = (f"Of {FACTS['dated_open']:,} open job postings on employers’ own careers pages, {pct90}% had been up for more than {LONG_OPEN} days on {fdate(TODAY)}; "
                 f"{gj_cl7:,} postings were taken down in the 7 days before.")
@@ -20284,7 +20403,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         "\n".join(",".join(csv_cell(x_) for x_ in (f"postings posted by employers in the week of {a_.isoformat()}" + (" (so far)" if now_ else " (from the start of the record)" if part_ else ""),
                                                    p_, "", "", TODAY, "Monday to Sunday, by the employer's own date")) for a_, _, p_, now_, part_ in gj_weeks) + "\n"
     write("data/ghost-jobs.csv", gj_csv, sitemap=False)
-    gj_emp_csv = ("company,open_postings,reposted_open_postings,open_with_employer_date,of_them_up_90_plus_days,posted_last_7_days,closed_last_7_days,reposts_most_jobs_every_two_weeks,page\n"
+    gj_emp_csv = ("company,open_postings,reposted_open_postings,open_with_employer_date,of_them_up_more_than_90_days,posted_last_7_days,closed_last_7_days,reposts_most_jobs_every_two_weeks,page\n"
                   + "".join(",".join(csv_cell(x_) for x_ in (c_, OPEN[c_], k_, gj_dated[c_][0], gj_dated[c_][1], PULSE.get(c_, (0, 0, ""))[0], PULSE.get(c_, (0, 0, ""))[1],
                                                               "yes" if c_ in CHURN else "no", f"{FULL}/companies/{slugify(c_)}/")) + "\n" for c_, k_ in gj_rep.most_common(500)))
     write("data/ghost-jobs-employers.csv", gj_emp_csv, sitemap=False)
@@ -20323,7 +20442,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              "distribution": [{"@type": "DataDownload", "name": "ghost-jobs.csv", "description": "The index: each measure with its value, base, share, date and method, open postings by how long they had been up, and postings taken down and posted week by week.",
                                "encodingFormat": "text/csv", "contentUrl": f"{FULL}/data/ghost-jobs.csv", "contentSize": f"{len(gj_csv.encode())} B"},
                               {"@type": "DataDownload", "name": "ghost-jobs-employers.csv", "description": "The 500 employers with the most open postings that repeat a closed role: open, reposted, "
-                               f"up {LONG_OPEN}+ days, posted and taken down in 7 days, whether they repost most jobs every two weeks, and their page here.",
+                               f"up more than {LONG_OPEN} days, posted and taken down in 7 days, whether they repost most jobs every two weeks, and their page here.",
                                "encodingFormat": "text/csv", "contentUrl": f"{FULL}/data/ghost-jobs-employers.csv", "contentSize": f"{len(gj_emp_csv.encode())} B"}]},
              ensure_ascii=False).replace("</", "<\\/") + "</script>")
     gj_week_rows = [trow([f"{fdate(a_.isoformat())}" + (" (so far)" if now_ else ""), f"{k_:,}", f"{p_:,}"]) for a_, k_, p_, now_, part_ in gj_weeks]
@@ -20355,8 +20474,9 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         gj_chart = (f'<figure class="gj-chart"><img src="{P}/ghost-jobs/ghost-jobs-age.svg" width="1200" height="630" alt="{e(gj_alt)}" loading="lazy" decoding="async">' + gj_bands
                     + f'<figcaption>How long open postings had been up on {fdate(TODAY)}, by the employer’s own posting date; redrawn with every count. '
                     f'Free to reuse with a link to this page: <a href="{P}/ghost-jobs/ghost-jobs-age.svg" download>download the chart (SVG)</a>.</figcaption></figure>')
-    page("ghost-jobs/", f"Ghost Job Statistics ({gj_mon}): {pct90}% of Open Jobs Up {LONG_OPEN}+ Days",
-         f"Ghost job statistics for {gj_mon} from employers’ own careers pages: {pct90}% of open postings up {LONG_OPEN}+ days, {gj_cl7:,} taken down in 7 days, who reposts most.",
+    # 23 Dec 2026: every "90+" of this page (its title and description, the employers' table, the column of their CSV, the Dataset markup)
+    # says "more than 90" ("over 90" where room is short, gj_head), as the count does; the chart and llms.txt already did
+    page("ghost-jobs/", *gj_head(gj_mon, pct90, gj_cl7),
          crumbs(("Hiring reports", "reports/"), ("Ghost jobs index", "")) + f'<h1>Ghost job statistics, <span class="hl">{gj_mon}</span></h1>'
          f'<p class="lead">{e(gj_lead)}</p>'
          + section("[[Ghost job statistics]] at a glance", '<ul class="gj-facts">' + "".join(f'<li>{e(f_)} <a href="#signs">How it is measured</a></li>' for f_ in gj_facts) + "</ul>"
@@ -20379,7 +20499,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          + (section("Postings taken down, [[week by week]]", ttable(["Week of", "Taken down", "Posted by employers"], gj_week_rows, "rkt")
                     + f'<p class="note">Monday to Sunday. A posting counts as taken down on the day it left the employer’s list; whole boards that moved to another hiring system on one day are left out. '
                     f'“Posted” is the employer’s own date.' + (f' The record began on {fdate(gj_since.isoformat())}, so the first week is partial.' if gj_since else "") + "</p>", sid="weeks", label="Closings") if gj_weeks else "")
-         + (section("Employers that [[repost the most]]", ttable(["#", "Employer", "Open postings", "Posted again", f"Up {LONG_OPEN}+ days", "Posted / taken down, 7 days", "Reposts most jobs every 2 weeks"], gj_rows, "rkt rk1")
+         + (section("Employers that [[repost the most]]", ttable(["#", "Employer", "Open postings", "Posted again", f"Up more than {LONG_OPEN} days", "Posted / taken down, 7 days", "Reposts most jobs every 2 weeks"], gj_rows, "rkt rk1")
                     + '<p class="note">“Posted again”: open postings whose role the same employer took down before. Reposting is not proof of a ghost job: a role with many hires or one opened again looks the same. '
                     f'The first 500 employers are in <a href="{P}/data/ghost-jobs-employers.csv">the CSV</a>.</p>', ("insights/long-open-roles/", "Employers with the oldest postings"), sid="employers", label="Employers") if gj_rows else "")
          + gj_qa_html

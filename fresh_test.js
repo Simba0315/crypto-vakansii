@@ -111,7 +111,11 @@ eq('card: an employer the page has not said about waits for the H-1B list, which
 eq('card: first seen 30 hours ago -> no New today', /New today/.test(S.card(seenRow(30))), false);
 S.h1bSeed({ Acme: [120, 2026] });
 const h1 = S.card(seenRow(3));
-eq('card: H-1B sponsor from the list, after New today, with its source', /fitb nw.*<span class="pill fitb h1b" title="120 certified H-1B filings, fiscal year 2026, US Department of Labor">H-1B sponsor<\/span>/.test(h1), true);
+// 23 Dec 2026: "Past H-1B filings", not "H-1B sponsor": the filings are the employer's, the posting does not say it sponsors (build.py h1b_say)
+eq('card: Past H-1B filings from the list, after New today, with its source', /fitb nw.*<span class="pill fitb h1b" title="Acme had 120 certified H-1B filings in FY 2026 \(US Department of Labor\)\. This posting doesn’t confirm sponsorship\.">Past H-1B filings<\/span>/.test(h1), true);
+eq('card: no "H-1B sponsor" left', /H-1B sponsor/.test(h1), false);
+const visa = S.card(S.expand(Object.assign(idx([base.slice(0, 12).concat([[0]], base.slice(13), [0, Math.floor((clock - 3 * 3600000) / 60000)])]), { x: ['Visa sponsorship'] }))[0]);
+eq('card: a posting that mentions sponsorship says so instead', /<span class="pill fitb h1b" title="The posting mentions visa sponsorship\. Acme had 120[^"]*">Visa sponsorship<\/span>/.test(visa), true);
 eq('card: drawn whole, nothing waits', [/data-fb="1"/.test(h1), /data-fw/.test(h1)], [true, false]);
 const other = S.expand({ c: ['Other'], k: ['engineering'], l: [''], t: [], p: [], x: [], e: [''], g: [0], r: [base] })[0];
 S.h1bAll();

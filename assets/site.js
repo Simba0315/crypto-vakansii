@@ -482,7 +482,7 @@
     var me = fitMine(), fb = null, fw = 0;
     if (me) fb = !noFit && me.h1b && !j.lite ? fitBadges(j, me.A, me.h1b, Date.now(), 2) : null;     // drawn with the card: nothing grows later
     else if (!noFit && !j.lite) {
-      // without answers (1 Dec 2026): "New today" and "H-1B sponsor" for every visitor, as the build writes them into its own cards.
+      // without answers (1 Dec 2026): "New today" and the H-1B mark for every visitor, as the build writes them into its own cards.
       // The employer's filings come from the static list (h1bOf); a card drawn before it is read gets its mark when it is (fitMark)
       fb = fitBadges(j, null, H1BS, Date.now(), 2);
       if (h1bOf(j[2]) === undefined) { fw = 1; h1bLoad(); }
@@ -715,7 +715,7 @@
     if (new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) > 1.5 * 864e5) return false;   // the row says "2d" (ageOf)
     return seen - day < 2 * 864e5 && day - seen < 864e5;
   }
-  function fitBadges(j, A, h1b, now, max) {   // the marks of a job, best first: [class, text, tip]. A card shows two at most (Fits you, New today, H-1B sponsor)
+  function fitBadges(j, A, h1b, now, max) {   // the marks of a job, best first: [class, text, tip]. A card shows two at most (Fits you, New today, the H-1B mark)
     var out = [], w, h = h1b && h1b[j[2]];
     if (h && j[24] && j[24].length && j[24].length < 3 && j[24].indexOf('US') < 0 && j[24].indexOf('PR') < 0) h = null;     // a US visa says nothing about a job in Madrid (build.py h1b_pill)
     if (A && A.n >= 2) {
@@ -727,7 +727,14 @@
       var hrs = Math.round((now - j[28] * 60000) / 36e5);
       out.push(['fitb nw', 'New today · apply early', 'We first saw it on the employer’s careers page ' + (hrs < 1 ? 'within the hour' : hrs === 1 ? 'an hour ago' : hrs + ' hours ago') + '. How many people applied is not known.']);
     }
-    if (h && h[0] > 0) out.push(['fitb h1b', 'H-1B sponsor', h[0].toLocaleString('en-US') + ' certified H-1B ' + (h[0] === 1 ? 'filing' : 'filings') + ', fiscal year ' + h[1] + ', US Department of Labor']);
+    // 23 Dec 2026 (build.py h1b_say): "H-1B sponsor" said of the posting what only the employer's past filings show. It is "Past H-1B
+    // filings" with the reason, and a posting that mentions sponsorship itself (its perk, j[18]) says "Visa sponsorship". A row has no
+    // posting text, so the build's "No visa sponsorship" (a posting that refuses it) cannot be drawn here: such a card says "Past H-1B filings".
+    if (h && h[0] > 0) {
+      var past = j[2] + ' had ' + h[0].toLocaleString('en-US') + ' certified H-1B ' + (h[0] === 1 ? 'filing' : 'filings') + ' in FY ' + h[1] + ' (US Department of Labor).';
+      out.push((j[18] || []).indexOf('Visa sponsorship') >= 0 ? ['fitb h1b', 'Visa sponsorship', 'The posting mentions visa sponsorship. ' + past]
+        : ['fitb h1b', 'Past H-1B filings', past + ' This posting doesn’t confirm sponsorship.']);
+    }
     return out.slice(0, max || 2);
   }
   function askApplied(me, now, never, asked, rec) {   // ask "Did you apply?" about the job whose Apply was pressed (me, sessionStorage)?
@@ -796,8 +803,8 @@
     return rec;
   }
 
-  /* ---------- "Fits you", "New today" and "H-1B sponsor" on the cards of every list. Since 1 Dec 2026 the build writes "New today" and
-     "H-1B sponsor" into its own cards for every visitor (build.py new_mark, h1b_pill) and card() below draws them too; "Fits you" needs the
+  /* ---------- "Fits you", "New today" and the H-1B mark on the cards of every list. Since 1 Dec 2026 the build writes "New today" and
+     the H-1B mark into its own cards for every visitor (build.py new_mark, h1b_pill) and card() below draws them too; "Fits you" needs the
      visitor's answers and stays here. For a visitor with answers a card this script drew has its row already (card() keeps it); for the
      cards a page was built with, the rows are asked of our server, 60 to a request (rowsOf), and the build's marks give way to the whole
      set. Two marks at most, at the start of the card's line of tags. ---------- */
@@ -3196,7 +3203,7 @@
 })();
 
 /* job page: how this job fits the visitor (rewritten 27 Nov 2026 on the rules of For you, HRN.fitOf; it had its own copy of them). Its marks
-   (Fits you 4/5, New today, H-1B sponsor), each answer with a tick, a question mark or a cross and the reason, and the posting's skills as
+   (Fits you 4/5, New today, Past H-1B filings), each answer with a tick, a question mark or a cross and the reason, and the posting's skills as
    "you have" and "missing", with the resume checker one click away when some are missing. The card is drawn at once, a row per answer, and
    filled when this job's row comes from our server, so it keeps its height. Without a profile: one quiet line that asks for the six answers. */
 (function () {

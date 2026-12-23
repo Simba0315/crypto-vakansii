@@ -1518,15 +1518,19 @@ eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: ne
   eq('new today: seen 3 h ago but posted in August', F.fitNew(row({ posted: 20260821, seen: min(now - 3 * 36e5) }), now), false);
   eq('new today: seen 30 h ago', F.fitNew(row({ posted: 20261126, seen: min(now - 30 * 36e5) }), now), false);
   eq('new today: no time we first saw it', F.fitNew(row({ posted: 20261127 }), now), false);
-  // the marks of a card: Fits you, New today, H-1B sponsor, at most two, in that order
+  // the marks of a card: Fits you, New today, Past H-1B filings, at most two, in that order
   const fresh = row({ co: 'Big Co', posted: 20261127, seen: min(now - 2 * 36e5), remote: 1, anywhere: 1, hi: 150000, pay: '$120K - $150K', tags: ['SQL'] }), H1B = { 'Big Co': [312, 2026] };
   let b = F.fitBadges(fresh, A, H1B, now, 2);
   eq('badges: fit first, then new today, two at most', b.map((x) => x[1]), ['Fits you 5/5', 'New today · apply early']);
   eq('badges: a full fit has its own look', b[0][0], 'fitb all');
   eq('badges: the fit badge explains itself', b[0][2], '✓ Data research · ✓ Mid-level title · ✓ Remote, open to any country · ✓ Whole range is above $100K · ✓ Your skill: SQL');
-  eq('badges: the job page shows all three', F.fitBadges(fresh, A, H1B, now, 3).map((x) => x[1]), ['Fits you 5/5', 'New today · apply early', 'H-1B sponsor']);
-  eq('badges: the H-1B mark says how many filings, which year, whose data', F.fitBadges(fresh, A, H1B, now, 3)[2][2], '312 certified H-1B filings, fiscal year 2026, US Department of Labor');
-  eq('badges: one answer only gives no fit mark', F.fitBadges(fresh, F.fitAnswers({ where: 'remote' }), H1B, now, 2).map((x) => x[1]), ['New today · apply early', 'H-1B sponsor']);
+  eq('badges: the job page shows all three', F.fitBadges(fresh, A, H1B, now, 3).map((x) => x[1]), ['Fits you 5/5', 'New today · apply early', 'Past H-1B filings']);
+  // 23 Dec 2026: the employer's filings, not a promise of this posting (build.py h1b_say); a posting that mentions sponsorship says so instead
+  eq('badges: the H-1B mark says how many filings, which year, whose data, and what it does not say', F.fitBadges(fresh, A, H1B, now, 3)[2][2],
+    'Big Co had 312 certified H-1B filings in FY 2026 (US Department of Labor). This posting doesn’t confirm sponsorship.');
+  const visaRow = row({ co: 'Big Co' }); visaRow[18] = ['Visa sponsorship'];
+  eq('badges: the posting’s own words come first', F.fitBadges(visaRow, null, H1B, now, 2), [['fitb h1b', 'Visa sponsorship', 'The posting mentions visa sponsorship. Big Co had 312 certified H-1B filings in FY 2026 (US Department of Labor).']]);
+  eq('badges: one answer only gives no fit mark', F.fitBadges(fresh, F.fitAnswers({ where: 'remote' }), H1B, now, 2).map((x) => x[1]), ['New today · apply early', 'Past H-1B filings']);
   eq('badges: a contradiction gives the quiet look', F.fitBadges(row({ cat: 'sales' }), A, {}, now, 2)[0].slice(0, 2), ['fitb no', 'Fits you 1/5']);
   eq('badges: nothing to say', F.fitBadges(row({ co: 'Small' }), null, H1B, now, 2), []);
   // "Did you apply?": only after a real press that took the visitor away, within 2 hours, once per job, never after "Don't ask again"

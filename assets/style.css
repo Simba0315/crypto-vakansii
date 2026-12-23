@@ -2838,6 +2838,9 @@ main.sal .duo td.salbar .bar{width:min(110px,10vw)}
 /* a salary page: the two pictures under the numbers; one alone does not stretch across the page */
 main.sal .pics.two{margin:22px 0 4px}
 main.sal .pics.two .pic:only-child{max-width:560px}
+/* the first figure of /salaries/ is "Median advertised pay" (23 Dec 2026; it was "Median"): on a phone the names of the figures stand on
+   one line each (.lfacts dt), and this one is long enough to push the three figures of a row past the screen, so it may break */
+@media(max-width:700px){main.hub.sal .lfacts dt{white-space:normal}}
 @media(max-width:560px){
   /* a phone: the four columns of the job titles do not fit, so the place in the list (the rows are in order anyway) steps aside */
   .dirt th{white-space:normal}
@@ -6487,6 +6490,12 @@ main.srch .sx-h{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr
 main.srch .sx-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;min-width:0}
 main.srch .sx-t .h1s{margin:0;font:700 30px/1.15 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
 main.srch .sx-t #count{margin:0;font-size:17px;font-weight:550;line-height:1.4;color:var(--muted)}
+/* "What's excluded?" under the count (23 Dec 2026): a small note on its own line, the answer opens under it */
+main.srch .sx-t .sx-ex{flex-basis:100%;margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+main.srch .sx-t .sx-ex[hidden]{display:none}
+main.srch .sx-ex summary{width:max-content;max-width:100%;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+main.srch .sx-ex p{margin:4px 0 0;max-width:64ch;line-height:1.45}
+main.srch .sx-ex a{color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 main.srch .sx-h .rtools{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
 main.srch .sx-h .rtools .btn{margin:0;min-height:38px;white-space:nowrap}
 main.srch .sx-made{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0}

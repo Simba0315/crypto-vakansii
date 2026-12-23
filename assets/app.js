@@ -97,7 +97,7 @@
   try { first = JSON.parse(($('srch-first') || {}).textContent || 'null'); } catch (e) {}
   var PAGE = 50, DEEPEST = first && first.deepest > 0 ? Number(first.deepest) : 10000;      // rows in one answer; the deepest row the engine lists
   if (first && first.jobs) { first.more = first.jobs.length >= 50; first.without = {}; } else first = null;
-  // the employers of that first page with their certified H-1B filings or 0 (build.py), so its cards are drawn with "H-1B sponsor" at once
+  // the employers of that first page with their certified H-1B filings or 0 (build.py), so its cards are drawn with the H-1B mark at once
   if (first && first.h1b && H.h1bSeed) H.h1bSeed(first.h1b);
   var found = [], extra = new Map(), total = 0, got = 0, asked = 0, ctl = null, slow;
   var query = function () {
@@ -236,11 +236,15 @@
     try { box.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { box.scrollIntoView(); }
     try { to.focus({ preventScroll: true }); } catch (e) { to.focus(); }
   });
+  // "What's excluded?" under the count (build.py, 23 Dec 2026): it says why the count is lower than the site's total, so it stands only
+  // while the old postings and talent pools are left out; its link (the address with old=1) takes them in and keeps the rest of the search
+  var exD = $('sx-ex'), exA = $('sx-old');
   var paintCount = function () {
     // Nothing found: when the search words are the only thing chosen there is no filter to remove, so say what to try instead
     var onlyWords = q.value.trim() && !applied.querySelector('.achip');
     count.textContent = total ? total.toLocaleString('en-US') + (total === 1 ? ' job' : ' jobs') :
       (onlyWords ? 'No jobs match “' + q.value.trim() + '”. Check the spelling, or try fewer or different words.' : 'No jobs match. Try removing a filter.');
+    if (exD) exD.hidden = oldOn.checked;
     paintHead();
   };
   // The list leaves out roles open 90+ days and talent pools unless asked; the figure is then lower than the site's total. The chip
@@ -250,6 +254,7 @@
     fFresh.checked = fReal.checked;
     fFresh.addEventListener('change', function () { fReal.checked = fFresh.checked; run(); });
   }
+  if (exA && fReal) exA.addEventListener('click', function (ev) { ev.preventDefault(); fReal.checked = false; if (fFresh) fFresh.checked = false; run(); });
   // The newest first, broken by the hour they were posted (21 Dec 2026): a small clock face whose hand stands at that hour of the visitor's
   // day, then the hour in words; older jobs by the day. Only where the order is the time (no words typed: with words the jobs that have
   // them in the title come first) and only over jobs whose time is known.
