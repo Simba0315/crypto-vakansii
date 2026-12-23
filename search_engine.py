@@ -446,7 +446,11 @@ def query(q, remote=False, limit=20, offset=0, fuzzy=False, cap=50, facets=True)
     ("warehouse", "software engineer": 503), against 0.3 to 0.5 s without them. Returns None when there is nothing to look for."""
     words, said_remote = split_words(q)
     if not words: return None
-    filt = [{"term": {"active": True}}] + ([{"term": {"remote": True}}] if remote or said_remote else [])
+    # the country read as on the search page (read_query), for the United States only: as a word, "us" found "US Accountant" in Manila and
+    # "US Accounts Executive" in India first ("remote support us" in the site's search box, 23 Dec 2026); other places stay words
+    read, place = read_query(q), ""
+    if read["place"] == "united-states" and read["words"]: words, place = read["words"], read["place"]
+    filt = [{"term": {"active": True}}] + ([{"term": {"remote": True}}] if remote or said_remote else []) + ([{"term": {"places": place}}] if place else [])
     body = {"size": max(1, min(int(limit), cap)), "from": max(0, min(int(offset), 1000)), "_source": ["slug"], "track_total_hits": True,
             "query": {"bool": {"must": must_words(words, fuzzy), "filter": filt, "should": rank_words(words)}},
             "aggs": {"remote": {"filter": {"term": {"remote": True}}}, "hybrid": {"filter": {"term": {"hybrid": True}}},
@@ -872,6 +876,9 @@ def _test():
     assert query(".NET engineer")["query"]["bool"]["must"][0]["multi_match"]["query"].lower() == ".net"
     assert query("c++", fuzzy=True)["query"]["bool"]["must"][0]["multi_match"]["fuzziness"] == 0      # no typo forgiven in C++, C#, .NET
     assert "aggs" in query("nurse") and "aggs" not in query("nurse", facets=False)          # the site's search box asks without the counts
+    u = query("remote support us")["query"]["bool"]
+    assert {"term": {"places": "united-states"}} in u["filter"] and [m["multi_match"]["query"] for m in u["must"]] == ["support"], u
+    assert not any("places" in str(x) for x in query("python berlin")["query"]["bool"]["filter"])      # other places stay words here
     d = doc({"slug": "a", "active": True, "title": "T", "usd": [100, 200], "tags": ["Go"], "posted": "2026-11-01"}, "<p>Build &amp; ship</p>")
     assert d["pay_mid"] == 150 and d["body"].strip() == "Build & ship" and d["posted"] == "2026-11-01"
     assert prefer_fuzzy(0, 0) and prefer_fuzzy(2, 6246) and prefer_fuzzy(1, 20)
