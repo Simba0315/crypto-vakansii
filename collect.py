@@ -4534,6 +4534,12 @@ def main():
     global PARSE
     import multiprocessing
     PARSE = cf.ProcessPoolExecutor(int(os.environ.get("HRN_PARSERS") or os.cpu_count() or 2), mp_context=multiprocessing.get_context("spawn"))
+    # Meanwhile the employers' own careers sites are asked about the jobs Workday tells us nothing of (own_sites.py, 23 Dec 2026); the answers go into
+    # the database at the end of the run
+    own_ = None
+    if os.environ.get("HRN_OWN_SITES", "1") != "0":
+        import own_sites
+        own_ = cf.ThreadPoolExecutor(1).submit(own_sites.gather, db, TODAY)
     try:
         # Each hiring system with a limit (ATS_LIMIT) gets a pool of exactly that size. In one shared pool the workers stood waiting for the
         # busiest system's turn while the others had nothing to do. The pools make the gates in fetch() needless here.
@@ -4623,6 +4629,12 @@ def main():
                            read_ok=(live_take.checks(base_).get("read_ok") or {}) if os.environ.get("HRN_TAKE_CHECKS", "0") == "1" else None)
         except Exception as ex:                                     # never a reason to stop the hourly run
             print(f"found by the server: not taken this run ({type(ex).__name__}: {ex})")
+    if own_:                                                       # what the employers' own careers sites say of our Workday jobs (own_sites.py)
+        try:
+            _, shut_, new_ = own_sites.apply(db, own_.result(), TODAY, utc_now(), read={name for name, jobs in results if jobs is not None and name not in late and name not in OVERFLOW}, used=used_slugs)
+            stats["closed"] += shut_; stats["new"] += new_
+        except Exception as ex:                                     # never a reason to stop the hourly run
+            print(f"employers' own sites: not asked this run ({type(ex).__name__}: {ex})")
     if os.environ.get("HRN_TELEGRAM", "1") != "0":                 # jobs from public Telegram job channels (telegram_jobs.py)
         try:
             import telegram_jobs
