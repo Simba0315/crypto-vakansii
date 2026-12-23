@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 16:16 UTC: The assistants' connector (/mcp) searches with the filters of the search page: place, field, entry level, job type, pay, posting date, order and further pages (ask_jobs.py). Its answers mark a job not confirmed for days, give the day of our server's last reading, leave closed jobs out and end with the address of the whole list on the site
 - 2026-12-23 16:06 UTC: 30,516 of the 70,603 open jobs that stood in no field (Other) are filed under their own: case managers, porters, stockers, toolmakers, order selectors, pilots, trades in German, French, Polish and Spanish; branch managers of banks and volunteers of hospices by their employer (build.py FIELD_LAST, FIELD_EMPLOYER)
 - 2026-12-23 15:45 UTC: Employers' own careers sites: twelve faults a second reader proved before the first run are mended, each with its test: half a sitemap, a page that shows nothing, a refusal in the middle, a number inside another number, Atlanta in Gabon, a list that is behind, a run that was cancelled
 - 2026-12-23 15:45 UTC: Phones: the addresses in the tables of /api/ are whole, the H-1B mark in the list of companies is not cut, the search box there is as wide as the page

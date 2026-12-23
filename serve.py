@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
-import build, dedupe, records, search_engine, search_page             # noqa: E402  (build.py is only read here: its main() does not run)
+import ask_jobs, build, dedupe, records, search_engine, search_page             # noqa: E402  (build.py is only read here: its main() does not run)
 
 SITE, P = ROOT / "site", build.P
 STORE = records.Store(ROOT / "data" / "jobs.db", build, live=os.environ.get("HRN_LIVE", "1") != "0")
@@ -113,7 +113,7 @@ MCP_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 # every field; the Claude and ChatGPT directories turn down a connector whose words do not match what it does).
 MCP_COVERAGE = ("open jobs in every field: healthcare, engineering, sales, skilled trades, retail, office, education, government and more, "
                 "mostly in the United States, plus remote jobs and jobs in many other countries")
-MCP_SOURCE = ("Every job is read from the employer's own careers page (US federal jobs from USAJOBS), and the lists are read again around the clock, "
+MCP_SOURCE = ("Every job is read from the employer's own careers page (US federal jobs from USAJOBS), and most lists are read again every day, "
               "so a job the employer takes down leaves the results.")
 # Read-only, never destructive; open world because the jobs are public postings of thousands of employers, not one closed account.
 # annotations.title as well as the tool's own title: the Claude directory reads the name from the annotations (27 Nov 2026).
@@ -121,13 +121,23 @@ MCP_READ = {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": Tru
 MCP_TOOLS = [
     {"name": "search_jobs", "title": "Search open jobs",
      "description": f"Search {build.SITE}: {MCP_COVERAGE}. {MCP_SOURCE} "
-                    "Words are matched in the title, company, skills, place and text of each posting, best match first, e.g. 'registered nurse houston', "
-                    "'entry level accounting', 'warehouse night shift' or 'python remote'. The word 'remote' (or remote_only) keeps remote jobs only. "
-                    "Each result has the place, the pay when the posting states it, the posting date and the job's page.",
+                    "Put the role, skill or company in query and use the filters for the rest: location, field, entry_level, job_type, remote_only, min_salary, "
+                    "posted_within_days. Every argument is optional: location 'Kenya' with remote_only lists every remote job there. "
+                    "Jobs open for more than 90 days are left out. Each result has the place, the pay when the posting states it, the posting date and the job's page; "
+                    "'not confirmed since' marks a job we could not see on the employer's list lately. The answer ends with the address of the whole list.",
      "inputSchema": {"type": "object", "properties": {
-         "query": {"type": "string", "description": "Words to look for: a role, skill, company or place, e.g. 'entry level nurse texas' or 'customer service remote'"},
+         "query": {"type": "string", "description": "A role, skill or company, e.g. 'registered nurse', 'python developer', 'warehouse night shift'"},
+         "location": {"type": "string", "description": "One city, state, region or country, e.g. 'Dallas, TX', 'California', 'Berlin', 'United Kingdom', 'Europe'"},
+         "field": {"type": "string", "enum": list(ask_jobs.FIELDS), "description": "Only jobs of this field"},
          "remote_only": {"type": "boolean", "description": "Only remote jobs", "default": False},
-         "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 10}}, "required": ["query"]},
+         "entry_level": {"type": "boolean", "description": "Only internships and entry-level jobs", "default": False},
+         "job_type": {"type": "string", "enum": list(ask_jobs.TYPES), "description": "Only postings that state this type"},
+         "min_salary": {"type": "integer", "description": "US dollars a year: only jobs whose stated pay reaches it. Many postings state no pay and are left out by this"},
+         "pay_stated": {"type": "boolean", "description": "Only jobs that state the pay", "default": False},
+         "posted_within_days": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Only jobs posted in the last so many days, e.g. 7"},
+         "sort": {"type": "string", "enum": list(ask_jobs.SORTS), "description": "best: best match first (with a query); newest; pay: highest stated pay first"},
+         "page": {"type": "integer", "minimum": 1, "description": "The next page of the same search", "default": 1},
+         "limit": {"type": "integer", "minimum": 1, "maximum": ask_jobs.MOST, "default": 10}}},
      "annotations": {**MCP_READ, "title": "Search open jobs"}},
     {"name": "get_job", "title": "Read one job",
      "description": "The full posting of one job: the employer's own text, place, pay, when it was posted, when it was last seen open, and the link to apply on the employer's site.",
@@ -137,23 +147,45 @@ MCP_TOOLS = [
 ]
 
 
+def told(j, unseen, extra=0):
+    """brief() for an assistant, with the day since which the job has not been confirmed, and how many more openings the role has."""
+    return brief(j) | ({"not_confirmed_since": unseen} if unseen else {}) | ({"other_places": extra} if extra else {})
+
+
+def mcp_search(args):
+    """search_jobs: (the answer in words, the same as data). The search page's own search with its filters (ask_jobs.params); while the search
+    engine does not answer, the words alone in the records file, and the answer says that the filters were not applied."""
+    p = ask_jobs.params(args)
+    url = build.FULL + ask_jobs.address(p)
+    try:
+        if not search_engine.ready(): raise OSError("no index")
+        got = search_engine.listing(p)
+        more = {h["slug"]: extra for h, extra in got["hits"]}
+        items = [told(j, day, more.get(j["slug"], 0)) for j, day in STORE.told(list(more)) if not j.get("tg")]       # Telegram's terms forbid handing channel posts to AI: those stay on the site only
+        return ask_jobs.text(p, got["total"], items, got["without"], url, got["fuzzy"]), {"total": got["total"], "page": p["offset"] // p["limit"] + 1, "more": got["more"], "jobs": items, "list_url": url}
+    except (OSError, KeyError) as err:
+        sys.stderr.write(f"mcp search: {err!r}\n")
+    total, js = STORE.search(" ".join(x for x in (p["q"], str(args.get("location") or "")) if x), remote=p["remote"], limit=p["limit"], offset=p["offset"])
+    items = [told(j, day) for j, day in STORE.told([j["slug"] for j in js if not j.get("tg")])]
+    left = [k for k in ("field", "entry_level", "job_type", "min_salary", "pay_stated", "posted_within_days") if args.get(k)]
+    note = f" The search is being reloaded: only the words were matched, not {', '.join(left)}." if left else ""
+    return ask_jobs.text(p, total, items, {}, url) + note, {"total": total, "page": p["offset"] // p["limit"] + 1, "more": total > p["offset"] + len(js), "jobs": items, "list_url": url}
+
+
 def mcp_call(name, args):
-    if name == "search_jobs":
-        q = str(args.get("query") or "")
-        total, js, _, _ = find(q, remote=bool(args.get("remote_only")), limit=int(args.get("limit") or 10))
-        items = [brief(j) for j in js if not j.get("tg")]          # Telegram's terms forbid handing channel posts to AI: those stay on the site only
-        lines = [f"{total:,} open jobs match “{q}”." + (" The best ones:" if items else " Try fewer or other words.")]
-        lines += [f"{i}. {x['title']} — {x['company']}" + (f" · {x['location']}" if x["location"] else "") + (" · remote" if x["remote"] else "")
-                  + (f" · {x['salary']}" if x["salary"] else "") + (f" · posted {x['posted']}" if x["posted"] else "") + f"\n   {x['url']}" for i, x in enumerate(items, 1)]
-        return "\n".join(lines), {"total": total, "jobs": items}
+    if name == "search_jobs": return mcp_search(args)
     if name == "get_job":
         slug = str(args.get("job") or "").strip().rstrip("/").rsplit("/", 1)[-1]
         j = STORE.record(slug) if re.fullmatch(r"[a-z0-9-]+", slug or "-") else None
         if j is None or j.get("tg"): raise LookupError("No job with that slug or address. Use search_jobs to find one.")
         text = re.sub(r"\s*\n\s*", "\n", build.html.unescape(TAG.sub("\n", j.get("desc") or j.get("excerpt") or ""))).strip()
-        x = brief(j) | {"open": bool(j["active"]), "closed_on": j.get("closed") or "", "apply_url": (j.get("url") or "") if j["active"] else "", "text": text[:8000]}
+        kept = STORE.told([slug]) if j["active"] else []
+        unseen = kept[0][1] if kept else ""
+        if kept: j = {**j, "last_seen": kept[0][0].get("last_seen")}
+        x = told(j, unseen) | {"open": bool(j["active"]), "closed_on": j.get("closed") or "", "apply_url": (j.get("url") or "") if j["active"] else "", "text": text[:8000]}
         head = (f"{x['title']} — {x['company']}" + (f" · {x['location']}" if x["location"] else "") + (f" · {x['salary']}" if x["salary"] else "") + "\n"
-                + (f"Open: last seen on the employer's careers page on {x['last_checked']}. Apply on the employer's site: {x['apply_url']}" if x["open"]
+                + ((f"Not confirmed since {unseen}: we could not see it on the employer's list after that day, so it may have closed. Check it on the employer's site: {x['apply_url']}" if unseen else
+                    f"Open: last seen on the employer's careers page on {x['last_checked']}. Apply on the employer's site: {x['apply_url']}") if x["open"]
                    else f"Closed{' on ' + x['closed_on'] if x['closed_on'] else ''}: it no longer takes applications.") + f"\nPage: {x['url']}\n\n")
         return head + (x["text"] or "The posting has no text here; it is on the employer's page."), x
     raise KeyError(name)
@@ -169,9 +201,9 @@ def mcp(msg):
     if method == "initialize":
         want = prm.get("protocolVersion")
         return ok({"protocolVersion": want if want in MCP_VERSIONS else MCP_VERSIONS[0], "capabilities": {"tools": {"listChanged": False}},
-                   "serverInfo": {"name": "jobs", "title": build.SITE, "version": "1.0.2"},
-                   "instructions": f"{build.SITE}: {MCP_COVERAGE}. {MCP_SOURCE} search_jobs finds jobs by words (role, skill, company, place, "
-                                   "'remote', 'entry level'); get_job reads one posting in full. "
+                   "serverInfo": {"name": "jobs", "title": build.SITE, "version": "1.1.0"},
+                   "instructions": f"{build.SITE}: {MCP_COVERAGE}. {MCP_SOURCE} search_jobs finds jobs by words (role, skill, company) "
+                                   "and by place, field, level, job type, pay and posting date; get_job reads one posting in full. "
                                    "Always give the person the job's page or apply link; people apply on the employer's site."})
     if method == "ping": return ok({})
     if method == "tools/list": return ok({"tools": MCP_TOOLS})

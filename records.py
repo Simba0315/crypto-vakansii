@@ -544,6 +544,42 @@ class Store:
         self.pages.put(key, data)
         return data, False, ms
 
+    def _read_on(self, j):
+        """When live.py last read the job's board to the end, in seconds since 1970 (0: it has not, or this is no live server), stamped on the
+        record when that is later than the reading it carries."""
+        if not (self.live and j.get("active") and not j.get("tg")): return 0
+        # live.py read the company's whole board later than the hourly record did, and this job was on it (one that had left it
+        # would be closed just above): "Last checked" is that day, not the day of the last full rebuild
+        was = self.b.CO_WAS.get(j.get("company"), [])
+        own = [n for n in was if f"-{self.b.slugify(n)}-" in str(j.get("id"))]          # of an employer's several boards, the job's own
+        at = live_checked_at("" if own else j.get("company"), own or was)
+        try:
+            day = datetime.date.fromtimestamp(at).isoformat() if at else ""
+        except (ValueError, OverflowError, OSError):
+            day = ""
+        if day > str(j.get("last_seen") or ""): j["last_seen"] = day
+        # and the time of that reading, which the page shows as "checked 12 minutes ago" (teardown, 26 Nov 2026)
+        if at and datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") > str(j.get("checked_at") or ""):
+            j["checked_at"] = datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return at
+
+    def told(self, slugs):
+        """[(record, the day it was last found on its employer's list when that is long ago, else "")] of these jobs, in the order given, for an
+        assistant (serve.mcp_call): a job found live is read from the live store, a closed one is left out, and the day of the last
+        reading is the one its page shows (23 Dec 2026: the connector gave the day of the last rebuild)."""
+        got, out = {j["slug"]: j for j in self.records(slugs)}, []
+        for s in slugs:
+            j = self.record(s) if s not in got or live_row("SELECT 1 FROM live WHERE slug = ? AND closed != ''", (s,)) else got[s]
+            if not j or not j.get("active"): continue
+            at = self._read_on(j)
+            with self.lock:
+                b = self.b
+                if self.live: b.NOW, b.TODAY = int(time.time()), datetime.date.today().isoformat()
+                else: b.NOW, b.TODAY = self.when["now"], self.when["today"]
+                b.READ_AT = {j.get("company"): at} if at else {}
+                out.append((j, b.unseen_since(j)))
+        return out
+
     def page(self, slug):
         """The finished HTML of a job page, or None when there is no such job.
 
@@ -563,21 +599,7 @@ class Store:
         if text: j["desc"] = text
         if live and live_closed(live[0][2], j) and j.get("active"):      # live.py saw it leave its board: closed now, not at the next upload
             j.update(active=False, closed=live[0][2])
-        at = 0
-        if self.live and j.get("active") and not j.get("tg"):
-            # live.py read the company's whole board later than the hourly record did, and this job was on it (one that had left it
-            # would be closed just above): "Last checked" is that day, not the day of the last full rebuild
-            was = self.b.CO_WAS.get(j.get("company"), [])
-            own = [n for n in was if f"-{self.b.slugify(n)}-" in str(j.get("id"))]          # of an employer's several boards, the job's own
-            at = live_checked_at("" if own else j.get("company"), own or was)
-            try:
-                day = datetime.date.fromtimestamp(at).isoformat() if at else ""
-            except (ValueError, OverflowError, OSError):
-                day = ""
-            if day > str(j.get("last_seen") or ""): j["last_seen"] = day
-            # and the time of that reading, which the page shows as "checked 12 minutes ago" (teardown, 26 Nov 2026)
-            if at and datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") > str(j.get("checked_at") or ""):
-                j["checked_at"] = datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        at = self._read_on(j)
         down, back = (live_down(), live_back()) if self.live else ({}, {})
         with self.lock:
             b, out = self.b, {}

@@ -20061,7 +20061,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     mcp_cursor = json.dumps({"mcpServers": {"jobs": {"url": mcp_url}}}, indent=2)
     mcp_vscode = json.dumps({"servers": {"jobs": {"type": "http", "url": mcp_url}}}, indent=2)
     mcp_html = (f'<p>AI assistants can search these jobs themselves through the MCP connector at <code>{mcp_url}</code>: Streamable HTTP, no key and no sign-in. '
-                'It has two tools: <code>search_jobs</code> (a word search over every open job, best match first, with a remote-only filter) and '
+                'It has two tools: <code>search_jobs</code> (every open job, by words, place, field, level, job type, pay and posting date) and '
                 '<code>get_job</code> (one job in full, with the employer’s own apply link). The assistant then answers with real open jobs and links to them.</p>'
                 + ttable(["Where", "How to add it"], [
                     trow(["Claude", f"Settings, Connectors, Add custom connector, and paste <code>{mcp_url}</code>"]),
@@ -22410,7 +22410,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
 - Role slugs are lowercase with hyphens, as in the addresses above: registered-nurse is nursing, software-engineer, data-analyst, electrician, actuary.
 
 ## For AI assistants and agents
-- A remote MCP server (Streamable HTTP, no key): {FULL}/mcp with `search_jobs` (word search over every open job, best match first, remote filter) and `get_job`. Add it in Claude under Settings, Connectors, Add custom connector; the other clients are on {FULL}/api/#mcp.
+- A remote MCP server (Streamable HTTP, no key): {FULL}/mcp with `search_jobs` (every open job by words, place, field, entry level, job type, pay and posting date) and `get_job`. Add it in Claude under Settings, Connectors, Add custom connector; the other clients are on {FULL}/api/#mcp.
 - A local MCP server with feeds by skill, category, location and company: https://github.com/Simba0315/jobseveryhour-mcp
 - The JSON API above needs no key; CORS is open.
 
