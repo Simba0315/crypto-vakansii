@@ -633,6 +633,7 @@
       if (j) { H.saveJob({ s: s, t: j[1], c: j[2], l: j[21] ? 1 : 0 }); paintRow(li); }
     }
   });
+  document.addEventListener('hrn:jobs', function () { Array.prototype.forEach.call(list.querySelectorAll('.job[data-s]'), paintRow); });      // changed in another tab
   if (pane) pane.addEventListener('click', function (ev) {         // the open job's own Save, Applied and Not interested change its row too
     if (ev.target.closest('#save, #applied, #hide')) setTimeout(function () { Array.prototype.forEach.call(list.querySelectorAll('.job[data-s]'), paintRow); }, 0);
   });

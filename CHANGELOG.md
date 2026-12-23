@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 13:38 UTC: My jobs: a page left open in another tab no longer writes its old list over the new one (an application, a note or a saved job could disappear after a click on Save); two tabs, Back and the account's copy now join change by change
 - 2026-12-23 13:35 UTC: Skills: a nurse's "restful atmosphere" is no longer REST APIs, Elk Grove and Banner Elk no longer the ELK stack, "must own hand tools" no longer mechanical assembly, battery storage no longer storage systems, a company's "Net Promoter System" no longer CSAT (rules checked on 2,793 postings of the week; stored jobs are read again too)
 - 2026-12-23 13:27 UTC: Job pages and their search lines say "On-site" only when the posting's own text does: it was a guess from the city (in a sample 920 lines said it, 55 of those postings did)
 - 2026-12-23 13:24 UTC: A company written under its mended name answers at its old addresses for programs too (/api/v1/companies/<old>.json, /data/companies/, the badge): a partner site had asked for 333 of them in two days and got 404

@@ -20,6 +20,36 @@
     if ((k === 'hrn_jobs' || k === 'hrn_resume') && !set.asked && navigator.storage && navigator.storage.persist) { set.asked = true; try { navigator.storage.persist(); } catch (e) {} }
     if (SYNCED[k]) syncMark(k, was, v);
   }
+  /* My jobs and the "Not interested" list stay in this page's memory while it is open. Another tab, a page the visitor comes Back to and the
+     account's copy change them meanwhile, and the next Save here wrote the old copy over the new one: the application and the note made in the
+     other tab were gone (review of the home page's Save button, 23 Dec 2026; the job pages had it before). keeper() knows how each item was
+     when this page last read or wrote the list. What changed elsewhere since is taken in; what this page changed itself stands, field by field. */
+  function keeper(k, mem) {
+    var was = {}, J = JSON.stringify;
+    var read = function () { try { var t = localStorage.getItem(k); return t === null ? {} : JSON.parse(t) || {}; } catch (e) { return null; } };
+    var mark = function (c) { was = {}; Object.keys(c || {}).forEach(function (id) { was[id] = J(c[id]); }); };
+    var fresh = function () {
+      var cur = read(), moved = false; if (!cur) return false;
+      Object.keys(Object.assign({}, was, cur)).forEach(function (id) {
+        var c = id in cur ? J(cur[id]) : '', w = was[id] || '', m = id in mem ? J(mem[id]) : '';
+        if (c === w || c === m) return;
+        if (m === w) { if (c) mem[id] = cur[id]; else delete mem[id]; moved = true; return; }
+        if (!m || !c || !w || typeof cur[id] !== 'object') return;
+        var W = JSON.parse(w), M = mem[id], C = cur[id];
+        Object.keys(Object.assign({}, W, C)).forEach(function (f) {
+          if (J(M[f]) !== J(W[f]) || J(C[f]) === J(W[f])) return;
+          if (f in C) M[f] = C[f]; else delete M[f];
+          moved = true;
+        });
+      });
+      mark(cur);
+      // the page knows the account's news too now, so a job it takes away after that stays away (syncKeep)
+      try { Object.defineProperty(mem, '__g', { value: syncGen[k] || 0, configurable: true }); } catch (e) {}
+      return moved;
+    };
+    mark(read());
+    return { fresh: fresh, save: function () { fresh(); set(k, mem); mark(read()); } };
+  }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }      // a write that is not a change by the visitor (the merged copy, the sync's own notes)
 
   /* ---------- The same lists on every device (22 Dec 2026). Signed in with a confirmed email, what My jobs keeps goes to the account by
@@ -165,7 +195,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('.ava img'), function (img) { if (img.complete && !img.naturalWidth) dropLogo(img); });
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  var hidden = get('hrn_hidden', {});   // jobs the visitor marked "Not interested"
+  var hidden = get('hrn_hidden', {}), hiddenKeep = keeper('hrn_hidden', hidden);   // jobs the visitor marked "Not interested"
   var mute = get('hrn_mute', {});       // what the visitor never wants in lists: { c: {company: 1}, w: [words in the title] }
   if (!mute.c) mute.c = {}; if (!mute.w) mute.w = [];
 
@@ -1483,6 +1513,7 @@
         paintSave(b);
       });
     };
+    document.addEventListener('hrn:jobs', function () { homeButtons(document); });
     box.addEventListener('click', function (ev) {
       var b = ev.target.closest('.shot-save'); if (!b) return;
       var li = b.parentNode;
@@ -1895,8 +1926,19 @@
       if (due) a.setAttribute('title', due === 1 ? 'A follow-up is due today' : due + ' follow-ups are due'); else a.removeAttribute('title');
     });
   }
-  function store() { set('hrn_jobs', jobs); paint(); }
+  var jobsKeep = keeper('hrn_jobs', jobs);
+  function store() { jobsKeep.save(); paint(); }
   paint();
+  // The lists changed elsewhere: this page takes the news in, and its buttons and rows follow (hrn:jobs)
+  var news = function () { var a = jobsKeep.fresh(), b = hiddenKeep.fresh(); if (!a && !b) return; paint(); document.dispatchEvent(new CustomEvent('hrn:jobs')); };
+  window.addEventListener('storage', function (ev) { if (!ev.key || ev.key === 'hrn_jobs' || ev.key === 'hrn_hidden') news(); });
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted) news(); });
+  document.addEventListener('hrn:synced', news);
+  // Before a click on a job's button does its work: did the job change elsewhere after the button was drawn? Then the button only says so.
+  var movedOn = function (s) {
+    var look = function () { return !!jobs[s] + '|' + (jobs[s] ? jobs[s].st : '') + '|' + !!hidden[s]; }, was = look();
+    news(); return look() !== was;
+  };
   var profile = get('hrn_profile', { skills: [], lvl: '', cat: '', sal: 0, remote: false });
 
   /* job page controls; also used for the preview pane on the search page */
@@ -1965,10 +2007,12 @@
     };
     label();
     saveBtn.addEventListener('click', function () {
+      if (movedOn(me.s)) { label(); return; }
       if (jobs[me.s]) delete jobs[me.s]; else jobs[me.s] = { t: me.t, c: me.c, l: me.l, st: 'saved', at: Date.now(), note: '' };
       store(); label();
     });
     if (appliedBtn) appliedBtn.addEventListener('click', function () {
+      if (movedOn(me.s)) { label(); return; }
       var rec = jobs[me.s];
       if (rec && rec.st !== 'saved') rec.st = 'saved';
       else jobs[me.s] = sentWith({ t: me.t, c: me.c, l: me.l, st: 'applied', at: Date.now(), note: rec ? rec.note : '' });
@@ -2020,7 +2064,7 @@
     if (hideBtn) {
       var paintHide = function () { hideBtn.textContent = hidden[me.s] ? 'Hidden from your searches · undo' : 'Not interested'; };
       paintHide();
-      hideBtn.addEventListener('click', function () { if (hidden[me.s]) delete hidden[me.s]; else hidden[me.s] = 1; set('hrn_hidden', hidden); paintHide(); });
+      hideBtn.addEventListener('click', function () { if (movedOn(me.s)) { paintHide(); return; } if (hidden[me.s]) delete hidden[me.s]; else hidden[me.s] = 1; hiddenKeep.save(); paintHide(); });
     }
   }
   /* Job page extras. Nothing here needs our server: the live check asks the employer's own hiring system from the visitor's
@@ -2099,12 +2143,13 @@
   };
   // kept: the record holds more than "saved" (a status, a note, a follow-up day), so a click on a row must not remove it
   HRN.jobState = function (s) { var r = jobs[s]; return { saved: !!r, kept: !!(r && (r.st !== 'saved' || r.note || r.fu)), hidden: !!hidden[s] }; };
+  document.addEventListener('hrn:jobs', function () { var sb = document.getElementById('save'); if (sb) syncJob(sb.getAttribute('data-slug')); });
   HRN.saveJob = function (j) {
-    if (HRN.jobState(j.s).kept) return;
+    if (movedOn(j.s) || HRN.jobState(j.s).kept) return;
     if (jobs[j.s]) delete jobs[j.s]; else jobs[j.s] = { t: j.t, c: j.c, l: j.l, st: 'saved', at: Date.now(), note: '' };
     store(); syncJob(j.s);
   };
-  HRN.hideJob = function (s) { if (hidden[s]) delete hidden[s]; else hidden[s] = 1; set('hrn_hidden', hidden); syncJob(s); };
+  HRN.hideJob = function (s) { if (movedOn(s)) return; if (hidden[s]) delete hidden[s]; else hidden[s] = 1; hiddenKeep.save(); syncJob(s); };
   bindJob(document);
   near();
 
@@ -2160,6 +2205,7 @@
       if (!was || !/^(INPUT|TEXTAREA|SELECT)$/.test(was.tagName)) try { box.focus({ preventScroll: true }); } catch (e) {}
       box.addEventListener('click', function (ev) {
         var b = ev.target.closest && ev.target.closest('[data-aa]'); if (!b) return;
+        news();
         var what = b.getAttribute('data-aa'), rec = jobs[me.s], now = Date.now();
         if (what === 'x') { close(); return; }
         if (what === 'never') { set('hrn_apply_never', { at: Date.now() }); close(); return; }
@@ -2195,7 +2241,7 @@
       if (!me || !me.gone) return;              // the tab never left: no employer's page was opened
       // back in the resume builder for the file the employer's form asks for: the question waits for the next page (23 Dec 2026)
       if (document.getElementById('rb-app')) return;
-      ss(null);
+      ss(null); news();
       var asked = get('hrn_apply_asked', {}) || {};
       if (!askApplied(me, Date.now(), get('hrn_apply_never', 0), asked, jobs[me.s])) return;
       asked[me.s] = Date.now();
@@ -3087,6 +3133,12 @@
       }
     });
     draw();
+    document.addEventListener('hrn:jobs', function () {
+      var on = root.contains(document.activeElement) && document.activeElement;
+      if (dragKey || (on && /^(INPUT|TEXTAREA|SELECT)$/.test(on.tagName))) return;       // drawn with the next change
+      var row = on && on.closest('[data-s]');
+      draw(row && row.dataset.s, '.mj-dots');
+    });
     // which saved jobs are still open: asked of the server by slug (the list of every job, 22 MB, was downloaded for this until 25 Nov 2026)
     // Only a missing answer for a slug we actually asked about means closed. Update the mark in place:
     // someone can already be typing a note or have a menu open when the answer comes back.
@@ -3122,7 +3174,7 @@
       hiddenNote.innerHTML = [hiddenCount ? hiddenCount + (hiddenCount === 1 ? ' job' : ' jobs') : '', mutedCos.length ? 'these companies: ' + mutedCos.map(esc).join(', ') : '',
         mute.w.length ? 'titles with: ' + mute.w.map(esc).join(', ') : ''].filter(Boolean).join('; ') + ' — hidden from your lists. <button class="linkbtn" id="mj-unhide" type="button">Show everything again</button>';
       hiddenNote.hidden = false;
-      $('mj-unhide').addEventListener('click', function () { hidden = {}; set('hrn_hidden', hidden); mute.c = {}; mute.w = []; set('hrn_mute', mute); hiddenNote.hidden = true; draw(); });
+      $('mj-unhide').addEventListener('click', function () { hiddenKeep.fresh(); Object.keys(hidden).forEach(function (k) { delete hidden[k]; }); hiddenKeep.save(); mute.c = {}; mute.w = []; set('hrn_mute', mute); hiddenNote.hidden = true; draw(); });
     }
     // your data: a copy to keep, a way to move it to another device, and a way to wipe it
     var KEYS = ['hrn_jobs', 'hrn_searches', 'hrn_follow', 'hrn_profile', 'hrn_mute', 'hrn_hidden', 'hrn_seen', 'hrn_resume', 'hrn_resume_set', 'hrn_resumes', 'hrn_alert_on', 'hrn_apply_never', 'hrn_apply_asked'], dataNote = $('mj-data-note'), fileIn = $('mj-file');

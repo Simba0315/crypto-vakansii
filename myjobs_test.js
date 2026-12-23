@@ -38,5 +38,38 @@ eq('header only', f.importCsv('Title,Company\n'), { add: 0, had: 0, none: true }
 eq('no such columns', f.importCsv('Name,Place\nA,B\n'), { add: 0, had: 0, bad: true });
 eq('empty file', f.importCsv(''), { add: 0, had: 0, bad: true });
 
+// Two pages open at once (23 Dec 2026): what one saves is not wiped by the next click on the other. The storage code (get … syncMerge, keeper)
+// is cut out of site.js; every page() is one tab with its own memory over the same storage.
+const s0 = src.indexOf('  var SYNCED = null;'), s1 = src.indexOf('  function esc(s)');
+if (s0 < 0 || s1 < s0) throw new Error('site.js: the storage code was not found');
+const tab = (mem) => new Function('localStorage', 'navigator', 'window', 'document', 'setTimeout', 'clearTimeout',
+  src.slice(s0, s1) + "\nvar jobs = get('hrn_jobs', null) || {}; var keep = keeper('hrn_jobs', jobs); return { jobs: jobs, keep: keep, get: get, merge: syncMerge };")(
+  { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { if (mem.__full) throw new Error('full'); mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } },
+  {}, {}, { getElementById: () => null, addEventListener() {}, dispatchEvent() {} }, () => 0, () => 0);
+const kept = (mem) => JSON.parse(mem.hrn_jobs), rec = (st, note) => ({ t: 'T', c: 'C', st: st, at: 1, note: note || '' });
+{
+  const m = { hrn_jobs: JSON.stringify({ a: rec('saved') }) }, home = tab(m), other = tab(m);
+  other.jobs.a.st = 'applied'; other.jobs.a.note = 'call Ann'; other.jobs.b = rec('saved'); other.keep.save();
+  home.jobs.c = rec('saved'); home.keep.save();
+  eq('Save on an old page keeps the application, the note and the job of the other tab', [kept(m).a.st, kept(m).a.note, Object.keys(kept(m)).sort()], ['applied', 'call Ann', ['a', 'b', 'c']]);
+  eq('no job is marked as taken away', Object.values(JSON.parse(m.hrn_sync_meta).hrn_jobs).every((x) => x > 0), true);
+  delete other.jobs.b; other.keep.save(); home.jobs.a.fu = 5; home.keep.save();
+  eq('a job removed in the other tab does not come back', [Object.keys(kept(m)).sort(), kept(m).a.note, kept(m).a.fu], [['a', 'c'], 'call Ann', 5]);
+  other.keep.fresh(); other.jobs.a.note = 'from the other tab'; other.keep.save(); home.jobs.a.st = 'interview'; home.keep.save();
+  eq('two tabs change one job: both changes stay', [kept(m).a.st, kept(m).a.note], ['interview', 'from the other tab']);
+  eq('nothing new: fresh() says so', home.keep.fresh(), false);
+  delete m.hrn_jobs; home.jobs.d = rec('saved'); home.keep.save();
+  eq('everything erased in another tab stays erased', Object.keys(kept(m)), ['d']);
+  m.__full = 1; home.jobs.e = rec('saved'); home.keep.save(); home.keep.fresh();
+  eq('a write the browser refused is not forgotten by the page', Object.keys(home.jobs).sort(), ['d', 'e']);
+}
+{
+  const m = { hrn_jobs: JSON.stringify({ a: rec('saved') }) }, p = tab(m);
+  p.merge({ hrn_jobs: { a: rec('saved'), x: rec('applied') }, _meta: { hrn_jobs: { a: 1, x: 5 } } });
+  eq('the account\'s news reaches the open page', [p.keep.fresh(), Object.keys(p.jobs).sort()], [true, ['a', 'x']]);
+  delete p.jobs.x; p.keep.save();
+  eq('a job from the account can be removed on the same page', [Object.keys(kept(m)), JSON.parse(m.hrn_sync_meta).hrn_jobs.x < 0], [['a'], true]);
+}
+
 console.log('myjobs_test.js: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
