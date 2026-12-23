@@ -17991,6 +17991,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     # Read before writing (SERP_AI_CHECK.md, 27 Nov): Google's first page and AI answer for "resume templates", ChatGPT for free ATS templates.
     RT = resume_templates
     RT.test((ROOT / "assets" / "resume.js").read_text())
+    RT.test_css((ROOT / "assets" / "resume.css").read_text(encoding="utf-8"))
     rt_lvl, rt_sty, rt_by = dict(RT.LEVELS), dict(RT.STYLES), {t_["id"]: t_ for t_ in RT.TEMPLATES}
     rt_cap = lambda s_: s_[:1].upper() + s_[1:]
     def rt_card(t_):

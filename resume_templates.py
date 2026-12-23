@@ -643,6 +643,19 @@ def sheet(t):
     return f'<div class="rbs tpl-{t["id"]}{a4}" aria-hidden="true">{sheet_html(PEOPLE[t["person"]], t["id"])}</div>'
 
 
+def test_css(css):
+    """23 Dec 2026: the words of 23 templates came apart in the saved PDF ("wi t h", "Toron t o"): Chrome writes a variable font into a PDF as
+    drawings. The sheet uses plain cuts of the same fonts, and capitals spread wider than .1em are read as single letters."""
+    import re
+    rules = [l for l in css.split("\n") if l.startswith(".rbs") and ".pane-empty" not in l]      # .pane-empty: the hint of an empty preview, not the sheet
+    assert len(rules) > 100, len(rules)
+    for l in rules:
+        assert not re.search(r'"(Inter|JetBrains Mono|Schibsted Grotesk|Public Sans|Hanken Grotesk|Outfit)"', l), ("a variable font on the resume sheet", l[:120])
+        for v in re.findall(r"letter-spacing:(-?[\d.]+)em", l):
+            assert float(v) <= .1, ("letters too far apart to be read as a word in the PDF", l[:120])
+    return True
+
+
 def test(js_text=None):
     ids = [t["id"] for t in TEMPLATES]
     assert len(ids) == len(set(ids)) == 31, ids
@@ -688,4 +701,5 @@ def test(js_text=None):
 if __name__ == "__main__":
     from pathlib import Path
     test((Path(__file__).parent / "assets" / "resume.js").read_text())
+    test_css((Path(__file__).parent / "assets" / "resume.css").read_text(encoding="utf-8"))
     print(f"resume_templates: {len(TEMPLATES)} templates, {len(PEOPLE)} people, all checks passed")
