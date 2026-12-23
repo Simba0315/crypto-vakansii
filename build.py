@@ -2287,7 +2287,10 @@ HYBRID_JOB = (r"board certified|bcba\b|behavior|registered|licensed|physical the
               r"customer (?:service|success|support)|office|administrative|executive assistant|paralegal|attorney|accountant|bookkeeper|pharmacist|"
               r"social worker|counselor|psychologist|case manager|care coordinator|human resources|account (?:manager|executive)|sales (?:representative|associate)")
 HYBRID_TITLE = re.compile(WORK_SEP + r"hybrid(?:\s+(?:position|role|schedule|opportunity|work|working|model))?\s*(?=$|[-–—|,/:()\[\]])|\bhybrid (?:position|role|schedule)\b|"
-                          + WORK_SEP + r"hybrid\s+(?:in|from|at|near)\s+[a-z]", re.I)
+                          + WORK_SEP + r"hybrid\s+(?:in|from|at|near)\s+[a-z]|"
+                          # "(Hybrid Remote)", "- Hybrid Remote", "(Hybrid Telework)", "- Hybrid based in Detroit, MI": remote jobs on 23 Dec 2026
+                          # (a choice is written with a slash or "or": "Hybrid/Remote", "Hybrid or Remote" stay remote, WORK_CHOICE)
+                          + WORK_SEP + r"hybrid[\s-]+(?:remote|telework(?:ing)?|telecommut\w*|based)\b", re.I)
 ONSITE_TITLE = re.compile(WORK_SEP + r"(?:100%\s+|fully\s+)?on[- ]?site(?:\s+only)?\s*(?=$|[-–—|,/:()\[\]])|\(\s*[a-z .']+\s+on[- ]?site\s*\)", re.I)
 # the looser forms of 23 Dec 2026, only in a title that does not also say remote: "Implementation Consultant - Remote with travel on-site" and
 # "Field Engineer (Remote, travel onsite)" are remote jobs (review, 23 Dec 2026)
@@ -2329,7 +2332,11 @@ for _t, _h, _o in (("Program Manager II - Hybrid", True, False), ("Agent, Client
                    ("Plug-in Hybrid (PHEV) Calibration Engineer", False, False), ("Field Service Engineer - Onsite Support (Dallas)", False, False),
                    ("Manager, On Site Services", False, False), ("Hybrid Medical Imaging Physicist", False, False),
                    ("Accountant, Oil & Gas - Hybrid", True, False), ("Senior Engineer, Cloud - Hybrid", True, False), ("Software Engineer - Mobile Hybrid", False, False),
-                   ("Implementation Consultant - Remote with travel on-site", False, False), ("Field Engineer (Remote, travel onsite)", False, False)):
+                   ("Implementation Consultant - Remote with travel on-site", False, False), ("Field Engineer (Remote, travel onsite)", False, False),
+                   ("LPN Care Manager (Hybrid Remote) (Baldwin, Mobile & Washington Counties, AL)", True, False), ("Full Stack Software Engineer (Hybrid Telework) TS/SCI /w poly", True, False),
+                   ("TPR Market Physician Clinical Systems Specialist - Hybrid based in Detroit, MI", True, False), ("Hybrid Remote Senior Accountant", True, False),
+                   ("Senior Civil Highway Engineer - HYBRID/REMOTE", False, False), ("Product Director (Hybrid Casual)", False, False),
+                   ("Senior Business Development Representative (Hybrid Outbound & Inbound)", False, False)):
     assert (title_says_hybrid(_t), title_says_onsite(_t)) == (_h, _o), (_t, title_says_hybrid(_t), title_says_onsite(_t))
 
 
