@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 09:16 UTC: Lists: a Hybrid button beside Remote in "Narrow this list", and on the entry-level lists Junior roles and Internships apart
 - 2026-12-23 09:11 UTC: Hybrid jobs: a posting that says "Work arrangement: Hybrid", "This is a hybrid role" or #LI-Hybrid is shown and found as hybrid; it stood as on site when the hiring system gave no workplace
 - 2026-12-23 09:03 UTC: /internships/: a table of the internships that close soon, nearest day first
 - 2026-12-23 09:03 UTC: Job pages say "Apply by" with the last day to apply where the posting’s own text names one (about one posting in thirty of those outside USAJOBS), and the job markup and feed carry that day instead of 30 days from now

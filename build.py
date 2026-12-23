@@ -5320,7 +5320,10 @@ def list_narrow(qs, jobs):
     than three jobs or all of them, is not shown."""
     if not qs or len(jobs) < 20: return ""
     week = HUB["week"] or (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    opts = [("remote=1", "Remote", sum(1 for j in jobs if j["remote"])), ("entry=1", "Entry-level", sum(1 for j in jobs if j.get("entry"))),
+    # an entry-level list holds two different searches, a first job and an internship (30,157 jobs on /entry-level/, 18,101 of them internships): each
+    # gets its button, and the list itself stays whole (outside look, 23 Dec 2026)
+    kinds_ = [("lvl=Junior", "Junior roles", sum(1 for j in jobs if j.get("level") == "Junior")), ("lvl=Intern", "Internships", sum(1 for j in jobs if j.get("level") == "Intern"))] if "entry=1" in qs.split("&") else []
+    opts = kinds_ + [("remote=1", "Remote", sum(1 for j in jobs if j["remote"])), ("hybrid=1", "Hybrid", sum(1 for j in jobs if j.get("hybrid") and not j["remote"]) if "remote=1" not in qs.split("&") else 0), ("entry=1", "Entry-level", sum(1 for j in jobs if j.get("entry"))),
             ("salary=1", "Pay stated", sum(1 for j in jobs if j.get("salary"))), ("age=7", "Posted this week", sum(1 for j in jobs if (j["posted"] or "") >= week))]
     have = {kv.split("=")[0] for kv in qs.split("&")}
     items = [f'<a href="{P}/jobs/?{e(qs)}&amp;{kv}">{lab}<i>{k:,}</i></a>' for kv, lab, k in opts if kv.split("=")[0] not in have and 3 <= k < len(jobs)]
