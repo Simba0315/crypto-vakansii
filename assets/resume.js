@@ -173,9 +173,10 @@
     var with_ = y ? ' with ' + y + ' of experience' : '';
     // 1. plain: who, how long, best at, one result. The result is its own sentence, as a resume line reads (23 Dec 2026: "... in forklift
     // operation. For example: cut late shipments by 18% in six months." did not read like a summary, and a line typed in lower case
-    // began the second summary with a small letter)
+    // began the second summary with a small letter). With no line that has a number, the first line of the latest job is its own
+    // sentence too: "Recent work: led the night shift." was the same label before a small-letter fragment.
     out.push(!ks && !p.best && p.first ? dot(R + with_ + ' who ' + lc1(p.first))
-      : dot(R + with_ + (ks ? (y ? ' in ' : ', skilled in ') + ks : '')) + (p.best ? ' ' + dot(uc1(p.best)) : p.first ? ' Recent work: ' + dot(lc1(p.first)) : ''));
+      : dot(R + with_ + (ks ? (y ? ' in ' : ', skilled in ') + ks : '')) + (p.best ? ' ' + dot(uc1(p.best)) : p.first ? ' ' + dot(uc1(p.first)) : ''));
     // 2. the result first
     if (p.best) out.push(dot(uc1(p.best)) + ' ' + dot(R + with_ + (ks ? ', strongest in ' + ks : '')));
     // 3. where now, and what next
@@ -1577,7 +1578,7 @@
       ['Write my summary' + (tone !== 'plain' ? ' (' + toneName.toLowerCase() + ')' : ''), T.summaryAsk(cv, tone, '')]];
     if (jd) asks.push(['Tailor it to the target job', 'Compare my resume with the job posting below. List the skills and words of the posting my resume is missing, then rewrite my summary and my bullet points to match the posting, using only experience that is in my resume.\n\nJOB POSTING:\n' + post + '\n\nMY RESUME:\n' + cv],
                       ['Write the cover letter', 'Write a short cover letter (under 250 words) for the job posting below, from my resume. Lead with two results from my experience that match the posting. Do not invent anything.\n\nJOB POSTING:\n' + post + '\n\nMY RESUME:\n' + cv],
-                      ['Practise the interview', 'Interview me for the job posting below, one question at a time, using my resume. After each answer, tell me what was strong and what to add.\n\nJOB POSTING:\n' + post + '\n\nMY RESUME:\n' + cv]);
+                      ['Practice the interview', 'Interview me for the job posting below, one question at a time, using my resume. After each answer, tell me what was strong and what to add.\n\nJOB POSTING:\n' + post + '\n\nMY RESUME:\n' + cv]);
     var go = [['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/new'], ['Perplexity', 'https://www.perplexity.ai/']];
     aiAsks = asks;                                                     // the request is copied, not put in the address: a resume does not belong in browser history
     return '<div class="rbc-ai"><p class="rbc-h"><b>AI help</b> with your own ChatGPT, Claude or Perplexity</p>'

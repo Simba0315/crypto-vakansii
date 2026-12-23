@@ -17753,11 +17753,12 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               "and Plus, an optional AI helper. The builder, the PDF and the Word file are free and stay free."))
     rb_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in rb_qa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
-    # 22 Nov (owner: "show up in Google and in AI answers too"): the page is a tool, so it says so in schema.org terms; no rating is claimed
+    # 22 Nov (owner: "show up in Google and in AI answers too"): the page is a tool, so it says so in schema.org terms; no rating is claimed.
+    # 23 Dec 2026: the list said "No account" and, two items on, "No account needed: the resume stays in your browser"; the longer one stays
     rb_ld += ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": f"{SITE} resume builder",
         "url": f"{FULL}/resume/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any, in a web browser", "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-        "featureList": [f"{RB_N} one-column templates that applicant tracking systems read", "Free PDF download", "Free Word download", "No account", "No watermark",
+        "featureList": [f"{RB_N} one-column templates that applicant tracking systems read", "Free PDF download", "Free Word download", "No watermark",
                         "No account needed: the resume stays in your browser", "Signed in, resumes are kept in the account on every device", "Match the resume to open jobs"],
         "publisher": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     # The download question every AI answer leads with ("which builders give the PDF free"), as a short table read from the builders' own pages
@@ -17775,7 +17776,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               + f'</tbody></table></div><p class="note">Read on each builder’s own pricing and help pages on {", ".join(_rb_day(d_) for d_ in _rb_days[:-1])} and {_rb_day(_rb_days[-1])}. '
               f'<a href="{P}/free-resume-builders/">All {len(builders_check.BUILDERS)} builders, with the sources</a>.</p>')
     rb_steps = ('<ol class="steps">'
-                f'<li><b>Pick a template.</b> All {RB_N} are one column with standard headings, so screening software reads them. Switch at any time with the arrows over the page; the colour, font and size are under Design, and the text stays.</li>'
+                f'<li><b>Pick a template.</b> All {RB_N} are one column with standard headings, so screening software reads them. Switch at any time with the arrows over the page; the color, font and size are under Design, and the text stays.</li>'
                 '<li><b>Start with the job you want, your old resume or a blank page.</b> Type the job, and the page opens with an example for that work in gray: you type over it, and what you leave gray never prints. Or give it your old resume: a Word or PDF file is read in your browser, never uploaded, and pasted text is sorted into sections. The builder suggests the skills employers ask for in that job and lines to start from.</li>'
                 '<li><b>See what software reads.</b> The panel beside the page lists what a program finds on it (name, title, contact, jobs and years, education, skills), gives a score and says what to fix while you write.</li>'
                 '<li><b>Download.</b> A PDF through your browser’s print window (choose “Save as PDF”), or a Word file. Free, with no watermark and no account.</li></ol>')
