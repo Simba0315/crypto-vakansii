@@ -497,7 +497,7 @@ class Live:
                 dup += 1; continue          # the same job from another source (or the same link): two postings on one board are two jobs
             desc = j.pop("desc", "") or ""
             if desc: keep.append((j["id"], name, desc))       # kept beyond the live entry, which the next record replaces
-            j["cat"] = build.job_field(j["title"], j.get("cat"))   # the field as the build mends it (build.FIELD_FIX: "Patient Care Technician" is Healthcare)
+            j["cat"] = build.job_field(j["title"], j.get("cat"), j.get("company") or "")   # the field as the build mends it (build.FIELD_FIX: "Patient Care Technician" is Healthcare)
             build.mend_level(j)                  # an apprentice is no intern, "Associate Counsel" no junior: the build's own rule (23 Dec 2026)
             said = dict(j, desc=desc)
             build.read_pay(said)                 # no "$90K - $1,100K" in a live entry either (25 Nov 2026), and no pesos read as dollars (21 Dec 2026)
