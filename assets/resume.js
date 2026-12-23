@@ -1737,10 +1737,12 @@
   var b64u = function (u8) { var s = ''; for (var i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   var unb64u = function (s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var b = atob(s + '==='.slice(0, (4 - s.length % 4) % 4)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   var pipe = function (u8, T) { return new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); };
-  // the link: the filled fields only, squeezed (deflate) where the browser can, else as they are; "z" or "j" says which
+  // the link: the filled fields only, squeezed (deflate) where the browser can, else as they are; "z" or "j" says which. A section hidden
+  // under Design is off the page and the files, so it is not in the link either (23 Dec 2026: hidden references went out with their contacts)
   var shareLink = function (d, priv) {
-    var o = {};
+    var o = {}, hid = d.hide || [];
     SHARE_KEYS.forEach(function (k) {
+      if (hid.indexOf(k) >= 0 || k === 'hide') return;
       var v = d[k];
       if (Array.isArray(v)) { v = v.filter(function (x) { return typeof x === 'string' ? x : Object.keys(x).some(function (f) { return String(x[f] || '').trim(); }); }); if (v.length) o[k] = v; }
       else if (v != null && v !== '' && !(priv && (k === 'email' || k === 'phone'))) o[k] = v;

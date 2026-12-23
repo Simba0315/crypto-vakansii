@@ -13285,8 +13285,8 @@ def main():
     # searches, recently viewed jobs, your data. Each empty part is one line and one button. Nothing was removed.
     mj_part = lambda title_, label_, inner_, sid_="": section(title_, inner_, sid=sid_, label=label_)
     mj_empty = lambda id_, text_, url_, btn_, cls_="ghost": (f'<div class="empty" id="{id_}"><p>{text_}</p><a class="btn {cls_} sm" href="{P}/{url_}">{btn_}</a></div>')
-    page("my-jobs/", f"My Jobs: Saved Jobs, Applications and Notes | {SITE}", "My jobs: the jobs you saved, where each application stands, your notes and saved searches, kept in this browser with no account. Export to CSV any time.",
-         crumbs(("My jobs", "")) + '<h1>My jobs: your <span class="hl">application tracker</span></h1><p class="lead">Saved jobs, applications, notes and searches in one place, so you know what you applied to and who answered. It is all kept in this browser; nothing is uploaded.</p>'
+    page("my-jobs/", f"My Jobs: Saved Jobs, Applications and Notes | {SITE}", "My jobs: the jobs you saved, where each application stands, your notes and saved searches. No account needed; signed in, the list is the same on every device.",
+         crumbs(("My jobs", "")) + '<h1>My jobs: your <span class="hl">application tracker</span></h1><p class="lead">Saved jobs, applications, notes and searches in one place, so you know what you applied to and who answered. With no account it is all kept in this browser and nothing is uploaded; signed in, it is also kept in your account, so your other devices show the same list.</p>'
          f'<p class="note">Want more to save? <a href="{P}/swipe/">Swipe through the newest jobs</a> one at a time. New here? <a href="{P}/job-application-tracker/">How the tracker works, with an example</a>.</p>'
          # signed out: the way to keep the lists on every device (the account merges them, account.js autoSync); site.js says so when signed in
          f'<p class="note mj-sync" id="mj-sync">Keep your jobs on every device: <a href="{P}/account/?sso=google">Continue with Google</a>, free.</p>'
@@ -13320,7 +13320,7 @@ def main():
          + mj_part("Companies you [[follow]]", "Follows", '<ul class="jobs" id="fc-list"></ul>' + mj_empty("fc-empty", "No company yet. Press “Follow” on a company’s page.", "companies/", "Browse companies"))
          + mj_part("Your saved [[searches]]", "Searches", '<ul class="jobs" id="ss-list"></ul>' + mj_empty("ss-empty", "No saved search. Set filters and press “Save this search”.", "jobs/", "Open the search"))
          + mj_part("Recently viewed [[jobs]]", "History", '<ul class="jobs" id="seen-list"></ul>' + mj_empty("seen-empty", "No jobs viewed yet.", "new/", "See the newest jobs"))
-         + mj_part("Your [[data]]", "Backup", '<p class="mjdata-t">Everything on this page is kept in this browser. Keep a copy, move it to another device, or wipe it.</p>'
+         + mj_part("Your [[data]]", "Backup", '<p class="mjdata-t">Everything on this page is kept in this browser (and, signed in, the saved jobs, statuses and searches also in your account). Keep a copy, move it to another device, or wipe it.</p>'
                    '<p class="mjdata"><button class="btn ghost sm" id="mj-backup" type="button">Download a backup</button> <button class="btn ghost sm" id="mj-restore" type="button">Restore from a backup</button> '
                    '<button class="btn ghost sm" id="mj-erase" type="button">Erase everything</button><input type="file" id="mj-file" aria-label="Backup file to restore" accept="application/json,.json" hidden></p>'
                    '<p class="note" id="mj-data-note" role="status"></p>', "data").replace('<section class="sec hsec" id="data">', '<section class="sec hsec mj-data" id="data">', 1)
@@ -17301,7 +17301,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         + "<p>Searching and applying need no account. If you open one, we keep your email address; your password as a salted hash (PBKDF2), never the password itself; "
           "a company name and the company domain the account is tied to, and how that domain was proved (an email on it, a DNS record or a file); "
           "the name, member id and verified email LinkedIn gives us if you choose to attach a LinkedIn profile; <span data-if-google hidden>the address, name and account id Google gives us if you sign in with Google; </span>"
-          "the saved jobs, statuses and searches you choose to keep in sync between your devices; the colleagues you add to your company’s team; the jobs you post, with the notes of the person who reviewed them; "
+          "the saved jobs, statuses and searches you choose to keep in sync between your devices; the resumes you make in the resume builder while signed in (up to ten, so they are the same on every device; deleting one on the account page deletes it from our server); the colleagues you add to your company’s team; the jobs you post, with the notes of the person who reviewed them; "
           + ("and the company pages you claim.</p>" if FREE else "the company pages you claim; and how many times a month you used paid AI tools, if you have them (counts only, never what you sent).</p>")
           + "<p>To keep accounts safe we also keep a hash of the session key while you are signed in (30 days at most), one-time links to confirm an address, set a new password or sign in by email "
           "(only their hash, for 24 hours, 30 minutes and 15 minutes), and a hash of the browser description you signed in from, so that a sign-in from a new browser can be reported to you by email.</p>"
@@ -17325,8 +17325,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         + "<p>For every letter the site sends (an alert, a confirmation link, a new password link, a sign-in notice) we keep for 30 days: the address, the time, what kind of letter it was, "
           "and the answer of the mail server. Never the subject or the text.</p>"
         + ((h2p("Your resume in the resume database, only if you tick it", "resumes")
-            + "<p>The resume builder keeps your resume in your browser. Only if you open an account and tick “Let employers find my resume” is it stored on our server, "
-              "with the words you agreed to and when. Employers whose account is tied to their company’s domain can then find it, but without your name, email, phone or links, "
+            + "<p>The resume builder keeps your resume in your browser, and while you are signed in also in your account (see above), where only you can open it. Only if you tick “Let employers find my resume” can anyone else find it; "
+              "we then keep the words you agreed to and when. Employers whose account is tied to their company’s domain can then find it, but without your name, email, phone or links, "
               "without the names of your employers, and with email addresses, phone numbers and web addresses taken out of the text (you may choose to show your name or your employers). "
               "An employer gets your name and contact details only when you accept its request; if you decline or do not answer in 14 days, it learns nothing about you.</p>"
               "<ul><li><b>You decide where it shows:</b> the kinds of work and the places you want, and companies that must never see it (your current employer, say).</li>"
@@ -17625,7 +17625,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                          [(e(lp_t["title"]), "Applied", fdate(TODAY), e(lp_t["salary"]), "Follow up in about a week if no answer")]))
              if lp_t else "")
     at_rows = [
-        (f'<a href="{P}/my-jobs/">{e(SITE)}</a>', "Free", "No: kept in this browser", "Saved, applied, interviewing, offer, not moving forward; notes; board view; CSV export", "This browser; export to keep a copy"),
+        (f'<a href="{P}/my-jobs/">{e(SITE)}</a>', "Free", "No; signing in keeps it the same on every device", "Saved, applied, interviewing, offer, not moving forward; notes; board view; CSV export", "This browser, and your account if you sign in; CSV export"),
         (lp_vs("jobscan", "Jobscan"), "Free plan includes the Job Tracker", "Yes", "Saved to Applied, Interview and Offer; a Chrome extension saves jobs from other boards", "Its account"),
         (lp_vs("hiringcafe", "HiringCafe"), "Free", "Not stated on the pages we read", "Saved jobs and searches, boards, hidden companies", "Not stated"),
         # strategy item 30 (23 Dec 2026): the trackers people compare with ours, from their own pages
@@ -17640,7 +17640,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         ("What is a job application tracker?", "A list of the jobs you saved and applied to, each with its stage (saved, applied, interview, offer), the date and your notes, so you know where you stand and when to follow up. "
          "A spreadsheet works; a tracker fills the job’s details in for you."),
         ("Is there a free job application tracker with no sign-up?", "Yes. My jobs on this site needs no account: press “Save job” or “Mark as applied” on any job, add notes, switch to a board view and export to CSV. "
-         "It is kept in this browser, so export it to keep a copy."),
+         "It is kept in this browser and, if you sign in, in your account too, so it is the same on your other devices; an export keeps a copy of your own."),
         ("How many applications should I track at once?", f"As many as you are waiting on. {lp_new7:,} of the {n:,} open jobs here were posted in the last 7 days; applying early and following up about a week later "
          "are the two steps a tracker makes easy."),
         ("Can I track jobs from other sites?", "Yes: press “Add a job from another site” and give its title, company and link, or import a CSV exported from another tracker (a title and a company column are enough). Jobscan’s Chrome extension saves jobs from other boards into its tracker after a sign-up."),
@@ -17650,7 +17650,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          "A free job application tracker with no sign-up: save jobs, mark where you applied, move them from applied to interview and offer, add notes and export to CSV.",
          crumbs(("Tools", "tools/"), ("Job application tracker", "")) + '<h1>Job application tracker: <span class="hl">free, with no sign-up</span></h1>'
          '<p class="tldr"><strong>Save a job, mark it applied, move it to interview or offer, and keep notes and dates in one list, free and with no account.</strong> '
-         'Press “Save job” or “Mark as applied” on any job here and it appears in My jobs, with a board view and a CSV export. It is kept in this browser: nothing is uploaded, and an export keeps a copy.</p>'
+         'Press “Save job” or “Mark as applied” on any job here and it appears in My jobs, with a board view and a CSV export. With no account it is kept in this browser and nothing is uploaded; signed in, it is the same on your other devices. An export keeps a copy.</p>'
          + act_row("my-jobs/", "Open my tracker", [("#example", "An example"), ("#compare", "Compared"), ("jobs/", "Find jobs to save")], note="Free, no account.")
          + section("How the job application tracker works, with a [[real job]]", '<ol class="steps"><li>Open a job and press “Save job”; press “Mark as applied” when you send the application.</li>'
                    '<li>In My jobs, move each job from saved to applied, interviewing, offer or not moving forward, and add notes: who you spoke to, what they asked, when to follow up.</li>'
@@ -17702,7 +17702,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               "Use it for wording, check every fact, and put the text into a plain one-column layout that applicant tracking systems read cleanly, such as the templates here."),
              ("Which is the best free resume builder?", "The one that gives you a file employers’ software can read without paying at the end: a one-column layout, a real PDF or Word download, no sign-up. "
               "That is how this builder is made, and the comparison of free builders shows how others handle the download."),
-             ("Do I need to sign up to make a resume here?", "No. You type in the form, the page updates as you go, and you download. Nothing leaves your browser; the draft is kept in this browser so you can come back to it."),
+             ("Do I need to sign up to make a resume here?", "No. You type in the form, the page updates as you go, and you download. Without an account nothing leaves your browser: the draft is kept in this browser so you can come back to it. If you sign in, your resumes are also kept in your account (up to ten) and open on your other devices."),
              ("Will an applicant tracking system read this resume?", "The templates are single-column text with standard headings and no tables, icons or text boxes, which is what screening software reads best. "
               "Match it to a posting with the resume match checker before you apply."),
              ("Can I download my resume as a PDF and as a Word file?", "Yes, both, free. “Download PDF” opens your browser’s print window, where you choose “Save as PDF”; “Word” gives a file that Word, Google Docs and Pages open. "
@@ -17725,7 +17725,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         "url": f"{FULL}/resume/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any, in a web browser", "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "featureList": [f"{RB_N} one-column templates that applicant tracking systems read", "Free PDF download", "Free Word download", "No account", "No watermark",
-                        "The resume stays in your browser", "Match the resume to open jobs"],
+                        "No account needed: the resume stays in your browser", "Signed in, resumes are kept in the account on every device", "Match the resume to open jobs"],
         "publisher": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"}}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     # The download question every AI answer leads with ("which builders give the PDF free"), as a short table read from the builders' own pages
     _rb_by = {b_["name"]: b_ for b_ in builders_check.BUILDERS}
@@ -17995,7 +17995,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    + '“Not stated” means the builder’s own pages do not say.</p>', sid="table", label="The table")
          + section("Questions about [[free resume builders]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in bc_qa) + "</dl>", label="Questions")
          + kcta("This site’s builder", "Make yours here, [[free]]", f'{RB_TPLS.capitalize()} one-column templates that screening software can read, a score with fixes as you type, your old resume imported from Word or PDF, '
-                'and a PDF or Word download at the end. Everything stays in your browser.',
+                'and a PDF or Word download at the end. With no account, everything stays in your browser.',
                 go("resume/", "Open the resume builder") + f'<a href="{P}/resume/examples/">See resume examples</a>')
          + section("Sources for the free resume builders compared", bc_src + f'<p class="note">Read on {bc_when}. Plans and prices change: if a fact here is out of date, tell us from the <a href="{P}/about/">About page</a> and it is corrected.</p>', sid="sources", label="Sources"),
          head=bc_ld, cls="hub sp frb")

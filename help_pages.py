@@ -126,7 +126,7 @@ def groups(c):
           ("Without an account, in this browser only. " if API else "In this browser only. ") + "“My jobs” has a button that erases everything, and another that saves a backup file.",
           ["That covers saved jobs, application statuses and notes, saved searches, your answers on “For you” and your resumes: all of it in this "
            "browser’s local storage, never sent to us."
-           + (" With a free account, the saved jobs, statuses and searches you choose to keep in step are kept with it; on the account page you can "
+           + (" With a free account, the saved jobs, statuses and searches you choose to keep in step, and the resumes you make in the builder while signed in, are kept with it; on the account page you can "
               "download everything the account holds and delete the account yourself." if API else "")],
           [("my-jobs/", "My jobs: back up or erase"), ("privacy/", "Privacy"), ("account/", "Your account")],
           ["what-personal-data-does-jobs-every-hour-keep", "is-my-resume-uploaded-anywhere", "do-i-need-an-account", "how-can-i-be-told-about-new-jobs"]),
@@ -151,7 +151,7 @@ def groups(c):
           [("resume/", "Resume builder"), ("resume/examples/", "Resume examples"), ("tools/resume-review/", "Resume review"), ("tools/cover-letter/", "Cover letter writer")],
           ["is-my-resume-uploaded-anywhere", "what-does-the-resume-review-check", "do-the-tools-use-ai", "is-jobs-every-hour-free"]),
         x("is-my-resume-uploaded-anywhere", "Is my resume uploaded anywhere?",
-          "No. The builder, the resume review and the match checker read the text inside your browser.",
+          ("No, not without an account: the builder, the resume review and the match checker read the text inside your browser." + (" Signed in, the resumes you make in the builder are also kept in your account, so they open on your other devices; nobody else sees them." if API else "")),
           ["A resume you paste on the “For you” page or into a tool is read by a script in your browser. The builder and the tools keep what you "
            "typed in this browser so that it is there next time; each tool has its own Clear button, and “Erase everything” on My jobs removes all of it."],
           [("privacy/", "Privacy"), ("resume/", "Resume builder"), ("tools/resume-match/", "Resume match"), ("my-jobs/", "My jobs")],

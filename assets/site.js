@@ -2913,10 +2913,14 @@
         reader.readAsText(file);
       });
       $('mj-erase').addEventListener('click', function () {
-       sure($('mj-erase'), 'Erase everything this site keeps in this browser: saved jobs, applications, notes, searches, hidden items, your match profile, your resumes and what you typed into the tools? This cannot be undone.', 'Erase everything').then(function (ok) {
+       // Everything of the visitor's goes, the record of what was changed when for the account copy too (hrn_sync_meta: the key of every saved
+       // job, search and follow, 23 Dec 2026); kept are the sign-in, the theme and "do not count my visits", which hold nothing they saved.
+       var signedIn = !!get('hrn_token', ''), KEEP = { hrn_token: 1, hrn_me_email: 1, hrn_me_conf: 1, hrn_known: 1, hrn_role: 1, hrn_theme: 1, hrn_nostats: 1, hrn_owner_key: 1 };
+       sure($('mj-erase'), 'Erase everything this site keeps in this browser: saved jobs, applications, notes, searches, hidden items, your match profile, your resumes and what you typed into the tools? This cannot be undone.'
+         + (signedIn ? ' Your account keeps its own copy of the lists and resumes, and it comes back here the next time this browser is in step with it. On the account page you can delete the resumes one by one, or the account with everything it holds.' : ''), 'Erase everything').then(function (ok) {
         if (!ok) return;
         try {
-          Object.keys(localStorage).forEach(function (k) { if (KEYS.indexOf(k) >= 0 || k.indexOf('hrn_tool_') === 0 || k === 'hrn_lv') localStorage.removeItem(k); });
+          Object.keys(localStorage).forEach(function (k) { if ((k.indexOf('hrn_') === 0 && !KEEP[k]) || KEYS.indexOf(k) >= 0) localStorage.removeItem(k); });
         } catch (e) {}
         location.reload();
        });

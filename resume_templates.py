@@ -518,7 +518,7 @@ PEOPLE = {
 
 # Every template page answers these, in its own words (the name is put in)
 COMMON_QA = [
-    ("Is the {name} resume template free?", "Yes. Fill it in in the resume builder and download it as a PDF or a Word file for free, with no account, no trial and no watermark. Nothing you type is uploaded: the resume stays in your browser."),
+    ("Is the {name} resume template free?", "Yes. Fill it in in the resume builder and download it as a PDF or a Word file for free, with no account, no trial and no watermark. Without an account nothing you type is uploaded: the resume stays in your browser. Signed in, it is also kept in your account, the same on every device."),
     ("Can I change the colour and the font of the {name} template?", "Yes, under Design in the builder: one of eight heading colours or the template's own, the template's font or Inter, Arial, Georgia or Times New Roman, the text size, the line spacing, and US Letter or A4 paper."),
 ]
 
