@@ -13902,10 +13902,10 @@ def main():
                    f'<p class="note">Keep up to five resumes in this browser, each for a kind of job. The skills of the primary one count in every match. Paste one in the <a href="{P}/tools/resume-match/">resume match checker</a> to start.</p></div>', "resumes")
          + '</div>'
          '<div id="mj-root"><div class="rbar"><div class="tabs" id="mj-tabs"></div><div class="mj-acts"><button class="btn ghost sm" id="mj-view" type="button" aria-pressed="false">Board view</button>'
-         '<button class="btn ghost sm" id="mj-export" type="button">Export CSV</button></div></div>'
+         '<button class="btn ghost sm" id="mj-export" type="button" title="Download your jobs as a spreadsheet file (CSV)">Export to a file (CSV)</button></div></div>'
          # a job from another site, by hand or from a CSV of another tracker (22 Dec 2026: the FAQ on /job-application-tracker/ promised it)
          '<div class="mj-addbar"><button class="btn ghost sm" id="mj-add-b" type="button" aria-expanded="false" aria-controls="mj-add">+ Add a job from another site</button>'
-         '<label class="btn ghost sm mj-csv">Import CSV<input type="file" id="mj-csv" accept=".csv,text/csv"></label><span class="note" id="mj-add-n" role="status"></span></div>'
+         '<label class="btn ghost sm mj-csv" title="Add jobs from a spreadsheet file (CSV) saved from another tracker or from here">Import from a file (CSV)<input type="file" id="mj-csv" accept=".csv,text/csv"></label><span class="note" id="mj-add-n" role="status"></span></div>'
          '<form class="mj-add" id="mj-add" hidden novalidate><label>Job title<input name="t" type="text" maxlength="140" required autocomplete="off" placeholder="Product designer"></label>'
          '<label>Company<input name="c" type="text" maxlength="100" required autocomplete="off" placeholder="Acme"></label>'
          # "Link" and "(optional)" in one line like the other labels (23 Dec 2026): as two items of the label's column, "Link" sat a line above them

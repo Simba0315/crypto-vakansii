@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 09:50 UTC: My jobs: the buttons "Import CSV" and "Export CSV" now read "Import from a file (CSV)" and "Export to a file (CSV)", each with a short hint on hover, so a visitor who does not know the term CSV understands what they do. /my-jobs/.
 - 2026-12-23 09:36 UTC: Resume examples: a beginner's example puts every line under its own heading (internship, first job, projects, volunteering, training) with a role a reader knows, on 596 kinds of work; the education line is the one the work asks for (a high school diploma for a barista, a JD for a lawyer, an MD for a physician) instead of the same bachelor's degree on about 500 pages; employers named by the kind of place; a senior's degree ends before the first job.
 - 2026-12-23 09:25 UTC: Job records now keep what the employer changed in an open posting (pay, place, remote or on site, title) and the day we saw it; nothing is shown yet
 - 2026-12-23 09:21 UTC: No experience jobs: more postings that say so in plain words are found ("No prior work experience is required", "No sales experience? We'll train you"); postdoc, physician and nurse practitioner postings are left out
