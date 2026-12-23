@@ -245,7 +245,7 @@ SKILLS = [
     ("PowerShell", r"\bpowershell\b"), ("Shell scripting", r"\bshell script(?:s|ing)?\b|\bunix shell\b"), ("Lua", r"\blua\b"), ("VBA", r"\bvba\b|\bvisual basic for applications\b"),
     ("Groovy", r"\bgroovy\b"), ("Haskell", r"\bhaskell\b"), ("Clojure", r"\bclojure(?:script)?\b"),
     # websites and apps
-    ("REST APIs", r"\brest(?:ful)? (?:apis?|services|web services|endpoints|interfaces)\b|\brestful\b|\brest ?/ ?graphql\b|\bgraphql ?/ ?rest\b|\brest (?:and|or) graphql\b|\bgraphql (?:and|or) rest\b"),
+    ("REST APIs", r"\brest(?:ful)? (?:apis?|services|web services|endpoints|interfaces)\b|\brestful\b(?! (?:atmosphere|environment|sleep|nights?|places?|space|stay|setting|rest|days?|weekend|break))|\brest ?/ ?graphql\b|\bgraphql ?/ ?rest\b|\brest (?:and|or) graphql\b|\bgraphql (?:and|or) rest\b"),
     ("Microservices", r"\bmicro-?services?\b"), ("HTML", r"\bhtml5?\b"), ("CSS", r"\bcss3?\b(?!-[a-z])(?! (?:patient|billing|accounting|department|dept|unit)\b)|\bcss-in-js\b"), ("WebSockets", r"\bweb ?sockets?\b"), ("Protobuf", r"\bprotobufs?\b|\bprotocol buffers\b"),
     ("Redux", r"\bredux\b"), ("Tailwind CSS", r"\btailwind(?:css| css)?\b"), ("SwiftUI", r"\bswiftui\b"), ("Jetpack Compose", r"\bjetpack compose\b|\bcompose multiplatform\b"),
     ("Webpack", r"\bwebpack\b"), ("NestJS", r"\bnest\.?js\b"), ("WebGL", r"\bwebgl\b|\bwebgpu\b"),
@@ -264,7 +264,7 @@ SKILLS = [
     ("OpenAI API", r"\bopenai(?:['’]s)? (?:api|apis|sdk|assistants|agents sdk|models|platform|realtime)\b|\b(?:openai|anthropic|claude|gemini|mistral)(?:,| and| or| /) ?(?:openai|anthropic|claude|gemini|mistral)(?: apis?| models?)\b|\bgpt-?(?:3\.5|4o?|4\.1|5)\b"),
     ("Fine-tuning", r"\bfine-?tun(?:e|ed|ing) (?:of )?(?:llms?|models?|large language models|language models|transformers|foundation models|open-source models|ai models)\b|\b(?:llm|model) fine-?tuning\b|\blora\b(?= ,|,| and| or| fine)|\bqlora\b|\bpeft\b"),
     ("vLLM", r"\bvllm\b|\bsglang\b|\btgi\b(?= ,|,| and| or)"), ("scikit-learn", r"\bscikit-?learn\b|\bsklearn\b"), ("MLflow", r"\bmlflow\b"),
-    ("Speech AI", r"\bspeech recognition\b|\bspeech-to-text\b|\btext-to-speech\b|\bautomatic speech recognition\b|\bspeech synthesis\b"), ("TensorRT", r"\btensorrt\b"),
+    ("Speech AI", r"\bspeech recognition\b(?! ?[-–—:] ?(?:the )?ability|, speech clarity)|\bspeech-to-text\b|\btext-to-speech\b|\bautomatic speech recognition\b|\bspeech synthesis\b"), ("TensorRT", r"\btensorrt\b"),
     ("AWS Bedrock", r"\b(?:aws|amazon) bedrock\b|\bbedrock(?:,| and| or| /) ?(?:sagemaker|vertex|openai|azure openai|anthropic)\b|\b(?:sagemaker|vertex ai|openai|azure openai|anthropic),? (?:and |or |/)?bedrock\b"),
     ("NumPy", r"\bnumpy\b"), ("Vertex AI", r"\bvertex ai\b(?! platforms before)|\bvertex\b(?= pipelines| endpoints)"), ("LlamaIndex", r"\bllama ?index\b"),
     ("Hugging Face", r"\bhugging ?face (?:transformers|hub|datasets|models?|libraries|ecosystem|tokenizers|accelerate|trl|peft|spaces|inference)\b|\b(?:pytorch|tensorflow|jax|langchain|vllm|transformers),? (?:and |or |/)?hugging ?face\b|\bhugging ?face,? (?:and |or |/)?(?:pytorch|tensorflow|jax|langchain|vllm|transformers|openai|scikit)\b|\b(?:e\.g\.,?|such as) hugging ?face\b"),
@@ -338,7 +338,7 @@ SKILLS = [
     ("Google Workspace", r"\bg ?suite\b|\bgoogle workspace\b"), ("TCP/IP", r"\btcp/?ip\b|\btcp/udp\b|\bosi model\b"),
     ("Windows", r"\bwindows (?:10|11|os|desktop|environments?|administration|endpoints?|devices?|pcs?)\b|\bmicrosoft windows\b|\bwindows(?:,| and| or| /) ?(?:mac ?os|linux|unix|mac)\b|\b(?:mac ?os|linux|unix|mac),? (?:and |or |/)?windows\b"),
     ("macOS", r"\bmac ?os(?: x)?\b|\bos x\b"), ("VPN", r"\bvpns?\b|\bipsec\b|\bwireguard\b"),
-    ("Help desk", r"\bhelp ?desk\b|\bservice desk\b|\bdesktop support\b|\btier [12] support\b|\bl[12] support\b"), ("ServiceNow", r"\bservicenow\b(?! ventures)|\bservice now\b"),
+    ("Help desk", r"\bhelp ?desk\b|(?<!customer )\bservice desk\b|\bdesktop support\b|\btier [12] support\b|\bl[12] support\b"), ("ServiceNow", r"\bservicenow\b(?! ventures)|\bservice now\b"),
     ("Active Directory", r"\bactive directory\b|\bentra id\b|\bazure ad\b|\bazure active directory\b|\bldap\b"), ("Unix", r"\bunix\b"), ("BGP", r"\bbgp\b|\bospf\b|\bmpls (?:networks?|vpns?|circuits?|routing|backbone|l[23] ?vpn|te)\b"),
     ("SD-WAN", r"\bsd-?wan\b|\bsase\b"), ("Microsoft 365", r"\b(?:microsoft|office|ms|o) ?365\b|\bm365\b|\bexchange online\b"),
     ("Linux administration", r"\blinux (?:administration|system administration|sysadmin|admin|servers?)\b|\bred hat\b|\brhel\b|\bcentos\b|\bubuntu\b|\bdebian\b"),
@@ -463,7 +463,7 @@ SKILLS = [
     ("Conversion rate optimization", r"\bconversion rate optimi[sz]ation\b|\blanding page optimi[sz]ation\b"),
     # customer support
     ("Customer onboarding", r"\bcustomer onboarding\b|\bclient onboarding\b|\bonboarding (?:new )?(?:customers|clients|accounts)\b"),
-    ("CSAT", r"\bcsat\b|\bnps\b|\bnet promoter\b|\bcustomer satisfaction scores?\b|\bces\b(?=,| and| or|/)"),
+    ("CSAT", r"\bcsat\b|(?<!practitioners \()\bnps\b(?!/pas?\b| (?:score )?(?:of|is) \d)|\bnet promoter (?:scores?|surveys?)\b(?! (?:\(nps\) )?of \d)|\bcustomer satisfaction scores?\b|\bces\b(?=,| and| or|/)"),
     ("Ticketing systems", r"\bticketing (?:systems?|tools?|software)\b|\bticket management\b"),
     ("Escalation management", r"\bescalation management\b|\bhandl(?:e|ing) escalations\b|\bescalated (?:issues|cases|tickets)\b"),
     ("Gainsight", r"\bgainsight\b"),
@@ -479,7 +479,7 @@ SKILLS = [
     ("Audit", r"\b(?:external|internal|financial|statutory|it) audits?\b|\baudit (?:experience|procedures|standards|readiness|support)\b|\bpcaob\b"),
     ("Financial modeling", r"\bfinancial model(?:l)?(?:ing|s)?\b|\bexcel model(?:l)?ing\b|\b(?:three|3)[- ]statement models?\b"),
     ("FP&A", r"\bfp&a\b|\bfinancial planning (?:and|&) analysis\b|\bbudgeting (?:and|&) forecasting\b|\bvariance analysis\b"),
-    ("Month-end close", r"\bmonth[- ]end close\b|\bmonth[- ]end closing\b|\bmonth[- ]end\b|\bclose process\b|\bfinancial close\b|\byear[- ]end close\b"),
+    ("Month-end close", r"\bmonth[- ]end close\b|\bmonth[- ]end closing\b|(?<!bonus at )\bmonth[- ]end\b(?! (?:inventor|stock|physical|counts?\b|bonus))|\bclose process\b|\bfinancial close\b|\byear[- ]end close\b"),
     ("Card payments", r"\bcard (?:payments?|issuing|processing|networks?|schemes?)\b|\b(?:visa|mastercard) (?:and|&|/) (?:mastercard|visa)\b|\binterchange (?:fees|rates)\b|\bchargebacks?\b|\bpayment processing\b"),
     ("M&A", r"\bm&a\b|\bmergers (?:and|&) acquisitions\b|\bcorporate development\b"), ("Internal controls", r"\binternal controls?\b|\bicfr\b|\bcoso\b"), ("GAAP", r"\bgaap\b"),
     ("Revenue recognition", r"\brevenue recognition\b|\basc ?606\b|\bifrs ?15\b"),
@@ -515,7 +515,7 @@ SKILLS = [
     ("LinkedIn Recruiter", r"\blinkedin recruiter\b|\blinkedin talent\b"),
     ("Technical recruiting", r"\btechnical recruit(?:ing|ment)\b|\btech(?:nical)? hiring\b|\bengineering (?:hiring|recruiting)\b"),
     ("Deel", r"\bdeel\b"),
-    ("Employment law", r"\b(?:knowledge|understanding|experience|expertise|familiarity) (?:of|with|in) (?:\w+ ){0,4}?(?:employment|labou?r) laws?\b|\bemployment law (?:experience|expertise|knowledge|matters|issues|compliance|advice)\b|\bwage and hour (?:laws?|compliance|claims)\b"),
+    ("Employment law", r"\b(?:knowledge|understanding|experience|expertise|familiarity) (?:of|with|in) (?:\w+ ){0,4}?(?:employment|labou?r) laws?\b|\bemployment law (?:experience|expertise|knowledge|matters|issues|compliance|advice)\b|\bwage and hour (?:compliance|claims)\b|\b(?:knowledge|understanding|experience|expertise|familiarity) (?:of|with|in) (?:[\w,&-]+ ){0,6}?wage and hour laws?\b|\b(?:ensur\w+|maintain\w*|monitor\w*|oversee\w*) (?:\w+ )?compliance with [^.\n]{0,60}wage and hour laws?\b"),
     ("Benefits administration", r"\bbenefits administration\b|\bbenefits? (?:program|plan) (?:design|management|administration)\b|\bopen enrollment (?:process|administration|period)\b|\bleave (?:administration|management)\b|\bcobra administration\b|\b401\(k\) administration\b"),
     ("Boolean search", r"\bboolean (?:search|strings?|sourcing|logic)\b|\bx-ray search"),
     ("ADP", r"\badp (?:workforce now|payroll|vantage|celergo|globalview|run)\b|\b(?:rippling|workday|gusto|paylocity|paycom|paychex|ukg|ceridian|dayforce|bamboohr),? (?:and |or |/)?adp\b|\badp,? (?:and |or |/)?(?:rippling|workday|gusto|paylocity|paycom|paychex|ukg|ceridian|dayforce|bamboohr|successfactors)\b"),
@@ -566,12 +566,12 @@ SKILLS = [
     ("Smart contract auditing", r"\bsmart contract (?:audit(?:s|ing|ors?)?|security|vulnerabilit(?:y|ies)|reviews?)\b|\bsecurity audits? of smart contracts\b|\bslither\b|\bechidna\b|\bcertora\b"),
     ("Web3", r"\bweb ?3\b(?!\.js|js|\.py)"), ("Blockchain", r"\bblockchains?\b"),
     # hardware and robotics
-    ("Control systems", r"(?<!version )(?<!source )(?<!revision )\bcontrol (?:systems|theory|loops?|algorithms|engineering)\b|\bpid (?:control|controllers?|loops?|tuning)\b|\bkalman filters?\b|\bstate estimation\b|\bmpc\b(?= control)|\bmodel predictive control\b"),
+    ("Control systems", r"(?<!version )(?<!source )(?<!revision )(?<!access )(?<!vehicle safety )(?<!safety and )(?<!document )(?<!quality )(?<!inventory )(?<!cost )(?<!pest )(?<!infection )\bcontrol (?:systems|theory|loops?|algorithms|engineering)\b|\bpid (?:control|controllers?|loops?|tuning)\b|\bkalman filters?\b|\bstate estimation\b|\bmpc\b(?= control)|\bmodel predictive control\b"),
     ("Firmware", r"\bfirmware\b|\bbootloaders?\b"), ("Mechatronics", r"\bmechatronics?\b|\belectromechanical\b|\bactuators?\b|\bsensors and actuators\b|\bstepper motors?\b|\bbldc\b"),
     ("Hardware testing", r"\bhardware (?:testing|validation|verification|bring-?up|debugging|test)\b|\bhil\b|\bhardware[- ]in[- ]the[- ]loop\b|\bdvt\b|\bevt\b|\bpvt\b|\bemc (?:testing|compliance)\b|\bemi/emc\b|\bemc/emi\b"),
     ("Test equipment", r"\boscilloscopes?\b|\bspectrum analy[sz]ers?\b|\blogic analy[sz]ers?\b|\bnetwork analy[sz]ers?\b|\bfunction generators?\b|\btest equipment\b|\blab equipment\b"),
     ("High-performance computing", r"\bhpc\b|\bhigh[- ]performance computing\b|\bslurm\b|\bmpi\b|\binfiniband\b|\brdma\b|\bnccl\b"),
-    ("Storage systems", r"\bstorage systems?\b|\bdistributed storage\b|\bobject storage\b|\bblock storage\b|\bceph\b|\bnvme\b|\bfile systems? (?:development|design|internals)\b"),
+    ("Storage systems", r"(?<!energy )(?<!battery )(?<!file )(?<!medical )(?<!medication )(?<!material )(?<!grain )\bstorage systems?\b|\bdistributed storage\b|\bobject storage\b|\bblock storage\b|\bceph\b|\bnvme\b|\bfile systems? (?:development|design|internals)\b"),
     ("Hardware interfaces", r"\bi2c\b|\buart\b|\bpcie\b|\bjtag\b|\bgpio\b|\bmipi\b|\bddr\d?\b|\bethernet phy\b|\bspi bus\b|\busb protocols?\b|\b(?:usb|spi|ethernet)(?:,| and| or| /|/) ?(?:i2c|uart|pcie|spi|jtag|gpio|can|rs-?(?:232|485))\b|\b(?:i2c|uart|pcie|spi|jtag|gpio|can|rs-?(?:232|485)),? (?:and |or |/ ?)?(?:usb|spi|ethernet)\b"),
     ("PCB design", r"\bpcbs?\b|\bprinted circuit boards?\b|\baltium\b|\bkicad\b|\borcad\b|\ballegro\b(?= pcb)|\bpads (?:layout|pcb)\b|\b(?:altium|orcad|kicad)(?:,| and| or| /|/) ?(?:cadence )?(?:allegro|pads)\b|\b(?:allegro|pads)(?:,| and| or| /|/) ?(?:altium|orcad|kicad)\b|\bmentor (?:graphics|xpedition)\b|\bboard (?:layout|bring-?up)\b|\bcircuit board design\b"),
     ("Operating systems", r"\boperating systems? (?:internals|development|design|concepts|kernels?)\b|\bos internals\b|\bkernel internals\b|\bsystems programming\b|\bmemory management\b|\bvirtual memory\b|\b(?:kernel|cpu|os|process|thread) schedulers?\b"),
@@ -604,7 +604,7 @@ SKILLS = [
     ("Aviation", r"\ba&p licen[cs]e\b|\bairframe and powerplant\b|\bfaa (?:regulations|certificates?|certification|licen[cs]e|part \d+)\b|\bpart (?:121|135|145|91)\b|\bfaa\b|\beasa\b|\bavionics\b|\baircraft maintenance\b"),
     ("Forklift", r"\bforklifts?\b|\bpower(?:ed)? industrial trucks?\b|\breach trucks?\b|\bpallet jacks?\b|\border pickers?\b(?= ,|,| and| or| equipment)|\bscissor lifts?\b|\baerial lifts?\b|\bboom lifts?\b"),
     ("Mechanical assembly", r"\bmechanical assembly\b|\belectro-?mechanical assembly\b|\bassembly (?:line|instructions|drawings|procedures)\b|\bhand tools\b|\bpower tools\b|\btorque (?:tools|wrenches?|specs?)\b"),
-    ("CNC machining", r"\bcnc\b|\bg-?code\b|\bmastercam\b|\bcam programming\b|\bmachining\b|\blathes?\b|\bmills?\b(?= ,|,| and| or)|\bhaas\b|\bmazak\b|\bfanuc\b|\bokuma\b"),
+    ("CNC machining", r"\bcnc\b|\bg-?code\b|\bmastercam\b|\bcam programming\b|\bmachining\b(?! environment)|\blathes?\b|\bmills?\b(?=,? (?:and |or |& )?(?:lathes?|grinders?|edm|drill press\w*|routers?)\b)|\bhaas\b|\bmazak\b|\bfanuc\b|\bokuma\b"),
     ("GD&T", r"\bgd&t\b|\bgeometric dimensioning\b|\btolerance (?:analysis|stack)"),
     ("Lean manufacturing", r"\blean (?:manufacturing|principles|methodolog(?:y|ies)|six sigma|tools|practices|production|management|thinking|operations|enterprise|processes)\b|\bkaizen\b|\b5s\b|\bvalue stream mapping\b|\bkanban systems?\b|\btoyota production system\b|\bpoka[- ]yoke\b|\bgemba\b"),
     ("Electrical troubleshooting", r"\belectrical (?:troubleshooting|schematics|diagrams|drawings)\b|\btroubleshoot(?:ing)? electrical\b|\bmultimeters?\b|\bmegger\b|\bthree[- ]phase\b|\b3[- ]phase\b|\b480v\b"),
@@ -654,7 +654,7 @@ SKILLS = [
     # Development Program for new graduate nurses"), and Veeva also sells the CRM of drug makers' sales reps and a quality system (on the
     # live site that day every "Veeva CRM" sales and "Vault QMS" posting had the skill). Trial work names its trials, GCP, its CTMS, EDC or
     # Medidata, or Veeva's trial products. "Clinical study" too (review of the same day: a "Clinical Study Manager" says it, not "studies").
-    ("Clinical trials", r"\bclinical (?:trials?|research|stud(?:y|ies))\b|\bgood clinical practice\b|\bich[- ]gcp\b|\bctms\b|\bedc\b(?= systems?|,| and)|\bmedidata\b"
+    ("Clinical trials", r"(?<!hundreds of )(?<!thousands of )\bclinical (?:trials?|research|stud(?:y|ies))\b|\bgood clinical practice\b|\bich[- ]gcp\b|\bctms\b|\bedc\b(?= systems?|,| and)|\bmedidata\b"
                         r"|\bveeva (?:vault )?(?:clinical|ctms|etmf|edc|cdms|study|sitevault)\b|\bvault (?:clinical|ctms|etmf|cdms)\b|\bsitevault\b"
                         r"|\b(?:early|late|global)[- ](?:stage )?clinical development\b"
                         r"|\bclinical development (?:pipeline|of (?:new |novel )?(?:drugs|therapies|therapeutics|medicines|compounds|vaccines|candidates))\b"),
@@ -665,7 +665,7 @@ SKILLS = [
     ("Board certification", r"\bboard[- ]certified\b|\bboard certification\b|\bboard[- ]eligible\b|\babim\b|\babfm\b|\bancc\b|\baanp\b"),
     ("FDA regulations", r"\b21 cfr\b|\bfda (?:regulations|regulatory|requirements|guidelines|guidance|submissions|compliance|approvals?|clearance|inspections?|audits)\b|\b510\(k\)|\bpma\b(?= submissions?|,)|\bde novo\b(?= submissions?|,)|\bsamd\b|\bmdr\b(?=,| and| compliance)"),
     ("Pharmacy", r"\bpharmacy (?:licen[cs]e|technician|operations|benefits?)\b|\bpharmd\b|\bptcb\b|\bcpht\b|\bpbm\b|\bformular(?:y|ies)\b"),
-    ("Medicare and Medicaid", r"\bmedicare\b|\bmedicaid\b|\bcms (?:guidelines|regulations|requirements|rules)\b"),
+    ("Medicare and Medicaid", r"\bmedicare\b(?! support)|\bmedicaid\b|\bcms (?:guidelines|regulations|requirements|rules)\b"),
     ("Revenue cycle management", r"\brevenue cycle\b|\bmedical billing\b|\bclaims? (?:submission|denials?|scrubbing)\b|\bdenials? management\b|\brcm (?:collections|operations|specialist|team|and ehr)\b"),
     ("RN license", r"\b(?:rn|registered nurse|nursing) licen[cs](?:e|ure)\b|\blicen[cs]ed (?:as an? )?(?:rn|registered nurse)\b|\bactive (?:\w+ ){0,3}?(?:rn|registered nurse|nursing) licen[cs]e\b|\bcompact (?:rn |nursing |multi-?state )?licen[cs]e\b|\bnlc\b|\bmulti-?state licen[cs]e\b|\bunencumbered (?:\w+ ){0,3}?licen[cs]e\b"),
     ("BLS", r"\bbls\b(?= certif|,| and| or| /|/|\)| card| required| \()|\bbasic life support\b"), ("HL7 FHIR", r"\bfhir\b|\bhl7\b|\bdicom\b"),
@@ -807,7 +807,9 @@ CLINICAL_TITLE = re.compile(r"\b(?:nurs\w*|rn|lpn|lvn|cna|medical assistant|pati
                             r"phlebotom\w*|surgical|sonograph\w*|radiolog\w*|counsel+or|psychiatr\w*|psycholog\w*|social worker|home health|hospice|behavior technician|"
                             r"direct support|dsp|medication|med tech|respiratory|paramedic|emt|midwife|doula|optometr\w*|veterinar\w*|vet tech)\b", re.I)
 TECH_ONLY = {"PHP", "Soldering", "Hardware testing", "Control systems", "Flutter", "Go", "CSS", "HTML", ".NET", "BGP", "Low voltage", "WCAG", "Rust", "Ruby", "Scala",
-             "Elixir", "Slack", "Firmware", "Mechatronics", "Robotics", "Reconciliations", "Accounts payable", "Workday", "Data quality"}
+             "Elixir", "Slack", "Firmware", "Mechatronics", "Robotics", "Reconciliations", "Accounts payable", "Workday", "Data quality",
+             # 23 Dec 2026: a nurse "performs variance analysis related to outcome data", keeps a "restful atmosphere" and works beside "NPs/PAs"
+             "FP&A", "REST APIs", "Storage systems", "CSAT"}
 SOFTWARE_TITLE = re.compile(r"\b(?:software|full[- ]?stack|back[- ]?end|front[- ]?end|web|mobile|ios|android|devops|platform|data|ml|machine learning|site reliability|sre)\b.*"
                             r"\b(?:engineer|developer|programmer|architect)s?\b|\b(?:developer|programmer)\b", re.I)
 NOT_SOFTWARE = {"Accounts payable", "Reconciliations", "Soldering", "Low voltage", "Hazmat", "Forklift", "Cash handling"}
@@ -910,9 +912,17 @@ NEAR = {
                    no=r"\b(?:we are|we're|we’re|stay|stays|staying|remain|remains|being|be|is|are|yet|still|more|truly|enough|highly|its|nimble,|fast,|lean,|(?-i:and|but)) (?-i:agile)\b(?! (?:method|develop|scrum|team|sprint|software|project|product))|"
                       r"\bagile (?:enough|thinking|mindset|to|in|at|and (?:adapt\w*|comfortable|flexible|responsive|nimble|collaborative|fast|able|innovative|resilient)|learners?|workforce|workplace|organi[sz]ation|compan\w+|culture|combat|weapons|plm)\b|learning agile\b"),
     "Hibernate": _Near(more=r"\b(?:spring|jpa|orm|j2ee|jdbc|struts)\b"),
+    # 23 Dec 2026, from 2,793 postings of the week: Banner Elk and Elk Grove are towns, "free meals in EDR" is the staff dining room, and
+    # "must own hand tools" asks a plumber or a groundskeeper for tools, not for assembly work
+    "ELK stack": _Near(more=r"\b(?:splunk|grafana|prometheus|datadog|kibana|logstash|fluentd|fluent ?bit|elastic\w*|opensearch|open search|logging|logs?|monitoring|observability|siem)\b", soft=False,
+                       sure=r"\belk stack\b|\bkibana\b|\blogstash\b|\bfluentd\b|\bfluent ?bit\b", no=r"\belk (?:grove|river|city|creek|mountain|ridge|rapids|point|horn|run|hunting|valley|mound|park)\b|\bbanner elk\b|\b(?:deer|whitetail|antelope|moose|hunt\w*)\b"),
+    "EDR": _Near(more=r"\b(?:siem|soar|soc|security|cyber\w*|threat\w*|xdr|mdr|ngav|antivirus|crowdstrike|sentinel ?one|defender|endpoints?|firewalls?|ids|ips|dlp|malware|incident\w*|detections?|forensic\w*|vulnerabilit\w*|bypass\w*|evasion|evad\w*|red[- ]team\w*|penetration|pentest\w*|offensive)\b", soft=False,
+                 sure=r"\bendpoint (?:detection|security|protection)\b|\b(?:microsoft )?defender\b|\bsentinel ?one\b|\bxdr\b", no=r"\b(?:meals?|dining|parking|appraisals?|flood|dinner|lunch)\b"),
+    "Mechanical assembly": _Near(more=r"\b(?:assembl\w*|sub-?assembl\w*|torque|fasten\w*|blueprints?|schematics?|rivet\w*)\b", soft=False,
+                                 sure=r"\bmechanical assembly\b|\bassembly (?:line|instructions|drawings|procedures)\b|\btorque (?:tools|wrench\w*|specs?)\b"),
 }
 # "SAP" stands for two more things: a Special Access Program next to a clearance, and the substance abuse professional of a truck driver
-SAP_NO = re.compile(r"special access|\bsci\b|\bsar\b|\bsaps\b|\bsap (?:drivers?|program (?:security|manager)|security|clearance|accounts?|facilit\w+|environments?|indoctrinat\w*|nomination)\b|substance abuse|return[- ]to[- ]duty|"
+SAP_NO = re.compile(r"special access|\bsci\b|\bsar\b|\bsaps\b|\bsap (?:drivers?|program (?:security|manager)|security|clearance|accounts?|facilit\w+|environments?|indoctrinat\w*|nomination)\b|substance abuse|return[- ]to[- ]duty|\bsap[- ](?:rtd|ok|violations?|friendly|welcome|accepted|allowed)\b|\brtd\b|"
                     r"\b(?:no|active) sap\b|\bcdl\b|\bdot (?:medical|physical)\b|\bpoly(?:graph)?\b|\bprogram\b[^.]{0,20}\(sap\)", re.I)
 _SOFT = re.compile(_STACK, re.I)
 
@@ -984,6 +994,23 @@ for _t, _b, _no in (("Policy Analyst Supervisor", "Policy Analyst, MPLS FRB. Sup
                     ("Registered Nurse - New Graduate", "Join our Clinical Development Program for new graduate nurses.", "Clinical trials"),
                     ("Pharmaceutical Sales Representative", "Log every call in Veeva CRM.", "Clinical trials"),
                     ("Sr Associate IS Analyst - Veeva Vault Quality", "Configure Veeva Vault QMS for our quality teams.", "Clinical trials"),
+                    # 23 Dec 2026: read in 2,793 postings of the week
+                    ("Registered Nurse - L&D", "Provides a calm, quiet, restful atmosphere. Performs variance analysis related to outcome data.", "REST APIs"),
+                    ("Housekeeper", "Give every guest a restful stay.", "REST APIs"), ("Registered Nurse - L&D", "Performs variance analysis related to outcome data.", "FP&A"),
+                    ("Sales Associate", "Be an active part of the Net Promoter System, a way of working that brings more employee feedback.", "CSAT"),
+                    ("Nurse Practitioner", "Work with surgeons and nurse practitioners/physician assistants (NPs/PAs).", "CSAT"), ("Recruiter", "We have a client NPS of 80.", "CSAT"),
+                    ("Truck Driver", "Orientation is in Elk Grove Village, IL.", "ELK stack"), ("Construction Inspector", "Company cabins in Red River and Banner Elk, North Carolina.", "ELK stack"),
+                    ("Line Cook", "Free Meals in EDR and onsite parking.", "EDR"), ("Loan Clerk", "Review appraisals, flood determinations and EDR checks.", "EDR"),
+                    ("Housekeeper", "Speech Recognition - The ability to identify and understand the speech of another person.", "Speech AI"),
+                    ("Line Cook", "Assist in conducting month-end inventories of the kitchen.", "Month-end close"), ("Service Advisor", "$200-$300 bonus at month end.", "Month-end close"),
+                    ("Line Cook", "Overtime is paid in accordance with applicable federal and Colorado wage and hour laws.", "Employment law"),
+                    ("Truck Driver", "Must have a working knowledge of vehicle safety and control systems.", "Control systems"),
+                    ("Director of Security", "Maintain door locks and access control systems.", "Control systems"), ("Generator Technician", "Service battery energy storage systems (BESS).", "Storage systems"),
+                    ("Cashier", "Work the check stand or the customer service desk.", "Help desk"), ("Planer Operator", "Helps maintain a clean mill and assists with maintenance.", "CNC machining"),
+                    ("Warehouse Associate", "Exposed to a machining environment with moving parts.", "CNC machining"), ("Heavy Truck Driver", "Grasp controls, hand tools and documents.", "Mechanical assembly"),
+                    ("Commercial Electrician", "Install panels using hand tools and power tools.", "Mechanical assembly"), ("Truck Driver", "Benefits: wellness program and Medicare support.", "Medicare and Medicaid"),
+                    ("Patient Transporter", "Our system is engaged in hundreds of clinical trials and research studies.", "Clinical trials"),
+                    ("CDL A Truck Driver", "SAP RTD Status: on Step 5 and have only 1 SAP violation.", "SAP"),
                     # 23 Dec 2026: names of skills that are also ordinary words (NEAR), each from the posting that gave it
                     ("Technical Product Manager", "Licensing, compliance, and third-party rails are core product constraints.", "Rails"),
                     ("Senior Software Engineer", "Python and Go services that move money over our own rails.", "Rails"),
@@ -1027,6 +1054,15 @@ for _t, _b, _yes in (("Network Engineer", "Configure BGP and OSPF on MPLS networ
                      ("Web Developer", "HTML, CSS and JavaScript.", "CSS"), ("Accounts Payable Specialist", "Process invoices; accounts payable experience.", "Accounts payable"),
                      ("Recruiting Coordinator", "Experience with Greenhouse or Lever.", "Greenhouse"),
                      ("Clinical Operations Manager", "Manage clinical trial operations under ICH-GCP.", "Clinical trials"),
+                     ("Backend Engineer", "Design RESTful APIs and microservices.", "REST APIs"), ("Java Developer", "Java, Spring Boot and RESTful services.", "REST APIs"),
+                     ("Support Lead", "Own CSAT and NPS targets.", "CSAT"), ("Support Lead", "Raise our Net Promoter Score every quarter.", "CSAT"),
+                     ("Site Reliability Engineer", "Observability with Prometheus, Grafana, ELK.", "ELK stack"), ("Security Analyst", "Experience with SIEM, SOAR or EDR platforms.", "EDR"),
+                     ("Assembler", "Use hand tools and power tools to assemble gearboxes.", "Mechanical assembly"), ("Machinist", "Run manual mills and lathes.", "CNC machining"),
+                     ("Bookkeeper", "Assist with month-end and year-end close.", "Month-end close"), ("Payroll Manager", "Knowledge of federal and state wage and hour laws.", "Employment law"),
+                     ("Penetration Tester", "Infrastructure testing with EDR bypasses.", "EDR"), ("Senior Payroll Manager", "Ensure compliance with the FLSA, wage and hour laws.", "Employment law"),
+                     ("Storage Engineer", "Design distributed storage systems on NVMe.", "Storage systems"), ("Voice AI Engineer", "Handle latency and speech recognition errors.", "Speech AI"),
+                     ("SCADA Engineer", "Tune PID loops and multi-variable control systems.", "Control systems"), ("Billing Specialist", "Bill Medicare and Medicaid claims.", "Medicare and Medicaid"),
+                     ("IT Analyst", "Work the service desk queue.", "Help desk"), ("Business Analyst", "Configure SAP for the finance team.", "SAP"),
                      ("Clinical Research Associate", "Monitor sites in Medidata Rave and Veeva Vault eTMF.", "Clinical trials"),
                      ("Clinical Trial Manager", "Oversee CROs and vendors.", "Clinical trials"),
                      ("Director, Clinical Science", "Lead early-stage clinical development of our oncology portfolio.", "Clinical trials"),
@@ -1867,7 +1903,8 @@ TAGS_AGAIN = frozenset(NEAR) | {"SAP"} | frozenset(
     "TimescaleDB|Druid|Observability|Istio|RabbitMQ|Loki|Nginx|OpenShift|PagerDuty|Jamf|Intune|FedRAMP|Metasploit|Postman|pytest|JUnit|Lottie|PRDs|Zapier|MS Project|Visio|Miro|6sense|Highspot|Product marketing|"
     "Contentful|AppsFlyer|Customer.io|Semrush|Hootsuite|Gainsight|SAP S/4HANA|Treasury|Coupa|Concur|Adaptive Planning|Carta|Avalara|BlackLine|Sage Intacct|OneStream|LinkedIn Recruiter|Deel|UKG|BambooHR|KYC|MiCA|"
     "CFTC|Crypto custody|On-chain analytics|Arbitrum|Hardware interfaces|PCB design|Operating systems|RF engineering|Compilers|AUTOSAR|GPU programming|CAN bus|Cadence|Siemens NX|ISO 9001|NFPA 70E|SCADA|CFD|Revit|"
-    "Last-mile delivery|Composites|Creo|Onshape|Articulate 360".split("|"))
+    "Last-mile delivery|Composites|Creo|Onshape|Articulate 360|"
+    "REST APIs|Speech AI|Help desk|CSAT|Month-end close|Employment law|Control systems|Storage systems|CNC machining|Medicare and Medicaid|Clinical trials|FP&A".split("|"))
 # without the text: a skill that the old rule gave mostly by another meaning ("fluent" English, CASP+, Earned Value Management, LoRA) stays
 # only beside one of these skills or words
 _CHAIN = r"\b(?:web3|blockchain|solidity|solana|smart contracts?|defi|crypto\w*|bitcoin|tokenomics|staking|wallets?|rollups|on-chain|stablecoins?|digital assets?|ethereum|l2|protocol)\b"
@@ -1877,6 +1914,9 @@ TAG_BESIDE = {"Rails": r"\b(?:ruby|sidekiq|rspec|rails (?:developer|engineer))\b
               "Compilers": r"\b(?:compilers?|c\+\+|c|rust|linux|embedded linux|firmware|gpu programming|computer architecture|rtos)\b", "SCADA": r"\b(?:scada|plc|industrial automation|controls?|automation|electrical|hmi|instrumentation)\b",
               "RF engineering": r"\b(?:rf|antennas?|wireless|radio|radar|microwave|fpga|analog design|dsp|pcb design|firmware|hardware|embedded|microcontrollers|test equipment|wi-fi|lidar)\b",
               "PCB design": r"\b(?:pcb|hardware|electrical|electronics?|firmware|fpga|analog design|embedded|microcontrollers|circuits?|soldering|test equipment|rf engineering|hardware interfaces)\b",
+              "ELK stack": r"\b(?:kibana|elastic\w*|splunk|grafana|prometheus|datadog|kubernetes|docker|linux|terraform|devops|sre|observability|aws|azure|siem|java|python)\b",
+              "EDR": r"\b(?:security|cyber\w*|siem|soc|infosec|threat\w*|endpoints?|firewalls?|intune|active directory|help ?desk|it support|systems? administrator|network\w*)\b",
+              "Mechanical assembly": r"\b(?:assembl\w*|fabricat\w*|manufactur\w*|production|millwright|machinist|mechanical|cnc machining|blueprints?|soldering|gd&t)\b",
               "Concur": r"\b(?:expenses?|travel|accounts payable|accounting|executive assistant|administrative|finance|erp|quickbooks|netsuite|assistant)\b"}
 _BESIDE = {k: re.compile(v, re.I) for k, v in TAG_BESIDE.items()}
 _BY_NAME = {s_.name: s_ for s_ in _SKILL_M}
