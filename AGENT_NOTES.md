@@ -1180,7 +1180,8 @@ every state, so a city named with another state stays off.
   page of the board; Paylocity: `hiringOrganization` in a posting). Never guess one, and look at both boards before two names become one: Jellyfish
   the agency is not Jellyfish the software company, Providence Healthcare (Vancouver) is not Providence Health Care (Indiana).
   The sources files keep the old name, because `collect.py`, live.db and the ids of the jobs hang on it; the job's address never changes, the
-  company's does and the old address forwards. What reads a name from the sources or from live.db must go through `CO_RENAME` (`live_read_ok`,
+  company's does and the old address forwards. 23 Dec 2026: 125 more, most of them "The X" whose Group or Company
+  `discover_ats.clean_name` had cut off (it no longer does), and boards named after a heading ("Open Positions" is Sellars Absorbent Materials). What reads a name from the sources or from live.db must go through `CO_RENAME` (`live_read_ok`,
   `Live.open_ids`) or `CO_WAS`, the way back (`records.live_checked_at`). A logo is found by the slug of the shown name: copy the file, do not move it.
 - **Boards that are not an employer's**: `SANDBOX_CO` (a hiring system's demo boards: "HappyDance [Partnership] (Integration)", "TestBox (Buffer2)"), `DOUBTFUL_CO`
   (boards whose every posting is a clerk's job at a high pay, no site, no address: Online River, Seeto Realty, Kynygroup Org). `doubtful_boards()` prints new
