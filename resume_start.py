@@ -74,7 +74,10 @@ def bench(P, templates):
             '<p class="note rb-hint">“Download PDF” opens your browser’s print window: choose “Save as PDF” as the printer. A backup file keeps your resume on your computer; to continue later, open it with “Import a file” in the first step of the form.</p></details></div>'
             '<div class="rb-reads" id="rb-reads" aria-live="polite" hidden></div>'
             '<div id="rb-check" class="rbc" aria-live="polite" hidden></div></aside></div>'
-            '<div class="rb-dock no-print" id="rb-dock"><button class="btn ghost" type="button" data-dock="page">See the page</button><button class="btn primary" type="button" id="rb-print4">Download PDF</button></div>'
+            '<div class="rb-dock no-print" id="rb-dock"><button class="btn ghost" type="button" data-dock="page">See the page</button><details class="rb-dl" id="rb-dl"><summary class="btn primary">Download</summary><div class="rb-dlo">'
+            '<button type="button" id="rb-print4"><b>PDF</b><span>To send or upload. Opens the print window: save it as a PDF there</span></button>'
+            '<button type="button" id="rb-doc4"><b>Word</b><span>To edit later, or when a form asks for .docx</span></button>'
+            '<button type="button" id="rb-json2"><b>Backup file</b><span>To open the resume here again, also on another device</span></button></div></details></div>'
             '<div id="rb-demand" class="no-print" aria-live="polite"></div>')
 
 

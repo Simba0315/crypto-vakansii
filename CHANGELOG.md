@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 06:15 UTC: Resume builder on a phone: the bar at the bottom has one Download button that opens PDF, Word and the backup file, each with a line on when to use it. Before, the bar gave the PDF alone and Word stood further down among other buttons. /resume/.
 - 2026-12-23 06:13 UTC: A job page starts with "Hours and shifts, in the posting's words": up to three lines of the posting that name its schedule, nights, weekends, overtime or on-call work, quoted as they are (28% of the postings with a text name them). A nurse or a driver decides by the shift, and it stood under "About us". Job pages and the job beside the list on /jobs/.
 - 2026-12-23 06:09 UTC: Remote jobs and Entry-level jobs have a search of their own list under the heading: before, a phone had only the glass in the header, which searches every job. On a phone the "Email me new ... jobs" button of nine lists keeps its short words, so it is no longer cut at both ends. /remote/, /entry-level/ and the lists with an alert of their own.
 - 2026-12-23 06:01 UTC: The sitemap's date of a job page (lastmod) moves only when the employer changed the posting or it opened again. Before, every edit of our own reading rules gave each open Greenhouse, Ashby, Workable and Lever job the date of that day: 113,759 open jobs said 4 or 5 December (other days: 6,000 to 16,000). Those dates are taken back. Job sitemaps and the list of changed pages sent to Bing.

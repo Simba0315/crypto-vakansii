@@ -94,7 +94,7 @@ eq('the card at the top of the preview pane', s.press(p.stickA), [['apply', 'Glo
 eq('the Apply in the preview pane', s.press(p.main), [['apply', 'Globex', 'boards.greenhouse.io']]);
 
 // the builder's buttons: no report for the click (resume.js counts the file), and HRN.countResume sends only the kind of file
-const ids = ['rb-print', 'rb-print2', 'rb-print3', 'rb-print4', 'rb-vprint', 'rb-doc', 'rb-doc2', 'rb-doc3'];
+const ids = ['rb-print', 'rb-print2', 'rb-print3', 'rb-print4', 'rb-vprint', 'rb-doc', 'rb-doc2', 'rb-doc3', 'rb-doc4'];
 const btns = ids.map((id) => el('button', { id: id, class: 'btn primary', type: 'button' }, [], 'Download PDF'));
 s = run({ page: jobPage('Acme'), extra: btns, path: '/resume/' });
 eq('the PDF and Word buttons send nothing on their click', btns.map((b) => s.press(b)), ids.map(() => []));

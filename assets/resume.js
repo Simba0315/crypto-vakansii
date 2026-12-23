@@ -1038,13 +1038,19 @@
   // the site's own statistics count a resume made here at the moment its file is made (23 Dec 2026): site.js matched the buttons' ids, and
   // four of the eight were never counted: rb-print3, rb-print4 (the phone's PDF button), rb-doc3 and rb-vprint. Only the kind of file is
   // sent (HRN.countResume, there only when the statistics run), never the resume, its name or the file's name.
+  // the phone's one Download button (23 Dec 2026: the bar had the PDF alone, and Word stood further down among other buttons): it opens
+  // the three kinds of file, and closes once one is made, on a tap elsewhere and with Esc
+  var dlShut = function (ev) { var d_ = $('rb-dl'); if (d_ && d_.open && !(ev && d_.contains(ev.target))) d_.open = false; };
+  document.addEventListener('click', dlShut);
+  document.addEventListener('keydown', function (ev) { var d_ = $('rb-dl'); if (ev.key === 'Escape' && d_ && d_.open) { d_.open = false; d_.querySelector('summary').focus(); } });
   var counted = function (kind) { if (H.countResume) try { H.countResume(kind); } catch (e) {} };
   /* Nothing but contacts (or nothing at all) on the sheet: said before the file is made, on the page, with a way to take it anyway
      (23 Dec 2026: a visitor who had filled in the first step got a file with a name and an email and no word about it). */
   var bodyless = function (d) {
     return !['summary', 'skills', 'interests'].some(function (k) { return String(d[k] || '').trim(); }) && !Object.keys(LISTS).some(function (k) { return filledOf(k, d).length; });
   };
-  var file = function (btn, make) {
+  var file = function (btn, make_) {
+    var menu = btn && btn.closest && btn.closest('#rb-dl'), make = function () { if (menu) menu.open = false; make_(); };
     if (viewing || !btn || !H.sure || !bodyless(data)) { make(); return; }
     H.sure(btn, hasContent(data) ? 'The file would hold your contact details only: no jobs, school or skills yet.' : 'The resume is still empty, so the page would be blank.', 'Download anyway')
       .then(function (ok) { if (ok) make(); });
@@ -1181,7 +1187,7 @@
       }, function () { so.textContent = 'This browser could not make the link. Download the PDF instead.'; });
     }
     else if (t.id === 'rb-doc2' || t.id === 'rb-doc3') file(t, wordFile);
-    else if (t.id === 'rb-doc') file(t, wordFile);
+    else if (t.id === 'rb-doc' || t.id === 'rb-doc4') file(t, wordFile);
     // plain text for the application forms that ask for the resume pasted into a box (Workday, Taleo, many small employers)
     else if (t.id === 'rb-plain') copyText(asText(), function () { t.textContent = 'Copied: paste it into the form'; setTimeout(function () { t.textContent = 'Copy as plain text'; }, 2500); });
     else if (t.id === 'rb-myjobs') {
@@ -1193,7 +1199,7 @@
           : 'My jobs keeps five resumes, and five are there: <a href="' + H.base + '/my-jobs/#resumes">remove one</a> first.';
       });
     }
-    else if (t.id === 'rb-json') jsonFile();
+    else if (t.id === 'rb-json' || t.id === 'rb-json2') { dlShut(); jsonFile(); }
     else if (t.id === 'rb-exgo') {
       var pick = ($('rb-expick').value || '').trim().toLowerCase();
       exList().then(function (all) {
