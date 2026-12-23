@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 06:01 UTC: The sitemap's date of a job page (lastmod) moves only when the employer changed the posting or it opened again. Before, every edit of our own reading rules gave each open Greenhouse, Ashby, Workable and Lever job the date of that day: 113,759 open jobs said 4 or 5 December (other days: 6,000 to 16,000). Those dates are taken back. Job sitemaps and the list of changed pages sent to Bing.
 - 2026-12-23 05:55 UTC: a file made on the site (Word, backup, letters, the jobs table) stays ready for a minute instead of 1 to 5 seconds: an iPhone asks before it downloads, and a slower answer found the file gone. The resume builder says when the PDF or Word file would hold contact details only, or nothing, with "Download anyway". Pages: /resume/, cover letters, resignation letters, the account's table.
 - 2026-12-23 05:47 UTC: a job open beside the list has "Copy job link" next to "Open full page": the address bar holds the search, so there was no link to that job to send to anybody. Page: /jobs/ on wide screens.
 - 2026-12-23 05:44 UTC: a search for one of the 22 US cities whose list holds its whole metro area says so under the count, with a link to the jobs by town (a search for Dallas showed jobs in Plano and nothing said why). Page: /jobs/.

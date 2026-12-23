@@ -1518,6 +1518,8 @@ def fetch_feed(src, reuse=None):
             rec["h"] = h
 # >>> not rules (21 Dec 2026: "MX$600K" was stored as "$600K")
         elif ats == "ashby": mend_pay(rec, ats, ashby_pay(raw))
+        # what the feed itself said, for "changed" (altered; 23 Dec 2026); a time of saving alone ("updated_at") is no change of the posting
+        rec["rh"] = raw_hash({k: v for k, v in raw.items() if k not in ("updated_at", "updatedAt")} if isinstance(raw, dict) else raw)
 # <<< not rules
         out.append(rec)
 
@@ -1850,6 +1852,7 @@ def fetch_usajobs(src, reuse=None):
                         f"{r.get('workSchedule') or ''} {r.get('appointmentType') or ''}", "<p>" + html.escape(text) + "</p>")
             if rec is None: continue
             rec["h"] = h
+        rec["rh"] = raw_hash({k: v for k, v in r.items() if k != "positionOpeningStatus"})          # see add() in fetch_feed
         out.append(rec)
     return name, out
 
@@ -3077,6 +3080,30 @@ def fetch(src, reuse=None):              # noqa: F811  (the hiring systems above
     return in_city(src, _fetch_any(src, reuse))
 
 
+RULE_DAYS = ("2026-12-04", "2026-12-05", "2026-12-23")          # the days an edit of the rules dated every job of those systems (altered)
+
+
+def altered(old, new):
+    """Whether the employer changed the posting since the last run: the feed's own entry ("rh") differs. "h" has our rules in it, so every
+    edit of a rule gave each open Greenhouse, Ashby, Workable and Lever job "changed today" in the sitemap although its text was the same
+    (113,759 open jobs said 4 or 5 December on 22 Dec 2026; other days have 6,000 to 16,000). A record made before "rh" was kept for its
+    system says nothing about a change: not altered."""
+    return bool(old.get("rh") and new.get("rh") and old["rh"] != new["rh"])
+
+
+assert altered({"rh": "a", "h": "1"}, {"rh": "b", "h": "2"}) and not altered({"rh": "a", "h": "1"}, {"rh": "a", "h": "2"}) and not altered({"h": "1"}, {"rh": "a", "h": "2"})
+
+
+def change_day(old, new):
+    """The "changed" of a posting read again: today when the employer altered it or opened it again, else the day it had."""
+    if altered(old, new) or not old.get("active"): return TODAY
+    return None if old.get("changed") in RULE_DAYS and not old.get("rh") else old.get("changed")
+
+
+assert [change_day(dict(o, active=True), {"rh": "b"}) for o in ({"changed": "2026-12-04"}, {"changed": "2026-12-04", "rh": "b"}, {"changed": "2026-12-11"}, {"rh": "a"}, {"rh": "b"})] \
+    == [None, "2026-12-04", "2026-12-11", TODAY, None] and change_day({"active": False, "rh": "b"}, {"rh": "b"}) == TODAY
+
+
 def rename_records(db, files=None):
     """A company renamed in its sources file keeps its old name in "was" (20 Nov 2026: names given in capitals, "ARC OF CARROLL
     COUNTY" -> "ARC of Carroll County"). Every record of the old name takes the new one before anything is compared, so its jobs keep
@@ -3471,8 +3498,8 @@ def main():
                 j.update(slug=old["slug"], first_seen=old["first_seen"])
                 if old.get("first_seen_at"): j["first_seen_at"] = old["first_seen_at"]      # jobs first seen before exact times were kept have none
                 # the day the job's page last changed, for the sitemap's lastmod (build.py, 26 Nov 2026): the posting's text changed, or it opened again
-                ch_ = TODAY if (old.get("h") and j.get("h") and old["h"] != j["h"]) or not old.get("active") else old.get("changed")
-                if ch_: j["changed"] = ch_
+                if ch_ := change_day(old, j): j["changed"] = ch_
+                else: j.pop("changed", None)                  # a record stored again as it was carries the old one
             else:
                 base = f"{slugify(j['title'])}-{slugify(name)}"
                 slug, i = base, 2
