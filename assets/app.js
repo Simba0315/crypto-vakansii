@@ -596,6 +596,7 @@
       });
       // the address bar holds the search, not the job: a job shown here had no link to send to somebody (23 Dec 2026)
       pane.innerHTML = '<p><button class="pane-copy" type="button">Copy job link</button> <a class="pane-open" href="' + href + '">Open full page ↗</a></p>' + main.innerHTML;
+      if (H.fitMine && H.fitMine()) { var ask = pane.querySelector('.fitask'); if (ask) ask.remove(); }      // already answered
       keepApply(); pane.scrollTop = 0; H.bindJob(pane); H.decorate(list); ready();
     }).catch(function () { ready(); pane.innerHTML = '<p class="pane-empty">Could not load this job. <a href="' + href + '">Open it in a new page</a>.</p>'; });
   };

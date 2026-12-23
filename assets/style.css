@@ -6743,6 +6743,8 @@ main.lp .jobs .job time[style]::after{content:"";flex:none;box-sizing:border-box
 .jv .jhead h1{margin:8px 0 0;font:700 49px/1.12 var(--display);letter-spacing:-.045em}
 .jv-at{flex-wrap:wrap;gap:4px 9px;font-size:17px;line-height:1.45;color:var(--muted);margin:13px 0 0}
 .jv-at span{max-width:100%}
+.jpool{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+.jpool .pill{margin-right:6px}
 .jv-at>a{font-size:15px;font-weight:600;color:var(--green)}
 .jv :is(.jv-at,.jhours,.jcheck,.jdates,.jtwo,.jtools) svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .jintro :is(.jrate,.jhours,.jdue):not(:is(.jrate,.jhours,.jdue)~*){border-top:1px solid var(--line2);margin-top:25px;padding-top:18px}
@@ -6984,7 +6986,7 @@ p.jdates svg{top:18px}
   .jobs>.job:has(>.rowmore) .jr .pills{display:flex;order:-1;flex:1 0 100%;max-height:none;gap:5px 12px;margin-top:8px;justify-content:flex-start;overflow:visible}
   .jobs>.job:has(>.rowmore) .jr .pills>.pill{max-width:100%;font-size:14px;line-height:1.3572;white-space:normal;overflow:visible}
   .jobs>.job:has(>.rowmore) .pills::after,.jobs>.job:has(>.rowmore) .pill::before{content:none}
-  .jobs>.job:has(>.rowmore:not([open]),.rfacts)>a :is(.jr .pills,.jx){display:none}
+  .jobs>.job:has(>.rowmore:not([open]),.rfacts)>a :is(.jr .pills:not(:has(.key)),.pills>:not(.key),.jx){display:none}
   .jobs>.job:not(.rgone)>.rowmore{display:block;margin:-44px 13px 0;font-size:14px;line-height:1.3572;pointer-events:none;color:var(--muted)}
   .rowmore summary,.rowmore a{position:relative;pointer-events:auto;font-size:14px}
   .rowmore summary{margin-left:auto;max-width:100%}

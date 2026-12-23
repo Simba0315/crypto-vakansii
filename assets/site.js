@@ -499,7 +499,7 @@
     // a security clearance decides whether to apply at all: it stands first, as in the rows the build writes (build.card, 23 Dec 2026)
     var sc = tags.indexOf('Security clearance');
     if (sc > 0) tags = [tags[sc]].concat(tags.slice(0, sc), tags.slice(sc + 1));
-    if (!knowsSkills) return tags.slice(0, 3).map(function (t) { return '<span class="pill">' + esc(t) + '</span>'; }).join('');
+    if (!knowsSkills) return tags.slice(0, 3).map(function (t) { return '<span class="pill' + (t === 'Security clearance' ? ' key' : '') + '">' + esc(t) + '</span>'; }).join('');
     return tags.filter(have).concat(tags.filter(function (t) { return !have(t); })).slice(0, 3).map(function (t) {
       return have(t) ? '<span class="pill have" title="On your resume">✓ ' + esc(t) + '</span>' : '<span class="pill grow" title="To grow: not on your resume yet">' + esc(t) + '</span>';
     }).join('');
@@ -510,7 +510,7 @@
   function card(j, more, badge, noFit, sum) {
     if (ROWS && !j.lite) ROWS[j[0]] = j;             // its marks need no request (fitMark); a live row (j.lite) lacks the field and the pay
     // where a job not read from the employer's own hiring system comes from (j[27], data/index.json flags 128 and 256)
-    var src = j[27] === 'tg' ? '<span class="pill" title="A post in a public Telegram job channel, not checked with the employer">Telegram post</span>'
+    var src = j[27] === 'tg' ? '<span class="pill key" title="A post in a public Telegram job channel, not checked with the employer">Telegram post</span>'
       : j[27] === 'usajobs' ? '<span class="pill" title="A federal job, read from USAJOBS, the US government’s official job site">USAJOBS</span>' : '';
     var me = fitMine(), fb = null, fw = 0;
     if (me) fb = !noFit && me.h1b && !j.lite ? fitBadges(j, me.A, me.h1b, Date.now(), 2) : null;     // drawn with the card: nothing grows later
@@ -522,7 +522,7 @@
     }
     var work = j[4] ? (j[20] ? 'Remote, anywhere' : 'Remote') : j[25] ? 'Hybrid' : '';
     var workPill = work ? '<span class="pill' + (j[4] ? ' ok' : '') + '"' + (sum ? ' data-work="' + work + '">' : '>' + work) + '</span>' : '';
-    var pills = (fb ? fb.map(fitPill).join('') : '') + src + (badge ? '<span class="pill acc">' + esc(badge) + '</span>' : '') + skillFit(j) + (j[11] ? '<span class="pill acc">Featured</span>' : '') + (j[26] ? '<span class="pill urg">Urgently hiring</span>' : '') +
+    var pills = (fb ? fb.map(fitPill).join('') : '') + src + (badge ? '<span class="pill acc">' + esc(badge) + '</span>' : '') + skillFit(j) + (j[11] ? '<span class="pill acc key">Featured</span>' : '') + (j[26] ? '<span class="pill urg key">Urgently hiring</span>' : '') +
       workPill + (j[6] ? '<span class="pill">' + esc(j[6] === 'Lead' ? 'Lead and above' : j[6]) + '</span>' : '') +
       tagPills(j[7]);
     // a remote job whose remote part lies past the cut shows that part first (build.row_place, 23 Dec 2026: "HYBRID - Atlanta, GA; Boston, MA…"
@@ -562,7 +562,7 @@
     if (!d.open || !d.matches('.rowmore')) return;
     var a = d.previousElementSibling, facts = d.querySelector('.rfacts') || document.createElement('div');
     facts.className = 'rfacts'; facts.textContent = '';
-    var tags = Array.prototype.map.call(a.querySelectorAll('.pills .pill:not([hidden]):not(.saved-mark):not([data-work])'), function (p) { return p.textContent; });
+    var tags = Array.prototype.map.call(a.querySelectorAll('.pills .pill:not([hidden]):not(.key):not(.saved-mark):not([data-work])'), function (p) { return p.textContent; });
     if (tags.length) facts.textContent = tags.join(' · ');
     var excerpt = a.querySelector('.jx');
     if (excerpt) {
@@ -583,12 +583,27 @@
       b.setAttribute('aria-label', (st.kept ? 'In My jobs' : st.saved ? 'Remove saved job' : 'Save job') + ': ' + title);
     };
     b.addEventListener('click', function () {
-      HRN.saveJob({ s: slug, t: title, c: company, l: a.querySelector('.ava.has') ? 1 : 0 }); paint();
-      var old = a.querySelector('.saved-mark');
-      if (old && !HRN.jobState(slug).saved) old.remove();
+      HRN.saveJob({ s: slug, t: title, c: company, l: a.querySelector('.ava.has') ? 1 : 0 }); repaintRows();
     });
-    li.appendChild(b); paint();
+    b.paint = paint; li.appendChild(b); paint();
   }
+  // the visitor's own mark in a row: "Saved", "Applied", ... On a phone the bookmark says "Saved"; the others stand in sight there too (.key)
+  var STAGE = { saved: 'Saved', closed: 'Closed out', offer: 'Offer', interview: 'Interviewing' };
+  function mineMark(a, rec) {
+    var pills = a.querySelector('.pills'), old = a.querySelector('.saved-mark'), fbs = pills ? pills.querySelectorAll('.fitb') : [];
+    if (old) old.remove();
+    if (rec && pills) (fbs.length ? fbs[fbs.length - 1] : pills).insertAdjacentHTML(fbs.length ? 'afterend' : 'afterbegin', '<span class="pill acc saved-mark' + (rec.st === 'saved' ? '' : ' key') + '">' + (STAGE[rec.st] || 'Applied') + '</span>');
+  }
+  // 23 Dec 2026: a job saved on its own page, in another tab or by the account left this list's bookmark empty, and a tap on it removed the job
+  function repaintRows() {
+    var mine = get('hrn_jobs', {});
+    Array.prototype.forEach.call(document.querySelectorAll('.job > a[data-d]'), function (a) {
+      var m = (a.getAttribute('href') || '').match(/\/job\/([^/]+)\/?$/), b = a.parentNode.querySelector('.rmark');
+      if (m) mineMark(a, mine[decodeURIComponent(m[1])]);
+      if (b && b.paint) b.paint();
+    });
+  }
+  document.addEventListener('hrn:jobs', repaintRows);
   // mark cards of jobs the visitor already saved, applied to or opened (works for static and script-built lists)
   function decorate(scope) {
     freshen();                                              // whole page, not only `scope`: the search page fills its preview pane just before it calls this
@@ -601,10 +616,9 @@
       a.setAttribute('data-d', '1');
       var sub = a.querySelector('.js');                       // rows of a company the visitor chose to hide disappear from ready-made lists too
       if (sub && mute.c[sub.textContent.split(' · ')[0]]) { a.parentNode.hidden = true; return; }
-      var slug = decodeURIComponent(m[1]), rec = mine[slug], pills = a.querySelector('.pills');
+      var slug = decodeURIComponent(m[1]), rec = mine[slug];
       if (sub && a.parentNode.querySelector('.rowmore') && !a.closest('#results')) listBookmark(a, slug, sub.textContent.split(' · ')[0]);
-      var fbs = pills ? pills.querySelectorAll('.fitb') : [];
-      if (rec && pills) (fbs.length ? fbs[fbs.length - 1] : pills).insertAdjacentHTML(fbs.length ? 'afterend' : 'afterbegin', '<span class="pill acc saved-mark">' + (rec.st === 'saved' ? 'Saved' : rec.st === 'closed' ? 'Closed out' : rec.st === 'offer' ? 'Offer' : rec.st === 'interview' ? 'Interviewing' : 'Applied') + '</span>');
+      if (rec) mineMark(a, rec);
       else if (seen[slug]) a.parentNode.classList.add('seen');
     });
     fitMark(scope);
@@ -2099,7 +2113,7 @@
     if (applyLink && hint) applyLink.addEventListener('click', function () { hint.hidden = false; });
     var copy = q1('#copy');
     if (copy) copy.addEventListener('click', function () {
-      var link = root === document ? location.href : location.origin + P + '/job/' + me.s + '/';
+      var link = root === document ? location.href.split('#')[0].split('?')[0] : location.origin + P + '/job/' + me.s + '/';
       var say = q1('#copy-say'), done = function () { if (say) say.textContent = 'Link copied'; copy.classList.add('ok'); setTimeout(function () { if (say) say.textContent = ''; copy.classList.remove('ok'); }, 1600); };
       if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function () {}); else done();
     });

@@ -3244,6 +3244,18 @@ def short_place(loc):
     return t
 
 
+def one_town(loc):
+    """May a phone show short_place() in place of this line? Only when it names one town of one state and nothing more: "New York, NY / Sunnyvale,
+    CA" came out as "NY / Sunnyvale, CA", "Toronto, ON, CA" as "ON, CA", and "Hybrid - Fremont, CA" lost its "Hybrid" (23 Dec 2026)."""
+    t = re.sub(r",?\s*(?:United States(?: of America)?|USA|U\.S\.A?\.?|US)$", "", loc or "")
+    return t.count(",") == 1 and not re.search(r"[;|•()/&]|\b(?:or|and|remote|hybrid|on-?site|in-?office|flexible)\b", loc, re.I)
+
+
+assert one_town("Vienna, Virginia, United States") and one_town("Store 5102 - Kissimmee, FL 34744") and one_town("Austin, TX, USA")
+assert not any(map(one_town, ("New York, NY / Sunnyvale, CA", "Toronto, ON, CA", "Hybrid - Fremont, CA", "Remote - Austin, TX", "North America, EU, UK", "London", "",
+                              "Redwood City, CA, United States, San Francisco, CA, United States")))
+
+
 def job_page_title(title, company, location, active=True):
     """The <title> of a job page: "<title> at <company> (<town, state>)". 21 Dec 2026: 190 of 300 sampled open jobs had no place in the
     title (it was added only when everything fitted 65 characters), so 1,143 Wawa pages were all "Customer Service Associate at Wawa".
@@ -3964,11 +3976,12 @@ def card(j, extra=0, full=False, result=False):
     been open as a small ring beside its age (--o, of the 60 days of the ring on the job's own page), as in the search's results."""
     b = [x_ for x_ in (new_mark(j), h1b_pill(j)) if x_]       # the marks first, as site.js draws them (two at most)
     # where a job not read from the employer's own hiring system comes from (teardown, 26 Nov 2026: "only from employers' own pages")
-    if j.get("tg"): b.append('<span class="pill" title="A post in a public Telegram job channel, not checked with the employer">Telegram post</span>')
+    if j.get("tg"): b.append('<span class="pill key" title="A post in a public Telegram job channel, not checked with the employer">Telegram post</span>')
     elif str(j.get("id") or "").startswith("usajobs-"): b.append('<span class="pill" title="A federal job, read from USAJOBS, the US government’s official job site">USAJOBS</span>')
-    if j["featured"]: b.append('<span class="pill acc">Featured</span>')
-    if j.get("urgent"): b.append('<span class="pill urg">Urgently hiring</span>')
-    if not j["active"]: b.append('<span class="pill">Closed</span>')
+    # "key": what a phone row says before "Details" is opened (23 Dec 2026): a mark an employer pays for, and what decides whether to open the job
+    if j["featured"]: b.append('<span class="pill acc key">Featured</span>')
+    if j.get("urgent"): b.append('<span class="pill urg key">Urgently hiring</span>')
+    if not j["active"]: b.append('<span class="pill key">Closed</span>')
     # 23 Dec 2026: the list names the workplace once, beside the place. The wide row shows it in the original badge.
     mode = ("Remote, anywhere" if j.get("anywhere") else "Remote") if j["remote"] else "Hybrid" if j.get("hybrid") else ""
     if mode:
@@ -3977,9 +3990,9 @@ def card(j, extra=0, full=False, result=False):
     if j["level"]: b.append(f'<span class="pill">{e(LVL_NAME[j["level"]])}</span>')
     # what decides whether to open the posting at all (the outside look of 23 Dec 2026, finding 05): the years an entry-level title asks for, and
     # a security clearance, which stood behind three skills in the rows of 9,500 jobs. Each takes the place of a skill, so the row stays as long
-    ask = f'<span class="pill" title="Read from the words of the posting">Asks {j["years"]}+ year{"s" if j["years"] > 1 else ""}</span>' if j.get("entry") and j["active"] and (j.get("years") or 0) >= 1 else ""
+    ask = f'<span class="pill key" title="Read from the words of the posting">Asks {j["years"]}+ year{"s" if j["years"] > 1 else ""}</span>' if j.get("entry") and j["active"] and (j.get("years") or 0) >= 1 else ""
     if ask: b.append(ask)
-    b += [f'<span class="pill">{e(t)}</span>' for t in sorted(j["tags"], key=lambda t_: t_ != "Security clearance")[:2 if ask else 3]]
+    b += [f'<span class="pill{" key" if t == "Security clearance" else ""}">{e(t)}</span>' for t in sorted(j["tags"], key=lambda t_: t_ != "Security clearance")[:2 if ask else 3]]
     loc = row_place(j)
     label, fresh = age(j["posted"])
     line = ""
@@ -8301,7 +8314,7 @@ def job_page(j, active_by_cat):
         # With an exact time from the feed the date carries it, and a posting under a day old gets a second line that freshen() in site.js
         # fills in: "35 minutes ago". It is empty in the file on purpose: a page built an hour ago must not state an age.
         # an iCIMS site that gives no real date: the day the posting last changed, said as such (collect.icims_placeholder)
-        date_label = "Last updated" if j.get("posted_from") == "lastmod" else "Posting date" if us_ or (j["active"] and j["posted"][:10] == TODAY) else "Posted"
+        date_label = "Last updated" if j.get("posted_from") == "lastmod" else "Posting date" if us_ or (j["active"] and j["posted"][:10] >= TODAY) else "Posted"
         rows.append((date_label, (f'<time datetime="{j["posted_at"]}">{fdate(j["posted"])}</time>' if t else fdate(j["posted"]))
                      + (f'<br><time {when(j)} data-long></time>' if t and j["active"] and NOW - t < 86400 else "")))
     if apply_by(j): rows.append(("Apply by", f'<time datetime="{apply_by(j)}">{fdate(apply_by(j))}</time>'))        # the day the posting itself names
@@ -8352,7 +8365,6 @@ def job_page(j, active_by_cat):
     # (a closed job says so in its label, its facts row and its banner; the "Closed" pill was a fourth time)
     # v4: the pay, the workplace and the level are in the facts row under the title now, not repeated as pills
     # (how long it has been open stands in the ring beside the title: job_ring)
-    if j["pool"]: pills.append('<span class="pill warn">Talent pool</span>')
     # what it offers and the skills it names stand at the top of the posting (21 Dec 2026): under the title their chips filled the first screen
     # of a phone, and the pay and the Apply button were below them
     offers_ = [(f'<a class="pill perk" href="{P}/perks/{PERK_SLUG[x]}/">{e(x)}</a>' if x in PERK_OK else f'<span class="pill perk">{e(x)}</span>') for x in j.get("perks", []) if x in PERK_SLUG]
@@ -8534,12 +8546,13 @@ def job_page(j, active_by_cat):
     # 23 Dec 2026: one set of actions. The narrow page and the search pane put the posting between those and the tools.
     more_at, places_ = role_places(j)
     at_ = e(loc_)
-    if loc_ and not re.search(r"[;|•()]", loc_) and (town := short_place(loc_)) != loc_ and re.search(r", [A-Z]{2}$", town):
+    if loc_ and one_town(loc_) and (town := short_place(loc_)) != loc_ and re.search(r", [A-Z]{2}$", town):
         at_ = f'<span data-brief="{e(town)}"><span>{at_}</span></span>'
     if wp_ and wp_.split(",")[0].lower() not in loc_.lower(): at_ += (" · " if at_ else "") + e(wp_)
     if at_ or more_at:
         pin = job_icon("M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0")
         at_ = f'<div class="jv-at">{pin}<span>{at_}</span>{more_at}</div>'
+    if j["pool"]: at_ += '<p class="jpool"><span class="pill warn">Talent pool</span> A standing invitation, not one opening</p>'      # in sight, not only At a glance
     company = (f'<div class="jv-co">{ava(j["company"], "lg", j["cat"])}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>'
                + (f' · <a href="{P}/jobs/{j["cat"]}/">{e(CAT[j["cat"]])}</a>' if not other_ else "") + '</span></div>')
     marks = f'<div class="pills">{"".join(pills)}</div>' if pills else ""
@@ -8560,8 +8573,8 @@ def job_page(j, active_by_cat):
     if j["active"]:
         if j.get("last_seen") and not j.get("direct") and not j.get("tg"):
             # The yellow notice says we could not confirm the job again. A green shield suggested we had.
-            shield = "" if un_ else job_icon("M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 11l3 3 5-5")
-            check = (f'<p class="jcheck{" un" if un_ else ""}">{shield}<span>{"Last checked" if un_ else "Checked"} '
+            shield = "" if us_ else job_icon("M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 11l3 3 5-5")
+            check = (f'<p class="jcheck{" un" if us_ else ""}">{shield}<span>{"Last checked" if us_ else "Checked"} '
                      f'{checked_html(j, absolute=True)}</span></p>')
         heading = f'<h2>{"Apply directly to " + e(j["company"]) if not j.get("tg") else "View the Telegram post"}</h2>'
     dates = ""
