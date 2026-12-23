@@ -476,6 +476,12 @@ class Live:
             build.set_place(j)                   # "Vero Beach" is "Vero Beach, FL" (whereis.py), as in the build's records
             build.mend_practice_tags(j)          # a surgeon's "hip, knee" is not GPU programming, as in the build's records (22 Dec 2026)
             build.mend_hire_tags(j)              # "apply through the Workday system" makes no nurse a Workday user (22 Dec 2026)
+            # remote or not as in the build's records (build.main): a title that says hybrid or on site wins over the board's "Remote", then
+            # a text that asks for days in the office. Without it, "Board Certified Behavior Analyst (In-home/Hybrid)" read here stood on
+            # /remote/ and in remote searches until the next build mended it (23 Dec 2026).
+            if j.get("remote") and build.title_says_hybrid(j["title"]): j.update(remote=False, hybrid=True, anywhere=False)
+            elif j.get("remote") and build.title_says_onsite(j["title"]): j.update(remote=False, anywhere=False)
+            elif j.get("remote") and j.get("desc") and collect.says_hybrid(build.TAG_RX.sub(" ", j["desc"])): j.update(remote=False, hybrid=True)
             if build.COPY_OF.match(j["title"]): j["title"] = build.COPY_OF.sub("", j["title"]).strip() or j["title"]
             ats = j["id"].split("-", 1)[0]
             if any(m.get("id") != j["id"] and (m.get("id", "").split("-", 1)[0] != ats or m["why"] == "the same link to apply")
