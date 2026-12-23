@@ -3761,3 +3761,16 @@
     ev.preventDefault(); open(l.getAttribute('href'));
   });
 })();
+
+/* Long lists wait to be laid out until they come near the screen (style.css, content-visibility); a row then takes its real height, and
+   after a jump down the page the rows moved under the pointer: a press opened the job next to the one aimed at (23 Dec 2026). Once the
+   page has loaded and the browser is idle every block gets its own height, so nothing moves later; a page reached with Back, which opens
+   where it was left, gets it at once. About 15 ms of work for a list of 100. */
+(function () {
+  if (!document.querySelector('main ul.jobs')) return;
+  var done = function () { document.documentElement.style.setProperty('--cv', 'visible'); };
+  var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (nav && nav.type === 'back_forward') { done(); return; }
+  var idle = function () { if (window.requestIdleCallback) requestIdleCallback(done, { timeout: 800 }); else setTimeout(done, 200); };
+  if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle);
+})();

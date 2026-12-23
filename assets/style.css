@@ -367,11 +367,17 @@ footer{margin-top:84px;background:#0e0e0c;color:#b9b7ad;padding:48px 0 34px;font
    them at load and again when the fonts arrived (the footer is about 2,600 px of links on a phone, a list of jobs 13,000). Only blocks
    whose inner margins cannot reach outside them (padding, border, grid, columns, scrolling): nothing moves. overflow-clip-margin keeps
    focus rings at their edges. */
-footer:not(.mini),main .tablewrap,main dl.qa,main ul.jobs,main ul.tiles,main ul.xl{content-visibility:auto;contain-intrinsic-size:auto 500px;overflow-clip-margin:24px}
+footer:not(.mini),main .tablewrap,main dl.qa,main ul.jobs,main ul.tiles,main ul.xl{content-visibility:var(--cv,auto);contain-intrinsic-size:auto 500px;overflow-clip-margin:24px}
 footer:not(.mini){contain-intrinsic-size:auto 2600px}
 /* the same for each row of a long list of jobs after the first screen (a company page lists 100 on one page: about 3,800 boxes laid out
    at load, 1,100 with this). Only where the clip of the row can be widened for focus rings (Chrome, Firefox); elsewhere as before. */
-@supports (overflow-clip-margin:1px){main ul.jobs>li:nth-child(n+8){content-visibility:auto;contain-intrinsic-size:auto 120px;overflow-clip-margin:24px}}
+@supports (overflow-clip-margin:1px){main ul.jobs>li:nth-child(n+8){content-visibility:var(--cv,auto);contain-intrinsic-size:auto 167px;overflow-clip-margin:24px}
+  @media(min-width:721px){main ul.jobs>li:nth-child(n+8){contain-intrinsic-size:auto 112px}}
+  @media(min-width:900px){main ul.jobs>li:nth-child(n+8){contain-intrinsic-size:auto 97px}}}
+/* 23 Dec 2026: every row waited at 120px, while a real one is 97 on a wide screen and 125 to 216 on a phone. A jump down the list (Back, End,
+   a drag of the scrollbar, a tap that follows a fast scroll) laid the rows out under the pointer, they moved by 47 to 133px and the press
+   opened the job next to the one aimed at (4 of 20 on /remote/ at 373px). The sizes above are the measured means, and site.js sets --cv to
+   visible as soon as the page has loaded and the browser is idle: all rows then have their own height before anybody presses one. */
 footer .logo{color:#fff}
 .fcols{display:grid;grid-template-columns:1.5fr repeat(5,1fr);gap:28px}
 .fcols>div:first-child p{max-width:30ch}
@@ -741,6 +747,8 @@ td code,dd code,.note code{font-size:12.5px;background:var(--bg2);padding:1px 5p
   .sgrid .job time{grid-column:4;grid-row:1}
 }
 @media(max-width:899px){.jr{flex-wrap:wrap;gap:4px 12px}.job .jp.none{display:none}}
+/* a tablet held upright (23 Dec 2026): the marks took all the width they asked for, and the job's title was left a column a word wide (rows up to 378px) */
+@media(min-width:721px) and (max-width:899px){.job>a{grid-template-columns:auto minmax(0,1fr) fit-content(260px)}.job .jr .pills{justify-content:flex-end;gap:0 12px;line-height:22px;max-height:48px;overflow:hidden}.job .pill+.pill::before{content:none}}
 /* with the preview open the list is narrow: the title gets the whole line, pay and tags go under it */
 @media(min-width:1240px){.sgrid.haspane .job>a{grid-template-columns:auto minmax(0,1fr) 44px;gap:4px 12px}.sgrid.haspane .job .jp{grid-column:2;grid-row:2;text-align:left}.sgrid.haspane .job .jp.none{display:none}.sgrid.haspane .job time{grid-column:3;grid-row:1}.sgrid.haspane .job .pills{grid-column:2/-1;grid-row:3;margin-top:0;flex-wrap:wrap}}
 /* job page: apply first, the facts after */
