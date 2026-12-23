@@ -7575,7 +7575,16 @@ FAIR_CHANCE_RX = re.compile(r"\barrest (?:and|or) conviction records?\b|\bfair c
                             r"\bconsider(?:s|ed)? (?:qualified )?(?:applicants|candidates) with (?:criminal|conviction|arrest)", re.I)
 # "Experience is not required" counts only at the start of a sentence: "Automotive experience is not required", "prior C++ experience is not
 # required" and "Formal management experience is not required" put a Director, HR and an Engineering Manager on /no-experience-jobs/ (24 Nov 2026)
-NO_EXPERIENCE_RX = re.compile(r"\bno (?:prior |previous |relevant |work )?experience (?:is |are )?(?:required|necessary|needed)\b|(?:^|[.!?;:]\s+|\n)experience (?:is )?not required\b", re.I)
+# 23 Dec 2026: "No prior work experience is required", "No experience or education required", "Experience is not necessary. We will help teach you",
+# "No sales experience? We'll provide the training" and "candidates without experience are welcome" were missed (40 more postings beside the 79 found in
+# 18,247 texts, every one read by hand). "Experience preferred but not required" stays out: half of those lines are about one program or machine.
+NO_EXPERIENCE_RX = re.compile(r"\bno (?:(?:prior|previous|past|relevant|work|specific|professional) ){0,3}experience (?:or (?:education|training|degree|certification) )?(?:is |are )?(?:required|necessary|needed)\b|"
+                              r"(?:^|[.!?;:]\s+|\n)experience (?:is )?not (?:required|necessary|needed)\b|"
+                              r"\bno (?:[a-z]+ ){0,2}experience\s?\?\s*(?:no problem|no worries|that[’']s ok|not a problem|we(?:[’']ll| will| can)? (?:train|teach|provide))|"
+                              r"\b(?:candidates|applicants|people|those) without (?:any |prior |previous )?experience (?:are |is )?(?:welcome|encouraged)", re.I)
+# A doctorate or a clinical licence is years of training: "No previous experience required" in a postdoc's or a nurse practitioner's posting is
+# not what a person looking for work without experience means, so these titles stay off /no-experience-jobs/ (23 Dec 2026).
+LONG_TRAINING = re.compile(r"\bpost-?\s?doc|\bphysician|psychiatrist|surgeon|nurse practitioner|\bA?P?RNP\b|\bAPRN\b|\bNP\b|\bCRNA\b|anesthe|\battorney|\bcounsel\b|professor|\bfaculty\b|\bscientist|\bdentist|veterinarian|pharmacist|psychologist|\bPh\.?D", re.I)
 # The steps of hiring a posting names in its own text, in the order they usually come (company pages: "How hiring works at …")
 HIRE_STEPS = [("A call with a recruiter", re.compile(r"recruiter (?:screen|call|phone)|phone screen|initial (?:call|screen|conversation)|intro(?:ductory)? call", re.I)),
               ("A conversation with the hiring manager", re.compile(r"hiring manager (?:call|interview|screen|conversation)", re.I)),
@@ -7608,7 +7617,8 @@ for _t in ("Initial phone screen with a recruiter", "a Take-Home Assignment", "L
 SAYS_WORDS = {IMMEDIATE_RX: ("immediate", "urgently hiring"),
               FAIR_CHANCE_RX: ("arrest", "fair chance", "second chance", "second-chance", "justice", "incarcerated", "criminal", "conviction"),
               NO_EXPERIENCE_RX: ("experience required", "experience necessary", "experience needed", "experience is required", "experience is necessary",
-                                 "experience is needed", "experience are required", "experience are necessary", "experience are needed", "not required")}
+                                 "experience is needed", "experience are required", "experience are necessary", "experience are needed", "not required", "not necessary", "not needed",
+                                 "experience or ", "experience?", "experience ?", "without ")}
 
 
 def says_so(jobs, rx):
@@ -7624,8 +7634,14 @@ def says_so(jobs, rx):
 
 
 for _t, _rx in (("Hiring immediately for all shifts", IMMEDIATE_RX), ("Urgently hiring", IMMEDIATE_RX), ("We consider qualified applicants with arrest and conviction records", FAIR_CHANCE_RX),
-                ("A Second-Chance employer", FAIR_CHANCE_RX), ("No prior experience required.", NO_EXPERIENCE_RX), ("Training provided. Experience is not required.", NO_EXPERIENCE_RX)):
+                ("A Second-Chance employer", FAIR_CHANCE_RX), ("No prior experience required.", NO_EXPERIENCE_RX), ("Training provided. Experience is not required.", NO_EXPERIENCE_RX),
+                ("No prior work experience is required.", NO_EXPERIENCE_RX), ("No Experience or Education Required", NO_EXPERIENCE_RX), ("a team. Experience is not necessary. We will help teach you", NO_EXPERIENCE_RX),
+                ("No sales experience? We’ll provide you with the tools", NO_EXPERIENCE_RX), ("(Candidates without experience are welcome to apply)", NO_EXPERIENCE_RX)):
     assert says_so([{"title": "Associate", "desc": _t}], _rx), _t
+
+
+for _t in ("Forklift experience is not required", "No additional work experience unless stated elsewhere", "Experience preferred but not required", "a PhD without experience", "no more than five years of experience required"):
+    assert not says_so([{"title": "Associate", "desc": _t}], NO_EXPERIENCE_RX), _t
 
 
 US_PLACE_END = re.compile(r"(?:\bUSA|\bUnited States|\bUS)\s*$|,\s*[A-Z]{2}\s*(?:\d{5})?\s*$")
@@ -9823,7 +9839,7 @@ def main():
     # before the first page is written, so that the footer of every page links each list that exists. Until then /government-jobs/ had no
     # link from any other page but its own, /nonprofit-jobs/ and /job-posting-sites/ one, /temporary/ and /no-experience-jobs/ two.
     imm_jobs, noexp_jobs, fair_jobs = says_so(active, IMMEDIATE_RX), says_so(active, NO_EXPERIENCE_RX), says_so(active, FAIR_CHANCE_RX)
-    noexp_jobs = [j for j in noexp_jobs if j["level"] not in ("Senior", "Lead") and (j.get("years") or 0) < 2]      # a senior title or "3+ years" is not "no experience"
+    noexp_jobs = [j for j in noexp_jobs if j["level"] not in ("Senior", "Lead") and (j.get("years") or 0) < 2 and not LONG_TRAINING.search(j["title"])]      # a senior title or "3+ years" is not "no experience"
     HOURS_NOT = {"weekend/": WEEKEND_NOT, "night-shift/": NIGHT_NOT}      # "no weekends", "no nights" are not weekend or night work (25 Nov 2026)
     HOURS = [(p_, h_, w_, js_) for p_, h_, rx_, w_ in (
         ("night-shift/", "Night shift jobs", r"night shift|overnight|3rd shift|third shift|graveyard|\bnights\b|2nd shift|second shift|swing shift|evening shift", "evening or night shifts"),

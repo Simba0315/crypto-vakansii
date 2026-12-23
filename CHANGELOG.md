@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 09:21 UTC: No experience jobs: more postings that say so in plain words are found ("No prior work experience is required", "No sales experience? We'll train you"); postdoc, physician and nurse practitioner postings are left out
 - 2026-12-23 09:16 UTC: Lists: a Hybrid button beside Remote in "Narrow this list", and on the entry-level lists Junior roles and Internships apart
 - 2026-12-23 09:11 UTC: Hybrid jobs: a posting that says "Work arrangement: Hybrid", "This is a hybrid role" or #LI-Hybrid is shown and found as hybrid; it stood as on site when the hiring system gave no workplace
 - 2026-12-23 09:03 UTC: /internships/: a table of the internships that close soon, nearest day first
