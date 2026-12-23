@@ -2060,7 +2060,10 @@
         if (was && was.focus && document.body.contains(was)) try { was.focus({ preventScroll: true }); } catch (e) {}
       };
       document.addEventListener('keydown', key);
-      var first = box.querySelector('[data-aa="yes"]'); try { first.focus({ preventScroll: true }); } catch (e) {}
+      // the card itself takes the focus, not "Yes, I applied": an Enter meant for the page marked a job as applied (23 Dec 2026); somebody
+      // who is typing keeps the field
+      box.tabIndex = -1;
+      if (!was || !/^(INPUT|TEXTAREA|SELECT)$/.test(was.tagName)) try { box.focus({ preventScroll: true }); } catch (e) {}
       box.addEventListener('click', function (ev) {
         var b = ev.target.closest && ev.target.closest('[data-aa]'); if (!b) return;
         var what = b.getAttribute('data-aa'), rec = jobs[me.s], now = Date.now();
@@ -2096,6 +2099,8 @@
       if (document.visibilityState === 'hidden') { away(); return; }
       var me = ss();
       if (!me || !me.gone) return;              // the tab never left: no employer's page was opened
+      // back in the resume builder for the file the employer's form asks for: the question waits for the next page (23 Dec 2026)
+      if (document.getElementById('rb-app')) return;
       ss(null);
       var asked = get('hrn_apply_asked', {}) || {};
       if (!askApplied(me, Date.now(), get('hrn_apply_never', 0), asked, jobs[me.s])) return;

@@ -5918,6 +5918,7 @@ main.about>.sec-label{margin-bottom:16px}
 /* "Did you apply?" (site.js): a small card in the corner after the visitor comes back from the employer's page; it floats over the page,
    so nothing moves. On a phone it stands above the job page's Apply bar. A dot on the header's My jobs when a follow-up is due. */
 .applyask{position:fixed;right:20px;bottom:20px;z-index:80;width:min(400px,calc(100vw - 32px));padding:16px 18px 16px;border:1px solid var(--line2);border-radius:18px;background:var(--card);color:var(--text);box-shadow:0 14px 44px rgba(0,0,0,.18)}
+.applyask:focus{outline:none}
 .applyask .aa-h{margin:0 34px 12px 0;font-size:15.5px;line-height:1.45}
 .applyask .aa-h a{color:var(--text);text-decoration:underline;text-decoration-color:var(--brand);text-underline-offset:3px}
 .applyask .aa-act{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0}

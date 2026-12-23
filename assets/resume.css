@@ -376,6 +376,12 @@ main.rbp.rbp{--dots:radial-gradient(circle at 50% 50%,var(--line2) 1.1px,transpa
 #rb{display:none}
 .rb-on #rb{display:block}
 .rb-on main.rbp.rbp .rb-opened{margin:16px 0 0}
+/* the resume in the form is for another kind of work than the job (resume.js otherWork) */
+main.rbp.rbp .rb-opened.rb-ask{flex-wrap:wrap;gap:10px 14px;border-color:var(--ac)}
+main.rbp.rbp .rb-opened.rb-ask::before{content:"!"}
+.rb-ask>span:first-child{flex:1 1 0;min-width:200px}
+.rb-ask .rb-other{display:flex;flex-basis:100%;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.rb-ask .rb-other .btn{margin:0}
 .rb-on main.rbp.rbp .rs,.rb-on main.rbp.rbp .rs-shelf,.rb-on main.rbp.rbp .rs-plain{display:none}
 .rs{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:0 52px;align-items:center;margin:22px 0 0}
 .rs .crumbs{margin:0 0 26px}

@@ -1787,9 +1787,40 @@
   }
   /* "Tailor my resume" on a job page: the line above the form names the job, and an empty resume starts at its title with the nearest example in grey
      (21 Dec 2026: the page opened blank, with the job only in the last panel on the right). */
+  // do two job titles name the same kind of work? One word about the work itself in common is enough ("Software Engineer", "Senior Software Engineer (Billing)")
+  function sameWork(a, b) {
+    var w = words(b || '');
+    return words(a || '').some(function (x) { return !GENERIC[x] && w.indexOf(x) >= 0; });
+  }
+  /* 23 Dec 2026: a resume written for one job stayed in the form when "Tailor my resume" was pressed on another ("Junior Analyst" under a Senior
+     Software Engineer posting), and it could be sent as it was. The line above the form says so and offers a copy, or the resume of the list that
+     names this work; nothing changes until a button is pressed, and the first resume keeps its words either way. */
+  function otherWork(title, link, at) {
+    var has = data.title || (data.exp.filter(function (x) { return x.role; })[0] || {}).role || '';
+    if (!has || sameWork(title, has)) return false;
+    var fits = SET.items.filter(function (it) { return it.id !== SET.cur && !it.far && it.data && sameWork(title, it.data.title); })[0];
+    var n = told('This job is for ' + link + (at ? ' at ' + esc(at) : '') + '. Your resume says <b>' + esc(has) + '</b>.</span><span class="rb-other">'
+      + (fits ? '<button class="btn ghost sm" type="button" data-other="open">Open “' + esc(cutText(labelOf(fits), 40)) + '”</button>' : '')
+      + '<button class="btn ghost sm" type="button" data-other="copy">Make a copy for this job</button><button class="linkbtn" type="button" data-other="keep">Keep this version</button>');
+    n.classList.add('rb-ask');
+    n.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-other]'); if (!b) return;
+      var what = b.getAttribute('data-other'), post = jd, name = cutText(title + (at ? ', ' + at : ''), 70);
+      if (what === 'copy') {
+        if (!addResume(copy(data), name, post)) return;
+        jdTitle = title; redraw();
+        told('You are editing a copy named <b>' + esc(name) + '</b>. The first resume is unchanged, in the list above the form. Check the job title and the summary first.');
+      } else if (what === 'open') {
+        openItem(fits.id); setJd(post); jdTitle = title; redraw();
+        told('For this job: ' + link + (at ? ' at ' + esc(at) : '') + '. Its match with this resume is under “Target job”.');
+      } else told('For this job: ' + link + (at ? ' at ' + esc(at) : '') + '. Its match with your resume is under “Target job”.');
+    });
+    return true;
+  }
   function aimAt(title, slug, at) {
     if (!title) return;
     var mine = hasContent(data);
+    if (mine && otherWork(title, '<a href="' + H.base + '/job/' + slug + '/"><b>' + esc(title) + '</b></a>', at)) return;
     told('For this job: <a href="' + H.base + '/job/' + slug + '/"><b>' + esc(title) + '</b></a>' + (at ? ' at ' + esc(at) : '') + '. ' + (mine ? 'Its match with your resume is under “Target job”.' : 'Fill in the form or bring in an old resume, and the match shows under “Target job”.'));
     if (mine || data.title) return;
     var t = title.replace(/\s*[(\[|].*$/, '').replace(/\s+[-–—]\s.*$/, '').replace(/,.*$/, '').trim();
