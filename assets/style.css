@@ -6896,6 +6896,8 @@ p.jdates svg{top:18px}
   .jv .jv-co .js,.jv .jv-co .js a:first-child{font-size:16px;line-height:1.3125}
   .jv .jhead .jv-co .js{display:flex;align-items:center;flex-wrap:wrap;gap:0 5px;margin:-7px 0}
   .jv .jhead .jv-co .js a{margin:0;min-height:34px;padding:7px 0}      /* a long field goes to a second line close under the name */
+  .jv .jhead .jv-co .js{flex-direction:column;align-items:flex-start;gap:0;font-size:0}      /* name over field, no "·" left hanging at the end of the first line (the dot is the text between the two links) */
+  .jv .jhead .jv-co .js a{font-size:16px;line-height:1.3125}
   .jv .jhead h1{margin:6px 0 0;font-size:31px;line-height:1.13}
   .jwide,.jdates b+span.jwide,.jneeds p{display:none}
   .jv-at [data-brief]>span,.job [data-brief]>span{display:none}
