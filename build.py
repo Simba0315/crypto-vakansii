@@ -3248,11 +3248,12 @@ def one_town(loc):
     """May a phone show short_place() in place of this line? Only when it names one town of one state and nothing more: "New York, NY / Sunnyvale,
     CA" came out as "NY / Sunnyvale, CA", "Toronto, ON, CA" as "ON, CA", and "Hybrid - Fremont, CA" lost its "Hybrid" (23 Dec 2026)."""
     t = re.sub(r",?\s*(?:United States(?: of America)?|USA|U\.S\.A?\.?|US)$", "", loc or "")
-    return t.count(",") == 1 and not re.search(r"[;|•()/&]|\b(?:or|and|remote|hybrid|on-?site|in-?office|flexible)\b", loc, re.I)
+    t = re.sub(r"^(?:store|location|site|unit|branch|shop)\s*#?\s*\d+\s*[-–:,]\s*", "", t, flags=re.I)
+    return t.count(",") == 1 and not re.search(r"[;|•()/&]|\s[-–]\s|\b(?:or|and|remote|hybrid|on-?site|in-?office|flexible)\b", t, re.I)
 
 
 assert one_town("Vienna, Virginia, United States") and one_town("Store 5102 - Kissimmee, FL 34744") and one_town("Austin, TX, USA")
-assert not any(map(one_town, ("New York, NY / Sunnyvale, CA", "Toronto, ON, CA", "Hybrid - Fremont, CA", "Remote - Austin, TX", "North America, EU, UK", "London", "",
+assert not any(map(one_town, ("New York, NY / Sunnyvale, CA", "Toronto, ON, CA", "Hybrid - Fremont, CA", "Remote - Austin, TX", "North America, EU, UK", "London", "", "Dallas - Ft. Worth, TX",
                               "Redwood City, CA, United States, San Francisco, CA, United States")))
 
 
@@ -8365,6 +8366,7 @@ def job_page(j, active_by_cat):
     # (a closed job says so in its label, its facts row and its banner; the "Closed" pill was a fourth time)
     # v4: the pay, the workplace and the level are in the facts row under the title now, not repeated as pills
     # (how long it has been open stands in the ring beside the title: job_ring)
+    if j["pool"] and not j["active"]: pills.append('<span class="pill warn">Talent pool</span>')      # an open one says so under its title (.jpool)
     # what it offers and the skills it names stand at the top of the posting (21 Dec 2026): under the title their chips filled the first screen
     # of a phone, and the pay and the Apply button were below them
     offers_ = [(f'<a class="pill perk" href="{P}/perks/{PERK_SLUG[x]}/">{e(x)}</a>' if x in PERK_OK else f'<span class="pill perk">{e(x)}</span>') for x in j.get("perks", []) if x in PERK_SLUG]
@@ -8552,7 +8554,7 @@ def job_page(j, active_by_cat):
     if at_ or more_at:
         pin = job_icon("M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0")
         at_ = f'<div class="jv-at">{pin}<span>{at_}</span>{more_at}</div>'
-    if j["pool"]: at_ += '<p class="jpool"><span class="pill warn">Talent pool</span> A standing invitation, not one opening</p>'      # in sight, not only At a glance
+    if j["pool"] and j["active"]: at_ += '<p class="jpool"><span class="pill warn">Talent pool</span> A standing invitation, not one opening</p>'      # in sight, not only At a glance
     company = (f'<div class="jv-co">{ava(j["company"], "lg", j["cat"])}<span class="js"><a href="{comp_url}">{e(j["company"])}</a>'
                + (f' · <a href="{P}/jobs/{j["cat"]}/">{e(CAT[j["cat"]])}</a>' if not other_ else "") + '</span></div>')
     marks = f'<div class="pills">{"".join(pills)}</div>' if pills else ""
@@ -8580,10 +8582,11 @@ def job_page(j, active_by_cat):
     dates = ""
     if posted_:
         calendar = job_icon("M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1")
-        label = "Updated " if j.get("posted_from") == "lastmod" else "" if days_known and (us_ or not days_open) else "Posted "
+        label = "Updated " if j.get("posted_from") == "lastmod" else "" if days_known and not j["pool"] and (us_ or not days_open) else "Posted "
         med_ = CLOSE_DAYS.get(j["cat"])
         half_ = (f' Half of {"similar" if other_ else e(CAT[j["cat"]])} jobs close within {med_} days.'
                  if med_ and j["active"] and days_known and not j["pool"] else "")
+        if j["pool"]: age_ = ""                  # "Open for 2027 days" says nothing of a standing invitation; the date stays
         age_line = f'<span>{age_}.<span class="jwide">{half_}</span></span>' if age_ else f'<span class="jwide">{half_}</span>' if half_ else ""
         date_line = f'{calendar}<span><b>{label}{posted_}</b>{age_line}</span>'
         dates = (f'<details class="jdates"><summary>{date_line}</summary>{ring_}</details>' if ring_ else f'<p class="jdates">{date_line}</p>')

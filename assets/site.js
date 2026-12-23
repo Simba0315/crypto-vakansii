@@ -501,7 +501,8 @@
     if (sc > 0) tags = [tags[sc]].concat(tags.slice(0, sc), tags.slice(sc + 1));
     if (!knowsSkills) return tags.slice(0, 3).map(function (t) { return '<span class="pill' + (t === 'Security clearance' ? ' key' : '') + '">' + esc(t) + '</span>'; }).join('');
     return tags.filter(have).concat(tags.filter(function (t) { return !have(t); })).slice(0, 3).map(function (t) {
-      return have(t) ? '<span class="pill have" title="On your resume">✓ ' + esc(t) + '</span>' : '<span class="pill grow" title="To grow: not on your resume yet">' + esc(t) + '</span>';
+      var key = t === 'Security clearance' ? ' key' : '';
+      return have(t) ? '<span class="pill have' + key + '" title="On your resume">✓ ' + esc(t) + '</span>' : '<span class="pill grow' + key + '" title="To grow: not on your resume yet">' + esc(t) + '</span>';
     }).join('');
   }
   // the same figure twice ("$23 - $23 an hour") is one rate; "$0 - $125" means up to $125 (build.py pay_shown does the same)
