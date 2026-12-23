@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 13:24 UTC: A company written under its mended name answers at its old addresses for programs too (/api/v1/companies/<old>.json, /data/companies/, the badge): a partner site had asked for 333 of them in two days and got 404
 - 2026-12-23 13:18 UTC: IndexNow (Bing, and the assistants that search through it): the daily list was cut at 10,000 addresses in the order of the record, while two days bring about 17,000 new jobs and as many closed ones. Now the new jobs stand first and the whole list goes out in messages of 10,000
 - 2026-12-23 13:03 UTC: iCIMS moved its return: access no earlier than 29 December (its status page, 22 December, 9 PM ET). The note on about 150,000 jobs and /insights/icims-outage/ still said 24 or 25 December.
 - 2026-12-23 12:48 UTC: 125 employers get their real names. 70 boards stood as "The Weitz", "The Hill" or "The Leona" because their Group or Company was cut off, 40 under a heading of their careers page ("Open Positions" is Sellars Absorbent Materials, "Available Positions" the Catholic Diocese of Kansas City-St. Joseph, "Referrals Only" Monzo). Each name was read on the employer's own posting; job addresses stay, old company addresses forward.

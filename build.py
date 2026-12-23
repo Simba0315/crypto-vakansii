@@ -22242,6 +22242,14 @@ All of them on one page: {FULL}/help/{llm_help}
     # cafes, hotels, housekeeping, customer service and any entry-level job, where the place feeds hold only the 30 newest. Up to 1,000.
     api("lists/australia-everyday", "Everyday jobs in Australia: hospitality, retail, customer service and entry level", "locations/australia/",
         [j for j in active if "australia" in j["places"] and (j["cat"] in ("retail", "support") or j["entry"])], cap=1000)
+    # 23 Dec 2026: a company written under its mended name keeps its old page address (the loop over CO_RENAME above), but its
+    # old feed answered 404: a partner site asked for 333 of them in two days (burq-inc.json, krush-labs-b-v.json). The old address gives the
+    # same feed, and the old badge the same picture; they are not listed in index.json, whose "page" and name are the new ones.
+    for old_, new_ in CO_RENAME.items():
+        o_, n_ = slugify(old_), slugify(new_)
+        for a_, z_ in (("api/v1/companies", "json"), ("data/companies", "json"), ("badge/companies", "svg")):
+            if o_ != n_ and (OUT / a_ / f"{n_}.{z_}").exists() and not (OUT / a_ / f"{o_}.{z_}").exists():
+                write(f"{a_}/{o_}.{z_}", (OUT / a_ / f"{n_}.{z_}").read_text(), sitemap=False)
     write("api/v1/index.json", json.dumps({"site": SITE, "updated": TODAY, "feeds": api_index}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     feed_ref = {"200": {"description": "A list of open jobs, newest first", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Feed"}}}}, "404": {"description": "No such feed"}}
     slug_param = lambda what: [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string"}, "description": f"Lowercase {what} slug as listed in /api/v1/index.json, for example {'python' if what == 'skill' else 'stripe' if what == 'company' else 'engineering' if what == 'category' else 'europe'}"}]
