@@ -49,11 +49,12 @@ GONE_DAYS, GONE_FAR = 5, 14             # and only then a job it does not name, 
 REST = 3                                # a job that closed less than so many days ago is not opened again by a careers site, which is often a day or two behind
 NAMED, PLACE_OF, PLACE_NAMED, HOLES = .4, 8, .15, .02      # there: the share of our jobs the list names at least; a place with so many jobs of which under
                                         # so many are named is one the site leaves out, and with more than HOLES of the jobs in such places it closes nothing
+DATED = 420                             # requests in one run at all the sites on Eightfold together: on 24 Dec 2026 they began to refuse after some 1,500 in an hour, one in .7 s
 READS = 1500                            # pages read at one site in one run at most to learn their numbers
 ASK, PAGES, MOST = 300, 300, 3000       # jobs asked for by themselves and new postings read at one employer's site in one run at most; and none of these for an employer with so many open jobs
 MINUTES = float(os.environ.get("HRN_OWN_MINUTES") or 35)     # for both at all of them together, while collect.py reads the boards (HRN_COLLECT_MINUTES, 40)
 GAP, REFUSALS = .7, 3                   # seconds between two requests to any of the sites on Phenom, and refusals in a row after which none is asked again in this run
-GUARDS = {"phenom": GAP, "radancy": .5, "paradox": .5, "eightfold": GAP}; ALONE = 1.0          # the pace of each guard, and of a site that stands alone
+GUARDS = {"phenom": GAP, "radancy": .5, "paradox": .5, "eightfold": 1.5}; ALONE = 1.0          # the pace of each guard, and of a site that stands alone
 READ_OF = .98                           # the share of a list's postings whose pages have been read before it closes anything (learn)
 PAGES_OF = ROOT / "data" / "own_sites_pages.json"            # {company: {address: [Workday's id or "", day read, 1 when the posting is not for us and is not to be read again, 2 when the page is gone]}}, kept by update.yml too
 SKIP = ROOT / "data" / "own_sites_skip.json"                 # postings read and left out (not in English, no text): {address: day}, kept between runs by update.yml
@@ -125,12 +126,12 @@ def get(url, timeout=40, most=60_000_000):
 
 class Gate:
     """One pace for the sites that stand behind the same guard."""
-    def __init__(self, get, gap=GAP):
-        self.get, self.gap, self.lock, self.next, self.no, self.shut, self.asked = get, gap, threading.Lock(), 0.0, 0, False, 0
+    def __init__(self, get, gap=GAP, most=0):
+        self.get, self.gap, self.lock, self.next, self.no, self.shut, self.asked, self.most = get, gap, threading.Lock(), 0.0, 0, False, 0, most
 
     def __call__(self, url, *a):
         with self.lock:
-            if self.shut: return 0, "", ""
+            if self.shut or self.most and self.asked >= self.most: return 0, "", ""       # refused, or as much as one run may ask
             at = self.next = max(time.monotonic(), self.next + self.gap); self.asked += 1
         time.sleep(max(0, at - time.monotonic()))
         if self.shut: return 0, "", ""
@@ -415,54 +416,67 @@ def words_of(url):
     return (flat(m[2]), flat(m[1])) if m else ("", "")
 
 
+WIDE = set("""alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana maine maryland massachusetts
+michigan minnesota mississippi missouri montana nebraska nevada hampshire jersey mexico york carolina dakota ohio oklahoma oregon pennsylvania rhode island tennessee texas utah vermont virginia
+washington wisconsin wyoming united states america kingdom china india japan korea taiwan singapore malaysia germany france italy spain poland ireland israel canada australia brazil netherlands
+remote hybrid virtual home field office offices site main campus building plant multiple various locations location anywhere other north south east west central saint santa fort port lake mount
+beach city park point springs grand long national region area county province greater metro district""".split())
+
+
+def near(ours, theirs):
+    """Whether the place in the address of our job on Workday may be the one in the address of a page: a town that the other does not name is another town; "2-Locations" or "Remote" names none."""
+    m = re.search(r"/job/([^/]+)/[^/]+_[^/_]+/?$", urllib.parse.unquote(str(ours or "")).split("?")[0]); words = lambda s: set(re.findall(r"[^\W\d_]{4,}", s.lower()))
+    town = words(m[1]) - WIDE if m else set()
+    return not town or bool(town & words(urllib.parse.unquote(theirs).split("?")[0].rsplit("/", 1)[-1]))
+
+
 def dated(urls, known, jobs, slugs, rules, stop, today, get=get):
-    """(the numbers of the postings on the list, our jobs whose own posting has left it, known as it is now) for a careers site on Eightfold. Its addresses hold the title and the
-    place in the words Workday's address has them, and no number: /careers/job/893398072067-chip-designer-israel-yokneam. Its page holds the day of the posting. An address is one of
-    our jobs when title, place and day are the same, or title and day where no other job of ours and no other page has both; or when the text names the number itself (Micron's does).
+    """(the numbers of our jobs whose posting is on the list, known as it is now, pages read) for a careers site on Eightfold. Its addresses hold the title and the place in the
+    words Workday's address has them, and no number: /careers/job/893398072067-chip-designer-israel-yokneam. Its page holds the day of the posting. A page is one of our jobs when it names the
+    number itself ("Req. ID: JR120451", Micron), when title, place and day are the same, or title and day where no other job of ours and no other page has both and the places do not differ.
     24 Dec 2026, at Applied Materials, whose other careers site gives the numbers: by title and place alone 61 of 1,007 were jobs that had closed and were posted anew; with
-    the day 11 of 12 open ones were found and none of 12 closed ones. What it does not find is left as it is: only a job whose posting was on the list and has gone from it closes.
-    known: {address: [the number, or "", day read, 1 on the list, 2 no posting there any more, 3 off the list since that day, the day of the posting, its title]}"""
+    the day 356 of 364 were right and none of 273 closed ones came up.
+    These sites only confirm that a job is open. They close nothing and nothing new is taken from them: a second reader closed open jobs in eleven ways through each rule that tried (a page
+    in another form, a new address, a refusal, a twin), and without the number a new posting would stand here twice once Workday answers again. What is not found is left as it is.
+    known: {address: [the number the page names, or "", day read, 1 a posting, 2 none there, the day of the posting, its title]}. Which job a page is, is never kept: it is worked out anew
+    each time from the jobs of the day, so a twin that comes later, or a page that now shows another posting, is not taken for the old one."""
     flat = lambda s: re.sub(r"[\W_]+", "", html.unescape(urllib.parse.unquote(str(s or "")))).lower()
+    day = lambda n: (datetime.date.fromisoformat(today) - datetime.timedelta(days=n)).isoformat()
+    page = lambda u: m[1] if (m := re.search(r"/careers/job/(\d+)", u)) else ""
     key = {u: flat(m[1]) for u in urls if (m := re.search(r"/careers/job/\d+-([^/?]+)", u))}
-    pool = [(j, number(j["id"], slugs), *words_of(j.get("url"))) for j in jobs if j.get("active") or str(j.get("closed") or "") >= (datetime.date.fromisoformat(today) - datetime.timedelta(days=45)).isoformat()]
-    pool = sorted((x for x in pool if x[1] and x[2]), key=lambda x: (not x[0].get("active"), x[0]["id"])); nums = {x[1] for x in pool}
+    pool = [(j, number(j["id"], slugs), *words_of(j.get("url"))) for j in jobs if j.get("active") or str(j.get("closed") or "") >= day(45)]
+    pool = [x for x in pool if x[1] and x[2]]
     wait = {x[2] for x in pool if x[0].get("active")}; sure = {x[2] + x[3] for x in pool if x[0].get("active") and str(x[0].get("last_seen") or "") < today}; sizes = sorted({len(x) for x in wait})
-    far = (datetime.date.fromisoformat(today) - datetime.timedelta(days=21)).isoformat()
-    now = {u: known[u] for u in key if u in known and known[u][2] == 1 and (known[u][0] or known[u][1] > far) or u in known and known[u][2] == 2 and known[u][1] > far}
-    todo = [u for u in key if u not in now and any(key[u][:n] in wait for n in sizes)]; todo.sort(key=lambda u: (key[u] not in sure, u in known, random.random()))
-    asked = dead = 0
+    # a page is believed for three weeks (an address may come to hold another posting), an empty one for three days; the ones to read again go first
+    now = {u: known[u] for u in key if u in known and known[u][1] > day(21 if known[u][2] == 1 else 3)}; asked = dead = 0
+    todo = [u for u in key if u not in now and any(key[u][:n] in wait for n in sizes)]; todo.sort(key=lambda u: (u not in known, key[u] not in sure, random.random()))
     for u in todo:
         if time.monotonic() > stop or asked >= READS or dead >= 15 and dead > asked * .7: break
         if not allowed(rules, u): continue
-        code, _, text = get(u, 30, 8_000_000)
-        if code in (0, 401, 403, 429) or code >= 500: break                       # refused or out of order: left alone until the next run
-        asked += 1; d = {}
-        for raw in re.findall(r"(?s)<script[^>]*application/ld\+json[^>]*>(.*?)</script>", text) if code == 200 else ():
+        code, at, text = get(u, 30, 8_000_000)
+        if code in (0, 401, 403, 429) or code >= 500: break                       # refused, out of order, or the day's share is used up: left alone until the next run
+        asked += 1; all_ = []
+        for raw in re.findall(r"(?s)<script[^>]*application/ld\+json[^>]*>(.*?)</script>", text) if code == 200 and page(at or u) == page(u) else ():
             try: x = json.loads(raw, strict=False)
             except ValueError: continue
-            if isinstance(x, dict) and x.get("@type") == "JobPosting": d = d or x      # the same posting stands there once for each language
-        if not d.get("title"): dead += 1; now[u] = ["", today, 2, "", ""]; continue
-        named = {norm(re.sub(r"(?<=\d{4})-\d{1,2}$", "", x)) for x in re.findall(r"\b(?:JR|REQ|RQ|R)[-_ ]?\d{5,}(?:-\d{1,2})?\b", str(d.get("description") or "")[:200])}
-        now[u] = [next(iter(named)) if len(named) == 1 else "", today, 1, str(d.get("datePosted") or "")[:10], flat(d["title"])]
-    now.update({u: known[u] for u in todo if u not in now and u in known})
-    # which job each page is: title, place and day first, then title and day where both are the only ones
-    free = [u for u, v in now.items() if v[2] == 1 and not v[0] and v[3]]; taken = {v[0] for v in now.values() if v[2] == 1 and v[0]}
+            if isinstance(x, dict) and x.get("@type") == "JobPosting" and x.get("title"): all_.append(x)
+        if not all_: dead += 1; now[u] = ["", today, 2, "", ""]; continue
+        d = next((x for x in all_ if str(x.get("inLanguage") or "").lower().startswith("en")), all_[0])           # the same posting stands there once for each language
+        named = re.match(r"\W*Req(?:uisition)?\.?\s*(?:ID|Number|No\.?)\W{1,4}((?:JR|REQ|RQ|R)?[-_ ]?\d{5,})(?:-\d{1,2})?\b", str(d.get("description") or ""))
+        now[u] = [norm(named[1]) if named else "", today, 1, str(d.get("datePosted") or "")[:10], flat(d["title"])]
+    names = {v[0] for v in now.values() if v[0]}; free = [u for u, v in now.items() if v[2] == 1 and not v[0] and v[3]]; used = set()
     for exact in (True, False):
         pages, ours = collections.defaultdict(list), collections.defaultdict(list)
         for u in free:
-            if not now[u][0]: pages[(key[u] if exact else now[u][4], now[u][3])].append(u)
+            if u not in used: pages[(key[u] if exact else now[u][4], now[u][3])].append(u)
         for j, n, title, place in pool:
-            if n not in taken: ours[(title + place if exact else title, str(j.get("posted") or "")[:10])].append(n)
+            if n not in names: ours[(title + place if exact else title, str(j.get("posted") or "")[:10])].append((n, j))
         for k, us in pages.items():
-            if exact or len(us) == len(set(ours[k])) == 1:
-                for u, n in zip(us, dict.fromkeys(ours[k])): now[u] = [n, *now[u][1:]]; taken.add(n)
-    names = {v[0] for v in now.values() if v[2] == 1 and v[0]}
-    left = (datetime.date.fromisoformat(today) - datetime.timedelta(days=10)).isoformat(); was = [u for u, v in known.items() if v[0] and v[2] == 1]
-    off = {u: [known[u][0], known[u][1] if known[u][2] == 3 else today, 3, *known[u][3:]] for u in known if known[u][0] and (u not in key or known[u][2] == 3 and u not in now) and known[u][2] in (1, 3)}
-    off = {u: v for u, v in off.items() if v[1] > left}; fell = sum(u in off for u in was)
-    now.update({u: v for u, v in off.items() if u not in now})
-    gone = {v[0] for v in off.values()} - names if fell <= max(5, STALE * len(was)) else set()      # a third of the list gone in a day is a fault of the list
-    return names & nums, [j for j, n, *_ in pool if j.get("active") and n in gone], now, asked
+            mine = dict(ours[k])
+            # alike in all three: open while there are as many pages as jobs; with fewer it cannot be told which has closed
+            if exact and mine and len(us) >= len(mine): names |= set(mine); used |= set(us)
+            elif not exact and len(us) == len(mine) == 1 and near(next(iter(mine.values())).get("url"), us[0]): names |= set(mine)
+    return names & {x[1] for x in pool}, now, asked
 
 
 def add(db, recs, used, today, at):
@@ -505,7 +519,7 @@ def gather(db, today, sites=None, workers=120, get=get, minutes=None, new=True):
     for j in list(db.values()):
         if j.get("company") in sites and str(j.get("id") or "").startswith("workday-"): jobs[j["company"]].append(j)
     minutes = MINUTES if minutes is None else minutes
-    stop, half, gates = time.monotonic() + minutes * 60, time.monotonic() + minutes * 30, {g: Gate(get, gap) for g, gap in GUARDS.items()}
+    stop, half, gates = time.monotonic() + minutes * 60, time.monotonic() + minutes * 30, {g: Gate(get, gap, DATED if g == "eightfold" else 0) for g, gap in GUARDS.items()}
     was = {j["id"]: str(j.get("last_seen") or "") for x in jobs.values() for j in x}            # the records go on changing while we read
     def done(c, r, recs, left):
         r["gone"] = [{"id": j["id"], "last_seen": was[j["id"]]} for j in r["gone"]]; return c, r, recs, left
@@ -516,9 +530,9 @@ def gather(db, today, sites=None, workers=120, get=get, minutes=None, new=True):
             urls = addresses(site["maps"], ask, rules=rules, seconds=SECONDS if ask is get else 1200)      # at a gate most of the time is waiting for a turn
             if not urls: return c, None, [], []
             if site.get("dated"):
-                names, off, now, n = dated(urls, known.get(c) or {}, jobs[c], slugs, rules, stop, today, ask)
+                names, now, n = dated(urls, known.get(c) or {}, jobs[c], slugs, rules, stop, today, ask)
                 r = judge(jobs[c], slugs, (), today, names=names); r["pages"] = now; r["why"] += f"; {n:,} pages read, {sum(v[2] == 1 for v in now.values()):,} known of {len(urls):,}"
-                r["gone"] = [] if r["why"].startswith("not believed") else off
+                r["gone"] = r["ask"] = []
                 return done(c, r, [], [])
             if site.get("jobs"):
                 names, share, recs, now, blind = learn(c, site["jobs"], urls, known.get(c) or {}, jobs[c], slugs, rules, stop, today, ask, any(j.get("crypto") for j in jobs[c]), new)
@@ -779,12 +793,37 @@ def test_dated():
         asked.clear(); when = "2026-12-25"; assert day(d, when)[0] == (4, 0, 0) and not [u for u in asked if "/job/" in u]      # no page is read twice
         # two jobs with one title and one day: neither is taken for the other when the place does not tell
         e_ = {j["id"]: j for j in [J(70001, place="Lyon"), J(70002, place="Rome")]}; PAGES_OF.rename(PAGES_OF.with_suffix(".old")); assert day(e_, when)[0] == (0, 0, 0); PAGES_OF.with_suffix(".old").rename(PAGES_OF)
-        # what was on the list and has left it closes on the second day, and only that
-        lists(at(1), at(2, place="dallas-tx"), at(5, "tester", "paris-france"), at(6, "welder")); assert day(d, "2026-12-26")[0] == (3, 0, 0) and d["workday-acme-JR70003"]["miss"] == "2026-12-26"
-        assert day(d, "2026-12-27")[0] == (3, 1, 0) and not d["workday-acme-JR70003"]["active"] and d["workday-acme-JR70002"]["active"] and d["workday-acme-JR70007"]["active"]
-        lists(at(1), at(2, place="dallas-tx"), at(3, "chip-designer-ii"), at(5, "tester", "paris-france"), at(6, "welder")); assert "1 on the list again" in day(d, "2026-12-28")[1][0] and d["workday-acme-JR70003"]["active"]
+        # these sites close nothing (24 Dec 2026: a second reader closed open jobs in eleven ways): half a list, stubs for pages, a page gone for days, a new address
+        good = dict(web); four = (at(1), at(2, place="dallas-tx"), at(5, "tester", "paris-france"), at(6, "welder")); three = at(3, "chip-designer-ii"); fresh = lambda **k: {j["id"]: j for j in k["of"]}
+        lists(*four); assert day(d, "2026-12-26")[0] == (3, 0, 0); web[three] = (404, ""); assert [day(d, x)[0] for x in ("2026-12-27", "2026-12-28")] == [(3, 0, 0)] * 2 and d["workday-acme-JR70003"]["active"] and "miss" not in d["workday-acme-JR70003"]
+        web.update({u: (200, "<html>one moment</html>") for u in web if "/job/" in u}); assert [day(d, x)[0][1] for x in ("2026-12-29", "2027-01-20", "2027-01-21")] == [0, 0, 0] and all(j["active"] for j in d.values())
+        assert all(j["last_seen"] < "2027-01-20" for j in d.values())                                                    # and what was read weeks ago confirms nothing either
+        # a posting renamed under the same number, or one whose page shows another job by now, is not confirmed for ever; what the page names itself is
+        PAGES_OF.unlink(); web.clear(); web.update(good); d = fresh(of=[J(70001), J(70005, "Tester", "2-Locations", "2026-10-01"), J(70006, "Welder")]); lists(*four); assert day(d, "2027-02-01")[0] == (3, 0, 0)
+        web[at(1, "senior-chip-designer")] = web[at(1)] = ld("Senior Chip Designer"); web[at(5, "tester", "paris-france")] = ld("Tester", "2027-01-10"); lists(at(1, "senior-chip-designer"), *four[2:])
+        assert day(d, "2027-02-02")[0] == (2, 0, 0) and day(d, "2027-02-23")[0] == (1, 0, 0) and d["workday-acme-JR70006"]["last_seen"] == "2027-02-23" > d["workday-acme-JR70005"]["last_seen"]
+        # two jobs alike in title, place and day: both open while there are two pages; one page left, or a twin that comes later, confirms neither
+        PAGES_OF.unlink(); two = fresh(of=[J(70001), J(70002)]); web[at(9)] = web[at(1)] = ld(); lists(at(1), at(9)); assert day(two, "2026-12-26")[0] == (2, 0, 0)
+        lists(at(9)); assert [day(two, x)[0] for x in ("2026-12-27", "2026-12-28")] == [(0, 0, 0)] * 2
+        PAGES_OF.unlink(); two = fresh(of=[J(70001)]); assert day(two, "2026-12-26")[0] == (1, 0, 0); two["workday-acme-JR70002"] = J(70002); assert day(two, "2026-12-27")[0] == (0, 0, 0)
+        # the same title and day in another town is another job, also when it is the only one left
+        PAGES_OF.unlink(); one = fresh(of=[J(70001, place="Austin-TX")]); lists(at(2, place="dallas-tx")); web[at(2, place="dallas-tx")] = ld(); assert day(one, "2026-12-26")[0] == (0, 0, 0)
+        near_ = lambda a, b: near(f"https://x.wd1.myworkdayjobs.com/Ext/job/{a}/Cook_R-1", f"https://a.com/careers/job/1-cook-{b}?domain=lyon.com")
+        assert [near_(*x) for x in (("US-CA-Santa-Clara", "us-ca-santa-clara"), ("2-Locations", "lyon"), ("Remote", "lyon"), ("Boise-ID---Main-Site", "boise-idaho-united-states"), ("Fort-Worth-Texas", "fort-wayne-indiana"),
+                                        ("Lyon-France", "paris-france"), ("USA---New-York---Malta", "essex-junction-vermont"), ("Zürich", "z%C3%BCrich-switzerland"))] == [True, True, True, True, False, False, False, True] and near(None, at(1))
+        # another job's number in the text is not this page's, a page that leads to another one says nothing of ours, and of two languages the English one is read
+        PAGES_OF.unlink(); one = fresh(of=[J(70001), J(70009, "Planner", day="2026-11-01")]); web[at(9, "planner")] = ld("Planner", "2026-11-02", "Works with JR70001, our Chip Designer."); lists(at(9, "planner")); assert day(one, "2026-12-26")[0] == (0, 0, 0)
+        web[at(1)] = (200, ld("Chip-Entwickler", "2026-11-05")[1].replace('"title"', '"inLanguage": "de-DE", "title"') + ld()[1].replace('"title"', '"inLanguage": "en-US", "title"')); lists(at(1)); assert day(one, "2026-12-26")[0] == (1, 0, 0)
+        # one run asks no more than its share, maps and robots.txt counted; what it did not come to is read by the next ones, the pages known before first
+        PAGES_OF.unlink(); global DATED; most, DATED = DATED, 12; many = [at(i, f"cook-{i}") for i in range(100, 130)]; web.update({u: ld(f"Cook {i}") for i, u in enumerate(many, 100)}); lists(*many)
+        try:
+            d = fresh(of=[J(70000 + i, f"Cook-{i}") for i in range(100, 130)]); got = []
+            for x in ("2026-12-26", "2026-12-27", "2026-12-28"): asked.clear(); got.append(day(d, x)[0]); assert len(asked) <= 12, len(asked)
+            assert got == [(10, 0, 0), (20, 0, 0), (30, 0, 0)], got
+            asked.clear(); day(d, "2027-01-16"); assert all(u in many for u in asked[2:]) and sum(j["last_seen"] == "2027-01-16" for j in d.values()) == 30
+        finally: DATED = most
         # a site that answers without a posting on any page teaches nothing
-        PAGES_OF.unlink(); web.update({u: (200, "<html>one moment</html>") for u in list(web) if "/job/" in u}); d = {j["id"]: j for j in [J(70001)]}; assert day(d, "2026-12-29")[0] == (0, 0, 0) and d["workday-acme-JR70001"]["active"]
+        PAGES_OF.unlink(); web.update({u: (200, "<html>one moment</html>") for u in list(web) if "/job/" in u}); d = fresh(of=[J(70001)]); assert day(d, "2026-12-29")[0] == (0, 0, 0) and d["workday-acme-JR70001"]["active"]
     finally: PAGES_OF.unlink(missing_ok=True); ALONE, PAGES_OF, GUARDS["eightfold"] = keep
 
 

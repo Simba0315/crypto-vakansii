@@ -1,6 +1,8 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 18:09 UTC: Search: "Near you" no longer shows a number higher than the list itself; no gaps after short names on a phone
+- 2026-12-23 18:09 UTC: Seven more large employers (NVIDIA, Micron, Morgan Stanley, Northrop Grumman, GlobalFoundries, USAA, Kraft Heinz) are asked on their own careers sites whether a job is still open
 - 2026-12-23 18:04 UTC: Procter & Gamble and GE Aerospace are checked on their own careers sites too
 - 2026-12-23 18:04 UTC: Resume import knows headings it has never met ("Driving history", "School"), names with degrees and lines in two columns
 - 2026-12-23 17:51 UTC: Job lists show how many years of experience a posting asks for, when it says so

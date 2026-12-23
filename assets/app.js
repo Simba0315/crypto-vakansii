@@ -834,7 +834,8 @@
     }
     if (!c || !c[1] || !c[2] || !Array.prototype.some.call(loc.options, function (o) { return o.value === c[1]; })) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn nearbtn';
-    b.textContent = 'Near you: only ' + c[0] + ' (' + Number(c[2]).toLocaleString('en-US') + ')';
+    // no figure here: the country's own total counts what this list leaves out, and stood higher than the whole list (701,220 of 652,048; 24 Dec 2026)
+    b.textContent = 'Near you: only ' + c[0];
     b.addEventListener('click', function () { loc.value = c[1]; run(); b.hidden = true; });
     nearGo = function () { loc.value = c[1]; b.hidden = true; };
     if (wantNear && !loc.value) { nearGo(); run(); }       // "near me" was typed before the country was known
