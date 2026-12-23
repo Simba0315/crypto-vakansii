@@ -11,6 +11,8 @@ word, 6 words each); the qa answer the questions people ask about the word. Cros
 kind (optional) says which list of the index page the word belongs to: "verb" (the default), "phrase" (everyday verbs and stock phrases:
 "took care of", "duties included") or "trait" (what people call themselves: "hardworking", "team player"). On a trait page the groups
 are the things the word can mean, and each example line opens with the replacement, as a summary line or as a bullet.
+lines_need (optional) names a topic of LINE_TOPICS: the lines from our resume examples that the page shows under its words must be
+about it ("cooked" takes only lines about food, so its "tested" and "fed" are not a database test or field insights).
 Rules the test keeps: the slug is the word with hyphens; an example line starts with one of the six words of its group, has a number and
 no full stop; a replacement appears in one group only and is never the overused word itself; no example line is used twice anywhere.
 """
@@ -5189,7 +5191,7 @@ WORDS = [
     dict(slug="goal-oriented", word="goal-oriented", kind="trait", why="“Goal-oriented” means you work toward targets you can name. So name one: the goal, the deadline and how close you came.",
          groups=[("You plan toward a target", ["purposeful", "deliberate", "forward-planning", "structured", "milestone-driven", "systematic"], "Purposeful project coordinator who broke a 9-month office move into 40 dated milestones and missed none"),
                  ("You work to set numbers", ["target-focused", "quota-carrying", "objective-driven", "on-target", "numbers-focused", "performance-minded"], "Quota-carrying account manager who closed 112% of a $1.4M yearly target"),
-                 ("You set goals and follow them up", ["goal-setting", "accountable", "disciplined", "consistent", "progress-tracking", "steady"], "Goal-setting team lead who agreed quarterly targets with 8 agents and reviewed each one weekly"),
+                 ("You set goals and follow them up", ["goal-setting", "accountable", "disciplined", "consistent", "progress-tracking", "steady"], "Goal-setting team lead who agreed on quarterly targets with 8 agents and reviewed each one weekly"),
                  ("Goals you set", ["set", "defined", "agreed", "planned", "broke down", "mapped"], "Set a goal of 500 new library cards for a summer reading program and signed up 640"),
                  ("Goals you reached", ["hit", "reached", "met", "beat", "passed", "surpassed"], "Hit the 98% on-time target for 11 straight months on a 45-truck delivery fleet"),
                  ("How you kept track", ["tracked", "measured", "reviewed", "charted", "logged", "reported"], "Tracked 6 weekly sales targets on a shared board, raising the share of stores on target from 40% to 75%")],
@@ -5566,7 +5568,7 @@ WORDS = [
          before_after=[("Moderated online community", "Kept a 25,000-member parents’ forum within its rules, answering about 60 reports a day with a 4-hour average response"),
                        ("Moderated panel discussions", "Hosted 9 panels at a regional nursing conference, keeping each of 3 to 5 speakers to time before audiences of up to 400")]),
     dict(slug="mediated", word="mediated", why="“Mediated” means you helped two sides reach their own agreement, where “negotiated” means you bargained for one side. Say who disagreed, about what, and how many cases ended settled.",
-         groups=[("Brought two sides to agreement", ["conciliated", "brokered", "found common ground", "bridged differences", "united", "agreed terms"], "Conciliated 40 landlord–tenant disputes a year for a city housing office, 31 of them ending in a signed agreement"),
+         groups=[("Brought two sides to agreement", ["conciliated", "brokered", "found common ground", "bridged differences", "united", "agreed on terms"], "Conciliated 40 landlord–tenant disputes a year for a city housing office, 31 of them ending in a signed agreement"),
                  ("Calmed a conflict at work", ["intervened", "cooled", "smoothed over", "talked down", "refocused", "reset"], "Intervened in about 15 staff conflicts a year as a shift manager; 2 went to HR, down from 9 the year before"),
                  ("Ran formal mediation sessions", ["co-mediated", "convened", "caucused", "drafted agreements", "case-managed", "screened cases"], "Co-mediated 60 small-claims cases a year as a court-trained volunteer, with 70% settling the same day"),
                  ("Helped each side be heard", ["reframed", "summarized", "clarified", "restated", "paraphrased", "listened"], "Reframed complaints from 2 feuding departments as 5 shared problems, all fixed within a quarter"),
@@ -5615,7 +5617,7 @@ WORDS = [
                ("You prospected for minerals", "explored, sampled, staked")],
          before_after=[("Prospected for new clients", "Made about 50 calls a day to restaurant owners, booking 9 tastings a week and 4 new accounts a month"),
                        ("Responsible for prospecting and lead generation", "Built a list of 900 property managers in 2 counties and turned 64 into service contracts in a year")]),
-    dict(slug="cooked", word="cooked", why="“Cooked” is fine on a kitchen resume, but it hides the station, the volume and the standard. Kitchens use exact verbs, and they say more than the broader “prepared”.",
+    dict(slug="cooked", word="cooked", why="“Cooked” is fine on a kitchen resume, but it hides the station, the volume and the standard. Kitchens use exact verbs, and they say more than the broader “prepared”.", lines_need="kitchen",
          groups=[("Cooked on the line", ["grilled", "sautéed", "fried", "seared", "broiled", "roasted"], "Grilled up to 400 steaks and burgers a night on a 3-person line at a 180-seat steakhouse"),
                  ("Got food ready before service", ["portioned", "butchered", "batched", "marinated", "diced", "par-cooked"], "Portioned 60 lbs of proteins a morning for 3 lunch stations, holding food cost at 29%"),
                  ("Baked or made desserts", ["laminated", "proofed", "decorated", "tempered", "piped", "glazed"], "Laminated about 1,200 croissants a day for a 2-store bakery, with less than 3% thrown out"),
@@ -5631,7 +5633,7 @@ WORDS = [
                ("You worked in pastry or baking", "proofed, laminated, decorated"),
                ("You cooked for hundreds at once", "batch-cooked, catered, fed"),
                ("You created dishes", "developed, costed, devised")],
-         before_after=[("Cooked food for customers", "Cooked about 220 breakfasts a morning on a 2-person flat-top line at a 24-hour diner"),
+         before_after=[("Cooked food for customers", "Grilled about 220 breakfasts a morning on a 2-person flat-top line at a 24-hour diner"),
                        ("Cooked meals according to recipes", "Followed 85 standard recipes for a 6-unit cafe group, scoring 96% or more on every quality audit for 2 years")]),
     dict(slug="enhanced", word="enhanced", why="“Enhanced” means something that already worked got better, often by adding to it, while “improved” can also mean it was fixed. Say what was added or raised, by how much and for whom.",
          groups=[("Added features or content", ["augmented", "extended", "supplemented", "built on", "layered in", "added"], "Augmented a parts web store with photo search and fit checks, cutting wrong-part returns from 11% to 4%"),
@@ -5720,7 +5722,7 @@ WORDS = [
                  ("You take charge", ["take-charge", "authoritative", "self-possessed", "strong-willed", "steady", "in command"], "Take-charge night charge nurse running a 24-bed unit with 6 nurses and 3 aides"),
                  ("You press for a fair outcome", ["pressed for", "pushed for", "held out for", "argued for", "stood up for", "insisted on"], "Pressed a supplier over 2 years of overbilled freight and recovered $38K in credits"),
                  ("You give hard feedback kindly", ["constructive", "tactfully frank", "kind but clear", "calm", "even-toned", "fair"], "Constructive shift manager who gave 18 written reviews a year and turned 3 of 4 improvement plans into passes"),
-                 ("You set limits", ["pushed back", "set limits", "said no", "redirected", "renegotiated", "drew the line"], "Pushed back on a 3-week deadline for a 2,000-page records request and agreed a 6-week plan that was met")],
+                 ("You set limits", ["pushed back", "set limits", "said no", "redirected", "renegotiated", "drew the line"], "Pushed back on a 3-week deadline for a 2,000-page records request and agreed on a 6-week plan that was met")],
          qa=[("What is another word for “assertive” on a resume?", "“Outspoken” or “vocal” for speaking up, “take-charge” or “authoritative” for leading, “constructive” for hard feedback, “pressed for” or “pushed back” for standing your ground. Show the position you held and what came of it."),
              ("Is “assertive” a good word for a resume?", "Yes for sales, management, security, collections and charge roles, where holding a position matters. Pair it with care for people, such as “calm” or “constructive”, so the reader does not mistake it for aggressive."),
              ("What is the difference between “assertive” and “aggressive”?", "Assertive people state their needs clearly and respect the other side’s. Aggressive people push their needs over others. On a resume, a firm request that led to an agreement reads as assertive; a won argument with no result can read as aggressive.")],
@@ -5794,8 +5796,8 @@ WORDS = [
                ("You worked with outside groups", "partnered with, negotiated with, engaged"),
                ("Groups wanted different things", "balanced, weighed, traded off")],
          before_after=[("Communicated with stakeholders", "Sent a 1-page weekly update to 4 directors and 30 store managers during a 9-month system change"),
-                       ("Managed stakeholder expectations", "Agreed the scope with 3 department heads in week 1 and finished a $600K office move on the agreed date")]),
-    dict(slug="go-to-person", word="go-to person", kind="phrase", why="“Go-to person” says colleagues bring you their questions. Unlike “point of contact”, which is about outsiders, it claims you know the most; say about what, for how many people and how often.",
+                       ("Managed stakeholder expectations", "Agreed on the scope with 3 department heads in week 1 and finished a $600K office move on the agreed date")]),
+    dict(slug="go-to-person", word="go-to person", kind="phrase", why="“Go-to person” says colleagues bring you their questions. Unlike “point of contact”, which says requests are routed to you, it claims you know the most; say about what, for how many people and how often.",
          groups=[("Names for the role", ["resident expert", "super user", "subject expert", "point person", "key resource", "lead"], "Resident expert on the inventory system for a 70-person warehouse, answering about 15 questions a shift"),
                  ("Showed colleagues how to do things", ["advised", "guided", "walked through", "talked through", "explained", "showed"], "Advised 25 store managers on scheduling rules, cutting overtime errors from 40 a month to 6"),
                  ("Fixed what others could not", ["troubleshot", "unblocked", "rescued", "salvaged", "cracked", "recovered"], "Troubleshot about 12 stuck orders a day that 3 other clerks passed on, clearing each within the shift"),
@@ -5909,6 +5911,59 @@ def base_forms(word):
     return c + [w[:-1], w[:-2]]                                                       # coordinated -> coordinate, directed -> direct
 
 
+# The pages whose own lead calls the word good, strong, clear or right, only overused (23 Dec 2026). The builder's ready lines called every
+# word of these pages weak ("Lines that open with a stronger word than “delivered”") while /resume-words/delivered/ says “Delivered” is
+# strong for finished work; for these it now says "another word for" and keeps the lines that open with the word itself.
+STRONG = ("led", "increased", "reduced", "trained", "built", "delivered", "launched", "negotiated", "operated", "resolved", "served", "sold",
+          "taught", "wrote", "advised", "installed", "exceeded", "explained", "ran", "automated", "coached", "earned", "eliminated", "persuaded",
+          "secured", "assembled", "reconciled", "tutored", "brought-in", "configured", "migrated", "diagnosed", "grew", "modernized", "retained",
+          "cooked")
+
+# Present forms that postings use mostly as another word (23 Dec 2026): "fielded" was counted as "field" (25% of postings, most of them
+# "or a related field"), "cleared" as "clear" ("clear communication"), "ended" as "end", "set" as "skill set", "ordered" as "in order to".
+# The table "How employers word it" leaves them out of the replacements, since their share says nothing about the verb.
+HOMOGRAPHS = {"back", "bank", "board", "check", "clean", "clear", "close", "cover", "direct", "end", "field", "fine", "fire", "fit", "floor",
+              "form", "free", "ground", "head", "key", "level", "light", "line", "name", "open", "order", "own", "point", "rate", "record",
+              "service", "set", "staff", "stock", "store", "table", "team", "track"}
+
+# Verbs with a literal sense beside the one the word pages mean (23 Dec 2026): "Lines from our resume examples" on /resume-words/led/ gave
+# "drove" (the project) the delivery driver's "Drove 120,000 miles", and /resume-words/helped/ gave "trained" (people) "Trained a ranking
+# model". A line is taken for such a verb only in the sense of its group: literal for both or for neither (same_sense).
+LITERAL = {"drove": r"\b(?:miles?|trucks?|vans?|bus(?:es)?|vehicles?|cars?|excavators?|forklifts?|routes?|deliver(?:y|ies)|passengers?|tractors?|ambulances?|loads?|driv\w*)\b",
+           "trained": r"\b(?:models?|classifiers?|neural|networks?|embeddings?|llms?|parameters?|datasets?)\b"}
+# the topics a page can ask its example lines to be about (lines_need)
+LINE_TOPICS = {"kitchen": r"\b(?:cook\w*|kitchens?|chefs?|meals?|food|lunch(?:es)?|breakfasts?|dinners?|dish(?:es)?|menus?|recipes?|cakes?|pastr(?:y|ies)|"
+                          r"bread|loaves|bak(?:e|ed|er|ery|ing)|grill\w*|steaks?|croissants?|proteins?|covers|plates)\b"}
+
+
+def same_sense(x, word, line, group):
+    """Whether a line of our resume examples that opens with `word` may stand for that word in a `group` (its name and example line) of
+    the page x: the page's topic (lines_need), and the literal or the figurative sense of a verb in LITERAL."""
+    import re
+    if x.get("lines_need") and not re.search(LINE_TOPICS[x["lines_need"]], line.lower()): return False
+    lit = LITERAL.get(word.lower())
+    return not lit or bool(re.search(lit, line.lower())) == bool(re.search(lit, group.lower()))
+
+
+# The word pages' own lines go to the builder's ready lines too (23 Dec 2026). A line that describes the person ("Straightforward
+# used-car salesperson who lists every known fault…") belongs in the summary, a line that opens with a verb under a job. These openers end
+# in -ed but describe a person; one of them followed by "a", "the" or a number is the verb ("Composed the music for…").
+ADJ_ED = {"accomplished", "advanced", "authorized", "certified", "chartered", "committed", "composed", "dedicated", "dogged", "engaged",
+          "experienced", "licensed", "multiskilled", "organized", "poised", "qualified", "seasoned", "skilled", "specialized", "trusted",
+          "unhurried", "varied"}
+SAME_PAST = {"cut", "hit", "set", "split", "put", "read", "proofread", "spread", "beat", "rang", "sat"}      # past tenses IRREGULAR does not list
+
+
+def summary_line(line):
+    """True for a line that describes the person (opens with an adjective or a noun), False for one that opens with a past-tense verb."""
+    ws = line.split()
+    o, nxt = ws[0].lower().rstrip(",:"), (ws[1].lower() if len(ws) > 1 else "")
+    if o in ADJ_ED: return not (nxt in ("a", "an", "the") or nxt[:1].isdigit())
+    if o in SAME_PAST or (o in IRREGULAR and IRREGULAR[o] != o): return False
+    if "-" in o and o.split("-")[0] not in ("co", "cross", "de", "re", "double", "over", "under"): return True      # "Mission-driven caseworker"
+    return not o.endswith("ed")
+
+
 def test():
     import re
     slugs = [x["slug"] for x in WORDS]
@@ -5947,11 +6002,29 @@ def test():
             for weak, strong in x["before_after"]:
                 assert weak != strong and any(c.isdigit() for c in strong) and not strong.endswith("."), (x["slug"], strong)
                 assert strong not in seen_lines and not weak.endswith("."), (x["slug"], strong)
+                # the strong line uses a replacement, never the page's own word ("Cooked about 220 breakfasts…", 23 Dec 2026)
+                assert not (strong.lower() + " ").startswith(x["word"].lower() + " "), (x["slug"], strong)
                 seen_lines.add(strong)
+        assert x.get("lines_need", "kitchen") in LINE_TOPICS, x["slug"]
     kinds = [x.get("kind", "verb") for x in WORDS]
     assert base_forms("led") == ["lead"] and base_forms("used") == ["use"] and base_forms("detail-oriented") == ["detail-oriented"]
     assert base_forms("coordinated") == ["coordinate", "coordinat"] and base_forms("planned")[0] == "plan" and base_forms("unified")[0] == "unify"
     assert base_forms("responsible for") == [] and not set(IRREGULAR) & set(OVERRIDE)
+    by_slug = {x["slug"]: x for x in WORDS}
+    for s in STRONG:                                 # a page called strong says so in its first sentence
+        assert s in by_slug and by_slug[s].get("kind", "verb") != "trait", s
+        assert re.search(r"\b(?:good|strong|stronger|clear|right|fine|precise|accurate)\b", by_slug[s]["why"].split(". ")[0]), s
+    led, cooked = by_slug["led"], by_slug["cooked"]
+    assert not same_sense(led, "drove", "Drove 120,000 miles over 5 years with no accidents", "Led a project Spearheaded a self-service help center")
+    assert same_sense(led, "drove", "Drove a switch to electronic time sheets for 260 staff", "Led a project Spearheaded a self-service help center")
+    assert same_sense(by_slug["operated"], "drove", "Drove 120,000 miles over 5 years", "Ran a machine or a vehicle Drove a 20-ton excavator")
+    assert not same_sense(by_slug["helped"], "trained", "Trained a ranking model in PyTorch", "You taught or guided Trained 6 new agents")
+    assert not same_sense(cooked, "tested", "Tested restore from backup every month", "Created dishes and menus Developed 12 seasonal specials")
+    assert same_sense(cooked, "decorated", "Decorated about 40 custom cakes a week", "Baked or made desserts Laminated about 1,200 croissants")
+    assert summary_line("Straightforward used-car salesperson who lists every known fault") and summary_line("Composed airline gate agent who rebooked 180")
+    assert summary_line("Mission-driven caseworker who placed 48 families") and summary_line("Experienced surveyor with 600 boundary surveys")
+    assert not summary_line("Disclosed a $14K overcharge found in an audit") and not summary_line("Told a customer about a $2,400 underbilling")
+    assert not summary_line("Composed the music for 3 school plays") and not summary_line("Co-taught a 28-student class") and not summary_line("Hit the 98% target")
     print(f"resume_words: {len(WORDS)} words ({kinds.count('verb')} verbs, {kinds.count('phrase')} phrases, {kinds.count('trait')} traits), all checks passed")
 
 

@@ -5462,6 +5462,20 @@ table.adm-log td:last-child{min-width:280px}
   .tablewrap table:not(.rkt):not(.vs-t):not(.pt):not(.jft):not(.dirt):has(tr:first-child>:nth-child(4)) :is(th,td):first-child{padding-left:12px}
   .tablewrap table:not(.rkt):not(.vs-t):not(.pt):not(.jft):not(.dirt):has(tr:first-child>:nth-child(4)) :is(th,td):last-child{padding-right:12px}
 }
+/* "How employers word it" on a word page (build.py rw_used, table.rwu): at 375 px its four columns took 352 px of a 333 px card even with
+   the rules above, and "Most in" was cut at the card's edge ("Manufacturin…") (23 Dec 2026). Its longest words ("coordinated",
+   "Manufacturing") cannot break, so the room comes from the text and the gaps: measured, 333 of 333 px at 375 and 318 of 318 at 360 */
+@media(max-width:560px){
+  .tablewrap table.rwu:not(.rkt):not(.vs-t):not(.pt):not(.jft):not(.dirt):has(tr:first-child>:nth-child(4)) :is(th,td){padding:10px 4px}
+  .tablewrap table.rwu:not(.rkt):not(.vs-t):not(.pt):not(.jft):not(.dirt):has(tr:first-child>:nth-child(4)) td{font-size:13px}
+  .tablewrap table.rwu:not(.rkt):not(.vs-t):not(.pt):not(.jft):not(.dirt):has(tr:first-child>:nth-child(4)) :is(th,td):first-child{padding-left:10px}
+  .tablewrap table.rwu:not(.rkt):not(.vs-t):not(.pt):not(.jft):not(.dirt):has(tr:first-child>:nth-child(4)) :is(th,td):last-child{padding-right:10px}
+}
+@media(max-width:370px){
+  .tablewrap table.rwu:not(.rkt):not(.vs-t):not(.pt):not(.jft):not(.dirt):has(tr:first-child>:nth-child(4)) :is(th,td){padding:10px 3px}
+  .tablewrap table.rwu:not(.rkt):not(.vs-t):not(.pt):not(.jft):not(.dirt):has(tr:first-child>:nth-child(4)) :is(th,td):first-child{padding-left:8px}
+  .tablewrap table.rwu:not(.rkt):not(.vs-t):not(.pt):not(.jft):not(.dirt):has(tr:first-child>:nth-child(4)) :is(th,td):last-child{padding-right:8px}
+}
 
 /* ---- prices (/pricing/, /post-a-job/, /plus/): a plan with no note under its price kept an empty 28 px line, and on a phone the
    cards stand one under another, so the gap between the price and its one line showed ---- */

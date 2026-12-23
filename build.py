@@ -9147,19 +9147,67 @@ _RW_SYN = {}                          # a verb the word pages suggest -> the fir
 for _w in resume_words.WORDS:
     for _g in _w["groups"]:
         for _v in _g[1]: _RW_SYN.setdefault(_v.lower(), _w)
+# verbs whose sense in a resume line is seldom the one of the page that lists them first: the therapist's "Saw about 25 clients a week"
+# linked /resume-words/recognized/ ("You spotted something"), "Set up alerts" the led page ("Set the direction"), "Laid out 14 boards" and
+# "Fitted regression models" the installed page (23 Dec 2026)
+_RW_SYN_SKIP = {"saw", "set", "took", "added", "brought", "laid", "fitted", "moved", "carried"}
 
 
 def rex_words(d, n=8):
+    """[(word page, the verb of the resume that led to it, or None)]: a page reached through one of its replacements says so in its link
+    ("words like “measured”"), since the resume does not use the page's own word (23 Dec 2026: "instead of “recognized”" on a resume
+    that never says it)."""
     seen, out = set(), []
     lines = [l for x in (d.get("exp") or []) + (d.get("proj") or []) for l in str(x.get("text") or "").split("\n")]
     for l in lines:
         v = re.sub(r"^[-•*\s]+", "", l).split(" ")[0].lower().strip(",.;:")
-        w = _RW_BY.get(v) or _RW_SYN.get(v)
-        if w and w["word"].lower() not in seen: seen.add(w["word"].lower()); out.append(w)
+        w = _RW_BY.get(v) or (None if v in _RW_SYN_SKIP else _RW_SYN.get(v))
+        if w and w["word"].lower() not in seen: seen.add(w["word"].lower()); out.append((w, None if v in _RW_BY else v))
     for v in _RW_USUAL:
         if len(out) >= n: break
-        if v in _RW_BY and v not in seen: seen.add(v); out.append(_RW_BY[v])
+        if v in _RW_BY and v not in seen: seen.add(v); out.append((_RW_BY[v], None))
     return out[:n]
+
+
+_rxw = rex_words({"exp": [{"text": "Saw about 25 clients a week by video\nMeasured outcomes with standard questionnaires\nManaged a caseload of 40"}]}, n=3)
+assert [(w_["slug"], v_) for w_, v_ in _rxw] == [("analyzed", "measured"), ("managed", None), ("responsible-for", None)], _rxw
+RW_SMALL = {"a", "an", "and", "as", "at", "but", "by", "for", "in", "nor", "of", "on", "or", "per", "the", "to", "vs", "via", "with"}
+
+
+def phrase_rx(phrases):
+    """One pattern for many lowercase phrases ("work on", "work closely with", "take care of"), built as a tree of their letters so that a
+    posting is read once: whole words as RW_TOK reads them (a hyphen joins), any space between the words. None for no phrase. For the table
+    "How employers word it" of a page whose word is a phrase (23 Dec 2026): a pattern a phrase, each tried where the phrase's text stood,
+    took about 3 times as long on sample text as this one pattern."""
+    tree = {}
+    for p_ in phrases:
+        n_ = tree
+        for ch_ in p_: n_ = n_.setdefault(ch_, {})
+        n_[""] = 1
+    def pat(n_):
+        alts_ = [(r"\s+" if ch_ == " " else re.escape(ch_)) + pat(c_) for ch_, c_ in sorted(n_.items()) if ch_]
+        if not alts_: return ""
+        s_ = alts_[0] if len(alts_) == 1 else "(?:" + "|".join(alts_) + ")"
+        return "(?:" + s_ + ")?" if "" in n_ else s_
+    return re.compile(r"(?<![a-z-])(?:" + pat(tree) + r")(?![a-z-])") if tree else None
+
+
+assert phrase_rx(["work on", "work closely with", "take care of"]).findall("we work  on it; network on; co-work on; work closely with you; take care ofx") == ["work  on", "work closely with"]
+assert phrase_rx([]) is None
+
+
+def rw_tcase(w_):
+    """A word of /resume-words/ in its page title: each part after a space or a hyphen capitalised, small words kept small (the last part
+    of a hyphenated word is capitalised: "Hands-On"), the first always capitalised. 23 Dec 2026: the titles said "End-To-End" and "Worked
+    As" (tcase reads SMALL_WORDS, which the list for iCIMS titles further down replaces with one that has no "as"; tcase stays as it is
+    for the rest of the site)."""
+    parts_ = re.split(r"([\s-])", w_)
+    small_ = lambda i_: i_ and parts_[i_].lower() in RW_SMALL and not (parts_[i_ - 1] == "-" and (i_ + 1 == len(parts_) or parts_[i_ + 1] != "-"))
+    return "".join(p_ if p_ in (" ", "-") or small_(i_) or any(c_.isupper() for c_ in p_[1:]) else p_[:1].upper() + p_[1:] for i_, p_ in enumerate(parts_))
+
+
+assert [rw_tcase(w_) for w_ in ("end-to-end", "worked as", "go-to person", "hands-on", "detail-oriented", "hit the ground running", "a team player")] == [
+    "End-to-End", "Worked as", "Go-To Person", "Hands-On", "Detail-Oriented", "Hit the Ground Running", "A Team Player"]
 
 
 def main():
@@ -14551,7 +14599,7 @@ def main():
              + f'<h2>How to make this {e(low)} resume yours</h2><ol class="steps"><li><b>Keep the form, change every fact.</b> A verb first, what changed, one number.</li>'
                f'<li><b>Use the posting’s words.</b> The <a href="{P}/tools/resume-match/">match checker</a> shows which of them your resume lacks.</li>'
                f'<li><b>Put the strongest result first.</b> The <a href="{P}/tools/resume-review/">resume review</a> tells you what a first read finds.</li></ol>'
-             + (f'<h2>Stronger words for this {e(low)} resume</h2><p>' + " · ".join(f'<a href="{P}/resume-words/{w_["slug"]}/">instead of “{e(w_["word"])}”</a>' for w_ in rex_words(d))
+             + (f'<h2>Stronger words for this {e(low)} resume</h2><p>' + " · ".join(f'<a href="{P}/resume-words/{w_["slug"]}/">' + (f"words like “{e(v_)}”" if v_ else f"instead of “{e(w_['word'])}”") + "</a>" for w_, v_ in rex_words(d))
                 + f'. <a href="{P}/resume-words/">All {len(resume_words.WORDS)} words</a></p>' if rex_words(d) else "") + '</div></div>'
              + levels_ + how_
              + section(f"Questions about {art(low)} {low} resume", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in qa_) + "</dl>")
@@ -14562,9 +14610,20 @@ def main():
     write("data/resume-examples.json", json.dumps({k_: {**{f_: v_ for f_, v_ in d_.items() if f_ != "groups"}, "f": fam_of.get(k_, ("operations-administration", ""))[0]}
                                                    for k_, d_ in rex_data.items()}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     # the stronger words of /resume-words/ for the builder: a line that opens with one of these words gets its alternatives, grouped by
-    # meaning, one click from the job box (strategy item 11, 23 Dec 2026). Traits ("hardworking") are not line openers and stay out.
-    write("data/resume-words.json", json.dumps([[w_["slug"], w_["word"], [[g_[0], g_[1][:3]] for g_ in w_["groups"]]] for w_ in resume_words.WORDS if w_.get("kind", "verb") != "trait"],
-                                               ensure_ascii=False, separators=(",", ":")), sitemap=False)
+    # meaning, one click from the job box (strategy item 11, 23 Dec 2026). Traits ("hardworking") are not line openers: they were left out,
+    # and "Ready lines with “honest”" on /resume-words/honest/ found nothing (23 Dec 2026). Each word now says what it is: "t" a trait
+    # (no groups: the box under a job line skips it), "s" a word its page calls strong (resume_words.STRONG), "" a weak opener; then the
+    # present forms of the word, by which the builder knows the examples of the kinds of work that use it ("cook", "cooks" for "cooked").
+    write("data/resume-words.json", json.dumps([[w_["slug"], w_["word"], [] if w_.get("kind") == "trait" else [[g_[0], g_[1][:3]] for g_ in w_["groups"]],
+                                                 "t" if w_.get("kind") == "trait" else "s" if w_["slug"] in resume_words.STRONG else "", resume_words.base_forms(w_["word"])]
+                                                for w_ in resume_words.WORDS], ensure_ascii=False, separators=(",", ":")), sitemap=False)
+    # the lines of each word page (one for each meaning, then the strong lines of "before and after") for the ready lines of the builder,
+    # read only when that word is searched, one small file a word (all 368 in one were 245 KB): [lines that open with a verb, lines that
+    # describe the person], numbers as written
+    for w_ in resume_words.WORDS:
+        ls_ = [g_[2] for g_ in w_["groups"]] + [b_ for _, b_ in w_.get("before_after", ())]
+        write(f"data/word-lines/{w_['slug']}.json", json.dumps([[l_ for l_ in ls_ if not resume_words.summary_line(l_)], [l_ for l_ in ls_ if resume_words.summary_line(l_)]],
+                                                               ensure_ascii=False, separators=(",", ":")), sitemap=False)
     cv_dir = defaultdict(list)
 
     def uk_d(x_):
@@ -20630,15 +20689,24 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     # that use its present form ("led" is counted as "lead": resumes say what was done, postings what will be), overall and in the field
     # that uses it most. One pass over the descriptions of the 100,000 newest postings, only for the words of these pages.
     rw_cands = {}
+    # 23 Dec 2026: a page whose word is a phrase ("responsible for", "worked on") had no row of its own, since base_forms() gives no form
+    # for a phrase. The page's own phrase is counted as a phrase, as written and with its first word in the present form ("worked on" and
+    # "work on"; the table shows the one more postings use), so "fast-paced environment", whose first word has no such form, keeps its own.
+    for x in resume_words.WORDS:
+        p_ = x["word"].lower()
+        if " " in p_: rw_cands[p_] = list(dict.fromkeys([p_] + [f_ + p_[p_.index(" "):] for f_ in resume_words.base_forms(p_.split()[0])]))
     for x in resume_words.WORDS:
         for w_ in [x["word"]] + [v for g in x["groups"] for v in g[1]]:
             if w_.lower() not in rw_cands: rw_cands[w_.lower()] = resume_words.base_forms(w_)
     rw_need = {c_ for cs_ in rw_cands.values() for c_ in cs_}
+    RW_PHR = phrase_rx(c_ for c_ in rw_need if " " in c_)        # the phrases ("responsible for", "work on"), one pass a posting
     rw_sample = heapq.nlargest(100000, (j for j in active if j.get("desc")), key=lambda j: j.get("posted") or "")
     RW_TOK = re.compile(r"[a-z]+(?:-[a-z]+)*")
     rw_df, rw_cat_df, rw_cat_n = Counter(), Counter(), Counter()
     for j in rw_sample:
-        got_ = rw_need.intersection(RW_TOK.findall(TAG_RX.sub(" ", j["desc"]).lower()))
+        low_ = TAG_RX.sub(" ", j["desc"]).lower()
+        got_ = rw_need.intersection(RW_TOK.findall(low_))
+        if RW_PHR: got_.update(" ".join(m_.split()) for m_ in RW_PHR.findall(low_))
         rw_df.update(got_)
         if j["cat"] != OTHER[0]:
             rw_cat_n[j["cat"]] += 1
@@ -20662,11 +20730,13 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
             best_ = max(((c_, rw_cat_df[(c_, b_)] / n_) for c_, n_ in rw_cat_n.items() if n_ >= 1000), key=lambda t_: t_[1], default=None)
             rows_.append((w_, b_, rw_df[b_], best_, w_ == x["word"]))
         own_ = [r_ for r_ in rows_ if r_[4]]
-        alt_ = sorted((r_ for r_ in rows_ if not r_[4]), key=lambda r_: -r_[2])[:8]
-        if len(alt_) < 3: return ""
+        # a replacement whose present form is mostly another word in postings ("fielded" as "field": "or a related field") is left out
+        # (resume_words.HOMOGRAPHS, 23 Dec 2026); the table still needs three used replacements, as before, so none disappears for this
+        alt_ = sorted((r_ for r_ in rows_ if not r_[4] and r_[1] not in resume_words.HOMOGRAPHS), key=lambda r_: -r_[2])[:8]
+        if sum(not r_[4] for r_ in rows_) < 3 or not alt_: return ""
         tr_ = lambda r_: (f'<tr><td>{"<b>" + e(r_[0]) + "</b> (this page)" if r_[4] else e(r_[0])}</td><td>{e(r_[1])}</td><td>{rw_pct(r_[2])} <small>({r_[2]:,})</small></td>'
                           f'<td>{e(CAT[r_[3][0]]) + ", " + f"{100 * r_[3][1]:.0f}%" if r_[3] and r_[3][1] * 100 >= 1 else "–"}</td></tr>')
-        return section(f"How employers word it: “{x['word']}” and the words instead", '<div class="tablewrap"><table><tr><th>On your resume</th><th>In the posting</th>'
+        return section(f"How employers word it: “{x['word']}” and the words instead", '<div class="tablewrap"><table class="rwu"><tr><th>On your resume</th><th>In the posting</th>'
                        '<th>Postings with the word</th><th>Most in</th></tr>' + "".join(tr_(r_) for r_ in own_ + alt_) + "</table></div>"
                        '<p class="note">Where a word is true of you and the posting uses it, write it once in the posting’s own form: it is the word a recruiter '
                        'and an applicant tracking system look for. The stronger words say the rest.</p>',
@@ -20682,12 +20752,16 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     rw_tile = lambda x: (f'<li data-n="{e(x["word"].lower())}"><a class="tile" href="{P}/resume-words/{x["slug"]}/"><span class="n"><small>Instead of</small> “{e(x["word"])}”</span>'
                          f'<span class="c">{sum(len(g[1]) for g in x["groups"])} words</span></a></li>')
     rw_set = {x["slug"]: {w for g in x["groups"] for w in g[1]} for x in RW}
+    rw_word = {x["word"].lower(): x for x in RW}
 
     def rw_near(x, k=18):
         """The pages offered under a word: first the pages of its own replacements ("supervised" under "managed") and the ones that share
         the most replacements with it, then the next six in the list, so that every page is linked from at least six others."""
         i, mine = RW.index(x), rw_set[x["slug"]]
-        close = sorted((y for y in RW if y is not x), key=lambda y: -(8 * (y["word"] in mine) + len(mine & rw_set[y["slug"]])))[:k - 6]
+        # 23 Dec 2026: the pages the lead compares the word with ("“Driven” is stronger than “motivated” and vaguer than
+        # “results-driven”") come first; 17 of the 45 pages of 22 Dec named a page that was not one click away
+        named = list({y["slug"]: y for y in (rw_word.get(q_.lower()) for q_ in re.findall(r"“([^”]+)”", x["why"])) if y and y is not x}.values())
+        close = named + sorted((y for y in RW if y is not x and y not in named), key=lambda y: -(8 * (y["word"] in mine) + len(mine & rw_set[y["slug"]])))[:k - 6 - len(named)]
         return close + [y for y in (RW[(i + d) % len(RW)] for d in range(1, len(RW))) if y not in close][:6]
 
     # A word and its phrases ("responsible" and "responsible for", "worked", "worked on" and "worked with", 21 Nov 2026) have titles that
@@ -20715,11 +20789,14 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
 
     def rw_lines(x, n=6):
         used_s, out = set(), []
-        syns = [v for g in x["groups"] for v in g[1] if v.lower() != x["word"].lower()]
-        for v in syns:                             # one line for each word, in the page's order, each from another example
+        # each word with its group: a line is taken in the group's sense only (resume_words.same_sense, 23 Dec 2026: "drove" on the led
+        # page was the delivery driver's "Drove 120,000 miles", "trained" on the helped page "Trained a ranking model")
+        syns = [(v, g[0] + " " + g[2]) for g in x["groups"] for v in g[1] if v.lower() != x["word"].lower()]
+        for v, g_ in syns:                         # one line for each word, in the page's order, each from another example
             if len(out) >= n: break
             vl = v.lower()
-            hit = next((h for h in rw_open.get(vl.split(" ")[0], ()) if h[1] not in used_s and (h[0].lower() + " ").startswith(vl + " ")), None)
+            hit = next((h for h in rw_open.get(vl.split(" ")[0], ()) if h[1] not in used_s and (h[0].lower() + " ").startswith(vl + " ")
+                        and resume_words.same_sense(x, vl.split(" ")[0], h[0], g_)), None)
             if hit: used_s.add(hit[1]); out.append((v, hit))
         return out
 
@@ -20731,7 +20808,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         qa_ = x["qa"]
         lines_ = rw_lines(x) if RW.index(x) < RW_LIVE and x.get("kind", "verb") != "trait" else []
         by_ = "what you want to say" if x.get("kind") == "trait" else "what you did"
-        t_ = "Another Word for “" + re.sub(r"-(\w)", lambda m_: "-" + m_.group(1).upper(), tcase(x["word"])) + "” on a Resume"     # Go-Getter, Detail-Oriented
+        t_ = "Another Word for “" + rw_tcase(x["word"]) + "” on a Resume"     # Go-Getter, Detail-Oriented, End-to-End, Worked as
         ld_ = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in qa_]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
         groups_ = "".join(f'<div class="rw-g"><h3>{e(what)}</h3><p class="rw-w">' + " ".join(f"<span>{e(w)}</span>" for w in words) + "</p>"

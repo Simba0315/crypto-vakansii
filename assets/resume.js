@@ -1128,7 +1128,7 @@
     else if (t.getAttribute('data-phadd') != null) {          // a ready line, with the numbers typed into its boxes
       var li_ = t.closest('li'), parts_ = String(li_.getAttribute('data-ph') || '').split('[number]'), nb_ = li_.querySelectorAll('input.rb-phn'), line_ = parts_[0];
       for (var p_ = 1; p_ < parts_.length; p_++) line_ += ((nb_[p_ - 1] && nb_[p_ - 1].value.trim()) || '[number]') + parts_[p_];
-      addLine(line_, phTo);
+      if (li_.getAttribute('data-phsum')) addSum(line_); else addLine(line_, phTo);
     }
     else if (t.getAttribute('data-vsw') != null) swapWord(t);
     else if (t.closest && t.closest('#rb-scratch')) { var ti = document.querySelector('#rb-form [data-k="title"]'); if (ti) ti.focus(); }
@@ -1419,7 +1419,8 @@
      lines of all our resume examples: the work asked for first, then the nearest kinds of work in its field, and a search box for any
      other job or a word of the work ("budget"). Each number is a small box to fill in, so no line goes in with a number that is not yours. */
   var phq = null, phTo = 0, phTimer;
-  var STOPW = { and: 1, of: 1, the: 1, for: 1, 'in': 1 }, QUALW = { registered: 1, certified: 1, licensed: 1, chief: 1, general: 1, 'public': 1 };      // "Registered" alone does not make two kinds of work near
+  // "to" (23 Dec 2026): "attention to detail" and "ability to" were the work of the "Chief of Staff to the CEO"
+  var STOPW = { and: 1, of: 1, the: 1, for: 1, 'in': 1, to: 1 }, QUALW = { registered: 1, certified: 1, licensed: 1, chief: 1, general: 1, 'public': 1 };      // "Registered" alone does not make two kinds of work near
   function rolesFor(q) {
     var t = words(q), out = [];
     if (!t.length || !sugEx) return out;
@@ -1427,9 +1428,40 @@
       var w = words(sugEx[k].title || k).filter(function (x) { return !STOPW[x]; });
       var m = w.filter(function (x) { return t.indexOf(x) >= 0; });
       if (!m.length || !m.some(function (x) { return !GENERIC[x] && !QUALW[x]; })) return;
-      out.push({ key: k, sc: m.length / w.length + m.length / 100 + (m.length >= t.length ? 0.5 : 0) });
+      out.push({ key: k, sc: m.length / w.length + m.length / 100 + (m.length >= t.length ? 0.5 : 0), all: m.length >= t.length });
     });
     return out.sort(function (a, b) { return b.sc - a.sc; });
+  }
+  /* The lines of a page of /resume-words/ (data/word-lines/<slug>.json, 23 Dec 2026): [lines that open with a verb, lines that describe
+     the person], or null while they are on the way; the list is drawn again when they come. */
+  var RWL = {}, phWait = false;
+  function wordLines(slug) {
+    if (RWL[slug] || !window.fetch) return RWL[slug] || [[], []];
+    if (RWL[slug] !== null) {
+      RWL[slug] = null;
+      fetch(H.base + '/data/word-lines/' + slug + '.json').then(function (r) { return r.ok ? r.json() : [[], []]; }).catch(function () { return [[], []]; }).then(function (d) {
+        RWL[slug] = d && d.length ? d : [[], []]; var pl = $('rb-phlist'); if (pl) pl.innerHTML = phList();
+      });
+    }
+    return null;
+  }
+  // a verb with a literal sense beside the one the word pages mean (the patterns of resume_words.LITERAL): "Trained a ranking model" is not
+  // "trained" people and "Drove 120,000 miles" not "drove" a project, unless the word's group is the literal one ("Ran a machine or a vehicle")
+  var LIT = { drove: /\b(miles?|trucks?|vans?|bus(es)?|vehicles?|cars?|excavators?|forklifts?|routes?|deliver(y|ies)|passengers?|tractors?|ambulances?|loads?|driv\w*)\b/i,
+    trained: /\b(models?|classifiers?|neural|networks?|embeddings?|llms?|parameters?|datasets?)\b/i };
+  // the examples whose own text uses the word ("cook", "cooks", "cooking" for "cooked"), or null when none does or the word gives no form
+  var usesMemo = {};
+  function examplesUsing(rw) {
+    if (usesMemo[rw[0]] !== undefined) return usesMemo[rw[0]];
+    var fs = (rw[4] || []).map(function (f) { return String(f).toLowerCase().replace(/[^a-z-]/g, ''); }).filter(Boolean), out = null;
+    if (fs.length) {
+      var rx = new RegExp('(^|[^a-z-])(' + fs.join('|') + ')(s|es|d|ed|ing|er|ers|r|rs|ment|ments)?(?![a-z-])');
+      Object.keys(sugEx).forEach(function (k) {
+        var d = sugEx[k], txt = (String(d.title || '') + '\n' + (d.exp || []).map(function (j) { return j.text || ''; }).join('\n')).toLowerCase();
+        if (rx.test(txt)) { out = out || {}; out[k] = 1; }
+      });
+    }
+    return (usesMemo[rw[0]] = out);
   }
   function exLines(k, mine) {
     var out = [];
@@ -1441,13 +1473,20 @@
   function phGroups(q) {
     var mine = {}, seen = {}, groups = [];
     data.exp.forEach(function (x) { String(x.text || '').split('\n').forEach(function (l) { mine[placeholders(l.trim())] = 1; }); });
-    var take = function (k, n) {
+    var take = function (k, n, sub) {
       var ls = exLines(k, mine).filter(function (l) { return !seen[l]; }).slice(0, n);
       ls.forEach(function (l) { seen[l] = 1; });
-      if (ls.length) groups.push({ key: k, name: sugEx[k].title || k, lines: ls });
+      if (ls.length) groups.push({ key: k, name: sugEx[k].title || k, lines: ls, sub: sub });
     };
+    // 23 Dec 2026: a word of /resume-words/ is searched as that word before any job of a like name: "go-getter" gave the Go Developer's
+    // lines, "customer-focused" the Customer Support Manager's. A job whose name is the whole word ("patient") comes after its lines.
+    var ql = String(q).trim().toLowerCase();
+    if (!RW) needWords();
+    var rw = RW ? RW.filter(function (x) { return x[1].toLowerCase() === ql || x[0] === ql.replace(/\s+/g, '-'); })[0] : null;
+    phWait = !RW;
+    if (!RW && wq && ql === wq.toLowerCase()) return groups;          // ?w= from a word page: its word, not a job of a like name, once the words are here
     var r = rolesFor(q);
-    if (r.length) {
+    if (r.length && !rw) {
       var top = r[0].key, f = sugEx[top].f, near = [], tt = String(sugEx[top].title || '').toLowerCase();
       var other = function (k) { return k !== top && near.indexOf(k) < 0 && String(sugEx[k].title || '').toLowerCase() !== tt; };      // two examples can share a title
       take(top, 5);
@@ -1455,24 +1494,38 @@
       if (f) Object.keys(sugEx).forEach(function (k) { if (near.length < 2 && other(k) && sugEx[k].f === f) near.push(k); });
       near.forEach(function (k) { take(k, 3); });
     } else {
-      // no job of that name: the lines that hold every word asked for ("budget", "patient"). A weak opener of /resume-words/
-      // ("responsible for", "helped") gets the lines that open with its stronger words first, and no line that opens with it.
-      var ql = String(q).trim().toLowerCase(), t = words(q).filter(function (x) { return x.length > 2 && !STOPW[x]; }), hits = [], hits2 = [], alts = {}, per = {};
-      var rw = RW ? RW.filter(function (x) { return x[1].toLowerCase() === ql || x[0] === ql.replace(/\s+/g, '-'); })[0] : null;
-      if (!RW) needWords();
-      if (rw) rw[2].forEach(function (g) { g[1].forEach(function (w) { alts[String(w).toLowerCase()] = 1; }); });
+      // no job of that name: the lines that hold every word asked for ("budget", "patient"). A word of /resume-words/ gets the lines of
+      // its own page first (one for each meaning, 23 Dec 2026: a trait such as "honest" found nothing, and "cooked" got a database
+      // test and field insights from lines that merely open with "tested" or "fed"), then the lines of our examples that open with its
+      // other words, only from examples of the kinds of work that use the word. A weak opener ("responsible for", "helped") gets no line
+      // that opens with it; a word its page calls strong ("delivered", kind "s") gets those lines first; a trait ("t") gets the lines that
+      // show it and summary lines.
+      var kind = rw ? rw[3] || '' : '', t = words(q).filter(function (x) { return x.length > 2 && !STOPW[x]; }), hits = [], hits2 = [], alts = {}, per = {};
+      var own = rw ? wordLines(rw[0]) : null, st = rw && kind !== 't' ? examplesUsing(rw) : null, w1 = rw ? rw[1] : '';
+      if (rw && !own) phWait = true;
+      if (rw && kind !== 't') rw[2].forEach(function (g) { g[1].forEach(function (w) { alts[String(w).toLowerCase()] = g[0]; }); });
       var opens = function (l) { return l.toLowerCase().indexOf(ql + ' ') === 0; };
+      var whole = kind === 't' ? new RegExp('(^|[^a-z-])' + ql.replace(/[^a-z -]/g, '').split(/[\s-]+/).join('[\\s-]') + '($|[^a-z-])', 'i') : null;      // "driven", not "staff-driven"
       Object.keys(sugEx).some(function (k) {
         exLines(k, mine).forEach(function (l) {
           if (seen[l]) return;
           var op = (l.split(/\s+/)[0] || '').toLowerCase();
-          if (rw && hits2.length < 8 && alts[op] && (per[op] || 0) < 2) { per[op] = (per[op] || 0) + 1; seen[l] = 1; hits2.push(l); return; }       // two lines a word, so eight lines show several words
-          var lw = words(l); if (t.length && hits.length < 8 && !(rw && opens(l)) && t.every(function (x) { return lw.indexOf(x) >= 0; })) { seen[l] = 1; hits.push(l); }
+          if (rw && hits2.length < 8 && alts[op] && (per[op] || 0) < 2 && (!st || st[k]) && !(LIT[op] && LIT[op].test(l) && !LIT[op].test(alts[op]))) { per[op] = (per[op] || 0) + 1; seen[l] = 1; hits2.push(l); return; }       // two lines a word, so eight lines show several words
+          var lw = words(l); if (t.length && hits.length < 8 && !(rw && !kind && opens(l)) && (!whole || whole.test(l)) && t.every(function (x) { return lw.indexOf(x) >= 0; })) { seen[l] = 1; hits.push(l); }
         });
         return hits.length >= 8 && (!rw || hits2.length >= 8);
       });
-      if (hits2.length) groups.push({ key: '', name: 'Lines that open with a stronger word than “' + rw[1] + '”', lines: hits2 });
-      if (hits.length) groups.push({ key: '', name: 'Lines with “' + String(q).trim() + '”', lines: hits.slice(0, rw ? 4 : 8) });
+      var mineLines = function (ls) { return (ls || []).map(placeholders).filter(function (l) { if (mine[l] || seen[l]) return false; seen[l] = 1; return true; }); };
+      var page = H.base + '/resume-words/' + (rw ? rw[0] : '') + '/', other_ = kind === 's' ? 'another word for “' + w1 + '”' : 'a stronger word than “' + w1 + '”';
+      var add = function (g) { if (g.lines.length) groups.push(g); };
+      if (kind === 's') add({ key: '', name: 'Lines with “' + String(q).trim() + '”', lines: hits.filter(opens).concat(hits.filter(function (l) { return !opens(l); })) });
+      if (own && kind === 't') {          // a trait: the lines that prove it under a job, the lines that describe the person in the summary
+        add({ key: '', href: page, name: 'Lines that show “' + w1 + '” instead of saying it', sub: 'from our page of words instead of “' + w1 + '”', lines: mineLines(own[0]) });
+        add({ key: '', href: page, name: 'Summary lines that show “' + w1 + '”', sub: 'for the Summary step, not a job', sum: 1, lines: mineLines(own[1]) });
+      } else if (own) add({ key: '', href: page, name: 'Lines that open with ' + other_, sub: 'from our page of words instead of “' + w1 + '”', lines: mineLines(own[0].concat(own[1])) });
+      add({ key: '', name: 'More lines from our examples that open with ' + other_, lines: hits2 });
+      if (kind !== 's') add({ key: '', name: 'Lines with “' + String(q).trim() + '”', lines: hits.slice(0, rw ? 4 : 8) });
+      if (rw && r.length && r[0].all) take(r[0].key, 5, 'a job with this word in its name');
     }
     return groups;
   }
@@ -1480,10 +1533,12 @@
   function phList() {
     var q = phq == null ? String(data.title || '') : phq, short = q.replace(/\s/g, '').length < 2, gs = short || !sugEx ? [] : phGroups(q);
     if (!gs.length) return '<p class="note">' + (short ? 'Type a job, for example “Data Analyst”, or a word of the work, such as “budget”.'
+      : phWait ? 'Finding ready lines for “' + esc(q) + '”…'
       : 'No ready lines for “' + esc(q) + '”. Try the usual name of the job, for example “Registered Nurse”, or one word of the work.') + '</p>';
     return gs.map(function (g, gi) {
-      return '<div class="rb-phg"><p class="rb-phgh">' + (g.key ? '<a href="' + H.base + '/resume/examples/' + g.key + '/">' + esc(g.name) + '</a>' + (gi ? ' <span>· a near kind of work</span>' : '') : esc(g.name)) + '</p><ul class="rb-phl">'
-        + g.lines.map(function (l) { return '<li data-ph="' + esc(l) + '"><span>' + l.split('[number]').map(esc).join(NUMBOX) + '</span><button type="button" class="chipbtn" data-phadd="1">+ Add</button></li>'; }).join('') + '</ul></div>';
+      return '<div class="rb-phg"><p class="rb-phgh">' + (g.key ? '<a href="' + H.base + '/resume/examples/' + g.key + '/">' + esc(g.name) + '</a>' + (g.sub ? ' <span>· ' + esc(g.sub) + '</span>' : gi ? ' <span>· a near kind of work</span>' : '')
+          : g.href ? '<a href="' + g.href + '">' + esc(g.name) + '</a>' + (g.sub ? ' <span>· ' + esc(g.sub) + '</span>' : '') : esc(g.name)) + '</p><ul class="rb-phl">'
+        + g.lines.map(function (l) { return '<li data-ph="' + esc(l) + '"' + (g.sum ? ' data-phsum="1"' : '') + '><span>' + l.split('[number]').map(esc).join(NUMBOX) + '</span><button type="button" class="chipbtn" data-phadd="1">' + (g.sum ? '+ Add to summary' : '+ Add') + '</button></li>'; }).join('') + '</ul></div>';
     }).join('');
   }
   function phrHtml() {
@@ -1505,7 +1560,7 @@
       RW = (d || []).sort(function (a, b) { return b[1].length - a[1].length; });        // the longest opener first: "worked closely with" before "worked with"
       if (lastTa) vsw(lastTa);
       var pl = $('rb-phlist'); if (pl && phq) pl.innerHTML = phList();          // a word search waiting for the list of stronger words
-    }).catch(function () { RW = []; });
+    }).catch(function () { RW = []; var pl = $('rb-phlist'); if (pl && phq) pl.innerHTML = phList(); });
   }
   function vsw(ta) {
     var blk = ta.closest('.rblock'); if (!blk) return;
@@ -1514,7 +1569,7 @@
     if (!RW) { needWords(); return; }
     var v = ta.value, at = ta.selectionStart == null ? 0 : ta.selectionStart, li = v.slice(0, at).split('\n').length - 1, line = v.split('\n')[li] || '';
     var low = line.replace(/^[\s•*–-]+/, '').toLowerCase(), hit = null;
-    for (var i = 0; i < RW.length && !hit; i++) { var w = String(RW[i][1]).toLowerCase(); if (low.indexOf(w) === 0 && !/[a-z]/.test(low.charAt(w.length))) hit = RW[i]; }
+    for (var i = 0; i < RW.length && !hit; i++) { var w = String(RW[i][1]).toLowerCase(); if (RW[i][3] !== 't' && low.indexOf(w) === 0 && !/[a-z]/.test(low.charAt(w.length))) hit = RW[i]; }      // a trait ("t") opens no job line
     if (!hit) { box.hidden = true; return; }
     box.setAttribute('data-li', li); box.setAttribute('data-w', hit[1]);
     box.innerHTML = '<span>Instead of “' + esc(hit[1]) + '”:</span>' + hit[2].map(function (g) {
@@ -1563,6 +1618,11 @@
     }, function () {});
   } catch (e) {}
   function drawSug() { var a = $('rb-tsug'), b = $('rb-ssug'); if (a) a.innerHTML = sugHtml(false); if (b) b.innerHTML = sugHtml(true); }
+  function addSum(l) {                   // a summary line of a word page goes to the summary, not under a job (23 Dec 2026)
+    data.summary = (String(data.summary || '').replace(/\s+$/, '') + ' ' + dot(l)).trim();
+    sugMsg = 'Added to your summary (the Summary step). Change any [number] left in it to your own.';
+    save(); drawForm(); drawPreview(); sugMsg = '';
+  }
   function addLine(l, at) {
     if (!data.exp.length) data.exp.push(emptyOf('exp'));
     var j = data.exp[Math.min(at || 0, data.exp.length - 1)]; j.text = (String(j.text || '').replace(/\s+$/, '') + '\n' + l).replace(/^\n/, '');
