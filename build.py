@@ -1460,12 +1460,15 @@ def fam_keys(title, level="", company=""):
     return keys
 
 
+LEARNER = re.compile(r"(?i)\btrainees?\b|\bapprentice(?:ship)?s?\b")          # taught on the job: no pay estimate, the trade's own median is a trained worker's
+
+
 def fam_estimate(j):
     """What the same work pays, for a US job that states no pay, or None: (kind, figure, postings, the work, how, more). kind "y" (a year) or
     "h" (an hour). how: "own", the employer's own postings of the same work that state pay; "all", the median of the employers that state
     pay for it, one vote each (more: how many employers); "postings", the median of all postings (a store built before 22 Dec 2026). Part-time, seasonal and
     temporary work and the trades paid by the hour are compared by the hour, or not at all."""
-    if not FAM or not j.get("active") or j.get("level") == "Intern" or not j.get("location"): return None
+    if not FAM or not j.get("active") or j.get("level") == "Intern" or LEARNER.search(j.get("title") or "") or not j.get("location"): return None
     if not any(c_ == "US" for c_, _ in countries_of(j["location"])): return None
     hourly = (j.get("etype") or "") in ("Part-time", "Seasonal", "Temporary", "Internship") or bool(HOURLY_HINT.search(j.get("title") or ""))
     ks = fam_keys(j.get("title"), j.get("level") or "", j.get("company") or "")
@@ -7085,7 +7088,7 @@ assert all("words_alert" in f_.__code__.co_names for f_ in (listing, intern_hub)
 #                                      Intern Jobs") also holds mechanical, civil and electrical interns: another search, another page.
 #   /new-grad/                         a role for new graduates by its title ("Software Engineer, New Grad", "New Graduate Nurse", "University
 #                                      Grad", "Early Career", "Class of 2027"); internships, senior titles and the recruiters who hire new
-#                                      graduates (FOR_JUNIORS) are left out.
+#                                      graduates (FOR_JUNIORS, runs_interns) are left out.
 #   /new-grad/software-engineer/       the software engineering ones of those.
 # Measured before the pages were made, on the local record (13 Nov 2026, 22,546 fresh open jobs): summer 2027 270, spring 2027 45,
 # winter 2027 44, fall 2027 5, fall 2026 0; software engineering internships 156; new grad 107, of them software engineers 61. Every match
@@ -7190,7 +7193,7 @@ for _t, _w in (("Software Engineer Intern", True), ("Technical Writer Intern, De
 
 def is_internship(j):
     """An internship or co-op by the employer's word (its type) or by its title; the people who run intern programs are not interns."""
-    return (j.get("etype") == "Internship" or bool(INTERN_T.search(j["title"]))) and not FOR_JUNIORS.search(j["title"])
+    return (j.get("etype") == "Internship" or bool(INTERN_T.search(j["title"]))) and not runs_interns(j["title"])
 
 
 def is_swe(title):
@@ -7310,9 +7313,9 @@ def entry_asks(jr, noexp):
              ("y2", "At least 2 years", "Worth a try when you match most of the skills it names"),
              ("y3", "3 years or more", f'Entry level in name only. Before you spend an evening on it, read <a href="{P}/guides/how-to-get-a-job-with-no-experience/">how to get a job with no experience</a>')]
     asks_ = sum(k_[g_, False] for g_ in ("y1", "y2", "y3"))
-    return section("How much experience [[entry-level jobs ask for]]", '<div class="tablewrap"><table><tr><th>What the posting asks</th><th class="num">Junior and graduate jobs</th><th class="num">Internships and trainees</th><th>What it means for you</th></tr>'
+    return section("How much experience [[entry-level jobs ask for]]", '<div class="tablewrap"><table><tr><th>What the posting asks</th><th class="num">Junior, trainee and graduate jobs</th><th class="num">Internships</th><th>What it means for you</th></tr>'
                    + "".join(f'<tr><td>{t_}</td><td class="num">{cell_(g_, False)}</td><td class="num">{cell_(g_, True)}</td><td class="say">{w_}</td></tr>' for g_, t_, w_ in rows_ if k_[g_, False] + k_[g_, True])
-                   + f'</table></div><p class="note">Read from the words of the {len(jr):,} open entry-level postings, each in one row. {asks_:,} of the {n_[False]:,} junior and graduate jobs ask for at least a year. '
+                   + f'</table></div><p class="note">Read from the words of the {len(jr):,} open entry-level postings, each in one row. {asks_:,} of the {n_[False]:,} junior, trainee and graduate jobs ask for at least a year. '
                      f'In the list above, a posting that does so says “Asks 1+ year” or more in its row.</p>', sid="experience", label="Experience", sub="A junior title does not always mean a first job. This is what the postings open today ask for.")
 
 
@@ -7992,7 +7995,7 @@ def job_page(j, active_by_cat):
     full = page_desc(j)
     us_ = unseen_since(j)          # not found on the employer's list for UNSEEN_DAYS: a note, no "Hiring now", the markup's end date from that day
     # a US-dollar estimate only makes sense for US roles, and intern pay is not comparable with salaried roles
-    est_ok = j["level"] != "Intern" and j["cat"] != OTHER[0] and (not j["location"] or any(c == "US" for c, _ in countries_of(j["location"])))
+    est_ok = j["level"] != "Intern" and not LEARNER.search(j["title"]) and j["cat"] != OTHER[0] and (not j["location"] or any(c == "US" for c, _ in countries_of(j["location"])))
     est_ok_h = not j["location"] or any(c == "US" for c, _ in countries_of(j["location"]))     # a plain "$" hourly rate is only compared for US roles
     fam_est = None if j["salary"] else fam_estimate(j)          # the pay of the same work where the posting states none (FAM)
     comp_url = f'{P}/companies/{slugify(j["company"])}/'
@@ -9462,6 +9465,51 @@ for _t, _lv in (("Entry Level Marketing Lead", "Junior"), ("Staff Physician, Int
     elif _l == "Lead" and LEVEL_STAFF.search(_t) and not LEVEL_LEAD.search(_t): _l = ""
     assert _l == _lv, (_t, _l)
 FOR_JUNIORS = re.compile(r"(?i)\b(?:early[- ]career|university|campus|graduate|new grad|intern(?:ship)?)s?\b[^,]*?\b(?:recruit\w*|sourcer|program manager|programs? lead|coordinator|talent partner)\b")
+# An internship is a job whose type the employer calls one, or whose title says intern, internship, extern or co-op. collect.level() files trainees and
+# apprentices under "Intern" too, so an apprentice electrician and a manager trainee counted as internships: 2,438 of the 12,608 on half the record
+# (23 Dec 2026), and /entry-level/ named another number of internships than /internships/. They are first jobs, "Junior" here. Mended in this one
+# place for the build and live.py alike, not in collect.py: the stored records keep the level they were read with.
+INTERN_SAID = re.compile(r"(?i)\b(?:intern(?:ship)?s?|extern(?:ship)?s?|co-?ops?)\b")
+RUNS_INTERNS = re.compile(r"(?i)\bintern(?:ship)?s?\s+(?:program(?:me)?s?\s+)?(?:coordinator|manager|recruiter|lead|director|supervisor|specialist)s?\b")
+LEARNED = re.compile(r"(?i)^(?!.*(?:\bor\b|\band\b|[&/])).*\bexperienced\b")          # "Experienced Plumbing Apprentice"; "Experienced or Trainee" takes both
+
+
+def runs_interns(title):
+    """"Internship Coordinator", "Internship Program Manager": the person who runs the interns, not one of them ("... Event Coordinator Intern" is)."""
+    return bool(RUNS_INTERNS.search(title or "")) and not INTERN_SAID.search(RUNS_INTERNS.sub(" ", title or ""))
+
+
+def mend_level(j):
+    """The level (and the internship type) of a record as every page, count and search shows it."""
+    t_, lv_ = j.get("title") or "", j.get("level") or ""
+    if runs_interns(t_):
+        if j.get("etype") == "Internship": j["etype"] = ""
+        if lv_ == "Intern": lv_ = ""
+    elif j.get("etype") == "Internship" and lv_ in ("", "Junior"): lv_ = "Intern"
+    elif lv_ == "Intern" and j.get("etype") != "Internship" and not INTERN_SAID.search(t_): lv_ = "" if LEARNED.search(t_) else "Junior"
+    j["level"] = lv_
+    # "Associate RVP, Provider Sales" was a junior role in the lists and on its page (24 Nov 2026): collect.level() knows "Associate VP" and "Associate
+    # Director" but not the regional and managing variants
+    if lv_ == "Junior" and ASSOC_SENIOR.match(t_): j["level"] = "Lead"
+    elif lv_ == "Junior" and FOR_JUNIORS.search(t_): j["level"] = ""             # "Early Career & University Recruiter" hires juniors, is not one
+    # "Entry Level Marketing Lead" is entry level, and a staff physician or the teaching staff are no grade at all (data teardown, 26 Nov 2026:
+    # collect.level() read "lead" and "staff" as Lead)
+    elif associate_not_junior(j): j["level"] = ""
+    elif lv_ == "Lead" and LEVEL_ENTRY.search(t_): j["level"] = "Junior"
+    elif lv_ == "Lead" and LEVEL_STAFF.search(t_) and not LEVEL_LEAD.search(t_): j["level"] = ""
+
+
+for _t, _e, _lv, _et in (("Apprentice Electrician", "Full-time", "Junior", "Full-time"), ("Little Caesars - Manager Trainee - 1707", "Part-time", "Junior", "Part-time"),
+                         ("Experienced Plumbing Apprentice", "", "", ""), ("Journeyman or Apprentice Autobody Technician", "", "Junior", ""), ("Mechanical Engineer - Co-op", "", "Intern", "Internship"),
+                         ("Working Student Sales (F/M/D)", "Internship", "Intern", "Internship"), ("Graduate Customer Success Specialist", "Internship", "Intern", "Internship"),
+                         ("Internship Coordinator", "", "", ""), ("Internship Program Manager - B4", "", "", ""), ("Victim Service Intern Coordinator", "", "", ""),
+                         ("Software Engineer, Intern - Campus Recruiting 2027", "", "Intern", "Internship"), ("Internship Digital Coordinator", "", "Intern", "Internship"),
+                         ("IT Summer Internship Program Event Coordinator Intern - Summer 2027", "", "Intern", "Internship"), ("Internship - Recruiter", "", "Intern", "Internship"),
+                         ("Early Career & University Recruiter", "", "", ""), ("Associate RVP, Provider Sales", "", "Lead", ""), ("Entry Level Marketing Lead", "", "Junior", ""),
+                         ("Staff Physician, Internal Medicine", "", "", ""), ("Junior Accountant", "Full-time", "Junior", "Full-time"), ("Senior Accountant", "", "Senior", "")):
+    _j = {"title": _t, "level": collect.level(_t), "etype": collect.etype(_t, _e), "years": 0, "salary": ""}
+    mend_level(_j)
+    assert (_j["level"], _j["etype"]) == (_lv, _et), (_t, _j)
 REQ_CODE = [re.compile(r"\s*[\(\[]\s*(?:R|JR|REQ|Req|req|ID|Job ID|Requisition(?: ID)?)\s*[-#:_ ]?\s*\d{3,}\s*[\)\]]"),   # "(R6043)", "[REQ-12345]"
             re.compile(r"\s*[\(\[]\s*\d{5,}\s*[\)\]]"),                                                    # "(123456)", never a year
             re.compile(r"\s*[,–-]?\s*#\d{3,}\s*$"),                                                         # ", #1463"
@@ -9629,18 +9677,9 @@ def main():
             j["bump"], j["cover"] = 0, ""
         set_place(j)
         j["title"] = tidy_job_title(calm_title(j["title"]))
-        # "Associate RVP, Provider Sales" was a junior role in the lists and on its page (24 Nov 2026): collect.level() knows
-        # "Associate VP" and "Associate Director" but not the regional and managing variants. Mended here, not in collect.py, whose
-        # rules hash decides when every record is read again.
         if (j.get("cat") or OTHER[0]) == OTHER[0] and j["title"]: j["cat"] = recat(j["title"], j.get("dept") or "")
         j["cat"] = job_field(j["title"], j.get("cat"))         # behaviour analysts and technicians: Healthcare, not Data or Manufacturing (ABA_ROLE)
-        if j["level"] == "Junior" and ASSOC_SENIOR.match(j["title"]): j["level"] = "Lead"
-        elif j["level"] in ("Junior", "Intern") and FOR_JUNIORS.search(j["title"]): j["level"] = ""      # "Early Career & University Recruiter", "Intern Program Coordinator" hire juniors, are not ones
-        # "Entry Level Marketing Lead" is entry level, and a staff physician or the teaching staff are no grade at all (data teardown, 26 Nov 2026:
-        # collect.level() read "lead" and "staff" as Lead)
-        elif associate_not_junior(j): j["level"] = ""
-        elif j["level"] == "Lead" and LEVEL_ENTRY.search(j["title"]): j["level"] = "Junior"
-        elif j["level"] == "Lead" and LEVEL_STAFF.search(j["title"]) and not LEVEL_LEAD.search(j["title"]): j["level"] = ""
+        mend_level(j)            # an internship, a first job, a grade above: one rule for the build and live.py
         j["entry"] = j["level"] in ("Junior", "Intern")
         j["pool"] = bool(POOL_RX.search(j["title"]))
         pay_bonus_mend(j, pay_known, pay_bonus)       # a bonus read while the text was held stays no pay after the text is gone
@@ -11416,7 +11455,7 @@ def main():
     best_e = sorted((r_ for r_ in rr_e if r_[3]), key=lambda r_: -r_[3])[:10]
     nd_e = [j for j in jr if "No degree required" in j.get("perks", [])]
     mids_e = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in jr if j["usd"])
-    ent_top = section("Internships or a first full-time job", f'<p>{len(intern_e):,} of the {len(jr):,} are internships and {len(jr) - len(intern_e):,} are junior full-time or part-time roles. '
+    ent_top = section("Internships or a first full-time job", f'<p>{len(intern_e):,} of the {len(jr):,} are internships and {len(jr) - len(intern_e):,} are first jobs: junior, trainee, apprentice and graduate roles. '
                       f'<a href="{P}/internships/">All internships</a> · <a href="{P}/remote/entry-level/">Remote entry-level jobs</a> · <a href="{P}/categories/internships-entry-level/">Kinds of work open to beginners</a></p>')
     ent_after = ""
     combo_paths = {c_[0] for c_ in combos}
