@@ -452,7 +452,7 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
         """The calculator; on a state's own page that state is chosen when the page opens (tools.js reads data-state)."""
         html_ = wrap("take-home-pay",
                      '<div class="card tl-form"><div class="tl-grid">'
-                     + _f("salary", "Yearly salary (US dollars)", "75000")
+                     + _f("salary", "Yearly salary (US dollars)", "75000", hint=f'Before tax. Paid by the hour? <a href="{P}/tools/salary-converter/">Turn your hourly rate into a yearly salary</a> first.')
                      + _sel("status", "Filing status", [("single", "Single", True), ("joint", "Married filing jointly")])
                      + _sel("freq", "Paid", [("biweek", "Every two weeks (26)", True), ("semimonth", "Twice a month (24)"), ("month", "Monthly (12)"), ("week", "Weekly (52)")])
                      + "</div>" + '<div class="tl-grid c2">'
