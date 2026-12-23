@@ -6,8 +6,8 @@ documentation asks for. datePosted there is the day the employer first posted th
 the iCIMS sites that write a stand-in datePosted give the sitemap's lastmod (collect.icims_placeholder, posted_from "lastmod"), and
 a Greenhouse posting without first_published gives updated_at, which moves with every edit (collect.fetch_feed; such a record has
 no posted_at). validThrough, which the documentation asks to leave out when the end of a job is not known, is 30 days after the
-build or after the day a job was last found on its employer's list (build.valid_to, also the feed's expirationdate); no record keeps
-an end date of the employer's own. Changing the markup of every job page is the owner's
+build or after the day a job was last found on its employer's list (build.valid_to, also the feed's expirationdate); since 23 Dec 2026
+it is the employer's own last day to apply where the posting names one ("closes", collect.closes_on). Changing the markup of every job page is the owner's
 decision, from numbers: this counts them, by hiring system, with 5 job pages of each group to open.
 
 Not told apart, because the record does not say: a WordPress board's posting without its own date takes the sitemap's lastmod
@@ -49,7 +49,7 @@ def audit(jobs, valid_to, sliding, base, per=5):
     for j in jobs:
         if not j.get("active") or j.get("tg"): continue
         ats, end = str(j.get("id") or "").split("-", 1)[0], valid_to(j)
-        p, v = posted_from(j), "sliding" if end == sliding else "last_found"
+        p, v = posted_from(j), "employer" if j.get("closes") and end == j["closes"] else "sliding" if end == sliding else "last_found"
         r["n"] += 1
         a = r["ats"][ats]
         a["n"] += 1
@@ -74,12 +74,12 @@ def lines(r):
     out = [f"job dates audit: {n:,} open jobs; their JobPosting markup (on the pages that carry it) and their job feed rows take these dates",
            "job dates audit: datePosted from " + ", ".join(f"{w} {pct(r['posted'][k])}" for k, w in POSTED.items()),
            "job dates audit: validThrough " + ", ".join(f"{w} {pct(r['ends'][k])}" for k, w in ENDS.items())
-           + f"; no record keeps an end date of the employer's own, and {r['close_named']:,} USAJOBS postings name their closing day in their text, "
+           + f"; {r['close_named']:,} USAJOBS postings name their closing day in their text, "
              f"{r['close_before']:,} of them before the validThrough we write"]
     for ats, a in sorted(r["ats"].items(), key=lambda x: (-x[1]["n"], x[0])):
         out.append(f"job dates audit:   {ats or '(no id)'} {a['n']:,}: datePosted employer {a['posted']['employer']:,}, changed {a['posted']['changed']:,}, "
                    f"first read {a['posted']['first_read']:,}, none {a['posted']['none']:,}; validThrough sliding {a['ends']['sliding']:,}, "
-                   f"last found {a['ends']['last_found']:,}, employer 0")
+                   f"last found {a['ends']['last_found']:,}, employer {a['ends']['employer']:,}")
     for g, urls in sorted(r["samples"].items()):              # the short names of the lines by hiring system
         kind, k = g.split(":", 1)
         out.append(f"job dates audit: pages to open, {'datePosted' if kind == 'posted' else 'validThrough'} {k.replace('_', ' ')}: " + " ".join(urls))
@@ -105,7 +105,7 @@ assert sorted(_r["samples"]["posted:changed"]) == ["https://example.com/job/b/",
 assert all(len(v) <= 2 for v in audit(_J * 3, _ends, "2027-01-22", "", per=2)["samples"].values())
 assert audit(_J, _ends, "2027-01-22", "", per=1)["samples"] == audit(list(reversed(_J)), _ends, "2027-01-22", "", per=1)["samples"]   # not the order read
 _l = lines(_r)
-assert all(x.startswith("job dates audit:") for x in _l) and "the employer's own end date 0 (0.0%); no record" in _l[2] and "1 of them before the validThrough" in _l[2], _l
+assert all(x.startswith("job dates audit:") for x in _l) and "the employer's own end date 0 (0.0%); 1 USAJOBS" in _l[2] and "1 of them before the validThrough" in _l[2], _l
 assert "greenhouse 2: datePosted employer 1, changed 1" in "\n".join(_l) and lines(audit([], _ends, "", ""))[1].endswith("no date 0")
 
 

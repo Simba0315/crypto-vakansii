@@ -3691,9 +3691,17 @@ def unseen_since(j):
     return max(day, datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat() if t else "")
 
 
+def apply_by(j):
+    """The last day to apply that the posting names (collect.closes_on), while it is still to come: an ISO day or ""."""
+    d_ = j.get("closes") or ""
+    return d_ if d_ >= TODAY and j.get("active", True) else ""
+
+
 def valid_to(j, us_=None):
-    """The end date of a job's JobPosting markup (validThrough) and of its row in the job feed (expirationdate): 30 days after today, or 30 days
-    after the day it was last found on its employer's list when that is UNSEEN_DAYS or more ago (unseen_since; us_: its answer, when known)."""
+    """The end date of a job's JobPosting markup (validThrough) and of its row in the job feed (expirationdate): the last day to apply when the
+    posting names one (23 Dec 2026); else 30 days after today, or 30 days after the day it was last found on its employer's list when that is
+    UNSEEN_DAYS or more ago (unseen_since; us_: its answer, when known)."""
+    if apply_by(j): return apply_by(j)
     us_ = unseen_since(j) if us_ is None else us_
     return min(VALID_TO, (datetime.date.fromisoformat(us_) + datetime.timedelta(days=30)).isoformat()) if us_ else VALID_TO
 
@@ -5892,6 +5900,7 @@ def sift(jobs):
         for f_ in collect.mend_read(j): MENDED["years_reread" if f_ == "years" else "trial_tag_dropped"] += 1
         # the skills whose rules changed on 23 Dec 2026, in the records no reading parses again ("Rails" of bed rails, "Go" of "as you go")
         if (n_ := collect.mend_tags(j)): MENDED["skill_tags_dropped"] += n_
+        if collect.mend_closes(j): MENDED["last_day_read"] += 1
         out.append(j)
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays
@@ -6994,6 +7003,17 @@ def intern_hub(path, h1, yr, ej):
                       + '</table></div><p class="note">The middle of each posting’s hourly range in US dollars, for internship titles with three or more open postings that state one. '
                         'Titles are cut at the first bracket or comma, so “Software Engineering Intern (Summer 2027)” counts as “Software Engineering Intern”.</p>', sid="pay", label="Pay")
               if len(it_rows) >= 3 else "")
+    # 23 Dec 2026: the internships whose own text names a last day to apply, the nearest first (a day or two is too late for a careful answer,
+    # and still worth a try); one a company, so that one employer's ten postings are one line
+    soon_, seen_c = [], set()
+    for j in sorted((j for j in ej if apply_by(j)), key=lambda j: (apply_by(j), -(j.get("t") or 0), j["slug"])):
+        if j["company"] in seen_c: continue
+        seen_c.add(j["company"]); soon_.append(j)
+    it_soon = (section("Internships that [[close soon]]", '<div class="tablewrap"><table><tr><th>Apply by</th><th>Internship</th><th>Company</th><th>Location</th></tr>'
+                       + "".join(f'<tr><td>{fdate(apply_by(j))}</td><td><a href="{P}/job/{j["slug"]}/">{e(j["title"])}</a></td><td>{e(j["company"])}</td><td>{e((j.get("location") or "").split(";")[0][:60])}</td></tr>' for j in soon_[:12])
+                       + f'</table></div><p class="note">The last day to apply as the posting names it, one internship a company, nearest first. {sum(1 for j in ej if apply_by(j)):,} of the {k:,} open internships name a day; '
+                         'the others can close at any time, so apply when you find one that fits.</p>', sid="closing-soon", label="Closing soon")
+               if len(soon_) >= 5 else "")
     qa = [("How many internships are open right now?", f"{k:,} at {n_co:,} companies as of {fdate(TODAY)}; {new7:,} were posted in the last seven days. The list is rebuilt several times a day from the employers' own careers pages."),
           ("Which companies have the most internships?", "Right now: " + ", ".join(f"{c} ({n_:,})" for c, n_ in top5[:-1]) + f" and {top5[-1][0]} ({top5[-1][1]:,})."),
           ("Are there remote internships?", f"{r_:,} of the {k:,} ({round(100 * r_ / k)}%) are listed as remote; most are done on site, so check the place line of each job."),
@@ -7036,7 +7056,7 @@ def intern_hub(path, h1, yr, ej):
         # and the same line for an email (21 Dec 2026: LIST_WORDS had this page, listing() alone put the line in, and this page does not use it)
         if n == 1: body += (f'<div class="lalert">{words_alert(path, ej)}<button class="btn ghost sm" type="button" data-save-list="etype=Internship" data-label="{e(h1)}">Save this list</button>{SAVE_NOTE}</div>'
                             + f'<div class="lsec">{list_narrow("etype=Internship", ej)}</div>' + the_list + f'<div class="lintro"><p class="lead">{plain}</p>{hub_stats(ej, True)}<p class="lact"><a href="{P}/{path}feed.xml">RSS feed</a></p></div>'
-                            + '<div class="lpics lafter">' + seas + glance + pay_note + "</div>" + links + it_pay + tail + kind_row(path) + own)
+                            + '<div class="lpics lafter">' + seas + glance + pay_note + "</div>" + links + it_soon + it_pay + tail + kind_row(path) + own)
         else: body += the_list
         title = f"{h1}{yr} ({k:,} open, {MONTH_YEAR}) | {SITE}"
         desc = (f"{k:,} open internships{yr}: when they start, whether they pay, which companies hire interns and where, straight from employers’ careers pages. Updated several times a day.")
@@ -7361,6 +7381,9 @@ def deadlines_of(js):
         tx = (j.get("excerpt") or "") + " " + TAG_RX.sub(" ", j.get("desc") or "")
         if j.get("desc"): full += 1
         if ROLLING_RX.search(tx): roll += 1
+        if j.get("closes"):                          # read by the collector (collect.closes_on), kept after the text is gone
+            if lo_ <= (d_ := datetime.date.fromisoformat(j["closes"])) <= hi_: out.append((d_, j["company"]))
+            continue
         m = DEADLINE_RX.search(tx)
         if not m: continue
         g = m.groups()
@@ -7985,6 +8008,7 @@ def job_page(j, active_by_cat):
         # an iCIMS site that gives no real date: the day the posting last changed, said as such (collect.icims_placeholder)
         rows.append(("Last updated" if j.get("posted_from") == "lastmod" else "Posted", (f'<time datetime="{j["posted_at"]}">{fdate(j["posted"])}</time>' if t else fdate(j["posted"]))
                      + (f'<br><time {when(j)} data-long></time>' if t and j["active"] and NOW - t < 86400 else "")))
+    if apply_by(j): rows.append(("Apply by", f'<time datetime="{apply_by(j)}">{fdate(apply_by(j))}</time>'))        # the day the posting itself names
     days_known = False                               # the posting's date could be read: only then does the facts row say how long it is open
     if j["active"] and j["posted"] and j.get("posted_from") != "lastmod":      # a last-changed day says nothing of how long a job is open
         try:
@@ -8197,6 +8221,7 @@ def job_page(j, active_by_cat):
     facts_ = ([("Pay", pay_c)] + ([("Workplace", wp_)] if wp_ != "Not stated" else [])
               + ([("Level", e(LVL_NAME[j["level"]]))] if j["level"] else [("Experience", f'{j["years"]}+ year{"s" if j["years"] > 1 else ""}')] if j.get("years") else [])
               + ([("Type", e(j["etype"]))] if j.get("etype") else []) + ([("Updated" if j.get("posted_from") == "lastmod" else "Posted", "Today" if today_ else posted_)] if posted_ else [])
+              + ([("Apply by", "Today" if apply_by(j) == TODAY else fdate(apply_by(j)))] if apply_by(j) else [])
               + ([(("Since posting" if us_ else "Open for") if j["active"] else "Status", open_)] if open_ and not ring_ else [])
               # when we last read it on the employer's list (teardown, 26 Nov 2026: the promise is a fresh job, so the page shows the check)
               + ([("Checked", checked_html(j))] if j["active"] and j.get("last_seen") and not j.get("direct") and not j.get("tg") and not ring_ else []))

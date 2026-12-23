@@ -1937,6 +1937,82 @@ _r = {"title": "Driver", "years": 0, "tags": [], "desc": "<p>Must be 21 years of
 assert mend_read(_r) == [] and _r["years"] == 0, _r
 assert mend_read({"title": "Clinical Operations Manager", "years": 1, "tags": ["Clinical trials"], "desc": ""}) == []      # no text held: kept
 del _r
+# The last day to apply, where the posting's text names one ("closes": an ISO day; 23 Dec 2026). The markup of a job page said "30 days from
+# today" for every job, and an internship's page did not say that its applications close on Friday. Only a day the employer ties to applying or
+# to the posting counts: not the day a review begins or a bonus ends, nor "accepted at least until" (the least, not the last). A date is found
+# first (a year is in every one read) and the words before it are read then: one pattern for both took seconds on a long text.
+_MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+CLOSE_DAY = re.compile(rf"\b(?:(?P<m1>{_MON})\.? {{1,2}}(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?,? {{1,2}}(?P<y1>20\d\d)|(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?[ -](?:of )?(?P<m2>{_MON})\.?,?[ -](?P<y2>20\d\d)"
+                       r"|(?P<y3>20\d\d)-(?P<m3>\d\d)-(?P<d3>\d\d)|(?P<a4>\d{1,2})(?P<s4>[/.-])(?P<b4>\d{1,2})(?P=s4)(?P<y4>20\d\d|\d\d))(?![\d/])", re.I)
+_WHAT = r"\b(?:appl(?:y|ying|ications?|icants?)|posting|posted|vacancy|advert\w*|requisition|job|position|role|opening|resumes?|submissions?|materials|candidates|window)\b"
+CLOSE_WORDS = re.compile(
+    rf"(?:{_WHAT}[^.;•\d]{{0,60}}\b(?:clos(?:e|es|ing|ure)|deadline|due|expir(?:es?|ation|y)|unpost\w*|end(?:s|ing)? date|ends?)\b[^.;•\d]{{0,40}}"                      # "Applications close on", "Job Posting End Date:"
+    r"|\b(?:closing date|close date|closes? on|unposting date|deadline to apply|deadline for appl\w+|last (?:date|day) to apply)\b[^.;•\d]{0,60}"
+    r"|\b(?:apply|applications?|resumes?|materials|submissions?|posted|posting|position|vacancy|role)\b[^.;•\d]{0,70}\b(?:by|until|through|thru|before|no later than|not later than|past)\b[^.;•\d]{0,28})$", re.I)
+CLOSE_FROM = re.compile(r"\b(?:posting|application|advertis\w+) (?:dates?(?: range)?|period|window)\s*[:\-–]?\s*(?:is\s+|from\s+)?$", re.I)      # "Posting Dates: November 17, 2026 - December 2, 2026"
+_NOT_LAST = re.compile(r"at least|\breview|\bbeg[ia]n|\bstart|\bbonus|\boffers?\b|\binternal\b|\bpriority|preferred deadline|\bvisa\b|\benrol|\bbenefits?\b|scholarship|graduat|degree|\bcomplet|licens|certif|hired|original posting|"
+                       r"\bholiday|offices? (?:is|are|will)|\binterview|training|\bcontract\b|\bterm\b|assignment|project|funding|\bfunded|eligib|born|orientation|onboard|vaccin|valid|event|open house|previous|\bconsideration|\bfill(?:ed)? (?:by|date)|filled by|\b(?:position|job|role|employment|contract) ends?\b|date posted|posted on|posting date\W*$", re.I)
+# 02/12/2027 is 12 February where the place or the text is of the United States; elsewhere it may be 2 December, and is left out
+_US_DATES = re.compile(r"\bUSA?\b|United States|\b(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b")
+_US_WORDS = re.compile(r"\b401 ?\(?k\b|E-Verify|\bADA\b|Fair Labor Standards", re.I)
+_MONTH3 = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+
+
+def _days_of(m, us):
+    """The days a match of CLOSE_DAY can mean: one, or two for 08/12/2026 outside the United States."""
+    g = m.groupdict()
+    try:
+        if g["y1"]: return [datetime.date(int(g["y1"]), _MONTH3[g["m1"][:3].lower()], int(g["d1"]))]
+        if g["y2"]: return [datetime.date(int(g["y2"]), _MONTH3[g["m2"][:3].lower()], int(g["d2"]))]
+        if g["y3"]: return [datetime.date(int(g["y3"]), int(g["m3"]), int(g["d3"]))]
+    except ValueError: return []
+    a, b, y = int(g["a4"]), int(g["b4"]), int(g["y4"]) + (2000 if len(g["y4"]) == 2 else 0)
+    out = set()
+    for mo, d in ((a, b),) if us and a <= 12 else ((a, b), (b, a)):
+        try: out.add(datetime.date(y, mo, d))
+        except ValueError: pass
+    return sorted(out)
+
+
+def closes_on(text, place="", posted=""):
+    """The last day to apply that a posting names in its text, as an ISO day ("" for none): the latest one when it names several."""
+    if not text: return ""
+    lo = max((posted or "")[:10], (datetime.date.fromisoformat(TODAY) - datetime.timedelta(days=60)).isoformat())
+    hi, us = (datetime.date.fromisoformat(TODAY) + datetime.timedelta(days=400)).isoformat(), bool(_US_DATES.search(place or "") or _US_WORDS.search(text))
+    best, last = "", None                              # last: where a first date of "Posting Dates: A - B" ended
+    for m in CLOSE_DAY.finditer(text):
+        pre = re.sub(r"\s+", " ", text[max(0, m.start() - 130):m.start()])
+        pre = re.sub(r"(?:mon|tues|wednes|thurs|fri|satur|sun)day,? (?:the )?$", "", pre, flags=re.I)
+        if last is not None and re.fullmatch(r"\s*(?:-|–|—|to|through|until)\s*", text[last:m.start()], re.I): said = ""
+        else:
+            last = m.end() if CLOSE_FROM.search(pre) else None
+            w = None if last else CLOSE_WORDS.search(pre)
+            if not w: continue
+            lead = re.split(r"[.;)•!?*\d]", pre[max(0, w.start() - 24):w.start()])[-1]          # the words of the same phrase before it, not the sentence before
+            if _NOT_LAST.search(lead + pre[w.start():]): continue
+        days = [d for d in map(datetime.date.isoformat, _days_of(m, us)) if lo <= d <= hi]
+        if len(days) == 1 and days[0] > best: best = days[0]          # two: 08/12/2026 in London is 8 December or 12 August
+    return best
+
+
+for _t, _p, _w in (("Openings: 1. Applications close on 2027-01-15. The full announcement", "", "2027-01-15"), ("Job Posting End Date: 12/27/2026", "USA - New Jersey", "2026-12-27"),
+                   ("Posting Dates: November 17, 2026 - January 30, 2027 Any offer", "", "2027-01-30"), ("eligible. Job Posting Expiration Date: 02/12/2027 KeyCorp", "Rexburg, ID", "2027-02-12"),
+                   ("Closing Date (Open Until Filled if No Date Specified): March 17, 2027", "", "2027-03-17"), ("Application Closing Date: 15th January 2027", "Leeds", "2027-01-15"),
+                   ("Application Window: 11/18/26-1/11/27", "Austin, TX", "2027-01-11"), ("Please apply no later than Friday, January 8, 2027.", "", "2027-01-08"),
+                   ("Applications for this job will be accepted at least until January 20, 2027.", "", ""), ("The first review of applications will be on January 20, 2027", "", ""),
+                   ("Bonus for offers accepted by January 31, 2027", "", ""), ("Date Posted: January 5, 2027", "", ""), ("To ensure consideration: Applications received by January 20, 2027", "", ""),
+                   ("Position End Date (If applicable): 2027-10-15", "", ""), ("This position is expected to be filled by 01/16/2027", "Albany, NY", ""), ("Closing date 02/03/2027", "Leeds", ""), ("Closing date 28/02/2027", "Leeds", "2027-02-28"),
+                   ("Candidates must graduate by May 15, 2027 to apply", "", ""), ("Application deadline: January 15, 2020", "", "")):
+    if TODAY < "2027-01-05" or not _w: assert closes_on(_t, _p, "2026-11-01") == _w, (_t, closes_on(_t, _p, "2026-11-01"))      # a made-up day is soon too old to be read
+
+
+def mend_closes(rec):
+    """The last day to apply of a record stored before it was read ("closes" is there, empty or not, once it was looked for)."""
+    if "closes" in rec or not rec.get("desc"): return False
+    rec["closes"] = closes_on(strip_html(rec["desc"]), rec.get("location"), rec.get("posted") or rec.get("first_seen")) if CLOSE_DAY.search(rec["desc"]) else ""
+    return bool(rec["closes"])
+
+
 # <<< not rules
 
 
@@ -2164,6 +2240,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     """A posting's record (the function above), its pay with the currency the posting names."""
     rec = _norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary, *a, **k)
     rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"])
+    rec["closes"] = closes_on(text, rec["location"], rec["posted"])
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 
@@ -4200,6 +4277,7 @@ def main():
         if not old or (h is not None and old.get("h") != h): return None
         rec = dict(old, _crypto=True)          # only the boards of sources.json are checked for crypto, and those are always parsed
         if h is None: mend_tags(rec)           # while it still holds its text
+        mend_closes(rec)
         if (rec.get("posted") or "") < DESC_SINCE: rec["desc"] = ""
         elif h is None: mend_read(rec)         # kept whatever changed, so not parsed by today's rules: years and "Clinical trials" (23 Dec 2026)
         return rec
