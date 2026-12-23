@@ -16,7 +16,7 @@ Two more addresses, both read-only and public:
                                                            tools search_jobs and get_job
   /api/check-duplicate?company=Stripe&title=Senior+Engineer&location=London&url=…
                                                            is this job already on the site? (dedupe.py) The matching open jobs,
-                                                           answered from memory in well under a millisecond
+                                                           read from the records of that company when it is asked
 """
 import collections, json, os, re, socket, sys, threading, time, urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -44,7 +44,8 @@ def find(q, remote=False, limit=20, offset=0):
         return total, js, {}, "sqlite"
 
 
-DUP = {"idx": None, "stamp": None, "busy": False}
+# Is this job already on the site? Asked only when an employer posts a job here: read from the records then, nothing kept (dedupe.Lookup)
+DUPES = dedupe.Lookup(ROOT / "data" / "jobs.db", lambda loc: {c for c, _ in build.countries_of(loc)})
 JOB_MAX = int(os.environ.get("HRN_JOB_PAGES") or 24)
 JOB_SLOTS = threading.BoundedSemaphore(JOB_MAX)
 BUSY_N = [0]            # requests answered 503 Busy by a handler (for the log line of report())
@@ -55,29 +56,6 @@ CHECKED_ANSWER = [0.0, None]   # /api/latest?checked=1: (when, answer), kept 5 m
 LIST_CACHE, LIST_LOCK, LIST_TTL, LIST_KEEP = collections.OrderedDict(), threading.Lock(), 60, 400
 LIST_STALE = 1800       # an answer up to 30 minutes old is sent when the search engine fails or is busy, rather than an error (27 Nov 2026)
 LIST_HEADERS = [("Cache-Control", "public, max-age=60")]
-
-
-def dup_index():
-    """The duplicate index (dedupe.py) of the open jobs in data/jobs.db. When the hourly upload brings a new file, a new index is built
-    in the background while the old one keeps answering; only the very first check waits for it (2 to 6 seconds)."""
-    db = ROOT / "data" / "jobs.db"
-    st = db.stat().st_mtime_ns
-
-    def rebuild():
-        try:
-            DUP["idx"], DUP["stamp"] = dedupe.from_db(db, lambda loc: {c for c, _ in build.countries_of(loc)}), st
-        finally:
-            DUP["busy"] = False
-    if DUP["stamp"] != st and not DUP["busy"]:
-        DUP["busy"] = True
-        # The old index is let go before the new one is built (27 Nov 2026): one index holds every open job, and two at once after each
-        # upload took serve.py to its 1 GB limit (MemoryPeak 1.0G on 26 Nov), where it slowed every page. For those seconds the check
-        # answers "being built" (503 with Retry-After): an employer posting a job tries again, nobody else asks this address.
-        if DUP["idx"] is None: rebuild()
-        else:
-            DUP["idx"] = None
-            threading.Thread(target=rebuild, daemon=True).start()
-    return DUP["idx"]
 
 
 def brief(j):
@@ -266,13 +244,10 @@ class Handler(SimpleHTTPRequestHandler):
             one = lambda k: (qs.get(k) or [""])[0][:300]
             if not (one("url") or (one("company") and one("title"))):
                 return self.send_json(400, {"error": "give company and title, or url"})
-            idx = dup_index()
-            if idx is None:                              # the first index is still being built (a few seconds after a start)
-                return self.send_json(503, {"error": "the duplicate index is being built; try again in a few seconds"}, [("Retry-After", "5"), ("Cache-Control", "no-store")])
             t0 = time.perf_counter()
-            hits = idx.find(one("company"), one("title"), one("location"), one("remote") in ("1", "true"), one("url"))
+            hits, compared = DUPES.find(one("company"), one("title"), one("location"), one("remote") in ("1", "true"), one("url"))
             ms = (time.perf_counter() - t0) * 1000
-            return self.send_json(200, {"duplicate": bool(hits), "checked": idx.size, "ms": round(ms, 3),
+            return self.send_json(200, {"duplicate": bool(hits), "checked": compared, "ms": round(ms, 3),
                                         "matches": [{"title": h["title"], "company": h["company"], "location": h["location"], "why": h["why"],
                                                      "page": f"{build.FULL}/job/{h['slug']}/"} for h in hits]},
                                   [("Cache-Control", "no-store"), ("Access-Control-Allow-Origin", "*")])
@@ -482,7 +457,6 @@ def watch(seen):
 def main():
     host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8790"))
     STORE.page("")                                       # opens the records once, so the first visitor does not wait for it
-    threading.Thread(target=dup_index, daemon=True).start()  # and the duplicate index, in the background
     print(f"{STORE.count:,} job records; site on http://{host}:{port}{P}/", flush=True)
     if os.environ.get("HRN_WATCH") == "1":
         threading.Thread(target=watch, args=([f.stat().st_mtime_ns for f in CODE],), daemon=True).start()

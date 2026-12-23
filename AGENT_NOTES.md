@@ -812,6 +812,7 @@ plain HTML, so the page is readable without the map.
     The response header `X-Render` says "kept" or the milliseconds the page took to draw: `curl -sI https://jobseveryhour.com/job/<slug>/?x=1`.
   - Drawing a job page: 3.6-4.6 ms before, 1.4-1.7 ms after on the Mac (1,000 pages of data/jobs.db, `build._cut_css` no longer joins
     every word of site.js to each page's set of classes; the stylesheet in the page is byte for byte the same).
+  - 23 Dec 2026: `serve.py` keeps no duplicate index any more (the next line is history): `dedupe.Lookup` reads the company's jobs from `data/jobs.db` when an employer posts a job, and finds the same apply link through the table `links` (`records.py`). The index had grown to most of the 1.5 GB limit, and the kernel stopped the program two to four times a day (`journalctl -u hrn-site | grep OOM`).
   - The duplicate index (`/api/check-duplicate`) is let go before the next one is built after an upload (it answers 503 for those seconds),
     so two are never in memory at once.
   - Search (`search_engine.ready`, `fit`): a failed or slow look keeps the last answer; an index of an older version answers with the

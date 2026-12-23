@@ -10,7 +10,7 @@ out once per build; they are stored next to the records in the table ctx and loa
 import collections, contextlib, datetime, faulthandler, html, json, os, re, sqlite3, sys, threading, time
 from pathlib import Path
 
-import texts
+import dedupe, texts
 
 SCHEMA = """
 CREATE TABLE jobs (slug TEXT PRIMARY KEY, id TEXT NOT NULL, active INTEGER NOT NULL, company TEXT NOT NULL, cat TEXT NOT NULL,
@@ -24,6 +24,8 @@ CREATE TABLE ctx (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 -- an address that is no longer a job's -> the job's address (build.MOVED_JOB: a copy the build leaves out hands over to the posting it
 -- copies, 27 Nov 2026), answered with a 301 by Store.moved
 CREATE TABLE moved (slug TEXT PRIMARY KEY, to_slug TEXT NOT NULL);
+-- the link to apply of an open job (dedupe.url_hash) -> its row: "the same link is always the same job" for dedupe.Lookup, 23 Dec 2026
+CREATE TABLE links (h INTEGER PRIMARY KEY, r INTEGER NOT NULL);
 CREATE VIRTUAL TABLE jobs_fts USING fts5 (title, company, place, tags, body, content='', tokenize='porter unicode61 remove_diacritics 2');
 """
 # Word search over every job, the kind of index Lucene keeps (Lucene is what Elasticsearch, Solr and the search of large job sites are
@@ -64,6 +66,7 @@ def save(path, jobs, b):
     con.executemany("INSERT OR REPLACE INTO jobs VALUES (?,?,?,?,?,?,?,?)",
                     ((j["slug"], j["id"], int(bool(j["active"])), j["company"], j["cat"], j.get("first_seen") or "",
                       dumps({k: v for k, v in j.items() if k != "desc"}), j.get("desc") or "") for j in jobs))
+    con.executemany("INSERT OR REPLACE INTO links SELECT ?, rowid FROM jobs WHERE slug = ?", ((dedupe.url_hash(j["url"]), j["slug"]) for j in jobs if j["active"] and j.get("url")))
     index(con)
     con.executemany("INSERT OR REPLACE INTO moved VALUES (?, ?)", sorted((getattr(b, "MOVED_JOB", None) or {}).items()))
     key = lambda k: SEP.join(k)

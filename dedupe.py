@@ -11,12 +11,14 @@ job when
     is two jobs, not one.
 The same link to apply is always the same job.
 
-The index holds every open job in memory, grouped by company, so a check reads only that company's jobs.
+Index holds jobs in memory, grouped by company, so a check reads only that company's jobs: live.py keeps one of every open job, because it
+asks about each job it finds. serve.py is asked only when an employer posts a job here, a few times a week, so it keeps none (23 Dec 2026):
+Lookup reads the company's jobs from data/jobs.db when the question comes.
 
     python3 dedupe.py --test      the pairs that must and must not be the same job
     python3 dedupe.py --bench     builds the index from data/jobs.db and times 10,000 checks
 """
-import json, re, sqlite3, sys, time, unicodedata
+import hashlib, json, re, sqlite3, sys, threading, time, unicodedata
 from pathlib import Path
 
 LEGAL = re.compile(r"\b(incorporated|inc|llc|l l c|ltd|limited|gmbh|ag|sa|sas|sarl|bv|b v|nv|plc|corp|corporation|co|company|pty|pte|"
@@ -63,6 +65,11 @@ def title_key(title):
 def url_key(url):
     u = re.sub(r"^https?://(www\.)?", "", (url or "").strip().lower())
     return re.split(r"[?#]", u, maxsplit=1)[0].rstrip("/")
+
+
+def url_hash(url):
+    """The link to apply as a whole number, the same in every run (Python's own hash() is not): the key of the table links in data/jobs.db."""
+    return int.from_bytes(hashlib.blake2b(url_key(url).encode(), digest_size=8).digest(), "big", signed=True)
 
 
 def same_title(a, b):
@@ -149,6 +156,51 @@ def from_db(path, countries_of=lambda loc: set()):
     con.close()
     idx.done()
     return idx
+
+
+class Lookup:
+    """The same answers as Index, from data/jobs.db itself, holding only the names of the companies.
+
+    Until 23 Dec 2026 serve.py kept an Index of every open job. At 870,000 jobs it took most of the program's 1.5 GB, the kernel stopped the
+    program for it two to four times a day, and every job page answered "Busy for a moment" while it started again; in the two days of the server's log
+    looked at, nobody had asked the question once."""
+
+    # every company name once: one step along the index jobs_company per name, instead of reading its million entries
+    NAMES = ("WITH RECURSIVE t(c) AS (SELECT min(company) FROM jobs UNION ALL SELECT (SELECT min(company) FROM jobs WHERE company > t.c) "
+             "FROM t WHERE t.c IS NOT NULL) SELECT c FROM t WHERE c IS NOT NULL")
+
+    def __init__(self, path, countries_of=lambda loc: set()):
+        self.path, self.countries_of, self.stamp, self.names, self.lock = path, countries_of, None, {}, threading.Lock()
+
+    def _companies(self, con, stamp):
+        """{company key: the names it is written under}, read again when the hourly upload has brought a new file."""
+        with self.lock:
+            if self.stamp != stamp:
+                names = {}
+                for (c,) in con.execute(self.NAMES): names.setdefault(company_key(c), []).append(c)
+                self.names, self.stamp = names, stamp
+            return self.names
+
+    def find(self, company, title, location="", remote=False, url="", limit=5):
+        """(the answer of Index.find, how many open jobs were compared)"""
+        st = self.path.stat()
+        con = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True)
+        try:
+            idx, had = Index(self.countries_of), set()
+            row = f"SELECT slug, company, {', '.join(JOB_FIELDS)} FROM jobs"
+            rows = []
+            for name in self._companies(con, (st.st_mtime_ns, st.st_ino)).get(company_key(company), ()) if company else ():
+                rows += con.execute(f"{row} WHERE company = ? AND active = 1", (name,)).fetchall()
+            if url:
+                try: rows += con.execute(f"{row} WHERE rowid = (SELECT r FROM links WHERE h = ?) AND active = 1", (url_hash(url),)).fetchall()
+                except sqlite3.OperationalError: pass          # a file written before the table links: the company's own jobs are still compared
+            for slug, co, t, loc, rem, u in rows:
+                if slug in had: continue
+                had.add(slug)
+                idx.add(slug, co, t or "", loc or "", bool(rem), u or "")
+            return idx.find(company, title, location, remote, url, limit), idx.size
+        finally:
+            con.close()
 
 
 def _test():
