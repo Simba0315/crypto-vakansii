@@ -20698,7 +20698,10 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     for x in resume_words.WORDS:
         for w_ in [x["word"]] + [v for g in x["groups"] for v in g[1]]:
             if w_.lower() not in rw_cands: rw_cands[w_.lower()] = resume_words.base_forms(w_)
-    rw_need = {c_ for cs_ in rw_cands.values() for c_ in cs_}
+    # a page whose own present form is mostly another word in postings ("directed" as "direct": "direct reports", "ordered" as "in order
+    # to") counts its own word as written instead (23 Dec 2026), as the replacements of that kind are left out of the table below
+    rw_own_as = {x["word"].lower() for x in resume_words.WORDS if set(rw_cands.get(x["word"].lower(), ())) & resume_words.HOMOGRAPHS}
+    rw_need = {c_ for cs_ in rw_cands.values() for c_ in cs_} | rw_own_as
     RW_PHR = phrase_rx(c_ for c_ in rw_need if " " in c_)        # the phrases ("responsible for", "work on"), one pass a posting
     rw_sample = heapq.nlargest(100000, (j for j in active if j.get("desc")), key=lambda j: j.get("posted") or "")
     RW_TOK = re.compile(r"[a-z]+(?:-[a-z]+)*")
@@ -20723,7 +20726,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         if RW_N < 5000: return ""
         rows_, seen_ = [], set()
         for w_ in [x["word"]] + [v for g in x["groups"] for v in g[1]]:
-            b_ = rw_base.get(w_.lower())
+            b_ = w_.lower() if w_ == x["word"] and w_.lower() in rw_own_as else rw_base.get(w_.lower())
             if not b_ or b_ in seen_: continue
             seen_.add(b_)
             if w_ != x["word"] and rw_df[b_] * 200 < RW_N: continue

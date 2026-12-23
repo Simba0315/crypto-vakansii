@@ -1550,7 +1550,7 @@ SENIOR = {
     "data-governance": [
         "Led a data governance team of 5 across 4 business units",
         "Owned the data governance program for 3,000 tables and 900 users",
-        "Agreed data ownership with 20 department leads; every key table now has a named owner"],
+        "Agreed on data ownership with 20 department leads; every key table now has a named owner"],
     # cloud, DevOps and IT
     "devops-engineer": [
         "Led a platform team of 7 engineers supporting 25 product teams",
@@ -1818,7 +1818,7 @@ SENIOR = {
     "audit": [
         "Led an internal audit team of 7 delivering 30 audits a year",
         "Owned the risk-based audit plan, approved by the audit committee each year for 4 years",
-        "Agreed fixes with 10 department heads; overdue audit actions fell from 40 to 5"],
+        "Agreed on fixes with 10 department heads; overdue audit actions fell from 40 to 5"],
     "investment": [
         "Led a corporate development team of 4 across 10 deals worth $1.2B",
         "Owned the acquisition strategy for 2 years, in which 5 acquisitions closed",

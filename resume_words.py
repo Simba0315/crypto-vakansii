@@ -5885,6 +5885,9 @@ IRREGULAR = {
     "sang": "sing", "shot": "shoot", "swept": "sweep", "babysat": "babysit", "sought": "seek", "bought": "buy", "thought": "think",
     "told": "tell", "fought": "fight", "drew": "draw", "spun": "spin", "struck": "strike", "fed": "feed", "co-led": "co-lead",
     "co-wrote": "co-write", "underspent": "underspend", "cross-sold": "cross-sell", "self-taught": "self-taught", "chosen": "choose",
+    # the first words of phrase pages (23 Dec 2026): their own row in "How employers word it" counts "deal with", "come up with",
+    # "be part of", "wear many hats" and "go above and beyond" too, the forms postings write
+    "dealt": "deal", "came": "come", "was": "be", "wore": "wear", "went": "go",
 }
 OVERRIDE = {
     "used": "use", "aided": "aid", "added": "add", "noted": "note", "themed": "theme", "united": "unite", "pared": "pare", "taped": "tape",
@@ -5932,7 +5935,9 @@ HOMOGRAPHS = {"back", "bank", "board", "check", "clean", "clear", "close", "cove
 LITERAL = {"drove": r"\b(?:miles?|trucks?|vans?|bus(?:es)?|vehicles?|cars?|excavators?|forklifts?|routes?|deliver(?:y|ies)|passengers?|tractors?|ambulances?|loads?|driv\w*)\b",
            "trained": r"\b(?:models?|classifiers?|neural|networks?|embeddings?|llms?|parameters?|datasets?)\b"}
 # the topics a page can ask its example lines to be about (lines_need)
-LINE_TOPICS = {"kitchen": r"\b(?:cook\w*|kitchens?|chefs?|meals?|food|lunch(?:es)?|breakfasts?|dinners?|dish(?:es)?|menus?|recipes?|cakes?|pastr(?:y|ies)|"
+# (23 Dec 2026: "meal", "lunch", "breakfast" and "dinner" are left out: they let in "Fed 4 residents on thickened liquids at every meal"
+# from the nursing assistant and "Served 5 to 6 tables … a dinner shift" from the waiter, neither of them cooking)
+LINE_TOPICS = {"kitchen": r"\b(?:cook\w*|kitchens?|chefs?|food|dish(?:es)?|menus?|recipes?|cakes?|pastr(?:y|ies)|"
                           r"bread|loaves|bak(?:e|ed|er|ery|ing)|grill\w*|steaks?|croissants?|proteins?|covers|plates)\b"}
 
 
@@ -6021,6 +6026,11 @@ def test():
     assert not same_sense(by_slug["helped"], "trained", "Trained a ranking model in PyTorch", "You taught or guided Trained 6 new agents")
     assert not same_sense(cooked, "tested", "Tested restore from backup every month", "Created dishes and menus Developed 12 seasonal specials")
     assert same_sense(cooked, "decorated", "Decorated about 40 custom cakes a week", "Baked or made desserts Laminated about 1,200 croissants")
+    assert not same_sense(cooked, "fed", "Fed 4 residents on thickened liquids at every meal with no choking events", "Cooked for hundreds at once Batch-cooked")
+    assert not same_sense(cooked, "served", "Served 5 to 6 tables at a time, about 40 guests a dinner shift", "Cooked for hundreds at once Batch-cooked")
+    assert base_forms("went") == ["go"] and base_forms("dealt") == ["deal"] and summary_line("Was part of a 6-person team") is False
+    # a page whose present form is a homograph is counted as written in build.py rw_used ("directed", not "direct"): never one itself
+    assert not [x["slug"] for x in WORDS if set(base_forms(x["word"])) & HOMOGRAPHS and x["word"].lower() in HOMOGRAPHS]
     assert summary_line("Straightforward used-car salesperson who lists every known fault") and summary_line("Composed airline gate agent who rebooked 180")
     assert summary_line("Mission-driven caseworker who placed 48 families") and summary_line("Experienced surveyor with 600 boundary surveys")
     assert not summary_line("Disclosed a $14K overcharge found in an audit") and not summary_line("Told a customer about a $2,400 underbilling")

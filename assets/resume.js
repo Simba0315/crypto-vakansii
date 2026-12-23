@@ -1499,19 +1499,20 @@
       // test and field insights from lines that merely open with "tested" or "fed"), then the lines of our examples that open with its
       // other words, only from examples of the kinds of work that use the word. A weak opener ("responsible for", "helped") gets no line
       // that opens with it; a word its page calls strong ("delivered", kind "s") gets those lines first; a trait ("t") gets the lines that
-      // show it and summary lines.
+      // show it and summary lines, and then a job with the word in its name ("Patient Care Technician"), if there is one.
       var kind = rw ? rw[3] || '' : '', t = words(q).filter(function (x) { return x.length > 2 && !STOPW[x]; }), hits = [], hits2 = [], alts = {}, per = {};
       var own = rw ? wordLines(rw[0]) : null, st = rw && kind !== 't' ? examplesUsing(rw) : null, w1 = rw ? rw[1] : '';
       if (rw && !own) phWait = true;
       if (rw && kind !== 't') rw[2].forEach(function (g) { g[1].forEach(function (w) { alts[String(w).toLowerCase()] = g[0]; }); });
       var opens = function (l) { return l.toLowerCase().indexOf(ql + ' ') === 0; };
-      var whole = kind === 't' ? new RegExp('(^|[^a-z-])' + ql.replace(/[^a-z -]/g, '').split(/[\s-]+/).join('[\\s-]') + '($|[^a-z-])', 'i') : null;      // "driven", not "staff-driven"
+      // a trait gets no "Lines with “patient”": in our examples the word, whole or in a compound, is almost always about something else
+      // ("patient satisfaction", "qualified deals", "skilled nursing", "staff-driven rides", 23 Dec 2026), so its page's lines stand alone
       Object.keys(sugEx).some(function (k) {
         exLines(k, mine).forEach(function (l) {
           if (seen[l]) return;
           var op = (l.split(/\s+/)[0] || '').toLowerCase();
           if (rw && hits2.length < 8 && alts[op] && (per[op] || 0) < 2 && (!st || st[k]) && !(LIT[op] && LIT[op].test(l) && !LIT[op].test(alts[op]))) { per[op] = (per[op] || 0) + 1; seen[l] = 1; hits2.push(l); return; }       // two lines a word, so eight lines show several words
-          var lw = words(l); if (t.length && hits.length < 8 && !(rw && !kind && opens(l)) && (!whole || whole.test(l)) && t.every(function (x) { return lw.indexOf(x) >= 0; })) { seen[l] = 1; hits.push(l); }
+          var lw = words(l); if (t.length && kind !== 't' && hits.length < 8 && !(rw && !kind && opens(l)) && t.every(function (x) { return lw.indexOf(x) >= 0; })) { seen[l] = 1; hits.push(l); }
         });
         return hits.length >= 8 && (!rw || hits2.length >= 8);
       });
