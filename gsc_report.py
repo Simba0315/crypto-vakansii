@@ -148,18 +148,23 @@ def sample(sent, now, n, seed):
 
 
 def sitemap_urls(get=None):
-    """Every address of the sitemaps the index names that are not job lists (the resume pages, salaries, companies, places, the other
-    pages); [] when the index cannot be read."""
+    """(every address of the sitemaps the index names that are not job lists (the resume pages, salaries, companies, places, the other
+    pages), whether every one of them was read); ([], False) when the index cannot be read.
+    23 Dec 2026: the second part says whether a fixed address missing today has left the sitemaps or only sat in one that did not answer
+    (the reports family is in two of them, /vs/ in sitemap-pages and /companies/compare/ in sitemap-companies): panel()."""
     get = get or (lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": indexing.UA}), timeout=60).read().decode("utf-8", "replace"))
     locs = lambda xml: re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", xml)
     out = []
     try: kids = locs(get(f"{SITE}/sitemap.xml"))
-    except Exception: return out                       # noqa: BLE001  (no index today: the hubs and jobs are still inspected)
+    except Exception: return out, False                # noqa: BLE001  (no index today: the hubs and jobs are still inspected)
+    whole = bool(kids)
     for k in kids:
         if k.rsplit("/", 1)[-1].removesuffix(".xml").removeprefix("sitemap-").startswith("jobs"): continue
-        try: out += locs(get(k))
-        except Exception: continue                     # noqa: BLE001
-    return out
+        try: got = locs(get(k))
+        except Exception: got = []                     # noqa: BLE001
+        whole &= bool(got)                             # one that did not answer, or answered with no address (an error page)
+        out += got
+    return out, whole
 
 
 def family(url, places=()):
@@ -172,11 +177,12 @@ def family(url, places=()):
     return "other"
 
 
-def panel(urls, kept=None, per=PANEL_PER):
+def panel(urls, kept=None, per=PANEL_PER, whole=True):
     """({family: [address]}, the place slugs): per addresses of each family, the same every day (22 to 23 Dec 2026: 4 random ones of each
     sitemap, drawn again every day, so a page was seldom inspected twice and no trend could be read). Those kept from earlier days stay
     while the sitemaps list them; a family the sitemaps gave nothing for today keeps its own; the rest are the first by a fixed hash of
-    the address."""
+    the address. whole: every sitemap was read today (sitemap_urls); when one was not, no kept address is dropped, since it may be in
+    that one (23 Dec 2026)."""
     places = {m.group(1) for u in urls if (m := re.search(r"//[^/]+/locations/([^/]+)/$", u))}
     by = {}
     for u in urls: by.setdefault(family(u, places), set()).add(u)
@@ -184,7 +190,7 @@ def panel(urls, kept=None, per=PANEL_PER):
     for f in FAMILIES:
         have, mine = by.get(f, set()), list((kept or {}).get(f) or [])[:per]
         if not have: out[f] = mine; continue
-        keep = [u for u in mine if u in have]
+        keep = [u for u in mine if u in have or not whole]
         out[f] = keep + sorted(have - set(keep), key=lambda u: hashlib.sha1(u.encode()).hexdigest())[:per - len(keep)]
     return out, places
 
@@ -218,10 +224,17 @@ def pair_targets(pairs, today, seen, room=PAIR_MAX):
     return out
 
 
+def fetch_error(state):
+    """The page fetch state of an inspection when it is an error, else "". 23 Dec 2026: PAGE_FETCH_STATE_UNSPECIFIED is "Unknown fetch
+    state" in Google's URL Inspection reference, not a failed fetch, and it was written into the error column (and counted as a problem)."""
+    s = str(state or "")
+    return "" if s in ("", "SUCCESSFUL", "PAGE_FETCH_STATE_UNSPECIFIED") else s
+
+
 def trouble(r):
     """Did an inspection find a problem: not indexed, another canonical chosen by Google, or a page Google could not fetch?"""
     g, u = r.get("googleCanonical"), r.get("userCanonical")
-    return not is_indexed(r) or bool(g and u and g != u) or str(r.get("pageFetchState") or "SUCCESSFUL") != "SUCCESSFUL"
+    return not is_indexed(r) or bool(g and u and g != u) or bool(fetch_error(r.get("pageFetchState")))
 
 
 def problem_targets(rows, skip, seed, n=PROBLEMS, places=()):
@@ -251,7 +264,7 @@ def inspected(url, kind, sent_at, answer, about=None, at=None):
             "rich_verdict": rich.get("verdict"), "rich_types": [d.get("richResultType") for d in rich.get("detectedItems") or []],
             "jobposting": ("found" if jobs else "not found") + (f", {rich.get('verdict')}" if jobs and rich.get("verdict") else ""),
             "jobposting_issues": issues, **(about or {}), "observed_at": indexing.iso(at) if at else "",
-            "error": "" if str(ix.get("pageFetchState") or "SUCCESSFUL") == "SUCCESSFUL" else str(ix.get("pageFetchState"))}
+            "error": fetch_error(ix.get("pageFetchState"))}
 
 
 def inspect_all(api, targets, pause=0.3, clock=time.time):
@@ -394,20 +407,26 @@ def show(a, ins, line, error):
     print("  summary: " + " ".join(f"{c}={line[c]}" for c in COLUMNS))
 
 
-def targets(today, now, sent, out, urls, pairs, page=None):
+def targets(today, now, sent, out, urls, pairs, page=None, whole=True):
     """The day's addresses to inspect, in order, as (address, kind, sent_at, about): the hubs, the fixed addresses of the families (their
     choice kept in out/panel.json), the control pairs due, earlier problems, and in what is left the jobs sent 3 to 10 days ago (sample).
-    urls: the sitemaps' addresses (sitemap_urls); page(address): a job page's text, for whether a job of a pair or of the problems is still open."""
+    urls, whole: the sitemaps' addresses and whether every sitemap was read (sitemap_urls); page(address): a job page's text, for whether
+    a job of a pair or of the problems is still open."""
     try: kept = json.loads((Path(out) / "panel.json").read_text())
     except (OSError, ValueError): kept = {}
-    pan, places = panel(urls, kept if isinstance(kept, dict) else {})
+    pan, places = panel(urls, kept if isinstance(kept, dict) else {}, whole=whole)
     if any(pan.values()):
         Path(out).mkdir(parents=True, exist_ok=True)
         (Path(out) / "panel.json").write_text(json.dumps(pan, indent=1, sort_keys=True))
     t = [(SITE + h, "hub", None, {"family": "hub"}) for h in HUBS] + [(u, "panel", None, {"family": f}) for f in FAMILIES for u in pan.get(f, [])]
     prior, t0 = earlier(out, today), time.monotonic()
     is_open = lambda u: job_open(u, page) if time.monotonic() - t0 < OPEN_SECONDS else ""
-    due = pair_targets(pairs, today, {(r.get("cohort"), r.get("checkpoint")) for r in prior if r.get("kind") == "pair"})
+    # 23 Dec 2026: a day of a pair counts as inspected only when both halves were; an inspection stopped by an error between the two
+    # left the day with one half, and it was never made up
+    arms = {}
+    for r in prior:
+        if r.get("kind") == "pair": arms.setdefault((r.get("cohort"), r.get("checkpoint")), set()).add(r.get("arm"))
+    due = pair_targets(pairs, today, {k for k, v in arms.items() if {"sent", "held"} <= v})
     for x in due: x[3]["active"] = is_open(x[0])
     t += due
     skip = {x[0] for x in t} | {(p.get(a) or {}).get("url") for p in pairs or [] if isinstance(p, dict) for a in ("sent", "held")}
@@ -423,7 +442,8 @@ def run(api, now, sent, out=OUT, sections=None, pairs=None, page=None):
     """sections: the sitemaps' addresses (sitemap_urls reads them when None); pairs: indexing.py's control pairs."""
     today = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).date()
     a = analytics(api, today)
-    ins, error = inspect_all(api, targets(today, now, sent, out, sitemap_urls() if sections is None else sections, pairs, page),
+    urls, whole = sitemap_urls() if sections is None else (sections, True)
+    ins, error = inspect_all(api, targets(today, now, sent, out, urls, pairs, page, whole),
                              pause=0 if out != OUT else 0.3, clock=(time.time if out == OUT else lambda: now))
     line = summary_line(today, a, ins)
     save(today, {"property": PROPERTY, "made": indexing.iso(now), "snapshot_id": today.isoformat(), "analytics": a, "inspections": ins,
@@ -458,8 +478,11 @@ def test_sections():
                                     f"<sitemap><loc>{SITE}/sitemap-salaries.xml</loc></sitemap></sitemapindex>",
              f"{SITE}/sitemap-resume.xml": "".join(f"<url><loc>{SITE}/resume/examples/r{i}/</loc></url>" for i in range(10)),
              f"{SITE}/sitemap-salaries.xml": f"<url><loc>{SITE}/salaries/a/</loc></url>"}
-    got = sitemap_urls(get=lambda u: pages[u])
-    assert len(got) == 11 and not any("/job/" in u for u in got) and sitemap_urls(get=lambda u: 1 / 0) == []
+    got, whole = sitemap_urls(get=lambda u: pages[u])
+    assert len(got) == 11 and whole and not any("/job/" in u for u in got) and sitemap_urls(get=lambda u: 1 / 0) == ([], False)
+    # one sitemap that does not answer, or answers with no address: what was read is kept, and the list is not whole
+    assert sitemap_urls(get=lambda u: pages[u] if "salaries" not in u else 1 / 0) == (got[:10], False)
+    assert sitemap_urls(get=lambda u: pages[u] if "salaries" not in u else "<html>Error</html>")[1] is False
     # 23 Dec 2026: the families and the fixed addresses (panel), the same whatever the day or the order of the sitemaps
     fam = lambda p: family(SITE + p, {"austin"})
     assert [fam(p) for p in ("/companies/acme/", "/companies/compare/a-vs-b/", "/roles/nurse/austin/", "/roles/nurse/remote/", "/resume/examples/nurse/",
@@ -474,6 +497,7 @@ def test_sections():
     assert pan2["salaries"][:1] + pan2["salaries"][1:3] == [pan["salaries"][0]] + pan["salaries"][2:] and gone not in pan2["salaries"] and len(pan2["salaries"]) == 4
     assert panel([u for u in urls if "/vs/" not in u], pan)[0]["reports"] == pan["reports"]      # nothing of a family read today: it keeps its own
     assert panel([], pan)[0] == pan
+    assert panel([u for u in urls if u != gone], pan, whole=False)[0] == pan      # a sitemap not read today: the one missing may be in it
 
 
 def test_groups():
@@ -501,9 +525,14 @@ def test_groups():
     assert len(problem_targets(rows, set(), "x", n=1)) == 1 and len(problem_targets(rows, set(), "x")) == 3
     assert job_open("u", lambda u: "<p>Hiring now</p>") is True and job_open("u", lambda u: '<div class="banner">This job closed on Dec 1') is False
     assert job_open("u", lambda u: 1 / 0) == ""
+    # 23 Dec 2026: Google's "Unknown fetch state" is not a failed fetch, a soft 404 is
+    assert [fetch_error(x) for x in (None, "SUCCESSFUL", "PAGE_FETCH_STATE_UNSPECIFIED", "SOFT_404")] == ["", "", "", "SOFT_404"]
+    assert not trouble({"verdict": "PASS", "coverageState": "Submitted and indexed", "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED"})
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "2026-12-15.json").write_text(json.dumps({"inspections": rows}))
-        (Path(d) / "2026-12-16.json").write_text(json.dumps({"inspections": [{"url": f"{SITE}/job/p2-s/", "kind": "pair", "cohort": "p2", "checkpoint": "D+2"}]}))
+        # p2's D+2: both halves inspected on 16 Dec; "done": only its sent half (an inspection stopped between the two), so it is due again
+        (Path(d) / "2026-12-16.json").write_text(json.dumps({"inspections": [{"url": f"{SITE}/job/{x}/", "kind": "pair", "cohort": c, "checkpoint": "D+2", "arm": a}
+                                                                             for x, c, a in (("p2-s", "p2", "sent"), ("p2-h", "p2", "held"), ("done-s", "done", "sent"))]}))
         (Path(d) / "2026-12-17.json").write_text(json.dumps({"inspections": [{"url": f"{SITE}/job/p7-s/", "kind": "pair", "cohort": "p7", "checkpoint": "D+7"}]}))
         sent = {f"{SITE}/job/p14-s/": "2026-12-12T00:00:00Z", f"{SITE}/job/old/": "2026-12-12T00:00:00Z"}
         t = targets(today, datetime.datetime(2026, 12, 17, 2, tzinfo=datetime.timezone.utc).timestamp(), sent, d,
