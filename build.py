@@ -6034,6 +6034,7 @@ def sift(jobs):
         for f_ in collect.mend_read(j): MENDED["years_reread" if f_ == "years" else "trial_tag_dropped"] += 1
         # the skills whose rules changed on 23 Dec 2026, in the records no reading parses again ("Rails" of bed rails, "Go" of "as you go")
         if (n_ := collect.mend_tags(j)): MENDED["skill_tags_dropped"] += n_
+        if collect.mend_lead(j): MENDED["opening_lines_whole"] += 1
         if collect.mend_closes(j): MENDED["last_day_read"] += 1
         if collect.mend_hands(j): MENDED["hands_on_not_remote"] += 1
         if collect.mend_hybrid(j): MENDED["hybrid_read"] += 1
@@ -7874,7 +7875,9 @@ def same_text_jobs(jobs):
     groups = defaultdict(list)
     for j in jobs: j.pop("dup_of", None)
     for j in open_:
-        if j["slug"] not in bases_ and sfx_.sub("", j["slug"]) not in bases_: continue
+        # an employer with two boards under two names keeps two addresses for one job ("…-wme", "…-william-morris-endeavor-entertainment",
+        # 23 Dec 2026): both stand under one name here, so its jobs are all compared
+        if j["slug"] not in bases_ and sfx_.sub("", j["slug"]) not in bases_ and j.get("company") not in CO_WAS: continue
         groups[(j.get("company") or "", slugify(j.get("title") or ""), " ".join((j.get("location") or "").lower().split()))].append(j)
     n_ = 0
     for js in groups.values():

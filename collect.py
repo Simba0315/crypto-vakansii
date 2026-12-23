@@ -1236,9 +1236,44 @@ def whole_start(s):
 
 assert whole_start(", you will lead") == "You will lead" and whole_start(". We are") == "We are" and whole_start("iOS engineers") == "iOS engineers" and whole_start("“Best” place") == "“Best” place" and whole_start("") == "" and whole_start("$20 an hour") == "$20 an hour"
 # <<< not rules
+_SENT_END = re.compile(r"\n|[.!?…•]\s+(?=[\"“‘(\[]?[A-Z0-9✨])")
+_HEAD_TAIL = re.compile(r"(?:the following\W*|[^.!?,;]*:|[^.!?,;:]*)$", re.I)
+
+
+def role_from(text):
+    """Where the words about the role begin. 23 Dec 2026: every eighth posting of 2,793 began inside a sentence, because "the role", "the
+    opportunity" and "responsibilities" are looked for as headings and stand in ordinary sentences too ("Internships are offered until the
+    role / is filled. To be in consideration for multiple roles ..." at Waymo, "Every team member has the opportunity / to drive our business").
+    A heading: the text after it. A sentence that opens with the words ("The role reports to the Helpdesk Manager"): that sentence, whole.
+    The words inside a sentence: looked for further on; with no better place, the sentence they stand in."""
+    first = None
+    for m in ROLE_MARKERS.finditer(text):
+        if len(text) - m.end() <= 200: break
+        i = 0                                            # where its sentence or line starts
+        for e_ in _SENT_END.finditer(text, max(0, m.start() - 600), m.start()): i = e_.end()
+        if not i and m.start() > 600: i = m.start()
+        if first is None and i < len(text) * .6: first = i          # further down it is the disclaimer ("The above job description is meant to ...")
+        end = m.start() + len(m[0].rstrip())             # the pattern takes the line break after the words with it
+        nl = text.find("\n", end)
+        before, after = text[i:m.start()].strip(), text[end:nl if nl >= 0 else len(text)].strip()
+        if re.search(r"supervis", before, re.I) or re.match(r"\W*(?:none|n/?a)\b", after or text[end:end + 12], re.I): continue      # "Supervisory Responsibilities: None"
+        if m[0].endswith(":") or re.match(r"[-–—|]\s", after): return m.end()                           # "Responsibilities: lead the team"
+        if len(before) <= 45 and len(after) <= 45 and nl > 0 and _HEAD_TAIL.match(after) and not re.search(r"[.!?,;]", before): return nl      # a line of its own
+        if re.match(r",\s*(?:you|you['’]\w+)\b", text[end:end + 12]): return m.end()                     # "As an analyst in this role, / you will ..."
+        if re.search(r"\w", before): continue                                                          # inside a sentence
+        return m.start() if after[:1].islower() else m.end()
+    return first or 0
+
+
+assert role_from("We hire interns until the role is filled. Apply to each one.\n" + "x" * 201) == 0
+assert role_from("About us. We hire until the role is filled.\nThe Role\nYou will build it. " + "x" * 201) == 52
+assert role_from("We are big.\nThe role reports to the CTO. " + "x" * 201) == 12 and role_from("Key Responsibilities and Duties:\nLift boxes " + "x" * 201) == 32
+assert role_from("Hello.\nSupervisory Responsibilities: None.\nJob Summary: You lift. " + "x" * 201) == 55
+assert role_from("Hello.\nResponsibilities: lead the team " + "x" * 201) == 24 and role_from("No such words here") == 0
+
+
 def excerpt(text, n=420):
-    m = ROLE_MARKERS.search(text)
-    body = text[m.end():] if m and len(text) - m.end() > 200 else text
+    body = text[role_from(text):]
     body = re.sub(r"\s+", " ", body).strip(" :-•\n")
     if len(body) <= n:
         return body
@@ -1923,6 +1958,29 @@ _BY_NAME = {s_.name: s_ for s_ in _SKILL_M}
 assert all(t_ in _BY_NAME for t_ in TAGS_AGAIN), [t_ for t_ in TAGS_AGAIN if t_ not in _BY_NAME]
 TAGS_V = hashlib.md5(repr([(n_, r_) for n_, r_ in SKILLS if n_ in TAGS_AGAIN] + [(k, v.near.pattern, v.no and v.no.pattern, v.sure and v.sure.pattern) for k, v in NEAR.items()]
                           + sorted(TAG_BESIDE.items())).encode()).hexdigest()[:4]
+
+
+_BROKEN = re.compile(r"(?!,\s*(?:you|the|we|your)\b)\W*[a-z]+\b")      # ", you will lead ..." is whole once its comma goes (whole_start)
+
+
+def mend_lead(rec):
+    """A stored record whose opening lines begin inside a sentence ("is filled. To be in consideration ...") takes them again from the text it
+    holds (role_from, 23 Dec 2026); one that holds no text loses the rest of the broken sentence when enough stands after it."""
+    x = rec.get("excerpt") or ""
+    if not _BROKEN.match(x): return 0
+    new = excerpt(strip_html(rec["desc"])) if rec.get("desc") else ""
+    if not new or _BROKEN.match(new):
+        m = re.search(r"[.!?]\s+(?=[\"“(]?[A-Z✨])", new or x)
+        new = (new or x)[m.end():] if m and len(new or x) - m.end() >= 160 else new or x
+    if new == x: return 0
+    rec["excerpt"] = new
+    return 1
+
+
+_r = {"excerpt": "is filled. To be in consideration for multiple roles, apply to each one. " + "You will train models. " * 9}
+assert mend_lead(_r) == 1 and _r["excerpt"].startswith("To be in consideration") and mend_lead(_r) == 0
+assert mend_lead({"excerpt": ", you will own the close. " + "You will also train models. " * 9}) == 0 and mend_lead({"excerpt": "iOS and Android. " + "You train. " * 20}) == 0
+assert mend_lead({"excerpt": "will support budgeting"}) == 0 and mend_lead({"excerpt": "You will lead"}) == 0 and mend_lead({}) == 0
 
 
 def mend_tags(rec):
@@ -4406,6 +4464,7 @@ def main():
     n_ = sum(mend_tags(j) for j in db.values())
     if (h_ := sum(mend_hands(j) for j in db.values())): print(f"remote taken off {h_} records of work done with the hands at a place (mend_hands)")
     if n_: print(f"{n_:,} skills dropped from stored records by the rules of today")
+    if (l_ := sum(mend_lead(j) for j in db.values())): print(f"{l_:,} stored records take their opening lines from the start of a sentence (mend_lead)")
     renamed = rename_records(db)
     if renamed: print(f"{renamed:,} records took their company's new name")
     used_slugs = {j["slug"] for j in db.values()}

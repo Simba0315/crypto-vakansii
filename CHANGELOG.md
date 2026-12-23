@@ -1,6 +1,9 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 13:52 UTC: The opening lines of a job (lists, search, cards) start at the start of a sentence: one posting in eight began inside one ("Is filled. To be in consideration ..."), because "the role" was looked for as a heading and stands in ordinary sentences too
+- 2026-12-23 13:52 UTC: Five new first screens, drawn with a second pair of eyes and checked against the old pages link by link: the home page, a job page (pay, hours and key requirements first, one Apply card), the search pane, the lists on phones, and My jobs
+- 2026-12-23 13:44 UTC: WME and William Morris Endeavor Entertainment are one employer under one name; the same job read from an employer's two boards names one page as the main one
 - 2026-12-23 13:38 UTC: My jobs: a page left open in another tab no longer writes its old list over the new one (an application, a note or a saved job could disappear after a click on Save); two tabs, Back and the account's copy now join change by change
 - 2026-12-23 13:35 UTC: Skills: a nurse's "restful atmosphere" is no longer REST APIs, Elk Grove and Banner Elk no longer the ELK stack, "must own hand tools" no longer mechanical assembly, battery storage no longer storage systems, a company's "Net Promoter System" no longer CSAT (rules checked on 2,793 postings of the week; stored jobs are read again too)
 - 2026-12-23 13:27 UTC: Job pages and their search lines say "On-site" only when the posting's own text does: it was a guess from the city (in a sample 920 lines said it, 55 of those postings did)
