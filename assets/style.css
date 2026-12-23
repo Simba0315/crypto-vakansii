@@ -6678,6 +6678,12 @@ main.lp .jobs .job time[style]::after{content:"";flex:none;box-sizing:border-box
   main.lp .lsec .lnarrow>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   main.lp .jobs>.lday{padding:10px 14px}
 }
+/* 23 Dec 2026: the last line of the block holds about 205 px of "Checked Dec 22 How we check" and up to 131 px of "each dot is 10,000 jobs";
+   at 373 px they stood 13 px apart on /remote/ and 3 px on /new/ ("How we check each dot is 2,000 jobs", read as one sentence), and on a 360 px
+   phone they overlapped. Up to 400 px the caption of the dots keeps its line under them, and the day of the check takes the line below, the
+   last of the block (row 5: nothing else in the block uses it). A block without the dots (too few jobs posted in the 14 days to draw them)
+   keeps the day on row 4: an empty row would add its gap. */
+@media(max-width:400px){main.lp .lhead:has(.ld-n) .lh-top .lchk{grid-row:5}}
 
 /* ===== The first block of every other page, 21 Dec 2026 =====
    The panels of 17 to 26 Nov opened a page with a trail, a label, a 46 to 56 px heading, a paragraph and a row of framed figures, a ring behind them:

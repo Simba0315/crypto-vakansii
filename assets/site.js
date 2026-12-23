@@ -3571,16 +3571,22 @@
     arm();
   }
   if (words) send('search', { a: words });
+  // a resume made in the builder is counted where its file is made (resume.js, 23 Dec 2026): this page's clicks were matched by the
+  // buttons' ids, and rb-print3, rb-print4 (the phone's PDF button), rb-doc3 and rb-vprint were never counted. Only "pdf" or "word" is sent.
+  if (window.HRN) window.HRN.countResume = function (kind) { send('resume', { a: kind === 'word' ? 'word' : 'pdf' }); };
   document.addEventListener('submit', function (e) { if (e.target && e.target.matches && e.target.matches('form.alertf')) send('alert'); }, true);
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('a, button, [role="button"], [data-ev]') : null;
     if (!t) return;
-    var co = document.querySelector('.jhead .js a');
-    if (t.id === 'apply' || t.hasAttribute('data-apply')) {
-      var h = ''; try { h = new URL(t.href).hostname.replace(/^www\./, ''); } catch (x) {}
+    // every Apply of a job counts once, as "apply" (23 Dec 2026): the small Apply card of the side column (.jstick, also at the top of the
+    // search page's preview pane) and the phone's bar (.mbar) have no id, and their clicks were counted as links to another site ("out").
+    // The same three as the "Did you apply?" card above; the company is the one of the job shown, in the pane or on the page.
+    if (t.matches && t.matches('a#apply, a[data-apply], .jstick a.go, .mbar a')) {
+      var co = (t.closest('.pane') || document).querySelector('.jhead .js a'), h = '';
+      try { h = new URL(t.href).hostname.replace(/^www\./, ''); } catch (x) {}
       return send('apply', { a: t.getAttribute('data-company') || (co ? co.textContent.trim() : ''), b: h });
     }
-    if (/^rb-(print2?|doc2?)$/.test(t.id || '')) return send('resume', { a: t.id });
+    if (/^rb-(v?print|doc)\d*$/.test(t.id || '')) return;          // counted by resume.js (HRN.countResume), not again as a button
     if (t.tagName === 'A' && t.href) {
       var url; try { url = new URL(t.href, location.href); } catch (x) { return; }
       if (url.host && url.host !== location.host && /^https?:$/.test(url.protocol)) return send('out', { a: url.hostname.replace(/^www\./, '') });

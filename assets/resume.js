@@ -1029,13 +1029,19 @@
     ]);
   };
   /* docx:end */
+  // the site's own statistics count a resume made here at the moment its file is made (23 Dec 2026): site.js matched the buttons' ids, and
+  // four of the eight were never counted: rb-print3, rb-print4 (the phone's PDF button), rb-doc3 and rb-vprint. Only the kind of file is
+  // sent (HRN.countResume, there only when the statistics run), never the resume, its name or the file's name.
+  var counted = function (kind) { if (H.countResume) try { H.countResume(kind); } catch (e) {} };
   var wordFile = function () {
+    counted('word');
     var a = document.createElement('a'), who = '';
     try { who = String(data.name || '').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-'); } catch (e) { who = String(data.name || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-'); }
     a.href = URL.createObjectURL(new Blob([docxOf(data)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
     a.download = (who ? who + '-' : '') + 'Resume.docx';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   };
+  var pdf = function () { counted('pdf'); window.print(); };          // every "Download PDF" of the builder and of a shared resume
   root.addEventListener('change', function (ev) { if (ev.target.id === 'rb-tpl') { data.tpl = ev.target.value; save(); drawPreview(); } });      // a template can change the markup (Timeline), not only the style
   var htimer, stimer;
   root.addEventListener('input', function (ev) {
@@ -1145,7 +1151,7 @@
     }
     else if (t.getAttribute('data-vsw') != null) swapWord(t);
     else if (t.closest && t.closest('#rb-scratch')) { var ti = document.querySelector('#rb-form [data-k="title"]'); if (ti) ti.focus(); }
-    else if (/^rb-print[234]?$/.test(t.id) || t.id === 'rb-vprint') window.print();
+    else if (/^rb-print[234]?$/.test(t.id) || t.id === 'rb-vprint') pdf();
     else if (t.id === 'rb-vcopy') copyShared();
     else if (t.id === 'rb-share') {
       var so = $('rb-share-out'), priv = $('rb-share-priv');
