@@ -1,0 +1,171 @@
+"""The search page for one search (/jobs/?q=nurse&loc=texas), drawn on the server with its own jobs, title and count.
+
+Until 23 Dec 2026 every such address answered with the same file: "All jobs", "Loading…" and the newest 50 jobs of the whole site, which
+app.js then replaced in the browser. Programs that read a page without running its scripts saw that and nothing else. On 22 Dec 2026 they
+opened 17,518 different searches: ChatGPT for a person who had asked it (474), and the crawlers of ChatGPT, Claude and Perplexity. For
+"Solidity, remote" and for "Accounts payable, Germany" alike the first job they read was a Direct Support Professional in Tennessee.
+
+draw(template, ...) takes the built page (site/jobs/index.html) and changes what depends on the search: the title, the description, the
+heading, the count, the list. The words are app.js's own (headline()), so the page does not change its heading when the script starts.
+serve.py asks for it; nginx sends /jobs/ here only when the address holds a search, and keeps the file for everything else and for the
+moments this program does not answer (server/hosting/nginx-hrn.conf).
+
+    python3 search_page.py --test
+"""
+import html, re, sys, urllib.parse
+
+import search_engine
+
+# the names app.js reads and writes (query()), in its order; "salary" is the short form our own lists link with (Pay stated: ?salary=1)
+NAMES = ("q", "cat", "lvl", "loc", "city", "rc", "sal", "salary", "age", "remote", "hybrid", "xl", "entry", "crypto", "any", "old", "ti", "nosal", "perk",
+         "etype", "skills", "sort")
+FLAG = re.compile("^[\U0001F1E6-\U0001F1FF]{2}\\s*")
+THE = re.compile(r"^(?=United |Netherlands|Philippines|Czech Republic|Dominican Republic|San Francisco Bay|Middle East|UAE\b|UK\b|US\b)")
+LIST = re.compile(r'<ul class="jobs" id="results"[^>]*>.*?</ul>(?:<script>\(function\(u\)\{.*?</script>)?', re.S)
+WITHOUT = {"q": "the words", "cat": "the category", "lvl": "the level", "loc": "the place", "city": "the city", "sal": "the pay filter", "age": "the date filter", "perk": "the perk",
+           "etype": "the job type", "remote": "“Remote”", "hybrid": "“Hybrid”", "xl": "the levels left out", "entry": "“Entry-level”", "crypto": "“Crypto & web3”",
+           "any": "“Work from anywhere”", "real": "“Last 90 days only”", "skills": "the skills"}
+
+
+def one(qs, k):
+    return ((qs.get(k) or [""])[0] or "").strip()
+
+
+def asked(qs):
+    """Does the address hold a search? An order alone, a tracking parameter or an empty box does not: that is the page as built."""
+    return any(one(qs, k) for k in NAMES if k not in ("sort", "rc", "old"))
+
+
+def params(qs):
+    """The list's parameters (search_engine.params) as app.js asks for them: fresh openings only unless the address says old, "salary=1" as
+    the pay filter, and no country of our own guess (the visitor's is known only to the browser)."""
+    q = {k: qs[k] for k in NAMES if one(qs, k) and k not in ("salary", "old")}
+    if not one(qs, "sal") and one(qs, "salary") not in ("", "0"): q["sal"] = ["1"]
+    if not one(qs, "old"): q["real"] = ["1"]
+    if one(qs, "rc") == "0": q.pop("rc", None)
+    if one(qs, "q") and not one(qs, "sort"): q["sort"] = ["rel"]             # app.js: words typed, best match first
+    q["sum"] = ["1"]
+    return search_engine.params(q)
+
+
+def address(qs):
+    """The page's own address: the names in app.js's order, nothing else (no utm_, no gclid)."""
+    keep = [(k, one(qs, k)) for k in NAMES if one(qs, k)]
+    return "/jobs/?" + urllib.parse.urlencode(keep)
+
+
+def menus(template):
+    """The words of the menus in the built page: {"loc": {"germany": "🇩🇪 Germany"}, "cat": {...}, "lvl": {...}, "etype": {...}}."""
+    out = {}
+    for k in ("loc", "cat", "lvl", "etype", "age", "sal"):
+        m = re.search(rf'<select id="{k}".*?</select>', template, re.S)
+        out[k] = {}
+        for attrs, text in re.findall(r"<option([^>]*)>([^<]*)</option>", m.group(0) if m else ""):
+            v = re.search(r'value="([^"]*)"', attrs)
+            v = html.unescape(v.group(1) if v else text)
+            if v: out[k].setdefault(v, html.unescape(text))
+    return out
+
+
+def headline(qs, p, menu):
+    """What is listed, in words: app.js headline(), word for word. "" when nothing can be said better than "All jobs"."""
+    w = " ".join(one(qs, "q").split())
+    flag = lambda t: THE.sub("the ", re.sub(r"\s*\((?!country).*\)$", "", FLAG.sub("", t)))
+    where = one(qs, "city") or (flag(menu["loc"].get(p["loc"], "")) if p["loc"] else "")
+    pre, tail, noun = [], "", "jobs"
+
+    def put(x):
+        if not re.search(r"\b" + re.escape(x) + r"\b", w, re.I): pre.append(x)
+    if p["remote"] or p["any"]: put("remote")
+    elif p["hybrid"]: put("hybrid")
+    if p["etype"] == "Internship" or p["lvl"] == "Intern": noun = "internships"
+    if p["etype"] and p["etype"] != "Internship": put(p["etype"].lower())
+    if p["lvl"] in ("Lead", "Exec"): tail = ", " + menu["lvl"].get(p["lvl"], p["lvl"]).lower()
+    elif p["lvl"] and p["lvl"] != "Intern": put(p["lvl"].lower())
+    elif p["entry"]: put("entry-level")
+    if p["crypto"]: put("crypto")
+    cat = menu["cat"].get(p["cat"][0], "") if len(p["cat"]) == 1 else ""
+    field = (re.sub(r"\b[A-Z][a-z]+", lambda m: m.group(0).lower(), cat) if pre else cat) + " " if cat else ""
+    what = field + noun if not w else w if noun == "jobs" or re.search(r"\bintern(?:s|ships?)?\b", w, re.I) else w + " internships"
+    # the order of the address, as app.js holds them; params() sorts them
+    sk = [s for s in (x.strip() for x in one(qs, "skills").split(",")) if s in p["skills"]]
+    ask = " that ask for " + (sk[0] if len(sk) == 1 else ", ".join(sk[:-1]) + " and " + sk[-1]) if sk else ""
+    t = (" ".join(pre) + " " if pre else "") + what + (" in " + where if where else "") + tail + ask
+    return "" if t == "jobs" else t[:1].upper() + t[1:]
+
+
+def said(got, p, menu):
+    """The line under the heading: how many, and of them how many state the pay and are new. With none, what stands in the way."""
+    n = got["total"]
+    if not n:
+        ways = sorted(((v, k) for k, v in (got.get("without") or {}).items() if v and k in WITHOUT), reverse=True)[:3]
+        return "No jobs match." + (" Without " + "; without ".join(f"{WITHOUT[k]}: {v:,}" for v, k in ways) + "." if ways else "")
+    s = got.get("sum") or {}
+    more = [f"{s['pay']:,} state{'s' if s['pay'] == 1 else ''} the pay"] if s.get("pay") and p["sal"] != 1 else []
+    if s.get("fresh") and not 0 < p["age"] <= 7: more.append(f"{s['fresh']:,} posted in the last 7 days")
+    limits = [t for t in (menu["age"].get(str(p["age"]), "") if p["age"] else "", "pay stated" if p["sal"] == 1 else "") if t]
+    return f"{n:,} job{'' if n == 1 else 's'}" + "".join(f", {t[:1].lower() + t[1:]}" for t in limits) + ("; " + ", ".join(more) if more else "")
+
+
+def draw(template, qs, p, got, rows, menu, site, full):
+    """The page: template is site/jobs/index.html, rows the list's rows as HTML in the order of got["hits"]."""
+    e = lambda s: html.escape(s, quote=True)
+    t, n = headline(qs, p, menu) or "All jobs", got["total"]
+    title = f"{t}{f': {n:,} open' if n else ''} | {site}"
+    first = [f"{h[0].get('title')} at {h[0].get('company')}" for h in got["hits"][:3]]
+    desc = (f"{t}: {said(got, p, menu)}." if n else f"{t}: no open jobs match right now.") + (f" The first: {'; '.join(first)}." if first else "") + " Read from employers' own career pages."
+    desc = desc if len(desc) <= 300 else desc[:299].rsplit(" ", 1)[0].rstrip(",;.") + "…"
+    url = e(full + address(qs))
+    out = template
+
+    def put(rx, new):
+        nonlocal out
+        out, k = re.subn(rx, lambda m: new, out, count=1, flags=re.S)
+        return k
+    put(r"<title>.*?</title>", f"<title>{e(title)}</title>")
+    put(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(desc)}">')
+    put(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">')
+    put(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{e(title)}">')
+    put(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{e(desc)}">')
+    put(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">')
+    if one(qs, "q"): put(r'<input type="search" id="q" ', f'<input type="search" id="q" value="{e(one(qs, "q"))}" ')
+    # data-was, data-title: what app.js goes back to when the visitor clears the search
+    was = re.search(r"<title>(.*?)</title>", template, re.S)
+    ok = put(r'id="sx-h1">[^<]*', f'id="sx-h1" data-was="All jobs" data-title="{was.group(1) if was else ""}">{e(t)}') and put(r'(?<=id="count">)[^<]*', e(said(got, p, menu)))
+    m = LIST.search(out)
+    if not ok or not m: return None                 # the built page has changed: better the file as it is than half a page
+    return out[:m.start()] + '<ul class="jobs" id="results">' + "".join(rows) + "</ul>" + out[m.end():]
+
+
+def _test():
+    q = lambda s: urllib.parse.parse_qs(s)
+    menu = {"loc": {"germany": "🇩🇪 Germany", "united-states": "🇺🇸 United States", "new-york": "🇺🇸 New York (city and state)", "georgia-country": "Georgia (country)"},
+            "cat": {"engineering": "Engineering", "people": "HR & Recruiting"}, "lvl": {"Lead": "Lead and above", "Senior": "Senior"}, "etype": {}, "age": {"7": "Last 7 days"}, "sal": {}}
+    h = lambda s: headline(q(s), params(q(s)), menu)
+    for s, want in (("remote=1&skills=Solidity", "Remote jobs that ask for Solidity"), ("loc=germany&remote=1&skills=Figma,CSS", "Remote jobs in Germany that ask for Figma and CSS"),
+                    ("q=Data scientist&entry=1&age=7", "Entry-level Data scientist"), ("loc=united-states&salary=1", "Jobs in the United States"), ("cat=people&loc=new-york", "HR & Recruiting jobs in New York"),
+                    ("cat=engineering&remote=1", "Remote engineering jobs"), ("etype=Internship&loc=germany", "Internships in Germany"), ("q=remote nurse&remote=1", "Remote nurse"),
+                    ("lvl=Lead&cat=engineering", "Engineering jobs, lead and above"), ("age=7", ""), ("city=Del Mar, CA", "Jobs in Del Mar, CA"), ("loc=georgia-country", "Jobs in Georgia (country)")):
+        assert h(s) == want, (s, h(s), want)
+    p = params(q("loc=germany&salary=1"))
+    assert p["sal"] == 1 and p["real"] and p["sort"] == "new" and not params(q("old=1&loc=germany"))["real"] and params(q("q=nurse"))["sort"] == "rel"
+    assert params(q("rc=0&remote=1"))["rc"] == "" and params(q("rc=us&remote=1"))["rc"] == "US"
+    assert asked(q("loc=germany")) and not asked(q("utm_source=x&gclid=1")) and not asked(q("sort=sal")) and not asked(q("q=")) and not asked({})
+    assert address(q("utm_source=x&skills=C%2B%2B&loc=germany")) == "/jobs/?loc=germany&skills=C%2B%2B"
+    hit = ({"title": "Nurse <b>", "company": "A & B"}, 0)
+    got = {"total": 1234, "hits": [hit], "sum": {"pay": 310, "fresh": 52}, "without": {}}
+    assert said(got, p, menu) == "1,234 jobs, pay stated; 52 posted in the last 7 days", said(got, p, menu)
+    assert said({"total": 0, "without": {"remote": 120, "skills": 45}}, p, menu) == "No jobs match. Without “Remote”: 120; without the skills: 45."
+    page = ('<title>All</title><meta name="description" content="x"><link rel="canonical" href="https://s/jobs/"><meta property="og:url" content="https://s/jobs/">'
+            '<input type="search" id="q" list="sugg"><h1 class="h1s" id="sx-h1">All jobs</h1><p class="note" id="count">Loading…</p>'
+            '<ul class="jobs" id="results"><li>old</li></ul><script>(function(u){x})(1)</script><p>after</p>')
+    s = 'q=a"><script>&loc=germany'
+    out = draw(page, q(s), params(q(s)), got, ["<li>new</li>"], menu, "Jobs", "https://s")
+    assert "<li>new</li></ul><p>after</p>" in out and "<li>old" not in out and "Loading" not in out and '<script>&' not in out and out.count("<script>") == 0, out
+    assert 'href="https://s/jobs/?q=a%22%3E%3Cscript%3E&amp;loc=germany"' in out and "Nurse &lt;b&gt; at A &amp; B" in out, out
+    assert 'id="sx-h1" data-was="All jobs" data-title="All">' in out, out
+    assert draw("<title>x</title>", q(s), params(q(s)), got, [], menu, "Jobs", "https://s") is None
+    print("search_page: ok")
+
+
+if __name__ == "__main__" and "--test" in sys.argv: _test()

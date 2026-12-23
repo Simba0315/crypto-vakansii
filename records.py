@@ -442,6 +442,27 @@ class Store:
             got = {s: json.loads(r) for s, r in con.execute(f"SELECT slug, rec FROM jobs WHERE slug IN ({','.join('?' * len(slugs))})", list(slugs))}
         return [got[s] for s in slugs if s in got]
 
+    def cards(self, hits):
+        """The rows of a list, [HTML], for the search engine's hits [(its _source, other postings of the role)], as a list page draws them
+        (build.card), as of now. A job live.py found since the last upload is read from its store; one that has closed since the index
+        was loaded is left out. The duties line is the index's own (sum): build.duty() keeps every line it has read, for a build."""
+        got = {j["slug"]: j for j in self.records([h["slug"] for h, _ in hits])}
+        for h, _ in hits:
+            if h["slug"] not in got and (j := self.record(h["slug"])): got[h["slug"]] = j
+        with self.lock:
+            b = self.b
+            if self.live: b.NOW, b.TODAY = int(time.time()), datetime.date.today().isoformat()
+            else: b.NOW, b.TODAY = self.when["now"], self.when["today"]
+            out, was = [], b.DUTY
+            b.DUTY = {h["slug"]: h.get("sum") or "" for h, _ in hits}
+            try:
+                for h, extra in hits:
+                    j = got.get(h["slug"])
+                    if j and j.get("active"): out.append(b.card(j, extra, True))
+            finally:
+                b.DUTY = was
+        return out
+
     def moved(self, slug):
         """The address a job has now, for one that is no longer a job's, or None: a copy the build left out hands over to the posting it
         copies (table moved of the records file, build.MOVED_JOB; 27 Nov 2026, Search Console found such addresses answering 404), and a

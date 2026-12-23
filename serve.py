@@ -12,6 +12,8 @@ Two more addresses, both read-only and public:
                                                            search_engine.py) when HRN_OPENSEARCH is set, else SQLite FTS5
   /api/search?list=1&q=nurse&loc=texas&sort=rel            the search page's list: its own address in, 50 rows out, with every
                                                            filter of /jobs/ (search_engine.listing; Lucene only, 503 without it)
+  /jobs/?q=nurse&loc=texas                                 the search page with that search's own jobs in its HTML (search_page.py), for
+                                                           readers that run no scripts: AI assistants, text browsers
   /mcp                                                     the connector an AI assistant adds by address (Model Context Protocol):
                                                            tools search_jobs and get_job
   /api/check-duplicate?company=Stripe&title=Senior+Engineer&location=London&url=…
@@ -24,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
-import build, dedupe, records, search_engine             # noqa: E402  (build.py is only read here: its main() does not run)
+import build, dedupe, records, search_engine, search_page             # noqa: E402  (build.py is only read here: its main() does not run)
 
 SITE, P = ROOT / "site", build.P
 STORE = records.Store(ROOT / "data" / "jobs.db", build, live=os.environ.get("HRN_LIVE", "1") != "0")
@@ -56,6 +58,22 @@ CHECKED_ANSWER = [0.0, None]   # /api/latest?checked=1: (when, answer), kept 5 m
 LIST_CACHE, LIST_LOCK, LIST_TTL, LIST_KEEP = collections.OrderedDict(), threading.Lock(), 60, 400
 LIST_STALE = 1800       # an answer up to 30 minutes old is sent when the search engine fails or is busy, rather than an error (27 Nov 2026)
 LIST_HEADERS = [("Cache-Control", "public, max-age=60")]
+
+
+JOBS = P + "/jobs/"
+PAGE_SLOTS = threading.BoundedSemaphore(int(os.environ.get("HRN_SEARCH_PAGES") or 4))
+TEMPLATE = [None]       # (the file's time and size, the built search page, the words of its menus)
+
+
+def search_template():
+    """The built search page and the words of its menus, read again when an upload has put a new one in place."""
+    f = SITE / "jobs" / "index.html"
+    st = f.stat()
+    kept = TEMPLATE[0]
+    if not kept or kept[0] != (st.st_mtime_ns, st.st_size):
+        page = f.read_text(encoding="utf-8")
+        kept = TEMPLATE[0] = ((st.st_mtime_ns, st.st_size), page, search_page.menus(page))
+    return kept
 
 
 def brief(j):
@@ -291,12 +309,34 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send(301, "", extra=[("Location", f"{P}/job/{to}/")]) if to else self.not_found()
             # X-Render: "kept" (records.Pages) or the milliseconds the page took to draw, so the time can be read from outside (curl -I)
             return self.send(200, html, extra=[("Cache-Control", "public, max-age=300"), ("X-Render", "kept" if kept else f"{ms:.1f} ms")])
+        if path == JOBS:
+            qs = urllib.parse.parse_qs(self.path.partition("?")[2][:2000])
+            if search_page.asked(qs) and (html := self.search_page(qs)):
+                return self.send(200, html, extra=[("Cache-Control", "public, max-age=60")])
         if P and not (path == P or path.startswith(P + "/")): return self.not_found()
         self.path = self.path[len(P):] or "/"
         if not os.path.exists(self.translate_path(self.path)): return self.not_found()
         return super().do_HEAD() if self.command == "HEAD" else super().do_GET()
 
     do_HEAD = do_GET
+
+    def search_page(self, qs):
+        """The search page for one search, its jobs in the HTML (search_page.draw), or None: then the page goes out as built and app.js
+        asks for the list, as every search did until 23 Dec 2026. At most PAGE_SLOTS at once: assistants' crawlers open 18,000 a day."""
+        if not PAGE_SLOTS.acquire(timeout=1): return None
+        try:
+            if not search_engine.ready(): return None
+            built = search_template()
+            p = search_page.params(qs)
+            got = search_engine.listing(p)
+            rows = STORE.cards(got["hits"])
+            if got["hits"] and not rows: return None
+            return search_page.draw(built[1], qs, p, got, rows, built[2], build.SITE, build.FULL)
+        except (OSError, ValueError, KeyError, records.Busy) as err:
+            self.log_error("search page %s: %r", self.path[:200], err)
+            return None
+        finally:
+            PAGE_SLOTS.release()
 
     def send_list(self, qs):
         """/api/search?list=1&<the search page's own address>: one page of 50 rows for /jobs/ (search_engine.listing). The answer for a

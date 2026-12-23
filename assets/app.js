@@ -23,7 +23,7 @@
   if (fRc) { fRc.checked = !!rcCC && !rcOff; if (rcCC) $('f-rc-w').hidden = false; if (rcName) $('f-rc-l').textContent = 'Remote open to ' + rcName; }
   // The head of the results (21 Dec 2026): what is listed in words and how many (h1, #count), the sort and the two buttons, and one line
   // (#sx-made) for what the visitor chose: each filter with a cross, the last search, the visitor's country.
-  var made = $('sx-made'), h1 = $('sx-h1'), h1Was = h1 ? h1.textContent : '', titleWas = document.title;
+  var made = $('sx-made'), h1 = $('sx-h1'), h1Was = h1 ? h1.getAttribute('data-was') || h1.textContent : '', titleWas = h1 && h1.getAttribute('data-title') || document.title;      // data-was, data-title: the server wrote this search's own (search_page.py)
   var lastQ = H.get('hrn_lastq', null);
   if (made && lastQ && lastQ.qs && !location.search) {          // back on the search page with no filters: one tap brings the last search back
     var lq = document.createElement('a'); lq.className = 'lastq'; lq.href = '?' + lastQ.qs;
