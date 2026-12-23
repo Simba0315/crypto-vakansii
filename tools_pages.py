@@ -524,7 +524,7 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
          "Enter your current salary and one of three things: the percent, the amount or the new salary. You get the other two, the change per paycheck, and the raise after inflation if you add it.",
          wrap("raise-calculator",
               '<div class="card tl-form"><div class="tl-grid">'
-              + _f("current", "Current yearly salary", "60,000") + _cur() + "</div>"
+              + _f("current", "Current yearly salary", "60,000", hint=f'Paid by the hour? <a href="{P}/tools/salary-converter/">Turn your hourly rate into a yearly salary</a> first.') + _cur() + "</div>"
               + '<p class="tl-t">The raise: fill in any one, the other two follow</p><div class="tl-grid c2">'
               + _f("pct", "Raise, %", "5") + _f("amount", "Raise, amount per year", "3,000") + _f("next", "New yearly salary", "63,000") + "</div>"
               + '<input type="hidden" data-k="by" value="pct">'
@@ -2441,7 +2441,7 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
          wrap("bonus-tax",
               '<div class="card tl-form"><div class="tl-grid">'
               + _f("bonus", "Bonus before tax, $", "10000", "10000")
-              + _f("salary", "Your yearly salary before the bonus, $", "90000", "90000", hint="Used for the Social Security limit and the extra Medicare on pay above $200,000. Leave empty if you do not know.")
+              + _f("salary", "Your yearly salary before the bonus, $", "90000", "90000", hint=f'Used for the Social Security limit and the extra Medicare on pay above $200,000. Leave empty if you do not know. Paid by the hour? <a href="{P}/tools/salary-converter/">Turn your hourly rate into a yearly salary</a> first.')
               + _f("state", "State income tax, % of the bonus", "0", "0", hint="Your state\u2019s rate for bonuses, or 0 for none. Look it up on your state\u2019s tax site.")
               + _sel("bracket", "Your federal tax bracket", [("", "I do not know", True), ("10", "10%"), ("12", "12%"), ("22", "22%"), ("24", "24%"), ("32", "32%"), ("35", "35%"), ("37", "37%")],
                      hint="The rate on your last dollar of income, as the take-home pay calculator shows it. It tells you whether tax is owed or refunded at filing.")
