@@ -1829,7 +1829,8 @@
   if (!jobs) {
     jobs = {};
     get('hrn_saved', []).forEach(function (x) { jobs[x.s] = { t: x.t, c: x.c, st: 'saved', at: Date.now(), note: '' }; });
-    set('hrn_jobs', jobs);
+    // My jobs must still draw when the browser refuses even the read before this migration (23 Dec 2026).
+    try { set('hrn_jobs', jobs); } catch (e) {}
   }
   var badge = $('saved-n');
   function paint() {
@@ -2607,30 +2608,40 @@
     }).catch(function () {});
   }
 
-  /* ---------- My jobs: "Get set up" (four steps that tick themselves and go away when done), the match profile and the saved resumes.
-     All of it is this browser's own data (hrn_profile, hrn_resumes, hrn_alert_on, hrn_jobs); nothing is sent anywhere. ---------- */
+  /* ---------- My jobs: the setup steps stay available even when all four are done (23 Dec 2026). ---------- */
   var mjProf = $('mj-prof'), mjCvs = $('mj-cvs');
   if (mjProf && mjCvs) {
-    // signed in (the account merges saved jobs, statuses, searches and follows on every device: account.js autoSync): the line says so
+    // Everything the visitor kept stays in the tracker, also when its company or a word of its title was hidden from the search later:
+    // hiding a company must never take an application out of sight (23 Dec 2026).
+    var mjVisible = function (k) { return !!jobs[k]; };
+    // A token alone says nothing about whether sync is enabled or whether a change reached the account.
     var syncL = $('mj-sync');
-    if (syncL && get('hrn_token', '')) syncL.innerHTML = 'Signed in: your saved jobs, searches and follows are kept in <a href="' + P + '/account/">your account</a> too, the same on every device you sign in on. A change here reaches the others within a few seconds.';
+    if (syncL && get('hrn_token', '')) syncL.querySelector('details').outerHTML =
+      '<span>Sync is ' + (syncOn() ? 'on' : 'off') + ' for <a href="' + P + '/account/">your account</a>.</span>';
     var EXPN = { '0': 'Starting out', '1': 'A few years', '2': 'Many years', '3': 'I lead people' }, WHERE = { remote: 'From home', hybrid: 'Hybrid', office: 'At an office' };
     var kfmt0 = function (v) { return '$' + Math.round(v / 1000) + 'K'; };
     var dayOf0 = function (ts) { try { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
-    var drawMe = function () {
-      var p = get('hrn_profile', null) || {}, cvs = cvList(), pri = cvPrimary(), A = fitAnswers(p, { extra: pri ? pri.skills : [] }), own = fitAnswers(p);
-      // 1. the checklist: each step is one click away and ticks itself
+    // A saved job changes the checklist, but must leave a half-written resume alone.
+    var drawSteps = function () {
+      var pri = cvPrimary(), A = fitAnswers(get('hrn_profile', {}) || {}, { extra: pri ? pri.skills : [] });
       // (five answers of the six are enough: the job type and the skills are optional questions)
-      var rbs = rbList(), steps = { answers: A.n >= 5, resume: cvs.length > 0 || rbs.length > 0, alert: !!get('hrn_alert_on', null), save: Object.keys(get('hrn_jobs', {}) || {}).length > 0 }, done = 0;
+      var steps = { answers: A.n >= 5, resume: cvList().length > 0 || rbList().length > 0, alert: !!get('hrn_alert_on', null), save: Object.keys(jobs).some(mjVisible) }, done = 0;
       var sec = $('mj-setup');
       if (sec) {
         Array.prototype.forEach.call(sec.querySelectorAll('li[data-step]'), function (li) {
           var k = li.getAttribute('data-step'); li.classList.toggle('done', !!steps[k]); if (steps[k]) done++;
-          if (k === 'answers') { var s = li.querySelector('b + span'); if (s) s.textContent = A.n && A.n < 5 ? A.n + ' of 6 answered: finish the rest' : 'Every job then shows how well it fits you'; }
+          var tick = li.querySelector('i');
+          tick.textContent = steps[k] ? '✓' : '';
+          tick.setAttribute('aria-hidden', String(!steps[k]));
+          if (k === 'answers') { var s = li.querySelector('small'); if (s) s.textContent = A.n && A.n < 5 ? A.n + ' of 6 answered: finish the rest' : 'Every job then shows how well it fits you'; }
         });
         var n = $('mj-setup-n'); if (n) n.textContent = done + ' of 4 done';
-        sec.hidden = done === 4;
+        sec.querySelector('progress').value = done;
       }
+    };
+    var drawMe = function () {
+      var p = get('hrn_profile', null) || {}, cvs = cvList(), pri = cvPrimary(), own = fitAnswers(p), rbs = rbList();
+      drawSteps();
       // 2. the profile: the six answers in words, change them on For you, or clear them
       if (!own.n) {
         mjProf.innerHTML = '<p>No answers yet. Six questions, about a minute, and every job here shows how well it fits you: on each card and on the job’s page.</p>' +
@@ -2663,7 +2674,8 @@
           '<button class="unsave" type="button" data-cv-del="1">Remove</button></div></li>';
       });
       var html = rbRows.length + cvRows.length ? '<ul class="cvl">' + rbRows.concat(cvRows).join('') + '</ul>' +
-          (rbRows.length ? '<p class="note">The builder’s resumes are the same ones you see in the <a href="' + P + '/resume/">builder</a>' + (get('hrn_token', '') ? ' and in <a href="' + P + '/account/#resumes">your account</a>' : '') + '; rename, copy or delete them there.</p>' : '') :
+          (rbRows.length ? '<p class="note">The builder’s resumes are the same ones you see in the <a href="' + P + '/resume/">builder</a>' + (get('hrn_token', '') ? ' and in <a href="' + P + '/account/#resumes">your account</a>' : '') + '; rename, copy or delete them there.</p>' : '') +
+          '<p class="note">' + (rbRows.length ? '' : '<a href="' + P + '/resume/">Make one in the builder</a> · ') + '<a href="' + P + '/tools/resume-match/">Resume match checker</a></p>' :
         '<p class="note">No resume yet. <a href="' + P + '/resume/">Make one in the builder</a> (free, PDF and Word), paste one below, or press “Save to My jobs” in the <a href="' + P + '/tools/resume-match/">resume match checker</a>. Its skills then count in every match.</p>';
       // a builder resume used for matching follows its changes; with no resume chosen yet, the one open in the builder counts by itself
       var stale = rbs.filter(function (b) { var rec = cvById['rb-' + b.id]; return rec && !b.far && rec.text !== rbText(b.d).slice(0, 30000); })[0];
@@ -2731,7 +2743,6 @@
         });
       }
     });
-    window.addEventListener('hashchange', function () { var d = $('cv-add'); if (location.hash === '#resumes' && d) { d.open = true; var f = $('cv-name'); if (f) f.focus(); } });
     drawMe();
   }
 
@@ -2740,13 +2751,13 @@
   if (root) {
     var tab = 'all', openSet = null;
     var daysSince = function (ts) { return Math.floor((Date.now() - ts) / 864e5); };
-    var letter = function (c) { return (String(c).match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase(); };
     var when = function (ts) { try { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
     /* A job from another site (22 Dec 2026): kept under "u:" + a hash of its link (or title and company), with u: 1 and its own link,
        which opens the employer's or the board's page (nofollow). The server is never asked whether it is still open. */
-    var jobLink = function (k, r) {
-      if (!r.u) return '<a class="tt" href="' + P + '/job/' + encodeURIComponent(k) + '/">' + esc(r.t) + '</a>';
-      return r.url ? '<a class="tt" href="' + esc(r.url) + '" rel="nofollow noopener" target="_blank">' + esc(r.t) + '</a>' : '<span class="tt">' + esc(r.t) + '</span>';
+    var jobLink = function (k, r, sub) {
+      var title = '<span>' + esc(r.t) + '</span>' + (sub || '');
+      if (!r.u) return '<a class="tt" href="' + P + '/job/' + encodeURIComponent(k) + '/">' + title + '</a>';
+      return r.url ? '<a class="tt" href="' + esc(r.url) + '" rel="nofollow noopener" target="_blank">' + title + '</a>' : '<span class="tt">' + title + '</span>';
     };
     var cleanUrl = function (u) {
       u = String(u || '').trim(); if (!u) return '';
@@ -2759,7 +2770,7 @@
       return /offer/.test(v) ? 'offer' : /interview|screen|onsite|assessment/.test(v) ? 'interview' : /reject|declin|closed|not moving|archiv|ghost|withdr/.test(v) ? 'closed' : /appl/.test(v) ? 'applied' : 'saved';
     };
     // one job into the list; returns 1 when it is new. A link to a job page of this site keeps the site's own key (re-importing our export)
-    var addOne = function (t, c, u, st, note, at) {
+    var addOne = function (t, c, u, st, note, at, step) {
       t = String(t || '').trim().slice(0, 140); c = String(c || '').trim().slice(0, 100); if (!t || !c) return 0;
       u = cleanUrl(u);
       var own = u && u.indexOf(location.origin + P + '/job/') === 0 ? decodeURIComponent(u.slice((location.origin + P + '/job/').length).replace(/\/.*$/, '')) : '';
@@ -2768,6 +2779,8 @@
       jobs[k] = { t: t, c: c, st: st || 'saved', at: at || Date.now(), note: String(note || '').slice(0, 500) };
       if (!own) { jobs[k].u = 1; if (u) jobs[k].url = u; }
       if (jobs[k].st !== 'saved') jobs[k].sa = jobs[k].at;
+      // 23 Dec 2026: keep the interview step on a round trip through this page's own CSV.
+      if (st === 'interview' && step) STEPS.forEach(function (x) { if (x[0] && x[1] === step) jobs[k].iv = x[0]; });
       return 1;
     };
     // a CSV of another tracker (Huntr, Teal, a spreadsheet) or of this one: the columns are found by their names.
@@ -2813,84 +2826,147 @@
       if (ct < 0 || cc < 0) return { add: 0, had: 0, bad: true };
       if (rows.length < 2) return { add: 0, had: 0, none: true };
       var cs = col(/^(status|stage|state|list)$/), cu = col(/^(link|url|job url|job link|posting|posting url|job posting url)$/), cn = col(/^(note|notes)$/), cd = col(/^(added|date|date added|created|created at|date saved)$/);
-      var add = 0, had = 0;
+      var ci = col(/^interview step$/), add = 0, had = 0;
       rows.slice(1, 1001).forEach(function (r_) {
         var d = cd >= 0 ? csvDay(r_[cd]) : NaN;
-        var n_ = addOne(r_[ct], r_[cc], cu >= 0 ? r_[cu] : '', cs >= 0 ? ST_OF(r_[cs]) : 'saved', cn >= 0 ? r_[cn] : '', isNaN(d) ? Date.now() : d);
+        var n_ = addOne(r_[ct], r_[cc], cu >= 0 ? r_[cu] : '', cs >= 0 ? ST_OF(r_[cs]) : 'saved', cn >= 0 ? r_[cn] : '', isNaN(d) ? Date.now() : d, ci >= 0 ? r_[ci] : '');
         if (n_) add++; else if (String(r_[ct] || '').trim()) had++;
       });
       return { add: add, had: had };
     };
     var addNote = function (html) { var n_ = $('mj-add-n'); if (n_) n_.innerHTML = html; };
-    var draw = function () {
-      var keys = Object.keys(jobs).sort(function (a, b) { return jobs[b].at - jobs[a].at; });
+    // 23 Dec 2026: the same native select and change event in either view. A long selected value can wrap.
+    var pick = function (options, value, label, attrs) {
+      var current = options.filter(function (x) { return x[0] === value; })[0] || options[0];
+      return '<span class="mj-pick"><span aria-hidden="true">' + esc(current[1]) + '</span><select aria-label="' + label + '" ' + attrs + '>' +
+        options.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x === current ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></span>';
+    };
+    var follow = function (r) {
+      if (r.st !== 'applied' || !r.fu) return '';
+      return r.fu <= Date.now() ? '<a class="fu-due" href="' + P + '/tools/follow-up-email/">Follow up today: write the email</a>' : '<span>Follow up on ' + esc(when(r.fu)) + '</span>';
+    };
+    var filters = $('mj-tabs'), more = $('mj-more'), list = $('mj-list'), board = $('mj-board');
+    var selectedFilter = function () {
+      var active = filters.querySelector('[aria-pressed="true"]');
+      return active && active.offsetWidth ? active : more;
+    };
+    var drawNudge = function () {
+      var quiet = Object.keys(jobs).filter(function (k) { return mjVisible(k) && jobs[k].st === 'applied' && daysSince(jobs[k].sa || jobs[k].at) >= 10 && !(openSet && openSet[k] === false); }).length, nudge = $('mj-nudge');
+      if (nudge) {
+        nudge.hidden = !quiet;
+        nudge.textContent = quiet ? quiet + (quiet === 1 ? ' application has' : ' applications have') + ' stayed in Applied for 10 days or more. One short, polite follow-up is reasonable. After about three weeks of silence, treat it as a no and move on.' : '';
+      }
+    };
+    var draw = function (focusKey, control) {
+      var boardOn = get('hrn_mj_view', '') === 'board';
+      var keys = Object.keys(jobs).filter(mjVisible).sort(function (a, b) { return jobs[b].at - jobs[a].at; });
       var counts = { all: keys.length };
       STATUS.forEach(function (s) { counts[s[0]] = 0; });
       keys.forEach(function (k) { counts[jobs[k].st] = (counts[jobs[k].st] || 0) + 1; });
-      $('mj-tabs').innerHTML = [['all', 'All']].concat(STATUS).map(function (s) {
-        return '<button class="tab" type="button" data-tab="' + s[0] + '" aria-selected="' + (tab === s[0]) + '">' + s[1] + '<i>' + (counts[s[0]] || 0) + '</i></button>';
-      }).join('');
+      if (!keys.length) tab = 'all';
+      root.classList.toggle('has-jobs', !!keys.length);
+      root.style.removeProperty('--mj-rows');
+      var extra = false;
+      Array.prototype.forEach.call(filters.querySelectorAll('[data-tab]'), function (button) {
+        var k = button.getAttribute('data-tab');
+        button.querySelector('i').textContent = counts[k];
+        button.setAttribute('aria-pressed', String(tab === k));
+        if (tab === k && button.parentNode === $('mj-extra')) extra = button.textContent;
+      });
+      more.textContent = extra || 'More';
+      more.classList.toggle('chosen', !!extra);
       var shownKeys = keys.filter(function (k) { return tab === 'all' || jobs[k].st === tab; }), rbs = rbList();
       // "Sent with": which of the builder's resumes went with an application (guessed when it was marked Applied, changed here)
       var sentRow = function (r) {
         if (r.st === 'saved' || (!rbs.length && !r.rv)) return '';
         var on = r.rv && rbs.filter(function (x) { return x.id === r.rv.id; })[0];
-        return '<span class="js mj-rv"><label>Sent with <select data-rv="1" aria-label="The resume sent with this application"><option value="">Not noted</option>' +
-          rbs.map(function (x) { return '<option value="' + esc(x.id) + '"' + (r.rv && r.rv.id === x.id ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') +
-          (r.rv && !on ? '<option value="' + esc(r.rv.id) + '" selected>' + esc(r.rv.n) + ' (not in this browser)</option>' : '') + '</select></label>' +
-          (on ? ' <a href="' + rbHref(on) + '">Open it</a>' : '') + '</span>';
+        var options = [['', 'Not noted']].concat(rbs.map(function (x) { return [x.id, x.n]; }));
+        if (r.rv && !on) options.push([r.rv.id, r.rv.n + ' (not in this browser)']);
+        return '<div class="mj-rv">Sent with ' + pick(options, r.rv ? r.rv.id : '', 'The resume sent with this application', 'data-rv="1"') +
+          (on ? ' <a href="' + rbHref(on) + '">Open it</a>' : '') + '</div>';
       };
-      $('mj-list').innerHTML = shownKeys.map(function (k) {
-        var r = jobs[k], d = daysSince(r.sa || r.at);
-        var since = r.st === 'applied' ? ' · applied ' + (d < 1 ? 'today' : d + (d === 1 ? ' day ago' : ' days ago')) : '';
-        if (r.st === 'applied' && r.fu) since += r.fu <= Date.now() ? ' · <a class="fu-due" href="' + P + '/tools/follow-up-email/">follow up today: write the email</a>' : ' · follow up on ' + esc(when(r.fu));
-        var gone = openSet && !openSet[k] && !r.u ? ' <span class="pill warn">Closed by the employer</span>' : '';
-        return '<li class="trow" data-s="' + esc(k) + '">' + avatar(r.c, r.l ? slugOf(r.c) : '', false) +
-          '<div class="main">' + jobLink(k, r) + gone + '<span class="js">' + esc(r.c) + (r.u ? ' · your own entry' : '') + ' · added ' + esc(when(r.at)) + since + '</span>' +
-          sentRow(r) + '<input class="nt" type="text" placeholder="Add a note: contact, next step, salary discussed…" value="' + esc(r.note || '') + '" aria-label="Note"></div>' +
-          '<div class="ctl"><select aria-label="Status">' + STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (r.st === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') +
-          '</select>' + (r.st === 'interview' ? '<select class="iv" aria-label="Interview step">' + STEPS.map(function (x) { return '<option value="' + x[0] + '"' + ((r.iv || '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' : '') +
-          '<button class="unsave" type="button">Remove</button></div></li>';
+      list.innerHTML = shownKeys.map(function (k, i) {
+        var r = jobs[k], applied = r.st === 'applied', at = applied ? r.sa || r.at : null;
+        var date = at ? 'Applied ' + (new Date(at).toDateString() === new Date().toDateString() ? 'today' : when(at)) :
+          r.st !== 'saved' && r.sa ? 'Updated ' + when(r.sa) : r.at ? 'Added ' + when(r.at) : '';
+        var sub = '<span class="js">' + [esc(r.c), r.u ? 'your own entry' : '', esc(date)].filter(Boolean).join(' · ') + '</span>';
+        var gone = openSet && openSet[k] === false ? '<span class="pill warn">Closed by the employer</span>' : '';
+        var step = r.st === 'interview' ? '<div class="mj-rv">Interview step ' + pick(STEPS, r.iv || '', 'Interview step', 'class="iv"') + '</div>' : '';
+        return '<li class="trow" data-s="' + esc(k) + '" data-status="' + esc(r.st) + '">' +
+          '<div class="main">' + jobLink(k, r, sub) + gone + follow(r) + '</div>' +
+          '<div class="ctl">' + pick(STATUS, r.st, 'Status', 'class="mj-status"') +
+          '<button class="mj-note" type="button" aria-expanded="false" aria-controls="mj-edit-' + i + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v10l-6 6H4zM14 20v-6h6M8 9h8"/></svg><span>' + (r.note ? 'Edit note' : 'Add note') + '</span></button></div>' +
+          '<button class="mj-dots" type="button" aria-expanded="false" aria-label="More actions for ' + esc(r.t) + '" aria-controls="mj-info-' + i + '">···</button>' +
+          '<div class="mj-info" id="mj-info-' + i + '" hidden>' + avatar(r.c, r.l ? slugOf(r.c) : '', false) + (r.at ? 'Added ' + esc(when(r.at)) : '') +
+          '<button class="unsave" type="button">Remove</button></div>' +
+          step + sentRow(r) + '<p class="mj-text">' + esc(r.note || '') + '</p>' +
+          '<input class="nt" id="mj-edit-' + i + '" type="text" placeholder="Add a note: contact, next step, salary discussed…" value="' + esc(r.note || '') + '" aria-label="Note" hidden></li>';
       }).join('');
-      $('mj-empty').hidden = shownKeys.length > 0;
-      // the board: one column per stage, as on Indeed's tracker; a card moves by its menu or by dragging it to another column
-      var board = $('mj-board'), list = $('mj-list'), boardOn = get('hrn_mj_view', '') === 'board';
-      if (board) {
-        board.hidden = !boardOn; list.hidden = boardOn; $('mj-tabs').hidden = boardOn;
-        var vb = $('mj-view'); if (vb) { vb.setAttribute('aria-pressed', String(boardOn)); vb.textContent = boardOn ? 'List view' : 'Board view'; }
-        if (boardOn) board.innerHTML = STATUS.filter(function (s) { return s[0] !== 'closed'; }).map(function (s) {
-          var ks = keys.filter(function (k) { return jobs[k].st === s[0]; });
-          return '<section class="mj-col" data-col="' + s[0] + '"><h3>' + s[1] + ' <i>' + ks.length + '</i></h3>' + ks.map(function (k) {
-            var r = jobs[k], gone = openSet && !openSet[k] && !r.u;
-            return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '">' + jobLink(k, r) + '<span class="js">' + esc(r.c) + (r.st === 'interview' && stepName(r.iv) ? ' · ' + esc(stepName(r.iv)) : '') + (gone ? ' · closed by the employer' : '') + (r.rv && r.st !== 'saved' ? ' · sent with ' + esc(r.rv.n) : '') + '</span>' +
-              '<select aria-label="Move to">' + STATUS.map(function (x) { return '<option value="' + x[0] + '"' + (r.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>';
-          }).join('') + (ks.length ? '' : '<p class="note">Nothing here yet.</p>') + '</section>';
-        }).join('') + (counts.closed ? '<p class="note mj-closed">' + counts.closed + ' marked “Not moving forward”: switch to the list view to see them.</p>' : '');
-        if (boardOn) $('mj-empty').hidden = keys.length > 0;
+      $('mj-empty').hidden = !!keys.length;
+      $('mj-stage').hidden = boardOn || !keys.length || !!shownKeys.length;
+      board.hidden = !boardOn || !keys.length; list.hidden = boardOn; filters.hidden = boardOn && !!keys.length;
+      var vb = $('mj-view');
+      vb.setAttribute('aria-pressed', String(boardOn)); vb.querySelector('span').textContent = boardOn ? 'List view' : 'Board view';
+      if (boardOn) board.innerHTML = STATUS.filter(function (s) { return s[0] !== 'closed'; }).map(function (s) {
+        var ks = keys.filter(function (k) { return jobs[k].st === s[0]; });
+        return '<section class="mj-col" data-col="' + s[0] + '"><h2>' + s[1] + ' <i>' + ks.length + '</i></h2>' + ks.map(function (k) {
+          var r = jobs[k], gone = openSet && openSet[k] === false;
+          return '<div class="mj-card" draggable="true" data-s="' + esc(k) + '">' + jobLink(k, r) + '<span class="js">' + esc(r.c) + (r.u ? ' · your own entry' : '') + (r.st === 'interview' && stepName(r.iv) ? ' · ' + esc(stepName(r.iv)) : '') + (gone ? ' · closed by the employer' : '') + (r.rv && r.st !== 'saved' ? ' · sent with ' + esc(r.rv.n) : '') + '</span>' +
+            follow(r) + pick(STATUS, r.st, 'Move to', 'class="mj-status"') + '</div>';
+        }).join('') + (ks.length ? '' : '<p class="note">Nothing here yet.</p>') + '</section>';
+      }).join('') + (counts.closed ? '<p class="note mj-closed">' + counts.closed + ' marked “Not moving forward”: switch to the list view to see them.</p>' : '');
+      // data-s, not the list index: a change can move the card to a different column or out of the current stage.
+      if (focusKey) {
+        var row = Array.prototype.find.call((boardOn ? board : list).querySelectorAll('[data-s]'), function (el) { return el.dataset.s === focusKey; });
+        if (row) (row.querySelector(control || '.mj-status') || row.querySelector('.mj-status')).focus();
+        else if (!$('mj-stage').hidden) $('mj-stage').querySelector('button').focus();
+        else (boardOn ? vb : selectedFilter()).focus();
       }
-      var quiet = keys.filter(function (k) { return jobs[k].st === 'applied' && daysSince(jobs[k].sa || jobs[k].at) >= 10 && !(openSet && !openSet[k] && !jobs[k].u); }).length, nudge = $('mj-nudge');
-      if (nudge) {
-        nudge.hidden = !quiet;
-        nudge.textContent = quiet ? quiet + (quiet === 1 ? ' application has' : ' applications have') + ' had no reply for 10 days or more. One short, polite follow-up is reasonable. After about three weeks of silence, treat it as a no and move on.' : '';
-      }
+      var save = $('mj-setup-list').querySelector('[data-step="save"]');
+      if (save.classList.contains('done') !== !!keys.length) drawSteps();
+      drawNudge();
       var seen = get('hrn_seen', []);
       $('seen-list').innerHTML = seen.map(function (j) {
         return '<li class="job"><a href="' + P + '/job/' + encodeURIComponent(j.s) + '/">' + avatar(j.c, j.l ? slugOf(j.c) : '', false) + '<span><span class="jt">' + esc(j.t) + '</span><span class="js">' + esc(j.c) + '</span></span></a></li>';
       }).join('');
       $('seen-empty').hidden = seen.length > 0;
     };
+    var formNote = function (html) { $('mj-form-n').innerHTML = html; };
+    var fold = function (button, open) {
+      button.setAttribute('aria-expanded', String(open));
+      var panel = $(button.getAttribute('aria-controls'));
+      if (button === more || button.id === 'mj-files') return;   // always visible on wide screens
+      panel.hidden = !open;
+      if (open && button.matches('.mj-note')) panel.focus();
+      if (open && button.id === 'mj-add-b') panel.querySelector('input').focus();
+    };
+    root.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      var button = ev.target.closest('button[aria-expanded="true"]'), block = ev.target.closest('#mj-add,#mj-io,#mj-extra,.mj-info,.nt');
+      if (block) button = root.querySelector('[aria-controls="' + block.id + '"]');
+      if (button && button.offsetWidth && button.hasAttribute('aria-controls')) {
+        fold(button, false); button.focus();
+      } else {
+        var details = ev.target.closest('details[open]');
+        if (details) { details.open = false; details.querySelector('summary').focus(); }
+      }
+    });
     root.addEventListener('click', function (ev) {
-      var t = ev.target;
+      var t = ev.target.closest('button'); if (!t) return;
       if (t.id === 'mj-view') { set('hrn_mj_view', get('hrn_mj_view', '') === 'board' ? '' : 'board'); draw(); return; }
-      if (t.id === 'mj-add-b' || t.id === 'mj-add-x') {
-        var fm = $('mj-add'), open_ = t.id === 'mj-add-b' && fm.hidden; fm.hidden = !open_;
-        var ab = $('mj-add-b'); if (ab) ab.setAttribute('aria-expanded', String(open_));
-        if (open_) fm.querySelector('input').focus();
+      if (t.id === 'mj-add-x') { formNote(''); fold($('mj-add-b'), false); $('mj-add-b').focus(); return; }
+      if (t.hasAttribute('aria-controls')) {
+        if (t.id === 'mj-add-b') formNote('');
+        fold(t, t.getAttribute('aria-expanded') !== 'true');
         return;
       }
-      if (t.closest && t.closest('.tab')) { tab = t.closest('.tab').getAttribute('data-tab'); draw(); return; }
-      // the note beside the buttons goes too (23 Dec 2026): "Added. … is in your list" stayed beside "Nothing here yet" after the job was removed
-      if (t.classList.contains('unsave') && t.closest('.trow') && t.closest('#mj-list')) { delete jobs[t.closest('.trow').getAttribute('data-s')]; store(); addNote(''); draw(); return; }
+      if (t.hasAttribute('data-tab')) {
+        tab = t.getAttribute('data-tab'); fold(more, false); draw(); selectedFilter().focus(); return;
+      }
+      if (t.classList.contains('unsave') && t.closest('#mj-list')) {
+        var row = t.closest('.trow'), next = row.nextElementSibling || row.previousElementSibling;
+        delete jobs[row.dataset.s]; store(); addNote(''); formNote(''); draw((next || row).dataset.s, '.mj-dots'); return;
+      }
       if (t.id === 'mj-export') {
         var rows = [['Title', 'Company', 'Status', 'Interview step', 'Added', 'Note', 'Link']].concat(Object.keys(jobs).map(function (k) {
           var r = jobs[k], d = new Date(r.at);
@@ -2909,11 +2985,11 @@
       if (ev.target.id !== 'mj-add') return;
       ev.preventDefault();
       var fm = ev.target, t_ = fm.t.value.trim(), c_ = fm.c.value.trim();
-      if (!t_ || !c_) { addNote('Write the job title and the company first.'); (t_ ? fm.c : fm.t).focus(); return; }
-      if (fm.u.value.trim() && !cleanUrl(fm.u.value)) { addNote('That link does not look like a web address. Leave it empty or paste the posting’s address.'); fm.u.focus(); return; }
+      if (!t_ || !c_) { formNote('Write the job title and the company first.'); (t_ ? fm.c : fm.t).focus(); return; }
+      if (fm.u.value.trim() && !cleanUrl(fm.u.value)) { formNote('That link does not look like a web address. Leave it empty or paste the posting’s address.'); fm.u.focus(); return; }
       var n_ = addOne(t_, c_, fm.u.value, fm.st.value, '', Date.now());
-      addNote(n_ ? '<b>Added.</b> “' + esc(t_) + '” at ' + esc(c_) + ' is in your list.' : 'This job is already in your list.');
-      if (n_) { store(); tab = 'all'; fm.reset(); fm.hidden = true; var ab = $('mj-add-b'); if (ab) ab.setAttribute('aria-expanded', 'false'); draw(); }
+      formNote(n_ ? '<b>Added.</b> “' + esc(t_) + '” at ' + esc(c_) + ' is in your list.' : 'This job is already in your list.');
+      if (n_) { store(); tab = 'all'; fm.reset(); fold($('mj-add-b'), false); $('mj-add-b').focus(); draw(); }
     });
     var csvIn = $('mj-csv');
     if (csvIn) csvIn.addEventListener('change', function () {
@@ -2936,29 +3012,62 @@
       var col = ev.target.closest && ev.target.closest('.mj-col'); if (!col || !dragKey || !jobs[dragKey]) return;
       ev.preventDefault(); var st = col.getAttribute('data-col');
       if (jobs[dragKey].st !== st) { jobs[dragKey].st = st; jobs[dragKey].sa = Date.now(); sentWith(jobs[dragKey]); store(); }
-      dragKey = null; draw();
+      draw(dragKey); dragKey = null;
     });
+    root.addEventListener('dragend', function () { dragKey = null; });
     root.addEventListener('change', function (ev) {
       var row = ev.target.closest && (ev.target.closest('.trow') || ev.target.closest('.mj-card')); if (!row) return;
       var rec = jobs[row.getAttribute('data-s')]; if (!rec) return;
-      if (ev.target.classList.contains('iv')) { rec.iv = ev.target.value; rec.sa = Date.now(); store(); draw(); }
+      if (ev.target.classList.contains('iv')) { rec.iv = ev.target.value; rec.sa = Date.now(); store(); draw(row.dataset.s, '.iv'); }
       else if (ev.target.tagName === 'SELECT' && ev.target.hasAttribute('data-rv')) {       // "Sent with": another of the builder's resumes, or none
         var rid = ev.target.value, rr = rbList().filter(function (x) { return x.id === rid; })[0];
         if (rr) rec.rv = { id: rr.id, n: rr.n }; else delete rec.rv;
-        store(); draw();
+        store(); draw(row.dataset.s, '[data-rv]');
       }
-      else if (ev.target.tagName === 'SELECT') { rec.st = ev.target.value; rec.sa = Date.now(); sentWith(rec); store(); draw(); }
-      else if (ev.target.classList.contains('nt')) { rec.note = ev.target.value; store(); }
+      else if (ev.target.tagName === 'SELECT') { rec.st = ev.target.value; rec.sa = Date.now(); sentWith(rec); store(); draw(row.dataset.s); }
+      else if (ev.target.classList.contains('nt')) {
+        rec.note = ev.target.value; store();
+        row.querySelector('.mj-text').textContent = rec.note;
+        row.querySelector('.mj-note span').textContent = rec.note ? 'Edit note' : 'Add note';
+      }
     });
     draw();
     // which saved jobs are still open: asked of the server by slug (the list of every job, 22 MB, was downloaded for this until 25 Nov 2026)
-    if (Object.keys(jobs).length) rowsOf(Object.keys(jobs)).then(function (rows) { openSet = {}; rows.forEach(function (j) { openSet[j[0]] = 1; }); draw(); }).catch(function () {});
+    // Only a missing answer for a slug we actually asked about means closed. Update the mark in place:
+    // someone can already be typing a note or have a menu open when the answer comes back.
+    var askedJobs = Object.keys(jobs).filter(function (k) { return !jobs[k].u && /^[a-z0-9][a-z0-9-]*$/.test(k); });
+    if (askedJobs.length) rowsOf(askedJobs).then(function (rows) {
+      openSet = Object.create(null);
+      askedJobs.forEach(function (k) { openSet[k] = false; });
+      rows.forEach(function (j) { openSet[j[0]] = true; });
+      Array.prototype.forEach.call(root.querySelectorAll('[data-s]'), function (row) {
+        if (openSet[row.dataset.s] !== false) return;
+        if (row.matches('.mj-card')) row.querySelector('.js').append(' · closed by the employer');
+        else row.querySelector('.main').insertAdjacentHTML('beforeend', '<span class="pill warn">Closed by the employer</span>');
+      });
+      drawNudge();
+    }).catch(function () {});
+    // Links from the builder and this page use the same route, including a second visit to the same fragment.
+    var reveal = function () {
+      var el = $(location.hash.slice(1)); if (!el || !root.contains(el)) return;
+      for (var node = el; node !== root; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true;
+      if (el.id === 'resumes' && $('cv-add')) { $('cv-add').open = true; el = $('cv-name'); }
+      if (el.tagName === 'DETAILS') el = el.querySelector('summary');
+      if (el.tabIndex < 0) el.tabIndex = -1;
+      el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start' });
+    };
+    window.addEventListener('hashchange', reveal);
+    root.addEventListener('click', function (ev) {
+      var a = ev.target.closest('a');
+      if (a && a.href === location.href && a.hash) requestAnimationFrame(reveal);
+    });
+    if (location.hash) requestAnimationFrame(reveal);
     var hiddenNote = $('mj-hidden'), hiddenCount = Object.keys(hidden).length, mutedCos = Object.keys(mute.c);
     if (hiddenNote && (hiddenCount || mutedCos.length || mute.w.length)) {
       hiddenNote.innerHTML = [hiddenCount ? hiddenCount + (hiddenCount === 1 ? ' job' : ' jobs') : '', mutedCos.length ? 'these companies: ' + mutedCos.map(esc).join(', ') : '',
         mute.w.length ? 'titles with: ' + mute.w.map(esc).join(', ') : ''].filter(Boolean).join('; ') + ' — hidden from your lists. <button class="linkbtn" id="mj-unhide" type="button">Show everything again</button>';
       hiddenNote.hidden = false;
-      $('mj-unhide').addEventListener('click', function () { hidden = {}; set('hrn_hidden', hidden); mute.c = {}; mute.w = []; set('hrn_mute', mute); hiddenNote.hidden = true; });
+      $('mj-unhide').addEventListener('click', function () { hidden = {}; set('hrn_hidden', hidden); mute.c = {}; mute.w = []; set('hrn_mute', mute); hiddenNote.hidden = true; draw(); });
     }
     // your data: a copy to keep, a way to move it to another device, and a way to wipe it
     var KEYS = ['hrn_jobs', 'hrn_searches', 'hrn_follow', 'hrn_profile', 'hrn_mute', 'hrn_hidden', 'hrn_seen', 'hrn_resume', 'hrn_resume_set', 'hrn_resumes', 'hrn_alert_on', 'hrn_apply_never', 'hrn_apply_asked'], dataNote = $('mj-data-note'), fileIn = $('mj-file');
@@ -3028,7 +3137,7 @@
         (x.other ? ' The letter follows the words, kind of work, place, remote and pay of this search; its other filters are left out.' : '') +
         ' <a href="' + P + '/privacy/#alerts">How we keep your address</a></p><p class="note" role="status" aria-live="polite" data-ss-out></p></form></li>';
     };
-    var ssNote = document.createElement('p'); ssNote.className = 'note ss-note'; ssNote.setAttribute('role', 'status'); ssNote.setAttribute('aria-live', 'polite');
+    var ssNote = document.createElement('p'); ssNote.id = 'ss-note'; ssNote.className = 'note ss-note'; ssNote.setAttribute('role', 'status'); ssNote.setAttribute('aria-live', 'polite');
     $('ss-list').parentNode.insertBefore(ssNote, $('ss-list').nextSibling);
     var drawSearches = function (counts) {           // counts: the new jobs of each saved search, as the server counted them
       if (counts) ssCounts = counts;
@@ -3059,8 +3168,9 @@
         ssOpen = ssOpen === i ? -1 : i; ssMsg = ''; drawSearches(null);
         var f = $('ss-list').querySelector('.ss-mailf form'), el = f && (f.elements.email || f.elements.freq);
         if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+        else $('ss-list').querySelector('[data-i="' + i + '"] .ss-mail').focus();
       }
-      else if (t.contains('ss-mx')) { ssOpen = -1; drawSearches(null); }
+      else if (t.contains('ss-mx')) { ssOpen = -1; drawSearches(null); $('ss-list').querySelector('[data-i="' + i + '"] .ss-mail').focus(); }
     });
     $('ss-list').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -3080,6 +3190,7 @@
           if (!x.ok) { out.textContent = x.d.message || 'The alert was not saved. Please try again.'; btn.disabled = false; return; }
           s.mail = { f: b.freq, at: Date.now(), p: inn ? 0 : 1 }; set('hrn_searches', searches);
           try { localStorage.setItem('hrn_alert_on', JSON.stringify({ at: Date.now() })); } catch (e) {}      // My jobs' "Get set up" ticks it
+          drawSteps();
           ssOpen = -1;
           ssMsg = inn ? 'Done: the new jobs of “' + s.label.replace(/[“”"]/g, '') + '” come ' + b.freq + '. Change or stop it under Job alerts in your account.'
             : 'Check your inbox: we sent a link to ' + em + ' to confirm this alert. Nothing is sent until you open it.';
