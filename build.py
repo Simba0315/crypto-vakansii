@@ -6897,7 +6897,7 @@ def intern_hub(path, h1, yr, ej):
              + intro_for(ej, "internship ", "", hub=True))      # the other figures stand in the row under the paragraph; intro_for opens with the count (it was said twice)
     seas = ""
     if cnt:
-        seas = section("When the internships start", '<div class="tablewrap"><table><tr><th>Season named in the posting</th><th>Open roles</th><th>What it usually means</th></tr>'
+        seas = section("When the internships start", term_table() + '<div class="tablewrap"><table><tr><th>Season named in the posting</th><th>Open roles</th><th>What it usually means</th></tr>'
                        + "".join(f"<tr><td><strong>{e(nm)}</strong></td><td>{c:,}</td><td>{e(w)}</td></tr>" for nm, c, w in cnt)
                        + f'</table></div><p class="note">Counted from the words in the job title and text. {named:,} of the {k:,} internships name a season; the others name none. One posting can name two seasons.</p>')
     # 25 Nov 2026: `paid` counted yearly US-dollar ranges only, and interns are mostly paid by the hour: the page said "Only 9 of the 726
@@ -7184,6 +7184,41 @@ def season_label(d):
 def season_row(kinds=("season",), label="By season"):
     """A row of links to the season and class pages this build makes, each with its count of open postings ("" when there are none)."""
     return labrow(label, [f'<a href="{P}/{p_}">{e(d_["h1"])} <b>{len(d_["js"]):,}</b></a>' for p_, d_ in SEASON.items() if d_["kind"] in kinds])
+
+
+def term_table():
+    """The terms the internships are for, on /internships/ (23 Dec 2026): how many open postings name each term with its year, how many of
+    those state an hourly rate in US dollars, and the middle rate. The page had the seasons' names counted without a year (a posting for
+    summer 2026 and one for summer 2027 in one figure) and the pay by title, but not the student's question: which term, and what it pays.
+    A term with fewer than five rates shows the count of them and no middle rate. "" when no season page is made."""
+    rows = []
+    for p_, d_ in SEASON.items():
+        if d_["kind"] != "season": continue
+        hr = sorted((h_[0] + h_[1]) / 2 for j in d_["js"] if (h_ := usd_hourly(j.get("salary"))))
+        rows.append(f'<tr><td><a href="{P}/{p_}"><strong>{e(d_["season"].capitalize())} {d_["year"]}</strong></a></td><td>{len(d_["js"]):,}</td><td>{len(hr):,}</td>'
+                    f'<td>{f"${hr[len(hr) // 2]:,.2f}" if len(hr) >= 5 else "Too few to say"}</td></tr>')
+    if not rows: return ""
+    return ('<div class="tablewrap"><table><tr><th>Term</th><th>Open internships</th><th>State an hourly rate</th><th>Median hourly rate</th></tr>' + "".join(rows)
+            + '</table></div><p class="note">Postings of the last 90 days that name both the season and the year; a posting for two terms counts in each. Rates are in US dollars, from the middle of each posting’s range. '
+              'An internship that states no rate isn’t necessarily unpaid: ask in the first call.</p>')
+
+
+def _term_check():
+    keep = dict(SEASON); SEASON.clear()
+    try:
+        assert term_table() == ""
+        mk = lambda s_: {"salary": s_}
+        SEASON["internships/spring-2027/"] = {"h1": "Spring 2027 internships", "kind": "season", "season": "spring", "year": 2027, "js": [mk("US$20 - US$30 an hour"), mk("")]}
+        SEASON["internships/summer-2027/"] = {"h1": "Summer 2027 internships", "kind": "season", "season": "summer", "year": 2027,
+                                              "js": [mk(f"US${x_} - US${x_ + 4} an hour") for x_ in (18, 20, 22, 24, 26)] + [mk("")] * 1200}
+        SEASON["new-grad/"] = {"h1": "New grad jobs", "kind": "ng", "js": [mk("")]}
+        h_ = term_table()
+        assert "Spring 2027</strong></a></td><td>2</td><td>1</td><td>Too few to say<" in h_ and "Summer 2027</strong></a></td><td>1,205</td><td>5</td><td>$24.00<" in h_ and "New grad" not in h_, h_
+    finally:
+        SEASON.clear(); SEASON.update(keep)
+
+
+_term_check()
 
 
 def deadlines_of(js):
