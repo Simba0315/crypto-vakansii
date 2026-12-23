@@ -415,7 +415,12 @@
     setGhost('', null); pasteOpen = false; pasteText = source || '';
     ['name', 'title', 'email', 'phone', 'place', 'links', 'summary', 'skills', 'interests'].forEach(function (k) { data[k] = r[k] || ''; });
     data.exp = r.exp.length ? r.exp.map(function (x) { return { role: x.role || '', org: x.org || '', dates: x.dates || '', text: x.text || '' }; }) : copy(blank.exp);
-    data.edu = r.edu.length ? r.edu.map(function (x) { return { what: x.what || '', org: x.org || '', dates: x.dates || '' }; }) : copy(blank.edu);
+    data.edu = r.edu.length ? r.edu.map(function (x) {
+      var what = (x.what || '').replace(/, ((?:relevant )?coursework\b.*)$/i, function (all, line) {
+        return (r.unplaced || []).indexOf(line) < 0 ? all : '';
+      });
+      return { what: what, org: x.org || '', dates: x.dates || '' };
+    }) : copy(blank.edu);
     ['proj', 'cert', 'lang'].concat(EXTRA).forEach(function (k) { data[k] = (r[k] || []).map(function (x) { var o = emptyOf(k); Object.keys(o).forEach(function (f) { o[f] = String(x[f] || ''); }); return o; }); });
     var nsk = r.skills ? r.skills.split(',').length : 0, more = function (k, one, many) { var n = (r[k] || []).length; return n ? [n + ' ' + (n === 1 ? one : many)] : []; };
     impMsg = '<b>Read from ' + esc(how) + ':</b> ' + [r.exp.length + (r.exp.length === 1 ? ' job' : ' jobs'), r.edu.length + (r.edu.length === 1 ? ' school' : ' schools'), nsk + (nsk === 1 ? ' skill' : ' skills')]

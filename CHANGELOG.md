@@ -1,6 +1,8 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-23 18:04 UTC: Procter & Gamble and GE Aerospace are checked on their own careers sites too
+- 2026-12-23 18:04 UTC: Resume import knows headings it has never met ("Driving history", "School"), names with degrees and lines in two columns
 - 2026-12-23 17:51 UTC: Job lists show how many years of experience a posting asks for, when it says so
 - 2026-12-23 17:41 UTC: A job page whose posting is written in Japanese, Korean, Chinese, Greek or another script says so and names the language to browsers and search engines
 - 2026-12-23 17:41 UTC: Resume import reads a role and its employer written in one line ("Cook, Blue Cafe - Austin, TX", "Engineer @ Acme"), and lines with labels ("Address: ...")

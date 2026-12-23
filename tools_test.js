@@ -1115,6 +1115,18 @@ eq('import: no empty field left by a date range', T.parseResume('Education\nB.S.
   [{ what: 'B.S. Physics, GPA 3.6', org: 'Hill University', dates: '2016 – 2020' }]);
 eq('import: keep a license number with the credential', T.parseResume('Licenses\nRN, Nursing Board, License #R-123, exp. 2027').cert,
   [{ name: 'RN, License #R-123', org: 'Nursing Board', date: 'exp. 2027' }]);
+var routeCV = T.parseResume('TICKETS\nClass A CDL - endorsements: H, N, Tanker\nDRIVING HISTORY\nDriver, Pines, Mesa AZ (May 2021 to now)\nSCHOOL\nGED, 2020');
+eq('import: a license cannot absorb jobs and school', [routeCV.cert, routeCV.exp, routeCV.edu[0].what], [
+  [{ name: 'Class A CDL - endorsements: H, N, Tanker', org: '', date: '' }],
+  [{ role: 'Driver', org: 'Pines, Mesa AZ', dates: 'May 2021 – now', text: '' }], 'GED']);
+var shiftCV = T.parseResume('SKILLS\nSQL\nPAST SHIFTS\n• Clerk, Hill Mart, 2019-2022\nMY STUDY PLAN\nHill College, BA, 2019\nMY SCHEDULE\nWeekends only');
+eq('import: classify entries under unfamiliar headings', [shiftCV.skills, shiftCV.exp[0].role, shiftCV.edu[0].org, shiftCV.unplaced],
+  ['SQL', 'Clerk', 'Hill College', ['MY SCHEDULE', 'Weekends only']]);
+var gapCV = T.parseResume('Skills\n\nFirst aid\n\nAt the Pool\n\nSwim Instructor\nLagoon Club\n2022 - Present\n\nMy Hours\n\nWeekdays only');
+eq('import: matching blank lines end a section', [gapCV.skills, gapCV.exp[0].org, gapCV.unplaced], ['First aid', 'Lagoon Club', ['My Hours', 'Weekdays only']]);
+var classCV = T.parseResume('JOY LI, M.Ed.\njoy@example.com . 410.555.0111 . Baltimore MD\nEXPERIENCE\nLab Assistant, BIO 102   May 2021 – now\nOak College\tBaltimore, MD\nPROJECTS\nFish Map | R, SQL   May 2023\nCERTIFICATIONS\nCPR, valid through 2028');
+eq('import: name, address and two-column rows', [classCV.name, classCV.place, classCV.exp[0].role, classCV.exp[0].org, classCV.proj[0], classCV.cert[0].date],
+  ['Joy Li, M.Ed.', 'Baltimore MD', 'Lab Assistant, BIO 102', 'Oak College, Baltimore, MD', { name: 'Fish Map', link: '', text: 'R, SQL | May 2023' }, 'valid through 2028']);
 
 /* ================================================================ the eleven tools added on 17 Nov 2026 ================================================================ */
 {      // a block of its own: the names below are short and some are used above for other tools
