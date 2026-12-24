@@ -1959,12 +1959,33 @@ _YP_WISH = re.compile(
     r")[ \t:!?.]*$", re.I | re.M)
 
 
+# 24 Dec 2026, a second reader on 178 stored postings: RTX's "Security Clearance Status:" / "Not Required" made everything below it preferred, "5+ years"
+# under "Qualifications You Must Have" too: the bare words are a heading only with a colon of their own. And "We'd love to see" over the one list of
+# what the person brings (Vena, Dexory, DataDome) is that posting's list of requirements: preferred only beside another heading that asks.
+_YP_BARE = re.compile(r"\W*(?:not|aren['’]t|isn['’]t) required[ \t!?.]*", re.I)
+_YP_KIND = re.compile(r"\bgreat\b|\blove\b", re.I)
+_YP_ASKED = re.compile(r"^[ \t•*·▪–-]*(?!.*(?:prefer|desir|bonus|nice|plus|optional|love|great))(?:[\w&/,'’-]+[ \t]+){0,4}?(?:requirements?|requires?|required|qualifications?|must[- ]haves?|"
+                       r"must have|criteria|skills|who you are|about you|your (?:profile|background|experience)|what you(?:['’]ll| will| should)? (?:need|bring|have)|you(?:['’]ll| will)? (?:have|bring|need)|"
+                       r"looking for)\b[^\n.!;\d]{0,45}$", re.I | re.M)
+# "Experience: 5+ years", "Work experience required - 3 to 5 years": the label first
+_YP_LABEL = re.compile(r"^([ \t•*·▪–-]*(?:(?:minimum|required|relevant|related|work|professional|job|industry|total)[ \t]+){0,3}experience(?:[ \t]+(?:required|needed|level))?[ \t]*(?::|[–—-])[ \t]*)"
+                       r"((?:minimum(?:[ \t]+of)?|at least|min\.?)[ \t]+)?(\d{1,2}[ \t]?\+?(?:[ \t]?(?:-|–|to)[ \t]?\d{1,2}[ \t]?\+?)?[ \t]?(?:years?|yrs?\.?))(?=[ \t]*(?:$|required|minimum|\())", re.I | re.M)
+
+
+def _yp_wish(m, alone):
+    if _YP_BARE.fullmatch(m[0]): return m[0]
+    return "Requirements:" if alone and _YP_KIND.search(m[0]) else "Preferred qualifications:"
+
+
 def years_prep(text, wishes=True):
     """The posting's plain text as years_read is given it: see the notes above."""
     low = (text or "").lower()
     if "year" not in low and "yr" not in low: return text or ""
     t = _YP_STUCK.sub(r"\1\n", _YP_MONEY.sub("", _YP_FIRM.sub("backed by many of them", AGE_YEARS.sub(" ", text))))
-    if wishes: t = _YP_WISH.sub("Preferred qualifications:", t)
+    if wishes and _YP_WISH.search(t):
+        alone = not _YP_ASKED.search(t)
+        t = _YP_WISH.sub(lambda m: _yp_wish(m, alone), t)
+    if "experience" in low: t = _YP_LABEL.sub(lambda m: f"{m[1]}{m[2] or ''}{m[3]} of experience", t)
     t = _YP_HEAD.sub("Requirements:", _YP_STAND.sub("Preferred qualifications", t))
     t = _YP_BACK.sub(r"\1 experience", _YP_GLUED.sub(r"\1 ", re.sub(r"(?<![ \t])[ \t]*•[ \t]*(?=\S)", "\n", t)))
     if "preferably" in low: t = _YP_EASE.sub(r"\1", t)
@@ -2446,9 +2467,10 @@ for _t, _w in (("Floor Staff - GasWerks, Columbus, OH", ""), ("RN Staff - Oncolo
 assert lead_by_word({"title": "Floor Staff", "level": "Senior"}) is None
 
 
-# Senior living is a field of work. Leave ambiguous ranks such as "Senior Community Manager" alone.
-_SENIOR_FOR = re.compile(r"\bsenior[- ]+(?:living|care(?! (?:manager|coordinator|specialist|advisor)\b)|housing|cent(?:er|re)s?|citizens?|helpers?|"
-                         r"assisted living|independent living|home care|day care|residences?|retirement|communities)\b", re.I)
+# Senior living is a field of work. Leave ambiguous ranks such as "Senior Community Manager" alone, "Senior Care Assistant" (a grade in British care
+# homes) and "Senior Retirement Analyst" too.
+_SENIOR_FOR = re.compile(r"\bsenior[- ]+(?:living|care(?! (?:manage(?:r|ment)|coordinator|specialist|advisor|assistants?|first)\b)|housing|cent(?:er|re)s?|citizens?|helpers?|"
+                         r"assisted living|independent living|home care(?! assistants?\b)|day care|residences?|retirement(?= (?:communit|living|homes?\b|residence|village|cent))|communities)\b", re.I)
 
 
 def mend_level(rec):
@@ -2468,7 +2490,8 @@ for _t, _w in (("Senior Living Caregiver", ""), ("Certified Medication Aide - Se
                ("Director of Senior Living", "Lead"), ("Junior Coordinator, Senior Center", "Junior"), ("Senior Care Aide", ""), ("Cook - Senior Housing", ""),
                ("Staff Nurse - Senior Helpers", ""), ("Senior Manager, Senior Living", "Senior"), ("Senior Community Manager", "Senior"),
                ("Senior Services Engineer", "Senior"), ("Senior Resident Engineer", "Senior"), ("Senior Life Underwriter", "Senior"),
-               ("Senior Transportation Planner", "Senior"), ("Senior Residential Designer", "Senior"), ("Senior Care Manager", "Senior")):
+               ("Senior Transportation Planner", "Senior"), ("Senior Residential Designer", "Senior"), ("Senior Care Manager", "Senior"), ("Senior Care Assistant - Nights", "Senior"),
+               ("Senior Retirement Analyst, Center of Excellence", "Senior"), ("Cook, Senior Retirement Community", ""), ("Senior Care Management Coordinator", "Senior")):
     _r = {"title": _t, "level": level(_t)}
     mend_level(_r)
     assert _r["level"] == _w and not mend_level(_r), _r
@@ -2892,9 +2915,11 @@ def mend_years(rec, text=None):
     """The years of experience a record asks for, read from its whole text (text: a posting read now) or, for a stored one whose text is gone, from
     YEARS_STORED. A figure that did not come from the text (some boards have a field for it) stays."""
     if text is not None:
-        if (t_ := years_prep(text)) == text: return False
+        t_, wish = years_prep(text), _YP_WISH.search(text)
+        if t_ == text and not wish: return False
         was = rec.get("years") or 0, rec.get("years_pref") or 0
-        if was != years_read(text) and (not _YP_WISH.search(text) or was != years_read(years_prep(text, wishes=False))): return False
+        # as this file read it before: as it stands, without the wishes, and (24 Dec 2026, one night) with every wish and a bare "Not Required" as a heading
+        if was != years_read(text) and (not wish or was not in (years_read(years_prep(text, wishes=False)), years_read(years_prep(_YP_WISH.sub("Preferred qualifications:", text))))): return False
         got = years_read(t_)
     else:
         got = None if rec.get("desc") else years_stored().get(rec.get("id"))
@@ -2906,10 +2931,13 @@ def mend_years(rec, text=None):
 
 for _t in ("A few things that aren't required, but we would prefer:", "These experiences are not required but are an advantage to have:",
            "What would be great:", "Bonus if you have", "WE’D LOVE TO SEE:", "Extra points for:", "We'd love for you to have:"):
-    _x = _t + "\nHaving prior experience in emergency care\nHaving 2 years of experience in direct patient care"
+    _x = "Requirements:\nA driving license\n" + _t + "\nHaving prior experience in emergency care\nHaving 2 years of experience in direct patient care"
     assert years_read(years_prep(_x)) == (0, 2), _x
     assert years_read(years_prep(_x + "\nRequirements:\n3 years of experience")) == (3, 0)
     assert years_read(years_prep(_x + " required")) == (2, 0)
+assert years_read(years_prep("Security Clearance Status:\nNot Required\nQualifications You Must Have\n5+ years of logistic experience")) == (5, 0)      # a value under its label, no heading
+assert years_read(years_prep("What you do\nPlan launches.\nWe'd Love to See\n5+ years of B2B software marketing experience")) == (5, 0)      # the posting's only list
+assert years_read(years_prep("Education and Experience\nExperience: 5+ years\nRequired / Credentials")) == (5, 0) and years_read(years_prep("Work experience required - 3 to 5 yrs")) == (3, 0)
 for _t in ("A degree is not required.", "We'd love to hear from you!", "A $250 bonus if certified", "Required qualifications:"):
     assert years_read(years_prep(_t + "\n2 years of sales experience")) == (2, 0)
 
@@ -2938,6 +2966,7 @@ for _t, _w in (("Must be at least 18 years old\nPrevious warehouse experience is
                ("IC is a leading brand, backed by over 15 years of industry experience, and a team.\n3+ years of total software engineering experience", (3, 0))):
     assert years_read(years_prep(_t)) == _w, (_t, years_read(years_prep(_t)), _w)
 _r = {"id": "t", "years": 18, "years_pref": 0}; assert mend_years(_r, "Must be 18+ years\nHealthcare experience preferred") and _r["years"] == 0, _r
+_r = {"id": "t", "years_pref": 5}; assert mend_years(_r, "Clearance:\nNot Required\nQualifications You Must Have\n5+ years of logistic experience") and _r["years"] == 5 and "years_pref" not in _r, _r
 _r = {"id": "t", "years": 18, "desc": "<p>Must be 18 years old.</p><p>Experience required</p>"}; assert (YEARS_RX.search(strip_html(_r["desc"])) is None or "years" in mend_read(_r) and _r["years"] == 0), _r
 _r = {"id": "t", "closes": "2027-01-30", "posted": "2026-12-01", "location": "Austin, TX", "desc": "<p>THE EMPLOYER INTENDS TO FILL THIS POSITION BY 1/30/27.</p>"}; assert mend_closes(_r) and _r["closes"] == "", _r
 _r = {"id": "t", "etype": "Full-time", "title": "Cashier"}; assert not mend_hours(_r, "Paid time off for full-time staff.") and mend_hours(_r, "Job Type: Full-Time / Part-Time") and _r["fullpart"], _r
@@ -3088,6 +3117,8 @@ def mend_postings(jobs):
     n = sum(mend_from_store(j) for j in jobs)
     n += sum(mend_posting(j) for j in jobs if not j.get("desc") and (j.get("salary") or "").endswith(("a day", "a week", "a month", "a year")))
     held = [j for j in jobs if j.get("desc")]
+    # what one run of 24 Dec 2026 took for preferred because of a bare "Not Required" above it (see _YP_BARE): too few for the sample below to show
+    n += sum(mend_years(j, t_) for j in held if j.get("years_pref") and not j.get("years") and _YP_WISH.search(t_ := strip_html(j["desc"])))
     probe = held[::max(1, len(held) // 2000)]
     n += (m := sum(mend_posting(j) for j in probe))
     if m * 100 > len(probe): n += sum(mend_posting(j) for j in held)

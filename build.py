@@ -2,8 +2,9 @@
 
 Closed jobs keep their pages forever (archive); only the JobPosting markup and the apply button are removed.
 """
-import contextlib, datetime, gc, hashlib, heapq, html, io, json, math, os, re, shutil, time
+import contextlib, datetime, gc, hashlib, heapq, html, io, json, math, os, re, shutil, sys, time
 from urllib.parse import quote, unquote, urlparse
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from functools import lru_cache, partial
 from itertools import chain, islice
@@ -11,7 +12,11 @@ from email.utils import format_datetime
 from pathlib import Path
 from collect import CATS, OTHER, PERKS, SKILLS, slugify
 import collect
+
+# Employer names and skills recur in millions of rows. Keep only a bounded set of their slugs.
+slugify = lru_cache(maxsize=32768)(slugify)
 import jobsdb
+import crosslinks
 # Perks read here from the posting text, beside collect.PERKS (whose list is part of the collector's rules, collect.RULES, so a new perk
 # there would make the collector parse every posting again). LinkedIn has collections for both (checked 20 Nov 2026).
 BUILD_PERKS = [("Tuition assistance", "tuition-assistance",
@@ -1215,6 +1220,7 @@ TAG_SLUG = {"C++": "cpp", "C#": "csharp", ".NET": "dotnet", "Node.js": "nodejs",
             "FP&A": "fpa", "M&A": "mergers-and-acquisitions", "GD&T": "gdt", "Driver's license": "drivers-license", "Security+": "security-plus",
             "CompTIA A+": "comptia-a-plus"}
 URLS = []
+PAGE_INFO = {}          # non-job index pages, including noindex pages: path -> (heading, count)
 # What search engines are asked to index (Bing's webmaster guidelines, read 26 Nov 2026: thin pages, the same content at several
 # addresses and "automatically generated content at scale" keep a new site out of the index; /entry-level/ had been "Discovered but not
 # crawled" since 18 Nov and no job page or guide was known to Bing). Measured on the live site the same day (2,924 pages sampled):
@@ -1271,6 +1277,7 @@ def one_page_per_query():
     rank = {s_: i for i, s_ in enumerate(SAME_QUERY_ORDER)}
     moved = {}
     for key, paths in SAME_QUERY.items():
+        if len(paths) < 2: continue
         paths = [p_ for p_ in dict.fromkeys(paths) if (OUT / p_ / "index.html").exists()]
         if len(paths) < 2: continue
         paths.sort(key=lambda p_: (rank[p_.split("/", 1)[0]], len(p_), p_))
@@ -1296,12 +1303,18 @@ def one_page_per_query():
     if late:
         print("one page per query: links mended after the build, name these where the pages are made: " + ", ".join(f"/{p_} -> /{k_}" for p_, k_ in sorted(late.items())))
         for p_, k_ in late.items(): same_as(p_.rstrip("/"), k_)
-        for dir_, _, files_ in os.walk(OUT):
-            if "index.html" not in files_ or os.path.relpath(dir_, OUT).split(os.sep, 1)[0] == "job": continue
-            f = Path(dir_) / "index.html"
-            t_ = f.read_text(encoding="utf-8")
-            if any(f'/{p_}"' in t_ for p_ in late):
-                f.write_text(cat_home_sub(t_), encoding="utf-8")
+        # A late rule is rare. Check the bytes before decoding, and never walk the job or asset trees.
+        needles = [f'/{p_}"'.encode() for p_ in late]
+        def mend(u):
+            f = OUT / u / "index.html"
+            raw = f.read_bytes()
+            if not any(key in raw for key in needles): return None
+            text = cat_home_sub(raw.decode().replace("\r\n", "\n").replace("\r", "\n"))
+            if text.encode() != raw: crosslinks.put(f, text)
+            return crosslinks.heading(u, text)
+        paths = list(PAGE_INFO)
+        for u, info in zip(paths, crosslinks.page_map(mend, paths)):
+            if info is not None: PAGE_INFO[u] = info
     return moved
 
 
@@ -1318,17 +1331,22 @@ def page_dates(urls):
     try: old_ = json.loads(DATES_FILE.read_text(encoding="utf-8")) if DATES_FILE.is_file() else {}
     except (OSError, ValueError): old_ = {}
     if not isinstance(old_, dict): old_ = {}
-    new_, out_ = {}, {}
-    for u in urls:
-        if u in PAGE_MOD:
-            out_[u] = PAGE_MOD[u]; continue
+    def digest(u):
         f = OUT / u / "index.html" if not u.endswith((".html", ".xml", ".txt", ".json")) else OUT / u
         try: t_ = f.read_text(encoding="utf-8", errors="replace")
-        except OSError: continue
+        except OSError: return None
         m_ = MAIN_RX.search(t_)
         txt_ = re.sub(r"<script.*?</script>|<style.*?</style>", " ", m_.group(1) if m_ else t_, flags=re.S)
         txt_ = " ".join(re.sub(r"[\d,.%$€£¥₹+−-]+", " ", html.unescape(re.sub(r"<[^>]+>", " ", txt_))).split())
-        h_ = hashlib.md5(txt_.encode("utf-8", "replace")).hexdigest()[:12]
+        return hashlib.md5(txt_.encode("utf-8", "replace")).hexdigest()[:12]
+
+    new_, out_ = {}, {}
+    hashes = iter(crosslinks.page_map(digest, [u for u in urls if u not in PAGE_MOD]))
+    for u in urls:
+        if u in PAGE_MOD:
+            out_[u] = PAGE_MOD[u]; continue
+        h_ = next(hashes)
+        if h_ is None: continue
         was_ = old_.get(u)
         day_ = was_[1] if isinstance(was_, list) and len(was_) == 2 and was_[0] == h_ and re.fullmatch(r"\d{4}-\d\d-\d\d", str(was_[1])) else TODAY
         new_[u] = [h_, day_]; out_[u] = day_
@@ -1344,15 +1362,21 @@ def page_dates(urls):
 
 def name_canonicals(moved):
     """The pages that give up a search name the page that keeps it as canonical and leave the sitemap. Returns how many."""
-    n_ = 0
+    removed = set()
     for p_, keep in moved.items():
         f = OUT / p_ / "index.html"
         page_ = f.read_text(encoding="utf-8")
         own = f'<link rel="canonical" href="{e(FULL + "/" + p_)}">'
         if own not in page_: continue
         f.write_text(page_.replace(own, f'<link rel="canonical" href="{e(FULL + "/" + keep)}">', 1), encoding="utf-8")
-        if p_ in URLS: URLS.remove(p_)
-        n_ += 1
+        removed.add(p_)
+    n_ = len(removed)
+    if removed:  # remove just the first occurrence of each, like list.remove, in one pass
+        kept = []
+        for u in URLS:
+            if u in removed: removed.remove(u)
+            else: kept.append(u)
+        URLS[:] = kept
     return n_
 ORG_LD = [""]
 # Who runs the site (owner, 27 Nov 2026): the founder's public name, the one his letters are signed with; no photo. The trust and AI
@@ -1409,6 +1433,7 @@ def usd_range(s):
     return (lo, hi) if 30000 <= lo <= hi <= min(900000, 3 * lo) else None       # the limits of sane_pay (25 Nov 2026: was 1,500,000 and no ratio)
 
 
+@lru_cache(maxsize=8192)
 def local_mid(s, sym):
     """The midpoint of a yearly pay range stated in pounds (sym "£") or euros ("€"), or None. Hourly, daily and monthly figures are left out."""
     if not s or sym not in s or "$" in s or re.search(r"hour|/hr|hourly|\bday\b|daily|month|/mo\b", s, re.I): return None
@@ -1422,6 +1447,7 @@ def local_mid(s, sym):
     return (lo + hi) / 2 if 15000 <= lo <= hi <= 1000000 else None
 
 
+@lru_cache(maxsize=8192)
 def usd_hourly(s):
     """US-dollar hourly (low, high) from a salary string that states an hourly rate ("$39 - $49 an hour", "$37/hr"), or None."""
     if not s or SAL_BAD.search(s) or ("$" not in s and "USD" not in s.upper()) or not re.search(r"\bhour\b|/\s?hr\b|per hr|hourly", s, re.I):
@@ -1457,6 +1483,7 @@ HOURS_ONLY = re.compile(r"(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn|(?:\d(
 HOURS_LEAD = re.compile(r"^(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn)(?:\s*(?:/|or|&|and)\s*(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn))*\s+(?=[A-Za-z]{2})", re.I)
 
 
+@lru_cache(maxsize=32768)
 def short_title(t):
     """A job title without the notes after a bracket, comma or dash, for counting titles ("Software Engineer, Backend (Remote)" ->
     "Software Engineer"). 26 Nov 2026: titles that open with the season ("Summer 2027 - Software Engineering Intern", "June 2027 Co-op -
@@ -2679,6 +2706,30 @@ SOFT_SKILLS = (("Communication", r"communication skills|written and verbal|verba
                ("Time management and prioritizing", r"time management|prioriti[sz]"), ("Adaptability", r"adaptab|fast[- ]paced"), ("Initiative", r"self[- ]starter|proactive|takes? initiative"),
                ("Interpersonal skills", r"interpersonal"))
 SOFT_RX = re.compile("|".join(f"(?P<s{i}>{rx})" for i, (_, rx) in enumerate(SOFT_SKILLS)), re.I)
+# Test the full expression only at possible starts, in the same left-to-right, non-overlapping
+# order as finditer. These are the literal prefixes of the alternatives in SOFT_SKILLS.
+SOFT_STARTS = ("communicat", "written and", "verbal and", "collaborat", "teamwork", "team player", "leadership",
+               "problem", "attention to", "detail", "project manag", "analytical", "critical", "customer serv",
+               "time manag", "prioriti", "adaptab", "fast", "self", "proactive", "take", "interpersonal")
+
+
+def soft_hits(text):
+    if "İ" in text or "ı" in text or "ſ" in text:  # lower() can change offsets or disagree with re.I
+        return {m.lastgroup for m in SOFT_RX.finditer(text)}
+    low, starts = text.lower(), []
+    for word in SOFT_STARTS:
+        pos = low.find(word)
+        while pos >= 0:
+            starts.append(pos)
+            pos = low.find(word, pos + 1)
+    hits, end = set(), 0
+    for pos in sorted(starts):
+        if pos >= end and (m := SOFT_RX.match(text, pos)):
+            hits.add(m.lastgroup)
+            end = m.end()
+    return hits
+
+
 SOFT_RESUME = {nm for nm, _ in SOFT_SKILLS} - {"Project management", "Customer service"}
 
 
@@ -2692,6 +2743,7 @@ def open_for(days):
 assert open_for(0) == open_for(None) == open_for(-2) == "New today" and open_for(1) == "1 day" and open_for(12) == "12 days"
 
 
+@lru_cache(maxsize=2048)
 def fdate(iso, year=True):
     try:
         y, m, d = (int(x) for x in iso[:10].split("-"))
@@ -3259,11 +3311,19 @@ def ghost_age_svg(counts, total, day, host):
     return "".join(out) + "</svg>"
 
 
+@lru_cache(maxsize=256)
+def _ensure_dir(folder):
+    folder.mkdir(parents=True, exist_ok=True)
+
+
 def write(path, content, sitemap=True):
     f = OUT / path / "index.html" if not path.endswith((".html", ".xml", ".txt", ".json", ".svg", ".csv")) else OUT / path
-    f.parent.mkdir(parents=True, exist_ok=True)
+    _ensure_dir(f.parent)
     if f.suffix == ".html": content = finish_html(content)
     f.write_text(content, encoding="utf-8")
+    if f.name == "index.html" and not path.startswith("job/"):
+        u = path.removesuffix("index.html")
+        PAGE_INFO[u] = crosslinks.heading(u, content.replace("\r\n", "\n").replace("\r", "\n") if "\r" in content else content)
     if sitemap:
         URLS.append(path)
 
@@ -3843,9 +3903,14 @@ def FULL_FOOT():
 
 
 def age(iso):
+    return _age(iso, TODAY if CUT_ON[0] else datetime.date.today().isoformat())
+
+
+@lru_cache(maxsize=2048)
+def _age(iso, today):
     """Short age label for a posting date: Today, 3d, 2w, 4mo. Second value: is it fresh (2 days or less)?"""
     try:
-        days = (datetime.date.today() - datetime.date.fromisoformat(iso[:10])).days
+        days = (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(iso[:10])).days
     except Exception:
         return "", False
     days = max(days, 0)
@@ -3864,6 +3929,7 @@ def exact(j):
     (the posted date) or a day next to it (a time zone apart). Teardown, 26 Nov 2026: Paylocity and Breezy list a posting with the time
     it was last published again while its page dates it months earlier, so 8,250 of the 45,847 open jobs with an exact time had one that
     contradicted their date: a crew job posted in July read "3 h" in the home page's Latest jobs and sorted as the newest job."""
+    if not j.get("posted_at"): return 0
     try:
         t = int(datetime.datetime.fromisoformat(j["posted_at"].replace("Z", "+00:00")).timestamp())
     except Exception:
@@ -3917,10 +3983,13 @@ _lj = lambda i_, m_: {"id": f"greenhouse-a-{i_}", "company": "A", "first_seen": 
 assert found_lag([_lj(i_, i_ % 100) for i_ in range(400)], 1798106400) == {"n": 400, "med": 50.0, "h1": 61, "h6": 100, "h24": 100} and not found_lag([_lj(i_, 5) for i_ in range(200)], 1798106400), found_lag([_lj(i_, i_ % 100) for i_ in range(400)], 1798106400)
 
 
-def stamp(j):
+_day_start = lru_cache(maxsize=2048)(search_engine.day_start)
+
+
+def stamp(j, posted_at=None):
     """When a job was posted, for sorting newest first: the exact time when there is one, otherwise the start of its day."""
     try:
-        return exact(j) or int(datetime.datetime.fromisoformat((j["posted"] or j["first_seen"])[:10] + "T00:00:00+00:00").timestamp())
+        return (exact(j) if posted_at is None else posted_at) or _day_start((j["posted"] or j["first_seen"])[:10])
     except Exception:
         return 0
 
@@ -3947,7 +4016,7 @@ def unseen_since(j):
     from a list. Asked when a page is drawn (NOW, TODAY and READ_AT are the server's then), never kept in the record."""
     if not j.get("active") or j.get("direct") or j.get("tg"): return ""
     at = str(j.get("checked_at") or "")
-    try: t = int(datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp())
+    try: t = int(datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()) if at else 0
     except ValueError: t = 0
     t = max(t, int(READ_AT.get(j.get("company")) or 0))
     if t >= NOW - UNSEEN_DAYS * 86400: return ""
@@ -4398,15 +4467,18 @@ def sx_metro(places):
 assert 'data-m="dallas:Dallas|raleigh-durham:Raleigh" hidden' in sx_metro([("Raleigh-Durham, NC", "raleigh-durham", []), ("Dallas, TX", "dallas", []), ("Texas", "texas", [])])
 
 
-def order(jobs):
+def order(jobs, limit=None):
     """Paid first, then the newest; roles open 90+ days, talent pools, jobs not found on their employer's list for UNSEEN_DAYS (UNSEEN), jobs
     whose own last day to apply is over (past_by) and the jobs of boards that repost most of their jobs every week (CHURN) after all the others (stale()). Premium jobs lead and take turns:
     their order changes with every build (the seed is the day and the number of open jobs, so one build and the records made from it
     agree), which is the "turn in the top 3" a Premium boost promises when a list holds more than three of them. A bumped job is as new
     as its bump."""
     seed = f"{TODAY}-{ALL_OPEN[0]}-"
-    return sorted(jobs, key=lambda j: (not j.get("premium"), hashlib.md5((seed + j["slug"]).encode()).hexdigest() if j.get("premium") else "", not j.get("pinned"), not j["featured"],
-                                       stale(j) or j["company"] in CHURN or j["id"] in UNSEEN or bool(past_by(j)), -max(j.get("ts") or stamp(j), j.get("bump") or 0)))
+    def rank(j):
+        return (not j.get("premium"), hashlib.md5((seed + j["slug"]).encode()).hexdigest() if j.get("premium") else "", not j.get("pinned"), not j["featured"],
+                stale(j) or j["company"] in CHURN or j["id"] in UNSEEN or bool(past_by(j)), -max(j.get("ts") or stamp(j), j.get("bump") or 0))
+    if limit is not None: return heapq.nsmallest(limit, jobs, key=rank)
+    return sorted(jobs, key=rank)
 
 
 def diverse(jobs, k, per=2):
@@ -5058,7 +5130,11 @@ def crumbs(*parts):
 
 def rss_date(j):
     """The item's date; the exact time of posting where the hiring system gives one (15 Dec 2026), otherwise the start of its day."""
-    t = stamp(j)
+    return _pub_date(stamp(j))
+
+
+@lru_cache(maxsize=4096)
+def _pub_date(t):
     try: return "<pubDate>" + format_datetime(datetime.datetime.fromtimestamp(t, datetime.timezone.utc)) + "</pubDate>" if t else ""
     except Exception: return ""
 
@@ -5070,10 +5146,11 @@ def api_time(j):
 
 
 def rss(path, title, link, jobs):
+    """The first hundred items of an already ordered list."""
     now = format_datetime(datetime.datetime.now(datetime.timezone.utc))
     items = "".join(
         f"<item><title>{e(j['title'])} at {e(j['company'])}</title><link>{FULL}/job/{j['slug']}/</link><guid>{FULL}/job/{j['slug']}/</guid>{rss_date(j)}"
-        f"<description>{e(((j['location'] + '. ') if j['location'] else '') + j['excerpt'])}</description></item>" for j in order(jobs)[:100])
+        f"<description>{e(((j['location'] + '. ') if j['location'] else '') + j['excerpt'])}</description></item>" for j in jobs[:100])
     write(path, f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{e(title)}</title><link>{FULL}/{link}</link>'
                 f"<description>{e(title)}</description><lastBuildDate>{now}</lastBuildDate>{items}</channel></rss>", sitemap=False)
 
@@ -5253,7 +5330,7 @@ def pager_html(path, n, pages):
 
 
 CAT_ACCENT = {}                       # sections once had their own colours; the site now keeps one green everywhere
-HUB = {"roles": {}, "week": "", "job_roles": {}}       # role slug -> (name, ids of its jobs); job id -> its role slugs; filled in main()
+HUB = {"roles": {}, "week": "", "job_roles": {}}       # role slug -> (name, jobs); job id -> its role slugs; filled in main()
 # How many templates the resume builder offers, counted from assets/resume.js (TPL_NAMES), so the copy cannot fall behind it again:
 # it said "five" while the builder had six (20 Nov 2026).
 _NUM_WORD = {3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen",
@@ -5337,7 +5414,7 @@ def hub_sections(label, js, skip="", min_k=40, drop_tag="", qs=""):
     k = len(js)
     if k < min_k: return "", ""
     plc = label[len("roles in "):] if label.startswith("roles in ") else ""      # a place page: "Job titles in London"
-    top, out, ids = [], [], {j["id"] for j in js}
+    top, out = [], []
     bars = lambda rows_: '<div class="hbars">' + "".join(
         f'<a href="{P}/{u}"><span class="hn">{e(nm)}</span><span class="hb"><i style="width:{max(3, round(100 * c / rows_[0][2]))}%"></i></span><span class="hc">{c:,} · {100 * c / k:.0f}%</span></a>' for u, nm, c in rows_) + "</div>"
     if "skills" not in skip:
@@ -5347,9 +5424,9 @@ def hub_sections(label, js, skip="", min_k=40, drop_tag="", qs=""):
     if "roles" not in skip:
         # how many of this page's jobs each kind of work has: asked of the page's jobs, not of every role's whole set of jobs
         # (len(ids & rid) for 531 roles on each of thousands of pages was a large part of a build on the full record, 17 Nov 2026)
-        rk = Counter(s_ for jid in ids for s_ in HUB["job_roles"].get(jid, ()))
-        rl = sorted(((s_, nm, rk.get(s_, 0)) for s_, (nm, rid) in HUB["roles"].items()), key=lambda x: -x[2])
-        rl = [x for x in rl if x[2] >= 8][:7]
+        rk = Counter(s_ for jid in {j["id"] for j in js} for s_ in HUB["job_roles"].get(jid, ()))
+        rl = [(s_, HUB["roles"][s_][0], c) for s_, c in rk.items() if c >= 8]
+        rl = sorted(rl, key=lambda x: (-x[2], HUB["role_order"][x[0]]))[:7]
         if len(rl) >= 3: top.append(f'<div><h2 class="h2s">Job titles in {e(plc or label)}</h2>' + bars([(f"roles/{s_}/", nm, c) for s_, nm, c in rl]) + "</div>")
     co = Counter(j["company"] for j in js).most_common(12) if "who" not in skip else []
     if len(co) >= 4: out.append(section(f"Who is hiring in {plc}" if plc else f"Who is hiring for {label}", '<ul class="tiles">' + "".join(tile(f"companies/{slugify(c)}/", c, n_, True) for c, n_ in co) + "</ul>"))
@@ -5523,7 +5600,12 @@ SAVE_NOTE = '<span class="lsave-n">My jobs then shows how many are new each time
 def filed(j):
     """The UTC day a list files a job under: read from the clock order() sorts by, so the days of a list never go back and forth."""
     t = min(max(j.get("ts") or stamp(j), j.get("bump") or 0), NOW)
-    return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat()
+    return _utc_day(t // 86400)
+
+
+@lru_cache(maxsize=2048)
+def _utc_day(day):
+    return datetime.datetime.fromtimestamp(day * 86400, datetime.timezone.utc).date().isoformat()
 
 
 def day_dots(jobs):
@@ -5539,9 +5621,9 @@ def day_dots(jobs):
     return {d: (n[d], min(STRIP_DOTS, max(1, round(n[d] / k))) if n[d] else 0) for d in days}, k
 
 
-def day_strip(jobs, here=None):
+def day_strip(jobs, here=None, daily=None):
     """The last 14 days of a list as columns of dots. here: {day: the id of its place in the list below}, where the column leads."""
-    dots, k = day_dots(jobs)
+    dots, k = daily or day_dots(jobs)
     if not dots: return ""
     here, week = here or {}, HUB["week"] or (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     top, cols = max(dots, key=lambda d: (dots[d][0], d)), []
@@ -5560,21 +5642,23 @@ def day_strip(jobs, here=None):
             f'<p class="ld-n"><span class="lw">By day posted, {fdate(min(dots), False)} to {fdate(max(dots), False)}; </span>{unit}</p></div>')
 
 
-def day_rows(chunk, jobs):
+def day_rows(chunk, jobs, daily=None):
     """(the rows of one page of a list, {day: the id of its place}). The newest first is broken where the page holds more than one stretch: by
     the day in the last week when its days hold three rows and more, else the week as one, then the week before, the weeks up to a month
     back and the rest. Paid places stay on top without a line, and what order() puts last (stale postings, boards that post the same jobs
     again every week, jobs not confirmed for UNSEEN_DAYS) stands under its own."""
-    t0, dots = datetime.date.fromisoformat(TODAY), day_dots(jobs)[0]
+    t0, dots = datetime.date.fromisoformat(TODAY), (daily or day_dots(jobs))[0]
     paid = lambda j: j.get("premium") or j.get("pinned") or j["featured"]
     last_ = lambda j: stale(j) or j["company"] in CHURN or j["id"] in UNSEEN or bool(past_by(j))
     rows = [(j, x, "" if paid(j) else "last" if last_(j) else filed(j)) for j, x in chunk]
     days = [d for _, _, d in rows if d and d != "last"]
     ago = lambda k: (t0 - datetime.timedelta(days=k)).isoformat()
-    week = [d for d in days if d >= ago(7)]
+    week_start = ago(7)
+    week = [d for d in days if d >= week_start]
     by_day = len(week) >= 3 * len(set(week))
     said = lambda a_, b_: f"{fdate(a_, False)} to {fdate(b_, False)}"
 
+    @lru_cache(maxsize=256)
     def place(d):
         """(the id, the words, what stands beside the number) of the stretch a day belongs to."""
         if d >= ago(7): return ("d" + d[5:7] + d[8:], f"{datetime.date.fromisoformat(d):%A}, {fdate(d, False)}", "") if by_day else ("w0", said(ago(7), ago(0)), ", new this week")
@@ -5583,7 +5667,8 @@ def day_rows(chunk, jobs):
         return "w3", "Before " + fdate(ago(35), False), ""
 
     split = len({place(d)[0] for d in days}) > 1
-    n, total = Counter(filed(j) for j in jobs if not paid(j) and not last_(j)), Counter()
+    n = Counter(filed(j) for j in jobs if not paid(j) and not last_(j)) if split else {}
+    total = Counter()
     for d, v in n.items(): total[place(d)[0]] += v
     out, here, at = [], {}, None
     for j, x, d in rows:
@@ -5623,7 +5708,7 @@ def list_find(path):
             f'<input type="hidden" name="{key}" value="1"><button class="btn primary">Search<span class="lw"> {e(label.split(" ", 1)[1])}</span></button></form>')
 
 
-def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_html="", line="", checked="", find=""):
+def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_html="", line="", checked="", find="", daily=None):
     """The first block of a list: the trail and when the list was checked; the heading (h1_html: with a flag or a logo) and its numbers; the
     last 14 days. pay: a range as the titles write it (title_pay). line: one sentence in place of the numbers."""
     act = sum(1 for j in jobs if j.get("active", True))
@@ -5640,7 +5725,7 @@ def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_h
     old_ = bool(checked) and str(checked)[:10] < (datetime.date.today() - datetime.timedelta(days=UNSEEN_DAYS)).isoformat()          # its dot is grey, not green
     seen = f'<p class="lline lchk{" lchk-o" if old_ else ""}">Checked {fdate(checked or TODAY, False)} <a href="{P}/methodology/">How we check</a></p>' if act or line else ""
     return (f'<div class="lhead{" long" if len(h1) > 30 else ""}"><div class="lh-top">{crumbs(*trail, (name or h1, ""))}{seen}</div><div class="lh-t">{h1_html or f"<h1>{e(h1)}</h1>"}{facts}</div>'
-            f'{day_strip(jobs, here) if act else ""}{find}</div>')
+            f'{day_strip(jobs, here, daily) if act else ""}{find}</div>')
 
 
 # The directories (/companies/, /salaries/, /categories/, /locations/; 21 Dec 2026, the same day and the same hand as the lists). They opened with a
@@ -6180,11 +6265,14 @@ def junk_reason(j):
     if TEST_TITLE.search(t): return "test_posting"
     if SANDBOX_CO.search(co): return "sandbox"
     text = (j.get("excerpt") or "") + " " + (j.get("desc") or "")
-    if DEMO_TEXT.search(text): return "test_posting"
-    if FILLED_TEXT.search(text): return "filled"
+    if "DEMO JOB POST" in text and DEMO_TEXT.search(text): return "test_posting"
+    # These literals occur in every alternative. None contains i, s or k (special Unicode pairs in re.I).
+    low = text.lower()
+    if "been " in low and FILLED_TEXT.search(text): return "filled"
     # the first phrase alone is enough (a recruiter speaking about the reader's profile): the record keeps only the opening lines of
     # most postings, and "TiffanyKnaul" kept only that one (live, 26 Nov 2026); the others need a second
-    hits_ = [i for i, rx in enumerate(COLD_EMAIL) if rx.search(text)]
+    hits_ = [i for i, (word, rx) in enumerate(zip((" to your", "would you have ", " your ", "thought "), COLD_EMAIL))
+             if word in low and rx.search(text)]
     if 0 in hits_ or len(hits_) >= 2: return "cold_email"
     # "TiffanyKnaul", "Beth": a person, not a job, whatever the text says; "Eugene" for a job in Eugene, OR is the town
     if login_name(t) or t.lower() in GIVEN_NAMES and not re.search(rf"\b{re.escape(t)}\b", j.get("location") or "", re.I): return "candidates"
@@ -6308,20 +6396,26 @@ def sift(jobs):
     and an ATS copy ("Copy of Graphic Designer") of a job the employer also lists under its real title; other "Copy of" titles lose the words.
     Every posting of a hiring system's sandbox goes too (sandbox()), and a title the system did not give takes the one in its address
     (lost_title)."""
+    # Only placeholder boards and copies can need a lookup. On the full record these two
+    # temporary indexes used to keep several strings per job, most of them never looked up.
+    def posting(j):
+        ats = j["id"].split("-", 1)[0]
+        return ats, j["id"][len(ats) + len(slugify(j.get("company") or "")) + 2:]
+    placeholders = {posting(j) for j in jobs if PLACEHOLDER_CO.search(j.get("company") or "")}
+    targets = set(CO_RENAME.values())
     own = {}                  # (hiring system, posting id) -> (slug, open) of that posting on the employer's own board, an open one first
     open_titles = defaultdict(list)
     for j in jobs:
         co = j.get("company") or ""
-        if not PLACEHOLDER_CO.search(co):
-            ats = j["id"].split("-", 1)[0]
-            k_ = (ats, j["id"][len(ats) + len(slugify(co)) + 2:])
+        if placeholders and (k_ := posting(j)) in placeholders and not PLACEHOLDER_CO.search(co):
             if k_ not in own or (j.get("active") and not own[k_][1]): own[k_] = (j["slug"], bool(j.get("active")))
+        if COPY_OF.match(j.get("title") or "") or LOST_TITLE.match(j.get("title") or ""): targets.add(co)
         if j.get("active"): open_titles[co].append(j.get("title") or "")
     boxes = {co for co, ts in open_titles.items() if sandbox(ts)}
     if boxes: print("hiring systems' sandboxes left out: " + ", ".join(f"{co} ({len(open_titles[co])} open)" for co in sorted(boxes)))
     keys = {}                 # (company, title, place) -> (slug, open) of a job under its real title, an open one first
     for j in jobs:
-        if not COPY_OF.match(j.get("title") or ""):
+        if j.get("company") in targets and not COPY_OF.match(j.get("title") or ""):
             k_ = (j.get("company"), (j.get("title") or "").strip().lower(), (j.get("location") or "").strip().lower())
             if k_ not in keys or (j.get("active") and not keys[k_][1]): keys[k_] = (j["slug"], bool(j.get("active")))
     MOVED_JOB.clear()
@@ -6335,8 +6429,7 @@ def sift(jobs):
             j["title"] = t_
             MENDED["title_from_address"] += 1
         if PLACEHOLDER_CO.search(co):
-            ats = j["id"].split("-", 1)[0]
-            if (got_ := own.get((ats, j["id"][len(ats) + len(slugify(co)) + 2:]))):
+            if (got_ := own.get(posting(j))):
                 if got_[0] != j["slug"]: MOVED_JOB[j["slug"]] = got_[0]
                 SIFTED["placeholder_copy"] += 1; continue
         why = junk_reason(j)
@@ -6564,9 +6657,12 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
     m_al = ALERT_BLOCK.search(after)
     if m_al: alert_top, after = alert_line(m_al.group(0), *([alert_label] if alert_label else [])), after[:m_al.start()] + after[m_al.end():]
     else: alert_top = words_alert(path, jobs) or (list_alert(h1, more, jobs, compact=True) if more and head_html is None else "")
+    daily = day_dots(jobs)  # shared by the heading and each page of rows
+    # A list's heading and its document title use the same quartiles.
+    pay_l = title_pay(path, "", jobs) if head_html is None and path != "archive/" else title_pay(path, title, jobs)
     for n in range(1, pages + 1):
         chunk = rows[(n - 1) * per:n * per]
-        rows_, here_ = day_rows(chunk, jobs)
+        rows_, here_ = day_rows(chunk, jobs, daily)
         if head_html is not None: top = head_html(here_ if n == 1 else None) if callable(head_html) else head_html
         elif n == 1:
             # The first screen of a list as one framed panel, as on the key pages (owner, 17 and 19 Nov 2026: dLocal's way of building a
@@ -6576,7 +6672,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
             # charts and 36 cards of definitions): the trail, the heading, one line, the ways to narrow, the alert line, then the jobs. The
             # opening paragraph, the figures, the charts and the cards follow the list; every word is still in the page. check.py keeps it so.
             # 21 Dec 2026: the head is list_head(), and the ways to narrow stand beside the list's own heading, right above the jobs.
-            top = list_head(trail, h1, jobs, "" if path == "archive/" else title_pay(path, "", jobs), here_, h1_html=f"<h1>{path_fl(path)}{e(h1)}</h1>", find=list_find(path))
+            top = list_head(trail, h1, jobs, "" if path == "archive/" else pay_l, here_, h1_html=f"<h1>{path_fl(path)}{e(h1)}</h1>", find=list_find(path), daily=daily)
         else: top = crumbs(*trail, (h1, "")) + f"<h1>{path_fl(path)}{e(h1)}</h1>"
         if n > 1: top = top.replace("</h1>", f", page {n}</h1>", 1)        # page 2 and later do not repeat the first page's heading word for word (one page per query, 18 Nov 2026)
         own_ = f'<div class="sec-head lst" id="list"><h2>{e(list_title)}</h2></div>' if list_title and n == 1 and chunk else ""
@@ -6597,7 +6693,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
         else: body = top + the_list
         if n == 1:
             # the month in the title, as Upwork and Indeed do on lists that really change: "Data Analyst Jobs (133 open, November 2026)"
-            pay_l = title_pay(path, title, jobs)
+            if "$" in title: pay_l = ""
             page(path, re.sub(r"\((\d[\d,]*) open\)", lambda m_: f"({m_.group(1)} open{pay_l or ', ' + MONTH_YEAR})", title, count=1), desc, body, head=ld + faq_ld + (NOINDEX_FOLLOW if thin_ else ""), cls="lp")
         else: page(f"{path}{n}/", f"{title.rsplit(' | ', 1)[0]}, page {n} | {SITE}", f"Page {n} of {pages}. {desc}", body, head=ld, sitemap=False, cls="lp")
 
@@ -7584,12 +7680,13 @@ def intern_hub(path, h1, yr, ej):
                                 + [f'<a href="{P}/{p_}">{e(d_["h1"])}</a>' for p_, d_ in SEASON.items() if d_["kind"] in ("swe", "ng")])
     ld = crumbs_ld([("All jobs", "jobs/"), (h1, "")])
     # the jobs first, as on every list (track "one button", 26 Nov 2026): the trail, the heading and one line; the opening after the jobs
-    rows = collapse(order(ej))
+    ordered = order(ej)
+    rows = collapse(ordered)
     per = 100
     shown = rows[:per * LIST_PAGES]
     pages = max(1, -(-len(shown) // per))
     note = (f'<p class="note">Showing the newest {len(shown):,}. <a href="{P}/jobs/?etype=Internship">See all {k:,} in search</a></p>' if len(rows) > len(shown) else "")
-    rss(f"{path}feed.xml", f"{h1} — {SITE}", path, order(ej))
+    rss(f"{path}feed.xml", f"{h1} — {SITE}", path, ordered)
     for n in range(1, pages + 1):
         chunk = shown[(n - 1) * per:n * per]
         rows_, here_ = day_rows(chunk, ej)
@@ -9289,6 +9386,7 @@ for _place, _want in {"US-MD-Hanover": ("Hanover", "MD"), "United States-Arizona
 whereis.setup(_where); del _where               # from here on the tables of places_known.json, read at the first place asked for
 
 
+@lru_cache(maxsize=32768)
 def clean_place(loc):
     """A place as written, without what is no place in it: "Remote- USA", "Dublin-Dublin, UNAVAILABLE, IE": a dash glued to the word before it
     and a hiring system's placeholder (24 Nov 2026), which was the whole place of thousands of jobs, or stood first in it (collect.known_place)."""
@@ -10650,10 +10748,10 @@ def watch_time(every=0.5):
     name in LAPS covers all that main() does until the next one, and a build of three hours cannot be profiled on a small record (24 Dec 2026)."""
     import sys, threading
     me = threading.get_ident()
+    done = threading.Event()
 
     def look():
-        while True:
-            time.sleep(every)
+        while not done.wait(every):
             f, seen = sys._current_frames().get(me), set()
             if f is None: return
             SPENT["n"] += 1
@@ -10663,7 +10761,12 @@ def watch_time(every=0.5):
                 if c.co_name == "main" and c.co_filename.endswith("build.py"): SPENT["main"][f.f_lineno] += 1
                 elif (c.co_name, c.co_filename) not in seen and not c.co_name.startswith("<"): seen.add((c.co_name, c.co_filename)); SPENT["in"][f"{c.co_name} ({Path(c.co_filename).stem})"] += 1
                 f = f.f_back
-    threading.Thread(target=look, daemon=True).start()
+    thread = threading.Thread(target=look, daemon=True)
+    thread.start()
+    def stop():
+        done.set()
+        thread.join()
+    return stop
 
 
 def time_said(every=0.5, top=45):
@@ -10769,7 +10872,9 @@ assert [rw_tcase(w_) for w_ in ("end-to-end", "worked as", "go-to person", "hand
 
 def main():
     LAP_NOW[0] = time.time()
-    watch_time()
+    stop_watch = watch_time()
+    PAGE_INFO.clear()
+    _ensure_dir.cache_clear()
     CUT_ON[0] = True                  # pages of this build link css/<kind>.css, written by cut_files() at the end
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
@@ -10803,6 +10908,7 @@ def main():
     # What our own jobs say about the towns and the employers of the day, for set_place() below and, as a file, for the server (live.py)
     whereis.relearn({(j["company"], clean_place(j.get("location"))) for j in jobs if j["active"] and j.get("location")})
     pay_known, pay_bonus = pay_bonus_known(), set()
+    title_c = lru_cache(maxsize=32768)(lambda t: tidy_job_title(calm_title(t)))
     places_c = lru_cache(maxsize=100000)(lambda s_: tuple(places_of(s_)))      # 170 rules a line, and most lines repeat ("New York, NY")
     for j in jobs:
         # What the account sold for this job, each with its last day: a Standard boost ("featured"), a Premium boost (a turn in the top
@@ -10820,7 +10926,7 @@ def main():
             j["premium"] = j["pinned"] = j["featured"] = j["urgent"] = False
             j["bump"], j["cover"] = 0, ""
         set_place(j)
-        j["title"] = tidy_job_title(calm_title(j["title"]))
+        j["title"] = title_c(j["title"])
         if (j.get("cat") or OTHER[0]) == OTHER[0] and j["title"]: j["cat"] = recat(j["title"], j.get("dept") or "")
         j["cat"] = job_field(j["title"], j.get("cat"), j.get("company") or "")         # behaviour analysts and technicians: Healthcare, not Data or Manufacturing (ABA_ROLE)
         mend_level(j)            # an internship, a first job, a grade above: one rule for the build and live.py
@@ -10849,8 +10955,10 @@ def main():
             j["remote"] = False
         if j.get("anywhere") and j["active"] and not says_worldwide(j["location"]): j["anywhere"] = False; MENDED["anywhere_in_one_country"] += 1
         j["places"] = list(places_c(j["location"])) if j["active"] and j["location"] else []
-        j["t"], j["ts"] = exact(j), stamp(j)
+        j["t"] = exact(j)
+        j["ts"] = stamp(j, j["t"])
     places_c.cache_clear()
+    title_c.cache_clear()
     PAY_BONUS_FILE.write_text(json.dumps(sorted(pay_bonus)))
     active = [j for j in jobs if j["active"]]
     co_more(active)                              # "3 more open roles at Loris Gifts in Texas" on the job page's search line (job_desc)
@@ -10879,7 +10987,8 @@ def main():
     ROTATING = m_hourly < len({j["company"] for j in active}) and not CFG.get("live_collector")
     remote = [j for j in active if j["remote"]]
     SALPCT = round(100 * sum(bool(j["salary"]) for j in active) / max(n, 1))
-    WEEKNEW = sum(1 for j in active if (j["posted"] or "")[:10] >= (datetime.date.today() - datetime.timedelta(days=7)).isoformat())
+    d7_ = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+    WEEKNEW = sum(1 for j in active if (j["posted"] or "")[:10] >= d7_)
     lap('What the site says about itself: one set of numbers (FACTS)')
     # What the site says about itself, counted once here and used on every page (teardown, 26 Nov 2026: the media kit said "783 employers
     # every hour and 5,827 every four hours", /methodology/ "25,194 company feeds every hour", /status/ "44% re-checked today", the home page
@@ -10890,14 +10999,17 @@ def main():
     ROTATING = False                    # the "N every hour, the rest every four hours" lines are gone: neither half was measured
     EVERY = "around the clock"
     def checked_t(j):
+        if not j.get("checked_at"): return 0
         try: return int(datetime.datetime.fromisoformat(str(j.get("checked_at") or "").replace("Z", "+00:00")).timestamp())
         except ValueError: return 0
     # and the boards our server re-read between builds (live.py, table read_ok, asked of the live site): a board read to the end re-checks
     # every job on it. Without it the figure counted only this program's own reads (57% on 27 Nov 2026 while the server reads all day).
     ro_ = live_read_ok()
-    k24_ = sum(1 for j in active if checked_t(j) >= NOW - 86400 or j.get("last_seen") == TODAY or ro_.get(j["company"], 0) >= NOW - 86400)
-    d7_ = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    k7_ = sum(1 for j in active if checked_t(j) >= NOW - 7 * 86400 or (j.get("last_seen") or "") >= d7_ or ro_.get(j["company"], 0) >= NOW - 7 * 86400)
+    k24_ = k7_ = 0
+    for j in active:
+        checked = max(checked_t(j), ro_.get(j["company"], 0))
+        if checked >= NOW - 86400 or j.get("last_seen") == TODAY: k24_ += 1
+        if checked >= NOW - 7 * 86400 or (j.get("last_seen") or "") >= d7_: k7_ += 1
     # the open jobs outside that week (the same test, READ_AT is ro_): their pages, the lists and the job feed say so (UNSEEN_DAYS)
     UNSEEN.clear(); UNSEEN.update(j["id"] for j in active if unseen_since(j))
     # Open more than 90 days, by the employer's own date (AI search teardown, 26 Nov 2026: "26% open 90+ days" counted the iCIMS stand-in
@@ -10977,24 +11089,20 @@ def main():
     REM_SHARE = remote_pages.share_counts(active, [j for j in jobs if not j["active"]], countries_of, TODAY,
                                           lru_cache(maxsize=None)(lambda d_: (datetime.date.fromisoformat(d_) - datetime.timedelta(days=datetime.date.fromisoformat(d_).weekday())).isoformat()))
     print(f"best remote employers: {len(REM_RANKED):,} compared, {REM_LEFT:,} left out; first: " + ", ".join(f"{c} {s_}" for s_, c, _, _ in REM_RANKED[:8]))
-    spans = defaultdict(list)
+    spans, co_spans = defaultdict(list), defaultdict(list)
     for j in archived:
         try:
             d = (datetime.date.fromisoformat(j["closed"][:10]) - datetime.date.fromisoformat(j["posted"][:10])).days
         except Exception:
             continue
-        if 0 <= d <= 400: spans[j["cat"]].append(d)
+        if 0 <= d <= 400:
+            spans[j["cat"]].append(d)
+            co_spans[j["company"]].append(d)
     for cs, ds in spans.items():
         if len(ds) >= 20: CLOSE_DAYS[cs] = int(median(ds))
-    co_spans = defaultdict(list)
-    for j in archived:
-        try:
-            d = (datetime.date.fromisoformat(j["closed"][:10]) - datetime.date.fromisoformat(j["posted"][:10])).days
-        except Exception:
-            continue
-        if 0 <= d <= 400: co_spans[j["company"]].append(d)
     for c_, ds in co_spans.items():
         if len(ds) >= 5: CO_CLOSE[c_] = (len(ds), int(median(ds)))
+    del spans, co_spans
     for cs in CAT:
         mids = [(lo + hi) / 2 for j in by_cat[cs] if j["usd"] for lo, hi in [j["usd"]]]
         if len(mids) >= 15: CATMED[cs] = median(mids)
@@ -11012,8 +11120,6 @@ def main():
     # The kinds of work by hours and by employer (moved here 21 Nov 2026 from their own sections below, which still build the pages): known
     # before the first page is written, so that the footer of every page links each list that exists. Until then /government-jobs/ had no
     # link from any other page but its own, /nonprofit-jobs/ and /job-posting-sites/ one, /temporary/ and /no-experience-jobs/ two.
-    imm_jobs, noexp_jobs, fair_jobs = says_so(active, IMMEDIATE_RX), says_so(active, NO_EXPERIENCE_RX), says_so(active, FAIR_CHANCE_RX)
-    noexp_jobs = [j for j in noexp_jobs if j["level"] not in ("Senior", "Lead") and (j.get("years") or 0) < 2 and not LONG_TRAINING.search(j["title"])]      # a senior title or "3+ years" is not "no experience"
     HOURS_NOT = {"weekend/": WEEKEND_NOT, "night-shift/": NIGHT_NOT}      # "no weekends", "no nights" are not weekend or night work (25 Nov 2026)
     # the schedule read from the whole text (shifts.py), where the posting names one. Night only since 24 Dec 2026: with evening work on it too, though /evening-jobs/ is
     # a list of its own now, 59,000 of the page's 130,000 jobs had no night hours, and "Cafe Line Cook (NO LATE SHIFTS)" stood first
@@ -11025,28 +11131,39 @@ def main():
         ("temporary/", "Temporary and seasonal jobs", r"seasonal|temporary|\btemp\b|fixed[- ]term", "a fixed term or a season"))
         if len(js_ := [j for j in active if (not SHIFT_OF[p_].isdisjoint(j["shift"].split(",")) if j.get("shift") and p_ in SHIFT_OF else
                                              re.search(rx_, HOURS_NOT.get(p_, NO_WORDS).sub(" ", j["title"] + " " + (j["excerpt"] or "")), re.I))]) >= 20]
-    HOURS += [(p_, h_, w_, js_) for p_, (c_, h_, w_) in SHIFT_LISTS.items() if len(js_ := [j for j in active if c_ in (j.get("shift") or "").split(",")]) >= 20]
+    shift_jobs = defaultdict(list)
+    for j in active:
+        if j.get("shift"):
+            for code in set(j["shift"].split(",")): shift_jobs[code].append(j)
+    HOURS += [(p_, h_, w_, shift_jobs[c_]) for p_, (c_, h_, w_) in SHIFT_LISTS.items() if len(shift_jobs[c_]) >= 20]
+    del shift_jobs
     prn_jobs = [j for j in active if is_prn(j["title"])]
     prn_ids = {j["id"] for j in prn_jobs}
     PRN_PEERS.clear()
     for j in active:
         if j["cat"] == "healthcare" and j["id"] not in prn_ids and (h_ := usd_hourly(j.get("salary"))) and (n_ := prn_kind(j["title"])): PRN_PEERS.setdefault(n_, []).append((h_[0] + h_[1]) / 2)
     SIGN_GOT.clear()
-    for j in active:
-        if SIGN_RX.search(" ".join((j["title"], j.get("excerpt") or "", j.get("desc") or ""))) and not RECRUITING_TITLE.search(j["title"]) \
-                and (s_ := sign_on(j["title"], job_text(j)[len(j["title"]):]))[0]: SIGN_GOT[j["id"]] = s_
-    sign_jobs = [j for j in active if j["id"] in SIGN_GOT]
+    imm_jobs, noexp_jobs, fair_jobs = [], [], []
+    checks = ((IMMEDIATE_RX, imm_jobs), (NO_EXPERIENCE_RX, noexp_jobs), (FAIR_CHANCE_RX, fair_jobs))
     PAY_TOTAL.clear(); PAY_TOTAL.update(j["cat"] for j in active)
     PAID_HOW.clear()
     weekly_jobs = []
     for j in active:
         raw_ = " ".join((j["title"], j.get("excerpt") or "", j.get("desc") or ""))
+        if RECRUITING_TITLE.search(j["title"]): continue
         low_ = raw_.lower()
+        # Same word tests as says_so. Join and lower each full description only once for all five lists.
+        for rx_, dest in checks:
+            if any(word in low_ for word in SAYS_WORDS[rx_]) and rx_.search(raw_): dest.append(j)
+        if "bonu" in low_ and SIGN_RX.search(raw_) and (s_ := sign_on(j["title"], job_text(j)[len(j["title"]):]))[0]:
+            SIGN_GOT[j["id"]] = s_
         wk_, dy_ = "week" in low_ or "friday" in low_, "pay" in low_ and ("daily" in low_ or "day pay" in low_ or "day-pay" in low_ or "demand" in low_ or "wage" in low_ or "activ" in low_ or "get paid" in low_)
-        if not (wk_ and WEEKLY_RX.search(raw_)) and not (dy_ and any(rx_.search(raw_) for _, rx_ in DAILY_HOW)) or RECRUITING_TITLE.search(j["title"]): continue
+        if not (wk_ and WEEKLY_RX.search(raw_)) and not (dy_ and any(rx_.search(raw_) for _, rx_ in DAILY_HOW)): continue
         tx_ = job_text(j)
         if wk_ and pays_weekly(tx_): weekly_jobs.append(j)
         if dy_ and not PAY_SELLERS.fullmatch(j["company"]) and (how_ := pays_daily(tx_)): PAID_HOW[j["id"]] = how_
+    sign_jobs = [j for j in active if j["id"] in SIGN_GOT]
+    noexp_jobs = [j for j in noexp_jobs if j["level"] not in ("Senior", "Lead") and (j.get("years") or 0) < 2 and not LONG_TRAINING.search(j["title"])]
     daily_jobs = [j for j in active if j["id"] in PAID_HOW]
     HOURS += [x for x in (("weekly-pay-jobs/", "Weekly pay jobs", "weekly pay", weekly_jobs), ("daily-pay-jobs/", "Daily pay jobs", "daily pay or early access to earned pay", daily_jobs),
                                  ("prn-jobs/", "PRN and per diem jobs", "PRN or per diem work", prn_jobs), ("sign-on-bonus-jobs/", "Jobs with a sign-on bonus", "a sign-on bonus", sign_jobs), ("hiring-immediately/", "Jobs hiring immediately", "an immediate start", imm_jobs), ("no-experience-jobs/", "No experience jobs", "“no experience required”", noexp_jobs),
@@ -11137,17 +11254,20 @@ def main():
             f'<a href="{P}/companies/{slugify(c)}/">{ava(c)}<b>{e(c)}</b><span>{roles(OPEN[c], "open role")}</span></a>' for c in cs_) + "</p>") if cs_ else ""
     for s in CAT:
         SIM["cat"][s] = diverse(once(order(by_cat[s])), 12)
+    # The boost, stale and repost flags are final. Reuse this order for the search,
+    # related jobs, map, feeds and index. Only the references are sorted.
+    newest_first = order(active)
     by_comp_cat = defaultdict(list)
-    for j in order(active):
+    for j in newest_first:
         if len(by_comp_cat[(j["company"], j["cat"])]) < 4: by_comp_cat[(j["company"], j["cat"])].append(j)
     SIM["comp"] = by_comp_cat
     SIM["role"] = RoleAt(active)
-    SIM["near"] = NearBy(order(active))
+    SIM["near"] = NearBy(newest_first)
     _rg = [len(v_) for v_ in SIM["role"].g.values()]
     print(f"places near a job: {len(SIM['near'].g):,} groups, {sum(map(len, SIM['near'].g.values())):,} rows")
     print(f"roles with several openings: {len(_rg):,}, with {sum(_rg):,} jobs; {sum(_rg) - len(_rg):,} of them stand behind \"+N more locations\" in the lists")
     specific = [j for j in active if not j["pool"]]
-    latest = diverse(order(specific), 40)
+    latest = diverse((j for j in newest_first if not j["pool"]), 40)
 
     lap('Home')
     # Home
@@ -11261,7 +11381,17 @@ def main():
     q_srt = sorted(mids_all)
     q_lo, q_hi = (q_srt[len(q_srt) // 4], q_srt[(3 * len(q_srt)) // 4]) if q_srt else (0, 0)
     med_i = next((i for i, (lo, hi) in enumerate(edges) if lo * 1000 <= med_all < hi * 1000), None)
-    sal_pages_ = [k_ for k_ in (100, 150, 200, 250, 300) if sum(1 for j in active if j["usd"] and j["usd"][0] >= k_ * 1000) >= 8]     # as built in the combos ("salary/<k>k/")
+    # The same salary thresholds feed the home page, listings and collections.
+    pay_from = {k: [] for k in (100, 150, 200, 250, 300)}
+    paid_ranges = 0
+    for j in active:
+        if not j["usd"]: continue
+        paid_ranges += 1
+        for k, group in pay_from.items():
+            if j["usd"][0] < k * 1000: break
+            group.append(j)
+    pay_counts = {k: len(group) for k, group in pay_from.items()}
+    sal_pages_ = [k for k, count in pay_counts.items() if count >= 8]     # as built in the combos ("salary/<k>k/")
     pay_pts = [(pay_lb(lo, hi), c_, f"{pay_tip(lo, hi)} · {c_:,} postings" + (" · the median is here" if i == med_i else ""))
                for i, (lo, hi) in enumerate(edges) for c_ in [sum(1 for v in mids_all if lo * 1000 <= v < hi * 1000)]]
     lap('New jobs: by day (the last 14 days and today so far) or by w')
@@ -11404,45 +11534,66 @@ def main():
     # A whole job board that empties in one day is a move to another hiring system (Shield AI left Lever for Ashby on 13 Nov 2026, 673
     # postings in one run), not 673 jobs filled: such closings, and those jobs, are left out of every closing figure.
     SURV = {}
-    co_open_on, co_closed_on = Counter(), Counter()
-    for j in jobs:
-        if not j["active"] and j.get("closed"): co_closed_on[(j["company"], j["closed"])] += 1
-    of_co = {c_: [] for (c_, _), k_ in co_closed_on.items() if k_ >= 20}      # only these employers' jobs are read, not all 1.27 million once per employer and day
-    for j in jobs:
-        if j["company"] in of_co: of_co[j["company"]].append(j)
-    for (c_, d_), k_ in list(co_closed_on.items()):
-        if k_ >= 20: co_open_on[(c_, d_)] = sum(1 for j in of_co[c_] if j["first_seen"][:10] <= d_ and (j["active"] or (j.get("closed") or "") >= d_))
-    del of_co
-    MOVED = {cd for cd, k_ in co_closed_on.items() if k_ >= 20 and k_ >= 0.8 * max(1, co_open_on[cd])}
+    # For each day with a mass closing, count intervals containing the day. Range updates
+    # avoid rereading a large employer's jobs once per closing day. The last day is inclusive.
+    co_closed_on = Counter((j["company"], j["closed"]) for j in archived if j.get("closed"))
+    closing_days = defaultdict(list)
+    for (c_, d_), k_ in co_closed_on.items():
+        if k_ >= 20: closing_days[c_].append(d_)
+    MOVED = set()
+    for c_, days_ in closing_days.items():
+        days_.sort()
+        delta = [0] * (len(days_) + 1)
+        for j in companies[c_]:
+            start = bisect_left(days_, j["first_seen"][:10])
+            end = len(days_) if j["active"] else bisect_right(days_, j.get("closed") or "")
+            if start < end:
+                delta[start] += 1
+                delta[end] -= 1
+        open_n = 0
+        for d_, change in zip(days_, delta):
+            open_n += change
+            if co_closed_on[c_, d_] >= 0.8 * max(1, open_n): MOVED.add((c_, d_))
     moved_n = sum(co_closed_on[cd] for cd in MOVED)
+    del co_closed_on, closing_days
     try:
         d0_ = min(datetime.date.fromisoformat(j["first_seen"][:10]) for j in jobs if j.get("first_seen"))
         today_ = datetime.date.fromisoformat(TODAY[:10])
         BANDS = (7, 30, 90, 10 ** 6)                       # upper age (days since posting) of each band
         band = lambda a: next(i for i, u in enumerate(BANDS) if a <= u)
-        def hazard(sel):
-            ex, ev = [0.0] * len(BANDS), [0] * len(BANDS)
-            for j in sel:
-                if not j["active"] and (j["company"], j.get("closed")) in MOVED: continue      # a board move, not a closing
-                try: posted = datetime.date.fromisoformat((j.get("posted") or j["first_seen"])[:10])
-                except (KeyError, ValueError): continue
-                start = max(datetime.date.fromisoformat(j["first_seen"][:10]), d0_)
-                end = datetime.date.fromisoformat(j["last_seen"][:10]) if not j["active"] else today_
-                n_d, a0, was_ = max(1, (end - start).days), (start - posted).days, 0
-                for i_, u_ in enumerate(BANDS):                      # each day the posting was watched is a day it could have closed: how many of them in each band
-                    upto = min(n_d, max(0, u_ - a0 + 1))
-                    ex[i_] += upto - was_; was_ = upto
-                if not j["active"]: ev[band(max(0, (end - posted).days))] += 1
+        # Count the same exposure and closing in the overall, field and entry-level figures.
+        def empty_counts():
+            return [0.0] * len(BANDS), [0] * len(BANDS)
+        def hazard(counts):
+            ex, ev = counts
             return [round(ev[i] / ex[i], 5) if ex[i] >= 200 else None for i in range(len(BANDS))], sum(ev)
-        h_all, n_ev = hazard(jobs)
-        by_c = defaultdict(list)
-        for j in jobs: by_c[j["cat"]].append(j)
-        h_cat = {}
-        for c_, js_ in by_c.items():
-            h_, n_ = hazard(js_)
-            if n_ >= 30: h_cat[c_] = h_
+        by_c = defaultdict(empty_counts)
+        all_ex, all_ev = empty_counts()
+        ent_ex, ent_ev = empty_counts()
+        for j in jobs:
+            ex, ev = by_c[j["cat"]]
+            if not j["active"] and (j["company"], j.get("closed")) in MOVED: continue
+            try: posted = datetime.date.fromisoformat((j.get("posted") or j["first_seen"])[:10])
+            except (KeyError, ValueError): continue
+            start = max(datetime.date.fromisoformat(j["first_seen"][:10]), d0_)
+            end = datetime.date.fromisoformat(j["last_seen"][:10]) if not j["active"] else today_
+            n_d, a0, was_ = max(1, (end - start).days), (start - posted).days, 0
+            for i_, u_ in enumerate(BANDS):
+                upto = min(n_d, max(0, u_ - a0 + 1))
+                ex[i_] += upto - was_
+                all_ex[i_] += upto - was_
+                if j["entry"]: ent_ex[i_] += upto - was_
+                was_ = upto
+                if upto == n_d: break
+            if not j["active"]:
+                i_ = band(max(0, (end - posted).days))
+                ev[i_] += 1
+                all_ev[i_] += 1
+                if j["entry"]: ent_ev[i_] += 1
+        h_all, n_ev = hazard((all_ex, all_ev))
+        h_ent, n_ent_ev = hazard((ent_ex, ent_ev))
+        h_cat = {c_: hazard(counts)[0] for c_, counts in by_c.items() if sum(counts[1]) >= 30}
         write("data/survival.json", json.dumps({"since": d0_.isoformat(), "closed": n_ev, "bands": BANDS[:-1], "all": h_all, "cat": h_cat}, separators=(",", ":")), sitemap=False)
-        h_ent, n_ent_ev = hazard([j for j in jobs if j["level"] in ("Junior", "Intern")])
         SURV = {"since": d0_, "days": (today_ - d0_).days + 1, "closed": n_ev, "all": h_all, "cat": h_cat, "entry": h_ent if n_ent_ev >= 30 else None,
                 "entry_closed": n_ent_ev, "moved": moved_n, "moved_cos": sorted({c_ for c_, _ in MOVED})}
     except ValueError:
@@ -11455,7 +11606,7 @@ def main():
     board_rows = "".join(
         f'<a href="{P}/job/{j["slug"]}/"><time class="ba" {when(j)}>{age(j["posted"])[0]}</time><span><span class="bt">{e(j["title"])}</span>'
         f'<span class="bc">{e(j["company"])}{" · " + e(brief_place(j["location"])) if j["location"] else ""}</span></span>'
-        f'<span class="bp">{e(pay_shown(j["salary"])[:20]) if j["salary"] else ""}</span></a>' for j in diverse(order(specific), 6, 1))
+        f'<span class="bp">{e(pay_shown(j["salary"])[:20]) if j["salary"] else ""}</span></a>' for j in diverse((j for j in newest_first if not j["pool"]), 6, 1))
     lap('The hero shows the product instead of describing it: the sea')
     # 23 Dec 2026: search first, then the window of jobs, with the four doors and the source note below it.
     # The order of the rows (the owner, 15 Nov and 18 Dec: IT and office vacancies first, everything else after): home_window(), for all four tabs.
@@ -11542,8 +11693,9 @@ def main():
     co_new = Counter(j["company"] for j in active if (j.get("posted") or "")[:10] >= wk_ and not read_before(j))       # "new": the employer's date (FACTS), not our first reading
     new_today = FACTS["posted_today"]       # "new" is the employer's date (FACTS): the day we first read a job is not news to a job seeker
     closed_today = sum(1 for j in jobs if not j["active"] and j.get("closed") == TODAY)
+    home_today = datetime.date.today()
     def age_(j):
-        try: return (datetime.date.today() - datetime.date.fromisoformat((j.get("posted") or j.get("first_seen") or TODAY)[:10])).days
+        try: return (home_today - datetime.date.fromisoformat((j.get("posted") or j.get("first_seen") or TODAY)[:10])).days
         except ValueError: return 0
     old90 = sum(1 for j in active if age_(j) >= LONG_OPEN)
     rem_pay = defaultdict(list)
@@ -11711,7 +11863,7 @@ def main():
          head='<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": FULL + "/",
                "description": f"A job search engine that reads the career pages of {m:,} companies and {HOME_SAYS}.",      # was "lists only the jobs that are still open" (23 Dec 2026, HOME_SAYS)
                "publisher": {"@id": ORG_ID}, "potentialAction": {"@type": "SearchAction", "target": FULL + "/jobs/?q={search_term_string}", "query-input": "required name=search_term_string"}}) + "</script>" + faq_ld + ORG_LD[0])
-    rss("feed.xml", f"{SITE} — latest jobs", "", active)
+    rss("feed.xml", f"{SITE} — latest jobs", "", newest_first)
 
     lap('Search page')
     # Search page
@@ -11769,7 +11921,7 @@ def main():
     # the first page of results, as the server would answer it with no filter: the newest 50 roles, each with its other postings
     same_n, first_rows, seen_ = Counter((j["company"], j["rkey"]) for j in active), [], set()      # one row per role, as the server's (role_key)
     first_cards = []          # the same rows as real cards in the page (17 Dec 2026), see the list below
-    for j in order(active):
+    for j in newest_first:
         if stale(j): continue                   # the search leaves them out by default (old=1 brings them back); order() puts them last
         if (j["company"], j["rkey"]) in seen_: continue
         seen_.add((j["company"], j["rkey"]))
@@ -11907,6 +12059,7 @@ def main():
             f"remote=1&skills={quote(t)}", "remote ", f" mentioning {e(t)}", [("tag:" + t, f"Remote, asking for {t}" if t in SKILL_FIELD else f"Remote {t} jobs"), ("remote", f"Remote {t}")])
         here_t = by_place(js)
         for name, slug, _ in big_places:
+            if len(here_t.get(slug, ())) < 8: continue
             short = name.removeprefix("the ")
             add(f"locations/{slug}/skills/{tslug(t)}/", f"{t} jobs in {name}", here_t.get(slug, []),
                 (("Locations", "locations/"), (short, f"locations/{slug}/")), f"loc={slug}&skills={quote(t)}", "", f" mentioning {e(t)} in {e(name)}",
@@ -11923,18 +12076,26 @@ def main():
                                                  ("Contract jobs", "contract", lambda j: j.get("etype") == "Contract", "etype=Contract", "contract ", "Contract")):
             add(f"locations/{slug}/{seg_}/", f"{h_} in {name}", [j for j in pj if pick_(j)], (("Locations", "locations/"), (short, f"locations/{slug}/")),
                 f"loc={slug}&{qs_}", pre_, f" in {e(name)}", [("place:" + slug, lab_)])
+        local_cats = defaultdict(list)
+        for j in pj: local_cats[j["cat"]].append(j)
         for cs, cname in CAT.items():
-            if cs == OTHER[0]: continue
+            if cs == OTHER[0] or len(local_cats.get(cs, ())) < 8: continue
             # The words people type (search check, 18 Nov 2026: the query is "finance jobs atlanta", every first result is titled
             # "Finance jobs in Atlanta", and ours said "Finance & Trading jobs in Atlanta"). Only where the short word covers the
             # whole field: "Retail & Hospitality" and "Manufacturing & Trades" keep both halves.
             cq = CAT_Q.get(cs, cname)
-            add(f"locations/{slug}/{cs}/", f"{cq} jobs in {name}", [j for j in pj if j["cat"] == cs], (("Locations", "locations/"), (short, f"locations/{slug}/")),
+            add(f"locations/{slug}/{cs}/", f"{cq} jobs in {name}", local_cats[cs], (("Locations", "locations/"), (short, f"locations/{slug}/")),
                 f"loc={slug}&cat={cs}", f"{e(cq)} ", f" in {e(name)}", [("cat:" + cs, f"{cname} in {short}"), ("place:" + slug, cname)])
-    HUB["roles"] = {slug: (nm, {j["id"] for j in rj_}) for slug, (nm, rj_) in by_role.items()}
+    HUB["roles"] = by_role
+    ROLE_ORDER = {s_: i_ for i_, s_ in enumerate(by_role)}
+    HUB["role_order"] = ROLE_ORDER
     job_roles = defaultdict(list)                              # job id -> the kinds of work it belongs to
+    extra_roles = defaultdict(list)
     for slug, (nm, rj_) in by_role.items():
-        for jid in {j["id"] for j in rj_}: job_roles[jid].append(slug)
+        for j in rj_:
+            roles_ = job_roles[j["id"]]
+            if roles_ and roles_[-1] == slug: extra_roles[j["id"]].append(slug)
+            else: roles_.append(slug)
     HUB["job_roles"] = job_roles
     def by_kind(js):
         """{role slug: the jobs of js that belong to it}, each job once: one pass over js instead of a pass over every role's jobs."""
@@ -11949,13 +12110,12 @@ def main():
         """[(count, role slug, role name, median advertised pay or 0, the jobs)] for the kinds of work inside a set of jobs, largest first."""
         kind_ = by_kind(js)
         out_ = []
-        for s_, (nm_, rj_) in by_role.items():
-            if s_ in ROLE_ROWS_SKIP: continue
-            hit_ = kind_.get(s_, [])
-            if len(hit_) >= k_min:
+        for s_, hit_ in kind_.items():
+            if s_ not in ROLE_ROWS_SKIP and len(hit_) >= k_min:
+                nm_ = by_role[s_][0]
                 pay_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in hit_ if j["usd"]]
                 out_.append((len(hit_), s_, nm_, median(pay_) if len(pay_) >= 5 else 0, hit_))
-        out_.sort(key=lambda r_: -r_[0])
+        out_.sort(key=lambda r_: (-r_[0], ROLE_ORDER[r_[1]]))
         return out_
     COMBO_QA, COMBO_AFTER, COMBO_TITLE = {}, {}, {}
     HUB["week"], HUB["live"] = (datetime.date.today() - datetime.timedelta(days=7)).isoformat(), {slug for _, slug, _ in places}
@@ -11989,12 +12149,11 @@ def main():
         pk = [j for j in active if perk_name in j.get("perks", [])]
         add(f"perks/{perk_slug}/remote/", f"Remote jobs with {perk_name.lower()}", [j for j in pk if j["remote"]], (("Perks", "perks/"), (perk_name, f"perks/{perk_slug}/")),
             f"remote=1&perk={quote(perk_name)}", "remote ", f" that mention {perk_name.lower()}", [])
+        here_pk = by_place(pk)
         for name, slug, _ in big_places:
-            add(f"perks/{perk_slug}/{slug}/", f"Jobs with {perk_name.lower()} in {name}", [j for j in pk if slug in j["places"]], (("Perks", "perks/"), (perk_name, f"perks/{perk_slug}/")),
+            add(f"perks/{perk_slug}/{slug}/", f"Jobs with {perk_name.lower()} in {name}", here_pk.get(slug, []), (("Perks", "perks/"), (perk_name, f"perks/{perk_slug}/")),
                 f"loc={slug}&perk={quote(perk_name)}", "", f" in {e(name)} that mention {perk_name.lower()}", [("place:" + slug, perk_name)])
-    pay_all_ = [j for j in active if j["usd"]]
-    for k_ in (100, 150, 200, 250, 300):                       # "jobs that pay 100k": the low end of the advertised range is at least that much
-        rich = [j for j in active if j["usd"] and j["usd"][0] >= k_ * 1000]
+    for k_, rich in pay_from.items():
         if len(rich) >= 8:
             # what Google shows for "jobs that pay 100k" (15 Nov 2026): numbered lists of job titles with a figure each (Indeed, U.S. News),
             # by field, "without a degree"; People also ask: the easiest one, how rare $100K is, which careers, $100K per hour and month
@@ -12053,8 +12212,8 @@ def main():
                 qa_.append((f"What's the easiest job that pays ${k_}K a year?", f"Judged by the experience asked: {rlow(nm0_)} roles. Of the {ny_:,} {rlow(nm0_)} postings here that start at ${k_}K or more and state experience, the median asks for {y0_} {'year' if y0_ == 1 else 'years'}. "
                             + f"{len(en_):,} junior roles and internships start at ${k_}K or more today" + (f", and {len(nd_):,} postings say no degree is required." if nd_ else ".")
                             + " How easy a job is also depends on the skills you already have, so compare the skills each posting names."))
-            if pay_all_:
-                qa_.append((f"How rare is a ${k_}K salary?", f"Among the {len(pay_all_):,} open jobs on {SITE} that state a yearly US-dollar range, {len(rich):,} ({100 * len(rich) / len(pay_all_):.0f}%) start at ${k_}K or more. "
+            if paid_ranges:
+                qa_.append((f"How rare is a ${k_}K salary?", f"Among the {paid_ranges:,} open jobs on {SITE} that state a yearly US-dollar range, {len(rich):,} ({100 * len(rich) / paid_ranges:.0f}%) start at ${k_}K or more. "
                             + mix_note("the share across all US jobs is lower.", "the share across all US jobs can differ.")))
             if len(rr_) >= 3:
                 qa_.append((f"What careers make over ${k_},000 a year?", "By open postings today: " + ", ".join(f"{rlow(nm_)} ({c_:,}" + (f", median {money(m_)})" if m_ else ")") for c_, _, nm_, m_, _ in rr_[:6]) + ". The full ranking is in the table above."))
@@ -12067,6 +12226,7 @@ def main():
         add(f"salary/{k_}k/", f"Jobs that pay ${k_}K or more", rich, (("Salaries", "salaries/"),), f"sal={k_ * 1000}", "", f" whose advertised range starts at ${k_}K or more", [("pay", f"${k_}K+")])
         add(f"salary/{k_}k/remote/", f"Remote jobs that pay ${k_}K or more", [j for j in rich if j["remote"]], (("Salaries", "salaries/"), (f"${k_}K+", f"salary/{k_}k/")),
             f"sal={k_ * 1000}&remote=1", "remote ", f" whose advertised range starts at ${k_}K or more", [("pay", f"Remote ${k_}K+"), ("remote", f"${k_}K+")])
+    del pay_from
     for cs, cname in CAT.items():
         if cs == OTHER[0]: continue
         for lv, ls, ll in LEVELS:
@@ -12128,7 +12288,6 @@ def main():
         ws_ = s_.split(" ")
         if not ws_ or not ws_[0][:1].isupper(): return s_
         return " ".join(w_[:1].upper() + w_[1:] if i_ and w_.isalpha() and w_.islower() and w_ not in SMALL_W else w_ for i_, w_ in enumerate(ws_))
-    ROLE_ORDER = {s_: i_ for i_, s_ in enumerate(by_role)}
     def kinds_of(js_, k_min=2, n_=3):
         """The kinds of work most open in a list, with their counts, and whether they are kinds of work (True) or job titles (False):
         ("software engineer (12), accountant (5) and data analyst (4)", True). Counted from by_kind, so a place list of 30 jobs costs
@@ -12573,11 +12732,23 @@ def main():
                   ("TON", "ton", r"\bTON (?:blockchain|network|ecosystem|foundation)\b|\bThe Open Network\b", "the blockchain built around Telegram"),
                   ("Starknet", "starknet", r"\bstarknet\b", "a layer-2 network whose contracts are written in Cairo")]
         cchains = []
-        ctext = {j["id"]: " ".join((j["title"], j.get("excerpt") or "", j.get("desc") or "")) for j in crypto}
-        for nm_c, sl_c, rx_c, what_c in CHAINS:
-            rx_ = re.compile(rx_c, re.I if nm_c not in ("Base", "XRP Ledger", "Sui", "TON", "Optimism") else 0)
+        # Check all chain names together. Keep only matching rows, never a copy of all the text.
+        chain_rx = [re.compile(rx, re.I if nm not in ("Base", "XRP Ledger", "Sui", "TON", "Optimism") else 0) for nm, _, rx, _ in CHAINS]
+        chain_words, chain_tests = rx_skip(chain_rx)
+        chain_jobs = [[] for _ in CHAINS]
+        crypto_by_cat = defaultdict(list)
+        last_by_id = {j["id"]: j for j in crypto}
+        for j in crypto:
+            crypto_by_cat[j["cat"]].append(j)
+            rec = last_by_id[j["id"]]
+            text = " ".join((rec["title"], rec.get("excerpt") or "", rec.get("desc") or ""))
+            words = chain_words(text)
+            for test, rx, matches in zip(chain_tests, chain_rx, chain_jobs):
+                if test(words) and rx.search(text): matches.append(j)
+        del last_by_id
+        for (nm_c, sl_c, rx_c, what_c), matches in zip(CHAINS, chain_jobs):
             if nm_c in by_tag and tslug(nm_c) not in by_role and nm_c not in SKILL_FIELD: same_as(f"crypto/chains/{sl_c}", f"skills/{tslug(nm_c)}/")      # "Ethereum jobs" is the skill page's search too, and it holds every Ethereum job
-            cadd(cchains, f"crypto/chains/{sl_c}/", f"{nm_c} jobs", [j for j in crypto if rx_.search(ctext[j["id"]])],
+            cadd(cchains, f"crypto/chains/{sl_c}/", f"{nm_c} jobs", matches,
                  "{n} at crypto and web3 companies whose postings name " + nm_c + ", " + what_c.replace("{", "").replace("}", "") + ".", "", f" that name {e(nm_c)}", least=10, label=nm_c, proper=True)
         cchains.sort(key=lambda x: -x[2])
         croles.sort(key=lambda x: -x[2]); cplaces.sort(key=lambda x: -x[2])
@@ -12585,10 +12756,10 @@ def main():
         # 4,000 px of links on a desktop and 9,000 on a phone, and crosslinks.py printed most of them again at the foot of the page
         cdir = lambda title, rows_: (f'<details class="exl"><summary><b>{e(title)}</b><span>{len(rows_)} {"list" if len(rows_) == 1 else "lists"}</span></summary><p class="rel chips">'
                                      + "".join(f'<a href="{P}/{u}">{path_fl(u)}{e(nm)}<b>{k:,}</b></a>' for u, nm, k in rows_) + "</p></details>") if rows_ else ""
-        ccats = "".join(tile(f"crypto/{s}/", CAT[s], c) for s in CAT if (c := sum(1 for j in crypto if j["cat"] == s)) >= 5)
+        ccats = "".join(tile(f"crypto/{s}/", CAT[s], c) for s in CAT if (c := len(crypto_by_cat[s])) >= 5)
         chire = "".join(tile(f"companies/{slugify(c)}/", c, k, True) for c, k in Counter(j["company"] for j in crypto).most_common(12))
         eng_pc = round(100 * sum(1 for j in crypto if j["cat"] == "engineering") / len(crypto))
-        new7_c = sum(1 for j in crypto if (j["posted"] or "") >= (datetime.date.today() - datetime.timedelta(days=7)).isoformat())
+        new7_c = sum(1 for j in crypto if (j["posted"] or "") >= wk)
         tok_rx = re.compile(r"paid in (?:crypto|usdc|usdt|stablecoins?|tokens?|btc|eth)|salary in (?:crypto|usdc|usdt|tokens?)|token (?:grants?|allocation|options)|(?:crypto|usdc) (?:salary|payroll)", re.I)
         n_tok = sum(1 for j in crypto if tok_rx.search(" ".join((j.get("salary") or "", j.get("excerpt") or "", j.get("desc") or ""))))
         crypto_qa = [("Are there jobs that pay in crypto?", f"Some: {n_tok:,} of the {len(crypto):,} open crypto jobs here {'mentions' if n_tok == 1 else 'mention'} pay in crypto, stablecoins or token grants in the posting. "
@@ -12622,7 +12793,7 @@ def main():
                 # the directory of every narrower list.
                 crypto, intro_for(crypto, "", " at crypto, web3 and blockchain companies", row=True) + crypto_pay_, stats="rest",
                 extra=labrow("Kind", [f'<a href="{P}/{u}">{e(nm)}</a>' for u, nm, _ in ckinds])
-                + labrow("Field", [f'<a href="{P}/crypto/{s}/">{e(CAT[s])}</a>' for s in CAT if sum(1 for j in crypto if j["cat"] == s) >= 5]),
+                + labrow("Field", [f'<a href="{P}/crypto/{s}/">{e(CAT[s])}</a>' for s in CAT if len(crypto_by_cat[s]) >= 5]),
                 pics=mini_pics(crypto), list_title="All crypto jobs, newest first",
                 hub=crypto_sal_ + section("Who is hiring in crypto", f'<ul class="tiles">{chire}</ul>', ("companies/", "All companies"))
                 + section("Every crypto list: [[by field, profession, place and blockchain]]", f'<p class="tgrp">By field</p><ul class="tiles">{ccats}</ul><div class="exls">'
@@ -12632,7 +12803,7 @@ def main():
                 faq_first=("What counts as a crypto job here?", f"A job at a company whose business is crypto, web3 or blockchain: exchanges, wallets, custody, blockchain infrastructure, DeFi and analytics. "
                            f"Of the {len(crypto):,} open today, {eng_pc}% are engineering jobs; the rest are in compliance, marketing, support, finance, design and other fields, so the list is not only for programmers."))
         for s, name in CAT.items():
-            cj = [j for j in crypto if j["cat"] == s]
+            cj = crypto_by_cat[s]
             if len(cj) >= 5:
                 row_c, kw_c = list_parts(f"{name} jobs in crypto & web3", cj, proper=True)
                 listing(f"crypto/{s}/", f"{name} jobs in crypto & web3", f"{name} Jobs in Crypto & Web3 ({len(cj):,} open) | {SITE}",
@@ -12670,7 +12841,7 @@ def main():
     ent_top = section("Internships or a first full-time job", f'<p>{len(intern_e):,} of the {len(jr):,} are internships and {len(jr) - len(intern_e):,} are first jobs: junior, trainee, apprentice and graduate roles. '
                       f'<a href="{P}/internships/">All internships</a> · <a href="{P}/remote/entry-level/">Remote entry-level jobs</a> · <a href="{P}/categories/internships-entry-level/">Kinds of work open to beginners</a></p>')
     ent_after = ""
-    combo_paths = {c_[0] for c_ in combos}
+    combo_paths = COMBO_PATHS
     if len(best_e) >= 3:
         ent_after += section("Entry-level jobs that pay the most", '<div class="tablewrap"><table><tr><th>Kind of work</th><th>Open entry-level roles</th><th>Median advertised pay</th></tr>'
                              + "".join(f'<tr><td><a href="{P}/roles/{s_}/entry-level/">{e(nm_)}</a></td><td>{c_:,}</td><td>{money(m_)}</td></tr>' if f"roles/{s_}/entry-level/" in combo_paths else
@@ -12682,6 +12853,7 @@ def main():
     # 5.5 to 5.9) and this page linked to none of them. The place lists by size, so the hub leads to the pages searchers are shown.
     ent_pl = sorted(((len(js_), p_, h_) for p_, h_, js_, *_ in combos if re.fullmatch(r"locations/[^/]+/entry-level/", p_) and h_.startswith("Entry-level jobs in ")),
                     key=lambda x_: (-x_[0], x_[1]))
+    del combos           # the later pages need the paths and counts only
     if len(ent_pl) >= 3:
         ent_after += section("Entry-level jobs [[by city and country]]", '<p class="rel chips">'
                              + "".join(f'<a href="{P}/{p_}">{e(h_[len("Entry-level jobs in "):])} <b>{c_:,}</b></a>' for c_, p_, h_ in ent_pl[:48]) + "</p>",
@@ -12733,10 +12905,9 @@ def main():
         """"What jobs can I get with SQL?" (People also ask): the kinds of work that ask for it, with counts and pay; and the skills asked with it."""
         kind_ = by_kind(js)
         rows_ = []
-        for s_, (nm_, rj_) in by_role.items():
-            if s_ in BROAD: continue
-            hit_ = kind_.get(s_, [])
-            if len(hit_) >= 5:
+        for s_, hit_ in kind_.items():
+            if s_ not in BROAD and len(hit_) >= 5:
+                nm_ = by_role[s_][0]
                 pay_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in hit_ if j["usd"])
                 rows_.append((len(hit_), s_, nm_, median(pay_) if len(pay_) >= 5 else 0))
         rows_.sort(reverse=True)
@@ -13414,7 +13585,7 @@ def main():
                               + (f'The last column is the closest US government occupation, all employers, <a href="{bls_wages.SOURCE}">Bureau of Labor Statistics</a>, {bls_wages.PERIOD}. ' if gov_any else "")
                               + "Advertised, not verified pay.</p>", label="Pay", sub=f"The {len(prow)} kinds of work with the most openings, the best paid first.")
         # what the postings ask for, from their own words (full texts only: the list is long and the texts are many)
-        full_ = [j for j in js_ if j.get("desc")][:4000]
+        full_ = list(islice((j for j in js_ if j.get("desc")), 4000))
         cells_ = []
         pct_ = lambda k_, n2_: "&lt;1%" if 100 * k_ < n2_ else f"{100 * k_ / n2_:.0f}%"
         for lab_, rx_ in F_.get("ask", ()):
@@ -13537,10 +13708,14 @@ def main():
                 SAME_QUERY["field remote " + fs].extend([f"categories/{fs}/remote/", f"remote/{cs_}/"])
     # The job lists with no field page of their own (/jobs/engineering/, /jobs/manufacturing/, /jobs/consulting/) are the pages for their
     # own searches: the same parts as a field page (fields_info.CAT_FIELDS). Their kinds of work are the roles with most of their jobs here.
+    # Count roles from the jobs in a field or place. A repeated id still counts each job of its role.
+    def role_counts(group):
+        return Counter(s_ for jid in {j["id"] for j in group}
+                       for s_ in chain(job_roles.get(jid, ()), extra_roles.get(jid, ())))
     for s, name, js in CAT_LATER:
-        ids_ = {j["id"] for j in js}
+        counts_ = role_counts(js)
         live_c = sorted(((s_, nm, len(rj)) for s_, (nm, rj) in by_role.items() if s_ not in BROAD
-                         and (k_ := sum(1 for j in rj if j["id"] in ids_)) >= 20 and k_ >= 0.5 * len(rj)), key=lambda x: -x[2])
+                         and (k_ := counts_[s_]) >= 20 and k_ >= 0.5 * len(rj)), key=lambda x: -x[2])
         fp_ = field_parts(s, name, skills_info.CATEGORIES.get(s, rlow(name) + " work"), live_c, js, F_=fields_info.CAT_FIELDS[s],
                           ent_url=f"jobs/{s}/junior/" if (OUT / "jobs" / s / "junior" / "index.html").exists() else "")
         hs_ = hub_sections(f"{name} roles", js)
@@ -13957,9 +14132,35 @@ def main():
                    'The H-1B mark is read from the US Department of Labor’s LCA disclosure data instead (fiscal years 2025 and 2026, read on '
                    + fdate(H1B_SRC.get("read", ""), True) + ').</p>', sid="marks"), cls="hub dh")
     STACK = {c: [t for t, _ in Counter(t for j in js if j["active"] for t in j["tags"]).most_common(10)] for c, js in companies.items()}
-    WHO_USES = defaultdict(list)                                           # skill -> the employers it is among the ten of: 24,819 employers were compared pair by pair (24 Dec 2026)
-    for c, tags_ in STACK.items():
-        for t in tags_: WHO_USES[t].append(c)
+    # One bit per employer, highest bit first in the tie-break order. A common skill can
+    # belong to thousands of employers. Intersect the bit sets instead of counting all those
+    # employers again for every company page.
+    employers = sorted(STACK, key=lambda c: (OPEN[c], c))
+    who_uses = defaultdict(int)
+    for i, c in enumerate(employers):
+        for tag in STACK[c]: who_uses[tag] |= 1 << i
+
+    def similar_employers(company, tags):
+        if len(tags) < 4: return []
+        # at_least[k] covers employers sharing at least k of the tags seen so far.
+        at_least = [0] * (len(tags) + 2)
+        for i, tag in enumerate(tags, 1):
+            mask = who_uses[tag]
+            for k in range(i, 1, -1):
+                at_least[k] |= at_least[k - 1] & mask
+            at_least[1] |= mask
+        out = []
+        for k in range(len(tags), 3, -1):
+            matches = at_least[k] & ~at_least[k + 1]
+            while matches:
+                i = matches.bit_length() - 1
+                matches ^= 1 << i
+                other = employers[i]
+                if other != company:
+                    out.append((k, OPEN[other], other))
+                    if len(out) == 6: return out
+        return out
+
     PLACE_NAME = {slug: name.removeprefix("the ") for name, slug, _ in PLACES}
     PLACE_NAME_THE = {slug: name for name, slug, _ in PLACES}          # "the United States" inside a sentence
     PLACE_RULE = {slug: rule for _, slug, rule in PLACES}
@@ -14015,9 +14216,11 @@ def main():
         top_cats = Counter(CAT[j["cat"]] for j in act).most_common(3)
         rem_c = sum(j["remote"] for j in act)
         facts = [("Listed when last read" if act and all(x_["id"] in UNSEEN for x_ in act) else "Open roles", f"{len(act):,}"), ("Remote", f"{rem_c:,}")]
+        if len(act) >= 5:
+            pay_s = sum(bool(j["salary"]) for j in act)
+            old_ = sum(1 for j in act if (j["posted"] or j["first_seen"])[:10] <= STALE_DAY)
         if len(act) >= 10:
-            facts.append(("State the pay", f"{100 * sum(bool(j['salary']) for j in act) / len(act):.0f}%"))
-            old_ = sum(1 for j in act if (j["posted"] or j["first_seen"])[:10] <= (datetime.date.today() - datetime.timedelta(days=LONG_OPEN)).isoformat())
+            facts.append(("State the pay", f"{100 * pay_s / len(act):.0f}%"))
             facts.append((f"Open {LONG_OPEN} days or more", f"{100 * old_ / len(act):.0f}%"))
         if len(sal_mid) >= 15: facts.append((f"Median advertised salary, {len(sal_mid):,} postings", money(median(sal_mid))))
         op_, cl_, mood = PULSE.get(c, (0, 0, "Steady"))
@@ -14027,10 +14230,8 @@ def main():
         tb_ = []
         if fresh_n.get(c, 0) >= 3 and c not in CHURN: tb_.append(("Actively hiring", f"{fresh_n[c]:,} roles posted in the last 7 days"))
         if len(act) >= 5:
-            pay_s = sum(bool(j["salary"]) for j in act)
-            old5 = sum(1 for j in act if (j["posted"] or j["first_seen"])[:10] <= (datetime.date.today() - datetime.timedelta(days=LONG_OPEN)).isoformat())
             if pay_s >= len(act) / 2: tb_.append(("States the pay", f"{round(100 * pay_s / len(act))}% of its open roles state it"))
-            if old5 < len(act) / 4 and c not in CHURN: tb_.append(("Few old postings", f"{round(100 * old5 / len(act))}% open {LONG_OPEN} days or more"))
+            if old_ < len(act) / 4 and c not in CHURN: tb_.append(("Few old postings", f"{round(100 * old_ / len(act))}% open {LONG_OPEN} days or more"))
         if (h1b_m := h1b_mark(slug)): tb_.append(h1b_m)        # certified H-1B filings (data/h1b.json), with the year and the count
         if c in REM_PLACE: tb_.insert(0, ("Remote employer", f"No. {REM_PLACE[c]} of the {REM_N} best for remote jobs"))
         TB[c] = tb_
@@ -14068,7 +14269,7 @@ def main():
                  f'<p class="note"><a href="{P}/widgets/">More widgets and badges</a></p></details>')
         stack = [t for t, _ in Counter(t for j in act for t in j["tags"]).most_common(10)]
         where = Counter(p_ for j in act for p_ in j["places"] if p_ in PLACE_LIVE).most_common(6)      # only places that have a page
-        sim = sorted(((k_, OPEN[o], o) for o, k_ in Counter(o for t in stack for o in WHO_USES[t]).items() if o != c and k_ >= 4), reverse=True)[:6]
+        sim = similar_employers(c, stack)
         overview = ""
         pay_by = {}
         for j in act:
@@ -14159,9 +14360,12 @@ def main():
         hire_qa = []
         full_c = [j for j in act if j.get("desc")]
         if len(full_c) >= 10:
-            low_c = [(j["desc"], j["desc"].lower()) for j in full_c]
-            steps_c = [(n_, sum(1 for d_, lo_ in low_c if any(w_ in lo_ for w_ in HIRE_WORDS[n_]) and rx_.search(d_))) for n_, rx_ in HIRE_STEPS]
-            steps_c = [(n_, k_) for n_, k_ in steps_c if k_ >= max(2, len(full_c) // 20)]
+            step_counts = Counter()
+            for j in full_c:
+                low_c = j["desc"].lower()
+                for n_, rx_ in HIRE_STEPS:
+                    if any(w_ in low_c for w_ in HIRE_WORDS[n_]) and rx_.search(j["desc"]): step_counts[n_] += 1
+            steps_c = [(n_, step_counts[n_]) for n_, _ in HIRE_STEPS if step_counts[n_] >= max(2, len(full_c) // 20)]
             if len(steps_c) >= 2:
                 overview += section(f"How hiring works at {c}", '<ol class="steps">' + "".join(f"<li><b>{e(n_)}</b> is named in {k_:,} of the {len(full_c):,} postings we hold in full.</li>" for n_, k_ in steps_c) + "</ol>"
                                     f'<p class="note">Counted from the words of {e(c)}’s own open postings, in the order these steps usually come. A step a posting does not mention may still be part of the process.</p>', sid="hiring")
@@ -14180,7 +14384,7 @@ def main():
                                 '<p class="note">Employers whose open jobs are mostly in the same field, with about as many open roles; the number is their open jobs today.</p>', sid="near")
         # design, step 3 (19 Nov 2026): the company's first screen in the same framed panel as the lists and the key pages
         # 21 Dec 2026: list_head(), the same first block as every list, with the company's mark beside its name
-        pay_h = sorted((lo + hi) / 2 for j in act if j["usd"] for lo, hi in [j["usd"]])
+        pay_h = sorted(sal_mid)
         top_c = partial(list_head, [("Companies", "companies/")], f"Jobs at {c}", act or js, f"{money(pay_h[len(pay_h) // 4])}–{money(pay_h[3 * len(pay_h) // 4])}" if len(pay_h) >= 5 else "",
                         name=c, what=f"Listed when last read" if un_c else "Open roles", checked=checked_day(c, act or js), h1_html=f'<div class="jhead cohead">{ava(c, "lg")}<h1>Jobs at {e(c)}</h1></div>',
                         line="" if act else f"No open roles today · {len(arc):,} closed, kept below")
@@ -14215,7 +14419,7 @@ def main():
         shut7_ = sum(1 for j in arc if (j.get("closed") or "") >= wk7)
         yrs_c = sorted(j["years"] for j in act if j.get("years"))
         lv_ = Counter(j["level"] for j in act if j["level"])
-        pay_c = sorted((lo + hi) / 2 for j in act if j["usd"] for lo, hi in [j["usd"]])
+        pay_c = pay_h
         interns_ = sum(1 for j in act if j["level"] == "Intern")
         co_qa = list(hire_qa)
         if act:
@@ -14258,7 +14462,7 @@ def main():
                 if len(pk_) >= 2:
                     co_qa.append((f"What benefits does {c} offer?", f"Besides the salary, its {len(act):,} open postings most often name " + ", ".join(f"{x_.lower()} ({k_:,})" for x_, k_ in pk_[:5])
                                   + ". Counted from the postings’ own words; the full package is on its careers site and in the offer."))
-            if (src_q := official_source(act)):
+            if (src_q := src_):
                 co_qa.append((f"Where is the official {c} careers page?", f"{c} publishes its jobs on {src_q[0]}" + (f", through the hiring system {src_q[2]}" if src_q[2] else "")
                               + f". The {len(act):,} roles listed here were read from there, and “Apply on company site” on each job opens that posting. {SITE} lists the jobs and takes no applications itself."))
                 co_qa.append((f"How do I know a job offer from {c} is real?", f"Check that the role is on {src_q[0]}, where {c} publishes its openings, and apply only there. "
@@ -14322,7 +14526,7 @@ def main():
     # job pages, serve.py builds each page when it is asked for; "both" writes the pages as well, for records_test.py. Unset: pages only.
     rec_mode = os.environ.get("HRN_RECORDS", "")
     if rec_mode:
-        import records, sys
+        import records
         size = records.save(ROOT / "data" / "jobs.db", jobs, sys.modules[__name__])
         print(f"job records: {len(jobs):,} in data/jobs.db, {size / 2**20:.0f} MiB")
     if rec_mode == "1":
@@ -14991,12 +15195,13 @@ def main():
                 if w_ and w_[0] not in DUTY_SKIP and len(w_[0]) > 2: seen_.add((j["company"], w_[0]))
         c_ = Counter(v_ for _, v_ in seen_)
         return [(v_, k_) for v_, k_ in c_.most_common(6) if k_ >= 3] if n_ >= 10 else []
+    @lru_cache(maxsize=None)
     def role_facts(r_):
         nm_, rj_ = by_role[r_]
         k_ = len(rj_)
         # the share of the postings held in full that name a master's degree or a doctorate (search check, 18 Nov 2026: Bing's answer to
         # "data analyst vs data scientist" has an education line, bachelor against master or PhD; here it is counted, not remembered)
-        full_ = [j for j in rj_ if j.get("desc")][:3000]
+        full_ = list(islice((j for j in rj_ if j.get("desc")), 3000))
         adv_ = (100 * sum(1 for j in full_ if ADV_DEG.search(j["desc"])) / len(full_), len(full_)) if len(full_) >= 20 else None
         mids_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in rj_ if j["usd"])
         yrs_ = sorted(j["years"] for j in rj_ if j.get("years"))
@@ -15235,9 +15440,12 @@ def main():
         return sorted(rows_, key=lambda r_: (-r_[0], r_[3]))[:k]
     def visa_kinds(pj):
         """Which visas the postings name, from the posting text (People also ask: "Which companies will sponsor me?", "What visa…?")."""
-        txt_ = [(j, (j.get("desc") or "") + " " + (j.get("excerpt") or "")) for j in pj]
-        rows_ = [(sum(1 for _, t_ in txt_ if rx.search(t_)), nm) for nm, rx in VISA_RX]
-        rows_ = [(k, nm) for k, nm in rows_ if k]
+        visa_counts = Counter()
+        for j in pj:
+            text = (j.get("desc") or "") + " " + (j.get("excerpt") or "")
+            for nm, rx in VISA_RX:
+                if rx.search(text): visa_counts[nm] += 1
+        rows_ = [(k, nm) for nm, k in visa_counts.items()]
         cos_ = Counter(j["company"] for j in pj).most_common(10)
         out_ = ""
         if rows_:
@@ -15283,9 +15491,12 @@ def main():
     lap('Perks, employment type, work from anywhere')
     # Perks, employment type, work from anywhere
     perk_tiles, perk_rows = "", []
+    perk_jobs = defaultdict(list)
+    for j in active:
+        for perk in set(j.get("perks", ())): perk_jobs[perk].append(j)
     for name, slug, _ in PERKS:
-        pj = [j for j in active if name in j.get("perks", [])]
         if name not in PERK_OK: continue
+        pj = perk_jobs[name]
         perk_tiles += tile(f"perks/{slug}/", name, len(pj))
         perk_rows.append((name, slug, len(pj)))
         # SERP_WORK row 15 ("jobs with visa sponsorship"): title casing, the five views (who hires, where, which work, pay), and the
@@ -15346,6 +15557,7 @@ def main():
              + section("What each perk means, and [[what to ask]]", '<div class="feats">' + "".join(
                  f'<div class="feat"><h3><a href="{P}/perks/{sl_}/">{e(nm_)}</a></h3><p>{e(PERK_INFO[nm_][0])} <b>Before you count on it:</b> {e(PERK_INFO[nm_][1])}</p></div>'
                  for nm_, sl_, _ in perk_rows if nm_ in PERK_INFO) + "</div>", label="Before you count on it"), cls="hub")
+    del perk_jobs
     for et, path, h1 in (("Contract", "contract/", "Contract jobs"), ("Part-time", "part-time/", "Part-time jobs"), ("Internship", "internships/", "Internships")):
         ej = [j for j in active if et in et_of(j)]
         if len(ej) >= 8:
@@ -15513,10 +15725,11 @@ def main():
                 "Skills ranked by postings published in the last seven days.", ["#", "Skill", "Posted this week", "Open roles in total"],
                 [trow([rank(i), tl(t), f"{k:,}", f"{a_:,}"]) for i, (t, k, a_) in enumerate(x for x in week_tag[:30] if x[1])], ("new/", "See new jobs")),
     ]
+    age_today = datetime.date.today()
     def age_days(j):
-        try: return (datetime.date.today() - datetime.date.fromisoformat((j["posted"] or j["first_seen"])[:10])).days
+        try: return (age_today - datetime.date.fromisoformat((j["posted"] or j["first_seen"])[:10])).days
         except Exception: return 0
-    co_act = {c: [j for j in js if j["active"]] for c, js in companies.items()}
+    co_act = co_open
     # "Companies hiring the most right now" (search and AI answers check, 18 Nov 2026). Google's answer to this query names the
     # employers with the number of open roles each (from TrueUp) and groups them by sector; the first results are lists ("100 Companies
     # Now Hiring", "40+ Companies That Are Hiring Right Now"). The site had a ranking for the week and one per field, and no page that
@@ -15633,6 +15846,7 @@ def main():
         best_ = max(((len(mine_ & set(STACK.get(cfacts[b_]["name"], ()))), cfacts[b_]["n"], b_) for b_ in big_ if b_ != a_), default=None)
         if best_ and best_[0] >= 6 and frozenset((a_, best_[2])) not in vs_seen:
             vs_pairs.append((a_, best_[2])); vs_seen.add(frozenset((a_, best_[2])))
+    @lru_cache(maxsize=None)
     def vs_extra(c):
         """What a pair page shows beyond the bars: office policy, this week, places, levels, pay by field and by level."""
         act_ = [j for j in companies[c] if j["active"]]
@@ -15642,7 +15856,10 @@ def main():
             if j["usd"]:
                 pay_f[j["cat"]].append((j["usd"][0] + j["usd"][1]) / 2); pay_l[LVL_NAME[j["level"]]].append((j["usd"][0] + j["usd"][1]) / 2)
         yrs_ = sorted(j["years"] for j in act_ if j.get("years"))
-        return dict(hyb=sum(1 for j in act_ if j.get("hybrid") and not j["remote"]), rem=sum(1 for j in act_ if j["remote"]), n=len(act_),
+        listed = co_act.get(c, [])
+        kinds = ", ".join(f"{rlow(nm_)} ({c_:,})" for c_, _, nm_, _, _ in role_rows(listed, 3)[:3]) or "–"
+        us_persons = sum(1 for j in listed if US_PERSON_RX.search((j.get("excerpt") or "") + " " + (j.get("desc") or "")))
+        return dict(kinds=kinds, us_persons=us_persons, hyb=sum(1 for j in act_ if j.get("hybrid") and not j["remote"]), rem=sum(1 for j in act_ if j["remote"]), n=len(act_),
                     closed=sum(1 for j in companies[c] if not j["active"] and (j.get("closed") or "") >= week),
                     places=[PLACE_NAME[p_] for p_, _ in Counter(p_ for j in act_ for p_ in j["places"] if p_ in PLACE_LIVE).most_common(3)],
                     levels=Counter(LVL_NAME[j["level"]] for j in act_ if j["level"]), yrs=yrs_[len(yrs_) // 2] if len(yrs_) >= 5 else None,
@@ -15670,14 +15887,12 @@ def main():
                      ("Levels named in titles", ", ".join(f"{k} {v:,}" for k, v in XA["levels"].most_common(3)) or "–", ", ".join(f"{k} {v:,}" for k, v in XB["levels"].most_common(3)) or "–"),
                      ("Experience asked (median)", f"{XA['yrs']} years" if XA["yrs"] is not None else "too few postings say", f"{XB['yrs']} years" if XB["yrs"] is not None else "too few postings say")]
         ja_, jb_ = co_act.get(A["name"], []), co_act.get(B["name"], [])
-        top_kinds = lambda js_: ", ".join(f"{rlow(nm_)} ({c_:,})" for c_, _, nm_, _, _ in role_rows(js_, 3)[:3]) or "–"
-        side_rows[2:2] = [("Hiring most for", top_kinds(ja_), top_kinds(jb_)),
+        side_rows[2:2] = [("Hiring most for", XA["kinds"], XB["kinds"]),
                           ("Internships and junior roles", f"{sum(1 for j in ja_ if j['entry']):,}", f"{sum(1 for j in jb_ if j['entry']):,}")]
         # 26 Nov 2026, ChatGPT (temporary chat, search on) "SpaceX vs Anduril careers": it took the hiring table from this page and added
         # "an important hiring restriction": export-control rules (ITAR) limit many roles to US citizens or "U.S. persons". Counted in the
         # postings' own words, on every pair where one side has five such postings.
-        usp_ = lambda js_: sum(1 for j in js_ if US_PERSON_RX.search((j.get("excerpt") or "") + " " + (j.get("desc") or "")))
-        ua_, ub_ = usp_(ja_), usp_(jb_)
+        ua_, ub_ = XA["us_persons"], XB["us_persons"]
         if max(ua_, ub_) >= 5:
             side_rows.append(("Ask for US citizenship, “U.S. person” status or a clearance", f"{ua_:,} of {len(ja_):,} ({pct_(ua_, len(ja_))})", f"{ub_:,} of {len(jb_):,} ({pct_(ub_, len(jb_))})"))
             qa_.append((f"Do {A['name']} and {B['name']} hire people who are not US citizens?",
@@ -15826,7 +16041,7 @@ def main():
     # Trovit). Until then one file held the 10,000 newest jobs with only their opening lines. Written job by job, see job_feed.py.
     import job_feed, sys as sys_
     try:
-        JFEED = job_feed.write(OUT / "feeds", order(active), sys_.modules[__name__])
+        JFEED = job_feed.write(OUT / "feeds", newest_first, sys_.modules[__name__])
     except OSError as ex_:                   # a full disk: the rest of the site is still built and uploaded, without the feed files
         for f_ in (OUT / "feeds").glob("jobs*.xml*"): f_.unlink(missing_ok=True)      # no half-written file on the site
         JFEED = {"jobs": 0, "parts": [], "left": {}, "stopped": f"not written: {ex_}"}
@@ -16215,11 +16430,13 @@ def main():
                                                                                                      + "the soft skills today’s postings for this work name most. A reader finds each kind at a glance.")
         pts.append(f"<b>About {round(words_, -1)} words.</b> One page with room to spare: the first third decides whether the rest is read.")
         return ('<div class="rexwhy"><p class="flabel">Why this example works</p><ul class="ticks">' + "".join(f"<li>{x}</li>" for x in pts) + "</ul></div>") if len(pts) >= 3 else ""
+    # The same counts in the same order serve six guides per role, from resume to hiring.
+    skill_counts_by_role = {}
     for slug_r, (rname, rj) in by_role.items():
         if not has_rex(slug_r): continue
         fs, fn = fam_of.get(slug_r, ("operations-administration", "Operations and administration"))
         low, psn = rlow(rname), person(slug_r, rname)      # the field ("accounting resume") and the person ("skills for an accountant")
-        cnt_ = Counter(t for j in rj for t in j["tags"])
+        cnt_ = skill_counts_by_role[slug_r] = Counter(t for j in rj for t in j["tags"])
         top_ = resume_examples.asked(slug_r, cnt_.most_common(), len(rj))
         tech_ = slug_r in resume_examples.TECH
         d = resume_examples.example(slug_r, roles_info.person(slug_r, rname), fs, top_, rlow(fn))      # without an example of its own, the title on the paper is the person
@@ -16228,10 +16445,10 @@ def main():
         # kind; ours was one comma list). Technical: what the work consists of; tools: the ones today's postings name; soft: the workplace
         # skills named most in this work's posting texts (a sample of 250), each by 10% of them at least. The builder keeps the one line.
         named_s = {t for t, _ in top_}
-        soft_txt = [j["desc"] for j in rj if j.get("desc")][:250]
+        soft_txt = list(islice((j["desc"] for j in rj if j.get("desc")), 250))
         soft_c = Counter()
         for t_ in soft_txt:
-            for g_ in {m_.lastgroup for m_ in SOFT_RX.finditer(t_)}: soft_c[SOFT_SKILLS[int(g_[1:])][0]] += 1
+            for g_ in soft_hits(t_): soft_c[SOFT_SKILLS[int(g_[1:])][0]] += 1
         soft_ = [(nm_, k_) for nm_, k_ in soft_c.most_common() if nm_ in SOFT_RESUME and k_ >= 0.1 * len(soft_txt)][:3] if len(soft_txt) >= 20 else []
         groups_ = ([["Technical skills" if tech_ else "Hard skills", [x for x in skills_ if x not in named_s]]] + ([["Tools and technologies" if tech_ else "Tools", [x for x in skills_ if x in named_s]]] if named_s & set(skills_) else [])
                    + ([["Soft skills", [nm_.lower() for nm_, _ in soft_]]] if soft_ else []))
@@ -16474,7 +16691,7 @@ def main():
         fs, fn = fam_of.get(slug_r, ("operations-administration", "Operations and administration"))
         low, psn = rlow(rname), person(slug_r, rname)
         lines_ = [ln.strip() for ln in (d["exp"][0]["text"] if d["exp"] else "").split("\n") if ln.strip()][:2]
-        cnt_ = Counter(t for j in rj for t in j["tags"])
+        cnt_ = skill_counts_by_role[slug_r]
         top_ = [t for t, _ in resume_examples.asked(slug_r, cnt_.most_common(), len(rj))][:3]
         tech_ = slug_r in resume_examples.TECH
         cl_head = "[Your name]\n[Phone] · [Email] · [LinkedIn or portfolio link]\n\n[Date]\n\n[Hiring manager’s name]\n[Company]\n[Company address]\n\n"
@@ -16593,7 +16810,7 @@ def main():
         mids_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in rj if j["usd"])
         paid_pct = pc_(sum(1 for j in rj if j["salary"]), n_)
         q_ = lambda q: mids_[min(len(mids_) - 1, int(len(mids_) * q))]
-        cnt_ = Counter(t for j in rj for t in j["tags"])
+        cnt_ = skill_counts_by_role[slug_r]
         top_ = [(t, k) for t, k in resume_examples.asked(slug_r, cnt_.most_common(), n_)][:4]
         perk_ = Counter(x for j in rj for x in j.get("perks", []) if "egree" not in x).most_common(3)      # a requirement, not a benefit
         rem_pct = pc_(sum(1 for j in rj if j["remote"]), n_)
@@ -16706,6 +16923,20 @@ def main():
     SWITCH_RX = re.compile(r"career (?:chang|switch|transition)\w*|chang(?:e|ing) (?:careers?|fields?)|transferable skills|boot ?camp|self-taught|non-traditional (?:background|path)", re.I)
     CERT_RX = re.compile(r"\b(AWS Certified[\w -]{0,30}|Azure [\w ]{0,20}Certifi\w+|Google (?:Cloud|Data Analytics)[\w ]{0,20}Certifi\w+|PMP|CPA|CFA|CISSP|CISM|Security\+|"
                          r"CompTIA [A-Z][\w+]*|Scrum Master|CSM|Salesforce Certified[\w -]{0,25}|Tableau Certified[\w -]{0,20}|ITIL|SHRM-(?:CP|SCP)|PHR|CKA|Six Sigma)\b")
+    cert_words = tuple(w for alt in rx_needs(CERT_RX.pattern, flags=CERT_RX.flags) for w in alt)
+    # A posting can match several roles. Read its text once, in the same input order as by_role.
+    certs_by_role, degrees, changes = defaultdict(Counter), Counter(), defaultdict(list)
+    for j in active:
+        text = j.get("desc") or j.get("excerpt")
+        if not text or not (matched := [r for r in j["roles"] if r in rex_data]): continue
+        lower = text.lower()
+        if not cert_words or any(w in lower for w in cert_words):
+            certs = [m.strip() for m in set(CERT_RX.findall(text))]
+            if certs:
+                for r in matched: certs_by_role[r].update(certs)
+        if "No degree required" not in j.get("perks", []) and DEGREE_RX.search(text): degrees.update(matched)
+        if any(w in lower for w in ("career", "chang", "ferable", "camp", "taught", "non-trad")) and SWITCH_RX.search(text):
+            for r in matched: changes[r].append(j["id"])
     for slug_r, d in rex_data.items():
         rname, rj = by_role[slug_r]
         if len(rj) < 20: continue
@@ -16719,11 +16950,11 @@ def main():
         nodeg = pc_(sum(1 for j in rj if "No degree required" in j.get("perks", [])), n_)
         jr_pay = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in begin if j["usd"])
         all_pay = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in rj if j["usd"])
-        cnt_ = Counter(t for j in rj for t in j["tags"])
+        cnt_ = skill_counts_by_role[slug_r]
         top_ = resume_examples.asked(slug_r, cnt_.most_common(), n_)[:5]
         titles_ = [t for t, _ in Counter(j["title"] for j in begin).most_common(30) if len(t) <= 50][:5]
         lines_ = [ln.strip() for ln in (d["exp"][0]["text"] if d["exp"] else "").split("\n") if ln.strip()][:2]
-        certs_ = Counter(m.strip() for j in rj for m in set(CERT_RX.findall(j.get("desc") or j.get("excerpt") or "")))
+        certs_ = certs_by_role[slug_r]
         with_text = sum(1 for j in rj if j.get("desc"))
         # one mention is noise ("CPA" once in a data analyst posting); since 24 Nov 2026 also under 2% of the postings read in full
         # (the data analyst page listed "CFA, Six Sigma, PMP", each in a handful of finance-team postings among 1,500)
@@ -16798,16 +17029,14 @@ def main():
         # Three ways in (PLAN_RU step 5): what the postings say about a degree, counted in the postings that carry text
         txt_ = [j for j in rj if (j.get("desc") or j.get("excerpt"))]
         if len(txt_) >= 20:
-            tx_ = lambda j: (j.get("desc") or j.get("excerpt") or "")
-            nd_k = [j for j in txt_ if "No degree required" in j.get("perks", [])]
-            dg_k = [j for j in txt_ if "No degree required" not in j.get("perks", []) and DEGREE_RX.search(tx_(j))]
-            sw_k = [j for j in txt_ if SWITCH_RX.search(tx_(j))]
+            nd_k = sum("No degree required" in j.get("perks", []) for j in txt_)
+            sw_k = changes[slug_r]
             tn_ = len(txt_)
             cc_rows.append((slug_r, rname, len(sw_k), tn_, len(begin), (median(jr_pay) if len(jr_pay) >= 8 else None), nodeg, n_))
-            cc_ids.update(j["id"] for j in sw_k)
-            rows_ = [("With a degree", len(dg_k), "name a degree among their requirements and do not accept experience instead",
+            cc_ids.update(sw_k)
+            rows_ = [("With a degree", degrees[slug_r], "name a degree among their requirements and do not accept experience instead",
                       "Check the wording: “or equivalent experience” is a different posting."),
-                     ("Without a degree", len(nd_k), "say a degree is not needed, or accept equivalent experience",
+                     ("Without a degree", nd_k, "say a degree is not needed, or accept equivalent experience",
                       "Lead with proof of work: past jobs and shifts, licenses and cards, and references." if roles_info.hands_on(slug_r)
                       else "Lead with proof of work: projects, results with numbers, a portfolio."),
                      ("From another kind of work", len(sw_k), "mention career changers, transferable skills, bootcamps or self-taught people",
@@ -17019,7 +17248,11 @@ def main():
     iq_hit = {}                                                                                      # each posting is read once
     for j in all_desc:
         got_ = iq_have(j["desc"])
-        iq_hit[j["id"]] = [may_(got_) and bool(rx.search(j["desc"])) for may_, (rx, _, _, _) in zip(iq_may, IQ_RX)]
+        iq_hit[j["id"]] = tuple(i for i, (may_, (rx, _, _, _)) in enumerate(zip(iq_may, IQ_RX)) if may_(got_) and rx.search(j["desc"]))
+
+    def iq_counts(pool):
+        return Counter(i for j in pool for i in iq_hit[j["id"]])
+    iq_all = iq_counts(all_desc)  # shared by every role with too few descriptions, and the site-wide figures
     def iq_li(q, why, good, sample=""):
         return (f'<li><h3>{e(q)}</h3><p class="why">{why}</p>' + (f'<p class="good"><b>A good answer shows:</b> {e(good)}</p>' if good else "")
                 + (f'<p class="good"><b>{"Answer" if not good else "Sample answer"}:</b> {e(sample)}</p>' if sample else "") + "</li>")
@@ -17063,13 +17296,14 @@ def main():
         if len(rj) < 20: continue
         fs, fn = fam_of.get(slug_r, ("operations-administration", "Operations and administration"))
         low, n_, psn = rlow(rname), len(rj), person(slug_r, rname)
-        cnt_ = Counter(t for j in rj for t in j["tags"])
+        cnt_ = skill_counts_by_role[slug_r]
         top_ = resume_examples.asked(slug_r, cnt_.most_common(), n_)[:len(SK_Q)]
         focus = [x.strip() for x in resume_examples.ROLE[slug_r][1].split(",") if x.strip()][:2] if slug_r in resume_examples.ROLE else []
         descs_ = [j for j in rj if j.get("desc")]
         own_text = len(descs_) >= 20
         pool_ = descs_ if own_text else all_desc
-        th_ = sorted(((sum(1 for j in pool_ if iq_hit[j["id"]][i_]), a, b, c, IQ_SHORT[i_]) for i_, (rx, a, b, c) in enumerate(IQ_RX)), key=lambda x: -x[0])
+        iq_totals = iq_counts(descs_) if own_text else iq_all
+        th_ = sorted(((iq_totals[i_], a, b, c, IQ_SHORT[i_]) for i_, (rx, a, b, c) in enumerate(IQ_RX)), key=lambda x: -x[0])
         th_ = [x for x in th_ if x[0] >= max(4, len(pool_) * 0.15)][:6]
         mids_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in rj if j["usd"])
         paid_pct = pc_(sum(1 for j in rj if j["salary"]), n_)
@@ -17271,6 +17505,10 @@ def main():
     def days_up(j, until=None):
         try: return (datetime.date.fromisoformat((until or TODAY)[:10]) - datetime.date.fromisoformat(j["posted"][:10])).days
         except (KeyError, TypeError, ValueError): return None
+    @lru_cache(maxsize=None)
+    def r_med(r_):
+        m_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in by_role[r_][1] if j["usd"]]
+        return money(median(m_)) if len(m_) >= 15 else "–"
     hh_dir = defaultdict(list)
     # How long the closed postings of each kind of work stayed up, every title tested once (24 Dec 2026: each of the 500 pages below went through
     # all 370,000 closed jobs with its own rule, 14 minutes of the build)
@@ -17295,7 +17533,7 @@ def main():
         rem_pct, hyb_pct = pc_(sum(1 for j in rj if j["remote"]), n_), pc_(sum(1 for j in rj if j.get("hybrid")), n_)
         yrs = sorted(j["years"] for j in rj if j.get("years"))
         y_med = yrs[len(yrs) // 2] if len(yrs) >= 10 else None
-        cnt_ = Counter(t for j in rj for t in j["tags"])
+        cnt_ = skill_counts_by_role[slug_r]
         top_ = resume_examples.asked(slug_r, cnt_.most_common(), n_)[:5]
         perk_ = Counter(x for j in rj for x in j.get("perks", []) if "egree" not in x).most_common(4)
         ages_ = sorted(x for x in (days_up(j) for j in rj) if x is not None and 0 <= x <= 730)
@@ -17332,9 +17570,6 @@ def main():
                  + (f"Half of today’s open {e(low)} postings have been up more than {age_med} days: a candidate who waits for your answer may be talking to other employers meanwhile. " if age_med is not None else "A candidate who waits for your answer may accept another offer meanwhile. ")
                  + "Tell every candidate when you will decide, and keep to it.</li></ol>")
         fam_r = [r_ for r_ in next((rs_ for fs2, _, _, rs_ in roles_info.FAMILIES if fs2 == fs), []) if r_ != slug_r and r_ in by_role and len(by_role[r_][1]) >= 20][:5]
-        def r_med(r_):
-            m_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in by_role[r_][1] if j["usd"]]
-            return money(median(m_)) if len(m_) >= 15 else "–"
         which_ = (section(f"Roles close to {e(rname)}, and what they pay", f'<p>These roles are close to {e(low)} work and often confused with it. Pick by the work you need done, then open the guide for that role:</p>'
                           '<div class="tablewrap"><table><tr><th>Role</th><th>Open postings</th><th>Median advertised pay</th><th>Guide</th></tr>'
                           + f'<tr><td><strong>{e(rname)}</strong></td><td>{n_:,}</td><td>{money(median(mids_)) if len(mids_) >= 15 else "–"}</td><td>this page</td></tr>'
@@ -17455,6 +17690,7 @@ def main():
              + role_kit(slug_r, low, "hire")
              + f'<p class="note cmpl">See also: <a href="{P}/job-descriptions/{slug_r}/">{e(low)} job description template</a> · <a href="{P}/roles/{slug_r}/">{n_:,} open {e(low)} jobs</a> · '
              + f'<a href="{P}/tools/cost-per-hire/">cost per hire calculator</a> · <a href="{P}/how-to-hire/">all hiring guides</a></p>', head=ld_, cls="kw")
+    del skill_counts_by_role, cl_up
     hh_n = sum(len(v) for v in hh_dir.values())
     hh_html = kind_dir(hh_dir, "how-to-hire", ("hiring", "hiring"))
     page("how-to-hire/", f"How to Hire…: Guides for {hh_n} Roles with Pay and Competition Data | {SITE}",
@@ -17537,8 +17773,8 @@ def main():
         visa_ = [j for j in both if "Visa sponsorship" in j.get("perks", [])]
         relo_ = [j for j in both if "Relocation support" in j.get("perks", [])]
         cos_ = Counter(j["company"] for j in both).most_common(10)
-        ids_ = {j["id"] for j in both}
-        roles_ = sorted(((sum(1 for j in rj if j["id"] in ids_), slug_r, rname) for slug_r, (rname, rj) in by_role.items() if slug_r not in BROAD and not slug_r.endswith("-speaking")), reverse=True)
+        counts_ = role_counts(both)
+        roles_ = sorted(((counts_[slug_r], slug_r, rname) for slug_r, (rname, rj) in by_role.items() if slug_r not in BROAD and not slug_r.endswith("-speaking")), reverse=True)
         roles_ = [x for x in roles_ if x[0] >= 2][:8]
         mids_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in both if j["usd"])
         rem_ = pc_(sum(1 for j in both if j["remote"]), len(both))
@@ -18138,7 +18374,9 @@ out.innerHTML=(good?'<p><b>Right.</b> Your rows match the expected result.</p>':
 catch(e){out.innerHTML='<p><b>The query did not run:</b> '+esc(e.message)+'</p>';}},function(){out.innerHTML='<p>The database engine could not be loaded. Check your connection and try again.</p>';});});})();</script>""")
     for qs_, q_ in quiz_pages.QUIZZES.items():
         sk_t = q_["skill"]; sk_slug = TAG_SLUG.get(sk_t, slugify(sk_t)); sk_n = SK_N.get(sk_t, 0)
-        sk_med = [(j["usd"][0] + j["usd"][1]) / 2 for j in active if sk_t in j["tags"] and j["usd"]]
+        # by_tag preserves input order. Count a repeated tag only once per posting.
+        tagged = by_tag.get(sk_t, ())
+        sk_med = [(j["usd"][0] + j["usd"][1]) / 2 for i, j in enumerate(tagged) if j["usd"] and (not i or j is not tagged[i - 1])]
         sk_pay = money(median(sk_med)) if len(sk_med) >= 20 else ""
         sk_has = (OUT / "skills" / sk_slug / "index.html").exists()
         n_q = len(q_["qs"]); lv_q = q_.get("levels") or [""] * n_q; tp_q = q_.get("topics") or [""] * n_q
@@ -18354,15 +18592,13 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         mids_t = [(j["usd"][0] + j["usd"][1]) / 2 for j in js_t if j.get("usd")]
         sk_tbl.append(trow([f'<a href="{P}/skills/{tslug(t)}/">{e(TAG_LONG.get(t, t))}</a>', f"<strong>{k:,}</strong>", f"{pc_(k, n)}%", money(median(mids_t)) if len(mids_t) >= 15 else "–",
                             f"{pc_(sum(1 for j in js_t if j['remote']), len(js_t))}%", f"{sum(1 for j in js_t if (j['posted'] or '') >= week):,}"]))
-    SOFT, soft_rx = SOFT_SKILLS, SOFT_RX
     # A share needs a sample, not every text: on the full record (225,000 postings with their text) reading all of them took
     # 115 s of the build on GitHub (18 Nov 2026). Every k-th posting, 15,000 at most, gives the same shares to within a point.
-    soft_all = [j for j in active if j.get("desc")]
-    soft_all = soft_all[::max(1, len(soft_all) // 15000)]
+    soft_all = all_desc[::max(1, len(all_desc) // 15000)]
     soft_n, full_n = Counter(), len(soft_all)
     for j in soft_all:
-        for i in {m_.lastgroup for m_ in soft_rx.finditer(j["desc"])}: soft_n[i] += 1
-    soft_rows = sorted(((SOFT[int(g[1:])][0], k) for g, k in soft_n.items()), key=lambda x: -x[1]) if full_n >= 200 else []
+        for i in soft_hits(j["desc"]): soft_n[i] += 1
+    soft_rows = sorted(((SOFT_SKILLS[int(g[1:])][0], k) for g, k in soft_n.items()), key=lambda x: -x[1]) if full_n >= 200 else []
     ai_js = [j for j in active if any(t in AI_TAGS for t in j["tags"])]
     ai_sk = Counter(t for j in ai_js for t in j["tags"]).most_common(8)
     best_pay = sal_by_tag[:3]
@@ -18603,9 +18839,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     # 11. what postings ask for besides tools: the situations of the interview question pages, counted over every full description
     assert len(IQ_SHORT) == len(IQ_RX)
     if len(all_desc) >= 500:
-        th_all = sorted(((sum(1 for j in all_desc if iq_hit[j["id"]][i_]), IQ_SHORT[i_]) for i_ in range(len(IQ_RX))), key=lambda x: -x[0])
+        th_all = sorted(((iq_all[i_], IQ_SHORT[i_]) for i_ in range(len(IQ_RX))), key=lambda x: -x[0])
         nd_ = len(all_desc)
-        ai_k = sum(1 for j in all_desc if iq_hit[j["id"]][IQ_SHORT.index("AI tools")])
+        ai_k = iq_all[IQ_SHORT.index("AI tools")]
         top3_ = ", ".join(f"{lab.lower()} ({pc_(k, nd_)}%)" for k, lab in th_all[:3])
         guide("what-postings-ask-besides-skills", "Beyond the tools: the work habits job postings ask for most",
               f"Counted in {nd_:,} open postings with a full description: {top3_}. What each means and how to show it in a resume and an interview.", "Reading postings",
@@ -20270,9 +20506,10 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     gl_rel_ = {t_: [] for t_, _, _, _ in GT}
     for t_ in gl_rel_:
         for o_, rx_ in gl_names_.items():
-            if o_ != t_ and rx_.search(gl_low_[t_]) and not (t_.lower() in o_.lower() or o_.lower() in t_.lower()):
+            if t_.lower() in o_.lower() or o_.lower() in t_.lower(): continue
+            if o_.lower() in gl_low_[t_] and rx_.search(gl_low_[t_]):
                 gl_rel_[t_].append((o_, 2))
-            elif o_ != t_ and gl_names_.get(t_) and gl_names_[t_].search(gl_low_[o_]) and not (t_.lower() in o_.lower() or o_.lower() in t_.lower()):
+            elif t_ in gl_names_ and t_.lower() in gl_low_[o_] and gl_names_[t_].search(gl_low_[o_]):
                 gl_rel_[t_].append((o_, 1))
     for t_ in gl_rel_:      # the terms this one names come first, then the terms that name it; the same term once; at most six
         seen_, out_ = set(), []
@@ -21679,7 +21916,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     lap('The jobs map (the owner asked for one like map.rezi.ai): a d')
     # The jobs map (the owner asked for one like map.rezi.ai): a dot per city, sized by its open jobs. The map draws in the browser from
     # data/map.json; the city list below the map is plain HTML, so the page reads and ranks without the map. See assets/map.js, geo_cities.py.
-    map_rows = order(active)                      # the same order as data/index.json, so ix[k] belongs to row k there
+    map_rows = newest_first                      # the same order as data/index.json, so ix[k] belongs to row k there
     map_keys, map_ix, map_n = {}, [], Counter()
     for j in map_rows:
         ck = city_key(j["location"] or "")
@@ -22227,9 +22464,14 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         h_ = usd_hourly(j["salary"])
         if h_: hr_of[j["id"]] = (h_[0], "h")
         elif j["usd"]: hr_of[j["id"]] = (j["usd"][0] / 2080, "y")
-    def hr_band(lo_, hi_):
-        return [j for j in active if j["id"] in hr_of and lo_ <= hr_of[j["id"]][0] < (hi_ or 10 ** 6)]
-    hr_jobs = {lo_: hr_band(lo_, hi_) for lo_, hi_ in HR_BANDS}
+    hr_jobs = {lo_: [] for lo_, hi_ in HR_BANDS}
+    thresholds = list(hr_jobs)
+    for j in active:
+        if j["id"] not in hr_of: continue
+        rate = hr_of[j["id"]][0]
+        if thresholds[0] <= rate < 10 ** 6:
+            hr_jobs[thresholds[bisect_right(thresholds, rate) - 1]].append(j)
+    all_h = sorted(v for v, _ in hr_of.values())
     hr_label = lambda lo_, hi_: f"${lo_} to ${hi_} an hour" if hi_ else f"${lo_} an hour or more"
     hr_chips = lambda cur: '<div class="pillrow" role="navigation" aria-label="Other pay">' + "".join(
         (f"<span>{e(hr_label(lo_, hi_))}</span>" if lo_ == cur else f'<a href="{P}/jobs-that-pay/{lo_}-an-hour/">{e(hr_label(lo_, hi_))}</a>') for lo_, hi_ in HR_BANDS if len(hr_jobs[lo_]) >= 20) + "</div>"
@@ -22256,8 +22498,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         nd_ = [j for j in js_ if "No degree required" in j.get("perks", [])]
         rm_ = [j for j in js_ if j["remote"]]
         en_ = [j for j in js_ if j.get("entry")]
-        all_h = [v for v, _ in hr_of.values()]
-        below_ = sum(1 for v in all_h if v < lo_)
+        below_ = bisect_left(all_h, lo_)
         nd_t = Counter(short_title(j["title"]) for j in nd_).most_common(5)
         # Search check, 25 Nov 2026 ("is $25 an hour good pay", Google US and Claude's search): the answers compare the rate with the
         # national median and give the take-home pay, and the first results disagree on the "average" (one says $54,000 a year, another
@@ -22412,12 +22653,13 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
                        + conv_rows + f'</tbody></table></div><p class="note">Any other rate or number of hours: the <a href="{P}/tools/salary-converter/">pay converter</a>.</p>', label="Conversion")
              + section("Questions about hourly pay", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in hub_qa) + "</dl>"), head=hub_ld, cls="hub")
 
+    del hr_of, hr_jobs, all_h
     # The job lists that update themselves, in one place (COMPETITOR_GAPS.md, gap 4, "collections hub"): the lists by pay, by hours, for a first job,
     # by where the work is done and by who the employer is were each a page of their own and met only in a footer row. Every count is the list's own
     # (KIND_N, or the same filter the list uses); a list that has no page today is left out of the row and of the chart.
     cl_cut_ = (datetime.date.today() - datetime.timedelta(days=2)).isoformat()      # "the last 3 days", the window of /new/
     cl_visa_ = sum(1 for j in active if "Visa sponsorship" in j.get("perks", []))
-    cl_pay_ = [(f"salary/{k_}k/", f"Pay from ${k_}K a year", sum(1 for j in active if j["usd"] and j["usd"][0] >= k_ * 1000)) for k_ in (100, 150, 200, 250, 300)]
+    cl_pay_ = [(f"salary/{k_}k/", f"Pay from ${k_}K a year", count) for k_, count in pay_counts.items()]
     cl_groups_ = [
         ("Pay that is written down", "Counted only where the employer wrote a range: the low end of it is the line.",
          cl_pay_ + [("jobs-that-pay/", "Jobs by hourly pay", sum(1 for j in active if usd_hourly(j.get("salary"))))]),
@@ -23465,7 +23707,7 @@ All of them on one page: {FULL}/help/{llm_help}
     head_ = []
     with open(OUT / "data" / "index.json", "w", encoding="utf-8") as f_:      # row by row: 900,000 rows and their text at once took a gigabyte
         f_.write(enc_(idx)[:-1] + ',"r":[')
-        for i_, j in enumerate(order(active)):
+        for i_, j in enumerate(newest_first):
             r_ = idx_row(j)
             if i_ < 300: head_.append(r_)
             f_.write(("," if i_ else "") + enc_(r_))
@@ -23491,7 +23733,7 @@ All of them on one page: {FULL}/help/{llm_help}
     api_index = []
     def api(path, name, page_path, js, cap=30):
         jobs_ = [{"id": j["slug"], "title": j["title"], "category": CAT[j["cat"]], "company": j["company"], "location": j["location"], "remote": bool(j["remote"]), "salary": j["salary"], "posted": j["posted"],
-                  "posted_at": api_time(j), "url": f"{FULL}/job/{j['slug']}/", "logo": f"{FULL}/logos/{slugify(j['company'])}.png" if slugify(j["company"]) in LOGOS else ""} for j in order(js)[:cap]]
+                  "posted_at": api_time(j), "url": f"{FULL}/job/{j['slug']}/", "logo": f"{FULL}/logos/{slugify(j['company'])}.png" if slugify(j["company"]) in LOGOS else ""} for j in (newest_first[:cap] if js is active else order(js, cap))]
         write(f"api/v1/{path}.json", json.dumps({"name": name, "url": f"{FULL}/{page_path}", "site": SITE, "site_url": FULL + "/", "updated": TODAY, "total": len(js), "jobs": jobs_},
                                                 ensure_ascii=False, separators=(",", ":")), sitemap=False)
         api_index.append({"name": name, "feed": f"{FULL}/api/v1/{path}.json", "page": f"{FULL}/{page_path}", "total": len(js)})
@@ -23660,7 +23902,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
                                                        for f_, l_ in app_shots_ if (ROOT / "assets" / "brand" / f"app-{f_}.jpg").exists()]}), sitemap=False)
     lap('every narrow page linked up, down and across (crosslinks.py)')
     # every narrow page linked up, down and across (crosslinks.py): long-tail pages must not be orphans
-    import crosslinks
+    if sys.platform == "linux": stop_watch()     # no sampler thread across fork
     season_handover()                            # season and class addresses with no page this build hand over (never 404), and data/season_pages.json for check.py
     same_ = one_page_per_query()          # first: the cross-link blocks leave out the pages that give up their search and link the one that keeps it
     for twin_, keep_ in DUP_PAGES.items(): same_.setdefault(twin_, keep_)        # the lists of the last three days at two addresses (DUP_PAGES)
@@ -23669,7 +23911,8 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     for fs_, _, _, live_, _ in fam_rows:
         for s_, _, _ in live_: field_of_[s_].append(fs_)
     n_x, n_l = crosslinks.run(OUT, [u for u in URLS if u and not u.startswith("job/")], fix=lambda b_: cat_home_sub(b_) if CAT_HOME_RX[0] else b_,
-                              same={**{k_ + "/": v_ for k_, v_ in CAT_HOME.items()}, **same_}, field_of=field_of_)
+                              same={**{k_ + "/": v_ for k_, v_ in CAT_HOME.items()}, **same_}, field_of=field_of_, info=PAGE_INFO)
+    PAGE_INFO.clear()
     print(f"cross-links: {n_x:,} pages got links up, down or across ({n_l:,} narrow-to-broad pairs)")
     n_same = name_canonicals(same_)
     print(f"one page per query: {n_same:,} list pages name a fuller page with the same words as canonical")
@@ -23684,6 +23927,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     seen_ = set()
     URLS[:] = [u for u in URLS if u not in noidx_ and not (u in seen_ or seen_.add(u))]     # and each address once (seven were listed twice on 26 Nov 2026)
     job_mod.update(page_dates([u for u in URLS if not u.startswith("job/")]))
+    if sys.platform == "linux": watch_time()
     urlset = lambda urls: ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                            + "".join(f"<url><loc>{e(FULL + '/' + u)}</loc><lastmod>{job_mod.get(u, TODAY)}</lastmod></url>" for u in urls) + "</urlset>")
     kw_ = {"skills", "remote", "new", "entry-level", "part-time", "internships", "contract", "roles", "in", "chains"}

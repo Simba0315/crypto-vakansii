@@ -44,14 +44,17 @@ RANK = "bm25(jobs_fts, 10.0, 5.0, 3.0, 4.0, 1.0)"
 TAGS = re.compile(r"<[^>]+>")
 WORD = re.compile(r"[^\W_]+(?:[+#]+|\.(?=net\b))?", re.U)
 # The tokenizer drops "+" and "#", so C++ and C# would both be "c": they are written as one word on both sides, in the index and in a query.
-SPELL = [(re.compile(r"(?<![\w.])c\+\+", re.I), " cplusplus "), (re.compile(r"(?<![\w.])c#", re.I), " csharp "), (re.compile(r"(?<![\w])\.net\b", re.I), " dotnet "),
-         (re.compile(r"(?<![\w.])f#", re.I), " fsharp ")]
+SPELL = [("++", re.compile(r"(?<![\w.])c\+\+", re.I), " cplusplus "),
+         ("#", re.compile(r"(?<![\w.])c#", re.I), " csharp "),
+         (".", re.compile(r"\.(?<!\w\.)net\b", re.I), " dotnet "),
+         ("#", re.compile(r"(?<![\w.])f#", re.I), " fsharp ")]
 SKIP = {"a", "an", "and", "or", "not", "the", "of", "in", "at", "for", "to", "with", "on", "job", "jobs", "role", "roles", "position", "positions",
         "vacancy", "vacancies", "opening", "openings", "career", "careers", "hiring", "work"}       # words that say nothing about which job
 
 
 def spell(t):
-    for rx, to in SPELL: t = rx.sub(to, t)
+    for literal, rx, to in SPELL:
+        if literal in t: t = rx.sub(to, t)
     return t
 SEP = "\x1f"        # joins the parts of a tuple key, (company, field) and the like, so the shared data can be stored as JSON
 
@@ -72,6 +75,10 @@ def brief(j):
     row = (j["id"], j["slug"], int(bool(j["active"])), j["company"], first, int(not j.get("desc")))
     if not j["active"]: return row + (None,) * 6
     return row + (j["cat"], j.get("title") or "", j.get("location") or "", int(bool(j.get("remote"))), j.get("url") or "", max(j.get("last_seen") or "", first))
+def _passing(t):
+    # sqlite3 caches a UTF-8 copy on each non-ASCII string it is handed. Give it a
+    # temporary string so the copy (2.4 GB over all descriptions) dies with the row.
+    return t if t.isascii() else t[:1] + t[1:]
 
 
 def save(path, jobs, b):
@@ -83,22 +90,27 @@ def save(path, jobs, b):
     con = sqlite3.connect(tmp)
     con.executescript(SCHEMA)
     dumps = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"), default=_plain)
-    # sqlite3 leaves a UTF-8 copy inside every string it is handed that is not plain ASCII, for as long as the string lives: over the texts of
-    # 1.28 million jobs that was 2.4 GB at the build's heaviest moment (24 Dec 2026). It gets a copy that goes away with the row.
-    passing = lambda t: t[:1] + t[1:]
     # A slug shared by two jobs gets the later one, as the files do: the later page is written over the earlier one.
     con.executemany("INSERT OR REPLACE INTO jobs VALUES (?,?,?,?,?,?,?,?)",
                     ((j["slug"], j["id"], int(bool(j["active"])), j["company"], j["cat"], j.get("first_seen") or "",
-                      dumps({k: v for k, v in j.items() if k != "desc"}), passing(j.get("desc") or "")) for j in jobs))
-    con.executemany("INSERT OR REPLACE INTO links SELECT ?, rowid FROM jobs WHERE slug = ?", ((dedupe.url_hash(j["url"]), j["slug"]) for j in jobs if j["active"] and j.get("url")))
+                      dumps({k: v for k, v in j.items() if k != "desc"}), _passing(j.get("desc") or "")) for j in jobs))
+    # This is a fresh table. Unless a slug was replaced, rowids are exactly 1..N in input order.
+    # Use those rows directly instead of probing the slug index and decoding every record we just encoded.
+    unique = con.execute("SELECT count(*) FROM jobs").fetchone()[0] == len(jobs)
+    if unique:
+        con.executemany("INSERT OR REPLACE INTO links VALUES (?, ?)",
+                        ((dedupe.url_hash(j["url"]), i) for i, j in enumerate(jobs, 1) if j["active"] and j.get("url")))
+    else:
+        con.executemany("INSERT OR REPLACE INTO links SELECT ?, rowid FROM jobs WHERE slug = ?", ((dedupe.url_hash(j["url"]), j["slug"]) for j in jobs if j["active"] and j.get("url")))
     con.executemany("INSERT INTO brief VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", map(brief, jobs))
-    if con.execute("SELECT (SELECT count(*) FROM brief) != (SELECT count(*) FROM jobs)").fetchone()[0]:          # the earlier of two jobs with one address is not in the record
+    if not unique:          # the earlier of two jobs with one address is not in the record
         con.execute("DELETE FROM brief WHERE rowid IN (SELECT b.rowid FROM brief b JOIN jobs j ON j.slug = b.slug WHERE j.id != b.id)")
-    index(con)
+    index(con, jobs if unique else None)
     con.executemany("INSERT OR REPLACE INTO moved VALUES (?, ?)", sorted((getattr(b, "MOVED_JOB", None) or {}).items()))
     con.executemany("INSERT INTO places VALUES (?,?,?,?,?,?,?)", ((role_hash(k), *r) for k, rows in b.SIM["role"].items() for r in rows))
     con.execute("CREATE INDEX places_h ON places (h)")
-    row_of = dict(con.execute("SELECT slug, rowid FROM jobs WHERE active = 1"))
+    row_of = ({j["slug"]: i for i, j in enumerate(jobs, 1) if j["active"]} if unique else
+              dict(con.execute("SELECT slug, rowid FROM jobs WHERE active = 1")))
     con.executemany("INSERT OR REPLACE INTO near VALUES (?,?,?)", ((role_hash(k), i, row_of[x["slug"]]) for k, xs in b.SIM["near"].items() for i, x in enumerate(xs) if x["slug"] in row_of))
     del row_of
     key = lambda k: SEP.join(k)
@@ -139,15 +151,19 @@ def put_ctx(path, items):
         con.close()
 
 
-def index(con):
+def index(con, jobs=None):
     """Fill the word index from the jobs table (the text without its few tags)."""
-    # a few thousand rows at a time: all of them at once were some 3 GB of the build's memory (code review, 24 Dec 2026)
-    last = con.execute("SELECT MAX(rowid) FROM jobs").fetchone()[0] or 0
-    parts = lambda: (x for a in range(0, last, 5000) for x in con.execute("SELECT rowid, company, rec, descr FROM jobs WHERE rowid > ? AND rowid <= ?", (a, a + 5000)).fetchall())
+    def rows():
+        if jobs is None:
+            for rid, company, rec, body in con.execute("SELECT rowid, company, rec, descr FROM jobs ORDER BY rowid"):
+                yield rid, company, json.loads(rec), body
+        else:
+            for rid, j in enumerate(jobs, 1):
+                yield rid, j["company"], j, _passing(j.get("desc") or "")
     con.execute("DELETE FROM jobs_fts")
     con.executemany("INSERT INTO jobs_fts (rowid, title, company, place, tags, body) VALUES (?,?,?,?,?,?)",
                     ((rid, spell(r["title"]), company, r.get("location") or "", spell(" ".join(r.get("tags") or [])), spell(html.unescape(TAGS.sub(" ", body))))
-                     for rid, company, rec, body in parts() for r in [json.loads(rec)]))
+                     for rid, company, r, body in rows()))
     con.execute("INSERT INTO jobs_fts (jobs_fts) VALUES ('optimize')")
 
 
