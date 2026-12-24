@@ -1735,6 +1735,10 @@ if __name__ == "__main__":
 # 21 Dec 2026: what a title may not say to stand on a role page. Two readers went through the live titles of all 628 role pages; every line is a
 # word of the pattern that also means something else ("community manager" of an apartment house, "speech" in a care home, "$32/hr" on Human
 # resources). The browser reads these too (the For you page).
+# 24 Dec 2026: the lists of agents and representatives held their managers: 244 of 2,246 jobs under "Chat and email support agent", 174 of 5,929 under "Call center
+# representative" ("Manager, Customer Support Training & Development" stood second in Latin America). They have a page of their own (support-manager).
+_BOSS = (r"^(?:(?:senior|sr\.?|associated?|assistant|regional|global|deputy|area|general|night|day|shift) )*(?:manager|director|head|supervisor|vice president|[as]?vp|chief|leader)\b"
+         r"|\b(?:manager|director|supervisor|(?:team|shift|group|support|services?|center|centre|care|squad) (?:lead|leader)|teamlead|teamleiter\w*)\b(?! (?:support|assistant|associate|representative|coordinator|desk|specialist))")
 ROLE_NOT = {
     "software-engineer": r"talent acquisition|talent partner|\bsourcer\b",
     "backend-engineer": r"\brev(?:enue)?\.? cycle\b|auto body|collision|customer support|cpie\b|\bwafer",
@@ -1874,7 +1878,8 @@ ROLE_NOT = {
     "partner-manager": r"\b(?:hr|human resources|people|talent)(?: business)? partners?\b|\bfp&a\b|\bproduct manager\b",
     "industry-specialist": r"\bpolice\b",
     "public-sector-sales": r"^(?!.*\b(?:sales|account)\b).*\b(?:tax|counsel|recruiter|estimator|registrar|policy advisor|government affairs|research analyst|intelligence analyst|compliance operations)\b",
-    "call-center": r"\bproduct manager\b|\bengineer\b",
+    "call-center": r"\bengineer\b|" + _BOSS,
+    "chat-support": _BOSS,
     "customer-experience": r"\bteller\b|\badmin(?:istrative)? assistant\b|\bdental lab\b",
     "client-services": r"\bclient care tech|\bpsych tech\b|\bproduct (?:manager|owner)\b",
     "support-manager": r"\bisso\b|\bsystems? security officer\b|\bproduct manager\b",

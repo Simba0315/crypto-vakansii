@@ -34,6 +34,7 @@ NOT = re.compile(r"\b(?:compensation|salary|pay (?:range|rate)|time away|leaders
 HINT = re.compile(r"shift|sched|hour|hrs|weekend|night|evening|overtime|on[- ]call|monday|mon\b|m-f|rotat|[34]\s?x\s?1[02]|\d\s?[ap]\.?m\b", re.I)          # a line with none of these is not looked at
 SENTENCE = re.compile(r"(?<=[.!?;])\s+(?=[A-Z(\d])")
 PICTURES = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]+")
+FIRST_WEEKS = re.compile(r"(?i)(?:initial|training|orientation|onboarding|introductory|probation\w*|first \w+(?:[–-]\w+)? (?:days?|weeks?|months?))\b")          # the hours of the start only: said after the ones that stay
 GLUED = re.compile(r"(?<=[a-z0-9)])(?=[A-Z][a-z]+(?: [\w-]+){0,3}:)")          # "1st Shift/DaysSecurity Clearance required: No": two fields the feed ran together
 
 
@@ -52,7 +53,7 @@ def hours_lines(text, title="", most=3):
                 if label_ and not VALUE.search(s, label_.end()) or not (label_ or SAYS.search(s)) or NOT.search(s): continue
                 key, words = re.sub(r"\W+", "", s.lower()), set(re.findall(r"[a-z]{4,}|\d+", s.lower()))
                 if title_ and (key in title_ or title_ in key) or any(len(words & x) >= .6 * min(len(words), len(x)) for x in seen if x and words): continue
-                seen.append(words); out.append((0 if label_ else 1, len(out), s))
+                seen.append(words); out.append((2 if FIRST_WEEKS.match(s) else 0 if label_ else 1, len(out), s))
     return [s for _, _, s in sorted(out)[:most]]
 
 
@@ -72,4 +73,5 @@ for _t, _w in (("About us\nAvailability to work overtime/weekends as needed\nPai
                ("Shift Type: 1st Shift/DaysSecurity Clearance required: No", ["Shift Type: 1st Shift/Days"]),
                ("📍 Location: Jasper, AL 🕗 Schedule: Monday–Friday | 8:00 AM–5:00 PM", ["Schedule: Monday–Friday | 8:00 AM–5:00 PM"])):
     assert hours_lines(_t) == _w, (_t, hours_lines(_t))
+assert hours_lines("Initial Period (First 4–6 Months): Monday–Friday, 9:00 AM – 5:00 PM EST\nOngoing Schedule: Friday–Tuesday, 7:00 PM – 3:00 AM EST")[0].startswith("Ongoing Schedule")
 assert hours_lines("Maintenance Mechanic (Night Shift)", "Maintenance Mechanic (Night Shift)") == []

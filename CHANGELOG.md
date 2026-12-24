@@ -1,6 +1,8 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 10:16 UTC: The lists of chat support agents and call center representatives no longer hold their managers (about 400 jobs; they are under Support manager). A job page names the regular hours before those of the first months or the training.
+- 2026-12-24 10:11 UTC: Remote jobs whose place line says only "Remote" now show the countries their own text names (about 1,400 jobs). Each stored record is read again once for every change of the rules, not twice in every run.
 - 2026-12-24 09:55 UTC: On a phone the names in the first block of the directories are whole: "Science and healthcare", "Hardware and engineering", "Internships and first jobs" were cut to "Science and healt…" and now take a second line. Pages: /categories/, /roles/ (style.css only, phone width).
 - 2026-12-24 09:39 UTC: Resume import from a PDF: files printed by a browser (ours too) hold no list dots and set-apart letters came out one by one, so three jobs were read as six; dates in a column of their own, a column beside the main one and an employer above the role are now read correctly. Pages: /resume/.
 - 2026-12-24 09:39 UTC: Job pages: the sentence of the posting that says who may work remotely, the term of a contract beside 'Full-time' ('6-month contract'), the required language in the key requirements; the frontend and backend lists hold no cashiers; a search that finds nothing open to the visitor's country says so and shows the rest instead of an empty list; years of experience in place of a degree are no requirement. Pages: job pages, /roles/frontend-engineer/, /roles/backend-engineer/, /jobs/.

@@ -2850,7 +2850,7 @@ def mend_hours(rec, text=None):
 
 
 import pay_words
-import tongues
+import open_to, tongues
 WAGE_STORED = Path(__file__).with_name("wage_stored.json.gz")      # {"the hourly pay a record holds|the one its text states": [ids]}: every open hourly job of 24 Dec 2026, read on our server
 _wage_st = None
 
@@ -3129,8 +3129,23 @@ assert mend_langs(_r, {"Russian": 2, "Chinese": 1}) and _r == {"tags": ["Russian
 _r = {"tags": ["Excel"]}; assert mend_langs(_r, dict.fromkeys(("Russian", "Arabic", "Farsi", "Urdu", "Hindi"), 3)) and _r["tags"] == ["Excel"], _r
 
 
+def mend_open(rec, text=""):
+    """For a remote job whose place line names no country ("Remote", "Worldwide"): the countries its text says it is open to (open_to.py; []: read, and it names none).
+    build.set_place() shows them as the place."""
+    if not rec.get("remote") or "open_to" in rec or not (rec.get("anywhere") or not open_to.BARE_REMOTE.sub("", rec.get("location") or "")): return False
+    if not (text := text or rec.get("desc") or ""): return False
+    rec["open_to"] = open_to.open_to(text)
+    return True
+
+
+_r = {"remote": True, "location": "Remote", "desc": "<p>Location: Remote (US only)</p>"}; assert mend_open(_r) and _r["open_to"] == ["United States"] and not mend_open(_r), _r
+_r = {"remote": True, "location": "Worldwide", "anywhere": True}; assert not mend_open(_r) and mend_open(_r, "Work from anywhere in LATAM or Europe.") and _r["open_to"] == ["Latin America", "Europe"], _r
+_r = {"remote": True, "location": "Austin, TX"}; assert not mend_open(_r, "You must reside in the US.") and "open_to" not in _r
+
+
 POSTING_STORED = Path(__file__).with_name("posting_stored.json.gz")   # {a change, as JSON: [ids]}: the open jobs of 24 Dec 2026, their whole texts read again on our server
 LANGS_STORED = Path(__file__).with_name("langs_stored.json.gz")       # the same for the languages they ask for
+OPEN_STORED = Path(__file__).with_name("open_stored.json.gz")         # and for the countries a remote job is open to (open_to.py)
 _posting_st = None
 
 
@@ -3139,7 +3154,7 @@ def mend_from_store(rec):
     global _posting_st
     if _posting_st is None:
         _posting_st = {}
-        for f_ in (POSTING_STORED, LANGS_STORED):
+        for f_ in (POSTING_STORED, LANGS_STORED, OPEN_STORED):
             try: at_ = json.loads(gzip.decompress(f_.read_bytes()))
             except (OSError, ValueError, EOFError): continue
             for k_, ids_ in at_.items():
@@ -3151,6 +3166,8 @@ def mend_from_store(rec):
             if {*v, "Degree or equivalent experience"} & {*(rec.get("perks") or [])}: continue
             rec["perks"] = (rec.get("perks") or []) + v; done = True
         elif k == "langs": done |= "langs" not in rec and mend_langs(rec, v)          # a text read since says it better
+        elif k == "open_to":
+            if k not in rec: rec[k] = v; done = True                                  # the same
         elif k == "tags":
             if (new := [t for t in v if t not in (rec.get("tags") or [])]): rec["tags"] = (rec.get("tags") or []) + new; done = True
         elif (rec.get(k) or None) == (v[0] or None) and (v[0] or None) != (v[1] or None): rec[k] = v[1]; done = True
@@ -3163,12 +3180,52 @@ def mend_postings(jobs):
     n = sum(mend_from_store(j) for j in jobs)
     n += sum(mend_posting(j) for j in jobs if not j.get("desc") and (j.get("salary") or "").endswith(("a day", "a week", "a month", "a year")))
     held = [j for j in jobs if j.get("desc")]
+    n += sum(mend_open(j) for j in held)
     # what one run of 24 Dec 2026 took for preferred because of a bare "Not Required" above it (see _YP_BARE): too few for the sample below to show
     n += sum(mend_years(j, t_) for j in held if j.get("years_pref") and not j.get("years") and _YP_WISH.search(t_ := strip_html(j["desc"])))
     probe = held[::max(1, len(held) // 2000)]
     n += (m := sum(mend_posting(j) for j in probe))
     if m * 100 > len(probe): n += sum(mend_posting(j) for j in held)
     return n
+
+
+_mends = ""
+
+
+def mends():
+    """The mark of today's mending rules: this file, the ones it reads a text with, and the answers kept for records whose text is gone."""
+    global _mends
+    if not _mends:
+        at = Path(__file__).parent
+        files = [at / f for f in ("collect.py", "work_hours.py", "shifts.py", "tongues.py", "pay_words.py", "open_to.py")] + sorted([*at.glob("*_stored.json*"), *at.glob("*_fixed.json")])
+        _mends = hashlib.md5(b"".join(hashlib.md5(f.read_bytes()).digest() for f in files if f.exists())).hexdigest()[:6]
+    return _mends
+
+
+def mend_stored(jobs):
+    """Every mend above over these records, each marked "mv" with the rules that read it; a record that bears today's mark is not read again. Returns what changed, by name.
+    Until 24 Dec 2026 the collector mended all 1.3 million records in every run and the build then mended them all a second time (18 minutes of it), while what only the
+    build mended (mend_read, mend_hybrid) was never saved and went with the text on the fifteenth day."""
+    n, v = defaultdict(int), mends()
+    jobs = [j for j in jobs if j.get("mv") != v]
+    for j in jobs:
+        # the years a posting requires and "Clinical trials", read again from the text the record holds (mend_read, 23 Dec 2026: the
+        # Clinical Site Supervisor showed "1+ years" for "3+ years of healthcare experience", and a clinic's operations as trials)
+        for f_ in mend_read(j): n["years_reread" if f_ == "years" else "trial_tag_dropped"] += 1
+        # the skills whose rules changed on 23 Dec 2026, in the records no reading parses again ("Rails" of bed rails, "Go" of "as you go")
+        n["skill_tags_dropped"] += mend_tags(j)
+        for name, mend in _MENDS: n[name] += bool(mend(j))
+    n["posting_reread"] += mend_postings(jobs)          # after the loop: it reads the texts again only when a sample still changes
+    for j in jobs: j["mv"] = v
+    return {k: x for k, x in n.items() if x}
+
+
+_MENDS = (("opening_lines_whole", mend_lead), ("pay_from_its_text", mend_paid), ("wage_from_its_text", mend_wage), ("no_rank_in_title", mend_level), ("asks_for_a_degree", mend_degree),
+          ("marks_its_text_refuses", mend_perks), ("years_from_the_whole_text", mend_years), ("last_day_read", mend_closes), ("hands_on_not_remote", mend_hands), ("hybrid_read", mend_hybrid),
+          ("hours_from_the_whole_text", mend_hours), ("schedule_from_the_whole_text", mend_shift))
+_rs = [{"id": "t-1", "title": "Clinic Lead", "years": 1, "desc": "<p>At least 1 year here.</p><p>3+ years of healthcare experience required</p>"}, {"id": "t-2", "title": "Cook", "mv": mends(), "years": 9}]
+_n = mend_stored(_rs); assert _rs[0]["mv"] == _rs[1]["mv"] == mends() and _rs[1] == {"id": "t-2", "title": "Cook", "mv": mends(), "years": 9} and mend_stored(_rs) == {}, (_n, _rs)
+del _rs, _n
 
 
 # <<< not rules
@@ -3355,6 +3412,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     mend_hands(rec, text)
     mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text); mend_shift(rec, text)
     mend_posting(rec, text); mend_langs(rec, tongues.tongues(rec["title"], text))
+    mend_open(rec, text)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 
@@ -5435,21 +5493,8 @@ def main():
     random.Random(int(time.time() // 3600)).shuffle(rest)
     sources = [s for s in sources if s["name"] in hourly] + rest
     db = jobsdb.load(DATA) if DATA.exists() else {}      # one record at a time: the plain read needed 4x the 2 GB file (jobsdb.py)
-    # the records of boards resting this run too (23 Dec 2026): once each, then "tv" says so
-    n_ = sum(mend_tags(j) for j in db.values())
-    if (h_ := sum(mend_hands(j) for j in db.values())): print(f"remote taken off {h_} records of work done with the hands at a place (mend_hands)")
-    if n_: print(f"{n_:,} skills dropped from stored records by the rules of today")
-    if (p_ := sum(mend_paid(j) for j in db.values())): print(f"{p_:,} stored records take the pay their text states (mend_paid)")
-    if (g_ := sum(mend_wage(j) for j in db.values())): print(f"{g_:,} stored records take the hourly wage their text states: with its cents, not the extra pay for a shift (mend_wage)")
-    if (g_ := sum(mend_degree(j) for j in db.values())): print(f"{g_:,} stored records lose \"No degree required\": their text asks for a degree or the same in experience (mend_degree)")
-    if (g_ := sum(mend_perks(j) for j in db.values())): print(f"{g_:,} stored records lose a mark their text refuses: visa sponsorship, help with a move, a 4-day week (mend_perks)")
-    if (g_ := sum(mend_years(j) for j in db.values())): print(f"{g_:,} stored records take the years of experience read again from their whole text (mend_years)")
-    if (g_ := sum(mend_shift(j) for j in db.values())): print(f"{g_:,} stored records take the schedule their text names: day, evening or night, weekends, Monday to Friday (mend_shift)")
-    if (g_ := sum(mend_hours(j) for j in db.values())): print(f"{g_:,} stored records take the hours their text offers: full-time, part-time or either (mend_hours)")
-    if (g_ := sum(mend_closes(j) for j in db.values())): print(f"{g_:,} stored records take the last day to apply that their text names (mend_closes)")
-    if (l_ := sum(mend_level(j) for j in db.values())): print(f"{l_:,} stored records lose a rank that their title does not give (mend_level)")
-    if (l_ := mend_postings(list(db.values()))): print(f"{l_:,} stored records corrected from their posting: pay, place of work, experience, licenses, no degree asked (mend_postings)")
-    if (l_ := sum(mend_lead(j) for j in db.values())): print(f"{l_:,} stored records take their opening lines from the start of a sentence (mend_lead)")
+    # the records of boards resting this run too, while they still hold their text; each once for every change of the rules (mend_stored)
+    if (n_ := mend_stored(db.values())): print("stored records mended: " + ", ".join(f"{k_} {x_:,}" for k_, x_ in sorted(n_.items(), key=lambda x: -x[1])))
     renamed = rename_records(db)
     if renamed: print(f"{renamed:,} records took their company's new name")
     used_slugs = {j["slug"] for j in db.values()}
@@ -5463,7 +5508,9 @@ def main():
         rec = dict(old, _crypto=True)          # only the boards of sources.json are checked for crypto, and those are always parsed
         if h is None: mend_tags(rec)           # while it still holds its text
         mend_closes(rec); mend_hands(rec); mend_hybrid(rec)
-        if (rec.get("posted") or "") < DESC_SINCE: rec["desc"] = ""
+        if (rec.get("posted") or "") < DESC_SINCE:
+            if rec.get("desc"): rec.pop("mv", None)        # without its text the answers kept for such records have the word (mend_stored)
+            rec["desc"] = ""
         elif h is None: mend_read(rec)         # kept whatever changed, so not parsed by today's rules: years and "Clinical trials" (23 Dec 2026)
         return rec
     # A run has a budget for reading (18 Nov 2026: with 184 boards filling, reading took 90 to 105 minutes, the run reached its limit while
@@ -5627,6 +5674,7 @@ def main():
                                   norm, slugify, excerpt, classify, level, etype, TODAY, utc_now())
         except Exception as ex:                                     # the channels never stop the hourly update
             print(f"telegram: skipped this run: {type(ex).__name__}: {ex}")
+    if (n_ := mend_stored(db.values())): print("records of this run mended: " + ", ".join(f"{k_} {x_:,}" for k_, x_ in sorted(n_.items(), key=lambda x: -x[1])))
     save_db(db)
     active = sum(j["active"] for j in db.values())
     print("Workday: " + ("; ".join(f"{n_} {a_:,} requests, {r_} refused, one every {g_} s at the end" for n_, a_, r_, g_ in _net.WORKDAY.state()) or "nothing asked")

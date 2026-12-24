@@ -11,7 +11,7 @@ from itertools import chain, islice
 from email.utils import format_datetime
 from pathlib import Path
 from collect import CATS, OTHER, PERKS, SKILLS, slugify
-import collect, tongues, where_says
+import collect, open_to, tongues, where_says
 
 # Employer names and skills recur in millions of rows. Keep only a bounded set of their slugs.
 slugify = lru_cache(maxsize=32768)(slugify)
@@ -6499,7 +6499,7 @@ def sift(jobs):
         if co in boxes:
             SIFTED["sandbox"] += 1; continue
         if (t_ := lost_title(j)):
-            j["title"] = t_
+            j["title"] = t_; j.pop("mv", None)
             MENDED["title_from_address"] += 1
         if PLACEHOLDER_CO.search(co):
             if (got_ := own.get(posting(j))):
@@ -6518,30 +6518,16 @@ def sift(jobs):
             if (got_ := keys.get((co, plain.lower(), (j.get("location") or "").strip().lower()))):
                 if got_[0] != j["slug"]: MOVED_JOB[j["slug"]] = got_[0]
                 SIFTED["copy"] += 1; continue
-            j["title"] = plain
+            j["title"] = plain; j.pop("mv", None)
             MENDED["copy_renamed"] += 1
         mend_clearance(j)
         mend_practice_tags(j)
         mend_hire_tags(j)
-        # the years a posting requires and "Clinical trials", read again from the text the record holds (collect.mend_read, 23 Dec 2026: the
-        # Clinical Site Supervisor showed "1+ years" for "3+ years of healthcare experience", and a clinic's operations as trials)
-        for f_ in collect.mend_read(j): MENDED["years_reread" if f_ == "years" else "trial_tag_dropped"] += 1
-        # the skills whose rules changed on 23 Dec 2026, in the records no reading parses again ("Rails" of bed rails, "Go" of "as you go")
-        if (n_ := collect.mend_tags(j)): MENDED["skill_tags_dropped"] += n_
-        if collect.mend_lead(j): MENDED["opening_lines_whole"] += 1
-        if collect.mend_paid(j): MENDED["pay_from_its_text"] += 1
-        if collect.mend_wage(j): MENDED["wage_from_its_text"] += 1
-        if collect.mend_level(j): MENDED["no_rank_in_title"] += 1
-        if collect.mend_degree(j): MENDED["asks_for_a_degree"] += 1
-        if collect.mend_perks(j): MENDED["marks_its_text_refuses"] += 1
-        if collect.mend_years(j): MENDED["years_from_the_whole_text"] += 1
-        if collect.mend_closes(j): MENDED["last_day_read"] += 1
-        if collect.mend_hands(j): MENDED["hands_on_not_remote"] += 1
-        if collect.mend_hybrid(j): MENDED["hybrid_read"] += 1
-        if collect.mend_hours(j): MENDED["hours_from_the_whole_text"] += 1
-        if collect.mend_shift(j): MENDED["schedule_from_the_whole_text"] += 1
         out.append(j)
-    if (n_ := collect.mend_postings(out)): MENDED["posting_reread"] += n_      # after the loop: it reads the texts again only when a sample still changes
+    # what the texts say, read by the rules of today (collect.mend_stored): the collector has done it for the records it saved, so here it is left to do only when these rules
+    # are newer than that run, and for a title changed above
+    MENDED.update(collect.mend_stored(out))
+    for j in out: j.pop("mv", None)
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays
     # companies left with no record (a renamed placeholder board hands over to its new name instead: write_renamed_companies)
@@ -9494,7 +9480,6 @@ def clean_place(loc):
 # The country a remote posting names in its title alone: "Data Analyst - Remote USA", "Creative Strategist (Canada)", "Software Engineer, AI Data - Munich, Germany". 24 Dec 2026: of 13,560 open
 # remote jobs without a country in their place about 1,000 name one so, and stood in "Remote, open to <my country>" for everybody. Only a part of the title that is nothing but places counts
 # ("US Taxation", "Non-US" and "(US or AU Accounting)" are none), and a part of the world only beside a word of where the person is: "Sales Engineer, EMEA" may be the market.
-BARE_REMOTE = re.compile(r"(?i)\b(?:fully|100%|remote(?:ly)?|work(?:ing)? from home|home|office|based|virtual|telecommute|jobs?|location|hq|or|and|n/?a)\b|[\W_]")
 TL_WORDS = re.compile(r"(?i)\b(?:fully|100%|remote(?:ly)?|only|based|within|in|from|applicants?|candidates?|residents?|home|office|work|nationwide|anywhere|the|any|states?|locations?|full[- ]?time|part[- ]?time|"
                       r"contract|temporary|permanent|central|northern|southern|eastern|western|north|south|east|west|northeast|northwest|southeast|southwest|mid[- ]?west|and|or|m/[wf]/[dx]|[fw]/m/[dx])\b|[\W_]")
 TL_HERE = re.compile(r"(?i)\b(?:remote(?:ly)?|only|based|within|anywhere|applicants?|candidates?|residents?)\b")
@@ -9525,12 +9510,25 @@ for _t, _w in (("Data Analyst - Remote USA", ["United States"]), ("Creative Stra
     assert title_lands(_t) == _w, (_t, title_lands(_t))
 
 
+def said_lands(names):
+    """The place line for the countries a posting's text names (open_to.py): "Remote, United States, Canada". A country inside a part of the world named beside it goes
+    ("Europe, including the UK"), because reach_of() reads such a pair as that country alone."""
+    wide = set().union(*(m for n in names for _, rx, m in _REACH_RX if rx.fullmatch(n)))
+    return "Remote, " + ", ".join([n for n in names if not {c for c, _ in countries_of(n)} & wide][:8])
+
+
+assert said_lands(["Europe", "United Kingdom"]) == "Remote, Europe" and said_lands(["Canada", "North America"]) == "Remote, North America" and said_lands(["Florida, United States"]) == "Remote, Florida, United States"
+assert said_lands(["United States", "Latin America"]) == "Remote, United States, Latin America" and reach_of(said_lands(["United States", "Latin America"]))[0] == {"US"} and "BR" in reach_of(said_lands(["United States", "Latin America"]))[1]
+
+
 def set_place(j):
     """The job's place as the site shows it, with the country or US state its employer left out (whereis.py). A country without pages of its
     own here (Malta, Ecuador) goes into j["lands"], for the flag in the lists and "remote open to my country". For the build and live.py."""
     j["location"] = whereis.fix(j.get("company") or "", clean_place(j.get("location")))
     j.pop("lands", None)
-    if j.get("remote") and not j.get("anywhere") and not BARE_REMOTE.sub("", j["location"]) and (named := title_lands(j.get("title"))): j["location"] = "Remote, " + ", ".join(named[:4])
+    if j.get("remote") and not j.get("anywhere") and not open_to.BARE_REMOTE.sub("", j["location"]) and (named := title_lands(j.get("title"))): j["location"] = "Remote, " + ", ".join(named[:4])
+    # what the posting's own text says (open_to.py, read by collect.norm); it also corrects a "Worldwide" that the text takes back ("work from anywhere in LATAM or Europe")
+    elif j.get("remote") and j.get("open_to") and (j.get("anywhere") or not open_to.BARE_REMOTE.sub("", j["location"])): j["location"], j["anywhere"] = said_lands(j["open_to"]), False
     if j["location"] and not countries_of(j["location"]) and (more := markup_lands(j["location"])): j["lands"] = [c for c, _ in more[:3]]
 
 
