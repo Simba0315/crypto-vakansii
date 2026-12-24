@@ -92,6 +92,15 @@ function wordText(data) {
     .replace(/<w:tab\/>/g, '\t').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')
     .replace(/&apos;/g, "'").replace(/&quot;/g, '"')).join('\n');
 }
+// A half-filled row (25 Dec 2026): a school with no degree was printed as ", Lincoln High School" on the sheet, and so in the PDF; a space
+// left in a field made " · Acme"; an award with only a year was in Word and not on the sheet. The three outputs now print the same rows.
+const half = {...blank(), tpl: 'modern', name: 'Ana Ruiz', email: ' ', phone: '(555) 010-0100', links: ' , ana.example', edu: [{what: '', org: 'Lincoln High School', dates: '2024'}, {what: '', org: '', dates: '2020'}],
+  exp: [{role: ' ', org: 'Acme', dates: '', text: ''}], cert: [{name: '', org: 'Red Cross', date: '2025'}], lang: [{name: 'Spanish', level: ' '}], award: [{name: ' ', org: '', date: '2023'}], ref: [{name: '', org: '', contact: '(555) 010-0199'}]};
+for (const [k, out] of [['sheet', sheet(half, 'modern').replace(/<[^>]+>/g, '\n')], ['word', wordText(half)], ['text', plain(half)]]) {
+  const lines = out.split(/[\n\t]/).map(s => s.trim()).filter(Boolean);
+  ok(k + ': no loose comma, dot or bracket around an empty field', lines.filter(s => /^[,·–]|[,·–(]$|·\s*·|\(\s*\)/.test(s)).join(' | '), '');
+  ok(k + ': the rows with something to say, and no others', ['(555) 010-0100 · ana.example', 'Lincoln High School', 'Acme', 'Red Cross', 'Spanish', '(555) 010-0199'].every(s => lines.includes(s)) && !/2020|2023/.test(out), true);
+}
 const parse = require('./assets/tools').parseResume;
 const prepare = new Function('window',part('prepareImport','useImport') + 'return prepareImport;')({HRNT:require('./assets/tools')});
 prepare(student);

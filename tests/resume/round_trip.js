@@ -6,7 +6,7 @@ const m=src.match(/var SECNAME = \{([\s\S]*?)\};/); if(m){const o=eval('({'+m[1]
 const from=src.indexOf('var asText = function (of, std) {'), to=src.indexOf('// the score on the site', from);
 const LISTS=null; const has=x=>Object.keys(x).some(k=>String(x[k]||'').trim());
 const ORDER=['summary','exp','proj','edu','cert','skills','lang','vol','award','course','pub','interests','ref'];
-const mk=new Function('data','EXTRA','filledOf','orderOf','SECNAME','titleOf','linesOf',src.slice(from,to)+'; return asText;');
+const mk=new Function('data','EXTRA','filledOf','orderOf','SECNAME','titleOf','linesOf',src.slice(src.indexOf('  var contactOf ='),src.indexOf('  var filledOf ='))+src.slice(from,to)+'; return asText;');
 const EXTRA=['vol','award','course','pub','ref'];
 const linesOf=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const asText=mk(null,EXTRA,(k,d)=>(d[k]||[]).filter(has),()=>ORDER,SEC,(d,k)=>SEC[k],linesOf);

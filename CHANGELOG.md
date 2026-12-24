@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 17:02 UTC: A school with no degree no longer starts with a comma on the resume sheet and in the PDF; the sheet, Word and plain text print the same rows of a half-filled resume
 - 2026-12-24 15:50 UTC: On a phone the link "Include them" in the note "What’s excluded?" is easy to tap: its touch area was 16 px high and is about 40 px now, with the same look. Page: /jobs/ (style.css only, touch screens).
 - 2026-12-24 15:21 UTC: The build mends stored records in four processes after a change of the reading rules
 - 2026-12-24 15:21 UTC: The row of a remote job open to four countries or more knows all of them (it held the first three), and a job in Spain, France and the UK no longer shows its employer's US visa filings

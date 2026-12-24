@@ -90,6 +90,14 @@
     ref: { f: [['name', 'Name'], ['org', 'Their job title and company'], ['contact', 'Email or phone', 'Contact']], add: '+ Add a reference', del: 'Remove', one: 'reference', head: 'References', chip: 'References' }
   };
   var EXTRA = ['vol', 'award', 'course', 'pub', 'ref'];
+  var contactOf = function (d) { return [d.email, d.phone, d.place].concat(String(d.links || '').split(',')).map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' · '); };
+  /* The rows of a list that are printed, the same in the sheet, in Word and in plain text (25 Dec 2026): a row needs one of these fields.
+     An award with nothing but a year was in the Word file and not on the sheet, and a field left with a space in it counted as filled. */
+  var SHOWN = { exp: ['role', 'org', 'text'], edu: ['what', 'org'], proj: ['name', 'text'], cert: ['name', 'org'], lang: ['name'], vol: ['role', 'org', 'text'],
+    award: ['name', 'org'], course: ['name', 'org'], pub: ['name', 'org'], ref: ['name', 'org', 'contact'] };
+  var rowsOf = function (k, d) { return (d[k] || []).filter(function (x) { return x && SHOWN[k].some(function (f) { return String(x[f] || '').trim(); }); }); };
+  // two fields of one line: a school with no degree is "Lincoln High School", not ", Lincoln High School"
+  var both = function (a, b, s) { return [a, b].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(s); };
   var filledOf = function (k, d) { return ((d || data)[k] || []).filter(function (x) { return x && LISTS[k].f.concat([['text']]).some(function (f) { return String(x[f[0]] || '').trim(); }); }); };
   var emptyOf = function (k) { var o = {}; LISTS[k].f.forEach(function (x) { o[x[0]] = ''; }); if (LISTS[k].text) o.text = ''; return o; };
   /* Hints under each line of a job or project, as it is typed: a verb first, a number, two lines at most (the bullet point tool's rules). */
@@ -923,9 +931,9 @@
      head, summary, exp:0 ...), so the field the visitor is typing in can bring its part of the sheet into view */
   var sheetHtml = function (d, tpl, marks) {
     var at = function (k, x) { return marks ? ' data-p="' + k + ':' + d[k].indexOf(x) + '"' : ''; };
-    var contact = [d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (s) { return s.trim(); })).filter(Boolean).map(esc).join(' · ');
+    var contact = esc(contactOf(d));
     var tl = tpl === 'timeline', spans = [];
-    var exp = d.exp.filter(function (x) { return x.role || x.org || x.text; }).map(function (x) {
+    var exp = rowsOf('exp', d).map(function (x) {
       if (tl) {
         var n = months(x.dates); spans.push(range(x.dates));
         return '<div class="pv-item pv-tl"' + at('exp', x) + '><div class="pv-when">' + esc(x.dates) + (n ? '<span' + (String(x.dates).indexOf('\u0001') >= 0 ? ' class="gh"' : '') + '>' + span(n) + '</span>' : '') + '</div><div class="pv-what">'
@@ -933,23 +941,23 @@
       }
       return '<div class="pv-item"' + at('exp', x) + '><div class="pv-top"><strong>' + esc(jobLabel(x)) + '</strong><span>' + esc(x.dates) + '</span></div>' + ulOf(x.text) + '</div>';
     }).join('');
-    var proj = d.proj.filter(function (x) { return x.name || x.text; }).map(function (x) {
+    var proj = rowsOf('proj', d).map(function (x) {
       return '<div class="pv-item"' + at('proj', x) + '><div class="pv-top"><strong>' + esc(x.name) + '</strong><span>' + esc(x.link) + '</span></div>' + ulOf(x.text) + '</div>';
     }).join('');
-    var cert = d.cert.filter(function (x) { return x.name; }).map(function (x) {
-      return '<div class="pv-item"' + at('cert', x) + '><div class="pv-top"><strong>' + esc(x.name) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.date) + '</span></div></div>';
+    var cert = rowsOf('cert', d).map(function (x) {
+      return '<div class="pv-item"' + at('cert', x) + '><div class="pv-top"><strong>' + esc(both(x.name, x.org, ', ')) + '</strong><span>' + esc(x.date) + '</span></div></div>';
     }).join('');
-    var lang = d.lang.filter(function (x) { return x.name; }).map(function (x) { return esc(x.name) + (x.level ? ' (' + esc(x.level) + ')' : ''); });
-    var edu = d.edu.filter(function (x) { return x.what || x.org; }).map(function (x) {
-      return '<div class="pv-item"' + at('edu', x) + '><div class="pv-top"><strong>' + esc(x.what) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.dates) + '</span></div></div>';
+    var lang = rowsOf('lang', d).map(function (x) { return esc(langOf(x)); });
+    var edu = rowsOf('edu', d).map(function (x) {
+      return '<div class="pv-item"' + at('edu', x) + '><div class="pv-top"><strong>' + esc(both(x.what, x.org, ', ')) + '</strong><span>' + esc(x.dates) + '</span></div></div>';
     }).join('');
     var skills = String(d.skills || '').split(/,(?!\d{3}\b)/).map(function (s) { return s.trim(); }).filter(Boolean);
     var X = {};
     EXTRA.forEach(function (k) {
-      var l = (d[k] || []).filter(function (x) { return x && (x.name || x.role || x.org || x.text); }); if (!l.length) return;
+      var l = rowsOf(k, d); if (!l.length) return;
       X[k] = '<h3>' + LISTS[k].head + '</h3>' + l.map(function (x, i) {
-        var left = k === 'vol' ? [jobLabel(x)] : [x.name, x.org], right = k === 'vol' ? x.dates : k === 'ref' ? x.contact : x.date;
-        return '<div class="pv-item" data-p="' + k + ':' + d[k].indexOf(x) + '"><div class="pv-top"><strong>' + left.filter(Boolean).map(esc).join(', ') + '</strong><span>' + esc(right || '') + '</span></div>'
+        var left = k === 'vol' ? jobLabel(x) : both(x.name, x.org, ', '), right = k === 'vol' ? x.dates : k === 'ref' ? x.contact : x.date;
+        return '<div class="pv-item" data-p="' + k + ':' + d[k].indexOf(x) + '"><div class="pv-top"><strong>' + esc(left) + '</strong><span>' + esc(right || '') + '</span></div>'
           + (k === 'vol' ? ulOf(x.text) : '') + '</div>';
       }).join('');
     });
@@ -1286,7 +1294,7 @@
       return '<w:p><w:pPr>' + pr + '</w:pPr>' + runs + '</w:p>';
     };
     var center = /^(executive|elegant|traditional|harvard)$/.test(t), body = [];
-    var contact = [d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (v) { return v.trim(); })).filter(Boolean).join(' · ');
+    var contact = contactOf(d);
     if (d.name) body.push(para(run(d.name, { b: 1, sz: 40, color: /^(accent|professional|fresh|heritage|creative|veteran)$/.test(t) ? ac : '111111' }), { style: 'Title', center: center, after: 40 }));
     if (d.title) body.push(para(run(d.title, { sz: hp + 4 }), { center: center, after: 40 }));
     if (contact) body.push(para(run(contact, { sz: hp - 2, color: '555555' }), { center: center, after: 120 }));
@@ -1300,18 +1308,18 @@
     var has = function (v) { return v && v.length; };
     var S = {
       summary: function () { if (d.summary) { head('Summary'); String(d.summary).trim().split(/\s*\n\s*/).forEach(plain); } },
-      exp: function () { var l = d.exp.filter(function (v) { return v.role || v.org || v.text; }); if (!has(l)) return; head('Experience'); l.forEach(function (v) { top(jobLabel(v), v.dates); bullets(v.text); }); },
-      proj: function () { var l = d.proj.filter(function (v) { return v.name || v.text; }); if (!has(l)) return; head('Projects'); l.forEach(function (v) { top(v.name, v.link); bullets(v.text); }); },
-      edu: function () { var l = d.edu.filter(function (v) { return v.what || v.org; }); if (!has(l)) return; head('Education'); l.forEach(function (v) { top([v.what, v.org].filter(Boolean).join(', '), v.dates); }); },
-      cert: function () { var l = d.cert.filter(function (v) { return v.name; }); if (!has(l)) return; head('Certifications'); l.forEach(function (v) { top([v.name, v.org].filter(Boolean).join(', '), v.date); }); },
+      exp: function () { var l = rowsOf('exp', d); if (!has(l)) return; head('Experience'); l.forEach(function (v) { top(jobLabel(v), v.dates); bullets(v.text); }); },
+      proj: function () { var l = rowsOf('proj', d); if (!has(l)) return; head('Projects'); l.forEach(function (v) { top(v.name, v.link); bullets(v.text); }); },
+      edu: function () { var l = rowsOf('edu', d); if (!has(l)) return; head('Education'); l.forEach(function (v) { top(both(v.what, v.org, ', '), v.dates); }); },
+      cert: function () { var l = rowsOf('cert', d); if (!has(l)) return; head('Certifications'); l.forEach(function (v) { top(both(v.name, v.org, ', '), v.date); }); },
       skills: function () { var l = String(d.skills || '').split(/,(?!\d{3}\b)/).map(function (v) { return v.trim(); }).filter(Boolean); if (!has(l)) return; head('Skills'); plain(l.join(' · ')); },
-      lang: function () { var l = d.lang.filter(function (v) { return v.name; }).map(function (v) { return v.name + (v.level ? ' (' + v.level + ')' : ''); }); if (!has(l)) return; head('Languages'); plain(l.join(' · ')); },
+      lang: function () { var l = rowsOf('lang', d).map(langOf); if (!has(l)) return; head('Languages'); plain(l.join(' · ')); },
       interests: function () { if (d.interests) { head('Interests'); plain(d.interests); } }
     };
     EXTRA.forEach(function (k) {
       S[k] = function () {
-        var l = filledOf(k, d); if (!has(l)) return; head(LISTS[k].head);
-        l.forEach(function (v) { if (k === 'vol') { top(jobLabel(v), v.dates); bullets(v.text); } else top([v.name, v.org].filter(Boolean).join(', '), k === 'ref' ? v.contact : v.date); });
+        var l = rowsOf(k, d); if (!has(l)) return; head(LISTS[k].head);
+        l.forEach(function (v) { if (k === 'vol') { top(jobLabel(v), v.dates); bullets(v.text); } else top(both(v.name, v.org, ', '), k === 'ref' ? v.contact : v.date); });
       };
     });
     orderOf(t, d).forEach(function (k) { if (S[k]) S[k](); });
@@ -1610,23 +1618,23 @@
     var row = function (left, right) { return cat([left, right], '\t'); };
     var bul = function (L, t) { linesOf(t).forEach(function (l) { L.push('- ' + l); }); };
     B.summary = function (L) { L.push(d.summary); };
-    B.exp = function (L) { d.exp.filter(function (x) { return x.role || x.org || x.text; }).forEach(function (x) { L.push(row(jobLabel(x), x.dates)); bul(L, x.text); }); };
-    B.edu = function (L) { d.edu.filter(function (x) { return x.what || x.org; }).forEach(function (x) { L.push(row(cat([x.what, x.org], ', '), x.dates)); }); };
-    B.proj = function (L) { d.proj.filter(function (x) { return x.name || x.text; }).forEach(function (x) { L.push(row(x.name, x.link)); bul(L, x.text); }); };
-    B.cert = function (L) { d.cert.filter(function (x) { return x.name; }).forEach(function (x) { L.push(row(cat([x.name, x.org], ', '), x.date)); }); };
+    B.exp = function (L) { rowsOf('exp', d).forEach(function (x) { L.push(row(jobLabel(x), x.dates)); bul(L, x.text); }); };
+    B.edu = function (L) { rowsOf('edu', d).forEach(function (x) { L.push(row(both(x.what, x.org, ', '), x.dates)); }); };
+    B.proj = function (L) { rowsOf('proj', d).forEach(function (x) { L.push(row(x.name, x.link)); bul(L, x.text); }); };
+    B.cert = function (L) { rowsOf('cert', d).forEach(function (x) { L.push(row(both(x.name, x.org, ', '), x.date)); }); };
     B.skills = function (L) { L.push(cat(String(d.skills || '').split(/,(?!\d{3}\b)/).map(function (x) { return x.trim(); }), ' · ')); };
-    B.lang = function (L) { L.push(cat(d.lang.filter(function (x) { return x.name; }).map(function (x) { return x.name + (x.level ? ' (' + x.level + ')' : ''); }), ' · ')); };
+    B.lang = function (L) { L.push(rowsOf('lang', d).map(langOf).join(' · ')); };
     B.interests = function (L) { L.push(d.interests); };
     EXTRA.forEach(function (k) {
       B[k] = function (L) {
-        filledOf(k, d).forEach(function (x) {
+        rowsOf(k, d).forEach(function (x) {
           if (k === 'vol') { L.push(row(jobLabel(x), x.dates)); bul(L, x.text); }
-          else if (k === 'ref') { L.push(cat([x.name, x.org], ' – ')); L.push(x.contact); }
-          else L.push(row(cat([x.name, x.org], ', '), x.date));
+          else if (k === 'ref') { L.push(both(x.name, x.org, ' – ')); L.push(x.contact); }
+          else L.push(row(both(x.name, x.org, ', '), x.date));
         });
       };
     });
-    out.push(cat([d.name, d.title, cat([d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (v) { return v.trim(); })), ' · ')], '\n'));
+    out.push(cat([d.name, d.title, contactOf(d)], '\n'));
     orderOf(d.tpl, d).forEach(function (k) {
       var L = []; if (B[k]) B[k](L); L = L.filter(Boolean);
       if (L.length) out.push((std ? SECNAME[k] : titleOf(d, k)) + '\n' + L.join('\n'));
@@ -1634,7 +1642,8 @@
     return cat(out, '\n\n');
   };
   // The same visible boundary in the sheet, Word and plain text. Either field can contain commas.
-  function jobLabel(x) { return [x.role, x.org].filter(Boolean).join(' · '); }
+  function jobLabel(x) { return both(x.role, x.org, ' · '); }
+  function langOf(x) { var l = String(x.level || '').trim(); return String(x.name).trim() + (l ? ' (' + l + ')' : ''); }
   // the score on the site's clock face: sixty ticks, as many of them dark as the score has sixtieths
   var ringSvg = function (v) {
     var d = ['', ''];
