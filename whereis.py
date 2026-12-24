@@ -577,9 +577,85 @@ def split_town(x, st, sure=False, coded=False):
     return (t, "") if sure and may_be_town(t) else ("", "")
 
 
+# A chain's own number of the shop, the branch or the building in front of its place: "Store 8064 - ", "Store1620 ", "DT: 04663 ", "DB0206 - ", "00348 - ", "5426 - ", "011886 ", "Branch 84K ", "44400-AP_444-444 "
+SHOP = re.compile(r"(?i:store|shop|restaurant|club|location|str|loc)\s?#?\s?\d{1,6}(?:\s*[-–:,_]\s*|\s+)(?=[A-Z(])|Branch [A-Z0-9]{3} (?=[A-Z])|[A-Z]{2}: ?\d{4,5} (?=[A-Z])|[A-Z]{2}\d{4,5}\s+[-–]\s*(?=[A-Z0-9])"
+                  r"|\d{5}-[A-Z]{2}_\d{3,7}-\d{3} (?=[A-Z])|#?(?:0\d{2,5}|\d{3,6})\s+[-–]\s*(?=[A-Z(])|#?0\d{2,5}-(?=[A-Z(])|#?\d{3,6}-(?=[A-Z][A-Za-z]*[a-z])|(?:0\d{3,5}|\d{6})\s+(?=[A-Z])")
+ROAD = re.compile(r"(?i)\b(?:st|street|ave|avenue|av|rd|road|blvd|boulevard|dr|drive|hwy|highway|ln|lane|pkwy|parkway|way|pl|ct|court|cir|circle|broadway|route|rte|loop|pike|ter|terrace|expy|fwy|trl|trail)\b")
+SHOP_END = re.compile(r"(?<=[A-Za-z.)])(?:\s+-\s+\d{3,4}|\s*(?:-\s*)?#\s?\d{3,5})(?=, (?:United States|[A-Z]{2})$|$)")
+CHAIN = {"ANN": "Ann Taylor / LOFT", "Ann": "Ann Taylor / LOFT", "LaneBryant": "Lane Bryant", "LaneByant": "Lane Bryant", "Lane Bryant": "Lane Bryant", "WHBM": "White House Black Market", "Chico's": "Chico's", "Soma": "Soma"}      # KnitWell's shops
+# words that end a shop's or a hospital's own name, before a town written with no comma: "Jiffy Mart Newport, NH", "Memorial Hospital Miramar, FL"
+NAME_END = re.compile(r"(?:.+ )?(?:Unbranded|Wheels|Alltown|Outlet)|.+ (?:Hospital|Medical Center|Support Center|Clinic|Mart|Farms|Fresh|Express|Ford|Toyota|Honda|Kia|Hyundai|Subaru|Nissan|Mazda|Chevrolet|Volkswagen|BMW|Audi|CDJR|DC)")
+
+
+def hushed(t):
+    """"S ATTLEBORO STORE" -> "S Attleboro Store", "MIAMI DFC" -> "Miami DFC"."""
+    return " ".join(w if loud(w) and not re.search(r"[AEIOUY]", w) else c for w, c in zip(t.split(" "), calm(t).split(" "))) if loud(t) else t
+
+
+def set_apart(front, town_, st, zip_=""):
+    """A shop's or a site's own name, then its town: "Poplar Creek Crsg-LaneBryant" in Hoffman Estates -> "Poplar Creek Crsg (Lane Bryant), Hoffman Estates, IL 60192"."""
+    front, town_ = front.strip(" -–,"), town_.strip(" -–,")
+    if (m := re.fullmatch(r"(.*?)-?(" + "|".join(CHAIN) + ")", front)): front = f"{m[1]} ({CHAIN[m[2]]})" if m[1] else CHAIN[m[2]]
+    if CODE.fullmatch(front) or norm(front) in (norm(town_), norm(f"{town_}, {st}"), norm(f"{town_} {st}")): front = ""
+    return ", ".join(x for x in (front, town_, f"{st} {zip_}".strip()) if x)
+
+
+def uncode(p):
+    """A place without the employer's own numbers (25 Dec 2026): about 24,000 open jobs, most of them in shops, showed "Store 8064 - Philadelphia, PA 19114", "DT: 04663 Lafayette, Louisiana (Acadiana)",
+    "Nashua, NH #0039" or "(USA) WI MILWAUKEE 02452 WM SUPERCENTER", and Google's address named the town "Store1620 Tulsa". A street's number, a floor and a zip code stay."""
+    m = re.fullmatch(r"([A-Z][^,;:()]+?),? ([A-Z]{2})(?: (\d{5}(?:-\d{4})?))?", p)
+    if m and m[2] in ST and " " in m[1] and not in_state(m[1], m[2]):
+        w = m[1].split(" ")
+        for i in range(1, len(w)):
+            a, b = " ".join(w[:i]), " ".join(w[i:])
+            if b[:1].isalpha() and a[-1:] not in "-–" and in_state(b, m[2]) and (a.endswith(" " + b) or NAME_END.fullmatch(a) and len(b) > 3 and how_known(b, m[2]) >= 3): p = set_apart(a, b, m[2], m[3] or ""); break
+    if "http" in p or not re.search(r"\d", p) and not re.match(r"Branch |[^:]+: ", p): return p
+    if (m := re.fullmatch(r"(?i:store) \d+[_ ]([A-Z]{2})/([^/]+)/([^/]+)", p)) and m[1] in ST: return f"{m[3]}, {m[2]}, {m[1]}"                                  # Papa John's
+    if (m := re.fullmatch(r"(?:\((USA|CAN)\) )?([A-Z]{2}) ([A-Z][A-Z .'’-]+?) \d{4,5} [A-Z][A-Z&.' -]*(, Canada)?", p)) and m[2] in (REGION["CA"] if m[4] or m[1] == "CAN" else ST):        # Walmart
+        return f"{calm(m[3])}, {m[2]}" + (", Canada" if m[4] or m[1] == "CAN" else "")
+    here = lambda z, st: B["zip_state"](z[:5]) == st
+    if (m := re.fullmatch(r"([A-Z][\w.' -]+?), ([A-Z]{2}): (.+?)(?:, (\d{5}))?", p)) and in_state(m[1], m[2]) and not ((k := re.search(r", ([A-Z]{2})$", m[3])) and k[1] in ST):          # "Sarasota, FL: Tamiami Trail"
+        return set_apart(m[3] if not m[4] or here(m[4], m[2]) else f"{m[3]}, {m[4]}", m[1], m[2], m[4] if m[4] and here(m[4], m[2]) else "")
+    if (m := re.fullmatch(r"([A-Z][\w.' -]+?): (.+), ([A-Z]{2})", p)) and in_state(m[1], m[3]) and not in_state(m[2].rsplit(", ", 1)[-1], m[3]) and (re.search(r"[\d/]", m[2]) or ROAD.search(m[2])): return set_apart(m[2], m[1], m[3])       # "San Antonio: I-35/Walzem Rd, TX"
+    if (m := re.fullmatch(r"([A-Z][\w.' ]+?)-(\d+ [^,]+), ([A-Z]{2})", p)) and in_state(m[1], m[3]): return set_apart(m[2], m[1], m[3])                             # "Appleton-1635 W Spencer, WI"
+    x, zip_ = p, ""
+    if (m := SHOP.match(p)) and (m[0][:1] in "0#" or not m[0].strip(" -–").isdigit() or not ROAD.search(p[m.end():].split(",")[0])): x = p[m.end():]
+    elif (m := re.match(r"(\d{4,5}) (?=([A-Z][\w.' -]*?), ([A-Z]{2})\b(?! \d))", p)) and in_state(m[2], m[3]) and not ROAD.search(m[2]):                                       # "3148 Houston, TX", "78209 San Antonio, TX"
+        x, zip_ = p[m.end():], m[1] if len(m[1]) == 5 and here(m[1], m[3]) else ""
+    if (m := re.search(r", ([A-Z]{2}) - (\d{5})$", x)) and here(m[2], m[1]): x, zip_ = x[:m.start()] + f", {m[1]}", m[2]                                            # "Boise, ID - 83687"
+    if x != p:
+        if len(re.findall(r"[^\W\d_]", x)) < 3: return p
+        if (m := re.fullmatch(r"([A-Z][\w.' -]+), ([A-Z][a-z]+(?: [A-Z][a-z]+)*) \(([^()]+)\)", x)) and (st := ST_NAME.get(norm(m[2]))): return set_apart(m[3], m[1], st)     # "Lafayette, Louisiana (Acadiana)"
+        if (m := re.fullmatch(r"([A-Z][\w.' ]+), ([A-Z]{2}) - (.+)", x)) and m[2] in ST: return set_apart(m[3], m[1], m[2], zip_)                                              # "8416 Austell, GA - KAO Logistic ATL"
+        if (m := re.fullmatch(r"([^,]+), ([A-Z]{2})-([A-Z][^,]+?), \2( .+)?", x)): return set_apart(m[1], m[3], m[2] + (m[4] or ""))                                          # "Mayfair, BC-Victoria, BC V8Z6E3"
+        if (m := re.fullmatch(r"(.+?)(,?) ([A-Z]{2})(?: (\d{5}(?:-\d{4})?))?", x)) and m[3] in ST:
+            whole, st, zip_ = m[1], m[3], zip_ or m[4] or ""
+            if in_state(whole, st): return set_apart("", whole, st, zip_)
+            for k in re.finditer(r"\s*[-–]\s*|, ", whole):
+                if in_state(whole[k.end():], st): return set_apart(whole[:k.start()], whole[k.end():], st, zip_)
+            if (y := f"{whole}{m[2]} {st}" + (f" {zip_}" if zip_ else "")) != p: return uncode(y)
+    if (m := re.fullmatch(r"(.+), ([A-Z]{2}) #?\d{3,4}", x)) and in_state(m[1].rsplit(", ", 1)[-1], m[2]): x = f"{m[1]}, {m[2]}"                                    # "Nashua, NH #0039"; "Mandurah, WA 6210" is in Australia
+    if (m := SHOP_END.search(x)) and not NUMBERED.search(x[:m.end()]) and not ("#" in m[0] and STREET.search(x[:m.start()])): x = x[:m.start()] + x[m.end():]
+    if (m := re.fullmatch(r"([A-Z][\w.' ]+?) #\d{1,3}, (.+), ([^,]+), ([A-Z]{2})", x)) and norm(m[1]) == norm(m[3]): x = f"{m[2]}, {m[3]}, {m[4]}"                 # "Omaha #9, Welch Plaza, Omaha, NE"
+    if x != p and (m := re.fullmatch(r"([^a-z,()\d]{4,})(, (?:United States|[A-Z]{2}))?", x)): x = hushed(m[1]) + (m[2] or "")
+    return x
+
+
+def several(p):
+    """The places of one line written as iCIMS joins them: "TX-Dallas US-TX-Houston US-GA-Atlanta, US" -> Dallas, Houston, Atlanta; anything else is one place."""
+    if not re.search(r" (?:US|CA)-[A-Z]{2}-", p): return [p]
+    out = []
+    for x in re.split(r" (?=(?:US|CA)-[A-Z]{2}-)", re.sub(r"(?: US)?(?:, (?:USA?|United States))?$", "", p)):
+        m = re.fullmatch(r"(?:(US|CA)-)?([A-Z]{2})-([^\W\d_][\w.' -]+)", x)
+        if not m or m[2] not in (REGION["CA"] if m[1] == "CA" and m[2] in REGION["CA"] else ST): return [p]
+        out.append(f"{quiet(m[3])}, {m[2]}" + (", Canada" if m[1] == "CA" else ""))
+    return list({norm(re.sub(r"^Saint ", "St. ", x)): x for x in out}.values())
+
+
 def plain_part(p):
     """One place of the line; the word "Remote" or "Virtual" in it is never lost."""
-    new = _plain_part(p)
+    x = uncode(p)
+    new = _plain_part(uncode(x) if x != p else x)
     return p if new != p and re.search(r"(?i)\b(?:remote|virtual|hybrid|field|(?:from|at) home|home[- ](?:based|office))\b", p) and not re.search(r"(?i)\bremote\b", new) else new
 
 
@@ -687,10 +763,10 @@ def plain(loc):
     if loc in _plain: return _plain[loc]
     if len(_plain) > 400000: _plain.clear()
     parts = [x.strip() for x in loc.split(";")]
-    out = [plain_part(x) for x in parts]
+    out = [y for x in parts for y in several(plain_part(x))]
     if out != parts:             # its neighbours in the same line take the same form
         for i, x in enumerate(out):
-            if x != parts[i]: continue
+            if x not in parts: continue
             if (m := re.fullmatch(r"(.+, ([A-Z]{2})(?: \d{5})?), (?:USA?|United States)", x)) and m[2] in ST and not re.match(r"Remote|AFB,", x) and not re.search(r" - \d", x): out[i] = m[1]            # "Remote, DE" alone would be Germany
             elif (m := re.fullmatch(r"([A-Z][A-Za-z ]+?)(?: - |, )([^\W\d_][\w.' -]+)", x)) and (c := LANDS.get(norm(m[1]), "US")) != "US":
                 if re.fullmatch(r"(?i)remote", m[2]): out[i] = "Remote, " + m[1]
@@ -698,8 +774,9 @@ def plain(loc):
                 elif may_be_town(m[2]) and norm(m[1]) not in LAND_TOWNS and not re.search(r"(?i)\b(?:republic|federation|kingdom|states?|province)\b", m[2]): out[i] = f"{m[2]}, {land_name(c)}"
         out = [x for x in out if "," in x or x.lower() == "remote" or not any(y.startswith(x + ", ") for y in out)]                     # "London, United Kingdom; London"
     out = [once(x) for x in out]
-    _plain[loc] = loc if out == parts else "; ".join(dict.fromkeys(x for x in out if x))
-    return _plain[loc]
+    _plain[loc] = got = loc if out == parts else "; ".join(dict.fromkeys(x for x in out if x))
+    if got != loc and got: _plain[loc] = got = plain(got)               # "Spain, Madrid, Madrid": said once, then in our order
+    return got
 
 
 def state_of(n):
@@ -847,7 +924,19 @@ PLAIN = (
     ("ON-MIDLAND-450 ~ 450 Leitz Rd ~ BLDG 1, Canada", "450 Leitz Rd, Midland, Ontario, Canada"), ("US:MD:Andrews:AFM", "Andrews AFM, MD"), ("US-NV-Creech AFB", "Creech AFB, NV"), ("WA-HENDERSON-103-CUST ~ 103 Quill Way ~ QUILL (External Site), Australia", "103 Quill Way, Henderson, Western Australia, Australia"), ("AFB, CA, US", "AFB, CA, US"), ("USCA > USA > New Jersey > Bridgewater Commons 512 - VAN", "Bridgewater Commons, Bridgewater, NJ"),
     ("USA-NY - Brooklyn (Dumbo)", "Dumbo, Brooklyn, NY"), ("China - Beijing - Beijing", "Beijing, China"), ("Canada - Alberta - Edmonton", "Edmonton, Alberta, Canada"), ("US - TX, Lackland Air Force Base", "Lackland Air Force Base, TX"),
     ("USA:TX:Dallas / Three AT&T Plaza (308 S Akard St) - Co:308 S Akard St", "308 S Akard St, Dallas, TX"), ("US IL Chicago E. Randolph", "E. Randolph, Chicago, IL"), ("MOUNTAIN HOME, ID, US", "Mountain Home, ID"), ("US - TN - Nashville - 222 2nd Ave S (TN9120)", "222 2nd Ave S, Nashville, TN"),
+    # the employer's own numbers go (uncode, 25 Dec 2026)
+    ("Store 8064 - Philadelphia, PA 19114", "Philadelphia, PA 19114"), ("Store1620 Tulsa, OK", "Tulsa, OK"), ("Store 96 - Midland - Midland, TX", "Midland, TX"), ("DT: 04663 Lafayette, Louisiana (Acadiana)", "Acadiana, Lafayette, LA"),
+    ("Store 6704-Poplar Creek Crsg-LaneBryant-Hoffman Estates, IL 60192", "Poplar Creek Crsg (Lane Bryant), Hoffman Estates, IL 60192"), ("00451-Jiffy Mart Newport, NH", "Jiffy Mart, Newport, NH"), ("Memorial Hospital Miramar, FL", "Memorial Hospital, Miramar, FL"),
+    ("00348 - Antioch Dialysis Center, United States", "Antioch Dialysis Center, United States"), ("952761 Sevierville, TN", "Sevierville, TN"), ("8400-Dallas, TX - DC", "Dallas, TX"), ("Nashua, NH #0039", "Nashua, NH"), ("Waipahu, HI 0119", "Waipahu, HI"),
+    ("Store 401, Sandy Plains Rd, Marietta, GA", "Sandy Plains Rd, Marietta, GA"), ("Store 1032_IN/Indianapolis/Washington St", "Washington St, Indianapolis, IN"), ("(USA) WI MILWAUKEE 02452 WM SUPERCENTER", "Milwaukee, WI"),
+    ("(CAN) NB WOODSTOCK 01043 WAL-MART, Canada", "Woodstock, NB, Canada"), ("S ATTLEBORO STORE - 2659, United States", "S Attleboro Store, United States"), ("MIAMI DFC - 5841", "Miami DFC"), ("Branch 84K Ladson, SC", "Ladson, SC"),
+    ("44400-AP_444-444 General Assembly, Georgia", "General Assembly, Georgia"), ("LC10011 - 2490 W. 60th Street - Hialeah, FL", "2490 W. 60th Street, Hialeah, FL"), ("Omaha #9, Welch Plaza, Omaha, NE", "Welch Plaza, Omaha, NE"),
+    ("Sarasota, FL: Tamiami Trail", "Tamiami Trail, Sarasota, FL"), ("Louisville, KY: 428 S 4th St, Suite 252, 40202", "428 S 4th St, Suite 252, Louisville, KY 40202"), ("San Antonio: I-35/Walzem Rd (Windsor Park), TX", "I-35/Walzem Rd (Windsor Park), San Antonio, TX"),
+    ("Boise, ID - 83687", "Boise, ID 83687"), ("78209 San Antonio, TX", "San Antonio, TX 78209"), ("Appleton-1635 W Spencer, WI", "1635 W Spencer, Appleton, WI"), ("Store 00829 Mayfair, BC-Victoria, BC V8Z6E3", "Mayfair, Victoria, BC V8Z6E3"),
+    ("TX-Dallas US-TX-Houston US-GA-Atlanta, US", "Dallas, TX; Houston, TX; Atlanta, GA"), ("CA-San Diego CA-ON-Toronto US-TX-Houston, US", "San Diego, CA; Toronto, ON, Canada; Houston, TX"), ("Spain, Madrid, Madrid", "Madrid, Spain"),
     # nothing is lost and nothing is guessed: these stay
+    ("Mandurah, WA 6210", "Mandurah, WA 6210"), ("5237 N Riverside Dr # 220, Fort Worth, TX", "5237 N Riverside Dr # 220, Fort Worth, TX"), ("12520-D Westheimer, Houston, TX", "12520-D Westheimer, Houston, TX"), ("Children's Hospital of Richmond, VA", "Children's Hospital of Richmond, VA"),
+    ("1200 Broadway, 6th Floor, Nashville, TN 37203", "1200 Broadway, 6th Floor, Nashville, TN 37203"), ("Hebron - 60034", "Hebron - 60034"), ("Suite 100, 5 Main St, Austin, TX", "Suite 100, 5 Main St, Austin, TX"), ("Recruiting: Coppell, TX", "Recruiting: Coppell, TX"),
     ("US-San Francisco, US - New York, US-Chicago", "US-San Francisco, US - New York, US-Chicago"), ("US-TX-CORP", "US-TX-CORP"),
     ("CN - Shanghai - REMOTE", "CN - Shanghai - REMOTE"), ("US, CA, San Francisco, Virtual", "US, CA, San Francisco, Virtual"), ("Mexico, MO", "Mexico, MO"), ("Lebanon, NH", "Lebanon, NH"), ("New York, NY", "New York, NY"),
     ("Boise, ID, US", "Boise, ID, US"), ("US - MD (Field Location)", "US - MD (Field Location)"), ("Remote", "Remote"), ("Dallas/Ft. Worth, TX", "Dallas/Ft. Worth, TX"), ("HQ, NY", "HQ, NY"), ("", ""))
