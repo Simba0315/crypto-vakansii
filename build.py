@@ -9469,6 +9469,7 @@ def tidy_location(loc):
     the usual order (2 Dec 2026): "AZ - Tucson" is "Tucson, AZ", "IL - Schaumburg (60194)" is "Schaumburg, IL 60194"."""
     if (m := re.fullmatch(r"([A-Z]{2}) - ([A-Z][A-Za-z.' ]+?)(?: \((\d{5})\))?(, United States)?", loc or "")) and m[1] != "DE" and US_ABBR.search(", " + m[1]):
         return f"{m[2]}, {m[1]}" + (f" {m[3]}" if m[3] and collect.zip_state(m[3]) == m[1] else "")
+    if loc and (u := re.sub(r"(?<=[^\W\d_]{2}) (?:- [A-Z]{2,4}\d{1,2}|\([A-Z]{2,4}\d{1,3}\))(?=;|,|$)", "", loc)) != loc and len(u) >= 3: loc = u      # a site code after the place ("London - UK2", "Tel Aviv, Israel (ZIL87)") is no part of it (24 Dec 2026)
     if not loc or re.search(r"\d,\d", loc) or not re.search(r",\S|,\s*(?:,|$)|\s{2,}|^[\s,\-–]|[\s,\-–]$|(?:^|,)\s*(?:blank|/|\\)\s*(?:,|$)", loc, re.I): return loc
     t = re.sub(r"(?<=[^\W\d_)]),(?=[^\W\d_(])", ", ", loc)               # a comma between two words
     parts = [x.strip() for x in t.split(",")]
@@ -9481,6 +9482,8 @@ for _loc, _want in (("Cary,North Carolina,United States", "Cary, North Carolina,
                     ("Kansas City, Missouri,", "Kansas City, Missouri"), ("-REMOTE, USA-", "REMOTE, USA"), ("Austin,TX; Gloucester,MA", "Austin, TX; Gloucester, MA"),
                     ("AZ - Tucson", "Tucson, AZ"), ("IL - Schaumburg (60194)", "Schaumburg, IL 60194"), ("CO - Pueblo, United States", "Pueblo, CO"),
                     ("VA - Richmond - Glen Allen", "VA - Richmond - Glen Allen"), ("DE - Siegen", "DE - Siegen"), ("SA - Abha", "SA - Abha"),
+                    ("London - UK2; United Kingdom", "London; United Kingdom"), ("Boise, ID - ID1", "Boise, ID"), ("Tel Aviv, Israel (ZIL87)", "Tel Aviv, Israel"), ("Bengaluru - BLR2", "Bengaluru"),
+                    ("IND07", "IND07"), ("Salt Lake City, UT (UT17)", "Salt Lake City, UT"), ("New York, NY - HQ", "New York, NY - HQ"),
                     ("New York, NY", "New York, NY"), ("US-GA-Atlanta", "US-GA-Atlanta"), ("1,000 employees", "1,000 employees"), ("Remote", "Remote"), ("", "")):
     assert tidy_location(_loc) == _want, (_loc, tidy_location(_loc))
 
