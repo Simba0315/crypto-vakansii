@@ -46,19 +46,23 @@
     var what = [f.role != null ? d.roles[f.role][0] : '', f.skill != null ? d.skills[f.skill][0] : '', f.cat != null ? d.cats[f.cat][0] : '',
       f.lvl != null ? ['No level in the title', 'Intern', 'Junior', 'Senior', 'Lead and above'][f.lvl] : '', rem ? 'remote' : '',
       f.place != null ? 'in ' + d.places[f.place][0] : ''].filter(Boolean).join(' · ') || 'All postings';
+    var link = function (u, t) { return u ? '<a href="' + base + '/' + u + '">' + t + '</a>' : t; };
+    // work that many postings pay by the hour: the figures here are of the yearly ranges (often the managers'), so the median of all comes first
+    var ro = f.role == null ? null : d.roles[f.role];
+    var hr = ro && ro[2] ? '<p class="note">' + nf(ro[3]) + ' open postings for ' + esc(ro[0]) + ' state an hourly rate; counted together with the yearly ranges, before the other filters, the median is ' + link(ro[1], esc(ro[2]))
+      + '. The figures below count yearly ranges only.</p>' : '';
     if (rows.length < MIN) {
-      out.innerHTML = '<p class="ex-none"><b>' + esc(what) + ':</b> ' + nf(rows.length) + ' posting' + (rows.length === 1 ? '' : 's') + ' with pay. A figure needs at least ' + MIN + ', so none is shown. Remove a filter to widen the count.</p>';
+      out.innerHTML = (hr ? hr.replace('The figures below count', 'This tool counts') : '') + '<p class="ex-none"><b>' + esc(what) + ':</b> ' + nf(rows.length) + ' posting' + (rows.length === 1 ? '' : 's') + ' with pay. A figure needs at least ' + MIN + ', so none is shown. Remove a filter to widen the count.</p>';
       return;
     }
     var mids = rows.map(mid).sort(function (a, b) { return a - b; });
-    var link = function (u, t) { return u ? '<a href="' + base + '/' + u + '">' + t + '</a>' : t; };
     var tile = function (l, v, s) { return '<div class="st"><span class="st-l">' + l + '</span><b class="st-v">' + v + '</b><span class="st-s">' + s + '</span></div>'; };
     var yrs = rows.filter(function (r) { return r[4] > 0; });
-    var html = '<p class="ex-what"><b>' + esc(what) + '</b> · ' + nf(rows.length) + ' postings with pay</p><div class="stats3 st4">'
+    var html = '<p class="ex-what"><b>' + esc(what) + '</b> · ' + nf(rows.length) + ' postings with ' + (hr ? 'a yearly range' : 'pay') + '</p>' + hr + '<div class="stats3 st4">'
       + tile('Median', k(q(mids, 0.5)), nf(mids.length) + ' postings') + tile('Middle half', k(q(mids, 0.25)) + '–' + k(q(mids, 0.75)), '25% to 75%')
       + tile('Top of the market', k(q(mids, 0.75)) + '–' + k(q(mids, 0.9)), '75% to 90%') + tile('Below the middle', k(q(mids, 0.1)) + '–' + k(q(mids, 0.25)), '10% to 25%') + '</div>';
     // how the pay is spread: postings by the middle of their range, in $25K steps
-    var lo = Math.floor(q(mids, 0.02) / 25) * 25, hi = Math.ceil(q(mids, 0.98) / 25) * 25, steps = [];
+    var lo = Math.floor(q(mids, 0.02) / 25) * 25, hi = (Math.floor(q(mids, 0.98) / 25) + 1) * 25, steps = [];
     for (var s = lo; s < hi; s += 25) steps.push(s);
     var cnt = steps.map(function (s_) { return mids.filter(function (m) { return m >= s_ && m < s_ + 25; }).length; }), mx = Math.max.apply(null, cnt) || 1, mi = steps.indexOf(Math.floor(q(mids, 0.5) / 25) * 25);
     var hist = '<div class="exh" role="img" aria-label="Postings by pay band">' + steps.map(function (s_, i) {

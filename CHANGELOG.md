@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 19:24 UTC: Pay by the hour: pages that say what a kind of work, a skill, a field, a place or an employer pays now count hourly rates, not only yearly ranges. Where most postings state an hourly rate, the page speaks in dollars an hour (retail sales associate: about $17 an hour, not $65K a year). Work such as bartender, cashier or mover gets a salary page of its own. How it is counted is on the methodology page.
 - 2026-12-24 18:50 UTC: A federal job that USAJOBS lists only for certain people (agency staff, veterans, students) no longer says "Hiring now" above the note "Not open to the general public": its label reads "Open to some applicants only". Pages: job pages of USAJOBS announcements (the label above the title and in At a glance).
 - 2026-12-24 17:47 UTC: Places read better: a town said two or three times ("Singapore, Singapore, Singapore") is said once, a zip code nobody has (99999, 00000) is gone, "GEORGIA - VIRTUAL" is remote work in Georgia, towns written in capitals read as names; the markup of cities that are their own region (Berlin, Beijing, Dubai) names the region
 - 2026-12-24 17:02 UTC: A school with no degree no longer starts with a comma on the resume sheet and in the PDF; the sheet, Word and plain text print the same rows of a half-filled resume

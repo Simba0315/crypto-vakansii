@@ -2839,11 +2839,11 @@ td.salbar .bar i{background:var(--viz-1)}
    or by typing a title in the box above */
 .dirt td:first-child,.dirt th:first-child{width:1%;padding-right:4px;color:var(--faint)}
 tr.xr{display:none}
-main:has(#salall:checked) tr.xr:not([hidden]),main:has(#dirfilter:not(:placeholder-shown)) tr.xr:not([hidden]){display:table-row}
+main:has(#salall:checked) #titles tr.xr:not([hidden]),main:has(#salall2:checked) #hourly tr.xr:not([hidden]),main:has(#dirfilter:not(:placeholder-shown)) tr.xr:not([hidden]){display:table-row}
 .showall{margin:14px 0 0}
 .showall .btn{margin-top:0;cursor:pointer}
-.showall label span+span,main:has(#salall:checked) .showall label span:first-child{display:none}
-main:has(#salall:checked) .showall label span+span{display:inline}
+.showall label span+span,.showall input:checked+label span:first-child{display:none}
+.showall input:checked+label span+span{display:inline}
 main:has(#dirfilter:not(:placeholder-shown)) .showall{display:none}
 .showall input:focus-visible+label{outline:2px solid var(--text);outline-offset:2px}
 main.sal:has(#dirfilter:not(:placeholder-shown)) #titles{margin-top:40px}
@@ -7256,7 +7256,7 @@ main.dh .dirb li:last-child{border-bottom:0}
   .tablewrap .plt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:11px 16px 9px;border-bottom:1px solid var(--line)}
   .tablewrap .plt tr:first-child,.tablewrap .plt.dirt td:first-child{display:none}
   .tablewrap .plt tr.xr,.tablewrap .plt tr[hidden]{display:none}
-  main:has(#salall:checked) .plt tr.xr:not([hidden]),main:has(#dirfilter:not(:placeholder-shown)) .plt tr.xr:not([hidden]){display:grid}
+  main:has(#salall:checked) #titles .plt tr.xr:not([hidden]),main:has(#salall2:checked) #hourly .plt tr.xr:not([hidden]),main:has(#dirfilter:not(:placeholder-shown)) .plt tr.xr:not([hidden]){display:grid}
   .tablewrap .plt td,.tablewrap .plt.dirt td{width:auto;padding:0;border:0}
   .tablewrap .plt td:has(+.pl-c){text-align:right}
   .tablewrap .plt td.pl-c,.tablewrap .plt.dirt td.pl-c{grid-column:1/-1;width:auto;min-width:0;order:3}

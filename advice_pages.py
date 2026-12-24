@@ -522,7 +522,7 @@ ARTICLES += [
 def _toproles(ctx, e, P):
     rows = "".join(f'<li><a href="{P}/salaries/{s}/">{e(nm)}</a><span>{e(med)} median · {c:,} postings</span></li>' for nm, s, med, c in ctx.get("top_roles", [])[:12])
     if not rows: return ""
-    return (f'<h2>The best-paid kinds of work in today’s postings</h2><p>The median of the yearly US-dollar ranges that postings state, for kinds of work with at least 30 such postings. '
+    return (f'<h2>The best-paid kinds of work in today’s postings</h2><p>The median of the pay that postings state in US dollars, for kinds of work with at least 30 such postings; where many of them give an hourly rate, it counts at 2,080 hours a year. '
             f'Counted from {ctx["n"]:,} open jobs; the list changes as the postings change.</p><ol class="adv-figs">{rows}</ol>')
 
 
@@ -633,10 +633,10 @@ ARTICLES += [
      "desc": "The kinds of work with the highest advertised pay today, counted from open postings that state a salary range, and what it takes to get into them.",
      "lead": "Lists of the best-paid jobs are usually a year old and built from surveys. This one is counted from the postings that are open today and state their pay, "
              "so it shows what employers are offering now, not what people remember earning.",
-     "short": "The list below is counted from the postings open today that state a yearly pay range: the median for each kind of work, highest first. "
+     "short": "The list below is counted from the postings open today that state their pay: the median for each kind of work, highest first. "
               "Open any line for the range, the places and the skills employers ask for.",
      "data": "toproles",
-     "after": [("How to read the list", ["The figure is the median of advertised yearly ranges, so half of the postings for that work offer more and half less. Advertised pay is not the same as pay people get: "
+     "after": [("How to read the list", ["The figure is the median of advertised pay ranges, so half of the postings for that work offer more and half less. Advertised pay is not the same as pay people get: "
                                         "offers move with experience, place and negotiation. Kinds of work with few postings that state pay are left out."]),
                ("What the best-paid jobs have in common", ["Most ask for several years of experience, a scarce skill, or responsibility for money or people. Few are open to beginners, but each has a path: "
                                                           "the how-to-become pages show the levels and what each one pays today."]),
