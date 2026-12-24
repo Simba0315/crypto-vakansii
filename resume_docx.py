@@ -32,6 +32,10 @@ def _x(v):
     return v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
+def job_label(v):
+    return " · ".join(x for x in (v.get("role"), v.get("org")) if x)
+
+
 def _lines(t):
     return [l for l in (re.sub(r"^[-•*\s]+", "", x).strip() for x in str(t or "").split("\n")) if l]
 
@@ -90,7 +94,7 @@ def docx(d, tpl, orders, paper="letter", fs=None, lh=None):
         l = [v for v in d.get("exp") or [] if v.get("role") or v.get("org") or v.get("text")]
         if l:
             head(T("exp", "Experience"))
-            for v in l: top(", ".join(x for x in (v.get("role"), v.get("org")) if x), v.get("dates")); bullets(v.get("text"))
+            for v in l: top(job_label(v), v.get("dates")); bullets(v.get("text"))
 
     def proj():
         l = [v for v in d.get("proj") or [] if v.get("name") or v.get("text")]

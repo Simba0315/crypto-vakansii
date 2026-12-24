@@ -5907,7 +5907,7 @@ _n = {"Department of Veterans Affairs": (3653, 569, 2772), "Kaiser Permanente": 
       "Tenet Healthcare": (1888, 546, 1661), "Beth Israel Lahey Health": (2000, 906, 1470), "WVU Medicine": (1904, 928, 1429), "Enhabit Home Health & Hospice": (1602, 91, 1397),
       "Kaiser Dental Group": (1500, 1400, 1450)}          # /jobs/healthcare/, live (titles over 1,500 jobs estimated); the last one is made up: a look-alike with no logo stays behind
 OPEN.update({c: v[0] for c, v in _n.items()}); KINDS.update({c: v[1] for c, v in _n.items()})
-assert employers_named([{"company": c} for c, v in _n.items() for _ in range(v[2])], 6) == ["Baylor Scott & White Health", "WVU Medicine", "Kaiser Permanente", "Department of Veterans Affairs", "Tenet Healthcare", "Kaiser Dental Group"]
+assert employers_named([{"company": c} for c, v in _n.items() for _ in range(v[2])], 6) == ["Baylor Scott & White Health", "WVU Medicine", "Beth Israel Lahey Health", "Kaiser Permanente", "Department of Veterans Affairs", "Tenet Healthcare"]
 for _c, _w in (("Jellyfishcareers", 1), ("Greenlitecareers", 1), ("MACNY's Job Board", 1), ("Third-Party Job Posts", 1), ("HireHawk", 1), ("VirtuHire", 1), ("Crisp Recruit", 1), ("Sustainable Talent", 1),
                ("Altius Search Group", 1), ("Envision Employment Solutions", 1), ("Allpro Staffnet", 1), ("Virtual Staff 365", 1), ("Winning Assistants", 1), ("NASCAR Employees Please", 1),
                ("University of New Hampshire", 0), ("The Wealshire", 0), ("Berkshire Grey", 0), ("Staffbase", 0), ("Catalent", 0), ("United Talent Agency", 0), ("Talkspace", 0), ("Jobber", 0),

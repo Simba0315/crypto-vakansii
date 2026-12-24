@@ -1,6 +1,8 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 02:07 UTC: Real logos for 63 more large employers (Kaiser Permanente, Tenet, Amgen, Boeing, Medtronic, Humana, Northwell, Banner Health and others)
+- 2026-12-24 02:07 UTC: Resume: the title and the employer stand apart on the sheet (a dot instead of a comma), so a hiring system reads both; the panel What software reads no longer takes the address for a job title or a dated certificate for a job
 - 2026-12-24 01:41 UTC: Resume import: Danish and Norwegian phones and towns, names on two lines, Indeed and LinkedIn page headers, label tables from Word, page headers and footers, ratings and unusual separators; the daily Search Console report has more time when Google answers slowly
 - 2026-12-24 01:25 UTC: Real logos for 496 more employers (71% of open jobs now show the employer's own logo). Resume import reads Dutch, Swedish, Danish and Norwegian resumes, Indeed and LinkedIn downloads, two-column PDFs, tables with labels, icons and star ratings, page headers and career breaks. The build no longer keeps a second copy of the job texts in memory.
 - 2026-12-24 00:55 UTC: Real logos for 368 more employers, among them Cisco, TJX, Danaher, Motorola Solutions, Bristol Myers Squibb, Cigna, General Mills, Baylor Scott & White Health, Epic Games, Greyhound and United Overseas Bank: 69% of the open jobs now carry the employer's own logo (61% before). Each site was found by search and its home page read, each picture was looked at; pictures that were cut off, tiny, a parent company's or a website builder's were left out. Their company pages also link to the employer's own site.

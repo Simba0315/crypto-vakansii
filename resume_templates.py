@@ -601,6 +601,7 @@ ORDERS = {"std": ["summary", "exp", "proj", "edu", "cert", "skills", "lang", "in
 
 def sheet_html(d, tpl):
     """The inner HTML of a sheet (class "rbs tpl-<tpl>"), the same markup as resume.js sheetHtml(), so the gallery shows what the builder makes."""
+    from resume_docx import job_label
     contact = " · ".join(e(x) for x in [d.get("email"), d.get("phone"), d.get("place")] + [s.strip() for s in str(d.get("links") or "").split(",")] if x)
     tl, spans = tpl == "timeline", []
     exp = ""
@@ -611,7 +612,7 @@ def sheet_html(d, tpl):
             exp += (f'<div class="pv-item pv-tl"><div class="pv-when">{e(x["dates"])}' + (f"<span>{_span(n)}</span>" if n else "") + '</div><div class="pv-what">'
                     + (f'<strong>{e(x["org"])}</strong>' if x.get("org") else "") + (f'<b>{e(x["role"])}</b>' if x.get("role") else "") + _ul(x.get("text")) + "</div></div>")
         else:
-            exp += f'<div class="pv-item"><div class="pv-top"><strong>{e(x["role"])}' + (f', {e(x["org"])}' if x.get("org") else "") + f'</strong><span>{e(x["dates"])}</span></div>{_ul(x.get("text"))}</div>'
+            exp += f'<div class="pv-item"><div class="pv-top"><strong>{e(job_label(x))}</strong><span>{e(x["dates"])}</span></div>{_ul(x.get("text"))}</div>'
     proj = "".join(f'<div class="pv-item"><div class="pv-top"><strong>{e(x["name"])}</strong><span>{e(x.get("link"))}</span></div>{_ul(x.get("text"))}</div>' for x in d.get("proj") or [])
     cert = "".join(f'<div class="pv-item"><div class="pv-top"><strong>{e(x["name"])}' + (f', {e(x["org"])}' if x.get("org") else "") + f'</strong><span>{e(x.get("date"))}</span></div></div>' for x in d.get("cert") or [])
     edu = "".join(f'<div class="pv-item"><div class="pv-top"><strong>{e(x["what"])}' + (f', {e(x["org"])}' if x.get("org") else "") + f'</strong><span>{e(x.get("dates"))}</span></div></div>' for x in d.get("edu") or [])

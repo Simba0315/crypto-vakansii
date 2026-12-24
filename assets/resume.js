@@ -346,7 +346,7 @@
       row.runs.sort(function (a, b) { return a.transform[4] - b.transform[4]; }).forEach(function (it) {
         var x = it.transform[4], gap = run && x - run.end;
         if (!it.str.trim()) { if (run) run.s += ' '; return; }
-        if (!run || gap >= 24) { run = { x: x, s: '' }; row.parts.push(run); }
+        if (!run || gap >= 24 || gap >= 8 && date.test(it.str.trim())) { run = { x: x, s: '' }; row.parts.push(run); }
         else if (gap > 1.5 && !/\s$/.test(run.s) && !/^\s/.test(it.str)) run.s += ' ';
         run.s += it.str; run.end = x + (it.width || 0);
       });
@@ -371,6 +371,18 @@
       });
     });
     if (count < 3 || crossed) split = 0;
+    // A long left cell can wrap below its date. Rejoin only a clear continuation
+    // at the same margin, before the date is flattened into the text.
+    if (!split) rows.forEach(function (row, i) {
+      var cells = row.parts, following = rows[i + 1];
+      if (cells.length !== 2 || !date.test(cells[1].s.trim()) || !following || following.parts.length !== 1) return;
+      var left = cells[0], next = following.parts[0], first = left.s.trim(), tail = next.s.trim();
+      if (Math.abs(next.x - left.x) > 3 || row.y - following.y > 22 || !tail) return;
+      var continued = /\([^)]*$/.test(first) && /^[^(]+\)/.test(tail) || /^[(][^)]+[)], [^,]+, [A-Z]{2}$/.test(tail);
+      var school = /^(?:University|College|Institute|Academy|School)(?:, [^,]+, [A-Z]{2})?$/i.test(tail) ||
+        /\b(?:university|college|institute|school) of$/i.test(first) && /^[A-ZÀ-Þ][A-Za-zÀ-ž .'-]+$/.test(tail);
+      if (continued || school) { left.s = first + ' ' + tail; following.parts = []; }
+    });
     rows.forEach(function (row, i) {
       var a = [], b = [];
       row.parts.forEach(function (p) { (split && i >= first && p.x >= split ? b : a).push(p.s.trim()); });
@@ -806,7 +818,7 @@
         return '<div class="pv-item pv-tl"' + at('exp', x) + '><div class="pv-when">' + esc(x.dates) + (n ? '<span' + (String(x.dates).indexOf('\u0001') >= 0 ? ' class="gh"' : '') + '>' + span(n) + '</span>' : '') + '</div><div class="pv-what">'
           + (x.org ? '<strong>' + esc(x.org) + '</strong>' : '') + (x.role ? '<b>' + esc(x.role) + '</b>' : '') + ulOf(x.text) + '</div></div>';
       }
-      return '<div class="pv-item"' + at('exp', x) + '><div class="pv-top"><strong>' + esc(x.role) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.dates) + '</span></div>' + ulOf(x.text) + '</div>';
+      return '<div class="pv-item"' + at('exp', x) + '><div class="pv-top"><strong>' + esc(jobLabel(x)) + '</strong><span>' + esc(x.dates) + '</span></div>' + ulOf(x.text) + '</div>';
     }).join('');
     var proj = d.proj.filter(function (x) { return x.name || x.text; }).map(function (x) {
       return '<div class="pv-item"' + at('proj', x) + '><div class="pv-top"><strong>' + esc(x.name) + '</strong><span>' + esc(x.link) + '</span></div>' + ulOf(x.text) + '</div>';
@@ -823,7 +835,7 @@
     EXTRA.forEach(function (k) {
       var l = (d[k] || []).filter(function (x) { return x && (x.name || x.role || x.org || x.text); }); if (!l.length) return;
       X[k] = '<h3>' + LISTS[k].head + '</h3>' + l.map(function (x, i) {
-        var left = k === 'vol' ? [x.role, x.org] : [x.name, x.org], right = k === 'vol' ? x.dates : k === 'ref' ? x.contact : x.date;
+        var left = k === 'vol' ? [jobLabel(x)] : [x.name, x.org], right = k === 'vol' ? x.dates : k === 'ref' ? x.contact : x.date;
         return '<div class="pv-item" data-p="' + k + ':' + d[k].indexOf(x) + '"><div class="pv-top"><strong>' + left.filter(Boolean).map(esc).join(', ') + '</strong><span>' + esc(right || '') + '</span></div>'
           + (k === 'vol' ? ulOf(x.text) : '') + '</div>';
       }).join('');
@@ -1175,7 +1187,7 @@
     var has = function (v) { return v && v.length; };
     var S = {
       summary: function () { if (d.summary) { head('Summary'); plain(d.summary); } },
-      exp: function () { var l = d.exp.filter(function (v) { return v.role || v.org || v.text; }); if (!has(l)) return; head('Experience'); l.forEach(function (v) { top([v.role, v.org].filter(Boolean).join(', '), v.dates); bullets(v.text); }); },
+      exp: function () { var l = d.exp.filter(function (v) { return v.role || v.org || v.text; }); if (!has(l)) return; head('Experience'); l.forEach(function (v) { top(jobLabel(v), v.dates); bullets(v.text); }); },
       proj: function () { var l = d.proj.filter(function (v) { return v.name || v.text; }); if (!has(l)) return; head('Projects'); l.forEach(function (v) { top(v.name, v.link); bullets(v.text); }); },
       edu: function () { var l = d.edu.filter(function (v) { return v.what || v.org; }); if (!has(l)) return; head('Education'); l.forEach(function (v) { top([v.what, v.org].filter(Boolean).join(', '), v.dates); }); },
       cert: function () { var l = d.cert.filter(function (v) { return v.name; }); if (!has(l)) return; head('Certifications'); l.forEach(function (v) { top([v.name, v.org].filter(Boolean).join(', '), v.date); }); },
@@ -1186,7 +1198,7 @@
     EXTRA.forEach(function (k) {
       S[k] = function () {
         var l = filledOf(k, d); if (!has(l)) return; head(LISTS[k].head);
-        l.forEach(function (v) { if (k === 'vol') { top([v.role, v.org].filter(Boolean).join(', '), v.dates); bullets(v.text); } else top([v.name, v.org].filter(Boolean).join(', '), k === 'ref' ? v.contact : v.date); });
+        l.forEach(function (v) { if (k === 'vol') { top(jobLabel(v), v.dates); bullets(v.text); } else top([v.name, v.org].filter(Boolean).join(', '), k === 'ref' ? v.contact : v.date); });
       };
     });
     orderOf(t, d).forEach(function (k) { if (S[k]) S[k](); });
@@ -1481,31 +1493,34 @@
   var asText = function (of, std) {
     var d = of || data, out = [], B = {};
     var cat = function (a, s) { return a.filter(Boolean).join(s); };
+    var row = function (left, right) { return cat([left, right], '\t'); };
     var bul = function (L, t) { linesOf(t).forEach(function (l) { L.push('- ' + l); }); };
     B.summary = function (L) { L.push(d.summary); };
-    B.exp = function (L) { d.exp.filter(function (x) { return x.role || x.org || x.text; }).forEach(function (x) { L.push(cat([cat([x.role, x.org], ', '), x.dates], ' | ')); bul(L, x.text); }); };
-    B.edu = function (L) { d.edu.filter(function (x) { return x.what || x.org; }).forEach(function (x) { L.push(cat([x.what, x.org, x.dates], ', ')); }); };
-    B.proj = function (L) { d.proj.filter(function (x) { return x.name || x.text; }).forEach(function (x) { L.push(cat([x.name, x.link], ', ')); bul(L, x.text); }); };
-    B.cert = function (L) { d.cert.filter(function (x) { return x.name; }).forEach(function (x) { L.push(cat([x.name, x.org, x.date], ', ')); }); };
-    B.skills = function (L) { L.push(cat(String(d.skills || '').split(',').map(function (x) { return x.trim(); }), ', ')); };
-    B.lang = function (L) { L.push(cat(d.lang.filter(function (x) { return x.name; }).map(function (x) { return x.name + (x.level ? ' (' + x.level + ')' : ''); }), ', ')); };
+    B.exp = function (L) { d.exp.filter(function (x) { return x.role || x.org || x.text; }).forEach(function (x) { L.push(row(jobLabel(x), x.dates)); bul(L, x.text); }); };
+    B.edu = function (L) { d.edu.filter(function (x) { return x.what || x.org; }).forEach(function (x) { L.push(row(cat([x.what, x.org], ', '), x.dates)); }); };
+    B.proj = function (L) { d.proj.filter(function (x) { return x.name || x.text; }).forEach(function (x) { L.push(row(x.name, x.link)); bul(L, x.text); }); };
+    B.cert = function (L) { d.cert.filter(function (x) { return x.name; }).forEach(function (x) { L.push(row(cat([x.name, x.org], ', '), x.date)); }); };
+    B.skills = function (L) { L.push(cat(String(d.skills || '').split(',').map(function (x) { return x.trim(); }), ' · ')); };
+    B.lang = function (L) { L.push(cat(d.lang.filter(function (x) { return x.name; }).map(function (x) { return x.name + (x.level ? ' (' + x.level + ')' : ''); }), ' · ')); };
     B.interests = function (L) { L.push(d.interests); };
     EXTRA.forEach(function (k) {
       B[k] = function (L) {
         filledOf(k, d).forEach(function (x) {
-          if (k === 'vol') { L.push(cat([cat([x.role, x.org], ', '), x.dates], ' | ')); bul(L, x.text); }
+          if (k === 'vol') { L.push(row(jobLabel(x), x.dates)); bul(L, x.text); }
           else if (k === 'ref') { L.push(cat([x.name, x.org], ' – ')); L.push(x.contact); }
-          else L.push(cat([x.name, x.org, x.date], ', '));
+          else L.push(row(cat([x.name, x.org], ', '), x.date));
         });
       };
     });
-    out.push(cat([d.name, d.title, cat([d.email, d.phone, d.place, d.links], ' · ')], '\n'));
+    out.push(cat([d.name, d.title, cat([d.email, d.phone, d.place].concat(String(d.links || '').split(',').map(function (v) { return v.trim(); })), ' · ')], '\n'));
     orderOf(d.tpl, d).forEach(function (k) {
       var L = []; if (B[k]) B[k](L); L = L.filter(Boolean);
       if (L.length) out.push((std ? SECNAME[k] : titleOf(d, k)) + '\n' + L.join('\n'));
     });
     return cat(out, '\n\n');
   };
+  // The same visible boundary in the sheet, Word and plain text. Either field can contain commas.
+  function jobLabel(x) { return [x.role, x.org].filter(Boolean).join(' · '); }
   // the score on the site's clock face: sixty ticks, as many of them dark as the score has sixtieths
   var ringSvg = function (v) {
     var d = ['', ''];

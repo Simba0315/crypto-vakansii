@@ -38,6 +38,15 @@ ok('PDF: dates by themselves are not a second column', pdfPage([
 ok('PDF: a right-aligned city stays in the employer row with a tab', pdfPage([
   run(30, 80, 'A'), run(420, 80, 'Salem, OR'), run(30, 60, 'B'), run(420, 60, 'Bend, OR'), run(30, 40, 'C'), run(420, 40, 'Albany, OR')
 ]), 'A\tSalem, OR\nB\tBend, OR\nC\tAlbany, OR');
+ok('PDF: wrap an unfinished employer before its right-hand date', pdfPage([
+  run(30,90,'Director · High Peak (formerly'),run(230,90,'2018 – 2020'),run(30,76,'Summit Inc.), Dover, DE')
+]), 'Director · High Peak (formerly Summit Inc.), Dover, DE 2018 – 2020');
+ok('PDF: finish a school name before its date', pdfPage([
+  run(30,90,'BS, University of'),run(230,90,'2019'),run(30,76,'Oregon')
+]), 'BS, University of Oregon 2019');
+ok('PDF: an ordinary duty still follows the date', pdfPage([
+  run(30,90,'Driver · Fleet'),run(230,90,'2019 – Present'),run(30,76,'Deliveries across Oregon')
+]), 'Driver · Fleet 2019 – Present\nDeliveries across Oregon');
 var months = new Function(part('MON', 'union') + 'return months;')();
 ok('read panel: ISO month boundaries', months('2021-03 – 2022-02'), 12);
 ok('read panel: short years', months("Nov '19 – Feb '20"), 4);
@@ -59,17 +68,70 @@ ok('review keeps the full course list', notes(student).indexOf('Relevant Coursew
 // Exercise the builder's actual section orders and the PDF reader's column joins.
 // Simulate positioned text runs, without a browser or a PDF download.
 const templates = new Function(part('TPLS','COLS') + 'return TPLS;')();
-const sheet = new Function('esc', ex[0] + '\n' + part('linesOf','PLAIN') + 'return sheetHtml;')(String);
+
+const textSource = src.slice(src.indexOf('  var asText ='), src.indexOf('// the score on the site'));
+const wordSource = src.slice(src.indexOf('  var SERIF ='), src.indexOf('/* docx:end'));
+const {sheet, plain, word} = new Function('esc','paperOf', part('LISTS','emptyOf') + part('SECNAME','fill') +
+  part('linesOf','PLAIN') + textSource + wordSource +
+  'return {sheet:sheetHtml, plain:asText, word:docxOf};')(String, ()=>'letter');
+// docxOf writes uncompressed XML. Only a tab inside a run is visible in Word.
+function wordText(data) {
+  const xml = Buffer.from(word(data)).toString().match(/<w:body>[\s\S]*?<\/w:body>/)[0];
+  return xml.match(/<w:p>[\s\S]*?<\/w:p>/g).map(p=>p.replace(/<w:numPr>/g, '• ')
+    .replace(/<w:tab\/>/g, '\t').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')
+    .replace(/&apos;/g, "'").replace(/&quot;/g, '"')).join('\n');
+}
 const parse = require('./assets/tools').parseResume;
+function sheetText(record, tpl) {
+  const rows = sheet({...blank(), ...record}, tpl)
+    .replace(/<\/strong><span>/g, '\t').replace(/<div class="pv-when">([^<]+)<span>/g, '$1\n')
+    .replace(/<\/(?:p|h2|h3|div|li|b)>/g, '\n').replace(/<\/strong><b>|<\/span><span>/g, '\n')
+    .replace(/<\/strong><ul>/g, '\n').replace(/<li>/g, '• ').replace(/<[^>]*>/g, '').trim().split(/\n+/);
+  const items = rows.flatMap((row,i) => row.split('\t').map((s,j) => run(j ? 480 : 30, 740 - 14*i, s)));
+  return pdfPage(items);
+}
 for (const record of require('./tests/resume/answers15').slice(-12)) {
   for (const tpl of templates) {
-    const rows = sheet({...blank(), ...record}, tpl)
-      .replace(/<\/strong><span>/g, '\t').replace(/<div class="pv-when">([^<]+)<span>/g, '$1\n')
-      .replace(/<\/(?:p|h2|h3|div|li|b)>/g, '\n').replace(/<\/strong><b>|<\/span><span>/g, '\n')
-      .replace(/<li>/g, '• ').replace(/<[^>]*>/g, '').trim().split(/\n+/);
-    const items = rows.flatMap((row,i) => row.split('\t').map((s,j) => run(j ? 480 : 30, 740 - 14*i, s)));
-    const got = Object.fromEntries(Object.entries(parse(pdfPage(items))).filter(([,v]) => v.length));
+    const got = Object.fromEntries(Object.entries(parse(sheetText(record, tpl))).filter(([,v]) => v.length));
     ok('PDF round trip: ' + tpl + ', ' + record.name, require('util').isDeepStrictEqual(got, record), true);
   }
 }
+const samples = require('./tests/resume/form18');
+const filled = data => Object.fromEntries(Object.entries(data).filter(([,v]) => v.length));
+const same = require('util').isDeepStrictEqual;
+const layouts = ['classic','student','hybrid','functional','timeline'];
+ok('forty completed forms', samples.length, 40);
+for (const tpl of ['plain', 'word', ...layouts]) {
+  let count = 0;
+  for (const [index, record] of samples.entries()) {
+    const data = {...blank(), ...record};
+    const text = tpl === 'plain' ? plain(data,true) : tpl === 'word' ? wordText(data) : sheetText(data,tpl);
+    const got = filled(parse(text)), want = filled(record);
+    if (same(got, want)) count++;
+    else if (process.env.RESUME_DETAILS) console.log(tpl, index+1, JSON.stringify(Object.fromEntries(
+      Object.keys({...got,...want}).filter(k=>!same(got[k],want[k])).map(k=>[k,got[k]]))), JSON.stringify(text));
+  }
+  console.log(tpl, count + '/' + samples.length);
+  ok('form round trip: '+tpl, count >= samples.length - 5, true);          // four name an employer and no title: the sheet prints the employer alone, without a label
+}
+const oldJob = parse('Experience\nVice President, Finance, Blue Industries, Inc., Boston, MA | 2018 – 2020');
+ok('older sheet with a department', oldJob.exp[0].role, 'Vice President, Finance');
+ok('commas in the company', oldJob.exp[0].org, 'Blue Industries, Inc., Boston, MA');
+ok('employer only on an older sheet', parse('Experience\nCove Studio | Jan 2023 – May 2023').exp[0].org, 'Cove Studio');
+const combined = parse("Licenses & Certifications\nCDL Class B Driver's License, June 2021 – June 2024");
+ok('license stays in its section', combined.exp.length, 0);
+ok('retain the whole license term', combined.cert[0].date, 'June 2021 – June 2024');
+const datedTraining = parse('Certifications\nSafety Training\tJune 2021 – June 2024');
+ok('a certificate with a date column is not a heading', datedTraining.cert[0].name, 'Safety Training');
+const qualifications = parse('Qualifications\nServer @ Atlas Hotel\t2020 – current\n- Handled orders.');
+ok('a tab and dates alone do not imply a certificate', qualifications.exp[0].org, 'Atlas Hotel');
+const timeline = parse(pdfPage([run(30,80,'Experience 4 yrs'),run(30,60,'2020 – 2023'),run(250,60,'Fast Freight'),
+  run(30,40,'4 yrs'),run(250,40,'Driver'),run(265,20,'• Plan routes.')]));
+ok('timeline columns with shared baselines', same(timeline.exp, [
+  {role:'Driver',org:'Fast Freight',dates:'2020 – 2023',text:'Plan routes.'}]), true);
+ok('one-word name above a job and town', parse('Priya\nCashier\nAlbany').name, 'Priya');
+// Keep the corpus check independent of the form examples and its counting unchanged.
+const trip = require('child_process').execFileSync(process.execPath, [path.join(__dirname,'tests/resume/round_trip.js'), __dirname], {encoding:'utf8'});
+const counts = trip.match(/\d+/g).map(Number);
+ok('at least 99% of named imports survive the sheet', counts[0] >= 1045 && counts[1] >= counts[0] * .99, true);
 console.log('resume_content_test.js: ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
