@@ -2135,3 +2135,7 @@ require('./unseen14').forEach(function (text, i) { resume(text.split('\n'), answ
 // 616–759. Twelve families, including the builder's PDF layouts.
 var answers15 = require('./answers15');
 require('./unseen15').forEach(function (text, i) { resume(text.split('\n'), answers15[i]); });
+
+// 760–903. Document families and ordinary US controls.
+var answers16 = require('./answers16');
+require('./unseen16').forEach(function (text, i) { resume(text.split('\n'), answers16[i]); });

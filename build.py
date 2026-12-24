@@ -14249,6 +14249,7 @@ def main():
                 index_min=INDEX_MIN_CO)
         # the page lists the company's closed jobs too: a closing changes it as much as a new job
         if arc: PAGE_MOD[f"companies/{slug}/"] = max([PAGE_MOD.get(f"companies/{slug}/", "")] + [(j.get("closed") or "")[:10] for j in arc])
+    del su_tx            # it names every open job's text: while it lived, letting the texts go before the exports freed nothing (24 Dec 2026)
 
     lap('One-paragraph hiring summary per company, shown on each of i')
     # One-paragraph hiring summary per company, shown on each of its job pages
@@ -18670,6 +18671,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     for slug_r, (rname, rj) in by_role.items():
         mids_r = [(j["usd"][0] + j["usd"][1]) / 2 for j in rj if j["usd"]]
         if len(mids_r) >= 30 and f"salaries/{slug_r}/" in adv_urls: adv_top.append((median(mids_r), rname, slug_r, len(mids_r)))
+    del adv_urls
     advice_ctx["top_roles"] = [(nm_, s_, money(m_), c_) for m_, nm_, s_, c_ in sorted(adv_top, reverse=True)[:12]]
     for a_ in advice_pages.ARTICLES:
         guide(a_["slug"], a_["title"], a_["desc"], a_["cat"], a_["lead"], advice_pages.render(a_, advice_ctx, e, P),
@@ -18695,6 +18697,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
              crumbs(("Jobs for…", "")) + jobs_for_pages.hub(jf_figs, tile, section, e, P, fdate(TODAY), n, nums), cls="hub")
     print(f"jobs-for: {len(jf_figs)} of {len(jobs_for_pages.ENTRIES)} pages built, "
           f"{sum(1 for a_ in jobs_for_pages.ENTRIES if a_['slug'] in jf_figs for u_, _ in a_['more'] if u_ not in jf_have)} related links left out (no such page today)")
+    del jf_have
 
     gcats = []
     for g_ in GUIDES:

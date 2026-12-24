@@ -1292,7 +1292,58 @@ const timeline = T.parseResume('Nora Lane\nAccountant\nnora@example.com · 201-5
 eq('import: a single date column for two jobs, with a two-word town', [timeline.place,timeline.title,timeline.exp.map(x=>[x.org,x.dates])],
   ['San Jose','Accountant',[['Bat Ltd','Jan 2021 – Dec 2022'],['East Ltd','Jan 2019 – Dec 2020']]]);
 }
-for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144]]) {
+{
+const [grad,nl,download,sidebar,hotel,cpa,lab,gig,form,se,cfo,page] = require('./tests/resume/round16_in').map(T.parseResume);
+eq('import: a marks table, a project and omitted personal sections', [grad.edu.length,grad.edu[0],grad.proj[0].name,grad.unplaced.slice(0,4)],
+  [3,{what:'B.E. (CSE), 8.4 CGPA',org:'Example Engineering College, Anna University',dates:'2024'},
+    'Bus Pass System using Java and MySQL',['PERSONAL DETAILS',"Father's Name : K. Ramanathan",'Date of Birth : 12-05-2002','DECLARATION']]);
+eq('import: Dutch employer first', [nl.title,nl.place,nl.exp.map(x=>[x.role,x.org,x.dates]),nl.edu[0].what,nl.lang.length],
+  ['','Utrecht',[['Financieel administrateur','Voorbeeld Bouw B.V., Utrecht','maart 2020 – heden'],
+    ['Administratief medewerker','Voorbeeld Transport, Amersfoort','augustus 2016 – februari 2020']],'HBO Bedrijfseconomie',3]);
+eq('import: Indeed metadata and a dated certificate', [download.summary,download.unplaced,download.exp.length,download.cert],
+  ['', ['Authorized to work in the US for any employer'],2,[{name:'Forklift Certification',org:'',date:'March 2020 – March 2023'},{name:"Driver's License",org:'',date:''}]]);
+eq('import: sidebar can end with education', [sidebar.name,sidebar.title,sidebar.edu.length,sidebar.exp.length,sidebar.unplaced],
+  ['Leah Kim','SENIOR PRODUCT DESIGNER',1,2,undefined]);
+eq('import: icons and ratings', [hotel.title,hotel.summary,hotel.place,hotel.exp[0].org,hotel.exp[0].text,hotel.skills,hotel.edu[0].what],
+  ['Bilingual Hotel Front Desk Supervisor','','Miami, FL','Sample Bay Hotel, Miami Beach, FL',
+    'Supervise 8 agents on the evening shift\nRaised guest score from 8.1 to 9.0','Opera PMS, Excel, Spanish, English','A.S. Hospitality Management']);
+eq('import: license following a career break', [cpa.edu.length,cpa.cert[0],cpa.exp[0].role],
+  [1,{name:'Certified Public Accountant, #00000',org:'Massachusetts',date:'since 2013'},'Career Break: full-time parent']);
+eq('import: campus address and initials on a running header', [lab.place,lab.summary,lab.pub.length],
+  ['Department of Chemistry, Example University, Ann Arbor, MI 48109','',2]);
+eq('import: split seasons preserve the gap', [gig.exp[1].dates,gig.exp[1].org,gig.exp.length],
+  ['Oct 2022 – Jan 2023; Oct 2023 – Jan 2024','Example Parcel, Forest Park, GA',3]);
+eq('import: blank left cells', [form.name,form.place,form.title,form.exp[0].text,form.exp[1].org,form.edu[0].what,form.lang.length],
+  ['Aisha Rahman','Queens, NY','','Room 35 patients a day, take vitals, draw blood','Example Home Care, Brooklyn, NY','Medical Assistant Certificate',3]);
+eq('import: Swedish labels and month names', [se.place,se.title,se.exp[0].dates,se.exp[1].org,se.edu[0].what,se.lang.length,se.cert[0].name],
+  ['Göteborg','','januari 2018 – nuvarande','Prov Installation AB, Borås','El- och energiprogrammet',2,'Auktorisation AL']);
+eq('import: scope, two posts and a new employer', [cfo.exp.map(x=>x.role),cfo.exp[0].org===cfo.exp[1].org,cfo.exp[0].text.split('\n')[0],cfo.vol[0].org],
+  [['Executive Vice President & Chief Financial Officer','Vice President, Finance','Director, Financial Planning & Analysis'],true,
+    '$1.4B maker of paper packaging, 3,900 employees, 11 plants','Example Community Bank']);
+eq('import: a copied LinkedIn page has the reverse order from its PDF', [page.name,page.title,page.exp.map(x=>[x.org,x.dates]),page.skills,page.award],
+  ['Olivia Grant','Customer Success Manager at Sample Cloud',[['Sample Cloud, Denver, Colorado, United States, Hybrid','Mar 2022 – Present'],
+    ['Example Software','Jan 2020 – Feb 2022'],['Example Software','Dec 2017 – Jan 2020']],'Customer Retention, Onboarding, Salesforce',[]]);
+
+// Boundaries where a visual cue alone would give the wrong answer.
+const artist = T.parseResume('Leon Gray\nPhotographer | 212-555-0172 | leon@example.com\nExperience\nPhotographer, Park Studio, 2020-2025');
+eq('import: an English headline before the phone', [artist.title,artist.place], ['Photographer','']);
+const prose = T.parseResume('Amanda Ames\namanda@example.com\nSummary\nI worked as a teacher from 2018 to 2023.\nWork History\nTeacher, Hill School, 2018 to 2023');
+eq('import: a first-person sentence is still a summary', [prose.summary,prose.exp.length], ['I worked as a teacher from 2018 to 2023.',1]);
+const separate = T.parseResume('Experience\nProducer, Green Ltd, 2017 – 2024\nWon the revenue award in 2022.\nCoordinator, East Press, 2015-2017');
+eq('import: a revenue achievement does not group employers', separate.exp.map(x=>x.org), ['Green Ltd','East Press']);
+const ratings = T.parseResume('Sandra Cole\nsandra@example.com\nExperience\nManager, Five Star Ltd, 2020-2022\n★ Opened the new site\n★ Hired eight people');
+eq('import: single stars still start bullets', ratings.exp[0].text,'Opened the new site\nHired eight people');
+const full = T.parseResume('Work\nTechnician, Birch Clinic, 2020-2024\nFull-time\nVisits to nursing homes.');
+eq('import: keep ordinary employment details outside a profile page', full.exp[0].text, 'Full-time\nVisits to nursing homes.');
+const copied = T.parseResume('Ari Chen\nari@example.com\nExperience\nProject Manager, Grey Labs, 2021-2025\n• Led sales from 2021 - 2022; 2023 - 2024');
+eq('import: two ranges in a bullet stay in the bullet', copied.exp[0].text, 'Led sales from 2021 - 2022; 2023 - 2024');
+const reverse = T.parseResume('Experience\nRiverside Hotel\nSales Manager\nJanuary 2022 - Present · 2 yrs 3 mos\n• Closed contracts.');
+eq('import: a dot before the duration does not overrule the role', [reverse.exp[0].role,reverse.exp[0].org], ['Sales Manager','Riverside Hotel']);
+const foot = T.parseResume('Tara Ellis\nEducation\nBA, Ivy College, 2020\nPublications\n1. J. Moss. Design. Art Journal. 2022.\nT. Ellis, page 2\n2. J. Moss. Form. Art Journal. 2021.');
+eq('import: preserve both papers but not the page header', foot.pub.map(x=>x.name),
+  ['J. Moss. Design. Art Journal. 2022.','J. Moss. Form. Art Journal. 2021.']);
+}
+for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144], [16, 144]]) {
   const sources = require('./tests/resume/unseen' + round), answers = require('./tests/resume/answers' + round);
   eq('import: complete resumes and answers', [sources.length, answers.length], [count, count]);
   sources.forEach((source, i) => {

@@ -71,10 +71,13 @@ def save(path, jobs, b):
     con = sqlite3.connect(tmp)
     con.executescript(SCHEMA)
     dumps = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"), default=_plain)
+    # sqlite3 leaves a UTF-8 copy inside every string it is handed that is not plain ASCII, for as long as the string lives: over the texts of
+    # 1.28 million jobs that was 2.4 GB at the build's heaviest moment (24 Dec 2026). It gets a copy that goes away with the row.
+    passing = lambda t: t[:1] + t[1:]
     # A slug shared by two jobs gets the later one, as the files do: the later page is written over the earlier one.
     con.executemany("INSERT OR REPLACE INTO jobs VALUES (?,?,?,?,?,?,?,?)",
                     ((j["slug"], j["id"], int(bool(j["active"])), j["company"], j["cat"], j.get("first_seen") or "",
-                      dumps({k: v for k, v in j.items() if k != "desc"}), j.get("desc") or "") for j in jobs))
+                      dumps({k: v for k, v in j.items() if k != "desc"}), passing(j.get("desc") or "")) for j in jobs))
     con.executemany("INSERT OR REPLACE INTO links SELECT ?, rowid FROM jobs WHERE slug = ?", ((dedupe.url_hash(j["url"]), j["slug"]) for j in jobs if j["active"] and j.get("url")))
     index(con)
     con.executemany("INSERT OR REPLACE INTO moved VALUES (?, ?)", sorted((getattr(b, "MOVED_JOB", None) or {}).items()))

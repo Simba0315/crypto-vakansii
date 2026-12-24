@@ -398,8 +398,18 @@
   var importNotes = function (r, warnings) {
     var left = r && r.unplaced || [], note = '';
     if (warnings && warnings.length) note += '<br><b>' + warnings.map(esc).join('<br>') + '</b>';
-    if (left.length) note += '<br><b>These lines were left out. Copy what you need into the form before you leave.</b><br>' + left.map(esc).join('<br>');
+    if (left.length) note += '<br><b>These lines were left out. Copy what you need into the form before you leave.</b><br>' + reviewLines(left);
     return note;
+  };
+  var reviewLines = function (left, fallback) {
+    var note = '';
+    if (left.some(function (line) { return /^(personal details|declaration)\b/i.test(line); })) {
+      note += 'Most U.S. resumes leave out birth dates, family details and signed declarations.<br>';
+    }
+    if (left.some(function (line) { return /^authori[sz]ed to work in the (US|United States) for any employer\.?$/i.test(line); })) {
+      note += 'Work authorization is usually a separate question on the application.<br>';
+    }
+    return (note || fallback || '') + left.map(esc).join('<br>');
   };
   var useImport = function (r, how, sureDone, source, warnings) {
     if (!r || !(hasContent(r) || r.title)) {
@@ -1521,7 +1531,7 @@
     var rows = readRows(found), got = rows.filter(function (x) { return x[1]; }).length;
     el.innerHTML = '<p class="rbc-h"><b>What software reads</b> ' + got + ' of ' + rows.length + '</p><ul>' + rows.map(function (x) {
       return '<li class="' + (x[1] ? 'ok' : '') + '"><span>' + x[0] + '</span><b>' + (x[1] ? esc(cutText(x[1], 60)) : 'not there yet') + '</b></li>'; }).join('') + '</ul>' +
-      (found.unplaced ? '<p class="note">Check these lines. The reader could not place them.<br>' + found.unplaced.map(esc).join('<br>') + '</p>' : '');
+      (found.unplaced ? '<p class="note">Check these lines.<br>' + reviewLines(found.unplaced, 'The reader could not place them.<br>') + '</p>' : '');
     el.hidden = false;
   };
   var drawCheck = function () {

@@ -43,6 +43,14 @@ ok('read panel: ISO month boundaries', months('2021-03 – 2022-02'), 12);
 ok('read panel: short years', months("Nov '19 – Feb '20"), 4);
 var notes = new Function('esc', part('importNotes', 'useImport') + 'return importNotes;')(function (s) { return s.replace(/</g, '&lt;'); });
 ok('review shows the missing line as text', notes({ unplaced: ['<available>'] }).indexOf('&lt;available>') >= 0, true);
+const personal = notes({unplaced:['PERSONAL DETAILS','Date of Birth: <date>','DECLARATION','Place: Chennai']});
+ok('review explains omitted personal sections and escapes their text',
+  personal.includes('birth dates') && personal.includes('&lt;date>') && personal.includes('Place: Chennai'), true);
+const authorization = 'Authorized to work in the US for any employer';
+const indeed = notes({unplaced:[authorization]});
+ok('review explains work authorization and keeps the original line',
+  indeed.includes('separate question') && indeed.includes(authorization), true);
+ok('ordinary review has no personal warning', notes({unplaced:['Old address']}).includes('birth dates'), false);
 var importBody = part('useImport', 'hasContent');
 var education = new Function('r', 'var data = {};\n' + importBody.slice(importBody.indexOf('    data.edu ='), importBody.indexOf("    ['proj',")) + 'return data.edu;');
 var student = require('./assets/tools.js').parseResume('Education\nBA, Reed Hill College, 2025\nGPA: 3.8\nRelevant Coursework: Design, Editing');
