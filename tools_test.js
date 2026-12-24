@@ -1245,7 +1245,54 @@ eq('import: a club can also be an employer', club.exp.map(x=>x.org), ['Red Club'
 const level = T.parseResume('Education\nCertificate in Carpentry, Lake School\nMinor: Media; Dean’s List 2022');
 eq('import: a semicolon in a note does not start another degree',level.edu.length,1);
 }
-for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144]]) {
+{
+const [driver,teacher,vet,design,fr,es,dev,kid,form,agent,lab,salon] = require('./tests/resume/round15_in').map(T.parseResume);
+eq('import: safe miles belong to the introduction', [driver.title, driver.summary, driver.cert.length, driver.cert[3].date],
+  ['CDL-A Driver','11 years, 1.2 million safe miles',4,'current through 11/2027']);
+eq('import: consecutive degrees, student teaching and committees', [teacher.edu.map(x=>x.dates), teacher.edu[1].what, teacher.exp[2].org, teacher.vol.length],
+  [['May 2019','May 2014'],'B.S.Ed., Early Childhood Education, magna cum laude','Example Primary School, Rome, GA',2]);
+eq('import: a discharge ends the shared employer', [vet.title,vet.cert[0].name,vet.exp.map(x=>x.org),vet.award.length],
+  ['LOGISTICS SUPERVISOR','Active Secret Clearance',['United States Army, Fort Example, NC','United States Army, Fort Sample, TX','Example Home Center, Fayetteville, NC'],2]);
+eq('import: practice with three clients and a design degree', [design.exp[0].dates,design.exp[0].text.split('\n').length,design.edu[0].what,design.links],
+  ['2018 – now',3,'BDes in Visual Communication','example.com, @noa.example']);
+eq('import: French, with the wording intact', [fr.exp.map(x=>x.dates),fr.edu[0].what,fr.lang[0].level,fr.interests],
+  [['Depuis septembre 2021','Janvier 2019 – août 2021'],'Master Ressources humaines','langue maternelle','Escalade, chorale']);
+eq('import: Spanish contacts and jobs', [es.title,es.email,es.exp[0].dates,es.exp[1].org,es.lang[1].level],
+  ['', 'mafer.ruiz@example.com','Marzo 2020 – Actualidad','Restaurante Ejemplo, Houston, TX','intermedio']);
+eq('import: stack stays with a job, open source stands alone', [dev.exp.length,dev.exp[0].text.split('\n')[1],dev.proj[0].name],
+  [2,'Stack: Go, Kafka, PostgreSQL, Kubernetes','pgqueue-example']);
+eq('import: duties before another summer job', [kid.exp[0].dates,kid.exp[0].text,kid.exp[1].text,kid.edu[0],kid.vol.length,kid.unplaced],
+  ['Summer 2025 and Summer 2026','Looked after a group of 12 children aged 6 to 8','Two families, every other weekend',
+    {what:'',org:'Example High School, San Jose, CA, GPA: 3.8',dates:'June 2027'},1,['Activities','Badminton team, varsity, 2024 to 2026','Robotics club, treasurer']]);
+eq('import: table labels and two-cell qualifications', [form.title,form.summary,form.exp.length,form.exp[1].text,form.cert.map(x=>x.date),form.edu.length],
+  ['','',3,'Patrols, alarm response',['valid to 04/2028','2024','2016'],1]);
+eq('import: credentials, open dates and a spoken list', [agent.name,agent.title,agent.exp.map(x=>x.dates),agent.edu[0].what,agent.lang[2]],
+  ['Patricia Lindqvist, Realtor®, CRS','',['2016 – now','2012 – 2016'],'BA, Communications',{name:'Spanish',level:'conversational'}]);
+eq('import: leading year and repeated teaching', [lab.edu.map(x=>x.dates),lab.exp[2].dates], [['2020','2014'],'2016, 2017']);
+eq('import: prose, diploma and license', [salon.exp.map(x=>x.role),salon.exp[0].org,salon.edu[0].what,salon.cert[0].date],
+  [['Senior stylist','Stylist','Assistant'],'Example Salon & Spa, Providence','Cosmetology diploma','expires 2028']);
+
+// Ordinary neighbors of the new layouts.
+const diner = T.parseResume('Qualifications\n2020 – current\tSouth Street Diner\tLine Cook\tSydney NSW 2000');
+eq('import: a postcode in the fourth column is not a certificate date', [diner.exp[0].org,diner.cert.length], ['South Street Diner, Sydney NSW 2000',0]);
+const sorter = T.parseResume('Work\nDates\tEmployer\tPosition\tDuties\n2019-2025\tDriver Services\tSorter\tPacked boxes');
+eq('import: column labels outrank a job word in the company name', sorter.exp,
+  [{role:'Sorter',org:'Driver Services',dates:'2019 – 2025',text:'Packed boxes'}]);
+const independent = T.parseResume('Freelance practice 2019 - 2020.\nStudio 57: Website.');
+eq('import: a period after practice dates', independent.exp, [{role:'Freelance practice',org:'',dates:'2019 – 2020',text:'Studio 57: Website.'}]);
+const languages = T.parseResume('Experiencia laboral\nabril 2021 a la fecha\nCocinero, Mesón\nIdiomas: Español nativo, inglés básico');
+eq('import: a Spanish date without a dash and an inline language list', [languages.exp[0].dates,languages.lang],
+  ['abril 2021 – a la fecha',[{name:'Español',level:'nativo'},{name:'inglés',level:'básico'}]]);
+const ordinary = T.parseResume('Work\nDeveloper, Lake Software, March 2021 – April 2024\n• Shipped ten releases.\nSkills\nFormation\nAptitudes\nOpen source\nJavaScript');
+eq('import: English months and skills shared with other languages', [ordinary.exp[0].dates,ordinary.skills],
+  ['March 2021 – April 2024','Formation, Aptitudes, Open source, JavaScript']);
+const grades = T.parseResume('Qualifications\nBSc\t2018\nMA\t2021');
+eq('import: a British degree can also have a date cell', grades.edu.map(x=>x.what), ['BSc','MA']);
+const timeline = T.parseResume('Nora Lane\nAccountant\nnora@example.com · 201-555-0103 · San Jose\nExperience 4 yrs\nJan 2021 – Dec 2022\n2 yrs\nJan 2019 – Dec 2020\n2 yrs\nBat Ltd\nAccountant\n• Filed receipts\nEast Ltd\nAssistant\n• Checked invoices.');
+eq('import: a single date column for two jobs, with a two-word town', [timeline.place,timeline.title,timeline.exp.map(x=>[x.org,x.dates])],
+  ['San Jose','Accountant',[['Bat Ltd','Jan 2021 – Dec 2022'],['East Ltd','Jan 2019 – Dec 2020']]]);
+}
+for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144]]) {
   const sources = require('./tests/resume/unseen' + round), answers = require('./tests/resume/answers' + round);
   eq('import: complete resumes and answers', [sources.length, answers.length], [count, count]);
   sources.forEach((source, i) => {

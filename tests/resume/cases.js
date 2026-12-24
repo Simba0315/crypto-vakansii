@@ -2131,3 +2131,7 @@ require('./unseen13').forEach(function (text, i) { resume(text.split('\n'), answ
 // 472–615. Keep the original spelling, including all-capital names, for strict scoring.
 var answers14 = require('./answers14');
 require('./unseen14').forEach(function (text, i) { resume(text.split('\n'), answers14[i]); });
+
+// 616–759. Twelve families, including the builder's PDF layouts.
+var answers15 = require('./answers15');
+require('./unseen15').forEach(function (text, i) { resume(text.split('\n'), answers15[i]); });

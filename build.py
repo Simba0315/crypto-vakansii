@@ -19724,7 +19724,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     rt_how = ('<ol class="steps">'
               '<li><b>Pick a template</b> and press “Use this template”. You can change it later without losing a word.</li>'
               '<li><b>Type the job you want first.</b> The builder suggests the skills employers ask for in that work, counted in today’s postings, and lines to start from.</li>'
-              '<li><b>Or bring your old resume in.</b> Upload a Word or PDF file: it is read in your browser and split into jobs, dates, education and skills. Nothing is uploaded, and nothing is added that is not in your file.</li>'
+              '<li><b>Or bring your old resume in.</b> Upload a Word or PDF file: it is read in your browser and split into jobs, dates, education and skills. A resume in Spanish, French, German, Italian, Portuguese or Polish is split the same way, and its words stay as you wrote them. Nothing is uploaded, and nothing is added that is not in your file.</li>'
               '<li><b>Write results, not duties.</b> One line per result, a verb first and a number where you have one.</li>'
               '<li><b>Check the page count and download.</b> The preview counts the pages as you type. The PDF and the Word file are free.</li></ol>')
     rt_qa = [

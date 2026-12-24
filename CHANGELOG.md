@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 00:25 UTC: The resume builder splits old resumes in Spanish, French, German, Italian, Portuguese and Polish into jobs, dates and education; it also reads military service, licenses listed first, student teaching, freelance clients, seasons as dates and tables copied from Word
 - 2026-12-24 00:06 UTC: The site build needs less memory and time, with the same pages: the text of closed jobs is let go once their pages are written, and that of open jobs after the last count over it; the search index is written row by row; employers with the same skills are found through an index of skills instead of comparing every pair of employers; closed postings are counted once for all How to hire pages; neighbouring pages are sorted once per group; repeated towns are read once. The order of countries with equal counts no longer changes from build to build
 - 2026-12-23 23:41 UTC: The hourly build and the collecting run under a memory limit of their own, and a job record in memory takes a quarter less: two runs in a row had lost their machine in the middle of the build
 - 2026-12-23 23:15 UTC: Resume builder on paper: Safari prints the sheet in its true size, with margins on every page and no heading left alone at the foot of a page; a full page no longer prints a blank second one

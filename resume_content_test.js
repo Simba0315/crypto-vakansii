@@ -48,4 +48,20 @@ var education = new Function('r', 'var data = {};\n' + importBody.slice(importBo
 var student = require('./assets/tools.js').parseResume('Education\nBA, Reed Hill College, 2025\nGPA: 3.8\nRelevant Coursework: Design, Editing');
 ok('import keeps GPA with the degree', education(student)[0].what, 'BA, GPA: 3.8');
 ok('review keeps the full course list', notes(student).indexOf('Relevant Coursework: Design, Editing') >= 0, true);
+// Exercise the builder's actual section orders and the PDF reader's column joins.
+// Simulate positioned text runs, without a browser or a PDF download.
+const templates = new Function(part('TPLS','COLS') + 'return TPLS;')();
+const sheet = new Function('esc', ex[0] + '\n' + part('linesOf','PLAIN') + 'return sheetHtml;')(String);
+const parse = require('./assets/tools').parseResume;
+for (const record of require('./tests/resume/answers15').slice(-12)) {
+  for (const tpl of templates) {
+    const rows = sheet({...blank(), ...record}, tpl)
+      .replace(/<\/strong><span>/g, '\t').replace(/<div class="pv-when">([^<]+)<span>/g, '$1\n')
+      .replace(/<\/(?:p|h2|h3|div|li|b)>/g, '\n').replace(/<\/strong><b>|<\/span><span>/g, '\n')
+      .replace(/<li>/g, '• ').replace(/<[^>]*>/g, '').trim().split(/\n+/);
+    const items = rows.flatMap((row,i) => row.split('\t').map((s,j) => run(j ? 480 : 30, 740 - 14*i, s)));
+    const got = Object.fromEntries(Object.entries(parse(pdfPage(items))).filter(([,v]) => v.length));
+    ok('PDF round trip: ' + tpl + ', ' + record.name, require('util').isDeepStrictEqual(got, record), true);
+  }
+}
 console.log('resume_content_test.js: ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
