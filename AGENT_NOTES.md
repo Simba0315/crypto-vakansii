@@ -256,6 +256,9 @@ the titles it catches (the test loop is in the commit that added the file). The 
 (remote, entry-level, each big place); the others only where 20–25 jobs fill the page, to keep the site inside the hosting limit.
 Logos: a company without an official logo is shown with no picture at all (`.ava:not(.has)` in `style.css`); never bring the
 letter squares back.
+A site that publishes only a 16 or 32 px icon (24 Dec 2026): the logo from its header may be used, whole when it is about square or a
+short word mark that can be read at 36 px; the mark beside a long word only when the company uses that same mark as its own small icon
+(the two are compared side by side). Never a parent company's or one brand's logo, a photo, a slogan or a cut-off picture.
 
 A job's field (`cat`) comes from `collect.CATS` (the first generic word of the title wins, then the department, then `CATS_LATE`) and is
 mended by `build.job_field()`: `FIELD_FIX` (a trap word and the fields it wrongly sends titles to: "technician" -> Manufacturing for a
