@@ -11,14 +11,14 @@ import html, re
 
 # a place line that says "remote" and names no place at all
 BARE_REMOTE = re.compile(r"(?i)\b(?:fully|100%|remote(?:ly)?|work(?:ing)? from home|home|home[- ]?based|office|based|virtual|telecommute|jobs?|positions?|roles?|flexible|nationwide|location|hq|or|and|n/?a)\b|[\W_]")
-_BR = re.compile(r"</?(?:p|li|br|h\d|div|ul|ol|tr)\b[^>]*>", re.I)
-_NAMES = {"United States": r"(?:the )?(?:(?:continental|contiguous|lower 48|mainland) )?(?-i:U\.? ?S\.? ?A?\.?|(?<!Latin )(?<!North )(?<!South )(?<!Central )America)(?![\w-]*[a-z])|(?:the )?(?:(?:continental|contiguous|mainland) )?united states(?: of america)?|(?:the )?conus\b", "United Kingdom": r"(?:the )?(?-i:U\.? ?K\.?)(?![a-z])|(?:the )?united kingdom|great britain|england|scotland|wales",
+_BR = re.compile(r"</?(?:p|li|br|h\d|div|ul|ol|tr)\b[^<>]*>", re.I)
+_NAMES = {"United States": r"(?:the )?(?:(?:continental|contiguous|lower 48|mainland) )?(?-i:U\.? ?S\.?(?: ?A\.?)?|(?<!Latin )(?<!North )(?<!South )(?<!Central )America)(?![\w-]*[a-z])|(?:the )?(?:(?:continental|contiguous|mainland) )?united states(?: of america)?|(?:the )?conus\b", "United Kingdom": r"(?:the )?(?-i:U\.? ?K\.?)(?![a-z])|(?:the )?united kingdom|great britain|england|scotland|wales",
           "United Arab Emirates": r"(?:the )?(?-i:UAE)|(?:the )?united arab emirates|dubai|abu dhabi", "Czech Republic": r"(?:the )?czech republic|czechia", "Netherlands": r"(?:the )?netherlands", "Philippines": r"(?:the )?philippines", "South Korea": r"south korea|korea", "Turkey": r"turkey|türkiye",
-          **{n: n.lower() for n in ("Canada Mexico Brazil Argentina Colombia Chile Peru Uruguay Ecuador Guatemala Panama Honduras Nicaragua Bolivia Paraguay Venezuela Jamaica India Pakistan Bangladesh Nepal Vietnam Indonesia Malaysia Singapore Thailand Japan China Taiwan Australia Germany France Spain Portugal "
+          "Mexico": "(?<!new )mexico", **{n: n.lower() for n in ("Canada Brazil Argentina Colombia Chile Peru Uruguay Ecuador Guatemala Panama Honduras Nicaragua Bolivia Paraguay Venezuela Jamaica India Pakistan Bangladesh Nepal Vietnam Indonesia Malaysia Singapore Thailand Japan China Taiwan Australia Germany France Spain Portugal "
                                     "Italy Poland Ukraine Romania Moldova Belgium Ireland Switzerland Austria Sweden Norway Denmark Finland Iceland Greece Israel Egypt Nigeria Kenya Ghana Uganda Rwanda Ethiopia Morocco Tunisia Lebanon Kazakhstan Armenia Azerbaijan Serbia Croatia Bulgaria Hungary Slovakia Slovenia Estonia Latvia Lithuania Cyprus Malta").split()},
           "Hong Kong": "hong kong", "New Zealand": "new zealand", "South Africa": "south africa", "Saudi Arabia": "saudi arabia", "Sri Lanka": "sri lanka", "Costa Rica": "costa rica", "Dominican Republic": "(?:the )?dominican republic", "El Salvador": "el salvador", "North Macedonia": "north macedonia",
-          "Latin America": r"(?-i:L[Aa][Tt][Aa][Mm]|LAC)|latin america(?:n countr\w+)?|south america|central america", "Europe": r"(?:the )?(?-i:E\.?U\.?|EEA)(?![a-z])|(?:the )?european union|europe(?:an countr\w+)?|(?:the )?european economic area", "Eastern Europe": r"(?:central and )?eastern europe", "North America": "north america",
-          "EMEA": r"(?-i:EMEA)", "APAC": r"(?-i:APAC)|asia[- ]pacific", "Southeast Asia": "south[- ]?east asia", "Africa": "(?<!South )africa", "Asia": r"asia(?![- ]pacific)", "Middle East": r"(?:the )?middle east|(?-i:MENA)"}
+          "Latin America": r"(?-i:L[Aa][Tt][Aa][Mm]|LAC)|latin america(?:n countr\w+)?|south america|central america", "EU": r"(?:the )?(?-i:E\.?U\.?|EEA)(?![a-z])|(?:the )?european union(?: countr\w+)?|(?:the )?european economic area", "Europe": r"europe(?:an countr\w+)?(?! union| economic)", "Eastern Europe": r"(?:central and )?eastern europe", "North America": "north america",
+          "EMEA": r"(?-i:EMEA)", "APAC": r"(?-i:APAC)|asia[- ]pacific", "Southeast Asia": "south[- ]?east asia", "Africa": "(?<!South )africa", "Asia": r"(?<!southeast )(?<!south-east )(?<!south east )asia(?![- ]pacific)", "Middle East": r"(?:the )?middle east|(?-i:MENA)"}
 _STATES = ("Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|"
            "North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington(?! ?,? ?D)|West Virginia|Wisconsin|Wyoming")
 _ST2 = "A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY]"
@@ -37,7 +37,7 @@ _FORMS = [re.compile("(?i)" + r) for r in (
     rf"\bwork(?:ing)? (?:remotely |from home )?(?:from )?anywhere (?:in|within|across)\s+(?P<l>{_LIST}){_AFTER}",
     rf"\b(?:work(?:ing)? remotely|remote[- ]friendly) (?:in|within|across)\s+(?P<l>{_LIST}){_AFTER}",
     rf"\brequires? (?:permanent |current |legal )?residenc[ey] (?:in|within)\s+(?P<l>{_LIST}){_AFTER}",
-    rf"\b(?:we (?:can |are |will )?(?:only |currently |currently only |only currently )*(?:hire|hiring|consider|considering|accept|accepting|recruit|recruiting))(?:\s+(?:only|candidates|applicants|applications|people|talent|employees|remote|remotely|for|from|located|based|residing|living|who|reside|live|are))*{_IN}(?P<l>{_LIST}){_AFTER}",
+    rf"\b(?:we (?:can |are |will )?(?:only |currently )*(?:hire|hiring|consider|considering|accept|accepting|recruit|recruiting))(?:\s+(?:only|candidates|applicants|applications|people|talent|employees|remote|remotely|for|from|located|based|residing|living|who|reside|live|are))*{_IN}(?P<l>{_LIST}){_AFTER}",
     rf"\b(?:candidates|applicants|employees|contractors|freelancers)\s+(?:who are |currently |physically )?(?:based|located|living|residing|reside|live|must reside|must live){_IN}(?P<l>{_LIST}){_AFTER}(?=[^.;]*\b(?:only|will be considered|are (?:welcome|eligible)|considered)\b)",
     rf"(?:^|[(,\s])(?P<l>{_LIST})[\s-]*(?:only|[- ]?based (?:candidates|applicants|only)(?: only)?|(?:candidates|applicants|residents) only)\b",
 )]
@@ -51,7 +51,7 @@ _NO = re.compile(r"(?i)\b(?:outside|except|excluding|exclud\w+|not|no longer|una
 def open_to(desc):
     """The countries and regions a remote posting says it is open to, by their names here, one state of the US alone as "Florida, United States"; [] when it does not
     say, or says it with a "not", a "preferred" or an office."""
-    text = html.unescape(re.sub(r"<[^>]+>", " ", _BR.sub("\n", desc or "")))
+    text = html.unescape(re.sub(r"<[^<>]+>", " ", _BR.sub("\n", desc or "")))
     out = []
     for line in text.split("\n"):
         line = re.sub(r"\s+", " ", line).strip()
@@ -89,9 +89,10 @@ _ST_RX = re.compile(rf"(?<![\w-])(?:(?i:{_STATES})|{_ST2})(?![\w])")
 
 def _which(s):
     """The names in a piece of text that is a list of places, in its order."""
-    s = s or ""
+    s = re.sub(r"(?<=[\w.)])(?<!and) (?:OR|IN) (?=[\w(])", " or ", s or "")          # "Germany OR France", "Remote IN Spain": no state
     names = [n for _, n in sorted((m.start(), n) for n, rx in _LANDRX for m in [rx.search(s)] if m)]
     if "Eastern Europe" in names and "Europe" in names: names.remove("Europe")
+    if "Europe" in names and "EU" in names: names.remove("EU")
     if states := {_ABBR.get(x) or _FULL.get(x.lower()) or x for x in _ST_RX.findall(s)}:
         one = next(iter(states)) if len(states) == 1 else ""
         if one in _FULL.values() and names in ([], ["United States"]): return [f"{one}, United States"]
@@ -148,6 +149,22 @@ if __name__ == "__main__":
         ("Remote within the United States, with the ability to work ET or CT hours.", US),
         ("Minnesota-based candidates may travel up to 5%.", []),
         ("Must be located in Georgia.", []),
+        ("Must live in New Mexico.", ["New Mexico, United States"]),
+        ("Must live in Mexico or New Mexico.", ["Mexico", "United States"]),
+        ("Remote in Germany OR France.", ["Germany", "France"]),
+        ("Must reside in WA, OR, or CA.", US),
+        ("Must reside in Oregon or Washington.", US),
+        ("Must be located in OR.", ["Oregon, United States"]),
+        ("Remote in Southeast Asia.", ["Southeast Asia"]),
+        ("Remote in the EU.", ["EU"]),
+        ("Remote (EU/EEA)", ["EU"]),
+        ("Must be based in Europe (EU)", ["Europe"]),
+        ("Remote (U.S.A.)", US),
+        ("Open to candidates in the U.S. A great team awaits.", US),
     ):
         assert open_to(x) == w, (x, open_to(x), w)
+    import time
+    for x in ("Remote, " + "U.S.," * 400 + "invalid", "We " + "currently only " * 400 + "hire accountants.", "<" * 60000, "Remote " * 9000, "Remote in " + "CA or " * 60 + "x", "open to " + "remote us " * 40 + "in", "Remote, " + "US, " * 30 + "invalid"):
+        t = time.time(); open_to(x + "\n"); t = time.time() - t
+        assert t < 1, (x[:30], t)
     print("ok")

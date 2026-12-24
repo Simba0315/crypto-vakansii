@@ -79,11 +79,12 @@ class Keeper:
 
     def put(self, jid, company, text):
         if not jid or not text: return
-        self.con.execute("INSERT OR REPLACE INTO texts VALUES (?, ?, ?, ?)",
-                         (jid, company, zlib.compress(text.encode(), 6), datetime.date.today().isoformat()))
+        today = datetime.date.today().isoformat()
+        self.con.execute("INSERT OR REPLACE INTO texts VALUES (?, ?, ?, ?)", (jid, company, zlib.compress(text.encode(), 6), today))
+        self.con.execute("INSERT OR REPLACE INTO seen VALUES (?, ?)", (jid, today))
 
     def put_many(self, rows):
-        """[(id, company, text)] in one transaction: what one read of a board brought."""
+        """[(id, company, text)] in one transaction: what one read of a board brought. Returns how many were new or changed."""
         rows = [(jid, company, zlib.compress(text.encode(), 6)) for jid, company, text in rows if jid and text]
         # most of the texts read again are as they were (live.TEXTS_AGAIN): only what is new or changed is written
         kept = {}
@@ -91,16 +92,18 @@ class Keeper:
             part = [r[0] for r in rows[i:i + 500]]
             kept.update(self.con.execute(f"SELECT id, body FROM texts WHERE id IN ({','.join('?' * len(part))})", part))
         rows = [r for r in rows if kept.get(r[0]) != r[2]]
-        if not rows: return
+        if not rows: return 0
         today = datetime.date.today().isoformat()
         self.con.execute("BEGIN")
         try:
             self.con.executemany("INSERT OR REPLACE INTO texts VALUES (?, ?, ?, ?)",
                                  [(jid, company, body, today) for jid, company, body in rows])
+            self.con.executemany("INSERT OR REPLACE INTO seen VALUES (?, ?)", [(jid, today) for jid, _, _ in rows])
             self.con.execute("COMMIT")
         except BaseException:
             self.con.execute("ROLLBACK")
             raise
+        return len(rows)
 
     def take_from(self, jobs_db):
         """Copy the texts an hourly record (data/jobs.db) holds and this store does not yet. The first time every text; then only those
@@ -139,9 +142,7 @@ class Keeper:
             for i in range(a, b + 1, 1000):
                 rows = src.execute(f"SELECT id, company, descr FROM jobs WHERE rowid BETWEEN ? AND ? AND active = 1 AND {BYTES}(descr) BETWEEN 1 AND 11500",
                                    (i, min(b, i + 999))).fetchall()
-                was = self.con.total_changes
-                self.put_many(rows)
-                n += self.con.total_changes - was
+                n += self.put_many(rows)
                 time.sleep(rest)
         finally:
             src.close()
@@ -208,6 +209,8 @@ def test():
     assert k.pruned_on() == "" and k.prune({"lever-beta-3"}) == 0 and k.pruned_on() == datetime.date.today().isoformat() and k.count() == 3          # no mark yet: seen today
     k.con.execute("UPDATE seen SET at = '2020-01-01'")
     assert k.prune({"lever-beta-3", "greenhouse-acme-2"}) == 1 and k.count() == 2 and get("greenhouse-acme-1", d / "texts.db") == ""
+    k.con.execute("UPDATE seen SET at = '2020-01-01'"); k.put_many([("lever-beta-3", "Beta", "<p>Sell other things.</p>")]); k.put("greenhouse-acme-2", "Acme", "<p>Test all things.</p>")
+    assert k.prune(set()) == 0 and k.count() == 2, "a text written today was dropped for its old mark"
     assert k.con.execute("SELECT count(*), min(at) FROM seen").fetchone() == (2, datetime.date.today().isoformat())
     print("texts.py: all checks passed")
 

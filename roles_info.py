@@ -1738,7 +1738,7 @@ if __name__ == "__main__":
 # 24 Dec 2026: the lists of agents and representatives held their managers: 244 of 2,246 jobs under "Chat and email support agent", 174 of 5,929 under "Call center
 # representative" ("Manager, Customer Support Training & Development" stood second in Latin America). They have a page of their own (support-manager).
 _BOSS = (r"^(?:(?:senior|sr\.?|associated?|assistant|regional|global|deputy|area|general|night|day|shift) )*(?:manager|director|head|supervisor|vice president|[as]?vp|chief|leader)\b"
-         r"|\b(?:manager|director|supervisor|(?:team|shift|group|support|services?|center|centre|care|squad) (?:lead|leader)|teamlead|teamleiter\w*)\b(?! (?:support|assistant|associate|representative|coordinator|desk|specialist))")
+         r"|^(?!.*\bnon[- ]?(?:manager|supervisor)).*\b(?:manager|director|supervisor|(?:team|shift|group|support|services?|center|centre|care|squad) (?:lead|leader)|teamlead|teamleiter\w*)\b(?! (?:support|assistant|associate|representative|coordinator|desk|specialist))")
 ROLE_NOT = {
     "software-engineer": r"talent acquisition|talent partner|\bsourcer\b",
     "backend-engineer": r"\brev(?:enue)?\.? cycle\b|auto body|collision|customer support|cpie\b|\bwafer",

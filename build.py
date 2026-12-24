@@ -2710,9 +2710,10 @@ VALID_TO = (datetime.date.fromisoformat(TODAY) + datetime.timedelta(days=30)).is
 
 def region_lands(loc):
     names = {"US": "United States", **{c: nm for c, nm, _, _ in COUNTRIES}}
-    for rx, codes in REGION_LANDS:
-        if re.search(rx, loc or "", re.I): return [(c, names[c]) for c in codes if c in names]
-    return []
+    out, loc = [], loc or ""
+    for rx, codes in REGION_LANDS:          # "Remote, Latin America, Europe" is open to both (24 Dec 2026: the first in this table was taken alone)
+        if re.search(rx, loc, re.I): out += [c for c in codes if c in names and c not in out]; loc = re.sub(rx, " ", loc, flags=re.I)
+    return [(c, names[c]) for c in out]
 BR = brand.DIRECTIONS[brand.APPLIED]
 MARK = brand.mark_light()                     # the favicon and every file that carries the mark: the clock-o on a white tile
 GRAD = ""
@@ -3444,6 +3445,24 @@ def tcase(s):
     return " ".join(w if (i and w in SMALL_WORDS) or any(c.isupper() for c in w[1:]) else w[:1].upper() + w[1:] for i, w in enumerate(s.split()))
 
 
+# the small words a cut leaves hanging at the end of a line; "OR" and "IN" after a comma are Oregon and Indiana (24 Dec 2026: 73 lists were called "... Jobs in Portland,")
+HANG = re.compile(r"(?: (?:and|at|in|of|for|the|with|to|a|an|by|or|&))+$", re.I)
+
+
+def drop_hang(s):
+    return s if re.search(r", (?:OR|IN)$", s) else HANG.sub("", s)
+
+
+def keep_place(left):
+    """A list's title too long for its line, "<work> jobs in <place>": the place must survive. 24 Dec 2026: cut at 65 characters, 38 lists lost it ("Accounts receivable and
+    collections specialist jobs in the United"), and by those same words the list of the United Kingdom named the list of the United States as the page to show. First the
+    brackets go, then the two long country names take their short form, then the line may run to 80."""
+    if not re.search(r"\bjobs in \S", left, re.I): return ""
+    for t_ in (t1 := re.sub(r" \((?!country\))[^)]*\)?", "", left).rstrip(" ,-–—:&("), re.sub(r"\bthe United (States|Kingdom)\b", lambda m: "the U" + m.group(1)[0], t1)):
+        if len(t_) <= 65: return t_
+    return t_ if len(t_) <= 80 else ""
+
+
 def fit_title(t):
     """Keep the key at the start and the brand at the end, but never let a title run long."""
     pg = re.search(r", page \d+(?= \| |$)", t)        # page 2, 3 of a list: the number must survive, or the pages share one title
@@ -3470,8 +3489,9 @@ def fit_title(t):
         # The brand gives way before a word of the key does (18 Nov 2026): cutting to make room for it left 270 titles without
         # the word people search for ("12 Sales Leader and VP of Sales Interview | Brand", "How to Become a Sales Development | Brand").
         if len(left) > 65:
+            if (whole_ := keep_place(left)): return whole_
             left = re.sub(r" \([^)]*$", "", left[:66].rsplit(" ", 1)[0])           # never a count or a year cut out of its bracket
-            left = re.sub(r"(?: (?:and|at|in|of|for|the|with|to|a|an|by|or|&))+$", "", left.rstrip(" ,-–—:&("), flags=re.I)
+            left = drop_hang(left.rstrip(" ,-–—:&("))
         return left
     if len(t2) <= 70: return t2
     # a long title with no brand: end at its question mark or colon when the first part says enough ("Does a Senior title pay more?",
@@ -3480,7 +3500,15 @@ def fit_title(t):
         i_ = t2.find(sep_)
         if 20 <= i_ <= 66: return t2[:i_] + keep_
     cut_ = t2[:68].rsplit(" ", 1)[0].rstrip(" ,-–—:&(")
-    return re.sub(r"(?: (?:and|at|in|of|for|the|with|to|a|an|by|or|&))+$", "", cut_, flags=re.I)
+    return drop_hang(cut_)
+
+
+for t_, w_ in (("Warehouse associate jobs in Portland, OR (57 open, $20–$30 an hour) | Jobs Every Hour", "Warehouse associate jobs in Portland, OR"),
+               ("Accounts receivable and collections specialist jobs in the United Kingdom (41 open) | Jobs Every Hour", "Accounts receivable and collections specialist jobs in the UK"),
+               ("Cardiovascular technologist (Cath Lab, Echo, EKG) jobs in California (33 open) | Jobs Every Hour", "Cardiovascular technologist jobs in California"),
+               ("Accounts receivable and collections specialist jobs in Asia-Pacific (24 open) | Jobs Every Hour", "Accounts receivable and collections specialist jobs in Asia-Pacific"),
+               ("Python Jobs in Seattle, WA (1,228 open, $145K–$220K) | Jobs Every Hour", "Python Jobs in Seattle, WA (1,228 open, $145K–$220K)")):
+    assert fit_title(t_) == w_, (t_, fit_title(t_))
 
 
 def iq_title(n, name):
@@ -9514,7 +9542,7 @@ def said_lands(names):
     """The place line for the countries a posting's text names (open_to.py): "Remote, United States, Canada". A country inside a part of the world named beside it goes
     ("Europe, including the UK"), because reach_of() reads such a pair as that country alone."""
     wide = set().union(*(m for n in names for _, rx, m in _REACH_RX if rx.fullmatch(n)))
-    return "Remote, " + ", ".join([n for n in names if not {c for c, _ in countries_of(n)} & wide][:8])
+    return "Remote, " + ", ".join([n for n in names if not {c for c, _ in countries_of(n)} & wide][:15])
 
 
 assert said_lands(["Europe", "United Kingdom"]) == "Remote, Europe" and said_lands(["Canada", "North America"]) == "Remote, North America" and said_lands(["Florida, United States"]) == "Remote, Florida, United States"

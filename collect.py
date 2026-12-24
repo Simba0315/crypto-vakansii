@@ -2397,7 +2397,8 @@ def mend_pay(rec, ats, said):
     """A stored record of a posting that has not changed, read before 21 Dec 2026: a pay with a bare "$" is written again from what the
     board's list says of it (no request: the list holds the pay). A stand-in without a pay (live.py) stays as it is."""
     if rec and str(rec.get("salary") or "").startswith("$") and (pay := pay_words.cents(tidy_pay(said), said)):
-        rec["salary"] = said_pay(pay, ats, said, "", rec.get("location") or "")
+        was_, rec["salary"] = rec["salary"], said_pay(pay, ats, said, "", rec.get("location") or "")
+        if rec["salary"] != was_: rec.pop("mv", None)          # the wage its text gave (mend_wage) went with this: mend_stored() reads the record again
     return rec
 
 
@@ -3131,10 +3132,12 @@ _r = {"tags": ["Excel"]}; assert mend_langs(_r, dict.fromkeys(("Russian", "Arabi
 
 def mend_open(rec, text=""):
     """For a remote job whose place line names no country ("Remote", "Worldwide"): the countries its text says it is open to (open_to.py; []: read, and it names none).
-    build.set_place() shows them as the place."""
-    if not rec.get("remote") or "open_to" in rec or not (rec.get("anywhere") or not open_to.BARE_REMOTE.sub("", rec.get("location") or "")): return False
-    if not (text := text or rec.get("desc") or ""): return False
-    rec["open_to"] = open_to.open_to(text)
+    build.set_place() shows them as the place. A record that holds its text is read again when the rules change (mend_stored); an answer read from a whole text is not
+    changed for one read from a text cut at 12,000 characters (clean_html)."""
+    if not rec.get("remote") or not (rec.get("anywhere") or not open_to.BARE_REMOTE.sub("", rec.get("location") or "")): return False
+    if not text and "open_to" in rec and len(rec.get("desc") or "") > 11500: return False
+    if not (text := text or rec.get("desc") or "") or rec.get("open_to") == (got := open_to.open_to(text)): return False
+    rec["open_to"] = got
     return True
 
 
@@ -3167,7 +3170,7 @@ def mend_from_store(rec):
             rec["perks"] = (rec.get("perks") or []) + v; done = True
         elif k == "langs": done |= "langs" not in rec and mend_langs(rec, v)          # a text read since says it better
         elif k == "open_to":
-            if k not in rec: rec[k] = v; done = True                                  # the same
+            if rec.get(k) != v and (k not in rec or not rec.get("desc")): rec[k] = v; done = True          # the same
         elif k == "tags":
             if (new := [t for t in v if t not in (rec.get("tags") or [])]): rec["tags"] = (rec.get("tags") or []) + new; done = True
         elif (rec.get(k) or None) == (v[0] or None) and (v[0] or None) != (v[1] or None): rec[k] = v[1]; done = True
@@ -3175,18 +3178,15 @@ def mend_from_store(rec):
 
 
 def mend_postings(jobs):
-    """mend_posting and mend_from_store over stored records; returns how many changed. The texts are read again (a millisecond each, minutes in all) only while more than
-    one in a hundred of a sample still changes: once a run of the collector has saved them, and for postings read since by norm(), there is nothing left to do."""
+    """mend_posting and mend_from_store over stored records; returns how many changed. Every text is read again, a millisecond each: mend_stored() asks once for each change of
+    the rules. (Until 24 Dec 2026 only a sample was read unless one in a hundred of it changed, so a rare fault was marked as mended without being looked at.)"""
     n = sum(mend_from_store(j) for j in jobs)
     n += sum(mend_posting(j) for j in jobs if not j.get("desc") and (j.get("salary") or "").endswith(("a day", "a week", "a month", "a year")))
     held = [j for j in jobs if j.get("desc")]
     n += sum(mend_open(j) for j in held)
     # what one run of 24 Dec 2026 took for preferred because of a bare "Not Required" above it (see _YP_BARE): too few for the sample below to show
     n += sum(mend_years(j, t_) for j in held if j.get("years_pref") and not j.get("years") and _YP_WISH.search(t_ := strip_html(j["desc"])))
-    probe = held[::max(1, len(held) // 2000)]
-    n += (m := sum(mend_posting(j) for j in probe))
-    if m * 100 > len(probe): n += sum(mend_posting(j) for j in held)
-    return n
+    return n + sum(mend_posting(j) for j in held)
 
 
 _mends = ""
@@ -3215,7 +3215,7 @@ def mend_stored(jobs):
         # the skills whose rules changed on 23 Dec 2026, in the records no reading parses again ("Rails" of bed rails, "Go" of "as you go")
         n["skill_tags_dropped"] += mend_tags(j)
         for name, mend in _MENDS: n[name] += bool(mend(j))
-    n["posting_reread"] += mend_postings(jobs)          # after the loop: it reads the texts again only when a sample still changes
+    n["posting_reread"] += mend_postings(jobs)
     for j in jobs: j["mv"] = v
     return {k: x for k, x in n.items() if x}
 
@@ -3223,9 +3223,16 @@ def mend_stored(jobs):
 _MENDS = (("opening_lines_whole", mend_lead), ("pay_from_its_text", mend_paid), ("wage_from_its_text", mend_wage), ("no_rank_in_title", mend_level), ("asks_for_a_degree", mend_degree),
           ("marks_its_text_refuses", mend_perks), ("years_from_the_whole_text", mend_years), ("last_day_read", mend_closes), ("hands_on_not_remote", mend_hands), ("hybrid_read", mend_hybrid),
           ("hours_from_the_whole_text", mend_hours), ("schedule_from_the_whole_text", mend_shift))
+# without the tables of stored answers (half a million ids) and their mark: this file is imported by every process that parses, and by the server's programs
+_TABLES = ("_paid", "_degrees", "_perk_off", "_years_st", "_wage_st", "_shift_st", "_shift_fx", "_posting_st")
+_held = {t_: globals()[t_] for t_ in _TABLES}
+globals().update(dict.fromkeys(_TABLES, {})); _mends = "test"
 _rs = [{"id": "t-1", "title": "Clinic Lead", "years": 1, "desc": "<p>At least 1 year here.</p><p>3+ years of healthcare experience required</p>"}, {"id": "t-2", "title": "Cook", "mv": mends(), "years": 9}]
 _n = mend_stored(_rs); assert _rs[0]["mv"] == _rs[1]["mv"] == mends() and _rs[1] == {"id": "t-2", "title": "Cook", "mv": mends(), "years": 9} and mend_stored(_rs) == {}, (_n, _rs)
-del _rs, _n
+_rs = [{"id": f"t-{i_}", "title": "Clerk", "remote": True, "desc": "<p>Work model: On-site</p>" if i_ == 1 else "<p>Filing.</p>"} for i_ in range(4000)]; mend_stored(_rs)
+assert not _rs[1]["remote"] and _rs[2]["remote"], _rs[1]
+globals().update(_held); _mends = ""
+del _rs, _n, _held
 
 
 # <<< not rules
@@ -3412,7 +3419,8 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     mend_hands(rec, text)
     mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text); mend_shift(rec, text)
     mend_posting(rec, text); mend_langs(rec, tongues.tongues(rec["title"], text))
-    mend_open(rec, text)
+    whole_ = (a[1] if len(a) > 1 else k.get("desc")) or ""          # Lever's closing part ("additional": "You must reside in Canada.") is in the page's text alone
+    mend_open(rec, whole_ if len(whole_) > len(text) else text)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 
@@ -3433,6 +3441,7 @@ assert mend_postings(_rs) == 4 and mend_postings(_rs) == 0, _rs
 assert _rs == [{"id": "a", "salary": "$18 - $24 an hour", "perks": ["No degree required"]}, {"id": "b", "tags": ["BLS", "ACLS"], "desc": _rs[1]["desc"], "hybrid": True, "perks": ["No degree required"]},
                {"id": "c", "salary": "$20 an hour", "perks": ["Degree or equivalent experience"]}, {"id": "d", "salary": ""}], _rs
 _posting_st = None
+_r = {"id": "t-3", "title": "Aide", "mv": "x", "salary": "$8.75 an hour", "location": "Austin, TX"}; mend_pay(_r, "ashby", "$9 an hour"); assert _r["salary"] == "$9 an hour" and "mv" not in _r, _r
 
 
 for _t, _l, _x, _w in (("Arborist Trainee", "Milbridge, Maine, United States", "", False), ("Ship's Cook", "Liverpool, Nova Scotia, Canada", "", False), ("HGV Driver", "Dublin, Ireland", "", False),

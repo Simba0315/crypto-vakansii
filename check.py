@@ -183,7 +183,8 @@ def look(rel_):
     h1 = re.findall(r"<h1[\s>]", h)
     if len(h1) != 1: fails[t][f"h1 count {len(h1)}"] += 1
     # a job page's line may run to build.JOB_TITLE_MAX (21 Dec 2026: the town is always in it, and the job's name is not cut for it)
-    if not title or not (10 <= len(html.unescape(title.group(1))) <= (105 if t == "job" else 75)): fails[t]["title length outside 10-75"] += 1
+    # and a list's to 80 when nothing shorter keeps its place ("... jobs in San Francisco Bay Area", build.keep_place, 24 Dec 2026)
+    if not title or not (10 <= (n_ := len(html.unescape(title.group(1)))) <= (105 if t == "job" else 80 if " jobs in " in title.group(1).lower() else 75)): fails[t]["title length outside 10-75"] += 1
     if not desc or not (70 <= len(html.unescape(desc.group(1))) <= 170): fails[t]["description length outside 70-170"] += 1
     want = FULL + "/" + ("" if rel == "index.html" else rel[:-len("index.html")])
     # A list page may name a fuller page with the same words in its title as canonical (build.one_page_per_query): that is allowed

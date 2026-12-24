@@ -645,8 +645,9 @@ def list_filters(p, today, drop="", said_remote=False, read=None):
         # and remote for a part of the world the country is not in ("Latin America", "EMEA", "APAC"), with no country of its own named
         # (teardown, 26 Nov 2026: with rc=US the list still began with Dhaka, Costa Rica and Latin America)
         far = sorted(r for r, lands in REGION_LANDS.items() if p["rc"] not in lands)
+        near = sorted(set(REGION_LANDS) - set(far))          # "LATAM or Europe" is open to both (24 Dec 2026: each part shut the other out)
         if far: no.append({"bool": {"filter": [{"term": {"remote": True}}, {"terms": {"places": far}}],
-                                    "must_not": [{"term": {"anywhere": True}}, {"term": {"cc": p["rc"]}}]}})
+                                    "must_not": [{"term": {"anywhere": True}}, {"term": {"cc": p["rc"]}}] + ([{"terms": {"places": near}}] if near else [])}})
     remote = drop != "remote" and (p.get("remote") or said_remote)
     if remote or on("hybrid"):                                               # both ticked: either kind
         f.append({"bool": {"should": ([{"term": {"remote": True}}] if remote else []) + ([{"term": {"hybrid": True}}] if on("hybrid") else []),
@@ -1146,7 +1147,7 @@ def _test():
     f, no = list_filters(P("remote=1&rc=US"), day)
     assert '{"terms": {"places": ["africa", "asia-pacific", "europe", "latin-america"]}}' in flat(no)
     f, no = list_filters(P("remote=1&rc=DE"), day)
-    assert '"europe"' not in flat(no) and '"latin-america"' in flat(no)
+    assert '{"terms": {"places": ["africa", "asia-pacific", "latin-america"]}}' in flat(no) and '{"terms": {"places": ["europe"]}}' in flat(no)          # "LATAM or Europe" stays
     # an index of an older version (fit): clauses on fields it lacks are left out, an exclusion never grows, the rest is unchanged
     v1 = {k for k in SETTINGS["mappings"]["properties"] if k not in ("cc", "ckey", "etype", "perks", "hybrid")} | {"company.raw", "tags.raw"}
     _READY["fields"] = None
