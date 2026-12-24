@@ -52,7 +52,7 @@ def ask(api, jobs, workers=WORKERS):
         rich = (a.get("inspectionResult") or {}).get("richResultsResult") or {}
         sees = "+".join(x.get("richResultType") or "?" for x in rich.get("detectedItems") or []) or "none"
         own = ix.get("googleCanonical") or ""
-        return (day, slug, state(ix), ix.get("coverageState") or "", (ix.get("lastCrawlTime") or "")[:10], maps, f"{rich.get('verdict') or '-'} {sees}",
+        return (day, slug, state(ix), ix.get("coverageState") or "", (ix.get("lastCrawlTime") or "")[:16], maps, f"{rich.get('verdict') or '-'} {sees}",
                 "" if not own or own == ix.get("userCanonical") else own)
 
     with concurrent.futures.ThreadPoolExecutor(workers) as ex: out = list(ex.map(one, jobs))
@@ -97,7 +97,7 @@ def test():
                                                            "sitemap": ["https://x.test/sitemap-jobs-1.xml"] if s == "b" else None}}}
     rows, why = ask(api, [("2026-11-14", s) for s in "abcdef"])
     assert [r[2] for r in rows] == ["unknown", "discovered", "crawled", "indexed", "other", "no answer"] and why is None
-    assert rows[2][4] == "2026-12-01" and rows[1][5] == "sitemap-jobs-1.xml" and rows[0][6:] == ("- none", "")
+    assert rows[2][4] == "2026-12-01T01:02" and rows[1][5] == "sitemap-jobs-1.xml" and rows[0][6:] == ("- none", "")
     assert table(rows).splitlines()[1].startswith("2026-11-14\t6\t1\t1\t1\t1\t1\t1")
 
     def refuse(m, p, b):
