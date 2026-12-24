@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 04:10 UTC: Job pages stay open for people, search engines and assistants while a program copies the site: requests signed as Chrome that Chrome never sends get four of the 24 places (on 24 Dec such a program made one job page in four answer "Busy" for forty minutes). The busy answer is a page now: it opens the job by itself in five seconds.
 - 2026-12-24 03:57 UTC: The buttons "Tailor my resume", "Cover letter" and "Check my resume for this job" lead to one address each (#job= instead of ?job=): crawlers of assistants had spent two million requests in two weeks on copies of three tool pages. Old links keep working. Resume import, round 20: functional resumes, dates in front of the job, several jobs at one employer, coursework, licenses and talks are read into their own sections.
 - 2026-12-24 03:50 UTC: On a phone the note "What’s excluded?" under the result count is easy to tap: its touch area was 21 px high and is about 43 px now, with the same look and the same spacing. Page: /jobs/.
 - 2026-12-24 03:33 UTC: Nights in a hotel or on a school trip are no longer read as a night shift (259 stored postings corrected); a pasted resume keeps its summary lines apart on the page and in the Word file; /methodology/ no longer names the same share twice.

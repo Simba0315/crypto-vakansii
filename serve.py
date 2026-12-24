@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
-import ask_jobs, build, dedupe, records, search_engine, search_page             # noqa: E402  (build.py is only read here: its main() does not run)
+import ask_jobs, build, dedupe, lanes, records, search_engine, search_page             # noqa: E402  (build.py is only read here: its main() does not run)
 
 SITE, P = ROOT / "site", build.P
 STORE = records.Store(ROOT / "data" / "jobs.db", build, live=os.environ.get("HRN_LIVE", "1") != "0")
@@ -50,6 +50,7 @@ def find(q, remote=False, limit=20, offset=0):
 DUPES = dedupe.Lookup(ROOT / "data" / "jobs.db", lambda loc: {c for c, _ in build.countries_of(loc)})
 JOB_MAX = int(os.environ.get("HRN_JOB_PAGES") or 24)
 JOB_SLOTS = threading.BoundedSemaphore(JOB_MAX)
+MASKED_SLOTS, MASKED_N = threading.BoundedSemaphore(lanes.MASKED_MAX), [0, 0]      # programs signed as Chrome: their few places; asked, answered busy (lanes.py)
 # A request for a job page waits this long for a slot: a moment, so that a flood of a crawler is refused at once. But in the first minute after a
 # start the requests of the 13 seconds it took have piled up on the socket, and all but 24 of them were answered "busy": 955 job pages on
 # 23 Dec 2026, in bursts of 40 to 200 right after each of the twelve restarts, 39 of them to ChatGPT. They are drawn in two seconds, so they wait.
@@ -265,7 +266,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.get()
         except records.Busy:                             # all the job page slots taken, or the page lock busy for Guard.WAIT s: say so at once
             BUSY_N[0] += 1
-            return self.send(503, "Busy for a moment. Try again in a few seconds.", extra=[("Retry-After", "5"), ("Cache-Control", "no-store")])
+            if self.path.startswith(P + "/api/"): return self.send_json(503, {"error": "busy for a moment, try again in a few seconds"}, [("Retry-After", "5"), ("Cache-Control", "no-store")])
+            return self.send(503, lanes.page(P), extra=[("Retry-After", "5"), ("Cache-Control", "no-store")])
 
     def get(self):
         path = self.path.split("?", 1)[0].split("#", 1)[0]
@@ -332,7 +334,15 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send(301, "", extra=[("Location", path + "/" + self.path[len(path):])])
             # at most JOB_MAX job pages at once: drawing is one at a time, so more would only wait, and the slots left keep the search,
             # the newest jobs and the assistants' connector answering while a crawler asks for thousands of job pages (27 Nov 2026)
-            if not JOB_SLOTS.acquire(timeout=slot_wait()): raise records.Busy("too many job pages at once")
+            last_ = lanes.masked(self.headers, self.path)            # a program signed as Chrome has a few places of its own (lanes.py)
+            if last_:
+                MASKED_N[0] += 1
+                if not MASKED_SLOTS.acquire(timeout=SLOT_WAIT):
+                    MASKED_N[1] += 1
+                    raise records.Busy("too many job pages for one program")
+            if not JOB_SLOTS.acquire(timeout=slot_wait()):
+                if last_: MASKED_SLOTS.release()
+                raise records.Busy("too many job pages at once")
             try:
                 html, kept, ms = STORE.page_bytes(m.group(1))
             except records.Busy:
@@ -342,6 +352,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send(500, "This page could not be built. Try again in a minute.")
             finally:
                 JOB_SLOTS.release()
+                if last_: MASKED_SLOTS.release()
             if html is None:
                 to = STORE.moved(m.group(1))                 # published live under one address, the hourly record chose another
                 return self.send(301, "", extra=[("Location", f"{P}/job/{to}/")]) if to else self.not_found()
@@ -449,8 +460,7 @@ class Handler(SimpleHTTPRequestHandler):
         if os.environ.get("HRN_QUIET") != "1": super().log_message(fmt, *args)
 
 
-BUSY = (b"HTTP/1.1 503 Service Unavailable\r\nContent-Type: text/plain; charset=utf-8\r\nRetry-After: 5\r\nCache-Control: no-store\r\n"
-        b"Content-Length: 46\r\nConnection: close\r\n\r\nBusy for a moment. Try again in a few seconds.")
+BUSY = lanes.whole(P)
 
 
 class Server(ThreadingHTTPServer):
@@ -507,19 +517,19 @@ class Server(ThreadingHTTPServer):
 def report(server):
     """Once every 10 minutes, a line in the log when anything was refused or kept: requests refused for being too many, job pages
     sent from the copy kept (records.Pages) and drawn."""
-    seen = (0, 0, 0, 0)
+    seen = (0, 0, 0, 0, 0, 0)
     while True:
         time.sleep(600)
-        now_ = (server.refused, BUSY_N[0], STORE.pages.hits, STORE.pages.misses)
+        now_ = (server.refused, BUSY_N[0], STORE.pages.hits, STORE.pages.misses, *MASKED_N)
         d = [a - b for a, b in zip(now_, seen)]
         if d[0] or d[1] or d[2]:
             print(f"last 10 min: {d[0]:,} connections refused (at most {server.MAX} requests at once), {d[1]:,} answered busy (at most {JOB_MAX} job pages at once), "
                   f"job pages {d[2]:,} from the copy kept, {d[3]:,} drawn; "
-                  f"{len(STORE.pages.d):,} pages kept, {STORE.pages.size / 2**20:.1f} MB", flush=True)
+                  f"{len(STORE.pages.d):,} pages kept, {STORE.pages.size / 2**20:.1f} MB; asked by programs signed as Chrome {d[4]:,}, of them answered busy {d[5]:,}", flush=True)
         seen = now_
 
 
-CODE = [ROOT / f for f in ("build.py", "records.py", "serve.py", "search_engine.py", "dedupe.py", "config.json", "texts.py", "outages.json") if (ROOT / f).exists()]
+CODE = [ROOT / f for f in ("build.py", "records.py", "serve.py", "lanes.py", "search_engine.py", "dedupe.py", "config.json", "texts.py", "outages.json") if (ROOT / f).exists()]
 
 
 def watch(seen):
