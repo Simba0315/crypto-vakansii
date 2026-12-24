@@ -91,9 +91,11 @@ class Keeper:
         for i in range(0, len(rows), 500):
             part = [r[0] for r in rows[i:i + 500]]
             kept.update(self.con.execute(f"SELECT id, body FROM texts WHERE id IN ({','.join('?' * len(part))})", part))
+        same = [r[0] for r in rows if kept.get(r[0]) == r[2]]
         rows = [r for r in rows if kept.get(r[0]) != r[2]]
+        day = datetime.date.today(); today, week = day.isoformat(), (day - datetime.timedelta(days=7)).isoformat()
+        if same: self.con.executemany("UPDATE seen SET at = ? WHERE id = ? AND at < ?", [(today, jid, week) for jid in same])          # still there, so still needed
         if not rows: return 0
-        today = datetime.date.today().isoformat()
         self.con.execute("BEGIN")
         try:
             self.con.executemany("INSERT OR REPLACE INTO texts VALUES (?, ?, ?, ?)",
@@ -211,6 +213,8 @@ def test():
     assert k.prune({"lever-beta-3", "greenhouse-acme-2"}) == 1 and k.count() == 2 and get("greenhouse-acme-1", d / "texts.db") == ""
     k.con.execute("UPDATE seen SET at = '2020-01-01'"); k.put_many([("lever-beta-3", "Beta", "<p>Sell other things.</p>")]); k.put("greenhouse-acme-2", "Acme", "<p>Test all things.</p>")
     assert k.prune(set()) == 0 and k.count() == 2, "a text written today was dropped for its old mark"
+    k.con.execute("UPDATE seen SET at = '2020-01-01'"); assert k.put_many([("lever-beta-3", "Beta", "<p>Sell other things.</p>")]) == 0; k.put("greenhouse-acme-2", "Acme", "<p>Test all things.</p>")
+    assert k.prune(set()) == 0 and k.count() == 2, "a text read again as it was, today, was dropped for its old mark"
     assert k.con.execute("SELECT count(*), min(at) FROM seen").fetchone() == (2, datetime.date.today().isoformat())
     print("texts.py: all checks passed")
 

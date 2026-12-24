@@ -56,7 +56,8 @@ SETTINGS = {
     # 4 (24 Dec 2026): roles, the kinds of work a title belongs to by the rules of the role pages (build.ROLES), for a search that is
     # the name of one of them (role_hit). An older index searches those by their words, as before.
     # 5 (24 Dec 2026): shift, the schedule a posting names (shifts.py). An older index looks for its words in the title and the text.
-    "mappings": {"dynamic": "false", "_meta": {"v": 5}, "_source": {"excludes": ["body"]}, "properties": {
+    # 6 (24 Dec 2026): opens, the countries a remote posting is open to
+    "mappings": {"dynamic": "false", "_meta": {"v": 6}, "_source": {"excludes": ["body"]}, "properties": {
         "slug": {"type": "keyword"}, "active": {"type": "boolean"}, "remote": {"type": "boolean"}, "hybrid": {"type": "boolean"},
         "title": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
         "company": {"type": "text", "analyzer": "job", "search_analyzer": "job_search", "fields": {"raw": {"type": "keyword"}}},
@@ -65,7 +66,7 @@ SETTINGS = {
         "body": {"type": "text", "analyzer": "job", "search_analyzer": "job_search"},
         "cat": {"type": "keyword"}, "level": {"type": "keyword"}, "posted": {"type": "date", "ignore_malformed": True}, "closes": {"type": "date", "ignore_malformed": True},
         "pay_mid": {"type": "float"}, "pay_hi": {"type": "float"}, "has_pay": {"type": "boolean"},
-        "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "perks": {"type": "keyword"}, "lists": {"type": "keyword"}, "etype": {"type": "keyword"}, "shift": {"type": "keyword"}, "roles": {"type": "keyword"},
+        "places": {"type": "keyword"}, "cc": {"type": "keyword"}, "opens": {"type": "keyword"}, "perks": {"type": "keyword"}, "lists": {"type": "keyword"}, "etype": {"type": "keyword"}, "shift": {"type": "keyword"}, "roles": {"type": "keyword"},
         "crypto": {"type": "boolean"}, "anywhere": {"type": "boolean"}, "pool": {"type": "boolean"}, "exec": {"type": "boolean"},
         "featured": {"type": "boolean"}, "premium": {"type": "boolean"}, "pinned": {"type": "boolean"},
         "ts": {"type": "long"}, "fs": {"type": "long"}, "rot": {"type": "keyword"}, "ckey": {"type": "keyword"}}},
@@ -252,6 +253,7 @@ def doc(rec, descr, codes=None, day=""):
         usd = [rec["usd_h"][0] * HOURS, rec["usd_h"][1] * HOURS]
     title, company, posted = rec.get("title") or "", rec.get("company") or "", (rec.get("posted") or rec.get("first_seen") or "")[:10]
     places = [p for p in rec.get("places") or [] if isinstance(p, str)]
+    cc = list(dict.fromkeys(c for c in ((codes or {}).get(p) for p in places) if c)) or rec.get("lands") or []
     premium = bool(rec.get("premium"))
     body = html.unescape(TAGS.sub(" ", descr or rec.get("excerpt") or ""))
     return {"slug": rec["slug"], "active": bool(rec.get("active")), "remote": bool(rec.get("remote")), "hybrid": bool(rec.get("hybrid")),
@@ -260,7 +262,7 @@ def doc(rec, descr, codes=None, day=""):
             "cat": rec.get("cat") or "", "level": rec.get("level") or "", "posted": posted or None, "closes": (rec.get("closes") or "")[:10] or None,
             "pay_mid": (usd[0] + usd[1]) / 2 if usd else None, "pay_hi": float(usd[1]) if usd else None,
             "salary": rec.get("salary") or "", "has_pay": bool(rec.get("salary")),
-            "places": places, "cc": list(dict.fromkeys(c for c in ((codes or {}).get(p) for p in places) if c)) or rec.get("lands") or [],
+            "places": places, "cc": cc, "opens": list(dict.fromkeys([*cc, *(rec.get("reach") or [])])),
             "perks": [x for x in rec.get("perks") or [] if isinstance(x, str)], "lists": rec.get("lists") or [], "shift": [x for x in (rec.get("shift") or "").split(",") if x], "etype": ["Full-time", "Part-time"] if rec.get("fullpart") else rec.get("etype") or "", "roles": roles_of(rec, title),
             "crypto": bool(rec.get("crypto")), "anywhere": bool(rec.get("anywhere")), "pool": bool(rec.get("pool")), "exec": bool(EXEC.search(title)),
             "featured": bool(rec.get("featured")), "urgent": bool(rec.get("urgent")), "premium": premium, "pinned": bool(rec.get("pinned")),
@@ -621,12 +623,6 @@ def too_deep(qs):
     return v.isdigit() and int(v) >= DEEPEST
 
 
-REGION_LANDS = {"europe": {"GB", "DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "CH", "AT", "IT", "DK", "NO", "FI", "BE", "CZ", "RO", "UA", "EE", "LT", "GR", "BG", "HU", "RS",
-                           "LV", "CY", "ME", "MD"},
-                "asia-pacific": {"IN", "SG", "HK", "JP", "KR", "TW", "CN", "AU", "NZ", "MY", "PH", "ID", "TH", "VN", "PK", "BD"},
-                "latin-america": {"BR", "MX", "AR", "CO", "CL", "CR", "PR"}, "africa": {"ZA", "NG", "KE", "EG"}}     # build.REGIONS, read without the build
-
-
 def list_filters(p, today, drop="", said_remote=False, read=None):
     """(filter, must_not) clauses for the page's filters, without the one named drop. The same tests as match() in assets/site.js.
     read: what the words say besides the words (read_query): a place, a city with its state, the hours, entry level."""
@@ -640,14 +636,11 @@ def list_filters(p, today, drop="", said_remote=False, read=None):
     if on("city"): f.append(city_clause(p["city"]))                          # a city typed by the visitor, in the posting's own place line, in its own state
     elif read.get("city") and drop != "q": f.append(city_clause(read["city"]))
     if p.get("rc"):                                                          # remote, but only for other countries
-        no.append({"bool": {"filter": [{"term": {"remote": True}}, {"exists": {"field": "cc"}}],
-                            "must_not": [{"term": {"anywhere": True}}, {"term": {"cc": p["rc"]}}]}})
-        # and remote for a part of the world the country is not in ("Latin America", "EMEA", "APAC"), with no country of its own named
-        # (teardown, 26 Nov 2026: with rc=US the list still began with Dhaka, Costa Rica and Latin America)
-        far = sorted(r for r, lands in REGION_LANDS.items() if p["rc"] not in lands)
-        near = sorted(set(REGION_LANDS) - set(far))          # "LATAM or Europe" is open to both (24 Dec 2026: each part shut the other out)
-        if far: no.append({"bool": {"filter": [{"term": {"remote": True}}, {"terms": {"places": far}}],
-                                    "must_not": [{"term": {"anywhere": True}}, {"term": {"cc": p["rc"]}}] + ([{"terms": {"places": near}}] if near else [])}})
+        # "opens": the countries its place names and those of the parts of the world it names ("Latin America", "EU"; build.set_place). Until 24 Dec 2026 the parts
+        # were read from the lists it stands in: "UK or EU" was shut to a German, "Europe or North America" to an American, and "EU" was open to a Briton
+        fld = "opens" if has("opens") else "cc"                               # an index of version 5, until the new one is built
+        no.append({"bool": {"filter": [{"term": {"remote": True}}, {"exists": {"field": fld}}],
+                            "must_not": [{"term": {"anywhere": True}}, {"term": {fld: p["rc"]}}]}})
     remote = drop != "remote" and (p.get("remote") or said_remote)
     if remote or on("hybrid"):                                               # both ticked: either kind
         f.append({"bool": {"should": ([{"term": {"remote": True}}] if remote else []) + ([{"term": {"hybrid": True}}] if on("hybrid") else []),
@@ -1021,7 +1014,7 @@ def _test():
         assert want in s_, want
     assert '{"terms": {"company.raw": ["Acme"]}}' in flat(no) and '{"match_phrase": {"title": "senior"}}' in flat(no) and '{"term": {"pool": true}}' in flat(no)
     f, no = list_filters(P("remote=1&hybrid=1&rc=DE&entry=1&any=1"), day)
-    assert '"minimum_should_match": 1' in flat(f) and '{"terms": {"level": ["Intern", "Junior"]}}' in flat(f) and '{"term": {"cc": "DE"}}' in flat(no)
+    assert '"minimum_should_match": 1' in flat(f) and '{"terms": {"level": ["Intern", "Junior"]}}' in flat(f) and '{"term": {"opens": "DE"}}' in flat(no)
     f, _ = list_filters(P("loc=texas&remote=1"), day, drop="loc")
     assert "texas" not in flat(f) and '"remote": true' in flat(f)
     body = list_body(P("q=python+remote&sort=rel"), day)
@@ -1036,6 +1029,7 @@ def _test():
              "usd": [90000, 120000], "salary": "$90K - $120K", "tags": ["Care"], "posted": "2026-11-20", "places": ["texas", "united-states"],
              "perks": ["Relocation support"], "etype": "Full-time", "t": 1795000000, "ts": 1795000000, "bump": 0, "urgent": True, "premium": True},
             "", {"texas": "US", "united-states": "US"}, "2026-11-25")
+    assert doc({"slug": "x", "title": "Clerk", "remote": True, "places": ["latin-america"], "reach": ["BR", "MX"]}, "", {}, "2026-11-25")["opens"] == ["BR", "MX"] and d["opens"] == ["US"]
     assert d["exec"] and d["cc"] == ["US"] and d["pay_hi"] == 120000 and d["has_pay"] and d["ckey"] == "Acme" + SEP + "director of nursing" and len(d["rot"]) == 32
     assert doc({"slug": "x", "title": "Engineer", "posted": "2026-11-20", "ts": 0}, "")["ts"] == day_start("2026-11-20") > 0
     r = row(d, 2, True, now=1795000000 + 3600)
@@ -1145,11 +1139,9 @@ def _test():
     assert list_body(P("sort=new"), day)["sort"] == NEWEST and list_body(P("q=nurse"), day, count=True)["size"] == 0
     # remote open to my country: not the remote jobs of another part of the world either (Latin America, EMEA, APAC)
     f, no = list_filters(P("remote=1&rc=US"), day)
-    assert '{"terms": {"places": ["africa", "asia-pacific", "europe", "latin-america"]}}' in flat(no)
-    f, no = list_filters(P("remote=1&rc=DE"), day)
-    assert '{"terms": {"places": ["africa", "asia-pacific", "latin-america"]}}' in flat(no) and '{"terms": {"places": ["europe"]}}' in flat(no)          # "LATAM or Europe" stays
+    assert '{"term": {"opens": "US"}}' in flat(no) and '"exists": {"field": "opens"}' in flat(no) and "latin-america" not in flat(no)
     # an index of an older version (fit): clauses on fields it lacks are left out, an exclusion never grows, the rest is unchanged
-    v1 = {k for k in SETTINGS["mappings"]["properties"] if k not in ("cc", "ckey", "etype", "perks", "hybrid")} | {"company.raw", "tags.raw"}
+    v1 = {k for k in SETTINGS["mappings"]["properties"] if k not in ("cc", "opens", "ckey", "etype", "perks", "hybrid")} | {"company.raw", "tags.raw"}
     _READY["fields"] = None
     full = list_body(P("q=nurse&loc=texas&remote=1&rc=DE&etype=Part-time&hybrid=1&sum=1"), day)
     assert fit(full) == full                                      # the current version: untouched
@@ -1160,8 +1152,8 @@ def _test():
         assert "collapse" not in got and "aggs" not in got and not {"cc", "etype", "hybrid"} & _fields(got["query"]) and got["_source"] == full["_source"]
         assert {"term": {"places": "texas"}} in fq["filter"] and {"term": {"active": True}} in fq["filter"]
         assert {"bool": {"should": [{"term": {"remote": True}}], "minimum_should_match": 1}} in fq["filter"]   # remote or hybrid: remote kept
-        assert "must_not" not in fq                                 # both "remote for other countries" exclusions name cc: left out whole
-        assert _fit({"bool": {"must_not": [{"bool": {"filter": [{"term": {"remote": True}}, {"exists": {"field": "cc"}}]}}]}}, lambda f: f in v1) == {"bool": {}}
+        assert "must_not" not in fq                                 # the exclusion "remote for other countries" names opens: left out whole
+        assert _fit({"bool": {"must_not": [{"bool": {"filter": [{"term": {"remote": True}}, {"exists": {"field": "opens"}}]}}]}}, lambda f: f in v1) == {"bool": {}}
         assert got["sort"] and all(isinstance(x, str) or set(x) <= v1 | {"_score"} for x in got["sort"])
     finally:
         _READY["fields"] = None

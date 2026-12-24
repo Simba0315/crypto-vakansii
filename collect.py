@@ -2395,10 +2395,14 @@ def ashby_pay(j):
 
 def mend_pay(rec, ats, said):
     """A stored record of a posting that has not changed, read before 21 Dec 2026: a pay with a bare "$" is written again from what the
-    board's list says of it (no request: the list holds the pay). A stand-in without a pay (live.py) stays as it is."""
+    board's list says of it (no request: the list holds the pay). A stand-in without a pay (live.py) stays as it is. A pay that stays in US dollars is left alone, unless the
+    stored one is the list's own with its cents rounded off: "$8.75 an hour" read from the text (mend_wage) went back to the list's "$9" in every run (24 Dec 2026)."""
     if rec and str(rec.get("salary") or "").startswith("$") and (pay := pay_words.cents(tidy_pay(said), said)):
-        was_, rec["salary"] = rec["salary"], said_pay(pay, ats, said, "", rec.get("location") or "")
-        if rec["salary"] != was_: rec.pop("mv", None)          # the wage its text gave (mend_wage) went with this: mend_stored() reads the record again
+        new = said_pay(pay, ats, said, "", rec.get("location") or "")
+        if not new.startswith("$") or rec["salary"] == re.sub(r"\d+\.\d\d(?!\d)", lambda m: str(round(float(m.group(0)))), new):
+            p_ = {**rec, "salary": new}
+            if new != rec["salary"] and not (new.startswith("$") and mend_posting(p_) and p_["salary"] == rec["salary"]):          # the text says the rounded one itself: it stays
+                rec["salary"] = new; rec.pop("mv", None)          # mend_stored() reads the record again
     return rec
 
 
@@ -3132,11 +3136,11 @@ _r = {"tags": ["Excel"]}; assert mend_langs(_r, dict.fromkeys(("Russian", "Arabi
 
 def mend_open(rec, text=""):
     """For a remote job whose place line names no country ("Remote", "Worldwide"): the countries its text says it is open to (open_to.py; []: read, and it names none).
-    build.set_place() shows them as the place. A record that holds its text is read again when the rules change (mend_stored); an answer read from a whole text is not
-    changed for one read from a text cut at 12,000 characters (clean_html)."""
+    build.set_place() shows them as the place. A record that holds its text is read again when the rules change (mend_stored). The kept text ends at a
+    block before 12,000 characters (clean_html), and the country is often named at the end: what a long one says never changes an answer read from the whole."""
     if not rec.get("remote") or not (rec.get("anywhere") or not open_to.BARE_REMOTE.sub("", rec.get("location") or "")): return False
-    if not text and "open_to" in rec and len(rec.get("desc") or "") > 11500: return False
-    if not (text := text or rec.get("desc") or "") or rec.get("open_to") == (got := open_to.open_to(text)): return False
+    if not text and rec.get("open_to") and len(rec.get("desc") or "") > 7000: return False
+    if not (text := text or rec.get("desc") or "") or rec.get("open_to") == (got := open_to.open_to(text, right=not rec.get("anywhere"))): return False
     rec["open_to"] = got
     return True
 
@@ -3170,7 +3174,10 @@ def mend_from_store(rec):
             rec["perks"] = (rec.get("perks") or []) + v; done = True
         elif k == "langs": done |= "langs" not in rec and mend_langs(rec, v)          # a text read since says it better
         elif k == "open_to":
-            if rec.get(k) != v and (k not in rec or not rec.get("desc")): rec[k] = v; done = True          # the same
+            # the same; and with the text gone or cut (mend_open), "none" of an earlier rule and "Europe" where the text says the EU (24 Dec 2026). Any other answer
+            # in the record is newer than this file
+            gone = not 0 < len(rec.get("desc") or "") <= 7000
+            if k not in rec or gone and rec[k] != v and rec[k] in ([], ["Europe" if x_ == "EU" else x_ for x_ in v]): rec[k] = v; done = True
         elif k == "tags":
             if (new := [t for t in v if t not in (rec.get("tags") or [])]): rec["tags"] = (rec.get("tags") or []) + new; done = True
         elif (rec.get(k) or None) == (v[0] or None) and (v[0] or None) != (v[1] or None): rec[k] = v[1]; done = True
@@ -3420,7 +3427,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text); mend_shift(rec, text)
     mend_posting(rec, text); mend_langs(rec, tongues.tongues(rec["title"], text))
     whole_ = (a[1] if len(a) > 1 else k.get("desc")) or ""          # Lever's closing part ("additional": "You must reside in Canada.") is in the page's text alone
-    mend_open(rec, whole_ if len(whole_) > len(text) else text)
+    mend_open(rec, whole_ if isinstance(whole_, str) and len(whole_) > len(text) else text)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 
@@ -3440,8 +3447,12 @@ _rs = [{"id": "a", "salary": "$18 an hour"}, {"id": "b", "tags": ["BLS"], "desc"
 assert mend_postings(_rs) == 4 and mend_postings(_rs) == 0, _rs
 assert _rs == [{"id": "a", "salary": "$18 - $24 an hour", "perks": ["No degree required"]}, {"id": "b", "tags": ["BLS", "ACLS"], "desc": _rs[1]["desc"], "hybrid": True, "perks": ["No degree required"]},
                {"id": "c", "salary": "$20 an hour", "perks": ["Degree or equivalent experience"]}, {"id": "d", "salary": ""}], _rs
+_posting_st = {i_: {"open_to": ["EU"]} for i_ in "abcde"}
+_rs = [{"id": "a"}, {"id": "b", "open_to": []}, {"id": "c", "open_to": ["Europe"]}, {"id": "d", "open_to": ["Canada"]}, {"id": "e", "open_to": [], "desc": "<p>Short.</p>"}]
+assert [mend_from_store(r_) for r_ in _rs] == [True, True, True, False, False] and not any(mend_from_store(r_) for r_ in _rs) and _rs[3]["open_to"] == ["Canada"], _rs
 _posting_st = None
-_r = {"id": "t-3", "title": "Aide", "mv": "x", "salary": "$8.75 an hour", "location": "Austin, TX"}; mend_pay(_r, "ashby", "$9 an hour"); assert _r["salary"] == "$9 an hour" and "mv" not in _r, _r
+for _o, _f, _w in (("$8.75 an hour", "$9 an hour", "$8.75 an hour"), ("$9 an hour", "$8.75 an hour", "$8.75 an hour"), ("$90K", "MX$90K", "MXN 90K"), ("$90K", "$90K", "$90K")):
+    _r = {"id": "t-3", "title": "Aide", "mv": "x", "salary": _o, "location": "Austin, TX"}; mend_pay(_r, "ashby", _f); assert _r["salary"] == _w and ("mv" in _r) == (_w == _o), (_o, _f, _r)
 
 
 for _t, _l, _x, _w in (("Arborist Trainee", "Milbridge, Maine, United States", "", False), ("Ship's Cook", "Liverpool, Nova Scotia, Canada", "", False), ("HGV Driver", "Dublin, Ireland", "", False),

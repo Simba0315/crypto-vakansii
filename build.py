@@ -346,7 +346,7 @@ def loc_flags(loc, limit=3):
     return "".join(fl(c) for c, _ in (countries_of(loc) or markup_lands(loc))[:limit]) if loc else ""
 
 
-REGIONS = {"europe": ({"GB", "DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "CH", "AT", "IT", "DK", "NO", "FI", "BE", "CZ", "RO", "UA", "EE", "LT", "GR", "BG", "HU", "RS", "LV", "CY", "ME", "MD"}, r"\beurope\b|\bemea\b|\beu\b"),
+REGIONS = {"europe": ({"GB", "DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "CH", "AT", "IT", "DK", "NO", "FI", "BE", "CZ", "RO", "UA", "EE", "LT", "GR", "BG", "HU", "RS", "LV", "CY", "ME", "MD"}, r"\beurope\b|\bemea\b|\beu\b|european union|\beea\b"),
            "asia-pacific": ({"IN", "SG", "HK", "JP", "KR", "TW", "CN", "AU", "NZ", "MY", "PH", "ID", "TH", "VN"}, r"\bapac\b|\basia\b"),
            "latin-america": ({"BR", "MX", "AR", "CO", "CL"}, r"\blatam\b|latin america"),
            "africa": ({"ZA", "NG", "KE"}, r"\bafrica\b")}
@@ -358,10 +358,12 @@ REGIONS = {"europe": ({"GB", "DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "CH
 _ME_C = {"IL", "AE", "SA", "TR", "EG"}
 _AF_C = REGIONS["africa"][0] | {"EG"}
 _AP_C = REGIONS["asia-pacific"][0] | {"PK", "BD"}
+_EU_C = {"DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "AT", "IT", "DK", "FI", "BE", "CZ", "RO", "EE", "LT", "GR", "BG", "HU", "LV", "CY"}
 REACH = [
     ("Eastern Europe", "Eastern Europe, CEE", r"eastern europe|\bcee\b", {"PL", "CZ", "RO", "UA", "EE", "LT", "LV", "BG", "HU", "RS", "MD", "ME"}),
     ("Europe", "Europe", r"\beurope\b", REGIONS["europe"][0]),
-    ("EU", "EU, European Union", r"\beu\b|european union", {"DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "AT", "IT", "DK", "FI", "BE", "CZ", "RO", "EE", "LT", "GR", "BG", "HU", "LV", "CY"}),
+    ("EU", "EU, European Union", r"\beu\b|european union", _EU_C),
+    ("EEA", "EEA, European Economic Area", r"\beea\b|european economic area", _EU_C | {"NO"}),
     ("EMEA", "EMEA", r"\bemea\b", REGIONS["europe"][0] | _ME_C | _AF_C),
     ("Nordics", "Nordics, Scandinavia", r"\bnordics?\b|scandinavia", {"SE", "NO", "DK", "FI"}),
     ("DACH", "DACH", r"\bdach\b", {"DE", "AT", "CH"}),
@@ -2531,12 +2533,6 @@ for _place, _want in {"Chicago, Illinois, United States": ("Chicago", "IL", "US"
                       "USA - Philadelphia (dbt)": ("Philadelphia", "PA", "US"), "Austin (TX)": ("Austin", "TX", "US")}.items():
     _got = postal(_place, countries_of(_place))
     assert (_got.get("addressLocality"), _got.get("addressRegion"), _got.get("addressCountry")) == _want, (_place, _got)
-# A remote posting that names a part of the world instead of countries ("Remote - EMEA", "North America"): the countries Google needs.
-_EU = ["GB", "DE", "FR", "IE", "NL", "ES", "PT", "PL", "SE", "CH", "AT", "IT", "DK", "NO", "FI", "BE", "CZ", "RO", "UA", "EE", "LT", "GR", "BG", "HU", "RS"]
-REGION_LANDS = [(r"north america|\bnamer\b|\bamer\b|\bnoram\b", ["US", "CA"]), (r"\bamericas\b", ["US", "CA", "MX", "BR", "AR", "CO", "CL"]),
-                (r"\bemea\b", _EU + ["IL", "AE", "SA", "TR", "ZA", "NG", "KE"]), (r"\beurope\b|\beu\b|\beea\b", _EU),
-                (r"\bapac\b|asia[- ]pacific", ["IN", "SG", "HK", "JP", "KR", "TW", "AU", "NZ", "MY", "PH", "ID", "TH", "VN"]),
-                (r"\blatam\b|latin america|south america", ["BR", "MX", "AR", "CO", "CL"])]
 # Countries with no page of their own here (COUNTRIES lists those): the JobPosting markup of a job there still needs its country.
 # Search Console, 9 Dec 2026: "Malta", "Senningerberg, Luxembourg", "St. James, Barbados" had no addressCountry (95 of the 485 job pages in its
 # report); on the local record 1,340 of 45,312 jobs with a place had none, about 150 of them in a country COUNTRIES does not list (Malta, Kuwait,
@@ -2709,11 +2705,11 @@ VALID_TO = (datetime.date.fromisoformat(TODAY) + datetime.timedelta(days=30)).is
 
 
 def region_lands(loc):
-    names = {"US": "United States", **{c: nm for c, nm, _, _ in COUNTRIES}}
-    out, loc = [], loc or ""
-    for rx, codes in REGION_LANDS:          # "Remote, Latin America, Europe" is open to both (24 Dec 2026: the first in this table was taken alone)
-        if re.search(rx, loc, re.I): out += [c for c in codes if c in names and c not in out]; loc = re.sub(rx, " ", loc, flags=re.I)
-    return [(c, names[c]) for c in out]
+    """The countries of the parts of the world a remote posting names ("Remote - EMEA", "Remote, Latin America, Europe", "DACH"), as Google wants them: one by one.
+    REACH holds the parts, as for the lists and the world map (until 24 Dec 2026 a shorter table stood here: the EU had the United Kingdom in it, "Remote, United States,
+    Latin America" was marked for the United States alone, and "Nordics" and "Southeast Asia" had no countries, so no markup)."""
+    wide = reach_of(loc or "")[1]
+    return [(c, nm) for c, nm in (("US", "United States"), *((c, nm) for c, nm, _, _ in COUNTRIES)) if c in wide]
 BR = brand.DIRECTIONS[brand.APPLIED]
 MARK = brand.mark_light()                     # the favicon and every file that carries the mark: the clock-o on a white tile
 GRAD = ""
@@ -3375,9 +3371,13 @@ def _ensure_dir(folder):
 
 def write(path, content, sitemap=True):
     f = OUT / path / "index.html" if not path.endswith((".html", ".xml", ".txt", ".json", ".svg", ".csv")) else OUT / path
-    _ensure_dir(f.parent)
     if f.suffix == ".html": content = finish_html(content)
+    # timed by itself: the watch (watch_time) looks when Python lets go of its lock, and a new folder or file is just such a moment, so it gave them eight minutes
+    # of the build of 24 Dec 2026 (in a small test it gave a folder twice its time)
+    t_ = time.perf_counter()
+    _ensure_dir(f.parent)
     f.write_text(content, encoding="utf-8")
+    SPENT["disk"] += time.perf_counter() - t_; SPENT["files"] += 1
     if f.name == "index.html" and not path.startswith("job/"):
         u = path.removesuffix("index.html")
         PAGE_INFO[u] = crosslinks.heading(u, content.replace("\r\n", "\n").replace("\r", "\n") if "\r" in content else content)
@@ -3453,14 +3453,14 @@ def drop_hang(s):
     return s if re.search(r", (?:OR|IN)$", s) else HANG.sub("", s)
 
 
-def keep_place(left):
+def keep_place(left, room=65, most=80):
     """A list's title too long for its line, "<work> jobs in <place>": the place must survive. 24 Dec 2026: cut at 65 characters, 38 lists lost it ("Accounts receivable and
     collections specialist jobs in the United"), and by those same words the list of the United Kingdom named the list of the United States as the page to show. First the
     brackets go, then the two long country names take their short form, then the line may run to 80."""
     if not re.search(r"\bjobs in \S", left, re.I): return ""
     for t_ in (t1 := re.sub(r" \((?!country\))[^)]*\)?", "", left).rstrip(" ,-–—:&("), re.sub(r"\bthe United (States|Kingdom)\b", lambda m: "the U" + m.group(1)[0], t1)):
-        if len(t_) <= 65: return t_
-    return t_ if len(t_) <= 80 else ""
+        if len(t_) <= room: return t_
+    return t_ if len(t_) <= most else ""
 
 
 def fit_title(t):
@@ -3472,6 +3472,7 @@ def fit_title(t):
         left = re.sub(r" \([\d,]+ (?:open|roles?)\)", "", left)
         room = 65 - len(pg.group(0)) - (len(brand) + 3 if brand else 0)
         if len(left) > room and len(left) + len(pg.group(0)) <= 65: return left + pg.group(0)      # the brand gives way before the words do
+        if len(left) > room and (kept_ := keep_place(left, 65 - len(pg.group(0)))): return kept_ + pg.group(0)          # page 2 of two countries had one title
         if len(left) > room:
             head_ = re.split(r" — |: ", left)[0]
             left = head_ if 12 <= len(head_) <= room else left[:room + 1].rsplit(" ", 1)[0]
@@ -9131,8 +9132,9 @@ def job_page(j, active_by_cat):
             if spots: ld["jobLocation"] = spots[0] if len(spots) == 1 else spots
         if j["remote"]:
             ld["jobLocationType"] = "TELECOMMUTE"
-            lands = (countries_of(j["location"]) or markup_lands(j["location"]) or region_lands(j["location"])) if j["location"] else []
-            if lands: ld["applicantLocationRequirements"] = [{"@type": "Country", "name": nm} for _, nm in lands][:32] if len(lands) > 1 else {"@type": "Country", "name": lands[0][1]}
+            lands = countries_of(j["location"]) or markup_lands(j["location"]) if j["location"] else []
+            lands = list(dict((*lands, *said_more(j), *region_lands(j["location"]))).items())
+            if lands: ld["applicantLocationRequirements"] = [{"@type": "Country", "name": nm} for _, nm in lands] if len(lands) > 1 else {"@type": "Country", "name": lands[0][1]}
         kind_ld = term_ld(etype_ld(j, full), where_says.term_says(full))
         if kind_ld: ld["employmentType"] = kind_ld
         if (hours_ := [search_engine.SHIFTS[k_] for k_ in (j.get("shift") or "").split(",") if k_ in search_engine.SHIFTS][:3]): ld["workHours"] = ", ".join(hours_)          # as the line at the top of the page (job_hours)
@@ -9549,15 +9551,27 @@ assert said_lands(["Europe", "United Kingdom"]) == "Remote, Europe" and said_lan
 assert said_lands(["United States", "Latin America"]) == "Remote, United States, Latin America" and reach_of(said_lands(["United States", "Latin America"]))[0] == {"US"} and "BR" in reach_of(said_lands(["United States", "Latin America"]))[1]
 
 
+def said_more(j):
+    """[(code, name)] of the countries without pages of their own here that the posting's text names, also beside others: "United States, Zambia" (countries_of() reads
+    the United States there and nothing else)."""
+    names = j.get("open_to") or []
+    return [MARKUP_LANDS[n.lower()] for n in names if n.lower() in MARKUP_LANDS] if names and j.get("location") == said_lands(names) else []
+
+
+assert said_more({"open_to": ["United States", "Zambia"], "location": "Remote, United States, Zambia"}) == [("ZM", "Zambia")] and said_more({"open_to": ["Zambia"], "location": "Lusaka"}) == []
+
+
 def set_place(j):
     """The job's place as the site shows it, with the country or US state its employer left out (whereis.py). A country without pages of its
     own here (Malta, Ecuador) goes into j["lands"], for the flag in the lists and "remote open to my country". For the build and live.py."""
     j["location"] = whereis.fix(j.get("company") or "", clean_place(j.get("location")))
-    j.pop("lands", None)
+    j.pop("lands", None); j.pop("reach", None)
     if j.get("remote") and not j.get("anywhere") and not open_to.BARE_REMOTE.sub("", j["location"]) and (named := title_lands(j.get("title"))): j["location"] = "Remote, " + ", ".join(named[:4])
     # what the posting's own text says (open_to.py, read by collect.norm); it also corrects a "Worldwide" that the text takes back ("work from anywhere in LATAM or Europe")
     elif j.get("remote") and j.get("open_to") and (j.get("anywhere") or not open_to.BARE_REMOTE.sub("", j["location"])): j["location"], j["anywhere"] = said_lands(j["open_to"]), False
     if j["location"] and not countries_of(j["location"]) and (more := markup_lands(j["location"])): j["lands"] = [c for c, _ in more[:3]]
+    # the countries of the parts of the world it names ("EU", "LATAM") and those without pages here, for "remote open to my country" in the search (search_engine.doc)
+    if j.get("remote") and not j.get("anywhere") and j["location"] and (wide := reach_of(j["location"])[1] | {c for c, _ in said_more(j)}): j["reach"] = sorted(wide)
 
 
 ASSOC_SENIOR = re.compile(r"(?i)associate (?:rvp|avp|svp|evp|regional vice president|area vice president|managing director|general manager|head|dean|chief)\b")
@@ -10863,7 +10877,7 @@ def lap(name):
 LAP_START = time.time()
 
 
-SPENT = {"at": Counter(), "in": Counter(), "main": Counter(), "n": 0}
+SPENT = {"at": Counter(), "in": Counter(), "main": Counter(), "n": 0, "disk": 0.0, "files": 0}
 
 
 def watch_time(every=0.5):
@@ -10894,7 +10908,7 @@ def watch_time(every=0.5):
 
 def time_said(every=0.5, top=45):
     share = lambda c: ", ".join(f"{k} {n * every:.0f}" for k, n in c.most_common(top) if n * every >= 5)
-    return [f"seconds inside each function: {share(SPENT['in'])}", f"seconds at a line: {share(SPENT['at'])}", f"seconds by the line of main(): {share(SPENT['main'])}"] if SPENT["n"] else []
+    return [f"seconds on the disk: {SPENT['disk']:.0f} for {SPENT['files']:,} files written by write()", f"seconds inside each function: {share(SPENT['in'])}", f"seconds at a line: {share(SPENT['at'])}", f"seconds by the line of main(): {share(SPENT['main'])}"] if SPENT["n"] else []
 
 
 def mem_said():

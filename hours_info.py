@@ -35,6 +35,7 @@ HINT = re.compile(r"shift|sched|hour|hrs|weekend|night|evening|overtime|on[- ]ca
 SENTENCE = re.compile(r"(?<=[.!?;])\s+(?=[A-Z(\d])")
 PICTURES = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]+")
 FIRST_WEEKS = re.compile(r"(?i)(?:initial|training|orientation|onboarding|introductory|probation\w*|first \w+(?:[–-]\w+)? (?:days?|weeks?|months?))\b")          # the hours of the start only: said after the ones that stay
+FIRST_LABEL = re.compile(r"(?i)(?<!after )(?<!after the )(?<!after your )(?<!post[- ])(?<!following )\b(?:training|orientation|onboarding|probation\w*)\b")          # "Hours (training): ...", "Schedule during orientation: ..."
 GLUED = re.compile(r"(?<=[a-z0-9)])(?=[A-Z][a-z]+(?: [\w-]+){0,3}:)")          # "1st Shift/DaysSecurity Clearance required: No": two fields the feed ran together
 
 
@@ -55,7 +56,7 @@ def hours_lines(text, title="", most=3):
                 if not 8 <= len(s) <= 150 or s.count("(") != s.count(")") or s.endswith(":"): continue
                 label_ = LABEL.match(s)
                 if label_ and not VALUE.search(s, label_.end()) or not (label_ or SAYS.search(s)) or NOT.search(s): continue
-                if FIRST_WEEKS.match(s): first.append(s)          # last, so that the hours of the training never stand for the regular ones
+                if FIRST_WEEKS.match(s) or label_ and FIRST_LABEL.search(s[:label_.end()]): first.append(s)          # last, so that the hours of the training never stand for the regular ones
                 else: take(s, 0 if label_ else 1)
     for s in first: take(s, 2)
     return [s for _, _, s in sorted(out)[:most]]
@@ -79,4 +80,6 @@ for _t, _w in (("About us\nAvailability to work overtime/weekends as needed\nPai
     assert hours_lines(_t) == _w, (_t, hours_lines(_t))
 assert hours_lines("Initial Period (First 4–6 Months): Monday–Friday, 9:00 AM – 5:00 PM EST\nOngoing Schedule: Friday–Tuesday, 7:00 PM – 3:00 AM EST")[0].startswith("Ongoing Schedule")
 assert hours_lines("Training: Monday-Friday 9 AM - 5 PM\nRegular hours: Monday-Friday 9 AM - 6 PM")[0].startswith("Regular hours")
+assert hours_lines("Training: Monday-Friday 9 AM - 5 PM\nHours (post-training): Monday-Friday 9 AM - 6 PM")[0].startswith("Hours (post")
+assert hours_lines("Hours (training): Monday-Friday 9 AM - 5 PM\nRegular hours: Monday-Friday 9 AM - 6 PM")[0].startswith("Regular hours")
 assert hours_lines("Maintenance Mechanic (Night Shift)", "Maintenance Mechanic (Night Shift)") == []
