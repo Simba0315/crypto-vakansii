@@ -4,7 +4,7 @@ the footer's trust links, the Organization markup and llms.txt.
 
 Run after build.py. Checks every listing-type page and a random sample of job pages; prints a table by template.
 """
-import html, json, random, re, sys
+import functools, html, json, os, random, re, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -34,6 +34,7 @@ if not (SITE / "job").is_dir() and (ROOT / "data" / "jobs.db").is_file():
     REC = STORE.slugs()
 
 
+@functools.lru_cache(maxsize=None)
 def exists(href):
     path = href.split("#")[0].split("?")[0]
     if not path.startswith(P + "/"): return True
@@ -168,10 +169,13 @@ class Named(Counter):
 
 fails, counts, broken = defaultdict(Named), Counter(), Counter()
 not_for_map = set()          # pages a sitemap must not list: noindex, or a canonical that names another page (Bing: "only canonical URLs")
-for rel in sample:
+def look(rel_):
+    """One page against the standard; what it finds goes to fails, counts, broken and not_for_map."""
+    global rel
+    rel = rel_
     t = template(rel); counts[t] += 1
     h = STORE.page(rel.split("/")[1]) if STORE and t == "job" else (SITE / rel).read_text(encoding="utf-8", errors="replace")
-    if 'http-equiv="refresh"' in h[:600] and 'name="robots" content="noindex"' in h[:600]: counts[t] -= 1; continue      # another address for a page (/glossary/ats/): it hands over, it is not a page
+    if 'http-equiv="refresh"' in h[:600] and 'name="robots" content="noindex"' in h[:600]: counts[t] -= 1; return        # another address for a page (/glossary/ats/): it hands over, it is not a page
     title = re.search(r"<title>(.*?)</title>", h, re.S)
     desc = re.search(r'<meta name="description" content="([^"]*)"', h)
     canon = re.search(r'<link rel="canonical" href="([^"]*)"', h)
@@ -209,6 +213,29 @@ for rel in sample:
     for href in set(re.findall(r'href="(/[^"]*)"', h)):
         if not exists(href):
             fails[t]["broken internal link"] += 1; broken[href] += 1
+
+
+def looked(part):
+    """The findings of one process over its share of the pages (24 Dec 2026: 93,000 pages one after another took 15 minutes of every upload)."""
+    for x_ in (fails, counts, broken, not_for_map): x_.clear()
+    for r_ in part: look(r_)
+    return {t_: (dict(c_), c_.__dict__.get("at", {})) for t_, c_ in fails.items()}, dict(counts), dict(broken), set(not_for_map)
+
+
+files_ = [r_ for r_ in sample if not (STORE and template(r_) == "job")]      # a job page is built from its record here: SQLite stays in this process
+cpus_ = min(4, os.cpu_count() or 1)
+if cpus_ > 1 and len(files_) > 2000 and hasattr(os, "fork"):
+    import multiprocessing
+    with multiprocessing.get_context("fork").Pool(cpus_) as pool_:
+        got_ = pool_.map(looked, [files_[i_:i_ + 500] for i_ in range(0, len(files_), 500)], chunksize=1)
+    for f_, c_, b_, n_ in got_:
+        for t_, (kinds_, at_) in f_.items():
+            for k_, v_ in kinds_.items():
+                fails[t_].__dict__.setdefault("at", {}).setdefault(k_, at_.get(k_, ""))
+                fails[t_][k_] += v_
+        counts.update(c_); broken.update(b_); not_for_map |= n_
+    files_ = []
+for r_ in files_ + [r_ for r_ in sample if STORE and template(r_) == "job"]: look(r_)
 # the sitemaps list only pages that exist, are offered to search engines and name themselves as canonical (Bing's webmaster
 # guidelines, 26 Nov 2026), each once: every non-job address in them, and the job pages of the sample
 if (SITE / "sitemap.xml").is_file():

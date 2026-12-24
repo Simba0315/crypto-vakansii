@@ -2,7 +2,7 @@
 
 Closed jobs keep their pages forever (archive); only the JobPosting markup and the apply button are removed.
 """
-import contextlib, datetime, hashlib, heapq, html, io, json, math, os, re, shutil, time
+import contextlib, datetime, gc, hashlib, heapq, html, io, json, math, os, re, shutil, time
 from urllib.parse import quote, unquote, urlparse
 from collections import Counter, defaultdict
 from functools import lru_cache, partial
@@ -6374,6 +6374,7 @@ def sift(jobs):
         if collect.mend_hours(j): MENDED["hours_from_the_whole_text"] += 1
         if collect.mend_shift(j): MENDED["schedule_from_the_whole_text"] += 1
         out.append(j)
+    if (n_ := collect.mend_postings(out)): MENDED["posting_reread"] += n_      # after the loop: it reads the texts again only when a sample still changes
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays
     # companies left with no record (a renamed placeholder board hands over to its new name instead: write_renamed_companies)
@@ -10633,10 +10634,40 @@ def lap(name):
     LAPS.append((now - LAP_NOW[0], LAP_NOW[1]))
     # the memory held as each long stage ends, at once in the log: on 23 Dec 2026 GitHub lost a machine two hours into a build ("starves it for CPU/Memory"), and nothing said how near the limit it was
     if now - LAP_NOW[0] >= 60: print(f"{(now - LAP_START) / 60:.0f} min, {mem_said()}: {LAP_NOW[1]}", flush=True)
+    gc.collect(); gc.freeze()         # what the stage made and keeps is not looked through again by the cycle collector (jobsdb.load)
     LAP_NOW[0], LAP_NOW[1] = now, name
 
 
 LAP_START = time.time()
+
+
+SPENT = {"at": Counter(), "in": Counter(), "main": Counter(), "n": 0}
+
+
+def watch_time(every=0.5):
+    """Twice a second, where the build stands: the line it runs, the functions it is inside and the line of main(). Said at the end (time_said), because a stage's
+    name in LAPS covers all that main() does until the next one, and a build of three hours cannot be profiled on a small record (24 Dec 2026)."""
+    import sys, threading
+    me = threading.get_ident()
+
+    def look():
+        while True:
+            time.sleep(every)
+            f, seen = sys._current_frames().get(me), set()
+            if f is None: return
+            SPENT["n"] += 1
+            SPENT["at"][f"{f.f_code.co_name}:{f.f_lineno}"] += 1
+            while f:
+                c = f.f_code
+                if c.co_name == "main" and c.co_filename.endswith("build.py"): SPENT["main"][f.f_lineno] += 1
+                elif (c.co_name, c.co_filename) not in seen and not c.co_name.startswith("<"): seen.add((c.co_name, c.co_filename)); SPENT["in"][f"{c.co_name} ({Path(c.co_filename).stem})"] += 1
+                f = f.f_back
+    threading.Thread(target=look, daemon=True).start()
+
+
+def time_said(every=0.5, top=45):
+    share = lambda c: ", ".join(f"{k} {n * every:.0f}" for k, n in c.most_common(top) if n * every >= 5)
+    return [f"seconds inside each function: {share(SPENT['in'])}", f"seconds at a line: {share(SPENT['at'])}", f"seconds by the line of main(): {share(SPENT['main'])}"] if SPENT["n"] else []
 
 
 def mem_said():
@@ -10737,6 +10768,7 @@ assert [rw_tcase(w_) for w_ in ("end-to-end", "worked as", "go-to person", "hand
 
 def main():
     LAP_NOW[0] = time.time()
+    watch_time()
     CUT_ON[0] = True                  # pages of this build link css/<kind>.css, written by cut_files() at the end
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
@@ -23818,6 +23850,7 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     cut_files()                       # after crosslinks.py, which adds blocks to written pages
     lap("end")
     print("slowest stages: " + "; ".join(f"{s_:.0f} s {n_}" for s_, n_ in sorted(LAPS, reverse=True)[:30] if s_ >= 1))
+    print("\n".join(time_said()))
     print(f"built {len(URLS)} pages: {n} active jobs, {len(archived)} archived, {len(companies)} companies, {len(places)} locations")
 
 

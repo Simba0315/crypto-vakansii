@@ -1947,11 +1947,24 @@ _YP_STAND = re.compile(r"(?m)^[ \t]*what (?:makes|sets|helps) you (?:stand out|s
 _YP_HEAD = re.compile(r"(?m)^(?=[^\n]{30,120}:[ \t]*$)(?!.*(?:\d|prefer|desir|bonus|nice to|plus|ideal|stand out|apart|optional|asset))[ \t]*(?=\S+(?:[ \t]+\S+){8,15}[ \t]*$)[^\n]*\b(?:you|role|must|requirements?|qualif\w+)\b[^\n]*:[ \t]*$", re.I)
 
 
-def years_prep(text):
+# A heading over a list, not an item such as "A degree is not required" or an invitation to apply.
+_YP_WISH = re.compile(
+    r"^[ \t•*·▪–-]*(?:"
+    r"(?:[^\n.:;!?$\d]{0,65}\b(?:things|items|qualifications|skills|experiences|extras|following|these|what) (?:that |which )?(?:are |is )?)?"
+    r"(?:not|aren['’]t|isn['’]t) required(?:,? (?:but|though)[^\n.:;!?$\d]{1,55})?"
+    r"|(?:highly |strongly )?(?:recommended|preferred|desired),? (?:but )?not required"
+    r"|(?:(?:it|what|these|the following|things that) (?:would|will) be|would be|it['’]d be) great(?: (?:if you(?: also)?(?: have| had| bring)?|to (?:see|have)))?"
+    r"|(?:what )?we(?:['’]d| would) (?:also )?love(?: to see| to have| for you to have| (?:it )?if you(?: also)?(?: have| had)?| to see (?:from you|you (?:have|bring)))?"
+    r"|(?:(?:(?:it|this) (?:will|would) be )?(?:an? )?(?:added )?bonus(?: points)?|extra points)(?: for| if(?: you(?: also)?(?: have| bring| had)?)?)?"
+    r")[ \t:!?.]*$", re.I | re.M)
+
+
+def years_prep(text, wishes=True):
     """The posting's plain text as years_read is given it: see the notes above."""
     low = (text or "").lower()
     if "year" not in low and "yr" not in low: return text or ""
     t = _YP_STUCK.sub(r"\1\n", _YP_MONEY.sub("", _YP_FIRM.sub("backed by many of them", AGE_YEARS.sub(" ", text))))
+    if wishes: t = _YP_WISH.sub("Preferred qualifications:", t)
     t = _YP_HEAD.sub("Requirements:", _YP_STAND.sub("Preferred qualifications", t))
     t = _YP_BACK.sub(r"\1 experience", _YP_GLUED.sub(r"\1 ", re.sub(r"(?<![ \t])[ \t]*•[ \t]*(?=\S)", "\n", t)))
     if "preferably" in low: t = _YP_EASE.sub(r"\1", t)
@@ -2214,6 +2227,49 @@ def mend_hands(rec, text=None):
     return True
 
 
+_PLACE_LINE = re.compile(
+    r"^[ \t*•-]*(?:(?:job |position |work )?location(?: (?:and|&) work arrangement)?|work(?:place|ing)? (?:arrangement|type|model)|"
+    r"schedule[ \t]*/[ \t]*location|location[ \t]*/[ \t]*schedule|workplace)"
+    r"[ \t]*(?:[:–—-][ \t]*\n?|\n)[ \t]*([^\n]{1,220})$", re.I | re.M)
+_PLACE_KIND = re.compile(r"\b(hybrid|on[- ]?site|in[- ](?:the )?office|in[- ]person|local)\b"
+                         r"(?![- ](?:cloud|systems?|events?|interviews?|training|meetings?|visits?|travel|workshops?|laws?|tax|market|clients?|eligible|benefits?|gym|parking)\b)", re.I)
+_REMOTE_CHOICE = re.compile(r"\b(?:remote(?:ly)?|wfh|work(?:ing)?[- ]from[- ]home|telecommut\w*|telework\w*|home[- ]based)\b", re.I)
+_NOT_REMOTE = re.compile(r"\b(?:(?:no|not|non)[ -](?:a |fully |100% )?remote|remote work is not (?:available|allowed|possible)|"
+                         r"(?:[1-4]|one|two|three|four) (?:remote days|days remote))\b", re.I)
+
+
+def mend_place_of_work(rec, text):
+    """Only a workplace field can override the board. Even a separate offer to work remotely wins."""
+    kinds = set()
+    for m in _PLACE_LINE.finditer(text):
+        if re.search(r"\b(?:no|not) remote\s*(?:/|or|and)|\bhybrid\s*[/&]\s*on[- ]?site", m[1], re.I): return False
+        line = _NOT_REMOTE.sub("", m[1])
+        if re.search(r"\b(?:no|not|non|optional|may be available|occasional on[- ]?site)\b", line, re.I): continue
+        places = {p[1].lower() for p in _PLACE_KIND.finditer(line)}
+        if places: kinds.add("hybrid" in places)
+    if len(kinds) != 1 or _REMOTE_CHOICE.search(_NOT_REMOTE.sub("", text)): return False
+    if re.search(r"\b(?:or|and|/)\s*(?:fully )?remote\b|\bremote\s*(?:/|or|and)\s*hybrid\b", rec.get("location") or "", re.I): return False
+    hybrid = kinds.pop()
+    if not rec.get("remote") and not rec.get("anywhere") and bool(rec.get("hybrid")) == hybrid: return False
+    rec.update(remote=False, hybrid=hybrid)
+    if rec.get("anywhere"): rec["anywhere"] = False
+    return True
+
+
+for _t, _w in (("Location: Hybrid, based in Rochester, NY", True),
+               ("Location and work arrangement: Local, Washington, DC area; hybrid considered on a case-by-case basis", True),
+               ("Schedule/Location: Full-time, Chicago (in office)", False), ("Work model: On-site (not remote)", False),
+               ("Work arrangement:\nHybrid", True), ("Work location: Local only", False), ("Workplace type: Onsite", False)):
+    _r = {"remote": True, "anywhere": True, "hybrid": not _w}
+    assert mend_place_of_work(_r, _t) and _r == {"remote": False, "anywhere": False, "hybrid": _w} and not mend_place_of_work(_r, _t), _r
+for _t in ("Location: New York City, Boston, or Remote", "Work model: Remote or hybrid", "Location: Hybrid or remote depending on location",
+           "Location: Hybrid\nOther locations: New York City, Boston, or Remote", "Workplace type: On-site\nYou may also work remotely.",
+           "Location: Hybrid cloud", "Experience with hybrid work", "Location: On-site interviews", "Work model: Not hybrid",
+           "Location: Bangalore [WeWork Embassy Tech Village] (No Remote/Hybrid please)", "Work Location: this role is hybrid/onsite at our facilities",
+           "Work location: Local travel", "Work location: Chicago\nOur staff uses hybrid systems."):
+    assert not mend_place_of_work({"remote": True}, _t), _t
+
+
 def mend_hybrid(rec):
     """A record stored as on site whose text names the job hybrid (labelled_hybrid): hybrid from now on."""
     if rec.get("remote") or rec.get("hybrid") or "ybrid" not in (rec.get("desc") or "").lower() or not labelled_hybrid(strip_html(rec["desc"])): return False
@@ -2390,12 +2446,32 @@ for _t, _w in (("Floor Staff - GasWerks, Columbus, OH", ""), ("RN Staff - Oncolo
 assert lead_by_word({"title": "Floor Staff", "level": "Senior"}) is None
 
 
+# Senior living is a field of work. Leave ambiguous ranks such as "Senior Community Manager" alone.
+_SENIOR_FOR = re.compile(r"\bsenior[- ]+(?:living|care(?! (?:manager|coordinator|specialist|advisor)\b)|housing|cent(?:er|re)s?|citizens?|helpers?|"
+                         r"assisted living|independent living|home care|day care|residences?|retirement|communities)\b", re.I)
+
+
 def mend_level(rec):
-    """A stored record whose title says "Staff" or "Lead" for something else than a rank loses "Lead"."""
+    """Keep the grade in the rest of the title, including another occurrence of Senior."""
     lv = lead_by_word(rec)
-    if lv is None: return False
+    if (lv if lv is not None else rec.get("level")) == "Senior":
+        title, n = _SENIOR_FOR.subn("", rec.get("title") or "")
+        if n:
+            lv = level(title.strip(" ,-/–—"))
+            if lv == "Lead" and (plain := lead_by_word(dict(title=title, level=lv))) is not None: lv = plain
+    if lv is None or lv == rec.get("level"): return False
     rec["level"] = lv
     return True
+
+
+for _t, _w in (("Senior Living Caregiver", ""), ("Certified Medication Aide - Senior Living Resident Care", ""), ("Caregiver – Senior Living, Resident Care", ""),
+               ("Director of Senior Living", "Lead"), ("Junior Coordinator, Senior Center", "Junior"), ("Senior Care Aide", ""), ("Cook - Senior Housing", ""),
+               ("Staff Nurse - Senior Helpers", ""), ("Senior Manager, Senior Living", "Senior"), ("Senior Community Manager", "Senior"),
+               ("Senior Services Engineer", "Senior"), ("Senior Resident Engineer", "Senior"), ("Senior Life Underwriter", "Senior"),
+               ("Senior Transportation Planner", "Senior"), ("Senior Residential Designer", "Senior"), ("Senior Care Manager", "Senior")):
+    _r = {"title": _t, "level": level(_t)}
+    mend_level(_r)
+    assert _r["level"] == _w and not mend_level(_r), _r
 
 
 # "No degree required" is also what collect.PERKS reads from "or equivalent experience", which most postings write right after "Bachelor's degree in ...". 24 Dec 2026: of the 35,079 open jobs
@@ -2470,6 +2546,99 @@ DEGREE_STORED = Path(__file__).with_name("degree_stored.json")      # {"asks"|"e
 _degrees = None
 
 
+# "High school" alone may name the workplace or its pupils. Look for an actual
+# qualification, then check ALL the education clauses, even after a preferred one.
+_HS = r"(?:high[ -]?school|h\.?s\.?)"
+_DIPLOMA = rf"(?:{_HS} (?:diploma|degree|education|graduate|graduation|equivalen\w*|or equivalent|completion|certificate)|g\.?e\.?d\.?|general education(?:al)? (?:degree|development|diploma)|(?:completion of|graduated? from) high school)"
+_SCHOOL = re.compile(rf"\b(?:{_DIPLOMA}|(?:minimum )?education(?: level)?\s*:\s*{_HS}\b|no (?:minimum |formal )?education (?:is )?(?:required|necessary|needed)|"
+                     r"(?:completion of |at least )(?:8th|eighth|9th|ninth|10th|tenth|11th|eleventh) grade)\b", re.I)
+_HIGHER = re.compile(
+    r"\b(?:degrees?|bachelor\w*|baccalaureate|master['’]?s|doctorate|ph\.?d|mba|associate['’]s|associates? (?:of|in (?:arts|science))|"
+    r"post[- ]?secondary|post[- ]high school|(?:some |accredited |two.year |four.year |[24].year )college|"
+    r"(?:college|university) (?:level|courses?|coursework|credit\w*|education|graduate|diploma|student|hours)|"
+    r"(?:enrolled|enrollment|pursuing|graduation from|graduate of)\b.{0,55}\b(?:university|college)|"
+    r"(?:semester|quarter|credit) hours|(?-i:AA|AAS|B\.?[AS]|BSc|BBA|MSc|BFA))\b", re.I)
+_NURSING = re.compile(r"\b(?:rn|r\.n\.|bsn|adn|msn|aprn|lpn|lvn|registered (?:professional )?nurse|nurse practitioner|"
+                      r"practical nurse|vocational nurse|school of nursing|nursing (?:program|diploma|licen[sc]\w*))\b", re.I)
+# licensed after a college program of two years or more, whatever box the posting's form ticks ("High School Diploma" for a hygienist or a social worker)
+_LICENSED = re.compile(r"\b(?:respiratory (?:therapist|care practitioner)|(?:physical|occupational|speech|radiation) therapist|speech[- ]language pathologist|"
+                       r"(?:radiolog\w+|radiograph\w*|x-?ray|ct|mri?|mammograph\w*|nuclear medicine|cardiovascular|ultrasound)(?:[/ &-]+\w+)?[/ -]+tech(?:nologist|nician)?s?\b(?! (?:aide|assistant|trainee|student))|"
+                       r"sonographer|dental hygienist|hygienist|physician(?! (?:support|relations|liaison|office|practice|services|billing|recruiter|scheduler))|surgeon|pharmacist|psychologist|dieti[ct]ian|"
+                       r"social worker|audiologist|optometrist|veterinarian|dentist|(?:medical|clinical) (?:laboratory )?(?:technologist|scientist)|attorney|lawyer)\b", re.I)
+_ACCREDITED = re.compile(r"\bgraduat\w+ (?:of|from) (?:an? |the )?(?:[\w-]+ ){0,3}(?:accredited|approved)\b|\bgraduat\w+ (?:of|from) (?:an? |the )?(?:[\w-]+ ){0,3}(?:school of|program in)\b", re.I)
+_OR_SCHOOL = re.compile(rf"\bor (?:an? )?{_DIPLOMA}\b", re.I)
+_OR_DEGREE = re.compile(rf"\b{_DIPLOMA}(?:/ged| or (?:ged|equivalent))?,? or (?:an? )?(?=bachelor|associate|college degree)", re.I)
+_SCHOOL_OTHER = re.compile(r"\b(?:he|she|I|who)\s+$|\b(?:tuition|reimburse\w*|scholarships?|help\w*|assist\w*|support\w*|earn(?:ing)?|pursu\w*|obtain(?:ing)?|"
+                           r"teach\w*|students?|in lieu of|beyond|after|post)\b[^.;\n]{0,55}$", re.I)
+_ED_WISH = re.compile(r"^(?:preferred|desired|optional|nice[- ]to[- ]have|bonus)(?: (?:qualifications?|skills|education|experience|requirements?))*$", re.I)
+_ED_SOFT = re.compile(r"\b(?:preferred|desirable|desired|optional|a plus|an asset|helpful|not (?:required|mandatory)|nice to have)\b", re.I)
+
+
+def school_enough(title, text):
+    """Positive evidence of a school-level route. A degree or experience by itself isn't one."""
+    if _NURSING.search(title) or _LICENSED.search(title) or _ACCREDITED.search(text): return False
+    if not any(not _SCHOOL_OTHER.search(text, max(0, m.start()-70), m.start()) for m in _SCHOOL.finditer(text)): return False
+    if _NURSING.search(text): return False
+    if not _HIGHER.search(text): return True
+    text = re.sub(r"(?i)\bor[ \t]*\n[ \t•*-]*", "or ", text)
+    soft = False
+    for line in text.splitlines():
+        line = line.strip(" \t•·▪-*:–")
+        if not line: continue
+        if len(line) < 65 and not _HIGHER.search(line):
+            if _ED_WISH.fullmatch(line): soft = True
+            elif DEGREE_HEAD_HARD.search(line): soft = False
+        for part in re.split(r"[;•\n]|(?<!\b[A-Za-z])\.\s+", line):
+            if not _HIGHER.search(part): continue
+            part = re.sub(r"\b(?:high[ -]?school|general education) degree\b|\bdegree of\b", "diploma", part, flags=re.I)
+            m = _HIGHER.search(part)
+            if not m: continue
+            # Only "or" BETWEEN the degree and diploma can make them alternatives.
+            # "High school diploma or GED, Bachelor's degree required" has no such "or".
+            school_last, school_first = _OR_SCHOOL.search(part, m.end()), _OR_DEGREE.search(part)
+            route = (school_last and not _SCHOOL.search(part, m.end(), school_last.start())) or (school_first and school_first.start() < m.start())
+            if route and not re.search(r"\b(?:also|plus|and an?|in addition|mandatory|equivalent experience)\b", part, re.I): continue
+            before, after = part[:m.start()], part[m.end():]
+            if re.search(r"\b(?:require[sd]?|must|mandatory|minimum)\b", re.sub(r"not required", "", after, flags=re.I), re.I):
+                # "College degree preferred, High School diploma required"
+                if not ((hs := _SCHOOL.search(after)) and _ED_SOFT.search(after[:hs.start()])): return False
+            if re.search(r"(?:\b(?:must|requires?|minimum|mandatory)\b)[^,:]{0,40}$", before, re.I): return False
+            if soft or re.search(r"\b(?:prefer(?:red)?|preference (?:for|given to)|optional)\s*:?\s*(?:an? )?$", before, re.I): continue
+            wish = _ED_SOFT.search(after)
+            if not wish or re.search(r"\b(?:and|experience|years?|equivalent|bachelor\w*|master['’]?s|associate['’]?s)\b", after[:wish.start()], re.I): return False
+    return True
+
+
+def mend_school(rec, text):
+    perks = rec.get("perks") or []
+    if "No degree required" in perks or "Degree or equivalent experience" in perks or "RN license" in (rec.get("tags") or ()): return False
+    if not school_enough(rec.get("title") or "", text): return False
+    rec["perks"] = perks + ["No degree required"]
+    return True
+
+
+for _t in ("High school diploma or approved equivalent.", "High school diploma required.\nCollege degree is preferred with a business, sales or marketing focus.",
+           "High school diploma or equivalent required; post-secondary education in Business, Logistics, Operations, or a related field is an asset.",
+           "Bachelor's degree or high school diploma with 4 years", "High school diploma or GED required.\nPreferred Qualifications:\nBachelor's degree",
+           "Bachelor's degree OR\nHigh school diploma and 4 years", "High school diploma or associate's degree",
+           "HS diploma or GED required", "No formal education required", "High school diploma or general education degree (GED)"):
+    _r = {"perks": ["Equity"]}
+    assert mend_school(_r, _t) and _r["perks"] == ["Equity", "No degree required"] and not mend_school(_r, _t), _t
+for _t in ("High school teacher", "Degree or equivalent experience", "High school diploma or GED required.\nBachelor’s degree or equivalent experience.",
+           "High school diploma and a college degree", "GED\nBachelor's degree required, Master's preferred.", "High school diploma\nCurrent RN license required",
+           "High school diploma required; 60 semester hours", "GED\nPreferred:\nBachelor's degree\nRequired:\nAssociate degree",
+           "We help students earn a high school diploma. BA in education required.", "High school diploma\nGraduation from an accredited school of nursing",
+           "High school diploma or GED, Bachelor's degree required", "Bachelor's degree and high school diploma or GED",
+           "We help students earn a high school diploma.", "Tuition to earn your GED"):
+    assert not mend_school({}, _t), _t
+for _t in ("Respiratory Therapist - PRN", "CT Tech", "CT/Radiology Technologist - PRN", "Radiologic Technologist", "Traveling Registered Dental Hygienist", "Medical Social Worker"):
+    assert not mend_school({"title": _t}, "High school diploma"), _t
+for _t in ("MRI Technologist Aide", "Physical Therapy Aide", "Physician Support Rep III", "Dental Assistant w/ X-ray", "Lab Tech II", "Hotel Maintenance Engineer"):
+    assert mend_school({"title": _t}, "High school diploma"), _t
+assert not mend_school({}, "High School Diploma or GED\nGraduate of an accredited school of radiologic technology") and not mend_school({}, "Tony was born abroad. He graduated from high school early.")
+assert not mend_school({"title": "Registered Nurse ICU"}, "High school diploma") and not mend_school({"perks": ["Degree or equivalent experience"]}, "GED")
+
+
 def mend_degree(rec, text=None):
     """"No degree required" goes from a posting that asks for one; where the same in experience will do, "Degree or equivalent experience" takes its place."""
     global _degrees
@@ -2479,6 +2648,7 @@ def mend_degree(rec, text=None):
         except (OSError, ValueError): _degrees = {}
     says = (None if text else _degrees.get(rec.get("id"))) or degree_says(text or rec.get("desc") or rec.get("excerpt") or "")
     if says == "none": return False
+    if (text or rec.get("desc")) and school_enough(rec.get("title") or "", text or strip_html(rec["desc"])): return False
     rec["perks"] = [y for x in rec["perks"] for y in (["Degree or equivalent experience"] if says == "equal" else []) if x == "No degree required"] + [x for x in rec["perks"] if x != "No degree required"]
     return True
 
@@ -2709,17 +2879,22 @@ def mend_shift(rec, text=None):
     return rec["shift"] != was_
 
 
+# These fixtures have no stored shift. Don't load hundreds of thousands of unrelated IDs on import.
+_shift_st = {}
 _r = {"id": "t", "title": "RN - Nights"}; assert mend_shift(_r, "Must be available weekends.") and _r["shift"] == "night,weekend" and not mend_shift(_r) and mend_shift(_r, "x") and _r["shift"] == "night", _r
 _r = {"id": "t", "title": "Sales Associate", "shift": "night", "desc": "<p>Work with the team on sales projects.</p>"}; assert not mend_shift(_r) and _r["shift"] == "night", _r["shift"]      # read whole by the collector
 _r = {"id": "t", "title": "Nurse - Day Shift", "excerpt": "Weekend shifts required."}; assert mend_shift(_r) and _r["shift"] == "day,weekend", _r
 _r = {"id": "t", "title": "Analyst", "excerpt": "We build software."}; assert not mend_shift(_r) and "shift" not in _r, _r
+_shift_st = None
 
 
 def mend_years(rec, text=None):
     """The years of experience a record asks for, read from its whole text (text: a posting read now) or, for a stored one whose text is gone, from
     YEARS_STORED. A figure that did not come from the text (some boards have a field for it) stays."""
     if text is not None:
-        if "year" not in text.lower() or (t_ := years_prep(text)) == text or (rec.get("years") or 0, rec.get("years_pref") or 0) != years_read(text): return False
+        if (t_ := years_prep(text)) == text: return False
+        was = rec.get("years") or 0, rec.get("years_pref") or 0
+        if was != years_read(text) and (not _YP_WISH.search(text) or was != years_read(years_prep(text, wishes=False))): return False
         got = years_read(t_)
     else:
         got = None if rec.get("desc") else years_stored().get(rec.get("id"))
@@ -2728,6 +2903,15 @@ def mend_years(rec, text=None):
     if got[1]: rec["years_pref"] = got[1]
     return True
 
+
+for _t in ("A few things that aren't required, but we would prefer:", "These experiences are not required but are an advantage to have:",
+           "What would be great:", "Bonus if you have", "WE’D LOVE TO SEE:", "Extra points for:", "We'd love for you to have:"):
+    _x = _t + "\nHaving prior experience in emergency care\nHaving 2 years of experience in direct patient care"
+    assert years_read(years_prep(_x)) == (0, 2), _x
+    assert years_read(years_prep(_x + "\nRequirements:\n3 years of experience")) == (3, 0)
+    assert years_read(years_prep(_x + " required")) == (2, 0)
+for _t in ("A degree is not required.", "We'd love to hear from you!", "A $250 bonus if certified", "Required qualifications:"):
+    assert years_read(years_prep(_t + "\n2 years of sales experience")) == (2, 0)
 
 for _t, _w in (("Must be at least 18 years old\nPrevious warehouse experience is a plus", (0, 0)), ("Must be 18+ years\nHealthcare experience preferred", (0, 0)), ("Must be 18 years or older\n3 years experience in legal intake", (3, 0)),
                ("Minimum of 15 years of experience in construction.", (15, 0)), ("At least 15 years of engineering management experience, and must be 21 years of age.", (15, 0)), ("18+ years of industry experience", (18, 0)),
@@ -2759,6 +2943,155 @@ _r = {"id": "t", "closes": "2027-01-30", "posted": "2026-12-01", "location": "Au
 _r = {"id": "t", "etype": "Full-time", "title": "Cashier"}; assert not mend_hours(_r, "Paid time off for full-time staff.") and mend_hours(_r, "Job Type: Full-Time / Part-Time") and _r["fullpart"], _r
 _r = {"id": "t", "etype": "", "title": "Analyst"}; assert not mend_hours(_r, "Job Type: Contract\nSchedule: Full-time") and not _r["etype"], _r
 _r = {"id": "t", "years": 4}; assert not mend_years(_r, "Must be 18+ years\nHealthcare experience preferred") and _r["years"] == 4, _r          # a board's own field
+
+
+# New names must also be in SKILLS: the compact search index stores offsets in that list.
+# Keep them out of the first MAX_TAGS pass. "ACLS" can be access control lists, "BLS"
+# the Bureau of Labor Statistics, and a long list of tools may already be full.
+_CLINICAL_CERTS = {
+    "BLS": r"bls|basic life support",
+    "ACLS": r"acls|advanced (?:cardiac|cardiovascular) life support",
+    "PALS": r"pals|pediatric advanced life support",
+    "NIHSS": r"nihss|nih stroke scale",
+    "NRP": r"nrp|neonatal resuscitation program",
+    "TNCC": r"tncc|trauma nursing core course",
+    "ENPC": r"enpc|emergency nursing pediatric course",
+    "TCAR": r"tcar|trauma care after resuscitation",
+}
+_LICENCES = {
+    "CNA": r"cna|certified (?:nurse|nursing) (?:assistant|aide)",
+    "LPN or LVN license": r"lpn|lvn|licensed (?:practical|vocational) nurse",
+    "RN license": r"rn|registered nurse",
+    "Driver's license": r"driver['’]?s licen[cs]e",
+    "PE license": r"pe|professional engineer",
+    "CPA": "cpa", "CISA": "cisa", "CAMS": "cams",
+}
+_CRED_WORDS = {n: rf"\b(?:{rx})\b" for n, rx in {**_CLINICAL_CERTS, **_LICENCES}.items()}
+SKILLS.extend((n, rx) for n, rx in _CRED_WORDS.items() if n not in _BY_NAME)
+_CRED_RX = [_Skill(n, rx) for n, rx in _CRED_WORDS.items()]
+# Original certificate section, plus credentials filed with trades and healthcare.
+_CAPPED_CERTS = _SKILL_M[_SKILL_M.index(_BY_NAME["Driver's license"]):_SKILL_M.index(_BY_NAME["English"])]
+_CAPPED_CERTS += [_BY_NAME[n] for n in ("CDL", "CPR", "RN license", "Board certification")]
+_ISSUER = re.compile(r"(?:american heart|red cross|\baha\b|\barc\b|\bena\b|heart ?code|heart (?:and|&) stroke)", re.I)
+_CARE_JOB = re.compile(r"\b(?:rn|lpn|lvn|nurs\w*|icu|emt|medical|medic|paramedic|therapist|physician|patient|clinical|hospital|technologist|respiratory|dental|cna|caregiver|lifeguard)\b", re.I)
+_CRED_NEAR = re.compile(r"\b(?:certif\w+|current|valid|licen[cs]\w*|card|credential\w*|obtain|maintain|upon hire|required|within|provider|bls|acls|cpr|life support)\b", re.I)
+_CRED_AFTER = re.compile(r" *(?:(?i:certif\w+|licen[cs]\w*|registration|credential)\b|(?i:from|through|issued by|via) (?:the )?(?:(?i:state|board|department)|[A-Z]{2,})\b)")
+_CRED_NO = re.compile(r"\b(?:not (?:required|needed|necessary|accepted)|no (?:current )?(?:bls|acls|certification)|do not (?:accept|have)|bureau|statistics|"
+                      r"access control|firewall|network|services|pen pals|salary data|free continuing education|nationally registered paramedic|"
+                      r"(?:certain|specific|specialty|designated) (?:areas|units)|depending on business unit|for critical care areas)\b", re.I)
+_UNIT_LIST = re.compile(r"(?im)^[ \t]*(?:acls|pals|nrp)\s*:\s*(?:ed|nicu|pacu)\b|(?:emergency department|regional campus|perioperative|pediatrics)[^\n]{0,36}:\s*ACLS\b")
+
+
+def mend_credentials(rec, text, low):
+    """Append credentials with evidence in the posting. Never truncate or replace existing skills."""
+    tags, extra = rec.get("tags") or [], []
+    title, company = rec.get("title") or "", (rec.get("company") or "").lower()
+    clinical = _CARE_JOB.search(title) or "RN license" in tags
+    by_unit = "acls" in low and _UNIT_LIST.search(text)
+    for skill in _CRED_RX:
+        name = skill.name
+        if name == "PE license" and "professional engineer" not in low and "pe " not in low: continue
+        if name == "RN license" and "registered nurse" not in low and "rn " not in low: continue
+        if name in tags or not skill.found(text, low) or skill.own.search(company): continue
+        for m in skill.rx.finditer(low):
+            before, after = low[max(0, m.start()-110):m.start()], low[m.end():m.end()+140]
+            line = before.split("\n")[-1] + m[0] + after.split("\n")[0]
+            if _CRED_NO.search(line): continue
+            if name == "NRP" and "neonat" not in low and re.search(r"paramedic|\bemt\b|ambulance|\bems\b", title + " " + line, re.I): continue      # there it is the Nationally Registered Paramedic
+            if name in _CLINICAL_CERTS:
+                if by_unit and name != "BLS": continue
+                near = before + " " + after.split("\n")[0]
+                if not (_ISSUER.search(near) or clinical and _CRED_NEAR.search(near)
+                        or re.match(r" +(?:certif|card\b)", after)): continue
+            elif not _CRED_AFTER.match(text[m.end():m.end()+80]) and not (name in ("CNA", "LPN or LVN license") and
+                    re.search(r"\b(?:active|valid|current|certified|licensed)\s*$", before, re.I)): continue
+            extra.append(name)
+            break
+    # Other existing credentials can be beyond the ordinary skill limit too.
+    if len(tags) >= MAX_TAGS:
+        for s in _CAPPED_CERTS:
+            if s.name in tags or s.name in extra: continue
+            if s.found(text, low) and not s.own.search(company): extra.append(s.name)
+    if not extra: return False
+    rec["tags"] = tags + extra
+    return True
+
+
+_r = {"title": "Registered Nurse ICU", "tags": ["RN license", "Patient care"]}
+_x = "Required\nBLS from the American Heart Association\nACLS from the American Heart Association\nNIHSS through American Heart"
+assert mend_credentials(_r, _x, _x.lower()) and _r["tags"] == ["RN license", "Patient care", "BLS", "ACLS", "NIHSS"] and not mend_credentials(_r, _x, _x.lower())
+_r = {"title": "Accountant", "tags": [f"skill {i}" for i in range(MAX_TAGS)]}
+_x = "CPA from the state board\nPMP certification required"
+assert mend_credentials(_r, _x, _x.lower()) and _r["tags"][MAX_TAGS:] == ["CPA", "PMP"], _r
+for _x in ("BLS from the Bureau of Labor Statistics", "ACLs from the network firewall", "Visit cisa.gov", "BLS not required", "We are pen pals",
+           "We do not accept CPR, ACLS certifications, or online only classes.", "ACLS, NRP, PALS, TNCC are required for certain areas"):
+    assert not mend_credentials({"title": "Medical Analyst", "tags": []}, _x, _x.lower()), _x
+_x = "Current NRP certification required"; assert not mend_credentials({"title": "Paramedic 911"}, _x, _x.lower()) and mend_credentials({"title": "Labor and Delivery Nurse"}, _x, _x.lower())
+
+
+def mend_posting(rec, text=None):
+    """Apply the same corrections to a full posting and to the text still held by a stored record."""
+    changed = mend_level(rec)
+    if text is None:
+        desc = rec.get("desc") or ""
+        # clean_html may have cut off another salary, remote option or education requirement.
+        if len(desc) > 11500: return changed
+        if not desc and not (rec.get("salary") or "").endswith(("a day", "a week", "a month", "a year")): return changed
+        text = strip_html(desc) if desc else ""
+    low = text.lower()
+    if text: changed |= mend_credentials(rec, text, low)
+    if any(w in low for w in ("school", "diploma", " ged", "\nged", "g.e.d", "/ged", "(ged", "general educat", "no education", "no formal", "no minimum", "grade", "hs ")) or low.startswith("ged"):
+        changed |= mend_school(rec, text)
+    if any(w in low for w in ("hybrid", "site", "office", "local", "person")):
+        changed |= mend_place_of_work(rec, text)
+    if rec.get("years") and any(w in low for w in ("not required", "t required", "great", "bonus", "extra points", "love")) and _YP_WISH.search(text):
+        changed |= mend_years(rec, text)
+    old = rec.get("salary") or ""
+    pay = pay_words.period(old, rec.get("title") or "", rec.get("etype") or "", text)
+    if ("$" in text or "usd" in low) and ("max" in low or "range" in low) and (not old or old.startswith("$")) and (pair := pay_words.labelled(text)):
+        unit, lo, hi = pair
+        sym = _sym_for("$", "", rec.get("location") or "")
+        if sym == "$":
+            if unit == "year": pay = pay_k(sym, lo, hi) if hi > lo else f"{sym}{lo / 1000:,.0f}K"
+            else: pay = pay_words._pay(sym, lo, hi)
+    if pay != old:
+        rec["salary"] = pay
+        changed = True
+    return changed
+
+
+POSTING_STORED = Path(__file__).with_name("posting_stored.json.gz")   # {a change, as JSON: [ids]}: the open jobs of 24 Dec 2026, their whole texts read again on our server
+_posting_st = None
+
+
+def mend_from_store(rec):
+    """What POSTING_STORED says of a record whose text is gone (or was cut at 12,000 characters). A field that holds something else by now stays."""
+    global _posting_st
+    if _posting_st is None:
+        try: _posting_st = {i_: json.loads(k_) for k_, ids_ in json.loads(gzip.decompress(POSTING_STORED.read_bytes())).items() for i_ in ids_}
+        except (OSError, ValueError, EOFError): _posting_st = {}
+    if not (ch := _posting_st.get(rec.get("id"))): return False
+    done = False
+    for k, v in ch.items():
+        if k == "perks":
+            if {*v, "Degree or equivalent experience"} & {*(rec.get("perks") or [])}: continue
+            rec["perks"] = (rec.get("perks") or []) + v; done = True
+        elif k == "tags":
+            if (new := [t for t in v if t not in (rec.get("tags") or [])]): rec["tags"] = (rec.get("tags") or []) + new; done = True
+        elif (rec.get(k) or None) == (v[0] or None) and (v[0] or None) != (v[1] or None): rec[k] = v[1]; done = True
+    return done
+
+
+def mend_postings(jobs):
+    """mend_posting and mend_from_store over stored records; returns how many changed. The texts are read again (a millisecond each, minutes in all) only while more than
+    one in a hundred of a sample still changes: once a run of the collector has saved them, and for postings read since by norm(), there is nothing left to do."""
+    n = sum(mend_from_store(j) for j in jobs)
+    n += sum(mend_posting(j) for j in jobs if not j.get("desc") and (j.get("salary") or "").endswith(("a day", "a week", "a month", "a year")))
+    held = [j for j in jobs if j.get("desc")]
+    probe = held[::max(1, len(held) // 2000)]
+    n += (m := sum(mend_posting(j) for j in probe))
+    if m * 100 > len(probe): n += sum(mend_posting(j) for j in held)
+    return n
 
 
 # <<< not rules
@@ -2926,11 +3259,16 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
 
 
 # >>> not rules (21 Dec 2026: the currency a posting names, for the records made from now on; see said_pay)
+# The earlier workplace checks in _norm, build and live all consult FULLY_REMOTE.
+# Don't let "hybrid work model" elsewhere erase an explicit remote option first.
+FULLY_REMOTE = re.compile(FULLY_REMOTE.pattern +
+    r"|\b(?:or remote(?! interviews?| meetings?)|remote or hybrid|remote option|remote work (?:is )?(?:available|offered|possible)|"
+    r"(?:can|may|option to) (?:also )?work (?:remotely|from home)(?=[.!;,\n]|$))\b", re.I)
 _norm = norm
 
 
 def norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary="", *a, **k):      # noqa: F811
-    """A posting's record (the function above), its pay with the currency the posting names."""
+    """Read a new record, then apply the same text corrections as for stored records."""
     rec = _norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary, *a, **k)
     mend_wage(rec, text, salary)
     rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"]) or tip_wage(text)
@@ -2938,9 +3276,28 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     hint_ = str((a[0] if a else k.get("hint")) or "").upper().split()
     if set(hint_) == {"FULL_TIME", "PART_TIME"} and rec["etype"] in ("Full-time", "Part-time"): rec["etype"], rec["fullpart"] = "Full-time", True          # the hiring system names both
     mend_hands(rec, text)
-    mend_level(rec); mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text); mend_shift(rec, text)
+    mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text); mend_shift(rec, text)
+    mend_posting(rec, text)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
+
+
+for _t in ("Workplace type: On-site\nYou may work remotely.", "Location: Hybrid schedule\nLocation: Boston or remote",
+           "Work Arrangement: Remote or hybrid work model", "Work Location: In person\nRemote work is available."):
+    assert not says_onsite(_t) and not says_hybrid(_t) and not labelled_hybrid(_t), _t
+assert says_hybrid("A hybrid work schedule: in office M/W/Th with the option to work from home on Tu/Fr.")
+_r = {"remote": True, "years": 2, "level": "Senior", "title": "Senior Living Caregiver", "salary": "$65 an hour",
+      "desc": "<p>Location: Hybrid, based in Rochester, NY</p><p>A few things that aren't required, but we would prefer:</p>"
+              "<li>Having 2 years of experience in direct patient care</li><h3>Pay Range</h3><p>USD $60.00 - USD $60.00 /Hr.</p>"}
+assert mend_posting(_r) and not mend_posting(_r) and not _r["remote"] and _r["hybrid"] and not _r["level"] and _r["salary"] == "$60 an hour" and (_r["years"], _r["years_pref"]) == (0, 2), _r
+_r = {"salary": "$18 an hour", "tags": ["Customer service"], "desc": "<h3>Min</h3><p>USD $18.00/Hr.</p><h3>Max</h3><p>USD $23.98/Hr.</p><li>High school diploma or approved equivalent.</li>"}
+assert mend_posting(_r) and not mend_posting(_r) and _r["salary"] == "$18 - $23.98 an hour" and _r["perks"] == ["No degree required"], _r
+_posting_st = {"a": {"perks": ["No degree required"], "salary": ["$18 an hour", "$18 - $24 an hour"]}, "b": {"tags": ["BLS", "ACLS"], "hybrid": [False, True]}, "c": {"perks": ["No degree required"], "salary": ["$18 an hour", "$24 an hour"]}}
+_rs = [{"id": "a", "salary": "$18 an hour"}, {"id": "b", "tags": ["BLS"], "desc": "<p>High school diploma required.</p>"}, {"id": "c", "salary": "$20 an hour", "perks": ["Degree or equivalent experience"]}, {"id": "d", "salary": "$15 a week"}]
+assert mend_postings(_rs) == 4 and mend_postings(_rs) == 0, _rs
+assert _rs == [{"id": "a", "salary": "$18 - $24 an hour", "perks": ["No degree required"]}, {"id": "b", "tags": ["BLS", "ACLS"], "desc": _rs[1]["desc"], "hybrid": True, "perks": ["No degree required"]},
+               {"id": "c", "salary": "$20 an hour", "perks": ["Degree or equivalent experience"]}, {"id": "d", "salary": ""}], _rs
+_posting_st = None
 
 
 for _t, _l, _x, _w in (("Arborist Trainee", "Milbridge, Maine, United States", "", False), ("Ship's Cook", "Liverpool, Nova Scotia, Canada", "", False), ("HGV Driver", "Dublin, Ireland", "", False),
@@ -5014,6 +5371,7 @@ def main():
     if (g_ := sum(mend_hours(j) for j in db.values())): print(f"{g_:,} stored records take the hours their text offers: full-time, part-time or either (mend_hours)")
     if (g_ := sum(mend_closes(j) for j in db.values())): print(f"{g_:,} stored records take the last day to apply that their text names (mend_closes)")
     if (l_ := sum(mend_level(j) for j in db.values())): print(f"{l_:,} stored records lose a rank that their title does not give (mend_level)")
+    if (l_ := mend_postings(list(db.values()))): print(f"{l_:,} stored records corrected from their posting: pay, place of work, experience, licenses, no degree asked (mend_postings)")
     if (l_ := sum(mend_lead(j) for j in db.values())): print(f"{l_:,} stored records take their opening lines from the start of a sentence (mend_lead)")
     renamed = rename_records(db)
     if renamed: print(f"{renamed:,} records took their company's new name")

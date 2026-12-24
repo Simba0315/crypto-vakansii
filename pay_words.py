@@ -100,6 +100,104 @@ def fix(salary, text, wage=None):
     return said(salary, text)
 
 
+# Some boards put an hourly amount in the day/week/month box. Even the upper end
+# must be too small. A year below the weekly floor also fails this test.
+_PERIOD = re.compile(r"\$(\d{1,2}(?:\.\d{1,2})?)(?: - \$(\d{1,2}(?:\.\d{1,2})?))? (?:a |per )(day|week|month|year)")
+_FLOOR = {"day": 40, "week": 80, "month": 60, "year": 80}
+_SMALL_OK = re.compile(r"\b(?:stipends?|allowances?|volunteers?|interns?|internships?)\b", re.I)
+_HOURLY = re.compile(rf"(?<![\w$.,%])(\$?){_NUM}(?:\s*(?:-|–|—|to)\s*\$?{_NUM})?{_X_UNIT.pattern}", re.I)
+
+
+def period(salary, title, etype, text):
+    """A range in a title may be written without the dollar signs. Never turn the stored number itself into an hourly rate."""
+    m = _PERIOD.fullmatch(salary)
+    if not m or float(m[2] or m[1]) >= _FLOOR[m[3]] or _SMALL_OK.search(title + " " + etype) or _SMALL_OK.search(text):
+        return salary
+    lo, hi = float(m[1]), float(m[2] or m[1])
+    found = set()
+    for source in (title, text):
+        for x in _HOURLY.finditer(source):
+            if not x[1] and not x[3]: continue
+            if _X_B.search(source[max(0, x.start()-90):x.start()]) or _X_A.match(source[x.end():x.end()+80]): continue
+            a, b = float(x[2]), float(x[3] or x[2])
+            # tidy_pay rounds the board's endpoints. A single $27.45/hr also fits a $27 - $28 field.
+            if (a <= b and lo in (a, round(a)) and hi in (b, round(b))) or (not x[3] and lo <= a <= hi):
+                found.add(_pay("$", a, b))
+    return found.pop() if len(found) == 1 else ""
+
+
+# Read adjacent form fields together, including a heading on its own line.
+# A bare dollar amount says nothing about the period.
+_VALUE = r"((?:\d{1,3}(?:,\d{3})+|\d{1,7})(?:\.\d{1,2})?K?)(?!\d|[.,]\d|%)"
+_PER = r"(?:[ \t]*(?:USD[ \t]*)?((?:(?:/|per |an? )[ \t]*(?:hr|hour|h|year|yr)|hourly|annual(?:ly)?|yearly)\b)\.?)?"
+_DOLLAR = r"(?:USD\s*\$?|\$)\s*"
+_LABEL = r"(?:(?:base )?(?:pay|salary|compensation|wage)(?: range| band)?\s+)?"
+_GAP = r"(?:\s*\(\$\))?(?:\s*[:–-])?\s*"
+_PAIR = re.compile(rf"\b{_LABEL}min(?:imum)?\b{_GAP}{_DOLLAR}{_VALUE}{_PER}\s*(?:[/&|;,-]\s*)?"
+                   rf"{_LABEL}max(?:imum)?\b{_GAP}{_DOLLAR}{_VALUE}{_PER}", re.I)
+_RANGE_LINE = re.compile(r"^[ \t•*-]*(?:(?:hourly|annual|yearly) )?(?:base )?(?:pay|salary|compensation|wage) range\b(?: is)?"
+                         rf"{_GAP}{_DOLLAR}{_VALUE}{_PER}(?:\s*(?:-|–|—|to)\s*(?:{_DOLLAR})?{_VALUE}{_PER})?", re.I | re.M)
+_OTHER_PAY = re.compile(r"^[ \t•*-]*(?:(?:starting|base|annual|hourly|initial) )?(?:hiring range|starting range|pay(?: rate)?|salary|compensation|wage)"
+                        rf"{_GAP}{_DOLLAR}\d", re.I | re.M)
+
+
+def _amount(value):
+    return float(value.rstrip("Kk").replace(",", "")) * (1000 if value[-1] in "Kk" else 1)
+
+
+def labelled(text):
+    """The unique explicitly priced range (period, low, high), or None for missing or conflicting evidence."""
+    found = set()
+    matches = list(_RANGE_LINE.finditer(text))
+    if "max" in text.lower(): matches.extend(_PAIR.finditer(text))
+    if not matches or _OTHER_PAY.search(text): return None
+    for m in matches:
+        a, unit_a, b, unit_b = m.groups()
+        lo, hi = _amount(a), _amount(b or a)
+        units = {"hour" if "h" in u.lower() else "year" for u in (unit_a, unit_b) if u}
+        label = m[0].lstrip(" \t•*-").lower()
+        if label.startswith("hourly "): units.add("hour")
+        if label.startswith(("annual ", "yearly ")): units.add("year")
+        if len(units) != 1 or hi < lo: return None
+        unit = units.pop()
+        if not (2 <= lo <= hi <= 999 if unit == "hour" else 15000 <= lo <= hi <= 2000000): return None
+        after = text[m.end():m.end()+80].split("\n")[0]
+        if _X_A.match(after) or re.match(r"\s*(?:-|–|—|to\b|CAD|AUD|per\b|/)", after, re.I): return None
+        found.add((unit, lo, hi))
+    return found.pop() if len(found) == 1 else None
+
+
+for _t, _w in (("Min USD $18.00/Hr. Max USD $23.98/Hr.", ("hour", 18, 23.98)),
+               ("Assignment at $65 per hour!\nPay Range\nUSD $60.00 - USD $60.00 /Hr.", ("hour", 60, 60)),
+               ("Salary Range: $102,000.00/Yr. To $128,000.00/Yr.", ("year", 102000, 128000)),
+               ("Pay Range: $18 - $25/hr\nSalary Range: $25 - $30/hr", None),
+               ("Hiring Range: $56,555 - $67,870 Annually\nPay Range: $56,555 - $79,164 Annually", None),
+               ("Starting Pay: $19.25 per hour\nPay Range: $18.63 - $23.62 per hour", None),
+               ("Pay Range: $18 - $25/hr\nMin $18/hr Max $26/hr", None),
+               ("Pay Range: $18 - $25 per visit", None), ("Weekend bonus pay range: $5 - $10/hour", None),
+               ("Salary Range Minimum\nUSD $25.00/Hr.\nSalary Range Maximum\nUSD $32.00/Hr.", ("hour", 25, 32)),
+               ("Pay Min: $50,000/yr / Pay Max: $61,250/year", ("year", 50000, 61250)),
+               ("Annual Salary Range: $95k to $110k", ("year", 95000, 110000)),
+               ("Minimum $18.00/hr Maximum $17.50/hr", None), ("Min $18/hour Max $60,000/year", None),
+               ("Salary Min ($)\nUSD $21.00\nSalary Max ($)\nUSD $33.00", None),
+               ("Min $18/hr. Housing stipend max $30/hour", None)):
+    assert labelled(_t) == _w, (_t, labelled(_t))
+
+
+for _s, _title, _text, _want in (
+        ("$15 a week", "CNA / Caregiver", "Full-time nursing assistant", ""),
+        ("$18 - $30 a week", "18-30/h Wheelchair Driver", "", "$18 - $30 an hour"),
+        ("$27 - $28 a day", "CDL-A Local Delivery Driver – $27.45/hr", "", "$27.45 an hour"),
+        ("$14 a month", "Hotel Desk Agent", "Pay is $14 per hour", "$14 an hour"),
+        ("$14 a month", "Hotel Desk Agent", "Pay is $19 per hour", ""),
+        ("$15 a year", "Clerk", "An extra $15/hr on weekends", ""),
+        ("$400 a month", "Student Organizer", "Stipend", "$400 a month"),
+        ("$35 a week", "Volunteer", "", "$35 a week"), ("$30 a day", "Intern", "", "$30 a day"),
+        ("$15 a week", "Organizer", "Weekly allowance", "$15 a week"),
+        ("$40 a day", "Cook", "", "$40 a day"), ("$80 a week", "Cook", "", "$80 a week"), ("$60 a month", "Cook", "", "$60 a month")):
+    assert period(_s, _title, "", _text) == _want, (_s, _title)
+
+
 for _f, _w in (("$8.75 per hour", "$8.75 an hour"), ("$9/hr", "$9 an hour"), ("", "$9 an hour"), ("8.75 USD hourly", "$8.75 an hour"), ("$9.00", "$9 an hour"), ("$18,200", "$9 an hour")):
     assert cents("$9 an hour", _f) == _w, (_f, cents("$9 an hour", _f))
 assert cents("$17 - $22 an hour", "$17.25 - $21.80 per hour") == "$17.25 - $21.80 an hour" and cents("CA$17 - CA$22 an hour", "17.25 - 21.80 CAD") == "CA$17.25 - CA$21.80 an hour" and cents("$9 - $9 an hour", "$8.75 - $9.10") == "$8.75 - $9.10 an hour"

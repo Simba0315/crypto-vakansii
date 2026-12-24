@@ -13,7 +13,7 @@ depth it opened. A file in any other shape is read the plain way.
     python3 jobsdb.py --test        checks the reader against json.loads on made-up records
     python3 jobsdb.py data/jobs.json  reads a file both ways and says whether they agree (needs memory for both)
 """
-import json, sys
+import gc, json, sys
 from pathlib import Path
 
 
@@ -73,13 +73,21 @@ def _one_copy(rec, pool):
 
 
 def load(path):
-    """The database as a dict, in file order, as json.loads would give it."""
-    path, pool = Path(path), {}
+    """The database as a dict, in file order, as json.loads would give it.
+    Python's cycle collector stays off while the records are read and leaves them alone afterwards (gc.freeze, 24 Dec 2026): it goes through every object that
+    lives, again and again while new ones are made. Over 100,000 of our records one pass takes 2 seconds and 400,000 small new objects 10 seconds instead of half
+    of one; the build holds 1.27 million records, partly in swap, so every pass also fetched them back from the disk. A record is freed all the same once nothing uses it."""
+    path, pool, on = Path(path), {}, gc.isenabled()
+    gc.disable()
     try:
-        with open(path, encoding="utf-8") as f:
-            return {k: _one_copy(r, pool) for k, r in _records(f)}
-    except ValueError:
-        return json.loads(path.read_text(encoding="utf-8"))
+        try:
+            with open(path, encoding="utf-8") as f:
+                return {k: _one_copy(r, pool) for k, r in _records(f)}
+        except ValueError:
+            return json.loads(path.read_text(encoding="utf-8"))
+    finally:
+        gc.freeze()
+        if on: gc.enable()
 
 
 def _write(db, path):
