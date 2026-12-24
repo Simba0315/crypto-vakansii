@@ -848,7 +848,7 @@ def listing(p, today=None, timeout=2.5):
 def row(src, extra=0, logo=False, now=None):
     """One row of results as the page reads it (fromApi() in assets/site.js): [slug, title, company, place, flags, field, level, skills,
     pay as written, posted yyyymmdd, top of the pay range in USD, place slugs, perks, type of work, the exact posting time in minutes
-    (only in its first week, else 0), country codes, has a logo, other postings of the same role, the time we first saw it in minutes (only
+    (only in its first week, else 0), country codes (the row shows three flags; the page asks all of them whether a remote job is open to the visitor), has a logo, other postings of the same role, the time we first saw it in minutes (only
     in its first week, else 0; an index loaded before 27 Nov 2026 has none), a line of the duties (summary; "" from an index loaded
     before 17 Dec 2026), the years of experience the posting asks for, the day the job was last found on its employer's list as yyyymmdd (both 24 Dec 2026)]. flags as in data/index.json:
     1 remote, 2 featured, 4 crypto, 8 anywhere, 16 talent pool, 32 hybrid, 64 urgently hiring; and here 128: the posting refuses to sponsor a visa."""
@@ -859,7 +859,7 @@ def row(src, extra=0, logo=False, now=None):
             b("remote") | 2 * b("featured") | 4 * b("crypto") | 8 * b("anywhere") | 16 * b("pool") | 32 * b("hybrid") | 64 * b("urgent") | 128 * b("nv"),
             src.get("cat") or "", src.get("level") or "", list(src.get("tags") or [])[:8], src.get("salary") or "",
             int(posted) if posted.isdigit() else 0, int(src.get("pay_hi") or 0), list(src.get("places") or []), list(src.get("perks") or []),
-            BOTH_HOURS if isinstance(src.get("etype"), list) else src.get("etype") or "", t // 60 if t and now - t < WEEK else 0, list(src.get("cc") or [])[:3], int(bool(logo)), int(extra),
+            BOTH_HOURS if isinstance(src.get("etype"), list) else src.get("etype") or "", t // 60 if t and now - t < WEEK else 0, list(src.get("cc") or [])[:12], int(bool(logo)), int(extra),
             fs // 60 if fs and now - fs < WEEK else 0, (src.get("sum") or "")[:160], int(src.get("yrs") or 0), int(src.get("ck") or 0), ",".join(src.get("shift") or [])]
 
 
@@ -1035,6 +1035,7 @@ def _test():
     r = row(d, 2, True, now=1795000000 + 3600)
     assert r[:4] == ["nurse-acme", "Director of Nursing", "Acme", "Austin, TX"] and r[4] == 1 | 64 and r[9] == 20261120 and r[10] == 120000
     assert row(doc({"slug": "x", "title": "Clerk", "visa_no": 1}, "", {}, "2026-11-25"))[4] == 128
+    assert row({"slug": "x", "cc": ["IN", "BR", "MX", "ID"]})[15] == ["IN", "BR", "MX", "ID"]
     assert r[14] == 1795000000 // 60 and r[15] == ["US"] and r[16] == 1 and r[17] == 2
     assert row(d, now=1795000000 + 8 * 86400)[14] == 0              # an exact time only in the posting's first week
     # the dial: the hour asked for starts on a quarter, one job a company, desk work first; an index without fs says so

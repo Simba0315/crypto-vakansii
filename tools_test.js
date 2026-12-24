@@ -2021,6 +2021,9 @@ eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: ne
   eq('badges: so does an offer', F.fitBadges(yesFile, null, H1B, now, 2), [['fitb h1b', 'Visa sponsorship', 'The posting offers visa sponsorship or says it may be possible.']]);
   eq('badges: one answer only gives no fit mark', F.fitBadges(fresh, F.fitAnswers({ where: 'remote' }), H1B, now, 2).map((x) => x[1]), ['New today · apply early', 'Past H-1B filings']);
   eq('badges: a contradiction gives the quiet look', F.fitBadges(row({ cat: 'sales' }), A, {}, now, 2)[0].slice(0, 2), ['fitb no', 'Fits you 1/5']);
+  const abroad = row({ co: 'Big Co' }), partly = row({ co: 'Big Co' }); abroad[24] = ['ES', 'FR', 'GB']; partly[24] = ['ES', 'FR', 'GB', 'US'];
+  eq('badges: US filings say nothing about a job in Spain, France and the UK', F.fitBadges(abroad, null, H1B, now, 2), []);
+  eq('badges: but the US may be the fourth country of a job', F.fitBadges(partly, null, H1B, now, 2).map((x) => x[1]), ['Past H-1B filings']);
   eq('badges: nothing to say', F.fitBadges(row({ co: 'Small' }), null, H1B, now, 2), []);
   // "Did you apply?": only after a real press that took the visitor away, within 2 hours, once per job, never after "Don't ask again"
   const press = { s: 'a-job', t: 'Data Analyst', c: 'Acme', at: now - 20 * 60000, gone: 1 };

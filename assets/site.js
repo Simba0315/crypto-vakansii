@@ -465,7 +465,7 @@
     if (!flagsOk) return '<i class="fl cc">' + code + '</i>';
     return '<i class="fl">' + String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65, 0x1F1E6 + code.charCodeAt(1) - 65) + '</i>';
   }
-  function flags(codes) { return (codes || []).map(flag).join(''); }
+  function flags(codes) { return (codes || []).slice(0, 3).map(flag).join(''); }
   if (!flagsOk) {
     var letters = function (t) { return t.replace(/[\uD83C][\uDDE6-\uDDFF]/g, function (m) { return String.fromCharCode(65 + m.charCodeAt(1) - 0xDDE6); }); };
     var plain = function (root) {
@@ -850,7 +850,7 @@
   }
   function fitBadges(j, A, h1b, now, max) {   // the marks of a job, best first: [class, text, tip]. A card shows two at most (Fits you, New today, the H-1B mark)
     var out = [], w, h = h1b && h1b[j[2]];
-    if (h && j[24] && j[24].length && j[24].length < 3 && j[24].indexOf('US') < 0 && j[24].indexOf('PR') < 0) h = null;     // a US visa says nothing about a job in Madrid (build.py h1b_pill)
+    if (h && j[24] && j[24].length && j[24].indexOf('US') < 0 && j[24].indexOf('PR') < 0) h = null;     // a US visa says nothing about a job in Madrid (build.py h1b_pill)
     if (A && A.n >= 2) {
       w = fitOf(j, A);
       out.push([w.no ? 'fitb no' : w.ok === w.n ? 'fitb all' : 'fitb', 'Fits you ' + w.ok + '/' + w.n,

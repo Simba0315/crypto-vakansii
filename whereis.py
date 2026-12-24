@@ -178,7 +178,7 @@ def setup(mod, load=True):
     PROV, PROV_NAME, ISO3 = set(B["CA_PROV"]), dict(B["CA_PROV_CODE"]), {k: v for k, v in B["ISO3"].items() if k not in NOT_CODE3} | {"USA": "US", "COL": "CO", "GER": "DE", "NED": "NL", "SUI": "CH", "UAE": "AE", "KSA": "SA", "ROK": "KR"}
     TOWN.update({n: c[:2] for c, names in MORE.items() for n in names.split("|")})
     _wait[0] = load                                  # read at the first place asked for: the page server never asks for one
-    _memo.clear()
+    _memo.clear(); _plain.clear()
 
 
 # The checks in build.py run on these few towns, not on places_known.json: that file is written anew by every build, the page server and the
@@ -196,7 +196,7 @@ def use(known):
     KNOWN.update(known)
     KNOWN["wide"] = set(KNOWN["wide"])
     _wait[0] = False
-    _memo.clear()
+    _memo.clear(); _plain.clear()
 
 
 def relearn(rows, least=50000):
@@ -456,7 +456,7 @@ def shape(part, home=""):
     return None
 
 
-_memo, TOWN, _wait = {}, {}, [False]
+_memo, _plain, TOWN, _wait = {}, {}, {}, [False]
 
 
 def town(n):
@@ -486,6 +486,197 @@ def fix(co, loc):
     got = loc if out == [x.strip() for x in re.split(r";|•", loc)] else "; ".join(dict.fromkeys(re.sub(r"\s{2,}", " ", re.sub(r"\s*,(?:\s*,)+", ",", x)).strip(" ,") for x in out if x))
     _memo[key] = got
     return got
+
+
+US_FIRST = re.compile(r"(?:(?:USCA|AMER|NA) > )?(?:USA?|U\.S\.A?\.?|United States(?: of America)?)(?:\s*[-–,:>|_]\s*|\s+(?=[A-Z]{2}\b))(.+)")
+US_LAST = re.compile(r"(.+?)(?:\s*[-,]\s*)([A-Z]{2}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)\s*-\s*(?:USA?|United States(?: of America)?)")
+CUT = re.compile(r"\s*[,:>|_]\s*|\s+[-–]\s+")
+STREET = re.compile(r"(?<![\w.])(?<!\bI-)\d+[A-Z]?(?:-\d+)? (?:(?:[NSEW]|North|South|East|West)\.? )?(?:(?:[A-Z][\w.'’]*|\d+(?:st|nd|rd|th)|of|the)(?: (?:[A-Z][\w.'’]*|of|the)){0,3}? (?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Way|Pkwy|"
+                    r"Parkway|Ln|Lane|Hwy|Highway|Cir|Circle|Ct|Court|Pl|Place|Plaza|Ter|Terrace|Pike|Loop|Trail|Trl)|\d+(?:st|nd|rd|th))\b\.?(?: (?:NE|NW|SE|SW|[A-Z])(?![\w.]))?", re.I)
+LETTERS = {"AFB", "ARB", "ANGB", "MCAS", "NYC", "DFW", "OKC", "JFK", "LAX", "SUNY", "CUNY", "UCLA", "CDMX", "YNP", "MAFB"}
+SPELL = {"Lagrange": "LaGrange", "Dekalb": "DeKalb", "Desoto": "DeSoto", "Deland": "DeLand", "Deridder": "DeRidder", "Laplace": "LaPlace", "Lacrosse": "La Crosse", "Debary": "DeBary", "Ofallon": "O'Fallon"}
+# words that end a town's own name, so "Santa Rosa Beach" is no site in Santa Rosa
+TOWN_TAIL = re.compile(r"(?i)(?:gardens|heights|township|twp|park|beach|springs?|city|hills?|lakes?|village|valley|falls|junction|harbor|shores?|grove|point|bay|islands?|creek|cent(?:er|re)|ridge|estates|landing|cove|forest|town|borough|oaks?|pines?|"
+                       r"rapids|bluffs?|corners?|crossing|run|view|vista|terrace|plains?|meadows?|haven|port|depot|mountain|rock|grande|church|county|mills?|station|north|south|east|west|heath|bridge|ferry|fort|woods?|field|ranch|del|de|la|of|on|by|the|and|st|saint|new|parish|kona)\b")
+UNIT = re.compile(r"\b(?:(?:Ste|Suite|Dock|Unit|Floor)\.? [A-Z]?\d[\w-]*|\d+(?:st|nd|rd|th) (?:Fl|Flr|Floor)\b(?:, (?:Ste|Suite) \w+)?)")
+CODE = re.compile(r"[A-Z0-9/&.#_-]{1,7}|(?i:bldg|building)[\s.#-]*[A-Z]?[\d-]*[A-Z]?|(?i:external site|ret/ret|offices?|hq|headquarters|customer proprietary|undisclosed)\b.{0,8}|[A-Z0-9 -]{1,12}(?i:bldg|cust)|\([^()]*\)|\d+[A-Z][a-z]{1,3}|[A-Z]{2}-[A-Z0-9]{2,3}-.*")
+GENERIC = {"Commons", "Galleria", "Outlet", "Outlets", "Mall", "Plaza", "Park", "Center", "Town Center", "Square"}         # half a shopping centre's name
+REGION = {"CA": {"AB": "Alberta", "BC": "British Columbia", "MB": "Manitoba", "NB": "New Brunswick", "NL": "Newfoundland and Labrador", "NS": "Nova Scotia", "ON": "Ontario", "PE": "Prince Edward Island", "QC": "Quebec", "SK": "Saskatchewan"},
+          "AU": {"NSW": "New South Wales", "VIC": "Victoria", "QLD": "Queensland", "WA": "Western Australia", "SA": "South Australia", "TAS": "Tasmania", "ACT": "Australian Capital Territory", "NT": "Northern Territory"}}
+NUMBERED = re.compile(r"(?i)\b(?:hwy|highway|route|suite|ste|floor|unit|room|road|rd|county|us|sr|cr|fm|gate|dock|pier|exit|parkway|terminal|building|bldg|hangar|studio)\W*\d+$")
+
+
+NOT_TOWN = re.compile(r"(?i)\b(?:corp|corporate|military|ops|main|admin|executive|flexible|statewide|multiple|various|customer|home worker|worker|area|region|coast|southern|northern|eastern|western)\b")
+JOINED = re.compile(r"[A-Z]\w+-[A-Z]\w+ County|Nashville-Davidson|Lexington-Fayette|Butte-Silver Bow|[A-Z][\w.' -]+ (?:Air Force Base|Air Reserve Base|Proving Ground)|DFW Airport")           # a town and its county with one government
+
+
+def calm(t):
+    """"SALT LAKE CITY" -> "Salt Lake City", "MCALLEN" -> "McAllen", "O'FALLON" -> "O'Fallon", "COEUR D'ALENE" -> "Coeur d'Alene"."""
+    def word(m):
+        w = m[0]; low = w.lower()
+        if w.upper() in LETTERS: return w.upper()
+        if m.start() and low in ("of", "the", "and", "du"): return low
+        if len(w) == 2 and low not in ("st", "ft", "mt", "la", "el", "de", "le", "du", "al", "of", "to", "in", "on", "by", "so", "no", "ne", "da", "do", "up", "mc", "bo", "ho", "fe", "rd", "dr", "ln", "ct"): return w          # "UT MAIN CAMPUS"
+        if re.fullmatch(r"MC[A-Z]{3,}", w): return "Mc" + w[2:].capitalize()
+        return SPELL.get(low.capitalize(), low.capitalize())
+    t = re.sub(r"\bMC (?=[A-Z]{2})", "MC", t)
+    t = re.sub(r"(?<!\d)[^\W\d_]+", word, t)
+    t = re.sub(r"\bO'([a-z])", lambda m: "O'" + m[1].upper(), t)
+    t = re.sub(r"(?<=\w )D'(\w)", lambda m: "d'" + m[1].upper(), t)
+    return re.sub(r"(?<=\w)'S\b", "'s", t)
+
+
+def loud(t):
+    return t == t.upper() and len(re.sub(r"[^A-Z]", "", t)) >= 3
+
+
+def quiet(t):
+    return calm(t) if loud(t) else t
+
+
+def state_code(x):
+    return x if x in ST else ST_NAME.get(norm(x), "")
+
+
+def town_of(n, c):
+    """Do our jobs know a town of this name in this country, beside those of other countries ("Berlin", "Warsaw")?"""
+    by = KNOWN["both"].get(n) or {}
+    return (town(n) or "")[:2] == c or by.get(c, 0) >= .3 * max(1, sum(v for k, v in by.items() if len(k) == 2))
+
+
+def may_be_town(t):
+    """Words that could be a town's name and name nothing else as far as this file knows."""
+    return bool(re.fullmatch(r"[A-Z][A-Za-z.' -]{2,24}", t)) and not NO_PLACE.search(t) and not WHAT.search(re.sub(r"(?i)\b(?:fort|city|the|of|camp|in|on|la|le|town|village|st)\b", "", t)) and norm(t) not in LANDS and t not in ST \
+        and norm(t) not in ST_NAME and not re.search(r"-[A-Z]{2,5}$|\b[A-Z]$", t) and not NOT_TOWN.search(t) and not (loud(t) and len(t) < 5)
+
+
+def split_town(x, st, sure=False, coded=False):
+    """(the town in this state, what stands behind it) of "TUCSON-805", "Fort Collins-4380 Ziegler Road", "Woodbridge Potomac Mills 310"; ("", "") where no town is certain.
+    coded: the form always ends in the building's code ("ABERDEEN-APG ~ 6260 Guardian Gtwy ~ APG")."""
+    x = x.strip(" .-–")
+    if not x or re.match(r"\d", x) or NOT_TOWN.fullmatch(x) or x in ("AFB", "AFM"): return "", ""
+    if JOINED.fullmatch(x): return x, ""
+    plain_ = re.sub(r"\s+#?\d[\w-]*$", "", x)
+    if in_state(plain_, st) and not re.search(r"\d", plain_): return plain_, x[len(plain_):].strip(" -")
+    dash = [k.strip() for k in x.split("-")]
+    if len(dash) > 2 and all(in_state(k, st) for k in dash[:2]):             # "Orange-Orlando-4309 Medical Park Dr": the county first, where a street follows; else two towns
+        return (dash[1], "-".join(dash[2:])) if re.match(r"\d", dash[2]) else ("", "")
+    if len(dash) == 2 and not in_state(dash[0], st) and (m := re.fullmatch(r"([A-Z][A-Za-z.' ]+?) (\d.*)", dash[1])) and in_state(m[1], st): return m[1], m[2]
+    cuts = [m.start() for m in re.finditer(r"[\s-]+", x)][::-1]
+    for at in cuts:
+        t, sep, rest = x[:at], x[at], x[at:].strip(" -")
+        if len(t) < 3 or re.search(r"[\d()/&]", t) or NO_PLACE.search(t) or norm(t) in LANDS or t in ST or not in_state(t, st): continue
+        if re.match(r"[\d(]", rest) or WHAT.search(rest) and not TOWN_TAIL.fullmatch(rest) or not loud(x) and loud(rest): return t, rest
+        if coded and sep == "-" and re.fullmatch(r"[A-Z0-9-]{1,12}", rest): return t + (" AFB" if rest.startswith("AFB") else ""), ""
+        if sep == "-": return "", ""
+        if loud(x) or TOWN_TAIL.match(rest): break             # "Athens-Clarke County", "PALM BEACH GARDENS": one name
+        return t, re.sub(r"\s+#?\d+$", "", rest)
+    t = re.sub(r"(?:-[A-Z0-9]*\d\w*|\s+#?\d[\w-]*)$", "", x)
+    if loud(t) is False: t = re.sub(r"-[A-Z]{2,5}$", "", t)
+    if (m := re.fullmatch(r"([A-Z][A-Za-z.' ]+?)[ -]+(\d.*)", t)) and may_be_town(m[1]) and sure: return m[1], m[2]
+    return (t, "") if sure and may_be_town(t) else ("", "")
+
+
+def plain_part(p):
+    """One place of the line; the word "Remote" or "Virtual" in it is never lost."""
+    new = _plain_part(p)
+    return p if new != p and re.search(r"(?i)\b(?:remote|virtual|hybrid|field|(?:from|at) home|home[- ](?:based|office))\b", p) and not re.search(r"(?i)\bremote\b", new) else new
+
+
+def _line(city, st, rest, zip_="", land="", given="", shop=False):
+    """The street, the building or the site that stood behind the town, then the town: nothing a reader could want goes, only codes do."""
+    front, rest = [], [x for x in rest if x.strip(" -,")]                                       # given: a field that is an address by its place; shop: a chain's store
+    for x in rest:
+        x = re.sub(r"\s*\([A-Z]{2,4}\d{2,5}\)$", "", x.strip(" -,"))
+        if x in ("(LA)", "(SF)"): city += " " + x; continue
+        if shop and re.fullmatch(r"[A-Z].*[a-z] \d{2,4}", x) and not NUMBERED.search(x): x = re.sub(r" \d+$", "", x)          # "The Maine Mall 526": the store's number
+        if (k := re.fullmatch(r"\(([A-Z][a-z][^()]*)\)", x)): x = k[1]                             # "Brooklyn (Dumbo)"
+        if not x or CODE.fullmatch(x) and not re.fullmatch(r"\d+ [A-Z][a-z]\w+", x) or norm(x) in (norm(city), norm(st), "us", "usa", "united states", "united states of america") or st and state_code(x) == st: continue
+        if shop and x in GENERIC: x = f"{quiet(city)} {x}"
+        if x != given and (m := STREET.search(x)) and not re.match(r"\d", x): x = x[m.start():]                 # "Durham-4309 Medical Park Dr Ste 200"
+        x = re.sub(r"\b[NS][ew]\b", lambda k: k[0].upper(), re.sub(r"(?<=\d)(?:St|Nd|Rd|Th)\b", lambda k: k[0].lower(), x))
+        if x not in front: front.append(x)
+    if (k := re.match(r"(?i)AF[BM]\b", " ".join(rest[:1]))) and not city.upper().endswith(k[0].upper()): city = quiet(city) + " " + k[0].upper(); front = [x for x in front if not x.upper().startswith(k[0].upper())]
+    city = re.sub(r"(?i)^washington,? d\.?c\.?$", "Washington", quiet(city)) if st == "DC" else quiet(city)
+    return ", ".join(x for x in (*front[:3], city, (st + (f" {zip_}" if zip_ else "")) if st else land) if x)
+
+
+def _plain_part(p):
+    part = p.strip()
+    if not part or "http" in part: return p
+    head, *more = re.split(r"\s+~\s+", part)
+    if len(more) > 1 and (k := UNIT.search(more[1])) and k[0].lower() not in more[0].lower(): more[0] += ", " + k[0]          # "127 John Clarke Rd ~ BBN MIDDLETOWN, Ste 3"
+    m = US_FIRST.fullmatch(head)
+    if m and re.fullmatch(r"(?i)(?:DC, ?)?Washington,? (?:D\.?C\.?|District of Columbia)|DC,? Washington", m[1]): return "Washington, DC"
+    if m and re.search(r"\bUSA?\b", m[1]): return p                                     # "US-San Francisco, US - New York, US-Chicago" is three places
+    if m:
+        rest = re.sub(r"^([A-Z]{2})[-\s]\s*(?=[A-Z])", r"\1, ", m[1])                 # "AZ-TUCSON", "DC Washington"
+        rest = re.sub(r"^((?:New |North |South |West )?[A-Z][a-z]+)-(?=[A-Z][a-z])", lambda k: k[1] + ", " if norm(k[1]) in ST_NAME else k[0], rest)
+        if (k := re.fullmatch(r"([A-Z]{2}):([^:/]+?) / [^:]*:([^:]*)(?::.*)?", rest)): rest = f"{k[1]}:{k[2]}:{k[3]}"        # "GA:Alpharetta / 300 North Point Pkwy - Dat (owned):300 North Point Pkwy"
+        tok = [x for x in CUT.split(rest) if x and norm(x) not in ("us", "usa", "united states", "united states of america")]
+        if not tok: return p
+        if len(tok) == 2 and state_code(tok[0]) and re.fullmatch(r"(?i)remote", tok[1]): return f"Remote, {B['US_STATE_NAMES'][state_code(tok[0])]}, United States"
+        if len(tok) == 2 and (state_code(tok[0]) == "NY" and tok[1] == "New York" or tok == ["New York", "NY"]): return "New York, NY"
+        st = city = behind = zip_ = ""; left = []
+        bare = lambda x: re.sub(r" \d{5}(?:-\d{4})?$", "", x)
+        if state_code(tok[0]) and len(tok) > 1 and (tok[0] in ST or not state_code(bare(tok[1]))):
+            st = state_code(tok[0]); (city, behind), left = split_town(tok[1], st, True, bool(more)), tok[2:]
+        elif len(tok) > 1 and state_code(bare(tok[1])):
+            st = state_code(bare(tok[1])); (city, behind), left = split_town(tok[0], st, True, bool(more)), tok[2:]
+            if (z := re.search(r"\b\d{5}\b", tok[1])): zip_ = z[0]
+        if not city: return p
+        for x in left:
+            if re.fullmatch(r"\d{5}(?:-\d{4})?", x) and B["zip_state"](x[:5]) == st: zip_ = x
+        left = [x for x in left if x != zip_]
+        if any(re.fullmatch(r"[\d-]+", x) for x in left): return p                                   # "Hayden - 45-55"
+        return _line(city, st, (more[:1] or [behind]) + left if not more or re.search(r"[a-z]", more[0]) else [behind, *more[:1], *left], zip_, given=more[0] if more else "", shop=" > " in part)
+    if (m := US_LAST.fullmatch(part)) and state_code(m[2]):
+        first, *left = re.split(r"\s+-\s+", m[1])
+        city, behind = split_town(first, state_code(m[2]), True)
+        if city: return _line(city, state_code(m[2]), [behind] + left)
+    if (m := re.fullmatch(r"([^a-z,()\d]{3,}), ([A-Z]{2})( \d{5}(?:-\d{4})?)?(, (?:USA?|UNITED STATES))?", part)) and m[2] in ST and loud(m[1]) and m[1] != "AFB" and (in_state(m[1], m[2]) or re.fullmatch(r"[A-Z][A-Z.' ]*[A-Z]", m[1])) \
+            and (in_state(m[1], m[2]) or len(m[1]) >= (3 if m[4] else 5) and re.search(r"[AEIOUY]", m[1])): return re.sub(r"(?i)^washington,? d\.?c\.?, DC", "Washington, DC", f"{calm(m[1])}, {m[2]}{m[3] or ''}")
+    # another country's letters first: "SG - Singapore", "AE - Dubai", "GB - London, United Kingdom", "IN-KA-BENGALURU-BLDG 1 ~ ..."
+    given = more[0] if more else ""
+    if (m := re.fullmatch(r"([A-Z]{2})( - |-(?:[A-Z0-9]{2,3}-)?)([^\W\d_][^,;~()]*?)(?:, ([A-Z][\w .]+))?", head)) and m[1] in CODES and m[1] != "US" and (land := land_name(m[1])) and (not m[4] or LANDS.get(norm(m[4])) == m[1]):
+        first, *left = re.split(r"\s+-\s+", m[3])
+        for t, behind in ((first, ""), (re.sub(r"-.*$", "", first), first.partition("-")[2])):
+            if norm(t) == norm(land): return f"Remote, {land}" if re.search(r"(?i)\bremote\b", part) else _line(land, "", more[:1] + left, given=given)
+            if (town(norm(t)) or "")[:2] == m[1] or m[2] == " - " and not (m[1] in ST or m[1] in NOT_CODE2) and m[4] and t == first and may_be_town(t): return _line(t, "", more[:1] + left, land=", ".join(x for x in (REGION.get(m[1], {}).get(m[2].strip(" -")), land) if x), given=given)
+    # its region first and its name last, behind the address: "BCN-MEXICALI-496 ~ Calzada Manuel Gomez Morin #3200 ~ CALZADA, Mexico"
+    if more and (m := re.fullmatch(r"(?:[A-Z]{2}-)?(?P<reg>[A-Z0-9]{2,3})-([A-Z][A-Z .']{2,})(?:-[^~]*)?", head)) and (c := LANDS.get(norm(more[-1].rsplit(",", 1)[-1]))) and c != "US" and (town_of(norm(m[2]), c) or may_be_town(m[2])):
+        street = more[0].rsplit(",", 1)[0] if len(more) == 1 else more[0]
+        return _line(m[2], "", [street], land=", ".join(x for x in (REGION.get(c, {}).get(m["reg"]), land_name(c)) if x), given=street)
+    # the country's name first: "India - Hyderabad", "United Kingdom, London", "UK - Hertfordshire - Stevenage"
+    if (m := re.fullmatch(r"([A-Z][A-Za-z ]+?) - ([^\W\d_][\w.' ]+) - ([^\W\d_][\w.' ]+)", part)) and (c := LANDS.get(norm(m[1]))) and c != "US" and town_of(norm(m[3]), c) and may_be_town(m[2]) and norm(m[3]) not in LANDS:
+        had = lambda t: (KNOWN["both"].get(norm(t)) or {}).get(c, 0)
+        if had(m[2]) > had(m[3]): return p                                                         # "India - Bangalore - Karnataka": the town first
+        return ", ".join(dict.fromkeys((quiet(m[3]), quiet(m[2]), land_name(c))))
+    if (m := re.fullmatch(r"([A-Z][A-Za-z ]+?)(?: - |, )([^\W\d_][\w.' -]+)", part)) and (c := LANDS.get(norm(m[1]))) and c != "US" and not NO_PLACE.search(m[2]) and town_of(norm(m[2]), c) and norm(m[2]) not in LANDS \
+            and not re.search(r"(?i)\b(?:republic|federation|kingdom|states?|province)\b", m[2]): return f"{m[2]}, {land_name(c)}"
+    return p
+
+
+def plain(loc):
+    """The place in the order and the letters a reader expects (24 Dec 2026): about 36,000 open jobs showed their hiring system's own form, "US-AZ-TUCSON-805 ~ 1151 E Hermans Rd ~ BLDG 805",
+    "USCA > USA > Alaska > Anchorage 511 - TNF", "US, CA, Santa Clara", "PORTLAND, OR, US", "SG - Singapore". Only forms whose parts are all known are written anew, the rest stays as it was;
+    a street, a site and a zip code stay in the line, the codes of buildings and stores go."""
+    if not loc or not B: return loc
+    if loc in _plain: return _plain[loc]
+    if len(_plain) > 400000: _plain.clear()
+    parts = [x.strip() for x in loc.split(";")]
+    out = [plain_part(x) for x in parts]
+    if out != parts:             # its neighbours in the same line take the same form
+        for i, x in enumerate(out):
+            if x != parts[i]: continue
+            if (m := re.fullmatch(r"(.+, ([A-Z]{2})(?: \d{5})?), (?:USA?|United States)", x)) and m[2] in ST and not re.match(r"Remote|AFB,", x) and not re.search(r" - \d", x): out[i] = m[1]            # "Remote, DE" alone would be Germany
+            elif (m := re.fullmatch(r"([A-Z][A-Za-z ]+?)(?: - |, )([^\W\d_][\w.' -]+)", x)) and (c := LANDS.get(norm(m[1]), "US")) != "US":
+                if re.fullmatch(r"(?i)remote", m[2]): out[i] = "Remote, " + m[1]
+                elif " - " in m[2]: pass
+                elif may_be_town(m[2]) and norm(m[1]) not in LAND_TOWNS and not re.search(r"(?i)\b(?:republic|federation|kingdom|states?|province)\b", m[2]): out[i] = f"{m[2]}, {land_name(c)}"
+        out = [x for x in out if "," in x or x.lower() == "remote" or not any(y.startswith(x + ", ") for y in out)]                     # "London, United Kingdom; London"
+    _plain[loc] = loc if out == parts else "; ".join(dict.fromkeys(x for x in out if x))
+    return _plain[loc]
 
 
 def state_of(n):
@@ -618,6 +809,27 @@ SAMPLES = (
     ("Teleperformance", "TPIN Malad", "TPIN Malad, India"), ("HLB", "HLT-Hong Leong Tower", "HLT-Hong Leong Tower, Malaysia"))
 
 
+# the shown place (after fix()) and what a reader sees (plain()), read by hand on 24 Dec 2026
+PLAIN = (
+    ("US-AZ-TUCSON-805 ~ 1151 E Hermans Rd ~ BLDG 805", "1151 E Hermans Rd, Tucson, AZ"), ("US-CA-SANTA FE SPRINGS-9920 ~ 9920 Freeman Ave ~ FREEMAN", "9920 Freeman Ave, Santa Fe Springs, CA"),
+    ("USCA > USA > Alaska > Anchorage 511 - TNF", "Anchorage, AK"), ("USA:CA:Sacramento:1743 Arden Way:RET/RET", "1743 Arden Way, Sacramento, CA"), ("US, CA, Santa Clara", "Santa Clara, CA"),
+    ("USA - El Segundo, CA", "El Segundo, CA"), ("SALT LAKE CITY, UT, US", "Salt Lake City, UT"), ("Princeton - NJ - US", "Princeton, NJ"), ("Canton-Massachusetts-United States of America", "Canton, MA"),
+    ("US, NY, New York", "New York, NY"), ("US, OR, Remote", "Remote, Oregon, United States"), ("SG - Singapore", "Singapore"), ("AE - Dubai", "Dubai, United Arab Emirates"), ("India - Hyderabad", "Hyderabad, India"),
+    ("Germany, Munich; Germany, Berlin", "Munich, Germany; Berlin, Germany"), ("Poland, Warsaw; France, Courbevoie; Poland, Remote", "Warsaw, Poland; Courbevoie, France; Remote, Poland"),
+    ("SOUTH JORDAN, UT, US; Farmington, UT, US", "South Jordan, UT; Farmington, UT"), ("BCN-MEXICALI-496 ~ Calzada Manuel Gomez Morin #3200 ~ CALZADA, Mexico", "Calzada Manuel Gomez Morin #3200, Mexicali, Mexico"),
+    ("MCALLEN, TX", "McAllen, TX"), ("O'FALLON, MO, US", "O'Fallon, MO"), ("UT MAIN CAMPUS, TX", "UT Main Campus, TX"),
+    ("USA:OR:Portland:9728 Se Washington:RET/RET", "9728 SE Washington, Portland, OR"), ("USA-Colorado-Fort Collins-4380 Ziegler Road", "4380 Ziegler Road, Fort Collins, CO"), ("US, Washington, D.C.", "Washington, DC"),
+    ("US:FL:Eglin:AFB", "Eglin AFB, FL"), ("US - Georgia - Athens-Clarke County", "Athens-Clarke County, GA"), ("US - Idaho - Boise City", "Boise City, ID"), ("US-RI-MIDDLETOWN-201 ~ 127 John Clarke Rd ~ BBN MIDDLETOWN, Ste 3", "127 John Clarke Rd, Ste 3, Middletown, RI"), ("NMD-KILKEEL-002B1 ~ 2 Moor Rd ~ BLDG 1, United Kingdom", "2 Moor Rd, Kilkeel, United Kingdom"),
+    ("USA:HI:Kailua Kona:74-5457 Makala Blvd:RET/RET", "74-5457 Makala Blvd, Kailua Kona, HI"), ("US-MD-ABERDEEN-APG ~ 6260 Guardian Gtwy ~ APG", "6260 Guardian Gtwy, Aberdeen, MD"), ("UK - Hertfordshire - Stevenage", "Stevenage, Hertfordshire, United Kingdom"),
+    ("ON-MIDLAND-450 ~ 450 Leitz Rd ~ BLDG 1, Canada", "450 Leitz Rd, Midland, Ontario, Canada"), ("US:MD:Andrews:AFM", "Andrews AFM, MD"), ("US-NV-Creech AFB", "Creech AFB, NV"), ("WA-HENDERSON-103-CUST ~ 103 Quill Way ~ QUILL (External Site), Australia", "103 Quill Way, Henderson, Western Australia, Australia"), ("AFB, CA, US", "AFB, CA, US"), ("USCA > USA > New Jersey > Bridgewater Commons 512 - VAN", "Bridgewater Commons, Bridgewater, NJ"),
+    ("USA-NY - Brooklyn (Dumbo)", "Dumbo, Brooklyn, NY"), ("China - Beijing - Beijing", "Beijing, China"), ("Canada - Alberta - Edmonton", "Edmonton, Alberta, Canada"), ("US - TX, Lackland Air Force Base", "Lackland Air Force Base, TX"),
+    ("USA:TX:Dallas / Three AT&T Plaza (308 S Akard St) - Co:308 S Akard St", "308 S Akard St, Dallas, TX"), ("US IL Chicago E. Randolph", "E. Randolph, Chicago, IL"), ("MOUNTAIN HOME, ID, US", "Mountain Home, ID"), ("US - TN - Nashville - 222 2nd Ave S (TN9120)", "222 2nd Ave S, Nashville, TN"),
+    # nothing is lost and nothing is guessed: these stay
+    ("US-San Francisco, US - New York, US-Chicago", "US-San Francisco, US - New York, US-Chicago"), ("US-TX-CORP", "US-TX-CORP"),
+    ("CN - Shanghai - REMOTE", "CN - Shanghai - REMOTE"), ("US, CA, San Francisco, Virtual", "US, CA, San Francisco, Virtual"), ("Mexico, MO", "Mexico, MO"), ("Lebanon, NH", "Lebanon, NH"), ("New York, NY", "New York, NY"),
+    ("Boise, ID, US", "Boise, ID, US"), ("US - MD (Field Location)", "US - MD (Field Location)"), ("Remote", "Remote"), ("Dallas/Ft. Worth, TX", "Dallas/Ft. Worth, TX"), ("HQ, NY", "HQ, NY"), ("", ""))
+
+
 def test():
     import build
     use(json.loads(FILE.read_text(encoding="utf-8")))
@@ -628,8 +840,10 @@ def test():
     few = [(f"Shop {i}", x) for i in range(6) for x in ("Round Rock, TX", "Rouen, France", "Aurora")] + [("Mill Works", x) for x in ("Rouen", "Lille, France", "Nice, France", "Paris, France", "Plant 2")]
     seen = learn(few)
     assert seen["towns"]["round rock"] == "US-TX" and seen["towns"]["rouen"] == "FR" and seen["home"]["Mill Works"] == "FR", seen
-    assert not wrong and not twice
-    print(f"whereis.py: {len(SAMPLES)} samples read as expected")
+    odd = [(loc, want, got) for loc, want in PLAIN if (got := plain(loc)) != want or plain(got) != got]
+    for x in odd: print("WRONG", *x, sep=" | ")
+    assert not wrong and not twice and not odd
+    print(f"whereis.py: {len(SAMPLES)} samples and {len(PLAIN)} plain places read as expected")
 
 
 if __name__ == "__main__":

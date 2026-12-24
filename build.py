@@ -11,7 +11,7 @@ from itertools import chain, islice
 from email.utils import format_datetime
 from pathlib import Path
 from collect import CATS, OTHER, PERKS, SKILLS, slugify
-import collect, open_to, tongues, where_says
+import collect, mend_fork, open_to, tongues, where_says
 
 # Employer names and skills recur in millions of rows. Keep only a bounded set of their slugs.
 slugify = lru_cache(maxsize=32768)(slugify)
@@ -6671,7 +6671,7 @@ def sift(jobs):
         out.append(j)
     # what the texts say, read by the rules of today (collect.mend_stored): the collector has done it for the records it saved, so here it is left to do only when these rules
     # are newer than that run, and for a title changed above
-    MENDED.update(collect.mend_stored(out))
+    MENDED.update(mend_fork.mend(out))
     for j in out: j.pop("mv", None)
     kept_ = {j["slug"] for j in out}
     for old_ in [o_ for o_, n_ in MOVED_JOB.items() if o_ in kept_ or n_ not in kept_]: del MOVED_JOB[old_]     # never over a page that stays
@@ -9620,6 +9620,8 @@ for _place, _want in {"US-MD-Hanover": ("Hanover", "MD"), "United States-Arizona
                       "New York, San Francisco, Seattle, Chicago": ("New York, San Francisco, Seattle, Chicago", None)}.items():
     _got = postal(_place, [("US", "United States")])
     assert (_got.get("addressLocality"), _got.get("addressRegion")) == _want, (_place, _got)
+assert [whereis.plain(x) for x in ("US-CA-SAN DIEGO-12 ~ 9 Main St ~ BLDG 12", "US, AZ, Chandler", "MINNEAPOLIS, MN, US", "US, OR, Remote", "SG - Singapore", "New York, NY", "CN - Shanghai - REMOTE", "Remote", "")] == [
+    "9 Main St, San Diego, CA", "Chandler, AZ", "Minneapolis, MN", "Remote, Oregon, United States", "Singapore", "New York, NY", "CN - Shanghai - REMOTE", "Remote", ""]
 whereis.setup(_where); del _where               # from here on the tables of places_known.json, read at the first place asked for
 
 
@@ -9688,7 +9690,7 @@ assert said_more({"open_to": ["United States", "Zambia"], "location": "Remote, U
 def set_place(j):
     """The job's place as the site shows it, with the country or US state its employer left out (whereis.py). A country without pages of its
     own here (Malta, Ecuador) goes into j["lands"], for the flag in the lists and "remote open to my country". For the build and live.py."""
-    j["location"] = whereis.fix(j.get("company") or "", clean_place(j.get("location")))
+    j["location"] = whereis.plain(whereis.fix(j.get("company") or "", clean_place(j.get("location"))))
     j.pop("lands", None); j.pop("reach", None)
     if j.get("remote") and not j.get("anywhere") and not open_to.BARE_REMOTE.sub("", j["location"]) and (named := title_lands(j.get("title"))): j["location"] = "Remote, " + ", ".join(named[:4])
     # what the posting's own text says (open_to.py, read by collect.norm); it also corrects a "Worldwide" that the text takes back ("work from anywhere in LATAM or Europe")
@@ -11148,11 +11150,13 @@ def main():
         if "&amp;" in (j_.get("desc") or ""): j_["desc"] = DOUBLE_ESC.sub(r"&\1;", j_["desc"])
         if ENTITY_TEXT.search(j_.get("excerpt") or ""): j_["excerpt"] = html.unescape(j_["excerpt"])      # plain text: an entity in it is the same slip
         if j_.get("excerpt"): j_["excerpt"] = collect.whole_start(j_["excerpt"])                          # excerpts taken before 21 Dec 2026 could begin with a comma
+    if sys.platform == "linux": stop_watch()     # no sampler thread across fork (mend_fork)
     jobs = sift(jobs)                            # cold emails, candidate lists, placeholder boards, test postings, sandboxes and ATS copies (sift, junk_reason)
     if (doubt_ := doubtful_boards(j_ for j_ in jobs if j_.get("active"))): print("boards to look at (remote clerk jobs at unusual pay): " + "; ".join(f"{c_} {k_} of {n_} ({x_})" for c_, k_, n_, x_ in doubt_[:12]))
     print("left out as not jobs or not employers: " + (", ".join(f"{k} {v:,}" for k, v in SIFTED.most_common()) or "none")
           + "; mended: " + (", ".join(f"{k} {v:,}" for k, v in MENDED.most_common()) or "none")
           + f"; {len(MOVED_JOB):,} addresses of copies left out hand over (301) to the posting they copy")
+    if sys.platform == "linux": stop_watch = watch_time()
     for j_ in jobs:                              # Workday entity codes read as names (CO_RENAME); the old address hands over below
         j_["company"] = CO_RENAME.get(j_.get("company"), j_.get("company"))
     paid_file = ROOT / "paid.json"  # employer-submitted listings, kept in the main branch
