@@ -143,7 +143,7 @@
   var sumParts = function () {
     var role = String(data.title || '').trim() || ((data.exp.filter(function (x) { return x.role; })[0] || {}).role || '').trim();
     var n = union(data.exp.map(function (x) { return range(x.dates); }).filter(Boolean));
-    var sk = String(data.skills || '').split(/[,;\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2)
+    var sk = String(data.skills || '').split(/,(?!\d{3}\b)|[;\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2)
       .map(function (x) { return /^[A-Z][a-z]+( [a-z][a-z-]*)+$/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x; });     // "Patient care" reads as words mid-sentence; "Python", "IV therapy" keep their capitals
     var best = null, bv = 0;
     data.exp.concat(data.proj || []).forEach(function (x) {
@@ -421,7 +421,26 @@
     if (left.some(function (line) { return /^authori[sz]ed to work in the (US|United States) for any employer\.?$/i.test(line); })) {
       note += 'Work authorization is usually a separate question on the application.<br>';
     }
+    if (left.some(function (line) { return /^(?:announcement (?:number|no\.)|supervisor)\s*:/i.test(line); })) {
+      note += 'Job posting numbers and supervisor details are for the application. We left them off your resume.<br>';
+    }
     return (note || fallback || '') + left.map(esc).join('<br>');
+  };
+  // Review private application fields even in older imports and JSON job descriptions.
+  var prepareImport = function (r) {
+    var left = r.unplaced || [];
+    r.exp.forEach(function (job) {
+      if (!job.text || !/supervisor/i.test(job.text)) return;
+      job.text = job.text.split('\n').filter(function (line) {
+        if (!/^\s*(?:supervisor(?:'s)?(?: name| phone)?|okay to contact (?:this )?supervisor)\s*:/i.test(line)) return true;
+        left.push(line); return false;
+      }).join('\n');
+    });
+    if (left.length) r.unplaced = left.filter(function (line) {
+      if (!r.edu.length || !/^(?:relevant )?coursework\s*:\s*\S/i.test(line)) return true;
+      r.course = (r.course || []).concat(window.HRNT.coursework(line));
+      return false;
+    });
   };
   var useImport = function (r, how, sureDone, source, warnings) {
     if (!r || !(hasContent(r) || r.title)) {
@@ -439,17 +458,13 @@
     var forPost = /[?&]job=/.test(location.search) ? jd : '', forTitle = jdTitle;
     if (hasContent(data) && !addResume({ tpl: data.tpl }, '', forPost)) return;
     if (forPost) jdTitle = forTitle;
+    prepareImport(r);
     setGhost('', null); pasteOpen = false; pasteText = source || '';
     ['name', 'title', 'email', 'phone', 'place', 'links', 'summary', 'skills', 'interests'].forEach(function (k) { data[k] = r[k] || ''; });
     data.exp = r.exp.length ? r.exp.map(function (x) { return { role: x.role || '', org: x.org || '', dates: x.dates || '', text: x.text || '' }; }) : copy(blank.exp);
-    data.edu = r.edu.length ? r.edu.map(function (x) {
-      var what = (x.what || '').replace(/, ((?:relevant )?coursework\b.*)$/i, function (all, line) {
-        return (r.unplaced || []).indexOf(line) < 0 ? all : '';
-      });
-      return { what: what, org: x.org || '', dates: x.dates || '' };
-    }) : copy(blank.edu);
+    data.edu = r.edu.length ? r.edu.map(function (x) { return { what: x.what || '', org: x.org || '', dates: x.dates || '' }; }) : copy(blank.edu);
     ['proj', 'cert', 'lang'].concat(EXTRA).forEach(function (k) { data[k] = (r[k] || []).map(function (x) { var o = emptyOf(k); Object.keys(o).forEach(function (f) { o[f] = String(x[f] || ''); }); return o; }); });
-    var nsk = r.skills ? r.skills.split(',').length : 0, more = function (k, one, many) { var n = (r[k] || []).length; return n ? [n + ' ' + (n === 1 ? one : many)] : []; };
+    var nsk = r.skills ? r.skills.split(/,(?!\d{3}\b)/).length : 0, more = function (k, one, many) { var n = (r[k] || []).length; return n ? [n + ' ' + (n === 1 ? one : many)] : []; };
     impMsg = '<b>Read from ' + esc(how) + ':</b> ' + [r.exp.length + (r.exp.length === 1 ? ' job' : ' jobs'), r.edu.length + (r.edu.length === 1 ? ' school' : ' schools'), nsk + (nsk === 1 ? ' skill' : ' skills')]
       .concat(more('proj', 'project', 'projects'), more('cert', 'certificate', 'certificates'), more('lang', 'language', 'languages'), more('vol', 'volunteering role', 'volunteering roles'),
         more('award', 'award', 'awards'), more('course', 'course', 'courses'), more('pub', 'publication', 'publications'), more('ref', 'reference', 'references')).join(', ') +
@@ -630,7 +645,7 @@
   var filled = function (id) {
     return id === 'contact' ? !!(data.name && (data.email || data.phone)) : id === 'summary' ? String(data.summary || '').length > 40
       : id === 'experience' ? data.exp.some(function (x) { return x.role && x.text; }) : id === 'education' ? data.edu.some(function (x) { return x.what || x.org; })
-      : id === 'skills' ? String(data.skills || '').split(',').filter(function (x) { return x.trim(); }).length >= 3
+      : id === 'skills' ? String(data.skills || '').split(/,(?!\d{3}\b)/).filter(function (x) { return x.trim(); }).length >= 3
       : id === 'more' ? data.proj.some(function (x) { return x.name || x.text; }) || data.cert.some(function (x) { return x.name; }) || data.lang.some(function (x) { return x.name; }) || !!data.interests
         || EXTRA.some(function (k) { return filledOf(k).length; }) : false;
   };
@@ -830,7 +845,7 @@
     var edu = d.edu.filter(function (x) { return x.what || x.org; }).map(function (x) {
       return '<div class="pv-item"' + at('edu', x) + '><div class="pv-top"><strong>' + esc(x.what) + (x.org ? ', ' + esc(x.org) : '') + '</strong><span>' + esc(x.dates) + '</span></div></div>';
     }).join('');
-    var skills = String(d.skills || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    var skills = String(d.skills || '').split(/,(?!\d{3}\b)/).map(function (s) { return s.trim(); }).filter(Boolean);
     var X = {};
     EXTRA.forEach(function (k) {
       var l = (d[k] || []).filter(function (x) { return x && (x.name || x.role || x.org || x.text); }); if (!l.length) return;
@@ -841,7 +856,7 @@
       }).join('');
     });
     if (!(d.name || d.title || contact || exp || edu || skills.length || proj || cert || lang.length || d.interests || Object.keys(X).length)) return '';
-    var S = { summary: d.summary ? '<h3>Summary</h3><p>' + esc(d.summary) + '</p>' : '',
+    var S = { summary: d.summary ? '<h3>Summary</h3><p>' + esc(String(d.summary).trim()).replace(/\s*\n\s*/g, '<br>') + '</p>' : '',
       exp: exp ? '<h3>Experience' + (tl && union(spans) ? ' <small>' + span(union(spans)) + '</small>' : '') + '</h3>' + exp : '',
       proj: proj ? '<h3>Projects</h3>' + proj : '', edu: edu ? '<h3>Education</h3>' + edu : '', cert: cert ? '<h3>Certifications</h3>' + cert : '',
       skills: skills.length ? '<h3>Skills</h3>' + (tl ? '<p class="pv-tags">' + skills.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</p>' : '<p>' + skills.map(esc).join(' · ') + '</p>') : '',
@@ -1186,12 +1201,12 @@
     var plain = function (txt) { body.push(para(run(txt), { after: 60 })); };
     var has = function (v) { return v && v.length; };
     var S = {
-      summary: function () { if (d.summary) { head('Summary'); plain(d.summary); } },
+      summary: function () { if (d.summary) { head('Summary'); String(d.summary).trim().split(/\s*\n\s*/).forEach(plain); } },
       exp: function () { var l = d.exp.filter(function (v) { return v.role || v.org || v.text; }); if (!has(l)) return; head('Experience'); l.forEach(function (v) { top(jobLabel(v), v.dates); bullets(v.text); }); },
       proj: function () { var l = d.proj.filter(function (v) { return v.name || v.text; }); if (!has(l)) return; head('Projects'); l.forEach(function (v) { top(v.name, v.link); bullets(v.text); }); },
       edu: function () { var l = d.edu.filter(function (v) { return v.what || v.org; }); if (!has(l)) return; head('Education'); l.forEach(function (v) { top([v.what, v.org].filter(Boolean).join(', '), v.dates); }); },
       cert: function () { var l = d.cert.filter(function (v) { return v.name; }); if (!has(l)) return; head('Certifications'); l.forEach(function (v) { top([v.name, v.org].filter(Boolean).join(', '), v.date); }); },
-      skills: function () { var l = String(d.skills || '').split(',').map(function (v) { return v.trim(); }).filter(Boolean); if (!has(l)) return; head('Skills'); plain(l.join(' · ')); },
+      skills: function () { var l = String(d.skills || '').split(/,(?!\d{3}\b)/).map(function (v) { return v.trim(); }).filter(Boolean); if (!has(l)) return; head('Skills'); plain(l.join(' · ')); },
       lang: function () { var l = d.lang.filter(function (v) { return v.name; }).map(function (v) { return v.name + (v.level ? ' (' + v.level + ')' : ''); }); if (!has(l)) return; head('Languages'); plain(l.join(' · ')); },
       interests: function () { if (d.interests) { head('Interests'); plain(d.interests); } }
     };
@@ -1500,7 +1515,7 @@
     B.edu = function (L) { d.edu.filter(function (x) { return x.what || x.org; }).forEach(function (x) { L.push(row(cat([x.what, x.org], ', '), x.dates)); }); };
     B.proj = function (L) { d.proj.filter(function (x) { return x.name || x.text; }).forEach(function (x) { L.push(row(x.name, x.link)); bul(L, x.text); }); };
     B.cert = function (L) { d.cert.filter(function (x) { return x.name; }).forEach(function (x) { L.push(row(cat([x.name, x.org], ', '), x.date)); }); };
-    B.skills = function (L) { L.push(cat(String(d.skills || '').split(',').map(function (x) { return x.trim(); }), ' · ')); };
+    B.skills = function (L) { L.push(cat(String(d.skills || '').split(/,(?!\d{3}\b)/).map(function (x) { return x.trim(); }), ' · ')); };
     B.lang = function (L) { L.push(cat(d.lang.filter(function (x) { return x.name; }).map(function (x) { return x.name + (x.level ? ' (' + x.level + ')' : ''); }), ' · ')); };
     B.interests = function (L) { L.push(d.interests); };
     EXTRA.forEach(function (k) {
@@ -1533,7 +1548,7 @@
   /* What software reads on the page (21 Dec 2026): the text of the resume goes through the same parser that reads an uploaded one, and the
      list says what it found, so a line it cannot place is seen here and not at the employer. */
   var readRows = function (r) {
-    var ex = r.exp || [], rs_ = ex.map(function (x) { return range(x.dates); }).filter(Boolean), n = union(rs_), sk = String(r.skills || '').split(',').filter(function (x) { return x.trim(); }).length;
+    var ex = r.exp || [], rs_ = ex.map(function (x) { return range(x.dates); }).filter(Boolean), n = union(rs_), sk = String(r.skills || '').split(/,(?!\d{3}\b)/).filter(function (x) { return x.trim(); }).length;
     var duration = n ? span(n) : ex.some(function (x) { return x.dates; }) ? 'check dates' : 'no dates';
     var con = [['email', r.email], ['phone', r.phone], ['city', r.place], ['link', r.links]].filter(function (x) { return x[1]; }).map(function (x) { return x[0]; }).join(', ');
     return [['Name', r.name], ['Job title', r.title], ['Contact', con ? con.charAt(0).toUpperCase() + con.slice(1) : ''],
@@ -1687,7 +1702,7 @@
     var seen = {}, list = [], mineSk = String(data.skills || '').toLowerCase();
     // a skill already in the skills line, or inside one of its items ("SEO" in "technical SEO"), is not offered again
     var haveSk = function (k) { try { return new RegExp('(^|[^a-z0-9+#])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9+#])').test(mineSk); } catch (e) { return false; } };
-    (rs ? rs.it[3].map(function (x) { return x[0]; }) : []).concat(ex && sugEx[ex.key].skills ? String(sugEx[ex.key].skills).split(',') : []).forEach(function (x) {
+    (rs ? rs.it[3].map(function (x) { return x[0]; }) : []).concat(ex && sugEx[ex.key].skills ? String(sugEx[ex.key].skills).split(/,(?!\d{3}\b)/) : []).forEach(function (x) {
       x = String(x).trim(); var k = x.toLowerCase();
       if (x && !seen[k] && !haveSk(k)) { seen[k] = 1; list.push(x); }
     });
@@ -1962,7 +1977,7 @@
       if (skip) { var sk = skipped(); if (sk.indexOf(skip) < 0) sk.push(skip); H.set('hrn_rb_skip', sk.slice(-200)); drawCheck(); return; }
       var add = ev.target.getAttribute && ev.target.getAttribute('data-addskill');
       if (add) {
-        var list = String(data.skills || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var list = String(data.skills || '').split(/,(?!\d{3}\b)/).map(function (s) { return s.trim(); }).filter(Boolean);
         if (list.indexOf(add) < 0) list.push(add);
         data.skills = list.join(', '); save(); drawForm(); drawPreview(); drawCheck();
       } else if (ev.target.id === 'rb-jd-clear') { jd = ''; jdTitle = ''; H.set('hrn_rb_target', ''); drawCheck(); }

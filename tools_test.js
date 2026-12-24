@@ -1375,7 +1375,41 @@ eq('import: keep different contact information after a page break', next.ref[0].
 const solo = T.parseResume('Anna\nCook\nanna@example.com\nExperience\nCook | Town Diner | 2019-2020');
 eq('import: a one-word name beside a profession', [solo.name,solo.title], ['Anna','Cook']);
 }
-for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144], [16, 144], [17, 204]]) {
+{
+const [fed,travel,,grad,yard,shop,form,site,host,econ,controller] = require('./tests/resume/round19_in').map(T.parseResume);
+eq('import: government grades and application-only fields', [fed.title, fed.summary, fed.exp.map(j=>[j.role,j.org]),
+  fed.unplaced, /Supervisor|555/.test(fed.exp[0].text)], ['', '', [
+    ['Program Support Assistant (GS-0303-07)','Sample VA Medical Center, Knoxville, TN'],
+    ['Office Automation Clerk (GS-0326-05)','Example Army Depot, Anniston, AL']],
+    ['Announcement Number: ST-12345-26','Supervisor: Alan Pratt (865-555-0199), may contact: Yes'], false]);
+eq('import: hospital, agency and contract dates, then regular employment', [travel.ref,travel.exp[0],travel.exp[2].role],
+  [[],{role:'Travel Nurse',org:'Example General Hospital, Fresno, CA (ICU, 24 beds) via Sample Staffing Agency (01/2023 – Present)',
+    dates:'01/2023 – 06/2023',text:'1:2 ratio, CRRT and IABP'},'ICU Registered Nurse']);
+eq('import: LaTeX dates and project tools', [grad.edu[0].dates,grad.exp.map(j=>j.dates),grad.proj[0].text,grad.skills],
+  ['Aug. 2021 – May 2025',['June 2025 – Present','June 2023 – Aug. 2023'],
+    'Python, Flask, PostgreSQL | Jan. 2024 – Mar. 2024\nShows 80 plows on a map in real time','C++, Python, SQL, ROS 2, Flask']);
+eq('import: an instruction is separate from the city', [yard.place,yard.unplaced],['Mobile, AL',['Your address not needed.']]);
+eq('import: all caps, school sentences, date before employer', [shop.summary,shop.exp.map(j=>j.role),shop.edu.map(s=>s.dates)],
+  ['STEADY WORK AS A TOOL AND DIE MAKER.',['TOOL AND DIE MAKER','MACHINIST'],['1989','1995']]);
+eq('import: numbered responsibilities in repeated vertical forms', [form.place,form.phone,form.exp[0].dates,form.exp[1].text],
+  ['Lagos, Nigeria (GMT+1)','+234 803 555 0142','May 2022 to date','Handled 90 chats a shift\nWon Agent of the Month three times']);
+eq('import: priced projects are duties', [site.exp.length,site.exp[0].text.split('\n')[2],site.cert.map(c=>c.name)],
+  [3,'Sample High School, Pueblo, CO ($41M, 2018-2020)',['OSHA 30','CPR','Colorado CDL Class B']]);
+eq('import: skill examples retain numeric commas', [host.skills,host.summary.split('\n')[2]],
+  ['Customer Service, Cash Handling, Teamwork','Cash Handling: Balanced a $3,000 drawer each night']);
+eq('import: subjects listed below a degree', [econ.course.map(c=>c.name),econ.unplaced],
+  [['Econometrics','Game Theory','Linear Algebra'],undefined]);
+eq('import: two employers, two promotions and one license', [controller.exp.map(j=>j.role),controller.exp[0].org===controller.exp[1].org,
+  controller.exp[1].text,controller.exp[2].text,controller.cert[0].org,controller.edu.length],
+  [['Corporate Controller','Assistant Controller','Senior Auditor','Staff Auditor'],true,'','Audited 14 private manufacturers','Massachusetts',2]);
+const stand = text=>T.parseResume('Experience\n'+text+'\n2019 - Present\n• Assisted customers.').exp[0];
+eq('import: an occupation overrides a school word', stand('School Bus Driver').role, 'School Bus Driver');
+eq('import: a real employer after the comma', stand('Registered Nurse, Cedar Clinic').org, 'Cedar Clinic');
+eq('import: an employer alone before dates', stand('Cedar Clinic').org, 'Cedar Clinic');
+eq('import: a postcode is not a contract date', T.parseResume('Experience\nTeacher, West School, Sydney NSW 2000\t2020 to date').exp[0].dates,'2020 to date');
+eq('import: skill bullets can still be a list', T.parseResume('Skills\nOffice\n- Excel\n- Word').skills, 'Office, Excel, Word');
+}
+for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144], [16, 144], [17, 204], [19, 204]]) {
   const sources = require('./tests/resume/unseen' + round), answers = require('./tests/resume/answers' + round);
   eq('import: complete resumes and answers', [sources.length, answers.length], [count, count]);
   let independent = 0;
@@ -1388,10 +1422,11 @@ for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 14
       want.name = want.name.toLowerCase().replace(/\b[a-z]/g, x => x.toUpperCase());
     }
     const exact = require('util').isDeepStrictEqual(got, want);
-    if (round === 17 && i >= sources.sets[1].start) independent += Number(exact);
+    if ((round === 17 || round === 19) && i >= sources.sets[1].start) independent += Number(exact);
     else ok('import: round ' + round + ' resume ' + (i + 1) + ' including unplaced lines', exact, got);
   });
   if (round === 17) ok('import: independent resumes, at least 55 of 60 exact', independent >= 55, independent);
+  if (round === 19) ok('import: round 19 independent resumes, at least 50 of 60 exact', independent >= 50, independent);
 }
 const resumeMix = require('./tests/resume/mix');
 for (const mode of ['legacy', 'mix']) {

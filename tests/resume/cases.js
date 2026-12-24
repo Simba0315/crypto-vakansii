@@ -2143,3 +2143,7 @@ require('./unseen16').forEach(function (text, i) { resume(text.split('\n'), answ
 // 904–1047. Initial set. 1048–1107. Independent set.
 var answers17 = require('./answers17');
 require('./unseen17').forEach(function (text, i) { resume(text.split('\n'), answers17[i]); });
+
+// 1108–1251. Round nineteen. 1252–1311. Independent set.
+var answers19 = require('./answers19');
+require('./unseen19').forEach(function (text, i) { resume(text.split('\n'), answers19[i]); });

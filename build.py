@@ -2341,6 +2341,10 @@ NO_LOCALITY = re.compile(r"(?:virtual|work from home|home|home office|nationwide
                          r"anywhere in the u\.?s\.?a?|(?:north|south|mid|new)?[ -]?(?:east|west|central|england)(?: coast| region)?)(?: office| locations?)?", re.I)
 
 
+# two towns written as one: the address takes the first of them
+TWIN = {"dallas-fort worth", "dallas-ft. worth", "dallas-ft worth", "raleigh-durham", "minneapolis-st. paul", "minneapolis-saint paul", "seattle-tacoma"}
+
+
 def us_parts(part):
     """The address of a US place that postal() cannot take apart by its commas (23 Dec 2026: 12 of 100 US places had no addressRegion in the markup,
     most of them with their state written: "US-MD-Hanover", "United States-Arizona-Chandler", "Abbott Northwestern Hospital, Minneapolis, MN",
@@ -2358,7 +2362,9 @@ def us_parts(part):
     base = re.sub(rf"\b{st}\b(?:,? \d{{5}}(?:-\d{{4}})?)?|(?i:(?<=[,>:/–-])\s*\b{full}\b)|^(?:USCA|USA?|United States(?: of America)?)\b", " | ", US_END.sub("", part))
     bits = [x for x in (re.sub(r"\s+", " ", y).strip(" .,'\"") for y in re.split(r"[,|:;>/()]|\s[-–~]\s|[-–~](?=[A-Z])", base)) if x and x not in US_ST and not NO_LOCALITY.fullmatch(x)]
     known = lambda x: whereis.town_in(x, st)
-    town = max((x for x in bits if known(x)), key=lambda x: whereis.how_known(x, st), default="") or next((" ".join(w[-k:]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[-k:]))), "") \
+    whole = [y for y in (re.sub(r"\s+", " ", x).strip(" .,'\"-") for x in re.split(r"[,|:;>/()]|\s[-–~]\s", base)) if "-" in y and y.lower() not in TWIN and whereis.how_known(y, st) > 3]     # "Winston-Salem"
+    named = whole + [x for x in bits if known(x)]
+    town = next((x for x in named if whereis.how_known(x, st) > 3), "") or max(named, key=lambda x: whereis.how_known(x, st), default="") or next((" ".join(w[-k:]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[-k:]))), "") \
         or next((" ".join(w[:k]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[:k]))), "")
     if not town and (m := re.fullmatch(rf"([A-Z][A-Za-z .']+), {st}", US_END.sub("", part))): town = m[1]                                     # "Ontario, CA, US"
     if not town and len(bits) == 1 and not re.search(r"\d", bits[0]) and len(bits[0]) < 30 and whereis.town_in(bits[0]): town = bits[0]                 # "US-MD-Andrews AFB"
@@ -9269,7 +9275,8 @@ for _loc, _want in (("Cary,North Carolina,United States", "Cary, North Carolina,
 _where = {**globals(), "zip_state": collect.zip_state, "US_STATE_NAMES": collect.US_STATE_NAMES, "icims_city": collect.icims_city}
 whereis.setup(_where, load=False); whereis.use(whereis.TRIED)
 for _place, _want in {"US-MD-Hanover": ("Hanover", "MD"), "United States-Arizona-Chandler": ("Chandler", "AZ"), "US CA San Diego": ("San Diego", "CA"), "MN-Red Wing, USA": ("Red Wing", "MN"),
-                      "Abbott Northwestern Hospital, Minneapolis, MN": ("Minneapolis", "MN"), "Bear Hollow Farms - Pineville, Missouri": ("Pineville", "MO"), "Washington, D.C., DC, US": ("Washington", "DC"),
+                      "Abbott Northwestern Hospital, Minneapolis, MN": ("Minneapolis", "MN"), "Bear Hollow Farms - Pineville, Missouri": ("Pineville", "MO"), "Waterloo Plant - Waterloo, Iowa": ("Waterloo", "IA"), "5650 University Pkwy, Winston-Salem, NC": ("Winston-Salem", "NC"),
+                      "Washington, D.C., DC, US": ("Washington", "DC"),
                       "13945 W Sunrise Blvd Sunrise, FL 33323": ("Sunrise", "FL"), "New Hyde Park, Queens, NY": ("New Hyde Park", "NY"), "Work from Home, United States": (None, None),
                       "Pensacola, FL or Houston, TX": ("Pensacola, FL or Houston, TX", None), "1100 Virginia Drive": ("1100 Virginia Drive", None), "Springfield, United States": ("Springfield", None),
                       "US-GA-REMOTE": (None, "GA"), "Ontario, CA, US": ("Ontario", "CA"), "USCA > USA > Wisconsin > Wauwatosa 540 - TNF": ("Wauwatosa", "WI"), "Beachwood Family Health and Surgery Center, OH": ("Beachwood", "OH"), 
@@ -23053,7 +23060,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          f'<p class="plain"><b>In plain words:</b> where the jobs on this site come from, how we know a job is still open, and what each label and number means. Unfamiliar word? See the <a href="{P}/glossary/">glossary</a>.</p>'
          f'<p class="lead">Last updated {fdate(TODAY)}. This page explains where every number and label on the site comes from, so you can judge how far to trust it.</p>'
          f'<h2 class="h2s">Where do the job listings come from?</h2><p>From the public hiring feeds that companies publish through their applicant tracking systems. We read the feeds of {N_FEEDS:,} companies in turn, around the clock: {CHECK_LINE[0]}. US federal jobs come from USAJOBS, the government’s own job site; ' + (f'{FACTS["telegram"]:,} posts come from public Telegram job channels, marked “From a Telegram channel” and not checked with the employer; ' if FACTS["telegram"] else '') + f'we do not copy listings from other job boards and we do not accept anonymous submissions.</p>'
-         + (f'<h2 class="h2s">How soon is a new job here?</h2><p>Half of the new jobs were on this site within {lag_words(LAG["med"])} of the employer putting them online, {LAG["h6"]}% within 6 hours and {LAG["h24"]}% within a day, '
+         + (f'<h2 class="h2s">How soon is a new job here?</h2><p>Half of the new jobs were on this site within {lag_words(LAG["med"])} of the employer putting them online{"" if lag_words(LAG["med"]) == "6 hours" else f", {LAG['h6']}% within 6 hours"} and {LAG["h24"]}% within a day, '
             f'counted over {LAG["n"]:,} recent jobs whose hiring system gives the minute (<a href="{P}/status/#speed">how it is counted</a>).</p>' if LAG else "") +
          '<h2 class="h2s">How do you know a job is still open?</h2><p>A job stays listed as open only while it is present in the employer\'s feed. When it disappears from the feed, it is marked as closed at the next reading of that feed, usually within hours and at most a day or two later, and moved to the archive. '
          'If a company\'s feed cannot be read on a given day, its jobs are left unchanged rather than closed by mistake. '

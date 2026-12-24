@@ -82,6 +82,17 @@ function wordText(data) {
     .replace(/&apos;/g, "'").replace(/&quot;/g, '"')).join('\n');
 }
 const parse = require('./assets/tools').parseResume;
+const prepare = new Function('window',part('prepareImport','useImport') + 'return prepareImport;')({HRNT:require('./assets/tools')});
+prepare(student);
+ok('send separate subject lists to Courses',student.course.map(c=>c.name).join(', '),'Design, Editing');
+ok('no second copy of courses in review',student.unplaced.length,0);
+const applicant = parse('Work Experience\nPark Ranger\nCounty Parks\n01/2020 - Present\nSupervisor: Pat Cole (303-555-0199)\nLed park tours.');
+prepare(applicant);
+ok('leave supervisor contact details off the sheet',plain({...blank(),...applicant},true).includes('555-0199'),false);
+ok('keep the job duties',applicant.exp[0].text,'Led park tours.');
+ok('explain and show private details in review',notes(applicant).includes('supervisor details') && notes(applicant).includes('555-0199'),true);
+const contracts = parse(require('./tests/resume/round19_in')[1]);
+ok('separate dates override a range in the agency name',parse(plain(contracts,true)).exp[1].dates, '07/2023 – 01/2024');
 function sheetText(record, tpl) {
   const rows = sheet({...blank(), ...record}, tpl)
     .replace(/<\/strong><span>/g, '\t').replace(/<div class="pv-when">([^<]+)<span>/g, '$1\n')
@@ -112,7 +123,7 @@ for (const tpl of ['plain', 'word', ...layouts]) {
       Object.keys({...got,...want}).filter(k=>!same(got[k],want[k])).map(k=>[k,got[k]]))), JSON.stringify(text));
   }
   console.log(tpl, count + '/' + samples.length);
-  ok('form round trip: '+tpl, count >= samples.length - 5, true);          // four name an employer and no title: the sheet prints the employer alone, without a label
+  ok('form round trip: '+tpl, count, samples.length);
 }
 const oldJob = parse('Experience\nVice President, Finance, Blue Industries, Inc., Boston, MA | 2018 – 2020');
 ok('older sheet with a department', oldJob.exp[0].role, 'Vice President, Finance');

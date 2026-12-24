@@ -57,6 +57,8 @@ _NEG = re.compile(r"\b(?:no|not|without|never|excluding|except|free of|don['’]
                   r"(?:(?:need(?:ed)?|require(?:d|s)?|work(?:ing)?|include(?:s|ing)?|have|to|be|available|any|regular|mandatory|on|late|early|shifts?|days?|evenings?|"
                   r"nights?|overnights?|after[ -]?hours|on[ -]?call|call|or|holidays?|weekends?|saturdays?|sundays?|and|overtime|pagers?)[ ,/&-]{1,4}){0,10}$")
 _OFF = re.compile(r"^[ :-]*(?:(?:work|shifts?|requirements?|rotation|duty)\b[ :,-]*)?(?:(?:is |are )?(?:off\b|free\b|none|no\b(?=$|[.,)])|not (?:required|needed)|never)|n/a\b)")
+_STAY = re.compile(r"[ ,/]*(?:and/or |and |or )?(?:[\w-]+ ){0,4}(?:stays?|travel|lodging|layovers?|hotels?|field assignments?|trips?)\b|, or double shifts")          # nights away from home are no night shift; "holidays, overnights, or double shifts" stands under every job of one employer, next to its real hours
+_TRIP = re.compile(r"\b(?:trips?|hotels?|away|out of town)\b.{0,50}\b\d{1,2} $|\btrips? of .{0,20}$")                    # "2 trips a month for 1-2 nights"
 _TRAVEL = re.compile(r"\btravel(?:ing|ling)?(?!.{0,45}(?:work| and |,)).{0,45}$")
 _OPTIONAL = _words(r"occasional(?:ly)?|some|optional|infrequent|rare(?:ly)?|as (?:needed|required|necessary|assigned)|if (?:needed|required)|may (?:be |need|work|include)|when (?:needed|required)|at times|overtime")
 _FIXED = _words(r"every|each|alternat(?:e|ing)|rotat\w*|per (?:month|week)|monthly|regular(?:ly)?|permanent")
@@ -224,10 +226,10 @@ def _part(word, left, right, title):
     if word == 'daytime':
         return 'day'
     if word.startswith('overnight'):
-        if not ('travel' in left and 'shift' not in left + right) and 'travel' not in left[-46:] and 'travel' not in right[:22] and not left.endswith(('ships ', 'shipped ', 'reprioritizing ')):
+        if not _STAY.match(right) and not re.search(r'trips?\b.{0,25}$', left) and not ('travel' in left and 'shift' not in left + right) and 'travel' not in left[-46:] and 'travel' not in right[:22] and not left.endswith(('ships ', 'shipped ', 'reprioritizing ')):
             return 'night'
         return
-    if _BOTH.search(left) or left.endswith('drive ') or _TRAVEL.search(left) or word in ('day', 'days') and left.endswith('weekend ') or right.startswith((' or night', ' and night')) and not _WORKS.search(left + right):
+    if _BOTH.search(left) or left.endswith('drive ') or _TRAVEL.search(left) or word in ('night', 'nights') and _TRIP.search(left) or word in ('day', 'days') and left.endswith('weekend ') or right.startswith((' or night', ' and night')) and not _WORKS.search(left + right):
         return
     if word in ('night', 'nights') and (left.endswith(('day or ', 'day and ')) and not _WORKS.search(left + right) or left.endswith('late ') and not right.startswith((' shift', ' work', ','))):
         return
@@ -567,6 +569,9 @@ assert not read("Imagery in any weather, day or night.") and not read("The late 
 assert read("Available to work day or night.") == {"day", "night"}
 assert not read("The job is posted until 3/13, not through 3/13.") and read("Schedule: 4/10") == {"long"}
 assert not read("Travel is needed, including occasional overnight or international trips.")
+assert read("Schedule: Sun 9a-4p, Sat 9a-4p. This may include holidays, overnights, or double shifts.") == {"weekend", "day"}, read("Schedule: Sun 9a-4p, Sat 9a-4p. This may include holidays, overnights, or double shifts.")
+assert read("This role may require overnight shifts.") == {"night"} and not read("This job may require overnight stays.")
+assert not read("Must be able to do 2+ domestic trips per month for 1-2 nights, with occasional longer trips.")
 assert not read("Closed on Sundays.") and not read("Our team is most active from 7 am to 9 pm.")
 assert read("Work daytime, evening and/or weekend shifts.") == {"day", "evening", "weekend"}
 assert read("", "Line Cook (AM & PM)") == {"day", "evening"} and read("", "Aide - All Shifts") == {"day", "evening", "night"}

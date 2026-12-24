@@ -2680,18 +2680,24 @@ _r = {"id": "t", "salary": "$17 - $22 an hour"}; assert mend_wage(_r, None, "$17
 
 import shifts
 SHIFT_STORED = Path(__file__).with_name("shift_stored.json.gz")    # {"night,weekend": [ids]}: the schedule the texts of the open jobs of 24 Dec 2026 name, read on our server
+SHIFT_FIXED = Path(__file__).with_name("shift_fixed.json")        # {id: [the codes stored on 24 Dec 2026, the right ones]}: nights in a hotel had been read as night shifts
 SHIFT_ORDER = ("day", "evening", "night", "weekdays", "weekend", "flex", "rotating", "long", "oncall")
-_shift_st = None
+_shift_st = _shift_fx = None
 
 
 def mend_shift(rec, text=None):
     """The schedule a posting names, in the codes of shifts.py ("night,weekend"), for the menu "Schedule" of the search, the top of a job page and the lists by schedule
     (24 Dec 2026). "shift" is there, empty or not, once a posting's whole text was read: the text we keep ends at 12,000 characters (clean_html), so it is not read again.
     A record stored before that takes it from SHIFT_STORED, from the text it still holds, or from its title and first lines."""
-    global _shift_st
+    global _shift_st, _shift_fx
     title, was_ = rec.get("title") or "", rec.get("shift") or ""
     if text: got = shifts.read(text, title)
-    elif "shift" in rec: return False
+    elif "shift" in rec:
+        if _shift_fx is None:
+            try: _shift_fx = json.loads(SHIFT_FIXED.read_text(encoding="utf-8"))
+            except (OSError, ValueError): _shift_fx = {}
+        if (f_ := _shift_fx.get(rec.get("id"))) and rec["shift"] == f_[0]: rec["shift"] = f_[1]; return True
+        return False
     else:
         if _shift_st is None:
             try: _shift_st = {i_: k_ for k_, ids_ in json.loads(gzip.decompress(SHIFT_STORED.read_bytes())).items() for i_ in ids_}
