@@ -2013,6 +2013,12 @@ eq('severance: no salary', T.severance({ years: '3' }), null); eq('severance: ne
     'Big Co had 312 certified H-1B filings in FY 2026 (US Department of Labor). This posting doesn’t confirm sponsorship.');
   const visaRow = row({ co: 'Big Co' }); visaRow[18] = ['Visa sponsorship'];
   eq('badges: the posting’s own words come first', F.fitBadges(visaRow, null, H1B, now, 2), [['fitb h1b', 'Visa sponsorship', 'The posting offers visa sponsorship or says it may be possible. Big Co had 312 certified H-1B filings in FY 2026 (US Department of Labor).']]);
+  const noVisa = row({ co: 'Big Co' }); noVisa[33] = 1;
+  eq('badges: a posting that refuses to sponsor says so', F.fitBadges(noVisa, null, H1B, now, 2), [['fitb h1b', 'No visa sponsorship', 'The posting says it does not offer visa sponsorship. Big Co had 312 certified H-1B filings in FY 2026 (US Department of Labor).']]);
+  const noFile = row({ co: 'Small' }); noFile[33] = 1; noFile[24] = ['ES'];
+  eq('badges: a refusal needs no filings and holds in any country', F.fitBadges(noFile, null, H1B, now, 2), [['fitb h1b', 'No visa sponsorship', 'The posting says it does not offer visa sponsorship.']]);
+  const yesFile = row({ co: 'Small' }); yesFile[18] = ['Visa sponsorship'];
+  eq('badges: so does an offer', F.fitBadges(yesFile, null, H1B, now, 2), [['fitb h1b', 'Visa sponsorship', 'The posting offers visa sponsorship or says it may be possible.']]);
   eq('badges: one answer only gives no fit mark', F.fitBadges(fresh, F.fitAnswers({ where: 'remote' }), H1B, now, 2).map((x) => x[1]), ['New today · apply early', 'Past H-1B filings']);
   eq('badges: a contradiction gives the quiet look', F.fitBadges(row({ cat: 'sales' }), A, {}, now, 2)[0].slice(0, 2), ['fitb no', 'Fits you 1/5']);
   eq('badges: nothing to say', F.fitBadges(row({ co: 'Small' }), null, H1B, now, 2), []);

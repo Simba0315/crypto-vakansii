@@ -2699,31 +2699,57 @@ assert mend_degree(_r, "You hold a bachelor’s degree") and _r["perks"] == [] a
 # NO_VISA reads: "Sponsorship Available: No", "without the need for employer visa sponsorship" and "does not provide employment-based visa
 # sponsorship" kept it. 24 Dec 2026: of 8,005 open jobs with the mark about 4,000 refuse and 700 say nothing, and a visitor who needs a visa applied there for nothing.
 VISA_SAY = re.compile(r"sponsor", re.I)
-VISA_TOPIC = re.compile(r"\bvisas?\b|immigra|\bh-?\s?1-?b\b|\bh-?1b1\b|\btn\b|\be-?3\b|\bo-?1\b|\bj-?1\b|\bopt\b|\bcpt\b|green card|permanent residen|work[- ](?:permit|authori[sz]ation|eligibility|status)|authori[sz](?:ed|ation)\b|right to work|legally (?:authori[sz]ed|eligible|able)|eligible to work|skilled worker|international (?:candidate|applicant|student|hire)|foreign national|employment (?:status|eligibility)", re.I)
+VISA_TOPIC = re.compile(r"\bvisas?\b|immigra|\bh-?\s?1-?b\b|\bh-?1b1\b|\btn\b|\be-?3\b|\bo-?1\b|\bj-?1\b|\bopt\b|\bcpt\b|green card|permanent residen|work[- ](?:permit|authori[sz]ation|eligibility|status)|authori[sz](?:ed|ation)\b|right to work|legally (?:authori[sz]ed|eligible|able)|eligible to work|skilled worker|international (?:candidate|applicant|student|hire)|foreign national|employment (?:status|eligibility)|\bwork sponsor for", re.I)
+# what else has a sponsor and the word "authorized", "visa" or "available" near it: a programme's customer, a class, a licence, an airport, the card network Visa
+VISA_FAR = re.compile(r"\b(?:government|airport|foundation|industry|corporate|technical|named|academic) sponsors?\b|\b[Tt]he Sponsor\b|\bsponsor (?:agreements?|and requirement|banks?)\b|\bBIN\b|\b[Cc]ard network|\b(?:class|CDA|exam|academy|polygraph|training|course|tuition|deal) (?:\w+ )?sponsor|"
+                      r"licensing (?:exam|and)|sponsorship and activation|(?<!sponsor )(?<!work )(?<!and )\bVisa(?:['’]s\b| (?:is|Payments?|Inc|Direct|brand|Global|Consulting|Europe|Canada|Cash|[Cc]lients?|products?)\b)|\bMastercard\b|\bCertification sponsor|\bemployers sponsoring\b|\(sponsorship provided\)|sponsored population|the employer is willing visa|Law Enforcement Academy|applicant successfully passes")
+VISA_REAL = re.compile(r"\bvisas?\b|immigra|\bh-?\s?1-?b|\btn\b|\be-?3\b|\bo-?1\b|\bj-?1\b|\bopt\b|green card|permanent residen|permit\b|(?:work|employment) authori[sz]ation|right to work|authori[sz]ed to work|eligible to work|skilled worker|international|foreign national|relocat|applicants?\b|candidates?\b", re.I)
 VISA_OTHER = re.compile(r"clearance|licens(?:e|ure)|certificat|executive sponsor|sponsors?(?:ed|ing)?\s+(?:by|events?|activit\w+|clinical|trials?|stud(?:y|ies)|projects?|research|programs?|programmes?|health|medical|insurance|plans?|benefits?|training|social|teams?|initiatives?|content|coverage|retirement|401)|(?:company|employer|school|government|state|federally|university|industry|utility|uams|firm|bank|corporate|investigator|hospital)[- ]sponsored (?!(?:\w+ ){0,2}(?:visa|work|h-?1b|immigration|employment))|sponsorship (?:deals?|sales|partner\w*|packages?|activation|opportunit\w+ for (?:events|brands)|negotiation|revenue|agreements?|propert\w+|contracts?|program)|brand|event sponsor|sponsors? (?:and|or|of|to) (?:partners|stakeholders|clients|donors|vendors|the study|investigators|project)", re.I)
-_VW = r"(?:[\w'’&/().,+-]+[ ]+)"
+_VW = r"(?:(?!but\b)[\w'’&/().,+-]+[ ]+)"          # "We do not offer relocation, but we do offer visa sponsorship"
 VISA_NO = re.compile(
-    r"\b(?:not|no|never|neither|nor|unable|cannot|can['’]?t|won['’]?t|don['’]?t|doesn['’]?t|isn['’]?t|aren['’]?t|ineligible|decline[sd]?)\b[ :,]*" + _VW + r"{0,14}?[\w'’(/-]*sponsor"
-    r"|without\b[ :,]*" + _VW + r"{0,14}?[\w'’(/-]*sponsor"
-    r"|\bunable to (?:hire|consider|accept|employ)\b[^.;]{0,240}sponsor"
-    r"|sponsor\w*[^.;!?]{0,90}?\b(?:not|no longer|unable|cannot|can['’]?t|won['’]?t|isn['’]?t|aren['’]?t|unavailable|ineligible|n/a)\b"
-    r"|sponsor\w*(?: (?:is |are |be )?(?:available|offered|provided|eligib\w+|status))?(?: for this (?:role|position|job))?\s*[:?–-]+\s*(?:no\b|none|n/a|not |unavailable|false)"
+    r"\b(?:not|no|never|neither|nor|unable|cannot|can['’]?t|won['’]?t|don['’]?t|doesn['’]?t|isn['’]?t|aren['’]?t|ineligible|decline[sd]?)\b[ :,]*" + _VW + r"{0,14}?[\w'’(/-]{0,20}sponsor"
+    r"|without\b[ :,]*" + _VW + r"{0,14}?[\w'’(/-]{0,20}sponsor"
+    r"|\bunable to (?:hire|consider|accept|employ|offer employment)\b[^.;]{0,240}sponsor|\bnot (?:be )?(?:currently |presently |able to |intend to |planning to )*(?:hir\w+|consider\w*|accept\w*|employ\w*)\b[^.;]{0,260}sponsor"
+    r"|\b(?:prohibited|barred|precluded|restricted) from\b[^.;]{0,60}sponsor|\bneed for (?:\w+ ){0,3}sponsorship\b[^.;]{0,20}\bdisqualif"
+    r"|sponsor\w{0,6}[^.;!?]{0,200}?\b(?:is|are) not (?:currently |presently )?(?:available|offered|provided|possible|supported|eligible)\b"
+    r"|\b(?:keine?|geen|aucune?|n[ãa]o|sem|sin|ning[uú]na?|nessuna?|ingen|inget|inte|ikke|nie|bez|brak)\b[^.;]{0,60}sponsor|\bpas (?:de |d['’])?[^.;]{0,30}sponsor|sponsor\w{0,6}(?: \w+){0,8} nicht\b"
+    r"|sponsor\w{0,6}[^.;!?]{0,90}?\b(?:not|no longer|unable|cannot|can['’]?t|won['’]?t|isn['’]?t|aren['’]?t|unavailable|ineligible|n/a)\b"
+    r"|\bunsponsored (?:right|work|employment)\b|sponsor\w{0,6}(?: job| position| role)?(?: (?:is |are |be )?(?:available|offered|provided|eligib\w+|status))?(?: for this (?:role|position|job))?(?: \(?Y ?/ ?N\)?)?\s*[:?–-]+\s*(?:no\b|none|n/a|n\b(?!\s*[/'’])|not |unavailable|false)"
     r"|\bno (?:\w+ ){0,3}sponsor"
-    r"|\b(?:prohibits?|precludes?|forbids?|disallows?|excludes?|rules? out)\b[^.;!?]{0,60}\bsponsor|sponsor\w*[^.;!?]{0,40}\b(?:prohibited|precluded|forbidden|excluded)\b", re.I)
+    r"|\b(?:prohibits?|precludes?|forbids?|disallows?|excludes?|rules? out)\b[^.;!?]{0,60}\bsponsor|sponsor\w{0,6}[^.;!?]{0,40}\b(?:prohibited|precluded|forbidden|excluded)\b", re.I)
 # "We offer visa sponsorship, but not relocation assistance": the refusal is of something else
-VISA_ELSE = re.compile(r"(?i)(sponsor\w*[^.;!?]{0,40}?)[,;(–-]*\s*\b(?:but|though|although|however)\b(?:(?!sponsor|\bvisas?\b|h-?1b|\bit\b|\bthis\b)[^.;!?])*\b(?:relocat\w*|housing|accommodation|moving|travel|airfare|flights?)\b[^.;!?]*")
-VISA_PART = re.compile(r"(?:\bnot\b|n['’]t\b|\bunable\b)[^.;,]{0,60}\b(?:every|each|all (?:\w+ )?(?:roles?|positions?|jobs?|candidates?|applicants?|cases|locations|hires)|guarantee\w*|always|cover)\b|\bcannot cover\b|\bnot all\b|\b(?:every|all) (?:roles?|positions?|candidates?)\b[^.;]{0,30}\bnot\b|regardless of (?:your |the )?(?:visa|immigration|sponsorship|need)|\bnot (?:be )?(?:a )?(?:problem|barrier|issue)|hesitate|at no (?:additional )?(?:cost|fee)|\bif (?:you|a candidate|the candidate|candidates)[^.;]{0,20}(?:\bnot\b|n['’]t)", re.I)
+VISA_ELSE = re.compile(r"(?i)(sponsor\w{0,6}[^.;!?]{0,40}?)[,;(–-]*\s*\b(?:but|though|although|however)\b(?:(?!sponsor|\bvisas?\b|h-?1b|\bit\b|\bthis\b)[^.;!?])*\b(?:relocat\w*|housing|accommodation|moving|travel|airfare|flights?)\b[^.;!?]*")
+# ... and "We cannot offer visa sponsorship and cannot guarantee relocation"; "not available for this role but is available for other roles": what is said of other roles
+VISA_TOO = re.compile(r"(?i)(sponsor\w{0,6}[^.;!?]{0,60}?)\s*,?\s*\band\s+(?:we\s+)?(?:cannot|can['’]t|do(?:es)? not|do(?:es)?n['’]t|(?:are|is|will) (?:not|unable)|won['’]t)\b(?:(?!sponsor|\bvisas?\b)[^.;!?])*\brelocat\w*[^.;!?]*")
+VISA_ROLES = re.compile(r"(?i)(sponsor\w{0,6}[^.;!?]{0,90}?)[,;(–-]*\s*\b(?:but|though|although|however|and|while)\b\s+(?:(?:it|we|sponsorship|visa sponsorship)\s+)?(?:is|are|may|can|do|offer|sponsor|provide)\b[^.;!?]{0,60}?\bother (?:roles?|positions?|jobs?|teams?|openings?)\b[^.;!?]*")
+VISA_PART = re.compile(r"(?:\bnot\b|n['’]t\b|\bunable\b)(?:(?! and all )[^.;,]){0,60}\b(?:every|each|all (?:\w+ )?(?:roles?|positions?|jobs?|candidates?|applicants?|cases|locations|hires)|all (?:visa )?(?:types?|circumstances|visas)|guarantee\w*|always|cover)\b|\bcannot (?:cover|guarantee)\b|\bnot (?:available|offered|possible) (?:for|in) all\b|\bnot all\b|\b(?:every|all) (?:roles?|positions?|candidates?)\b[^.;]{0,30}\bnot\b|regardless of (?:your |the )?(?:visa|immigration|sponsorship|need)|\bnot (?:be )?(?:a )?(?:problem|barrier|issue)|hesitate|at no (?:additional )?(?:cost|fee)|\bif (?:you|a candidate|the candidate|candidates)[^.;]{0,20}(?:\bnot\b|n['’]t)", re.I)
 VISA_YES = re.compile(
     r"\b(?:we|company|university|employer|team|hospital|office|firm|and|also|to|will|can|may|does|do|happy|able|willing|open|proud|gladly|it|[A-Z]\w+)\s+(?:gladly |also |currently |actively |fully |successfully |regularly )?sponsors?\b(?! licen)"
-    r"|sponsor\w*[^.;!?]{0,90}?\b(?:available|offered|provided|possible|considered|eligible|considers?|supported|included|welcome|accommodated|case[- ]by[- ]case|individual basis|optional|depend\w*)(?![a-z])"
+    r"|sponsor\w{0,6}[^.;!?]{0,90}?\b(?:available|offered|provided|possible|considered|eligible|considers?|supported|included|welcome|accommodated|case[- ]by[- ]case|individual basis|optional|depend\w*)(?![a-z])"
     r"|\b(?:offers?|offering|provides?|providing|supports?|supporting|considers?|eligible for|includ\w+|with|full|plus|comprehensive|help with|assist\w* with|covers?|open to|welcome|accommodate|accepting (?:candidates|applicants)|optional)\b[^.;!?]{0,60}?sponsor"
-    r"|sponsor\w*(?: (?:is |are )?(?:available|offered|provided))?\s*[:?–-]+\s*(?:yes\b|available|provided|we |possible|true)"
+    r"|sponsor\w{0,6}(?: (?:is |are )?(?:available|offered|provided))?\s*[:?–-]+\s*(?:yes\b|available|provided|we |possible|true)"
+    r"|^\W*(?:\w+ ){0,4}sponsorships? (?:of|for) (?:an? |your )?(?:tn|h-?1b|j-?1|o-?1|e-?3|work|employment)\b|\b(?:visas?|permits?)\b(?: (?:is|are|will be|and|process))* sponsored\b(?! by (?!the (?:company|employer)|us\b))|\bwill be sponsored for\b|\bsponsored (?:working |work )?visa(?! appl)|\bsponsoring (?:work |employment )?visas?\b"
     r"|\bwill consider\b[^.;]{0,90}sponsor|\b(?:visa|h-?1b|work permit|immigration)[^.;!?]{0,25}sponsorship is required\b[^.;]{0,170}\bwill (?:manage|submit|handle|support|cover)", re.I)
 VISA_BARE = re.compile(r"\b(?:visa|h-?1b|work permit|green card|immigration)s?\b[^.;!?]{0,25}\bsponsorships?\b", re.I)
 VISA_DUTY = re.compile(r"\b(?:own|manag\w+|coordinat\w+|prepar\w+|advis\w+|partner(?:ing)? with|experience|knowledge|familiar\w*|expertise|process\w*|compliance|overs\w+|respond|(?<!fast-)track\w*|case management|immigration cases?|maintain\w*|ensur\w+|administ\w+|petitions?|assessments?|counsel|questions?|understanding of|contact|inquir\w+)\b", re.I)
 VISA_ASK = re.compile(r"\?\s*$|\bwill you\b|\bdo you\b|\bwhether\b|\b(?:requir\w+|need\w*|seek\w*|looking for)\b[^.;!?]{0,60}sponsor|see below|details? (?:will|were)|\bnot provided\b|\bif (?:applicable )?(?:visa )?sponsorship\b", re.I)
-VISA_SURE = re.compile(r"(?<!whether )(?<!whether visa )sponsor\w*[^.;!?]{0,90}\b(?:available|offered|provided|possible|considered|reviewed|welcome\w*|encouraged|eligible|individual basis)\b|(?<!whether you )(?<!if you )\b(?:we|will|can|happy to|able to|open to|accepting (?:candidates|applicants) requiring)\b(?! you\b)[^.;!?]{0,40}sponsor|sponsorship is required\b[^.;]{0,170}\bwill\b|\bwill consider\b[^.;]{0,90}sponsor", re.I)
+VISA_SURE = re.compile(r"\bwelcom\w*[^.;]{0,60}\b(?:requir|need)\w*[^.;]{0,30}sponsor|(?<!whether )(?<!whether visa )sponsor\w{0,6}[^.;!?]{0,90}\b(?:available|offered|provided|possible|considered|reviewed|welcome\w*|encouraged|eligible|individual basis)\b|(?<!whether you )(?<!if you )\b(?:we|will|can|happy to|able to|open to|accepting (?:candidates|applicants) requiring)\b(?! you\b)[^.;!?]{0,40}sponsor|sponsorship is required\b[^.;]{0,170}\bwill\b|\bwill consider\b[^.;]{0,90}sponsor", re.I)
 FIELD_SAYS = re.compile(r"(?i)(?:yes|no|none|n/a|not (?:available|offered|authori[sz]ed|eligible|provided|applicable|at this time)|unavailable|available|true|false)\b[.,!]?\s*(?:$|[(–-]|for\b|at\b)")         # the answer on the line below "Sponsorship available:"
+# neither: only for some jobs ("offered exclusively for Principal-level roles and above"), or a pointer to more about it
+VISA_SOME = re.compile(r"(?i)\b(?:offered|available|provided)\s+(?:exclusively|only|solely) (?:for|to)\b|sponsor\w{0,6}[^.;]{0,20}\b(?:is|are) limited\b|\bfor (?:more |further )?information (?:on|about|regarding)\b|sponsorship (?:information|guidelines|policy|details)\b|\bdetails will be\b|misrepresent|\bnot disclosed\b|^This includes\b|\bmay differ\b|\b(?:available|offered|provided|possible) (?:for|in|to) other (?:roles|positions|jobs|teams|openings)\b|\bonly (?:our|the) (?:\w+ ){1,3}(?:offices?|teams?|locations?)\b|\bat the (?:masters?|bachelors?)\b[^.;]{0,40}\blevel")
+VISA_FEW = re.compile(r"(?i)\b(?:certain|some|select(?:ed)?|specific|limited|eligible) (?:\w+ )?(?:roles|positions|jobs)\b")          # "for select positions": whether for this one, it does not say
+# but "only to qualified candidates for this role" is about this role
+VISA_WHOM = re.compile(r"(?i)\b(?:(?:only|exclusively|solely)|(?:is|are) limited) (?:for|to) (?:(?:\w+ ){0,3}(?:candidates?|applicants?|individuals|people)\b|(?:this|the) (?:role|position|job)\b)|sponsorship policy (?:does|prohibits|precludes)")
+VISA_NONE = re.compile(r"(?i)\bno (?:\w+ ){0,2}sponsorship (?:is )?(?:available|offered|provided)|sponsor[^.;!?]*\bbut (?:it is |is |are )?not (?:available |offered |provided )?(?:for |in )?this (?:role|position|job|opportunity|opening)\b")
+VISA_HERE = re.compile(r"(?i)\b(?:this|the) (?:specific |particular |current )?(?:role|position|job|opportunity|posting|opening|vacancy|requisition)\b")
+# the kinds of visa: "We can sponsor TN visas, but we cannot sponsor H-1B visas" answers neither yes nor no
+VISA_NAMED = re.compile(r"(?i)\bh-?\s?1-?b1?\b|\btn\b|\be-?3\b|\bj-?1\b|\bo-?1\b|\btransfers?\b|\bopt\b|\bcpt\b|\bgreen card")
+# plain words of a work visa, so "Mastercard cannot sponsor employment visas for this role" is not the card network (VISA_FAR)
+VISA_WORK = re.compile(r"(?i)\bimmigra|\bh-?\s?1-?b\b|\b(?:employment|work)(?:-based| authori[sz]ation)? (?:visas?|permits?|sponsor)|\bvisa sponsorship|\bsponsor\w{0,6} (?:\w+ )?visas\b")
+# "We sponsor visas and do not require US work experience": what is not asked for is no visa
+VISA_NEED = re.compile(r"(?i)\b(?:do|does|will|are|is)(?: not|n['’]t) (?:required?|need)\b(?:(?!sponsor|\bvisas?\b)[^.;!?,]){0,60}?\b(?:experience|citizens?|degree|licen[cs]e|fluen\w+|residents?)\b(?!\W+sponsor)")
+VISA_CLIENT = re.compile(r"(?i)\bfor (?:our |its |their |the firm['’]s |corporate )?(?:clients?|customers?|members)\b")
+VISA_KIND = re.compile(r"(?i)\btransfers?\b|\btn\b|\be-?3\b|\bj-?1\b|\bo-?1\b|already (?:hold|in)")
 VISA_ABBR = re.compile(r"\b(U\.S\.A?|U\.K|etc|e\.g|i\.e|Inc|Ltd|Co|vs|approx|No)\.(?=[\s,)])", re.I)
 
 
@@ -2732,30 +2758,42 @@ def visa_lines(htm):
     L = degree_lines(htm); out = []
     for i, s in enumerate(L):
         if not VISA_SAY.search(s): continue
-        s = re.sub(r"(?i)\bbut (?:is |are )?not limited to\b|\bwhether or not\b|\bnot only\b|\bno matter\b", "", VISA_ABBR.sub(lambda m: m.group(1).replace(".", ""), s.replace("U.S.", "US").replace("U.K.", "UK")))
+        s = re.sub(r"(?i)\bun-able\b", "unable", s); s = re.sub(r"(?i)\bbut (?:is |are )?not limited to\b|\bwhether or not\b|\bnot only\b|\bno matter\b", "", VISA_ABBR.sub(lambda m: m.group(1).replace(".", ""), s.replace("U.S.", "US").replace("U.K.", "UK")))
         head = len(s) <= 90 and (s.rstrip()[-1:] in ":?" or not re.search(r"[.!;]", s)) and s[0] != "•"
         nxt = L[i + 1].strip("•·▪-* ") if i + 1 < len(L) else ""
         if head and FIELD_SAYS.match(nxt): out.append((s.rstrip(" :?") + ": " + nxt, False)); continue
-        for p in re.split(r"(?<=[a-z0-9)!?])[.!]\s+(?=[A-Z\"“(•*])|(?<=\?)\s+|\s•\s|;\s|\s[*|]\s", s):
+        if "?" in s: s = re.sub(r"(?i)([^.?!]*)\?\s+(?=(?:yes|no|n/a)\b[.,!]?\s*(?:$|(?-i:[A-Z(])))", lambda m: m[0] if re.search(r"(?i)\b(?:you|applicants?|candidates?)\b", m[1]) else m[1] + ": ", s)          # "Is visa sponsorship available? No."
+        for p in re.split(r"(?<=[a-z0-9)!?])[.!]\s+(?=[A-Z\"“(•*])|(?<=[a-z]{4})\.(?=[A-Z][a-z]+ )|(?<=\?)\s+|\s•\s|;\s|\s[*|]\s", s):
             if VISA_SAY.search(p): out.append((p, head))
     return out
 
 
 def visa_says(htm):
     """What a posting says of visa sponsorship: "yes" (offered, or possible), "no", or "" (nothing that answers)."""
-    yes = no = bare = False
+    yes = no = bare = False; for_yes, for_no = [], []
     for s, head in visa_lines(htm):
-        s = VISA_ELSE.sub(r"\1", s)
+        s = VISA_NEED.sub("", VISA_ROLES.sub(r"\1", VISA_TOO.sub(r"\1", VISA_ELSE.sub(r"\1", s))))
         if not VISA_TOPIC.search(s) and (VISA_OTHER.search(s) or not re.search(r"(?i)sponsorships?\b(?: is| are)?(?: \w+){0,3} ?(?:available|offered|provided|eligib|:|\?)|\bsponsorship\b.{0,40}\bnot\b|\b(?:no|not|without|future)\b.{0,60}sponsorship", s)): continue
-        if re.search(r"(?i)clearance|licensure", s) and not re.search(r"(?i)\bvisas?\b|h-?1b", s): continue
+        if re.search(r"(?i)clearance|licensure", s) and not re.search(r"(?i)\bvisas?\b|h-?1b", s) or (far := VISA_FAR.search(s)) and not (far[0][:4] in ("Visa", "Mast") and VISA_WORK.search(s)) or VISA_SOME.search(s) and not (VISA_WHOM.search(s) and VISA_HERE.search(s) or VISA_NONE.search(s)) or VISA_FEW.search(s) and not VISA_HERE.search(s): continue
+        if s.rstrip()[-1:] == "?": continue               # a question of the application form
+        if VISA_NONE.search(s): no = True; for_no.append(s); continue
+        if VISA_NAMED.search(s) and re.search(r"(?i)sponsor[^.;!?]*\bbut not (?:for )?(?:the |a )?(?:h-?\s?1-?b|tn|e-?3|j-?1|o-?1|green cards?)\b", s): continue          # "TN visas but not H-1B visas"
         if VISA_PART.search(s):
-            if re.search(r"(?i)we can (?:support|help|assist)", s) or re.search(r"(?i)\b(?:we|do|can|will|may)\b[^.;]{0,40}(?<!not )sponsor|sponsor\w* may\b", re.sub(r"(?i)\b(?:not|n['’]t)\b.*", "", s)): yes = True
+            if re.search(r"(?i)we can (?:support|help|assist)", s) or re.search(r"(?i)\b(?:we|do|can|will|may)\b[^.;]{0,40}(?<!not )sponsor|sponsor\w{0,6} may\b", re.sub(r"(?i)\b(?:not|n['’]t)\b.*", "", s)): yes = True; for_yes.append(s)
             continue
-        if VISA_NO.search(s): no = True; continue
-        if s.rstrip()[-1:] == ":" or VISA_ASK.search(s) and not VISA_SURE.search(s): continue
-        if VISA_YES.search(s) and not (VISA_DUTY.search(s) and not re.search(r"(?i)\b(?:we|will|can|may|is|are|offer\w*|provides?|considers?)\b|\bavailable", s)): yes = True
+        half = re.split(r"(?i)[,;]?\s*\b(?:but|however|although|though|while|whereas)\b", s)          # "TN visas yes, H-1B no" in one sentence
+        if len(half) == 2 and all(VISA_SAY.search(x) for x in half) and len({bool(VISA_NO.search(x)) for x in half}) == 2:
+            y_, n_ = sorted(half, key=lambda x: bool(VISA_NO.search(x)))
+            if VISA_YES.search(y_) and (VISA_NAMED.search(n_) or VISA_KIND.search(y_)): yes = no = True; for_yes.append(y_); for_no.append(n_); continue
+        if VISA_NO.search(s) or re.search(r"(?i)\bmay not be able to\b[^.;]{0,260}sponsor", s): no = True; for_no.append(s); continue
+        if s.rstrip()[-1:] in ":?" or VISA_ASK.search(s) and not VISA_SURE.search(s): continue
+        if VISA_CLIENT.search(s): continue                            # immigration work for the firm's clients
+        if VISA_YES.search(s) and not (VISA_DUTY.search(s) and not re.search(r"(?i)\b(?:we|will|can|may|is|are|offer\w*|provides?|considers?)\b|\bavailable", s)) and (VISA_REAL.search(s) or re.search(r"(?i)sponsorship", s)): yes = True; for_yes.append(s)
         elif VISA_BARE.search(s) and not VISA_DUTY.search(s) and (s[0] == "•" or len(s) <= 90): bare = True
-    return "" if yes and no else "yes" if yes else "no" if no else "yes" if bare else ""
+    if yes and no:             # "We sometimes sponsor. This position is not eligible": what is said of this job counts, unless one kind of visa is offered and another refused
+        here_y, here_n = any(VISA_HERE.search(s) for s in for_yes), any(VISA_HERE.search(s) for s in for_no)
+        return "" if here_y == here_n or any(VISA_KIND.search(s) for s in for_yes) else "yes" if here_y else "no"
+    return "yes" if yes else "no" if no else "yes" if bare else ""
 
 
 # The same of "Relocation support": "Relocation Assistance Provided: No" kept the mark, for perks() looks for the two words and NO_RELO for a few forms of refusal
@@ -2784,7 +2822,27 @@ for _t, _w in (("<p>Sponsorship Available:</p><p>No</p>", "no"), ("Company polic
                ("Visa sponsorship: We do sponsor visas! However, we aren't able to successfully sponsor visas for every role and every candidate.", "yes"), ("Visa sponsorship may be available depending on individual circumstances.", "yes"),
                ("This role will consider visa sponsorship for the right person.", "yes"), ("<li>Own visa sponsorship, renewals and relocations with outside counsel.</li>", ""), ("We will sponsor your Top Secret clearance. Clearance sponsorship available.", ""),
                ("Please tell us whether you will now or in the future require visa sponsorship.", ""), ("Lead the valuation of sponsorship packages and executive sponsors.", ""), ("H-1B sponsorship available. J-1 waiver sponsorship is not available.", ""),
-               ("U.S. work visa sponsorship (such as TN, O-1, H-1B, etc.) is not available for this role.", "no"), ("We are unable to consider applicants with a Green Card, on a work visa, or who need work visa sponsorship now or later.", "no")):
+               ("This is not a visa sponsored position and all applicants must be legally authorized to work in South Africa.", "no"), ("Unsponsored right to work in the United States", "no"), ("Visa Sponsored Job: No", "no"),
+               ("This role is eligible for TN sponsorship.Successful sponsorship will require state licensure and completion of the VisaScreen.", "yes"), ("Employer will sponsor visas for specific positions.", ""), ("Employment visa sponsored by the company", "yes"),
+               ("Sponsorship is available for this position and other select roles", "yes"), ("We welcome applications from candidates who require visa sponsorship.", "yes"), ("We will not sponsor individuals at the Masters or Bachelors level for employment visas for this job opening.", ""),
+               ("Temporary work authorization or the need for sponsorship may disqualify you from employment.", "no"), ("Until federal law changes, Acme is prohibited from offering sponsorship for any immigrant visas.", "no"),
+               ("<p>GM does not provide immigration-related sponsorship for this role.</p><p>This includes direct company sponsorship and any work authorization requiring a written submission.</p>", "no"),
+               ("We are un-able to sponsor an employment visa at this time.", "no"), ("Please note the Company may not be able to employ candidates who have United States work authorization related to certain US visa categories, or support future H-1B sponsorship at this time.", "no"),
+               ("US work authorization sponsorship (H-1B, TN) is offered exclusively for Principal-level roles and above.", ""), ("Support the Sponsor’s Entitlement Programs as well as Authentication and Authorization.", ""), ("<li>ECE class sponsorship may be available.</li>", ""),
+               ("Acme occasionally offers work authorization sponsorship for critical roles. However, this opportunity currently does not offer work authorization sponsorship.", "no"), ("We are unable to offer H1B visa sponsorship for this position. We are able to sponsor a TN visa for Canadian citizens.", ""),
+               ("<li>Residence and work permit sponsored</li>", "yes"), ("We are open to sponsoring employment visas for this role; however sponsorship is not available for all visa types.", "yes"), ("We're happy to sponsor international candidates. While we cannot guarantee your visa, we have been successful in sponsoring candidates.", "yes"),
+               ("Sponsorship of new applicants for employment authorization, or any other immigration-related support, is not available for this position.", "no"), ("Is Sponsorship Available?", ""), ("This role is eligible for TN sponsorship", "yes"),
+               ("U.S. work visa sponsorship (such as TN, O-1, H-1B, etc.) is not available for this role.", "no"), ("We are unable to consider applicants with a Green Card, on a work visa, or who need work visa sponsorship now or later.", "no"),
+               ("Are you authorized to work in the United States without employer sponsorship?", ""), ("Visa sponsorship is available only to qualified candidates for this role.", "yes"), ("Our visa sponsorship policy does not permit us to sponsor this position.", "no"),
+               ("Mastercard cannot sponsor employment visas for this role.", "no"), ("Visa sponsorship is available for other positions at our company.", ""), ("Only our London office offers visa sponsorship for its vacancies.", ""),
+               ("We can sponsor TN visas, but we cannot sponsor H-1B visas.", ""), ("We sponsor H-1B visas for this job but cannot sponsor J-1 visas.", "yes"), ("While we do sponsor H-1B visas for some jobs, this role is not eligible for sponsorship.", "no"),
+               ("Experience sponsoring work visas for clients is required.", ""), ("We sponsor visas and do not require previous US work experience.", "yes"), ("You do not need to be a US citizen because we offer visa sponsorship.", "yes"),
+               ("Will not require citizen sponsorship", "no"), ("Applicants must not require, now or in the future, visa sponsorship.", "no"), ("Visa " + "sponsor" * 400, ""),
+               ("We cannot offer visa sponsorship and cannot guarantee relocation.", "no"), ("Visa sponsorship is available only for this position.", "yes"), ("Visa sponsorship is not available for this role but is available for other roles.", "no"),
+               ("Visa sponsorship is available for other roles but not for this role.", "no"), ("Visa sponsorship policy: No sponsorship available.", "no"), ("We can sponsor TN visas but not H-1B visas.", ""), ("Visa sponsorship available (Y/N): N", "no"),
+               ("We do not offer relocation, but we do offer visa sponsorship.", "yes"), ("Is visa sponsorship available? No.", "no"), ("Is visa sponsorship available? Yes.", "yes"), ("Do you require visa sponsorship? No", ""), ("Do you require sponsorship? Yes/No", ""),
+               ("Wij bieden geen visa sponsorship aan.", "no"), ("Pas de visa sponsorship.", "no"), ("Não oferecemos visa sponsorship.", "no"), ("Visa sponsorship and relocation assistance are not available.", "no"),
+               ("Visa sponsorship for this and other roles is not available.", "no"), ("We sponsor visas and cannot guarantee relocation.", "yes")):
     assert visa_says(_t) == _w, (_t, visa_says(_t), _w)
 for _t, _w in (("Relocation Assistance Provided: No", True), ("<p>Relocation Assistance Eligible:</p><p>No</p>", True), ("<p>Relocation Assistance Available</p><p>No Stone Unturned Foundation</p>", False), ("We are not able to offer visa sponsorship or relocation assistance at this time.", True),
                ("Not based in Denver? We offer a relocation bonus.", False), ("<li>Relocation assistance</li>", False), ("While we are unable to provide visa sponsorship, we are happy to support relocation to Prague.", False), ("Not all positions are eligible for relocation assistance.", False)):
@@ -2797,23 +2855,76 @@ _perk_off = None
 
 
 def mend_perks(rec, text=None):
-    """The marks "Visa sponsorship", "Relocation support" and "4-day week" go from a posting whose text refuses them or speaks of something else."""
+    """The marks "Relocation support" and "4-day week" go from a posting whose text refuses them or speaks of something else ("Visa sponsorship": mend_visa)."""
     global _perk_off
-    if not any(p_ in ("Visa sponsorship", "Relocation support", "4-day week") for p_ in rec.get("perks") or ()): return False
+    if not any(p_ in ("Relocation support", "4-day week") for p_ in rec.get("perks") or ()): return False
     if _perk_off is None:
         try: _perk_off = {k_: set(ids_) for k_, ids_ in json.loads(PERK_STORED.read_text(encoding="utf-8")).items()}
         except (OSError, ValueError): _perk_off = {}
     t_ = text or rec.get("desc") or ""
-    off = lambda p_: rec.get("id") in _perk_off.get(p_, ()) and not t_ or bool(t_) and (
-        p_ == "Visa sponsorship" and visa_says(t_) != "yes" or p_ == "Relocation support" and relo_refused(t_) or p_ == "4-day week" and not WEEK_4.search(t_))
+    off = lambda p_: rec.get("id") in _perk_off.get(p_, ()) and not t_ or bool(t_) and (p_ == "Relocation support" and relo_refused(t_) or p_ == "4-day week" and not WEEK_4.search(t_))
     keep_ = [p_ for p_ in rec["perks"] if not off(p_)]
     if len(keep_) == len(rec["perks"]): return False
     rec["perks"] = keep_
     return True
 
 
+# What a posting says of a visa is asked once, of its whole text, when the posting is read; the record keeps the answer as two marks, never both: "visa_no" for a refusal, the
+# perk "Visa sponsorship" for an offer. "vt" says that it was asked, and by which rules (raise VISA_V when visa_says changes, and make VISA_STORED again): nothing read later
+# (the description, cut at 12,000 characters and gone after 14 days, or the kept file) may turn the answer round. 24 Dec 2026, the second reader's finding.
+VISA_V = 1
+VISA_STORED = Path(__file__).with_name("visa_stored.json.gz")   # {"no"|"yes"|"": [ids]}: the answers read on our server in the whole texts of the open jobs of 24 Dec 2026
+_visa_st = None
+
+
+def set_visa(rec, said):
+    """Puts the answer "yes", "no" or "" on the record; True when it said something else."""
+    perks_, done = rec.get("perks") or [], False
+    if ("Visa sponsorship" in perks_) != (said == "yes"): rec["perks"] = [p_ for p_ in perks_ if p_ != "Visa sponsorship"] + ["Visa sponsorship"] * (said == "yes"); done = True
+    if bool(rec.get("visa_no")) != (said == "no"):
+        if said == "no": rec["visa_no"] = 1
+        else: del rec["visa_no"]
+        done = True
+    return done
+
+
+def mend_visa(rec, text=None):
+    """The answer of the whole text (the norm wrapper), or of VISA_STORED and what is left of the text for a record from before this rule. Until 24 Dec 2026 a refusal was looked
+    for page by page (build.says_sponsor), so the lists, which hold no text, and every posting older than 14 days said "This posting doesn\u2019t confirm sponsorship" of a plain
+    refusal; and an offer had its mark only in the words PERK_RULES knows ("eligible for TN sponsorship" had none: every third offer)."""
+    global _visa_st
+    if text is None:
+        if rec.get("vt") == VISA_V: return False
+        if _visa_st is None:
+            try: _visa_st = {i_: k_ for k_, ids_ in json.loads(gzip.decompress(VISA_STORED.read_bytes())).items() for i_ in ids_}
+            except (OSError, ValueError, EOFError): _visa_st = {}
+        rec["vt"] = VISA_V
+        t_ = rec.get("desc") or ""; whole_ = 0 < len(t_) <= 7000          # a longer one may have lost its last lines (clean_html)
+        said = visa_says(t_) if "sponsor" in t_.lower() else ""
+        if not (said and whole_): said = _visa_st.get(rec.get("id"), said)
+        if not said and not whole_ and rec.get("id") not in _visa_st:          # nothing to go by but the opening lines: what the record says stays
+            if "sponsor" not in (rec.get("excerpt") or "").lower() or visa_says(rec["excerpt"]) != "no": return False
+            said = "no"
+    else:
+        rec["vt"] = VISA_V
+        said = visa_says(text) if "sponsor" in text.lower() else ""
+    return set_visa(rec, said)
+
+
+_held_v, _visa_st = _visa_st, {"a": "no", "b": "yes", "c": ""}
+_r = {"desc": "<p>Must be authorized to work in the U.S. without sponsorship.</p>"}; assert mend_visa(_r) and _r["visa_no"] == 1 and not mend_visa(_r), _r
+_r["desc"] = ""; assert not mend_visa(_r) and _r["visa_no"] == 1          # its text is gone: the answer stays
+assert mend_visa(_r, "<p>We offer visa sponsorship.</p>") and "visa_no" not in _r and _r["perks"] == ["Visa sponsorship"] and mend_visa(_r, "<p>Event sponsors.</p>") and _r["perks"] == [], _r
+_r = {"id": "a", "perks": ["Visa sponsorship", "Equity"]}; assert mend_visa(_r) and _r == {"id": "a", "perks": ["Equity"], "visa_no": 1, "vt": VISA_V}, _r
+for _i, _t, _w in (("a", "We offer visa sponsorship for this role.", (["Visa sponsorship"], None)), ("b", "We cannot sponsor visas.", ([], 1)), ("c", "We offer visa sponsorship for this role.", (["Visa sponsorship"], None))):
+    _r = {"id": _i}; mend_visa(_r, _t); assert not mend_visa(_r) and (_r.get("perks") or [], _r.get("visa_no")) == _w, _r          # a text read today has the word over the kept file
+_r = {"excerpt": "We cannot sponsor visas."}; assert mend_visa(_r) and _r["visa_no"] == 1
+_r = {"visa_no": 1, "desc": "<p>Cut.</p>" * 900}; assert not mend_visa(_r) and _r["visa_no"] == 1
+_visa_st = _held_v; del _held_v
+
+
 _r = {"id": "t", "perks": ["Equity", "Visa sponsorship", "Relocation support", "4-day week"]}
-assert not mend_perks(_r) and mend_perks(_r, "Visa sponsorship: No. Relocation assistance: No. A four-day weekend every fifth week.") and _r["perks"] == ["Equity"]
+assert not mend_perks(_r) and mend_perks(_r, "Visa sponsorship: No. Relocation assistance: No. A four-day weekend every fifth week.") and _r["perks"] == ["Equity", "Visa sponsorship"]
 assert not mend_perks({"id": "t", "perks": ["Visa sponsorship", "4-day week"]}, "We offer visa sponsorship and a 4-day work week.")
 
 
@@ -3228,10 +3339,10 @@ def mend_stored(jobs):
 
 
 _MENDS = (("opening_lines_whole", mend_lead), ("pay_from_its_text", mend_paid), ("wage_from_its_text", mend_wage), ("no_rank_in_title", mend_level), ("asks_for_a_degree", mend_degree),
-          ("marks_its_text_refuses", mend_perks), ("years_from_the_whole_text", mend_years), ("last_day_read", mend_closes), ("hands_on_not_remote", mend_hands), ("hybrid_read", mend_hybrid),
+          ("marks_its_text_refuses", mend_perks), ("refuses_to_sponsor_a_visa", mend_visa), ("years_from_the_whole_text", mend_years), ("last_day_read", mend_closes), ("hands_on_not_remote", mend_hands), ("hybrid_read", mend_hybrid),
           ("hours_from_the_whole_text", mend_hours), ("schedule_from_the_whole_text", mend_shift))
 # without the tables of stored answers (half a million ids) and their mark: this file is imported by every process that parses, and by the server's programs
-_TABLES = ("_paid", "_degrees", "_perk_off", "_years_st", "_wage_st", "_shift_st", "_shift_fx", "_posting_st")
+_TABLES = ("_paid", "_degrees", "_perk_off", "_years_st", "_wage_st", "_shift_st", "_shift_fx", "_posting_st", "_visa_st")
 _held = {t_: globals()[t_] for t_ in _TABLES}
 globals().update(dict.fromkeys(_TABLES, {})); _mends = "test"
 _rs = [{"id": "t-1", "title": "Clinic Lead", "years": 1, "desc": "<p>At least 1 year here.</p><p>3+ years of healthcare experience required</p>"}, {"id": "t-2", "title": "Cook", "mv": mends(), "years": 9}]
@@ -3427,7 +3538,8 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text); mend_shift(rec, text)
     mend_posting(rec, text); mend_langs(rec, tongues.tongues(rec["title"], text))
     whole_ = (a[1] if len(a) > 1 else k.get("desc")) or ""          # Lever's closing part ("additional": "You must reside in Canada.") is in the page's text alone
-    mend_open(rec, whole_ if isinstance(whole_, str) and len(whole_) > len(text) else text)
+    whole_ = whole_ if isinstance(whole_, str) and len(whole_) > len(text) else text
+    mend_open(rec, whole_); mend_visa(rec, whole_)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 

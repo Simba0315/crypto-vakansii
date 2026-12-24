@@ -1082,6 +1082,26 @@ lengths for meat cutters, BACB eligibility from 1 Jan 2027 (two routes; 4 superv
 steps, Oregon's CMA rule changes and Washington's medication assistant rule (1 Jul 2026), the MACE moving to Credentia, BCCI
 competencies (page of 6/2025), ABPM's alternative pathway for podiatrists (applications 2027 and 2028 only).
 
+## 23 more roles, and 42 rules widened (24 Dec 2026)
+
+- 110,439 open jobs (12%) stood on no role page. The new rules put 19,368 of them on one; every loss was read (1,932 assistant managers moved from retail sales
+  associates to their own role, 24 to property manager). The roles are named in `bls_wages.ROLE` under that date; household-manager and document-controller have no
+  honest match there.
+- A role needs two more things than the list above says: `STUDIED` and `WORKED_AT` in resume_examples.py (what such a person studied and two invented employers), and
+  `not_roles` in interview_bank.SUBJECTS where the questions of its first family do not fit.
+- The survey behind bls_wages.py counts tips and commission as wages and leaves out overtime (its technical notes). Four notes said the opposite until this day.
+- The local sample needs real jobs of a new role: at least 20 for its page (`by_role`), 8 with pay for its salary page.
+
+## What a posting says of a work visa (24 Dec 2026)
+
+- `collect.visa_says` answers "yes", "no" or "" from the sentences with "sponsor" in them. Of 88,966 open postings that use the word, 49,986 refuse, 4,480 offer and the
+  rest speak of something else or of some jobs only. `mend_visa` keeps the refusal as `visa_no` and the offer as the mark "Visa sponsorship"; visa_stored.json.gz holds
+  both for records whose text is gone.
+- Before a change of the rule read its answers employer by employer, not posting by posting: one template covers hundreds (Roblox "may not be able to employ", Curaleaf
+  "is prohibited from offering", Baxter "un-able" were taken for offers). A blind reading of 140 postings agreed on 44 of 45 refusals and 49 of 50 offers.
+- A row of a list drawn on our server has no text. An answer read from a text must not be kept for such a record: `says_sponsor` kept "nothing said" from the row and the
+  job's own page then repeated it.
+
 ## How-to-become pages for hands-on work (2 Dec 2026)
 
 `roles_info.hands_on(slug)` decides which kinds of work are hands-on: every role in any of `HANDS_ON_FAMILIES` (skilled-trades,

@@ -270,7 +270,7 @@ def doc(rec, descr, codes=None, day=""):
             "t": int(rec.get("t") or 0), "fs": seen_at(rec), "ts": max(int(rec.get("ts") or 0) or day_start(posted), int(rec.get("bump") or 0)),
             "rot": hashlib.md5(f"{day}-{rec['slug']}".encode()).hexdigest() if premium else "",
             # the line under the title in the results (summary): stored, not searched (no mapping, and the index is "dynamic": false)
-            "sum": duties(rec, body if descr else ""), "yrs": int(rec.get("years") or 0), "ck": int(re.sub(r"\D", "", str(rec.get("last_seen") or "")[:10]) or 0) if rec.get("active") else 0,      # the day it was last found on its employer's list
+            "sum": duties(rec, body if descr else ""), "yrs": int(rec.get("years") or 0), "nv": int(bool(rec.get("visa_no"))), "ck": int(re.sub(r"\D", "", str(rec.get("last_seen") or "")[:10]) or 0) if rec.get("active") else 0,      # the day it was last found on its employer's list
             "ckey": (company + SEP + (rec.get("rkey") or role_key(title, rec.get("location") or "")))[:2000]}      # the same role posted once per city is one row with "+N more locations"
 
 
@@ -566,7 +566,7 @@ BOOLS = ("ti", "nosal", "real", "remote", "hybrid", "entry", "crypto", "any",
 BOTH_HOURS = "Full-time or part-time"          # a job offered either way holds both types; its row says this (build.BOTH_HOURS, assets/site.js etIs)
 RELAX = ("q", "cat", "lvl", "loc", "city", "sal", "age", "perk", "kind", "shift", "co", "etype", "remote", "hybrid", "xl", "entry", "crypto", "any", "real", "skills")
 SRC = ["slug", "title", "company", "place", "remote", "hybrid", "featured", "crypto", "anywhere", "pool", "urgent", "cat", "level", "tags",
-       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum", "yrs", "ck", "shift"]
+       "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum", "yrs", "nv", "ck", "shift"]
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,199}")
 # the schedule a posting names (shifts.py), as the menu "Schedule" and the pages say it (24 Dec 2026)
 SHIFTS = {"day": "Day shift", "evening": "Evening shift", "night": "Night shift", "weekdays": "Weekdays", "weekend": "Weekend work", "flex": "Flexible hours",
@@ -851,12 +851,12 @@ def row(src, extra=0, logo=False, now=None):
     (only in its first week, else 0), country codes, has a logo, other postings of the same role, the time we first saw it in minutes (only
     in its first week, else 0; an index loaded before 27 Nov 2026 has none), a line of the duties (summary; "" from an index loaded
     before 17 Dec 2026), the years of experience the posting asks for, the day the job was last found on its employer's list as yyyymmdd (both 24 Dec 2026)]. flags as in data/index.json:
-    1 remote, 2 featured, 4 crypto, 8 anywhere, 16 talent pool, 32 hybrid, 64 urgently hiring."""
+    1 remote, 2 featured, 4 crypto, 8 anywhere, 16 talent pool, 32 hybrid, 64 urgently hiring; and here 128: the posting refuses to sponsor a visa."""
     b = lambda k: int(bool(src.get(k)))
     t, fs, now = int(src.get("t") or 0), int(src.get("fs") or 0), now or int(time.time())
     posted = (src.get("posted") or "")[:10].replace("-", "")
     return [src["slug"], src.get("title") or "", src.get("company") or "", src.get("place") or "",
-            b("remote") | 2 * b("featured") | 4 * b("crypto") | 8 * b("anywhere") | 16 * b("pool") | 32 * b("hybrid") | 64 * b("urgent"),
+            b("remote") | 2 * b("featured") | 4 * b("crypto") | 8 * b("anywhere") | 16 * b("pool") | 32 * b("hybrid") | 64 * b("urgent") | 128 * b("nv"),
             src.get("cat") or "", src.get("level") or "", list(src.get("tags") or [])[:8], src.get("salary") or "",
             int(posted) if posted.isdigit() else 0, int(src.get("pay_hi") or 0), list(src.get("places") or []), list(src.get("perks") or []),
             BOTH_HOURS if isinstance(src.get("etype"), list) else src.get("etype") or "", t // 60 if t and now - t < WEEK else 0, list(src.get("cc") or [])[:3], int(bool(logo)), int(extra),
@@ -1034,6 +1034,7 @@ def _test():
     assert doc({"slug": "x", "title": "Engineer", "posted": "2026-11-20", "ts": 0}, "")["ts"] == day_start("2026-11-20") > 0
     r = row(d, 2, True, now=1795000000 + 3600)
     assert r[:4] == ["nurse-acme", "Director of Nursing", "Acme", "Austin, TX"] and r[4] == 1 | 64 and r[9] == 20261120 and r[10] == 120000
+    assert row(doc({"slug": "x", "title": "Clerk", "visa_no": 1}, "", {}, "2026-11-25"))[4] == 128
     assert r[14] == 1795000000 // 60 and r[15] == ["US"] and r[16] == 1 and r[17] == 2
     assert row(d, now=1795000000 + 8 * 86400)[14] == 0              # an exact time only in the posting's first week
     # the dial: the hour asked for starts on a quarter, one job a company, desk work first; an index without fs says so

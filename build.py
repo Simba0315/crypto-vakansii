@@ -682,7 +682,7 @@ def places_of(loc):
 
 
 ROLES = [   # (name, slug, pattern matched against the job title)
-    ("Software engineer", "software-engineer", r"software (engineer|developer)|\bswe\b|\bsde\b|member of technical staff|software development engineer(?! in test)|software dev engineer"),
+    ("Software engineer", "software-engineer", r"software (engineer|developer)|\bswe\b|\bsde\b|member of technical staff|software development engineer(?! in test)|software dev engineer|\b(?:application|power platform) developers?\b"),
     ("Backend engineer", "backend-engineer", r"back[- ]?end"), ("Frontend engineer", "frontend-engineer", r"front[- ]?end|\bui (engineer|developer)"),
     ("Full-stack engineer", "full-stack-engineer", r"full[- ]?stack"), ("Mobile engineer", "mobile-engineer", r"\bios\b|android|mobile (engineer|developer|software)|mobile (?:application|app) (?:engineer|developer)|react native|flutter"),
     ("DevOps engineer", "devops-engineer", r"devops|dev ops|platform engineer|infrastructure engineer|cloud (engineer|architect)"),
@@ -693,10 +693,10 @@ ROLES = [   # (name, slug, pattern matched against the job title)
     ("Cybersecurity", "cybersecurity", r"security (engineer|analyst|architect|researcher|operations)|appsec|infosec|penetration|cyber|threat|detection (and|&) response"),
     ("QA engineer", "qa-engineer", r"\bqa\b(?!\s*[\/&]\s*(?:qc|ra)\b|\s+sorter)|quality assurance (?:\(qa\) )?(?:senior )?(?:engineer|analyst|tester|automation)|software quality assurance|\bsdet\b|software (?:development )?engineer in test|test automation|automation (?:test|qa)|software test"),
     ("Embedded engineer", "embedded-engineer", r"embedded (software |systems |firmware |linux |c )?(engineer|developer)|firmware"), ("Blockchain engineer", "blockchain-engineer", r"^(?!.*\b(?:investigators?|coach|writer|editor|journalist|teacher|tutor|lawyer|bd|business development|country lead|risk|crimes?)\b).*(?:blockchain|smart contract|solidity|protocol engineer)"),
-    ("Engineering manager", "engineering-manager", r"engineering manager|head of engineering|director,? (of )?engineering|vp,? (of )?engineering"),
+    ("Engineering manager", "engineering-manager", r"engineering manager|\bsoftware development managers?\b|head of engineering|director,? (of )?engineering|vp,? (of )?engineering"),
     ("Product manager", "product-manager", r"product manager|product owner|product lead\b|(head of|director,? (of )?|vp,? (of )?)product(?! (design|marketing|security|operations|engineering|sales|analytics|counsel|partnerships))"),
     ("Product designer", "product-designer", r"product designer|ux designer|ui designer|ux/ui|ui/ux|user experience|design lead|interaction designer"),
-    ("Program and project manager", "program-manager", r"program manager|\btpm\b|project manager"),
+    ("Program and project manager", "program-manager", r"program manager|\btpm\b|project manager|\bmanager (?:of )?programs\b"),
     ("Solutions engineer", "solutions-engineer", r"solutions? (engineer|architect|consultant)|sales engineer|forward deployed|customer engineer"),
     ("IT support", "it-support", r"\bit (support|specialist|technician|administrator|engineer|manager|operations)|help ?desk|desktop support|systems? administrator|sysadmin"),
     ("Account executive", "account-executive", r"account executive|\bae\b"), ("Customer success manager", "customer-success-manager", r"customer success|\bcsm\b"),
@@ -744,6 +744,12 @@ for _t, _on, _off in (
         ("Service Writer", (), ("content-writer",)), ("Content Writer", ("content-writer",), ()), ("Target Analyst Reporter", (), ("operators", "content-writer")),
         ("Porter", ("operators",), ()), ("Customer Support Specialist", ("customer-support",), ()), ("Direct Support Professional", (), ("customer-support",)),
         ("Sales Engineer", ("sales-engineer",), ()),
+        # the second reader's titles of 24 Dec 2026: another trade under the same words
+        ("Assistant Community Manager - Video Games", ("community-manager",), ("property-manager",)), ("Assistant Community Manager - The Oaks Apartments", ("property-manager",), ("community-manager",)),
+        ("Retail Sales Assistant Manager", (), ("retail-sales-associate",)), ("Aircraft Fuel Associate - Airport Ramp", (), ("retail",)), ("CMA - Income Tax Preparation", (), ("medical-assistant",)),
+        ("Crew Member - Car Wash", (), ("food-service-worker",)), ("HVAC Appointment Scheduler", (), ("scheduler",)), ("Asset Protection Attorney - Estate Planning", (), ("loss-prevention",)),
+        ("Family Assistant - Child Protective Services", (), ("household-manager",)), ("Train Mover", (), ("mover",)), ("Furniture Mover - Will Train", ("mover",), ()), ("Assistant Community Manager - Mobile Games", ("community-manager",), ("property-manager",)), ("ASIC Librarian", (), ("librarian",)), ("Satellite Telemetry Technician", (), ("monitor-technician",)),
+        ("Endo Tech - Endodontics", (), ("endoscopy-technician",)), ("Operating Engineer - Excavator Operator", (), ("building-engineer",)), ("CAN Bus Monitor Software Engineer", (), ("bus-monitor",)),
         # the roles added on 27 Nov 2026 for their resume examples: titles from the full record they must take and must leave
         ("Certified Medical Assistant (CMA)", ("medical-assistant", "healthcare"), ()), ("Clinical Assistant Professor", (), ("medical-assistant",)),
         ("Medical Assistant Instructor", (), ("medical-assistant",)), ("Certified Medication Aide (CMA)", (), ("medical-assistant",)),
@@ -1016,6 +1022,115 @@ for _t, _on, _off in (
         ("Meat Clerk Part Time", ("butcher",), ()), ("Meat Cutter", ("butcher",), ()), ("Butcher", ("butcher",), ()), ("Meat Department Manager", (), ("butcher",)),
         ("Meat Buyer", (), ("butcher",)), ("Meat Delivery Driver", (), ("butcher",)),
         ("", (), ("analyst", "nursing")),
+        # Open titles, 24 Dec 2026. The same short name may describe a different trade.
+        ("Application Developer", ("software-engineer",), ()), ("Power Platform Developer", ("software-engineer",), ()),
+        ("Product Developer", (), ("software-engineer",)), ("Software Development Manager", ("engineering-manager",), ()),
+        ("Product Development Engineer", (), ("engineering-manager",)), ("Manager Programs 2", ("program-manager",), ()),
+        ("Manager in Training", (), ("program-manager", "assistant-manager")), ("AI Training Contributor - Welsh - Remote", ("ai-trainer",), ()),
+        ("Training Coordinator", (), ("ai-trainer",)), ("Activity Security Representative (ASR) III", ("industrial-security",), ()),
+        ("Information Systems Security Officer", ("information-security",), ("industrial-security",)),
+        ("Activity Security Representative", ("industrial-security",), ("information-security",)),
+        ("Teach English From Home with YiYi", ("education",), ()), ("Work From Home", (), ("education",)),
+        ("In-Store Lead Generator", ("sales-development",), ()), ("Appointment Setter", ("sales-development",), ()),
+        ("Lead Generator Installer", (), ("sales-development",)), ("Lead Generator Design Engineer", (), ("sales-development",)),
+        ("Sales Counselor", ("sales-representative",), ()), ("Salesperson", ("sales-representative",), ()),
+        ("Admissions Counselor", (), ("sales-representative",)), ("Brand Educator", ("brand-ambassador",), ()),
+        ("Nurse Educator", (), ("brand-ambassador",)), ("Member Service Representative", ("customer-support",), ()),
+        ("Customer Advisor - Night Stock flow", (), ("customer-support",)), ("Rental Showing Agent", ("real-estate-agent",), ()),
+        ("Showing Assistant", (), ("real-estate-agent",)), ("General Clerk III", ("administrative-assistant",), ()),
+        ("General Clerk or Bagger", (), ("administrative-assistant",)), ("Order Fulfillment Associate", ("warehouse-associate",), ()),
+        ("Email Fulfillment Specialist", (), ("warehouse-associate",)), ("Fulfillment Staff Pharmacist", (), ("warehouse-associate",)),
+        ("Heavy Civil Pipelayer", ("plumber-pipefitter",), ()), ("Pipe Layer", ("plumber-pipefitter",), ()),
+        ("Pipeline Engineer", (), ("plumber-pipefitter",)), ("SEIU Environmental Svcs Worker", ("janitor-cleaner",), ()),
+        ("Environmental Scientist", (), ("janitor-cleaner",)), ("Cat Sitter", ("animal-caretaker",), ()), ("Patient Sitter", (), ("animal-caretaker",)),
+        ("Broista - San Antonio, TX", ("barista",), ()), ("7 Brew Brewista", ("barista",), ()), ("Brewrista", ("barista",), ()),
+        ("Brewer", (), ("barista",)), ("Store Worker", ("retail",), ()), ("Fuel Associate", ("retail",), ()),
+        ("Fuel Truck Driver", (), ("retail",)), ("Sales Store Checker", ("cashier",), ()), ("Checker", (), ("cashier",)),
+        ("Courtesy Clerk", ("grocery-associate",), ()), ("Delicatessen Clerk", ("grocery-associate",), ()),
+        ("Office Clerk", ("administrative-assistant",), ("grocery-associate",)), ("Key Lead", ("store-manager", "retail-sales-associate"), ()),
+        ("Store Team Lead", ("store-manager",), ()), ("Key Account Manager", (), ("store-manager", "retail-sales-associate")),
+        ("Brand Representative - Annapolis Mall, Hollister", ("retail-sales-associate",), ()),
+        ("JD Associate - Queens Center, Elmhurst, NY", ("retail-sales-associate",), ()),
+        ("Sales Stylist", ("retail-sales-associate",), ()), ("Retail Stylist", ("retail-sales-associate",), ()),
+        ("Commission Sales - Accessories - Fashion Island", ("retail-sales-associate",), ()),
+        ("Beauty Advisor", ("retail-sales-associate",), ()), ("Beauty Sales", ("retail-sales-associate",), ()),
+        ("Stylist", (), ("retail-sales-associate",)), ("Hair Stylist / Full Service Salon", (), ("retail-sales-associate",)),
+        ("Seasonal: Overnight Inbound (Stocking) (T0753)", ("stocker",), ()), ("4am Inbound (Stocking)", ("stocker",), ()),
+        ("AM Inbound", ("stocker",), ()), ("Overnight Inbound", ("stocker",), ()),
+        ("Full-Time Inbound Sales Representative (Urgently Hiring)", (), ("stocker",)), ("Remote Inbound Call Center Representative", (), ("stocker",)),
+        ("Crew Member", ("food-service-worker",), ()), ("Little Caesars - Crew - 3372", ("food-service-worker",), ()),
+        ("Little Caesars - Crew Member - 2310", ("food-service-worker",), ()), ("Food Expeditor", ("food-service-worker",), ()),
+        ("Expo", ("food-service-worker",), ()), ("Pizza Maker", ("food-service-worker",), ()), ("Breakfast Attendant", ("food-service-worker",), ()),
+        ("FOH", ("food-service-worker",), ()), ("BOH", ("food-service-worker",), ()), ("Team Member", (), ("food-service-worker", "retail-sales-associate")),
+        ("Landscape Crew Member", (), ("food-service-worker",)), ("Crew Member / Flagger", (), ("food-service-worker",)),
+        ("AV Team Lead (Expo)", (), ("food-service-worker",)), ("BBLV - FOH Engineer", (), ("food-service-worker",)),
+        ("Bar Back", ("bartender",), ()), ("Budtender", ("retail",), ("bartender",)),
+        ("Insurance Agency Owner", ("insurance-agent",), ()), ("Exclusive Life Specialist - HI", ("insurance-agent",), ()),
+        ("Child Life Specialist", (), ("insurance-agent",)), ("Financial Solutions Advisor Registration Candidate", ("financial-advisor",), ()),
+        ("Financial Consultant", ("financial-advisor",), ()), ("Controller/Financial Consultant", (), ("financial-advisor",)),
+        ("Assistant Community Manager - Alta Grandway", ("property-manager", "assistant-manager"), ("community-manager",)),
+        ("Assist Community Manager", ("property-manager",), ("community-manager",)),
+        ("Community Manager (Lease-Up) - The Wald", ("property-manager",), ("community-manager",)),
+        ("Influencer & Community Manager", ("community-manager",), ("property-manager",)),
+        ("House Attendant", ("housekeeper",), ()), ("Scale House Attendant", (), ("housekeeper",)),
+        ("Educational Assistant", ("teacher-assistant",), ()), ("Educational Aide", ("teacher-assistant",), ()),
+        ("Graduate Assistant", (), ("teacher-assistant",)), ("Kids Club Associate", ("childcare-worker",), ()),
+        ("Room Leader", ("childcare-worker",), ()), ("Retail Backroom Leader", (), ("childcare-worker",)),
+        ("Telehealth Gynecologist", ("physician",), ()), ("Clinic RN - Obstetrics and Gynecologist", (), ("physician",)),
+        ("Critical Care Tech", ("patient-care-technician",), ()), ("Critical Care Nurse", (), ("patient-care-technician",)),
+        ("Health Information Specialist I", ("medical-records-specialist",), ()), ("Medical Records Clerk", ("medical-records-specialist",), ()),
+        ("Medical Office Assistant", (), ("medical-records-specialist",)), ("Medical Support Assistant", ("patient-access-representative",), ("medical-records-specialist",)),
+        ("Clips/Materials non-office Clerk 2nd Shift - JD", (), ("administrative-assistant",)),
+        ("Clinical Scribe - CMA - Float Pool - FT", (), ("medical-assistant",)),
+        ("Surg Tech II", ("surgical-technologist",), ()), ("Surgical Assistant - Operating Room", ("surgical-technologist",), ()),
+        ("Oral Surgical Assistant", (), ("surgical-technologist",)), ("Surgical Assistant at OMS of Utah", (), ("surgical-technologist",)),
+        ("Advanced Medical Support Assistant", ("patient-access-representative",), ()), ("Program Support Assistant", (), ("patient-access-representative",)),
+        ("Support Worker", ("direct-support-professional",), ()), ("Direct Service Worker", ("direct-support-professional",), ()),
+        ("Family Support Worker (GLFS)", (), ("direct-support-professional", "caregiver")), ("Care Assistant", ("caregiver",), ()),
+        ("Healthcare Assistant", ("caregiver",), ()), ("Vitamin/Body Care Assistant", (), ("caregiver",)),
+        ("Auxiliaire de vie H/F", ("home-health-aide",), ()), ("Aide à domicile H/F", ("home-health-aide",), ()),
+        ("Aide a Domicile Cdi H/F", ("home-health-aide",), ()), ("Responsable de secteur d'aide à domicile", (), ("home-health-aide",)),
+        ("CMA", ("medical-assistant",), ()), ("Med Assistant Cert", ("medical-assistant",), ()),
+        ("Certified Medicine Aide CMA", (), ("medical-assistant",)), ("CMA/CMT/QMA", (), ("medical-assistant",)),
+        ("Specimen Processor", ("lab-technician",), ()), ("Histotechnologist", ("lab-technician",), ()),
+        ("Histotechnologist Education Specialist", (), ("lab-technician",)),
+        # A supervisor on the sales floor, a household employee and a building architect each need their own list.
+        ("Assistant Manager", ("assistant-manager",), ()), ("Part-Time Assistant Manager - Level 1", ("assistant-manager",), ("retail-sales-associate",)),
+        ("Coffee Shop Assistant Manager", ("assistant-manager",), ("retail-sales-associate",)),
+        ("Part Time Assistant Property Manager", ("assistant-manager", "property-manager"), ("retail-sales-associate",)),
+        ("Assistant Store Manager", ("assistant-manager",), ()), ("Assistant General Manager", ("assistant-manager",), ()),
+        ("Assistant Restaurant Manager", ("assistant-manager",), ()), ("Little Caesars - Co-Manager - 2312", ("assistant-manager",), ("food-service-worker",)),
+        ("Executive Assistant/Office Manager", (), ("assistant-manager",)), ("Executive Assistant/Manager", (), ("assistant-manager",)),
+        ("Manager", (), ("assistant-manager",)), ("Interior Designer", ("interior-designer",), ()),
+        ("Senior Interior Designer, Robot Industrial Design", (), ("interior-designer",)), ("Assistant Professor of Interior Design", (), ("interior-designer",)),
+        ("Project Architect", ("architect",), ()), ("Licensed Architect", ("architect",), ()), ("Architectural Designer", ("architect",), ()),
+        ("Software Architect", (), ("architect",)), ("Solutions Architect", (), ("architect",)), ("Data Architect", (), ("architect",)),
+        ("Landscape Architectural Designer", (), ("architect",)), ("Surgery Scheduler", ("scheduler",), ()),
+        ("Patient Scheduling Coordinator", ("scheduler",), ()), ("Project Scheduler", (), ("scheduler",)), ("Master Scheduler", (), ("scheduler",)),
+        ("Loss Prevention Detective", ("loss-prevention",), ()), ("Assets Protection Specialist", ("loss-prevention",), ()),
+        ("Data Loss Prevention Engineer", (), ("loss-prevention",)), ("Contact Center Representative, Loss Prevention", (), ("loss-prevention",)),
+        ("House Manager & Family Assistant", ("household-manager",), ()), ("Front of House Manager", (), ("household-manager",)),
+        ("Nanny", ("childcare-worker",), ("household-manager",)), ("Tour Guide - Ghost Tour", ("tour-guide",), ()),
+        ("Tour Manager", (), ("tour-guide",)), ("Tree Trimmer", ("tree-trimmer",), ()), ("Arborist Trainee", ("tree-trimmer",), ()),
+        ("Sales Arborist", (), ("tree-trimmer",)), ("Skilled Labourer / Groundworker", (), ("tree-trimmer",)),
+        ("Mover / Helper", ("mover",), ()), ("Seasonal Temporary Bag Mover", (), ("mover",)), ("Library Assistant", ("librarian",), ()),
+        ("Reference Librarian", ("librarian",), ()), ("ECAD Librarian", (), ("librarian",)), ("Config Management Librarian 3", (), ("librarian",)),
+        ("Assistant Fitness Manager", ("fitness-manager",), ()), ("Personal Training Manager", ("fitness-manager",), ()),
+        ("Personal Trainer", (), ("fitness-manager",)), ("Telemetry Technician / Nights", ("monitor-technician",), ()),
+        ("Monitor Technician", ("monitor-technician",), ()), ("EEG Monitor Technician I", (), ("monitor-technician",)),
+        ("Telemetry Engineer", (), ("monitor-technician",)), ("Endoscopy Technician", ("endoscopy-technician",), ()),
+        ("GI Lab Tech", ("endoscopy-technician",), ()), ("Assoc Endoscopic Repair Tech", (), ("endoscopy-technician",)),
+        ("Anesthesia Technician", ("anesthesia-technician",), ()), ("Veterinary Technician - Anesthesia", (), ("anesthesia-technician",)),
+        ("Registered Polysomnographic Technologist", ("sleep-technologist",), ()), ("Sleep Specialty Consultant", (), ("sleep-technologist",)),
+        ("Sustainability Analyst", ("sustainability",), ()), ("Business Solution Architect - Compliance & Sustainability", (), ("sustainability", "architect")),
+        ("Laundry Aide", ("laundry-attendant",), ()), ("Laundry Supervisor", (), ("laundry-attendant",)),
+        ("Quality Assurance Specialist", ("quality-assurance-specialist",), ()), ("Software Quality Assurance Specialist/Applications Tester", (), ("quality-assurance-specialist",)),
+        ("Operating Engineer", ("building-engineer",), ()), ("Stationary Engineer", ("building-engineer",), ()),
+        ("Chief Engineer (Hotel Maintenance)", ("building-engineer",), ()), ("Chief Engineer", (), ("building-engineer",)),
+        ("School Bus Monitor", ("bus-monitor",), ()), ("Monitor", (), ("bus-monitor",)), ("School Bus Driver", (), ("bus-monitor",)),
+        ("Survey Party Chief", ("surveyor",), ()), ("Professional Land Surveyor", ("surveyor",), ()), ("Quantity Surveyor", (), ("surveyor",)),
+        ("Gas Leak Survey Technician, Columbus, OH", (), ("surveyor",)), ("Document Controller", ("document-controller",), ()),
+        ("Document Control Specialist", ("document-controller",), ()), ("Financial Controller", (), ("document-controller",)),
         # the live titles of every role page, read on 21 Dec 2026: what a word of the pattern also means (roles_info.ROLE_NOT)
         ("Ruby on Rails Developer", ("ruby-developer",), ()), ("Senior Software Engineer (Ruby)", ("ruby-developer",), ()), ("Physician - J.W. Ruby Memorial Hospital", (), ("ruby-developer",)),
         ("Customer Care Specialist I (Rails)", (), ("ruby-developer",)), ("Senior Java Engineer", ("java-developer",), ()), ("Barista at Bongo Java Coffee Shop", (), ("java-developer",)),
@@ -1519,7 +1634,9 @@ HOURS_ONLY = re.compile(r"(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn|(?:\d(
 HOURS_LEAD = re.compile(r"^(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn)(?:\s*(?:/|or|&|and)\s*(?:(?:part|full)[- ‑]?time|per[- ‑]diem|prn))*\s+(?=[A-Za-z]{2})", re.I)
 
 
-@lru_cache(maxsize=32768)
+# every list page counts the short titles of its jobs, page after page over half a million different ones: a store of 32,768 had dropped each before it was asked for again
+# (131 s of the build on 24 Dec 2026). The page server, which imports this file and has little memory, keeps the small one
+@lru_cache(maxsize=None if __name__ == "__main__" else 32768)
 def short_title(t):
     """A job title without the notes after a bracket, comma or dash, for counting titles ("Software Engineer, Backend (Remote)" ->
     "Software Engineer"). 26 Nov 2026: titles that open with the season ("Summer 2027 - Software Engineering Intern", "June 2027 Co-op -
@@ -4281,36 +4398,30 @@ def h1b_tip(company):
 # said nothing of sponsorship, and its only explanation was a title, which a phone does not show. It reads "Past H-1B filings" now, with
 # the reason in words, and the posting's own words come first: "Visa sponsorship" when it mentions sponsorship (its perk, collect.PERKS)
 # and "No visa sponsorship" when one of its sentences says sponsorship is not offered. The job page says it in its "At a glance" list too,
-# so a tap on a card (which opens the job) shows the words. site.js fitBadges draws the same; the rows it reads carry the perks but not the
-# text, so a card it draws says "Past H-1B filings" where the build's says "No visa sponsorship" (both true).
-H1B_SAID = {}
-
-
+# so a tap on a card (which opens the job) shows the words. site.js fitBadges draws the same from the row (its flag for visa_no: 24 Dec 2026).
 def says_sponsor(j):
-    """What the posting itself says of visa sponsorship: "yes" (the perk "Visa sponsorship"), "no" (collect.visa_says reads a
-    refusal in it, "Sponsorship available: No" too: 24 Dec 2026), or ""."""
+    """What the posting itself says of visa sponsorship: "yes" (the perk "Visa sponsorship"), "no" (the record's mark visa_no, set by
+    collect.mend_visa; or collect.visa_says reads a refusal in the text of a record not mended yet), or ""."""
+    if j.get("visa_no"): return "no"
     if "Visa sponsorship" in (j.get("perks") or ()): return "yes"
-    k_ = j.get("slug") or j.get("id")
-    if k_ not in H1B_SAID:
-        tx_ = (j.get("desc") or "") + "\n" + (j.get("excerpt") or "")
-        H1B_SAID[k_] = "no" if "sponsor" in tx_.lower() and collect.visa_says(tx_) == "no" else ""
-    return H1B_SAID[k_]
+    if j.get("vt"): return ""                  # its whole text was asked when it was read
+    tx_ = (j.get("desc") or "") + "\n" + (j.get("excerpt") or "")
+    return "no" if "sponsor" in tx_.lower() and collect.visa_says(tx_) == "no" else ""
 
 
 def h1b_say(j):
-    """(the mark's words, the reason in a sentence) for an open US job of an employer with certified H-1B filings, or None."""
-    tip = h1b_tip(j["company"]) if j.get("active") else ""
-    if not tip: return None
-    lands = {c_ for c_, _ in countries_of(j.get("location") or "")}
-    if lands and not lands & {"US", "PR"}: return None         # a US visa says nothing about a job in Madrid (22 Dec 2026); site.js fitBadges, the same
-    said = says_sponsor(j)
-    if said == "yes": return "Visa sponsorship", "The posting offers visa sponsorship or says it may be possible. " + tip
-    if said == "no": return "No visa sponsorship", "The posting says it does not offer visa sponsorship. " + tip
-    return "Past H-1B filings", tip + " This posting doesn’t confirm sponsorship."
+    """(the mark's words, the reason in a sentence) for an open job whose posting offers or refuses a visa, and for an open US job of an employer with certified
+    H-1B filings; or None. Until 24 Dec 2026 a plain refusal was shown only at an employer with such filings, one in three of them."""
+    if not j.get("active"): return None
+    tip, said = h1b_tip(j["company"]), says_sponsor(j)
+    if tip and (lands := {c_ for c_, _ in countries_of(j.get("location") or "")}) and not lands & {"US", "PR"}: tip = ""      # US filings say nothing about a job in Madrid (22 Dec 2026); site.js fitBadges, the same
+    if said == "yes": return "Visa sponsorship", ("The posting offers visa sponsorship or says it may be possible. " + tip).strip()
+    if said == "no": return "No visa sponsorship", ("The posting says it does not offer visa sponsorship. " + tip).strip()
+    return ("Past H-1B filings", tip + " This posting doesn’t confirm sponsorship.") if tip else None
 
 
 def h1b_pill(j, link=False):
-    """The H-1B mark (h1b_say) on an open US job of an employer with certified H-1B filings; on the job page it leads to the visa sponsorship jobs."""
+    """The visa mark of an open job (h1b_say); on the job page it leads to the visa sponsorship jobs."""
     say = h1b_say(j)
     if not say: return ""
     return (f'<a class="pill fitb h1b" href="{P}/perks/visa-sponsorship/" title="{e(say[1])}">{say[0]}</a>' if link
@@ -4336,10 +4447,15 @@ def _h1b_check():
             assert h1b_say(mk(30 + i_, d_))[0] == "Past H-1B filings", d_
         assert h1b_say(mk(33, "Not only is the role on site, we cannot sponsor H-1B visas for it."))[0] == "No visa sponsorship"
         assert h1b_say(mk(34, "Must be authorized to work in the U.S. without sponsorship."))[0] == "No visa sponsorship"
+        assert h1b_say(mk(35))[0] == "Past H-1B filings" and h1b_say(mk(35, "We cannot sponsor visas."))[0] == h1b_say(dict(mk(36), visa_no=1))[0] == "No visa sponsorship"
         assert h1b_say(mk(21, "", (), "Madrid, Spain")) is None and h1b_say(dict(mk(22), active=False)) is None
+        # what the posting says itself stands without any filings, and in any country (24 Dec 2026)
+        assert h1b_say(mk(23, "We cannot sponsor visas.", (), "Madrid, Spain")) == h1b_say(dict(mk(24), company="Acme Nofile Test", visa_no=1)) == ("No visa sponsorship", "The posting says it does not offer visa sponsorship.")
+        assert h1b_say(dict(mk(25, "", ["Visa sponsorship"]), company="Acme Nofile Test"))[1] == "The posting offers visa sponsorship or says it may be possible." and h1b_say(dict(mk(26), company="Acme Nofile Test")) is None
+        assert h1b_say(dict(mk(27, "We cannot sponsor visas."), vt=1))[0] == "Past H-1B filings"          # the answer on the record has the word, not the cut text
         assert h1b_pill(mk(1), link=True).endswith('>Past H-1B filings</a>') and "H-1B sponsor<" not in h1b_pill(mk(1))
     finally:
-        del H1B["acme-h1b-test"]; h1b_tip.cache_clear(); H1B_SAID.clear()
+        del H1B["acme-h1b-test"]; h1b_tip.cache_clear()
 
 
 _h1b_check()
@@ -8893,9 +9009,10 @@ NOT_MUST = re.compile(r"\b(?:preferred|preferably|ideally|optional|desir\w+|a pl
                       r"in lieu|substitut\w*|may|we offer|reimbursement|equal opportunity|discrimination)\b", re.I)
 
 
-def job_needs(full, years=0, excerpt="", speaks=""):
+def job_needs(full, years=0, excerpt="", speaks="", no_visa=False):
     """The box "Key requirements". speaks: the line on the languages the posting asks for (speaks_line), first in the box: without the language there is no
-    applying, and "Customer Experience Manager - French and Spanish" named only "2+ years of experience" there (24 Dec 2026)."""
+    applying, and "Customer Experience Manager - French and Spanish" named only "2+ years of experience" there (24 Dec 2026).
+    no_visa: the posting refuses to sponsor a visa (says_sponsor), the last line of the box: who needs one reads it before the posting, not after it."""
     found, section, start, preferred = [], "", None, ""
     for m in JOB_LINE.finditer(full):
         s = " ".join(html.unescape(re.sub("<[^>]+>", "", m[2])).split())
@@ -8934,12 +9051,14 @@ def job_needs(full, years=0, excerpt="", speaks=""):
         found.append((None, m[1]))
     if years and years > 0 and not any(re.search(r"\byears?\b", line, re.I) for _, line in found):
         found.append((None, f"{years}+ year{'s' if years != 1 else ''} of experience"))
-    if not found and not speaks: return "", full
+    lines = ([speaks] if speaks else []) + [line for _, line in found[:2]]
+    if no_visa and not any("sponsor" in line for line in lines): lines.append("Right to work without visa sponsorship")
+    if not lines: return "", full
     at = found[0][0] if found else None
     if at is not None: full = full[:at] + full[at:].replace('>', ' id="requirements" tabindex="-1">', 1)
     link = ('<a href="#requirements">See all requirements</a>' if at is not None else
             '<a href="#description">See job description</a>' if full or excerpt else '<a href="#job-facts">See job details</a>')
-    return ('<section class="jneeds"><h2>Key requirements</h2><ul>' + "".join(f'<li>{e(line)}</li>' for line in ([speaks] if speaks else []) + [line for _, line in found[:2]]) + '</ul>'
+    return ('<section class="jneeds"><h2>Key requirements</h2><ul>' + "".join(f'<li>{e(line)}</li>' for line in lines) + '</ul>'
             + (f'<p><b>Preferred</b> {e(preferred)}.</p>' if preferred else "")
             + link + "</section>"), full
 
@@ -8983,6 +9102,8 @@ assert apply_site("https://boards.greenhouse.io/test") == ("boards.greenhouse.io
 assert apply_site("https://notgreenhouse.io/greenhouse.io")[1] == "Apply on company site"
 assert not job_needs("<p>Preferred Qualifications:</p><li>RN license</li><p>No degree required</p>")[0]
 assert "or equivalent experience" in job_needs("<h3>Minimum qualifications</h3><li>Degree or equivalent experience</li>")[0]
+assert "<li>2+ years of experience</li><li>Right to work without visa sponsorship</li></ul>" in job_needs("", 2, "", "", True)[0] and "Right to work" in job_needs("", 0, "", "", True)[0]
+assert job_needs("<h3>Requirements</h3><li>Must be authorized to work in the US and require no sponsorship</li>", 0, "", "", True)[0].count("sponsorship") == 1
 assert not job_needs("", 0, "Experience preferred")[0] and "2+ years of experience" in job_needs("", 2)[0]
 assert not job_hours({"title": "Cashier"}, "<p>Benefits for full-time staff</p>", [])[0]
 assert "<b>Part-time · Night shift · Weekend work</b>" in job_hours({"title": "Nurse", "etype": "Part-time", "shift": "night,weekend"}, "", [])[0]
@@ -9087,7 +9208,7 @@ def job_page(j, active_by_cat):
     again = REPOST.get((j["company"], j["title"].lower(), j["location"].lower())) if j["active"] else None
     if again and again < (j.get("first_seen") or ""): rows.append(("History", f"Posted again: an earlier posting of this role closed on {fdate(again)}"))
     if j["active"] and j.get("last_seen"): rows.append(("Last checked", checked_html(j)))
-    if (h1b_ := h1b_say(j)): rows.append(("H-1B", e(h1b_[1])))         # the mark's reason in words: a phone shows no title (23 Dec 2026, h1b_say)
+    if (h1b_ := h1b_say(j)): rows.append(("H-1B" if "H-1B" in h1b_[1] else "Visa sponsorship", e(h1b_[1])))         # the mark's reason in words: a phone shows no title (23 Dec 2026, h1b_say)
     ats = j["id"].split("-", 1)[0]
     if j["active"]:
         rows.append(("Source", (f'A post in the public Telegram channel <a href="https://t.me/{e(j["tg"])}" rel="nofollow noopener">@{e(j["tg"])}</a>; not checked with {e(j["company"])}' if j.get("tg") else
@@ -9193,7 +9314,7 @@ def job_page(j, active_by_cat):
         tldr = (f'<p class="tldr"><strong>{e(j["title"])}</strong> at {e(j["company"])}{where} is closed. '
                 f'{"It closed on " + fdate(j["closed"]) if j.get("closed") else "The employer took it down"} and it no longer takes applications.</p>')
     # the heading names the job (perfect-page standard, 26 Nov 2026: every H2 carries the page's key, never a bare "About the role")
-    needs, full = job_needs(full, j.get("years"), j.get("excerpt") or "", speaks_line(j.get("langs"), tongues.english(j["tags"], full or j.get("excerpt") or ""))) if j["active"] else ("", full)
+    needs, full = job_needs(full, j.get("years"), j.get("excerpt") or "", speaks_line(j.get("langs"), tongues.english(j["tags"], full or j.get("excerpt") or "")), says_sponsor(j) == "no") if j["active"] else ("", full)
     hrs_ = hours_info.of_html(j.get("desc") or "", j["title"])
     hours, full = job_hours(j, full, hrs_)
     about_h = f'<h2 class="jdesc" id="description" tabindex="-1"><span>{e(j["title"])}:</span> Job description</h2>'
@@ -10498,7 +10619,9 @@ def outage_page(active):
 def live_read_ok():
     """When our server last read each company's board to the end (serve.py /api/latest?checked=1, from live.py's table read_ok), as
     {company: seconds since 1970}; empty when the live site does not answer (then the figure is this program's own reads only)."""
-    if os.environ.get("HRN_LIVE_CHECKS") == "0": return {}
+    if os.environ.get("HRN_LIVE_CHECKS") == "0":
+        DOWN.clear(); DOWN.update(known_outages())          # what records.py says without the server's own store, so a sample build and its records test agree
+        return {}
     import urllib.request
     try:
         req = urllib.request.Request(FULL + "/api/latest?checked=1", headers={"User-Agent": "JobsEveryHourBuild/1.0 (+https://jobseveryhour.com/about/)"})
@@ -11335,10 +11458,14 @@ def main():
     SU_PAGE = len(su_) >= 20
     # H-1B jobs (the 27 Nov 2026 list, item 11, "pages on H-1B visas as Jobright has"; 8 Dec 2026): the US jobs of the employers the
     # Department of Labor certified H-1B Labor Condition Applications for in the latest fiscal year (data/h1b.json, h1b.py).
-    # /perks/visa-sponsorship/ holds the postings whose own text mentions sponsorship; this list holds every US job of an employer that files.
+    # /perks/visa-sponsorship/ holds the postings whose own text mentions sponsorship; this list holds every US job of an employer that files,
+    # but for the postings that say themselves that they do not sponsor (24 Dec 2026: they stood here too, first of all the ones a visitor who needs a visa opened for nothing).
     H1B_FY = max((int(y_) for d_ in H1B.values() for y_ in d_["fy"]), default=0)
     h1b_cos = {c for c in companies if (d_ := H1B.get(slugify(c))) and d_["fy"].get(str(H1B_FY), [0])[0]}
     h1b_ = [j for j in active if j["company"] in h1b_cos and any(c_ == "US" for c_, _ in countries_of(j["location"] or ""))]
+    h1b_all, h1b_ = len(h1b_), [j for j in h1b_ if says_sponsor(j) != "no"]
+    H1B_NO = h1b_all - len(h1b_)
+    print(f"H-1B jobs: {len(h1b_):,}, and {H1B_NO:,} at the same employers whose posting refuses to sponsor", flush=True)
     H1B_PAGE = len(h1b_) >= 20
     season_sets(active)                          # the season, class and software engineering internship pages this build makes (SEASON), known before any page is written
     on_list, same_ = defaultdict(list), {}                # the lists each job is on (JOB_LISTS), for the search: ?kind=night-shift
@@ -13485,7 +13612,8 @@ def main():
         pay_a = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in active if j.get("usd"))
         cap_x = [c for c in cos_h if re.search(r"\buniversity\b|\bcollege\b(?! board)", c, re.I)]     # only names that say so; a for-profit school is not exempt, hence "ask"
         h1b_first = ("What counts as an H-1B job here?", f"A job in the United States at an employer the US Department of Labor certified H-1B Labor Condition Applications for "
-                     f"in fiscal year {H1B_FY} ({H1B_SPAN.get(fy_s, '')}), from its LCA disclosure data. Today that is {len(h1b_):,} open jobs at {len(cos_h):,} employers. " + H1B_WHAT)
+                     f"in fiscal year {H1B_FY} ({H1B_SPAN.get(fy_s, '')}), from its LCA disclosure data. Today that is {len(h1b_):,} open jobs at {len(cos_h):,} employers. "
+                     + (f"{H1B_NO:,} more US jobs at such employers say in the posting that they do not sponsor a visa, and are left out. " if H1B_NO else "") + H1B_WHAT)
         h1b_extra = [("Will these employers sponsor my H-1B visa?", "Not for every job. A certified LCA shows that the employer has filed for H-1B workers, new hires or people already on staff; "
                       "whether it will file for you depends on the role and on the employer. Ask the recruiter early whether this role can be sponsored."
                       + (f" {visa_n:,} of these postings mention visa sponsorship in their own text; all postings that do are on the visa sponsorship list." if visa_n else "")),
@@ -15618,7 +15746,7 @@ def main():
                                 for i, (n_, _y, m_, c_) in enumerate(top_h)) + "</table></div>"
                             + f'<p class="note">Ranked among the employers with open jobs on {SITE} today, by the H-1B filings the Department of Labor certified for them. '
                             + e(H1B_WHAT) + f" Each employer’s page has its own block with the jobs it filed for and the wages listed."
-                            + (f' Every US job of these employers, whether or not the posting mentions a visa: <a href="{P}/h1b-jobs/">{len(h1b_):,} H-1B jobs</a>.' if H1B_PAGE else "")
+                            + (f' The US jobs of these employers, except the postings that refuse to sponsor: <a href="{P}/h1b-jobs/">{len(h1b_):,} H-1B jobs</a>.' if H1B_PAGE else "")
                             + f"</p><p class=\"note\">{h1b_source()}</p>")
         out_ += section("How do I find an employer that sponsors a visa?", '<ol class="steps">'
                         "<li><b>Start with postings that say it.</b> The list on this page holds jobs whose text offers sponsorship or says it may be possible; postings that say no are left out. Read the wording: some offer it only for certain visas or people.</li>"
@@ -22948,7 +23076,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     del rw_sample
     # Every page with a posting's text is written and the last count over the texts is done: the exports below read the other fields only
     for j in active: j.update(desc="", excerpt="")
-    DUTY.clear(); H1B_SAID.clear()
+    DUTY.clear()
     rw_pct = lambda k_: f"{100 * k_ / RW_N:.0f}%" if k_ * 100 >= RW_N else "under 1%"
 
     def rw_used(x):
@@ -23837,7 +23965,8 @@ All of them on one page: {FULL}/help/{llm_help}
         tail = j["slug"][len(base) + 1:]
         return int(tail) if j["slug"].startswith(base + "-") and tail.isdigit() and tail[0] != "0" else j["slug"]
     idx_row = lambda j: ([slug_ref(j), j["title"], ci[j["company"]], j["location"], int(j["remote"]) | 2 * int(j["featured"]) | 4 * int(bool(j.get("crypto"))) | 8 * int(bool(j.get("anywhere"))) | 16 * int(j["pool"]) | 32 * int(bool(j.get("hybrid"))) | 64 * int(bool(j.get("urgent")))
-              | 128 * int(bool(j.get("tg"))) | 256 * int(str(j.get("id") or "").startswith("usajobs-")) | sum(512 << i_ for i_, k_ in enumerate(search_engine.SHIFTS) if k_ in (j.get("shift") or "").split(",")),          # from 512 on: the schedule ("w")
+              | 128 * int(bool(j.get("tg"))) | 256 * int(str(j.get("id") or "").startswith("usajobs-")) | sum(512 << i_ for i_, k_ in enumerate(search_engine.SHIFTS) if k_ in (j.get("shift") or "").split(","))
+              | (512 << len(search_engine.SHIFTS)) * int(bool(j.get("visa_no"))),          # from 512 on: the schedule ("w"), and after it: the posting refuses to sponsor a visa
               cat_list.index(j["cat"]), lvl_list.index(j["level"]) if j["level"] in lvl_list else 0, [ti[t] for t in j["tags"] if t in ti], j["salary"],
               int((j["posted"] or j["first_seen"]).replace("-", "")[:8] or 0), int(j["usd"][1]) if j["usd"] else 0, [pi[p_] for p_ in j["places"]],
               [perk_list.index(x) for x in j.get("perks", []) if x in perk_list], et_list.index(et_words(j)) if et_words(j) in et_list else 0,

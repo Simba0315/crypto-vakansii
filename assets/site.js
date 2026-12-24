@@ -207,7 +207,7 @@
   //       27 'tg' or 'usajobs' for a job not read from the employer's own system, 28 when we first saw it, minutes since 1970 (only in its first week),
   //       29 a line of the duties: only in rows from the server (fromApi); data/index.json has none, to keep that file small,
   //       30 the years of experience asked for, 0 for none named: from the server too, 31 the day it was last on its employer's list: as well,
-  //       32 the schedule the posting names, "night,weekend" (shifts.py)]
+  //       32 the schedule the posting names, "night,weekend" (shifts.py), 33 the posting refuses to sponsor a visa (collect.mend_visa)]
   var cache, headCache;
   function expand(d) {
     var cslug = d.c.map(function (c) { return slugOf(c) || 'job'; });
@@ -219,7 +219,7 @@
           r[11].map(function (i) { return d.p[i]; }), r[4] & 4 ? 1 : 0, pi, '',
           (r[12] || []).map(function (i) { return d.x[i]; }), d.e ? d.e[r[13] || 0] : '', r[4] & 8 ? 1 : 0, d.g && d.g[r[2]] ? slugOf(c) : '', r[4] & 16 ? 1 : 0, r[14] || 0,
           d.f ? r[11].map(function (i) { return d.f[i]; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }).slice(0, 3) : [], r[4] & 32 ? 1 : 0, r[4] & 64 ? 1 : 0,
-          r[4] & 128 ? 'tg' : r[4] & 256 ? 'usajobs' : '', r[15] || 0, '', 0, 0, r[4] > 511 && d.w ? d.w.filter(function (k, i) { return r[4] & 512 << i; }).join(',') : ''];
+          r[4] & 128 ? 'tg' : r[4] & 256 ? 'usajobs' : '', r[15] || 0, '', 0, 0, r[4] > 511 && d.w ? d.w.filter(function (k, i) { return r[4] & 512 << i; }).join(',') : '', d.w && r[4] & 512 << d.w.length ? 1 : 0];
     });
   }
   function load() {
@@ -242,7 +242,7 @@
     var f = a[4], pi = a[9];
     return [a[0], a[1], a[2], a[3], f & 1, a[5], a[6], a[7], a[8], pi ? MONTHS[Math.floor(pi / 100) % 100 - 1] + ' ' + (pi % 100) : '', a[6] === 'Intern' || a[6] === 'Junior' ? 1 : 0,
       f & 2 ? 1 : 0, hue(a[2]), a[10], a[11], f & 4 ? 1 : 0, pi, '', a[12], a[13], f & 8 ? 1 : 0, a[16] ? slugOf(a[2]) : '', f & 16 ? 1 : 0, a[14], a[15], f & 32 ? 1 : 0, f & 64 ? 1 : 0, '', a[18] || 0,
-      typeof a[19] === 'string' ? a[19] : '', a[20] || 0, a[21] || 0, typeof a[22] === 'string' ? a[22] : ''];
+      typeof a[19] === 'string' ? a[19] : '', a[20] || 0, a[21] || 0, typeof a[22] === 'string' ? a[22] : '', f & 128 ? 1 : 0];
   }
   // The open jobs among these slugs, as rows, from the server (60 to a request): for a page that needs a few jobs, not every job.
   // A slug that is missing from the answer is a job that is closed (or never was).
@@ -861,12 +861,14 @@
       out.push(['fitb nw', 'New today · apply early', 'We first saw it on the employer’s careers page ' + (hrs < 1 ? 'within the hour' : hrs === 1 ? 'an hour ago' : hrs + ' hours ago') + '. How many people applied is not known.']);
     }
     // 23 Dec 2026 (build.py h1b_say): "H-1B sponsor" said of the posting what only the employer's past filings show. It is "Past H-1B
-    // filings" with the reason, and a posting that mentions sponsorship itself (its perk, j[18]) says "Visa sponsorship". A row has no
-    // posting text, so the build's "No visa sponsorship" (a posting that refuses it) cannot be drawn here: such a card says "Past H-1B filings".
-    if (h && h[0] > 0) {
-      var past = j[2] + ' had ' + h[0].toLocaleString('en-US') + ' certified H-1B ' + (h[0] === 1 ? 'filing' : 'filings') + ' in FY ' + h[1] + ' (US Department of Labor).';
-      out.push((j[18] || []).indexOf('Visa sponsorship') >= 0 ? ['fitb h1b', 'Visa sponsorship', 'The posting offers visa sponsorship or says it may be possible. ' + past]
-        : ['fitb h1b', 'Past H-1B filings', past + ' This posting doesn’t confirm sponsorship.']);
+    // filings" with the reason, and a posting that mentions sponsorship itself (its perk, j[18]) says "Visa sponsorship"; one
+    // that refuses it (j[33], since 24 Dec 2026) says "No visa sponsorship". These two need no filings and hold in any country.
+    var says = j[33] ? -1 : (j[18] || []).indexOf('Visa sponsorship') >= 0 ? 1 : 0;
+    if (says || h && h[0] > 0) {
+      var past = !(h && h[0] > 0) ? '' : ' ' + j[2] + ' had ' + h[0].toLocaleString('en-US') + ' certified H-1B ' + (h[0] === 1 ? 'filing' : 'filings') + ' in FY ' + h[1] + ' (US Department of Labor).';
+      out.push(says > 0 ? ['fitb h1b', 'Visa sponsorship', 'The posting offers visa sponsorship or says it may be possible.' + past]
+        : says ? ['fitb h1b', 'No visa sponsorship', 'The posting says it does not offer visa sponsorship.' + past]
+          : ['fitb h1b', 'Past H-1B filings', past.slice(1) + ' This posting doesn’t confirm sponsorship.']);
     }
     return out.slice(0, max || 2);
   }

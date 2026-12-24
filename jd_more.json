@@ -11851,5 +11851,465 @@
    "Food handler card or certified food protection manager credential",
    "Completed meat cutter apprenticeship, or sausage making, curing or custom cutting experience"
   ]
+ },
+ "assistant-manager": {
+  "duties": [
+   "Run assigned shifts and open or close the store under the manager's procedures",
+   "Assign registers, sales areas, breaks and delivery work to the team",
+   "Serve customers and approve returns and price changes within store limits",
+   "Train associates on sales, pickup orders and register procedures",
+   "Check deliveries, replenish displays and report missing or damaged stock",
+   "Reconcile cash and sales reports and leave a written handoff for the next shift"
+  ],
+  "must": [
+   "Retail experience serving customers and handling sales",
+   "Ability to explain a task and check another employee's work",
+   "Accurate cash counts and basic math for sales and staffing reports",
+   "Availability for scheduled closing shifts and weekends"
+  ],
+  "nice": [
+   "Experience holding store keys and closing registers",
+   "Practice planning staff hours against a weekly budget"
+  ]
+ },
+ "interior-designer": {
+  "duties": [
+   "Measure existing rooms and record doors, windows and fixed equipment",
+   "Draw scaled floor plans, elevations and furniture layouts that meet building and accessibility codes",
+   "Present finish samples and cost options to clients for approval",
+   "Prepare furniture, fixture and equipment schedules and check vendor quotes",
+   "Coordinate drawing changes with architects, engineers and contractors",
+   "Check installations against approved plans and track unfinished work"
+  ],
+  "must": [
+   "Portfolio showing space planning and detailed drawings",
+   "Ability to prepare and revise computer-aided design drawings",
+   "Experience estimating quantities and working within a project budget",
+   "Any state credential required for the assigned work or title"
+  ],
+  "nice": [
+   "Experience coordinating a building information model with other trades",
+   "Experience tracking custom furniture from order through installation"
+  ]
+ },
+ "architect": {
+  "duties": [
+   "Meet owners and building users to agree on room sizes, which rooms need to be close, budgets and deadlines",
+   "Develop floor plans, building sections, exterior details and written specifications",
+   "Check zoning, occupancy, exit routes and accessibility against applicable requirements",
+   "Coordinate architectural drawings with structural, mechanical, electrical and plumbing plans",
+   "Lead drawing reviews and respond to permit comments with revised sheets",
+   "Review submittals, answer contractor questions and document site observations"
+  ],
+  "must": [
+   "Active architect license in the project state for this position leading and sealing the work",
+   "Experience carrying a building project from design into construction",
+   "Ability to produce and check construction documents in a shared BIM model",
+   "Ability to explain design choices to owners and write clear field responses"
+  ],
+  "nice": [
+   "Experience planning renovations in occupied schools or healthcare facilities",
+   "Experience reviewing consultant scopes and tracking design hours against a fee"
+  ]
+ },
+ "scheduler": {
+  "duties": [
+   "Book and confirm office visits, tests and procedures in the electronic schedule",
+   "Verify patient details, contact preferences and insurance information",
+   "Check orders and referrals and send discrepancies to the ordering office",
+   "Coordinate room, provider and equipment availability for procedures",
+   "Track required approvals and send patients the department's visit instructions",
+   "Update linked appointments and reminders when a case moves or cancels"
+  ],
+  "must": [
+   "High school diploma or equivalent and experience helping customers by phone",
+   "Accurate typing while moving between a patient record and a schedule",
+   "Ability to follow visit rules and send clinical questions to the care team",
+   "Discretion with patient details in calls, messages and written notes"
+  ],
+  "nice": [
+   "Experience with surgical bookings or outpatient referrals",
+   "Familiarity with medical terms and insurance authorization requests"
+  ]
+ },
+ "loss-prevention": {
+  "duties": [
+   "Observe activity on the sales floor and offer help to shoppers",
+   "Review authorized video and register records for reported losses",
+   "Check inventory discrepancies with receiving and department staff",
+   "Write incident reports and preserve relevant records under store policy",
+   "Call for help during threats and follow the store's limits on customer contact",
+   "Coach associates on recurring checkout and merchandise handling errors"
+  ],
+  "must": [
+   "High school diploma or equivalent",
+   "Ability to describe events accurately in writing and over the radio",
+   "Availability for scheduled closing, holiday and weekend shifts",
+   "Any state security registration required for this post"
+  ],
+  "nice": [
+   "Experience investigating register exceptions or stock discrepancies",
+   "Experience using store video systems and inventory records"
+  ]
+ },
+ "household-manager": {
+  "duties": [
+   "Maintain a shared family calendar and confirm school pickups, appointments and home visits",
+   "Plan simple dinners with the family, shop for ingredients and prep meals as directed",
+   "Wash and put away family laundry and keep school and activity bags ready",
+   "Meet scheduled repair workers and request approval for work outside the estimate",
+   "Drive children to activities and supervise them until a parent takes over",
+   "Track household purchases, returns and reimbursements with receipts"
+  ],
+  "must": [
+   "Experience managing a household routine or caring for school-age children",
+   "Valid driver's license and driving experience for daily school drop-offs and pickups",
+   "Ability to work the agreed afternoon schedule and cover specified school breaks",
+   "Discretion with keys, family schedules, spending records and private information"
+  ],
+  "nice": [
+   "Experience planning meals around a family's food preferences",
+   "Experience coordinating home repairs and comparing written estimates"
+  ]
+ },
+ "tour-guide": {
+  "duties": [
+   "Check the route, weather, meeting point and venue hours before departure",
+   "Check in guests and explain walking distance, access, stops and return time",
+   "Lead groups between stops and keep the party together at crossings",
+   "Tell well-researched stories and distinguish local legends from documented events",
+   "Answer visitor questions and adapt the talk to the group's interests and pace",
+   "Track attendance and report delays, route changes and incidents to the tour office"
+  ],
+  "must": [
+   "Clear speaking voice and experience talking to groups",
+   "Ability to cover the advertised route and lead scheduled evening or weekend walks",
+   "Knowledge of local landmarks and ability to check historical details",
+   "Current sightseeing guide license where the city requires one"
+  ],
+  "nice": [
+   "Experience leading walking tours, pub crawls or winery visits",
+   "Ability to give a full tour in a second language"
+  ]
+ },
+ "tree-trimmer": {
+  "duties": [
+   "Confirm the trees and branches on the work order with the crew lead",
+   "Set up the marked work area and keep people clear of falling limbs",
+   "Prune from the ground or aloft within assigned training and qualifications",
+   "Handle ropes and lower material under the crew leader's direction",
+   "Move brush and operate the chipper only after equipment training",
+   "Inspect assigned gear and report damage before starting work"
+  ],
+  "must": [
+   "Ability to handle brush and logs outdoors on uneven ground",
+   "Ability to recognize crew signals and stop work when communication fails",
+   "Training for assigned climbing or lift duties before working aloft",
+   "Valid driver's license, and a CDL if you will drive the larger trucks"
+  ],
+  "nice": [
+   "Experience supporting a climber on residential removals",
+   "ISA Certified Arborist credential for experienced positions"
+  ]
+ },
+ "mover": {
+  "duties": [
+   "Walk the job with the customer and mark items to move, donate or leave behind",
+   "Pack and label cartons and protect furniture, door frames and floors",
+   "Use dollies and team carries to move furniture through doorways and up or down stairs",
+   "Build stable rows in the truck and secure loads with the equipment provided",
+   "Inspect and drive the assigned truck when cleared for driver duty",
+   "Place items by room, reassemble agreed pieces and report any damage to the lead"
+  ],
+  "must": [
+   "Ability to make repeated carries on stairs and work outdoors in changing weather",
+   "Ability to follow crew signals and stop a carry when the route is blocked",
+   "Availability for early starts, variable finish times and scheduled weekends",
+   "License valid for the assigned vehicle and work for any driving duties"
+  ],
+  "nice": [
+   "Experience packing fragile items or taking apart and rebuilding furniture",
+   "Experience leading a crew or driving a loaded box truck on local routes"
+  ]
+ },
+ "librarian": {
+  "duties": [
+   "Help readers turn questions into searches of catalogs, databases and print sources",
+   "Teach individuals and classes to locate, evaluate and cite sources",
+   "Select books and electronic resources within an assigned budget",
+   "Create and review catalog records, subject terms and item locations",
+   "Coordinate holds, requests from other libraries and access to online materials",
+   "Guide assistants and technicians and review unresolved service requests"
+  ],
+  "must": [
+   "Master's degree in library science or a related field accepted by the library",
+   "Any state certification required for this public or school library position",
+   "Experience searching a library catalog and research databases",
+   "Ability to explain a search to a reader and protect private account details"
+  ],
+  "nice": [
+   "Experience with MARC catalog records or digital collections",
+   "Subject expertise or reading ability in a language used in the collection"
+  ]
+ },
+ "fitness-manager": {
+  "duties": [
+   "Build a weekly schedule for trainers, consultations and group classes",
+   "Meet new members and explain personal training options and payment terms",
+   "Match members to trainers and follow up on unused sessions",
+   "Observe training sessions with permission and coach staff in private",
+   "Track package sales, completed sessions, renewals and class attendance",
+   "Arrange qualified substitutes and report equipment problems for repair"
+  ],
+  "must": [
+   "Experience coaching clients or leading fitness programs",
+   "Ability to explain training fees and cancellation terms clearly",
+   "Current credentials accepted by the club for any sessions you teach",
+   "Availability for assigned early, evening and weekend shifts"
+  ],
+  "nice": [
+   "Experience coaching trainers on consultations and follow-up",
+   "Experience building a group class schedule across more than one site"
+  ]
+ },
+ "monitor-technician": {
+  "duties": [
+   "Watch continuous cardiac tracings for assigned patients and compare changes with baseline strips",
+   "Verify patient and transmitter assignments with the nursing unit at admission and transfer",
+   "Report rhythm changes and lost signals promptly to the assigned nurse",
+   "Activate the hospital's emergency notification procedure for critical events",
+   "Measure and save rhythm strips and document calls and acknowledgments",
+   "Track telemetry boxes and lead wires and hand off unresolved equipment issues"
+  ],
+  "must": [
+   "High school diploma or equivalent and ability to pass the unit's rhythm competency test",
+   "Ability to recognize urgent rhythm changes and follow the hospital's call procedure",
+   "Accurate entry of patient identifiers, strip measurements and event times",
+   "Availability for the posted shift and rotating weekends and holidays"
+  ],
+  "nice": [
+   "Experience reading cardiac rhythms in a hospital monitoring unit",
+   "Certified Rhythm Analysis Technician credential"
+  ]
+ },
+ "endoscopy-technician": {
+  "duties": [
+   "Prepare the procedure room and check scopes and accessories against the case list",
+   "Assist nurses and physicians with equipment during endoscopic exams",
+   "Support specimen handoff under the nurse's direction and unit policy",
+   "Follow device instructions and unit procedures for assigned scope care",
+   "Record device identifiers and take faulty equipment out of service",
+   "Restock supplies and prepare rooms between patients"
+  ],
+  "must": [
+   "High school diploma or equivalent for this entry position",
+   "Ability to follow device instructions and complete observed skill checks",
+   "Ability to move equipment and work on your feet for extended periods",
+   "Availability for the posted shift and any on-call rotation the unit runs"
+  ],
+  "nice": [
+   "Experience in patient care or surgical services",
+   "Certified Endoscope Reprocessor credential for positions that include scope care"
+  ]
+ },
+ "anesthesia-technician": {
+  "duties": [
+   "Review the case schedule and prepare assigned rooms to the provider's equipment list",
+   "Check anesthesia equipment under department procedures and report failed checks immediately",
+   "Stock airway carts and replace supplies used during procedures",
+   "Respond to urgent requests for equipment in operating and procedure rooms",
+   "Clean assigned equipment and route reusable devices for processing",
+   "Track equipment repairs and hand off shortages to the incoming shift"
+  ],
+  "must": [
+   "High school diploma or equivalent for this technician opening",
+   "Ability to identify supplies by name, size and package label",
+   "Ability to move equipment and work on foot across procedure areas",
+   "Completion of department skills checks before taking independent assignments"
+  ],
+  "nice": [
+   "Prior work in an operating room or hospital supply department",
+   "Current ASATT certification as a technician or technologist"
+  ]
+ },
+ "sleep-technologist": {
+  "duties": [
+   "Review sleep study orders and explain the recording and overnight routine to patients",
+   "Apply electrodes, airflow sensors, effort belts and an oximeter and check all channels",
+   "Monitor patient status and signal quality and document interventions throughout the study",
+   "Fit masks and titrate positive airway pressure within orders and lab protocol",
+   "Score sleep stages and respiratory and movement events for clinician review",
+   "Complete morning checks, remove sensors and clean equipment between patients"
+  ],
+  "must": [
+   "Registered Polysomnographic Technologist credential for this registered position",
+   "Authorization to perform the assigned work under applicable state rules",
+   "Ability to recognize signal problems and follow the lab's emergency procedures",
+   "Availability for scheduled overnight shifts and weekend rotation"
+  ],
+  "nice": [
+   "Experience teaching patients to use home sleep test equipment",
+   "Experience comparing sleep stage scoring with other technologists"
+  ]
+ },
+ "medical-records-specialist": {
+  "duties": [
+   "Match reports to the correct patient, visit date and document type",
+   "Scan and index incoming records and check every page for legibility",
+   "Track incomplete charts and route missing documentation requests to clinical staff",
+   "Verify identity and authority before releasing confidential records",
+   "Review requested records, confirm delivery details and document each release",
+   "Refer possible duplicate charts and disputed entries for review"
+  ],
+  "must": [
+   "High school diploma or equivalent and relevant healthcare office experience",
+   "Accuracy with patient identifiers, dates and medical terms",
+   "Ability to follow privacy rules and use approved methods to send records",
+   "Experience entering and finding information in an electronic record system"
+  ],
+  "nice": [
+   "Experience processing requests for release of information",
+   "Training in health information management or medical coding"
+  ]
+ },
+ "sustainability": {
+  "duties": [
+   "Collect and check energy, water, waste and supplier records",
+   "Maintain a source file for each measure used in reports",
+   "Plan waste collection with site staff, vendors and event crews",
+   "Compare project costs and measured results with the starting period",
+   "Train staff to sort materials and record weights consistently",
+   "Prepare annual disclosures and report progress and unresolved questions to managers"
+  ],
+  "must": [
+   "Experience checking spreadsheets for missing or duplicate records",
+   "Ability to explain calculations and assumptions in plain language",
+   "Experience working with site teams or community partners",
+   "Ability to visit assigned sites and meet fixed reporting deadlines"
+  ],
+  "nice": [
+   "Experience preparing a greenhouse gas inventory or a report under GRI or ISSB standards",
+   "Experience testing waste reduction measures in a plant or venue"
+  ]
+ },
+ "laundry-attendant": {
+  "duties": [
+   "Sort incoming laundry by fabric, care instructions and assigned wash program",
+   "Load washers and dryers and follow posted limits and chemical procedures",
+   "Inspect clean items and route stained or damaged pieces for rewash or repair",
+   "Fold and count linens and match personal clothing to resident labels",
+   "Stock clean carts and deliver linen bundles and personal items to the correct rooms",
+   "Clean lint screens as trained and report leaks, damaged guards and machine faults"
+  ],
+  "must": [
+   "Ability to read care labels, load instructions and room lists",
+   "Ability to stand for extended periods and move laundry and loaded carts",
+   "Willingness to follow separate procedures for clean and soiled items",
+   "Availability for scheduled weekend shifts"
+  ],
+  "nice": [
+   "Experience running commercial washers or dryers",
+   "Experience tracking resident clothing or stocking linen rooms"
+  ]
+ },
+ "quality-assurance-specialist": {
+  "duties": [
+   "Check products and work records against current specifications and procedures",
+   "Select samples under the inspection plan and record results by lot or location",
+   "Verify measuring equipment status and report suspect readings",
+   "Document defects and identify affected work under the site's hold process",
+   "Review corrective actions with production staff and check later results",
+   "Prepare shift reports and keep inspection records ready for review"
+  ],
+  "must": [
+   "High school diploma or equivalent and experience in production or inspection",
+   "Ability to read drawings, procedures and measurement limits",
+   "Experience using the gauges or test equipment specified for the job",
+   "Clear written records of observations, results and follow-up work"
+  ],
+  "nice": [
+   "Certified Quality Technician credential or related inspection training",
+   "Experience reviewing supplier records or helping with process audits"
+  ]
+ },
+ "building-engineer": {
+  "duties": [
+   "Walk plant rounds and record temperatures, pressures and abnormal readings",
+   "Monitor heating, cooling and building automation alarms during the shift",
+   "Inspect pumps and replace filters under the site's maintenance procedures",
+   "Investigate comfort complaints and update occupants on repairs",
+   "Coordinate planned shutdowns with building staff and service contractors",
+   "Record completed work and brief the next shift on outstanding faults"
+  ],
+  "must": [
+   "High school diploma or equivalent and experience with mechanical equipment",
+   "Operator license of the class required locally for assigned plant duties",
+   "Ability to follow site procedures for hazardous energy control",
+   "Availability for the posted shift rotation and emergency coverage"
+  ],
+  "nice": [
+   "Experience reviewing building automation schedules and trends",
+   "Experience coordinating repairs across several occupied buildings"
+  ]
+ },
+ "bus-monitor": {
+  "duties": [
+   "Review the rider roster, assigned stops and release instructions with the driver",
+   "Help students board, take assigned seats and use required restraints",
+   "Assist with lifts and mobility equipment after training for the assigned route",
+   "Watch riders, keep aisles clear and alert the driver to unsafe behavior or illness",
+   "Check each handoff and complete the assigned end-of-route search and rider count",
+   "Practice emergency evacuation procedures and submit factual incident reports"
+  ],
+  "must": [
+   "High school diploma or equivalent for this position",
+   "Ability to meet applicable school screening and bus monitor training requirements",
+   "Availability for both morning and afternoon school runs",
+   "Ability to assist riders on steps and communicate clearly with the driver"
+  ],
+  "nice": [
+   "Experience supervising young children or supporting students with disabilities",
+   "Training on the wheelchair lift and securement equipment used on this route"
+  ]
+ },
+ "surveyor": {
+  "duties": [
+   "Review deeds, recorded surveys, control information and current construction plans",
+   "Plan field assignments and direct technicians collecting site measurements",
+   "Locate corner evidence, improvements and changes in ground elevation",
+   "Lay out construction points and verify positions against project control",
+   "Check field notes, calculations and computer-aided drawings for consistency",
+   "Prepare maps and legal descriptions and certify work within the scope of state licensure"
+  ],
+  "must": [
+   "Active surveyor license in the project state if the job certifies surveys (supervised crew and CAD jobs do not need one)",
+   "Experience interpreting deeds, plats and field evidence",
+   "Ability to check total station, leveling and satellite observations",
+   "Experience reviewing survey drawings and communicating findings to clients"
+  ],
+  "nice": [
+   "Experience supervising field crews on construction sites",
+   "Practice preparing survey data for computer-aided design systems"
+  ]
+ },
+ "document-controller": {
+  "duties": [
+   "Check incoming drawings, procedures and supplier files against the delivery list",
+   "Log document numbers, titles, revisions, status and review deadlines",
+   "Route submissions to assigned reviewers and track outstanding comments",
+   "Verify required approvals before issuing files for a stated purpose",
+   "Prepare transmittals and maintain a record of recipients and dates",
+   "Withdraw superseded copies from use and preserve the revision history"
+  ],
+  "must": [
+   "Experience maintaining a file index or document register",
+   "Ability to compare drawing title blocks or procedure headers with electronic records",
+   "Accuracy with spreadsheets, file names and revision codes",
+   "Ability to handle restricted files under project access rules"
+  ],
+  "nice": [
+   "Experience setting up reviews in an electronic document management system",
+   "Experience preparing a client handover index or records for a quality audit"
+  ]
  }
 }

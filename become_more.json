@@ -21884,5 +21884,799 @@
     "You can start as a meat clerk or wrapper right away and learn simple cuts first. Becoming a skilled all-round meat cutter takes longer: the Labor Department estimates three years for a registered meat cutter apprenticeship, or two years in a hybrid program."
    ]
   ]
+ },
+ "assistant-manager": {
+  "steps": [
+   [
+    "Start on the floor",
+    "A high school diploma or equivalent is a common starting point. Learn a department well enough to answer questions, locate stock, work the register and explain a return from start to finish."
+   ],
+   [
+    "Learn the close",
+    "Ask to help an experienced closer. Learn which reports to print, how to account for cash taken out of a drawer during the shift and where to report a difference that survives a recount."
+   ],
+   [
+    "Lead part of a shift",
+    "Train a new cashier or plan coverage for a delivery. Ask your supervisor to watch you assign work and check it. Keep a record of the shifts you covered and what got done."
+   ],
+   [
+    "Apply at the right level",
+    "Read the duties under each title. A store may take a strong sales associate for its first assistant level and expect previous management work for the next. Ask which decisions still go to the store manager."
+   ],
+   [
+    "Time it takes",
+    "One retailer asks for at least a year of store experience for Level 1 and one to two years of retail management experience for Level 2. Your own store can tell you when it considers people for keys. In a restaurant, ask about a food protection manager certificate. Some states require a certified manager on staff."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I become an assistant manager without college?",
+    "Yes. A high school diploma and experience on a sales floor can be enough for a retail opening. Give examples of teaching a register task, counting stock or handling a complaint while the person in charge was busy."
+   ],
+   [
+    "How much experience should I have before applying?",
+    "Check what kind of experience counts. A year selling and stocking can meet one retailer's Level 1 experience requirement. The same retailer asks for one to two years in retail management for Level 2, so list any shifts you actually supervised."
+   ]
+  ]
+ },
+ "interior-designer": {
+  "steps": [
+   [
+    "Study interior design",
+    "A bachelor's degree is the usual starting point. Take courses in interior design, drawing and computer-aided design (CAD). Practice drawing the same room from above and as a straight view of each wall."
+   ],
+   [
+    "Build a portfolio",
+    "Include the client's needs, a measured plan, two layouts you considered and the final choice. Show the finish samples and a cost estimate. Label school projects clearly and explain your part in group projects."
+   ],
+   [
+    "Apply for junior work",
+    "Look for internships and junior designer jobs. Ask to join site visits, check furniture quotes and revise drawings under review. Keep a record of your hours and the work your supervisor can verify."
+   ],
+   [
+    "Check state and exam rules",
+    "Check the state board for limits on titles and services. New York reserves the title \"Certified Interior Designer\" for people certified under state law. For NCIDQ certification, review the education and work route that fits you with the Council for Interior Design Qualification (CIDQ)."
+   ],
+   [
+    "Time it takes",
+    "Allow about four years for a bachelor's degree. For the NCIDQ exam route with a CIDA-accredited bachelor's or master's degree, CIDQ lists 3,520 hours of qualifying work, equal to two full-time years. Allow time for the three exam sections as well."
+   ]
+  ],
+  "qa": [
+   [
+    "Do I need a license for my first job?",
+    "It depends on the state, the title and what you will do. Ask which drawings you will prepare and who will review and sign them. Check the state board's rules before using a protected title, even if you have passed a national exam."
+   ],
+   [
+    "Can I apply before I have two years of experience?",
+    "Yes, look for intern and junior openings that fit your schooling and portfolio. The two full-time years describe the experience for one NCIDQ exam pathway. Ask who can verify your work and check the requirements for your particular degree with CIDQ."
+   ]
+  ]
+ },
+ "architect": {
+  "steps": [
+   [
+    "Choose a licensing board",
+    "Start with the board where you want to practice. The National Council of Architectural Registration Boards (NCARB) lists each jurisdiction's requirements. Check education options before paying tuition."
+   ],
+   [
+    "Choose an architecture program",
+    "Most boards look for a degree from a program accredited by the National Architectural Accrediting Board (NAAB). Some accept other paths. Check the exact degree offered, especially if you already have a bachelor's in another subject."
+   ],
+   [
+    "Get supervised experience",
+    "Look for a design job where you can work on drawings, project planning and site visits. On the hours path through NCARB's Architectural Experience Program (AXP), document 3,740 hours across six areas. Review gaps with your supervisor."
+   ],
+   [
+    "Pass the exam and apply",
+    "Check when your board lets you start the Architect Registration Examination (ARE). Pass all six divisions and meet any extra board requirements, such as a local exam. Apply to the board for your license."
+   ],
+   [
+    "Time it takes",
+    "A Bachelor of Architecture typically takes five years. Allow time for qualifying work in all six areas, exams and board review. The 3,740 hours measure experience, so a full year spent doing only one kind of drawing can still leave gaps."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I work in architecture before I have a license?",
+    "Yes. Look for supervised design or intern positions where you can help prepare plans, study codes and build models. Ask who reviews your work and how you will document experience. Check the board's rules on titles before describing yourself as an architect."
+   ],
+   [
+    "How long does it take to qualify as an architect?",
+    "The usual Bachelor of Architecture takes five years. On the AXP hours path you need 3,740 hours spread over six areas, plus the six ARE divisions and any additional state steps. NCARB says architects licensed in 2025 took 12.3 years on average, counting the degree, the experience and the exam."
+   ]
+  ]
+ },
+ "scheduler": {
+  "steps": [
+   [
+    "Start with phone and office work",
+    "A high school diploma and good computer skills can get you started in office work. Practice finding a record while listening to a caller, spelling names back and writing notes another person can use."
+   ],
+   [
+    "Learn the clinic's terms",
+    "Use the department's list of visit types. Learn how a new visit differs from a return, when an order is needed and which requests must go to clinical staff before you can offer a time."
+   ],
+   [
+    "Train on the schedule",
+    "Practice in a training record. Book a visit, move it and check the reminder. Have a trainer review your choice of provider, length, location and instructions before you take calls alone."
+   ],
+   [
+    "Move into procedures",
+    "Learn to read a case request and check approvals. One surgery office asks for two years in a clinical or coding and billing setting and accepts an associate degree or higher in place of that experience."
+   ],
+   [
+    "Time it takes",
+    "Ask how many weeks you will follow a trainer's hours before you take calls alone. Learning medical office terms and procedures can take several months. A surgery job may ask for prior experience before that training starts."
+   ]
+  ],
+  "qa": [
+   [
+    "Do I need a degree to schedule medical appointments?",
+    "A high school graduate with office and phone skills can look for entry roles. Check specialty openings separately. One surgery service accepts an associate degree or higher in place of two years of related work."
+   ],
+   [
+    "When can I start scheduling from home?",
+    "Ask when the department decides who can work remotely. Find out how many weeks training lasts, whether it takes place on site and whose hours you follow. Finishing the training may not guarantee a home assignment."
+   ]
+  ]
+ },
+ "loss-prevention": {
+  "steps": [
+   [
+    "Start with store work",
+    "A high school diploma or equivalent fits many store posts. Cashiering, stocking and receiving teach you what happens to an item between the loading dock and a customer's receipt."
+   ],
+   [
+    "Choose a post",
+    "Compare door associate, detective and asset protection openings. Look for the duties you can do now. If a posting says off-duty officer, check whether the employer restricts it to sworn officers."
+   ],
+   [
+    "Check state rules",
+    "Security registration varies by state and duties. In California, with some exceptions, an unarmed officer who works for one employer and mainly provides its security must register if the job requires a distinctive security uniform and likely contact with the public."
+   ],
+   [
+    "Train on store policy",
+    "Practice radio calls, camera searches and short reports with a trainer. Learn exactly when to step back, how to request help and how to save records. Get the store's approval before handling a case on your own."
+   ],
+   [
+    "Time it takes",
+    "An entry post can start with short on-the-job training. Ask when you can work alone. In California, an in-house security officer who must register needs at least 8 hours of training before registration and at least 16 more within six months after approval."
+   ]
+  ],
+  "qa": [
+   [
+    "Do I need police experience for loss prevention?",
+    "You can apply for store associate openings with retail experience. Read the job requirements for each shift. A posting that pairs a loss prevention clerk with an off-duty officer may include assignments with different eligibility rules."
+   ],
+   [
+    "Does every store detective need a guard card?",
+    "Check with the state regulator using the actual job description. Who employs you, whether you wear a security uniform and what you do can matter. California's registration test for in-house officers is an example. Ask separately about plainclothes or contract work."
+   ]
+  ]
+ },
+ "household-manager": {
+  "steps": [
+   [
+    "Choose your mix of duties",
+    "Decide how much of the day you want to spend with children, in the kitchen and on errands. Compare family assistant, household manager and nanny postings by the actual schedule."
+   ],
+   [
+    "Build references",
+    "Start with a regular responsibility such as after-school care, weekly grocery shopping or coordinating visits for a home repair. Ask someone who saw your work to describe how you handled changes."
+   ],
+   [
+    "Show your planning skills",
+    "Make a sample weekly calendar, grocery list and receipt log using made-up names and addresses. Include one early dismissal and show what you would move to get to school in time."
+   ],
+   [
+    "Prepare for school pickups",
+    "If the job includes driving, have your license ready and discuss the vehicle, insurance and pickup permissions with the family. Ask for a walk-through of the school's release procedure before your first trip."
+   ],
+   [
+    "Time it takes",
+    "If you have relevant references, you can apply now. Allow time for the family's checks and for a handoff covering keys, spending limits and school pickups. If you lack experience, start with a recurring assignment you can manage independently."
+   ]
+  ],
+  "qa": [
+   [
+    "How can I get hired without a household manager title?",
+    "Use a reference who can describe a routine you ran. For example, a parent might confirm that you handled pickup, snacks and practice on school days. Bring a sample calendar showing how you would add shopping and home appointments to that schedule."
+   ],
+   [
+    "How soon could I start working for a family?",
+    "You can apply as soon as you can show experience with the duties in the posting. Ask when the family expects to finish reference and driving checks. Arrange to go over the school route, emergency contacts and house access before taking a shift alone."
+   ]
+  ]
+ },
+ "tour-guide": {
+  "steps": [
+   [
+    "Learn the place",
+    "A high school diploma or equivalent is a common starting point. Pick a short route and find one detail visitors can see at each stop. Check dates and names against museum records, maps or newspaper archives."
+   ],
+   [
+    "Check local rules",
+    "License rules vary by city and state. New York City requires a Sightseeing Guide license for covered sightseeing tours and an exam for applicants. Check your city before accepting bookings. Some outdoor trips have separate state rules."
+   ],
+   [
+    "Practice a short talk",
+    "Stand where your visitors will stand. Pick a feature you can point to and explain it without looking down at notes. Have a listener at the back tell you which words were hard to hear."
+   ],
+   [
+    "Learn the operator's route",
+    "Study the tour materials and follow an experienced guide. Lead a practice walk with a clock. Learn the alternate stops, restroom locations and procedure for a separated guest."
+   ],
+   [
+    "Time it takes",
+    "One ghost tour operator plans about three weeks from the first lesson to a final tour evaluation. Other routes have their own training schedules. Allow separate time for any local application and exam."
+   ]
+  ],
+  "qa": [
+   [
+    "Do you need a license to lead walking tours?",
+    "It depends on the city and the type of tour. New York City requires a Sightseeing Guide license for guides who explain places of public interest on sightseeing trips there. Washington, D.C., also licenses tour guides. Check the licensing office where you plan to lead groups."
+   ],
+   [
+    "How soon can I lead a tour by myself?",
+    "Ask who signs off on your practice walk and whether you have to pass a local exam first. One ghost tour program aims for a final evaluation in about three weeks. A different site may have you learn several routes before working alone."
+   ]
+  ]
+ },
+ "tree-trimmer": {
+  "steps": [
+   [
+    "Apply for ground work",
+    "Look for ground worker, tree crew helper and arborist trainee jobs. Describe outdoor work, lifting and experience around trucks. Be specific about equipment you have used only under supervision."
+   ],
+   [
+    "Learn the site routine",
+    "Practice laying out the work area, keeping bystanders out and exchanging signals with the climber. Learn when you can enter to clear brush. Ask the lead to show you the emergency plan for each site."
+   ],
+   [
+    "Train on each tool",
+    "Get instruction and supervised practice before running a chipper or saw. For climbing or bucket work, ask how the company teaches gear inspection, fall protection and emergency response. Check separately for line-clearance qualifications and any commercial driver's license (CDL) requirement."
+   ],
+   [
+    "Document experience",
+    "Keep dates, hours, duties and supervisor contacts. The International Society of Arboriculture (ISA) asks for proof of experience for its Certified Arborist exam. Check its education options if you studied arboriculture."
+   ],
+   [
+    "Time it takes",
+    "You can apply for helper work before learning to climb. Time to work aloft depends on training and demonstrated skill. The experience-only route to the ISA Certified Arborist exam takes at least three years of full-time arboriculture work."
+   ]
+  ],
+  "qa": [
+   [
+    "Do I need three years of experience to join a crew?",
+    "That figure is for one route to the ISA Certified Arborist exam. Look for a ground trainee opening if you're new to tree work. Ask which duties you'll learn first and how the foreman decides when you're ready for equipment work."
+   ],
+   [
+    "Can school shorten the route to ISA certification?",
+    "Yes. ISA accepts certain combinations of education and practical arboriculture experience. Check your program and coursework against its exam guide. Keep proof of your field work even if your degree meets the education criteria."
+   ]
+  ]
+ },
+ "mover": {
+  "steps": [
+   [
+    "Start as a helper",
+    "Look for mover, helper or packer openings with paid training. Hand material moving jobs typically have no formal education requirement. Tell the crew what you have carried and what equipment you have used."
+   ],
+   [
+    "Learn to pack",
+    "Practice building cartons, wrapping breakables and labeling by room. Work with a lead on protecting finished wood and keeping small parts with the furniture they came from."
+   ],
+   [
+    "Learn to load",
+    "Shadow the person building rows in the truck. Learn how the crew chooses equipment, calls a stop on a carry, protects the customer's property and checks the load before the truck moves."
+   ],
+   [
+    "Check driver requirements",
+    "A truck rated at 26,001 pounds or more takes a commercial license. Driving one of 10,001 pounds or more between states generally takes a medical certificate and a minimum age of 21. State rules vary: Michigan generally requires a chauffeur's license if your main job is driving a vehicle rated at 10,000 pounds or more, with exemptions."
+   ],
+   [
+    "Time it takes",
+    "For hand laborers and material movers as a group, basic training can take a few days to a month. Allow extra time for driver approval and practice handling difficult loads before taking charge of a crew."
+   ]
+  ],
+  "qa": [
+   [
+    "Do I need truck driving experience to get hired?",
+    "You can start in a helper or packer job that offers training. Ask whether driving is part of the job later on. If it is, get the truck's weight rating and check the state license rules and the employer's driving requirements before agreeing to drive."
+   ],
+   [
+    "How long does it take to learn moving work?",
+    "Basic training for hand material moving jobs generally takes a few days to a month. Packing a kitchen, loading a truck and getting a large piece through a narrow stairwell take different kinds of practice. Driving or leading a crew can take longer."
+   ]
+  ]
+ },
+ "librarian": {
+  "steps": [
+   [
+    "Try library work",
+    "A library assistant usually starts with a high school diploma or equivalent and short training on the job. A technician typically needs a certificate in library technology after high school. Look for work with circulation, orders or catalog records."
+   ],
+   [
+    "Choose a professional path",
+    "For librarian work, start with a bachelor's degree in a subject you enjoy. Graduate library science programs admit students from many majors. Check the postings you want for any extra subject degree."
+   ],
+   [
+    "Check program accreditation",
+    "Many employers ask for a master's from a program accredited by the American Library Association (ALA). Check the program itself in the ALA directory before you enroll. The degree may have a different name at each school."
+   ],
+   [
+    "Build a work sample",
+    "Practice a reference interview and save a search plan with the terms you tried. For cataloging, describe a pair of different editions. Use invented reader details if you show a service example to an employer."
+   ],
+   [
+    "Check state rules",
+    "Public school librarians typically need teacher certification. Some states also require certification in public libraries. Ask the state education department about schools and the state licensing authority about public library jobs."
+   ],
+   [
+    "Time it takes",
+    "A library science master's usually takes one to two years after the bachelor's degree. Extra subject study or teacher preparation can add time. Assistant jobs offer a shorter route into the library while you study."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I work in a library without a master's degree?",
+    "Yes. Look at assistant and technician openings. Assistants typically have a high school diploma and learn on the job. Technicians usually earn a certificate after high school. Professional librarian postings often call for a library science master's."
+   ],
+   [
+    "Do I have to major in library science in college?",
+    "No. You can enter a library science master's program with a bachelor's degree in another field. Plan on one to two years for the master's. For a school or specialist position, check state teaching rules or additional subject requirements early."
+   ]
+  ]
+ },
+ "fitness-manager": {
+  "steps": [
+   [
+    "Choose a department",
+    "A personal training manager needs practice with one-on-one sessions and sales. For group fitness, build experience teaching classes, arranging substitutes and planning a schedule around room and equipment limits."
+   ],
+   [
+    "Check trainer credentials",
+    "Ask which credentials the club accepts. For the American Council on Exercise (ACE) Certified Personal Trainer exam in the US, you must be at least 18, have a high school diploma or equivalent and hold current adult CPR and AED certification with a hands-on skills check."
+   ],
+   [
+    "Build a client list",
+    "Learn to run a first appointment, explain fees and plan a follow-up. Track how many members return and how many sessions actually take place. Ask a manager to watch a consultation and give feedback."
+   ],
+   [
+    "Take on a shift",
+    "Volunteer to plan class coverage or help a new trainer manage bookings. Apply for assistant manager or manager-in-training roles with examples of staff coaching and a schedule you helped run."
+   ],
+   [
+    "Time it takes",
+    "ACE says most people study three to six months for its trainer exam. Allow additional time to build experience. One chain's assistant manager posting asks for two to three years of customer service, a year of sales and a year of supervision. Check the experience requirement for each opening."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I become a fitness manager with a trainer certification alone?",
+    "The credential may meet the club's requirement for coaching clients. A hiring manager may also want proof that you can sell sessions, organize coverage and help other trainers. Assistant roles give you a chance to build that record."
+   ],
+   [
+    "How long should I train clients before applying?",
+    "Read the experience line for each job. An opening that asks for two years of personal training calls for time working with clients beyond exam study. For a trainee job, show what you already do to support the shift and keep members coming back."
+   ]
+  ]
+ },
+ "monitor-technician": {
+  "steps": [
+   [
+    "Find an entry route",
+    "Look for a telemetry posting that accepts a high school diploma or equivalent and offers training. Some hospitals also ask for patient care experience or previous healthcare coursework."
+   ],
+   [
+    "Learn to read strips",
+    "Study the electrocardiogram (ECG), which records electrical activity in the heart. Practice counting beats, comparing the spaces between them and measuring the waves on a timed strip."
+   ],
+   [
+    "Train on the unit",
+    "Learn to match patients to transmitters, save strips and reach the right nurse. Rehearse critical calls and lost signals with a trainer. Pass the unit's competency check before taking an independent assignment."
+   ],
+   [
+    "Consider certification",
+    "Cardiovascular Credentialing International offers the Certified Rhythm Analysis Technician (CRAT) exam. You need a high school diploma or equivalent and a qualifying route. One route accepts current students or graduates of a cardiovascular or allied health training program. Check the required documents before applying."
+   ],
+   [
+    "Time it takes",
+    "One hospital gives new hires 6 to 12 weeks to complete telemetry education and competency requirements. Other openings expect healthcare experience at entry. Ask when your unit tests new hires and how much supervised practice it provides."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I become a monitor technician without hospital experience?",
+    "Yes, if the posting accepts beginners. One hospital takes applicants with a high school diploma or equivalent and provides training with a competency deadline of 6 to 12 weeks after hire. Other units want healthcare coursework or experience first."
+   ],
+   [
+    "Do I need the CRAT credential before applying?",
+    "Read the qualifications carefully. A hospital may prefer CRAT and still require its own rhythm course or competency exam. If you want the credential, check your education or employment route with Cardiovascular Credentialing International and gather proof before registering."
+   ]
+  ]
+ },
+ "endoscopy-technician": {
+  "steps": [
+   [
+    "Check entry requirements",
+    "One hospital requires a high school diploma or equivalent for Level I and prefers six months of patient care experience. Read the orientation requirements too. The same unit expects basic cardiac life support certification by the end of orientation."
+   ],
+   [
+    "Learn the procedure room",
+    "Work with an experienced technician and nurse. Learn the case list, equipment checks and specimen handoff. Practice reporting a missing or damaged item before anyone needs it in the room."
+   ],
+   [
+    "Get checked on each device",
+    "For reprocessing, ask for the current instructions for each model. Demonstrate the assigned tasks to a trainer. CDC recommends device-specific instructions and regular checks of staff competency."
+   ],
+   [
+    "Consider certification",
+    "The Healthcare Sterile Processing Association (HSPA) offers the Certified Endoscope Reprocessor (CER) credential. Document qualifying hands-on work and pass the exam. HSPA requires continuing education for annual recertification. Check state rules too. Minnesota has a certification law for people who process reusable instruments in hospitals and surgery centers."
+   ],
+   [
+    "Time it takes",
+    "Entry training depends on the unit. For CER, HSPA requires at least three months of regular hands-on reprocessing in a qualifying facility within the past three years, completed before application. Allow additional time for the exam."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I start without endoscopy experience?",
+    "Some Level I jobs take applicants with a high school diploma or equivalent and prefer patient care experience. Check the unit's orientation deadline for life support training and ask who will supervise you until you pass the equipment checks."
+   ],
+   [
+    "Can I take the CER exam after a classroom course alone?",
+    "No. HSPA requires at least three months of qualifying hands-on reprocessing within the past three years before you apply. Paid or volunteer experience can count. Have an eligible supervisor who observed your work verify it. You must also pass the exam."
+   ]
+  ]
+ },
+ "anesthesia-technician": {
+  "steps": [
+   [
+    "Compare job levels",
+    "Read the education and certification lines separately. Some technician openings accept a high school diploma or equivalent and prefer hospital experience. Certified technologist jobs have a different entry path. If a title says licensed, ask which state license the employer means."
+   ],
+   [
+    "Learn room support",
+    "Build experience in hospital supplies or procedure rooms. Ask to train with an experienced technician on room lists, equipment checks and turnover. Find out who signs off each skill and who takes calls about faulty devices."
+   ],
+   [
+    "Choose a certification path",
+    "The American Society of Anesthesia Technologists and Technicians (ASATT) directs new candidates to a CAAHEP-accredited, CoA-ATE-approved program and the Certified Anesthesia Technologist exam. Check the program's status before enrolling."
+   ],
+   [
+    "Check options for experienced staff",
+    "ASATT has a Practical Experience Pathway for experienced uncertified techs. It requires documented work, at least 40 continuing education credits in specified topics and current qualifying Basic Life Support (BLS) and Advanced Cardiovascular Life Support (ACLS) credentials. Certified technicians in good standing can check the Advancement Program."
+   ],
+   [
+    "Time it takes",
+    "One anesthesia technology associate degree program takes two years. For the experience pathway, ASATT lists five years of anesthesia tech work at a US Level 1 or 2 facility or seven at a tertiary or outpatient facility. Those are experience minimums before the exam, separate from entry job requirements."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I still take the Certified Anesthesia Technician exam?",
+    "ASATT no longer offers the technician exam. It still recognizes current Certified Anesthesia Technician (Cer.A.T.) credentials. New candidates seeking certification should review eligibility for the Certified Anesthesia Technologist (Cer.A.T.T.) exam."
+   ],
+   [
+    "Do I have to work five years before I can get certified?",
+    "No. A new candidate can complete a qualifying program and pass the Technologist exam. A two-year associate program is one example. The five-year and seven-year experience requirements apply to the Practical Experience Pathway and depend on facility type."
+   ]
+  ]
+ },
+ "sleep-technologist": {
+  "steps": [
+   [
+    "Check state rules",
+    "Some states license sleep technologists and many do not. Find out whether yours does, what a trainee may do there and what supervision you need. For example, New York requires authorization to use the title \"Authorized Polysomnographic Technologist\" and sets supervision rules for limited permits."
+   ],
+   [
+    "Choose a registration route",
+    "The Board of Registered Polysomnographic Technologists (BRPT) offers the Registered Polysomnographic Technologist (RPSGT) exam. Pathway 3 covers graduates of qualifying polysomnography programs accredited by CAAHEP or CoARC and students within two months of graduation with program documentation."
+   ],
+   [
+    "Consider the experience route",
+    "For BRPT Pathway 1, complete a STAR-designated self-study program and document at least 960 hours of qualifying clinical work in the three years before the exam. The work includes on-site patient recording or scoring. Check how the lab will verify your hours before you start."
+   ],
+   [
+    "Prepare for the exam",
+    "Gather the education and experience records for your route. All routes require current healthcare worker CPR or basic life support certification with a live skills component. Apply to BRPT and pass the exam. Complete any separate state steps."
+   ],
+   [
+    "Time it takes",
+    "On Pathway 1, 960 hours would take 30 weeks at 32 qualifying hours a week. Allow time for coursework, the exam and any state review. On Pathway 3, use the accredited program's graduation date to plan your application."
+   ]
+  ],
+  "qa": [
+   [
+    "Do all sleep technologists need 960 hours to take the RPSGT exam?",
+    "No. BRPT Pathway 1 requires those clinical hours within the three years before the exam and a STAR-designated self-study program. Pathway 2 pairs the same hours with an approved healthcare credential, such as one in respiratory therapy or nursing. Pathway 3 uses a qualifying accredited program and allows an application within two months of graduation with proof from the program."
+   ],
+   [
+    "Can I work in a sleep lab before I am registered?",
+    "Some labs hire trainees or give employees time to earn registration. Check the state rules on permitted duties and supervision first. Ask who will supervise your recordings, whether the hours count for your route and when the employer expects you to pass the exam."
+   ]
+  ]
+ },
+ "medical-records-specialist": {
+  "steps": [
+   [
+    "Choose a desk",
+    "Look at the verbs in the posting. Scanning and indexing jobs build charts. Release of information (ROI) jobs handle copies and permissions. Coding jobs turn clinical documentation into codes. Look for the experience the employer asks for in that part of the department."
+   ],
+   [
+    "Get the right education",
+    "A certificate after high school is typical. Some employers accept a diploma and healthcare experience, while others want a degree. Courses in medical terms, health data standards and coding help you read a record."
+   ],
+   [
+    "Practice chart review",
+    "Use training records to match reports to visits, separate patients with similar names and spot unreadable scans. Learn how to report a wrong filing without erasing the history of the correction."
+   ],
+   [
+    "Learn release rules",
+    "Study the office's procedures for patient access, requests from outside parties and confidential delivery. Learn which requests need review by privacy staff and how state rules affect your deadlines."
+   ],
+   [
+    "For coding jobs",
+    "The American Health Information Management Association (AHIMA) offers the Certified Coding Associate (CCA) exam. It requires a high school diploma. AAPC is the other main issuer of coding credentials. Department of Veterans Affairs coder jobs require certification, and some grades accept associate-level credentials from either group."
+   ],
+   [
+    "Time it takes",
+    "You can apply for some clerk jobs once you have a diploma and relevant office experience. One community college plans two semesters for its coding certificate. Allow separate time to prepare for any exam your employer requests."
+   ]
+  ],
+  "qa": [
+   [
+    "Do I have to learn coding to release records?",
+    "Look at the duties. An ROI job may focus on finding records, verifying who can receive them and checking the final packet. Familiarity with medical terms helps. Apply for coding work if you also want to assign diagnosis and procedure codes."
+   ],
+   [
+    "Do I need six months of experience for the CCA exam?",
+    "AHIMA lists a high school diploma as the exam requirement. Six months applying codes is one way it recommends preparing. A coding program can also help you prepare. Check the job posting separately for the employer's experience minimum."
+   ]
+  ]
+ },
+ "sustainability": {
+  "steps": [
+   [
+    "Pick a starting point",
+    "Look for event crew work if you like helping people sort materials on site. For an analyst internship, look for utility records, purchasing data or project reporting in the duties."
+   ],
+   [
+    "Study the work",
+    "A bachelor's degree is a common route into specialist work. Practice spreadsheet formulas, basic statistics and cost comparisons. Study how a building uses energy or how a factory buys and discards materials."
+   ],
+   [
+    "Build a small inventory",
+    "Use records you have permission to share. List each source, period and unit. Keep original entries separate from corrections. Add a check for skipped months and a note explaining any estimate."
+   ],
+   [
+    "Test one change",
+    "Try a campus waste project or help a venue compare two bin layouts. Get the hauler's list of accepted items first. Track the same measure at comparable events and show staff what changed."
+   ],
+   [
+    "Time it takes",
+    "A typical bachelor's route takes about four years. You can seek internships during school or apply for event shifts as openings come up. A good first work sample can cover a single event from setup through the hauler's final report."
+   ]
+  ],
+  "qa": [
+   [
+    "Do I need a degree for sustainability work?",
+    "A bachelor's degree is typical preparation for specialist jobs. Read the duties for event crew and internship openings separately. A crew lead may want examples of working with guests, following a sorting guide and recording weights accurately."
+   ],
+   [
+    "What should I put in a portfolio with no full-time experience?",
+    "Show a class or volunteer project with a table of original readings, a calculation someone can repeat and one practical recommendation. Include the dates and limits of your data. A single event can show your method even if it tells you little about the year."
+   ]
+  ]
+ },
+ "laundry-attendant": {
+  "steps": [
+   [
+    "Find a starting assignment",
+    "Look for laundry aide, laundry worker and hotel laundry attendant openings. BLS lists no formal education credential for the occupation. Check whether the job includes housekeeping or deliveries."
+   ],
+   [
+    "Practice sorting and counting",
+    "Learn to read fabric care labels and sort items that can share a cycle. Practice counting folded bundles and keeping personal garments together by name or identification number."
+   ],
+   [
+    "Train on the machines",
+    "Have a trainer show you load limits, program selection, chemical instructions and lint screen care. Learn how to stop and report a machine fault before you work without help."
+   ],
+   [
+    "Learn the clean and soiled routes",
+    "Walk each route with a lead. In healthcare, learn which containers and protective equipment to use and how to handle a leaking bag. Know where clean carts can be parked and which areas are for incoming linen."
+   ],
+   [
+    "Time it takes",
+    "BLS places laundry and dry-cleaning workers in its short-term training category, meaning a month or less on the job. The time you need on a particular machine or delivery route depends on the employer's training plan."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I get a laundry job with no experience?",
+    "Look for a posting that offers training. The occupation typically requires no formal education credential. Examples from other jobs can help, such as stocking shelves by item number, pushing carts or keeping accurate counts through a busy shift."
+   ],
+   [
+    "How long does laundry attendant training take?",
+    "BLS describes a month or less of on-the-job learning for laundry and dry-cleaning workers. Ask which machines you will learn first. In a care facility, expect instruction on handling soiled items and returning personal clothes to the right residents."
+   ]
+  ]
+ },
+ "quality-assurance-specialist": {
+  "steps": [
+   [
+    "Start with inspection",
+    "Entry inspection jobs typically call for a high school diploma. Look for work checking incoming parts, finished goods or packaging. Practice using fractions, decimals and the units on a drawing."
+   ],
+   [
+    "Learn the tools",
+    "Train with an experienced inspector. Learn which instrument the inspection plan calls for, how to check its status and how to record the reading. Ask for practice with parts just inside and outside the limits."
+   ],
+   [
+    "Follow a problem through",
+    "Help write a defect report. Identify the requirement, what you found and the lot or location. Follow the work through review and check later results to see whether the change worked."
+   ],
+   [
+    "Consider certification",
+    "The American Society for Quality (ASQ) offers the Certified Quality Technician (CQT) exam. It calls for four years of full-time paid experience in covered areas before any education waiver. An associate degree can waive two years. Only one waiver applies."
+   ],
+   [
+    "Time it takes",
+    "BLS puts typical on-the-job training for quality control inspectors at more than a month and up to a year. Building enough experience for a specialist role depends on the work. For federal jobs in the GS-1910 series, OPM counts quality or inspection experience and related college majors."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I start in quality assurance without a degree?",
+    "An inspection job can be a starting point with a high school diploma and training on the job. Learn to read the specifications and keep accurate records. For a specialist position, show how you investigated a problem and checked the correction."
+   ],
+   [
+    "How long before I can take the CQT exam?",
+    "ASQ asks for four years of full-time paid work in the exam's subject areas. An associate degree can reduce that to two years. A bachelor's degree can waive three years, leaving one year of qualifying work. You can claim only one education waiver."
+   ]
+  ]
+ },
+ "building-engineer": {
+  "steps": [
+   [
+    "Learn the equipment",
+    "A high school diploma or equivalent is the usual starting point for stationary work. Study mechanical systems and basic electricity. Practice reading a pump label, a piping diagram and a log with units for each reading."
+   ],
+   [
+    "Start under supervision",
+    "Look for building engineer I, maintenance helper or stationary engineer apprentice openings. Learn the route through the plant with an operator. Ask how the site checks your skills before you take a shift alone."
+   ],
+   [
+    "Check the local license",
+    "Some states and cities require stationary engineer or boiler operator licenses. Ask for the equipment type and capacity and check the licensing authority's class limits. Find out which supervised hours count toward eligibility."
+   ],
+   [
+    "Check refrigerant duties",
+    "EPA Section 608 certification is required for technicians doing covered service work that could release regulated refrigerant from stationary equipment. Pass the EPA-approved test for the equipment you service. Check whether the site assigns that work to you."
+   ],
+   [
+    "Time it takes",
+    "Stationary engineer apprenticeships typically take four years, with 8,000 hours on the job and 600 hours of technical instruction. If you train on the job outside an apprenticeship, timing depends on the plant, skill checks and local licensing rules."
+   ]
+  ],
+  "qa": [
+   [
+    "Do I need a four-year degree to run a building plant?",
+    "The usual route starts with high school or equivalent and supervised training. A typical stationary engineer apprenticeship lasts four years and includes both supervised work and classroom instruction. Check local operator requirements before planning your first solo shift."
+   ],
+   [
+    "Does EPA Section 608 certification replace a boiler operator license?",
+    "No. Section 608 certification covers refrigerant work and does not expire. Boiler and stationary engineer licenses depend on the state or locality and the equipment involved. An employer may also test you on its plant before assigning a solo shift."
+   ]
+  ]
+ },
+ "bus-monitor": {
+  "steps": [
+   [
+    "Choose a route",
+    "Look under school bus monitor, aide and attendant. A high school diploma or equivalent is typical. Check start and finish times at the yard and whether you would work in a classroom between trips."
+   ],
+   [
+    "Complete local checks",
+    "Ask the transportation office about screening, required training and any documents needed before you ride. State and district rules differ. Describe experience supervising groups or helping children follow a routine."
+   ],
+   [
+    "Learn the bus",
+    "Practice boarding, seating, release checks and evacuation with the driver or trainer. Get instruction on the actual lift, restraints and securement devices before assisting riders who use them."
+   ],
+   [
+    "Check program requirements",
+    "Head Start programs must train bus monitors before work begins. Topics include boarding and exiting, restraints, records, emergencies and evacuation, special equipment, releases and vehicle checks before and after trips. The federal rule also calls for first aid and CPR training."
+   ],
+   [
+    "Time it takes",
+    "BLS puts school bus monitors in the short-term training group, a month or less on the job. Screening can affect your start date. Refresher training is separate. Ohio, for example, requires at least four hours of annual in-service training for school bus aides."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I apply without previous school bus experience?",
+    "Yes. BLS lists a high school diploma or equivalent as typical and does not list related experience as a usual entry requirement. Explain how you have supervised children, followed a list or handled a difficult handoff. Check the local screening and training requirements."
+   ],
+   [
+    "How long is school bus monitor training?",
+    "BLS describes a month or less of on-the-job learning. That is a general estimate. Head Start requires its monitor training before work begins. Your state or district may require additional training for your route and refresher sessions later."
+   ]
+  ]
+ },
+ "surveyor": {
+  "steps": [
+   [
+    "Choose an entry route",
+    "Survey technicians usually start with a high school diploma and learn on the job. Algebra and geometry help with distances and heights. Professional surveyors typically earn a bachelor's degree in surveying or a related field."
+   ],
+   [
+    "Read your state board's rules",
+    "Every state and the District of Columbia require a license to offer surveying services to the public. Accepted degrees and experience vary. Some states have routes for technicians with extensive supervised experience and training."
+   ],
+   [
+    "Join a field crew",
+    "Learn to center and level an instrument, record a rod height and check a point from another setup. Spend time with the drafting staff so you see what happens when a field description is missing."
+   ],
+   [
+    "Document qualifying experience",
+    "Work under a licensed surveyor. Keep dates, project types, the work you did and the names of supervisors who can verify it. Ask the board how much field, office and boundary work it accepts."
+   ],
+   [
+    "Take the required exams",
+    "A typical route includes the NCEES Fundamentals of Surveying (FS) and Principles and Practice of Surveying (PS) exams and a state exam. Check the board's order of application, experience and testing before registering."
+   ],
+   [
+    "Time it takes",
+    "Technician work can start after high school. For licensure, NCEES says most states require four years of qualifying experience. Plan for the education and exams your board requires too. A route without a surveying degree may take longer."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I join a survey crew without a license?",
+    "Yes. Surveying technicians typically learn on the job after high school. You can help collect measurements and prepare drawings under supervision. Offering surveying services to the public requires a state license."
+   ],
+   [
+    "How long does it take to become a licensed land surveyor?",
+    "A typical path includes a bachelor's degree, qualifying work and exams. NCEES reports that most states require four years of acceptable experience. Check when your board starts counting experience and whether it accepts your degree before estimating a finish date."
+   ]
+  ]
+ },
+ "document-controller": {
+  "steps": [
+   [
+    "Check the entry requirements",
+    "Compare document control clerk, project records assistant and technician postings. Read education and experience together. An employer may set a high school minimum and still ask for years of project work."
+   ],
+   [
+    "Practice with a register",
+    "Make a sample drawing list with a unique number, title, revision, status and due date. Add two versions of one sheet. Practice finding the version approved for use while the newer one is out for review."
+   ],
+   [
+    "Learn the release process",
+    "Practice checking a drawing's title block against its file name. Build a transmittal showing what you sent and why. Keep the approval record with the exact revision and learn how to withdraw a superseded copy."
+   ],
+   [
+    "Get project experience",
+    "Look for work logging submissions or following up on reviews. Ask to help prepare a client handover. For specialist roles, practice setting up access groups and testing whether a reviewer can see the assigned files."
+   ],
+   [
+    "Time it takes",
+    "Experience requirements depend on the job. A clerk job may accept office experience in place of a degree. Specialist postings range from about one year to five or more in document control or related work. Check clerk and junior openings for a first job."
+   ]
+  ],
+  "qa": [
+   [
+    "Can I get into document control without a degree?",
+    "Yes, some employers accept related work experience. A role with a high school minimum can still require several years handling technical files. Show how you tracked versions, kept records private and found approved files for coworkers."
+   ],
+   [
+    "Do I need five years before I can apply?",
+    "No. Some specialist jobs ask for five years, but others accept two or three, and a clerk or junior job may take general office experience. If you are starting in records support, look for tasks such as checking deliveries, logging files and sending review reminders."
+   ]
+  ]
  }
 }

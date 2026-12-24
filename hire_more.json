@@ -20160,5 +20160,787 @@
     "a": "Yes, but not on the machines. Federal child labor rules bar workers under 18 from operating power-driven meat processing machines such as slicers, saws and choppers, wherever they are used and even on cheese or vegetables, and from cleaning them, including hand-washing their parts. Narrow exceptions exist for some apprentices and student-learners aged 16 or 17."
    }
   ]
+ },
+ "assistant-manager": {
+  "look": [
+   {
+    "label": "Decisions to verify",
+    "text": "Ask a former supervisor which shifts the applicant ran, who else held keys and which returns or discounts needed another signature. Find out whether the applicant wrote schedules or simply worked from one."
+   },
+   {
+    "label": "Coverage exercise",
+    "text": "Give the applicant a roster, a delivery window and the break plan. Take one cashier off the roster. Look for a named person at each open register and a plan for getting the delivery off the floor."
+   },
+   {
+    "label": "Cash handling",
+    "text": "Give the candidate a drawer report with one cash pickup missing from the paperwork. Watch for a recount, a check of pickup slips and a written account of any difference. Ask who gets that report."
+   },
+   {
+    "label": "Coaching on the floor",
+    "text": "Play a new cashier who keeps missing a pickup step. A good assistant can demonstrate the lookup, watch the cashier try it and correct one mistake without embarrassing anyone in front of a customer."
+   },
+   {
+    "label": "Warning signs",
+    "text": "Be wary of someone who shares register logins, changes a count to make the report balance or promises any refund to end a complaint. Ask what they would do if a close took longer than the hours on the schedule."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Should I promote a cashier to assistant manager?",
+    "a": "Give the cashier a chance to plan and lead part of a shift under supervision. Look for someone who can see a line building, call a second cashier and return to the task they put down. Check how they give directions to people who were peers yesterday."
+   },
+   {
+    "q": "What belongs in a part-time assistant manager posting?",
+    "a": "List the usual range of hours, the number of closes, weekend expectations and the actual lifting involved. Say whether the assistant holds keys, handles cash alone, trains staff or writes schedules. Spell out who takes calls when the store manager is away."
+   }
+  ]
+ },
+ "interior-designer": {
+  "look": [
+   {
+    "label": "Define the assignment",
+    "text": "Say whether the designer will take field measurements, produce drawings, present to clients or handle orders. A workplace lead and a junior designer updating furniture schedules need different portfolios."
+   },
+   {
+    "label": "Check the portfolio",
+    "text": "Pick one room. Follow it from a rough plan through the finish list to a photo of the completed work. Ask what changed on site, which sheets the applicant drew and who made the final call on cost."
+   },
+   {
+    "label": "Test space planning",
+    "text": "Give everyone the same sketch of a small office with a door swing, a column and a window. Ask them to fit two desks and storage. Watch where they leave room for someone to sit down and open a drawer."
+   },
+   {
+    "label": "Review a sample order",
+    "text": "Hand over a furniture plan and a quote with a missing chair and the wrong fabric code. A careful designer marks both differences and asks about delivery, installation and approval before releasing the order."
+   },
+   {
+    "label": "Verify credentials",
+    "text": "Check state rules for the proposed title and services. Verify the license with the board where needed. If you ask for NCIDQ certification, check it separately and describe which duties require it."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can I judge a junior designer with no built projects?",
+    "a": "Use a school project. Ask to see the measurements and the options they dropped. Change one constraint, such as keeping the client's existing table. Watch them check the fit, explain the compromise and identify which other drawings need a revision."
+   },
+   {
+    "q": "What should I ask a senior designer's references?",
+    "a": "Ask the architect how the designer handled a conflict between drawings. Ask the client how much warning they got about a cost increase. Ask whoever managed installation which items were still open on move-in day and how the designer closed them out."
+   }
+  ]
+ },
+ "architect": {
+  "look": [
+   {
+    "label": "License and scope",
+    "text": "Identify the state where the project sits and verify the license with that board for anyone taking professional responsibility. For a supervised designer, name the architect who will review and direct the work."
+   },
+   {
+    "label": "Portfolio review",
+    "text": "Have the candidate trace a window from an elevation to the wall section and sill detail. Ask which parts they drew, who checked them and what changed when the supplier sent the shop drawings."
+   },
+   {
+    "label": "Coordination exercise",
+    "text": "Give the applicant a ceiling plan and a duct layout with a conflict above a corridor. Look for a section cut through the tight spot, a question for the engineer and a list of sheets that may change."
+   },
+   {
+    "label": "Field judgment",
+    "text": "Ask about a contractor's request to use another product. Look for someone who checks the specification, compares performance, involves affected consultants and documents who can accept a cost or schedule change."
+   },
+   {
+    "label": "Reference checks",
+    "text": "Ask a project manager what the applicant could issue for review on their own. A contractor can describe whether replies came in time and whether the answer on one sheet agreed with the rest of the set."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can I tell who did the work in a team portfolio?",
+    "a": "Pick one room and ask the applicant to explain a decision from the first sketch to the final sheet. Ask for the owner's objection, the change the engineer requested and the detail they personally revised. Use examples the applicant has permission to share."
+   },
+   {
+    "q": "Should I hire a project architect or a designer?",
+    "a": "If you need someone to lead technical decisions and seal the work, verify the license and the board's requirements for that responsibility. If you already have that coverage and need help testing layouts or producing sheets, spell out the supervision and drawing skills in a designer posting."
+   }
+  ]
+ },
+ "scheduler": {
+  "look": [
+   {
+    "label": "Bookings to verify",
+    "text": "Ask which calendars the applicant used and what had to be in the record before a slot could be offered. Someone who booked surgery should be able to trace one case from the request to the final confirmation."
+   },
+   {
+    "label": "Calendar exercise",
+    "text": "Supply a mock order, a room calendar and two providers' schedules. Include a tempting opening at the wrong site. Have the applicant enter a visit and read back the arrival time, address and provider."
+   },
+   {
+    "label": "Calls to rehearse",
+    "text": "Play a patient who needs to move a scan and has a follow-up the next day. Listen for a check on whether the new scan date will work for the care team and a clear promise about who will call back."
+   },
+   {
+    "label": "Privacy habits",
+    "text": "Use made-up records with similar names. Look for a deliberate identity check and a review of contact preferences before the candidate leaves a message. Ask how they would handle a shared home phone."
+   },
+   {
+    "label": "Warning signs",
+    "text": "Watch for guessing which side a surgeon meant, using a blocked slot without permission or marking a request approved because the patient has insurance. A good note makes clear what is still pending."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I test a scheduler who has never used our software?",
+    "a": "Provide a paper calendar, a sheet of visit lengths and a short phone script. Ask the candidate to book a visit and then move it. Score the choice of slot, the old appointment's status and what the patient hears. Give everyone the same booking rules."
+   },
+   {
+    "q": "What should I measure besides calls per hour?",
+    "a": "Review a sample of bookings for the right provider, site, visit type and timing. Check whether staff followed up on missing orders and kept promises to callers. Separate errors the scheduler could prevent from changes made later by the clinical team."
+   }
+  ]
+ },
+ "loss-prevention": {
+  "look": [
+   {
+    "label": "Specify contact limits",
+    "text": "Explain what a door associate can do, when to call a detective and who handles threats. Give candidates a situation where the facts are incomplete. Listen for a decision to step back and report the gap."
+   },
+   {
+    "label": "Check eligibility",
+    "text": "Verify registration with the state regulator if the assignment requires it. For a shift reserved for an off-duty officer, check officer status and any outside work approval the department requires."
+   },
+   {
+    "label": "Read a sample report",
+    "text": "Use a staged clip with a missing camera angle. Ask for a short account with times and item descriptions. Look for a clear break between direct observation, a cashier's statement and what remains unknown."
+   },
+   {
+    "label": "Test inventory reasoning",
+    "text": "Give the applicant a count sheet, a delivery slip and a return receipt. Include a case entered as individual units. A good candidate checks the arithmetic before suggesting that an employee took merchandise."
+   },
+   {
+    "label": "Listen for bias",
+    "text": "Ask why a particular action caught their attention. Look for facts about merchandise and transactions. Be wary of decisions based on a shopper's appearance, pressure to make stops or casual talk about sharing footage."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I test someone who has never worked a case?",
+    "a": "Show a mock checkout and ask the candidate to describe it over a radio. Add a witness who disagrees. A careful applicant records both accounts, asks which camera could help and keeps identifying details off an open channel under your policy."
+   },
+   {
+    "q": "What should I ask a loss prevention supervisor's references?",
+    "a": "Ask for an example of a case the supervisor sent back for more work. Find out how they taught staff to write better reports, scheduled coverage during peak hours and handled a complaint about a stop. Ask how they checked whether a store process caused a loss."
+   }
+  ]
+ },
+ "household-manager": {
+  "look": [
+   {
+    "label": "Define the handoff",
+    "text": "Write down when the manager takes charge of the children and who relieves them. Explain how the day changes during school breaks and which tasks should wait if a child needs undivided attention."
+   },
+   {
+    "label": "Check references",
+    "text": "Ask a former employer about a last-minute school pickup change, a missed delivery or a disputed receipt. Find out what the applicant handled independently and when they called for a decision."
+   },
+   {
+    "label": "Try a sample calendar",
+    "text": "Give the applicant a fictional early dismissal, a repair window and a shopping list. A good plan includes driving time, someone to meet the repair worker and a backup if the school calls again."
+   },
+   {
+    "label": "Set spending limits",
+    "text": "Ask how the applicant would track a store credit, a missing receipt and a repair above budget. Look for a record you can check against the family account and a clear point at which they ask permission."
+   },
+   {
+    "label": "Protect family privacy",
+    "text": "Explain who may enter the house and who can receive schedule details. Be wary of a candidate who shows a previous employer's real calendar, shares family photos or offers a contractor the permanent door code."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should a household manager posting include?",
+    "a": "Give the regular hours, children's ages, school drop-offs and pickups, meals per week and laundry expectations. Say who handles deep cleaning, what vehicle is available and how often you travel. Describe a typical school day and a day when the children are home."
+   },
+   {
+    "q": "Is a part-time family assistant a household employee?",
+    "a": "For federal employment taxes, the IRS looks at whether you can control both the household work and how the worker does it. Part-time work can qualify. If an agency is involved, check who directs the work. Review state employment rules separately."
+   }
+  ]
+ },
+ "tour-guide": {
+  "look": [
+   {
+    "label": "Audition on location",
+    "text": "Ask for a three-minute talk about something in view. Stand at the back and check that you can hear and see the detail being described. Have a visitor interrupt with a question and listen for a clear return to the story."
+   },
+   {
+    "label": "Facts and folklore",
+    "text": "Ask where a date came from and which parts of a favorite story are uncertain. For a ghost walk, listen for a guide who can keep a crowd interested while distinguishing a local tale from the historical record."
+   },
+   {
+    "label": "Group movement",
+    "text": "Show the applicant a narrow sidewalk, a busy crossing and the next stop. Ask where they would gather the group. Look for space for passersby, a clear view from the back and a head count after the crossing."
+   },
+   {
+    "label": "Schedule and license",
+    "text": "State the walking distance, stairs, evening hours and season dates, and say whether the guide drives the group, as on some wine tours. Check the guide's local license where required. For a second language tour, hear the applicant take questions in that language."
+   },
+   {
+    "label": "Warning signs",
+    "text": "Watch for a guide who talks while half the party is still crossing, blocks an entrance or guesses when challenged on a date. Ask how they would deal with a closed stop without sending visitors onto private property."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can I judge a guide who is new to our city?",
+    "a": "Give each applicant the same photograph and a short set of verified notes in advance. Ask for a talk for families and then a shorter one for a group running late. Listen for a clear opening, accurate details and a reason to look closely at the picture."
+   },
+   {
+    "q": "What should a seasonal guide know before the first shift?",
+    "a": "Walk the full route together. Cover check-in, places to regroup, access limits, backup stops and whom to call about weather or a missing visitor. Explain how departures are assigned, what happens to pay when a tour cancels and how tips are handled."
+   }
+  ]
+ },
+ "tree-trimmer": {
+  "look": [
+   {
+    "label": "Name the assignment",
+    "text": "Specify ground support, climbing, bucket operation or a mix. State how much travel is involved and whether the crew works near utilities. Check qualifications for the actual assignment before dispatch."
+   },
+   {
+    "label": "Check gear inspection",
+    "text": "Use sample gear on the ground, including a clearly damaged rope kept out of service. Ask the applicant to explain the inspection and what happens to a rejected item so nobody can pick it up later."
+   },
+   {
+    "label": "Stage a crew briefing",
+    "text": "Show a photo with a driveway, an overhead wire and a sidewalk under the tree. A strong applicant identifies all three, asks about utility coordination and plans for people approaching from either end."
+   },
+   {
+    "label": "Watch communication",
+    "text": "Pair the applicant with a crew lead for a ground-level signal exercise. Interrupt the exchange halfway through. Look for someone who stops, gets a clear reply and makes sure both workers understand the next move."
+   },
+   {
+    "label": "Check prior duties",
+    "text": "Ask a former foreman what the person actually did aloft, which tools they used and how they handled a change in weather. Verify any claimed ISA credential separately from equipment and electrical training."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I assess a climber without a live removal?",
+    "a": "Have a qualified lead review inspection habits, a past climbing plan and a scenario involving a damaged tree. Ask how the climber would call off the job. Arrange a controlled skills assessment with qualified supervision before assigning work at height."
+   },
+   {
+    "q": "What should I expect of a new ground worker?",
+    "a": "Look for someone who watches overhead work, understands the drop zone and waits for a clear signal before entering. Test whether they will speak up when a pedestrian approaches. Experience dragging brush alone tells you little about safe chipper operation."
+   }
+  ]
+ },
+ "mover": {
+  "look": [
+   {
+    "label": "Describe the actual load",
+    "text": "List the furniture, stairs, outdoor carries and equipment a worker will encounter. Explain when the crew uses a team carry or calls for extra help and how often the driver also handles the load."
+   },
+   {
+    "label": "Check driver eligibility",
+    "text": "Match each driver's license to your vehicles and check state chauffeur rules. For interstate moves in trucks of 10,001 pounds or more, drivers generally must be 21 and medically certified. Ask the driver to describe a pre-trip check and how to report a truck that needs repair."
+   },
+   {
+    "label": "Test the packing",
+    "text": "Provide a small carton, wrapping paper and several sample items. Watch how the applicant protects edges, fills gaps and labels the room. Ask which items would be better off in their own carton."
+   },
+   {
+    "label": "Listen to crew signals",
+    "text": "Give two candidates a light empty box and a tight turn to plan together. Listen for a clear leader, a signal to stop, a check that both people can see their path and an agreed place to set it down."
+   },
+   {
+    "label": "Check damage reporting",
+    "text": "Ask about a gouge discovered halfway through unloading. A careful mover points it out, tells the lead, checks the earlier condition notes and follows the damage process without promising a payment."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I choose a lead mover who can also drive?",
+    "a": "Check license and driving qualifications first. Give the candidate a move with a narrow staircase, a reserved elevator and a second stop. Ask how they would divide the work, load for both stops, check the truck and keep the customer informed about delays."
+   },
+   {
+    "q": "How can I evaluate someone new to moving?",
+    "a": "Watch a short packing demonstration and ask how they would get a dresser through a tight turn. A good beginner checks the path, asks for equipment and listens to the other mover. Look for a willingness to stop and get help if the original plan fails."
+   }
+  ]
+ },
+ "librarian": {
+  "look": [
+   {
+    "label": "Credentials to check",
+    "text": "Name the job class before screening applications. Verify the graduate program's accreditation if required and check any state certification. Give technicians credit for coursework in circulation, acquisitions and cataloging."
+   },
+   {
+    "label": "Reference exercise",
+    "text": "Play a reader looking for an old neighborhood map. Give the year and address only if asked. Listen for questions about boundaries, date and intended use before the applicant opens a search screen."
+   },
+   {
+    "label": "Catalog exercise",
+    "text": "Hand over two editions of one title and a sample record. Ask which copy matches and what a reader would see in the catalog. Look for a check of edition, publisher, date and the individual item's location."
+   },
+   {
+    "label": "Teaching skills",
+    "text": "Ask the candidate to teach a first-year student to find an article from a citation. Watch who controls the keyboard. A useful test ends with the student finding a second article without prompting."
+   },
+   {
+    "label": "Signs of poor judgment",
+    "text": "Watch for revealing another reader's borrowing history, quietly guessing a date for a photograph or spending an entire materials budget on requests from one group. Ask how the applicant would correct each mistake."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I decide between a librarian and a technician?",
+    "a": "List the decisions the new hire will make. A technician may be a good fit for processing orders, updating holdings and helping people use the catalog. If the job includes setting collection policy, selecting databases or planning instruction, describe those duties in a librarian posting."
+   },
+   {
+    "q": "How can I assess a medical librarian's search skills?",
+    "a": "Give everyone the same fictional research question. Ask the candidate to clarify the population and outcome, choose a database and show a search someone else can repeat. Look for a record of terms, limits, search date and gaps in the results."
+   }
+  ]
+ },
+ "fitness-manager": {
+  "look": [
+   {
+    "label": "Describe the calendar",
+    "text": "Show a real week with names removed. Include opening shifts, the manager's own sessions, sales calls and time for coaching staff. Tell candidates which evening and weekend gaps they are expected to cover."
+   },
+   {
+    "label": "Check teaching credentials",
+    "text": "List the sessions this manager may teach. Verify the club's accepted trainer or instructor credentials and current emergency training for those duties. Ask how they track renewals for substitutes too."
+   },
+   {
+    "label": "Watch a consultation",
+    "text": "Play a member who can come once a week and has a limited budget. Listen for questions about goals and availability, a suitable recommendation and a plain explanation of the full cost and cancellation terms."
+   },
+   {
+    "label": "Test the schedule",
+    "text": "Give the applicant a booked studio, a sick instructor and a waitlist. Look for a qualified substitute, a check on space and equipment and a message to members before they leave home for class."
+   },
+   {
+    "label": "Review the numbers",
+    "text": "Ask for the difference between training sold and training delivered. Strong candidates look at unused appointments and cancellations alongside new contracts. Ask what they do for a member who cannot get a slot."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I tell if a top trainer can manage others?",
+    "a": "Ask for an example of a colleague they helped train. Give them a mock trainer calendar with long gaps and late starts. Watch whether they ask what happened, agree on one change with the trainer and set a date to review the next schedule."
+   },
+   {
+    "q": "What should I put in an assistant fitness manager posting?",
+    "a": "State the number of shifts, expected client sessions, sales duties and who can approve refunds. Spell out base pay and the events that earn a commission. Explain who covers the floor while the assistant meets a member or fills in for a class."
+   }
+  ]
+ },
+ "monitor-technician": {
+  "look": [
+   {
+    "label": "Use timed strips",
+    "text": "Give candidates an earlier tracing and a new one with the speed visible. Ask them to count the rate, describe the change and say when they would call. Use practice records with no real patient information."
+   },
+   {
+    "label": "Test urgent calls",
+    "text": "Play the nurse on a simulated critical call. Listen for patient identification, location, onset and a specific description of the rhythm. Then have the first call go unanswered and ask who gets the next one."
+   },
+   {
+    "label": "Check signal loss",
+    "text": "Show a screen with a disconnected lead alert during a transfer. A strong candidate reports the interruption, checks who's responsible for the patient and verifies that a live tracing returns under the right name."
+   },
+   {
+    "label": "Plan relief coverage",
+    "text": "Explain who takes the screens during a break or a unit desk assignment. Ask how the applicant would pass on recent events, outstanding calls and patients who have gone off the floor for a test."
+   },
+   {
+    "label": "Verify preparation",
+    "text": "Separate the unit's required rhythm test from any preferred outside credential. Ask experienced hires about their last competency check and how they handled an alarm that proved difficult to interpret."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How should I test a monitor technician's judgment?",
+    "a": "Use a simulated alarm and a phone. Ask for a call to the floor, then give no response. Look for immediate use of the next step in your emergency procedure. Have the applicant finish by recording when the event started, whom they reached and what remains open."
+   },
+   {
+    "q": "What should I put in a telemetry technician posting?",
+    "a": "Describe the units covered, shift length, weekend rotation and relief arrangements. List the rhythm skills required at hire and what you teach after hire. For a combined secretary job, explain how someone else takes the screens during a competing duty."
+   }
+  ]
+ },
+ "endoscopy-technician": {
+  "look": [
+   {
+    "label": "Room experience",
+    "text": "Ask what the candidate did before, during and after a case. Find out which tasks a nurse directed and which the candidate performed independently. Ask for an example of a case delayed by equipment trouble."
+   },
+   {
+    "label": "Training records",
+    "text": "Check any required life support or reprocessing credentials. Ask which scope models and processors the applicant has used. Plan observed checks on your own equipment before assigning independent work."
+   },
+   {
+    "label": "Setup exercise",
+    "text": "Use a mock case sheet and training equipment. Include a mismatched accessory. Look for a check against the case plan and device instructions, a clear report to the nurse and a search for an approved replacement."
+   },
+   {
+    "label": "Traceability exercise",
+    "text": "Give the applicant a fictional procedure log and two similar device numbers. Ask which scope went to which case and what to do if the record is incomplete. Watch for a guess dressed up as a correction."
+   },
+   {
+    "label": "Warning signs",
+    "text": "Take seriously any suggestion of skipping a check to avoid a delay, using a scope after a failed leak test or signing off for a coworker. Ask how the applicant would keep the device out of circulation and notify the team."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I assess a first-time endoscopy technician?",
+    "a": "Give a short room checklist and a tray of labeled training supplies. Ask the applicant to prepare for a mock case, then change one item on the request. Watch for reading back the change, asking for help and telling the nurse about anything still missing."
+   },
+   {
+    "q": "Does a Certified Endoscope Reprocessor (CER) have all the skills needed in the room?",
+    "a": "CER tests knowledge of scope care, handling and infection prevention and requires hands-on experience. Check procedure support and specimen handling separately. A new hire also needs instruction and observed practice on the devices used in your unit."
+   }
+  ]
+ },
+ "anesthesia-technician": {
+  "look": [
+   {
+    "label": "Specify the room assignment",
+    "text": "List the areas covered, shifts, call rotation and tasks the provider delegates. Identify the skills you teach after hire and the checks a new technician has to pass before covering a room alone."
+   },
+   {
+    "label": "Verify the credential",
+    "text": "Say whether the position accepts a Certified Anesthesia Technician (Cer.A.T.), requires a Certified Anesthesia Technologist (Cer.A.T.T.) or allows entry without either. Check status with the issuer, ASATT. Avoid asking new hires to pass the discontinued technician exam after starting."
+   },
+   {
+    "label": "Use a training cart",
+    "text": "Give candidates a mock case list and a cart with one missing size and one damaged sterile pack. Look for a label check, removal of the bad pack and a clear request for replacements before they report readiness."
+   },
+   {
+    "label": "Simulate a failed check",
+    "text": "Describe an equipment alarm before the first case. A careful candidate tells the provider promptly, follows the department's process to keep the unit out of service and locates a checked replacement."
+   },
+   {
+    "label": "Listen to a handoff",
+    "text": "Ask for a brief report about a missing cart and a monitor sent for service. Listen for room numbers, equipment identifiers, who knows about the problem and what the next shift still needs to do."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Can I hire a technician without national certification?",
+    "a": "Some hospitals do. Check the rules for your location and the duties your department allows. ASATT's published scope for certified personnel applies to credential holders. Define the tasks, supervision and skills checks for an uncertified position separately."
+   },
+   {
+    "q": "How can I test turnover skills away from patients?",
+    "a": "Set up an unused training room with mock supplies and written device instructions. Watch how the candidate separates used items, finds cleaning directions and checks stock. Ask what they would report if the room were due back before cleaning could be completed."
+   }
+  ]
+ },
+ "sleep-technologist": {
+  "look": [
+   {
+    "label": "Verify the route",
+    "text": "State whether the opening is for a trainee or an independent overnight assignment. Verify registration when required, check state authorization and document who can supervise anyone working on a permit."
+   },
+   {
+    "label": "Watch a hookup",
+    "text": "Use a practice head and sample leads. Have the applicant explain placement, check electrode contact and walk through the movements used to test the signals. Listen for instructions a tired patient could follow."
+   },
+   {
+    "label": "Show a noisy recording",
+    "text": "Give the candidate a short practice record with one bad channel after a position change. Ask how they tell a loose sensor from a real event and how they will mark the time they went in to fix it."
+   },
+   {
+    "label": "Review mask work",
+    "text": "Ask how the applicant handles a patient who feels air blowing toward the eyes. Listen for questions about comfort, a check of fit and leak data and a clear explanation of the limits of the study order."
+   },
+   {
+    "label": "Compare scoring",
+    "text": "Give two applicants the same practice segment and your scoring rules. Have each mark events and explain uncertain sections. Ask what they would flag for review before releasing the record to the clinician."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can I assess readiness for overnight sleep studies?",
+    "a": "Simulate a patient calling for help while a sensor fails in another room. Ask how the technologist gets assistance, keeps patients under observation and documents the interruption. Verify the skills on your equipment during supervised shifts before assigning independent work."
+   },
+   {
+    "q": "What should a sleep technologist posting specify?",
+    "a": "List the age groups, studies per shift, available backup, usual nights and weekend rotation. Say who scores the studies and when. Distinguish credentials needed on day one from those a trainee can earn later and give the deadline for each."
+   }
+  ]
+ },
+ "medical-records-specialist": {
+  "look": [
+   {
+    "label": "Work to verify",
+    "text": "Ask which part of the chart the candidate handled. Someone who scanned incoming reports may have had little contact with patients. Someone who worked in release of information (ROI) should be able to describe a release from intake to delivery."
+   },
+   {
+    "label": "Indexing exercise",
+    "text": "Give the candidate two invented patient files with similar names and a batch of mixed reports. Include a page with no clear identifier. Look for correct visit dates and a separate place for anything that needs review."
+   },
+   {
+    "label": "Release exercise",
+    "text": "Provide a mock request for one visit and a packet that includes a second visit. Ask what the candidate checks before sending. Include an old destination in the chart and a different one on the request."
+   },
+   {
+    "label": "Privacy habits",
+    "text": "Ask how the applicant would report a packet sent to the wrong office. Listen for prompt notice to privacy staff, preservation of the facts and a plan to limit any further disclosure under your procedures."
+   },
+   {
+    "label": "Coding experience",
+    "text": "For a coding vacancy, verify the credential named in your posting and use a fictional chart from your setting. Ask the candidate to point to the documentation for each code and flag anything that needs clarification."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I test accuracy without using real charts?",
+    "a": "Make a short batch of fictional reports with one missing page, one duplicate and a name shared by two people. Score patient and visit matches separately from typing speed. Ask the candidate to leave a note for the next shift about each unresolved item."
+   },
+   {
+    "q": "Should I combine coding and release work in one posting?",
+    "a": "List the time spent on each task and who handles urgent requests when a coder needs uninterrupted review time. State the coding experience and credentials required. Test both skills separately so a strong coding score cannot hide careless release decisions."
+   }
+  ]
+ },
+ "sustainability": {
+  "look": [
+   {
+    "label": "Set the scope",
+    "text": "State whether the job covers reporting, work at events, plant improvements or community programs. Name the decisions the hire can make and which data the facilities or purchasing team will supply."
+   },
+   {
+    "label": "Test the spreadsheet",
+    "text": "Give candidates mock utility bills with one repeated invoice and a missing month. Ask them to prepare a total for review. A strong candidate catches the duplicate and labels the gap before drawing a conclusion."
+   },
+   {
+    "label": "Check field judgment",
+    "text": "Show a photo of a busy food court and a list of items the hauler takes. Ask where bins and staff should go. Listen for a plan that works during a rush and a way to check what actually gets recycled."
+   },
+   {
+    "label": "Ask about costs",
+    "text": "Present a proposal for reusable food containers. Look for questions about return rates, washing, labor, losses and the cost of replacing damaged stock. A trial should measure what happens to those costs over time."
+   },
+   {
+    "label": "Review public claims",
+    "text": "Ask for a sentence explaining a decline in waste during a site closure. Be wary of claims that credit the entire drop to the program. Good candidates ask about business volume and explain what they can verify."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Should I hire an analyst or a sustainability program manager?",
+    "a": "Choose an analyst if your immediate problem is missing records, inconsistent units or calculations nobody can repeat. If the numbers are reliable but projects stall over budgets and staff time, look for someone who has managed spending and delivery across teams."
+   },
+   {
+    "q": "How do I assess work on social impact?",
+    "a": "Ask for a project where feedback from workers or neighbors changed a decision. Look for who was invited, whose views were missing and what the team did next. A strong candidate can distinguish the number of meetings from a change people experienced."
+   }
+  ]
+ },
+ "laundry-attendant": {
+  "look": [
+   {
+    "label": "Show the work",
+    "text": "Describe the heat, typical loads, cart routes and time on your feet. Tell applicants whether they will handle residents' clothes, hotel linens or both laundry and room cleaning during the same shift."
+   },
+   {
+    "label": "Try a sorting exercise",
+    "text": "Offer clean samples with different care tags, a torn seam and a faint stain. Look for someone who separates incompatible items, catches damage and checks the posted instructions when a label is unclear."
+   },
+   {
+    "label": "Check machine habits",
+    "text": "Use a stopped machine to review a sample load card. Ask what the applicant would do if the door latch failed. A safe answer keeps the machine out of use and calls for trained help with repairs."
+   },
+   {
+    "label": "Test a delivery count",
+    "text": "Give the applicant a cart list for two floors and fewer pillowcases than needed. Have them count bundles, identify the shortage and say who needs to know before they leave the room with the cart."
+   },
+   {
+    "label": "Ask about mixed-up items",
+    "text": "Give an example of a clean shirt with an unreadable tag. A careful aide keeps it separate, checks the tracking record and asks for help identifying the owner before putting it into a resident's closet."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I test if the applicant has never run a commercial washer?",
+    "a": "Start with sorting, a simple bundle count and a stain check. Show the applicant a load card and ask them to explain the steps back to you. Watch for a habit of stopping to ask when the instructions are unclear. Train new hires on the actual machines before independent use."
+   },
+   {
+    "q": "What should I cover when hiring for healthcare laundry?",
+    "a": "Explain clean and soiled routes, protective equipment and what to do with a leaking bag. Where the federal bloodborne pathogens rule applies, contaminated laundry must be contained where used with minimal handling. Staff must not sort or rinse it there. Check applicable state rules too."
+   }
+  ]
+ },
+ "quality-assurance-specialist": {
+  "look": [
+   {
+    "label": "Experience to verify",
+    "text": "Find out what the applicant inspected, how often and against which requirements. Ask who decided what to do with failed work. A person who reported results may never have had authority to release a lot."
+   },
+   {
+    "label": "Measurement test",
+    "text": "Supply a training part, current drawing and two gauges. Ask the candidate to choose a tool and record a reading with units. Watch for a check of the revision and the gauge's calibration status."
+   },
+   {
+    "label": "Written findings",
+    "text": "Show a sample log with a missed inspection. Ask for a short finding that cites the requirement, the time and the missing evidence. Watch for a leap from a blank box to a claim about what an operator did."
+   },
+   {
+    "label": "Follow-up skills",
+    "text": "Ask for an example of a recurring defect. Look for a clear difference between sorting out the bad parts already made and changing the process that produced them. Ask what the next lots showed."
+   },
+   {
+    "label": "Warning signs",
+    "text": "Be cautious if an applicant repeats a test until it passes, rounds a reading to fit a limit or signs a check someone else performed. Ask how they preserve the original result when a retest is justified."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I test an applicant for a construction QA job?",
+    "a": "Give the applicant a plan detail, a contractor's daily report and a test report with a location missing. Ask what work the test covers. A careful applicant requests evidence connecting the report to the actual area before accepting it."
+   },
+   {
+    "q": "How should I describe authority in a QA posting?",
+    "a": "Say who can stop work, identify material for a hold, approve a repair and release a lot. Name the person available for decisions on nights and weekends. Include how much of the shift goes to checking product, reviewing paperwork and investigating defects."
+   }
+  ]
+ },
+ "building-engineer": {
+  "look": [
+   {
+    "label": "Describe the plant",
+    "text": "Name the boilers, chillers and controls the crew runs. Say which repairs go to contractors and whether one person covers the shift. For mobile jobs, include the territory and where the tools and vehicle are kept."
+   },
+   {
+    "label": "Verify the license",
+    "text": "Check operator class and status with the licensing authority where required. Match the class to the actual plant. For covered refrigerant service, verify the right Section 608 certification separately."
+   },
+   {
+    "label": "Read a shift log",
+    "text": "Give the applicant a sample sheet with a pressure reading that has drifted across three shifts. Look for questions about normal limits, load, recent repairs and a second reading before they suggest a cause."
+   },
+   {
+    "label": "Test safe judgment",
+    "text": "Describe a fan stopped from a control screen with a belt due for replacement. A good candidate explains who is authorized to isolate energy and how that person verifies isolation before work begins."
+   },
+   {
+    "label": "Check tenant communication",
+    "text": "Play a desk clerk asking when a room will have cooling again. Look for an honest status update and a time to check back. A strong engineer verifies conditions in the room before closing the ticket."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I hire for a plant that runs around the clock?",
+    "a": "List the full rotation, staffing on nights and what happens if relief is late. Check credentials for each shift assignment. Ask candidates to hand off a simulated alarm with the equipment number, current status, who was called and what still needs watching."
+   },
+   {
+    "q": "What should I ask a chief engineer's references?",
+    "a": "Ask about a shutdown that affected occupants. Find out how the chief scheduled vendors, checked backup arrangements, communicated delays and confirmed the plant was back in service. Ask what work the team could still handle while the chief was away."
+   }
+  ]
+ },
+ "bus-monitor": {
+  "look": [
+   {
+    "label": "Describe both runs",
+    "text": "List report times, the typical finish at the yard, the school calendar and any midday work. Ask candidates to walk through their availability for early dismissal days and both halves of a split shift."
+   },
+   {
+    "label": "Practice a release",
+    "text": "Use a fictional roster and an adult who knows the child but is missing from the approved list. A good candidate keeps the rider supervised, alerts the driver and contacts the office under the release procedure."
+   },
+   {
+    "label": "Listen for clear directions",
+    "text": "Role-play two students arguing over a seat. Listen for a short direction the children can follow and a calm explanation to the driver if the bus needs to stop. Ask what facts go in the report."
+   },
+   {
+    "label": "Verify equipment skills",
+    "text": "On a parked bus, have a trainer check skills with the actual equipment before assigning a lift route. Watch for an aide who spots an unfamiliar device and asks for instruction before using it."
+   },
+   {
+    "label": "Check the last row",
+    "text": "Ask how the candidate verifies that every rider got off. Look for both a name check and a physical search, including under seats, plus a plan to alert the driver immediately if the numbers disagree."
+   }
+  ],
+  "qa": [
+   {
+    "q": "When does Head Start require a bus monitor?",
+    "a": "The federal Head Start transportation rule generally calls for at least one monitor aboard and more as needed. The staffing rule has an exception for transportation of children served under the home-based option. Limited waivers may apply. Check your program's status and any state requirements."
+   },
+   {
+    "q": "What should I ask a substitute bus aide before the first trip?",
+    "a": "Ask the aide to show where they will find the current list, release instructions, emergency contacts and equipment information. Have the driver and aide agree on signals and who checks each area after unloading. Confirm required training before assigning the route."
+   }
+  ]
+ },
+ "surveyor": {
+  "look": [
+   {
+    "label": "License and assignment",
+    "text": "Check the state board's license record for anyone who will certify surveys. For a technician or party chief, ask who reviewed past work and what the candidate did when field evidence disagreed with a plan."
+   },
+   {
+    "label": "Field exercise",
+    "text": "Give the applicant a setup point and a known reference point. Ask how they would center the instrument, orient it and check the distance. Change a target height on the practice sheet and see whether they catch it."
+   },
+   {
+    "label": "Boundary judgment",
+    "text": "Show a deed sketch, an old plat and a field sketch with a fence off the record line. Ask what else the applicant would search for. Listen for a plan to document conflicting evidence and preserve any markers."
+   },
+   {
+    "label": "CAD review",
+    "text": "Give a short point file and a sketch showing a driveway crossing a ditch. Ask for a drawing and a list of uncertainties. Look for unit checks and a question about any line that appears to run through the wrong feature."
+   },
+   {
+    "label": "Warning signs",
+    "text": "Watch for moving a found marker to match a drawing, trusting a satellite reading without a check or deleting an observation that spoils a result. Ask how the applicant records a failed check and traces the work it affects."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Should I hire a crew chief or a licensed surveyor?",
+    "a": "For daily crew assignments, instrument checks and field notes, an experienced party chief may fit under a licensed surveyor's direction. If the hire will provide surveys to the public or certify boundary documents, verify the professional license for that state."
+   },
+   {
+    "q": "How can I test the handoff from fieldwork to drafting?",
+    "a": "Give the candidate a small set of observations and a field sketch. Ask for point descriptions, setup details, a check measurement and a note on anything uncertain. Have a drafter try to reconstruct the site using only what the candidate turned in."
+   }
+  ]
+ },
+ "document-controller": {
+  "look": [
+   {
+    "label": "Define release authority",
+    "text": "Explain who decides technical content, who approves release and who sends the package. Say whether the controller can change permissions or has to request access through a separate administrator."
+   },
+   {
+    "label": "Try a register exercise",
+    "text": "Give the applicant a mock register and two files with the same number. Make the newest one a draft. Ask which file the field can use and what evidence supports that decision. Look for an approval tied to a revision."
+   },
+   {
+    "label": "Check distribution",
+    "text": "Ask the applicant to prepare a transmittal for a small drawing set. Include one restricted file and a recipient outside the approved group. Look for someone who checks both file contents and recipient access."
+   },
+   {
+    "label": "Test follow-up",
+    "text": "Hand over an overdue review list. One late drawing is holding up an order and three are due for a later phase. Ask for a short message to the responsible reviewer naming the drawing, deadline and impact."
+   },
+   {
+    "label": "Probe correction habits",
+    "text": "Ask what happens after a wrong revision goes out. Strong candidates can trace every recipient, make the problem visible to the project lead and preserve the original issue record alongside the correction."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Should I hire a document controller or a system administrator?",
+    "a": "Hire for the daily work. A controller can check incoming packages, route reviews and keep the register current. If the backlog involves permissions, review rules or a move between systems, ask for experience configuring and testing the software as well."
+   },
+   {
+    "q": "How can I test document control without client files?",
+    "a": "Make a six-sheet drawing set with invented numbers, one missing approval and a mismatch between a file name and a title block. Give everyone the same release rules. Ask for a marked register and a note explaining what can go out and what is on hold."
+   }
+  ]
  }
 }

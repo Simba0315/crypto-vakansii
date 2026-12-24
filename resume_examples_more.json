@@ -9984,5 +9984,511 @@
   ],
   "entry_title": "Meat Clerk",
   "tech": false
+ },
+ "assistant-manager": {
+  "title": "Assistant Store Manager",
+  "plain": "shift coverage, register closeout, returns, inventory counts, cashier training",
+  "lines": [
+   "Ran 4 closing shifts a week for a team of 7 associates at a mall clothing store",
+   "Cut missed pickup orders from 9 to 2 a month by numbering the holding shelves",
+   "Reconciled 3 registers at closing with no unexplained shortages over 6 months",
+   "Brought weekly staffing within a 180-hour budget by moving deliveries off peak shifts"
+  ],
+  "entry": [
+   "Filled 35 pickup orders per weekend shift using a shelf check before each handoff",
+   "Counted 600 accessories during a store inventory with one item flagged for recount",
+   "Taught 4 seasonal cashiers to look up original receipts for exchanges"
+  ],
+  "senior": [
+   "Wrote schedules for 23 associates across 2 stores through the holiday selling season",
+   "Reduced closing time by 15 minutes by assigning display checks before the last sale",
+   "Prepared 5 senior associates to take independent key holder shifts"
+  ],
+  "entry_title": "Retail Sales Associate",
+  "tech": false
+ },
+ "interior-designer": {
+  "title": "Interior Designer",
+  "plain": "space planning, finish selections, furniture schedules, construction drawings, site visits",
+  "lines": [
+   "Planned 84 workstations across 2 floors while keeping all 6 team rooms in the approved layout",
+   "Checked furniture quotes against room plans and caught 14 duplicate chairs before ordering",
+   "Prepared finish schedules for 32 guest rooms with all selections approved before bidding",
+   "Resolved 11 lighting conflicts by comparing ceiling drawings with the revised furniture plan"
+  ],
+  "entry": [
+   "Measured 9 offices and produced existing floor plans for a studio renovation project",
+   "Cataloged 180 fabric samples by supplier and color for the design team's sample library",
+   "Built 3 scale models to help a client choose a layout for a small reception area"
+  ],
+  "senior": [
+   "Led 4 designers through installation of a 210-seat office in time for the scheduled move",
+   "Cut installed finish costs by 8% by revising wall treatments in 3 elevator lobbies",
+   "Closed 46 installation issues across 5 floors before the tenant's final walk"
+  ],
+  "entry_title": "Interior Design Intern",
+  "tech": false
+ },
+ "architect": {
+  "title": "Project Architect",
+  "plain": "construction documents, BIM coordination, permit review, consultant coordination, construction administration",
+  "lines": [
+   "Led the permit set for a 24-classroom addition through approval in 2 review rounds",
+   "Found 16 duct and beam conflicts before bid by cutting sections through the shared model",
+   "Answered 48 contractor requests for information during a clinic renovation",
+   "Closed 37 punch list items before the owner took possession of a new office floor"
+  ],
+  "entry": [
+   "Measured 18 classrooms and drew existing floor plans for a school renovation",
+   "Built a study model showing 3 lobby layouts for a library design meeting",
+   "Updated 64 door tags under supervision to match a revised hardware schedule"
+  ],
+  "senior": [
+   "Led 7 designers who delivered 4 airport terminal bid packages on schedule",
+   "Reduced repeat plan review comments from 12 to 3 across 2 similar clinic projects",
+   "Coached 5 designers through their first construction site observation reports"
+  ],
+  "entry_title": "Architectural Designer",
+  "tech": false
+ },
+ "scheduler": {
+  "title": "Surgery Scheduler",
+  "plain": "appointment booking, operating room calendars, referral review, insurance verification, patient calls",
+  "lines": [
+   "Coordinated room and surgeon time for 45 outpatient cases per week across 2 facilities",
+   "Cut reminders sent with the wrong clinic address from 8 a month to 1 by checking location codes",
+   "Filled 26 canceled imaging slots in a month from the department waitlist",
+   "Secured required approvals before the booking cutoff on 58 of 60 assigned cases"
+  ],
+  "entry": [
+   "Booked about 30 primary care visits per shift using 6 physicians' calendars",
+   "Corrected 43 outdated phone numbers during a month of patient confirmation calls",
+   "Matched 120 incoming referrals to patient charts during a week at the front desk"
+  ],
+  "senior": [
+   "Moved 86 appointments before a clinic relocation without losing a follow-up visit",
+   "Trained 7 schedulers to book linked lab and oncology visits without supervision",
+   "Cut the queue of unsigned case requests from 74 to 16 in a month with daily office follow-up"
+  ],
+  "entry_title": "Patient Access Representative",
+  "tech": false
+ },
+ "loss-prevention": {
+  "title": "Loss Prevention Detective",
+  "plain": "floor observation, video review, inventory checks, incident reports, staff training",
+  "lines": [
+   "Reviewed 35 register exceptions a week and traced 12 repeat voids to a single pricing error",
+   "Matched camera times to receipts for 48 refund investigations in one quarter",
+   "Reconciled 6 stockroom counts and located 74 units booked to the wrong department",
+   "Taught 22 cashiers a lower-cart check that cut missed bulk items from 9 to 3 in a month"
+  ],
+  "entry": [
+   "Documented 18 door alarms during holiday shifts with a time and location for every call",
+   "Checked 120 incoming cartons against packing slips and flagged 4 shortages before sign-off",
+   "Completed 12 supervised floor walks and mapped 5 damaged merchandise displays for repair"
+  ],
+  "senior": [
+   "Scheduled 9 associates across 3 entrances with full coverage on 8 holiday weekends",
+   "Reduced incomplete case reports from 11 a month to 2 by adding a video review checklist",
+   "Led a review of 7 departments that identified 3 recurring receiving errors"
+  ],
+  "entry_title": "Loss Prevention Associate",
+  "tech": false
+ },
+ "household-manager": {
+  "title": "Household Manager and Family Assistant",
+  "plain": "family scheduling, school transportation, grocery shopping, meal preparation, vendor visits, household expense records",
+  "lines": [
+   "Coordinated 15 weekly school and activity trips for 3 children using a shared family calendar",
+   "Prepared 4 family dinners a week around a rotating list of 18 approved recipes",
+   "Recovered 6 outstanding refunds by matching return slips to monthly household statements",
+   "Scheduled 21 home service visits in a year without a missed school pickup"
+  ],
+  "entry": [
+   "Covered after-school pickup for 2 siblings on 3 afternoons a week for a full school year",
+   "Packed 10 school lunches each week from menus agreed on with the parents",
+   "Organized 4 children's activity bags by day to keep uniforms ready for practice"
+  ],
+  "senior": [
+   "Planned coverage for 3 household employees through 8 weeks of summer travel",
+   "Reduced duplicate grocery orders from 6 a month to 1 by counting pantry stock before shopping",
+   "Coordinated access for 9 contractors during a kitchen renovation in an occupied home"
+  ],
+  "entry_title": "Family Assistant",
+  "tech": false
+ },
+ "tour-guide": {
+  "title": "Walking Tour Guide",
+  "plain": "local history, group check-in, storytelling, route planning, timed entry",
+  "lines": [
+   "Led 6 evening history walks a week for groups of up to 22 visitors downtown",
+   "Verified 35 dates in a ghost tour script against the city newspaper archive",
+   "Finished 48 of 50 waterfront tours in time for the scheduled ferry connection",
+   "Built a step-free route that kept all 5 history stops on the original walk"
+  ],
+  "entry": [
+   "Checked in about 90 museum visitors per Saturday at the group entrance",
+   "Delivered a 10-minute gallery talk to 12 school groups during a summer placement",
+   "Mapped public restrooms and rest stops along 3 downtown walking routes"
+  ],
+  "senior": [
+   "Trained 11 seasonal guides to lead the historic district walk independently",
+   "Scheduled 14 guides for 120 departures in the busiest month of the season",
+   "Reworked the market tour to cut average waits at the first stop by 8 minutes"
+  ],
+  "entry_title": "Visitor Services Assistant",
+  "tech": false
+ },
+ "tree-trimmer": {
+  "title": "Tree Trimmer",
+  "plain": "ground support, pruning, brush removal, rope handling, aerial lift work",
+  "lines": [
+   "Pruned 45 street trees from a bucket truck during a neighborhood clearance project",
+   "Supported 28 backyard removals with rope handling in yards with limited truck access",
+   "Flagged 6 damaged climbing lines for replacement during weekly crew gear checks",
+   "Cleared storm debris from 14 driveways with a 4-person tree crew over 3 shifts"
+  ],
+  "entry": [
+   "Set up marked work areas at 26 residential sites under a crew leader's supervision",
+   "Sorted brush and logs for chipping and pickup on 18 tree removal jobs",
+   "Inventoried ropes and hand tools on 3 trucks and located 7 missing items before dispatch"
+  ],
+  "senior": [
+   "Led 2 travel crews through pruning assignments along 16 miles of county roads",
+   "Trained 8 ground workers to pass the crew's chipper setup and shutdown check",
+   "Replanned access for 12 courtyard removals so all 12 could proceed without removing fences"
+  ],
+  "entry_title": "Tree Crew Ground Worker",
+  "tech": false
+ },
+ "mover": {
+  "title": "Mover and Driver",
+  "plain": "furniture protection, room labeling, team carries, truck loading, box truck inspections, delivery records",
+  "lines": [
+   "Packed and labeled 65 cartons for a two-stop move with every carton delivered to the correct address",
+   "Reassembled 28 bed frames in one month with no missing hardware reported",
+   "Flagged 3 trucks for repair during pre-trip checks on 82 local moves",
+   "Moved 44 donated furniture pieces to the resale floor during a weekend pickup drive"
+  ],
+  "entry": [
+   "Packed 24 kitchen cartons under a crew lead's supervision on a residential move",
+   "Sorted 90 tagged desks and chairs by floor during a weekend office move",
+   "Prepared pads and dollies for 4 crews each morning as a warehouse helper"
+  ],
+  "senior": [
+   "Led a 5-person crew through a 60-desk office relocation in one weekend",
+   "Cut missing hardware reports from 5 a month to 1 by introducing numbered parts bags",
+   "Trained 8 helpers to complete room inventories independently before loading"
+  ],
+  "entry_title": "Mover Helper",
+  "tech": false
+ },
+ "librarian": {
+  "title": "Reference Librarian",
+  "plain": "reference interviews, database searching, cataloging, collection development, library instruction",
+  "lines": [
+   "Answered about 65 reference questions each week at a public library serving 3 branches",
+   "Restored catalog access to 420 local history photos by correcting missing subject terms",
+   "Taught 24 research workshops for first-year students over 2 semesters",
+   "Cleared a backlog of 180 interlibrary loan requests during the summer term"
+  ],
+  "entry": [
+   "Shelved 240 returned items per shift across adult fiction and biography collections",
+   "Processed 75 daily holds for pickup at a neighborhood circulation desk",
+   "Checked 320 scanned photos against donor lists during a digital collections internship"
+  ],
+  "senior": [
+   "Led a team of 6 technicians through a review of 18,000 catalog records",
+   "Kept access to 14 core research databases through a year of flat acquisitions funding",
+   "Reduced the median wait for reference appointments from 6 days to 3 by adding desk coverage"
+  ],
+  "entry_title": "Library Assistant",
+  "tech": false
+ },
+ "fitness-manager": {
+  "title": "Fitness Manager",
+  "plain": "trainer scheduling, member consultations, personal training sales, class planning, staff coaching",
+  "lines": [
+   "Scheduled 14 trainers across 2 studios with every opening shift covered for 13 weeks",
+   "Rebooked 26 members with new coaches after 2 trainers left the club",
+   "Raised consultation attendance from 68% to 81% in one quarter with reminders the day before each visit",
+   "Moved 4 evening classes to larger rooms and cleared a waitlist of 32 members"
+  ],
+  "entry": [
+   "Booked 38 first training sessions during a new gym's opening month",
+   "Arranged qualified substitutes for 16 group classes during summer vacations",
+   "Reviewed 65 training accounts and found 9 members still waiting for a first appointment"
+  ],
+  "senior": [
+   "Managed group schedules at 5 clubs and cut uncovered classes from 12 to 3 per month",
+   "Coached 11 trainers on first visits and raised 30-day rebooking from 54% to 67%",
+   "Opened a training department with 8 coaches and filled 72 consultation slots in its first week"
+  ],
+  "entry_title": "Assistant Fitness Manager",
+  "tech": false
+ },
+ "monitor-technician": {
+  "title": "Telemetry Monitor Technician",
+  "plain": "continuous ECG monitoring, rhythm strip measurement, urgent nurse notification, transmitter tracking, shift handoff",
+  "lines": [
+   "Monitored up to 24 assigned telemetry patients per shift across 3 inpatient units",
+   "Matched 110 transmitter changes to the correct patient records in a monthly audit",
+   "Recorded nurse acknowledgment times for all 36 urgent rhythm calls reviewed in one quarter",
+   "Located 7 missing telemetry boxes by reconciling transfer records with the equipment log"
+  ],
+  "entry": [
+   "Measured rates and intervals on 60 practice strips during hospital orientation",
+   "Passed 12 simulated alarm scenarios at the end of supervised monitor training",
+   "Checked 32 transmitters against the unit inventory during each weekend shift"
+  ],
+  "senior": [
+   "Trained 9 new monitor technicians to pass the unit's independent strip review",
+   "Reduced incomplete transfer entries from 14 to 2 a month with a joint nursing handoff checklist",
+   "Reviewed 80 critical call records and identified 4 gaps in the unit's backup contact list"
+  ],
+  "entry_title": "Monitor Technician Trainee",
+  "tech": false
+ },
+ "endoscopy-technician": {
+  "title": "Endoscopy Technician",
+  "plain": "procedure room setup, equipment checks, specimen handoff, scope tracking, supply counts",
+  "lines": [
+   "Prepared rooms for about 35 upper and lower endoscopy cases each week",
+   "Traced all 62 scope identifiers requested in a quarterly review of procedure records",
+   "Reduced missing accessory reports from 11 to 3 a month by revising the cart checklist",
+   "Flagged 4 damaged devices during routine equipment checks before room setup"
+  ],
+  "entry": [
+   "Completed observed room setup checks for 3 types of endoscopic exams",
+   "Stocked 4 procedure carts to the unit's supply list before each morning shift",
+   "Matched 85 training cases to the right scope records in a supervised log review"
+  ],
+  "senior": [
+   "Coordinated equipment assignments across 5 endoscopy rooms during a renovation",
+   "Trained 8 technicians through the unit's device competency checks in one year",
+   "Cut unresolved repair tickets from 17 to 4 with a weekly review of scope status"
+  ],
+  "entry_title": "Endoscopy Technician I",
+  "tech": false
+ },
+ "anesthesia-technician": {
+  "title": "Anesthesia Technician",
+  "plain": "anesthesia cart setup, equipment checks, room turnover, supply counts, urgent equipment requests",
+  "lines": [
+   "Prepared anesthesia carts for up to 12 procedures per shift across 4 operating rooms",
+   "Caught 18 damaged or expired packs in a monthly review of 9 airway carts",
+   "Located 7 missing loan monitors by matching asset tags to procedure room logs",
+   "Reduced missing-size calls from 15 to 6 a month by labeling pediatric supply drawers"
+  ],
+  "entry": [
+   "Restocked 6 procedure rooms per shift as a hospital supply aide on the evening shift",
+   "Completed supervised equipment setup checks on 3 workstation models during clinical rotations",
+   "Matched 120 supply labels to a new cart list and flagged 8 incorrect item codes"
+  ],
+  "senior": [
+   "Trained 9 technicians to complete the department's room turnover skills check",
+   "Coordinated equipment coverage for 16 rooms during a phased monitor replacement",
+   "Cut outstanding service tickets over 30 days old from 14 to 4 with weekly repair reviews"
+  ],
+  "entry_title": "Anesthesia Technician I",
+  "tech": false
+ },
+ "sleep-technologist": {
+  "title": "Registered Polysomnographic Technologist",
+  "plain": "sleep study setup, signal troubleshooting, sleep staging, PAP titration, home test instruction",
+  "lines": [
+   "Recorded 146 overnight sleep studies in a year with complete calibration notes on each study",
+   "Identified and corrected 11 displaced airflow sensors during a monthly review period",
+   "Taught 42 patients to demonstrate home test setup before leaving the lab",
+   "Scored 35 overnight recordings for physician review during a month of daytime coverage"
+  ],
+  "entry": [
+   "Completed 28 supervised sensor hookups during a sleep lab placement",
+   "Matched 16 practice recordings to the correct study orders in a final skills check",
+   "Prepared 2 testing rooms for each of 24 supervised overnight shifts"
+  ],
+  "senior": [
+   "Led monthly scoring reviews that resolved 19 disputed respiratory events in one quarter",
+   "Trained 6 technologists to complete independent overnight assignments",
+   "Cut incomplete calibration records from 8 to 1 a month by revising the closing checklist"
+  ],
+  "entry_title": "Sleep Lab Trainee",
+  "tech": false
+ },
+ "medical-records-specialist": {
+  "title": "Release of Information Specialist",
+  "plain": "chart review, patient matching, request tracking, release of information, scan quality checks",
+  "lines": [
+   "Processed 32 patient record requests per day across 4 outpatient offices",
+   "Caught 17 out-of-scope reports during final packet review in one quarter",
+   "Reduced pending archive requests from 46 to 12 with a weekly retrieval list",
+   "Matched 210 outside reports to the correct visit during a chart conversion"
+  ],
+  "entry": [
+   "Indexed 160 scanned documents per shift in an outpatient records office",
+   "Identified 28 missing pages during a review of 900 scanned intake forms",
+   "Routed 35 unsigned reports to the responsible provider offices in one week"
+  ],
+  "senior": [
+   "Led 9 specialists through a backlog of 1,400 requests after 2 clinics merged",
+   "Reduced repeat scanning from 7% to 2% with a daily image quality check",
+   "Trained 12 new clerks to pass the department's independent indexing assessment"
+  ],
+  "entry_title": "Medical Records Clerk",
+  "tech": false
+ },
+ "sustainability": {
+  "title": "Sustainability Specialist",
+  "plain": "energy records, greenhouse gas inventories, waste audits, supplier surveys, project evaluation",
+  "lines": [
+   "Reconciled 240 electric bills across 20 sites and found 7 duplicate monthly charges",
+   "Matched hauler tickets to 18 events and documented the destination of 42 tons of material",
+   "Reduced disposable cup orders by 16% per guest during a 6-event refill trial",
+   "Collected packaging weights from 34 suppliers covering 87% of annual purchases by volume"
+  ],
+  "entry": [
+   "Mapped 28 campus utility meters to buildings for a student energy inventory",
+   "Staffed recycling stations at 6 concerts and logged the 12 items guests most often put in the wrong bin",
+   "Checked 90 water bills for a class project and identified 5 gaps in the monthly records"
+  ],
+  "senior": [
+   "Led 9 facilities teams through an annual emissions review with all sites reporting on time",
+   "Cut scrap per finished part by 11% in a year by coordinating trials on 3 production lines",
+   "Changed pickup schedules at 4 sites and reduced monthly early-morning noise complaints from 16 to 5"
+  ],
+  "entry_title": "Sustainability Intern",
+  "tech": false
+ },
+ "laundry-attendant": {
+  "title": "Laundry Attendant",
+  "plain": "commercial laundry equipment, fabric sorting, stain inspection, linen counts, resident clothing delivery",
+  "lines": [
+   "Washed and folded 18 cartloads of guest linens a week for a 90-room hotel",
+   "Matched 240 personal garments a week to resident labels across 3 care units",
+   "Caught 34 stained or torn sheets before delivery during a month of final inspections",
+   "Filled 12 daily linen orders with no count discrepancies during a 4-week review"
+  ],
+  "entry": [
+   "Folded 160 pool towels per weekend shift in a first job at a recreation center",
+   "Sorted donated coats into 6 size groups for a community clothing drive",
+   "Stocked 8 housekeeping carts each morning from a printed linen list"
+  ],
+  "senior": [
+   "Led 5 aides through a weekend backlog of 32 loads before Monday room turnover",
+   "Reduced missing garment reports from 11 to 3 a month by checking labels at intake",
+   "Trained 7 laundry aides to complete the facility's machine checks independently"
+  ],
+  "entry_title": "Laundry Aide",
+  "tech": false
+ },
+ "quality-assurance-specialist": {
+  "title": "Quality Assurance Specialist",
+  "plain": "drawing review, dimensional inspection, lot tracking, defect reports, corrective action follow-up",
+  "lines": [
+   "Checked 45 incoming lots a week against released drawings and purchase specifications",
+   "Traced a label mismatch to 14 cases before the warehouse loaded the shipment",
+   "Closed 26 corrective actions after checking results from later production runs",
+   "Cut missing gauge IDs from 18 per month to 2 by revising the inspection sheet"
+  ],
+  "entry": [
+   "Measured 80 molded parts per shift with calipers under the inspection plan",
+   "Matched 240 supplier test reports to receiving lots during a summer placement",
+   "Flagged 12 outdated work instructions during a review of 6 assembly stations"
+  ],
+  "senior": [
+   "Led 7 inspectors across 3 shifts through a change in the final inspection plan",
+   "Reduced repeat packaging defects from 16 to 5 per quarter with a startup check",
+   "Cleared 38 overdue supplier actions by assigning weekly follow-up reviews"
+  ],
+  "entry_title": "Quality Assurance Technician",
+  "tech": false
+ },
+ "building-engineer": {
+  "title": "Building Engineer",
+  "plain": "plant rounds, boiler logs, heating and cooling controls, preventive maintenance, work orders",
+  "lines": [
+   "Logged rounds for 3 boilers and 6 pumps with no missing readings in a quarterly review",
+   "Traced repeat cooling calls from 11 offices to a shared air handler schedule error",
+   "Completed 86 preventive maintenance orders across 4 buildings in one quarter",
+   "Cut overnight fan runtime by 18 hours a week by correcting approved occupancy schedules"
+  ],
+  "entry": [
+   "Mapped 42 equipment tags to mechanical rooms for a new maintenance route",
+   "Recorded 60 supervised plant rounds during the first rotation of an apprenticeship",
+   "Reconciled filter sizes for 19 air handlers and corrected 6 stockroom labels"
+  ],
+  "senior": [
+   "Scheduled 8 operators across a 24-hour plant with every shift covered during a major overhaul",
+   "Coordinated replacement of 3 pumps within a planned 10-hour building shutdown",
+   "Reduced maintenance orders open over 30 days from 37 to 12 by reviewing parts delays weekly"
+  ],
+  "entry_title": "Building Engineer I",
+  "tech": false
+ },
+ "bus-monitor": {
+  "title": "School Bus Monitor",
+  "plain": "rider rosters, boarding assistance, restraint checks, authorized release, evacuation drills, incident reports",
+  "lines": [
+   "Checked 22 students against the route roster on both daily runs throughout a school year",
+   "Completed 176 end-of-route walk-throughs with matching rider and release records",
+   "Assisted 3 wheelchair users on a daily route after training on the assigned bus",
+   "Flagged 6 outdated pickup entries for office review before afternoon dismissal"
+  ],
+  "entry": [
+   "Supervised 14 children in the school bus line each afternoon as a classroom volunteer",
+   "Completed 4 practice evacuations with a transportation trainer on 2 bus layouts",
+   "Covered 12 substitute morning routes using the current rider list on every run"
+  ],
+  "senior": [
+   "Coached 8 new monitors through supervised boarding and release checks",
+   "Coordinated 5 bus teams during a preschool evacuation drill with all 64 riders accounted for",
+   "Reduced incomplete afternoon handoff logs from 10 to 2 a month by adding a final roster review"
+  ],
+  "entry_title": "Substitute Bus Aide",
+  "tech": false
+ },
+ "surveyor": {
+  "title": "Land Surveyor",
+  "plain": "boundary research, construction layout, total station surveys, leveling, CAD review",
+  "lines": [
+   "Completed 38 residential boundary surveys in one year as the licensed project surveyor",
+   "Set and checked 160 curb offsets along a road widening project before paving",
+   "Recovered 12 original corner markers by comparing field ties with recorded plats",
+   "Corrected a unit mismatch before 340 design points went to the field crew"
+  ],
+  "entry": [
+   "Collected 250 topographic points per day with a two-person field crew",
+   "Prepared CAD base drawings for 16 small sites from field sketches and point files",
+   "Recorded 42 benchmark checks during a summer assignment on a highway crew"
+  ],
+  "senior": [
+   "Directed 4 survey crews through 11 miles of utility corridor mapping",
+   "Reviewed and certified 64 subdivision plats over 2 years as the licensed surveyor in charge",
+   "Cut return trips for missing field details from 9 to 3 per month with end-of-day checks"
+  ],
+  "entry_title": "Survey Technician",
+  "tech": false
+ },
+ "document-controller": {
+  "title": "Document Controller",
+  "plain": "revision control, drawing registers, review routing, transmittals, access permissions, project handover",
+  "lines": [
+   "Logged 420 supplier drawings in one quarter and caught 17 revision mismatches before review",
+   "Issued 86 construction packages with a traceable approval record for every sheet",
+   "Reduced overdue drawing reviews from 34 to 12 in a month with weekly reminders by reviewer",
+   "Reconciled 110 controlled paper copies across 3 shifts and located 6 obsolete instructions"
+  ],
+  "entry": [
+   "Indexed 260 scanned project records by drawing number and supplier during a summer assignment",
+   "Checked 45 incoming document packages and flagged 8 missing attachments",
+   "Built a sample register for 60 drawings that separated pending revisions from approved issues"
+  ],
+  "senior": [
+   "Led 5 controllers through handover of 3200 approved files across 4 project areas",
+   "Tested 12 review routes before launch and caught 3 cases of excess supplier access",
+   "Cut average retrieval time from 9 minutes to 3 by adding supplier references to the drawing index"
+  ],
+  "entry_title": "Document Control Clerk",
+  "tech": false
  }
 }

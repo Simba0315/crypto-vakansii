@@ -16,8 +16,12 @@ import re
 # (name, slug, pattern matched against the job title, plural for sentences, what a person in this job does[, "nt"])
 # "nt": a field of work whose word also appears in engineering and sales titles ("Software Engineer, Tax Platform",
 # "Account Executive, Insurance"); such titles are left out, so the page lists the people who do the work itself.
-NOT_TECH = (r"engineer|developer|architect|product manager|product design|product marketing|account executive|account manager|data scientist|research scientist|"
-            r"\bsales\b|customer success|solutions|recruiter|machine learning|\bswe\b|member of technical staff")
+NOT_TECH_CORE = (r"engineer|developer|architect|product manager|product design|product marketing|account executive|account manager|data scientist|research scientist|"
+                 r"customer success|recruiter|machine learning|\bswe\b|member of technical staff")
+NOT_TECH = NOT_TECH_CORE + r"|\bsales\b|solutions"
+# "Financial Solutions Advisor" and "Sales Store Checker" contain words normally kept off these pages.
+NOT_ADVISOR = r"^(?!.*(?:" + NOT_TECH_CORE + r"|\bsales\b|solutions(?! advis[eo]rs?\b)))"
+NOT_CASHIER = r"^(?!.*(?:" + NOT_TECH_CORE + r"|\bsales\b(?! store checker)|solutions))"
 # Titles a role's generic word takes from another trade (audit of the live site, 26 Nov 2026), kept out at the start of the pattern so the
 # role page and the "For you" picker (assets/site.js reads these patterns) agree. Board certified behaviour analysts (ABA therapy) are
 # not analysts; "User Behavior Analyst" and "Behavioral Data Analyst" are.
@@ -50,6 +54,9 @@ COACH_SPORTS_ONLY = (r"basketball|football|soccer|baseball|softball|volleyball|t
 # and "Ales on Rails" stood on Ruby on Rails, baristas of Bongo Java on Java, salespeople in Goiânia/GO on Go, "Order to Cash" clerks on Trader (OTC).
 # Such a word counts next to one of these. The browser reads the same patterns (site.js), so only what JavaScript understands too.
 CODER = r"\b(?:engineer\w*|developers?|d[ée]veloppeu\w*|desarrollador\w*|desenvolvedor\w*|entwickler\w*|programm(?:er|ers|ing|ierer\w*)|software|full[- ]?stack|back[- ]?end|front[- ]?end|sre|devops|architects?)\b"
+# "Part-Time Assistant Manager" and "Shop Assistant Store Manager" describe managers, even when the first words match a sales assistant.
+MANAGER_TITLE = (r"(?:(?:retail store|store|restaurant|general|retail|shop|branch|kitchen|club|operations|sales|front office|fitness|kids club|property|community|"
+                 r"site|service|department|boutique|facilities|office) )?(?:managers?|mgrs?)")
 MORE_ROLES = [
     # software
     ("Web developer", "web-developer", r"web (developer|engineer|designer|design|master|producer)|wordpress|webflow|shopify (developer|engineer|expert)|html|javascript (developer|engineer)|php (developer|engineer)|website",
@@ -111,7 +118,9 @@ MORE_ROLES = [
     ("Analytics engineer", "analytics-engineer", r"analytics engineer", "analytics engineers", "prepares clean, well-named tables of data so that analysts and dashboards can trust the numbers"),
     ("Research scientist", "research-scientist", r"research (scientist|engineer|fellow|lead|manager)|\bresearcher\b|applied scientist|member of research staff|research,",
      "research scientists", "runs experiments and publishes or ships new methods, most often in AI"),
-    ("AI trainer and data annotation", "ai-trainer", r"ai (trainer|tutor)|data annotat|annotat(or|ion)|labell?(er|ing)|ai (content|data) (specialist|reviewer|writer)|model evaluat|human data",
+    ("AI trainer and data annotation", "ai-trainer", r"ai (trainer|tutor)|data annotat|annotat(or|ion)|labell?(er|ing)|ai (content|data) (specialist|reviewer|writer)|"
+     r"model evaluat|human data|"
+     r"\bai training contributors?\b",
      "AI trainers and data annotators", "checks, labels and writes examples that AI models learn from; often contract work done from home"),
     ("Business analyst", "business-analyst", NOT_ABA + r".*(?:business (systems )?analyst|systems analyst|business intelligence|process analyst|operations analyst|insights (analyst|manager|lead)|\banalyst\b$)",
      "business analysts", "studies how a business works, in numbers and in processes, and says what to change"),
@@ -171,13 +180,17 @@ MORE_ROLES = [
     ("E-commerce and merchandising", "ecommerce", r"e-?commerce|merchandis|marketplace (manager|operations|lead)|amazon (specialist|manager)|catalog|online (store|shop)",
      "e-commerce and merchandising specialists", "runs an online shop or marketplace: what is listed, how it is priced and shown, what sells"),
     # sales
-    ("Sales development representative", "sales-development", r"\bsdr\b|\bbdr\b|(sales|business|account) development representative|sales development|lead generation|outbound|account development",
+    ("Sales development representative", "sales-development", r"\bsdr\b|\bbdr\b|(sales|business|account) development representative|sales development|lead generation|"
+     r"outbound|account development|"
+     r"^(?!.*\b(?:healthcare|medical|patient|engineers?|install\w*|technicians?|mechanics?|repair|maintenance)\b).*\b(?:appointment setters?|lead generators?)\b",
      "sales development representatives", "makes the first contact with possible customers and books meetings for the sales team; a common first job in sales"),
     ("Account manager", "account-manager", r"account (manager|director|management)|client (partner|manager|director|success|services|relationship)|relationship manager",
      "account managers", "looks after existing customers: renewals, questions, and selling them more when it helps them"),
     ("Sales manager", "sales-manager", r"sales (manager|director|lead|leader)|head of sales|vp,? (of )?sales|regional (sales|vice president)|area sales|chief revenue|country manager|sales vp|director,? (of )?sales|sales leadership",
      "sales managers", "leads a team of salespeople: hires, coaches, sets targets and forecasts revenue"),
-    ("Sales representative", "sales-representative", r"sales (representative|rep\b|associate|specialist|executive|consultant|advisor|professional|agent)|inside sales|field sales|territory (manager|sales)|\bseller\b|enterprise sales|mid[- ]market|commercial sales|agente di commercio|commercial(e)? terrain|vendas|vendedor|vertrieb|ventas",
+    ("Sales representative", "sales-representative", r"sales (representative|rep\b|associate|specialist|executive|consultant|advisor|professional|agent)|inside sales|"
+     r"field sales|territory (manager|sales)|\bseller\b|enterprise sales|mid[- ]market|commercial sales|agente di commercio|commercial(e)? terrain|vendas|vendedor|vertrieb|ventas|"
+     r"\b(?:salespersons?|salespeople|sales counsell?ors?|sales closers?|wine consultants?|medical sales repres\u200b?entatives?|loan sales officers?|specialty representatives?)\b",
      "sales representatives", "sells a product directly to customers, by phone, online or in person"),
     ("Sales and revenue operations", "sales-operations", r"(sales|revenue|gtm|deal|go-to-market) (operations|ops|strategy|enablement|planning|analyst|analytics)|revops|deal desk|sales compensation",
      "sales and revenue operations staff", "runs the machinery behind a sales team: the CRM, the forecasts, territories and commissions"),
@@ -185,10 +198,14 @@ MORE_ROLES = [
      "business development and partnerships managers", "finds other companies to work with and negotiates the deals: resellers, integrations, joint offers"),
     ("Technical account manager", "technical-account-manager", r"technical account manager|\btam\b|technical customer success|customer (solutions|technical) (manager|architect)",
      "technical account managers", "is a customer’s named technical contact after the sale: knows their setup, plans upgrades, chases fixes"),
-    ("Retail and store", "retail", r"retail|store (manager|associate|lead|leader|supervisor)|key holder|sales floor|brand ambassador|cashier|boutique|showroom",
+    ("Retail and store", "retail", r"retail|store (manager|associate|lead|leader|supervisor)|key holder|sales floor|brand ambassador|cashier|boutique|showroom|"
+     r"\b(?:store workers?|fuel associates?|donation attendants?|beauty counter managers?|dispensary associates?|bud[- ]?tenders?)\b",
      "retail and store staff", "works in a shop or showroom: serves customers, runs the floor, opens and closes the store"),
     # support
-    ("Customer support", "customer-support", r"^(?!.*\b(?:peer|direct|family|community|behaviou?r(?:al)?|clinical|recovery|disability|personal|residential|housing|nursing|mental health|individual)\s+support\b).*(?:customer (support|service|care|experience|advocate|happiness|operations)|support (specialist|agent|associate|representative|analyst|advisor|lead|manager|operations|team)|help ?cent(er|re)|call cent(er|re)|contact cent(er|re)|client (support|service)|service (desk|advisor))",
+    ("Customer support", "customer-support", r"^(?!.*\b(?:peer|direct|family|community|behaviou?r(?:al)?|clinical|recovery|disability|personal|residential|housing|nursing|"
+     r"mental health|individual)\s+support\b).*(?:customer (support|service|care|experience|advocate|happiness|operations)|support (specialist|agent|associate|representative|"
+     r"analyst|advisor|lead|manager|operations|team)|help ?cent(er|re)|call cent(er|re)|contact cent(er|re)|client (support|service)|service (desk|advisor)|"
+     r"\b(?:member services? (?:reps?|representatives?)|customer advis[oe]rs?(?=.*\b(?:service|claims|support|remote|loss|contact cent(?:er|re)|call cent(?:er|re))\b))\b)",
      "customer support specialists", "answers customers by chat, email or phone and solves their problems with the product"),
     ("Implementation and onboarding", "implementation", r"implementation|onboarding (manager|specialist|consultant|lead|associate)|professional services|deployment (manager|specialist|engineer)|customer (onboarding|implementation)",
      "implementation and onboarding specialists", "gets a new customer set up: connects their systems, moves their data, trains their people"),
@@ -281,7 +298,8 @@ MORE_ROLES = [
      "life scientists and lab staff", "does laboratory research in biology, chemistry or physics", "nt"),
     ("Healthcare and clinical", "healthcare", NOT_CLINICIAN + NOT_THERAPY_COUNSELOR + r".*(?:nurse|\brn\b|physician|clinical|medical (director|assistant|scribe|coder|writer|science|affairs|device|officer)|therapist|pharmac|(?<!customer )care (coordinator|manager|navigator|advocate|team|partner)|health coach|dietitian|psychiatr|psycholog|counselor|patient|veterinar|dental|optometr|caregiver)",
      "healthcare and clinical staff", "treats patients or supports those who do, at health-tech and biotech companies"),
-    ("Teaching and education", "education", r"teacher|\btutor\b|instructor|professor|lecturer|education (specialist|manager|consultant|lead|program)|academic|teaching",
+    ("Teaching and education", "education", r"teacher|\btutor\b|instructor|professor|lecturer|education (specialist|manager|consultant|lead|program)|academic|teaching|"
+     r"\bteach english from home\b",
      "teachers and education specialists", "teaches or builds teaching materials, often for online courses and education products"),
     ("Food and hospitality", "hospitality", r"\bchef\b|\bcook\b|kitchen|barista|restaurant|hospitality|concierge|culinary|food (service|safety|program)|catering|dishwasher|bartender|hotel|travel (manager|coordinator|specialist)",
      "kitchen and hospitality staff", "cooks, serves and looks after guests, in company kitchens, restaurants and travel teams", "nt"),
@@ -484,7 +502,9 @@ MORE_ROLES = [
      "vulnerability management specialists", "finds known weak points across a company’s systems and makes sure they get patched in time"),
     ("Chief information security officer (CISO)", "ciso", r"\bciso\b|chief (information |cyber ?)?security officer|head of (information |cyber|product |enterprise |corporate |application |cloud |infrastructure )?security\b|(vp|vice president|director),? (of )?(information|cyber|enterprise|corporate) security\b|(vp|vice president) (of )?security\b|director of security\b|\bbiso\b",
      "security leaders", "is responsible for a company’s whole security: sets the plan, leads the teams and answers to the board when something goes wrong"),
-    ("Information security analyst", "information-security", r"information security|infosec|\bisso\b|\bissm\b|\bisms\b|cyber ?security (analyst|specialist|engineer|manager|consultant|lead|officer)",
+    ("Information security analyst", "information-security", r"information security|infosec|\bisso\b|\bissm\b|\bisms\b|cyber ?security (analyst|specialist|engineer|manager|"
+     r"consultant|lead|officer)|"
+     r"\binformation systems? security officers?\b",
      "information security analysts", "protects a company’s information: sets the rules, checks they are followed and handles security incidents"),
     ("Security operations (SOC) analyst", "soc-analyst", r"\bsoc\b (analyst|manager|lead|operations|team|tier|shift)|\(soc\)|security operations (center|analyst|engineer)|\bsecops\b|cyber (defense|defence|operations) (analyst|center)|incident (handler|responder)",
      "SOC analysts", "watches security alerts around the clock in a security operations center and handles the real attacks"),
@@ -492,7 +512,9 @@ MORE_ROLES = [
      "investigators", "looks into fraud, abuse, leaks and misconduct, collects the evidence and writes up what happened", "nt"),
     ("Cryptographer", "cryptographer", r"cryptograph|\bpqc\b|post[- ]quantum|\bmpc\b|\bhsm\b|\bpki\b|key management|\bfhe\b|homomorphic",
      "cryptographers", "designs and checks the math and code that keep data secret and prove who sent it"),
-    ("Industrial security and clearance specialist", "industrial-security", r"facility security officer|\bfso\b|industrial security|personnel security|security clearance|special security (officer|representative)|\bdcsa\b|classified (programs?|information|systems)|\bnispom\b|program security",
+    ("Industrial security and clearance specialist", "industrial-security", r"facility security officer|\bfso\b|industrial security|personnel security|security clearance|"
+     r"special security (officer|representative)|\bdcsa\b|classified (programs?|information|systems)|\bnispom\b|program security|"
+     r"\bactivity security representatives?\b",
      "industrial security specialists", "handles security clearances and protects classified information at defense and government contractors"),
     ("OT and product security engineer", "ot-security", r"\bot (security|cyber)|operational technology|\bics\b|industrial (control|cyber)|scada|product cybersecurity|vehicle (security|cybersecurity)|automotive (security|cybersecurity)|embedded security|hardware security",
      "OT security engineers", "protects factories, power systems, vehicles and devices from hacking"),
@@ -595,7 +617,8 @@ MORE_ROLES = [
      "sponsorship managers", "sells or buys sponsorships of events, teams and athletes and makes sure both sides get what was promised"),
     ("Growth manager", "growth-manager", r"growth (manager|lead|marketing manager|strategist|operations|associate|specialist|director|pm)|head of growth|(vp|director),? (of )?growth",
      "growth managers", "looks for the fastest ways to grow users or revenue and tests them one after another"),
-    ("Brand ambassador", "brand-ambassador", r"(?<!driver )ambassador|promoter|street team|product demonstrator|demo specialist|in[- ]store (demo|promoter)",
+    ("Brand ambassador", "brand-ambassador", r"^(?!.*driver ambassador).*ambassador|\bbrand educators?\b|^(?:field |retail )?event marketers?\b|promoter|street team|"
+     r"product demonstrator|demo specialist|in[- ]store (demo|promoter)",
      "brand ambassadors", "represents a brand in person, in stores, at events or on campus, and gets people to try it"),
     # sales
     ("Enterprise account executive", "enterprise-account-executive", r"enterprise (account executive|ae|sales|seller|account manager|account director|account representative)|strategic (account executive|enterprise|ae|sales executive)|named account executive|major accounts? (executive|manager)|global account executive|account executive.*\b(enterprise|strategic|majors?|named|global|large)\b",
@@ -624,13 +647,23 @@ MORE_ROLES = [
      "proposal and capture managers", "writes and manages bids and proposals, often for government contracts, from the first sign of a deal to submission"),
     ("Sales coordinator and deal desk", "sales-coordinator", r"sales (coordinator|assistant|support|administrator|admin|operations associate|operations coordinator)|order (management|desk|administrator|entry|processing)|quote (specialist|desk)|deal desk",
      "sales coordinators and deal desk specialists", "handles the paperwork of selling: quotes, contracts, discounts, orders and the CRM"),
-    ("Real estate and leasing agent", "real-estate-agent", r"real estate (agent|salesperson|broker|associate|advisor|consultant|sales)|realtor|estate agent|leasing (agent|consultant|specialist|associate|professional)|property (consultant|advisor|sales)|home (advisor|consultant|specialist)",
+    ("Real estate and leasing agent", "real-estate-agent", r"real estate (agent|salesperson|broker|associate|advisor|consultant|sales)|realtor|estate agent|leasing (agent|"
+     r"consultant|specialist|associate|professional)|property (consultant|advisor|sales)|home (advisor|consultant|specialist)|"
+     r"\bshowing agents?\b",
      "real estate and leasing agents", "helps people buy, sell or rent homes and offices, shows properties and closes the deal"),
-    ("Insurance agent", "insurance-agent", r"insurance (agent|sales (agent|representative|consultant|associate)|producer|broker|advisor|representative|consultant)|licensed (insurance |life |health |p&c )?agent|supplemental (sales|insurance)|benefits (advisor|counselor|consultant)|life insurance (agent|advisor|sales)",
-     "insurance agents", "sells insurance to people and businesses and helps them choose the cover they need"),
+    ("Insurance agent", "insurance-agent", r"insurance (agent|sales (agent|representative|consultant|associate)|producer|broker|advisor|representative|consultant)|"
+     r"licensed (insurance |life |health |p&c )?agent|supplemental (sales|insurance)|benefits (advisor|counselor|consultant)|life insurance (agent|advisor|sales)|"
+     r"\b(?:insurance agency owners?|exclusive life specialists?|insurance sales producers?|insurance sales(?=\s*(?:$|/|&)))\b",
+     "insurance agents", "helps people and businesses choose and buy insurance coverage"),
     ("Automotive sales consultant", "automotive-sales", r"(auto|car|vehicle|automotive|ev|dealership) (sales|advisor|consultant|specialist)|sales (consultant|advisor|specialist|associate),? (automotive|vehicle|ev)|showroom|test drive|owner advisor|vehicle (advisor|consultant)",
      "automotive sales consultants", "sells cars in a showroom or online, arranges test drives and hands over the keys"),
-    ("Retail sales associate", "retail-sales-associate", r"(retail|store|seasonal|sales floor|shop|part[- ]time|full[- ]time|boutique|showroom) (sales )?(associate|assistant|advisor|team member|clerk)|sales associate|sales assistant|sales advisor|retail (sales|specialist|consultant|expert)|store associate|shop assistant",
+    ("Retail sales associate", "retail-sales-associate", r"(retail|store|seasonal|sales floor|shop|part[- ]time|full[- ]time|boutique|showroom) (sales )?(associate|"
+     r"assistant(?! " + MANAGER_TITLE + r"\b)|advisor|team member|clerk)|sales associate|(?:sales|shop) assistant(?! " + MANAGER_TITLE + r"\b)|"
+     r"sales advisor|retail (sales|specialist|consultant|expert)|store associate|"
+     r"^(?!.*\b(?:marketing|wholesale|salon|hair|attorney|legal|lawyer|enterprise|b2b|manager|director|trainer)\b).*\b(?:brand representatives?|jd associates?|(?:sales|"
+     r"retail|bridal) stylists?|stylists?(?= \(retail\))|beauty (?:sales|advis[oe]rs?|stylists?)|commission sales|wireless sales|firearms associates?|"
+     r"gift (?:shop )?associates?)\b(?! (?:managers?|directors?|trainers?|leads?|executives?)\b)|"
+     r"\bspecialty sales \(style\b|^key lead(?: m/w/d)?(?:$| - )",
      "retail sales associates", "helps customers in a store find what they need, takes payments and keeps the shelves in order"),
     ("VIP and institutional relationship manager", "vip-relationship", r"\bvip\b|institutional (sales|relationship|coverage|client|clients|business development|growth)|private client|prime (brokerage|services|sales)",
      "VIP and institutional relationship managers", "looks after the biggest clients of an exchange or bank, such as funds, firms and very active traders"),
@@ -793,7 +826,10 @@ MORE_ROLES = [
      "office managers", "runs an office day to day: supplies, visitors, the space, events and the people who keep it working"),
     ("Receptionist", "receptionist", r"receptionist|front desk|\breception\b|welcome (desk|host|coordinator)|front of house|lobby (ambassador|host)",
      "receptionists", "welcomes visitors, answers the phone and keeps the front desk of an office, clinic or hotel running"),
-    ("Administrative assistant", "administrative-assistant", r"administrative (assistant|associate|coordinator|specialist|support|officer|manager|professional)|admin(istrative)? (assistant|associate|support|coordinator|specialist)|office assistant|clerical|team (assistant|coordinator|admin)|department(al)? (assistant|administrator|coordinator)|personal assistant|virtual assistant",
+    ("Administrative assistant", "administrative-assistant", r"administrative (assistant|associate|coordinator|specialist|support|officer|manager|professional)|"
+     r"admin(istrative)? (assistant|associate|support|coordinator|specialist)|office assistant|clerical|team (assistant|coordinator|admin)|department(al)? (assistant|"
+     r"administrator|coordinator)|personal assistant|virtual assistant|"
+     r"^(?!.*\b(?:bagger|cashier|grocery|post office|non[- ]office)\b).*\b(?:office clerks?|general clerk (?:i{1,3}|[1-3]))\b",
      "administrative assistants", "keeps a team’s paperwork, calendars, travel and supplies in order"),
     ("Operations analyst and associate", "operations-analyst", r"^(?!.*#\s?\d).*(operations (analyst|analytics|associate|specialist|research)|ops (analyst|associate|specialist)|operational (analyst|analytics|planning))",
      "operations analysts and associates", "keeps a team’s daily processes running and finds, in the numbers, what to fix or automate"),
@@ -803,7 +839,12 @@ MORE_ROLES = [
      "facilities managers", "looks after buildings and sites: maintenance, cleaning, security, energy, contractors and moves"),
     ("Corporate real estate manager", "real-estate", r"real estate|property (acquisition|development)|\blease (administrat|manager|analyst|negotiat)|\bleasing (manager|director|administrator|analyst)|site (selection|acquisition)|land (acquisition|agent|manager|development|rights)|right[- ]of[- ]way|\breit\b",
      "real estate managers", "finds, leases and buys the land and buildings a company needs, from offices to factories and data centers", "nt"),
-    ("Property manager", "property-manager", r"property (manager|management|operations|administrator|supervisor|coordinator|director)|(assistant )?resident manager|leasing (manager|agent|consultant|specialist|director)|building manager|multifamily|tenant (relations|services|coordinator)",
+    # Keep apartment staff out of community marketing (see ROLE_NOT below).
+    ("Property manager", "property-manager", r"property (manager|management|operations|administrator|supervisor|coordinator|director)|(assistant )?resident manager|"
+     r"leasing (manager|agent|consultant|specialist|director)|building manager|multifamily|tenant (relations|services|coordinator)|"
+     r"^(?!.*\b(?:social media|social worker|digital|marketing|gaming|online|discord)\b).*\b(?:assist(?:ant)? community managers?|community association managers?|hoa managers?|"
+     r"community managers?\b.*\b(?:apartments?|affordable|housing|tax credit|lihtc|hud|section 8|lease[- ]?up|residences?|residential|properties|condos?)|"
+     r"(?:affordable housing|apartment|residential) community managers?)\b",
      "property managers", "runs apartment or office buildings for their owners: tenants, rent, repairs and budgets"),
     ("Travel coordinator", "travel-coordinator", r"travel (agent|coordinator|consultant|specialist|manager|advisor|counselor|operations|programs?|desk|booker|planner|lead)|corporate travel",
      "travel coordinators", "books and organizes business travel: flights, hotels, visas and changes when plans go wrong"),
@@ -929,11 +970,14 @@ MORE_ROLES = [
     # skilled trades and construction
     ("Maintenance technician", "maintenance-technician", r"(facilit(y|ies)|building|plant|equipment|industrial|machine|fleet|property|site|apartment|hotel|general|preventive|preventative|on-call|line|production|launch|ground|pad) maintenance|maintenance (technician|mechanic|worker|tech|electrician|associate|specialist|supervisor|manager|lead|planner|engineer|coordinator|person|team)|millwright|handy(wo)?man|building (engineer|technician)|stationary engineer|\bcmms\b|reliability technician|facilit(y|ies) technician",
      "maintenance technicians", "keeps buildings, machines and equipment working: inspects, services and repairs them before and after they break"),
-    ("Janitor and cleaner", "janitor-cleaner", r"janitor|custodian(?!.*\b(crypto|digital|asset|bank|qualified)\b)|custodial|cleaner|cleaning|housekeep|environmental services|\bporter\b|sanitation|\bmaid\b",
+    ("Janitor and cleaner", "janitor-cleaner", r"janitor|custodian(?!.*\b(crypto|digital|asset|bank|qualified)\b)|custodial|cleaner|cleaning|housekeep|environmental services|"
+     r"\bporter\b|sanitation|\bmaid\b|"
+     r"\benvironmental svcs (?:workers?|wkrs?|techs?|aides?|attendants?)\b",
      "janitors and cleaners", "cleans and looks after offices, factories, hotels or homes and keeps them stocked and safe", "nt"),
     ("Electrician", "electrician", r"electrician|journeyman (electric|wireman)|wireman|\bjourneyman\b|master electrician|electrical apprentice|low voltage (technician|installer)|industrial electrician",
      "electricians", "installs, connects and repairs electrical wiring and equipment in buildings, factories and power sites"),
-    ("Plumber and pipefitter", "plumber-pipefitter", r"plumb(er|ing)|pipe ?fitter|steamfitter|pipefitting|pipe (welder|fitter|installer)|sprinkler fitter",
+    ("Plumber and pipefitter", "plumber-pipefitter", r"plumb(er|ing)|pipe ?fitter|steamfitter|pipefitting|pipe (welder|fitter|installer)|sprinkler fitter|"
+     r"\bpipe ?layers?\b",
      "plumbers and pipefitters", "installs and repairs pipes for water, gas, steam and process fluids"),
     ("HVAC technician", "hvac-technician", r"\bhvac|refrigeration|air conditioning|heating|chiller|\bboiler\b|building automation|\bbas\b (technician|specialist)|critical facilities technician|data cent(er|re) (facility|facilities|mechanical|critical) technician",
      "HVAC technicians", "installs and repairs heating, cooling and ventilation, from office buildings to data centers"),
@@ -952,7 +996,12 @@ MORE_ROLES = [
     # logistics, warehouse and transport
     ("Aviation operations specialist", "aviation-operations", r"aviation (operations|specialist|safety|coordinator|manager|security|ground|services|program|operator)|airport|\bairfield|airspace|air (operations|traffic|cargo|charter)|flight (operations|dispatch(er)?|ops|scheduler|scheduling|planner|planning|attendant|crew)|cabin crew|ramp (agent|operations|lead|supervisor)|ground (handling|crew|handler)|\bfaa\b|aircraft (operations|dispatcher|scheduler|fueler|handler|marshal)|hangar|airworthiness",
      "aviation operations specialists", "keeps flights running on the ground: scheduling, dispatch, ramp work, airspace and safety rules", "nt"),
-    ("Warehouse associate", "warehouse-associate", r"(?<!data )(?<!enterprise data )warehouse|picker|packer|pick(er)? (and|&) pack|order (picker|selector|filler|fulfil?ment)|\bstocker\b|loader|unloader|material(s)? handler|receiving (associate|clerk|specialist|lead|supervisor)|shipping (and|&) receiving|shipping (associate|clerk|specialist|lead)|dock (worker|associate|lead)|fulfil?ment (associate|specialist|team member|operator|worker)|distribution (associate|center|centre|worker)|sortation|sorter|parcel|package handler|inventory (associate|clerk|team member)|\boperations associate\b(?!.*barista).*#\s?\d",
+    ("Warehouse associate", "warehouse-associate", r"^(?!.*data warehouse).*warehouse|picker|packer|pick(er)? (and|&) pack|order (picker|selector|filler|fulfil?ment)|"
+     r"\bstocker\b|loader|unloader|material(s)? handler|receiving (associate|clerk|specialist|lead|supervisor)|shipping (and|&) receiving|shipping (associate|clerk|"
+     r"specialist|lead)|dock (worker|associate|lead)|fulfil?ment (associate|specialist|team member|operator|worker)|distribution (associate|center|centre|worker)|sortation|"
+     r"sorter|parcel|package handler|inventory (associate|clerk|team member)|\boperations associate\b(?!.*barista).*#\s?\d|"
+     r"^(?!.*\b(?:software|application|email|service delivery|screening|analyst|customer service|manager|planning|pharmacy|pharmacist|dispensary|"
+     r"document management)\b).*\bfulfillment (?:associates?|team members?|operators?|workers?|specialists?|attendants?|staff)\b",
      "warehouse associates", "receives, stores, picks, packs and ships goods in a warehouse or distribution center", "nt"),
     ("Inventory specialist", "inventory-specialist", r"inventory (specialist|analyst|control|coordinator|manager|planner|clerk|accountant|lead|operations|management|associate|auditor|supervisor|program)|cycle count|stock (controller|control|manager)|parts (coordinator|specialist|clerk|manager|counter|associate|advisor|room)|material (control|controller|handler)|tool crib|asset (tracking|coordinator)",
      "inventory specialists", "keeps track of stock: counts it, finds what is missing and makes sure the records match the shelves"),
@@ -975,7 +1024,12 @@ MORE_ROLES = [
      "quantum computing specialists", "builds quantum computers or writes the algorithms meant to run on them"),
     ("Nurse practitioner", "nurse-practitioner", r"nurse practitioner|\bnp\b|\baprn\b|advanced practice (provider|nurse|registered|clinician)|\bfnp\b|\bpmhnp\b|\bcrna\b|nurse anesthetist|nurse midwife|clinical nurse specialist",
      "nurse practitioners", "is an advanced nurse who examines, diagnoses and prescribes, more and more often by video", "nt"),
-    ("Physician", "physician", r"physician(?! assistant)|\bmd\b|\bm\.d\.|doctor\b|hospitalist|psychiatrist|internist|pediatrician|cardiologist|radiologist|surgeon|dermatologist|oncologist|anesthesiologist|neurologist|gastroenterologist|endocrinologist|ophthalmologist|rheumatologist|nephrologist|pulmonologist|urologist|otolaryngologist|intensivist|neonatologist|hematologist|nocturnist|allergist|geriatrician|family medicine|internal medicine|emergency medicine|urgent care (physician|provider|doctor)|general practitioner",
+    ("Physician", "physician", r"physician(?! assistant)|\bmd\b|\bm\.d\.|doctor\b|hospitalist|psychiatrist|internist|pediatrician|cardiologist|radiologist|surgeon|"
+     r"dermatologist|oncologist|anesthesiologist|neurologist|gastroenterologist|endocrinologist|ophthalmologist|rheumatologist|nephrologist|pulmonologist|urologist|"
+     r"otolaryngologist|intensivist|neonatologist|hematologist|nocturnist|allergist|geriatrician|family medicine|internal medicine|emergency medicine|urgent care (physician|"
+     r"provider|doctor)|general practitioner|"
+     r"^(?!.*\b(?:nurse|rn|coordinator|assistant|recruiter|sales|instructor|professor)\b).*\b(?:gynecologists?|obstetricians?|physiatrists?)\b(?! (?:assistants?|nurses?|"
+     r"office|clinic|techs?))",
      "physicians", "is a medical doctor: sees patients, diagnoses and treats them, in clinics, hospitals or online", "nt"),
     ("Physician assistant", "physician-assistant", r"physician assistant|physician associate|\bpa-c\b",
      "physician assistants", "examines, diagnoses and treats patients as part of a doctor-led team", "nt"),
@@ -984,11 +1038,22 @@ MORE_ROLES = [
     ("Pharmacy technician", "pharmacy-technician", r"pharmacy (technician|tech|assistant|associate|clerk|intern)|\bcpht\b|compounding|dispensing",
      "pharmacy technicians", "prepares and packs prescriptions under a pharmacist’s supervision and helps patients with orders", "nt"),
     # 27 Nov 2026, roles added for their resume examples (each had 300 to 4,800 open postings in the full record that day)
-    ("Medical assistant", "medical-assistant", r"^(?!.*\b(?:instructor|faculty|professor|educator|program director)\b).*(?:medical (?:office )?assistants?\b|\bccmas?\b)",
+    # CMA can also mean a medication aide or an accountant.
+    ("Medical assistant", "medical-assistant", r"^(?!.*\b(?:instructor|faculty|professor|educator|program director)\b).*(?:medical (?:office )?assistants?\b|\bccmas?\b|"
+     r"\bmed (?:assistants?|asst)\b|^(?!.*\b(?:medication|medicine aide|med aide|scribe|prior[- ]authorization|financial|accountant|finance|investment|certifications?|cfa|"
+     r"audit|accountancy|compliance|supervisor|med tech|cna|cmt|qma|kma|caregiver|assisted living|memory care|accounting|cpa|construction|coordinator|manager)\b)"
+     r"(?:cma\b(?!.*\b(?:nursing home|long[- ]term care|[1-9]p)\b)|.*\b(?:clinic|clinical|orthopedic|surgery|urgent care)\b.*\bcma\b))",
      "medical assistants", "takes patients’ vital signs and histories, helps doctors with exams and keeps a clinic’s schedule and records", "nt"),
-    ("Patient care technician", "patient-care-technician", r"^(?!.*\b(?:patent|paralegal|docket\w*|trademark|instructor|educator|faculty)\b).*(?:patient care (?:technicians?|techs?|technologists?)\b|\bpcts?\b|(?:hemo)?dialysis (?:technicians?|techs?|patient care)\b|\bccht\b|\bemergency (?:room|department) (?:technicians?|techs?)\b|\ber (?:technicians?|techs?)\b)",
+    ("Patient care technician", "patient-care-technician", r"^(?!.*\b(?:patent|paralegal|docket\w*|trademark|instructor|educator|faculty)\b).*(?:patient care (?:technicians?|"
+     r"techs?|technologists?)\b|\bpcts?\b|(?:hemo)?dialysis (?:technicians?|techs?|patient care)\b|\bccht\b|\bemergency (?:room|department) (?:technicians?|techs?)\b|"
+     r"\ber (?:technicians?|techs?)\b|"
+     r"\bcritical care tech(?:nician)?s?\b)",
      "patient care technicians", "cares for hospital and dialysis patients alongside nurses: vital signs, bathing, moving patients, blood draws and EKGs", "nt"),
-    ("Home health aide", "home-health-aide", r"^(?!.*\b(?:therapist|therapy|patholog\w*|nurse|lpn|lvn|rn|supervisor|coordinator|manager|director|compliance|scheduler|recruiter|instructor)\b).*(?:home health (?:aides?|assistants?|attendants?|caregivers?|care aides?|care workers?)|\bc?hhas?\b|home care (?:aides?|assistants?|attendants?|workers?|providers?|caregivers?)|personal care (?:aides?|assistants?|attendants?|workers?)|in-?home (?:caregivers?|aides?|care (?:aides?|workers?|providers?)))",
+    ("Home health aide", "home-health-aide", r"^(?!.*\b(?:therapist|therapy|patholog\w*|nurse|lpn|lvn|rn|supervisor|coordinator|manager|director|compliance|responsable|"
+     r"scheduler|recruiter|instructor)\b).*(?:home health (?:aides?|assistants?|attendants?|caregivers?|care aides?|care workers?)|\bc?hhas?\b|home care (?:aides?|"
+     r"assistants?|attendants?|workers?|providers?|caregivers?)|personal care (?:aides?|assistants?|attendants?|workers?)|in-?home (?:caregivers?|aides?|care (?:aides?|"
+     r"workers?|providers?))|"
+     r"\b(?:auxiliaires? de vie|aides? [aà] domicile)\b|^home support workers?\b)",
      "home health aides", "helps older, ill or disabled people at home with bathing, dressing, meals and reminders to take their medicines", "nt"),
     ("Physical and occupational therapist", "rehab-therapist", r"physical therap|physiotherap|\bdpt\b|occupational therap|speech(?:[- ](?:and[- ])?language)?[- ]?(?:therap|patholog)|\bslp\b|respiratory therap|rehab(ilitation)? (therapist|specialist|aide|technician)|athletic trainer|chiropract|exercise physiolog",
      "physical and occupational therapists", "helps people recover movement and everyday skills after injury, illness or surgery", "nt"),
@@ -1014,8 +1079,11 @@ MORE_ROLES = [
      "public health specialists", "studies the health of whole populations and what treatments are worth, to guide policy and prices", "nt"),
     ("Clinician and clinical informatics specialist", "clinical-informatics", r"clinician|clinical (informatics|quality|content|specialist|advisor|lead|excellence|governance|safety|reviewer|program manager|engagement|workflow)|informaticist|health informatics|nursing informatics|\bemr\b|\behr\b|epic (analyst|consultant|application|certified|systems)|cerner|\bhl7\b|\bfhir\b|interoperability",
      "clinicians and clinical informatics specialists", "brings clinical know-how into health technology: shapes the software doctors use and checks it is safe", "nt"),
-    ("Research associate and lab technician", "lab-technician", r"research (associate|assistant|technician)|lab(oratory)? (associate|technician|assistant|specialist|manager|operations|coordinator|tech|analyst|supervisor|support)|scientist (i|ii|iii|1|2|3)\b|associate scientist|staff scientist|senior scientist|principal scientist|bench scientist",
-     "research associates and lab technicians", "runs experiments and keeps a laboratory working: samples, instruments, records and safety", "nt"),
+    ("Research associate and lab technician", "lab-technician", r"research (associate|assistant|technician)|lab(oratory)? (associate|technician|assistant|specialist|manager|"
+     r"operations|coordinator|tech|analyst|supervisor|support)|scientist (i|ii|iii|1|2|3)\b|associate scientist|staff scientist|senior scientist|principal scientist|bench scientist|"
+     r"^(?!.*\b(?:education specialist|instructor|professor|faculty)\b).*\b(?:specimen (?:processors?|processing (?:specialists?|techs?|technicians?|assistants?)|"
+     r"accessioners?)|(?:histo|cyto)(?:logy )?tech(?:nician|nologist)?s?|histology assistants?)\b",
+     "research associates and lab technicians", "handles samples, runs tests or helps researchers carry out experiments and record results", "nt"),
     ("Bioinformatics scientist", "bioinformatics", r"bioinformat|computational (biolog|chemist|scientist|genomics)|genomic|biostatistic|systems biolog|\bomics\b|proteomic|transcriptomic|single[- ]cell|sequencing|\bngs\b|\bcrispr\b|gene (editing|therapy)|protein (design|engineering|science)|drug discovery|cheminformatic|structural biolog",
      "bioinformatics scientists", "analyzes biological data such as DNA, proteins and cells with code, to help find new medicines", "nt"),
     ("Chemist", "chemist", r"\bchemist\b|chemistry|analytical (chemist|scientist|development|sciences|method)|formulation|polymer|electrochemist|organic (chemist|synthesis)|synthetic chemist|materials chemist|spectroscop|chromatograph",
@@ -1101,24 +1169,32 @@ MORE_ROLES = [
      r"data cent(?:er|re)|network|technician|administrator|administration|storage|vmware|hardware|software|compute|manufacturing|"
      r"program manager)\b).*(?:\bservers?\b|\bwait(?:er|ress|staff)\b)",
      "restaurant servers", "takes orders, serves food and drinks, checks on guests and handles the bill at their tables", "nt"),
-    ("Bartender", "bartender", r"^(?!.*\bbudtender\b).*(?:\bbar ?tenders?\b|\bbartending\b|\bbarbacks?\b|\bmixologists?\b)",
-     "bartenders", "mixes and serves drinks, checks IDs, keeps the bar stocked and clean and takes payment from guests", "nt"),
+    ("Bartender", "bartender", r"^(?!.*\bbudtender\b).*(?:\bbar ?tenders?\b|\bbartending\b|\bbar[- ]?backs?\b|\bmixologists?\b)",
+     "bartenders", "serves drinks or helps the bartender by keeping the bar clean and stocked", "nt"),
     # 2 Dec 2026, third part (live search that day: caregivers 4,063, cashiers 2,824, diagnostic medical sonographers 1,087, bus drivers
     # 974, surgical technologists 955, forklift operators 921, special education teachers 699, lifeguards 444).
-    ("Cashier", "cashier", r"^(?!.*\b(?:manager|supervisor|accountant|analyst|auditor|cash management|treasury|engineer|recruit\w*)\b).*(?:\bcashiers?\b|\bcheckout (?:associates?|"
+    ("Cashier", "cashier", NOT_CASHIER + r"(?!.*\b(?:manager|supervisor|accountant|analyst|auditor|cash management|treasury|engineer|recruit\w*)\b).*(?:\bcashiers?\b|"
+     r"\bcheckout (?:associates?|"
      r"clerks?|team members?)\b|\bfront[- ]end (?:associates?|cashiers?|clerks?)\b|\bcash office (?:associates?|clerks?)\b|\bcashier/|"
-     r"\bself[- ]checkout (?:attendants?|associates?)\b)",
-     "cashiers", "rings up purchases, takes payment, gives change and receipts and helps customers at the register", "nt"),
+     r"\bself[- ]checkout (?:attendants?|associates?)\b|"
+     r"\bstore checkers?\b)",
+     "cashiers", "rings up purchases, takes payment, gives change and receipts and helps customers at the register"),
     ("Forklift operator", "forklift-operator", r"^(?!.*\b(?:technician|mechanic|instructor|trainer|sales|engineer|recruit\w*|manager)\b).*(?:\bforklift\b|\breach truck\b|\blift truck (?:operator|"
      r"driver)s?\b|\border picker\b|\bpit operator\b|\bpowered industrial truck\b)",
      "forklift operators", "moves materials around warehouses, plants and yards with forklifts and other powered industrial trucks, loading trucks and stocking racks", "nt"),
     ("Caregiver", "caregiver", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:rn|lpn|lvn|nurse|director|manager|coordinator|supervisor|scheduler|recruit\w*|trainer)\b).*(?:\bcare ?givers?\b|\bcompanion caregivers?\b|"
-     r"\bpersonal care (?:assistants?|attendants?|aides?|workers?|specialists?)\b|\bresident (?:assistants?|care (?:aides?|assistants?|"
-     r"associates?))\b(?=.*\b(?:assisted living|memory care|senior|care)\b)|\bcompanions?\b(?=.*\b(?:senior|home care|in-?home|elderly)\b)|\bpersonal support workers?\b|\bpsws?\b)",
-     "caregivers", "helps older or disabled people with daily life at home or in senior living: bathing, dressing, meals, getting around and company", "nt"),
+     r"\bpersonal care (?:assistants?|attendants?|aides?|workers?|specialists?)\b|\bresident assistants?\b(?=.*\b(?:assisted living|memory care|senior|care|alf|cna|"
+     r"med tech)\b)|\bcompanions?\b(?=.*\b(?:senior|home care|in-?home|elderly)\b)|\bpersonal support workers?\b|\bpsws?\b|"
+     r"\b(?:health ?care|resident care|continuing care) (?:assistants?|aides?)\b|\bresident care associates?\b|\bhealth care support workers?\b|^home support workers?\b|"
+     r"^(?:(?:senior|bank|night|female|weekend|casual|part[- ]time|full[- ]time) )*care (?:assistants?|aides?)\b)",
+     "caregivers", "helps people with daily needs such as washing, dressing, eating and getting around", "nt"),
+    # Unqualified "Surgical Assistant" is common in dental practices too. Look for an operating room or a credential.
     ("Surgical technologist", "surgical-technologist", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|coordinator|supervisor)\b)(?!.*\bsocial worker\b).*(?:surgical (?:technologists?|technicians?|techs?)\b|\bscrub (?:techs?|"
-     r"technicians?|technologists?)\b|\b(?:operating room|or) (?:technicians?|techs?)\b|\bcsts?\b(?=.*\b(?:surg\w*|operating room|or)\b))",
-     "surgical technologists", "prepares the operating room and sterile instruments, passes instruments to the surgeon and keeps the field sterile during surgery", "nt"),
+     r"technicians?|technologists?)\b|\b(?:operating room|or) (?:technicians?|techs?)\b|\bcsts?\b(?=.*\b(?:surg\w*|operating room|or)\b)|"
+     r"^(?!.*\b(?:dent\w*|oral|maxillofacial|periodont\w*|oms|omfs|orthodont\w*|implants?|physician|aprn|pa-c|veterinary|nurse|rn|med[- ]surg|training|front desk|academy)\b)"
+     r"(?:.*\b(?:surg (?:techs?|technicians?|technologists?)|surgical (?:first assistants?|techn-cert))|"
+     r"(?=.*\bsurgical assistants?\b).*\b(?:certified|cert|operating room|general surgery|first assistants?|first assist|cvor|transplant|csfa|lsa|csa))\b)",
+     "surgical technologists", "helps the surgical team during operations and keeps instruments and the work area sterile", "nt"),
     ("Diagnostic medical sonographer", "sonographer", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:radiologist|physician|sales|clinical (?:applications|specialist)|manager|director|pricing|finance|data scientist|"
      r"instrument technician)\b).*(?:sonograph\w*|ultrasound (?:technologists?|technicians?|techs?)\b|\becho(?:cardiograph\w*)? (?:technologists?|techs?|"
      r"technicians?|sonographers?)\b|\bechocardiographers?\b|\bvascular (?:technologists?|sonographers?|techs?)\b|\btechnologist, ultrasound\b|\b(?:rdms|"
@@ -1138,19 +1214,35 @@ MORE_ROLES = [
      r"assistants?|lifeguards?)\b|\bswim (?:instructors?|coaches?) ?(?:/|and|&) ?life ?guards?\b)",
      "lifeguards", "watches swimmers at pools, beaches and water parks, enforces safety rules and rescues and gives first aid to people in trouble", "nt"),
     # hospitality and retail
-    ("Barista", "barista", r"barista|coffee|café|\bcafe\b|espresso",
+    ("Barista", "barista", r"barista|\b(?:broista|brewr?ista)s?\b|coffee|café|\bcafe\b|espresso",
      "baristas", "makes coffee and drinks, serves customers and keeps the café clean and stocked"),
     ("Chef and cook", "chef-cook", r"\bchef\b|sous chef|chef de|\bcommis\b|culinary|\bcooks?\b|line cook|prep cook|pastry|\bbaker\b|bakery|kitchen (manager|lead|staff|porter|assistant|supervisor|associate|team member|helper|steward)|pizzaiolo|butcher",
      "chefs and cooks", "prepares and cooks food in restaurants, canteens and catering kitchens"),
-    ("Food service worker", "food-service-worker", r"food (service|services|prep|preparation|handler|production) (worker|specialist|associate|assistant|team member|attendant|aide|crew|lead|technician)|food services?\b|cafeteria|dining (services|room|associate|attendant|hall)|dishwasher|dish ?washer|kitchen (porter|assistant|helper|associate|team member)|catering (assistant|associate|staff|attendant)|concession|micro[- ]?kitchen|pantry (associate|attendant|host)",
-     "food service workers", "prepares, serves and cleans up food in canteens, cafeterias and catering"),
+    # Bare crew member is common in restaurants. Qualifiers also put crews on roads, lawns and aircraft.
+    ("Food service worker", "food-service-worker", r"food (service|services|prep|preparation|handler|production) (worker|specialist|associate|assistant|team member|attendant|"
+     r"aide|crew|lead|technician)|food services?\b|cafeteria|dining (services|room|associate|attendant|hall)|dishwasher|dish ?washer|kitchen (porter|assistant|helper|"
+     r"associate|team member)|catering (assistant|associate|staff|attendant)|concession|micro[- ]?kitchen|pantry (associate|attendant|host)|"
+     r"\b(?:food expedit[oe]rs?|(?:food|pizza) expo|pizza makers?|breakfast attendants?|carside specialists?|to[- ]go specialists?|panera bread associates?|"
+     r"market grille clerks?|banquet captains?)\b|"
+     r"\b(?:little caesars(?: pizza)?(?:\s*-\s*| )|(?:food|restaurant|kitchen|bistro|dunkin|wendy['’]s|qdoba|cinnabon|goodcents|cold stone creamery) )crew\b|"
+     r"^(?!.*\b(?:flagger|traffic|cinemas?|theat(?:er|re)s?|public works|utilit\w*|road|aircraft|operations|removal|lawn|grounds?|trail|forestry|asphalt|"
+     r"concrete|fence|demolition|transportation|parks|repair|pumps|construction|landscap\w*|maintenance|survey|tree|roofing|flight|conservation|cleaning|event|warehouse|"
+     r"installation)\b)(?:(?:day|night) shift )?crew members?\b|"
+     r"^(?:expo(?:\s*$|\s+- |\s*[/\(]|\s+food)|(?:foh|boh)(?:\s*$|/| (?:team|crew)\b))|\b(?:foh|boh)\b[) :&-]+(?:team member|staff|runner|support staff)|"
+     r"\bteam members? (?:[-–] )?(?:front|back) of house\b|\b(?:front|back) of house (?:team|crew) members?\b",
+     "food service workers", "helps prepare or serve meals or clean up after food service"),
     ("Hotel and guest services", "hotel-guest-services", r"^(?!.*\bmarket manager\b).*(hotel|front desk (agent|associate|manager|supervisor)|housekeep|guest (services|relations|experience|service) (agent|associate|specialist|manager|supervisor|representative|coordinator|lead|host)|concierge|bell(man|person|hop)|night audit|resort|lodging|hostel|reservations? (agent|specialist|manager|coordinator)|guest (host|ambassador))",
      "hotel and guest services staff", "looks after guests in hotels, resorts and residences: check-in, requests, rooms and reservations", "nt"),
     ("Casino and sports betting", "casino", r"casino|croupier|table games|slot (attendant|technician|machine)|poker dealer|gaming (floor|attendant|supervisor|compliance|license|licence|commission|regulat)|sportsbook|bookmaker|lottery|igaming|sports betting",
      "casino and sports betting staff", "works in casinos and betting companies: tables, odds, trading, customer support and gaming rules", "nt"),
-    ("Store manager", "store-manager", r"(store|shop|boutique|showroom|outlet|branch|location|unit|department|retail|center|centre) (manager|director|leader|supervisor|lead|operations manager)|assistant (store|shop|restaurant|retail|branch) manager|(store|shop|showroom|retail) management|key ?holder|keyholder|district (manager|leader)|retail (operations|leader|leadership)",
-     "store managers", "runs a shop: staff, schedules, stock, sales targets and the customer experience"),
-    ("Grocery store associate", "grocery-associate", r"^(?!.*\b(marketing|account|sales)\b).*(grocery|supermarket|\bdeli\b|produce (associate|clerk|manager|team)|meat (cutter|department)|bakery (associate|clerk)|liquor (store|associate)|convenience store|c-store)",
+    ("Store manager", "store-manager", r"(store|shop|boutique|showroom|outlet|branch|location|unit|department|retail|center|centre) (manager|director|leader|supervisor|lead|"
+     r"operations manager)|assistant (store|shop|restaurant|retail|branch) manager|(store|shop|showroom|retail) management|key ?holder|keyholder|district (manager|leader)|"
+     r"retail (operations|leader|leadership)|"
+     r"^(?!.*\b(?:cold store|key lead (?:generation|generator|developer|engineer|architect|designer|analyst))\b).*\b(?:key (?:leads?|carriers?)|store team lead(?:er)?s?)\b",
+     "store managers", "oversees a store or a shift and helps staff handle sales, stock and customer needs"),
+    ("Grocery store associate", "grocery-associate", r"^(?!.*\b(marketing|account|sales)\b).*(grocery|supermarket|\bdeli\b|produce (associate|clerk|manager|team)|"
+     r"meat (cutter|department)|bakery (associate|clerk)|liquor (store|associate)|convenience store|c-store|"
+     r"\b(?:courtesy clerks?|delicatessen clerks?|cut fruit team members?|fast and fresh clerks?|beef shoppe|dairy (?:clerks?|associates?))\b)",
      "grocery store associates", "works in a grocery or liquor store: stocks shelves, serves at the counters and helps customers", "nt"),
     ("Visual merchandiser", "visual-merchandiser", r"visual merchandis|merchandiser|planogram|window dress|display (designer|specialist|coordinator)|store (design|planning|fixtures|layout)|merchandising (associate|specialist|coordinator|assistant|lead|manager|analyst|executive|planner)|allocation (analyst|specialist|manager)|assortment (planner|planning|manager|analyst)",
      "visual merchandisers", "decides what a store sells and how it is displayed, so customers find it and buy it"),
@@ -1216,11 +1308,20 @@ MORE_ROLES = [
      "EMTs and paramedics", "answers 911 and transfer calls, checks and treats sick or injured people on scene and on the way, and hands them over at the hospital", "nt"),
     ("Restaurant host", "restaurant-host", r"^(?!.*\b(?:home provider|podcast|event host\w*|party host|birthday|radio|tv|television|show|talk|webinar|live ?stream\w*|server host|hosting|hosted|engineer|developer|sales|recruit\w*|manager|director|community|ambassador|games?|casino|cruise|tour|on[- ]?air|producer|postdoc\w*|fellow|scientist|research\w*|microbiom\w*|campus|welcome|vip|museum|escape room|spa|patient|valet|luggage|passenger|airport|information desk|hms ?host|on[- ]?camera|content creator|social media|video|tiktok|gallery|streaming|defense|pathogen|microbe|immun\w*|biolog\w*|animal|shelter|foster|homestay)\b).*(?:\bhost(?:ess|esses|s)?\b(?!-\w)(?!\s*(?:family|families|home|site|agency|organization|company|institution|country|city))|\bhost/ess\b|\bgreeters?\b(?=.*\b(?:restaurant|dining|grill|bar|cafe|kitchen|bistro|tavern|steakhouse)\b))",
      "restaurant hosts", "greets guests, manages the wait list and reservations, seats parties and keeps the dining room flowing", "nt"),
-    ("Patient access representative", "patient-access-representative", r"^(?!.*\b(?:title|vehicle|motor|dmv|manager|director|supervisor|team lead|lead|educator|trainer|analyst|engineer|recruit\w*|nurse|rn|pharmacy|scheduler only)\b).*(?:\bpatient access (?:services? |acute |flex |ed )?(?:registrars?|representatives?|reps?|specialists?|coordinators?|navigators?|associates?|clerks?|agents?|intake)\b|\bpatient (?:registration|service|services) (?:representatives?|reps?|specialists?|specs?|clerks?|associates?|coordinators?)\b|\b(?:hospital |ed |emergency department )?registration (?:specialists?|representatives?|reps?|clerks?|associates?)\b|\badmitting (?:representatives?|clerks?|specialists?|registrars?)\b|\bpatient registrars?\b|\bpsrs?\b(?=.*\bpatient\b))",
+    ("Patient access representative", "patient-access-representative", r"^(?!.*\b(?:title|vehicle|motor|dmv|manager|director|supervisor|team lead|lead|educator|trainer|"
+     r"analyst|engineer|recruit\w*|nurse|rn|pharmacy|scheduler only)\b).*(?:\bpatient access (?:services? |acute |flex |ed )?(?:registrars?|representatives?|reps?|"
+     r"specialists?|coordinators?|navigators?|associates?|clerks?|agents?|intake)\b|\bpatient (?:registration|service|services) (?:representatives?|reps?|specialists?|specs?|"
+     r"clerks?|associates?|coordinators?)\b|\b(?:hospital |ed |emergency department )?registration (?:specialists?|representatives?|reps?|clerks?|associates?)\b|"
+     r"\badmitting (?:representatives?|clerks?|specialists?|registrars?)\b|\bpatient registrars?\b|\bpsrs?\b(?=.*\bpatient\b)|"
+     r"\bmedical support assistants?\b|\baccess services? (?:reps?|representatives?)\b)",
      "patient access representatives", "registers patients, checks insurance, collects copays and consent forms and schedules visits at hospitals and clinics", "nt"),
     ("Assembler", "assembler", r"^(?!.*\b(?:engineer|engineering|supervisor|manager|director|inspector|planner|scheduler|recruit\w*|sales|software|data|code|line lead)\b).*(?:\bassemblers?\b|\bassembly (?:technicians?|techs?|operators?|workers?|associates?|team members?|line workers?|mechanics?)\b|\b(?:general|production|electrical|mechanical|electronics?|cable|final) assembly\b)",
      "assemblers", "puts together parts, wiring and products on a production line or bench, following drawings and checking the work", "nt"),
-    ("Stocker", "stocker", r"^(?!.*\b(?:trading|trader|drywall|sheetrock|lumber yard|broker|equity|engineer|developer|manager|director|supervisor|analyst|investor|options|stock ?based|stock ?plan|stock ?admin\w*|stockholder|livestock|footage|photo|recruit\w*)\b).*(?:\bstockers?\b|\bstock (?:associates?|clerks?|crew|team members?|unloaders?|workers?)\b|\boverni(?:ght|te) stock\b|\bmerchandise processors?\b|\breplenishment associates?\b|\bshelf stockers?\b)",
+    ("Stocker", "stocker", r"^(?!.*\b(?:trading|trader|drywall|sheetrock|lumber yard|broker|equity|engineer|developer|manager|director|supervisor|analyst|investor|options|"
+     r"stock ?based|stock ?plan|stock ?admin\w*|stockholder|livestock|footage|photo|recruit\w*)\b).*(?:\bstockers?\b|\bstock (?:associates?|clerks?|crew|team members?|"
+     r"unloaders?|workers?)\b|\boverni(?:ght|te) stock\b|\bmerchandise processors?\b|\breplenishment associates?\b|\bshelf stockers?\b|"
+     r"^(?!.*\b(?:sales|call|contact|customer|agent|support|insurance|representative|center|centre)\b).*\b(?:inbound \(?stocking|(?:overnight|"
+     r"(?:\d{1,2} ?)?am) inbound(?=\s*(?:$|\(t\d+\))))\b)",
      "stockers", "unloads deliveries, fills shelves, rotates stock and keeps store aisles and backrooms in order", "nt"),
     ("Dishwasher", "dishwasher", r"^(?!.*\b(?:engineer|technician|repair|service tech|sales|manager|appliance|installer)\b).*(?:\bdish ?washers?\b|\bdish(?:room| room) (?:clerks?|attendants?|workers?)\b|\bkitchen stewards?\b|\bstewards?\s*[/(]\s*dish\w*|\bdish\w*\s*[/&]\s*(?:kitchen )?stewards?\b|\bpot ?washers?\b|\blavaplatos\b)",
      "dishwashers", "washes and sanitizes dishes, pots and utensils, keeps the dish area clean and helps the kitchen stay supplied", "nt"),
@@ -1232,24 +1333,44 @@ MORE_ROLES = [
     # assistants 926, tutors 874, childcare workers 791, landscapers 583).
     ("Physical therapist assistant (PTA)", "physical-therapist-assistant", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|parent|association|student|scholarship|clinical rotation)\b).*(?:\bphysical therap(?:ist|y) (?:assistants?|asst\.?)\b|\bl?ptas?\b)",
      "physical therapist assistants", "helps patients recover movement and strength by carrying out the exercise and treatment plan a physical therapist sets, and records progress", "nt"),
-    ("Housekeeper and room attendant", "housekeeper", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|inspector|inspectress|executive housekeeper|laundry|engineer|locker room|restroom|count room|casino cage)\b).*(?:\bhousekeepers?\b|\broom attendants?\b|\bhousekeeping (?:attendants?|aides?|associates?|room attendants?|staff|team members?|assistants?|houseperson)\b|\bhouse ?persons?\b|^housekeeping\b)",
+    ("Housekeeper and room attendant", "housekeeper", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|"
+     r"program director|sales|account|inspector|inspectress|executive housekeeper|laundry|engineer|locker room|restroom|count room|casino cage)\b).*(?:\bhousekeepers?\b|"
+     r"\broom attendants?\b|\bhousekeeping (?:attendants?|aides?|associates?|room attendants?|staff|team members?|assistants?|houseperson)\b|\bhouse ?persons?\b|^housekeeping\b|"
+     r"^(?!.*\b(?:scale|halfway|gate|club|field|banquet|back of|front of|pool|bath|guard|dog|animal)\b).*\b(?:house|public area) attendants?\b)",
      "housekeepers and room attendants", "cleans and resets hotel rooms, guest areas and homes: makes beds, restocks supplies, cleans bathrooms and reports damage or lost items", "nt"),
     ("Occupational therapy assistant (COTA)", "occupational-therapy-assistant", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|student|scholarship|bus|drivers?|operators?|transit|mechanic)\b).*(?:\boccupational therap(?:ist|y) (?:assistants?|asst\.?)\b|\bcotas?\b|\bcota/l\b|\bota\b(?=.*\b(?:occupational|therap\w*|rehab\w*|home health)\b))",
      "occupational therapy assistants", "helps patients regain everyday skills such as dressing, bathing and cooking by carrying out the occupational therapist's treatment plan", "nt"),
     ("Medical laboratory scientist (MLS)", "medical-laboratory-scientist", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|cath|catheter\w*|research|histotech\w*|cytotech\w*|phlebotom\w*|dental|optical|veterinary|vet|photo|librar\w*)\b).*(?:\bmedical (?:laboratory|lab) (?:scientists?|technologists?|technicians?|techs?)\b|\bmedical technologists?\b|\bclinical (?:laboratory|lab) (?:scientists?|technologists?|technicians?)\b|\bmls\b|\bmlt\b|\bcls\b(?=.*\blab\w*)|\bmt\s*\(ascp\)|\btechnologist\b(?=.*\b(?:laboratory|lab|blood bank|microbiology|chemistry|hematology)\b))",
      "medical laboratory scientists and technicians", "runs and checks tests on blood, urine and tissue samples in a clinical laboratory and reports results doctors use to diagnose and treat patients", "nt"),
-    ("Teacher assistant and paraprofessional", "teacher-assistant", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|program director|sales|account|graduate|undergraduate|student|grader|work[- ]study|fws|phd|university|college|peer specialist|group home|apprenticeship|golf|tennis|swim\w*)\b).*(?:\bteach(?:er|ing)(?:'?s)? (?:assistants?|aides?)\b|\bteacher assistant\b|\bparaprofessionals?\b|\bpara ?educators?\b|\binstructional (?:aides?|assistants?)\b|\bclassroom (?:aides?|assistants?)\b|\bspecial education (?:aides?|assistants?|paras?)\b)",
+    ("Teacher assistant and paraprofessional", "teacher-assistant", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|"
+     r"program director|sales|account|graduate|undergraduate|student|grader|work[- ]study|fws|phd|university|college|peer specialist|group home|apprenticeship|golf|tennis|"
+     r"swim\w*)\b).*(?:\bteach(?:er|ing)(?:'?s)? (?:assistants?|aides?)\b|\bteacher assistant\b|\bparaprofessionals?\b|\bpara ?educators?\b|\b(?:educational|"
+     r"instructional) (?:aides?|assistants?)\b|\bclassroom (?:aides?|assistants?)\b|\bspecial education (?:aides?|assistants?|paras?)\b)",
      "teacher assistants and paraprofessionals", "supports a classroom teacher by working with small groups and individual students, including students with disabilities, and helping with routines and supervision", "nt"),
     ("Tutor", "tutor", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|ai|llm|model|annotat\w*|data|training data|rlhf|expert)\b).*(?:\btutors?\b|\btutoring (?:specialists?|staff|associates?)\b)",
      "tutors", "helps students one-on-one or in small groups with school subjects, homework and test preparation, in person or online", "nt"),
-    ("Childcare worker and nanny", "childcare-worker", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|licensing|subsidy|eligibility|nurse|consultant|dogs?|pets?|canine|kennel|animal|cats?)\b).*(?:\bnann(?:y|ies)\b|\bbaby ?sitt(?:ers?|ing)\b|\bchild ?care (?:workers?|attendants?|assistants?|providers?|teachers?|staff|aides?|associates?|counselors?|site assistants?)\b|\bday ?care (?:teachers?|workers?|assistants?|providers?|attendants?)\b|\binfant(?:/toddler| toddler)? teachers?\b|\btoddler teachers?\b|\bchildcare teachers?\b|\bearly years (?:practitioners?|educators?|assistants?|workers?|apprentices?|bank staff)\b|\bqualified early years\b|\bnursery practitioners?\b)",
-     "childcare workers and nannies", "looks after babies and young children in childcare centers or families' homes: feeding, play, naps, safety and simple learning activities", "nt"),
+    ("Childcare worker and nanny", "childcare-worker", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|"
+     r"program director|sales|account|licensing|subsidy|eligibility|nurse|consultant|dogs?|pets?|canine|kennel|animal|cats?)\b).*(?:\bnann(?:y|ies)\b|\bbaby ?sitt(?:ers?|"
+     r"ing)\b|\bchild ?care (?:workers?|attendants?|assistants?|providers?|teachers?|staff|aides?|associates?|counselors?|site assistants?)\b|\bday ?care (?:teachers?|"
+     r"workers?|assistants?|providers?|attendants?)\b|\binfant(?:/toddler| toddler)? teachers?\b|\btoddler teachers?\b|\bchildcare teachers?\b|"
+     r"\bearly years (?:practitioners?|educators?|assistants?|workers?|apprentices?|bank staff)\b|\bqualified early years\b|\bnursery practitioners?\b|"
+     r"\bkids['’]? club (?:associates?|attendants?|aides?)\b|^room leaders?\b|\b(?:nursery|pre[- ]?school|baby|babies|toddler|early years|year old) room leaders?\b|"
+     r"\b(?:after school|after[- ]?care|daycare) (?:aides?|assistants?)\b)",
+     "childcare workers and nannies", "looks after children at home or in a group setting, keeps them safe and leads activities", "nt"),
     ("Landscaper and groundskeeper", "landscaper", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|architect\w*|design\w*|engineer\w*|estimator|foreman|leader|lead|intern\w*|production|planner|scientist)\b).*(?:\blandscapers?\b|\bgrounds ?keepers?\b|\blawn (?:care|maintenance) (?:technicians?|specialists?|workers?|crew)\b|\bgrounds (?:maintenance|crew|workers?|technicians?|attendants?)\b|\blandscap\w* (?:crew|laborers?|maintenance|technicians?|workers?|gardeners?|crew members?)\b|\bgardeners?\b)",
      "landscapers and groundskeepers", "mows, trims, plants, waters and cleans lawns, gardens and grounds at homes, campuses, parks, cemeteries and business properties", "nt"),
     # 2 Dec 2026, sixth part (live search that day: DSPs 3,228, bussers and food runners 1,390, interpreters 1,153, personal
     # trainers and fitness instructors 855, pet groomers 561, painters 538, athletic trainers 482, dietary aides 482).
-    ("Direct support professional (DSP)", "direct-support-professional", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|amazon|delivery|driver|trainer|nurse|rn|lpn|psychiatrist|therapist|clinician|qidp|case manager|specialist ii|engineer\w*|engineering|asic|design\w*|research|vice president|vp|programmatic|advertising|ads|signal|audio|firmware|fpga|hardware|software|comm|analyst|platform|product|marketing|trading|dsa)\b).*(?:\bdirect (?:support|care) (?:professionals?|staff|workers?|associates?|specialists?|aides?|counselors?)\b|\bdirect care support professionals?\b|\bdsps?\b|\bresidential (?:counselors?|support (?:specialists?|staff|professionals?|workers?))\b|\bhabilitation (?:assistants?|specialists?|technicians?|aides?)\b|\bday habilitation (?:staff|specialists?)\b)",
-     "direct support professionals", "helps people with intellectual and developmental disabilities with daily life at home and in the community: routines, meals, personal care, outings and, where trained, medicines", "nt"),
+    ("Direct support professional (DSP)", "direct-support-professional", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|"
+     r"instructor|faculty|professor|lecturer|educator|program director|sales|account|amazon|delivery|driver|trainer|nurse|rn|lpn|psychiatrist|therapist|clinician|qidp|"
+     r"case manager|specialist ii|engineer\w*|engineering|asic|design\w*|research|vice president|vp|programmatic|advertising|ads|signal|audio|firmware|fpga|hardware|software|"
+     r"comm|analyst|platform|product|marketing|trading|dsa)\b).*(?:\bdirect (?:support|care) (?:professionals?|staff|workers?|associates?|specialists?|aides?|counselors?)\b|"
+     r"\bdirect care support professionals?\b|\bdsps?\b|\bresidential (?:counselors?|support (?:specialists?|staff|professionals?|workers?))\b|\bhabilitation (?:assistants?|"
+     r"specialists?|technicians?|aides?)\b|\bday habilitation (?:staff|specialists?)\b|"
+     r"\bdirect service workers?\b|\bresidence program specialists?\b|\b(?:disability|autism|individual|independent living|community|reablement) support workers?\b|"
+     r"^(?:(?:bank|senior|relief|casual|female|part[- ]time|full[- ]time|weekend|night|waking night) )*support workers?\b(?!.*\b(?:it|technical|family|help ?desk|office|"
+     r"sales|customer|transport)\b))",
+     "direct support professionals", "helps people who need support with daily routines, personal care and activities in the community", "nt"),
     ("Busser and food runner", "busser", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|driver|bus (?:monitor|aide|attendant|operator|mechanic|cleaner)|school bus|transit|parts|production|warehouse|property|housekeeping|runner (?:mechanic|technician))\b).*(?:\bbussers?\b|\bbus ?(?:persons?|boys?|girls?)\b|\bfood (?:&|and )?(?:drink )?runners?\b|\b(?:drink|expo) runners?\b|\bbus/food runners?\b|\bbusser ?foodrunners?\b|\bserver assistants?\b|\bdining room attendants?\b|\bservice support\b(?=.*\bbusser)|^runners?$)",
      "bussers and food runners", "clears and resets restaurant tables, refills water and bread, and carries plates from the kitchen to guests so servers can keep up", "nt"),
     ("Interpreter", "interpreter", r"^(?!.*\b(?:manager|director|supervisor|coordinator|recruit\w*|instructor|faculty|professor|lecturer|educator|program director|sales|account|ai|llm|model|software|engineer\w*|developer|data|python|code|annotat\w*|interpreter (?:of|for) (?:code|programs?)|interpretation analyst|seismic|geolog\w*|geophysic\w*|log analyst|well log)\b).*(?:\binterpreters?\b|\binterpreting (?:specialists?|staff|associates?)\b|\bsign language (?:interpreters?|specialists?)\b|\b(?:spanish|medical|court|legal|asl|bilingual)\b.*\btranslators?\b|^translators?$)",
@@ -1344,9 +1465,11 @@ MORE_ROLES = [
      r".*(?:\b(?:personal|relationship|universal|premier|consumer|retail|small business|business|branch) bankers?\b|^bankers?\b|\bbankers? (?:i{1,3}|[1-3])\b|\bfinancial services? (?:representatives?|reps?)\b|"
      r"\bbranch banking (?:client )?(?:consultants?|associates?|specialists?)\b|\b(?:personal|retail|consumer|universal|community) banking (?:associates?|specialists?|consultants?)\b)",
      "personal bankers", "opens accounts for customers at a bank or credit union branch, helps with cards, loans and money problems, and refers them to lenders and advisors", "nt"),
-    ("Financial advisor", "financial-advisor", r"^(?!.*\b(?:patient|recruit\w*|instructor|trainers?|analysts?|assistants?|operations|client service|service associates?|support|paraplanners?|engineer\w*|software)\b)"
-     r".*(?:\bfinancial (?:advis[eo]rs?|planners?)\b|\b(?:private )?wealth (?:advis[eo]rs?|planners?)\b|\bcertified financial planners?\b)",
-     "financial advisors", "helps people plan for retirement, college and other goals: reviews their money, recommends investments and insurance, and checks the plan with them over time", "nt"),
+    ("Financial advisor", "financial-advisor", NOT_ADVISOR + r"(?!.*\b(?:patient|recruit\w*|instructor|trainers?|analysts?|assistants?|operations|client service|"
+     r"service associates?|support|paraplanners?|engineer\w*|software)\b)"
+     r".*(?:\bfinancial (?:(?:solutions )?advis[eo]rs?|planners?)\b|\b(?:private )?wealth (?:advis[eo]rs?|planners?)\b|\bcertified financial planners?\b|"
+     r"\bpersonal financial representatives?\b|\bfinancial consultants?\b)",
+     "financial advisors", "helps clients plan for financial goals and choose investments, insurance or other financial products"),
     ("Board certified behavior analyst (BCBA)", "behavior-analyst", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:students?|trainees?|interns?|fieldwork|technicians?|rbts?|registered behavior technicians?)\b)"
      r".*(?:\bbcbas?\b|\bbcba-d\b|\bbcabas?\b|\bboard certified (?:assistant )?behavio(?:u)?r analysts?\b|\b(?:licensed )?behavio(?:u)?r analysts?\b)",
      "board certified behavior analysts", "assesses behavior, writes behavior plans, and trains and supervises the technicians who carry them out, most often in ABA therapy for autistic children", "nt"),
@@ -1363,11 +1486,95 @@ MORE_ROLES = [
      "podiatrists", "diagnoses and treats problems of the foot, ankle and lower leg: examines patients, prescribes care, and operates on bones and soft tissue", "nt"),
     ("Animal caretaker", "animal-caretaker", r"^(?!.*\b(?:managers?|directors?|supervisors?|recruit\w*|instructor|veterinar\w*|vet (?:techs?|technicians?|assistants?)|groomers?|bathers?|trainers?|behaviorists?|sales|account|engineer\w*|scientists?|research associates?|control officers?|coordinators?)\b)"
      r".*(?:\banimal (?:care|caretakers?|keepers?|attendants?|handlers?)\b|\banimal (?:shelter )?(?:technicians?|techs?)\b|\bkennel\b|\bdog (?:sitters?|walkers?|daycare|handlers?|care)\b|"
-     r"\bpet (?:sitters?|care (?:associates?|attendants?|specialists?|team members?))\b|\bzoo ?keepers?\b|\bshelter (?:attendants?|technicians?|assistants?)\b|\bplaycare\b)",
+     r"\bpet (?:sitters?|care (?:associates?|attendants?|specialists?|team members?))\b|\bzoo ?keepers?\b|\bshelter (?:attendants?|technicians?|assistants?)\b|\bplaycare\b|"
+     r"\bcat sitters?\b)",
      "animal caretakers", "feeds, waters, exercises and cleans up after animals in kennels, shelters, boarding and daycare, research labs and zoos, and watches for signs of illness", "nt"),
     ("Butcher and meat cutter", "butcher", r"^(?!.*\b(?:managers?|directors?|supervisors?|recruit\w*|instructor|sales|account|engineer\w*|buyers?|merchandisers?|drivers?|inspectors?|quality|maintenance|technicians?)\b)"
      r".*(?:\bbutchers?\b|\bmeat ?cutters?\b|\bmeat ?cutting\b|\bmeat (?:clerks?|wrappers?|associates?|team members?|department (?:associates?|clerks?|team members?)|counter (?:associates?|clerks?)|market (?:associates?|clerks?))\b)",
      "butchers and meat cutters", "cuts, trims, grinds and packages beef, pork, poultry and other meat for the case or for customers at a grocery store, meat market or plant", "nt"),
+    # Roles checked against the full set of open titles on 24 Dec 2026.
+    ("Assistant manager", "assistant-manager", r"^(?!.*\b(?:executive|administrative|personal) assistant\b).*\b(?:"
+     r"(?:assistant|asst\.?) " + MANAGER_TITLE + r"|co(?:\s*-\s*| )managers?)\b",
+     "assistant managers", "helps run a team or location, assigns work and handles day-to-day problems"),
+    ("Interior designer", "interior-designer", r"^(?!.*\b(?:automotive|vehicle|car|aircraft|robot|industrial design|instructor|professor|faculty|lecturer|"
+     r"teacher)\b).*\binterior (?:designers?|design (?:consultants?|interns?|assistants?|leads?))\b",
+     "interior designers", "plans how rooms are laid out and chooses materials, colors and furnishings"),
+    # A data center can be the building under design. A data architect works in software.
+    ("Architect", "architect", r"^(?!.*\b(?:software|solutions?|data(?! cent(?:er|re)s?\b)|database|devops|infrastructure|integration|salesforce|business intelligence|cloud|"
+     r"systems?|enterprise|platform|network|security|it|digital|technical architect|technology|application|azure|aws|sap|ai|landscape|naval)\b)"
+     r".*\b(?:(?:project|licensed|registered|building|residential|architectural design) architects?|architectural designers?)\b",
+     "architects", "designs buildings and prepares plans and drawings for construction"),
+    ("Scheduler", "scheduler", r"^(?!.*\b(?:manager|director|supervisor|engineer|software|staffing|sales|automotive|production|construction|master scheduler|project scheduler)\b)"
+     r"(?=.*\b(?:patients?|appointments?|surgery|surgical|procedur(?:e|al)|perioperative|medical|clinic(?:al)?|dental|hospital|imaging|radiology|oncology|cardiology|"
+     r"central(?:ized)? schedul\w*|physician|primary care|outpatient|referral|endoscopy|mammography|diagnostic)\b)"
+     r".*\b(?:schedulers?|(?:patient|surgery|appointment) scheduling$|scheduling (?:coordinators?|assistants?|associates?|specialists?|representatives?|reps?|clerks?|agents?))\b",
+     "schedulers", "books visits or procedures, checks availability and updates schedules when plans change"),
+    ("Loss prevention", "loss-prevention", r"^(?!.*\b(?:data|information|cyber\w*|dlp|engineer\w*|software|insurance|fire|safety engineer|process safety|risk control|"
+     r"contact center|call center|business analyst|fraud|banking|underwriting)\b).*\b(?:loss prevention|assets? protection)\b",
+     "loss prevention specialists", "helps prevent theft and investigates losses in stores and other workplaces"),
+    # A house manager may also run a restaurant or a group home. Look for private household duties.
+    ("Household manager", "household-manager", r"^(?!.*\b(?:front of|back of|group home|residential|shelter|recovery|sober|housing|disabilities|cila|theat(?:er|re)|program|"
+     r"youth|on[- ]call|restaurant)\b)"
+     r".*\b(?:household managers?|family assistants?|house managers?\b.*\b(?:family|household|personal assistant|executive assistant|meal|childcare|nanny)|(?:family|"
+     r"personal assistant|nanny)\b.*\bhouse managers?)\b",
+     "household managers", "keeps a household running by organizing schedules, errands and work around the home"),
+    ("Tour guide", "tour-guide", r"\btour (?:guides?|leaders?)\b(?! (?:manager|coordinator|trainer|software)\b)",
+     "tour guides", "leads visitors through a place, explains what they see and answers questions"),
+    ("Tree trimmer", "tree-trimmer", r"^(?!.*\b(?:sales|estimator|trainer|consulting|manager)\b).*\b(?:tree (?:trimmers?|climbers?|workers?|grounds?m[ae]n|ground ?workers?|"
+     r"crew)|arborists?)\b",
+     "tree trimmers", "helps prune or remove trees, working aloft or supporting the crew from the ground"),
+    ("Mover", "mover", r"^(?!.*\b(?:data|people|material|earth|prime|yard|bag|car|vehicle|aircraft|trailer|freight|equipment|pallet|rail|machinery|machine|container|first)\b).*\bmovers?\b",
+     "movers", "loads, transports and unloads furniture and other belongings"),
+    ("Librarian", "librarian", r"^(?!.*\b(?:e?cad|pcb|electronics?|configuration|config|software|component|parts|color|plm|digital asset|engineering|film|hardware|circuit|"
+     r"design systems?)\b)"
+     r".*\b(?:librarians?|library (?:assistants?|associates?|clerks?|aides?|aids?|technicians?|pages?|(?:media |information )?specialists?))\b",
+     "librarians", "organizes library materials and helps people find and use them"),
+    ("Fitness manager", "fitness-manager", r"\b(?:(?:fitness|personal training) managers?|managers?,? (?:of )?fitness)\b",
+     "fitness managers", "oversees fitness programs, schedules trainers and supports gym members"),
+    ("Monitor technician", "monitor-technician", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:engineer\w*|software|network|security|environmental|equipment|alarm|video|eeg|"
+     r"patient safety|remote patient|veterinary|rn|nurse)\b)"
+     r".*\b(?:monitor|telemetry) (?:techs?|technicians?)\b",
+     "monitor technicians", "watches patients’ heart rhythms on monitors and alerts the care team to changes", "nt"),
+    ("Endoscopy technician", "endoscopy-technician", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:repair|dental|veterinary|research|engineer\w*)\b)"
+     r".*\b(?:(?:endo(?:scop(?:y|ic))?|gastroenterology|gi) (?:lab |lead |support |interventional |reprocessing )?tech(?:nician|nologist)?s?|(?:surgical tech|"
+     r"medical instrument technician)\b.*\b(?:endoscopy|gastroenterology))\b",
+     "endoscopy technicians", "prepares scopes and supplies and supports the team that performs endoscopic exams", "nt"),
+    ("Anesthesia technician", "anesthesia-technician", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:veterinary|vet|animal|research|engineer\w*|manager)\b)"
+     r".*\b(?:ana?esthesi(?:a|ology) (?:support )?(?:tech(?:nician|nologist)?s?|aides?|attendants?)|(?:medical instrument technician|technologist)[, (]+ana?esthesia)\b",
+     "anesthesia technicians", "prepares and checks the equipment and supplies used to give anesthesia", "nt"),
+    ("Sleep technologist", "sleep-technologist", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:manager|director|sales|physician|licensing board|tech assistant|nurse|engineer)\b)"
+     r".*\b(?:(?:sleep (?:lab |center |study )?|polysomno(?:graphic|graphy) )tech(?:nician|nologist)?s?|rpsgt|medical instrument technician \(polysomnography)\b",
+     "sleep technologists", "sets up sensors and records breathing, movement and other signals during sleep studies", "nt"),
+    ("Medical records specialist", "medical-records-specialist", NOT_CLINICIAN + NOT_TEACHING + r"(?!.*\b(?:software|systems?|engineer\w*|developer|director|manager)\b)"
+     r".*\b(?:medical records (?:clerks?|technicians?|techs?|specialists?|assistants?|coordinators?)|health information (?:specialists?|technicians?))\b",
+     "medical records specialists", "organizes patient records, checks them for accuracy and protects confidential information", "nt"),
+    ("Sustainability", "sustainability", r"^(?!.*\b(?:software|developer|product manager|product management|architect|it|ai|legal|counsel|hiv|digital|development executive|"
+     r"marketing|communications?|finance|camp|electrical apprentice|origination|investment|performance engineer|hardware|practice sustainability|tooling|board member|"
+     r"initiative|sales|account executive|financial|professor|faculty|lecturer|instructor|teacher|research fellow|recruiter)\b).*\bsustainability\b",
+     "sustainability specialists", "helps an organization measure or improve its environmental or social impact"),
+    ("Laundry attendant", "laundry-attendant", r"^(?!.*\b(?:manager|director|supervisor|maintenance|repair|engineer\w*|installer|sales|service technician)\b)"
+     r".*\b(?:laundry (?:attendants?|aides?|assistants?|associates?|workers?|staff|operators?|technicians?|team members?|helpers?|persons?|folders?)|attendants?,? laundry|"
+     r"linen (?:aides?|workers?|attendants?)|^laundry$)\b",
+     "laundry attendants", "sorts, washes, folds or distributes clothing and linens"),
+    ("Quality assurance specialist", "quality-assurance-specialist", r"^(?!.*\b(?:software|automation|testers?|testing|engineer\w*|developers?|applications?|digital|mobile|"
+     r"web|games?|gaming|it|systems|linux|embedded|selenium|manual|sdet|associate manager|devops|scrum|agile|sap|cloud|ios|android|website|platform)\b)"
+     r".*\b(?:quality assurance (?:specialists?|associates?|coordinators?|representatives?|techs?|technicians?)|(?:food safety |plant |manufacturing |clinical |"
+     r"pharmacy )qa (?:techs?|technicians?|specialists?))\b",
+     "quality assurance specialists", "checks work against quality standards, records problems and follows up on corrections"),
+    ("Building engineer", "building-engineer", r"^(?!.*\b(?:software|product|marine|vessel|ship|aircraft|train|construction|structural|design|civil)\b)"
+     r".*\b(?:(?:building|operating|stationary) engineers?|chief engineer\b.*\b(?:buildings?|hotel|facilities|property|maintenance|hvac|apartments?|resort)|(?:building|hotel|"
+     r"facilities|property|resort) chief engineer)\b",
+     "building engineers", "operates and maintains building systems such as heating, cooling and power equipment"),
+    ("Bus monitor", "bus-monitor", r"\bbus (?:monitors?|attendants?|aides?|assistants?)\b",
+     "bus monitors", "helps riders board and leave the bus and watches over them during the trip"),
+    ("Surveyor", "surveyor", r"^(?!.*\b(?:quantity|cost|insurance|claims?|damage|desk|building surveyor|marine|health|nurse|asbestos|radiation|telephone|opinion|marketing|"
+     r"market|research|hospital|gas leak|flow|valuation|energy|solar|water quality)\b)"
+     r".*\b(?:(?:land|site|construction|field|mine|utility|boundary|licensed|professional|project|geodetic) surveyors?|survey (?:party chief|crew chief|technicians?|techs?|"
+     r"instrument (?:operators?|persons?)|cad technicians?|field technicians?)|^surveyor)\b",
+     "surveyors", "measures and maps sites, boundaries and features for property records or construction"),
+    ("Document controller", "document-controller", r"^(?!.*\b(?:software|engineer|developer|financial)\b).*\bdocuments? control(?:lers?| (?:specialists?|coordinators?|"
+     r"administrators?|associates?|clerks?|assistants?|leads?|managers?|technicians?|analysts?|officers?|supervisors?))\b",
+     "document controllers", "keeps track of document revisions and makes sure people have the approved versions"),
 ]
 
 # Categories: (slug, name, what kind of work it is, role slugs in the order shown). The first 25 role slugs come from ROLES in build.py.
@@ -1404,7 +1611,8 @@ FAMILIES = [
     ("design-creative", "Design and creative", "how products, brands and videos look and read",
      ["product-designer", "ux-researcher", "graphic-designer", "content-designer", "video-motion", "game-developer", "audio",
       "game-designer", "ux-designer", "ui-designer", "brand-designer", "art-director", "creative-director", "design-systems", "motion-designer", "video-editor", "3d-artist",
-      "game-artist", "industrial-designer", "producer", "photographer"]),
+      "game-artist", "industrial-designer", "producer", "photographer",
+      "interior-designer", "architect"]),
     ("marketing-communications", "Marketing and communications", "making a product known and bringing customers in",
      ["marketing-manager", "product-marketing", "growth-marketing", "content-writer", "seo", "advertising", "social-media", "community-manager", "communications", "events", "ecommerce", "growth",
       "brand-marketing", "field-marketing", "partner-marketing", "lifecycle-marketing", "performance-marketing", "demand-generation", "marketing-operations",
@@ -1442,7 +1650,8 @@ FAMILIES = [
       "process-improvement", "change-management", "sales-coordinator", "spend-analyst", "buyer", "strategic-sourcing", "supplier-quality", "contract-manager",
       "workforce-management", "office-manager", "receptionist", "administrative-assistant", "operations-analyst", "business-continuity", "facilities-manager", "real-estate",
       "property-manager", "travel-coordinator", "supervisor", "general-manager", "founders-office", "program-coordinator", "fundraising-grants", "procurement-operations",
-      "coo"]),
+      "coo",
+      "assistant-manager", "scheduler", "household-manager", "sustainability", "document-controller"]),
     ("hardware-engineering", "Hardware and engineering", "designing and building physical things: chips, machines, vehicles, rockets",
      ["hardware-engineer", "electrical-engineer", "mechanical-engineer", "robotics", "aerospace", "optics", "materials-engineer", "manufacturing", "test-engineer", "technician", "field-service", "construction", "energy", "operators",
       "firmware-engineer", "rf-engineer", "quantum", "simulation-engineer", "ot-security", "industrial-designer", "supplier-quality", "propulsion-engineer", "avionics",
@@ -1451,15 +1660,18 @@ FAMILIES = [
       "harness-engineer", "mechanical-technician", "controls-engineer", "manufacturing-engineer", "quality-engineer", "quality-inspector", "production-supervisor",
       "production-worker", "production-planner", "packaging-engineer", "tooling-engineer", "additive-manufacturing", "composites", "semiconductor-fab", "cad-designer",
       "mechanical-design", "fabrication-technician", "robot-operator", "av-operator", "drone", "defense-systems", "hardware-program-manager", "construction-manager",
-      "estimator", "civil-engineer", "environmental-engineer", "fire-protection", "solar", "oil-gas", "ev-charging", "power-plant-operator", "geologist-mining", "defense"]),
+      "estimator", "civil-engineer", "environmental-engineer", "fire-protection", "solar", "oil-gas", "ev-charging", "power-plant-operator", "geologist-mining", "defense",
+      "architect", "surveyor", "quality-assurance-specialist"]),
     ("skilled-trades", "Skilled trades", "hands-on work with tools: wiring, pipes, welding, machining, repairs and building sites",
      ["electrician", "hvac-technician", "welder", "machinist", "mechanic", "maintenance-technician", "plumber-pipefitter", "construction-laborer", "superintendent",
       "fiber-technician", "janitor-cleaner", "technician", "construction", "electrical-technician", "production-supervisor", "production-worker", "fabrication-technician",
-      "construction-manager", "assembler", "carpenter", "landscaper", "painter", "car-detailer", "pest-control-technician", "diesel-mechanic", "aircraft-mechanic", "millwright", "roofer"]),
+      "construction-manager", "assembler", "carpenter", "landscaper", "painter", "car-detailer", "pest-control-technician", "diesel-mechanic", "aircraft-mechanic", "millwright", "roofer",
+      "tree-trimmer", "building-engineer"]),
     ("logistics-transport", "Logistics, warehouse and transport", "moving and storing goods and people: warehouses, freight, fleets and drivers",
      ["supply-chain", "warehouse-associate", "logistics-coordinator", "supply-chain-planner", "inventory-specialist", "freight-forwarding", "fleet-manager",
       "delivery-driver", "driver-chauffeur", "operators", "customs-trade", "aviation-operations", "production-planner", "av-operator",
-      "truck-driver", "forklift-operator", "bus-driver", "dispatcher", "pilot"]),
+      "truck-driver", "forklift-operator", "bus-driver", "dispatcher", "pilot",
+      "mover", "bus-monitor"]),
     ("writing-translation", "Writing, editing and translation", "explaining things in words, in one language or several",
      ["technical-writer", "content-writer", "content-designer", "localization", "bilingual",
       "proposal-manager", "medical-writer", "interpreter"]),
@@ -1476,16 +1688,19 @@ FAMILIES = [
       "direct-support-professional", "athletic-trainer", "personal-trainer", "dietary-aide",
       "registered-nurse", "physical-therapist", "occupational-therapist", "veterinarian", "dietitian", "psychologist", "dentist",
       "mri-technologist", "ct-technologist", "nurse-anesthetist", "optometrist", "audiologist", "massage-therapist",
-      "cardiovascular-technologist", "radiation-therapist", "nuclear-medicine-technologist", "ophthalmic-technician", "optician", "behavior-analyst", "medication-aide", "chaplain", "podiatrist"]),
+      "cardiovascular-technologist", "radiation-therapist", "nuclear-medicine-technologist", "ophthalmic-technician", "optician", "behavior-analyst", "medication-aide", "chaplain", "podiatrist",
+      "scheduler", "monitor-technician", "endoscopy-technician", "anesthesia-technician", "sleep-technologist", "medical-records-specialist"]),
     ("education-training", "Education and training", "teaching people, in classrooms, online or at work",
      ["education", "training", "ai-trainer",
       "customer-education", "instructional-designer", "professor", "education-program-manager", "corporate-trainer", "preschool-teacher", "sports-coach", "substitute-teacher",
-      "special-education-teacher", "teacher-assistant", "tutor", "childcare-worker", "personal-trainer", "recreation-worker", "teacher"]),
+      "special-education-teacher", "teacher-assistant", "tutor", "childcare-worker", "personal-trainer", "recreation-worker", "teacher",
+      "librarian"]),
     ("retail-hospitality", "Retail, food and facilities", "shops, kitchens, buildings and the people who run them",
      ["retail", "hospitality", "workplace", "physical-security", "technician",
       "brand-ambassador", "retail-sales-associate", "facilities-manager", "maintenance-technician", "janitor-cleaner", "property-manager", "pharmacy-technician", "barista",
       "chef-cook", "food-service-worker", "hotel-guest-services", "casino", "store-manager", "grocery-associate", "visual-merchandiser", "hair-stylist",
-      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher", "housekeeper", "busser", "pet-groomer", "dietary-aide", "valet", "concierge", "baker", "animal-caretaker", "butcher"]),
+      "security-officer", "restaurant-server", "bartender", "cashier", "lifeguard", "restaurant-host", "stocker", "dishwasher", "housekeeper", "busser", "pet-groomer", "dietary-aide", "valet", "concierge", "baker", "animal-caretaker", "butcher",
+      "assistant-manager", "loss-prevention", "tour-guide", "fitness-manager", "laundry-attendant"]),
     ("languages", "Jobs by language", "work that needs a second language besides English",
      ["bilingual", "german-speaking", "french-speaking", "spanish-speaking", "japanese-speaking", "portuguese-speaking", "chinese-speaking", "italian-speaking", "dutch-speaking", "korean-speaking", "localization",
       "arabic-speaking", "polish-speaking", "turkish-speaking", "russian-speaking", "hebrew-speaking", "thai-speaking", "vietnamese-speaking", "indonesian-speaking",
@@ -1514,7 +1729,8 @@ FAMILIES = [
 HANDS_ON_FAMILIES = ("skilled-trades", "logistics-transport", "retail-hospitality")
 DESK_IN_HANDS_ON = {"superintendent", "construction", "construction-manager", "production-supervisor", "production-planner", "supply-chain",
                     "logistics-coordinator", "supply-chain-planner", "freight-forwarding", "fleet-manager", "customs-trade", "aviation-operations",
-                    "workplace", "brand-ambassador", "facilities-manager", "property-manager", "store-manager", "visual-merchandiser", "dispatcher"}
+                    "workplace", "brand-ambassador", "facilities-manager", "property-manager", "store-manager", "visual-merchandiser", "dispatcher",
+                    "assistant-manager", "fitness-manager"}
 HANDS_ON_MORE = {"nursing", "licensed-practical-nurse", "nurse-practitioner", "physician-assistant", "physician", "pharmacist", "rehab-therapist",
                  "speech-language-pathologist", "respiratory-therapist", "medical-assistant", "patient-care-technician", "home-health-aide",
                  "certified-nursing-assistant", "caregiver", "phlebotomist", "dental-assistant", "dental-hygienist", "behavior-technician",
@@ -1524,7 +1740,8 @@ HANDS_ON_MORE = {"nursing", "licensed-practical-nurse", "nurse-practitioner", "p
                  "personal-trainer", "recreation-worker", "registered-nurse", "physical-therapist", "occupational-therapist",
                  "veterinarian", "dentist", "mri-technologist", "ct-technologist", "nurse-anesthetist", "optometrist", "audiologist",
                  "massage-therapist", "cardiovascular-technologist", "radiation-therapist", "nuclear-medicine-technologist", "ophthalmic-technician",
-                 "optician", "medication-aide", "podiatrist"}
+                 "optician", "medication-aide", "podiatrist", "monitor-technician", "endoscopy-technician", "anesthesia-technician",
+                 "sleep-technologist", "surveyor", "household-manager"}
 _FAMS_OF = {}
 for _f, _, _, _slugs in FAMILIES:
     for _s in _slugs: _FAMS_OF.setdefault(_s, set()).add(_f)
@@ -1606,6 +1823,7 @@ def what(slug, name=""):
 # Keep a form within 31 characters: "How to Become a …" and the site name have to fit a title of 65.
 # A new role named after a field needs an entry here; `python3 roles_info.py` fails without one.
 PERSON = {
+    "loss-prevention": "loss prevention specialist", "sustainability": "sustainability specialist",
     # the first 25 roles (ROLES in build.py)
     "cybersecurity": "cybersecurity engineer", "it-support": "IT support specialist",
     # software, data and AI
@@ -1672,7 +1890,7 @@ PERSON = {
 # The last word of a name that is a person ("Software engineer", "Chief of staff" and "Head of product" start with theirs).
 # test() uses it to find the names that are not, so that a new field cannot be added without a person form.
 PERSON_WORDS = ("accountant actuary adjuster administrator advisor advocate agent ambassador analyst animator architect artist assistant associate auditor "
-                "banker butcher caretaker chaplain cutter podiatrist "
+                "banker guide librarian monitor mover scheduler surveyor trimmer butcher caretaker chaplain cutter podiatrist "
                 "barista biller biologist chauffeur chemist cleaner consultant controller cook coordinator counsel counselor courier cryptographer "
                 "cto designer developer dietitian director driver economist editor electrician engineer estimator executive fellow fundraiser "
                 "generalist grad hire inspector instructor intern lawyer lead lecturer liaison machinist manager marketer mechanic merchandiser "
@@ -1723,6 +1941,8 @@ def test():
     assert all(s in _FAMS_OF for s in HANDS_ON_MORE), sorted(HANDS_ON_MORE - _FAMS_OF.keys())
     assert all(hands_on(s) for s in ("dishwasher", "truck-driver", "electrician", "licensed-practical-nurse", "physical-security", "technician", "retail"))
     assert not any(hands_on(s) for s in ("software-engineer", "supply-chain-planner", "store-manager", "social-worker", "lab-technician", "preschool-teacher"))
+    assert all(hands_on(s) for s in ("loss-prevention", "tree-trimmer", "bus-monitor", "surveyor", "building-engineer", "monitor-technician", "household-manager"))
+    assert not any(hands_on(s) for s in ("assistant-manager", "fitness-manager", "architect", "scheduler", "medical-records-specialist", "document-controller"))
     kit =sum(1 for s in PERSON if not s.endswith("-speaking"))
     print(f"roles_info.py: {len(names)} roles, {len(PERSON)} named after a field and given a person form "
           f"({kit} kinds of work, {len(PERSON) - kit} languages), all checks passed")
@@ -1740,6 +1960,17 @@ if __name__ == "__main__":
 _BOSS = (r"^(?:(?:senior|sr\.?|associated?|assistant|regional|global|deputy|area|general|night|day|shift) )*(?:manager|director|head|supervisor|vice president|[as]?vp|chief|leader)\b"
          r"|^(?!.*\bnon[- ]?(?:manager|supervisor)).*\b(?:manager|director|supervisor|(?:team|shift|group|support|services?|center|centre|care|squad) (?:lead|leader)|teamlead|teamleiter\w*)\b(?! (?:support|assistant|associate|representative|coordinator|desk|specialist))")
 ROLE_NOT = {
+    # another trade under the same words (the second reader's titles, 24 Dec 2026)
+    "medical-assistant": r"\b(?:income tax|tax prep\w*|cpa|cfa|accounting|accountant|certified management)\b",
+    "scheduler": r"\b(?:hvac|plumbing|roofing|solar|pest|automotive|salon|electrical)\b",
+    "loss-prevention": r"\b(?:attorney|lawyer|paralegal|counsel|estate planning)\b",
+    "household-manager": r"\b(?:child (?:protective|welfare)|foster care|social services)\b",
+    "mover": r"\btrains? movers?\b|\b(?:railroad|railway|locomotives?)\b",
+    "librarian": r"\b(?:asic|vlsi|semiconductors?|ic design|cell library)\b",
+    "monitor-technician": r"\b(?:satellites?|aerospace|spacecraft|missiles?|flight test)\b",
+    "endoscopy-technician": r"\b(?:endodont\w*|orthodont\w*)\b",
+    "building-engineer": r"\b(?:excavat\w*|cranes?|dozers?|backhoe|heavy equipment)\b",
+    "bus-monitor": r"\bcan bus\b|\bsoftware\b",
     "software-engineer": r"talent acquisition|talent partner|\bsourcer\b",
     "backend-engineer": r"\brev(?:enue)?\.? cycle\b|auto body|collision|customer support|cpie\b|\bwafer",
     # 24 Dec 2026: of 1,077 jobs in this list 150 were head cashiers ("Front End Lead", "Assistant Manager Front End") and 45 chip plants and chip design
@@ -1774,7 +2005,7 @@ ROLE_NOT = {
     "product-operations": r"hydraulic|sales director|account executive|integrated product support",
     "scrum-master": r"logistics|feed delivery|animal nutrition|early works",
     "chief-of-staff": r"administrative assistant",
-    "community-manager": r"apartment|housing|assistant community manager|tax credit|\blihtc\b|\bhud\b|sec(?:tion|\.)? 8|multi[- ]?(?:family|site)|leasing|propert(?:y|ies)|social worker",
+    "community-manager": r"apartment|housing|^(?!.*\b(?:games?|gaming|social media|discord|web3|crypto|esports|online)\b).*\bassist(?:ant)? community manager|residential community manager|community managers?\b.*\b(?:affordable|lease[- ]?up|residences?|residential|condos?)\b|tax credit|\blihtc\b|\bhud\b|sec(?:tion|\.)? 8|multi[- ]?(?:family|site)|leasing|propert(?:y|ies)|social worker",
     "business-operations": r"creative strategy",
     "content-writer": r"service advisor|card writer|court reporter|\bbim\b",
     "communications": r"\bvendas\b|agente stone|de contas|camp commotion|telecommunications|voice\/data|network (?:systems )?communications|procurement|pré-?venda|préparateur",
@@ -1783,7 +2014,7 @@ ROLE_NOT = {
     "sales-manager": r"salesforce|chief of staff",
     "sales-representative": r"engineering manager|(?:customer|client) success|seller support|industry coverage|implementation specialist|onboarding coach|technical consultant",
     "business-development": r"software engineer|engineering manager|social worker|forest|instructor|\bparalegal\b|graphic design",
-    "retail": r"\bcdl\b|retail bank|\bengineer\b|retail credit risk|retail energy",
+    "retail": r"\bcdl\b|retail bank|\bengineer\b|retail credit risk|retail energy|\baircraft\b|\baviation fuel",
     "customer-support": r"information system security officer|\bisso\b|preschool|home support|outreach and support team|teen support|head start|re-?entry support|reading support|student support",
     "implementation": r"procurement|category manager|implementation science|unit deployment|revenue cycle|recruit",
     "accounting": r"\bux\b|partnership manager|strategic partnerships|(?:pest|correspondence|emergency actions|electric power|hire desk|crew duty|damages) controller|(?:scheduler|operator)\/controller|flight test|malpractice",
@@ -1873,7 +2104,7 @@ ROLE_NOT = {
     "sales-coordinator": r"\bengineers?\b|\bproduct manager\b",
     "real-estate-agent": r"\bsports property\b|\blife production platform\b|\bon the way home\b|\bprivate equity\b",
     "automotive-sales": r"\btest drivers?\b|\bmotor vehicle specialist\b|\bhomeowner|\bporter\b",
-    "retail-sales-associate": r"\b(?:fx|enterprise|inside|outside|territory|insurance|real estate) sales\b|\btelesales\b|\bteacher\b|\bbanker\b",
+    "retail-sales-associate": r"\b(?:fx|enterprise|inside|outside|territory|insurance|real estate) sales\b|\btelesales\b|\bteacher\b|\bbanker\b|\bretail sales (?:assistant|associate) managers?\b",
     "vip-relationship": r"\blegal\b|\bclose protection\b|\bchef\b|\bclaims\b|\bdocumentation\b",
     "partner-manager": r"\b(?:hr|human resources|people|talent)(?: business)? partners?\b|\bfp&a\b|\bproduct manager\b",
     "industry-specialist": r"\bpolice\b",
@@ -1916,7 +2147,7 @@ ROLE_NOT = {
     "operations-analyst": r"\b(?:security|soc) operations\b|\bcounterintelligence\b|\bdesign system designer\b",
     "facilities-manager": r"\bproduct (?:manager|owner)\b",
     "real-estate": r"\bdesigners?\b|\bphotographer\b",
-    "property-manager": r"\bproduct manager\b",
+    "property-manager": r"\bproduct manager\b|\b(?:games?|gaming|social media|discord|web3|crypto|esports)\b",
     "travel-coordinator": r"\bproduct manager\b",
     "general-manager": r"\bhead of business (?:analysis|intelligence|development|operations|systems)\b|\bgo[- ]to[- ]market manager\b|\bdriver\b|\bautomotive service\b|\bhr market manager\b",
     "founders-office": r"\bforklift\b|\baccountant\b",
@@ -1980,7 +2211,7 @@ ROLE_NOT = {
     "special-education-teacher": r"\bcrisis intervention specialist\b",
     "barista": r"\brecruiter\b",
     "chef-cook": r"\bcook children|\bcounties\b|\bchef\(?(?:fe)?\)? d[’']|\bchef recruiting\b|\bbrand manager\b",
-    "food-service-worker": r"\bproduct manager\b",
+    "food-service-worker": r"\bproduct manager\b|\bcar ?wash\b|\bcrew members?\b.*\b(?:moving|movers?|landscap\w*|roofing|solar|deck|vessel)\b",
     "hotel-guest-services": r"\bsecurity (?:concierge|officer|guard|patrol)\b|\bconcierge primary care\b",
     "store-manager": r"\b(?:call|contact|execution|distribution|extension|education|emergency operations|therapy|member service) cent(?:er|re)\b|\b(?:correctional|security|attorney|tax|nurse|rn|intelligence|social insurance|land development|state government|resilience)\b|\bproduct manager\b|\blead generator\b",
     "custody-wallets": r"\bdepartment support\b|\b(?:child|inmate|detention|jail|prison) custody\b|\bcustody (?:officer|sergeant|deputy|evaluator)\b",
@@ -1994,6 +2225,6 @@ ROLE_NOT = {
     "landscaper": r"\bmarketing\b",
     "car-detailer": r"\bvdc\b|\bpiping\b|\bdesigners?\b",
     "veterinarian": r"\bimplementation\b",
-    "financial-advisor": r"\bproduct owner\b|\bpartnerships\b",
+    "financial-advisor": r"\bproduct owner\b|\bpartnerships\b|^(?=.*\bfinancial consultants?\b).*\b(?:controller|sap|erp|oracle|workday|dynamics|implementation|corporate|healthcare)\b",
     "animal-caretaker": r"\bpolice\b|\bsecurity\b",
 }

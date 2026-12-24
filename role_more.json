@@ -21180,5 +21180,787 @@
     "a": "In many stores a meat clerk or meat wrapper weighs, wraps, labels and prices meat, stocks the case and serves customers, while a meat cutter or butcher does the cutting, boning and grinding. Federal job data list meat clerk and meat wrapper among the titles of butchers and meat cutters, and clerks can learn to cut over time."
    }
   ]
+ },
+ "assistant-manager": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "An assistant manager takes charge of a shift or part of a location. In a store that means assigning registers and sales areas, covering breaks, approving returns within a limit and checking that the cash and sales records agree at closing."
+   },
+   {
+    "label": "On the sales floor",
+    "text": "An assistant may start with a delivery and a list of prices to change. Once the doors open, the same person may ring up sales, find a missing pickup order and show a new cashier how to look up a receipt."
+   },
+   {
+    "label": "Other locations",
+    "text": "A restaurant assistant may assign stations, train new staff and count the cash drawer. At a gym, an assistant fitness manager may coach trainers and track training sales. An assistant community manager may show apartments, post rent payments and prepare a bank deposit."
+   },
+   {
+    "label": "Hours and lifting",
+    "text": "Part-time shifts can include closing the store several nights a week. Weekends and holidays can be busy. Expect to spend much of the shift on your feet, moving between the register, displays and stockroom. Some stores list boxes weighing up to 50 pounds."
+   },
+   {
+    "label": "What the manager checks",
+    "text": "At handoff the manager wants to know how sales came out against plan, how many staff hours went into the shift and what still needs attention. A note about a short drawer should say who counted it and which records they checked."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Can a part-time assistant manager run the store alone?",
+    "a": "A part-time assistant may be the manager on duty even with several other employees on the floor. Ask who holds keys, who can open and close, how many people work the last hour and whom you can reach if a customer asks for an exception beyond your limit."
+   },
+   {
+    "q": "What do Level 1 and Level 2 mean in a store?",
+    "a": "At one retailer a Level 1 assistant covers the floor and trains new hires. Level 2 adds work with schedules, payroll hours and merchandise losses. Check the posting for decisions you can make on your own. Another employer may divide the work differently."
+   }
+  ]
+ },
+ "interior-designer": {
+  "day": [
+   {
+    "label": "Planning the room",
+    "text": "Interior designers ask who will use a space, what has to fit and what the client can spend. They measure the room and try layouts on paper or on screen. Even a good-looking plan may fall apart when someone pulls out a chair or opens a cabinet."
+   },
+   {
+    "label": "Drawings and samples",
+    "text": "A designer draws walls, doors, lighting and furniture to scale. A finish schedule tells the contractor which floor, paint and trim go in each room. Designers put real samples together so the client can see what the colors look like in the room."
+   },
+   {
+    "label": "Furniture orders",
+    "text": "Furniture, fixtures and equipment go by the initials FF&E. A specialist may spend much of the day checking model numbers, fabrics, quantities and delivery dates. One change to a desk size can affect a whole floor of workstations."
+   },
+   {
+    "label": "People on the job",
+    "text": "A junior designer might revise drawings after a meeting with the architect. A lead designer presents choices to the client, reviews the team's work and gets answers to the contractor's questions before work on site stalls."
+   },
+   {
+    "label": "Hours and site visits",
+    "text": "Expect long stretches at a computer and trips to measure rooms or check work in progress. Clients may want evening or weekend meetings. A late shipment can mean finding a substitute and getting a new price and approval just before installation."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does an interior designer do besides decorate?",
+    "a": "Color and fabric are part of it. A designer also works out where walls and furniture go, how people get through the room and where they need light and power. The job can run from the first sketch and cost estimate through orders, installation and a final walk with the client."
+   },
+   {
+    "q": "What does a workplace interior designer plan?",
+    "a": "Start with how many people come in together and what they do. A team that takes calls all day may need quiet rooms as much as desks. Designers lay out seats, meeting rooms and storage, then check the plan with the people handling lighting, air and power."
+   }
+  ]
+ },
+ "architect": {
+  "day": [
+   {
+    "label": "Main duties",
+    "text": "Architects work out what a building needs to do, how much room it will take and what the owner can spend. They draw plans, sections and details, write specifications and check the design against zoning, building and accessibility rules."
+   },
+   {
+    "label": "Project teams",
+    "text": "A project architect may spend a morning lining up the structural engineer's beam plan with the duct layout. An architectural designer might draw two ways to fit a new stair and show how each would change the floor above."
+   },
+   {
+    "label": "Plans and models",
+    "text": "Teams use building information modeling (BIM) to draw the building in three dimensions. The architect checks the sheets that come out of the model. A door can look right on a plan and still have the wrong hardware listed in the door schedule."
+   },
+   {
+    "label": "During construction",
+    "text": "Contractors send questions, product data and shop drawings for review. On site, the architect compares work in place with the documents, records differences and follows up on unfinished items as the owner gets ready to move in."
+   },
+   {
+    "label": "Hours and deadlines",
+    "text": "Most architects work full time. A permit deadline can mean late evenings checking revisions from several engineers. Site visits take time away from the drawing set, and a question from the field may need an answer before the crew can finish a wall."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a project architect and an architectural designer?",
+    "a": "A project architect may lead the technical work from the first floor plan through construction. Designers can develop layouts, build models and draw details under supervision. Check the duties and the state board's rules before assuming a job includes signing and sealing plans."
+   },
+   {
+    "q": "What changes from one type of building to another?",
+    "a": "A school team might have one summer to renovate a wing. At a hospital the team may have to keep a path open to an operating room throughout construction. A data center team needs to know how the owner will bring in and eventually replace large equipment. Those constraints shape the plans."
+   }
+  ]
+ },
+ "scheduler": {
+  "day": [
+   {
+    "label": "Booking a visit",
+    "text": "A medical scheduler answers calls, finds the right patient record and checks what kind of visit the patient needs. A slot that looks open may be reserved for a different kind of visit or for patients already seeing that doctor."
+   },
+   {
+    "label": "Surgery schedules",
+    "text": "A surgery scheduler matches the surgeon's calendar to operating room time. The booking request has to agree with the chart on the patient, procedure and site. The scheduler also lines up tests, visits before surgery and follow-up appointments."
+   },
+   {
+    "label": "Insurance work",
+    "text": "Some schedulers check insurance benefits and get prior authorization when the plan requires it. Others pass the request to a separate team. A pending request needs a name, a date to check back and a way to reach the patient."
+   },
+   {
+    "label": "Changes and cancellations",
+    "text": "A doctor may lose a whole afternoon of clinic time. The scheduler finds other openings, calls patients and updates reminders. Moving one scan can mean moving a second visit if the doctor needs the result for that appointment."
+   },
+   {
+    "label": "Working conditions",
+    "text": "In a contact center much of the day goes to calls and screen work. A caller may have waited weeks for the slot you now have to move. Some jobs allow work from home after training. Hours can change when calls pile up."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between central and surgery scheduling?",
+    "a": "Central schedulers book across clinics or services using each team's booking rules. Surgery schedulers work from a case request. They need a room and a surgeon at the same time and may have to track insurance approval, tests and follow-up care before the case is ready."
+   },
+   {
+    "q": "Can a scheduler tell me how to prepare for an exam?",
+    "a": "A scheduler can read or send the department's approved instructions and confirm when and where to arrive. If the instructions conflict or a patient asks whether to change a medicine, the scheduler gets a nurse or other clinical staff member involved."
+   }
+  ]
+ },
+ "loss-prevention": {
+  "day": [
+   {
+    "label": "Floor coverage",
+    "text": "Loss prevention specialists walk sales floors, watch entrances and help shoppers. Some work in plain clothes as store detectives. Others have a visible post near the door. In a warehouse or distribution center, the job can include checking trailer seals and bags at staff exits."
+   },
+   {
+    "label": "Following a shortage",
+    "text": "When the count on the shelf falls short of the store's records, specialists check deliveries, sales, returns and damages. A case of goods booked into the wrong department can look like theft until someone checks the paperwork."
+   },
+   {
+    "label": "Camera work",
+    "text": "A detective may spend hours matching video to register transactions. An incident report gives times, locations, items and what each witness saw. The specialist saves relevant footage for the people assigned to review the case."
+   },
+   {
+    "label": "Who they work with",
+    "text": "Store managers and receiving staff help track stock. A team leader assigns coverage, reviews cases and coaches cashiers on errors. An employee investigation may involve human resources and a separate investigations team."
+   },
+   {
+    "label": "Working conditions",
+    "text": "There can be a lot of walking and standing, broken up by stretches at a monitor. Nights, holidays and weekends can be busy. A routine request for help at checkout can turn into a confrontation with little warning."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between loss prevention and asset protection?",
+    "a": "Stores use both names for work that protects people and merchandise. Read the duties. A customer service associate may greet shoppers and report concerns, while a detective reviews transactions and builds cases. A team leader may cover several departments and train staff."
+   },
+   {
+    "q": "Does a loss prevention associate stop shoplifters?",
+    "a": "Some stores authorize trained staff to make stops under specific conditions. Other posts call for observation and reporting only. Find out who makes that decision, what to do if you lose sight of an item and whom to call if someone threatens a worker."
+   }
+  ]
+ },
+ "household-manager": {
+  "day": [
+   {
+    "label": "Planning the week",
+    "text": "A household manager checks school notices, appointments, deliveries and repair visits against the family calendar. A change in dismissal time can mean moving a grocery run, finding another adult for pickup and telling the cleaner when the house will be empty."
+   },
+   {
+    "label": "Errands and supplies",
+    "text": "Managers shop from a running list, take packages back, pick up dry cleaning and track receipts. They check what is already in the freezer or linen closet before ordering more and know which purchases need a parent's approval."
+   },
+   {
+    "label": "Meals and laundry",
+    "text": "Meal prep can mean washing produce and packing lunches or planning and cooking several dinners. Some families also want bedding changed, uniforms washed and clothes put away. Ask who does the heavy cleaning and the dishes after dinner."
+   },
+   {
+    "label": "Time with children",
+    "text": "In a family assistant job the day can shift from running errands to driving children to practice, helping with homework and making a snack. School breaks may bring full days of childcare and less time for work around the house."
+   },
+   {
+    "label": "Working conditions",
+    "text": "The work takes place in someone else's home and around town. Expect to carry groceries, climb stairs with baskets and fit errands between fixed appointments. A late parent or a repair that runs long can change the end of a shift."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How is a household manager different from a nanny?",
+    "a": "Ask who has charge of the children and for how many hours. A nanny's day centers on their care. A household manager may spend much of the day on supplies, appointments, laundry and repairs. In a combined job, agree on what housework can wait when a child stays home sick."
+   },
+   {
+    "q": "What does a household manager hand over at the end of the day?",
+    "a": "A short note might say who's picking up at practice, which dinner is in the fridge, what the plumber fixed and which estimate needs a decision. A parent should be able to see what needs attention tonight without reading every receipt or text from the day."
+   }
+  ]
+ },
+ "tour-guide": {
+  "day": [
+   {
+    "label": "Before departure",
+    "text": "Tour guides walk the route, check opening times and look for construction or a locked gate that might change the walk. At the meeting point they check tickets, count visitors and explain the distance, stairs, rest stops and finish time."
+   },
+   {
+    "label": "At each stop",
+    "text": "A guide finds a spot where the whole group can see a building or object. The guide points out a detail, tells the story behind it and leaves room for questions. On a busy sidewalk that may mean waiting for another group to move on."
+   },
+   {
+    "label": "Night tours",
+    "text": "On a ghost walk the guide may tell several versions of a local legend and explain which parts appear in the town records. After dark the guide also has to find lit places to stop and keep track of people at crossings."
+   },
+   {
+    "label": "Hours and weather",
+    "text": "Expect long stretches of standing, walking and speaking, sometimes on the same route several times a day. Outdoor guides change plans for weather. Part-time and seasonal jobs can include evenings, weekends and holidays."
+   },
+   {
+    "label": "Keeping time",
+    "text": "A group may have a timed museum entry, a tasting booked at a winery, a table held for a pub crawl or a bus waiting at the end. Guides watch the pace at the back of the group, check the count after stops and shorten a story if a slow crossing has used up the spare time."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do tour guides have to memorize a script?",
+    "a": "Ask the operator which parts have to be word for word. A site may give you a set introduction, required stops and a few facts to cover at each. Practice telling a short and a long version of each story so you can answer questions and still finish on time."
+   },
+   {
+    "q": "What is it like to lead a ghost tour?",
+    "a": "You may meet strangers on a busy corner after dark, check a guest list and walk about a mile while telling stories. One operator schedules evening walks of an hour to 90 minutes. A good guide makes clear when a story comes from a witness account, a newspaper or local folklore."
+   }
+  ]
+ },
+ "tree-trimmer": {
+  "day": [
+   {
+    "label": "Before the first cut",
+    "text": "The crew walks the job with the lead. They identify the trees on the work order, look for dead limbs, wires and traffic, and decide how to keep people away from falling wood. Everyone needs to know the signal to stop work."
+   },
+   {
+    "label": "Up in the tree",
+    "text": "Trimmers work from a tree with climbing gear or from the bucket of an aerial lift. They remove dead or unwanted branches and clear space over roads and walks. A crew taking down a whole tree may lower pieces with ropes."
+   },
+   {
+    "label": "Ground work",
+    "text": "Ground workers watch the area where branches could fall, send tools up to the climber and handle ropes as trained. When the area is clear for entry they drag brush, move wood and clean up the yard or roadside."
+   },
+   {
+    "label": "Tools and noise",
+    "text": "Hand pruners, pole tools, chain saws and chippers share truck space with ropes and protective gear. Saw and chipper noise can drown out voices. Crews agree on calls or hand signals they can recognize from the ground and aloft."
+   },
+   {
+    "label": "Hours and travel",
+    "text": "Expect heavy brush, uneven ground, hot afternoons and cold starts. Dangerous weather can stop a job. Some work is seasonal. On a travel crew, ask how long you stay away, where you sleep and how often the truck returns to the yard."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do tree trimmers have to climb?",
+    "a": "Check the assignment. Ground workers support the climber and clear material. Some trimmers work out of a truck-mounted lift. A climbing job calls for training and practice with climbing gear, fall protection and the crew's emergency procedures."
+   },
+   {
+    "q": "What does a tree crew foreman do on site?",
+    "a": "The foreman confirms which limbs or trees the customer wants removed, reviews hazards with the crew and assigns work. If a limb cracks or the wind picks up, the foreman may have to change the plan. The last walk checks the finished work and cleanup."
+   }
+  ]
+ },
+ "mover": {
+  "day": [
+   {
+    "label": "Before loading",
+    "text": "Movers walk through the rooms with the customer, check what stays and note existing damage. The crew looks at stairs, doorways, parking and the distance to the truck before deciding where to start and which pieces need extra hands."
+   },
+   {
+    "label": "Packing and protection",
+    "text": "Packers wrap dishes, fill empty space in cartons and mark each box with its destination. Movers put pads around furniture, protect tight corners and bag the screws and bolts from beds and tables they take apart."
+   },
+   {
+    "label": "On the truck",
+    "text": "The loader builds rows with sturdy pieces at the bottom, protects finished surfaces and secures each section against shifting. A lead mover may also inspect and drive the truck, organize the crew and handle the customer's paperwork."
+   },
+   {
+    "label": "At delivery",
+    "text": "One mover can direct traffic at the door while the others carry boxes to the rooms on the labels. The crew sets furniture in place, reassembles agreed pieces and checks the truck for loose parts, boxes and pads before leaving."
+   },
+   {
+    "label": "Working conditions",
+    "text": "Expect repeated heavy carries, narrow stairs and trips across wet sidewalks or hot parking lots. A broken elevator or a long walk from the loading dock can stretch a shift. Weekend work can be part of the schedule."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a mover, a packer and a driver?",
+    "a": "A packer gets loose belongings ready for the truck. A helper moves the cartons and furniture. A driver may do both jobs and also inspect and drive the truck. Ask whether the driver is the crew lead who handles the walk-through, paperwork and changes to the order."
+   },
+   {
+    "q": "Can I work as a mover without a commercial driver's license?",
+    "a": "Yes. Look for helper or packer jobs if you won't drive. Some driver openings also specify non-CDL trucks. Ask about the actual vehicle, any trailer and the license the state requires for that work. Truck length alone won't tell you which license you need."
+   }
+  ]
+ },
+ "librarian": {
+  "day": [
+   {
+    "label": "Reference work",
+    "text": "A librarian starts by finding out what the reader needs. A student asking for a book on housing may really need city rent data for a paper due tomorrow. The librarian helps narrow the question, choose a source and find the right table."
+   },
+   {
+    "label": "Behind the catalog",
+    "text": "Acquisitions staff check orders and invoices. Catalogers describe each edition and give it subjects that help readers find it. A metadata librarian may spend the morning checking names and dates on a batch of digitized photographs."
+   },
+   {
+    "label": "Special collections and subjects",
+    "text": "A medical librarian may search for studies for a hospital team or show students how to find articles. A college librarian might teach a class in the morning and meet a faculty member about a research project after lunch."
+   },
+   {
+    "label": "Technicians and assistants",
+    "text": "At the public desk, support staff issue cards, check materials in and out and help with holds. A technician may also enter catalog data, process orders or prepare items for scanning. The job title matters when you check the education required."
+   },
+   {
+    "label": "Hours and pace",
+    "text": "Public and college libraries often need evening and weekend coverage. A desk shift can mean constant interruptions. Behind the scenes, comparing nearly identical records takes long stretches of concentration. Shelving involves bending and reaching."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a librarian and a library technician?",
+    "a": "A librarian might decide which materials to buy, plan a research class or set rules for describing a collection. A technician may place orders, update records and help readers use the catalog. Both may answer questions at the same desk. Check the duties and degree requirements together."
+   },
+   {
+    "q": "What does a librarian do when a book is missing?",
+    "a": "First check the exact edition, branch and call number. Look at the return cart, nearby shelves and any display that might have the book. If the search fails, update the item status under library policy and help the reader request another copy or find an acceptable edition."
+   }
+  ]
+ },
+ "fitness-manager": {
+  "day": [
+   {
+    "label": "Running the floor",
+    "text": "Fitness managers schedule trainers, check the gym floor and make sure members have someone to help them. An assistant may open the training area, cover a missed appointment and lead a new member through a first visit."
+   },
+   {
+    "label": "Personal training sales",
+    "text": "A manager asks what a member wants to do, how often they can come and what they can spend. The manager explains training packages, books the first session and follows up. Sales goals can be a big part of the job."
+   },
+   {
+    "label": "Coaching trainers",
+    "text": "A manager may watch part of a session, review the trainer's notes and talk privately about how it went. New trainers may need help explaining a plan, asking for a follow-up booking or keeping appointments on time."
+   },
+   {
+    "label": "Group fitness",
+    "text": "A group fitness manager books rooms and instructors and checks class attendance. A full waitlist for cycling and empty spots in the next hour might prompt a schedule change. A district manager compares results across clubs."
+   },
+   {
+    "label": "Hours and pressure",
+    "text": "Members train before work, after work and on weekends. A manager may have to find a substitute before an early class or stay late to resolve a billing problem. Staff coaching can get squeezed between sales appointments."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does an assistant fitness manager do?",
+    "a": "An assistant can run a shift, meet new members and track whether people who bought training have booked sessions. They may train clients too. Ask which decisions you can make yourself, especially on refunds, schedule changes and complaints about a trainer."
+   },
+   {
+    "q": "How much personal training does a fitness manager do?",
+    "a": "That depends on the club. Look for a weekly session target and ask to see a manager's calendar. A manager with a regular client list needs time between sessions to watch other trainers, call members back and deal with staffing gaps."
+   }
+  ]
+ },
+ "monitor-technician": {
+  "day": [
+   {
+    "label": "At the monitor bank",
+    "text": "Monitor technicians watch the heart rhythms of several hospital patients at once. Each tracing comes from a patient who wears a transmitter or, in intensive care, is wired to a bedside monitor. The technician checks the rate and pattern against earlier readings and listens for alarms."
+   },
+   {
+    "label": "Calling the floor",
+    "text": "A technician reports a change to the assigned nurse, gives the patient and location and explains what changed and when. The bedside team checks the patient. If a critical call goes unanswered, the technician follows the hospital's emergency procedure."
+   },
+   {
+    "label": "Rhythm strips",
+    "text": "A strip is a short section of the heart's electrical tracing. Technicians save strips on the unit's schedule and when a rhythm changes. They record rates, measurements, the time of an event and who received the call."
+   },
+   {
+    "label": "Missing signals",
+    "text": "A blank screen leaves a patient out of view. The technician alerts the floor, checks the transmitter assignment with staff and follows up until a usable tracing returns. A room change can mean a new nurse and a new number to call."
+   },
+   {
+    "label": "Working conditions",
+    "text": "A central monitor room may cover several floors away from the patients. Shifts can last 12 hours and include nights, weekends and holidays. A quiet stretch can end with several alarms at once. Someone has to cover the screens during breaks."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between a monitor tech and a telemetry tech?",
+    "a": "Hospitals use both titles for people who watch heart rhythms and report changes. Check the department and duties. A central station job can mean a whole shift at the screens. A job combined with unit secretary work adds phones and records. One combined with nursing assistant work adds hands-on care and often requires nursing assistant certification."
+   },
+   {
+    "q": "Does a monitor technician give treatment when an alarm sounds?",
+    "a": "The monitoring assignment is to recognize changes, get the right clinical team to respond and record what happened. A tracing alone can't tell the technician how the patient feels. Bedside staff assess the patient and the clinical team decides on treatment."
+   }
+  ]
+ },
+ "endoscopy-technician": {
+  "day": [
+   {
+    "label": "Room setup",
+    "text": "An endoscopy technician checks the day's cases with the nurse, gathers the right scope and accessories and checks the equipment before the patient arrives. A change in the exam can mean a different scope, cart or set of supplies."
+   },
+   {
+    "label": "During the exam",
+    "text": "Technicians assist the nurse and physician with equipment and supplies. Depending on training and unit policy, they may help handle specimens. They need to hear the request clearly and speak up when a label or device looks wrong."
+   },
+   {
+    "label": "After the case",
+    "text": "Some technicians also reprocess scopes. That means preparing a used scope for safe reuse under written instructions for that model. Others hand it off to a separate team and prepare the room for the next patient."
+   },
+   {
+    "label": "Records and stock",
+    "text": "The case record links a particular scope to a particular exam. Technicians check equipment numbers, record problems and flag scopes out for repair. They also watch the supply of single-use items so a full list of cases can go ahead."
+   },
+   {
+    "label": "Physical demands",
+    "text": "Expect long periods on your feet, repetitive hand work, bending and moving equipment. The work can expose you to body fluids and chemicals. Protective equipment is part of the job. Even a weekday hospital position can include call."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is a GI technician the same as an endoscopy technician?",
+    "a": "In a digestive health unit the titles can describe the same work. Look for room setup, assistance during exams and scope care in the duties. A posting for a scope reprocessor may keep you in the equipment area for most of the shift."
+   },
+   {
+    "q": "What makes the job hard on busy days?",
+    "a": "A room may be ready while the right scope is still in processing. A damaged accessory or a missing equipment record can hold up the next exam. The technician has to tell the nurse early, find a cleared replacement if possible and keep track of the original item."
+   }
+  ]
+ },
+ "anesthesia-technician": {
+  "day": [
+   {
+    "label": "Before the first case",
+    "text": "Anesthesia technicians check the day's operating room schedule and the equipment list for each room. They stock carts, gather airway supplies in the sizes requested and carry out assigned equipment checks for the anesthesia team."
+   },
+   {
+    "label": "During a procedure",
+    "text": "A provider may need a different mask, a monitor cable or an extra cart right away. The technician confirms the room and item, delivers it and lets the team know immediately if something is missing or will take time to get."
+   },
+   {
+    "label": "Between patients",
+    "text": "Turnover is the time to clear used supplies, route reusable items for processing, clean assigned equipment and replace what the last case used. The next patient may need a different setup even when the procedure is the same."
+   },
+   {
+    "label": "Where they work",
+    "text": "Technicians support operating rooms and other areas where patients have procedures. A shift can mean long walks between rooms, lifting supplies and standing for hours. Hospitals may schedule overnight shifts as well as daytime work."
+   },
+   {
+    "label": "When a check fails",
+    "text": "An equipment problem can hold up a room. The technician alerts the provider, keeps faulty equipment out of use and helps locate a replacement. A clear handoff tells the next shift which unit needs service and where the backup went."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Does an anesthesia technician give the anesthetic?",
+    "a": "No. An anesthesia provider, such as an anesthesiologist or nurse anesthetist, gives it and directs the patient's care. The technician supports that work by preparing supplies, checking equipment and responding to requests. Ask the department which tasks it assigns to your position and how it verifies your training before you assist."
+   },
+   {
+    "q": "What is the difference between a technician and a technologist?",
+    "a": "Read the credential line. A hospital may advertise for a technician without national certification. Certified Anesthesia Technician is also an older credential that the American Society of Anesthesia Technologists and Technicians (ASATT) still recognizes. The current certification exam is for Certified Anesthesia Technologist."
+   }
+  ]
+ },
+ "sleep-technologist": {
+  "day": [
+   {
+    "label": "Before lights out",
+    "text": "Sleep technologists review the study order, explain the night and attach sensors to the scalp, face, chest and legs. They fit breathing belts and an oxygen sensor, then ask the patient to blink, move and breathe while they check the signals."
+   },
+   {
+    "label": "During the study",
+    "text": "From a nearby room the technologist watches brain waves, breathing, heart rhythm, oxygen levels and movement. A patient rolling over can loosen a wire. The tech has to spot the change, restore the signal and note which part of the recording was affected."
+   },
+   {
+    "label": "Mask and pressure work",
+    "text": "For a study with positive airway pressure (PAP), the technologist helps the patient get comfortable with a mask. The tech watches for leaks and adjusts pressure under the clinician's order and the sleep lab's protocol."
+   },
+   {
+    "label": "Scoring and reports",
+    "text": "Scoring means marking sleep stages and events such as breathing pauses, brief arousals and leg movements. The technologist checks the record against notes from the night and prepares the study for a clinician to interpret."
+   },
+   {
+    "label": "Working conditions",
+    "text": "Overnight staff stay awake through quiet hours, help patients out of bed and go back into dark rooms to fix sensors. Morning work includes removing electrodes and cleaning gear. Other assignments include daytime scoring and teaching patients to use home test equipment."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is a polysomnographic technologist?",
+    "a": "It's a sleep technologist who records several body signals at once during a sleep study, or polysomnogram. The job combines hands-on patient care with hours of watching tracings. A registered opening may specify the Registered Polysomnographic Technologist credential."
+   },
+   {
+    "q": "Do sleep techs tell patients their results in the morning?",
+    "a": "A tech can explain what the sensors measured and how the patient will get the report. The overnight record still needs review. The interpreting clinician uses the study and clinical information to make a diagnosis and discuss treatment."
+   }
+  ]
+ },
+ "medical-records-specialist": {
+  "day": [
+   {
+    "label": "Building the chart",
+    "text": "Medical records specialists match incoming reports to the right patient and visit. They scan paper records, check that every page can be read and file each report where a clinician can find it. A matching last name alone is little help."
+   },
+   {
+    "label": "Checking for gaps",
+    "text": "A specialist may find a missing signature, a report filed under the wrong date or a second chart for the same person. The job includes sending questions to the right office and following them until the record is complete."
+   },
+   {
+    "label": "Release of information",
+    "text": "Release of information (ROI) staff handle requests for copies. They check who is asking, what the person can receive and which visits the request covers. They review the packet before sending it and record what went out."
+   },
+   {
+    "label": "Coding work",
+    "text": "A medical coder reads the clinical notes and assigns codes for documented diagnoses and services. When a note is unclear, the coder asks for clarification. Some records jobs focus on coding and others involve no coding at all."
+   },
+   {
+    "label": "Working conditions",
+    "text": "Much of a shift goes to reading a screen and comparing small details across charts. ROI work can also mean calls from patients waiting for records. Hospitals that operate around the clock may schedule nights or weekends."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does a release of information specialist do all day?",
+    "a": "A morning might start with requests from patients, a clinic and a law office. Each needs its own review. The specialist records the date received, checks identity and authority, locates the records, checks the recipient and tracks anything still missing."
+   },
+   {
+    "q": "Can a records specialist fix a mistake in a doctor's note?",
+    "a": "The specialist can flag the disputed entry and route a correction request to the right reviewer. A scanning error, such as a page filed with the wrong visit, goes through the chart correction process. A change to what the doctor wrote needs clinical review."
+   }
+  ]
+ },
+ "sustainability": {
+  "day": [
+   {
+    "label": "Tracking resource use",
+    "text": "Sustainability specialists collect electricity bills, fuel records, water readings and waste tickets. They check dates and units before comparing sites. A surprising drop in energy use can turn out to be a missing bill."
+   },
+   {
+    "label": "Making changes",
+    "text": "A specialist might work with a plant engineer to reduce scrap or with a buyer to cut disposable packaging. They estimate the cost, test the change in one area and measure what happened before proposing a wider rollout."
+   },
+   {
+    "label": "Event crews",
+    "text": "At a venue the work can mean setting up bins, helping guests sort cups and food scraps and recording what the hauler takes away. Ask about lifting, outdoor shifts and how long cleanup runs after the last guest leaves."
+   },
+   {
+    "label": "Social impact",
+    "text": "Some teams also look at how business decisions affect workers or neighbors. A specialist might gather feedback from residents near a site, check what the company promised to change and report which concerns are still open."
+   },
+   {
+    "label": "Reporting deadlines",
+    "text": "Analysts chase missing records, estimate supplier emissions and explain why totals changed before an annual report goes out. Program managers decide which projects to fund, assign work across departments and tell leadership when the evidence falls short of a public claim."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does a sustainability intern actually produce?",
+    "a": "An intern might make a list of all the meters at a campus, match each to a building and flag accounts with missing months. Another assignment might be to staff a recycling station and report which items visitors most often put in the wrong bin."
+   },
+   {
+    "q": "How does a sustainability specialist measure progress?",
+    "a": "Start with a defined period and a measure that fits the work. A factory could track total scrap and scrap per finished part. If production falls, the first number may improve while the second gets worse. A useful report shows both and explains the change."
+   }
+  ]
+ },
+ "laundry-attendant": {
+  "day": [
+   {
+    "label": "Sorting the load",
+    "text": "Laundry attendants separate towels, sheets, uniforms and personal clothing by the way each item needs to be washed. They check labels and look for damage. In a care facility they keep track of whose clothes go back to which room."
+   },
+   {
+    "label": "Washers and dryers",
+    "text": "Attendants load commercial machines, select the program for the fabric and check the load as it comes out. They follow the laundry room's instructions for chemicals, dryer settings and lint screens and report equipment problems."
+   },
+   {
+    "label": "At the folding table",
+    "text": "The attendant sets aside stained pieces for another wash and torn ones for repair or removal. Sheets have to fit the shelves and towels have to fit the carts. A stack can look ready and still have damp pieces in the middle."
+   },
+   {
+    "label": "Linen deliveries",
+    "text": "In a hotel, room attendants may be waiting for pillowcases to finish a floor. In a care facility, a laundry aide may take a clean cart from room to room, match labels to residents and look for a missing sweater between deliveries."
+   },
+   {
+    "label": "Working conditions",
+    "text": "The room can get hot. The work means standing at a table, bending to unload machines, moving wet fabric and pushing full carts. Weekend shifts can be part of the schedule. Healthcare laundry also involves handling bags of soiled linens under special precautions."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is a laundry attendant also a housekeeper?",
+    "a": "Check the duties. A laundry assignment may keep you in the laundry room or on a linen delivery route. A combined housekeeping and laundry job can also include cleaning rooms and changing beds. Ask how much of the shift is set aside for each job."
+   },
+   {
+    "q": "How does laundry work differ in a hotel and a care facility?",
+    "a": "Hotel crews work around room turnover and may wash large batches of identical sheets and towels. Care facilities also handle personal clothes, so labels and accurate returns matter. Healthcare staff follow facility procedures to contain soiled laundry and protect clean items."
+   }
+  ]
+ },
+ "quality-assurance-specialist": {
+  "day": [
+   {
+    "label": "Checking the work",
+    "text": "A quality assurance specialist compares what a team did with the drawing, order or written procedure it was supposed to follow. That can mean measuring a part, watching an operator set up a machine or reviewing a batch record. At a call center or bank it can mean scoring calls or checking branch procedures."
+   },
+   {
+    "label": "Plant technicians",
+    "text": "On a production line a technician may pull samples, check dimensions with a gauge and record results by lot. In a food plant the check might be whether the package and date code match the order running on the line."
+   },
+   {
+    "label": "Construction and aircraft",
+    "text": "On a construction project the specialist may compare a contractor's daily report with work seen on site. On an aircraft parts job the specialist might trace a part number from a drawing through inspection and supplier records."
+   },
+   {
+    "label": "When something fails",
+    "text": "The specialist identifies the affected work, reports the difference and follows the site's rules for holding material. The next question is how far back the problem goes. Finding the last documented good check can narrow the search."
+   },
+   {
+    "label": "Conditions on shift",
+    "text": "Plant jobs can mean hours standing at a bench or walking between lines. Overnight and weekend shifts are possible. Production deadlines can bring overtime and pressure to clear a shipment while a result is still in doubt."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What is the difference between quality assurance and quality control?",
+    "a": "Quality control includes inspecting a part or testing a sample against a requirement. Quality assurance looks at whether the process reliably meets that requirement. A technician might measure a shaft. A specialist might investigate why the line kept using an old drawing. One job can include both."
+   },
+   {
+    "q": "What happens after a specialist writes up a defect?",
+    "a": "The team identifies the affected units and decides who has authority to release, rework or reject them. The specialist follows up on the cause and checks later work for the same problem. Replacing a bad label fixes one package. Changing the label check may prevent a repeat."
+   }
+  ]
+ },
+ "building-engineer": {
+  "day": [
+   {
+    "label": "Plant rounds",
+    "text": "Building engineers keep heating, cooling and other equipment running. A stationary engineer starts a shift by reading the last operator's log, checking alarms and walking the plant to compare gauge readings with normal operating ranges."
+   },
+   {
+    "label": "Calls from occupants",
+    "text": "A tenant may report a hot conference room while the rest of the floor feels fine. The engineer checks the room, looks at the controls and traces which equipment serves it. In a hotel, the front desk needs to know when a room can reopen."
+   },
+   {
+    "label": "Maintenance",
+    "text": "Engineers change filters, inspect pumps and keep records of repairs. They plan equipment shutdowns around building use and call a specialist for work outside their training or license. An alarm can interrupt a planned job."
+   },
+   {
+    "label": "Different assignments",
+    "text": "An operating engineer may spend most of a shift in a central plant. A mobile engineer travels between properties with tools and parts. A chief engineer assigns work, checks contractor repairs and plans for equipment replacement."
+   },
+   {
+    "label": "Working conditions",
+    "text": "Mechanical rooms can be hot, loud and dirty. Work includes bending into tight spaces and carrying parts. A plant that never shuts down may rotate engineers through nights, weekends and holidays. Some jobs include emergency calls from home."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What does stationary mean in a building engineer job?",
+    "a": "It refers to running equipment installed at a facility, such as boilers and pumps. The engineer still walks rounds, checks mechanical rooms and responds to alarms. Ask which machines the shift operates and whether you would be the only operator on duty."
+   },
+   {
+    "q": "Is a hotel chief engineer mainly a repair job?",
+    "a": "The mix depends on the size of the crew. A chief at a small hotel may answer guest room calls and fix leaks between inspections. At a larger property the chief may spend more time setting schedules, planning shutdowns and checking contractors' work."
+   }
+  ]
+ },
+ "bus-monitor": {
+  "day": [
+   {
+    "label": "Before the first stop",
+    "text": "Bus monitors review the rider list, assigned stops and any changes with the driver. They check the passenger area, make sure exits are clear and get the equipment ready for students who need help boarding."
+   },
+   {
+    "label": "Getting everyone seated",
+    "text": "The monitor helps children up the steps, checks names and guides riders to their seats. On some routes, trained aides help use a wheelchair lift and check securement equipment. They let the driver know when everyone is ready."
+   },
+   {
+    "label": "During the ride",
+    "text": "Monitors watch the aisle and seats, remind students of bus rules and tell the driver about trouble that needs a stop. A calm reminder can settle an argument early. A rider who unbuckles or becomes ill may need immediate attention."
+   },
+   {
+    "label": "At drop-off",
+    "text": "Monitors check the stop and follow each child's release instructions. At the end of a run they match the list to the children handed over, check the rows for anyone still aboard and report concerns to the school or center."
+   },
+   {
+    "label": "Hours and physical work",
+    "text": "A morning route and an afternoon route can leave a long gap in the middle of the day. Expect early starts, noise, long stretches of sitting and repeated trips up the steps. Helping riders with equipment can involve bending, reaching and lifting."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is a bus monitor the same as a school bus aide?",
+    "a": "Schools use bus monitor, bus aide and bus attendant for people who ride with the driver to help students. Read the route description. A preschool route may focus on restraints and handoffs. Another route may call for training on lifts or support for individual riders."
+   },
+   {
+    "q": "Does a bus monitor drive the bus?",
+    "a": "In a monitor assignment the driver handles the vehicle while the monitor watches riders. If an employer also wants a substitute driver, ask which shifts involve driving. Driver qualifications are separate and depend on the vehicle and applicable rules."
+   }
+  ]
+ },
+ "surveyor": {
+  "day": [
+   {
+    "label": "Before going out",
+    "text": "A surveyor reviews deeds, earlier surveys and project plans. The crew chief decides which known points to use as references and what evidence to look for on the ground. An old sketch may be the best clue to finding a buried corner marker."
+   },
+   {
+    "label": "Field crew",
+    "text": "A survey technician may set up a total station to measure angles and distances, hold a rod or collect positions with a satellite receiver. The crew records point numbers, descriptions and heights and checks measurements before leaving the site."
+   },
+   {
+    "label": "Construction layout",
+    "text": "A crew takes positions and elevations from plans and marks them on the ground for builders. If excavation would destroy a stake, the crew may mark a point a known distance away and write down how to get back to the planned location."
+   },
+   {
+    "label": "Office work",
+    "text": "Survey CAD technicians turn field points and sketches into drawings. They check units, elevations and the lines joining features. A professional land surveyor reviews the measurements and records and resolves questions about the boundary."
+   },
+   {
+    "label": "Weather and travel",
+    "text": "Field days can mean carrying instruments up hills, walking rough ground and standing in heat or cold. A distant project may keep the crew away from home. Office days can go to checking calculations, researching records and revising maps."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Is a survey party chief a licensed surveyor?",
+    "a": "A party chief runs the field crew and checks its work. The title alone tells you little about license status. A technician can lead fieldwork under supervision. Check who is licensed in the state and who takes professional responsibility for the survey."
+   },
+   {
+    "q": "Does a surveyor just follow the fence line?",
+    "a": "A fence is a feature to locate and describe. Surveyors also look for corner markers, read deeds and earlier surveys and compare the evidence with field measurements. When the fence and the records disagree, the crew documents both for the surveyor to evaluate."
+   }
+  ]
+ },
+ "document-controller": {
+  "day": [
+   {
+    "label": "Incoming files",
+    "text": "Document controllers check incoming drawings, procedures and supplier files against the sender's list. They match the document number, title and revision to the file itself and enter the details in a register the project team can search."
+   },
+   {
+    "label": "Review and approval",
+    "text": "The controller routes a file to the people assigned to review it, records due dates and follows up on late comments. A newer drawing can still be under review while the last approved revision stays in use."
+   },
+   {
+    "label": "Sending documents out",
+    "text": "A transmittal is a record of what went out, to whom, when and for what purpose. The controller checks the files against that list before sending them. If a drawing changes, the record helps identify who needs a replacement."
+   },
+   {
+    "label": "Where the work happens",
+    "text": "A project office may handle drawings from designers, contractors and equipment suppliers. A document control group in a plant may issue work instructions and collect old copies from the floor. Much of the day goes into checking small differences on screen."
+   },
+   {
+    "label": "Deadline pressure",
+    "text": "A buyer may be waiting for a set of drawings while an engineer is still answering comments. The controller has to explain exactly what is missing, follow up with the right person and resist pressure to release unfinished work."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Does a document controller approve drawings?",
+    "a": "A controller checks that the right people have approved the right revision for its intended use. The engineer or other designated reviewer decides the technical questions. If a required approval is missing, the controller flags it and holds the release under project rules."
+   },
+   {
+    "q": "What is the difference between a clerk and a document control manager?",
+    "a": "A clerk may log incoming files, check names and send approved copies. A manager may set up the numbering rules, decide how reviews will move between teams, arrange access and check that staff can trace past releases when a client asks."
+   }
+  ]
  }
 }

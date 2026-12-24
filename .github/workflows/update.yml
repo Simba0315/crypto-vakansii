@@ -285,7 +285,7 @@ jobs:
           for wait in 60 120 180 0; do
             try=$((try + 1))
             if rsync -az --delete --delay-updates -e "ssh -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 -i $RUNNER_TEMP/hrn_key $chk" \
-                 --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/logos/***' \
+                 --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/h1b.json' --include='/data/logos/***' \
                  --include='/*.py' --include='/*.json' --include='/assets/***' --exclude='*' ./ "hrn@$HOST:/"; then ok=1; break; fi
             p22=closed; p443=closed
             timeout 10 bash -c "exec 3<>/dev/tcp/$HOST/22" 2>/dev/null && p22=open
@@ -306,7 +306,7 @@ jobs:
           sudo mkdir -p /mnt/pack && sudo chown "$(id -u)" /mnt/pack
           df -h / /mnt
           { [ -d site/job ] && echo "--exclude=site/job"; true; } > "$RUNNER_TEMP/skip"
-          what="site assets data/jobs.db"; [ -d data/logos ] && what="$what data/logos"
+          what="site assets data/jobs.db data/h1b.json"; [ -d data/logos ] && what="$what data/logos"
           tar $(cat "$RUNNER_TEMP/skip") -cf - $what *.py *.json | zstd -q -T0 -3 -o /mnt/pack/site.tar.zst
           tar --zstd -tf /mnt/pack/site.tar.zst | grep -vc '/$' > /mnt/pack/count
           ls -l /mnt/pack; cat /mnt/pack/count
@@ -523,7 +523,7 @@ jobs:
           cd /mnt/up
           for wait in 30 60 0; do
             if rsync -az --delete --delay-updates -e "ssh -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 -i $RUNNER_TEMP/hrn_key $chk" \
-                 --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/logos/***' \
+                 --exclude='/site/job/' --include='/site/***' --include='/data/' --include='/data/jobs.db' --include='/data/h1b.json' --include='/data/logos/***' \
                  --include='/*.py' --include='/*.json' --include='/assets/***' --exclude='*' ./ "hrn@$HOST:/"; then date -u > "$RUNNER_TEMP/site-sent"; exit 0; fi
             sleep "$wait"
           done

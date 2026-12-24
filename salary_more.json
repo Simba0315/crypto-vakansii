@@ -23760,5 +23760,787 @@
     "a": "Hourly butchers and meat cutters who are not exempt must get time and a half for hours over forty in a workweek under federal law. Federal law does not require extra pay for weekends or holidays unless the hours pass forty, though some employers pay more. Some states have their own overtime rules."
    }
   ]
+ },
+ "assistant-manager": {
+  "factors": [
+   {
+    "label": "Weekly hours",
+    "text": "A part-time rate means little without the schedule. Ask for the usual hours in a slow week and during holiday sales, then compare the weekly pay each schedule would produce."
+   },
+   {
+    "label": "Level of responsibility",
+    "text": "Compare the rate for covering the floor with the rate for writing schedules, tracking missing stock and coaching staff. Ask which duties move an assistant to the next pay grade."
+   },
+   {
+    "label": "Experience",
+    "text": "A store may credit prior retail or management work when it sets starting pay. Give the size of your team, the number of shifts you ran and examples of decisions you made as the only manager on duty."
+   },
+   {
+    "label": "Extra pay",
+    "text": "Some fitness jobs include commission and a bonus. An apartment community may offer a monthly bonus. Ask for the written plan and check whether the payout depends on individual sales or the whole location's results."
+   },
+   {
+    "label": "Location and hours",
+    "text": "Compare nearby stores with similar hours. A closing shift may keep you in the store well past the last sale. Ask when closers usually finish and whether evening shifts carry any extra pay."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Does an assistant manager get overtime?",
+    "a": "Under federal law, covered employees who are not exempt earn at least time and a half their regular rate for hours worked over 40 in a workweek. The executive exemption depends on pay and actual duties. A manager title alone settles nothing. State rules vary, and the more protective rule applies when both cover you."
+   },
+   {
+    "q": "How do I compare an hourly job with a salary?",
+    "a": "Divide the annual salary by 52 for weekly pay, then divide by the hours you expect to work each week. Include opening, closing and inventory nights in that estimate. Compare the result with the hourly offer and look separately at any overtime pay, bonus and paid time off."
+   }
+  ]
+ },
+ "interior-designer": {
+  "factors": [
+   {
+    "label": "Project responsibility",
+    "text": "A junior designer may draw one set of rooms under review. To make a case for senior pay, show where you ran client meetings, kept a project within budget and settled questions during construction."
+   },
+   {
+    "label": "Type of employer",
+    "text": "BLS reports a higher median for interior designers in architectural and engineering services than in specialized design services or retail. Compare similar duties when looking at a studio and a showroom."
+   },
+   {
+    "label": "Drawing skills",
+    "text": "A firm may need someone who can take a layout through a full set of construction drawings. Bring an example where you spotted a conflict in the building model and worked it out with another trade."
+   },
+   {
+    "label": "Purchasing duties",
+    "text": "Selecting chairs is only part of some FF&E jobs. Find out who gets quotes, places orders, checks freight charges and handles damage claims. Include that work when discussing the pay range."
+   },
+   {
+    "label": "Independent projects",
+    "text": "For a project fee, count time spent revising plans, visiting the site and chasing deliveries. Agree on the number of revisions and on how the client will pay for extra visits before quoting the work."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I move into a higher pay range?",
+    "a": "Show a project you carried through installation. Bring the first plan, the approved budget and a change you handled when a product was unavailable. Explain what you decided yourself. That gives a firm evidence you can take on more rooms or lead a project team."
+   },
+   {
+    "q": "How do I compare a design fee with a staff salary?",
+    "a": "Add up all the time the job will take, including proposals, meetings, travel and ordering. Take project expenses out of the fee before dividing by hours. Allow for gaps between clients and compare what remains with staff pay, paid time off and benefits."
+   }
+  ]
+ },
+ "architect": {
+  "factors": [
+   {
+    "label": "Licensure",
+    "text": "Check whether the job calls for a license in the project state and who takes responsibility for the drawings. Compare offers for that responsibility with other licensed positions."
+   },
+   {
+    "label": "Project scope",
+    "text": "Drawing one part of a terminal and coordinating a whole terminal expansion can carry similar titles. Ask about the size of the team, the design fee and how many packages you will lead."
+   },
+   {
+    "label": "Building type",
+    "text": "Work on occupied hospitals, schools or data centers can call for experience phasing construction around daily operations. Show a phasing plan you prepared when discussing the offer."
+   },
+   {
+    "label": "Construction work",
+    "text": "Some jobs end at the permit set. Others include regular site trips and responsibility for contractor questions. Ask how the firm handles travel expenses and time on the road."
+   },
+   {
+    "label": "Hours and benefits",
+    "text": "Compare the typical week near a deadline with a quiet week. Ask about extra hours, exam fees, license renewals and paid study time before choosing between two similar salaries."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can I move up from a designer's pay range?",
+    "a": "Ask to take a small renovation from field measurements to the permit set under supervision. Keep examples of a consultant conflict you resolved and a field question you answered. Ask which of those duties and which licensing milestones qualify you for the next pay range."
+   },
+   {
+    "q": "How do I compare two project architect offers?",
+    "a": "Start with the annual base and the hours each team actually worked on its last drawing deadline. Separate a possible bonus from guaranteed pay. Find out if you will oversee one local job or travel between sites and whether the firm pays for additional state licenses."
+   }
+  ]
+ },
+ "scheduler": {
+  "factors": [
+   {
+    "label": "Type of calendar",
+    "text": "Compare a job booking office visits with one that also reserves operating rooms and tracks tests. Ask whether handling surgery cases puts you in a different pay grade and what it takes to qualify."
+   },
+   {
+    "label": "Insurance duties",
+    "text": "Find out who checks coverage and follows up on pending approvals. If you already do that work, describe the plans and procedures you handle when asking where you fit in the posted range."
+   },
+   {
+    "label": "Prior experience",
+    "text": "A surgery office may give credit for work in billing or a clinic. List that experience separately from general customer service so the employer can count it when setting your level."
+   },
+   {
+    "label": "Hours on the phones",
+    "text": "Multiply the hourly rate by the hours the employer can offer. Check whether the training shift changes once you take calls alone and how the department pays for extra time clearing the queue."
+   },
+   {
+    "label": "Remote work",
+    "text": "Check the rate for the location where you would work. Ask how many days you must spend at the office during training and later. Travel and parking costs can change which offer works better for you."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Does booking surgery always pay more?",
+    "a": "Compare the actual pay ranges. One surgery job may include case review, insurance approval and coordinating several appointments per patient. Another may leave those tasks with a nurse or billing team. Ask which duties carry a higher grade before taking on another calendar."
+   },
+   {
+    "q": "What experience should I bring up in a pay discussion?",
+    "a": "Give examples of work you can handle on your own, such as clearing a referral queue, fitting tests around a specialist visit or tracking approvals to a decision. Tell the manager how many clinics you covered and how your team checked for booking errors."
+   }
+  ]
+ },
+ "loss-prevention": {
+  "factors": [
+   {
+    "label": "Assigned duties",
+    "text": "Compare the rate for an entrance post with the range for a detective who reviews video, prepares case files and works with investigators. Ask how the store decides when an associate can take on cases."
+   },
+   {
+    "label": "Store hours",
+    "text": "A part-time opening may list a wide span of availability. Ask how many shifts you can count on, how often you close and whether late shifts carry extra pay before estimating weekly earnings."
+   },
+   {
+    "label": "Investigation skills",
+    "text": "Experience matching register records with video can help you qualify for an investigator position. Bring a made-up example showing how you ruled out a return error without disclosing a real case."
+   },
+   {
+    "label": "Team size",
+    "text": "A team leader may schedule coverage, review reports and teach theft prevention across a large store. Check whether the pay range covers responsibility for other locations or after-hours calls."
+   },
+   {
+    "label": "Special assignments",
+    "text": "A posting for an off-duty officer may have a different rate and eligibility rules from an associate job at the same door. Check who employs you, what status the post requires and how shifts are assigned."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can I earn more in loss prevention?",
+    "a": "Learn to trace a shortage from receiving through checkout and write a report another investigator can use. Ask to help with inventory audits and train new associates on incident calls. Those examples help when you apply for detective or team leader openings."
+   },
+   {
+    "q": "Why do two loss prevention offers look so different?",
+    "a": "One may cover fixed weekend shifts and another may require open availability for a changing schedule. Compare expected hours, premiums, benefits and travel between stores. Check whether the higher rate is for an assignment restricted to current officers before using it as a comparison."
+   }
+  ]
+ },
+ "household-manager": {
+  "factors": [
+   {
+    "label": "Guaranteed hours",
+    "text": "A regular block of paid hours can matter more than a higher rate for occasional help. Ask how many hours the family guarantees when they go on vacation or grandparents take over pickup."
+   },
+   {
+    "label": "Childcare duties",
+    "text": "Compare the hours you will be the only adult responsible for children. A school pickup with a handoff at home takes less time than covering school holidays or staying through bedtime."
+   },
+   {
+    "label": "Meal preparation",
+    "text": "Allow time for the whole job when discussing hours. Choosing recipes, shopping, cooking several dinners and cleaning the kitchen can take up a large part of a shift billed as meal prep."
+   },
+   {
+    "label": "Driving costs",
+    "text": "Find out whose car you will drive on errands and school pickups. Ask how the family pays for mileage, tolls and parking, and keep those repayments separate when comparing wages."
+   },
+   {
+    "label": "Availability",
+    "text": "A family may want an evening each week or help packing and traveling. Get the expected frequency, notice, working hours and arrangements for time off during a trip in writing."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Do household managers get overtime pay?",
+    "a": "Under federal law, covered domestic employees who are not exempt earn at least one and a half times their regular rate for hours worked over 40 in a workweek. A household employing a qualifying live-in worker may have an overtime exemption. Check state rules too."
+   },
+   {
+    "q": "How do I compare two family assistant offers?",
+    "a": "Multiply each hourly rate by the guaranteed weekly hours. Then look at extra shifts, paid time off and how much driving you would do in your own car. Ask each family to describe a school vacation week. That can reveal a much longer day than the usual pickup schedule suggests."
+   }
+  ]
+ },
+ "tour-guide": {
+  "factors": [
+   {
+    "label": "Pay per tour",
+    "text": "Some walking tour jobs quote a flat amount for each departure. Count the time spent checking in guests and returning to the start as well as the walk itself when comparing offers."
+   },
+   {
+    "label": "Tips from visitors",
+    "text": "Some operators advertise cash tips on top of a tour rate. Ask how tips from prepaid bookings reach you and whether the guide shares them. Work out your budget on the guaranteed amount first."
+   },
+   {
+    "label": "Season length",
+    "text": "Weekend crowds can support several departures a day for part of the year. Ask how many trips ran last winter and what happens to your shift if too few guests book or the weather turns."
+   },
+   {
+    "label": "Route and experience",
+    "text": "A walking tour operator may set rates by city and experience. Give examples of groups you have led, languages you can guide in and routes you can cover on short notice."
+   },
+   {
+    "label": "Private bookings",
+    "text": "Find out who researches a custom route, meets the bus and handles changes from the group leader. Ask whether the fee for a private group covers that planning time and a late finish."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I compare a tour fee with an hourly rate?",
+    "a": "Add up the time the assignment takes. A 90-minute walk, 20 minutes of check-in and 10 minutes of wrap-up take two hours. Divide the tour fee by two to compare it with an hourly offer. Ask separately about training time, travel between starts and cancellations."
+   },
+   {
+    "q": "Can I count on steady income from evening tours?",
+    "a": "Check the departure schedule against the number of guides sharing it. A nightly tour can still mean only a few shifts a week for one guide. Ask about minimum bookings, standby pay and what happened to shifts in the slow season. Treat tips as variable income."
+   }
+  ]
+ },
+ "tree-trimmer": {
+  "factors": [
+   {
+    "label": "Work aloft",
+    "text": "Ask which rate applies to ground support, climbing and lift work. If you are hired as a trainee, find out what skills the lead has to sign off before the company moves you to the trimmer rate."
+   },
+   {
+    "label": "Utility work",
+    "text": "An opening that involves clearing power lines may have its own training and pay steps. Compare the listed qualifications with your actual assignments before counting on a journeyman rate."
+   },
+   {
+    "label": "Season and weather",
+    "text": "An hourly offer tells you little about winter earnings if the crew slows down after fall. Ask what happened to hours last winter and what the company pays when weather stops a shift."
+   },
+   {
+    "label": "Travel costs",
+    "text": "For a traveling crew, check who covers rooms, meals and trips back to the yard. Separate expense payments from pay for work when comparing a week on the road with a local route."
+   },
+   {
+    "label": "Leading a crew",
+    "text": "A climbing foreman may also assign the ground crew, inspect equipment records and answer to customers for damage or incomplete work. Ask how the company pays for time spent planning and closing jobs."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a ground worker move up in pay?",
+    "a": "Ask for the crew's list of skills for the next rate. Start with site setup, reliable signals and safe brush handling. Get supervised training on the equipment the crew needs help with. Ask for a review when you can demonstrate the full set of tasks on that list."
+   },
+   {
+    "q": "Is a travel crew job worth the higher rate?",
+    "a": "Compare two realistic weeks. Include travel hours on the pay sheet, nights away, meals you buy and any share of lodging. Ask about canceled days and time between assignments. A long trip with only a few paid shifts can change which offer leaves you ahead."
+   }
+  ]
+ },
+ "mover": {
+  "factors": [
+   {
+    "label": "Helper or lead",
+    "text": "A lead can be responsible for the crew's time, the condition report and the customer's final walk-through. Ask what the lead rate covers and when it starts if you fill in for someone."
+   },
+   {
+    "label": "Driving duties",
+    "text": "Compare the helper rate with the rate for a driver who also carries furniture. Confirm which trucks you qualify to drive and whether you get the driver rate on days you ride along."
+   },
+   {
+    "label": "Time on the clock",
+    "text": "Find out where you report, how the crew logs trips between moves and when the day ends back at the yard. Compare the paid hours on a short local move with a day of several deliveries."
+   },
+   {
+    "label": "Tips and bonuses",
+    "text": "Some postings add tips or bonuses to an hourly rate. Ask how a crew splits a tip and which bonuses depend on a referral or length of service. Use guaranteed pay for your budget."
+   },
+   {
+    "label": "Weekly bookings",
+    "text": "An hourly offer tells you little about the weekly check if jobs cancel. Ask how many shifts a new helper can count on, who gets weekend work and what happens if a move ends early."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a helper qualify for lead mover pay?",
+    "a": "Learn to protect furniture, plan a load and keep hardware with the right piece. Ask to run a walk-through with the lead and practice documenting changes to the order. If leads drive, check the truck and license requirements and ask how the company clears a new driver."
+   },
+   {
+    "q": "Should I include tips when comparing mover jobs?",
+    "a": "Keep them separate. Compare the base rates and the hours each crew actually works in a typical week first. Ask whether tips go to the whole crew, how card tips reach you and which bonuses are one-time payments. A hiring bonus won't repeat on every check."
+   }
+  ]
+ },
+ "librarian": {
+  "factors": [
+   {
+    "label": "Job classification",
+    "text": "Look for the job class on the posting. The Bureau of Labor Statistics counts librarians, library technicians and clerical library assistants separately. A shared service desk can have people on three different pay scales."
+   },
+   {
+    "label": "Type of employer",
+    "text": "In federal data for May 2025, librarians at local elementary and secondary schools had a higher median annual wage than those in local government outside education and hospitals. Compare the contract months too."
+   },
+   {
+    "label": "Subject knowledge",
+    "text": "A medical or law library may ask for a second degree or substantial knowledge of the field. Compare the pay range with the cost of any extra study and check whether relevant research work counts toward starting pay."
+   },
+   {
+    "label": "Collection responsibility",
+    "text": "Ordering a list of titles and deciding how to spend a collections budget are different assignments. Ask whether selecting materials, handling renewals or supervising technical services changes the grade."
+   },
+   {
+    "label": "Work year and hours",
+    "text": "Check how many weeks and hours the offer covers. A school calendar, a year-round branch schedule and a part-time college appointment can produce very different annual earnings at similar hourly rates."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Will finishing a library master's raise my pay?",
+    "a": "It can qualify you for professional jobs that were closed to you as a technician. Check whether your employer adjusts pay when you earn the degree or expects you to apply for a librarian vacancy. Look up the starting step for that class before choosing a program."
+   },
+   {
+    "q": "How should I compare two public library offers?",
+    "a": "Ask each system which pay step it would offer for your years of experience. Compare weekly hours, weekend rotations, paid leave and the cost of benefits. If one job covers several branches, ask about travel time and mileage between locations during a shift."
+   }
+  ]
+ },
+ "fitness-manager": {
+  "factors": [
+   {
+    "label": "Guaranteed pay",
+    "text": "Separate the hourly rate or salary from projected commissions. Ask how many hours the club guarantees and whether meetings, floor shifts and sessions with paying clients have different rates."
+   },
+   {
+    "label": "Sales commission",
+    "text": "Ask what earns a commission. A package sold, a payment collected and a session delivered can fall in three different months. Check what happens if the member cancels or asks for a refund."
+   },
+   {
+    "label": "Team bonus",
+    "text": "If a bonus depends on department sales, ask how many trainers are on staff and what the team sold recently. A new club still hiring staff may have a very different first quarter from an established one."
+   },
+   {
+    "label": "Client schedule",
+    "text": "Where managers get paid per session, an afternoon spent interviewing trainers can cut into session earnings. Ask how many clients you can realistically keep while running the department."
+   },
+   {
+    "label": "Number of clubs",
+    "text": "District roles may involve hiring instructors, setting schedules and reviewing budgets for several gyms. Compare travel expenses, time on the road and how each club's results count toward incentive pay."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I estimate my first month's commission?",
+    "a": "Ask for a sample pay statement with names removed and the written plan. Work through one package paid in installments. Find out who gets credit if you book the consultation and another trainer closes the sale. Check the first date that money could reach your paycheck."
+   },
+   {
+    "q": "Can a trainer earn more than a fitness manager?",
+    "a": "Yes, if the trainer has a full book at a strong session rate and the manager gives up paid sessions for staff duties. Compare a normal month of training income with the manager's base and a realistic bonus. Include the time both jobs take outside appointments."
+   }
+  ]
+ },
+ "monitor-technician": {
+  "factors": [
+   {
+    "label": "Prior experience",
+    "text": "Ask how the hospital credits time on another telemetry unit, in patient care or reading rhythms. Describe your prior assignments and use practice strips to show which rhythms you can identify."
+   },
+   {
+    "label": "Night shifts",
+    "text": "Check which hours qualify for a night differential. A shift that starts in the afternoon may include hours at different rates. Ask payroll to show how a typical shift breaks down."
+   },
+   {
+    "label": "Weekend rotation",
+    "text": "Compare the number of weekends and holidays in a schedule cycle. Ask if weekend pay can be combined with a night differential or whether only one premium applies to those hours."
+   },
+   {
+    "label": "Per diem work",
+    "text": "A per diem posting may list an hourly rate without promising a regular week. Ask what shifts you must offer, how often the unit cancels and whether the job includes paid leave."
+   },
+   {
+    "label": "Combined positions",
+    "text": "A monitor technician who covers a unit desk may also answer calls and maintain records. Check the job grade and who provides monitor coverage while you handle other duties."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Does rhythm certification increase my pay?",
+    "a": "Check the hospital's pay policy. A posting can list Certified Rhythm Analysis Technician as preferred and still base the offer on experience and education. Ask whether the credential changes your starting grade, earns a separate premium or qualifies you for another position."
+   },
+   {
+    "q": "How do I compare a day job with per diem nights?",
+    "a": "Work out the hours the day job guarantees in a pay period. For nights, count only shifts you can reasonably expect to work and apply any differential to eligible hours. Check the cost of replacing benefits and ask how far ahead you will know the schedule."
+   }
+  ]
+ },
+ "endoscopy-technician": {
+  "factors": [
+   {
+    "label": "Technician level",
+    "text": "Compare the requirements for Level I and Level II at the same hospital. Prior endoscopy work or surgical technology training may qualify you for a different level. Ask which pay range goes with each."
+   },
+   {
+    "label": "On-call work",
+    "text": "A daytime job can still put you on call. Ask how often your turn comes up, how close you must stay to the hospital and what the unit pays for standby time and a return to work."
+   },
+   {
+    "label": "Regular or as needed",
+    "text": "Compare a fixed schedule with shifts offered as needed. Ask how many hours are guaranteed, how late a shift can be canceled and whether you qualify for benefits at that number of hours."
+   },
+   {
+    "label": "Reprocessing duties",
+    "text": "If you work both in the room and in scope processing, list the equipment you are cleared to handle. Ask whether a reprocessing credential affects the starting rate or is already expected at that level."
+   },
+   {
+    "label": "Training others",
+    "text": "A senior tech may check room setups, coach new hires or track equipment repairs. Ask whether those duties come with a lead rate and whether it applies on every shift or only when assigned to train."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I compare two endoscopy day shifts?",
+    "a": "Find out when the first room needs to be ready and who stays for a late case. Compare guaranteed hours, the call rotation and any extra pay for returning to the hospital. Ask how many times the person on call came in during a recent week and how long each visit took."
+   },
+   {
+    "q": "Does scope certification bring a raise?",
+    "a": "Ask for the unit's pay policy before enrolling in a course. A credential may help you qualify for a position that includes reprocessing. Check whether the employer pays exam or renewal fees and whether you need to apply for a higher grade to see a change in base pay."
+   }
+  ]
+ },
+ "anesthesia-technician": {
+  "factors": [
+   {
+    "label": "Credential sought",
+    "text": "Compare openings that accept hospital experience with those that require a current anesthesia technology credential. Ask which job level you qualify for and whether certification changes your pay grade."
+   },
+   {
+    "label": "Shift differential",
+    "text": "Some hospital night jobs add a differential to base pay. Ask which hours qualify and whether an evening shift that runs past midnight earns the higher rate for the whole shift or only part of it."
+   },
+   {
+    "label": "Prior experience",
+    "text": "Ask how the department credits work in operating rooms, procedure areas and other hospital units. Give dates and the equipment you handled so the hiring team can place you on its pay scale."
+   },
+   {
+    "label": "Call coverage",
+    "text": "If a job includes call, separate the payment for staying available from pay for returning to the hospital. Find out how often the team actually came in during the last call rotation."
+   },
+   {
+    "label": "Senior duties",
+    "text": "A senior technician may train new staff, manage equipment repairs or organize coverage across procedure areas. Ask whether those duties come with a lead rate or belong to the regular assignment."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Does anesthesia technology certification mean a raise?",
+    "a": "Check the hospital's job descriptions and pay grades. Certification may qualify you to apply for a technologist opening while your current rate stays the same. Ask whether you need to move into a vacant position and which credential the department accepts."
+   },
+   {
+    "q": "How do I compare two anesthesia technician shifts?",
+    "a": "Start with the base rate and guaranteed hours. Add the differential only for hours that qualify. Check how often each shift covers weekends or takes call and what happens if the last case runs late. Compare a normal pay period before adding optional extra shifts."
+   }
+  ]
+ },
+ "sleep-technologist": {
+  "factors": [
+   {
+    "label": "Registration",
+    "text": "Look for the difference between a trainee opening and one requiring registration on arrival. Ask if earning the credential moves you into another pay grade and when that change takes effect."
+   },
+   {
+    "label": "Night schedule",
+    "text": "Ask what hours qualify for evening, overnight or weekend premiums. A lab may schedule training on several shifts before you move to regular nights, which can affect your first paychecks."
+   },
+   {
+    "label": "Sleep lab experience",
+    "text": "Show the studies you have run independently and the problems you can correct during a recording. Ask how the lab credits experience from another center when it sets the starting rate."
+   },
+   {
+    "label": "Testing and scoring",
+    "text": "Some assignments combine overnight recording with scoring, positive airway pressure (PAP) studies or home test instruction. Ask what time the schedule allows for scoring and how the lab pays for work after the last patient leaves."
+   },
+   {
+    "label": "Lead duties",
+    "text": "Teaching new technologists, reviewing how staff score the same recording and troubleshooting equipment across rooms can be part of a senior job. Ask whether training shifts carry added pay."
+   }
+  ],
+  "qa": [
+   {
+    "q": "What should I compare in two sleep lab offers?",
+    "a": "Ask for the base rate, the number of scheduled nights and the hours that qualify for extra pay. Check how the lab handles cancellations and when you are expected to score the record. Include exam reimbursement and the cost of keeping your credentials current."
+   },
+   {
+    "q": "Does registration change a sleep tech's pay?",
+    "a": "It depends on the lab. Some jobs let you finish registration after hire. Others recruit specifically for registered staff. Find out whether passing the exam changes the rate in your current job, qualifies you for another opening or simply lets you keep the assignment."
+   }
+  ]
+ },
+ "medical-records-specialist": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "In the Bureau of Labor Statistics comparison for May 2025, the median annual wage for medical records specialists in hospitals was higher than in physicians' offices. Compare local openings in both settings."
+   },
+   {
+    "label": "Release workload",
+    "text": "Find out whether you will handle routine patient copies or also review complex requests and resolve unclear authority with privacy staff. Check how the employer grades those assignments."
+   },
+   {
+    "label": "Coding credentials",
+    "text": "Some employers require or prefer certification. The Department of Veterans Affairs requires it for its coder jobs. Before paying for a coding exam, check whether it qualifies you for a coder opening and whether it counts toward the pay scale for the records job you have now."
+   },
+   {
+    "label": "Hours and coverage",
+    "text": "A hospital shift may include weekends or nights. Ask about any shift premium, how often you would cover other sites and whether an as-needed (PRN) job comes with a minimum number of hours."
+   },
+   {
+    "label": "Review and training",
+    "text": "A lead specialist may audit completed releases, coach staff on indexing or track overdue requests across sites. Bring examples of the errors you caught and the size of the queue you managed to a pay discussion."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Does a coding certificate raise release of information pay?",
+    "a": "A course in coding can help you read a chart. A release of information (ROI) supervisor may give more weight to experience checking authority, handling difficult requests and reviewing files before release. Ask which qualifications count toward the next pay grade in your own department."
+   },
+   {
+    "q": "How do I compare remote and on-site records jobs?",
+    "a": "Check the rate for your work location, scheduled hours and any travel for training or site coverage. Ask who supplies equipment and what the employer expects for a private workspace. Compare the daily workload too, especially how the team counts requests that cover several years."
+   }
+  ]
+ },
+ "sustainability": {
+  "factors": [
+   {
+    "label": "Type of assignment",
+    "text": "Event work may be paid by the shift or hour, with gaps between shows. Compare the actual calendar of paid events with the hours in a year-round analyst or coordinator position."
+   },
+   {
+    "label": "Technical work",
+    "text": "A role that calls for checking fuel and electricity data across sites can carry more responsibility than monthly data entry. Show how you trace a reported number back to bills and calculations."
+   },
+   {
+    "label": "Plant experience",
+    "text": "For a process job, experience measuring scrap, yield and downtime helps you discuss pay for work on a production line. Ask how much of the job involves running trials with engineering staff."
+   },
+   {
+    "label": "Budget authority",
+    "text": "Check who selects projects, negotiates with vendors and approves spending. A program manager with a capital budget has a different job from a coordinator who collects quarterly updates."
+   },
+   {
+    "label": "Reporting scope",
+    "text": "A lead may have to defend calculations during an outside review and resolve differences across business units. Ask how many sites report in and whether you sign off on the final figures."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I make a case for higher specialist pay?",
+    "a": "Bring a project with a starting measure, what changed and the result after costs. Explain who verified the figures and whether the result lasted. If you now review work from several sites, show how that responsibility has grown since your last pay review."
+   },
+   {
+    "q": "How should I compare a venue job with an internship?",
+    "a": "Get the event list and expected hours for setup, the show and cleanup. For the internship, check weekly hours and the end date. Compare total expected pay over the same months, then allow for travel and any gaps. Ask what happens to a shift if an event is canceled."
+   }
+  ]
+ },
+ "laundry-attendant": {
+  "factors": [
+   {
+    "label": "Weekly hours",
+    "text": "Compare the hours on a weekend-only job with a regular weekday schedule. Ask how early the schedule comes out and whether shifts end at a set time or when the last load is folded."
+   },
+   {
+    "label": "Work assignment",
+    "text": "A folding position, a machine operator job and a linen delivery route can have different rates. Ask which job you will be paid for if you rotate among all three in a shift."
+   },
+   {
+    "label": "Setting",
+    "text": "Compare local hotels, care facilities and larger laundries. Check paid leave, uniforms, meal costs and benefits along with the hourly rate and the number of days on the schedule."
+   },
+   {
+    "label": "Weekend rotation",
+    "text": "Ask whether the employer adds a premium for evenings or weekends and which hours count. A job on alternating weekends has a different mix of hours from one scheduled every Friday through Sunday."
+   },
+   {
+    "label": "Lead work",
+    "text": "Keeping linen counts, planning loads across several machines and teaching new aides can help you qualify for lead duties. Ask how the rate changes when you take charge of the laundry room."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can I qualify for a higher laundry rate?",
+    "a": "Learn to run the machines as well as fold, track damaged pieces and plan deliveries around the floors that are short. Ask to learn the linen inventory and shift handoff. Check whether the employer has a separate rate for operators, trainers or leads before taking on regular extra duties."
+   },
+   {
+    "q": "How do I compare seasonal and year-round laundry jobs?",
+    "a": "Ask for the expected start and end dates and the paid hours in a typical week. Multiply weekly hours by the weeks of work you can count on. Compare the result with a year-round schedule, then check paid holidays, leave and any cost for uniforms or transportation."
+   }
+  ]
+ },
+ "quality-assurance-specialist": {
+  "factors": [
+   {
+    "label": "Work setting",
+    "text": "Federal data for May 2025 show a higher median annual wage for quality control inspectors in manufacturing than in wholesale trade. Those figures best describe inspection jobs. Compare audit positions separately."
+   },
+   {
+    "label": "Measurement skills",
+    "text": "Reading drawings, choosing a gauge and recording measurements can qualify you for work beyond visual checks. Ask which instruments the employer tests on and which skills count toward the next grade."
+   },
+   {
+    "label": "Scope of decisions",
+    "text": "Find out whether you record results, place lots on hold or lead investigations across several lines. Ask how the employer sets pay for people who also review supplier corrections and sign off on follow-up checks."
+   },
+   {
+    "label": "Shift assignment",
+    "text": "An evening shift may carry extra pay. Ask how shifts are assigned, whether overtime is common before shipment dates and how much notice you get when production runs into the weekend."
+   },
+   {
+    "label": "Field assignments",
+    "text": "For construction work, compare travel between projects, expected hours on site and the length of the assignment. Ask which travel costs the employer covers and where you will work between projects."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a quality technician qualify for higher pay?",
+    "a": "Learn to read the current drawing, check measuring equipment and explain a result close to a limit. Ask to help investigate a repeated defect and verify the fix on later lots. Take those examples to a review for a lead or specialist opening and check its pay range."
+   },
+   {
+    "q": "Is a quality certification worth paying for?",
+    "a": "Check the jobs you want for a named credential and the experience they require. Ask whether your employer pays exam fees or changes your grade after you pass. A technician exam may help with inspection work while a site role may call for experience with a specific construction test."
+   }
+  ]
+ },
+ "building-engineer": {
+  "factors": [
+   {
+    "label": "Plant license",
+    "text": "Where operators need a license, the class can limit which equipment you can run on your own. Compare the site's boiler type and capacity with your license before applying for a higher operator grade."
+   },
+   {
+    "label": "Controls experience",
+    "text": "Finding a schedule error in a building automation system takes different skills from changing filters. Ask whether the site needs an operator who reads alarms or a specialist who also changes control programs."
+   },
+   {
+    "label": "Shift rotation",
+    "text": "Check whether the posted rate includes a night premium and how often the rotation puts you on nights. A fixed daytime job and a rotating plant shift can produce different paychecks at the same base rate."
+   },
+   {
+    "label": "Mobile coverage",
+    "text": "Find out where the workday starts, who supplies the vehicle and tools and how the employer handles time between properties. A long route can leave little time for planned repairs."
+   },
+   {
+    "label": "Chief duties",
+    "text": "Ask how many workers report to the chief, who manages the repair budget and who answers emergency calls after hours. Include contractor supervision and shutdown planning when discussing the range."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Will Section 608 certification increase my pay?",
+    "a": "It can help you qualify for work that includes servicing covered refrigeration equipment. Check whether the building crew handles that work or calls an outside contractor. Ask which certification type the site needs and whether it changes the grade for your position."
+   },
+   {
+    "q": "How do I compare jobs with different call rotations?",
+    "a": "Ask for the last few months of call logs with names removed. Count how often engineers came back on site and how long they stayed. Check pay for standby time, travel and each return visit. A week on call at a single hotel may look different from covering a district."
+   }
+  ]
+ },
+ "bus-monitor": {
+  "factors": [
+   {
+    "label": "Length of the route",
+    "text": "Compare paid minutes on both runs, including assigned checks and reports. A route that ties up your morning and late afternoon may still offer only a few hours of work a day."
+   },
+   {
+    "label": "School calendar",
+    "text": "Check the number of working days, whether summer routes are available and how school breaks affect your paychecks. A school-year position can have a regular daily schedule for only part of the year."
+   },
+   {
+    "label": "Substitute work",
+    "text": "Ask how the dispatcher offers open routes and whether you can count on both runs. A substitute who covers one afternoon at a time can have very different weekly hours from a regular aide."
+   },
+   {
+    "label": "Classroom hours",
+    "text": "A combined center and bus aide job may fill the gap between trips with classroom work. Find out whether the same rate applies to both assignments and how the transition time is recorded."
+   },
+   {
+    "label": "Additional trips",
+    "text": "Field trips, midday preschool runs and after-school routes may add paid hours. Ask who gets those trips, whether there is a minimum for each call and how long you stay with the group."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How do I calculate hours on a split bus route?",
+    "a": "If the morning assignment is 1 hour 45 minutes and the afternoon assignment is 2 hours 15 minutes, that's 4 hours a day or 20 hours in a five-day week. Ask about any duties between runs and how the district records training, route delays and end-of-trip checks."
+   },
+   {
+    "q": "How can I compare two school bus monitor offers?",
+    "a": "Start with the hourly rate, paid hours per day and scheduled days per school year. Ask which hours are guaranteed, what happens on early dismissal days and whether a summer assignment is separate. Include the cost of getting to the bus yard twice a day in your comparison."
+   }
+  ]
+ },
+ "surveyor": {
+  "factors": [
+   {
+    "label": "License and responsibility",
+    "text": "Compare work under supervision with a job that requires a state license to provide surveying services to clients and certify work. Ask whether the employer changes your grade when you qualify."
+   },
+   {
+    "label": "Crew leadership",
+    "text": "A party chief plans setups, directs instrument operators and checks the day's data. If you lead crews, describe the projects, crew size and checks you handled when negotiating a starting rate."
+   },
+   {
+    "label": "Industry",
+    "text": "In federal data for May 2025, surveyors in utilities had a higher median annual wage than those in construction. Look at surveyor and technician rates separately when comparing employers."
+   },
+   {
+    "label": "Travel and long days",
+    "text": "A distant assignment may involve long drives and nights away. Ask when paid time begins, who covers mileage and lodging and how often crews work extra hours to finish before equipment moves onto the site."
+   },
+   {
+    "label": "Office and field skills",
+    "text": "Someone who can collect points and turn them into checked drawings can apply for both field and CAD work. Ask which tasks count toward a senior grade and how much of the week goes to each."
+   }
+  ],
+  "qa": [
+   {
+    "q": "Does a surveying license change what I can earn?",
+    "a": "It opens jobs that involve offering surveys to the public and certifying property documents. Compare the pay and responsibilities of a licensed project surveyor with those of a crew chief. Ask about review duties, client work and how the firm handles license renewal costs."
+   },
+   {
+    "q": "How should I compare a traveling crew job with CAD work?",
+    "a": "Ask for a sample week for each job. Count field hours, office time and paid travel separately. Find out what happens to hours when weather cancels a field day. Keep reimbursements for hotels and meals separate from your pay when comparing the offers."
+   }
+  ]
+ },
+ "document-controller": {
+  "factors": [
+   {
+    "label": "Release responsibility",
+    "text": "Compare a clerk job entering files with a specialist job checking a full package before it goes to purchasing or the field. Ask who makes the last document check and handles corrections."
+   },
+   {
+    "label": "System administration",
+    "text": "A user may upload drawings and run reports. An administrator may also set permissions, build review routes and test changes. Show which of those tasks you handled when discussing your pay level."
+   },
+   {
+    "label": "Project experience",
+    "text": "Knowing how drawings, supplier submissions and purchase packages fit together can qualify you for a project specialist role. In a food, drug or device plant, experience with quality procedures and audits counts. Bring an example of a problem you caught."
+   },
+   {
+    "label": "Site and shift",
+    "text": "Check whether the job is based in a project office, at a plant or across sites. Ask about shift hours, travel and any extra coverage during major drawing releases or a project handover."
+   },
+   {
+    "label": "Team scope",
+    "text": "A lead may divide work among controllers, train suppliers on file rules and handle client reviews. Ask how many people and projects the role covers and whether it includes setting up new projects."
+   }
+  ],
+  "qa": [
+   {
+    "q": "How can a document controller move up in pay?",
+    "a": "Learn to run a review cycle from receipt through release. Ask to help test permission changes, resolve duplicate numbers or prepare the final index for a client. Keep examples of issues you caught and how you verified the correction for a senior or lead interview."
+   },
+   {
+    "q": "How do I compare project pay with a permanent role?",
+    "a": "Check the expected end date, hours per week and whether there is another assignment after handover. Find out how the employer pays for travel, late releases and time between projects. Compare the likely total for the same period with regular pay and benefits in the permanent job."
+   }
+  ]
  }
 }

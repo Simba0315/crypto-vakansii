@@ -2320,7 +2320,8 @@ STUDIED = {s_: _HS for s_ in (
     "retail", "retail-sales-associate", "barista", "warehouse-associate", "grocery-associate", "food-service-worker", "hotel-guest-services", "delivery-driver", "driver-chauffeur",
     "janitor-cleaner", "production-worker", "physical-security", "call-center", "chat-support", "customer-support", "receptionist", "data-entry", "animal-caretaker", "butcher",
     "construction-laborer", "inventory-specialist", "casino", "robot-operator", "administrative-assistant", "automotive-sales", "supervisor", "production-supervisor",
-    "store-manager", "brand-ambassador", "merchant-support", "real-estate-agent", "insurance-agent", "medication-aide")}
+    "store-manager", "brand-ambassador", "merchant-support", "real-estate-agent", "insurance-agent", "medication-aide",
+    "assistant-manager", "loss-prevention", "household-manager", "tour-guide", "tree-trimmer", "mover", "laundry-attendant", "bus-monitor")}
 STUDIED |= {
     "chef-cook": _CERT("Culinary Arts Certificate", "Example Culinary School"), "hospitality": _CERT("Culinary Arts Certificate", "Example Culinary School"),
     "electrician": _CERT("Electrical Apprenticeship", "Example Apprenticeship Program", 4), "plumber-pipefitter": _CERT("Plumbing Apprenticeship", "Example Apprenticeship Program", 4),
@@ -2337,6 +2338,13 @@ STUDIED |= {
     "electrical-technician": _CERT("Associate Degree in Electronics Technology", "Example Community College", 2), "semiconductor-fab": _CERT("Associate Degree in Electronics Technology", "Example Community College", 2),
     "mechanical-technician": _CERT("Associate Degree in Mechanical Technology", "Example Community College", 2), "power-plant-operator": _CERT("Associate Degree in Power Plant Technology", years=2),
     "field-service": _CERT("Associate Degree in Electronics Technology", "Example Community College", 2), "robotics": _UNI("Robotics Engineering"),
+    # 24 Dec 2026, the 23 roles for jobs that had no list
+    "scheduler": _CERT("Medical Office Administration Certificate", "Example Community College"), "monitor-technician": _CERT("Telemetry Technician Certificate", "Example Community College"),
+    "endoscopy-technician": _CERT("Endoscopy Technician Certificate", "Example Community College"), "sleep-technologist": _CERT("Polysomnographic Technology Certificate", "Example Community College"),
+    "anesthesia-technician": _CERT("Associate Degree in Anesthesia Technology", "Example Community College", 2), "building-engineer": _CERT("Building Systems and HVAC Certificate"),
+    "medical-records-specialist": _CERT("Associate Degree in Health Information Management", "Example Community College", 2), "document-controller": _CERT("Associate Degree in Business Administration", "Example Community College", 2),
+    "quality-assurance-specialist": _UNI("Biology"), "sustainability": _UNI("Environmental Science"), "fitness-manager": _UNI("Exercise Science"), "interior-designer": _UNI("Interior Design"), "surveyor": _UNI("Surveying and Geomatics"),
+    "architect": ("Bachelor of Architecture (B.Arch)", "Example University", 5), "librarian": ("Master of Library and Information Science (MLIS)", "Example University", 2),
     # degrees the law or the profession asks for
     "nursing": ("Bachelor of Science in Nursing (BSN)", "Example University", 4), "nurse-practitioner": ("Master of Science in Nursing (MSN)", "Example University", 3),
     "physician": ("Doctor of Medicine (MD)", "Example Medical School", 4), "medical-director": ("Doctor of Medicine (MD)", "Example Medical School", 4),
@@ -2373,18 +2381,23 @@ FIELD_DEGREE = {"software-development": "Computer Science", "ai-machine-learning
                 "retail-hospitality": "Hospitality Management", "crypto-web3": "Computer Science", "internships-entry-level": "Business Administration"}
 # The invented employers, where "Example Company" would not say what kind of place it is.
 WORKED_AT = {s_: v_ for ss_, v_ in {
-    "nursing physician medical-director nurse-practitioner physician-assistant healthcare care-coordinator clinical-informatics healthcare-administrator podiatrist chaplain": ("Example General Hospital", "Example Medical Center"),
+    "nursing physician medical-director nurse-practitioner physician-assistant healthcare care-coordinator clinical-informatics healthcare-administrator podiatrist chaplain scheduler monitor-technician endoscopy-technician anesthesia-technician medical-records-specialist": ("Example General Hospital", "Example Medical Center"),
     "pharmacist pharmacy-technician": ("Example Pharmacy", "Another Example Pharmacy"), "rehab-therapist": ("Example Rehabilitation Center", "Example General Hospital"), "medical-coder billing-specialist": ("Example Medical Group", "Example Health Clinic"),
     "mental-health mental-health-counselor behavior-analyst": ("Example Counseling Center", "Example Community Clinic"), "medication-aide": ("Example Senior Living", "Example Care Home"),
     "legal-counsel commercial-counsel employment-counsel general-counsel intellectual-property litigation legal-intern paralegal": ("Example Law Firm", "Another Example Law Firm"),
     "education": ("Example High School", "Example Middle School"), "professor phd": ("Example University", "Example State University"), "barista": ("Example Coffee", "Another Example Café"),
     "chef-cook hospitality food-service-worker": ("Example Restaurant", "Another Example Kitchen"), "hotel-guest-services": ("Example Hotel", "Example Inn"), "casino": ("Example Casino", "Example Resort"),
-    "retail retail-sales-associate store-manager visual-merchandiser": ("Example Store", "Another Example Shop"), "grocery-associate butcher": ("Example Market", "Another Example Grocery"),
+    "retail retail-sales-associate store-manager visual-merchandiser assistant-manager loss-prevention": ("Example Store", "Another Example Shop"), "grocery-associate butcher": ("Example Market", "Another Example Grocery"),
     "warehouse-associate inventory-specialist": ("Example Logistics", "Example Distribution"), "delivery-driver driver-chauffeur": ("Example Delivery", "Example Transport"), "electrician": ("Example Electric", "Another Example Electric"),
     "plumber-pipefitter": ("Example Plumbing", "Another Example Plumbing"), "hvac-technician": ("Example Heating and Air", "Another Example HVAC"), "mechanic": ("Example Auto Repair", "Another Example Garage"),
     "welder fabrication-technician machinist": ("Example Metalworks", "Another Example Shop"), "construction-laborer superintendent construction construction-manager estimator": ("Example Construction", "Another Example Builders"),
     "janitor-cleaner": ("Example Building Services", "Another Example Cleaning"), "animal-caretaker": ("Example Animal Shelter", "Example Pet Boarding"), "real-estate-agent property-manager": ("Example Realty", "Another Example Realty"),
     "insurance-agent claims-adjuster underwriter": ("Example Insurance", "Another Example Insurance"), "personal-banker banking-operations mortgage-loan-officer": ("Example Bank", "Example Credit Union"),
+    "architect interior-designer": ("Example Architects", "Another Example Design Studio"), "household-manager": ("Private Household", "Example Household Services"), "tour-guide": ("Example City Tours", "Example Museum"),
+    "tree-trimmer": ("Example Tree Service", "Another Example Tree Care"), "mover": ("Example Moving", "Another Example Movers"), "librarian": ("Example Public Library", "Example College Library"),
+    "fitness-manager": ("Example Fitness Club", "Another Example Gym"), "sleep-technologist": ("Example Sleep Center", "Example General Hospital"), "laundry-attendant": ("Example Hotel", "Example Laundry"),
+    "building-engineer": ("Example Property Management", "Example Office Tower"), "bus-monitor": ("Example School District", "Example Student Transportation"), "surveyor": ("Example Land Surveying", "Example Engineering Group"),
+    "document-controller": ("Example Engineering Group", "Example Construction"), "quality-assurance-specialist": ("Example Pharmaceuticals", "Example Foods"),
     "chemist biologist lab-technician life-sciences": ("Example Laboratories", "Another Example Lab")}.items() for s_ in ss_.split()}
 
 

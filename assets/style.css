@@ -1611,6 +1611,7 @@ nav a.nl.hasmenu:has(+.nlb:hover){color:var(--text);background-color:var(--bg2)}
 #rb-pastebox textarea{width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
 #rb-pastebox p{margin-top:8px}
 .rb-impmsg{margin:10px 0 0!important}
+.rb-impmsg + .sure-box{margin:10px 0 18px}
 
 /* /free-resume-builders/: what a free user of each builder can download */
 .fbt{width:100%;border-collapse:collapse;font-size:14px;min-width:880px}

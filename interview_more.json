@@ -64757,5 +64757,1776 @@
     "I put new product behind older product so the oldest sells first, and I check every package for date, color, smell, leaks and swollen packaging. Anything near its date gets marked down under store policy, and anything off gets pulled and logged. I never repackage or relabel product to stretch a date."
    ]
   ]
+ },
+ "assistant-manager": {
+  "heading": "Assistant manager questions",
+  "qs": [
+   [
+    "You have two cashiers and a floor associate. One cashier calls out before the lunch rush. What changes?",
+    "Whether the front end stays covered.",
+    "Assigning the trained people, keeping breaks on the plan and moving lower priority work.",
+    "I check whether the floor associate can ring sales. If so, I put them on the second till and cover the floor. Otherwise I take the till. I line up relief for breaks and move the display change to the afternoon, then tell the manager what will wait."
+   ],
+   [
+    "The register report shows 480 dollars in cash. You count 380. Where do you look?",
+    "How you trace a cash shortage.",
+    "A recount, a check for a recorded cash pickup or refund and a report of the actual difference.",
+    "I get a second count under our cash policy. The first count is 100 dollars short. I compare the pickup slips and cash refunds with the register report. If a pickup was missed I document it. Otherwise I report the shortage and keep the original count."
+   ],
+   [
+    "A shopper points to a sale sign but the item rings at full price. What do you authorize?",
+    "How you handle a price dispute at the till.",
+    "Checking the item, sign and dates, following the applicable pricing policy and correcting the display.",
+    "I have an associate bring me the sign details while I check the item number. I follow our local pricing instructions and call for approval if the adjustment exceeds my limit. I also have someone check the rest of that rack before the next sale."
+   ],
+   [
+    "How would you set up the floor for a big release at opening?",
+    "How you organize stock and traffic.",
+    "A stock check, clear assignments and a consistent way to explain any purchase limit.",
+    "I count what actually arrived and separate any units already promised for pickup. I brief the door associate on the store's limit and give cashiers the same wording. I put someone near the display to replenish it and tell me when we're down to the last box."
+   ],
+   [
+    "A pickup order shows ready but the bag isn't on the shelf. What do you do?",
+    "Whether you can trace a missing order.",
+    "Checking the order history, staged bags and store stock before offering a remedy.",
+    "I verify the order and pickup details, then check whether anyone already marked it collected. I search the holding area by order number and check with the person who packed it. Before pulling a replacement I make sure we won't hand out the same order twice."
+   ],
+   [
+    "You have 96 payroll hours left and 18 shifts of 6 hours on the plan. What would you change?",
+    "Your ability to budget store hours.",
+    "Finding the 12-hour gap and protecting opening, closing and peak coverage.",
+    "I get 108 scheduled hours, so I'm 12 over. I mark the key holders and rush periods first. I'd look for 12 hours of overlap in the draft schedule. If that leaves us short at closing, I'd take the gap to my manager before posting shifts."
+   ],
+   [
+    "A cashier keeps calling for help with exchanges. How do you coach them?",
+    "Whether you can teach at the register.",
+    "Watching one exchange, demonstrating the missed step and checking the next attempt.",
+    "I cover the line and ask the cashier to walk me through an exchange in training mode. Last time this happened, the cashier was starting a new sale before finding the receipt. I showed the lookup first and watched them repeat it with another example."
+   ],
+   [
+    "A carton is marked 24 units. You find 21 and the driver is waiting. What goes on the receiving record?",
+    "How you keep inventory accurate.",
+    "A second count, a check for split shipments and a documented three-unit shortage.",
+    "I check the packing list and count again with another associate. If the other three aren't packed separately, I record 21 received and a shortage of three. I note any damage and follow our receiving procedure before signing anything."
+   ],
+   [
+    "The store had 300 visitors and 54 sales. How would you discuss conversion at handoff?",
+    "Whether you can interpret a floor report.",
+    "Dividing transactions by visitors and looking at coverage before drawing conclusions.",
+    "I get 18 sales per 100 visitors, or 18% conversion. I'd check the counter and compare similar hours last week. If we had long lines when the truck came in, I'd try a different unloading time and compare the next delivery day."
+   ],
+   [
+    "A regular customer wants a refund outside your approval limit. What can you offer?",
+    "How you use delegated authority.",
+    "Checking the receipt, explaining available options and taking the exception to the right person.",
+    "I look up the sale and check what the policy allows. I explain any exchange I can approve and contact the manager about the requested refund. I give the customer a time for an update. I won't split the return into smaller ones to get around my limit."
+   ],
+   [
+    "The closing key holder is delayed and your shift is ending. How do you hand over?",
+    "Whether you keep control of keys and the close.",
+    "Contacting authorized relief, maintaining coverage and recording time actually worked.",
+    "I call the store manager for another approved closer and confirm who can stay with me. I keep the keys until I can sign them over under our procedure. I record the extra time I work and walk the closer through the outstanding cash pickup."
+   ],
+   [
+    "What do you leave for the opening manager after a sale ends overnight?",
+    "Whether the next shift can open with correct signs and prices.",
+    "A check of expired signs, a list of unfinished changes and a way to test prices.",
+    "I take down the old signs at the scheduled change and mark each fixture on the floor map. I leave the opener a list of tags still to change and a sample item number from each offer to scan before customers arrive."
+   ]
+  ]
+ },
+ "interior-designer": {
+  "heading": "Interior designer questions",
+  "qs": [
+   [
+    "How do you turn a request for an open office into a floor plan?",
+    "How you find out what work the space must support.",
+    "Head count on busy days, work habits, privacy, shared rooms and a layout users can test.",
+    "I ask who comes in on the same day and who spends time on calls. Then I map the groups that need to sit together. I sketch a desk area and quiet rooms and have staff trace a trip from the entrance to a meeting with a visitor."
+   ],
+   [
+    "A wall measures 14 feet on the plan and 13 feet 8 inches on site. Will four 42-inch cabinets fit?",
+    "Whether you catch a dimension error before fabrication.",
+    "A 168-inch run in 164 inches, a field check and a revised cabinet drawing.",
+    "I get 168 inches of cabinets and only 164 inches of wall. I'm short four inches even before allowing for fillers. I remeasure between finished faces and hold the order until the cabinet shop has a revised layout we can check."
+   ],
+   [
+    "How would you show a client why a smaller dining table works better?",
+    "How you demonstrate clearance in use.",
+    "A scaled plan or taped outline with chairs pulled out and a walk around the table.",
+    "I tape both outlines on the floor and bring in chairs close to the ones we plan to buy. I ask someone to sit while we carry a tray past the chair. Then I show how much seating each size gives us and where an extension leaf could go."
+   ],
+   [
+    "The paint sample looks gray at noon and green at dinner. How do you settle the choice?",
+    "How you review color under actual room lighting.",
+    "Large samples, adjacent finishes and approval under both lighting conditions.",
+    "I put larger samples beside the floor and curtain fabric on two walls. I look again with the lamps the client will use at night. Once we agree on a color I record the exact paint code and sheen in the room finish schedule."
+   ],
+   [
+    "A pendant lands over the edge of the conference table. Which drawings do you check?",
+    "Whether you coordinate furniture and ceiling plans.",
+    "Overlay the current plans, check the table location and agree on a change with the electrical team.",
+    "I line up the furniture plan and the reflected ceiling plan using the same column lines. I check the table size and the floor box location. I ask the electrical designer to review the proposed pendant location before I issue the change."
+   ],
+   [
+    "What goes on your FF&E schedule for an upholstered chair?",
+    "Whether a buyer can order from your information.",
+    "A tag tied to the plan, model, finish, upholstery, quantity and purchase details.",
+    "I give the chair a tag that matches the plan. I list the maker, model, size, frame finish, fabric code and color. I count by room and add the quote date, lead time and approval status so the buyer knows which version to order."
+   ],
+   [
+    "How many cartons cover 360 square feet with a specified 10% extra if each covers 24 square feet?",
+    "How you turn a floor area into an order.",
+    "396 square feet with the allowance, rounded up from 16.5 to 17 cartons.",
+    "I add 36 square feet to the measured 360. That gives me 396 square feet, or 16 and a half cartons. I order 17 whole cartons for 408 square feet of coverage and check that the quote uses the same carton size."
+   ],
+   [
+    "A specified sofa ships after move-in. What do you offer the client?",
+    "Your judgment on substitutions and delivery risk.",
+    "Confirmed dates, a comparable alternative, full costs and written approval.",
+    "I ask for the earliest delivery to the room, including freight time. I show the client a stocked sofa with similar dimensions and fabric alongside the cost of temporary seating. I get their choice in writing and update the order list."
+   ],
+   [
+    "How do you review a reception desk shop drawing?",
+    "Whether you can read a fabricator's details against design intent.",
+    "Compare plan, elevations and sections with field dimensions, equipment and finish selections.",
+    "I check which side the return is on from the receptionist's seat. I compare counter heights and knee space with the approved details, then check cable openings against the equipment plan. I mark questions for the shop before fabrication."
+   ],
+   [
+    "How do you cut the finish budget while keeping the lobby design recognizable?",
+    "How you protect the part of the design the client values.",
+    "Identify the priority, price alternatives installed and show the revised materials together.",
+    "I ask which view sold the client on the lobby. On one project we kept the wood at reception and used paint on the side walls. I priced both schemes with labor and brought samples so the client could see the new transition."
+   ],
+   [
+    "How do you check that a large sectional can get into a high-rise apartment?",
+    "Whether your measurements cover the delivery route.",
+    "Packaged dimensions, tight turns, elevator openings and a delivery plan checked with the installer.",
+    "I get the size of each boxed section and walk the route from the loading dock. I measure door openings, the elevator cab and the turn at the apartment. If a section looks tight I ask the installer to check a template before we order."
+   ],
+   [
+    "What do you take on a final walk through furnished rooms?",
+    "How you document unfinished or incorrect work.",
+    "Current plans and schedules, a room-by-room record and a way to confirm corrections.",
+    "I bring the approved furniture and finish schedules. In each room I match pieces to tags and photograph damage or missing trim. I give each item a location, an owner and a due date, then check the repair before I close it."
+   ]
+  ]
+ },
+ "architect": {
+  "heading": "Architect and architectural designer questions",
+  "qs": [
+   [
+    "How would you turn a principal's request for a quieter classroom wing into a plan?",
+    "How you turn a complaint into design criteria.",
+    "Identify noise sources and circulation, compare layouts and review the tradeoffs with school staff.",
+    "I'd walk the wing at class change and during lunch. I'd mark the cafeteria doors, mechanical rooms and paths to the gym. Then I'd draw two layouts, one with storage as a buffer and one with a different route to the gym, and ask teachers what each would disrupt."
+   ],
+   [
+    "At a scale of 1/4 inch to a foot, a wall measures 3 1/2 inches on paper. How long is it?",
+    "Scale reading and care with reduced prints.",
+    "Four feet per inch means 14 feet, with a check of print scale and written dimensions.",
+    "I get four feet per inch, so three and a half inches represents 14 feet. I check the graphic scale because someone may have printed a full sheet on smaller paper. If the written dimension disagrees, I resolve it before anyone lays out the wall."
+   ],
+   [
+    "A duct crosses a beam above a fixed ceiling. How do you clear the clash?",
+    "Whether you coordinate in section.",
+    "Confirm elevations and space for insulation, involve both engineers and recheck the coordinated views.",
+    "I cut a section through the crossing and check the underside of the beam and the space above the ceiling. I ask the mechanical engineer about a different route and bring in structural if needed. I check the revised section before closing the issue."
+   ],
+   [
+    "What do you check when a clinic exam room door changes swing?",
+    "How you follow a revision through the set.",
+    "Check both sides for clearance, adjacent fixtures, hardware, egress and the schedule.",
+    "I draw the new swing with the equipment and casework visible. I check maneuvering space on both sides against the applicable rules and look for conflicts with the corridor. Then I check the hardware, switch location, plan and door schedule together."
+   ],
+   [
+    "How do you organize a permit resubmission with comments from three reviewers?",
+    "Control of permit revisions.",
+    "Track each comment, assign responses and tie the written reply to the changed sheets.",
+    "I put each comment in a log with its reviewer and sheet number. I assign the engineering questions and check the replies against our plans. Before sending the set back I give each reviewer a response pointing to the revised detail or explaining our reasoning."
+   ],
+   [
+    "What would you show on a hospital renovation phasing plan?",
+    "How you design around ongoing care.",
+    "Identify occupied space, routes, temporary separations and transitions with facility staff.",
+    "I meet with facilities and the clinical leads to mark which rooms have to stay open. I draw the patient and contractor paths for each phase and ask the team to review barriers and shutdowns. I check the day between phases as carefully as the finished wing."
+   ],
+   [
+    "How would you check a data center equipment replacement route?",
+    "Whether equipment can get through the finished building.",
+    "Trace clear dimensions, turning space and overhead restrictions with the equipment team.",
+    "I start with the dimensions of the largest replacement unit and its handling gear. I trace the path from the loading area in plan and section. I flag tight turns and low pipes and ask the engineer to confirm floor loads before we settle on the route."
+   ],
+   [
+    "A shop drawing shifts a mullion. What do you review?",
+    "How you read a submittal against design intent.",
+    "Compare the proposed position with elevations, partition ends and adjoining details and document the response.",
+    "I overlay the proposed grid on our elevation and floor plan. Once I found the new line put a partition end against clear glass. I marked the conflict on the submittal, asked for a revision and checked the corrected location on the return."
+   ],
+   [
+    "How do you answer a field question about a wall that won't fit as drawn?",
+    "Your handling of a request for information.",
+    "Get field dimensions, find affected systems, issue a coordinated reply and flag potential changes.",
+    "I ask for a dimensioned field sketch and the drawing reference. I check what runs in the wall and what space the next room needs. I coordinate a sketch with the consultants and route any change in cost or time through the project's approval process."
+   ],
+   [
+    "What do you look for before issuing a set from a shared model?",
+    "Whether you check what the builder will receive.",
+    "Check links, view settings, tags, references and the exported sheet set.",
+    "I confirm that the engineers' backgrounds are current. Then I open the exported sheets and follow a few section marks through to their details. I look for hidden notes, missing tags and stray revision marks and compare the sheet index with the actual files."
+   ],
+   [
+    "An owner asks to cut a bay from a school addition. How do you test the savings?",
+    "How you connect scope, cost and function.",
+    "Compare usable rooms and circulation, check structural and service impacts and obtain a revised estimate.",
+    "I'd redraw the room layout first to see whether we still have the teaching space we promised. I'd ask the engineers what moves with the end wall and give the estimator both schemes. I'd show the owner the lost space alongside the revised estimate."
+   ],
+   [
+    "How do you close a punch list for a new terminal restroom?",
+    "Whether field observations lead to verified corrections.",
+    "Record precise locations and drawing references, assign follow-up and verify the work.",
+    "I number the rooms and fixtures on a plan and give each open item a photo and a short description. For a missing grab bar I cite the interior elevation. When the contractor reports it complete I check the installation and record the date I verified it."
+   ]
+  ]
+ },
+ "scheduler": {
+  "heading": "Medical scheduler questions",
+  "qs": [
+   [
+    "A caller gives a name shared by two patients. Which record do you open?",
+    "How you prevent wrong-chart bookings.",
+    "Asking the caller for identifiers and resolving discrepancies before discussing appointments.",
+    "I ask the caller to give the full name and birth date and follow our identity check. If both records still fit, I ask for another approved detail. I don't read out addresses for the caller to choose from. I get registration help if the match stays unclear."
+   ],
+   [
+    "A new visit needs 40 minutes. You see two 20-minute return slots together. Can you use them?",
+    "Whether you respect the provider's template.",
+    "Checking visit restrictions and obtaining permission before changing the slot type.",
+    "I have enough minutes but both slots are marked for returns. I look for a new visit opening and check who can authorize a change. If the office approves combining the slots, I enter the full visit and check that neither half still shows as open."
+   ],
+   [
+    "The case request says left knee and the office note says right. What do you book?",
+    "How you handle a surgical site conflict.",
+    "Holding the booking and getting a documented correction from the responsible clinical team.",
+    "I stop the booking and send both entries to the surgeon's office for clarification. I keep the request on my follow-up list. Once the corrected paperwork agrees, I check the patient, procedure and side again before reserving the room."
+   ],
+   [
+    "The surgeon is free from 8 to 11. The room opens at 9:30. A case needs 100 minutes. Does it fit?",
+    "Your ability to match room and surgeon time.",
+    "Finding 90 shared minutes and requesting another block or confirmed extension.",
+    "I have 90 minutes together, from 9:30 to 11. The case alone would end at 11:10, ten minutes late. I look for a longer block that also covers any required room time and check it with the surgical office before calling the patient."
+   ],
+   [
+    "Insurance shows active but the required approval is pending. What do you tell the patient?",
+    "Whether you separate eligibility from approval.",
+    "Accurate status, a named follow-up and use of the office's rules for pending cases.",
+    "I explain that we verified enrollment and are still waiting for the plan's answer on the procedure. I check the request number and who is following it. I tell the patient when we'll call back and check our cutoff for keeping the slot."
+   ],
+   [
+    "A patient asks whether to skip a medicine before a scan. What do you say?",
+    "Where you draw the line on preparation questions.",
+    "Using approved instructions and referring individual medication decisions to clinical staff.",
+    "I tell the patient I can go over the written arrival instructions and need a clinician for that question. I connect them to the designated team or send a message with the scan time and callback details. I flag it if the scan is coming up soon."
+   ],
+   [
+    "A clinic session is canceled. How do you move patients without losing anyone?",
+    "How you work a cancellation list.",
+    "Preserving the original list, tracking contacts and checking unresolved bookings.",
+    "I block the session as directed and keep a list in our scheduling system. I ask the care team which visits need prompt review. I record each call and replacement slot, then compare the list to the new schedule and assign callbacks for anyone still waiting."
+   ],
+   [
+    "How do you leave an appointment reminder on a shared phone?",
+    "Whether you protect privacy during routine reminders.",
+    "Checking confidential contact requests and limiting the details in any permitted message.",
+    "I check the patient's contact instructions first. If they asked us to use a different number, I follow that request. If voicemail is allowed, I use our brief callback script with a return number and keep the procedure and diagnosis out of it."
+   ],
+   [
+    "A cancellation opens a scan tomorrow. How do you use the waitlist?",
+    "Whether a patient can actually use the opening.",
+    "Matching the order, scanner and required preparation before releasing the original appointment.",
+    "I work down the approved list for that scan type. I check the order, site, approval and preparation window. I offer the earlier time to an eligible patient, confirm they can get there and move their old booking only once they accept."
+   ],
+   [
+    "A patient needs labs before a specialist visit. How do you book both on one trip?",
+    "Whether you account for when results are needed.",
+    "Checking the required sequence and turnaround with the care team before promising one trip.",
+    "I ask the office when the results must be available and check the lab's timing. I leave room for check-in and travel between buildings. If same-day testing won't work, I ask about an earlier draw closer to home and explain the options."
+   ],
+   [
+    "A patient reports new symptoms while asking for an earlier slot. What do you do?",
+    "Whether you recognize a call that needs clinical review.",
+    "Following the urgent call procedure without assessing severity or offering medical advice.",
+    "I pause the calendar search and use the clinic's urgent call instructions right away. I connect the caller with the designated clinical staff and pass along the caller's own words. I document the handoff and follow the team's direction on timing."
+   ],
+   [
+    "Surgery moves to another facility. What else needs checking?",
+    "How you handle a change that affects several bookings.",
+    "Rechecking site approval, linked visits, room requirements and all patient notices.",
+    "I confirm the new room and surgeon time and ask the insurance team to check whether the approval covers the new facility. I review the related visits, clear the old room booking and send updated directions. I ask the patient to repeat the new address."
+   ]
+  ]
+ },
+ "loss-prevention": {
+  "heading": "Loss prevention and asset protection questions",
+  "qs": [
+   [
+    "A door alarm sounds as a family leaves. What do you do at a service-only post?",
+    "Whether you respect the limits of a door assignment.",
+    "Offer help under store policy, keep the exit clear and report concerns without accusations.",
+    "I offer to help check for a tag the cashier may have missed. I keep the doorway clear and let the family go if they decline. I tell the lead what happened and note the alarm time so we can check for a recurring problem at that door."
+   ],
+   [
+    "You lose sight of a jacket between two camera views. How do you write that up?",
+    "Whether your account reflects what the cameras show.",
+    "Last confirmed view, gap, next observation and no assumption about where the jacket went.",
+    "I note when the shopper picked up the jacket and which camera lost the view. I record the next time I can see the shopper and what is visible then. I report the gap to the lead and look for another angle without claiming I saw a theft."
+   ],
+   [
+    "Records show 52 headphones. You count 39 on the floor and 9 in back. What is missing?",
+    "Whether you reconcile quantities before assigning a cause.",
+    "A four-unit difference, a recount and a check of recent stock movements.",
+    "I have 48 units against 52 on the books, so four are unaccounted for. I check the item code, recount and look for returns or damaged units set aside. I check the time of the inventory report against recent sales before reporting the shortage."
+   ],
+   [
+    "A cashier has unusually high voids. What would you review?",
+    "How you assess a register exception.",
+    "Compare similar workloads, match receipts to video and consider legitimate corrections.",
+    "I compare voids per transaction on similar shifts and check who used the register. I pull a sample and match the times to video. A price error on one item might explain several corrections, so I check that before referring a pattern."
+   ],
+   [
+    "What do you save when a manager requests video of a disputed refund?",
+    "How you preserve the context of a transaction.",
+    "Verify authority, identify the register and time, retain relevant footage and track access.",
+    "I confirm the request under our access rules. I locate the receipt and check the camera clock against the sale. I save the relevant period before and after the refund in our case system and log who received access and when."
+   ],
+   [
+    "A shopper threatens a cashier during a receipt dispute. What is your radio call?",
+    "How you get help without escalating a confrontation.",
+    "Clear location and threat, emergency response, distance and safe space for staff.",
+    "I call for help at register four and describe the threat in plain language. I get emergency services involved for immediate danger. From a safe position I direct people away and keep the lead updated. I leave the receipt issue for later."
+   ],
+   [
+    "Receiving signed for six cases of eight. The system added six units. What should it show?",
+    "Whether you understand unit errors in receiving.",
+    "Verify quantities and item codes, calculate 48 units and route a 42-unit correction.",
+    "I check that the six cases actually arrived with eight of the right item in each. That's 48 units. With only six added, the record is low by 42. I send the slip and count to receiving for an authorized correction and verify the new balance."
+   ],
+   [
+    "A coworker says an employee took stock home. Who gets the tip?",
+    "How you protect an internal investigation.",
+    "A private report through the assigned channel, the source identified and no independent confrontation.",
+    "I ask what the coworker saw firsthand and when. I record the statement as a tip and pass it privately to the person assigned to internal cases. I preserve relevant records within my authority and leave interviews to the assigned investigator."
+   ],
+   [
+    "How would you brief cashiers about missed items under carts?",
+    "Whether you can prevent a repeated checkout loss.",
+    "A neutral routine for every cart, a demonstration and a follow-up check.",
+    "I use an empty lane and a cart with a case of water underneath. I show how to check the lower rack and confirm the item on the screen. I ask each cashier to try it and come back during a rush to see whether the routine still works."
+   ],
+   [
+    "A shopper says your associate singled them out. What do you do as lead?",
+    "How you investigate a complaint about floor surveillance.",
+    "Listen privately, preserve the sequence, review the stated reason and escalate the complaint.",
+    "I ask what happened and where, get the time and offer a private place to talk. I record their words and preserve the relevant footage. I refer the complaint for review and ask the associate separately what specific behavior prompted the contact."
+   ],
+   [
+    "How do you tell if a new display reduced merchandise loss?",
+    "How you measure a prevention change.",
+    "Comparable periods, counts adjusted for sales and deliveries, and a check for displaced loss.",
+    "I reconcile opening units, receipts, transfers, sales and closing counts for equal periods before and after the move. I compare missing units against volume and check nearby displays too. I flag any change in how we counted stock."
+   ],
+   [
+    "What goes into a handoff on an open theft case at closing?",
+    "Whether the next detective can resume work without repeating it.",
+    "Case number, verified events, footage saved, unresolved points and assigned follow-up.",
+    "I leave the case number, register and times in our restricted log. I list the camera views already saved and the one I still need from receiving. I name the lead handling the request and tell the next detective when to check back."
+   ]
+  ]
+ },
+ "household-manager": {
+  "heading": "Household manager and family assistant questions",
+  "qs": [
+   [
+    "The dryer repair window overlaps school pickup. How do you handle both?",
+    "How you protect a fixed pickup time.",
+    "Work back from dismissal and arrange approved coverage or change the repair visit.",
+    "I put my departure time on the calendar, including the school line. I ask the repair office for an earlier slot. If they can't move it, I check whether a parent can meet them. I'll reschedule the visit if nobody can take over at home."
+   ],
+   [
+    "What would you ask before agreeing to prep four dinners a week?",
+    "How you define the family's kitchen expectations.",
+    "Clarify portions, dietary restrictions, shopping, finishing steps and cleanup.",
+    "I ask who eats each night, what foods are off limits and which meals the children actually like. I find out whether the family wants dinner on the table or ingredients ready to cook. I include shopping and cleanup in my plan."
+   ],
+   [
+    "A grocery order allows substitutions but the family has a strict ingredient list. What do you do?",
+    "How you control changes to a family menu.",
+    "Use approved products, check deliveries and get permission before changing ingredients.",
+    "I turn off substitutions for those items and check the labels when the order arrives. If the usual item is missing, I set aside any unapproved replacement and offer a meal from the family's agreed list while I wait for an answer."
+   ],
+   [
+    "How do you keep two children's uniforms ready on back-to-back practice days?",
+    "Your system for recurring laundry deadlines.",
+    "Work from the schedule, check care labels and confirm each bag before the next trip.",
+    "I count the clean sets for each child on Sunday and mark the quick turnarounds. I collect uniforms as soon as we get home and follow the care tags. I check socks and jerseys by name when packing so each child has a complete set."
+   ],
+   [
+    "A neighbor offers to take a child home from practice. What do you check?",
+    "Your judgment about changes in pickup arrangements.",
+    "Keep responsibility until a parent confirms an authorized handoff through the agreed channel.",
+    "I keep the child with me and call the parent using the contact information we agreed on. I check the pickup list and the activity's rules. If I can't confirm the change, I follow our original plan and tell the parent what happened."
+   ],
+   [
+    "You bought 12 pantry items and returned 3. How do you reconcile the household card?",
+    "Whether you can trace a return to its original charge.",
+    "Keep both receipts and match the actual refund to the statement, including any store credit.",
+    "I attach the return slip to the original receipt and mark the three items. I check how the store issued the refund. If it went to the card I keep it open until the credit posts. If it was store credit I record the balance for the next shopping trip."
+   ],
+   [
+    "A cleaner arrives with an unfamiliar helper while the family is away. What do you do?",
+    "How you manage access to a private home.",
+    "Check the approved visitor list and confirm changes without disclosing the family's plans.",
+    "I ask them to wait outside and call the regular service contact to verify the name. I check with the family under our guest policy before admitting a new person. I don't tell the visitors where the family is or when anyone will be back."
+   ],
+   [
+    "How do you handle a school holiday added after you planned errands?",
+    "Whether you can switch from housework to childcare.",
+    "Confirm coverage and revise the list around supervision, with a clear update to the parents.",
+    "I confirm which hours I'm covering and plan lunch and activities for the children. I move the return trip to another day and see if the groceries can come to us. I tell the parents which jobs will carry over so they can change priorities."
+   ],
+   [
+    "A plumber finds more work than the family approved. What do you say?",
+    "Your limits when spending someone else's money.",
+    "Separate the original job from added work and request an itemized estimate for a decision.",
+    "I ask the plumber to explain the new issue and give me the extra cost and timing in writing. I send it to the parent who approves repairs and make clear that I haven't authorized the addition. I record the decision with the invoice."
+   ],
+   [
+    "What would you put in a note for the evening nanny?",
+    "Whether another caregiver can pick up the routine.",
+    "Immediate whereabouts, upcoming handoffs, food plans and changes that need action.",
+    "I tell her who's home and who is still at practice. I include the new pickup door, the time and the parent's number. I show her what's ready for dinner and ask her to confirm she has the changed pickup before I leave."
+   ],
+   [
+    "How do you restock a house without filling the pantry with duplicates?",
+    "Your method for managing recurring purchases.",
+    "Check all storage locations, agree on reserve levels and account for scheduled orders.",
+    "I walk the pantry and the garage shelves with the shopping list open. I mark how many spare packs the family likes to keep. Before I order paper goods I check the next automatic shipment and skip anything that's already coming."
+   ],
+   [
+    "The family leaves Friday morning. How do you plan Thursday's household shift?",
+    "Whether you can coordinate a departure around normal routines.",
+    "Identify travel essentials, final laundry, deliveries and who takes over the home.",
+    "I ask what has to be packed before the children get home. I finish the travel laundry first and leave out what they'll wear in the morning. I check deliveries and confirm the pet sitter's handoff, then leave a short list of things still in use."
+   ]
+  ]
+ },
+ "tour-guide": {
+  "heading": "Tour guide questions",
+  "qs": [
+   [
+    "How would you open a walking tour in a square with three other groups?",
+    "How you gather and orient ticket holders.",
+    "A visible meeting marker, a roster check and an introduction guests can hear.",
+    "I stand by the meeting marker named on the ticket and identify the route and start time. I check names and count guests, move us clear of the other talks and point out where we'll finish. Before we leave I explain what to do if we get separated."
+   ],
+   [
+    "Give us a short introduction to a mill using only the worn steps and a shift bell.",
+    "How you connect an object to a story.",
+    "Pointing out visible details, inviting observation and avoiding invented history.",
+    "I'd say, \"Look at the dip in the middle of that step. Which path would you take through this door if the shift bell were ringing?\" I'd let people look up at the bell, then use the site's records to explain how a shift began."
+   ],
+   [
+    "Your ghost story has three endings. Which one do you tell?",
+    "How you handle conflicting local legends.",
+    "Identifying the source of each version and separating it from verifiable facts.",
+    "I start with what the records tell us about the building. I introduce the most familiar ending as the neighborhood story, then give the other endings briefly. I like to ask which detail changed in each telling and why people might remember it that way."
+   ],
+   [
+    "You have 75 minutes, 25 minutes of walking and five stops. How much talk time do you plan?",
+    "Whether you leave room for questions and delays.",
+    "Allowing a buffer and dividing the remaining time across the stops.",
+    "I subtract the 25 minutes of walking from 75, which leaves 50 minutes for the stops. I set aside ten minutes for questions and delays. That leaves 40 minutes, or eight per stop. I mark one story I can shorten if a crossing takes longer."
+   ],
+   [
+    "How do you handle a group split by a traffic light?",
+    "Whether you keep track of the back of the tour.",
+    "A planned meeting place, no rush to cross and a count before continuing.",
+    "I explain the regrouping spot before we reach the corner. If the light changes I wait with the first group well clear of the curb. I let the rest cross on their own signal and check the count before I start the next story."
+   ],
+   [
+    "A museum entrance on the route is closed. How do you keep the stop worthwhile?",
+    "Your ability to interpret a place from outside.",
+    "Confirming the closure, using a visible feature and referring ticket issues to the office.",
+    "I confirm the closure with the site and tell the group what changed. I use our approved exterior stop and show an old photo so guests can compare the windows and roofline. I call the office about any included admission and explain how guests will hear back."
+   ],
+   [
+    "A guest says your date for the courthouse is wrong. How do you respond?",
+    "How you correct a historical detail in public.",
+    "Distinguishing different events in the building's history and checking the source.",
+    "I ask which event they're thinking of. We may be talking about the cornerstone and the opening. If my notes don't settle it, I say I'll check the building record. I send the correction through the office and update my route notes."
+   ],
+   [
+    "A guest asks for a step-free version of tonight's walk. What do you check?",
+    "Whether you know the actual route conditions.",
+    "Verifying surfaces, curb access and entrances and explaining any limits before leaving.",
+    "I ask what would help and check the route notes for slopes, steps and construction. I confirm the side entrance is open tonight before promising it. I describe the distance and surface of the alternate path and agree on the route with the guest."
+   ],
+   [
+    "A street musician starts playing beside your stop. How do you keep everyone with you?",
+    "Your voice and positioning on a public route.",
+    "Moving to a quieter legal stopping place and checking audibility at the back.",
+    "I pause the story and point out our next gathering spot. I bring the group around the corner if we can still see the landmark. Once everyone's there, I face the visitors, check with the back row and repeat the last point they missed."
+   ],
+   [
+    "You count 17 after a restroom stop and checked in 18. What happens next?",
+    "Your response to a missing visitor.",
+    "Keeping the group together, checking the roster and starting the operator's missing guest procedure.",
+    "I hold the group at the meeting point and recount against the roster. I ask who last saw the missing guest and alert the site and tour office under our procedure. I arrange contact through the office and keep the group informed while staff check the stop."
+   ],
+   [
+    "How do you keep an evening pub crawl on time when a venue has a line?",
+    "How you coordinate timed stops with a host.",
+    "Checking with the venue, using an approved backup and telling the group where to meet.",
+    "I speak to the host before sending guests to the door. If the wait would cost us the next booking, I use our agreed backup stop and let the office know. I give the group a departure time and count everyone before we walk on."
+   ],
+   [
+    "The bus leaves in 15 minutes and the walk back takes 12. How do you finish?",
+    "How you protect a fixed departure.",
+    "Leaving at once with a short recap or questions saved for the pickup point.",
+    "I have only three minutes to spare and boarding takes time. I tell everyone we're heading straight back, check the group and lead the walk. I count again at the bus and save the last story until everyone's aboard and the driver agrees."
+   ]
+  ]
+ },
+ "tree-trimmer": {
+  "heading": "Tree trimmer and climber questions",
+  "qs": [
+   [
+    "What do you look for during the walk around a tree marked for removal?",
+    "Whether you see risks above and below the crew.",
+    "Confirm the tree, look for structural damage and wires, note what a falling limb could hit and involve a qualified arborist.",
+    "I match the tree to the work order with the lead. I look up for hanging wood and wires and around the base for damage. I point out the neighbor's driveway and ask the arborist to assess a split before we put anyone aloft."
+   ],
+   [
+    "The climber calls down but you can't hear over the chipper. What now?",
+    "How you handle a lost signal.",
+    "Pause work, restore the agreed communication and wait for confirmation outside the drop zone.",
+    "I give our stop signal and stay out of the drop zone. I have the operator pause the chipper safely so we can hear. I repeat the call back to the climber and wait for confirmation before anyone goes in to move brush."
+   ],
+   [
+    "A delivery driver walks toward the drop zone. What do you do?",
+    "How you protect people walking onto the job.",
+    "Stop overhead work, direct the person to safety and reassess barriers before restarting.",
+    "I signal the climber to stop and warn the driver from outside the marked area. I point out a safe place to wait. I check how the driver got past our signs and get that entrance covered before I give the all-clear."
+   ],
+   [
+    "What would make you reject a climbing line during inspection?",
+    "Whether you keep questionable gear out of service.",
+    "Check the full line against maker guidance, isolate damaged gear and tell the lead.",
+    "I check the line along its length and look closely at the ends. If I find a cut or a worn spot I can't clear under the maker's instructions, I tag it and separate it from usable gear. I tell the lead and inspect a replacement."
+   ],
+   [
+    "How do you prepare a chipper station before brush arrives?",
+    "Your checks before anyone feeds wood.",
+    "Trained operator, guards and emergency controls checked, ropes cleared, protective gear and safe footing.",
+    "I follow the machine checklist with the operator. I check that guards are in place and the controls and emergency stop work as directed. I get lines away from the brush pile and check my hard hat, glasses and hearing protection."
+   ],
+   [
+    "You spot a rigging rope tangled in brush headed for the chipper. What do you do?",
+    "Whether you recognize an entanglement hazard.",
+    "Stop feeding, alert the climber and ground crew, stay clear of moving material and secure the line before restart.",
+    "I call stop right away and warn the climber. I stay clear of the moving brush and rope. I have the operator secure the machine under our procedure before anyone sorts the pile. We check the line for damage and change where we store it."
+   ],
+   [
+    "How do you feed a long branch once you're trained on this chipper?",
+    "Whether you know the safe position around the feed chute.",
+    "Follow the machine instructions, feed the cut end first from the side and keep clear of the chute.",
+    "I check the branch for anything caught in it and make sure the feed area is clear. I stand to the side and present the cut end first as trained. I stay clear as it feeds and never reach into the chute to free a jam."
+   ],
+   [
+    "A limb hangs over a wire you can't identify. Can your regular pruning crew start there?",
+    "Whether you recognize the limits of your electrical training.",
+    "Treat the wire as energized, keep clear and involve the lead and utility before work.",
+    "I treat the wire as live and stop work in that area. I keep people and equipment clear and tell the foreman to contact the utility. I wouldn't rely on the homeowner's guess about the wire or take on line work outside my training."
+   ],
+   [
+    "What if you can't reach the last branch from the bucket?",
+    "How you avoid a fall while working from a lift.",
+    "Remain tied to the approved anchor with feet on the floor and arrange safe repositioning.",
+    "I keep both feet on the bucket floor and stay attached to the approved anchor. I tell the ground crew the limb is beyond my reach. We bring the lift down and review a new setup with the operator before trying again."
+   ],
+   [
+    "The wind starts swinging limbs toward the house. How do you change the plan?",
+    "Whether you recognize unsafe weather during a removal.",
+    "Stop cutting, communicate with ground staff, follow the shutdown plan and reassess conditions.",
+    "I call a stop and make sure the ground crew knows where the limbs are moving. I follow our plan for getting down safely and keeping people clear. I wait for the lead to reassess the tree and weather before we resume."
+   ],
+   [
+    "The owner wants another large limb removed while the climber is up. How do you respond?",
+    "How you manage a change to the pruning order.",
+    "Identify the limb from a safe place, get arborist review and update the crew before any change.",
+    "I keep the owner outside the work area and have them point out the limb from there. I bring the request to the foreman for a check on tree health, hazards and price. I wait for an approved change and a fresh briefing before we cut."
+   ],
+   [
+    "What do you check before taking down the cones at the end of a trim?",
+    "How you hand the site back safely.",
+    "Confirm overhead work is done, look for hanging debris and account for gear before public access.",
+    "I get confirmation that everyone is down and the lead has checked for loose wood overhead. I walk the cleared area for tools, pieces of rope and brush, then check the sidewalk with the foreman before we reopen it."
+   ]
+  ]
+ },
+ "mover": {
+  "heading": "Mover, packer and driver questions",
+  "qs": [
+   [
+    "What do you mark on the first walk-through of a furnished apartment?",
+    "Whether you know what belongs on the truck.",
+    "Identify exclusions, damage, special items and access problems with the customer.",
+    "I ask the customer to point out anything staying behind and mark it with their permission. I note existing scratches with the lead. Then I walk the exit route and flag the glass cabinet and tight stair turn before we bring in the pads."
+   ],
+   [
+    "How do you pack a shelf of books and a pile of bedding?",
+    "How you control carton weight.",
+    "Use small boxes for books, larger ones for bedding and check weight before sealing.",
+    "I spread the books across small boxes so the bottoms hold and we can handle each one. I check the weight as I go and split a box if needed. The blankets go in a larger carton. I label the room and contents on the side."
+   ],
+   [
+    "A sofa is wider than the doorway in its current position. What next?",
+    "Your approach to a tight fit.",
+    "Measure alternate orientations and turns, check removable parts and stop if the path won't work.",
+    "I set it down with my partner and measure the frame, door opening and space beyond the door. I check whether the feet come off under our work order. If we still have no clear route, I call the lead before we risk the trim or the sofa."
+   ],
+   [
+    "How do you keep two similar bed frames straight during disassembly?",
+    "How you handle parts that look alike.",
+    "Use matching labels for each frame, room and fastener bag and track the bags through delivery.",
+    "I give each bed a room and a number and mark its rails and headboard on removable tags. I bag the hardware separately for each bed and put both bags in our parts tote. At delivery I match the numbers before opening either bag."
+   ],
+   [
+    "Where do you put a heavy dresser and light cartons in a truck row?",
+    "Whether you can build a stable load.",
+    "Plan weight distribution, protect surfaces, use a stable base and secure the row.",
+    "I check the driver's load plan and put the padded dresser low where it has solid support. I keep weight off delicate tops and use light cartons only where they're supported. I secure the row before starting the next one."
+   ],
+   [
+    "The first stop gets 14 of 46 cartons. How do you load and count them?",
+    "Whether you plan for delivery order.",
+    "Identify 14 for the first stop and 32 for the second, with separate counts and safe access.",
+    "I count out 32 for stop two and 14 for stop one. I mark them by stop and room and plan with the loader so the first 14 are accessible. At stop one I check off each carton, confirm 32 remain and secure the remaining load again."
+   ],
+   [
+    "Rain starts while you're carrying furniture through a lobby. What do you do?",
+    "Whether you notice a changing carry route.",
+    "Call a safe stop, get the route dry and check protective coverings before resuming.",
+    "I tell my partner we need to set down at the nearest safe spot. I get help drying the route and check that the floor protection lies flat and stays put. I check our footing and replace wet pads before we start carrying again."
+   ],
+   [
+    "A customer asks you to add an upright piano. What do you say?",
+    "Whether you recognize work outside the order.",
+    "Check scope, equipment and crew training with dispatch before agreeing to move it.",
+    "I explain that I need to check the order and our equipment. I tell dispatch about the piano, stairs and access at both addresses. I leave it in place unless we have approval, trained people and the right gear for that move."
+   ],
+   [
+    "You find a cracked mirror as you unwrap it. How do you handle it?",
+    "Your response to damage at delivery.",
+    "Protect people from broken glass, notify the lead and document facts through the claim process.",
+    "I stop unwrapping and keep people away from the glass. I call the lead and we tell the customer what we found. I record which package it was and check the pickup notes. I explain how to report it without promising what the claim will pay."
+   ],
+   [
+    "How do you decide if your license covers a 26-foot straight truck?",
+    "Whether you know which truck information matters.",
+    "Check actual and rated gross weight, trailer status, cargo and state rules instead of box length.",
+    "I check the vehicle rating and actual loaded weight with dispatch. For a single truck with no trailer I check the higher figure against the 26,001-pound Class B threshold. I also confirm the cargo and state requirements before accepting the keys."
+   ],
+   [
+    "The freight elevator booking ends before the truck is empty. How do you lead the crew?",
+    "How you deal with building restrictions.",
+    "Contact building staff, keep routes open and update dispatch and the customer before changing the plan.",
+    "I stop sending loads to the elevator and ask the building manager about another window. I keep the rest on the truck and have the crew finish placing what's upstairs. I give dispatch and the customer the revised timing before we restart."
+   ],
+   [
+    "What do you check before closing out a household move?",
+    "Whether you find missing parts before leaving.",
+    "Walk rooms with the customer, check the inventory and inspect the empty truck and equipment.",
+    "I walk the rooms with the customer and check placement and agreed reassembly. I compare the delivered pieces with our list. Then I look under pads, in the parts tote and along the truck walls for loose items before finishing the paperwork."
+   ]
+  ]
+ },
+ "librarian": {
+  "heading": "Librarian questions",
+  "qs": [
+   [
+    "A reader asks for everything on local floods. Where do you start?",
+    "How you conduct a reference interview.",
+    "Finding out the time, place, purpose and needed format before choosing a source.",
+    "I ask whether they're researching a property, writing a paper or looking for a particular event. For one address I'd start with a dated map and check the street name used then. For a class paper I might pair local reporting with a government report."
+   ],
+   [
+    "A catalog says available but the shelf is empty. How do you help?",
+    "Your search for a missing item.",
+    "Checking branch, edition, call number and recent returns while offering another copy.",
+    "I check the branch and collection first. I look on the return cart, display and nearby shelves under similar numbers. If it's still missing, I flag the copy for a search and offer a hold on another branch's copy or a digital edition."
+   ],
+   [
+    "A paperback says second edition and the record says first. Can you attach the copy?",
+    "How you match a book to a bibliographic record.",
+    "Checking edition and publication details, searching for a better record and verifying public display.",
+    "I hold the item back. I compare the title page and edition statement with the record, including MARC field 250 for the edition. I look for a matching record or send it for original cataloging. Then I check where the copy appears in the public catalog."
+   ],
+   [
+    "How do you handle two writers with the same name in a catalog?",
+    "Whether you can keep distinct authors separate.",
+    "Using authority records and reliable identifying information before changing headings.",
+    "I compare the books and their subjects with the authors' authority records and published biographies. I check identifiers when available. If I can't tell which writer belongs on a title, I flag it for review and leave the identities separate."
+   ],
+   [
+    "A student found a citation but hits a paywall. What do you try?",
+    "How you trace access to an article.",
+    "Checking journal coverage for the right year, library sign-in and borrowing options.",
+    "I check our journal holdings for the year and issue. I have the student sign in through the library and try the article link again. If we lack that year, I look for an open copy and explain how to request the article from another library."
+   ],
+   [
+    "How would you plan a hospital team's literature search?",
+    "Whether another librarian can reproduce your work.",
+    "Clarifying the question, combining subject headings with keywords and recording the search.",
+    "I confirm the patient group, intervention and outcome with the team. I try subject headings and the words authors use, then see if the results include papers the team already knows. I save the database, full query, limits and search date with the results."
+   ],
+   [
+    "A database renewal would use 30% of your annual database budget. What do you review?",
+    "How you judge the cost of collection access.",
+    "Calculating the remaining budget and considering usage, overlap and unique coverage.",
+    "I'd have 70% left for other subscriptions. I check the other renewals still due and compare cost per use with similar resources. I also look for titles available nowhere else and ask the departments that depend on them before recommending a cut."
+   ],
+   [
+    "A parent asks what another family's child has checked out. How do you respond?",
+    "Your handling of reader privacy at circulation.",
+    "Following the library's access policy and offering help without exposing another account.",
+    "I explain that I can't share another reader's account details at the desk. I can help find books on the same topic or place a hold for the parent. If they claim authority to see the account, I refer the request for verification under our policy."
+   ],
+   [
+    "How do you describe a donated photo with no date and two possible locations?",
+    "How you preserve uncertainty in metadata.",
+    "Separating visible evidence from donor notes and documenting unresolved details.",
+    "I describe what I can see and record the donor's two suggestions as unverified. I check signs and buildings against dated maps or other images. If I still lack evidence, I leave the date unknown and keep the source notes with the record."
+   ],
+   [
+    "An invoice lists ten books but only eight came. What do you enter?",
+    "How you reconcile library orders.",
+    "Matching each volume to the order, checking back orders and holding disputed charges.",
+    "I match titles and editions to the purchase order and mark the eight copies received. I check for a second box or a back order, then ask the supplier about the other two. I flag the invoice for our accounts staff and keep the open lines visible."
+   ],
+   [
+    "How do you teach a catalog search in five minutes?",
+    "Whether a patron can repeat your demonstration.",
+    "Using a real question, showing one useful filter and letting the reader try again.",
+    "I ask for a title the reader wants and have them enter a few words. We narrow the results to our branch and read the location and call number together. Then I ask them to find a second title while I stay nearby for questions."
+   ],
+   [
+    "A reader challenges a book in the teen collection. What do you do at the desk?",
+    "Whether you understand collection review procedures.",
+    "Listening privately, explaining selection policy and following the formal review process.",
+    "I invite the reader to tell me which book and what concerns them. I show them our selection policy and explain how to request reconsideration. I send the request to the designated reviewer and avoid promising an outcome or pulling the title myself."
+   ]
+  ]
+ },
+ "fitness-manager": {
+  "heading": "Fitness manager and personal training manager questions",
+  "qs": [
+   [
+    "A member can come only on Saturdays. How do you sell a training package?",
+    "How you match a sale to actual availability.",
+    "Check open slots, member goals, package terms and whether the sessions can be used in time.",
+    "I ask what the member wants help with and check Saturday openings with a suitable trainer. I count usable dates before the package expires. I explain the smallest option that fits and offer to book the first visit before they leave."
+   ],
+   [
+    "Of 40 booked consultations, 30 attended and 12 bought sessions. What do you report?",
+    "Whether you separate attendance from sales.",
+    "75% attendance, 40% of attendees buying and 30% of all bookings buying.",
+    "I report that 30 out of 40 showed up, or 75%. Twelve out of 30 bought training, so we converted 40% of attendees. That's 30% of all bookings. I check why ten people missed the appointment before changing the sales conversation."
+   ],
+   [
+    "A cycling class has 22 bookings and two of its 22 bikes are broken. What now?",
+    "How you handle lost capacity before a full class.",
+    "Remove the bikes from use, cap places at 20 and contact affected members with options.",
+    "I mark the two bikes out of use and log repair requests. I cap the class at 20 and apply our booking order policy. I call the two affected riders with another class or a credit under club rules and update the instructor's roster."
+   ],
+   [
+    "How do you keep a trainer's clients when the trainer leaves?",
+    "How you manage continuity for paid sessions.",
+    "Check balances, obtain member preferences, arrange introductions and follow up after the switch.",
+    "I check each member's remaining sessions and usual times. I call to ask what they liked about the trainer and offer a choice of available coaches. I arrange an introduction and check back after the first session with the new trainer."
+   ],
+   [
+    "Your best seller has a long list of unused training packages. What do you review?",
+    "Whether you look beyond the sales total.",
+    "Compare sale dates, session balances, trainer capacity and what members were promised.",
+    "I sort packages by first booking date and pull out members who never got started. I compare the times they requested with the trainer's calendar. I contact those members to arrange sessions and review any promises we couldn't keep."
+   ],
+   [
+    "How would you coach a trainer who talks through the entire consultation?",
+    "How you teach a specific sales skill.",
+    "Observed behavior, private feedback, a practice conversation and another observation.",
+    "I describe the point where the member mentioned a busy week and the trainer kept explaining packages. We practice asking which days work and waiting for the answer. With permission I sit in on another consultation and give feedback afterward."
+   ],
+   [
+    "A group instructor calls out before the first morning class. How do you cover it?",
+    "Whether you check qualifications under time pressure.",
+    "Contact approved substitutes, verify the format and alert booked members if the plan changes.",
+    "I check our approved list for instructors who teach that format and call in order of availability. I cover it myself only if qualified and someone can take the floor. If we have to cancel, I alert the desk and booked members right away."
+   ],
+   [
+    "How many hour-long sessions can three trainers cover in a four-hour block with one hour each reserved for floor duty?",
+    "Whether you protect floor coverage in your calculation.",
+    "Twelve trainer-hours less three hours on duty leaves nine potential sessions, before other gaps.",
+    "I have twelve trainer-hours and reserve three for floor duty. That leaves room for at most nine sessions if they fit back to back. If we need continuous floor coverage for all four hours, I need another hour covered or one fewer session."
+   ],
+   [
+    "A member disputes a charge for a missed session. What records do you use?",
+    "How you check a cancellation fairly.",
+    "Booking, notice time, trainer attendance and agreed terms checked before a decision.",
+    "I pull the booking confirmation and the cancellation terms the member received. I check the time of their message and whether the trainer was there. I explain what I found and route any credit outside my authority to the club manager."
+   ],
+   [
+    "Which class would you move if both have ten regulars but one room seats twice as many?",
+    "How you interpret attendance against capacity.",
+    "Actual capacity, equipment, waitlists, member schedules and a trial with follow-up.",
+    "I check the usable spots for each format. Ten riders may fill the bike room while ten stretch participants leave space. I look for a smaller suitable room at the same time and test the change before moving anyone to a different day."
+   ],
+   [
+    "How do you open a new club's training calendar before you know peak demand?",
+    "How you plan staffing with little booking history.",
+    "Start with member preferences and confirmed staff, hold room for first visits and adjust from bookings.",
+    "I use signup requests to place initial consultation blocks before and after work. I publish only hours I can cover with confirmed trainers. I check waitlists and empty slots each day and shift the next week's blocks toward hours people request."
+   ],
+   [
+    "Two clubs count training renewals differently. How do you compare them?",
+    "Whether you can make a district report consistent.",
+    "Define eligibility, renewal window and unit of count, then recompute both clubs from records.",
+    "I agree on one rule for which expiring packages count and how long members have to renew. I count each eligible member once and rerun both clubs for the same dates. I show the old definitions so managers understand the change."
+   ]
+  ]
+ },
+ "monitor-technician": {
+  "heading": "Monitor technician and telemetry questions",
+  "qs": [
+   [
+    "You count 9 QRS complexes in a six-second strip. What rate do you report?",
+    "How you estimate ventricular rate.",
+    "Multiply by ten for 90 beats per minute and recognize the limits of a short sample.",
+    "I verify the strip spans six seconds and count nine QRS complexes. There are ten such intervals in a minute, so I estimate 90 beats per minute. If the rhythm is irregular I check a longer tracing as well and report the irregularity."
+   ],
+   [
+    "At 25 mm per second the PR interval spans 4 small boxes. How long is it?",
+    "Whether you know the landmarks and time scale.",
+    "Measure from the start of the P wave to the start of the QRS. Four times 0.04 gives 0.16 second.",
+    "I check the speed and mark the beginning of the P wave and the beginning of the QRS. Each small box is one millimeter, or 0.04 second at that speed. Four boxes give me 0.16 second. I check other clear beats for consistency."
+   ],
+   [
+    "A previously regular tracing is now irregularly irregular with no clear P waves. What do you report?",
+    "Recognition of a possible new atrial rhythm.",
+    "Describe the pattern, consider atrial fibrillation and promptly tell the nurse about the change.",
+    "I call the nurse promptly with the patient, location, rate and time of the change. I describe the uneven spacing and lack of consistent P waves and say it looks like possible atrial fibrillation. I save a strip showing the transition and log the call."
+   ],
+   [
+    "A fast wide-complex rhythm suddenly fills a screen. What's your first move?",
+    "Whether you act on a potentially critical rhythm.",
+    "Start the emergency notification procedure immediately and give a concise description without waiting for a printout.",
+    "I use our critical rhythm procedure immediately and give the patient identifiers, unit, room and onset. I report a sudden fast wide-complex rhythm and request an immediate bedside check. I keep watching and capture the event without delaying the alert."
+   ],
+   [
+    "A critical rhythm call goes unanswered. What happens next?",
+    "Whether you pursue a response beyond a sent message.",
+    "Use the emergency escalation route without delay and document who acknowledged the alert.",
+    "I go straight to the next contact or emergency activation in our policy. I give the patient, location and rhythm change again and make sure someone acknowledges it. I record each attempt and the response while keeping the tracing under observation."
+   ],
+   [
+    "One tracing disappears during a bed transfer. What do you do?",
+    "How you maintain monitoring through a transfer.",
+    "Alert staff, identify the responsible team, reconcile box and patient and confirm a live signal.",
+    "I alert the clinical team immediately that I have lost the signal. I check the transfer information with both units and confirm the box number and patient identifiers with bedside staff. I follow the outage procedure until I see the correct live tracing again."
+   ],
+   [
+    "The screen says leads off. What do you ask the floor to check?",
+    "Whether you handle a technical alarm promptly.",
+    "Report loss of monitoring and ask for a bedside check of the patient, electrodes and connections.",
+    "I call the assigned nurse right away and say which patient's tracing I can't see. I ask for a bedside check including the electrodes and lead wires. I watch for a usable signal, confirm it with the nurse and escalate if monitoring stays interrupted."
+   ],
+   [
+    "Two patients have similar names. How do you file the right strip?",
+    "Whether you can prevent a chart mix-up.",
+    "Reconcile approved identifiers with the transmitter assignment and chart before saving.",
+    "I compare the identifiers in the record with the monitor assignment and the transmitter number confirmed by the nurse. I don't rely on a room number. If they disagree I alert the unit and resolve the mismatch before filing the strip."
+   ],
+   [
+    "What goes in your record of a brief rhythm change that ended before the nurse answered?",
+    "Your documentation of transient events.",
+    "Capture onset, duration, rate, return to baseline, saved tracing and notification details.",
+    "I still report the change promptly. I save the strip with the lead and time visible and include the return to the earlier rhythm. I document the rate, how long the change lasted, when I called and who acknowledged the report."
+   ],
+   [
+    "A nurse asks if a patient is awake during a pause on the monitor. What can you say?",
+    "Whether you distinguish the tracing from bedside findings.",
+    "Report what the screen shows, follow urgent procedures and request direct assessment.",
+    "I say I can see a pause on the tracing and give its timing. I can't tell from this screen whether the patient is awake or has a pulse. I use our urgent response procedure and ask the bedside team to check the patient immediately."
+   ],
+   [
+    "How do you hand off a monitor bank when a patient is still off the floor?",
+    "Whether you account for open monitoring issues.",
+    "Pass on patient, transmitter, location, last signal, responsible nurse and pending checks.",
+    "I point out the patient and box number and give the last time I saw a signal. I review the transport plan, current contact and any follow-up already due. I ask the next tech to repeat back the open issue before taking over the screens."
+   ],
+   [
+    "Your unit desk phone rings as a critical telemetry alarm sounds. How do you cover both?",
+    "Priorities in a combined monitor and secretary assignment.",
+    "Act on the alarm immediately and route routine calls to backup without losing surveillance.",
+    "I start the emergency notification for the alarm and ask the designated backup to cover the desk phone. I stay with the screens and confirm the response to the rhythm call. I take desk work back once coverage and the urgent event are settled."
+   ]
+  ]
+ },
+ "endoscopy-technician": {
+  "heading": "Endoscopy technician questions",
+  "qs": [
+   [
+    "How do you prepare for the first endoscopy on the list?",
+    "Whether your setup matches the scheduled exam.",
+    "Reviewing the plan with the nurse, checking equipment status and accounting for supplies.",
+    "I check the exam with the nurse and use our room list to gather the right scope and accessories. I verify the scope's identity and release status and complete my assigned equipment checks. I report anything missing while we still have time to replace it."
+   ],
+   [
+    "The endoscopist requests an accessory you haven't used. What do you do?",
+    "Whether you know the limits of your training.",
+    "Reading back the request and getting trained help to verify the item before opening it.",
+    "I repeat the name and size and tell the nurse it's new to me. I get a trained colleague to check the package and compatibility with the scope. I keep the item closed until we've confirmed it and leave any unfamiliar handling to qualified staff."
+   ],
+   [
+    "A specimen label and the site called out in the room disagree. How do you handle it?",
+    "Whether you protect specimen identity.",
+    "Stopping the handoff, alerting the clinical team and resolving the discrepancy under unit policy.",
+    "I pause the handoff and tell the nurse exactly what I heard and what the label says. I keep the specimen secure and separate while the team verifies the site. I follow our correction process and never relabel from memory."
+   ],
+   [
+    "What belongs in the procedure log for scope tracing?",
+    "How you connect a device to an exam.",
+    "Patient identifiers, date, procedure, endoscopist, scope identifier and processing system when applicable.",
+    "I match the patient's name and available record number to the case, then check the date, procedure and endoscopist. I record the scope's serial number or other ID. If the unit uses several processing systems, I include which one handled that scope."
+   ],
+   [
+    "A flexible scope fails its leak test. What happens next?",
+    "Your response to evidence of device damage.",
+    "Removing it from clinical use, reporting the failure and following the repair procedure.",
+    "I take the scope out of clinical use, identify it as failed and alert the lead. I follow the manufacturer's instructions and our damaged device process for repair. I tell the charge nurse which scope is unavailable so we can plan the next case."
+   ],
+   [
+    "Does an automated reprocessor replace cleaning before disinfection?",
+    "Whether you understand the limits of automation.",
+    "Recognizing the need for cleaning before disinfection and checking the exact device instructions.",
+    "No. I follow the cleaning requirements for that scope before disinfection. I check the instructions for both the scope and the processor. If I can't verify that the required cleaning was done, I hold the scope and ask the lead to review it."
+   ],
+   [
+    "What level of disinfection does CDC recommend for a GI scope that contacts mucous membranes?",
+    "Whether you can identify the minimum for this use.",
+    "At least high-level disinfection after cleaning for this use and reference to the device instructions.",
+    "For that use I expect at least high-level disinfection after cleaning. I check the instructions for the actual scope and how it was used. I wouldn't assume that the same requirements apply to every accessory on the cart."
+   ],
+   [
+    "A processor alarm interrupts a cycle. The next room is asking for the scope. What do you say?",
+    "How you communicate a processing delay.",
+    "Keeping the device unavailable, documenting the alarm and finding an alternative.",
+    "I tell the room the cycle was interrupted and I can't release the scope. I record the alarm and device ID and notify the processing lead. I look for another cleared scope that matches the case while the team follows the equipment instructions."
+   ],
+   [
+    "A scope in storage looks damp. What would you check?",
+    "Whether you spot a possible drying or storage problem.",
+    "Holding the scope for review and checking its history and the unit's storage process.",
+    "I keep it out of the room and alert the lead. I check the scope ID, processing record and storage conditions. I follow our process for a questionable scope and ask whether others in that cabinet need review before anyone uses them."
+   ],
+   [
+    "A new scope looks like one you know. Can you process it alone?",
+    "How you approach a change in equipment.",
+    "Checking the model, written instructions and documented competency before independent work.",
+    "I compare the actual model number with my training record. I get the current instructions and ask the educator to review any differences. If the model is outside my sign-off, I work with a qualified trainer until I've demonstrated the required skills."
+   ],
+   [
+    "How do you handle a missing scope number after the case has closed?",
+    "Your ability to correct a traceability gap.",
+    "Checking reliable source records, escalating gaps and using the approved correction process.",
+    "I alert the nurse and compare the case record with our device tracking and processing logs. I don't use the number of the scope usually kept in that room. If the records support a match I follow our correction policy. Otherwise I report the unresolved gap."
+   ],
+   [
+    "Two rooms need the same scope model and one unit is out for repair. How do you plan?",
+    "Whether you coordinate capacity with the charge nurse.",
+    "Checking availability, communicating turnaround limits and leaving case order to the care team.",
+    "I check which units are cleared, which are in use and when processing expects the next one. I give the charge nurse a list of the conflicts and check for an approved backup. I leave case order to the team and keep the repair unit off the list."
+   ]
+  ]
+ },
+ "anesthesia-technician": {
+  "heading": "Anesthesia technician and technologist questions",
+  "qs": [
+   [
+    "What do you check against the first case list before stocking an anesthesia cart?",
+    "Whether you prepare for the actual room assignment.",
+    "Confirm room, procedure, provider requests, sizes, stock condition and any missing equipment.",
+    "I match the room and procedure to the latest schedule and check the provider's requests. I read size labels on the airway supplies and check packs and dates. I flag gaps early so the team knows what I'm still trying to locate."
+   ],
+   [
+    "A workstation fails its assigned pre-use check. The room is due to open. What do you do?",
+    "Whether you make an equipment failure visible immediately.",
+    "Notify the provider, keep the unit out of use, report the fault and arrange a checked backup.",
+    "I tell the anesthesia provider which check failed and mark the unit out of service under our procedure. I record the message and asset number for equipment service. I help bring in a replacement and report which checks are still pending."
+   ],
+   [
+    "What if the sterile airway pack is dry but has a pinhole in the wrapper?",
+    "Whether you recognize damaged packaging.",
+    "Withhold the pack, get an intact replacement and route the damaged item according to policy.",
+    "I take that pack out of the ready supply and replace it with an intact one. I follow the unit's process for damaged packs and check the rest of the drawer for similar holes. I report a pattern to the supply lead."
+   ],
+   [
+    "How do you turn over the anesthesia work area after a case?",
+    "How you keep used equipment apart from clean supplies.",
+    "Use the room procedure, route used devices correctly, follow cleaning instructions and restock after cleaning.",
+    "I use the protective gear on our turnover checklist. I separate waste from devices going for processing and clean my assigned surfaces according to the product and device instructions. I restock from the clean supply area and check the next case list."
+   ],
+   [
+    "The next team wants the room before the disinfectant contact time ends. What do you say?",
+    "How you handle pressure to shorten cleaning.",
+    "Follow the label, explain the remaining time and report the actual readiness of the area.",
+    "I tell the room lead when the required contact time will be complete. I keep the surface wet as the label directs and finish the remaining steps in the instructions. I update the provider when the area is ready for setup."
+   ],
+   [
+    "How do you handle a call for an airway cart from a procedure room outside the operating suite?",
+    "Whether you can respond to an urgent request away from your usual rooms.",
+    "Repeat the exact location and request, activate the unit response and confirm delivery.",
+    "I repeat the building, floor and procedure room back to the caller and confirm which cart they need. I follow our urgent call plan and alert the team covering my rooms. I deliver to the named staff member and report where the cart went."
+   ],
+   [
+    "Two rooms ask for the only available video laryngoscope. Who gets it?",
+    "How you escalate conflicting clinical requests.",
+    "Tell both providers, involve the clinical lead and locate a checked alternative without deciding clinical priority.",
+    "I tell both providers we have one available unit and get the anesthesia lead involved immediately. I check the backup location and call the neighboring area for a ready unit. I repeat the lead's decision and confirm each delivery."
+   ],
+   [
+    "An airway drawer holds 6 masks. The target is 14 and 3 of the 6 are expired. How many do you bring?",
+    "Whether you count usable supplies by size.",
+    "Remove the three expired masks, count three usable ones and replace eleven of the correct size.",
+    "I pull the three expired masks under our stock policy. That leaves three usable masks, so I need eleven to get back to fourteen. I check the size and expiration on the new stock and do a final count before closing the drawer."
+   ],
+   [
+    "A provider asks for a monitor cable you don't recognize. How do you find the right one?",
+    "How you check device compatibility.",
+    "Clarify the monitor model and intended cable, check approved references and ask for help if uncertain.",
+    "I ask for the monitor model and repeat the cable name back. I match the part number against our equipment list and check the package label. If I can't verify the match, I call the equipment lead and keep the provider informed."
+   ],
+   [
+    "How do you handle a reusable airway device left on the clean cart with no processing label?",
+    "How you deal with uncertain processing status.",
+    "Keep the item out of use, protect clean stock, notify the lead and follow the device processing route.",
+    "I separate the device from ready stock and tell the lead where it was found. I check what else might have been affected and use our process for items with unknown status. I get a confirmed ready device for the next case."
+   ],
+   [
+    "What if the next case changes from an adult to a child while you're setting up?",
+    "How you respond to a change in equipment needs.",
+    "Confirm the revised request, check sizes against the provider's list and call out gaps.",
+    "I confirm the change with the anesthesia provider and ask for the updated equipment list. I check the requested mask and cuff sizes against the labels and bring the pediatric supplies. I tell the provider about any item I couldn't replace."
+   ],
+   [
+    "What do you hand off when a borrowed anesthesia monitor is still in use at shift change?",
+    "Whether equipment can be located and returned after a case.",
+    "Current room, asset tag, lending unit, replacement coverage and a named person for follow-up.",
+    "I give the next tech the asset number, room and lending department. I explain which monitor went for repair and where the service ticket stands. We agree who will arrange the return after the case and check the loan off the log."
+   ]
+  ]
+ },
+ "sleep-technologist": {
+  "heading": "Sleep technologist questions",
+  "qs": [
+   [
+    "How do you explain the scalp and chin electrodes to a nervous patient?",
+    "Whether you can make a long hookup easier.",
+    "Describe the signals in ordinary words and explain how the patient can ask for help.",
+    "I explain that the scalp sensors pick up brain waves and the ones under the chin record muscle activity. I show the patient one sensor before I put it on. I explain how to call me if a wire pulls or they need to get out of bed."
+   ],
+   [
+    "What do you check before marking lights out?",
+    "Your routine for validating the recording.",
+    "Verify the order, electrode contact, calibrations, live signals and instructions to the patient.",
+    "I compare the channels with the order, check electrode contact and run the equipment and patient calibrations. I watch the signals while the patient follows each instruction. I confirm they know how to call me and mark lights out when we begin."
+   ],
+   [
+    "The left foot movement appears on the right leg channel during calibration. What do you do?",
+    "How you catch a channel mix-up.",
+    "Trace the electrodes and inputs and repeat separate movements on each side after correcting the problem.",
+    "I ask for one foot at a time again while I watch. I trace each wire from the leg to the input and check the software labels. Once I correct the mix-up I repeat and mark both movements so the scorer can see the channels are right."
+   ],
+   [
+    "One scalp channel gets noisy after a turn. How do you troubleshoot it?",
+    "Whether you can separate artifact from a change in sleep.",
+    "Compare channels, check the connection and electrode contact, verify the repair and annotate it.",
+    "I compare the noise with the other channels and the time of the turn. I check the lead connection and impedance and go in to correct poor contact if needed. I note when the signal was unreliable and verify the tracing after the repair."
+   ],
+   [
+    "The nasal pressure signal flattens but the effort belts still move. What do you check?",
+    "Whether you avoid scoring from a single signal.",
+    "Compare the other airflow signal, effort, patient status and sensor position before scoring.",
+    "I check the patient and compare the other airflow channel with both belts and the oxygen tracing. I look for a displaced cannula or a kink in the line. I follow our response protocol for any concern and mark any time the signal was unreliable."
+   ],
+   [
+    "The oximeter reading drops abruptly during movement. How do you respond?",
+    "Your handling of a potentially real oxygen change.",
+    "Check the patient promptly, assess signal quality and follow the lab's clinical escalation plan.",
+    "I check on the patient right away and follow our urgent response procedure if needed. I look at the pulse signal and breathing channels and check the probe position. I don't dismiss a low reading because the patient just moved. I record what I found."
+   ],
+   [
+    "During PAP testing the patient feels air near the eyes. What do you do?",
+    "Your approach to a mask leak.",
+    "Ask about comfort, examine fit and check the leak reading again after adjustment.",
+    "I ask where the air hits and check the mask cushion and strap position. I refit the mask under our protocol and check the leak reading with the patient lying in the same position. I ask about comfort again and document the change."
+   ],
+   [
+    "When would you move from recording alone to PAP during the same night?",
+    "Whether you stay within the study order.",
+    "Check authorization and the lab's criteria, consult when unclear and document the transition.",
+    "I check the order and the lab's criteria for starting PAP during a diagnostic night. If the instructions are unclear I contact the designated clinician. When authorized, I explain the change, fit the mask and mark the start time and settings."
+   ],
+   [
+    "A lab study has 12 apneas and 18 hypopneas in 5 hours asleep during a 7-hour recording. What's the AHI?",
+    "Whether you use the right denominator.",
+    "Divide 30 scored events by five hours of sleep for six events per hour.",
+    "I add the 12 apneas and 18 hypopneas to get 30 events. For this polysomnogram I divide by the five hours asleep. That gives an apnea-hypopnea index of six events per hour. The two awake hours stay out of that calculation."
+   ],
+   [
+    "How do you document a bathroom break during a recording?",
+    "Whether the scorer can reconstruct an interruption.",
+    "Record the times, assist the patient and verify channel quality on return.",
+    "I mark when the patient calls and when recording is interrupted. I help with the leads and the trip according to the lab's procedure. When the patient returns I check the connections and signals and note the time the study resumes."
+   ],
+   [
+    "What do you do at lights on before you remove electrodes?",
+    "Whether you validate the end of a study.",
+    "Mark the time and complete the lab's final impedance and calibration checks before disconnecting.",
+    "I mark lights on and let the patient know I need a few final checks. I repeat the impedance and equipment checks and guide them through the closing calibration movements. I note any channel problems before I end the recording and remove the sensors."
+   ],
+   [
+    "A patient asks if the night proved they have sleep apnea. What do you say?",
+    "How you separate scoring from diagnosis.",
+    "Explain the review process and how the patient will receive results without promising a diagnosis.",
+    "I explain that we recorded breathing, oxygen levels and sleep and that the study still needs scoring and clinical review. I tell them how the lab sends the report and who will discuss the findings. I help them confirm their follow-up instructions."
+   ]
+  ]
+ },
+ "medical-records-specialist": {
+  "heading": "Medical records specialist questions",
+  "qs": [
+   [
+    "Two patients have the same name and birth date. Where do you file an outside report?",
+    "How you avoid a wrong-patient entry.",
+    "Checking additional identifiers and holding the document if no match can be verified.",
+    "I compare the record number, sending office and visit details with our registration data. If I still have two possible matches, I keep the report in the secure review queue and ask the sending office to verify it before I file it."
+   ],
+   [
+    "A patient requests a copy of their own chart. What deadline do you track under HIPAA?",
+    "Whether you know the federal access clock.",
+    "Acting within 30 calendar days of receipt, knowing the limit drops to 15 days with compliance due by July 19, 2027, and checking for shorter state rules.",
+    "I log receipt right away. HIPAA has allowed 30 calendar days. A new federal rule cuts that to 15, with compliance due by July 19, 2027, so I confirm which limit our office uses and check for a shorter state deadline. An extension of up to 30 more days needs written reasons and a completion date sent within the original period."
+   ],
+   [
+    "A patient wants records from an archive your current system can't search. What next?",
+    "Whether you pursue older records still held by the provider.",
+    "Checking the archived index and keeping the original access deadline visible.",
+    "I check the dates and the old chart number and start a retrieval request with our archive team. I keep the original receipt date on the request. Records we still maintain in the designated record set can be subject to access even if they're old."
+   ],
+   [
+    "A patient's relative calls with the patient's record number. Can you send the whole chart?",
+    "How you verify a caller's authority.",
+    "Checking identity and authority independently and referring uncertain requests for review.",
+    "I don't use the record number as proof of permission. I follow our verification process and check what authority we have on file and what it covers. If I can't establish the right to receive those records, I refer the request to our privacy team."
+   ],
+   [
+    "A request covers March visits only. How do you check a combined file?",
+    "How you catch extra material in a release.",
+    "Reviewing actual pages, patient identifiers and service dates before delivery.",
+    "I check the request against each report's service date. I look inside the file because a March scan can include a February visit. I separate anything outside the request under our procedure and check the finished packet and recipient again."
+   ],
+   [
+    "The scan looks complete but page three is blank. How do you investigate?",
+    "Your quality check for scanned charts.",
+    "Comparing with the original, checking both sides and repeating only the necessary work.",
+    "I pull the source packet and check whether that side was actually blank. I look at page numbers and the back of the previous sheet. If text was lost, I rescan under our procedure and verify the saved image before releasing the original for storage."
+   ],
+   [
+    "You suspect one person has two chart numbers. Would you merge them?",
+    "How you protect the patient index.",
+    "Checking identity evidence and routing possible duplicates to authorized staff.",
+    "I compare registration details and encounter histories and record why I suspect a duplicate. I send both numbers to the team responsible for the patient index. I leave the records separate until an authorized reviewer confirms the match."
+   ],
+   [
+    "A patient disputes a diagnosis in a signed note. What do you change?",
+    "Whether you separate amendment requests from filing errors.",
+    "Recording the concern, preserving the note and routing the request for review.",
+    "I ask which visit and entry the patient means and explain how to submit an amendment request. I route the concern to the designated reviewer and log the follow-up. I leave the clinician's signed text intact and avoid promising a change."
+   ],
+   [
+    "You just sent a packet to the wrong clinic. What do you do first?",
+    "Your response to a possible disclosure incident.",
+    "Preventing further sends, immediate internal reporting and a factual incident record.",
+    "I stop any remaining transmission and notify the privacy lead immediately. I preserve the delivery details and identify what went out. I follow the team's containment instructions and document each action without copying the packet into ordinary email."
+   ],
+   [
+    "A chart is missing the final signed report. How do you work the deficiency?",
+    "How you track incomplete documentation.",
+    "Checking for misfiled versions, assigning the issue and verifying the signed report before closure.",
+    "I check the encounter and any unfiled reports first. If I find only a draft, I send the deficiency to the responsible office and set a follow-up date. I close the item only after checking that the final signed report is on the correct visit."
+   ],
+   [
+    "A procedure code suggested by the software doesn't fit the note. What do you do?",
+    "Whether documentation guides your coding.",
+    "Reviewing the source and coding guidance and querying unclear documentation.",
+    "I read the procedure report and compare it with the suggested code and the applicable guidance. If the details don't support a selection, I send a neutral question through the provider query process. I keep the case open until it's resolved."
+   ],
+   [
+    "You inherit 48 release requests, finish 19 and receive 12 more. What goes in the handoff?",
+    "Your control of the release queue.",
+    "Reconciling 41 outstanding requests and identifying deadlines, blocked items and next actions.",
+    "I have 29 of the original requests left and 12 new ones, so I check that 41 remain open. I flag the closest deadlines and name the person following each missing item. I make sure anything awaiting archive retrieval stays on the list."
+   ]
+  ]
+ },
+ "sustainability": {
+  "heading": "Sustainability specialist and program manager questions",
+  "qs": [
+   [
+    "A site reports zero electricity in April. How do you verify it?",
+    "How you distinguish a missing reading from zero consumption.",
+    "Check the meter, bill dates, account changes and operations before accepting zero.",
+    "I check whether zero came from the meter or from a blank cell in the import. I compare the account with March and May and ask facilities about shutdowns. I keep April marked as missing until I have a reading or a documented estimate."
+   ],
+   [
+    "Where do fuel burned in our own boiler and electricity we buy for the same building go?",
+    "Whether you understand the first two emissions scopes.",
+    "Direct combustion in Scope 1 and emissions from generating purchased electricity in Scope 2.",
+    "I record combustion in the boiler we own and operate in Scope 1. I put the emissions from generation of the electricity we buy and use in Scope 2. I keep the fuel and power bills separate and document the units used for each calculation."
+   ],
+   [
+    "An event recycled 300 pounds, composted 180 and landfilled 320. What share avoided landfill?",
+    "Whether you define diversion and use the full weight.",
+    "480 pounds diverted out of 800, or 60%, assuming the destinations are confirmed.",
+    "I add recycling and compost for 480 pounds. Total waste was 800 pounds including landfill, so the diversion rate was 60%. I check the hauler's final weights for rejected loads before I put that figure in the event report."
+   ],
+   [
+    "The bin says compostable, but the processor rejects our cups. What changes tonight?",
+    "How you translate local acceptance rules into collection practice.",
+    "Confirm accepted destinations, update signs and brief staff and vendors before service.",
+    "I check the actual cup against the processor's list and find out where it can go locally. I put a sample on the right sign and show the crew what to tell guests. I ask purchasing to check the next order with the processor."
+   ],
+   [
+    "A factory used 10% less water while output fell 20%. Did water use per unit improve?",
+    "Whether you can interpret a change in intensity.",
+    "Divide 0.90 by 0.80 to get 1.125, a 12.5% increase per unit.",
+    "I use 100 units of water and 100 parts as the starting example. Now it's 90 units of water for 80 parts. That works out to 1.125 per part, up 12.5%. I'd report the lower total and investigate why water use didn't fall as quickly as output."
+   ],
+   [
+    "How would you compare two venues with different attendance?",
+    "Whether you can normalize event data responsibly.",
+    "Total pounds and pounds per attendee using consistent boundaries and attendance counts.",
+    "I check whether both totals include vendor waste and cleanup and whether attendance means tickets sold or people admitted. I divide each site's total weight by actual attendance and show both totals beside the rates. I flag differences in food service."
+   ],
+   [
+    "A supplier claims it halved packaging. What evidence would you ask for?",
+    "How you test the basis of an environmental claim.",
+    "Comparable shipments, packaging components, weights before and after and supplier evidence.",
+    "I ask for the old and new packing lists for the same number of units. I include inserts, wrap and shipping cartons. I weigh a sample delivery against the claim and ask if any packaging work moved to our receiving team."
+   ],
+   [
+    "How would you check a greenhouse gas spreadsheet before outside review?",
+    "Whether another person can reproduce the inventory.",
+    "Trace sources, boundaries, units, conversion factors and versions through to totals.",
+    "I select a fuel entry and follow it from the invoice through the unit conversion and emissions factor to the final table. I check the factor's year and source. I reconcile the site list to operations and log any changes since the last review."
+   ],
+   [
+    "A building joined halfway through the year. How do you explain higher energy use?",
+    "Whether you can separate changes in coverage from performance.",
+    "Identify the added months and show a like-for-like comparison alongside the full reported total.",
+    "I show the total for the reporting boundary we use and mark when the building came in. Then I compare the same buildings and months across both years. I explain how much of the increase came from adding the site before discussing efficiency."
+   ],
+   [
+    "A neighborhood says truck noise is worse after a waste program change. What do you measure?",
+    "How you track effects on people alongside environmental results.",
+    "Collect feedback, check pickup timing, agree on a change and verify the result with residents.",
+    "I ask which blocks and times are affected and compare their answers with hauler logs. I check whether we added early pickups. I bring a revised schedule to the hauler and follow up with neighbors after the trial to see if the disturbance changed."
+   ],
+   [
+    "How do you estimate emissions from goods when a supplier has no data?",
+    "Whether you can work with Scope 3 purchasing data.",
+    "Use quantity or spending with a cited emissions factor, label the estimate and seek supplier figures.",
+    "I start with what we bought, by weight if purchasing has it and by dollars if not. I apply a published factor for that type of product, note its source and year and mark the line as estimated. Then I ask the suppliers behind most of the total for their own figures."
+   ],
+   [
+    "A waste hauler gives only container volume. Can you add it to the weight report?",
+    "Whether you avoid adding incompatible measures.",
+    "Seek scale tickets or a supported conversion, identify estimates and keep unsupported volumes separate.",
+    "I ask for scale tickets tied to our pickups. If we have a documented weight estimate for that material and fill level, I label the result as estimated. Otherwise I show volume separately and explain which loads are missing from the weight total."
+   ]
+  ]
+ },
+ "laundry-attendant": {
+  "heading": "Laundry attendant and laundry aide questions",
+  "qs": [
+   [
+    "How do you sort hotel towels, sheets and guest garments before washing?",
+    "Whether you check the wash requirements.",
+    "Separate by ownership, care instructions, fabric and approved wash program.",
+    "I keep guest items with their tickets and away from house linen. I check care tags and separate the towels and sheets for the programs on our load chart. I put anything with a special finish or an unreadable label aside for the lead."
+   ],
+   [
+    "A sheet has a faint stain when you unload the washer. Where does it go?",
+    "How you keep stained linen out of finished stock.",
+    "Separate the item for approved treatment or rewash and inspect again before release.",
+    "I move the sheet to our rewash area and mark the spot the way our laundry room requires. I check which treatment is approved for that fabric. After the next wash I inspect it again before it can join the clean sheets for delivery."
+   ],
+   [
+    "The load card allows 60 pounds of dry towels. You have 145 pounds. How do you split them?",
+    "Whether you apply the load limit correctly.",
+    "At least three loads by weight, checking any other limits in the machine instructions.",
+    "Two full loads would take 120 pounds and leave 25, so I need at least three. I'd check that the program accepts 50, 50 and 45 pounds. That uses all 145 without going over 60 and avoids a very small last load."
+   ],
+   [
+    "How do you decide whether a stack of bath towels is ready to shelve?",
+    "Whether your final check includes the inside of the stack.",
+    "Check dryness, stains, seams and fold size before counting the finished stack.",
+    "I open a few towels from different parts of the load and check the thick edges for dampness. I look for marks and pulled seams as I fold. I keep anything damp out of stock and count only finished towels for the shelf label."
+   ],
+   [
+    "A resident's blouse is missing its name tag. What do you do?",
+    "How you protect personal laundry.",
+    "Keep the blouse separate and trace its owner through records and staff confirmation.",
+    "I put the blouse in the designated clean holding area and record the load and unit. I compare it with the missing item log and ask the unit contact to help verify the owner. I follow our labeling process before sending it back."
+   ],
+   [
+    "How do you handle a leaking bag of blood-soiled linen on a hospital unit?",
+    "Whether you understand containment at the point of use.",
+    "Use required protection and leak-resistant containment, minimize handling and avoid sorting or rinsing there.",
+    "I keep the bag away from clean supplies and follow our exposure procedure. With the required gloves and other protection, I use the designated container that prevents leakage. I don't open it to sort or rinse on the unit. I report any spill immediately."
+   ],
+   [
+    "A dryer door interlock seems faulty. How do you finish the load?",
+    "Whether you keep a machine fault from becoming an injury.",
+    "Stop use, keep people clear, report it and wait for authorized personnel.",
+    "I stop using the dryer and keep everyone clear of the door. I notify the lead and follow our procedure to keep the machine out of service. I never bypass the switch. I move other loads to a working dryer and leave this one for trained staff."
+   ],
+   [
+    "Housekeeping needs 84 pillowcases. You have 6 bundles of 12. What do you send?",
+    "Your linen count and shortage reporting.",
+    "Six bundles give 72, leaving 12 due. Confirm the partial delivery and next supply.",
+    "I have 72 clean pillowcases, so I'm one bundle of 12 short. I tell housekeeping what I can send now and ask which floor needs them first. I check the next finished load and record the last bundle separately when I deliver it."
+   ],
+   [
+    "How do you turn a cart used for soiled linen back over to clean delivery?",
+    "Whether you protect finished linen during transport.",
+    "Use designated clean carts or follow the facility's full cleaning procedure before reuse.",
+    "I check whether our facility permits a cart to change routes. If it does, I follow the required cleaning and disinfection process before loading clean linen. Otherwise I get a dedicated clean cart. I cover the finished load for its trip through the halls."
+   ],
+   [
+    "A wash cycle stops with a chemical feed alarm. Can you release the load?",
+    "Whether you hold an uncertain wash for review.",
+    "Keep the load separate, report the alarm and use the approved recovery procedure.",
+    "I hold the load and write down the washer, program and alarm message. I tell the lead so the feed system can be checked. I don't guess at a dose or mark the laundry clean. I follow the approved instructions for reprocessing that load."
+   ],
+   [
+    "How would you time the wash if one hotel floor has run out of fitted sheets?",
+    "How you plan around the full wash and dry cycle.",
+    "Check available inventory and work in process, prioritize the shortage and update the floor.",
+    "I check the clean room and folding table before starting another load. If fitted sheets are already drying I give housekeeping an estimated delivery time. Otherwise I move them up in the wash order and arrange a partial delivery from clean stock."
+   ],
+   [
+    "You find the same small tear on several flat sheets. What do you check?",
+    "Whether you catch a repeated damage pattern.",
+    "Separate damaged pieces, trace their equipment and report the pattern before more linen goes through.",
+    "I set those sheets aside and check the load records for a shared washer, dryer or folder. I show the lead the matching tears and flag the equipment for inspection. I count the pieces for repair so the next shift knows what stock is missing."
+   ]
+  ]
+ },
+ "quality-assurance-specialist": {
+  "heading": "Quality assurance specialist questions",
+  "qs": [
+   [
+    "A drawing calls for 12.00 mm plus or minus 0.05 mm. You measure 12.06 mm. What do you record?",
+    "Whether you interpret a two-sided tolerance.",
+    "Limits of 11.95 and 12.05 mm, the actual reading and the required response.",
+    "I calculate an allowed range of 11.95 to 12.05 mm. My reading is 0.01 mm above the upper limit. I record 12.06 with the part and gauge IDs, check my setup and follow the site's process for an out-of-limit result."
+   ],
+   [
+    "The gauge is past its calibration date. What happens to yesterday's checks?",
+    "How you assess suspect measurements.",
+    "Removing the gauge from use and tracing work for a documented impact review.",
+    "I take the gauge out of use and notify the lead. I use its ID to find the work checked since its last known valid status. I flag those lots for review and use an approved replacement for any rechecks the quality team orders."
+   ],
+   [
+    "A lot has 4 defective units in a sample of 80. Do you release it?",
+    "Whether you separate sample results from lot acceptance.",
+    "A 5% sample defect rate and a decision based on the specified sampling plan.",
+    "I record four defective units out of 80, or 5% of the sample. I check the plan for the defect class, sample size and acceptance number. I can't decide from the percentage alone or claim exactly 5% of the entire lot is defective."
+   ],
+   [
+    "The floor copy says revision C and the inspection sheet says D. Which do you use?",
+    "How you control drawing revisions.",
+    "Checking the released version and its effective order or lot before continuing.",
+    "I pause the check and look up the approved revision for this order. A newer drawing may apply to a later lot. I get the correct documents to the line, flag any work already checked against the wrong version and document the affected range."
+   ],
+   [
+    "How do you write a finding for a missing hourly seal check?",
+    "Whether you distinguish evidence from inference.",
+    "The exact requirement, line, time and missing record without guessing the cause.",
+    "I cite the procedure requiring an hourly entry. I'd write that the 2 p.m. seal result for line three was blank on the log I reviewed. I check for another approved record and alert the lead. A blank alone can't tell me whether anyone ran the test."
+   ],
+   [
+    "A food line has the wrong label roll mounted. How do you define the hold?",
+    "How you trace possibly mislabeled packages.",
+    "Prompt notification, a hold under site rules and tracing from the last verified match.",
+    "I use our line stop and hold procedure and alert the food safety lead. I compare the order and roll IDs and find the last recorded correct label check. I trace cases through packing and shipping and flag any that may have left the site."
+   ],
+   [
+    "An operator wants to retest a failed unit until it passes. What do you allow?",
+    "How you preserve the integrity of test results.",
+    "Keeping the original result and using a documented retest rule and authorization.",
+    "I keep the failed result with its time and setup. I check whether there was an equipment or method problem and review the retest rule with the lead. If a retest is approved, I link both results and the reason. I don't pick the better reading."
+   ],
+   [
+    "A contractor submits a passing test with no placement location. Can you accept the work?",
+    "How you tie construction test evidence to the site.",
+    "Matching the report to the actual placement using dated field records.",
+    "I look for the sample ID in the field log and compare the date, placement ticket and plan location. If I can't tie it to the work under review, I ask for a traceable correction and leave the item open for the authorized reviewer."
+   ],
+   [
+    "Two aircraft parts look alike but one has a different suffix. How do you inspect the shipment?",
+    "Whether you verify part identity against controlled records.",
+    "Checking the full part number and approved alternatives and isolating any mismatch.",
+    "I check the complete number on the part and paperwork against the order and applicable drawing. I look for written approval of an alternate. If the suffix isn't covered, I segregate the parts under our procedure and send the mismatch for review."
+   ],
+   [
+    "How would you verify that a new fixture stopped a hole alignment problem?",
+    "How you check whether a change worked.",
+    "Comparing equivalent work before and after the change and planning a follow-up.",
+    "I agree on a measure and review period before the change. I compare the share of parts with misaligned holes on similar runs using the same check. I look across shifts and verify that operators used the new fixture before I recommend closing the issue."
+   ],
+   [
+    "A shift made 500 pieces and reworked 20. All 500 passed in the end. What was first-pass yield if the rest passed immediately?",
+    "Whether you count rework correctly.",
+    "Separating first-pass success from eventual acceptance and calculating 96%.",
+    "I subtract the 20 that needed rework. That leaves 480 passing on the first try out of 500, or 96%. The final pass rate was 100%. I report both so the rework stays visible and look for a common defect among those 20."
+   ],
+   [
+    "A truck is waiting and the release signature is missing. What do you do?",
+    "How you handle pressure at shipment.",
+    "Checking the required sign-off, holding shipment and contacting an authorized reviewer.",
+    "I check whether approval is recorded in the release system. If the required sign-off is missing, I keep the lot on hold and call the authorized reviewer. I tell shipping what's missing and when I'll update them. I never sign under someone else's name."
+   ]
+  ]
+ },
+ "building-engineer": {
+  "heading": "Building engineer and stationary engineer questions",
+  "qs": [
+   [
+    "What do you check before taking a boiler plant shift?",
+    "How you establish the plant's condition at handoff.",
+    "Review logs, equipment in service, alarms, outstanding permits and readings with the outgoing operator.",
+    "I ask which boilers and pumps are running, what changed and which equipment is isolated for service. I review the log and alarms with the outgoing engineer, then compare local readings to the approved ranges and report discrepancies."
+   ],
+   [
+    "One office is hot while nearby spaces are comfortable. Where do you start?",
+    "Whether you can narrow a comfort call to a zone.",
+    "Confirm room conditions, identify the serving equipment and compare the schedule and airflow with nearby spaces.",
+    "I check the temperature in the office and ask when it gets hot. I identify the zone on the building controls and compare its reading and schedule with the next office. I look for blocked supply openings before requesting a system change."
+   ],
+   [
+    "A fan shows off on the screen. Is it ready for a belt change?",
+    "How you distinguish a control command from isolation.",
+    "Use the equipment's energy control procedure, including physical isolation, stored energy and verification by authorized staff.",
+    "I treat the fan as able to restart. If I'm authorized, I follow the written lockout procedure, put on my own lock and tag, release stored energy and verify isolation before I touch the belt. If I'm not, I keep clear and pass the job to someone who is."
+   ],
+   [
+    "A boiler safety trips twice during your shift. How do you respond?",
+    "How you handle a repeated protective shutdown.",
+    "Follow the site emergency procedure, preserve trip details, alert the lead and avoid bypasses or repeated resets.",
+    "I follow the plant response procedure and notify the lead immediately. I record the alarm code, time and readings I can safely obtain. I leave the protection in place and keep the unit out of service pending authorized review and clearance."
+   ],
+   [
+    "A water meter reads 18,460 gallons at midnight and 19,180 at 6 a.m. What do you report?",
+    "Whether you can quantify unexplained overnight use.",
+    "720 gallons over six hours, averaging 120 per hour or 2 per minute, checked against expected loads.",
+    "I get 720 gallons in six hours, averaging 120 gallons an hour or two a minute. I compare that with similar nights and check cleaning and irrigation schedules. The average alone doesn't tell me if it was a steady leak or one large draw."
+   ],
+   [
+    "How would you check why an air handler starts every Sunday in an empty building?",
+    "How you use automation history to find scheduling issues.",
+    "Check the trend against occupied times, calendar exceptions, overrides and required operating modes.",
+    "I pull the start times and compare them to the weekly schedule. I check for a special event, a manual override or a protective mode and confirm building use with security. I take any proposed schedule correction through the site approval process."
+   ],
+   [
+    "A hotel keeps getting hot water complaints from one wing. How do you approach it?",
+    "Whether you can trace a shared service problem.",
+    "Map the affected rooms and times, review the serving system and communicate safe room status to the desk.",
+    "I ask the desk for room numbers and times and compare them with the piping plan. I check the available supply and return readings for that wing against normal logs. I update the desk and get the right trade involved before anyone changes settings."
+   ],
+   [
+    "What does your filter replacement work order include?",
+    "Whether the next engineer can verify what was done.",
+    "Unit tag, filter type and count, safe maintenance record, condition and follow-up readings.",
+    "I record the air handler tag and confirm the specified size and quantity against the unit list. I document the service under our maintenance procedure and compare the pressure drop before and after at similar airflow. I flag unusual results."
+   ],
+   [
+    "A cooling contractor says the chiller repair is complete. What do you ask for?",
+    "How you verify a service call before closing it.",
+    "Service record, equipment identification, return-to-service clearance and evidence of operation under load.",
+    "I ask which chiller was repaired, what failed and what the contractor tested. I confirm the unit has been released under our site procedure. I review readings under load with the operator and keep the ticket open if the original alarm returns."
+   ],
+   [
+    "A pump is noisy and its motor housing is unusually hot. What do you tell the lead?",
+    "How you report a possible equipment failure safely.",
+    "Identify the unit and service, report safe observations and follow the plant's response limits.",
+    "I keep clear of hot and moving parts. I call in the pump number, what it serves, the noise and any alarm or temperature shown on the panel. I follow the site's abnormal condition procedure and ask the lead to confirm backup availability."
+   ],
+   [
+    "What would you check before accepting a refrigerant service assignment?",
+    "Whether you know the limits of your certification and site authority.",
+    "Identify equipment and task, check applicable EPA certification and route work outside qualifications to qualified staff.",
+    "I check the equipment label and the exact service requested. I confirm I have the Section 608 certification for covered work on that type and that the site authorizes me to do it. Otherwise I arrange for a qualified technician through the lead."
+   ],
+   [
+    "What do you hand off when a pump replacement runs into the next shift?",
+    "How you maintain protection and clear ownership across shifts.",
+    "Equipment status, formal energy control transfer, open work and who can approve return to service.",
+    "I identify the pump and affected service to the incoming operator. I make sure authorized staff follow the shift transfer procedure for locks and tags. I record the remaining work and name the person coordinating restart with the contractor."
+   ]
+  ]
+ },
+ "bus-monitor": {
+  "heading": "Bus monitor and school bus aide questions",
+  "qs": [
+   [
+    "What do you review with a substitute driver before the first pickup?",
+    "Whether you establish a shared plan for the route.",
+    "Check the current roster, stops, individual support needs and signals for readiness and problems.",
+    "I compare the stop list with the day's changes and point out riders who need help boarding. I check that we both know the procedure for a missing adult. We agree on how I'll signal that everyone is seated and when I need the driver to stop."
+   ],
+   [
+    "How do you board preschoolers without losing track of who is on the bus?",
+    "How you connect names with actual riders.",
+    "Check each child against the roster, supervise seating and verify the count and restraints.",
+    "I mark each child as they board and guide them to their assigned seat. I check the required restraint as trained and compare the riders with the names I marked. I tell the driver to wait if any name or seat is still in question."
+   ],
+   [
+    "Your roster shows 18 boarded and 7 handed off. You count 10 aboard. What do you do?",
+    "Whether a discrepancy leads to immediate action.",
+    "Expect 11, alert the driver, hold further movement safely and reconcile names with staff.",
+    "I expect 11, so I tell the driver immediately that one rider is unaccounted for. I ask for a safe stop and follow the missing rider procedure with dispatch. I match names to faces and verify the last handoffs while keeping everyone supervised."
+   ],
+   [
+    "A child recognizes an adult who isn't on the authorized release list. What happens?",
+    "Your handling of a disputed handoff.",
+    "Keep the child supervised and use the approved contact process before any release.",
+    "I tell the adult I need the center to verify the change. I keep the child with us, tell the driver and contact the office using our regular channel. I don't release the child on recognition alone. I record the outcome under our procedure."
+   ],
+   [
+    "The required adult is absent at the last stop. How do you finish the run?",
+    "Whether the child stays supervised when a pickup fails.",
+    "Notify the driver and dispatch and follow the missed handoff procedure to an approved destination.",
+    "I keep the student on board with supervision and tell the driver the handoff hasn't happened. We contact dispatch and follow the instructions for a missed pickup. I record the time and the person who eventually receives the child."
+   ],
+   [
+    "A child slips out of a required restraint while the bus is moving. What do you do?",
+    "How you manage a restraint problem in motion.",
+    "Alert the driver, request a safe stop and address the restraint under training before continuing.",
+    "I alert the driver right away and ask for a safe stop. I give the child a short direction to stay seated. Once stopped I check the child and restraint using my training. If I can't secure it properly I tell the driver and get help before we move."
+   ],
+   [
+    "How do you clear the bus for departure after a wheelchair boarding?",
+    "Whether you check both the rider and the equipment.",
+    "Follow the trained procedure for the specific lift, wheelchair securement and occupant restraint.",
+    "I work through the route checklist with the driver. I verify the chair securement and the rider's restraint separately and check that the lift is stowed and the path is clear. I hold the ready signal if I have any doubt about a fitting."
+   ],
+   [
+    "Two riders start trading insults across the aisle. How do you keep the driver informed?",
+    "Whether you can intervene without distracting the driver.",
+    "Give a short direction, monitor both students and ask for a safe stop if the situation escalates.",
+    "I tell both riders to face forward and keep the aisle clear. I give the driver a brief update if the argument continues and ask for a safe stop if anyone is at risk. I save the detailed account for the school report after the run."
+   ],
+   [
+    "A backpack blocks the emergency exit just before departure. What do you do?",
+    "Whether you check clear paths before signaling readiness.",
+    "Hold departure, arrange proper storage and check the aisle and all exits again.",
+    "I tell the driver we're not ready. I have the bag moved to an approved storage spot and check that it can't slide back into the aisle. I check the other exits and the riders' seating before I give our ready signal."
+   ],
+   [
+    "What is your assignment in a school bus evacuation drill?",
+    "Whether you work from the route's emergency plan.",
+    "Describe assigned riders, coordination with the driver, the assembly point and a roster check.",
+    "I review my assigned exit and which riders need help before we practice. I follow the driver's directions and use the assistance methods we learned. At the meeting point I check every rider against the list and report the count and any concern."
+   ],
+   [
+    "How do you check an apparently empty bus after the school handoff?",
+    "Whether you physically look for a sleeping or hidden rider.",
+    "Check every row and under seats, reconcile actual handoffs and report any mismatch immediately.",
+    "I walk all the way to the rear and look on and under every seat, including the last bench. I compare my list with the handoffs at school. If I find a child I alert the driver immediately, stay with the child and follow the reporting procedure."
+   ],
+   [
+    "What goes in a report after a student changes seats while the bus is moving?",
+    "Whether you can give the school a useful factual record.",
+    "State the time, route, observed movement, instructions given, driver response and outcome.",
+    "I write the route, approximate time and where we were between stops. I describe the seats the rider moved between, what I said and whether the driver stopped. I record the outcome and send the report through the school's private reporting channel."
+   ]
+  ]
+ },
+ "surveyor": {
+  "heading": "Surveyor questions",
+  "qs": [
+   [
+    "How do you check a total station setup before collecting detail?",
+    "Whether you verify position and orientation.",
+    "Centering, leveling, checking heights and comparing a measured backsight with known control.",
+    "I center and level over the point and confirm its number and coordinates. I enter the instrument and target heights, sight the known reference and compare the distance with the expected value. I check another known point when available before taking detail shots."
+   ],
+   [
+    "A benchmark is at 412.36 feet. Your backsight is 5.24 and foresight is 3.88. What's the new elevation?",
+    "Your ability to reduce a level run.",
+    "Adding the backsight for a line of sight at 417.60 feet and subtracting the foresight.",
+    "I add 5.24 to 412.36 to get 417.60 feet for the height of instrument. I subtract 3.88 and get 413.72 feet for the new point. It's 1.36 feet higher than the benchmark, which agrees with the difference between the rod readings."
+   ],
+   [
+    "The design grade is 98.45 feet and the ground is 99.10. What goes on your stake?",
+    "Whether you get the direction of earthwork right.",
+    "A cut of 0.65 foot at that point, with a clearly identified reference.",
+    "I check that both elevations use the same datum and refer to the same point. The ground is 0.65 foot above design, so I mark a cut of 0.65 foot from that ground reference. If the crew uses a mark on the stake, I calculate from that mark instead."
+   ],
+   [
+    "Your level run closes 0.06 foot high against an allowed 0.03. What do you do?",
+    "How you handle a failed closure.",
+    "Recognizing twice the permitted error and checking the run before accepting elevations.",
+    "I mark the run out of tolerance. Six hundredths is twice the allowed three hundredths. I check the start and end marks, arithmetic and turning point notes. I rerun the suspect section under our plan and keep the original readings with the check."
+   ],
+   [
+    "How do you locate a corner under heavy tree cover when satellite readings wander?",
+    "How you choose an alternate measurement method.",
+    "Using checked control in open ground and an independent way to reach the corner.",
+    "I stop relying on the wandering positions. I look for suitable control with a clearer sky and verify it against known points. If the sight lines work, I bring a total station traverse into the trees and check the corner from a second setup."
+   ],
+   [
+    "A fence is two feet from the line on your work map. What do you tell the owner?",
+    "Whether you separate field observations from boundary conclusions.",
+    "Recording both positions and reserving a conclusion for review of all evidence.",
+    "I say we measured the fence and still need to compare the evidence. I locate its ends and any changes of direction, look for corner marks and note what the owner tells me. I take that back to the licensed surveyor before discussing a boundary conclusion."
+   ],
+   [
+    "A pipe is near the expected corner but doesn't match the plat description. What do you record?",
+    "How you preserve uncertain monument evidence.",
+    "Position, dimensions, markings, condition and relationship to other evidence.",
+    "I leave the pipe in place. I measure its position, describe its size and any cap or markings and make a sketch with nearby ties. I note the difference from the plat and search for other evidence before the surveyor decides what the pipe represents."
+   ],
+   [
+    "A contractor needs a five-foot offset to a curb. How do you avoid staking the wrong side?",
+    "Whether a stake can be used without guessing.",
+    "Confirming the reference line, station, direction and independent check of the offset.",
+    "I confirm which face of curb the plan uses and the direction of increasing station numbers. I agree on left or right with the foreman, compute the perpendicular offset and check it in the field. I label the stake with the station, offset and reference."
+   ],
+   [
+    "A plan rises 2% over 150 horizontal feet from elevation 210.50. What elevation do you set?",
+    "How you convert grade to elevation.",
+    "A three-foot rise to 213.50 feet with the direction checked against the profile.",
+    "I confirm I'm working uphill and using horizontal distance. I multiply 150 feet by 0.02 for a rise of 3.00 feet. Adding that to 210.50 gives 213.50 feet. I check the result against the profile before I give the crew a target."
+   ],
+   [
+    "Your point file lands far from the CAD base map. How do you troubleshoot?",
+    "Whether you can trace a coordinate mismatch.",
+    "Checking units, coordinate system, local transformations and common control before editing.",
+    "I preserve the import and compare a known point in both files. I check feet versus meters, coordinate order, datum and whether one file uses local site coordinates. I verify the approved conversion on several common points before redrawing any features."
+   ],
+   [
+    "The backsight check at the end of a setup fails. Which shots do you question?",
+    "How you isolate observations affected by movement.",
+    "Reviewing observations since the last good check and confirming them from stable control.",
+    "I flag everything since the last verified check. I look for disturbed legs, a moved target or a wrong point number. I reset on verified control and repeat affected shots as needed. I tell drafting which observations to hold and preserve both sets."
+   ],
+   [
+    "What do you send the CAD technician after a topographic survey?",
+    "Whether office staff can reconstruct the terrain.",
+    "Raw observations, control and units, point codes, sketches and notes on breaks in slope.",
+    "I send the original data, setup notes, control list and point descriptions. I sketch how the ditch bottom and bank edges connect and mark anything hidden by vegetation. I include check results and flag gaps so the drafter knows where another visit may be needed."
+   ]
+  ]
+ },
+ "document-controller": {
+  "heading": "Document controller and document control specialist questions",
+  "qs": [
+   [
+    "Revision C arrived today. Revision B is approved for construction. Which do you send to the field?",
+    "Whether you distinguish revision order from release status.",
+    "Check purpose and approval history, keep C in review and verify B is still the authorized issue.",
+    "I check the register for the current construction issue and any hold notice. If B is still authorized, I issue B through the controlled channel. I route C for review and make its pending status clear so the field can tell the two apart."
+   ],
+   [
+    "The file name says revision 4 but the title block says 3. How do you log it?",
+    "Whether you resolve conflicting identifiers before issue.",
+    "Preserve the delivery, log the discrepancy and get a corrected submission from the originator.",
+    "I record the receipt and hold the file from release. I compare the title block with the transmittal and ask the sender to reconcile the two versions. I keep the original delivery record and link the corrected submission when it arrives."
+   ],
+   [
+    "What goes on a drawing transmittal to purchasing?",
+    "Whether another person can reconstruct a package.",
+    "A reference number, issue date, recipients, purpose and exact list of drawing numbers and revisions.",
+    "I give the package a reference and date, name the recipients and state the purpose. I list each sheet number, title and revision. I open the attachments against that list and save the sent record with any required acknowledgment."
+   ],
+   [
+    "You sent the wrong work instruction to two shifts. What is your first move?",
+    "How you contain an incorrect release.",
+    "Immediate warning to affected leads, controlled withdrawal, replacement and confirmation from both shifts.",
+    "I alert both shift leads and the document owner right away so they can stop use of that copy and assess any work affected. I trace the distribution, withdraw the bad issue under procedure and get confirmation from both shifts when the approved copy is in place."
+   ],
+   [
+    "A reviewer emails approval without a revision number. Can you release?",
+    "Whether you require a traceable decision.",
+    "Check the approval method and exact file identity and obtain a recorded decision if either is unclear.",
+    "I check whether our procedure accepts email and whether the message is tied to a unique review record. If I can't prove which revision the reviewer saw, I hold the issue. I send the exact file reference back for approval through the required route."
+   ],
+   [
+    "Two suppliers use drawing number 101. How do you prevent a collision?",
+    "How you preserve external identifiers and project uniqueness.",
+    "Use the project's numbering rules, retain supplier references and test retrieval both ways.",
+    "I keep both suppliers' original numbers in the source fields. I use the project's assigned identifiers and supplier codes to distinguish the records. I search by each reference to confirm a reviewer can find the right drawing before I route either one."
+   ],
+   [
+    "You received 48 submissions. Twelve were returned incomplete and 27 of the rest are approved. How many are still in review if there are no other statuses?",
+    "Whether your report accounts for every submission once.",
+    "36 complete submissions and 9 still in review, with the 12 returns shown separately.",
+    "I subtract the twelve incomplete returns from 48, leaving 36 complete submissions. Of those, 27 have approval, so nine remain in review. I check that 12 plus 27 plus nine equals 48 and use separate status filters for the three groups."
+   ],
+   [
+    "Two engineers leave conflicting comments on a supplier drawing. What do you return?",
+    "Whether you leave technical decisions with the assigned owner.",
+    "Keep both comments traceable, request resolution and issue the authorized combined response.",
+    "I log both comments with reviewer names and sheet references. I flag the conflict to the designated engineer and ask for a decision before sending instructions to the supplier. I keep the resolution linked to both original comments."
+   ],
+   [
+    "A subcontractor needs one restricted drawing by noon. How do you arrange access?",
+    "Whether you can deliver a file without exposing a folder.",
+    "Check recipient authorization, limit access to approved material and record the release.",
+    "I verify the requester and the document owner's access rules. I request approval for the specific drawing if needed and use the permitted distribution channel. I confirm the recipient can open that revision without gaining access to the rest of the folder."
+   ],
+   [
+    "How do you keep controlled paper copies current on a shop floor?",
+    "Whether your revision process reaches physical copies.",
+    "Copy numbers, locations, assigned holders, exchange records and follow-up on missing copies.",
+    "I keep a list of numbered copies and their stations. On release I arrange the exchange with each holder and record the return or approved disposal of the old sheet. I flag any missing copy to the area lead and verify the station has the correct issue."
+   ],
+   [
+    "How would you test a new engineering review route before launch?",
+    "Whether you check what happens when a submission fails review.",
+    "Use sample roles and records, test approval and rejection paths and verify the history and permissions.",
+    "I submit a dummy drawing as the supplier and check which reviewers receive it. I send it back for changes and confirm it can't reach the release folder. I resubmit, complete approvals and verify the log shows both decisions against the right revisions."
+   ],
+   [
+    "How do you prepare the final document package for a client?",
+    "How you prove the handover is complete and usable.",
+    "Reconcile the contract list to approved files, test the index and document missing items and receipt.",
+    "I compare the required deliverables with the register and check each final revision and format. I open the files from the handover index using the access the client will have. I list unresolved items for the project lead and keep the client's receipt."
+   ]
+  ]
  }
 }
