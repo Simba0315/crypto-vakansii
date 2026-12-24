@@ -687,6 +687,34 @@ def several(p):
     return list({norm(re.sub(r"^Saint ", "St. ", x)): x for x in out}.values())
 
 
+_OFFICE = r"(?:(?:corporate|global|main|head|regional|local|central|world|company)\s+)*(?:offices?|hq|headquarters?|on[- ]?site|in[- ]office)"
+AT_OFFICE = tuple(re.compile("(?i)" + x) for x in (rf"(?P<t>.+?)(?:\s*[-–,:]\s*|\s+){_OFFICE}", rf"(?P<t>.+?)\s*[(\[]{_OFFICE}[)\]]", rf"\*?{_OFFICE}\s*[-–,:]\s*(?P<t>.+)", rf"{_OFFICE}\s*\((?P<t>[^()]+)\)",
+               rf"(?P<a>[^,()]+?)(?:\s*[-–]\s*|\s+){_OFFICE}(?P<b>,\s.+)", rf"(?P<a>[^,()]+?)\s*\({_OFFICE}\)(?P<b>,\s.+)"))
+
+
+def office(p):
+    """The town of "Berlin Office", "San Francisco HQ", "Office - Boise, ID", "Mountain View, California (HQ)": Google's address of such a job named a town "Berlin Office"
+    (25 Dec 2026, about 3,000 jobs). Only where what is left is a town our jobs know, alone or in its state or country."""
+    if not re.search(r"(?i)office|hq\b|headquarter|on-?site", p) or re.search(r"(?i)\bremote\b", p): return p
+    for rx in AT_OFFICE:
+        if not (m := rx.fullmatch(p)): continue
+        r = (m["t"] if "t" in rx.groupindex else m["a"] + m["b"]).strip(" -–:,")
+        if re.search(r"\s[-–]\s", r): r = plain_part(r)                                         # "Portugal - Lisbon - Office"
+        x = [y.strip(" -–:") for y in r.split(",")]
+        if len(x) > 1 and norm(x[0]) == norm(x[1]): x = x[1:]                                # "New York (on-site), New York, NY"
+        n = norm(x[0])
+        if not re.match(r"[^\W\d_]", x[0]) or len(x) > 3 or n in LANDS or n in ST_NAME and n != "new york" or x[0] in ST: continue
+        if len(x) == 1: ok = town(n) or n in ("nyc", "sf", "new york") or n in KNOWN["both"] and len(B["countries_of"](x[0])) == 1
+        else:
+            ends = [re.sub(r" \d{5}(?:-\d{4})?$", "", y) for y in x[1:]]
+            us = norm(ends[-1]) in ("us", "usa", "united states", "united states of america")
+            if us: ends.pop()
+            st = (ST_NAME.get(norm(ends[-1])) or (ends[-1] if ends[-1] in ST else None)) if ends else None
+            ok = in_state(x[0], st) if st else (town(n) or "")[:2] == "US" if us else (c := LANDS.get(norm(ends[-1]))) and town_of(n, c)
+        if ok: return ", ".join(x)
+    return p
+
+
 def plain_part(p):
     """One place of the line; the word "Remote" or "Virtual" in it is never lost."""
     if re.fullmatch(r"(?:USA?-DC - )?Washington, D\.C\. Remote", p): return "Remote, Washington, DC"
@@ -1048,10 +1076,10 @@ def sites():
 
 def site(co, loc):
     """The place with the town of the building it names: "Strong Memorial Hospital, NY" -> "Strong Memorial Hospital, Rochester, NY"."""
-    by = sites().get(co)
-    if not by or not loc: return loc
-    got = "; ".join(dict.fromkeys(_site(by, p) for p in loc.split("; ")))
-    return plain(got) if got != loc else loc
+    if not loc or not B: return loc
+    by, parts = sites().get(co), loc.split("; ")
+    got = [office(_site(by, p) if by else p) for p in parts]
+    return plain("; ".join(dict.fromkeys(got))) if got != parts else loc
 
 
 def _site(by, p):
@@ -1154,6 +1182,10 @@ ABROAD = (
     ("Boulogne-Billancourt, France", "FR", ("Boulogne-Billancourt",)), ("Tel Aviv-Yafo, Israel", "IL", ("Tel Aviv-Yafo",)), ("Remote, United Kingdom", "GB", ()), ("Germany (Remote)", "DE", ()), ("Philippines", "PH", ()), ("Anywhere in France", "FR", ()),
     ("UK Remote", "GB", ()), ("Greater Manchester, England, United Kingdom", "GB", ("Greater Manchester", "England")), ("Work-at-Home, Mexico", "MX", ()), ("Main Campus, Canada", "CA", ()), ("Luxembourg", "LU", ("Luxembourg",)), ("Ottawa March Road", "CA", ("Ottawa",)), ("Budapest Service Centre", "HU", ("Budapest",)), ("London Road, United Kingdom", "GB", None))
 # (the town of a building by site_towns.json's form, the place, the place on the site)
+OFFICES = (("Berlin Office", "Berlin"), ("San Francisco-HQ", "San Francisco"), ("Office - Boise, ID", "Boise, ID"), ("Headquarter, Berlin, Germany", "Berlin, Germany"), ("Cary HQ, NC, US", "Cary, NC, US"),
+           ("Mountain View, California (HQ)", "Mountain View, California"), ("Portugal - Lisbon - Office", "Lisbon, Portugal"), ("New York (on-site), New York, NY", "New York, NY"), ("London, UK Office", "London, UK"),
+           ("New York Office", "New York"), ("UK Office", "UK Office"), ("Home Office", "Home Office"), ("US OH Home Office", "US OH Home Office"), ("Pune Ice Cream Office", "Pune Ice Cream Office"), ("In-Office", "In-Office"),
+           ("United States Remote Office", "United States Remote Office"), ("Ohio and Indiana Offices", "Ohio and Indiana Offices"), ("Audubon Minnesota - State Office", "Audubon Minnesota - State Office"))
 SITED = (({"Strong Memorial Hospital": "Rochester, NY"}, "Strong Memorial Hospital, NY", "Strong Memorial Hospital, Rochester, NY"), ({"St George Cancer Center": "St. George, UT"}, "St George Cancer Center, United States", "St George Cancer Center, St. George, UT"),
          ({"Corporate - Richmond": "Richmond, VA"}, "Corporate - Richmond, United States", "Corporate, Richmond, VA"), ({"Evendale": "Evendale, OH"}, "Evendale, United States", "Evendale, OH"), ({"Tower, MO": "Houston, TX"}, "Tower, MO", "Tower, Houston, TX"), ({"Main Campus": "Houston, TX"}, "Main Campus, AZ", "Main Campus, AZ"),
          ({"Corona - 369 Meyer Circle": "Corona, CA"}, "Corona - 369 Meyer Circle, United States", "369 Meyer Circle, Corona, CA"), ({"Clinic - 12 W Oak Ave": "Mesa, AZ"}, "Clinic - 12 W Oak Ave, AZ 85201", "Clinic - 12 W Oak Ave, Mesa, AZ 85201"),
@@ -1180,9 +1212,11 @@ def test():
     for x in far: print("WRONG ADDRESS", *x, sep=" | ")
     near = [(p, want, got) for by, p, want in SITED if (got := _site(by, p)) != want or _site(by, got) != got]
     for x in near: print("WRONG TOWN", *x, sep=" | ")
+    desk = [(p, want, got) for p, want in OFFICES if (got := office(p)) != want]
+    for x in desk: print("WRONG OFFICE", *x, sep=" | ")
     split = [(p, want, got) for p, want in MANY if (got := plain(p)) != want or plain(got) != got]
     for x in split: print("WRONG LIST", *x, sep=" | ")
-    assert not wrong and not twice and not odd and not far and not near and not split
+    assert not wrong and not twice and not odd and not far and not near and not desk and not split
     print(f"whereis.py: {len(SAMPLES)} samples and {len(PLAIN)} plain places, {len(ABROAD)} addresses abroad and {len(SITED)} buildings read as expected")
 
 
