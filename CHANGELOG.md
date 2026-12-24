@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 18:50 UTC: A federal job that USAJOBS lists only for certain people (agency staff, veterans, students) no longer says "Hiring now" above the note "Not open to the general public": its label reads "Open to some applicants only". Pages: job pages of USAJOBS announcements (the label above the title and in At a glance).
 - 2026-12-24 17:47 UTC: Places read better: a town said two or three times ("Singapore, Singapore, Singapore") is said once, a zip code nobody has (99999, 00000) is gone, "GEORGIA - VIRTUAL" is remote work in Georgia, towns written in capitals read as names; the markup of cities that are their own region (Berlin, Beijing, Dubai) names the region
 - 2026-12-24 17:02 UTC: A school with no degree no longer starts with a comma on the resume sheet and in the PDF; the sheet, Word and plain text print the same rows of a half-filled resume
 - 2026-12-24 15:50 UTC: On a phone the link "Include them" in the note "What’s excluded?" is easy to tap: its touch area was 16 px high and is about 40 px now, with the same look. Page: /jobs/ (style.css only, touch screens).

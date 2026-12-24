@@ -9423,7 +9423,7 @@ def job_page(j, active_by_cat):
             f'<a class="btn ghost" href="{P}/tools/cover-letter/#job={j["slug"]}" title="Write a cover letter for this job">{letter_icon}Cover letter</a></div>' if j["active"] and not j.get("tg") else "")
     # "Hiring now" only for a fresh opening: a talent pool says so, a posting dated 90+ days ago gives its month (stale()), one not found on
     # its employer's list for UNSEEN_DAYS the day it last was
-    live_ = ("Talent pool" if j.get("pool") else ("Posted " + month_of(j["posted"]))) if stale(j) else ("Not confirmed since " + fdate(us_, us_[:4] != TODAY[:4])) if us_ else ("Last day to apply was " + fdate(past_, past_[:4] != TODAY[:4])) if (past_ := past_by(j)) else "Hiring now"
+    live_ = ("Talent pool" if j.get("pool") else ("Posted " + month_of(j["posted"]))) if stale(j) else ("Not confirmed since " + fdate(us_, us_[:4] != TODAY[:4])) if us_ else ("Last day to apply was " + fdate(past_, past_[:4] != TODAY[:4])) if (past_ := past_by(j)) else "Open to some applicants only" if fed_note(j) else "Hiring now"
     eyebrow = (f'<p class="sec-label{" un" if not j["active"] or (us_ or past_by(j)) and not stale(j) else ""}">{live_ if j["active"] else "Closed"}'      # un: amber, as its note
                + (f' · {e(CAT[j["cat"]])}' if j["cat"] != OTHER[0] else "") + "</p>")
     # "Email me jobs like this": an alert for the job's field in its city or country (the most exact place page it is on), or remote
