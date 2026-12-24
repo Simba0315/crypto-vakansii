@@ -462,9 +462,23 @@ def read_query(q):
     return out
 
 
+class Begun(str):
+    """A word still being typed: looked for as the beginning of a word in the title, the skills or the employer's name (must_words)."""
+
+
+def begin(words):
+    """The words with the last one as a beginning. 24 Dec 2026: the search page asks as a person types, and of 820 kinds of search people
+    made in nine days 148 found nothing, most of them a word half written: "supply chain ana", "surgical te", "qa auto". One letter says
+    too little and is left out when there are other words."""
+    if not words: return words
+    return words[:-1] if len(words) > 1 and len(words[-1]) == 1 else words[:-1] + [Begun(words[-1])]
+
+
 def must_words(words, fuzzy=False, fields=FIELDS):
     """Every word must be found, in any of the fields; fuzzy forgives a typo (none in C++, C#, .NET)."""
-    return [{"multi_match": {"query": w, "fields": fields, "type": "best_fields", "fuzziness": "AUTO:5,9" if fuzzy and w.isalpha() else 0,
+    head = [f for f in fields if f.split("^")[0] in ("title", "company", "tags")]
+    return [{"bool": {"should": [{"prefix": {f.split("^")[0]: {"value": w.lower()}}} for f in head], "minimum_should_match": 1}} if isinstance(w, Begun) else
+            {"multi_match": {"query": w, "fields": fields, "type": "best_fields", "fuzziness": "AUTO:5,9" if fuzzy and w.isalpha() else 0,
                              "prefix_length": 1, "max_expansions": 30}} for w in words]
 
 
@@ -475,7 +489,7 @@ def rank_words(words):
             {"match": {"title": {"query": phrase, "boost": 3}}}]
 
 
-def query(q, remote=False, limit=20, offset=0, fuzzy=False, cap=50, facets=True):
+def query(q, remote=False, limit=20, offset=0, fuzzy=False, cap=50, facets=True, begun=False):
     """The search request: every word must be found, in any field; the whole phrase in the title ranks first. "remote" in the
     words is the remote filter. fuzzy: forgive a typo (one in a word of 5-8 letters, two from 9), for the second try when the
     words as typed find nothing. facets=False leaves out the counts by field, level and company: the site's own search box
@@ -487,6 +501,7 @@ def query(q, remote=False, limit=20, offset=0, fuzzy=False, cap=50, facets=True)
     # "US Accounts Executive" in India first ("remote support us" in the site's search box, 23 Dec 2026); other places stay words
     read, place = read_query(q), ""
     if read["place"] == "united-states" and read["words"]: words, place = read["words"], read["place"]
+    if begun: words = begin(words)
     filt = [{"term": {"active": True}}] + ([{"term": {"remote": True}}] if remote or said_remote else []) + ([{"term": {"places": place}}] if place else [])
     body = {"size": max(1, min(int(limit), cap)), "from": max(0, min(int(offset), 1000)), "_source": ["slug"], "track_total_hits": True,
             "query": {"bool": {"must": must_words(words, fuzzy), "filter": filt, "should": rank_words(words)}},
@@ -498,6 +513,7 @@ def query(q, remote=False, limit=20, offset=0, fuzzy=False, cap=50, facets=True)
 
 
 FEW = 10          # the words as typed find fewer jobs than this: try them forgiving typos too
+HALF = 60         # fewer than this: look whether the last word is only half written ("marke" stands in 30 postings)
 
 
 def prefer_fuzzy(exact, forgiving):
@@ -505,6 +521,13 @@ def prefer_fuzzy(exact, forgiving):
     forgiving search finds ten times as many (at least 20). Employers misspell too: "manger" stands in 9 postings, so "product
     manger" found 2 jobs as typed while "product manager" has thousands."""
     return exact == 0 or (exact < FEW and forgiving >= max(20, 10 * exact))
+
+
+def prefer_begun(exact, begun, forgiving):
+    """Read the last word as the beginning of a longer one? When that finds twenty times as many jobs as the words as typed ("software
+    enginee" stands in 12 postings, words that begin so in 36,307), or finds something where they find nothing, unless it is a handful
+    and a typo explains more ("enginer": 3 titles begin so, thousands are one letter away)."""
+    return begun >= max(20, 20 * exact) or exact == 0 and begun > 0 and begun >= forgiving
 
 
 def search(q, remote=False, limit=20, offset=0, timeout=1.5, cap=50, facets=True):
@@ -516,9 +539,11 @@ def search(q, remote=False, limit=20, offset=0, timeout=1.5, cap=50, facets=True
     if body is None: return 0, [], {}
     r, fuzzy = call("POST", f"/{ALIAS}/_search", fit(body), timeout=timeout), False
     exact = r["hits"]["total"]["value"]
-    if exact < FEW:
-        rf = call("POST", f"/{ALIAS}/_search", fit(query(q, remote, limit, offset, fuzzy=True, cap=cap, facets=facets)), timeout=timeout)
-        if prefer_fuzzy(exact, rf["hits"]["total"]["value"]): r, fuzzy = rf, True
+    if exact < HALF:
+        rb, rf = msearch([query(q, remote, limit, offset, cap=cap, facets=facets, **k) for k in ({"begun": True}, {"fuzzy": True})], timeout)
+        nb, nf = (x["hits"]["total"]["value"] for x in (rb, rf))
+        if prefer_begun(exact, nb, nf): r = rb
+        elif exact < FEW and prefer_fuzzy(exact, nf): r, fuzzy = rf, True
     a = r.get("aggregations", {})
     facets = {"fuzzy": fuzzy, "exact": exact if fuzzy else r["hits"]["total"]["value"], "remote": a.get("remote", {}).get("doc_count", 0), "hybrid": a.get("hybrid", {}).get("doc_count", 0)}
     for k in ("cat", "level", "company"):
@@ -728,19 +753,19 @@ def role_hit(slug, words):
     return {"bool": {"should": ways, "minimum_should_match": 1}}
 
 
-def list_body(p, today, fuzzy=False, drop="", count=False):
+def list_body(p, today, fuzzy=False, drop="", count=False, begun=False):
     """The request for one page of the list (count=True: only how many jobs match).
     With words typed (data teardown, 26 Nov 2026), every order lists first the jobs that have every word in the title or the skills:
     "Newest first" for "customer support" began with a Partner Development Manager whose text named the words once. "Best match" ranks
     them first too, and a posting's age counts: a match loses half its weight by 37 days, and keeps at least 30% (postings 90 days old
     and more are already left out by default, real=1)."""
     read = read_query(p["q"]) if drop != "q" else {"words": [], "remote": False}
-    words, said_remote = read["words"], read["remote"]
+    words, said_remote = begin(read["words"]) if begun else read["words"], read["remote"]
     f, no = list_filters(p, today, drop, said_remote, read)
     q = {"bool": {"filter": f}}
     if no: q["bool"]["must_not"] = no
     fields = ["title"] if p.get("ti") else FIELDS
-    role = read.get("role") if words and not (p.get("ti") or fuzzy) and has("roles") else ""
+    role = read.get("role") if words and not (p.get("ti") or fuzzy or begun) and has("roles") else ""
     if role: f.append(role_hit(role, words))
     need = [] if role else must_words(words, fuzzy, fields)
     of_role = [{"constant_score": {"filter": {"term": {"roles": role}}, "boost": 1}}] if role else []
@@ -792,25 +817,33 @@ def listing(p, today=None, timeout=2.5):
     if not URL: raise OSError("HRN_OPENSEARCH is not set")
     today = today or datetime.datetime.now(datetime.timezone.utc).date()
     r = call("POST", f"/{ALIAS}/_search", fit(list_body(p, today)), timeout=timeout)
-    total, fuzzy, exact, without = r["hits"]["total"]["value"], False, 0, {}
-    if p["count"]: return {"total": total, "hits": [], "fuzzy": False, "exact": 0, "without": {}, "more": False}
+    total, fuzzy, exact, without, begun = r["hits"]["total"]["value"], False, 0, {}, False
+    if p["count"]: return {"total": total, "hits": [], "fuzzy": False, "exact": 0, "without": {}, "more": False, "begun": False}
     read = read_query(p["q"])
     words = read["words"]
-    if words and total < FEW and not p["ids"] and not (read["role"] and has("roles") and not p["ti"]):        # the name of a role is no typo
+    if words and total < HALF and not p["ids"] and not (read["role"] and has("roles") and not p["ti"]):        # the name of a role is no typo
         # Few or none: is it a typo? Decided on the words alone, as the search box always did ("cashier" in Boise is not a typo when
         # thousands of jobs say cashier elsewhere); the list forgiving typos comes in the same round trip.
         alone = params({"q": [p["q"]], "ti": ["1" if p["ti"] else ""]})
-        a, b, rf = msearch([list_body(alone, today, count=True), list_body(alone, today, fuzzy=True, count=True), list_body(p, today, fuzzy=True)], timeout)
-        if prefer_fuzzy(a["hits"]["total"]["value"], b["hits"]["total"]["value"]) and rf["hits"]["total"]["value"] > total:
-            r, fuzzy, exact = rf, True, a["hits"]["total"]["value"]
-            total = r["hits"]["total"]["value"]
+        try:
+            a, b, rf, c, rb = msearch([list_body(alone, today, count=True), list_body(alone, today, fuzzy=True, count=True), list_body(p, today, fuzzy=True),
+                                       list_body(alone, today, count=True, begun=True), list_body(p, today, begun=True)], timeout)
+        except OSError:                                        # too slow a second look must not cost the visitor the list already found
+            if not total: raise
+        else:
+            na, nb, nc = (x["hits"]["total"]["value"] for x in (a, b, c))
+            begun = prefer_begun(na, nc, nb)                   # or a word half written ("supply chain ana")
+            if begun and rb["hits"]["total"]["value"] >= total: r, exact, total = rb, na, rb["hits"]["total"]["value"]
+            elif total < FEW and prefer_fuzzy(na, nb) and rf["hits"]["total"]["value"] > total:
+                r, fuzzy, exact = rf, True, na
+                total = r["hits"]["total"]["value"]
     if total == 0 and not p["ids"]:
         keys = [k for k in RELAX if p.get(k) or (k == "remote" and read_query(p["q"])["remote"])]
         if keys:
-            got = msearch([list_body(p, today, drop=k, count=True) for k in keys], timeout)
+            got = msearch([list_body(p, today, drop=k, count=True, begun=begun and k != "q") for k in keys], timeout)
             without = {k: x["hits"]["total"]["value"] for k, x in zip(keys, got) if x["hits"]["total"]["value"]}
     hits = [(h["_source"], max(0, ((h.get("inner_hits") or {}).get("same", {}).get("hits", {}).get("total") or {}).get("value", 1) - 1)) for h in r["hits"]["hits"]]
-    out = {"total": total, "hits": hits, "fuzzy": fuzzy, "exact": exact, "without": without,
+    out = {"total": total, "hits": hits, "fuzzy": fuzzy, "exact": exact, "without": without, "begun": begun,
            "more": not p["ids"] and len(hits) == p["limit"] and p["offset"] + p["limit"] < DEEPEST}
     a = r.get("aggregations")
     if a and all(k_ in a for k_ in ("remote", "pay", "fresh", "top")): out["sum"] = {"remote": a["remote"]["doc_count"], "pay": a["pay"]["doc_count"], "fresh": a["fresh"]["doc_count"],
@@ -933,7 +966,17 @@ def fit(body):
     return out
 
 
+def _test_begun():
+    assert begin(["supply", "chain", "ana"])[:2] == ["supply", "chain"] and isinstance(begin(["ana"])[0], Begun) and begin(["operations", "e"]) == ["operations"] and begin(["e"]) == ["e"] and begin([]) == []
+    assert must_words(begin(["qa", "Auto"]))[1] == {"bool": {"should": [{"prefix": {f: {"value": "auto"}}} for f in ("title", "company", "tags")], "minimum_should_match": 1}}
+    assert must_words(begin(["auto"]), fields=["title"])[0]["bool"]["should"] == [{"prefix": {"title": {"value": "auto"}}}] and "multi_match" in must_words(["auto"])[0]
+    assert prefer_begun(0, 500, 0) and prefer_begun(0, 5, 3) and not prefer_begun(0, 3, 4000) and not prefer_begun(0, 0, 0) and not prefer_begun(5000, 9000, 0) and prefer_begun(12, 36307, 40346) and not prefer_begun(65, 2, 65)
+    p = params({"q": ["supply chain ana"], "loc": ["india"]}); b = json.dumps(list_body(p, datetime.date(2026, 12, 24), begun=True))
+    assert '"prefix": {"title": {"value": "ana"}}' in b and '"india"' in b and '"prefix"' not in json.dumps(list_body(p, datetime.date(2026, 12, 24)))
+
+
 def _test():
+    _test_begun()
     assert query("") is None and query("jobs in the") is None
     b = query("Senior pyhton remote", limit=5)
     assert b["size"] == 5 and {"term": {"remote": True}} in b["query"]["bool"]["filter"]

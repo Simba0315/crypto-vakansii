@@ -485,6 +485,10 @@
         ': showing jobs for the closest spelling.';
       hint.hidden = false; return;
     }
+    if (d.begun && total) {                                      // a word half written: the server read it as the beginning of a longer one
+      hint.textContent = 'Showing jobs with words that begin with “' + words.split(/\s+/).pop() + '”.';
+      hint.hidden = false; return;
+    }
     if (total || !d.without) return;
     var names = { q: 'the words “' + words + '”', cat: text(cat), lvl: text(lvl), loc: text(loc), city: city.value.trim(), sal: text(sal), age: text(age), perk: text(perk), kind: kind ? text(kind) : '', shift: shf ? text(shf) : '', etype: text(etype), co: 'at ' + coOne.value,
       remote: 'Remote', hybrid: 'Hybrid', xl: 'the levels left out', entry: 'Entry-level', crypto: 'Crypto', any: 'Work from anywhere', real: 'the 90-day freshness limit', skills: skills.join(' + ') };

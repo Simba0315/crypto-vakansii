@@ -169,7 +169,7 @@ def mcp_search(args):
         got = search_engine.listing(p)
         more = {h["slug"]: extra for h, extra in got["hits"]}
         items = [told(j, day, more.get(j["slug"], 0)) for j, day in STORE.told(list(more)) if not j.get("tg")]       # Telegram's terms forbid handing channel posts to AI: those stay on the site only
-        return ask_jobs.text(p, got["total"], items, got["without"], url, got["fuzzy"]), {"total": got["total"], "page": p["offset"] // p["limit"] + 1, "more": got["more"], "jobs": items, "list_url": url}
+        return ask_jobs.text(p, got["total"], items, got["without"], url, got["fuzzy"] or got.get("begun")), {"total": got["total"], "page": p["offset"] // p["limit"] + 1, "more": got["more"], "jobs": items, "list_url": url}
     except (OSError, KeyError) as err:
         sys.stderr.write(f"mcp search: {err!r}\n")
     total, js = STORE.search(" ".join(x for x in (p["q"], str(args.get("location") or "")) if x), remote=p["remote"], limit=p["limit"], offset=p["offset"])
@@ -422,7 +422,7 @@ class Handler(SimpleHTTPRequestHandler):
         stamp = int(time.time())
         if p["seen"]:                                            # one hour of the dial: the employers whose logo we have come first
             got["hits"] = sorted(got["hits"], key=lambda h: build.slugify(h[0].get("company") or "") not in build.LOGOS)[:p["limit"]]
-        body = json.dumps({"total": got["total"], "offset": p["offset"], "more": got["more"], "fuzzy": got["fuzzy"], "exact": got["exact"],
+        body = json.dumps({"total": got["total"], "offset": p["offset"], "more": got["more"], "fuzzy": got["fuzzy"], "exact": got["exact"], **({"begun": True} if got.get("begun") else {}),
                            "without": got["without"], **({"sum": got["sum"]} if "sum" in got else {}),
                            "jobs": [search_engine.row(src, extra, build.slugify(src.get("company") or "") in build.LOGOS, stamp) for src, extra in got["hits"]]},
                           ensure_ascii=False, separators=(",", ":"))
