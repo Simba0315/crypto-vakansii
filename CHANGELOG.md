@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 23:23 UTC: 116 stored jobs whose bonus, differential or peso pay was taken for the pay get the right one, or none
 - 2026-12-24 23:19 UTC: Pay read from a posting's text: the highest and lowest sums checked by hand; bonuses, shift differentials, insurance sums, ad budgets and pesos are no longer taken for pay, and 173 more jobs whose rate stands before "plus shift differential" show it. The salary and trends pages name the hourly median beside the yearly one
 - 2026-12-24 22:52 UTC: Pay: a job whose pay stands only in the text of its posting now shows it ("Pay Range: $18.00 - $21.66", pay by the week or the month, pounds and euros by the hour). About 85,000 open jobs said "not listed" though their employers state it, among them Wawa, Target, CarMax, NVIDIA and TJX. It also counts in the pay filter, the salary pages and the data Google reads.
 - 2026-12-24 21:56 UTC: Places: a job in "Berlin Office", "San Francisco HQ" or "Office - Boise, ID" names the town alone, also in the address search engines read
