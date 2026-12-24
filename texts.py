@@ -54,6 +54,11 @@ def get(jid, db=None):
     return zlib.decompress(row[0]).decode() if row else ""
 
 
+def has_brief(con):
+    """Does this data/jobs.db have the narrow table live.py starts from (records.brief)?"""
+    return bool(con.execute("SELECT 1 FROM sqlite_master WHERE name = 'brief'").fetchone())
+
+
 class Keeper:
     """The writing side, used by live.py (one thread)."""
 
@@ -104,7 +109,8 @@ class Keeper:
         since = (datetime.date.fromisoformat(since[0]) - datetime.timedelta(days=3)).isoformat() if since else ""
         src = sqlite3.connect(f"file:{jobs_db}?mode=ro", uri=True)
         try:
-            rows = src.execute(f"SELECT slug, id FROM jobs WHERE first_seen >= ? AND {BYTES}(descr) > 0", (since,)).fetchall()
+            rows = src.execute("SELECT slug, id FROM brief WHERE first_seen >= ? AND NOT bare" if has_brief(src)
+                               else f"SELECT slug, id FROM jobs WHERE first_seen >= ? AND {BYTES}(descr) > 0", (since,)).fetchall()
             n = 0
             for i in range(0, len(rows), 500):
                 part = rows[i:i + 500]

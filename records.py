@@ -30,6 +30,10 @@ CREATE TABLE links (h INTEGER PRIMARY KEY, r INTEGER NOT NULL);
 CREATE TABLE places (h INTEGER NOT NULL, place TEXT NOT NULL, slug TEXT NOT NULL, title TEXT NOT NULL, pay TEXT NOT NULL, posted TEXT NOT NULL, times TEXT NOT NULL DEFAULT '');
 -- the newest open postings near a job (build.NearBy; h: role_hash of the group, n: their order, r: the row of the job), 24 Dec 2026
 CREATE TABLE near (h INTEGER NOT NULL, n INTEGER NOT NULL, r INTEGER NOT NULL, PRIMARY KEY (h, n)) WITHOUT ROWID;
+-- what live.py reads of every job when it starts (Live.reload), in one narrow table, 24 Dec 2026: read out of the records themselves, 5.7 GB with their texts, it
+-- took 11 to 15 minutes at every upload, four to eight times a day, and no employer's list was read meanwhile. The fields past "bare" (no text here) are of open jobs only.
+CREATE TABLE brief (id TEXT NOT NULL, slug TEXT NOT NULL, active INTEGER NOT NULL, company TEXT NOT NULL, first_seen TEXT NOT NULL, bare INTEGER NOT NULL,
+                    cat TEXT, title TEXT, location TEXT, remote INTEGER, url TEXT, seen TEXT);
 CREATE VIRTUAL TABLE jobs_fts USING fts5 (title, company, place, tags, body, content='', tokenize='porter unicode61 remove_diacritics 2');
 """
 # Word search over every job, the kind of index Lucene keeps (Lucene is what Elasticsearch, Solr and the search of large job sites are
@@ -62,6 +66,14 @@ def _plain(v):
     raise TypeError(f"cannot store {type(v).__name__} in a job record")
 
 
+def brief(j):
+    """The row of the table brief for one job."""
+    first = j.get("first_seen") or ""
+    row = (j["id"], j["slug"], int(bool(j["active"])), j["company"], first, int(not j.get("desc")))
+    if not j["active"]: return row + (None,) * 6
+    return row + (j["cat"], j.get("title") or "", j.get("location") or "", int(bool(j.get("remote"))), j.get("url") or "", max(j.get("last_seen") or "", first))
+
+
 def save(path, jobs, b):
     """Write every job and the shared data its page needs into a new file, then put it in place of the old one in one step, so a
     server reading the old file never sees half a file. b is the build module, whose globals job_page() reads."""
@@ -79,6 +91,9 @@ def save(path, jobs, b):
                     ((j["slug"], j["id"], int(bool(j["active"])), j["company"], j["cat"], j.get("first_seen") or "",
                       dumps({k: v for k, v in j.items() if k != "desc"}), passing(j.get("desc") or "")) for j in jobs))
     con.executemany("INSERT OR REPLACE INTO links SELECT ?, rowid FROM jobs WHERE slug = ?", ((dedupe.url_hash(j["url"]), j["slug"]) for j in jobs if j["active"] and j.get("url")))
+    con.executemany("INSERT INTO brief VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", map(brief, jobs))
+    if con.execute("SELECT (SELECT count(*) FROM brief) != (SELECT count(*) FROM jobs)").fetchone()[0]:          # the earlier of two jobs with one address is not in the record
+        con.execute("DELETE FROM brief WHERE rowid IN (SELECT b.rowid FROM brief b JOIN jobs j ON j.slug = b.slug WHERE j.id != b.id)")
     index(con)
     con.executemany("INSERT OR REPLACE INTO moved VALUES (?, ?)", sorted((getattr(b, "MOVED_JOB", None) or {}).items()))
     con.executemany("INSERT INTO places VALUES (?,?,?,?,?,?,?)", ((role_hash(k), *r) for k, rows in b.SIM["role"].items() for r in rows))

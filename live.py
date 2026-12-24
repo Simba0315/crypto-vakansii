@@ -303,19 +303,22 @@ class Live:
         # Nov 29" (breakfast-cook-hy-vee-4), and every hourly run was handed that closing again (live_take.py).
         shut_day, later = dict(self.con.execute("SELECT id, closed FROM live WHERE closed != ''").fetchall()), set()
         fields = ", ".join(f"CASE WHEN active THEN {f} END" for f in dedupe.JOB_FIELDS)
-        for jid, slug, company, active, bare, title, location, remote, url, seen_day in con.execute(
-                f"SELECT id, slug, company, active, CASE WHEN active THEN {texts.BYTES}(descr) = 0 END, {fields},"
-                f" CASE WHEN active THEN max(coalesce(json_extract(rec, '$.last_seen'), ''), first_seen) END FROM jobs"):
+        rows = (f"SELECT id, slug, company, active, CASE WHEN active THEN {texts.BYTES}(descr) = 0 END, cat, {fields},"
+                f" CASE WHEN active THEN max(coalesce(json_extract(rec, '$.last_seen'), ''), first_seen) END FROM jobs")
+        if texts.has_brief(con): rows = "SELECT id, slug, company, active, bare, cat, title, location, remote, url, seen FROM brief"
+        n_of, tech_of = collections.Counter(), collections.Counter()
+        for jid, slug, company, active, bare, cat, title, location, remote, url, seen_day in con.execute(rows):
             known[jid] = slug
             slugs.add(slug)
             if active:
                 still_open.add(jid)
                 by_co.setdefault(company, set()).add(jid)
+                n_of[company] += 1
+                if cat in TECH: tech_of[company] += 1
                 idx.add(slug, company, title or "", location or "", bool(remote), url or "", {"id": jid})
                 if bare: textless.add(jid)
                 if jid in shut_day and str(seen_day or "") > shut_day[jid]: later.add(jid)
-        try: self.tech = {c: t / n for c, n, t in con.execute(f"SELECT company, count(*), sum(cat IN ({', '.join('?' * len(TECH))})) FROM jobs WHERE active GROUP BY company", TECH) if t}
-        except sqlite3.Error: self.tech = {}
+        self.tech = {c: t / n_of[c] for c, t in tech_of.items()}
         con.close()
         self.known, self.by_co, self.slugs, self.idx, self.stamp, self.textless = known, by_co, slugs, idx, st, textless
         dropped, junk, today = 0, 0, datetime.date.today().isoformat()

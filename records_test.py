@@ -4,12 +4,12 @@
     python3 records_test.py              # every job; ends with "0 different"
     python3 records_test.py 500          # a random 500
 """
-import random, sys, time
+import random, sqlite3, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
-import build, records                    # noqa: E402
+import build, dedupe, records            # noqa: E402
 
 store = records.Store(ROOT / "data" / "jobs.db", build)       # as of the build, not as of now: the files were written then
 slugs = sorted(store.slugs())
@@ -31,4 +31,10 @@ for s in slugs:
 took = time.time() - t0
 print(f"{len(slugs):,} job pages built from records in {took:.1f} s ({1000 * took / max(1, len(slugs)):.1f} ms each): "
       f"{diff} different, {missing} with no file, {len(files - set(store.slugs())) if len(sys.argv) == 1 else 0} files with no record")
-sys.exit(1 if diff or missing else 0)
+# the narrow table live.py starts from (records.brief) says the same as the records themselves
+of_open = ", ".join(f"CASE WHEN active THEN {f} END" for f in ("cat", *dedupe.JOB_FIELDS, "max(coalesce(json_extract(rec, '$.last_seen'), ''), first_seen)"))
+con = sqlite3.connect(f"file:{ROOT / 'data' / 'jobs.db'}?mode=ro", uri=True)
+full = f"SELECT id, slug, active, company, first_seen, length(descr) = 0, {of_open} FROM jobs"
+off = sum(con.execute(f"SELECT count(*) FROM ({a} EXCEPT {b})").fetchone()[0] for a, b in ((full, "SELECT * FROM brief"), ("SELECT * FROM brief", full)))
+print(f"brief: {con.execute('SELECT count(*) FROM brief').fetchone()[0]:,} rows, {off} unlike their records")
+sys.exit(1 if diff or missing or off else 0)
