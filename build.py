@@ -10732,6 +10732,7 @@ def main():
     OUT.mkdir()
     db = jobsdb.load(ROOT / "data" / "jobs.json")   # one record at a time, see jobsdb.py
     jobs = list(db.values())
+    del db                                       # its 1.27 million keys are the ids the records hold already
     for j_ in jobs:                              # a feed that escaped its text twice ("Health &amp;amp; Safety") showed a literal "&amp;" on the page
         if "&amp;" in (j_.get("desc") or ""): j_["desc"] = DOUBLE_ESC.sub(r"&\1;", j_["desc"])
         if ENTITY_TEXT.search(j_.get("excerpt") or ""): j_["excerpt"] = html.unescape(j_["excerpt"])      # plain text: an entity in it is the same slip
@@ -10759,6 +10760,7 @@ def main():
     # What our own jobs say about the towns and the employers of the day, for set_place() below and, as a file, for the server (live.py)
     whereis.relearn({(j["company"], clean_place(j.get("location"))) for j in jobs if j["active"] and j.get("location")})
     pay_known, pay_bonus = pay_bonus_known(), set()
+    places_c = lru_cache(maxsize=100000)(lambda s_: tuple(places_of(s_)))      # 170 rules a line, and most lines repeat ("New York, NY")
     for j in jobs:
         # What the account sold for this job, each with its last day: a Standard boost ("featured"), a Premium boost (a turn in the top
         # of its lists, the cover picture), the "Urgently hiring" badge, and a bump, which sorts the job as if it was posted when the
@@ -10803,8 +10805,9 @@ def main():
               and collect.says_onsite(TAG_RX.sub(" ", (j.get("desc") or "") + " " + (j.get("excerpt") or "")))):
             j["remote"] = False
         if j.get("anywhere") and j["active"] and not says_worldwide(j["location"]): j["anywhere"] = False; MENDED["anywhere_in_one_country"] += 1
-        j["places"] = places_of(j["location"]) if j["active"] and j["location"] else []
+        j["places"] = list(places_c(j["location"])) if j["active"] and j["location"] else []
         j["t"], j["ts"] = exact(j), stamp(j)
+    places_c.cache_clear()
     PAY_BONUS_FILE.write_text(json.dumps(sorted(pay_bonus)))
     active = [j for j in jobs if j["active"]]
     co_more(active)                              # "3 more open roles at Loris Gifts in Texas" on the job page's search line (job_desc)
@@ -10895,6 +10898,7 @@ def main():
             rem_k[j["company"]] += bool(j["remote"])
     KINDS.update({c: len(v) for c, v in kinds_.items()})
     SAME_AD.update(c for c, k in KINDS.items() if k * 10 < OPEN[c] and rem_k[c] * 2 > OPEN[c])
+    del kinds_, rem_k
     print(f"one remote job put up for every town, never named in a description (SAME_AD): {len(SAME_AD):,}: " + ", ".join(sorted(SAME_AD, key=lambda c: (-OPEN[c], c))[:10]))
     # the perks read here (BUILD_PERKS), from the full text or the opening lines. Each pattern needs one of its words (BUILD_PERK_KEYS),
     # so a plain test on the lower-cased text comes first: 7.8 s -> 1.7 s on the local sample, the same perks (24 Nov 2026)
@@ -10924,6 +10928,7 @@ def main():
     off_co.update(c for c, js in rem_of.items() if down_note(js[0]))
     REM_RANKED, REM_LEFT = remote_pages.rank(rem_of, lambda c: name_weight(c) > 0 and c not in off_co, lru_cache(maxsize=None)(lambda s_: bool(places_of(s_))), countries_of,
                                              (datetime.date.today() - datetime.timedelta(days=remote_pages.FRESH)).isoformat())
+    del rem_of
     REM_N = min(remote_pages.TOP, len(REM_RANKED)) if len(REM_RANKED) >= remote_pages.FEW else 0          # 0: no page today, no link to it
     REM_PLACE = {c: i_ for i_, (_, c, _, _) in enumerate(REM_RANKED[:REM_N], 1)}
     REM_SHARE = remote_pages.share_counts(active, [j for j in jobs if not j["active"]], countries_of, TODAY,
@@ -11073,7 +11078,7 @@ def main():
     KIND_REL["summer/"] = tuple(KIND_REL["summer/"]) + tuple(q_ for q_, d_ in SEASON.items() if d_.get("season") == "summer" and q_ not in KIND_REL["summer/"])     # /internships/ and /entry-level/ get a "By season" row
     comp_items = sorted(companies.items(), key=lambda kv: -sum(j["active"] for j in kv[1]))
     CO_FIELD.clear()
-    CO_FIELD.update((c_, Counter(j["cat"] for j in js_ if j["active"] or not any(x["active"] for x in js_)).most_common(1)[0][0]) for c_, js_ in comp_items if slugify(c_) not in LOGOS and js_)
+    CO_FIELD.update((c_, Counter(j["cat"] for j in js_ if j["active"] or not OPEN[c_]).most_common(1)[0][0]) for c_, js_ in comp_items if slugify(c_) not in LOGOS and js_)
     SPONSORS = [] if FREE else [sp for sp in CFG.get("sponsors", []) + PAID.get("sponsors", []) if sp.get("until", "") >= TODAY and sp.get("company") in companies]
     spot_cos = [sp["company"] for sp in SPONSORS if sp.get("slot") in ("home", "spotlight", "companies")]
     # company pages kept by the companies themselves in the account: a few lines about the company, its site and the places it hires in
@@ -11356,8 +11361,12 @@ def main():
     co_open_on, co_closed_on = Counter(), Counter()
     for j in jobs:
         if not j["active"] and j.get("closed"): co_closed_on[(j["company"], j["closed"])] += 1
+    of_co = {c_: [] for (c_, _), k_ in co_closed_on.items() if k_ >= 20}      # only these employers' jobs are read, not all 1.27 million once per employer and day
+    for j in jobs:
+        if j["company"] in of_co: of_co[j["company"]].append(j)
     for (c_, d_), k_ in list(co_closed_on.items()):
-        if k_ >= 20: co_open_on[(c_, d_)] = sum(1 for j in jobs if j["company"] == c_ and j["first_seen"][:10] <= d_ and (j["active"] or (j.get("closed") or "") >= d_))
+        if k_ >= 20: co_open_on[(c_, d_)] = sum(1 for j in of_co[c_] if j["first_seen"][:10] <= d_ and (j["active"] or (j.get("closed") or "") >= d_))
+    del of_co
     MOVED = {cd for cd, k_ in co_closed_on.items() if k_ >= 20 and k_ >= 0.8 * max(1, co_open_on[cd])}
     moved_n = sum(co_closed_on[cd] for cd in MOVED)
     try:
@@ -11373,8 +11382,10 @@ def main():
                 except (KeyError, ValueError): continue
                 start = max(datetime.date.fromisoformat(j["first_seen"][:10]), d0_)
                 end = datetime.date.fromisoformat(j["last_seen"][:10]) if not j["active"] else today_
-                for k in range(max(1, (end - start).days)):          # each day the posting was watched is a day it could have closed
-                    ex[band(max(0, (start - posted).days + k))] += 1
+                n_d, a0, was_ = max(1, (end - start).days), (start - posted).days, 0
+                for i_, u_ in enumerate(BANDS):                      # each day the posting was watched is a day it could have closed: how many of them in each band
+                    upto = min(n_d, max(0, u_ - a0 + 1))
+                    ex[i_] += upto - was_; was_ = upto
                 if not j["active"]: ev[band(max(0, (end - posted).days))] += 1
             return [round(ev[i] / ex[i], 5) if ex[i] >= 200 else None for i in range(len(BANDS))], sum(ev)
         h_all, n_ev = hazard(jobs)
@@ -11719,6 +11730,7 @@ def main():
         first_rows.append(search_engine.row(search_engine.doc(j, "", PLACE_CODE, TODAY), same_n[(j["company"], j["rkey"])] - 1, slugify(j["company"]) in LOGOS, NOW))
         first_cards.append(card(j, same_n[(j["company"], j["rkey"])] - 1, result=True))
         if len(first_rows) == search_engine.PAGE: break
+    del same_n
     # v4 (design night, 25 Nov 2026): the trail, a label with today's count, the title and the box open the page as one framed panel
     # 21 Dec 2026 (the owner: "a raw, unfinished site"): the first job stood 783 px down on a computer and below the second screen on a
     # phone. The panel now holds only the search (the box and the menus are one card); the title moved to the head of the results, where
@@ -12234,6 +12246,7 @@ def main():
                                          else f"{roles(len(js), 'open role')}: {h1} at companies. Updated several times a day."),
                 js, intro_for(js, pre, post, hub=row_) + COMBO_LEAD.get(path, ""), trail=trail, per=50, max_pages=3, more=qs, faq=lab_, stats=row_, pics=gl_, hub=tl_, list_title=lt_ if len(js) >= 20 else "",
                 after=COMBO_AFTER.get(path, ""), faq_extra=COMBO_QA.get(path, ()), index_min=INDEX_MIN)
+    for x_ in (COMBO_QA, COMBO_AFTER, COMBO_TITLE, COMBO_DESC, COMBO_LEAD): x_.clear()       # those pages are written
 
     lap('Listings')
     # Listings
@@ -13898,6 +13911,9 @@ def main():
                    'The H-1B mark is read from the US Department of Labor’s LCA disclosure data instead (fiscal years 2025 and 2026, read on '
                    + fdate(H1B_SRC.get("read", ""), True) + ').</p>', sid="marks"), cls="hub dh")
     STACK = {c: [t for t, _ in Counter(t for j in js if j["active"] for t in j["tags"]).most_common(10)] for c, js in companies.items()}
+    WHO_USES = defaultdict(list)                                           # skill -> the employers it is among the ten of: 24,819 employers were compared pair by pair (24 Dec 2026)
+    for c, tags_ in STACK.items():
+        for t in tags_: WHO_USES[t].append(c)
     PLACE_NAME = {slug: name.removeprefix("the ") for name, slug, _ in PLACES}
     PLACE_NAME_THE = {slug: name for name, slug, _ in PLACES}          # "the United States" inside a sentence
     PLACE_RULE = {slug: rule for _, slug, rule in PLACES}
@@ -14006,7 +14022,7 @@ def main():
                  f'<p class="note"><a href="{P}/widgets/">More widgets and badges</a></p></details>')
         stack = [t for t, _ in Counter(t for j in act for t in j["tags"]).most_common(10)]
         where = Counter(p_ for j in act for p_ in j["places"] if p_ in PLACE_LIVE).most_common(6)      # only places that have a page
-        sim = sorted(((len(set(stack) & set(STACK[o])), OPEN[o], o) for o in STACK if o != c and len(set(stack) & set(STACK[o])) >= 4), reverse=True)[:6]
+        sim = sorted(((k_, OPEN[o], o) for o, k_ in Counter(o for t in stack for o in WHO_USES[t]).items() if o != c and k_ >= 4), reverse=True)[:6]
         overview = ""
         pay_by = {}
         for j in act:
@@ -14283,6 +14299,9 @@ def main():
                         (f"{len({j['company'] for j in archived}):,}", "employers they were at")])
             + act_row("jobs/", "Search the open jobs", [("how-long-job-postings-stay-open/", "How long postings stay open"), ("status/", "What closed today")]),
             list_title="Closed jobs, newest postings first")
+    # The closed jobs are written now: from here on only their dates, names, places, pay and skills are read. Their text (a third of all
+    # records) is let go before the long stages that follow (24 Dec 2026, when GitHub lost the machine twice in those stages).
+    for j in archived: j.update(desc="", excerpt="", url="")
 
     lap('New jobs')
     # New jobs
@@ -14413,6 +14432,7 @@ def main():
         if len(ms_) >= 20 and slug_r not in BROAD: sal_t.append((median(ms_), slug_r, rname, len(ms_), len(rj))); sal_ms[slug_r] = ms_
     sal_t.sort(reverse=True)
     all_m = sorted((lo + hi) / 2 for _, (lo, hi) in paid)
+    all_mid = median(all_m) if all_m else 0
     below70 = sum(1 for x in all_m if x < 70000)
     common_t = sorted(sal_t, key=lambda r_: -r_[4])[:10]
     sal_qa = []
@@ -14597,7 +14617,6 @@ def main():
             sal_qa.insert(2, (f"Which companies advertise the highest {label} pay?", ", ".join(f"{k} ({money(m_)})" for m_, k in best_c) + ", by the median of their open postings that state pay (three postings or more)."))
         # Google's "People also ask" for "<job> salary" (checked 15 Nov 2026): "Is it a high paying job?", "How much can you earn?",
         # "What are the top 3 skills?", and searches "per hour", "per month", "entry level": each answered from the same postings.
-        all_mid = median([(lo + hi) / 2 for _, (lo, hi) in paid])
         hourly = lambda v: f"${v / 2080:,.0f}"
         ent_ = sorted((lo + hi) / 2 for j, (lo, hi) in group if j.get("entry"))
         with_t = defaultdict(list)
@@ -17204,6 +17223,14 @@ def main():
         try: return (datetime.date.fromisoformat((until or TODAY)[:10]) - datetime.date.fromisoformat(j["posted"][:10])).days
         except (KeyError, TypeError, ValueError): return None
     hh_dir = defaultdict(list)
+    # How long the closed postings of each kind of work stayed up, every title tested once (24 Dec 2026: each of the 500 pages below went through
+    # all 370,000 closed jobs with its own rule, 14 minutes of the build)
+    cl_roles, cl_up = role_slugs(j["title"] for j in archived), defaultdict(list)
+    for j in archived:
+        x = days_up(j, j.get("last_seen"))
+        if x is not None and 0 <= x <= 730:
+            for s_ in cl_roles[j["title"]]: cl_up[s_].append(x)
+    del cl_roles
     for slug_r, d in rex_data.items():
         rname, rj = by_role[slug_r]
         if len(rj) < 20: continue
@@ -17211,7 +17238,7 @@ def main():
         low, n_, psn = rlow(rname), len(rj), person(slug_r, rname)
         many = persons(slug_r, rname)
         cos_ = Counter(j["company"] for j in rj)
-        ctry_ = Counter(c for j in rj for c in {x for x, _ in countries_of(j.get("location") or "")})
+        ctry_ = Counter(c for j in rj for c in sorted({x for x, _ in countries_of(j.get("location") or "")}))     # sorted: equal counts keep one order in every build
         names_ = {c: nm for c, nm, _, _ in COUNTRIES}
         names_["US"] = "United States"
         mids_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in rj if j["usd"])
@@ -17224,8 +17251,7 @@ def main():
         perk_ = Counter(x for j in rj for x in j.get("perks", []) if "egree" not in x).most_common(4)
         ages_ = sorted(x for x in (days_up(j) for j in rj) if x is not None and 0 <= x <= 730)
         age_med = ages_[len(ages_) // 2] if len(ages_) >= 15 else None
-        closed_ = [x for x in (days_up(j, j.get("last_seen")) for j in jobs if not j["active"] and role_hit(rname, None, j["title"])) if x is not None and 0 <= x <= 730]
-        closed_.sort()
+        closed_ = sorted(cl_up.get(slug_r, ()))
         cl_med = closed_[len(closed_) // 2] if len(closed_) >= 15 else None
         has_sal = (OUT / "salaries" / slug_r / "index.html").exists()
         rows_ = ([("Companies hiring this work now", f"{len(cos_):,}: " + ", ".join(f'<a href="{P}/companies/{slugify(c)}/">{e(c)}</a> ({k})' for c, k in cos_.most_common(6)))]
@@ -17454,7 +17480,7 @@ def main():
     rl_rows = []
     for _, slug, rule in PLACES:
         if not (isinstance(rule, str) and len(rule) == 2): continue
-        cj = [j for j in active if slug in j["places"]]
+        cj = by_place_.get(slug, ())
         both = [j for j in cj if {"Visa sponsorship", "Relocation support"} & set(j.get("perks", []))]
         if len(cj) < 150 or len(both) < 10: continue
         c, nm = rule, the_c(rule)
@@ -22482,6 +22508,9 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
     RW_N = len(rw_sample)
     rw_base = {w_: max(cs_, key=lambda c_: rw_df[c_]) for w_, cs_ in rw_cands.items() if cs_}      # a tie keeps the first, likeliest form
     del rw_sample
+    # Every page with a posting's text is written and the last count over the texts is done: the exports below read the other fields only
+    for j in active: j.update(desc="", excerpt="")
+    DUTY.clear(); H1B_SAID.clear()
     rw_pct = lambda k_: f"{100 * k_ / RW_N:.0f}%" if k_ * 100 >= RW_N else "under 1%"
 
     def rw_used(x):
@@ -23369,19 +23398,27 @@ All of them on one page: {FULL}/help/{llm_help}
         if j["slug"] == base: return 0
         tail = j["slug"][len(base) + 1:]
         return int(tail) if j["slug"].startswith(base + "-") and tail.isdigit() and tail[0] != "0" else j["slug"]
-    rows_ = [[slug_ref(j), j["title"], ci[j["company"]], j["location"], int(j["remote"]) | 2 * int(j["featured"]) | 4 * int(bool(j.get("crypto"))) | 8 * int(bool(j.get("anywhere"))) | 16 * int(j["pool"]) | 32 * int(bool(j.get("hybrid"))) | 64 * int(bool(j.get("urgent")))
+    idx_row = lambda j: ([slug_ref(j), j["title"], ci[j["company"]], j["location"], int(j["remote"]) | 2 * int(j["featured"]) | 4 * int(bool(j.get("crypto"))) | 8 * int(bool(j.get("anywhere"))) | 16 * int(j["pool"]) | 32 * int(bool(j.get("hybrid"))) | 64 * int(bool(j.get("urgent")))
               | 128 * int(bool(j.get("tg"))) | 256 * int(str(j.get("id") or "").startswith("usajobs-")) | sum(512 << i_ for i_, k_ in enumerate(search_engine.SHIFTS) if k_ in (j.get("shift") or "").split(",")),          # from 512 on: the schedule ("w")
               cat_list.index(j["cat"]), lvl_list.index(j["level"]) if j["level"] in lvl_list else 0, [ti[t] for t in j["tags"] if t in ti], j["salary"],
               int((j["posted"] or j["first_seen"]).replace("-", "")[:8] or 0), int(j["usd"][1]) if j["usd"] else 0, [pi[p_] for p_ in j["places"]],
               [perk_list.index(x) for x in j.get("perks", []) if x in perk_list], et_list.index(et_words(j)) if et_words(j) in et_list else 0,
               j["t"] // 60 if j["t"] and NOW - j["t"] < WEEK else 0]
              # then, for a job we first saw in the last week only, that time in minutes ("New today · apply early", site.js fitNew)
-             + ([fs_ // 60] if (fs_ := search_engine.seen_at(j)) and NOW - fs_ < WEEK else []) for j in order(active)]      # [14]: exact posting time, minutes since 1970 (0: only the day is known, or older than a week)
+             + ([fs_ // 60] if (fs_ := search_engine.seen_at(j)) and NOW - fs_ < WEEK else []))      # [14]: exact posting time, minutes since 1970 (0: only the day is known, or older than a week)
     idx = {"c": comp_list, "t": tag_list, "p": place_list, "f": [PLACE_CODE.get(p_, "") for p_ in place_list], "k": cat_list, "l": lvl_list, "x": perk_list, "e": et_list, "g": [int(slugify(c) in LOGOS) for c in comp_list], "w": list(search_engine.SHIFTS)}
-    write("data/index.json", json.dumps({**idx, "r": rows_}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
+    enc_ = lambda v_: json.dumps(v_, ensure_ascii=False, separators=(",", ":"))
+    head_ = []
+    with open(OUT / "data" / "index.json", "w", encoding="utf-8") as f_:      # row by row: 900,000 rows and their text at once took a gigabyte
+        f_.write(enc_(idx)[:-1] + ',"r":[')
+        for i_, j in enumerate(order(active)):
+            r_ = idx_row(j)
+            if i_ < 300: head_.append(r_)
+            f_.write(("," if i_ else "") + enc_(r_))
+        f_.write("]}")
     lap('the newest rows on their own: the search page paints from th')
     # the newest rows on their own: the search page paints from this small file while the full index is still loading
-    write("data/head.json", json.dumps({**idx, "n": len(rows_), "r": rows_[:300]}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
+    write("data/head.json", json.dumps({**idx, "n": len(active), "r": head_}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     # The "H-1B sponsor" mark on job cards and job pages (site.js, for a visitor with a match profile): each company with open jobs here and
     # certified H-1B LCAs in the US Department of Labor's disclosure data (data/h1b.json, h1b_years), as {name: [certified LCAs, fiscal year]}.
     write("data/h1b-co.json", json.dumps({c: [ys_[0][1], ys_[0][0]] for c in comp_list if (ys_ := h1b_years(slugify(c)))}, ensure_ascii=False, separators=(",", ":")), sitemap=False)

@@ -139,6 +139,7 @@ def run(site, urls, fix=None, same=None, field_of=None):
             xs = sorted((x for x in groups.get(g, ()) if f'href="/{x}"' not in own_), key=lambda u: -meta(u)[1])[:60]
             if xs: body += f'<h3>{GROUP[g]}</h3><ul class="xl">' + "".join(f"<li>{a(u)}</li>" for u in xs) + "</ul>"
         if body and parent not in OWN_DIR: blocks[parent] += f'<section class="sec xlinks"><div class="sec-head"><h2>Narrow down {html.escape(low(title))}</h2></div>{body}</section>'
+    rows = {}                                           # (parent, group) -> its pages by size and the place of each: sorted once, not once per page (24 Dec 2026)
     for u, ps in up.items():                            # narrow page: up to its broader pages, across to its neighbours
         if not ps: continue
         ups = [p for p, _ in ps]
@@ -149,9 +150,12 @@ def run(site, urls, fix=None, same=None, field_of=None):
         # than twelve, the next group fills the row (the remote lists of every field), so a small field's pages keep twelve neighbours
         sib = []
         for parent_, group_ in ps:
-            members = sorted(down[parent_][group_], key=lambda x: (-meta(x)[1], x))
-            if len(members) > 1 and u in members:
-                k_ = members.index(u)
+            if (parent_, group_) not in rows:
+                m_ = sorted(down[parent_][group_], key=lambda x: (-meta(x)[1], x))
+                rows[parent_, group_] = m_, {x: i for i, x in reversed(list(enumerate(m_)))}
+            members, at_ = rows[parent_, group_]
+            if len(members) > 1 and u in at_:
+                k_ = at_[u]
                 lo_ = max(0, min(k_ - 6, len(members) - 13))
                 sib += [x for x in members[lo_:lo_ + 13] if x != u and x not in sib]
                 if len(sib) >= 12: break
