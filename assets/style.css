@@ -6535,7 +6535,7 @@ main.srch .sx-t #count{margin:0;font-size:17px;font-weight:550;line-height:1.4;c
 /* "What's excluded?" under the count (23 Dec 2026): a small note on its own line, the answer opens under it */
 main.srch .sx-t .sx-ex{flex-basis:100%;margin:2px 0 0;font-size:13.5px;color:var(--muted)}
 main.srch .sx-t .sx-ex[hidden]{display:none}
-main.srch .sx-ex summary{width:max-content;max-width:100%;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+main.srch .sx-ex summary{width:max-content;max-width:100%;cursor:pointer;padding:11px 0;margin:-11px 0;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 main.srch .sx-ex p{margin:4px 0 0;max-width:64ch;line-height:1.45}
 main.srch .sx-ex a{color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 main.srch .sx-h .rtools{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
