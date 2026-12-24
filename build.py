@@ -9068,8 +9068,8 @@ def job_page(j, active_by_cat):
     ring_ = "" if rb_ else job_ring(j, days_open if days_known else None)
     resume_icon = job_icon("M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4")
     letter_icon = job_icon("M4 4h16v13H9l-5 4zM8 9h8m-8 4h5")
-    two_ = (f'<div class="jtwo"><a class="btn ghost" href="{P}/resume/?job={j["slug"]}">{resume_icon}Tailor my resume</a>'
-            f'<a class="btn ghost" href="{P}/tools/cover-letter/?job={j["slug"]}" title="Write a cover letter for this job">{letter_icon}Cover letter</a></div>' if j["active"] and not j.get("tg") else "")
+    two_ = (f'<div class="jtwo"><a class="btn ghost" href="{P}/resume/#job={j["slug"]}">{resume_icon}Tailor my resume</a>'
+            f'<a class="btn ghost" href="{P}/tools/cover-letter/#job={j["slug"]}" title="Write a cover letter for this job">{letter_icon}Cover letter</a></div>' if j["active"] and not j.get("tg") else "")
     # "Hiring now" only for a fresh opening: a talent pool says so, a posting dated 90+ days ago gives its month (stale()), one not found on
     # its employer's list for UNSEEN_DAYS the day it last was
     live_ = ("Talent pool" if j.get("pool") else ("Posted " + month_of(j["posted"]))) if stale(j) else ("Not confirmed since " + fdate(us_, us_[:4] != TODAY[:4])) if us_ else ("Last day to apply was " + fdate(past_, past_[:4] != TODAY[:4])) if (past_ := past_by(j)) else "Hiring now"
@@ -9151,7 +9151,7 @@ def job_page(j, active_by_cat):
         help_box = (f'<div class="jcard jhelp"><h2 class="jcard-h">Prepare to apply</h2>{two_}'
                     f'<div class="jtools"><button type="button" class="linkbtn" data-act="ics" disabled>{bell}Remind me to follow up in 7 days</button>'
                     '<p class="jout" aria-live="polite" hidden></p><details class="jextra"><summary>More tools</summary>'
-                    f'<a class="rmbox" href="{P}/tools/resume-match/?job={j["slug"]}"><b>Check my resume for this job</b><span>See which of its words your resume is missing</span></a>'
+                    f'<a class="rmbox" href="{P}/tools/resume-match/#job={j["slug"]}"><b>Check my resume for this job</b><span>See which of its words your resume is missing</span></a>'
                     f'<p class="note fitask"><a href="{P}/for-you/">See how well each job fits you: answer 6 questions</a></p></details></div></div>')
     cover = f'<p class="jcover"><img src="{e(j["cover"])}" alt="{e(j["company"])}" width="1200" height="400" style="height:auto"></p>' if j.get("cover") and j["active"] else ""
     summary = f'<details class="jsum"><summary>Skills and job summary</summary>{ask_}{tldr}</details>'
@@ -19459,7 +19459,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                  + lp_table(["Skill the posting names", "In the sample resume?", "What to do"],
                             [(e(t_), "Yes" if t_ in lp_have else "Missing", "Keep it, in the posting’s own words" if t_ in lp_have else "Add it if you have it, in a bullet that shows where you used it") for t_ in lp_tags])
                  + f'<p class="note">The sample resume is ours, made for this example; the posting and its skills are real, read from {e(lp_job["company"])}’s careers page. '
-                   f'<a href="{P}/tools/resume-match/?job={lp_job["slug"]}">Check your own resume against this posting</a>.</p>')
+                   f'<a href="{P}/tools/resume-match/#job={lp_job["slug"]}">Check your own resume against this posting</a>.</p>')
     else:
         lp_ex = ""
     rt_rows = [
@@ -23774,8 +23774,9 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     # Perplexity-User, GPTBot / ChatGPT-User). The owner wants every AI assistant to read the site, so it is not blocked; its rate is a
     # server matter, not a robots.txt one.
     # Search engines skip the addresses that only repeat a page under a query (Search Console, 27 Nov 2026: 31 such URLs under "Alternate
-    # page with proper canonical tag", and Google spent its crawls on them): every job page links /resume/?job=, /tools/resume-match/?job=
-    # and /tools/cover-letter/?job=, about 800,000 variants of three tool pages, and a search of /jobs/ (?loc=...&skills=...) is the search
+    # page with proper canonical tag", and Google spent its crawls on them): every job page linked /resume/?job=, /tools/resume-match/?job=
+    # and /tools/cover-letter/?job=, about 800,000 variants of three tool pages (24 Dec 2026: #job= now, one address for a crawler; GPTBot had spent
+    # 106,000 of its 138,000 requests a day on them, OAI-SearchBot up to 30,000 of 126,000), and a search of /jobs/ (?loc=...&skills=...) is the search
     # page under its canonical /jobs/. The pages themselves (/resume/, /tools/..., /jobs/) stay open, no sitemap names an address with a
     # query (check.py), and the AI assistants' group below keeps "Allow: /" for every address.
     write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /resume/?\nDisallow: /resume?\nDisallow: /tools/*?job=\nDisallow: /jobs/?\nDisallow: /jobs?\n\n"

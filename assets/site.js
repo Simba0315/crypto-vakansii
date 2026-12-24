@@ -1365,7 +1365,7 @@
       var has = tags.filter(function (t) { return text.indexOf(t.toLowerCase()) >= 0; }), miss = tags.filter(function (t) { return has.indexOf(t) < 0; });
       var m = (location.pathname.match(/\/job\/([^/]+)\//) || [])[1];
       apply.insertAdjacentHTML('afterend', '<p class="applyfit note"><b>Your resume names ' + has.length + ' of the ' + tags.length + ' skills this job names.</b> '
-        + (miss.length ? 'Missing: ' + miss.slice(0, 5).map(esc).join(', ') + '. ' : '') + (m ? '<a href="' + P + '/resume/?job=' + m + '">Tailor it to this job</a>' : '') + '</p>');
+        + (miss.length ? 'Missing: ' + miss.slice(0, 5).map(esc).join(', ') + '. ' : '') + (m ? '<a href="' + P + '/resume/#job=' + m + '">Tailor it to this job</a>' : '') + '</p>');
     });
   })();
 
@@ -1374,7 +1374,7 @@
     var m = (a.getAttribute('href') || '').match(/[?&]job=([a-z0-9-]+)/);
     if (!m || a.nextElementSibling && a.nextElementSibling.classList.contains('rmbox') || document.querySelector('.jtwo')) return;   // v4: the page has its own "Tailor my resume" button
     var b = document.createElement('a');
-    b.className = 'rmbox'; b.href = P + '/resume/?job=' + m[1];
+    b.className = 'rmbox'; b.href = P + '/resume/#job=' + m[1];
     b.innerHTML = '<b>Tailor my resume to this job</b><span>Open the resume builder with this posting as the target</span>';
     a.parentNode.insertBefore(b, a.nextSibling);
   });
@@ -2168,7 +2168,7 @@
         fit.innerHTML = '<b>' + hit.length + ' of ' + tags.length + ' skills this job names are ' + (cvText ? 'on your resume' : 'in your answers') + '.</b> '
           + (hit.length ? '<span class="fit-have">✓ ' + hit.map(esc).join(', ✓ ') + '</span> ' : '')
           + (miss.length ? '<span class="fit-grow">To grow: ' + miss.map(esc).join(', ') + '</span> ' : '')
-          + (cvText && slugM ? '<a href="' + P + '/resume/?job=' + slugM + '">Tailor your resume to it</a>' : '');
+          + (cvText && slugM ? '<a href="' + P + '/resume/#job=' + slugM + '">Tailor your resume to it</a>' : '');
         fit.className = 'note fitline'; fit.hidden = false;
       }
     }
@@ -3723,7 +3723,7 @@
     return '<p class="fit-k">' + (known ? 'Skills this job names: ' + (list.length - miss.length) + ' of ' + list.length + ' are yours' : 'Skills this job names') + '</p><p class="fit-chips">' +
       list.map(function (t) { return known ? (A.set[t] ? '<span class="chip have" title="You have it">✓ ' + esc(t) + '</span>' : '<span class="chip miss" title="Missing from your skills">' + esc(t) + '</span>') : '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</p>' +
       (!known ? '<p class="note"><a href="' + P + '/my-jobs/#resumes">Add a resume</a> to see which of them you have.</p>'
-        : miss.length ? '<p class="fit-go"><a class="btn ghost sm" href="' + P + '/tools/resume-match/?job=' + encodeURIComponent(slug) + '">Tailor your resume for this job</a></p>' : '');
+        : miss.length ? '<p class="fit-go"><a class="btn ghost sm" href="' + P + '/tools/resume-match/#job=' + encodeURIComponent(slug) + '">Tailor your resume for this job</a></p>' : '');
   };
   var box = document.createElement('div');
   box.className = 'jcard jfit'; box.id = 'fit'; box.setAttribute('aria-live', 'polite');

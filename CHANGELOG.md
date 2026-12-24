@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 03:57 UTC: The buttons "Tailor my resume", "Cover letter" and "Check my resume for this job" lead to one address each (#job= instead of ?job=): crawlers of assistants had spent two million requests in two weeks on copies of three tool pages. Old links keep working. Resume import, round 20: functional resumes, dates in front of the job, several jobs at one employer, coursework, licenses and talks are read into their own sections.
 - 2026-12-24 03:50 UTC: On a phone the note "What’s excluded?" under the result count is easy to tap: its touch area was 21 px high and is about 43 px now, with the same look and the same spacing. Page: /jobs/.
 - 2026-12-24 03:33 UTC: Nights in a hotel or on a school trip are no longer read as a night shift (259 stored postings corrected); a pasted resume keeps its summary lines apart on the page and in the Word file; /methodology/ no longer names the same share twice.
 - 2026-12-24 03:18 UTC: Resume import: federal job histories, travel nurse contracts, LaTeX sheets, construction projects, functional resumes, relevant coursework and promotions are read into the right boxes, and a supervisor's phone number is left off. The town in a job's address is the town, not the outlet, plant or hospital named before it: 407 kinds of places, among them Winston-Salem.

@@ -142,7 +142,11 @@ ok('timeline columns with shared baselines', same(timeline.exp, [
   {role:'Driver',org:'Fast Freight',dates:'2020 – 2023',text:'Plan routes.'}]), true);
 ok('one-word name above a job and town', parse('Priya\nCashier\nAlbany').name, 'Priya');
 // Keep the corpus check independent of the form examples and its counting unchanged.
-const trip = require('child_process').execFileSync(process.execPath, [path.join(__dirname,'tests/resume/round_trip.js'), __dirname], {encoding:'utf8'});
+// Run the same CLI in this process to avoid holding two copies of Node in memory.
+const tripSource = fs.readFileSync(path.join(__dirname,'tests/resume/round_trip.js'), 'utf8');
+let trip = '';
+new Function('global','process','require','console',tripSource)({}, {argv:[null,null,__dirname]}, require,
+  {log: (...parts)=>{ trip += parts.join(' ') + '\n'; }});
 const counts = trip.match(/\d+/g).map(Number);
 ok('at least 99% of named imports survive the sheet', counts[0] >= 1045 && counts[1] >= counts[0] * .99, true);
 console.log('resume_content_test.js: ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

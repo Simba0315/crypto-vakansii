@@ -1982,7 +1982,7 @@
         data.skills = list.join(', '); save(); drawForm(); drawPreview(); drawCheck();
       } else if (ev.target.id === 'rb-jd-clear') { jd = ''; jdTitle = ''; H.set('hrn_rb_target', ''); drawCheck(); }
     });
-    var slug = (location.search.match(/[?&]job=([a-z0-9-]{3,160})/) || [])[1];      // ?job=<slug>: the posting from its page on this site
+    var slug = ((location.search + location.hash).match(/[?&#]job=([a-z0-9-]{3,160})/) || [])[1];      // #job=<slug> (until 24 Dec 2026 ?job=): the posting from its page on this site
     if (slug && window.fetch && window.DOMParser) {
       fetch(H.base + '/job/' + slug + '/').then(function (r) { return r.ok ? r.text() : ''; }).then(function (page) {
         if (!page) return;
@@ -2181,7 +2181,7 @@
   /* ?w=<word>: "Find lines with this word" on /resume-words/<slug>/ opens Experience with the ready lines that use it. */
   var wq = ''; try { wq = (new URLSearchParams(location.search).get('w') || '').replace(/[^a-z -]/gi, ' ').replace(/-/g, ' ').trim().slice(0, 40); } catch (e) {}
   if (wq) { phq = wq; setTab('experience'); drawSug(); setTimeout(function () { var q_ = $('rb-phq'); if (q_) q_.scrollIntoView({ block: 'center' }); }, 400); }
-  openBench(viewing || !rs || hasContent(data) || !!data.title || !!exq || !!wq || TPLS.indexOf(tq) >= 0 || /[?&]job=/.test(location.search) || location.hash === '#rb-app');
+  openBench(viewing || !rs || hasContent(data) || !!data.title || !!exq || !!wq || TPLS.indexOf(tq) >= 0 || /[?&#]job=/.test(location.search + location.hash) || location.hash === '#rb-app');
   if (ghostKey === 'blank') drawPreview();
   if (viewing) readShared(location.hash.slice(6)).then(showShared, function () {
     viewing = false; document.documentElement.classList.remove('rb-view');

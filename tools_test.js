@@ -1409,7 +1409,46 @@ eq('import: an employer alone before dates', stand('Cedar Clinic').org, 'Cedar C
 eq('import: a postcode is not a contract date', T.parseResume('Experience\nTeacher, West School, Sydney NSW 2000\t2020 to date').exp[0].dates,'2020 to date');
 eq('import: skill bullets can still be a list', T.parseResume('Skills\nOffice\n- Excel\n- Word').skills, 'Office, Excel, Word');
 }
-for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144], [16, 144], [17, 204], [19, 204]]) {
+{
+const [office,lift,student,bus,worker,hotel,designer,phones,lab,shop] = require('./tests/resume/round20_in').map(T.parseResume);
+eq('import: functional headings, amounts and individual lines', [office.skills,office.summary.split('\n'),office.proj,office.unplaced],
+  ['Administration, Bookkeeping, Communication',[
+    'Return to office work after six years at home with family.',
+    'Administration: Scheduled travel for a team of 14','Kept 1,200 client files in order',
+    'Bookkeeping: Reconciled three bank accounts a month in QuickBooks','Found a $9,400 billing error',
+    'Communication: Wrote the monthly newsletter for 800 readers'],[],undefined]);
+eq('import: a certification year inside a skill', [lift.skills,lift.course],
+  ['Forklift and reach truck (certified 2023), Inventory counts, RF scanners, Training new hires',[]]);
+eq('import: wrapped courses, a term overseas and mixed job order',
+  [student.course.map(c=>c.name),student.edu[1],student.exp.map(j=>[j.role,j.org])],
+  [['Thermodynamics','Fluid Mechanics','Controls','Finite Element Analysis','Machine Design'],
+    {what:'Study Abroad',org:'Example University of Delft',dates:'Spring 2026'},
+    [['Mechanical Engineering Co-op','Sample Turbines, Lynn, MA'],['Teaching Assistant, Statics','Example Institute of Technology']]]);
+eq('import: employer below dates and boilerplate after school',[bus.exp.map(j=>[j.role,j.org]),bus.edu[0].what,bus.cert[1]],
+  [[['Bus Operator','SAMPLE TRANSIT AUTHORITY'],['Driver / Dispatcher','EXAMPLE SCHOOL BUS CO.']],'',{name:'DOT medical card, current',org:'',date:''}]);
+eq('import: supervised hours and a license', [worker.exp.map(j=>j.role), worker.cert[0]],
+  [['Discharge Planner, Inpatient Psychiatry','MSW Intern (600 hours)','BSW Intern (400 hours)'],
+    {name:'LMSW, 6801000000',org:'Michigan',date:'exp. 04/2028'}]);
+eq('import: same employer applies only where written',hotel.exp.slice(0,3).map(j=>j.org),
+  ['Sample Resort & Casino, Las Vegas, NV','Sample Resort & Casino, Las Vegas, NV','Example Steakhouse, Henderson, NV']);
+eq('import: clients, arrow dates, talk and last job', [designer.summary,designer.exp.map(j=>j.dates),designer.exp[2].text,designer.pub[0].name],
+  ['Selected clients: Example Bank, Sample Airlines, Example Outdoors',['2020 – now','2017 – 2020','2014 – 2017'],'','"Small screens, big fares"']);
+eq('import: separate skill examples without bullets', [phones.skills,phones.summary],
+  ['Customer Service, Sales, Salesforce, Excel, Five9','Customer Service: Resolved 40 calls a day with a 94% satisfaction score\nSales: Sold $380,000 of home warranties in 2024']);
+eq('import: honors and thesis use their own fields', [lab.edu[0].what,lab.award.map(a=>a.name),lab.proj[0].text,lab.course.map(c=>c.name)],
+  ['BA, Biology (minor: Spanish)',["Dean's List, all semesters",'Phi Beta Kappa'],'"Nitrate in three city lakes"',
+    ['Genetics with lab','Organic Chemistry I–II','Biostatistics (R)','Field Ecology']]);
+eq('import: promotion and seasonal qualifier', [shop.name,shop.exp.length,shop.exp[0].text.split('\n')[0],
+  shop.exp[1].role,shop.exp[1].dates,shop.cert.map(c=>c.name)],
+  ['Carlos "Chuck" Arreola',3,'Promoted from Technician II in 2021','MECHANIC (seasonal)','2010 – 2017',
+    ['EPA 608 Universal','OSHA 10','Allen-Bradley PLC I & II']]);
+const plain = T.parseResume('What I Bring\nI enjoy teaching children.\nSkills\nWriting, Editing\nTraining\nConfined Space Entry, Gulf Safety Center, 2022');
+eq('import: a paragraph and a separate training section',[plain.summary,plain.skills,plain.course[0].org],
+  ['I enjoy teaching children.','Writing, Editing','Gulf Safety Center']);
+const solo = T.parseResume('Work\nGraphic Designer\nFreelance\n2020 - Present\n- Created logos.');
+eq('import: freelance can still be an employer',solo.exp[0].org,'Freelance');
+}
+for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144], [16, 144], [17, 204], [19, 204], [20, 180]]) {
   const sources = require('./tests/resume/unseen' + round), answers = require('./tests/resume/answers' + round);
   eq('import: complete resumes and answers', [sources.length, answers.length], [count, count]);
   let independent = 0;
@@ -1422,11 +1461,12 @@ for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 14
       want.name = want.name.toLowerCase().replace(/\b[a-z]/g, x => x.toUpperCase());
     }
     const exact = require('util').isDeepStrictEqual(got, want);
-    if ((round === 17 || round === 19) && i >= sources.sets[1].start) independent += Number(exact);
+    if (sources.sets && i >= sources.sets[1].start) independent += Number(exact);
     else ok('import: round ' + round + ' resume ' + (i + 1) + ' including unplaced lines', exact, got);
   });
   if (round === 17) ok('import: independent resumes, at least 55 of 60 exact', independent >= 55, independent);
-  if (round === 19) ok('import: round 19 independent resumes, at least 50 of 60 exact', independent >= 50, independent);
+  if (round === 19) ok('import: round 19 independent resumes, at least 55 of 60 exact', independent >= 55, independent);
+  if (round === 20) ok('import: round 20 independent resumes, at least 57 of 60 exact', independent >= 57, independent);
 }
 const resumeMix = require('./tests/resume/mix');
 for (const mode of ['legacy', 'mix']) {
