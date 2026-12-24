@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 15:50 UTC: On a phone the link "Include them" in the note "What’s excluded?" is easy to tap: its touch area was 16 px high and is about 40 px now, with the same look. Page: /jobs/ (style.css only, touch screens).
 - 2026-12-24 15:21 UTC: The build mends stored records in four processes after a change of the reading rules
 - 2026-12-24 15:21 UTC: The row of a remote job open to four countries or more knows all of them (it held the first three), and a job in Spain, France and the UK no longer shows its employer's US visa filings
 - 2026-12-24 15:21 UTC: The place of a job reads as people write it: "Santa Clara, CA" instead of "US, CA, Santa Clara", "1151 E Hermans Rd, Tucson, AZ" instead of "US-AZ-TUCSON-805 ~ 1151 E Hermans Rd ~ BLDG 805", "Hyderabad, India" instead of "India - Hyderabad". About 37,000 open jobs; streets, sites and zip codes stay

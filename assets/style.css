@@ -6551,6 +6551,7 @@ main.srch .sx-t .sx-ex[hidden]{display:none}
 main.srch .sx-ex summary{width:max-content;max-width:100%;cursor:pointer;padding:11px 0;margin:-11px 0;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 main.srch .sx-ex p{margin:4px 0 0;max-width:64ch;line-height:1.45}
 main.srch .sx-ex a{color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+@media(pointer:coarse){main.srch .sx-ex a{position:relative}main.srch .sx-ex a::after{content:"";position:absolute;inset:-12px -4px}}      /* "Include them" was 16 px high: a finger needs about 40 px */
 main.srch .sx-h .rtools{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
 main.srch .sx-h .rtools .btn{margin:0;min-height:38px;white-space:nowrap}
 main.srch .sx-made{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0}
