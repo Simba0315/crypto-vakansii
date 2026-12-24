@@ -14,7 +14,7 @@ moments this program does not answer (server/hosting/nginx-hrn.conf).
 """
 import html, re, sys, urllib.parse
 
-import search_engine
+import search_engine, share_pics
 
 # the names app.js reads and writes (query()), in its order; "salary" is the short form our own lists link with (Pay stated: ?salary=1)
 NAMES = ("q", "co", "cat", "lvl", "loc", "city", "rc", "sal", "salary", "age", "remote", "hybrid", "xl", "entry", "crypto", "any", "old", "ti", "nosal", "perk", "kind", "shift",
@@ -139,6 +139,9 @@ def draw(template, qs, p, got, rows, menu, site, full):
     put(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{e(title)}">')
     put(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{e(desc)}">')
     put(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">')
+    # a search sent in a chat shows the picture of its field or its place ("Jobs in India"); without one, the picture of the search page stays
+    if n_ := share_pics.name(f"jobs/{[*p['cat']][0]}/") if len(p["cat"]) == 1 else share_pics.name(f"locations/{p['loc']}/") if p["loc"] else "":
+        put(r'<meta property="og:image" content="[^"]*">', f'<meta property="og:image" content="{e(share_pics.url("", full, "", n=n_))}">')
     if one(qs, "q"): put(r'<input type="search" id="q" ', f'<input type="search" id="q" value="{e(one(qs, "q"))}" ')
     # data-was, data-title: what app.js goes back to when the visitor clears the search
     was = re.search(r"<title>(.*?)</title>", template, re.S)
@@ -168,7 +171,7 @@ def _test():
     got = {"total": 1234, "hits": [hit], "sum": {"pay": 310, "fresh": 52}, "without": {}}
     assert said(got, p, menu) == "1,234 jobs, pay stated; 52 posted in the last 7 days", said(got, p, menu)
     assert said({"total": 0, "without": {"remote": 120, "skills": 45}}, p, menu) == "No jobs match. Without “Remote”: 120; without the skills: 45."
-    page = ('<title>All</title><meta name="description" content="x"><link rel="canonical" href="https://s/jobs/"><meta property="og:url" content="https://s/jobs/">'
+    page = ('<title>All</title><meta name="description" content="x"><link rel="canonical" href="https://s/jobs/"><meta property="og:url" content="https://s/jobs/"><meta property="og:image" content="https://s/og.jpg">'
             '<input type="search" id="q" list="sugg"><h1 class="h1s" id="sx-h1">All jobs</h1><p class="note" id="count">Loading…</p>'
             '<ul class="jobs" id="results"><li>old</li></ul><script>(function(u){x})(1)</script><p>after</p>')
     s = 'q=a"><script>&loc=germany'
@@ -176,6 +179,10 @@ def _test():
     assert "<li>new</li></ul><p>after</p>" in out and "<li>old" not in out and "Loading" not in out and '<script>&' not in out and out.count("<script>") == 0, out
     assert 'href="https://s/jobs/?q=a%22%3E%3Cscript%3E&amp;loc=germany"' in out and "Nurse &lt;b&gt; at A &amp; B" in out, out
     assert 'id="sx-h1" data-was="All jobs" data-title="All">' in out, out
+    share_pics.HAVE.update({"in-germany": "1", "design": "2"})
+    pic = lambda s: re.search(r'og:image" content="([^"]*)"', draw(page, q(s), params(q(s)), got, [], menu, "Jobs", "https://s")).group(1)
+    assert [pic(s) for s in ("loc=germany", "loc=germany&cat=design", "cat=design,nosuch&loc=germany", "q=nurse", "loc=nosuch")] == [
+        "https://s/share/in-germany.png?v=1", "https://s/share/design.png?v=2", "https://s/share/in-germany.png?v=1", "https://s/og.jpg", "https://s/og.jpg"]
     assert draw("<title>x</title>", q(s), params(q(s)), got, [], menu, "Jobs", "https://s") is None
     print("search_page: ok")
 

@@ -23,6 +23,7 @@ BUILD_PERK_KEYS = {"Tuition assistance": ("tuition", "education", "college", "un
 PERKS = list(PERKS) + BUILD_PERKS
 import bls_wages                        # US government wage figures beside advertised pay (/salaries/<role>/)
 import tools_pages                      # the free tools section: /tools/ and one page per tool
+import share_pics                       # the picture a page shows when its link is sent in a chat or posted
 import dial                             # the last 24 hours as a clock face, on the home page
 import brand                            # the brand: three directions, the logo files, the colours (brand.py, /brand/)
 import roles_info
@@ -3754,13 +3755,13 @@ def nav_checked():
 # the pages whose meta description closes on what is free here, not on "collected from official company career pages" (22 Dec 2026)
 FREE_TAIL_AT = ("resume", "resume-words/", "resume-templates/", "cv-examples/", "cover-letter", "tools/resume", "tools/cover-letter", "tools/linkedin")
 
-def page(path, title, desc, body, head="", sitemap=True, hero="", compact=False, cls="", canon=None, desc_tail=True):
+def page(path, title, desc, body, head="", sitemap=True, hero="", compact=False, cls="", canon=None, desc_tail=True, cat=""):
     # <!--email_off--> around the body (22 Nov 2026): Cloudflare rewrote every address (abuse@ in "Report a problem with this listing",
     # partners@, press@) into /cdn-cgi/l/email-protection links whose decoding script our pages never load, so a click opened its
     # "Email Protection" page instead of the mail program. The comments tell Cloudflare to leave the addresses alone.
     """cls: a class on <main> ("lp" on list pages, "hub" on directory pages): the styles of the sections review are scoped by it,
     so job pages, built by the same function, keep their look. canon: the address the page names as canonical when it is not its
-    own (a job page that repeats an earlier one, same_text_jobs)."""
+    own (a job page that repeats an earlier one, same_text_jobs). cat: a job's field, for the picture shown when the page is shared."""
     url = f"{FULL}/{canon or path}"
     body = sec_labels(path, frame_first(path, with_toc(path, body)))
     if desc_tail is True and path.startswith(FREE_TAIL_AT): desc_tail = "free"
@@ -3784,7 +3785,7 @@ def page(path, title, desc, body, head="", sitemap=True, hero="", compact=False,
 <link rel="canonical" href="{e(url)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">{"" if compact else f'<meta property="og:url" content="{e(url)}">'}<meta property="og:site_name" content="{e(SITE)}">
-<meta property="og:image" content="{OG_URL}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#121110">
+<meta property="og:image" content="{share_pics.url(path, FULL, OG_URL, cat)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#121110">
 <link rel="icon" type="image/svg+xml" href="{P}/favicon.svg"><link rel="apple-touch-icon" href="{P}/brand/apple-touch-icon.png"><link rel="manifest" href="{P}/manifest.json">{"" if "apple-itunes-app" in head else IOS_BANNER}
 {"" if compact else f'<link rel="alternate" type="application/rss+xml" title="{e(SITE)} — latest jobs" href="{P}/feed.xml">'}
 <link rel="preload" href="{P}/fonts/publicsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{P}/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -5397,7 +5398,7 @@ def job_links(xs, n=8):
 # The lists of open jobs that no filter of the search could show: their "See all 22,166 in search" opened all 652,048 jobs (24 Dec 2026, a visitor's
 # walk: a person without experience in Columbus had to begin again). Each job now carries the lists it is on (j["lists"], main()), the search
 # takes ?kind=, and "All filters" has them as one more menu.
-JOB_LISTS = {"night-shift": "Evening or night shift", "weekend": "Weekend work", "temporary": "Temporary and seasonal", "summer": "Summer jobs", "no-experience-jobs": "No experience needed", "hiring-immediately": "Hiring immediately",
+JOB_LISTS = {"night-shift": "Night shift", "weekend": "Weekend work", "temporary": "Temporary and seasonal", "summer": "Summer jobs", "no-experience-jobs": "No experience needed", "hiring-immediately": "Hiring immediately",
              "weekly-pay-jobs": "Weekly pay", "daily-pay-jobs": "Daily pay", "sign-on-bonus-jobs": "Sign-on bonus", "prn-jobs": "PRN and per diem", "government-jobs": "Government", "nonprofit-jobs": "Nonprofit",
              "startup-jobs": "Startups", "fair-chance-jobs": "Fair chance employers", "h1b-jobs": "Employers that file H-1B visas"}
 
@@ -9174,7 +9175,7 @@ def job_page(j, active_by_cat):
     # a repeat of an earlier posting (same_text_jobs) stays for visitors and names the first one as canonical, out of the sitemap
     dup_ = j.get("dup_of") if ok_ and j.get("active") else None      # a job live.py saw close since the build is a closed page of its own
     page(f"job/{j['slug']}/", title, desc, body, head + ("" if ok_ else '<meta name="robots" content="noindex">'), sitemap=job_in_sitemap(j), compact=True,
-         canon=f"job/{dup_}/" if dup_ else None, desc_tail=False)
+         canon=f"job/{dup_}/" if dup_ else None, desc_tail=False, cat=j["cat"])
 
 
 def embed_code(spec, label, page_path, limit=6):
@@ -11014,9 +11015,11 @@ def main():
     imm_jobs, noexp_jobs, fair_jobs = says_so(active, IMMEDIATE_RX), says_so(active, NO_EXPERIENCE_RX), says_so(active, FAIR_CHANCE_RX)
     noexp_jobs = [j for j in noexp_jobs if j["level"] not in ("Senior", "Lead") and (j.get("years") or 0) < 2 and not LONG_TRAINING.search(j["title"])]      # a senior title or "3+ years" is not "no experience"
     HOURS_NOT = {"weekend/": WEEKEND_NOT, "night-shift/": NIGHT_NOT}      # "no weekends", "no nights" are not weekend or night work (25 Nov 2026)
-    SHIFT_OF = {"night-shift/": {"evening", "night"}, "weekend/": {"weekend"}}          # the schedule read from the whole text (shifts.py), where the posting names one
+    # the schedule read from the whole text (shifts.py), where the posting names one. Night only since 24 Dec 2026: with evening work on it too, though /evening-jobs/ is
+    # a list of its own now, 59,000 of the page's 130,000 jobs had no night hours, and "Cafe Line Cook (NO LATE SHIFTS)" stood first
+    SHIFT_OF = {"night-shift/": {"night"}, "weekend/": {"weekend"}}
     HOURS = [(p_, h_, w_, js_) for p_, h_, rx_, w_ in (
-        ("night-shift/", "Night shift jobs", r"night shift|overnight|3rd shift|third shift|graveyard|\bnights\b|2nd shift|second shift|swing shift|evening shift", "evening or night shifts"),
+        ("night-shift/", "Night shift jobs", r"night shift|overnight|3rd shift|third shift|graveyard|\bnights\b", "night or overnight shifts"),
         ("weekend/", "Weekend jobs", r"weekend", "weekend work"),
         ("summer/", "Summer jobs and internships", r"\bsummer\b", "the summer months"),
         ("temporary/", "Temporary and seasonal jobs", r"seasonal|temporary|\btemp\b|fixed[- ]term", "a fixed term or a season"))
@@ -11158,6 +11161,7 @@ def main():
         return out
     ROLE_JOBS = jobs_by_role(active)
     by_role = {s_: (nm, ROLE_JOBS[s_]) for nm, s_, _ in ROLES if len(ROLE_JOBS[s_]) >= 20}
+    share_pics.ROLE.update({s_: Counter(j["cat"] for j in js_).most_common(1)[0][0] for s_, (_, js_) in by_role.items()})      # /roles/<kind of work>/ shows its field's picture
     fam_rows = []        # (slug, name, what kind of work, [(role slug, role name, jobs)], every job in the category once)
     for fs, fn, fd, rs in roles_info.FAMILIES:
         live = [(s_, by_role[s_][0], len(by_role[s_][1])) for s_ in rs if s_ in by_role]
@@ -12876,7 +12880,7 @@ def main():
             n_ti = [(t_, k_) for t_, k_ in n_ti.most_common(12) if k_ >= 2 and 3 <= len(t_) <= 60][:6]
             n_diff = sum(1 for j in js_ if re.search(r"shift differential|night differential|shift premium|night premium", (j["excerpt"] or "") + " " + (j.get("desc") or ""), re.I))
             n_rem = sum(1 for j in js_ if j["remote"])
-            plain_h = "<strong>Night shift jobs</strong> are the postings that name evening, overnight or rotating shifts: second, third, swing or graveyard shift."
+            plain_h = f'<strong>Night shift jobs</strong> are the postings whose hours include nights: a night, overnight, third or graveyard shift. <a href="{P}/evening-jobs/">Evening jobs</a>, second shift included, have a list of their own.'
             fq_first = ("What is a good night shift job?", ("By what is open today, the most common are " + ", ".join(f"{t_} ({k_:,})" for t_, k_ in n_ti) + ". " if len(n_ti) >= 3 else "")
                         + "The fields with the most night work here are " + ", ".join(f"{c_} ({k_:,})" for c_, k_ in n_cat) + ". A good one is the one whose hours you can keep: check whether the shift is fixed or rotates.")
             fq_extra = (("Do night shifts pay more?", "Often, through a shift differential: extra pay per hour for evening and night hours. "
@@ -16688,7 +16692,7 @@ def main():
     cc_rows, cc_ids = [], set()        # for /career-change/: per kind of work, the postings that name career changers
     # hands-on work (roles_info.hands_on): the shifts its postings name, from the lists of the same jobs (HOURS, same words, same minimums)
     HB_SHIFTS = [(p_, w1_, w2_, {j["id"] for j in js_}) for p_, _, _, js_ in HOURS for q_, w1_, w2_ in (
-        ("night-shift/", "names evening or night shifts", "name evening or night shifts"), ("weekend/", "names weekend work", "name weekend work"),
+        ("night-shift/", "names night shifts", "name night shifts"), ("weekend/", "names weekend work", "name weekend work"),
         ("prn-jobs/", "is PRN or per diem", "are PRN or per diem"), ("hiring-immediately/", "offers an immediate start", "offer an immediate start")) if q_ == p_]
     hb_and = lambda xs_: xs_[0] if len(xs_) == 1 else ", ".join(xs_[:-1]) + " and " + xs_[-1]
     PROOF_AT = {"engineering": "Put the code on GitHub with a short read-me: what it does, how to run it, one number that shows it works.",
@@ -20436,7 +20440,7 @@ el.setAttribute('data-hrn-base','{P}');}})();</script><script src="{P}/widget.js
     # scrolling list on phones, is no longer linked from the home page (only from /widgets/) and is kept out of search results.
     write("board/", f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Board — live jobs wall | {e(SITE)}</title><meta name="description" content="A full-screen live board of the freshest jobs, rotating automatically. Put it on a second monitor, an office screen or a classroom wall.">
-<meta name="robots" content="noindex"><link rel="canonical" href="{FULL}/board/"><link rel="icon" type="image/svg+xml" href="{P}/favicon.svg">
+<meta name="robots" content="noindex"><link rel="canonical" href="{FULL}/board/"><meta property="og:image" content="{share_pics.url("board/", FULL, OG_URL)}"><link rel="icon" type="image/svg+xml" href="{P}/favicon.svg">
 <style>@font-face{{font-family:"Public Sans";font-weight:100 900;font-display:swap;src:url({P}/fonts/publicsans-latin.woff2) format("woff2")}}
 @font-face{{font-family:"JetBrains Mono";font-weight:500 700;font-display:swap;src:url({P}/fonts/jbmono-latin.woff2) format("woff2")}}
 html,body{{margin:0;height:100%;background:#0b0b0a;color:#f3f2ec;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;overflow:hidden}}
@@ -23473,6 +23477,7 @@ All of them on one page: {FULL}/help/{llm_help}
     # certified H-1B LCAs in the US Department of Labor's disclosure data (data/h1b.json, h1b_years), as {name: [certified LCAs, fiscal year]}.
     write("data/h1b-co.json", json.dumps({c: [ys_[0][1], ys_[0][0]] for c in comp_list if (ys_ := h1b_years(slugify(c)))}, ensure_ascii=False, separators=(",", ":")), sitemap=False)
     shutil.copy(ROOT / "assets" / "og.jpg", OUT / "og.jpg")
+    if share_pics.DIR.exists(): shutil.copytree(share_pics.DIR, OUT / "share", dirs_exist_ok=True)
     if (ROOT / "assets" / "logos").exists(): shutil.copytree(ROOT / "assets" / "logos", OUT / "logos")
     for f_ in (ROOT / "data" / "logos").glob("*.png"):                  # a company's own upload stands in place of the logo we held for it
         (OUT / "logos").mkdir(exist_ok=True); shutil.copyfile(f_, OUT / "logos" / f_.name)

@@ -168,6 +168,7 @@ class Named(Counter):
 
 
 fails, counts, broken = defaultdict(Named), Counter(), Counter()
+pics = {}
 not_for_map = set()          # pages a sitemap must not list: noindex, or a canonical that names another page (Bing: "only canonical URLs")
 def look(rel_):
     """One page against the standard; what it finds goes to fails, counts, broken and not_for_map."""
@@ -199,6 +200,8 @@ def look(rel_):
             ok_ = bool(other and other.exists() and f'<link rel="canonical" href="{canon.group(1)}"' in other.read_text(encoding="utf-8", errors="replace")[:6000])
         if not ok_: fails[t]["canonical is not self"] += 1
     if 'lang="en"' not in h[:200]: fails[t]["no lang"] += 1
+    pic = re.search(r'<meta property="og:image" content="([^"?]*)', h[:8000])          # the picture shown when the page is shared (share_pics.py)
+    if not pic or not (pics.get(pic.group(1)) or pics.setdefault(pic.group(1), pic.group(1).startswith(FULL + "/") and (SITE / pic.group(1)[len(FULL) + 1:]).exists())): fails[t]["no picture for sharing"] += 1
     heads = [int(x) for x in re.findall(r"<h([1-6])[\s>]", h.split("<footer")[0])]
     if any(b - a > 1 for a, b in zip(heads, heads[1:])): fails[t]["heading level skipped"] += 1
     if re.search(r"<img(?![^>]*\balt=)", h): fails[t]["img without alt"] += 1

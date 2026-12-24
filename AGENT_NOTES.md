@@ -1202,3 +1202,13 @@ every state, so a city named with another state stays off.
   again before changing one. On the small sample `HRN_REMOTE_LEAST=3` is needed, else both pages stay out.
 - **A company with nothing open** keeps its page: what it had, "Email me the next job at …", and jobs at other employers like the ones
   it had (`like_jobs`), never an empty list.
+
+## The picture a shared page shows (24 Dec 2026)
+
+- `share_pics.py` holds the words of 202 pictures (18 fields of work, 17 parts of the site, 167 places) and the rule which address takes which: `name(path, cat)`.
+  A job page and the pages of a kind of work take their field's picture, `/locations/<place>/...` the place's, the rest by the first part of the address, and a page
+  without one keeps `og.jpg`. The search page drawn on the server (`search_page.py`) takes the picture of the field or the place searched.
+- `python3 og.py --share` draws them all into `assets/share/` (Google Chrome, and Pillow from any Python on the machine), `--share healthcare in-india` only some.
+  A new place in `PLACES` or a new field needs its picture drawn; until then its pages show `og.jpg`. The address carries the file's version, because the networks keep a picture for weeks.
+- No figures, no "open now", no promise of a check every hour on them: a picture stays in a chat after the job is gone.
+- `check.py` fails a page whose picture does not exist ("no picture for sharing").

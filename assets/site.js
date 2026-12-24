@@ -825,6 +825,11 @@
           else { edge = 1; put(1, 'Top of the range, ' + kf(j[13]) + ', reaches ' + kf(A.pay), 'pay'); }
         }
       } else if (!j[8]) put(A.nopay ? -1 : 0, 'Does not state pay', 'pay');
+      else if (!A.pay) put(1, 'States pay', 'pay');
+      else if (/^\$\d{2,3}(\.\d+)?K$/.test(j[8])) {           // one yearly figure, "$50K": it has no top of a range (j[13])
+        var one = parseFloat(j[8].slice(1)) * 1000;
+        put(one < A.pay ? -1 : 1, one < A.pay ? 'Pays ' + kf(one) + ', under your ' + kf(A.pay) : 'Pays ' + kf(one), 'pay');
+      }
       else put(0, 'Pay is given per hour or in another currency', 'pay');
     }
     if (A.skills.length) {
@@ -2658,14 +2663,25 @@
       }
       if (!bigOk && !heavyOk()) {
         // a phone: scoring every job against every answer needs the list of every job (22 MB), so it waits for a tap; meanwhile the
-        // server lists the newest jobs in the visitor's fields, place, job type and pay (fitQuery)
+        // server lists the newest jobs in the visitor's fields, place, job type and pay (fitQuery), and each is held against every answer here:
+        // until 24 Dec 2026 this list showed jobs of other countries and levels, and jobs without a pay to a visitor who hides them
         why = new Map(); nFull = 0; gap.hidden = true;
-        count.innerHTML = '<p class="fy-n">Your answers are saved.</p><p class="note">Below: the newest jobs in your fields, place, job type and pay. To score every open job against all your answers, ' +
-          'this page downloads the whole list (about 22 MB), so on a phone it waits for you. <button class="btn sm" type="button" id="fy-all">Check every open job</button></p>';
-        var fq = fitQuery(profile);
-        (fq ? listOf(fq) : listOf('np=1')).then(function (g) {
-          if (bigOk || answers().n !== asked) return;
-          extra = new Map(); found = g.rows.filter(function (j) { return !mute.c[j[2]] && !hidden[j[0]]; }); shown = 30; render();
+        var later = 'To score every open job against all your answers, this page downloads the whole list (about 22 MB), so on a phone it waits for you. <button class="btn sm" type="button" id="fy-all">Check every open job</button></p>';
+        count.innerHTML = '<p class="fy-n">Your answers are saved.</p><p class="note">Below: the newest jobs that fit them. ' + later;
+        var fq = fitQuery(profile) || 'np=1', fits = [], turn = run.turn = (run.turn || 0) + 1;
+        var take = function (g) {
+          g.rows.forEach(function (j) { if (why.has(j[0])) return; var w = judge(j, A); if (w) { why.set(j[0], w); fits.push(j); } });
+          return g;
+        };
+        listOf(A.slug ? fq + '&loc=' + encodeURIComponent(A.slug) : fq).then(take).then(function () {
+          return A.slug && A.where !== 'office' && fits.length < 10 ? listOf(fq).then(take) : null;          // few in the country itself: the remote jobs open to any country too
+        }).then(function () {
+          if (bigOk || !asked || turn !== run.turn) return;
+          var whole = function (j) { return why.get(j[0]).ok === asked ? 1 : 0; };
+          fits.sort(function (a, b) { return whole(b) - whole(a) || b[16] - a[16]; });
+          nFull = fits.filter(whole).length;
+          extra = new Map(); found = fits; shown = 30; render();
+          if (!fits.length) count.innerHTML = '<p class="fy-n">Your answers are saved.</p><p class="note">None of the newest jobs in your fields fits all your answers. ' + later;
         }).catch(function () {});
         return;
       }
