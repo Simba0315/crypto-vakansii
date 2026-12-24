@@ -7308,6 +7308,8 @@ main.dh .dirb li:last-child{border-bottom:0}
   .frows{margin:0}
   .frows a{grid-template-columns:minmax(0,1fr) 108px 58px;min-height:34px;padding:0;font-size:14.5px}
   .frows i{width:calc(var(--n)*6px);background-size:6px 6px;background-image:radial-gradient(circle at 3px 3px,var(--brand) 2.2px,transparent 2.6px)}
+  .frows a{padding:3px 0;line-height:1.2}
+  .frows span{overflow:visible;text-overflow:clip;white-space:normal}      /* the whole name of a field or role, on two lines, instead of "Science and healt…" */
   .world{width:100%}
   main.hub #clist{grid-template-columns:minmax(0,1fr)}
 }
