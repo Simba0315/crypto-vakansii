@@ -307,7 +307,7 @@ def problems(ld, today=None):
     """(errors, warnings) of one JobPosting against Google's job posting documentation: errors for the required properties (title,
     description, datePosted, hiringOrganization with its name, jobLocation, or for a remote job jobLocationType TELECOMMUTE with
     applicantLocationRequirements) and for values Google cannot use (an expired validThrough, a salary without currency or unit);
-    warnings for the recommended ones it lacks (validThrough, baseSalary, employmentType, identifier, directApply, the logo)."""
+    warnings for the recommended ones it lacks (baseSalary, employmentType, identifier, directApply, the logo)."""
     today = today or datetime.date.today()
     err, warn = [], []
     many = lambda v: v if isinstance(v, list) else [v] if v not in (None, "") else []
@@ -341,8 +341,7 @@ def problems(ld, today=None):
         if not (a.get("addressLocality") or a.get("addressRegion")): warn.append("jobLocation.address has neither addressLocality nor addressRegion")
     for c in lands:
         if not (isinstance(c, dict) and text(c.get("name"))): err.append("applicantLocationRequirements without a name")
-    if not ld.get("validThrough"): warn.append("validThrough is missing")
-    else:
+    if ld.get("validThrough"):             # left out on purpose when nobody has named the last day (build.job_page, 24 Dec 2026)
         until = _day(ld["validThrough"])
         if not until: err.append(f"validThrough is no ISO 8601 date: {ld['validThrough']!r}")
         elif until < today: err.append(f"validThrough is past ({ld['validThrough']}): Google treats the job as expired")

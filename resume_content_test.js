@@ -23,7 +23,7 @@ function part(start, end) {
   if (a < 0 || b < 0) throw new Error('Cannot find ' + start);
   return src.slice(a, b);
 }
-var pdfPage = new Function(part('pdfPage', 'pdfText') + 'return pdfPage;')();
+var pdfPage = new Function(part('HEADWORDS', 'pdfText') + 'return pdfPage;')();
 function run(x, y, s) { return { transform: [10, 0, 0, 10, x, y], str: s, width: 5 * s.length }; }
 ok('PDF: read each column down, keeping dates beside jobs', pdfPage([
   run(200, 80, 'Experience'), run(480, 60, '2021 – now'), run(200, 60, 'Cook, Diner'), run(200, 40, '• Opened early'),
@@ -141,6 +141,18 @@ const timeline = parse(pdfPage([run(30,80,'Experience 4 yrs'),run(30,60,'2020 �
 ok('timeline columns with shared baselines', same(timeline.exp, [
   {role:'Driver',org:'Fast Freight',dates:'2020 – 2023',text:'Plan routes.'}]), true);
 ok('one-word name above a job and town', parse('Priya\nCashier\nAlbany').name, 'Priya');
+// PDFs printed by Chrome from our own pages (24 Dec 2026): no list dots, letters set apart, a column of dates, a column beside the main one.
+const printed = JSON.parse(fs.readFileSync(path.join(__dirname, 'tests/resume/pdf_items.json'), 'utf8'));
+[['harvard', 'Henry Walsh', ['Business Analyst|Crestview Consulting Group', '*', 'Data Intern|Back Bay Analytics']],
+ ['timeline', 'Lucas Romero', ['Warehouse Supervisor, Night Shift|Crossroads Distribution', 'Lead Warehouse Associate|Hoosier Logistics', 'Warehouse Associate|Hoosier Logistics']],
+ ['side', 'Hannah Weiss', ['Sales Manager|Northstar Software', 'Senior Account Executive|Lakes Data Systems', 'Sales Development Representative|Twin Rivers Software']]].forEach(([n, name, jobs]) => {
+  const r = parse(printed[n].map((p) => pdfPage(p.map(([x, y, w, h, t]) => ({ transform: [h, 0, 0, h, x, y], width: w, str: t })))).join('\n\f\n'));
+  ok('printed PDF, ' + n + ': name', r.name, name);
+  ok('printed PDF, ' + n + ': jobs', r.exp.length, jobs.length);
+  jobs.forEach((j, i) => { if (j !== '*') ok('printed PDF, ' + n + ': job ' + (i + 1), r.exp[i] && r.exp[i].role + '|' + r.exp[i].org, j); });
+  ok('printed PDF, ' + n + ': every job has its points', r.exp.every((e) => e.text.split('\n').length > 1), true);
+});
+ok('employer above the role of a dated job', same(parse('Ann Lee\n\nExperience\nCrossroads Distribution\nWarehouse Supervisor\nMay 2020 – Jun 2022\n• Led a team of nine.').exp.map((e) => [e.role, e.org]), [['Warehouse Supervisor', 'Crossroads Distribution']]), true);
 // Keep the corpus check independent of the form examples and its counting unchanged.
 // Run the same CLI in this process to avoid holding two copies of Node in memory.
 const tripSource = fs.readFileSync(path.join(__dirname,'tests/resume/round_trip.js'), 'utf8');

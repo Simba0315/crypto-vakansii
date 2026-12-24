@@ -328,6 +328,88 @@
   };
   // pdf.js can emit an entire column before the next, or pieces of both on
   // every line. Group by baseline first and join nearby runs left to right.
+  // "H E N R Y WA L S H", "S U M M A R Y": letters set apart come out of a PDF as letters. They are put together again, and cut into words by the
+  // words of the resume itself (its email, its summary) and those of the usual headings: the gap between two words is not in the text.
+  var HEADWORDS = ('a about academic accomplishments achievements activities additional affiliations and areas associations awards background board career certificates certifications clinical competencies contact core course courses coursework ' +
+    'details development education employment experience expertise extracurricular field for goals highlights history honors impact in information interests internships key languages leadership licenses licensure me memberships military ' +
+    'objective of overview patents personal portfolio positions presentations professional profile projects proficiencies publications qualifications qualification references relevant research results rotations selected service skills ' +
+    'software strengths summary teaching technical technologies tools training volunteer volunteering volunteerism work').split(' ');
+  var unspace = function (text) {
+    var spaced = /^(?:[\p{L}&'’.]{1,3} +){3,}[\p{L}&'’.]{1,3}$/u, words = null;
+    return text.split('\n').map(function (line) {
+      return line.split('\t').map(function (cell) {
+        var t = cell.trim(), bits = t.split(/ +/);
+        if (!spaced.test(t) || bits.filter(function (b) { return b.length === 1; }).length < bits.length * 0.7) return cell;
+        if (!words) {
+          words = {}; HEADWORDS.forEach(function (w) { words[w] = 1; });
+          (text.toLowerCase().match(/\p{L}{2,}/gu) || []).forEach(function (w) { words[w] = 1; });
+        }
+        return t.split(/ {2,}/).map(function (part) {
+          var run = part.replace(/ /g, ''), low = run.toLowerCase(), best = [''], i, j;
+          for (i = 1; i <= run.length; i++) for (j = Math.max(0, i - 24); j < i; j++) {
+            if (best[j] === undefined || !words[low.slice(j, i)] && low.slice(j, i) !== '&') continue;
+            var way = (best[j] ? best[j] + ' ' : '') + run.slice(j, i);
+            if (best[i] === undefined || way.length < best[i].length) best[i] = way;
+          }
+          return best[run.length] || run;
+        }).join(' ');
+      }).join('\t');
+    }).join('\n');
+  };
+  // One column of a page, row by row: {x, end, y, size, one, s}. Chrome draws the dots of a list as shapes, so the PDF of our own page (and of
+  // any resume printed from a browser) held none, and "Sized the US market for a medical device at $900M" was read as a job. The indent says which rows
+  // are a list; the space between the rows and the room left at the end of the line say where a point begins and where it only goes on.
+  var HEADING = /^(?:(?:work|professional|relevant|career) )?(?:experience|employment|history|education|(?:key |core |technical )?skills|summary|profile|objective|projects|languages|certifications)\b[\s:\d]*$/i;
+  var pdfLines = function (rows) {
+    if (!rows.length) return '';
+    var edge = Math.max.apply(null, rows.map(function (r) { return r.end; })), exact = rows.filter(function (r) { return edge - r.end < 1; }).length > 1;
+    var at = {}, marked = 0;
+    var caps = function (t) { return t === t.toUpperCase() && /\p{L}/u.test(t) && t.replace(/[^\p{L}]/gu, '').length > 3; };
+    var near = function (a, b) { return a && b && Math.abs(a.x - b.x) < 1 && Math.abs(a.size - b.size) < 0.6 && a.one && b.one; };
+    rows.forEach(function (r) {
+      if (/^[•●▪■◦‣∙·*–—-]\s/.test(r.s)) marked++;
+      var k = Math.round(r.x); (at[k] = at[k] || []).push(r);
+    });
+    // the smallest space between two rows in letters of one size: rows that stand further apart are not one sentence
+    var tight = {}, loose = {}, big = function (r) { return Math.round(r.size * 2); };
+    rows.forEach(function (r, i) {
+      var b = rows[i - 1]; if (!near(b, r)) return;
+      var gap = b.y - r.y, k = big(r); if (gap > 4 && !(tight[k] <= gap)) tight[k] = gap;
+    });
+    rows.forEach(function (r, i) { var b = rows[i - 1]; if (near(b, r) && b.y - r.y > tight[big(r)] + 1 && b.y - r.y < tight[big(r)] * 1.9) loose[Math.round(r.x)] = 1; });
+    var list = {};
+    // a list stands a little to the right of other rows (the dates of a timeline have a column of their own, far to the left), holds no
+    // heading, and is the deepest such step: the rows a list hangs under are no list themselves
+    var cols = Object.keys(at).map(Number).sort(function (a, b) { return b - a; });
+    var step = function (k, from) { return from.some(function (o) { return k - o > 5 && k - o < 46; }); };
+    if (marked < 2) cols.forEach(function (k) {
+      var g = at[k], own = g.filter(function (r) { return r.one && r.s.length > 24 && !caps(r.s); });
+      if (!step(k, cols) || cols.some(function (o) { return list[o] && step(o, [k]); }) || g.some(function (r) { return HEADING.test(r.s); })) return;
+      if (own.length > 2 && own.length > g.length * 0.6) list[k] = 1;
+    });
+    var goesOn = function (b, r) {
+      if (!near(b, r) || caps(b.s) !== caps(r.s) || /^[•●▪■◦‣∙·*–—-]\s/.test(r.s)) return false;
+      var k = Math.round(r.x), word = r.s.split(' ')[0], wide = (r.end - r.x) / Math.max(1, r.s.length) * (word.length + 1);
+      if (b.y - r.y > tight[big(r)] + 1) return false;
+      if (/[a-z,] (?:in|with|of|the|a|an|and|or|to|for|by|on|at|from|into|across|its|their|next)$/.test(b.s)) return true;
+      if (b.end + wide <= edge + 1) return false;
+      return !!loose[k] || exact && !list[k] || !/^\p{Lu}/u.test(r.s);
+    };
+    var out = [];
+    rows.forEach(function (r, i) {
+      if (goesOn(rows[i - 1], r)) { out[out.length - 1] += (/[A-Za-z0-9]-$/.test(out[out.length - 1]) ? '' : ' ') + r.s; return; }
+      out.push((list[Math.round(r.x)] && r.one && !caps(r.s) ? '• ' : '') + r.s);
+    });
+    // "Experience 9 yrs 7 mos", and "4 yrs 9 mos" under the dates of a job: the length is counted from the dates again
+    var span = '\\(?(?:\\d+ (?:yrs?|years?)(?: \\d+ (?:mos?|months?))?|\\d+ (?:mos?|months?))\\)?$', only = new RegExp('^' + span, 'i'), after = new RegExp('^(.*?\\S)\\s+' + span, 'i');
+    var range = /\b(?:19|20)\d\d\s*[–—-]\s*(?:\p{L}+\.? )?(?:(?:19|20)\d\d|now|present|current)\b/iu;
+    return out.map(function (t, i) {
+      var cell = t.split('\t')[0]; if (!only.test(cell) || !out.slice(Math.max(0, i - 3), i).some(function (b) { return range.test(b); })) return t;
+      return t.slice(cell.length + 1);
+    }).filter(Boolean).map(function (t) {
+      var m = after.exec(t); return m && HEADING.test(m[1]) ? m[1] : t;
+    }).join('\n');
+  };
   var pdfPage = function (items) {
     var rows = [], last, starts = {}, split = 0, best = 2, margin = Infinity;
     var date = /^\(?(?:(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|spring|summer|fall|autumn|winter)[a-z.]*\s+)?['’]?\d{1,4}|present|current|now)\b/i;
@@ -346,7 +428,7 @@
       row.runs.sort(function (a, b) { return a.transform[4] - b.transform[4]; }).forEach(function (it) {
         var x = it.transform[4], gap = run && x - run.end;
         if (!it.str.trim()) { if (run) run.s += ' '; return; }
-        if (!run || gap >= 24 || gap >= 8 && date.test(it.str.trim())) { run = { x: x, s: '' }; row.parts.push(run); }
+        if (!run || gap >= 24 || gap >= 8 && date.test(it.str.trim())) { run = { x: x, s: '', size: Math.abs(it.transform[3]) || Math.abs(it.transform[0]) }; row.parts.push(run); }
         else if (gap > 1.5 && !/\s$/.test(run.s) && !/^\s/.test(it.str)) run.s += ' ';
         run.s += it.str; run.end = x + (it.width || 0);
       });
@@ -363,6 +445,8 @@
     // The columns may use different line spacing. Require a clear gutter
     // below the header, even when their baselines never coincide.
     var left = [], right = [], first = rows.length, count = 0, crossed = false;
+    // the points of a list hang a little to the right of the headings of their column: the column begins where the headings do
+    if (split) split = Math.min.apply(null, rows.reduce(function (all, row) { return all.concat(row.parts.map(function (p) { return p.x; })); }, [split + 1]).filter(function (x) { return x > split - 18; })) - 1;
     if (split) rows.forEach(function (row, i) {
       row.parts.forEach(function (p) {
         if (p.x >= split && p.x <= split + 12 && first === rows.length) first = i;
@@ -386,10 +470,18 @@
     rows.forEach(function (row, i) {
       var a = [], b = [];
       row.parts.forEach(function (p) { (split && i >= first && p.x >= split ? b : a).push(p.s.trim()); });
-      if (a.length) left.push(a.reduce(join));
-      if (b.length) right.push(b.reduce(join));
+      var put = function (col, texts, of) { if (texts.length) col.push({ x: of[0].x, end: of[of.length - 1].end, y: row.y, size: of[0].size, one: of.length === 1, s: texts.reduce(join) }); };
+      put(left, a, row.parts.filter(function (p) { return !(split && i >= first && p.x >= split); }));
+      put(right, b, row.parts.filter(function (p) { return split && i >= first && p.x >= split; }));
     });
-    return left.concat(right).join('\n');
+    // the column with the largest letters holds the name, so it is read first; the email and phone at the top of the other one belong under the name
+    var largest = function (col) { return Math.max.apply(null, [0].concat(col.map(function (r) { return r.size; }))); };
+    var one = pdfLines(left), two = pdfLines(right);
+    if (one && two && largest(right) > largest(left)) {
+      var parts = [two, one].map(function (t) { var rows = t.split('\n'), n = rows.findIndex(function (l) { return HEADING.test(l); }); return [rows.slice(0, Math.max(0, n)), rows.slice(Math.max(0, n))]; });
+      return unspace(parts[0][0].concat(parts[1][0], parts[0][1], parts[1][1]).join('\n'));
+    }
+    return unspace([one, two].filter(Boolean).join('\n'));
   };
   var pdfText = function (buf, warnings) {
     return pdfLib().then(function (lib) { return lib.getDocument({ data: new Uint8Array(buf) }).promise; }).then(function (doc) {

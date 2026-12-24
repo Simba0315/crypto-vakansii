@@ -48,7 +48,12 @@ def ask(api, jobs, workers=WORKERS):
         except (urllib.error.URLError, OSError) as ex: return (day, slug, "error", type(ex).__name__, "", "")
         ix = (a.get("inspectionResult") or {}).get("indexStatusResult") or {}
         maps = " ".join(x.rsplit("/", 1)[-1] for x in ix.get("sitemap") or [])
-        return (day, slug, state(ix), ix.get("coverageState") or "", (ix.get("lastCrawlTime") or "")[:10], maps)
+        # what Google made of the markup (24 Dec 2026: thousands of open jobs crawled, six in its "Job postings" report), and whose address it kept
+        rich = (a.get("inspectionResult") or {}).get("richResultsResult") or {}
+        sees = "+".join(x.get("richResultType") or "?" for x in rich.get("detectedItems") or []) or "none"
+        own = ix.get("googleCanonical") or ""
+        return (day, slug, state(ix), ix.get("coverageState") or "", (ix.get("lastCrawlTime") or "")[:16], maps, f"{rich.get('verdict') or '-'} {sees}",
+                "" if not own or own == ix.get("userCanonical") else own)
 
     with concurrent.futures.ThreadPoolExecutor(workers) as ex: out = list(ex.map(one, jobs))
     return out, (stop[0] if stop else None)
@@ -72,7 +77,9 @@ def main(argv):
     except G.Stop as s: print(f"not asked: {s}"); return 1
     t = time.time()
     rows, why = ask(lambda m, p, b=None: G.call(bearer, m, p, b), jobs)
-    print(table(rows)); print("\n--- rows ---")
+    print(table(rows)); print("\nmarkup, by state:")
+    for (st, sees), n in collections.Counter((r[2], r[6]) for r in rows if len(r) > 6).most_common(20): print(f"  {n}\t{st}\t{sees}")
+    print("\n--- rows ---")
     for r in rows: print("\t".join(r))
     print(f"--- end: {len(rows)} jobs, {time.time() - t:.0f} s" + (f"; stopped: {why}" if why else ""))
     return 0
@@ -90,7 +97,7 @@ def test():
                                                            "sitemap": ["https://x.test/sitemap-jobs-1.xml"] if s == "b" else None}}}
     rows, why = ask(api, [("2026-11-14", s) for s in "abcdef"])
     assert [r[2] for r in rows] == ["unknown", "discovered", "crawled", "indexed", "other", "no answer"] and why is None
-    assert rows[2][4] == "2026-12-01" and rows[1][5] == "sitemap-jobs-1.xml"
+    assert rows[2][4] == "2026-12-01T01:02" and rows[1][5] == "sitemap-jobs-1.xml" and rows[0][6:] == ("- none", "")
     assert table(rows).splitlines()[1].startswith("2026-11-14\t6\t1\t1\t1\t1\t1\t1")
 
     def refuse(m, p, b):

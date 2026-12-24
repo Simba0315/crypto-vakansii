@@ -11,7 +11,7 @@ from itertools import chain, islice
 from email.utils import format_datetime
 from pathlib import Path
 from collect import CATS, OTHER, PERKS, SKILLS, slugify
-import collect
+import collect, tongues, where_says
 
 # Employer names and skills recur in millions of rows. Keep only a bounded set of their slugs.
 slugify = lru_cache(maxsize=32768)(slugify)
@@ -1170,6 +1170,40 @@ def role_slugs(titles):
     return out
 
 
+# 24 Dec 2026: "Russian speaking jobs" and its sisters hold the jobs whose posting asks for the language (rec["langs"], tongues.py) or whose title names it
+SPEAK = {"german": "German", "french": "French", "spanish": "Spanish", "japanese": "Japanese", "portuguese": "Portuguese", "chinese": "Chinese Cantonese", "italian": "Italian", "dutch": "Dutch", "korean": "Korean", "arabic": "Arabic", "polish": "Polish",
+         "turkish": "Turkish", "russian": "Russian", "hebrew": "Hebrew", "thai": "Thai", "vietnamese": "Vietnamese", "indonesian": "Indonesian Malay", "nordic": "Swedish Norwegian Danish Finnish Icelandic", "ukrainian": "Ukrainian", "filipino": "Filipino",
+         "cee": "Czech Slovak Hungarian Romanian Bulgarian Croatian Serbian Slovenian Estonian Latvian Lithuanian"}
+SPEAK_OF = {n_: f"{k_}-speaking" for k_, v_ in SPEAK.items() for n_ in v_.split()}
+_ROLE_POS = {s_: i_ for i_, (_, s_, _) in enumerate(ROLES)}
+assert set(SPEAK_OF.values()) <= set(_ROLE_POS) and set(SPEAK_OF) <= set(tongues.WORDS)
+
+
+# their pages that stood before that rule and would fall under eight jobs with it stay open while they hold one
+SPEAK_KEPT = {"roles/arabic-speaking/india/", "roles/japanese-speaking/san-diego/", "roles/japanese-speaking/seattle/"} | {f"roles/{k_}-speaking/entry-level/" for k_ in "arabic cee chinese dutch french german italian japanese nordic spanish".split()}
+
+
+def roles_for(slugs, langs):
+    """The roles of a job: those of its title (role_slugs) and the languages its posting asks for."""
+    more = {SPEAK_OF[n_] for n_ in langs or () if n_ in SPEAK_OF} - set(slugs)
+    return sorted([*slugs, *more], key=_ROLE_POS.__getitem__) if more else slugs
+
+
+def speak_words(slug):
+    """What a page of SPEAK calls its language: "Russian", "Mandarin or Cantonese", "one of these languages"."""
+    return {"chinese-speaking": "Mandarin or Cantonese", "indonesian-speaking": "Indonesian or Malay", "nordic-speaking": "a Nordic language", "cee-speaking": "one of these languages"}.get(slug) or SPEAK[slug[:-9]]
+
+
+def speak_plus(slug, js):
+    """How many of the page's jobs only call the language a plus; the others ask for it, alone or as one of several."""
+    ns = SPEAK[slug[:-9]].split()
+    return sum(1 for j in js if (v_ := [j["langs"][n_] for n_ in ns if n_ in (j.get("langs") or {})]) and set(v_) == {1})
+
+
+assert roles_for(role_slugs(["Accountant"])["Accountant"], {"Russian": 2, "Hindi": 1})[-1:] == ["russian-speaking"] and not [s_ for t_ in ("Affiliate Manager (Remote - Armenia)", "Sales Manager, Germany", "Dutch Bros Barista", "Polisher, Deburr, Polish", "Rater (Czech Republic)")
+        for s_ in role_slugs([t_])[t_] if s_.endswith("-speaking")]
+
+
 KEEP_CAP = {"English", "German", "French", "Spanish", "Japanese", "Portuguese", "Chinese", "Italian", "Dutch", "Korean"} | set(getattr(roles_info, "KEEP_CAP", ()))   # "Java developer", "Arabic speaking" keep their capital
 
 
@@ -1832,8 +1866,8 @@ SOURCE_NAME = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "
 LONG_OPEN = 90     # days after which a posting is flagged as open unusually long
 # A job that no reading of its employer's list has found for UNSEEN_DAYS (unseen_since) is not closed: the reading failed, the job did not
 # leave the list (collect.py keeps a failed board's records as they are). It keeps its page, its place in the sitemaps and in the counts,
-# but its page says when it was last found instead of "Hiring now", the end date of its JobPosting markup (validThrough) is 30 days after
-# that day instead of 30 days after today (the owner, 19 Nov 2026: every job keeps the markup; Google drops a job whose end date has
+# but its page says when it was last found instead of "Hiring now", its JobPosting markup gets an end date (validThrough), 30 days after
+# that day (the owner, 19 Nov 2026: every job keeps the markup; Google drops a job whose end date has
 # passed from its job search; valid_to, also the job feed's expirationdate), and the lists show it after the confirmed jobs.
 # 7 days: the week of the share the site publishes (FACTS checked_7d_pct), so every job outside that share says so. 22 Dec 2026: 262,956 of
 # 280,257 open Workday jobs had not been found since before 15 Dec (most since 1 Dec: Workday refuses our reader), iCIMS since 17 Dec.
@@ -1879,6 +1913,28 @@ def et_of(j):
 
 def et_words(j):
     return BOTH_HOURS if j.get("fullpart") else j.get("etype") or ""
+
+
+def et_term(j, full, kind=None):
+    """The kind of work with what the text adds to it: "Full-time · 12-month contract", "Part-time · Independent contractor". "Full-time" stood alone over
+    postings whose own text says "Full-time, Fixed Term Contract" (24 Dec 2026: about one in a hundred). Read when the page is drawn (where_says.term_says)."""
+    kind = et_words(j) if kind is None else kind
+    t_ = where_says.term_says(full) if full and kind != "Internship" else ""
+    if not t_ or t_ == kind: return kind
+    if kind == "Contract" and ("contract" in t_.lower()): return t_              # "Independent contractor", "6-month contract" say it whole
+    return f"{kind} · {t_}" if kind else t_
+
+
+def term_ld(kind, t_):
+    """employmentType with the term: Google reads several values, ["FULL_TIME", "TEMPORARY"]."""
+    more = "" if not t_ else "CONTRACTOR" if re.search(r"contractor|B2B", t_) else "TEMPORARY"
+    if not more or kind == "INTERN": return kind
+    have = [kind] if isinstance(kind, str) else list(kind or [])
+    return kind if more in have else have + [more] if have else more
+
+
+assert [term_ld(k_, t_) for k_, t_ in (("FULL_TIME", "12-month contract"), (None, "Temporary"), ("CONTRACTOR", "Independent contractor"), (["FULL_TIME", "PART_TIME"], "B2B contract"), ("FULL_TIME", ""), ("INTERN", "Temporary"))] == [
+    ["FULL_TIME", "TEMPORARY"], "TEMPORARY", "CONTRACTOR", ["FULL_TIME", "PART_TIME", "CONTRACTOR"], "FULL_TIME", "INTERN"]
 
 
 def etype_ld(j, full):
@@ -4031,6 +4087,16 @@ def apply_by(j):
     return d_ if d_ >= TODAY and j.get("active", True) else ""
 
 
+def day_slots(today):
+    """[(1, day), ... (31, day)]: the latest day up to today with each day of the month, for the sitemaps of jobs by the day they were found."""
+    t, got = datetime.date.fromisoformat(today), {}
+    for k in range(62): got.setdefault((t - datetime.timedelta(days=k)).day, (t - datetime.timedelta(days=k)).isoformat())
+    return sorted(got.items())
+
+
+assert len(day_slots("2027-03-01")) == 31 and dict(day_slots("2027-03-01"))[31] == "2027-01-31" and dict(day_slots("2026-12-24"))[24] == "2026-12-24" and dict(day_slots("2026-12-24"))[25] == "2026-11-25"
+
+
 def past_by(j):
     """The last day to apply that the posting names, once it is over while the employer still lists the job (24 Dec 2026): an ISO day or ""."""
     d_ = j.get("closes") or ""
@@ -4046,7 +4112,7 @@ def past_note(j, us_=""):
 
 
 def valid_to(j, us_=None):
-    """The end date of a job's JobPosting markup (validThrough) and of its row in the job feed (expirationdate): the last day to apply when the
+    """The end date of a job's row in the job feed (expirationdate), and of its JobPosting markup (validThrough) where job_page writes one: the last day to apply when the
     posting names one (23 Dec 2026), over or not: the page of a job past its day says so and has no markup, and the feed gives the same day; else 30 days after today, or 30 days after the day it was last found on its employer's list when that is
     UNSEEN_DAYS or more ago (unseen_since; us_: its answer, when known)."""
     if d_ := apply_by(j) or past_by(j): return d_
@@ -4961,12 +5027,19 @@ def similar_jobs(j):
     return list(islice(once(first_of(chain(own, others))), 4 if j["active"] else 5))
 
 
+def remote_in(j):
+    """"Remote, Canada": where a remote job is open to, as its place line says it. The list under a closed job said "Remote" for a job in Toronto (24 Dec 2026)."""
+    if j.get("anywhere"): return "Remote, worldwide"
+    lands = [nm for _, nm in countries_of(j["location"])] if j.get("location") else []
+    return "Remote" + (f", {lands[0]}" + (f" or {lands[1]}" if len(lands) == 2 else f" and {len(lands) - 1} more" if len(lands) > 2 else "") if lands else "")
+
+
 def now_open(jobs):
     """Under "This job closed": the open jobs nearest to it, by name. 24 Dec 2026: 905 of the 6,026 job pages ChatGPT opened for people in a day were of closed
     jobs, and all that stood by the notice was a link to the whole field; the like ones came at the end of the page."""
     if not jobs: return ""
     row = lambda x: (f'<li><a href="{P}/job/{x["slug"]}/"><b>{e(x["title"])}</b><span>'
-                     + " · ".join(e(v_) for v_ in (x["company"], "Remote" if x["remote"] else short_place(x.get("location") or ""), pay_shown(x["salary"]) if x.get("salary") else "") if v_) + "</span></a></li>")
+                     + " · ".join(e(v_) for v_ in (x["company"], remote_in(x) if x["remote"] else short_place(x.get("location") or ""), pay_shown(x["salary"]) if x.get("salary") else "") if v_) + "</span></a></li>")
     return f'<div class="nowopen"><p>Open now and like this one</p><ul>{"".join(map(row, jobs))}</ul></div>'
 
 
@@ -8805,7 +8878,9 @@ NOT_MUST = re.compile(r"\b(?:preferred|preferably|ideally|optional|desir\w+|a pl
                       r"in lieu|substitut\w*|may|we offer|reimbursement|equal opportunity|discrimination)\b", re.I)
 
 
-def job_needs(full, years=0, excerpt=""):
+def job_needs(full, years=0, excerpt="", speaks=""):
+    """The box "Key requirements". speaks: the line on the languages the posting asks for (speaks_line), first in the box: without the language there is no
+    applying, and "Customer Experience Manager - French and Spanish" named only "2+ years of experience" there (24 Dec 2026)."""
     found, section, start, preferred = [], "", None, ""
     for m in JOB_LINE.finditer(full):
         s = " ".join(html.unescape(re.sub("<[^>]+>", "", m[2])).split())
@@ -8844,14 +8919,27 @@ def job_needs(full, years=0, excerpt=""):
         found.append((None, m[1]))
     if years and years > 0 and not any(re.search(r"\byears?\b", line, re.I) for _, line in found):
         found.append((None, f"{years}+ year{'s' if years != 1 else ''} of experience"))
-    if not found: return "", full
-    at = found[0][0]
+    if not found and not speaks: return "", full
+    at = found[0][0] if found else None
     if at is not None: full = full[:at] + full[at:].replace('>', ' id="requirements" tabindex="-1">', 1)
     link = ('<a href="#requirements">See all requirements</a>' if at is not None else
             '<a href="#description">See job description</a>' if full or excerpt else '<a href="#job-facts">See job details</a>')
-    return ('<section class="jneeds"><h2>Key requirements</h2><ul>' + "".join(f'<li>{e(line)}</li>' for _, line in found[:2]) + '</ul>'
+    return ('<section class="jneeds"><h2>Key requirements</h2><ul>' + "".join(f'<li>{e(line)}</li>' for line in ([speaks] if speaks else []) + [line for _, line in found[:2]]) + '</ul>'
             + (f'<p><b>Preferred</b> {e(preferred)}.</p>' if preferred else "")
             + link + "</section>"), full
+
+
+def speaks_line(langs, english=False):
+    """"Languages: English, Russian", "Language: German", "One of these languages: Spanish, Russian, Arabic"; "" when every language is only a plus."""
+    asked = {n: v for n, v in (langs or {}).items() if v != 1}
+    if not asked: return ""
+    if set(asked.values()) == {3} and not english: return "One of these languages: " + tongues.words(asked)[len("One of "):] if len(asked) > 1 else "Language: " + next(iter(asked))
+    return ("Languages: " if english or len(asked) > 1 else "Language: ") + tongues.words(asked, english)
+
+
+assert [speaks_line(l_, e_) for l_, e_ in (({"Russian": 2}, True), ({"German": 2}, False), ({"Spanish": 3, "Arabic": 3}, False), ({"Dutch": 1}, True), ({}, False), ({"French": 2, "Spanish": 3, "Italian": 3}, True), ({"Polish": 3}, False))] == [
+    "Languages: English, Russian", "Language: German", "One of these languages: Spanish, Arabic", "", "", "Languages: English, French; one of Spanish, Italian", "Language: Polish"]
+assert "<li>Language: German</li><li>2+ years of experience</li>" in job_needs("", 2, "", "Language: German")[0] and "Language: German" in job_needs("", 0, "", "Language: German")[0]
 
 
 def job_hours(j, full, hrs):
@@ -8861,6 +8949,7 @@ def job_hours(j, full, hrs):
         m = ET_LABEL.search(full) or re.search(r"\b(?:this is an? |this |the )(full[- ]time|part[- ]time) (?:position|role|job)\b", full, re.I)
         if m and not (FT_RX.search(full) and other_type(j["title"] + " " + full)):
             kind = re.sub(r"^(full|part) ?time$", r"\1-time", m[1].lower()).capitalize()
+    kind = et_term(j, full, kind)
     m = re.search(r"\bduration of (?:a|the) shift \((\d{1,2})[-–](\d{1,2}) hours\)", full, re.I)
     if m and 0 < int(m[1]) < int(m[2]) <= 24:
         shift = f'<a href="#shift">{m[1]}–{m[2]}-hour shifts</a>'
@@ -8921,7 +9010,10 @@ def job_page(j, active_by_cat):
     if j["remote"]:
         lands_r = countries_of(j["location"]) if j["location"] else []
         scope = ("worldwide" if j.get("anywhere") else " or ".join(fl(c_) + e(nm) for c_, nm in lands_r[:4]) if lands_r else e(next((nm for nm, rx in REGION_WORDS if re.search(rx, j["location"], re.I)), "")))
-        rows.append(("Workplace", f"Remote, {scope}" if scope else 'Remote<br><span class="note">The posting does not say from which countries. Check before you apply.</span>'))
+        # 24 Dec 2026: a third of the remote jobs with no country in their place line name it in their text ("Open to freelancers based outside the U.S.")
+        said_ = "" if scope else where_says.where_says(full)
+        rows.append(("Workplace", f"Remote, {scope}" if scope else f'Remote<br><span class="note">The posting says: “{e(said_)}”</span>' if said_
+                     else 'Remote<br><span class="note">The posting does not say from which countries. Check before you apply.</span>'))
     elif j.get("hybrid"):
         rows.append(("Workplace", "Hybrid: part of the week in the office"))
     if j.get("years"):
@@ -8932,8 +9024,10 @@ def job_page(j, active_by_cat):
     if j["pool"]: rows.append(("Kind of posting", 'Talent pool<br><span class="note">A standing invitation to apply, not one specific opening.</span>'))
     rows.append(("Category", f'<a href="{P}/jobs/{j["cat"]}/">{e(CAT[j["cat"]])}</a>'))
     if j["level"]: rows.append(("Level", e(LVL_NAME[j["level"]])))
-    if j.get("etype"): rows.append(("Type", e(et_words(j))))
+    if (type_ := et_term(j, full)): rows.append(("Type", e(type_)))
     tongue = written_in(full)
+    if j.get("langs"):       # what tongues.py read: "Russian; Ukrainian a plus", with English when the posting asks for it as well
+        rows.append(("Languages", e(tongues.words(j["langs"], tongues.english(j["tags"], full)))))
     if tongue: rows.append(("Written in", f'{tongue[0]}<br><span class="note">The employer wrote this posting in {tongue[0]}.</span>'))
     if j.get("ref"): rows.append(("Reference", e(str(j["ref"]))))      # the employer's own number for the vacancy (SIRE, 8 Dec 2026)
     if j["salary"]:
@@ -9025,12 +9119,15 @@ def job_page(j, active_by_cat):
             ld["jobLocationType"] = "TELECOMMUTE"
             lands = (countries_of(j["location"]) or markup_lands(j["location"]) or region_lands(j["location"])) if j["location"] else []
             if lands: ld["applicantLocationRequirements"] = [{"@type": "Country", "name": nm} for _, nm in lands][:32] if len(lands) > 1 else {"@type": "Country", "name": lands[0][1]}
-        kind_ld = etype_ld(j, full)
+        kind_ld = term_ld(etype_ld(j, full), where_says.term_says(full))
         if kind_ld: ld["employmentType"] = kind_ld
         if (hours_ := [search_engine.SHIFTS[k_] for k_ in (j.get("shift") or "").split(",") if k_ in search_engine.SHIFTS][:3]): ld["workHours"] = ", ".join(hours_)          # as the line at the top of the page (job_hours)
         # 30 days after the day we last found it on its employer's list when that is UNSEEN_DAYS or more ago (unseen_since, 22 Dec 2026)
         # A posting whose own last day is over, but which its employer still lists: when it ends is not known, and Google asks to leave the date out then
-        if not past_by(j): ld["validThrough"] = valid_to(j, us_)
+        # 24 Dec 2026: only a date somebody can stand behind, the employer's own last day or, for a job we could not find on its list for a week,
+        # 30 days after the day we last did. The "30 days after today" of all the others said nothing the page says and moved with every visit;
+        # Google: "If a job posting never expires, or you do not know when the job will expire, do not include this property."
+        if not past_by(j) and (apply_by(j) or us_): ld["validThrough"] = valid_to(j, us_)
         # Google reads a remote posting only with the countries it is open to. A remote job that names none ("Remote", "Global")
         # gets no markup at all rather than a guessed country; its page is still found by ordinary search.
         # Google: the description in JobPosting must be "a complete representation of the job"; an excerpt risks a manual action.
@@ -9080,7 +9177,7 @@ def job_page(j, active_by_cat):
         tldr = (f'<p class="tldr"><strong>{e(j["title"])}</strong> at {e(j["company"])}{where} is closed. '
                 f'{"It closed on " + fdate(j["closed"]) if j.get("closed") else "The employer took it down"} and it no longer takes applications.</p>')
     # the heading names the job (perfect-page standard, 26 Nov 2026: every H2 carries the page's key, never a bare "About the role")
-    needs, full = job_needs(full, j.get("years"), j.get("excerpt") or "") if j["active"] else ("", full)
+    needs, full = job_needs(full, j.get("years"), j.get("excerpt") or "", speaks_line(j.get("langs"), tongues.english(j["tags"], full or j.get("excerpt") or ""))) if j["active"] else ("", full)
     hrs_ = hours_info.of_html(j.get("desc") or "", j["title"])
     hours, full = job_hours(j, full, hrs_)
     about_h = f'<h2 class="jdesc" id="description" tabindex="-1"><span>{e(j["title"])}:</span> Job description</h2>'
@@ -11276,8 +11373,8 @@ def main():
     def jobs_by_role(js):
         of_title, out = role_slugs(j["title"] for j in js), {s_: [] for _, s_, _ in ROLES}
         for j in js:
-            j["roles"] = of_title[j["title"]]                    # for the search of a role by its name (search_engine.role_hit)
-            for s_ in of_title[j["title"]]: out[s_].append(j)
+            j["roles"] = roles_for(of_title[j["title"]], j.get("langs"))         # for the search of a role by its name (search_engine.role_hit)
+            for s_ in j["roles"]: out[s_].append(j)
         return out
     ROLE_JOBS = jobs_by_role(active)
     by_role = {s_: (nm, ROLE_JOBS[s_]) for nm, s_, _ in ROLES if len(ROLE_JOBS[s_]) >= 20}
@@ -12051,7 +12148,7 @@ def main():
             for p_ in big_slugs.intersection(j["places"]): out_[p_].append(j)
         return out_
     def add(path, h1, js, trail, qs, pre, post, keys):
-        if len(js) < 8: return
+        if len(js) < (1 if path in SPEAK_KEPT else 8): return
         combos.append((path, h1, js, trail, qs, pre, post))
         for k, label in keys: REL[k].append((path, label, len(js)))
     for t, js in by_tag.items():
@@ -12123,12 +12220,12 @@ def main():
         trail_r, low, base_r = (("Categories", "categories/"), (rname, f"roles/{slug_r}/")), rlow(rname), slug_r in ROLE_BASE
         many = ROLE_PLURAL.get(rname, low + "s")
         rem_, ent_ = [j for j in rj if j["remote"]], [j for j in rj if j["entry"]]
-        if base_r or len(rem_) >= 20: add(f"roles/{slug_r}/remote/", f"Remote {low} jobs", rem_, trail_r, f"remote=1&q={quote(rname)}", "remote ", f" for {e(many)}", [("role:" + slug_r, "Remote")])
-        if base_r or len(ent_) >= 20: add(f"roles/{slug_r}/entry-level/", f"Entry-level {low} jobs", ent_, trail_r, f"entry=1&q={quote(rname)}", "entry-level ", f" for {e(many)}", [("role:" + slug_r, "Entry-level")])
+        if base_r or len(rem_) >= 20 or f"roles/{slug_r}/remote/" in SPEAK_KEPT: add(f"roles/{slug_r}/remote/", f"Remote {low} jobs", rem_, trail_r, f"remote=1&q={quote(rname)}", "remote ", f" for {e(many)}", [("role:" + slug_r, "Remote")])
+        if base_r or len(ent_) >= 20 or f"roles/{slug_r}/entry-level/" in SPEAK_KEPT: add(f"roles/{slug_r}/entry-level/", f"Entry-level {low} jobs", ent_, trail_r, f"entry=1&q={quote(rname)}", "entry-level ", f" for {e(many)}", [("role:" + slug_r, "Entry-level")])
         here_r = by_place(rj)
         for name, slug, _ in big_places:          # every big place, not only the first six (Wellfound's role x city pages); 25 jobs or more
             here_ = here_r.get(slug, [])
-            if base_r or len(here_) >= 25:
+            if base_r or len(here_) >= 25 or f"roles/{slug_r}/{slug}/" in SPEAK_KEPT:
                 add(f"roles/{slug_r}/{slug}/", f"{rname} jobs in {name}", here_, trail_r, f"loc={slug}&q={quote(rname)}", "", f" for {e(many)} in {e(name)}",
                     [("role:" + slug_r, name.removeprefix("the ")), ("place:" + slug, rname)])
     cut3 = (datetime.date.today() - datetime.timedelta(days=2)).isoformat()        # the last 3 days: today and the two before (the home page counts the same)
@@ -13003,11 +13100,13 @@ def main():
         r_title = (lambda t1, t2: t1 if len(t1) <= 65 else t2)(f"{tcase(sk_q)} Jobs ({len(rj):,} open{pay_r}): {tcase(rname)}", f"{tcase(sk_q)} Jobs ({len(rj):,} open{pay_r})") if sk_q else f"{tcase(rname)} Jobs ({len(rj):,} open{pay_r})"
         listing(f"roles/{slug_r}/", f"{sk_q} jobs" if sk_q else f"{rname} jobs", f"{r_title} | {SITE}",
                 role_desc(sk_q or rname, rj, pay_r, w_),
-                rj, (f"<strong>{e(rname)}</strong>: a person in this job {e(w_)}. " if w_ else "") + intro_for(rj, "", f" with “{e(rname)}” or a close variant in the title", hub=True),
+                rj, (f"<strong>{e(rname)}</strong>: a person in this job {e(w_)}. " if w_ else "") + intro_for(rj, "", f" that ask for {speak_words(slug_r)} or name it as a plus" if slug_r[:-9] in SPEAK else f" with “{e(rname)}” or a close variant in the title", hub=True),
                 trail=(("Categories", "categories/"),), feed=True, stats=True, extra=fam_line + rel(REL["role:" + slug_r], ("roles/", "All roles")), pics=mini_pics(rj) + secs[0], faq=f"{low} jobs",
                 faq_first=((f"What is {art(low)} {low} job?", f"In {art(low)} {low} job, a person {w_}. {len(rj):,} such roles are open on {SITE} as of {fdate(TODAY)}.") if w_ else None),
                 hub=secs[1], list_title=f"Newest {low} jobs", more=None if slug_r in ROLE_BASE else False,
-                faq_extra=tuple((x["q"], x["a"]) if isinstance(x, dict) else tuple(x) for x in ROLE_MORE.get(slug_r, {}).get("qa", [])),      # role_more.json keeps {"q", "a"}: tuple() of a dict gave the question "q" on 527 pages (26 Nov 2026)
+                faq_extra=(((f"How many of these jobs require {speak_words(slug_r)}?", f"{len(rj) - pl_:,} of the {len(rj):,} open postings ask for it, some of them as one of several languages; {pl_:,} only call it a plus. The page of each job has a line “Languages” with what its employer wrote."),)
+                            if slug_r[:-9] in SPEAK and (pl_ := speak_plus(slug_r, rj)) else ())
+                + tuple((x["q"], x["a"]) if isinstance(x, dict) else tuple(x) for x in ROLE_MORE.get(slug_r, {}).get("qa", [])),      # role_more.json keeps {"q", "a"}: tuple() of a dict gave the question "q" on 527 pages (26 Nov 2026)
                 after=(section(f"What {e(many)} do", '<ul class="ticks">' + "".join(f"<li><b>{e(x['label'])}.</b> {e(x['text'])}</li>" for x in ROLE_MORE[slug_r]["day"]) + "</ul>")
                        if slug_r in ROLE_MORE else "") + cert_role(slug_r, low) + neighbours(slug_r) + section(f"Companies hiring {many}", '<ul class="tiles">' + "".join(tile(f"companies/{slugify(c)}/", c, k, True) for c, k in Counter(j["company"] for j in rj).most_common(12)) + "</ul>",
                               (f"salaries/{slug_r}/", f"{rname} salary") if paid_r >= 20 else None))
@@ -16074,7 +16173,7 @@ def main():
                  ("experience", "The years of experience the posting asks for: 3+ years."),
                  ("category", "The field of work."),
                  ("remotetype", "Fully remote or Hybrid remote."),
-                 ("expirationdate", "YYYY-MM-DD, the same date as validThrough in the job page’s markup; a day in the past when the last day to apply that the posting names is over and the employer still lists the job. A job that closes leaves the feed with the next update."),
+                 ("expirationdate", "YYYY-MM-DD, the last day to apply that the posting names, else 30 days after the update; a day in the past when the last day to apply that the posting names is over and the employer still lists the job. A job that closes leaves the feed with the next update."),
                  ("updated", "YYYY-MM-DD, the day we last found the job on the employer’s careers page.")]
     jf_html = (f'<p>The open jobs posted in the last 14 days (the employer’s own date) and the jobs employers post here, each with its full description and a '
                f'place that names its country: {JFEED["jobs"]:,} today. The files follow the XML format Indeed describes: '
@@ -23685,7 +23784,7 @@ All of them on one page: {FULL}/help/{llm_help}
     lap('Data + static files')
     # Data + static files
     comp_list = sorted({j["company"] for j in active}); ci = {c: i for i, c in enumerate(comp_list)}
-    tag_list = [t for t, _ in SKILLS]; ti = {t: i for i, t in enumerate(tag_list)}
+    tag_list = [t for t, _ in SKILLS]; tag_list += sorted(set(skill_counts) - set(tag_list)); ti = {t: i for i, t in enumerate(tag_list)}
     place_list = [slug for _, slug, _ in PLACES]; pi = {p_: i for i, p_ in enumerate(place_list)}
     cat_list = list(CAT); lvl_list = ["", "Intern", "Junior", "Senior", "Lead"]
     perk_list = [nm for nm, _, _ in PERKS]; et_list = ["", "Full-time", "Contract", "Part-time", "Internship", BOTH_HOURS]
@@ -23979,12 +24078,21 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     first_ = {f"job/{j['slug']}/": (j.get("first_seen") or "")[:10] for j in jobs if j.get("slug")}
     new_jobs_ = [u for u in job_urls if first_.get(u, "") >= new_cut_][:40000]
     if new_jobs_: parts.append(("sitemaps/jobs-new.xml", new_jobs_))
+    # And one file per day the jobs were found, for the last 31 days (24 Dec 2026). Google was asked about 330 jobs of jobs-new.xml a day after it
+    # was first written and knew 205 of them; of 130 jobs of 2 to 21 December, listed only in jobs-N, it knew none, though it had read every one of
+    # those files the day before: their addresses move from file to file with each build. A day's file keeps its address (the day of the month,
+    # so none ever goes missing) and changes only when a job of that day closes. The jobs stay in jobs-N as well.
+    by_day_ = defaultdict(list)
+    for u in job_urls: by_day_[first_.get(u, "")].append(u)
+    day_files = day_slots(TODAY)
+    parts += [(f"sitemaps/jobs-day-{n_:02d}.xml", by_day_[d_][:50000]) for n_, d_ in day_files if by_day_.get(d_)]
     # pages-2.xml, known to Search Console since 21 Dec, stays at its address with no addresses in it when pages.xml holds them all
     # (the upload deletes what the build does not write, and a sitemap Google was given should not turn into a missing file)
     for i_ in (2, 3):
         if not any(n_ == f"sitemaps/pages-{i_}.xml" for n_, _ in parts):
             for old_ in (f"sitemap-pages-{i_}.xml", f"sitemaps/pages-{i_}.xml"): write(old_, urlset([]), sitemap=False)
-    print("sitemaps by section: " + ", ".join(f"{n_.split('/')[1]} {len(u_):,}" for n_, u_ in parts if not n_.startswith("sitemaps/jobs-") or n_ == "sitemaps/jobs-new.xml"))
+    print("sitemaps by section: " + ", ".join(f"{n_.split('/')[1]} {len(u_):,}" for n_, u_ in parts if not n_.startswith("sitemaps/jobs-") or n_ == "sitemaps/jobs-new.xml")
+          + f"; {sum(1 for n_, _ in parts if '/jobs-day-' in n_)} files by the day found, {sum(len(u_) for n_, u_ in parts if '/jobs-day-' in n_):,} jobs")
     for name, urls in parts: write(name, urlset(urls), sitemap=False)
     # 21 Dec 2026: Search Console showed sitemap.xml "Success" with 0 pages found for weeks, the files of sitemaps/ never listed under
     # it, while the same files submitted one by one were read at once (880, 40,000, 20,000 ...). By the sitemap rules a file may only

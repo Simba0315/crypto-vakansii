@@ -239,7 +239,7 @@ def roles_of(rec, title):
     if "roles" in rec or not rec.get("active"): return rec.get("roles") or []
     try:
         import build
-        return build.role_slugs([title])[title]
+        return build.roles_for(build.role_slugs([title])[title], rec.get("langs"))
     except Exception:                                 # never stop a job for it: its words find it
         return []
 

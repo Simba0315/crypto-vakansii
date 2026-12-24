@@ -2601,6 +2601,8 @@
       if (block.jobs) { out.exp = out.exp.concat(block.jobs); return; }
       entries(block.lines, false, left, block.clients, block.local).forEach(function (job) {
         if (job.dates && !job.org && (block.clients && !ROLE_WORD.test(job.role) || companyOnly(job.role))) { job.org = job.role; job.role = ''; }
+        // "Crossroads Distribution" above "Warehouse Supervisor, Night Shift": a timeline and a LinkedIn profile name the employer first
+        else if (job.dates && job.role && job.org && !ROLE_WORD.test(job.role) && ROLE_END.test(job.org.split(',')[0].replace(/[A-Za-z]*[À-ž][A-Za-z]*/g, ' ').trim()) && !COMPANY_FORM.test(job.org)) { var first = job.role; job.role = job.org; job.org = first; }
         if (/^same (employer|company)$/i.test(job.org) && out.exp.length) job.org = out.exp[out.exp.length - 1].org || job.org;
         out.exp.push(job);
       });

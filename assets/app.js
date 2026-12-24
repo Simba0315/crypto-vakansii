@@ -22,7 +22,8 @@
   var fRc = $('f-rc'), rcCC = rcSaid ? rcQ.toUpperCase() : (H.get('hrn_cc', '') || ''), rcName = rcSaid ? '' : (H.get('hrn_ccn', '') || '');
   // "Remote open to my country" is our default, not the visitor's word: a place they name goes before it (24 Dec 2026: a visitor in Egypt who opened
   // the jobs in Germany saw 54 of 91, as the remote ones among them are closed to Egypt). Ticked by hand, or named in the address, it holds beside a place.
-  var rcHand = false, rcTick = function () { if (fRc && rcCC && !rcSaid && !rcHand && !rcOff) fRc.checked = !(loc.value || city.value.trim()); };
+  // rcFree: the search for which the default left nothing and was lifted (run below).
+  var rcFree = null, rcHand = false, rcTick = function () { if (fRc && rcCC && !rcSaid && !rcHand && !rcOff) fRc.checked = !(loc.value || city.value.trim()); };
   if (fRc) { fRc.checked = !!rcCC && !rcOff; if (rcCC) $('f-rc-w').hidden = false; if (rcName) $('f-rc-l').textContent = 'Remote open to ' + rcName; }
   // The head of the results (21 Dec 2026): what is listed in words and how many (h1, #count), the sort and the two buttons, and one line
   // (#sx-made) for what the visitor chose: each filter with a cross, the last search, the visitor's country.
@@ -135,7 +136,9 @@
     if (etype.value) p.set('etype', etype.value);
     if (skills.length) p.set('skills', skills.join(','));
     if (sort.value !== 'new') p.set('sort', sort.value);
-    return p.toString();
+    var qs = p.toString();
+    if (rcFree !== null && !rcHand) { if (rcFree === qs) fRc.checked = false; else { rcFree = null; rcTick(); } }
+    return qs;
   };
   var text = function (el) { return el.options[el.selectedIndex].text; };
   var describe = function () {
@@ -434,7 +437,20 @@
     }
     list.setAttribute('aria-busy', 'true'); more.hidden = true; cap.hidden = true;
     clearTimeout(slow); slow = setTimeout(function () { count.textContent = 'Searching…'; }, 400);
-    askTwice(qs, 0).then(function (d) { show(d, false); }, fail);
+    askTwice(qs, 0).then(function (d) {
+      // 24 Dec 2026, a visitor's walk: a link from ChatGPT ("frontend engineer, remote, entry-level") opened in India with three jobs, then our own
+      // "open to India" emptied the list. When only that default leaves nothing, the jobs stay and a line says where they stand.
+      var say = function (all) {
+        hint.innerHTML = 'No remote job for this search says that it is open to ' + H.esc(rcName || 'your country') + '. ' + (all.total === 1 ? 'This one names' : 'These name') + ' other countries, or none: check the place before you apply.' + (hint.hidden ? '' : ' ' + hint.innerHTML);
+        hint.hidden = false;
+      };
+      if (d.total || !(fRemote.checked && fRc && fRc.checked && rcCC) || rcSaid || rcHand) { show(d, false); if (rcFree === qs && d.total && !d.fuzzy) say(d); return; }
+      fRc.checked = false;
+      return askTwice(qs, 0).then(function (all) {
+        if (!all.total || all.fuzzy) { fRc.checked = true; show(d, false); return; }
+        rcFree = qs; paintApplied(); show(all, false); say(all);
+      });
+    }).then(null, fail);
   };
   // Nothing found: say which single filter stands in the way and how many jobs appear without it, one click each (the server counts them).
   var hint = document.createElement('p'); hint.className = 'relax'; hint.hidden = true; list.parentNode.insertBefore(hint, list);

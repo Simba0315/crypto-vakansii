@@ -5,10 +5,10 @@ documentation asks for. datePosted there is the day the employer first posted th
 "posted", or the day we first read it (first_seen) when it has none, and "posted" is sometimes the day the posting last changed:
 the iCIMS sites that write a stand-in datePosted give the sitemap's lastmod (collect.icims_placeholder, posted_from "lastmod"), and
 a Greenhouse posting without first_published gives updated_at, which moves with every edit (collect.fetch_feed; such a record has
-no posted_at). validThrough, which the documentation asks to leave out when the end of a job is not known, is 30 days after the
+no posted_at). validThrough, which the documentation asks to leave out when the end of a job is not known, was 30 days after the
 build or after the day a job was last found on its employer's list (build.valid_to, also the feed's expirationdate); since 23 Dec 2026
-it is the employer's own last day to apply where the posting names one ("closes", collect.closes_on). Changing the markup of every job page is the owner's
-decision, from numbers: this counts them, by hiring system, with 5 job pages of each group to open.
+it is the employer's own last day to apply where the posting names one ("closes", collect.closes_on). Since 24 Dec 2026 the markup carries an end date
+only for the last two of these ("sliding" below is the feed's date alone). This counts them, by hiring system, with 5 job pages of each group to open.
 
 Not told apart, because the record does not say: a WordPress board's posting without its own date takes the sitemap's lastmod
 (collect.fetch_wpjm), and Workday's "Posted 30+ Days Ago" is counted back from the day it was read (collect.wd_date).
@@ -73,7 +73,7 @@ def lines(r):
     pct = lambda k: f"{k:,} ({100 * k / n:.1f}%)" if n else f"{k:,}"
     out = [f"job dates audit: {n:,} open jobs; their JobPosting markup (on the pages that carry it) and their job feed rows take these dates",
            "job dates audit: datePosted from " + ", ".join(f"{w} {pct(r['posted'][k])}" for k, w in POSTED.items()),
-           "job dates audit: validThrough " + ", ".join(f"{w} {pct(r['ends'][k])}" for k, w in ENDS.items())
+           "job dates audit: end date (sliding: the feed's alone) " + ", ".join(f"{w} {pct(r['ends'][k])}" for k, w in ENDS.items())
            + f"; {r['close_named']:,} USAJOBS postings name their closing day in their text, "
              f"{r['close_before']:,} of them before the validThrough we write"]
     for ats, a in sorted(r["ats"].items(), key=lambda x: (-x[1]["n"], x[0])):

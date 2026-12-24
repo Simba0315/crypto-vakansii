@@ -1893,13 +1893,13 @@ _YR_ROUGH = re.compile(r"\d(?:[\s+\-–\d]|to|<[^>]{0,12}>){0,8}years?\b", re.I)
 # a figure of years in any of the forms years_text() reads, not "18 years" (of age), for a record that holds no years
 _YR_SOME = re.compile(r"(?<![\d.$,/-])(?!1[89]\b|21\b)(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen)\b(?:[\s+()\-–\d]|to|or|more|greater|plus|one|two|three|four|five|"
                       r"six|seven|eight|nine|ten|&nbsp;|<[^>]{0,12}>){0,12}$", re.I)
-_YR_WORD = re.compile(r"(?:years?|yrs?)\b")
+_YR_WORD, _YR_EXP = re.compile(r"(?:years?|yrs?)\b"), re.compile(r"(?:years?|yrs?)\b[^<\n]{0,40}\bexp\b")
 
 
 def _names_years(desc):
     """True when the HTML of a posting names a number of years and experience: a cheap look before its text is made."""
     low = desc.lower()
-    return "experience" in low and any(_YR_SOME.search(low, max(0, m.start() - 40), m.start()) for m in _YR_WORD.finditer(low))
+    return ("experience" in low or _YR_EXP.search(low) is not None) and any(_YR_SOME.search(low, max(0, m.start() - 40), m.start()) for m in _YR_WORD.finditer(low))
 
 
 _TRIALS = next(s_ for s_ in _SKILL_M if s_.name == "Clinical trials")
@@ -1977,6 +1977,12 @@ def _yp_wish(m, alone):
     return "Requirements:" if alone and _YP_KIND.search(m[0]) else "Preferred qualifications:"
 
 
+# 24 Dec 2026, a visitor's walk: "Three or more years of ... experience.<br>Bachelor's degree. Seven or more years of ... experience may be accepted in lieu of the
+# degree." showed 7+ years; and "4-7 years exp in ..." showed none
+_YP_LIEU = re.compile(r"(?i)(?<![\w$.,-])(?:an? (?:additional|minimum of) )?(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen)\b(?:(?!\byears?\b)[^.;\n]){0,60}\byears?\b(?:(?!\byears?\b|(?:\bor (?:an?|other)|(?:\bor |\()(?:additional|any|relevant|equivalent|related|comparable)) \w+)(?:\([^()\n]{0,60}\)|[^.;\n()])){0,140}\b(?:may|can|could|will|might|would)\s+(?:also\s+)?(?:be\s+)?(?:accepted|considered|substituted?|used|count|taken)\b[^.;\n]{0,40}?\b(?:in lieu of|in place of|instead of|as a substitute for|for)\b[^.;\n]{0,40}\bdegree\b(?:\s+for a total of [^.;\n]{0,30}\byears?\b(?: of experience)?)?")
+_YP_EXP = re.compile(r"(?i)(\d\s?\+?\s?(?:years?|yrs?)[’']?\s+(?:of\s+)?(?:[\w/&-]+\s+){0,3}?)exp\b(?!\w|\.?\s*(?:date|level|\d))")
+
+
 def years_prep(text, wishes=True):
     """The posting's plain text as years_read is given it: see the notes above."""
     low = (text or "").lower()
@@ -1988,6 +1994,8 @@ def years_prep(text, wishes=True):
     if "experience" in low: t = _YP_LABEL.sub(lambda m: f"{m[1]}{m[2] or ''}{m[3]} of experience", t)
     t = _YP_HEAD.sub("Requirements:", _YP_STAND.sub("Preferred qualifications", t))
     t = _YP_BACK.sub(r"\1 experience", _YP_GLUED.sub(r"\1 ", re.sub(r"(?<![ \t])[ \t]*•[ \t]*(?=\S)", "\n", t)))
+    if " exp" in low: t = _YP_EXP.sub(r"\1experience", t)
+    if "degree" in low and ("lieu" in low or "accepted" in low or "substitut" in low or "in place of" in low): t = _YP_LIEU.sub(" ", t)
     if "preferably" in low: t = _YP_EASE.sub(r"\1", t)
     if "option " in low: t = _YP_OPT.sub(" or ", t)
     if "substitut" in low or "exchange" in low: t = _YP_SUBST.sub("substituted for some of it", t)
@@ -2011,7 +2019,7 @@ def mend_read(rec):
         figs_of = lambda t_: [int(m.group(1)) for x_ in (t_, years_text(t_)) for m in YEARS_RX.finditer(x_) if 0 < int(m.group(1)) <= 20]
         figs = figs_of(text)
         # ... or the figure was read before the text was put in order: "Must be 18 years old. Experience required" is no 18 years of experience
-        if figs and (not rec.get("years") or rec["years"] == min(figs)) or rec.get("years") and text != raw and rec["years"] == min(figs_of(raw), default=0):
+        if figs and (not rec.get("years") or rec["years"] == min(figs)) or rec.get("years") and text != raw and rec["years"] in (min(figs_of(raw), default=0), years_read(raw)[0]):
             y_, p_ = years_read(text)
             if y_ != (rec.get("years") or 0): rec["years"] = y_; got.append("years")
             if p_ != (rec.get("years_pref") or 0):
@@ -2842,6 +2850,7 @@ def mend_hours(rec, text=None):
 
 
 import pay_words
+import tongues
 WAGE_STORED = Path(__file__).with_name("wage_stored.json.gz")      # {"the hourly pay a record holds|the one its text states": [ids]}: every open hourly job of 24 Dec 2026, read on our server
 _wage_st = None
 
@@ -2929,6 +2938,15 @@ def mend_years(rec, text=None):
     return True
 
 
+assert years_read(years_prep("Three or more years of software development or engineering experience.\nBachelor’s degree in a technical discipline. Seven or more years of software development or engineering experience may be accepted in lieu of the degree.")) == (3, 0)
+assert years_read(years_prep("Bachelors Degree in Business Administration with 5 years experience or additional experience may be considered in lieu of degree.")) == (5, 0)
+assert years_read(years_prep("Bachelor’s degree with 4+ years of relevant experience (additional experience may substitute for degree).")) == (4, 0)
+assert years_read(years_prep("Bachelor degree plus at least 4 years professional experience. Eight (8) years of experience can be substituted in lieu of a degree for a total of twelve (12) years of experience.")) == (4, 0)
+assert years_read(years_prep("5 years of experience required (work experience may substitute for degree).")) == (5, 0) and years_read(years_prep("Seven (7) years of experience (with a diploma) may be accepted in lieu of a degree.")) == (0, 0)
+_r = {"years": 7, "desc": "<p>Three or more years of software development or engineering experience.</p><p>Bachelor’s degree in a technical discipline. Seven or more years of software development or engineering experience may be accepted in lieu of the degree.</p>"}
+assert mend_read(_r) == ["years"] and _r["years"] == 3, _r["years"]
+_r = {"desc": "<p>3 yrs exp in sales</p>"}; assert "years" in mend_read(_r) and _r["years"] == 3, _r.get("years")
+assert years_read(years_prep("4-7 years exp in spearheading the development of our frontend")) == (4, 0) and years_read(years_prep("Three years of experience is required. A bachelor's degree is preferred.")) == (3, 0)
 for _t in ("A few things that aren't required, but we would prefer:", "These experiences are not required but are an advantage to have:",
            "What would be great:", "Bonus if you have", "WE’D LOVE TO SEE:", "Extra points for:", "We'd love for you to have:"):
     _x = "Requirements:\nA driving license\n" + _t + "\nHaving prior experience in emergency care\nHaving 2 years of experience in direct patient care"
@@ -3089,7 +3107,30 @@ def mend_posting(rec, text=None):
     return changed
 
 
+# 24 Dec 2026: the languages a posting asks for (tongues.py). "langs" on the record: 2 asked, 3 one of several, 1 a plus; the skill of that name beside the others,
+# so that the search, the skill pages and the rows know it. 17 of these languages were no skill before (Russian, Turkish, Vietnamese, Danish ...).
+LANG_TAG = {"Chinese": "Mandarin"}
+
+
+def mend_langs(rec, langs):
+    """Puts the languages on a record ({} too: this text was read and names none), asked ones in front of its skills. A long list ("one of
+    these twelve") stays off the skills."""
+    langs = dict(sorted(langs.items(), key=lambda x: (x[1] == 1, x[1] == 3, x[0])))
+    old, short = rec.get("tags") or [], len(langs) < tongues.MANY
+    asked = [LANG_TAG.get(n, n) for n, v in langs.items() if v != 1] if short else []
+    tags = asked + [t for t in old if t not in asked] + ([t for n, v in langs.items() if v == 1 and (t := LANG_TAG.get(n, n)) not in old] if short else [])
+    if rec.get("langs") == langs and tags == old: return False
+    rec["langs"], rec["tags"] = langs, tags
+    return True
+
+
+_r = {"tags": ["Excel"]}
+assert mend_langs(_r, {"Russian": 2, "Chinese": 1}) and _r == {"tags": ["Russian", "Excel", "Mandarin"], "langs": {"Russian": 2, "Chinese": 1}} and not mend_langs(_r, {"Chinese": 1, "Russian": 2}), _r
+_r = {"tags": ["Excel"]}; assert mend_langs(_r, dict.fromkeys(("Russian", "Arabic", "Farsi", "Urdu", "Hindi"), 3)) and _r["tags"] == ["Excel"], _r
+
+
 POSTING_STORED = Path(__file__).with_name("posting_stored.json.gz")   # {a change, as JSON: [ids]}: the open jobs of 24 Dec 2026, their whole texts read again on our server
+LANGS_STORED = Path(__file__).with_name("langs_stored.json.gz")       # the same for the languages they ask for
 _posting_st = None
 
 
@@ -3097,14 +3138,19 @@ def mend_from_store(rec):
     """What POSTING_STORED says of a record whose text is gone (or was cut at 12,000 characters). A field that holds something else by now stays."""
     global _posting_st
     if _posting_st is None:
-        try: _posting_st = {i_: json.loads(k_) for k_, ids_ in json.loads(gzip.decompress(POSTING_STORED.read_bytes())).items() for i_ in ids_}
-        except (OSError, ValueError, EOFError): _posting_st = {}
+        _posting_st = {}
+        for f_ in (POSTING_STORED, LANGS_STORED):
+            try: at_ = json.loads(gzip.decompress(f_.read_bytes()))
+            except (OSError, ValueError, EOFError): continue
+            for k_, ids_ in at_.items():
+                for i_ in ids_: _posting_st[i_] = {**_posting_st.get(i_, {}), **json.loads(k_)}
     if not (ch := _posting_st.get(rec.get("id"))): return False
     done = False
     for k, v in ch.items():
         if k == "perks":
             if {*v, "Degree or equivalent experience"} & {*(rec.get("perks") or [])}: continue
             rec["perks"] = (rec.get("perks") or []) + v; done = True
+        elif k == "langs": done |= "langs" not in rec and mend_langs(rec, v)          # a text read since says it better
         elif k == "tags":
             if (new := [t for t in v if t not in (rec.get("tags") or [])]): rec["tags"] = (rec.get("tags") or []) + new; done = True
         elif (rec.get(k) or None) == (v[0] or None) and (v[0] or None) != (v[1] or None): rec[k] = v[1]; done = True
@@ -3308,7 +3354,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     if set(hint_) == {"FULL_TIME", "PART_TIME"} and rec["etype"] in ("Full-time", "Part-time"): rec["etype"], rec["fullpart"] = "Full-time", True          # the hiring system names both
     mend_hands(rec, text)
     mend_degree(rec, text); mend_perks(rec, text); mend_years(rec, text); mend_hours(rec, text); mend_shift(rec, text)
-    mend_posting(rec, text)
+    mend_posting(rec, text); mend_langs(rec, tongues.tongues(rec["title"], text))
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 

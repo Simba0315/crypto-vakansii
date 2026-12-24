@@ -928,7 +928,7 @@ eq('import: no headline invented from an email line', [R2.name, R2.title], ['Max
 eq('import: nothing to read', T.parseResume('').exp, []);
 // 21 Dec 2026: the title and the company on one line with a comma between them, as this site's own sheets print them
 const R5 = T.parseResume('Dana Whitfield\nWarehouse Lead\nExperience\nWarehouse Lead, Buckeye Freight, Columbus, OH Mar 2021 - now\n- Ran a team of 14\nForklift Operator, Ohio Cold Storage Jan 2018 - Feb 2021\n- Moved 220 pallets a shift\nMercy Hospital, Registered Nurse 2015 - 2018\n- Cared for 6 patients a shift\nStripe, Berlin 2013 - 2015\nBackend Engineer\n- Built the ledger');
-eq('import: title, company with a comma', R5.exp.map(function (x) { return [x.role, x.org]; }), [['Warehouse Lead', 'Buckeye Freight, Columbus, OH'], ['Forklift Operator', 'Ohio Cold Storage'], ['Registered Nurse', 'Mercy Hospital'], ['Stripe, Berlin', 'Backend Engineer']]);
+eq('import: title, company with a comma', R5.exp.map(function (x) { return [x.role, x.org]; }), [['Warehouse Lead', 'Buckeye Freight, Columbus, OH'], ['Forklift Operator', 'Ohio Cold Storage'], ['Registered Nurse', 'Mercy Hospital'], ['Backend Engineer', 'Stripe, Berlin']]);
 // 27 Nov 2026, a Word resume as CVMaker was tested with: the phone keeps its bracket, the degree and the school are split, two certificates
 // on one line are two; nothing is added that the file does not say (no country code, no gender)
 const R4 = T.parseResume('Jordan Ellis\nSEO Specialist · Austin, TX · (555) 010-2345 · jordan@example.com\nEDUCATION\nB.A. in Communication, University of North Texas, Denton, TX · 2020\nCERTIFICATIONS\nGoogle Analytics Certification (2024) · HubSpot Content Marketing (2023)\n');

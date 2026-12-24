@@ -625,7 +625,8 @@ left out as companies already read under another board or name).
 
 ## Job markup rules (14 Nov 2026)
 
-- Every open job's JobPosting has `validThrough` = today + 30 days (`VALID_TO`); the site is rebuilt hourly and a closed job loses
+- 24 Dec 2026: `validThrough` is written only when the posting names its last day, or the job was not found on its employer's list for a week
+  (that day + 30). Before that day: every open job's JobPosting had `validThrough` = today + 30 days (`VALID_TO`); the site is rebuilt hourly and a closed job loses
   its markup, so the date is always in the future while the job is open.
 - A remote job gets `applicantLocationRequirements` from the countries its location names, or from a region word through
   `REGION_LANDS` ("EMEA", "Europe", "North America", "APAC", "LATAM"). A remote job that names no country and no region
