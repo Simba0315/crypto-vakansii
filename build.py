@@ -461,7 +461,7 @@ PLACES = [
     ("San Francisco Bay Area", "san-francisco", (r"san francisco|bay area|palo alto|san jose|mountain view|sunnyvale|santa clara|menlo park|redwood city|\bsf\b|oakland|san mateo", "US")),
     ("California", "california", (r"california|(?-i:, CA\b)|san francisco|bay area|palo alto|san jose|mountain view|los angeles|san diego|sunnyvale|santa clara|irvine|hawthorne", "US")),
     ("Seattle, WA", "seattle", (r"seattle|bellevue|redmond|kirkland", "US")), ("Austin, TX", "austin", (r"\baustin\b|round rock|pflugerville|cedar park|\bleander\b|lakeway|bee cave|\bhutto\b|\b(?:georgetown|san marcos|kyle|buda|manor|del valle|taylor),? (?:tx|texas)\b", "US")), ("Chicago, IL", "chicago", (r"\bchicago\b", "US")),
-    ("Boston, MA", "boston", (r"\bboston\b|cambridge, ma", "US")), ("Washington, DC", "washington-dc", (r"washington,? ?d\.?c\.?|district of columbia|dist\. of columbia|" + DC_CITY + r"|arlington, va|mclean|reston", "US")),
+    ("Boston, MA", "boston", (r"\bboston\b|cambridge, ma(?:ssachusetts)?", "US")), ("Washington, DC", "washington-dc", (r"washington,? ?d\.?c\.?|district of columbia|dist\. of columbia|" + DC_CITY + r"|arlington, va|mclean|reston", "US")),
     ("Denver, CO", "denver", (r"\bdenver\b|boulder", "US")), ("Los Angeles, CA", "los-angeles", (r"los angeles|santa monica|culver city|el segundo|hawthorne|irvine", "US")),
     ("Dallas, TX", "dallas", (r"\bdallas\b|plano|fort worth", "US")), ("Atlanta, GA", "atlanta", (r"\batlanta\b|alpharetta|sandy springs|kennesaw|dunwoody|norcross|\b(?:marietta|roswell|duluth|decatur|smyrna|peachtree corners),? (?:ga|georgia)\b", "US")), ("San Diego, CA", "san-diego", (r"san diego", "US")),
     ("Pittsburgh, PA", "pittsburgh", (r"pittsburgh", "US")), ("Portland, OR", "portland", (r"\bportland\b", "US")), ("Miami, FL", "miami", (r"\bmiami\b", "US")),
@@ -542,6 +542,8 @@ STATE_PAGES = [(nm_, sl_, c_, state_rule(nm_.removesuffix(" State"), c_, *more_)
     ("West Virginia", "west-virginia", "WV", r"morgantown"), ("Wisconsin", "wisconsin", "WI", r"milwaukee|green bay|waukesha"),
     ("Wyoming", "wyoming", "WY", r"cheyenne|laramie"))]
 PLACES += [(nm_, sl_, rule_) for nm_, sl_, _, rule_ in STATE_PAGES]
+# a town's name is a whole word: "Prestonsburg, KY" and "Preston Rd, Plano, TX" stood on the page of Washington, DC ("Reston"), "Kannapolis, NC" in Maryland, "Hillsborough, NJ" in Oregon (25 Dec 2026)
+PLACES = [(nm_, sl_, (f"(?:(?<![a-z])|(?![a-z]))(?:{r_[0]})(?:(?![a-z])|(?<![a-z])|(?=HQ))", r_[1]) if isinstance(r_, tuple) else r_) for nm_, sl_, r_ in PLACES]
 # The states added on 4 Dec 2026 have their hub (/locations/<state>/) and its remote list only, while Google's December core update is on:
 # no thousands of new combination pages at once. Every other page made per place (skills, fields, part-time and the other ways to work,
 # kinds of work, perks, companies hiring, crypto) and the footer's popular places leave them out while they are here; set() opens them all.
@@ -645,6 +647,10 @@ CITY_LIST = frozenset("nyc|new york|new york city|san francisco|sf|los angeles|l
                       "oakland|brooklyn|palo alto|mountain view|san jose|portland|phoenix|london|toronto|remote|hybrid|us|usa|united states|ny|berlin|paris|dublin|singapore|sydney|bangalore|tel aviv|amsterdam".split("|"))
 
 
+# two streets that cross are one place, not two: "Preston Rd / W Parker Rd, Plano, TX", "Boulder Hwy and E Flamingo Rd, Las Vegas, NV"
+CROSSING = re.compile(r"(\b(?:rd|road|st|street|ave|avenue|blvd|boulevard|dr|drive|hwy|highway|pkwy|parkway|ln|lane|way|pike|loop|fwy|expy|\d+(?:st|nd|rd|th))\b\.?(?: [nsew])?) ?(?:/| and ) ?(?=[^,;/|]*(?:,|$))", re.I)
+
+
 def places_of(loc):
     """Slugs of every place page a location line belongs on. A town of a US metro area, named with its state, is on its metro's page
     too ("Irving, TX" on Dallas, "Jersey City, NJ" on New York: metros.py, the US Census Bureau's Metropolitan Statistical Areas)."""
@@ -652,6 +658,7 @@ def places_of(loc):
     else: said = ()
     # above: "New York, San Francisco, Seattle" are cities, not a town and its state; below: "USCA > USA > Wisconsin > Wauwatosa 540"
     if " > " in loc: loc = loc.replace(" > ", " / ")
+    loc = CROSSING.sub(r"\1 + ", loc)
     codes = {c for c, _ in (*countries_of(loc), *said)}
     out = []
     parts = None
@@ -2476,6 +2483,9 @@ for _l, _no, _yes in (("Dallas, GA, USA", {"dallas", "texas"}, {"united-states"}
                       ("Arlington, VA", {"dallas"}, {"washington-dc"}), ("McKinney, TX; Remote", set(), {"dallas"}), ("Celina, TX", set(), {"dallas"}),
                       ("Fort Sam Houston, Texas", {"houston"}, {"san-antonio", "texas"}), ("King of Prussia, PA", set(), {"philadelphia"}),
                       ("Jersey City, NJ", set(), {"new-york"}), ("Troy, MI", set(), {"detroit"}), ("St. Paul, MN", set(), {"minneapolis"}),
+                      ("Prestonsburg, KY, US", {"washington-dc", "virginia"}, {"kentucky"}), ("Kannapolis, NC", {"maryland"}, {"north-carolina"}), ("Reston, VA", set(), {"washington-dc", "virginia"}),
+                      ("Preston Rd / W Parker Rd, Plano, TX", {"washington-dc", "virginia"}, {"dallas", "texas"}), ("Boulder Hwy / E Flamingo Rd, Las Vegas, NV", {"denver", "colorado"}, {"nevada"}),
+                      ("Cambridge, Massachusetts", set(), {"boston", "massachusetts"}), ("New York / San Francisco", set(), {"new-york", "san-francisco"}),
                       ("Richmond, BC, Canada", {"san-francisco", "california"}, set()), ("Frisco, CO", {"dallas"}, set()), ("Dallas, GA", {"dallas"}, {"atlanta"})):
     _got = set(places_of(_l))
     assert not (_got & _no) and _yes <= _got, (_l, _got)
@@ -2533,6 +2543,7 @@ def abroad_addr(part, land):
     """A place outside the United States and Canada. Written plainly as "City, Region, Country" or "City, Country", it is split: the city in
     addressLocality, the region (only when the posting writes one) in addressRegion, the country as its code. Anything less plain stays as
     written. (Search Console, 22 Nov 2026: "Bengaluru, Karnataka, India" was one addressLocality and addressRegion was listed as missing.)"""
+    if land and whereis.B and (got := whereis.abroad(part, land)): return got              # every other form: "Seoul, South Korea", "India, Chennai, 600116", "Taichung - Fab 16, Taiwan" (25 Dec 2026)
     out = {"addressLocality": part, **({"addressCountry": land} if land else {})}
     bits = [x.strip() for x in part.split(",")]
     if not land or not 2 <= len(bits) <= 3 or any(not b or re.search(r"[()/|\d&]|\s[-–]|[-–]\s|^(remote|hybrid|on-?site)\b|\b(or|and)\b", b, re.I) for b in bits):
@@ -2605,11 +2616,18 @@ NO_LOCALITY = re.compile(r"(?:virtual|work from home|home|home office|nationwide
 TWIN = {"dallas-fort worth", "dallas-ft. worth", "dallas-ft worth", "raleigh-durham", "minneapolis-st. paul", "minneapolis-saint paul", "seattle-tacoma"}
 
 
+TOWN_LAST = re.compile(r".+, ([^\W\d_][^,\d]+), ([A-Z]{2})(?: (\d{5})(?:-\d{4})?)?(?:, (?:United States(?: of America)?|USA|US))?")
+# a site that carries its town in its name, "University of Maryland College Park, MD", "Clifton Springs Nursing Home, NY": the town is the locality, not the site
+SITE_NAME = re.compile(r"(?i)\b(?:hospital|clinic|college|university|academy|school|cent(?:er|re)|inn|hotel|resort|building|home|campus|institute|plaza|mall|pavilion|tower|medical|office|dialysis|plant|at|of)\b")
+
+
 def us_parts(part):
     """The address of a US place that postal() cannot take apart by its commas (23 Dec 2026: 12 of 100 US places had no addressRegion in the markup,
     most of them with their state written: "US-MD-Hanover", "United States-Arizona-Chandler", "Abbott Northwestern Hospital, Minneapolis, MN",
     "Bear Hollow Farms - Pineville, Missouri"). The one state it names, and the town in it that our own jobs know (whereis.py); None when it
     names no state or several. The place stays whole as the locality when no town is known."""
+    if whereis.B and (m := TOWN_LAST.fullmatch(part)) and whereis.in_state(m[1], m[2]) and not any(whereis.town_in(x.strip(), m[2]) for x in part[:m.start(1)].split(",")):      # "Dellshire Resort, Wisconsin Dells, WI", "1 New York Plaza, New York, NY"
+        return {"addressLocality": m[1], "addressRegion": m[2], **({"postalCode": m[3]} if m[3] and collect.zip_state(m[3]) == m[2] else {}), "addressCountry": "US"}
     dc = DC_SAID.search(part) or _DC_CITY.search(US_END.sub("", part))
     at = places_of(part)
     sts = {PLACE_STATE[x] for x in at if x in US_STATE_PLACES} - ({"WA"} if dc else set())
@@ -2645,14 +2663,17 @@ OWN_REGION = {c: set(names.split("|")) for c, names in {     # cities that are a
 
 
 def postal(part, here):
-    if (m := re.fullmatch(r"(New York|Washington) State, United States", part)): return {"addressRegion": {"N": "NY", "W": "WA"}[m[1][0]], "addressCountry": "US"}                  # whereis.once()
+    if (m := re.fullmatch(r"(New York|Washington) State(?:, United States| \(Other\))", part)): return {"addressRegion": {"N": "NY", "W": "WA"}[m[1][0]], "addressCountry": "US"}                  # whereis.once()
     got = postal_read(part, here)
+    if whereis.B and [c for c, _ in here] == ["CA"] and (not got.get("addressRegion") or re.search(r"[,()/>|:_\d]|\s[-–]\s", got.get("addressLocality") or "")): got = whereis.abroad(part, "CA") or got      # "Vancouver, BC, CA"
     if (m := re.fullmatch(r"([^\W\d_][^,\d]+), (\d{5,6})", got.get("addressLocality") or "")) and got.get("addressCountry", "US") != "US" and "postalCode" not in got:
         got = {**got, "addressLocality": m[1], "postalCode": m[2]}                                       # "Singapore, 648165"
     if "addressRegion" not in got and (got.get("addressLocality") or "-").lower() in OWN_REGION.get(got.get("addressCountry"), ()): got["addressRegion"] = got["addressLocality"]
     if [c for c, _ in here] == ["US"] and got.get("addressRegion", "ON") in CA_PROV and got.get("addressLocality"):           # also "Ontario, CA, US", which was the province
         if NO_LOCALITY.fullmatch(got["addressLocality"]): return {"addressCountry": "US"}
         if not re.search(r"\sor\s|\b[A-Z]{2} and |, [A-Z][a-z]+ and [A-Z][a-z]+, [A-Z]{2}", part): return us_parts(part) or got
+    elif whereis.B and [c for c, _ in here] == ["US"] and SITE_NAME.search(x := got.get("addressLocality") or "") and not whereis.in_state(x, st := got["addressRegion"]):
+        if (t := (us_parts(part) or {}).get("addressLocality") or "") and t != x and whereis.in_state(t, st) and not re.search(r"(?i)\bhome$", t) and not re.fullmatch(rf"{re.escape(t)} (?:Center|Centre|Park|Hall)", x): return {**got, "addressLocality": t}
     return got
 
 
@@ -9779,7 +9800,7 @@ assert said_more({"open_to": ["United States", "Zambia"], "location": "Remote, U
 def set_place(j):
     """The job's place as the site shows it, with the country or US state its employer left out (whereis.py). A country without pages of its
     own here (Malta, Ecuador) goes into j["lands"], for the flag in the lists and "remote open to my country". For the build and live.py."""
-    j["location"] = whereis.plain(whereis.fix(j.get("company") or "", clean_place(j.get("location"))))
+    j["location"] = whereis.site(j.get("company") or "", whereis.plain(whereis.fix(j.get("company") or "", clean_place(j.get("location")))))
     j.pop("lands", None); j.pop("reach", None)
     if j.get("remote") and not j.get("anywhere") and not open_to.BARE_REMOTE.sub("", j["location"]) and (named := title_lands(j.get("title"))): j["location"] = "Remote, " + ", ".join(named[:4])
     # what the posting's own text says (open_to.py, read by collect.norm); it also corrects a "Worldwide" that the text takes back ("work from anywhere in LATAM or Europe")
