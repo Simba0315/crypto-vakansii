@@ -47,6 +47,17 @@ ok('PDF: finish a school name before its date', pdfPage([
 ok('PDF: an ordinary duty still follows the date', pdfPage([
   run(30,90,'Driver · Fleet'),run(230,90,'2019 – Present'),run(30,76,'Deliveries across Oregon')
 ]), 'Driver · Fleet 2019 – Present\nDeliveries across Oregon');
+function runf(x, y, s, f, w) { return { transform: [10, 0, 0, 10, x, y], str: s, width: w || 5 * s.length, fontName: f }; }
+ok('PDF: a point that wraps after a figure is one point', pdfPage([
+  runf(30,130,'Experience','b',60), runf(30,116,'Sales Manager, Northstar','b',130),
+  runf(42,102,'Lead 9 account executives; revenue grew from $6M to $9.5M in','a',395), runf(42,90,'two years','a',50),
+  runf(42,74,'Brought forecast accuracy to within 5% for 7 quarters in a row','a',400), runf(42,62,'with weekly deal reviews','a',140),
+  runf(42,46,'Hired and coached 5 reps through a 30-day ramp plan','a',300), runf(42,30,'Rolled out call reviews and lifted the win rate','a',280)
+]), 'Experience\nSales Manager, Northstar\n• Lead 9 account executives; revenue grew from $6M to $9.5M in two years\n• Brought forecast accuracy to within 5% for 7 quarters in a row with weekly deal reviews\n• Hired and coached 5 reps through a 30-day ramp plan\n• Rolled out call reviews and lifted the win rate');
+ok('PDF: a bold certificate and its issuer in plain letters stay two lines', pdfPage([
+  runf(30,90,'Certifications','b',80), runf(30,76,'MEDDICC Practitioner','b',130), runf(30,64,'MEDDICC Academy','a',95), runf(30,52,'2023','a',25)
+]), 'Certifications\nMEDDICC Practitioner\nMEDDICC Academy\n2023');
+ok('PDF: the question about a second resume is asked where it can be seen', /by\.offsetParent\) \{ by = said/.test(src), true);
 var months = new Function(part('MON', 'union') + 'return months;')();
 ok('read panel: ISO month boundaries', months('2021-03 – 2022-02'), 12);
 ok('read panel: short years', months("Nov '19 – Feb '20"), 4);

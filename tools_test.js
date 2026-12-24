@@ -1447,6 +1447,14 @@ eq('import: a paragraph and a separate training section',[plain.summary,plain.sk
   ['I enjoy teaching children.','Writing, Editing','Gulf Safety Center']);
 const solo = T.parseResume('Work\nGraphic Designer\nFreelance\n2020 - Present\n- Created logos.');
 eq('import: freelance can still be an employer',solo.exp[0].org,'Freelance');
+// a narrow side column (24 Dec 2026): one skill a line, and a certificate on three lines
+const side = (t) => T.parseResume('Hannah Weiss\nSales Manager\nh@example.com\nSummary\nLeads a team of nine.\nExperience\nSales Manager\nNorthstar Software\nJan 2022 - now\n• Lead 9 account executives\n' + t);
+eq('import: a skill in capitals is no heading when the headings are not in capitals', side('Skills\nForecasting\nMEDDICC\nTerritory planning\nNegotiation\nLanguages\nEnglish Native').skills, 'Forecasting, MEDDICC, Territory planning, Negotiation');
+const certs3 = (t) => side('Certifications\n' + t).cert.map((c) => [c.name, c.org, c.date].join(' | '));
+eq('import: a certificate, who gave it and the year on three lines', certs3('MEDDICC Practitioner\nMEDDICC Academy\n2023'), ['MEDDICC Practitioner | MEDDICC Academy | 2023']);
+eq('import: the same twice, with issuers that say nothing by themselves', certs3('MEDDICC Practitioner\nForce Management\n2023\nCertified Sales Leader\nSales Hacker\nMay 2021'), ['MEDDICC Practitioner | Force Management | 2023', 'Certified Sales Leader | Sales Hacker | May 2021']);
+eq('import: two certificates and a year stay two', certs3('CKA\nAWS Solutions Architect Associate\n2023'), ['CKA |  | ', 'AWS Solutions Architect Associate |  | 2023']);
+eq('import: a valid-until period with its issuer', certs3('BLS\nAmerican Red Cross\n2024 - 2026'), ['BLS | American Red Cross | 2024 – 2026']);
 }
 for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144], [16, 144], [17, 204], [19, 204], [20, 180]]) {
   const sources = require('./tests/resume/unseen' + round), answers = require('./tests/resume/answers' + round);

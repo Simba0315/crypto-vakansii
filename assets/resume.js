@@ -391,7 +391,9 @@
       if (!near(b, r) || caps(b.s) !== caps(r.s) || /^[•●▪■◦‣∙·*–—-]\s/.test(r.s)) return false;
       var k = Math.round(r.x), word = r.s.split(' ')[0], wide = (r.end - r.x) / Math.max(1, r.s.length) * (word.length + 1);
       if (b.y - r.y > tight[big(r)] + 1) return false;
-      if (/[a-z,] (?:in|with|of|the|a|an|and|or|to|for|by|on|at|from|into|across|its|their|next)$/.test(b.s)) return true;
+      if (/[\w,%)] (?:in|with|of|the|a|an|and|or|to|for|by|on|at|from|into|across|its|their|next)$/.test(b.s)) return true;
+      if (/[·|;&/]$/.test(b.s)) return true;
+      if (b.g !== r.f && /^\p{Lu}/u.test(r.s)) return false;                 // a bold certificate, and under it who gave it in plain letters
       if (b.end + wide <= edge + 1) return false;
       return !!loose[k] || exact && !list[k] || !/^\p{Lu}/u.test(r.s);
     };
@@ -428,9 +430,9 @@
       row.runs.sort(function (a, b) { return a.transform[4] - b.transform[4]; }).forEach(function (it) {
         var x = it.transform[4], gap = run && x - run.end;
         if (!it.str.trim()) { if (run) run.s += ' '; return; }
-        if (!run || gap >= 24 || gap >= 8 && date.test(it.str.trim())) { run = { x: x, s: '', size: Math.abs(it.transform[3]) || Math.abs(it.transform[0]) }; row.parts.push(run); }
+        if (!run || gap >= 24 || gap >= 8 && date.test(it.str.trim())) { run = { x: x, s: '', size: Math.abs(it.transform[3]) || Math.abs(it.transform[0]), f: it.fontName }; row.parts.push(run); }
         else if (gap > 1.5 && !/\s$/.test(run.s) && !/^\s/.test(it.str)) run.s += ' ';
-        run.s += it.str; run.end = x + (it.width || 0);
+        run.s += it.str; run.end = x + (it.width || 0); run.g = it.fontName;
       });
       // Right-aligned cities and dates belong with the employer.
       var right = row.parts[0] && row.parts[0].x >= margin + 100 ? row.parts[0] : row.parts[1];
@@ -470,7 +472,7 @@
     rows.forEach(function (row, i) {
       var a = [], b = [];
       row.parts.forEach(function (p) { (split && i >= first && p.x >= split ? b : a).push(p.s.trim()); });
-      var put = function (col, texts, of) { if (texts.length) col.push({ x: of[0].x, end: of[of.length - 1].end, y: row.y, size: of[0].size, one: of.length === 1, s: texts.reduce(join) }); };
+      var put = function (col, texts, of) { if (texts.length) col.push({ x: of[0].x, end: of[of.length - 1].end, y: row.y, size: of[0].size, f: of[0].f, g: of[of.length - 1].g, one: of.length === 1, s: texts.reduce(join) }); };
       put(left, a, row.parts.filter(function (p) { return !(split && i >= first && p.x >= split); }));
       put(right, b, row.parts.filter(function (p) { return split && i >= first && p.x >= split; }));
     });
@@ -541,7 +543,11 @@
       drawForm(); return;
     }
     if (hasContent(data) && !sureDone) {              // asked on the page; the answer calls this again
-      H.sure(document.getElementById('rb-pasteread') || document.getElementById('rb-paste'), 'Open the resume from ' + how + ' as a new resume? The one you have now stays in the list above the form.', 'Open as new')
+      // under the button of the open paste box, or else under "Reading harvard.pdf...": a closed box is hidden and the question was hidden
+      // with it, so a second resume seemed to be read for ever (24 Dec 2026)
+      var said = document.querySelector('#rb-form .rb-impmsg'), by = document.getElementById('rb-pasteread');
+      if (!by || !by.offsetParent) { by = said || document.getElementById('rb-paste'); if (said) said.textContent = how + ' is read.'; }
+      H.sure(by, 'Open the resume from ' + how + ' as a new resume? The one you have now stays in the list above the form.', 'Open as new')
         .then(function (ok) { if (ok) useImport(r, how, true, source, warnings); else { impMsg = ''; drawForm(); } });
       return;
     }

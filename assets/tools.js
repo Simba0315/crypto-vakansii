@@ -1101,6 +1101,17 @@
   function certsOf(lines, left, section) {
     var publications = section === 'pub';
     var out = [];
+    // "MEDDICC Practitioner", "MEDDICC Academy", "2023" on three lines are one certificate: the date closes it (24 Dec 2026; a side column has no room
+    // for one line). Two names and a date can also be two certificates, so the second must read as an issuer, or every third line must be a date.
+    var bare = function (l) { var d = typeof l === 'string' && l.replace(MARK, '').trim().match(RX_END); return !!d && !d.index; };
+    var threes = lines.length > 5 && lines.length % 3 === 0 && lines.every(function (l, i) { return bare(l) === (i % 3 === 2); });
+    var issuer = /\b(?:academy|institute|university|college|school|association|society|board|council|foundation|federation|department|ministry|commission|bureau|agency|authority|center|centre|red cross|inc|llc|ltd|coursera|udemy|udacity|edx|linkedin learning|google|microsoft|amazon web services|cisco|comptia|oracle|salesforce|hubspot|adobe|ibm|isaca|pmi|scrum alliance|scrum\.org)\b/i;
+    var dated = function (date) {
+      var last = out[out.length - 1], before = out[out.length - 2];
+      if (!last || last.date) return false;
+      if (!last.org && before && !before.org && !before.date && (threes || issuer.test(last.name) && !issuer.test(before.name.replace(/^\S+/, '')))) { before.org = last.name; before.date = date; out.pop(); } else last.date = date;
+      return true;
+    };
     lines.forEach(function (l) {
       if (typeof l !== 'string') { out.push(l); return; }
       var s = l.replace(MARK, ''), parts = publications ? [s] : s.split(/\s+[·•|]\s+|;\s+/);
@@ -1120,8 +1131,9 @@
         if (publications && /[.?!]\s+.+[.?!]\s+/.test(s) && RX_YEAR.test(s)) { out.push({ name: s, org: '', date: '' }); return; }
         if (section === 'cert' && out.length && !out[out.length - 1].date && RX_RANGE.test(s)) {
           var period = datedHead(s, true);
-          if (!period.head) { out[out.length - 1].date = period.dates; return; }
+          if (!period.head) { dated(period.dates); return; }
         }
+        if (section === 'cert' && d && !d.index && dated(d[1])) return;
         if ((section === 'award' || section === 'cert') && RX_RANGE.test(s)) {
           var grant = datedHead(s, true);
           date = grant.dates; s = grant.head;
@@ -2246,7 +2258,7 @@
     var uniform = lines.length > 4 && lines.every(function (line, i) {
       return i < 4 || line === line.toUpperCase() || !!line.match(EMAIL);
     });
-    var caps = false, spaced = false, previous = false, opening = true;
+    var caps = false, plain = false, spaced = false, previous = false, opening = true;      // plain: a heading of this resume is not in capitals
     var heads = lines.map(function (line, i) {
       var next = lines[i + 1], hash = line.match(/^(#{2,6})\s+(.+)$/);
       if (hash) line = lines[i] = hash[2];
@@ -2273,12 +2285,12 @@
           (contact.test(next) || !i && ROLE_WORD.test(next) && (contact.test(lines[2]) || contact.test(lines[3])))) return { h: '' };
       var prompt = /^(what|where|who|how|why|my)\b| (i|my) | me$|:$/i.test(line);
       if (inline && !/^(?:portfolio|(?:relevant )?coursework)$/i.test(inline[1])) h = headingOf(inline[1]);
-      if (h && !inline) { caps = caps || upper; spaced = spaced || gaps[i]; }
+      if (h && !inline) { caps = caps || upper; plain = plain || !upper; spaced = spaced || gaps[i]; }
       else if (i && !previous && !inline && (!uniform || prompt) && lines[i + 1] && /^[A-ZÀ-Þ][A-Za-zÀ-ž '&’/-]{2,46}:?$/.test(line) &&
           !ROLE_END.test(line) && !(/ at /i.test(line) && ROLE_WORD.test(line)) &&
           (!SCHOOL.test(line) || SCHOOL.test(lines[i + 1])) && !/^I /i.test(line) &&
           !CEFR_HEADER.test(line) && SPOKEN.indexOf(line.toLowerCase()) < 0 &&
-          (upper && (caps || / /.test(line) || line.length > 6) || prompt || startsSection(lines, gaps, i, spaced))) h = 'unknown';
+          (upper && (caps || / /.test(line) || line.length > 6 && !plain) || prompt || startsSection(lines, gaps, i, spaced))) h = 'unknown';
       // A sentence before a gap must not hide a stronger heading after it.
       previous = h && !inline && !(h === 'unknown' && !prompt && gaps[i] && !gaps[i - 1] && / [a-z]+$/.test(line));
       return { h: h, inline: inline };

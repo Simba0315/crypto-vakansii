@@ -642,7 +642,7 @@
   function sureBox(btn, text, inner, pick) {
     return new Promise(function (done) {
       var old = document.querySelector('.sure-box'); if (old && old._end) old._end();
-      var box = document.createElement('div'), inDom = btn && btn.parentNode && document.body.contains(btn);
+      var box = document.createElement('div'), inDom = btn && btn.parentNode && document.body.contains(btn) && btn.getClientRects().length > 0;      // a hidden button would hide the question too
       box.className = 'sure-box' + (inDom ? '' : ' float'); box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-label', text);
       box.innerHTML = '<p class="sure-t">' + esc(text) + '</p>' + inner;
       var end = function (v) { if (!box.parentNode) return; box.parentNode.removeChild(box); if (inDom && btn.focus) { try { btn.focus(); } catch (e) {} } done(v); };

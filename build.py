@@ -23873,9 +23873,9 @@ All of them on one page: {FULL}/help/{llm_help}
     lap('Public JSON feeds (used by the widget and documented on /api')
     # Public JSON feeds (used by the widget and documented on /api/)
     api_index = []
-    def api(path, name, page_path, js, cap=30):
+    def api(path, name, page_path, js, cap=30, more=lambda j: {}):
         jobs_ = [{"id": j["slug"], "title": j["title"], "category": CAT[j["cat"]], "company": j["company"], "location": j["location"], "remote": bool(j["remote"]), "salary": j["salary"], "posted": j["posted"],
-                  "posted_at": api_time(j), "url": f"{FULL}/job/{j['slug']}/", "logo": f"{FULL}/logos/{slugify(j['company'])}.png" if slugify(j["company"]) in LOGOS else ""} for j in (newest_first[:cap] if js is active else order(js, cap))]
+                  "posted_at": api_time(j), "url": f"{FULL}/job/{j['slug']}/", "logo": f"{FULL}/logos/{slugify(j['company'])}.png" if slugify(j["company"]) in LOGOS else "", **more(j)} for j in (newest_first[:cap] if js is active else order(js, cap))]
         write(f"api/v1/{path}.json", json.dumps({"name": name, "url": f"{FULL}/{page_path}", "site": SITE, "site_url": FULL + "/", "updated": TODAY, "total": len(js), "jobs": jobs_},
                                                 ensure_ascii=False, separators=(",", ":")), sitemap=False)
         api_index.append({"name": name, "feed": f"{FULL}/api/v1/{path}.json", "page": f"{FULL}/{page_path}", "total": len(js)})
@@ -23895,6 +23895,9 @@ All of them on one page: {FULL}/help/{llm_help}
         write(f"badge/companies/{slugify(c)}.svg", badge_svg(f"{c} is hiring", roles(len(act), "role")), sitemap=False)
     # Longer lists for the daily job-list repositories on GitHub (21 Nov 2026, after Jobright's 37 such repositories): each repository
     # reads one of these once a day and rewrites its table, every row a link to the job's page here. Up to 300 newest jobs each.
+    # 24 Dec 2026: the lists people star there are sorted by field and country and link straight to the employer too, so each row
+    # says its country and the employer's own address, and there are up to 1,000 of them.
+    list_more = lambda j: {"country": next((nm_ for _, nm_ in countries_of(j["location"] or "")), ""), "apply": j.get("url") or ""}
     fam_js_ = {f_[0]: f_[4] for f_ in fam_rows}
     tech_ids_ = {j["id"] for fs_ in TECH_FAMS if fs_ in fam_js_ for j in fam_js_[fs_]}
     sw_ = [j for j in fam_js_.get("software-development", []) if j["active"]]
@@ -23908,7 +23911,7 @@ All of them on one page: {FULL}/help/{llm_help}
             # two more daily GitHub lists (22 Nov 2026), each also served as a GitHub Pages site whose links are followed
             ("lists/visa-sponsorship", "Jobs with visa sponsorship", "perks/visa-sponsorship/", [j for j in active if "Visa sponsorship" in j.get("perks", [])]),
             ("lists/remote-entry-level", "Remote entry-level jobs", "remote/entry-level/", [j for j in active if j["remote"] and j["entry"] and not is_intern_(j)])):
-        api(path_l, name_l, page_l, js_l, cap=300)
+        api(path_l, name_l, page_l, js_l, cap=1000, more=list_more)
     # Everyday jobs in Australia, all of them in one feed (18 Dec 2026, for Backpacker X, a site for working-holiday travellers): shops,
     # cafes, hotels, housekeeping, customer service and any entry-level job, where the place feeds hold only the 30 newest. Up to 1,000.
     api("lists/australia-everyday", "Everyday jobs in Australia: hospitality, retail, customer service and entry level", "locations/australia/",
