@@ -27,7 +27,7 @@ CREATE TABLE moved (slug TEXT PRIMARY KEY, to_slug TEXT NOT NULL);
 -- the link to apply of an open job (dedupe.url_hash) -> its row: "the same link is always the same job" for dedupe.Lookup, 23 Dec 2026
 CREATE TABLE links (h INTEGER PRIMARY KEY, r INTEGER NOT NULL);
 -- the open postings of one role at one employer, in the order build.RoleAt gives them (h: role_hash of the two), 23 Dec 2026: the other places on a job page
-CREATE TABLE places (h INTEGER NOT NULL, place TEXT NOT NULL, slug TEXT NOT NULL, title TEXT NOT NULL, pay TEXT NOT NULL, posted TEXT NOT NULL);
+CREATE TABLE places (h INTEGER NOT NULL, place TEXT NOT NULL, slug TEXT NOT NULL, title TEXT NOT NULL, pay TEXT NOT NULL, posted TEXT NOT NULL, times TEXT NOT NULL DEFAULT '');
 -- the newest open postings near a job (build.NearBy; h: role_hash of the group, n: their order, r: the row of the job), 24 Dec 2026
 CREATE TABLE near (h INTEGER NOT NULL, n INTEGER NOT NULL, r INTEGER NOT NULL, PRIMARY KEY (h, n)) WITHOUT ROWID;
 CREATE VIRTUAL TABLE jobs_fts USING fts5 (title, company, place, tags, body, content='', tokenize='porter unicode61 remove_diacritics 2');
@@ -81,7 +81,7 @@ def save(path, jobs, b):
     con.executemany("INSERT OR REPLACE INTO links SELECT ?, rowid FROM jobs WHERE slug = ?", ((dedupe.url_hash(j["url"]), j["slug"]) for j in jobs if j["active"] and j.get("url")))
     index(con)
     con.executemany("INSERT OR REPLACE INTO moved VALUES (?, ?)", sorted((getattr(b, "MOVED_JOB", None) or {}).items()))
-    con.executemany("INSERT INTO places VALUES (?,?,?,?,?,?)", ((role_hash(k), *r) for k, rows in b.SIM["role"].items() for r in rows))
+    con.executemany("INSERT INTO places VALUES (?,?,?,?,?,?,?)", ((role_hash(k), *r) for k, rows in b.SIM["role"].items() for r in rows))
     con.execute("CREATE INDEX places_h ON places (h)")
     row_of = dict(con.execute("SELECT slug, rowid FROM jobs WHERE active = 1"))
     con.executemany("INSERT OR REPLACE INTO near VALUES (?,?,?)", ((role_hash(k), i, row_of[x["slug"]]) for k, xs in b.SIM["near"].items() for i, x in enumerate(xs) if x["slug"] in row_of))
@@ -268,10 +268,13 @@ class Places:
         self.con = con
 
     def get(self, key, default=()):
-        try:
-            return self.con.execute("SELECT place, slug, title, pay, posted FROM places WHERE h = ? ORDER BY rowid", (role_hash(key),)).fetchall() or default
-        except sqlite3.OperationalError:
-            return default
+        # "times" (the schedule, "night,weekend") came on 24 Dec 2026: a file written before that has five columns, and its rows go without it
+        for times in ("times", "''"):
+            try:
+                return self.con.execute(f"SELECT place, slug, title, pay, posted, {times} FROM places WHERE h = ? ORDER BY rowid", (role_hash(key),)).fetchall() or default
+            except sqlite3.OperationalError:
+                continue
+        return default
 
 
 class Near:
@@ -616,6 +619,18 @@ class Store:
                 b.READ_AT = {j.get("company"): at} if at else {}
                 out.append((j, b.unseen_since(j)))
         return out
+
+    def read_days(self, srcs):
+        """The rows of a list with "ck" (the day a job was last found on its employer's list, 20261217) raised to the day live.py last read the employer's
+        whole board, as the job's own page shows it. The index knows the day of the last rebuild alone (a visitor's walk, 24 Dec 2026: My jobs said
+        "On the employer's list on Dec 9", the page "Checked Dec 17")."""
+        at = {}
+        for s in srcs if self.live else ():
+            co = s.get("company") or ""
+            if not s.get("ck") or not co or self.b.CO_WAS.get(co): continue        # an employer of several boards: which of them held the job is not known here
+            if co not in at: at[co] = live_checked_at(co)
+            if at[co]: s["ck"] = max(int(s["ck"]), int(time.strftime("%Y%m%d", time.gmtime(at[co]))))
+        return srcs
 
     def page(self, slug):
         """The finished HTML of a job page, or None when there is no such job.

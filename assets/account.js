@@ -208,7 +208,7 @@
     } else {
       var from = products.bump ? ', from ' + money(products.bump.usd) : '';
       var why = emp ? [['Free posting', '30 days in the lists and in search.'], ['Status and numbers for every job', 'Waiting, live or closed, with views and clicks on Apply day by day.'],
-          ['Promotion in one click' + from, 'Pick one of your jobs from a list. One payment, nothing renews.'], ['Your company page', 'Your logo, your text and your open jobs.']].filter(function (w) { return !FREE || w[0].indexOf('Promotion') !== 0; })
+          ['Promotion in one click' + from, 'Pick one of your jobs from a list. One payment, nothing renews.'], ['Your company page', 'Your logo, your text and your open jobs. You claim it with a work email at the company’s own domain or a DNS record.']].filter(function (w) { return !FREE || w[0].indexOf('Promotion') !== 0; })
         : [['Resumes', 'Up to ten versions, open in the builder on any device.'], ['Saved jobs and applications', 'What you save on your phone is on your computer too.'],
           ['Job alerts', 'New jobs for your search by email: within the hour, daily or weekly.'], ['Free', 'We do not ask for a phone number and do not sell your data.']];
       // what the server of 25 Nov 2026 adds, said only where it answers with it
@@ -441,7 +441,7 @@
     H.listOf(H.fitQuery(p)).then(function (got) {      // asked of the server (the list of every job, 22 MB, was downloaded for this until 25 Nov 2026)
       var fit = got.rows.slice().sort(function (a, b) { return (b[16] || 0) - (a[16] || 0); });
       box.innerHTML = part('Jobs that <b>fit you</b>', fit.length
-        ? '<p class="acc-sub">' + got.total.toLocaleString('en-US') + ' open jobs fit your answers on For you. The newest:</p><ul class="jobs">' + fit.slice(0, 5).map(function (j) { return H.card(j); }).join('') + '</ul>' +
+        ? '<p class="acc-sub">' + got.total.toLocaleString('en-US') + ' open jobs are in your fields, place and pay. The newest:</p><ul class="jobs">' + fit.slice(0, 5).map(function (j) { return H.card(j); }).join('') + '</ul>' +
           '<p><a href="' + esc(D.site) + '/for-you/">See all of them, or change your answers</a></p>'
         : '<p class="acc-sub">No open job fits all your answers today. <a href="' + esc(D.site) + '/for-you/">Loosen one of them on For you</a>.</p>', '', 'For you');
       box.hidden = false;

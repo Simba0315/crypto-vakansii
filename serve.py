@@ -159,6 +159,30 @@ def told(j, unseen, extra=0):
     return brief(j) | ({"not_confirmed_since": unseen} if unseen else {}) | ({"other_places": extra} if extra else {})
 
 
+# The search page's filters in the plain answer of /api/search (24 Dec 2026): it knew the words, remote and limit alone, so "?q=nurse&loc=india", an address an assistant
+# builds from the page's own, gave 54,614 nursing jobs of the whole world with nothing said, and "?loc=india" none.
+PLAIN = ("loc", "location", "country", "city", "cat", "lvl", "sal", "age", "hybrid", "entry", "any", "kind", "shift", "etype", "perk", "skills", "co")
+
+
+def plain_params(qs):
+    """search_engine.listing's parameters for that answer: the page's own names, and a place as people write it ("India", "Austin, TX") in loc, location or country."""
+    one = lambda k: ((qs.get(k) or [""])[0] or "").strip()
+    p = search_engine.params({**qs, "real": ["1"], "sort": [one("sort") or ("rel" if one("q") else "new")], "limit": [one("limit") or "20"]})
+    said = one("location") or one("country") or one("loc")
+    if said and (one("loc").lower() != said.lower() or said.lower() not in set(search_engine.geo()["names"].values())):
+        w = ask_jobs.place(said.replace("-", " ") if said == said.lower() and "-" in said else said)
+        p["loc"], p["city"], p["remote"] = w["loc"], w["city"] or p["city"], p["remote"] or w["remote"]
+    return p
+
+
+def plain_list(qs):
+    p = plain_params(qs)
+    got = search_engine.listing(p)
+    used = {k: p[k] for k in ("loc", "city", "cat", "lvl", "sal", "age", "kind", "shift", "etype", "perk", "skills", "co") if p[k]} | {k: True for k in ("remote", "hybrid", "entry", "any") if p[k]}
+    return {"q": p["q"], "total": got["total"], "jobs": [brief(j) for j, _ in STORE.told([h["slug"] for h, _ in got["hits"]])], "facets": {}, "engine": "lucene", "filters": used,
+            "list_url": build.FULL + ask_jobs.address(p)}
+
+
 def mcp_search(args):
     """search_jobs: (the answer in words, the same as data). The search page's own search with its filters (ask_jobs.params); while the search
     engine does not answer, the words alone in the records file, and the answer says that the filters were not applied."""
@@ -322,6 +346,11 @@ class Handler(SimpleHTTPRequestHandler):
                     return self.send_json(503, {"error": "search engine unavailable"})
                 return self.send_json(200, {"q": one("q"), "total": total, "slugs": slugs, "fuzzy": bool(facets.get("fuzzy")), "exact": facets.get("exact", total), "engine": "lucene"},
                                       [("Cache-Control", "public, max-age=120")])
+            if any(one(k).strip() for k in PLAIN):
+                try: return self.send_json(200, plain_list(qs), [("Cache-Control", "public, max-age=120"), ("Access-Control-Allow-Origin", "*")])
+                except (OSError, KeyError) as err:
+                    self.log_error("plain list: %r", err)
+                    return self.send_json(503, {"error": "search is being reloaded; try again in a few minutes"}, [("Cache-Control", "no-store"), ("Retry-After", "60")])
             try:
                 total, js, facets, engine = find(one("q"), remote=one("remote") in ("1", "true"), limit=int(one("limit", "20")), offset=int(one("offset", "0")))
             except ValueError:
@@ -422,6 +451,7 @@ class Handler(SimpleHTTPRequestHandler):
         stamp = int(time.time())
         if p["seen"]:                                            # one hour of the dial: the employers whose logo we have come first
             got["hits"] = sorted(got["hits"], key=lambda h: build.slugify(h[0].get("company") or "") not in build.LOGOS)[:p["limit"]]
+        if p["ids"]: STORE.read_days([h[0] for h in got["hits"]])       # the jobs a person saved (My jobs): the day each was last on its employer's list
         body = json.dumps({"total": got["total"], "offset": p["offset"], "more": got["more"], "fuzzy": got["fuzzy"], "exact": got["exact"], **({"begun": True} if got.get("begun") else {}),
                            "without": got["without"], **({"sum": got["sum"]} if "sum" in got else {}),
                            "jobs": [search_engine.row(src, extra, build.slugify(src.get("company") or "") in build.LOGOS, stamp) for src, extra in got["hits"]]},

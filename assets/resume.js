@@ -1328,6 +1328,7 @@
       var lk = blk.getAttribute('data-list'), item = data[lk][Number(blk.getAttribute('data-i'))];
       if (!item) return;
       item[t.getAttribute('data-f')] = t.value;
+      if (lk === 'exp' && $('rb-phto')) { var po = $('rb-phto').options[Number(blk.getAttribute('data-i'))]; if (po) po.textContent = phName(item, Number(blk.getAttribute('data-i'))); }        // "Add to" names the job as it is written now
       var hb = blk.querySelector('.rbh-box');
       if (t.tagName === 'TEXTAREA' && t.scrollHeight > t.clientHeight + 2) t.style.height = Math.min(t.scrollHeight + 4, 420) + 'px';      // the box grows with the lines
       if (t.tagName === 'TEXTAREA' && t.getAttribute('data-f') === 'text') { lastTa = t; clearTimeout(vtimer); vtimer = setTimeout(function () { vsw(t); }, 250); }
@@ -1842,10 +1843,11 @@
         + g.lines.map(function (l) { return '<li data-ph="' + esc(l) + '"' + (g.sum ? ' data-phsum="1"' : '') + '><span>' + l.split('[number]').map(esc).join(NUMBOX) + '</span><button type="button" class="chipbtn" data-phadd="1">' + (g.sum ? '+ Add to summary' : '+ Add') + '</button></li>'; }).join('') + '</ul></div>';
     }).join('');
   }
+  function phName(x, i) { return (x.role || 'Job ' + (i + 1)) + (x.org ? ' · ' + x.org : ''); }
   function phrHtml() {
     var q = phq == null ? String(data.title || '') : phq;
     if (phTo >= data.exp.length) phTo = 0;
-    var opts = data.exp.map(function (x, i) { return '<option value="' + i + '"' + (i === phTo ? ' selected' : '') + '>' + esc((x.role || 'Job ' + (i + 1)) + (x.org ? ' · ' + x.org : '')) + '</option>'; }).join('');
+    var opts = data.exp.map(function (x, i) { return '<option value="' + i + '"' + (i === phTo ? ' selected' : '') + '>' + esc(phName(x, i)) + '</option>'; }).join('');
     return '<div class="rb-phr"><p class="rb-phh"><b>Ready lines</b><span>From our ' + Object.keys(sugEx || {}).length + ' resume examples. Put your own number in each # box, then add the line.</span></p>'
       + '<p class="rb-phq"><label><span>Job or word</span><input id="rb-phq" type="search" autocomplete="off" value="' + esc(q) + '" placeholder="For example: nurse, budget"></label>'
       + (data.exp.length > 1 ? '<label><span>Add to</span><select id="rb-phto">' + opts + '</select></label>' : '') + '</p>'

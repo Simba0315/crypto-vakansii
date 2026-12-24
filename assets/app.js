@@ -264,8 +264,17 @@
     if (!mtP) return;
     var nm = total && !city.value.trim() && mtOf[loc.value];
     mtP.hidden = !nm;
-    if (nm) mtP.innerHTML = 'The ' + H.esc(nm) + ' list covers the whole metro area, nearby towns included. <a href="' + H.base + '/locations/' + loc.value + '/#towns">Jobs by town</a>';
+    if (nm) mtP.innerHTML = 'The ' + H.esc(nm) + ' list covers the whole ' + (loc.value === 'new-york' ? 'state and the metro area, New Jersey’s side included' : 'metro area, nearby towns included') + '. <a href="' + H.base + '/locations/' + loc.value + '/#towns">Jobs by town</a>';
   };
+  // The towns' page is one for everybody: the search goes along in this tab, and site.js gives it to every town there (a visitor's walk,
+  // 24 Dec 2026: "nursing assistant, night shift, pay stated" in Houston, then a click on Pearland, showed every job of Pearland)
+  if (mtP) mtP.addEventListener('click', function (ev) {
+    if (!ev.target.closest('a')) return;
+    var p = new URLSearchParams(query()), said = [].map.call(applied.querySelectorAll('.achip:not([data-rm="loc"]):not([data-rm="city"])'), function (b) { return b.firstChild.textContent; });
+    ['loc', 'city', 'sort'].forEach(function (k) { p.delete(k); });
+    if (q.value.trim()) said.unshift('“' + q.value.trim() + '”');
+    try { if (p.toString()) sessionStorage.setItem('hrn_towns', JSON.stringify({ l: loc.value, q: p.toString(), s: said })); else sessionStorage.removeItem('hrn_towns'); } catch (e) {}
+  });
   var paintCount = function () {
     // Nothing found: when the search words are the only thing chosen there is no filter to remove, so say what to try instead
     var onlyWords = q.value.trim() && !applied.querySelector('.achip');

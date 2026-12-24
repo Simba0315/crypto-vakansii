@@ -4918,7 +4918,7 @@ class RoleAt:
     """The open postings of one role at one employer, for the list of its other places on each of their pages. Lists show such a role once, with "+12 more
     locations", and nothing led to the twelve: of 250 jobs found on 19-23 Dec 2026, 48 had no link from any page of their employer or field, so a person
     in the thirteenth town could not reach the job there, and a search engine knew its page from the sitemap alone. .get(key) gives the rows
-    (place, slug, title, pay, posted) in the order of the ring role_places() walks: by state or country, then the town. records.Places is the same on the server."""
+    (place, slug, title, pay, posted, schedule) in the order of the ring role_places() walks: by state or country, then the town. records.Places is the same on the server."""
 
     def __init__(self, jobs):
         g, n = defaultdict(list), Counter()
@@ -4929,7 +4929,7 @@ class RoleAt:
 
     @staticmethod
     def row(j):
-        return (short_place(j.get("location") or ""), j["slug"], j["title"], j.get("salary") or "", (j.get("posted") or "")[:10])
+        return (short_place(j.get("location") or ""), j["slug"], j["title"], j.get("salary") or "", (j.get("posted") or "")[:10], j.get("shift") or "")
 
     def get(self, key, default=()):
         got = self.g.get(key)
@@ -4952,7 +4952,7 @@ def role_ring(j, rows, whole=60, near=24, step=12):
     return sorted(out, key=lambda r: (place_tail(r[0]) != me, place_tail(r[0]), r[0], r[1])), len(ring)
 
 
-_rr = [(f"Town {i:03d}, {'VT' if i < 40 else 'ME'}", f"s{i:03d}", "T", "", "") for i in range(300)]
+_rr = [(f"Town {i:03d}, {'VT' if i < 40 else 'ME'}", f"s{i:03d}", "T", "", "", "") for i in range(300)]
 _r1, _n1 = role_ring({"slug": "s005", "location": "Town 005, Vermont, United States"}, _rr)
 assert _n1 == 299 and "s005" not in {r_[1] for r_ in _r1} and _r1[0][0].endswith("VT") and len(_r1) <= 42
 _seen, _todo = {"s000"}, ["s000"]            # every page of the group is reached from any one of them, in a few steps
@@ -4968,8 +4968,9 @@ def role_places(j):
     here = short_place(j.get("location") or "")
     apart = sum(r[0] != here for r in rows)              # the same role twice in one town is another opening, not another location
     def li(r):
-        pl, slug, title, pay, posted = r
-        sub = " · ".join(x for x in ((title if title != j["title"] else ""), pay_shown(pay) if pay else "", "Posted " + fdate(posted, posted[:4] != TODAY[:4]) if posted else "") if x)
+        pl, slug, title, pay, posted, times = r
+        # a visitor's walk, 24 Dec 2026: four lines "Conroe, TX · $15 an hour" were the morning, evening and night shift of one home, and nothing said which
+        sub = " · ".join(x for x in ((title if title != j["title"] else ""), *[search_engine.SHIFTS[k_] for k_ in times.split(",") if k_ in search_engine.SHIFTS][:2], pay_shown(pay) if pay else "", "Posted " + fdate(posted, posted[:4] != TODAY[:4]) if posted else "") if x)
         return f'<li><a class="rpl" href="{P}/job/{slug}/"><b>{e(pl or "Place not stated")}</b><span>{e(sub)}</span></a></li>'
     ul = lambda xs: f'<ul class="tiles">{"".join(li(r) for r in xs)}</ul>'
     first, rest = rows[:9], rows[9:]
@@ -5396,7 +5397,7 @@ def job_links(xs, n=8):
 # The lists of open jobs that no filter of the search could show: their "See all 22,166 in search" opened all 652,048 jobs (24 Dec 2026, a visitor's
 # walk: a person without experience in Columbus had to begin again). Each job now carries the lists it is on (j["lists"], main()), the search
 # takes ?kind=, and "All filters" has them as one more menu.
-JOB_LISTS = {"night-shift": "Night shift", "weekend": "Weekend work", "temporary": "Temporary and seasonal", "summer": "Summer jobs", "no-experience-jobs": "No experience needed", "hiring-immediately": "Hiring immediately",
+JOB_LISTS = {"night-shift": "Evening or night shift", "weekend": "Weekend work", "temporary": "Temporary and seasonal", "summer": "Summer jobs", "no-experience-jobs": "No experience needed", "hiring-immediately": "Hiring immediately",
              "weekly-pay-jobs": "Weekly pay", "daily-pay-jobs": "Daily pay", "sign-on-bonus-jobs": "Sign-on bonus", "prn-jobs": "PRN and per diem", "government-jobs": "Government", "nonprofit-jobs": "Nonprofit",
              "startup-jobs": "Startups", "fair-chance-jobs": "Fair chance employers", "h1b-jobs": "Employers that file H-1B visas"}
 
@@ -13576,7 +13577,7 @@ def main():
             if len(tw_) >= 3:
                 pl_after += section(f"Open jobs by town around [[{short}]]",
                                     '<p class="chips">' + "".join(f'<a href="{P}/jobs/?city={quote(t_ + ", " + st_)}">{e(t_)} <b>{k_:,}</b></a>' for (t_, st_), k_ in tw_.most_common(24)) + "</p>"
-                                    + f'<p class="note">This list holds the {e(" and ".join(mt_["areas"]))} metro area{"s" if len(mt_["areas"]) > 1 else ""}, as the US Census Bureau '
+                                    + f'<p class="note">This list holds {"the whole state of New York and " if slug == "new-york" else ""}the {e(" and ".join(mt_["areas"]))} metro area{"s" if len(mt_["areas"]) > 1 else ""}, as the US Census Bureau '
                                       f'draws {"them" if len(mt_["areas"]) > 1 else "it"} ({len(mt_["counties"])} counties: {e(", ".join(c_.rsplit(", ", 1)[0].removesuffix(" County") for c_ in mt_["counties"]))}). '
                                       f'Every job keeps its own town; {nj_:,} of the {len(js):,} are in the {len(tw_):,} towns around {e(short.split(",")[0])}.</p>',
                                     sid="towns", label="Towns")
@@ -15122,7 +15123,7 @@ def main():
          + "".join(mj_filter(*s_) for s_ in (("all", "All"),) + mj_stages[:2])
          + '<button type="button" id="mj-more" aria-controls="mj-extra" aria-expanded="false">More</button><div id="mj-extra">'
          + "".join(mj_filter(*s_) for s_ in mj_stages[2:]) + '</div></div>'
-         '<div class="mj-board" id="mj-board" hidden></div><ul id="mj-list"></ul>'
+         '<div class="mj-board" id="mj-board" hidden></div><div class="mj-cmp" id="mj-cmpb" hidden></div><ul id="mj-list"></ul>'
          '<div id="mj-empty">'
          '<svg class="mj-bookmark" viewBox="0 0 140 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'
          '<rect x="9" y="15" width="98" height="64" rx="9" transform="rotate(-13 58 47)" fill="var(--green-soft)"/>'
@@ -15136,6 +15137,8 @@ def main():
          '<p class="note" id="mj-nudge" hidden></p>'
          '<div class="mj-acts"><button id="mj-view" type="button" aria-pressed="false">'
          + mj_icon("M3 4h18v16H3zM9 4v16m6-16v16") + '<span>Board view</span></button>'
+         # 24 Dec 2026, a nurse's walk: four saved jobs, and to choose between them he opened each one again for the pay, the shift and the certificates
+         '<button id="mj-cmp" type="button" aria-pressed="false" hidden>' + mj_icon("M12 3v18M3 7h6M3 12h6M3 17h6M15 7h6M15 12h6M15 17h6") + '<span>Compare</span></button>'
          '<button id="mj-files" type="button" aria-controls="mj-io" aria-expanded="false">Import / export</button>'
          '<div id="mj-io"><label class="mj-csv" title="Add jobs from a spreadsheet file (CSV) saved from another tracker or from here">'
          + mj_icon("M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6") + 'Import CSV<input type="file" id="mj-csv" aria-label="Import from a file (CSV)" accept=".csv,text/csv"></label>'
@@ -21196,8 +21199,12 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
 
     lap('---- /post-a-job/')
     # ---- /post-a-job/
+    # 24 Dec 2026, an employer's walk: "use your company page as your careers page" did not say that the page has to be claimed first, nor that every job still needs its own link to apply
+    NO_CAREERS_QA = (f'<div><dt>No careers page of your own?</dt><dd>Use your company page here as one. First <a href="{P}/account/?as=employer#company">claim the page</a>, free, with a work email at the company’s own domain '
+                     f'or a DNS record. Then link your site’s Careers button to it, or embed the list with one line of code: <a href="{P}/widgets/">badge and widget</a>. '
+                     "Every job still needs a link to apply on your own site or in your hiring system.</dd></div>")
     steps = ('<ol class="steps"><li><b>Create an employer account.</b> With your work email<span data-if-google hidden>, or with Google</span>.</li>'
-             "<li><b>Paste the job.</b> Title, link to apply, location, description. We open the link to check the job is really there.</li>"
+             "<li><b>Paste the job.</b> Title, location, description and the link to apply, on your own site or in your hiring system. We open the link to check the job is really there.</li>"
              "<li><b>A standard listing is free.</b> It goes live after the check, usually within minutes. To keep it higher, add a boost and pay at the crypto checkout (USDT, BTC, ETH and other coins) or with credits.</li>"
              "<li><b>A boost switches on by itself</b> once the network confirms the payment, at once when paid with credits. When its 30 days end, the job goes back to a standard listing: nothing renews and nothing more is charged.</li></ol>")
     if app_url:
@@ -21328,8 +21335,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          + pay
          + section("Paying, careers pages [[and refunds]]", '<dl class="qa">'
                    "<div><dt>How do I pay?</dt><dd>In crypto, on a checkout page: USDT, BTC, ETH and other coins, or with prepaid credits. A purchase switches on after the payment is confirmed, at once with credits. We do not take cards or bank transfers yet.</dd></div>"
-                   "<div><dt>No careers page of your own?</dt><dd>Use your company page here as one. Link your site's Careers button to it, or embed the list with one line of code: "
-                   f'<a href="{P}/widgets/">badge and widget</a>.</dd></div>'
+                   + NO_CAREERS_QA +
                    "<div><dt>What happens when the job closes?</dt><dd>It is marked as closed and its page stays online.</dd></div>"
                    "<div><dt>Can I get a refund?</dt><dd>A purchase switches on the moment the payment is confirmed, so there is nothing to refund before it runs. A boost with fewer than 10 clicks on Apply in 14 days runs again for free. "
                    "If anything paid did not run as described, write to us and it will be extended or refunded.</dd></div>"
@@ -21455,7 +21461,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
 
         lap('---- /post-a-job/ while everything is free')
         free_steps = ('<ol class="steps"><li><b>Create an employer account.</b> With your work email<span data-if-google hidden>, or with Google</span>.</li>'
-                      "<li><b>Paste the job.</b> Title, link to apply, location, description. We open the link to check the job is really there.</li>"
+                      "<li><b>Paste the job.</b> Title, location, description and the link to apply, on your own site or in your hiring system. We open the link to check the job is really there.</li>"
                       "<li><b>It goes live after the check,</b> usually within minutes. The first jobs of a new account, and every job of a recruiter, are read by a person before they appear, usually within a day (<a href='" + P + "/terms/#s-posting-a-job-here'>the rules</a>).</li>"
                       "<li><b>It stays 30 days</b> in the lists and in search. Edit it, close it or post it again from your account at any time. Nothing is charged.</li></ol>")
         free_how = (('<section class="sec hsec kpanel soft kcta" id="how"><div class="kcta-t"><p class="sec-label">Four steps</p><h2 class="tw">How to <b>post a job</b></h2>'
@@ -21490,8 +21496,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
              + section("How your job [[looks in the list]]", '<p class="note">The row that says “your job” is an example; the others are real listings from today.</p>' + free_demo, label="See it")
              + free_how
              + section("Careers pages [[and closed jobs]]", '<dl class="qa">'
-                       "<div><dt>No careers page of your own?</dt><dd>Use your company page here as one. Link your site's Careers button to it, or embed the list with one line of code: "
-                       f'<a href="{P}/widgets/">badge and widget</a>.</dd></div>'
+                       + NO_CAREERS_QA +
                        "<div><dt>What happens when the job closes?</dt><dd>It is marked as closed and its page stays online.</dd></div></dl>", label="Good to know")
              + section("Questions about [[posting a job for free]]", faq_html(free_pj_qa)
                        + f'<p class="note">What other job sites charge and which let you post free: <a href="{P}/job-posting-sites/">job posting sites for employers, compared from their own pricing pages</a>.</p>', label="Questions"),

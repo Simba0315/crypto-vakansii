@@ -265,13 +265,15 @@
   function fitQuery(p) {
     p = p || {};
     var cats = p.cats || [], skills = p.skills || [], pay = Number(p.pay) || 0, out = ['np=1'];
-    if (!cats.length && !skills.length && !p.where && !pay && !p.etype && !(p.shift || []).length) return null;
+    if (!cats.length && !skills.length && !p.where && !pay && !p.nopay && !p.etype && !(p.shift || []).length) return null;
     if (cats.length) out.push('cat=' + encodeURIComponent(cats.slice().sort().join(',')));
     if (p.where === 'remote') out.push('remote=1'); else if (p.where === 'hybrid') out.push('hybrid=1'); else if (p.where === 'office') out.push('onsite=1');
     if (p.etype) out.push('etype=' + encodeURIComponent(p.etype));       // the search's "Job type": jobs that state this one
     if ((p.shift || []).length === 1) out.push('shift=' + p.shift[0]);      // one time only ("nights"): the jobs that name it
     else if ((p.shift || []).length) out.push('times=' + p.shift.join(','));             // of several any will do: out go the postings that name only other times of the day
-    if (pay >= 1000) out.push('sal=' + pay, 'nosal=1');                  // a job that does not say its pay stays in, as in fitTest()
+    if (pay >= 1000) out.push('sal=' + pay);
+    if (pay >= 1000 && !p.nopay) out.push('nosal=1');                    // a job that does not say its pay stays in, as in fitTest(), unless the visitor hides those
+    if (pay < 1000 && p.nopay) out.push('sal=1');                        // only jobs that state a pay
     if (skills.length) out.push('sk=' + encodeURIComponent(skills.slice().sort().join(',')));
     return out.join('&');
   }
@@ -708,14 +710,14 @@
   function fitTest(p) {
     p = p || {};
     var cats = p.cats || [], skills = p.skills || [], pay = Number(p.pay) || 0;
-    if (!cats.length && !skills.length && !p.where && !pay && !p.etype && !(p.shift || []).length) return null;
+    if (!cats.length && !skills.length && !p.where && !pay && !p.nopay && !p.etype && !(p.shift || []).length) return null;
     return function (j) {
       if (j[22] || (cats.length && cats.indexOf(j[5]) < 0)) return false;
       if ((p.where === 'remote' && !j[4]) || (p.where === 'hybrid' && !j[25]) || (p.where === 'office' && j[4])) return false;
       if (p.etype && !etIs(j[19], p.etype)) return false;
       var sh = (j[32] || '').split(','), can = (p.shift || []).some(function (k) { return sh.indexOf(k) >= 0; });
       if ((p.shift || []).length && !can && (p.shift.length === 1 || ['day', 'evening', 'night'].some(function (k) { return sh.indexOf(k) >= 0; }))) return false;
-      if (pay && j[13] && j[13] < pay) return false;
+      if (pay && j[13] && j[13] < pay || p.nopay && !j[8]) return false;
       return !skills.length || j[7].some(function (t) { return skills.indexOf(t) >= 0; });
     };
   }
@@ -1642,21 +1644,22 @@
     // Without answers, the jobs saved here say it instead (LinkedIn picks jobs "based on your profile, preferences and activity such
     // as applies, searches and saves"): the kinds of work most saved, home or office as most of them, the newest jobs not saved yet.
     // The jobs are asked of the server (the list of every job, 22 MB, was downloaded for this until 25 Nov 2026)
-    var fq = fitQuery(get('hrn_profile', null)), mine = get('hrn_jobs', {}), saved = Object.keys(mine), how = 'fit your answers', href = P + '/for-you/';
+    var fq = fitQuery(get('hrn_profile', null)), mine = get('hrn_jobs', {}), saved = Object.keys(mine), how = '', href = P + '/for-you/';
     (fq ? Promise.resolve(fq) : saved.length >= 2 ? rowsOf(saved).then(function (kept) {
       if (kept.length < 2) return null;
       var cats = {}; kept.forEach(function (j) { cats[j[5]] = (cats[j[5]] || 0) + 1; });
       var top = Object.keys(cats).sort(function (x, y) { return cats[y] - cats[x]; }).filter(function (c) { return cats[c] >= 2 || kept.length < 4; }).slice(0, 2);
       var rem = kept.filter(function (j) { return j[4]; }).length * 2 > kept.length;
       if (!top.length) return null;
-      how = 'are like the jobs you saved'; href = P + '/jobs/?cat=' + encodeURIComponent(top[0]) + (rem ? '&remote=1' : '');
+      how = 'that are like the jobs you saved'; href = P + '/jobs/?cat=' + encodeURIComponent(top[0]) + (rem ? '&remote=1' : '');
       return 'np=1&cat=' + encodeURIComponent(top.slice().sort().join(',')) + (rem ? '&remote=1' : '');
     }) : Promise.resolve(null)).then(function (qs) { return qs ? listOf(qs) : null; }).then(function (got) {
       if (!got) return;
       var fit = got.rows.filter(function (j) { return !mine[j[0]]; }).sort(function (a, b) { return (b[16] || 0) - (a[16] || 0); });
       if (fit.length < 3 || tabs.querySelector('[data-tab="fy"]')) return;
       var t = document.createElement('a'); t.href = href; t.setAttribute('data-tab', 'fy'); t.textContent = 'For you';
-      t.setAttribute('data-more', 'See all ' + got.total.toLocaleString('en-US') + ' that ' + how);
+      // For you asks more of a job than this count does (experience, country, how many of the skills): "See all 11,062 that fit your answers" led to 573 (24 Dec 2026)
+      t.setAttribute('data-more', how ? 'See all ' + got.total.toLocaleString('en-US') + ' ' + how : 'See every job that fits your answers');
       var ul = document.createElement('ul'); ul.className = 'jobs'; ul.setAttribute('data-panel', 'fy');
       ul.innerHTML = fit.slice(0, Math.max(5, (box.querySelector('[data-panel="0"]') || { children: [] }).children.length)).map(homeCard).join('');
       var first = tabs.querySelector('a[data-tab]');
@@ -1679,6 +1682,26 @@
         else more.textContent = a.getAttribute('data-more');
       }
     });
+  })();
+
+  /* ---------- "Jobs by town" of a city: the search the visitor came with stays with each town (24 Dec 2026, see app.js) ---------- */
+  (function () {
+    var box = document.getElementById('towns'), m = /\/locations\/([a-z0-9-]+)\/?$/.exec(location.pathname), kept = null;
+    if (!box || !m) return;
+    try { kept = JSON.parse(sessionStorage.getItem('hrn_towns') || 'null'); } catch (e) {}
+    if (!kept || kept.l !== m[1] || !kept.q) return;
+    var links = [].slice.call(box.querySelectorAll('a[href*="/jobs/?city="]')), chips = links[0] && links[0].parentNode;
+    if (!chips) return;
+    var was = links.map(function (a) { return a.getAttribute('href'); });
+    links.forEach(function (a, i) { a.setAttribute('href', was[i] + '&' + kept.q); });
+    var p = document.createElement('p'); p.className = 'note';
+    p.innerHTML = 'A town opens with your search: <b>' + esc((kept.s || []).join(' · ')) + '</b>. The numbers count every open job in the town. <button class="linkbtn" type="button">Show all jobs instead</button>';
+    p.querySelector('button').addEventListener('click', function () {
+      links.forEach(function (a, i) { a.setAttribute('href', was[i]); });
+      try { sessionStorage.removeItem('hrn_towns'); } catch (e) {}
+      p.remove();
+    });
+    chips.parentNode.insertBefore(p, chips);
   })();
 
   /* ---------- voice search: say it instead of typing it (browsers with speech recognition) ---------- */
@@ -2987,7 +3010,7 @@
   if (root) {
     // is the saved job still open, and when was that seen (a visitor's walk, 24 Dec 2026: only the job's own page said it)
     var listed = function (d) { return '<span class="mj-on">On the employer’s list on ' + MONTHS[Math.floor(d / 100) % 100 - 1] + ' ' + (d % 100) + '</span>'; };
-    var tab = 'all', openSet = null;
+    var tab = 'all', openSet = null, openRow = {}, cmpOn = false, cmpOut = {};
     var daysSince = function (ts) { return Math.floor((Date.now() - ts) / 864e5); };
     var when = function (ts) { try { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
     /* A job from another site (22 Dec 2026): kept under "u:" + a hash of its link (or title and company), with u: 1 and its own link,
@@ -3143,6 +3166,33 @@
         nudge.textContent = quiet ? quiet + (quiet === 1 ? ' application has' : ' applications have') + ' stayed in Applied for 10 days or more. One short, polite follow-up is reasonable. After about three weeks of silence, treat it as a no and move on.' : '';
       }
     };
+    // "Compare": the saved jobs that are open, side by side, by what their postings say. Of the stage that is chosen, the last saved first, eight at most
+    var TIMES = { day: 'Day shift', evening: 'Evening shift', night: 'Night shift', weekdays: 'Weekdays', weekend: 'Weekend work', flex: 'Flexible hours', rotating: 'Rotating shifts', long: 'Shifts of 10 hours or more', oncall: 'On call' };
+    var drawCmp = function () {
+      var btn = $('mj-cmp'), box = $('mj-cmpb'), all = Object.keys(jobs).filter(function (k) { return openRow[k] && mjVisible(k) && jobs[k].st !== 'closed'; });
+      btn.hidden = all.length < 2; if (btn.hidden) cmpOn = false;
+      btn.setAttribute('aria-pressed', String(cmpOn)); btn.querySelector('span').textContent = cmpOn ? 'Close the comparison' : 'Compare';
+      box.hidden = !cmpOn; if (!cmpOn) { box.innerHTML = ''; return; }
+      var stage = all.filter(function (k) { return tab === 'all' || jobs[k].st === tab; }), of = stage.length > 1 ? stage : all;
+      var ks = of.filter(function (k) { return !cmpOut[k]; }).sort(function (a, b) { return (jobs[b].at || 0) - (jobs[a].at || 0); }).slice(0, 8);
+      if (ks.length < 2) { cmpOut = {}; ks = of.slice(0, 8); }
+      var no = '<span class="no">Not stated</span>', row = function (name, f) {
+        var cells = ks.map(function (k) { return f(openRow[k], jobs[k]); });
+        return cells.some(function (c) { return c; }) ? '<tr><th scope="row">' + name + '</th>' + cells.map(function (c) { return '<td>' + (c || no) + '</td>'; }).join('') + '</tr>' : '';
+      };
+      box.innerHTML = '<table><tr><th scope="row"><button class="linkbtn" type="button" id="mj-cmpc" aria-label="Close the comparison">Close</button></th>' + ks.map(function (k) {
+        return '<th scope="col"><a href="' + P + '/job/' + encodeURIComponent(k) + '/">' + esc(openRow[k][1]) + '</a><span>' + esc(openRow[k][2]) + '</span>' +
+          (ks.length > 2 ? '<button class="linkbtn" type="button" data-cmpx="' + esc(k) + '" aria-label="Leave out ' + esc(openRow[k][1]) + ', ' + esc(openRow[k][2]) + '">Leave out</button>' : '') + '</th>';
+      }).join('') + '</tr>' +
+        row('Pay', function (j) { return j[8] ? '<b>' + esc(payShown(j[8])) + '</b>' : ''; }) +
+        row('Where', function (j) { return esc([j[4] ? 'Remote' : j[25] ? 'Hybrid' : '', j[3]].filter(Boolean).join(' · ')); }) +
+        row('Hours', function (j) { return esc([j[19]].concat((j[32] || '').split(',').map(function (x) { return TIMES[x] || ''; })).filter(Boolean).join(' · ')); }) +
+        row('Experience', function (j) { return j[30] ? j[30] + '+ years' : ''; }) +
+        row('Skills', function (j) { return esc((j[7] || []).join(', ')); }) +
+        row('Offers', function (j) { return esc((j[18] || []).join(', ')); }) +
+        row('Posted', function (j) { return esc(j[9] || ''); }) +
+        row('Your note', function (j, r) { return esc(r.note || ''); }).replace(/<span class="no">Not stated<\/span>/g, '') + '</table>';
+    };
     var draw = function (focusKey, control) {
       var boardOn = get('hrn_mj_view', '') === 'board', rowsNow = function () { return Array.prototype.slice.call((boardOn ? board : list).querySelectorAll('[data-s]')); };
       var place = focusKey ? rowsNow().map(function (el) { return el.dataset.s; }).indexOf(focusKey) : -1;
@@ -3194,6 +3244,7 @@
           }).join('') + '</div><p class="mj-text">' + esc(r.note || '') + '</p>' +
           '<input class="nt" id="mj-edit-' + i + '" type="text" placeholder="Add a note: next step, salary discussed…" value="' + esc(r.note || '') + '" aria-label="Note" hidden></li>';
       }).join('');
+      drawCmp();
       $('mj-empty').hidden = !!keys.length;
       $('mj-stage').hidden = boardOn || !keys.length || !!shownKeys.length;
       board.hidden = !boardOn || !keys.length; list.hidden = boardOn; filters.hidden = boardOn && !!keys.length;
@@ -3248,6 +3299,8 @@
     });
     root.addEventListener('click', function (ev) {
       var t = ev.target.closest('button'); if (!t) return;
+      if (t.id === 'mj-cmp' || t.id === 'mj-cmpc') { cmpOn = !cmpOn; cmpOut = {}; drawCmp(); if (cmpOn) { root.querySelector('.mj-panel').scrollIntoView({ block: 'start' }); $('mj-cmpc').focus({ preventScroll: true }); } else $('mj-cmp').focus(); return; }
+      if (t.hasAttribute('data-cmpx')) { cmpOut[t.getAttribute('data-cmpx')] = 1; drawCmp(); $('mj-cmp').focus(); return; }
       if (t.id === 'mj-view') { set('hrn_mj_view', get('hrn_mj_view', '') === 'board' ? '' : 'board'); draw(); return; }
       if (t.id === 'mj-add-x') { formNote(''); fold($('mj-add-b'), false); $('mj-add-b').focus(); return; }
       if (t.hasAttribute('aria-controls')) {
@@ -3378,7 +3431,7 @@
       askedJobs.forEach(function (k) { openSet[k] = false; });
       // the town (24 Dec 2026): two openings of one caregiver job in two towns looked the same. Kept with the job, as a closed one has no answer.
       var towns = 0;
-      rows.forEach(function (j) { openSet[j[0]] = j[31] || true; var r = jobs[j[0]], at = String(j[3] || '').slice(0, 60); if (r && at && r.p !== at) { r.p = at; towns++; } });
+      rows.forEach(function (j) { openRow[j[0]] = j; openSet[j[0]] = j[31] || true; var r = jobs[j[0]], at = String(j[3] || '').slice(0, 60); if (r && at && r.p !== at) { r.p = at; towns++; } });
       // not a change by the person: it must not outdo a newer status or contact on another device (syncMark), so it is written without a mark
       if (towns) { jobsKeep.fresh(); put('hrn_jobs', jobs); Array.prototype.forEach.call(root.querySelectorAll('.trow[data-s] .main .js'), function (el) {
         var r = jobs[el.closest('[data-s]').dataset.s], t = el.textContent; if (!r || !r.p || r.u || t.indexOf(' · ' + r.p) >= 0) return;
@@ -3389,7 +3442,7 @@
         if (row.matches('.mj-card')) row.querySelector('.js').append(' · closed by the employer');
         else row.querySelector('.main').insertAdjacentHTML('beforeend', '<span class="pill warn">Closed by the employer</span>');
       });
-      drawNudge();
+      drawNudge(); drawCmp();
     }).catch(function () {});
     // Links from the builder and this page use the same route, including a second visit to the same fragment.
     var reveal = function () {
