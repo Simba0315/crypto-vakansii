@@ -2139,3 +2139,7 @@ require('./unseen15').forEach(function (text, i) { resume(text.split('\n'), answ
 // 760–903. Document families and ordinary US controls.
 var answers16 = require('./answers16');
 require('./unseen16').forEach(function (text, i) { resume(text.split('\n'), answers16[i]); });
+
+// 904–1047. Initial set. 1048–1107. Independent set.
+var answers17 = require('./answers17');
+require('./unseen17').forEach(function (text, i) { resume(text.split('\n'), answers17[i]); });

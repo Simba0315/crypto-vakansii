@@ -979,7 +979,7 @@
     mother: /^mother tongues?(\(s\))?$/,
     driving: /^driving licen[cs]e$/,
     membership: /^(professional )?memberships$/,
-    vol: /^(committees?( (and|&) leadership| service)?|board (service|roles?|memberships?|positions?|seats?)|service|volunteer(ing| work| experience)?|volunteering (and|&) (community|leadership)|community (service|involvement)|campus involvement|leadership|((extracurricular|leadership (and|&)) )?activities|(voluntary|unpaid) work|giving back|helping out|in the community|service to others)$/,
+    vol: /^(committees?( (and|&) leadership| service)?|boards?|board (service|roles?|memberships?|positions?|seats?)|service|volunteer(ing| work| experience)?|volunteering (and|&) (community|leadership)|community (service|involvement)|campus involvement|leadership|((extracurricular|leadership (and|&)) )?activities|(voluntary|unpaid) work|giving back|helping out|in the community|service to others)$/,
     award: /^(grants?( (and|&) fellowships?)?|fellowships?|honou?rs-awards|awards?( (and|&) (honou?rs|achievements))?|honou?rs( (and|&) awards)?|recognition|distinctions|prizes|accolades|commendations)$/,
     pub: /^(publications?|presentations?|talks|(research )?papers|articles( and talks)?|published work|in print|writing samples)$/,
     course: /^((short )?courses( attended)?|bootcamps?|workshops|seminars( attended)?|coursework|training|courses (and|&) training|training (and|&) courses|professional development|continuing education|classes taken)$/,
@@ -1165,7 +1165,7 @@
   var ROLE_WORD = /\b(volunteer|helper|organizer|fundraiser|mentor|treasurer|president|engineer|developer|analyst|economist|manager|designer|lead|leader|operative|director|specialist|consultant|intern|head|officer|scientist|architect|administrator|coordinator|associate|representative|executive|assistant|founder|owner|researcher|writer|editor|accountant|recruiter|technician|programmer|tester|support|agent|advisor|adviser|partner|vp|cto|ceo|cfo|coo|nurse|rn|lpn|lvn|emt|cna|operator|driver|hostler|courier|teacher|tutor|instructor|professor|cashier|teller|clerk|electrician|mechanic|plumber|welder|carpenter|machinist|installer|inspector|cook|chef|deckhand|midwife|seamstress|waiter|waitress|server|barista|bartender|host|hostess|worker|laborer|loader|picker|packer|stocker|therapist|physiotherapist|pharmacist|physician|dentist|hygienist|phlebotomist|caregiver|aide|housekeeper|janitor|custodian|guard|supervisor|foreman|secretary|receptionist|bookkeeper|paralegal|attorney|lawyer|buyer|planner|dispatcher|trainer|coach|superintendent|member|baker|dishwasher|porter|auditor|medic|armorer|armourer|chief|sergeant|captain|lieutenant|guide|lecturer|fellow|chair|reviewer|interpreter|translator|librarian|dresser|merchandiser|attendant|babysitter|lifeguard|stylist|hairdresser|barber|esthetician|trimmer|apprentice|counselor|student)\b/i;
   var ROLE_END = new RegExp(ROLE_WORD.source + '$', 'i');
   var DEGREE = /\b(hbo|mbo|licenciatura|bachillerato|bacharelado|maestría|licencjat|laurea|máster|mestrado|dottorato|doctorat|bachelor|master|[bm]\.?des|[bm]\.?s\.?ed|[bm]\.?\s?(sc|a|s|ed|eng|tech|comm?|ba|arch|ds|fa)|b\.?e|ph\.?d|ed\.?d|doctor|diploma?|degree|bsn|a\.?a\.?s?|asn|associate|certificate|high school|ged|ll\.?[bm]|[jm]\.?d|pharm\.?d|dnp|mbbs|mpa|mph|msw|abitur|pgce|a[- ]levels?|gcses?|hnd|btec|ib|licence|magister|ingeniero)\b/i;
-  var SCHOOL = /\b(?:university|colleges?|school|institute|academy|universidad(?:e|es)?|colegio|instituto|escuela|escola|faculdade|lycée|institut|scuola|istituto|uniwersytet|politechnika|akademia|szkoła|polytechnic|tafe|hogeschool|universiteit|universitet|skole|skola|högskolan|gymnasiet|høgskole|conservatory|hochschule|gymnasium|tech(?=,|$))\b|universit[éäà]/i;
+  var SCHOOL = /\b(?:boces|university|colleges?|school|institute|academy|universidad(?:e|es)?|colegio|instituto|escuela|escola|faculdade|lycée|institut|scuola|istituto|uniwersytet|politechnika|akademia|szkoła|polytechnic|tafe|hogeschool|universiteit|universitet|skole|skola|högskolan|gymnasiet|høgskole|conservatory|hochschule|gymnasium|tech(?=,|$))\b|universit[éäà]/i;
   var CITY = /^[^,|\d\t]{2,45},\s*[A-Z]{2}(?:\s+\d{5}(?:-\d{4})?)?(?:\s*\((?:hybrid|remote|on[- ]?site)\))?$/i;
   var POSTCODE = /\b(?:(?:ACT|NSW|NT|QLD|SA|TAS|VIC|WA)\s+\d{4}|[A-Z]\d[A-Z]\s?\d[A-Z]\d|[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})$/i;
   var COMPANY_FORM = /\b(?:sp\.?\s*z\s*o\.?\s*o|gmbh|inc|llc|ltd|corp|s\.?a|srl|bv|ab|oy|pty|co)\.?(?=,|$)/i;
@@ -1208,12 +1208,13 @@
     }
     return [p.splice(role, 1)[0], p.join(', ')];
   }
-  function schoolHead(s) {
+  function schoolHead(s, local) {
     // Only a leading degree can introduce a school with "at".
     var at = s.match(/^(.+?)\s+at\s+(.+)$/i), cm = s.split(/,\s+/);
     var p = at && DEGREE.test(at[1]) && !SCHOOL.test(at[1]) ? [at[1], at[2]] : splitHead(s, true);
     if (p.length === 2 && CITY.test(p[1]) && (SCHOOL.test(p[0]) || !DEGREE.test(p[0]))) return ['', p.join(', ')];
     if (p.length === 1 && cm.length > 1) {
+      if (local && cm.length === 2 && !SCHOOL.test(cm[0]) && !CITY.test(s) && !DEGREE.test(cm[1])) return cm;
       if (!SCHOOL.test(cm[0]) && /(?:gymnasiet|skole|skola|universitet|högskolan|hogeschool|universiteit)\b/i.test(cm[1])) return [cm[0], cm.slice(1).join(', ')];
       for (var i = 1; i < cm.length; i++) {
         if (SCHOOL.test(cm[i]) && DEGREE.test(cm[0])) { p = [cm.slice(0, i).join(', '), cm.slice(i).join(', ')]; break; }
@@ -1290,6 +1291,10 @@
       var mark = edu && line.match(/(?:\s+[-–—|]\s+|\t)((?:\d+(?:\.\d+)?\s*(?:%|C?GPA)|C?GPA:?\s*\d+(?:\.\d+)?)(?:\/\d+(?:\.\d+)?)?)$/i);
       var honor = edu && line.match(/,\s*((?:(?:magna|summa) )?cum laude)$/i);
       var d = datedHead(mark || honor ? line.slice(0, (mark || honor).index) : line, edu, clients);
+      // A squeezed employer-city separator still precedes a state code and a date row.
+      if (!edu && !d.dates && i && ROLE_WORD.test(lines[i - 1]) && RX_RANGE.test(lines[i + 1])) {
+        d.head = d.head.replace(/([a-z])-([A-Z][A-Za-z ]+, [A-Z]{2})$/, '$1, $2');
+      }
       if (honor && !d.dates) d = datedHead(line, edu, clients);
       // An overall period of service covers several individually dated postings.
       if (!edu && d.dates && /\b(army|navy|corps|guard|air force|space force|reserve)$/i.test(d.head) && rank.test(lines[i + 1]) && RX_RANGE.test(lines[i + 1])) {
@@ -1305,15 +1310,17 @@
       d.short = d.head && line.length <= 100 && (!/[.!?;]$/.test(line) || COMPANY_FORM.test(line));
       if (d.head && (d.short || d.dates)) {
         var separate = ROLE_END.test(lines[i - 1]) || ROLE_END.test(lines[i + 1]);
-        var p = edu ? schoolHead(d.head) : employerFirst(lines, i, d) ? ['', d.head] : jobHead(d.head, d.dates, separate);
+        var p = edu ? schoolHead(d.head, local) : employerFirst(lines, i, d) ? ['', d.head] : jobHead(d.head, d.dates, separate);
         if (service && d.dates) { var post = d.head.match(rank); p = [post[1], service + ', ' + post[2]]; }
         // In a localized job list the position need not contain an English job word.
-        if (local && !/[|\t]/.test(d.head) && (d.dates || !CITY.test(d.head) &&
+        if (!edu && local && !/[|\t]/.test(d.head) && (d.dates || !CITY.test(d.head) &&
             (dateRange(lines[i + 1] || '') || RX_YEAR.test(lines[i - 1]) && datedHead(lines[i - 1]).head === ''))) {
           var pair = d.head.match(/^([^,]+),\s*(.+)$/);
           if (pair && !COMPANY_FORM.test(pair[1])) p = [pair[1], pair[2]];
         }
-        if (local && !d.dates && employerLine(d.head) && RX_YEAR.test(lines[i + 1]) && datedHead(lines[i + 1]).head) p = ['', d.head];
+        if (edu && local && !d.dates && !p[0] && !SCHOOL.test(d.head) && !RX_YEAR.test(lines[i + 1]) && RX_YEAR.test(lines[i + 2]) &&
+            !datedHead(lines[i + 2]).head) p = [d.head, ''];
+        if (!edu && local && !d.dates && (employerLine(d.head) || /\t/.test(lines[i + 1]) && !ROLE_WORD.test(d.head)) && RX_YEAR.test(lines[i + 1]) && datedHead(lines[i + 1]).head) p = ['', d.head];
         d[edu ? 'what' : 'role'] = p[0]; d.org = p[1];
         var note = edu && d.what && d.org.match(/,\s*(GPA\b.+)$/i);
         if (note) { d.what += ', ' + note[1]; d.org = d.org.slice(0, note.index); }
@@ -1350,10 +1357,11 @@
     }
     // A range before an employer may belong to the next title. A range in
     // parentheses after the employer can span several individually dated roles.
-    var scope = org && first.dates && next && !next.dates && /(?:^\$[\d.]|[\d,]+ employees?\b|\brevenue\b)/i.test(next.head);
+    var span = rows[i + 2];
+    var scope = org && (first.dates || span && span.dates && !span.head) && next && !next.dates && /(?:^\$[\d.]|[\d,]+ employees?\b|\brevenue\b)/i.test(next.head);
     if (org && first.dates && !first.tenure && next && !next.dates && !scope) return;
     if (org) group = first.org && !first.role ? first.org : first.head.replace(/\t/g, ', ');
-    var title = group && datedRole(rows, i + (scope ? 2 : org ? 1 : 0));
+    var title = group && datedRole(rows, i + (scope ? (first.dates ? 2 : 3) : org ? 1 : 0));
     if (!title) return;
     // A role-first row can supply its own employer, ending the previous group.
     if (!org && companyRow(rows[title.end]) && !datedRole(rows, title.end + 1)) return;
@@ -1493,7 +1501,9 @@
   }
   // Contacts and personal details.
   function nameCase(s) {
-    return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[ '’.-])\S/g, function (x) { return x.toUpperCase(); }) : s;
+    if (s !== s.toUpperCase()) return s;
+    return s.toLowerCase().replace(/(^|[ '’.-])\S/g, function (x) { return x.toUpperCase(); })
+      .replace(/\bMc[a-z](?=[a-z]{2})/g, function (x) { return 'Mc' + x.charAt(2).toUpperCase(); });
   }
   function jobHeadline(line) {
     if (/^[^,|@:]+,\s+[^,|@:\d]+$/.test(line) && ROLE_END.test(line.split(',')[0]) && !CITY.test(line)) return true;
@@ -1541,7 +1551,7 @@
     if (POSTCODE.test(s) || /,\s*(?:[a-z ]+ \d{5}(?:-\d{4})?|UAE|USA)$|^\d{1,6}\s+\S|^p\.?\s*o\.? box\b|(?:stra[sß]s?e|weg|platz|gasse|allee)\s+\d+\w?$|\d+\w?,\s*\d{4,6}\s+\S/i.test(s)) return true;
     var base = s.replace(CREDENTIAL, '');
     if (first && / /.test(base) && /^,\s*(RN|JD|MD|II|Jr|Sr|BA|BS|MA|MS|DO|PE|RA)$/i.test(s.slice(base.length))) return false;
-    return CITY.test(s) || TOWN_STATE.test(s) || /^(remote|hybrid|open to relocation)$/i.test(s) || (base === s && /^[^,\d]{2,35},\s*[^,\d]{2,25}$/.test(s));
+    return CITY.test(s) || /^[A-ZÀ-Þ][^,\d|]+, (NSW|QLD|ACT|VIC|TAS)$/.test(s) || TOWN_STATE.test(s) || /^(remote|hybrid|open to relocation)$/i.test(s) || (base === s && /^[^,\d]{2,35},\s*[^,\d]{2,25}$/.test(s));
   }
   // Search only the contact block. A reference's phone and a project URL belong
   // to those entries even when the applicant has no phone or personal website.
@@ -1558,16 +1568,29 @@
     }).filter(Boolean);
   }
   function contactTown(line) {
-    if (ROLE_WORD.test(line.split(/[,|]/)[0])) return line;
-    return line.replace(/^([A-ZÀ-Þ][a-zà-ž'-]+(?: [a-zA-ZÀ-ž'-]+){0,3})\s*(?:\||,)\s*(?=[+\d(]|[\w.-]+@)/, 'Address: $1 | ');
+    if (ROLE_WORD.test(line.split(/[,|·•]/)[0])) return line;
+    return line.replace(/^([A-ZÀ-Þ][a-zà-ž'-]+(?: [a-zA-ZÀ-ž'-]+){0,3})\s*[,|·•]\s*(?=[+\d(]|[\w.-]+@)/, 'Address: $1 | ');
   }
   function contactLabel(part) {
     return part.replace(/^(?:correo(?: electr[oó]nico)?|courriel|correio eletr[oôó]nico|e-post|epost|telefoon|telefoonnummer|mobiel|tlf\.?|posta elettronica|poczta elektroniczna|mail|tel[eé]fono|tel[eé]fone|celular|m[oó]vil|téléphone|t[eé]l\.?|portable|cellulare|telefon(?: komórkowy)?|mobil|handy)\s*:\s*/i, '')
       .replace(/^(?:direcci[oó]n|domicilio|adresse|endere[cç]o|morada|indirizzo|anschrift|adres|woonplaats|ort|by|sted|adress|bosted)\s*:\s*/i, 'Address: ');
   }
+  // In a localized header, a title can precede the town. Prefer an explicit
+  // address or the last standalone place next to the contact information.
+  function bareTown(lines) {
+    var town = '';
+    lines.slice(1).some(function (line) {
+      if (/^(?:address|city):/i.test(contactLabel(line)) || personalAddress(line) && !line.match(PHONE)) {
+        town = ''; return true;
+      }
+      if (/^[A-ZÀ-Þ][a-zà-ž'-]+(?: [A-ZÀ-Þ][a-zà-ž'-]*)?$/.test(line) && !ROLE_WORD.test(line) && !headingOf(line)) town = line;
+    });
+    return town;
+  }
   function contacts(lines, out, left, local) {
     var links = [], intro = [], url = new RegExp(URLISH.source, 'gi');
     lines = headerNotes(lines, left);
+    var town = local || out.name && out.title ? bareTown(lines) : '';
     nameAndTitle(lines, out);
     var keep = function (k, s) {
       if (!out[k]) out[k] = s;
@@ -1589,6 +1612,7 @@
           out.cert.push({ name: part, org: '', date: '' }); return;
         }
         if (/^@[\w.-]+$/.test(part)) { links.push(part); return; }
+        if (/^\d{2} \d{2} \d{2} \d{2}$/.test(part) || local && /^(?:\d{3} \d{2} \d{3}|\d{4} \d{4})$/.test(part) && !RX_RANGE.test(part)) { keep('phone', part); return; }
         if (PRIVATE_LINE.test(part)) { left.push(part); return; }
         var label = part.match(/^([a-z ]+?)\s*[:：]\s*(.+)$/i), field = label && CONTACT_FIELD[label[1].toLowerCase()];
         if (typeof field === 'string' && !/\s\w+\s*:/.test(label[2])) {
@@ -1611,7 +1635,7 @@
           return;
         }
         var base = s.replace(CREDENTIAL, ''), suffix = s.slice(base.length);
-        if (personalAddress(s, !out.name) || out.name && (out.title || / · /.test(line)) && parts.length > 1 && line.match(EMAIL) &&
+        if (personalAddress(s, !out.name) || out.name && s === town || out.name && (out.title || / · /.test(line)) && parts.length > 1 && line.match(EMAIL) &&
             /^[A-ZÀ-Þ][A-Za-zÀ-ž'-]+(?: (?:de |del |am )?[A-ZÀ-Þ][A-Za-zÀ-ž'-]+){0,3}$/.test(s) && !ROLE_WORD.test(s)) {
           if (!out.place || (/^\d|^p\.?\s*o\.? box| \d+\w?$/i.test(out.place) && out.place.indexOf(s) < 0)) out.place = [out.place, s].filter(Boolean).join(', ');
           else if (s !== out.place) left.push(s);
@@ -1626,18 +1650,35 @@
     return intro;
   }
   // The profile page has its own navigation and employment badges.
-  function profilePage(lines, out, gaps) {
-    var contact = lines[2] && lines[2].match(/^(.+?)\s*·\s*Contact info$/i);
-    if (!contact && !/^\d[\d,]*\+? connections?$/i.test(lines[3])) return;
+  function profilePage(lines, out, gaps, left) {
+    var contact = lines[2] && lines[2].match(/^(.+?)(?:\s*·\s*|\s+)Contact info$/i);
+    var counts = /^(?:endorsed by )?[\d,]+\+? (?:followers?|connections?)(?:[\s·]+[\d,]+\+? connections?)?$/i;
+    if (!contact && !counts.test(lines[3])) return;
     if (!lines[0] || !lines[1] || /[@\d]/.test(lines[0]) || !/^[^|]+ [^|]+/.test(lines[0])) return;
-    out.name = nameCase(lines[0]); out.title = lines[1]; out.place = contact ? contact[1] : lines[2];
+    out.name = nameCase(headerNotes([lines[0]], left)[0] || lines[0]); out.title = lines[1]; out.place = contact ? contact[1] : lines[2];
     lines.splice(0, 3); gaps.splice(0, 3);
     for (var i = lines.length - 1; i >= 0; i--) {
       var s = lines[i];
-      if (/^(?:contact info|(?:endorsed by )?[\d,]+\+? connections?)$/i.test(s) ||
+      var duration = s.replace(/^(?:full-time|part-time|contract|internship)\s*·\s*/i, '');
+      if (duration !== s && DURATION.test(duration)) lines[i] = duration;
+      else if (/^contact info$/i.test(s) || counts.test(s) ||
           /^(full-time|part-time|contract|internship)$/i.test(s) && RX_RANGE.test(lines[i + 1])) {
         lines.splice(i, 1); gaps.splice(i, 1);
       } else lines[i] = s.replace(/\s+·\s+(hybrid|remote|on-site)$/i, ', $1');
+    }
+    return true;
+  }
+  // A narrow header may wrap a name. Require both words in the email handle.
+  function splitName(lines, out, gaps) {
+    var word = /^[A-ZÀ-Þ][A-Za-zÀ-ž'’-]+$/, ids, name;
+    for (var i = 0; i + 2 < lines.length; i++) {
+      if (!word.test(lines[i]) || !word.test(lines[i + 1]) || !ROLE_WORD.test(lines[i + 2])) continue;
+      if (i && !headingOf(lines[i + 3] || '')) continue;
+      ids = ids || (lines.join('\n').match(EMAIL) || []).slice(0, 1);
+      name = lines[i] + ' ' + lines[i + 1];
+      if (!contactName(name, ids) || headingOf(lines[i]) || /[\d@]/.test(lines[i + 2])) continue;
+      out.name = nameCase(name); out.title = lines[i + 2];
+      lines.splice(i, 3); gaps.splice(i, 3); return;
     }
   }
   // Read a main heading back from the end of a contact sidebar. A headline
@@ -1761,19 +1802,32 @@
   }
   // Application fields can be stacked, or share a printed row.
   function formLines(text) {
-    if (!/(?:position desired|desired position|employer|graduated|from)\s*:/i.test(text)) return text;
-    return text.replace(/^(?:position desired|desired position)\s*:\s*/gim, 'Position: ')
+    if (!/(?:position (?:desired|sought)|desired position|employer|graduated|from)\s*:/i.test(text)) return text;
+    return text.replace(/^(?:position (?:desired|sought)|desired position)\s*:\s*/gim, 'Position: ')
       .replace(/(?: {2,}|\t+)(?=(?:available|from|(?:year )?graduated)\s*:)/ig, '\n')
       .replace(/^school:[ \t]*(.+)\n(?:year )?graduated:[ \t]*(?:yes,?[ \t]*)?(\d{4})\s*$/gim, '$1\t$2');
   }
   // Only reorder a table if the header identifies each column.
   function jobColumns(cells) {
-    var keys = {}, labels = { dates: /^(dates?|period)$/i, org: /^(employer|company|organi[sz]ation)$/i,
+    var keys = {}, labels = { dates: /^(dates?|period|from\s*[-–—]\s*to)$/i, org: /^(employer|company|organi[sz]ation)$/i,
       role: /^(position|role|job title)$/i, text: /^(duties|responsibilities|description)$/i };
     cells.forEach(function (cell, i) {
       for (var key in labels) if (labels[key].test(cell.trim())) keys[key] = i;
     });
     if (keys.dates != null && keys.org != null && keys.role != null && cells.length === (keys.text == null ? 3 : 4)) return keys;
+  }
+  // Vertical forms repeat the same fields in potentially different orders.
+  function verticalJob(lines, i) {
+    var labels = [], values = [], columns, row;
+    while (labels.length < 4 && lines[i] && (row = lines[i].match(/^([A-Za-z –—-]+?):?(?:\t+| {2,})(\S.*)$/))) {
+      labels.push(row[1]); values.push(row[2]); i++;
+      columns = jobColumns(labels);
+      if (columns && (labels.length === 4 || !/^(duties|responsibilities|description)\b/i.test(lines[i]))) {
+        var job = tableJobs([values.join('\t')], 0, columns);
+        if (job) job.end = i;
+        return job;
+      }
+    }
   }
   function tableJobs(lines, i, columns) {
     var jobs = [], n = columns.text == null ? 3 : 4;
@@ -1840,20 +1894,34 @@
   // A trailing page number must be attached to the applicant's own name.
   function runningHeader(line, header) {
     if (!/\d$/.test(line) || line.length > 110) return false;
-    var m = line.match(/^(?:resume of )?(.+?)(?:,?\s+page\s+|\s+[-–—|]\s+)(\d{1,2})(?: of \d+)?$/i);
+    var m = line.match(/^(?:resume of )?(.+?)(?:(?:\s*[,–—|-])?\s+page\s+|\s+[-–—|]\s+)(\d{1,2})(?: of \d+)?$/i);
     if (!m) return false;
     var label = m[1].toLowerCase();
     return header.some(function (s) {
-      var name = s.replace(/^(?:dr|mr|ms|mrs)\.?\s+/i, '').replace(CREDENTIAL, '').toLowerCase();
+      var name = s.replace(/^resume of /i, '').replace(/^(?:dr|mr|ms|mrs)\.?\s+/i, '').replace(CREDENTIAL, '').toLowerCase();
       return name.indexOf(' ') > 0 && (name === label || name.charAt(0) + '. ' + name.split(' ').pop() === label);
     });
   }
-  // Strip contact icons and ratings, but keep a lone star used as a bullet.
+  // Use symbol blocks rather than a list of individual icons. Leave punctuation,
+  // accents and letters alone, including the dashes in dates.
+  var GLYPH = /[\u00ab\u00bb\u2039\u203a\u2190-\u21ff\u2300-\u23ff\u2500-\u27ff\u2900-\u2bff]|[\ud83c-\ud83e][\udc00-\udfff]/;
   function decorations(text) {
-    return text.replace(/^[ \t]*[☎✉⌂✆]\ufe0f?[ \t]*/gm, '').replace(/[☎✉⌂✆]\ufe0f?[ \t]*/g, ' | ')
-      .replace(/^[ \t]*[→➜➤]\ufe0f?[ \t]*/gm, '• ').replace(/[ \t]+[◆♦◇][ \t]+/g, ' | ')
-      .replace(/^([^\n]+?)[ \t]*[●○★☆]{2,}[ \t]*$/gm, '• $1')
-      .replace(/^[✦★☆][ \t]*([^\n]+?)[ \t]*[✦★☆][ \t]*$/gm, '$1');
+    var icon = '(?:' + GLYPH.source + ')\\ufe0f?', first = new RegExp('^\\s*' + icon + '\\s*');
+    var rating = new RegExp('\\s*(?:' + icon + '){2,}\\s*(?:[|/]\\s*)?', 'g');
+    var between = new RegExp('[ \\t]+(' + icon + ')(?=\\s|$)', 'g'), counts = {};
+    text.replace(between, function (all, mark) { counts[mark] = (counts[mark] || 0) + 1; return all; });
+    return text.split('\n').map(function (s) {
+      if (!GLYPH.test(s)) return s;
+      var rated = s.replace(rating, ', ');
+      if (rated !== s) return '• ' + rated.replace(/, $/, '');
+      var body = s.replace(first, ''), contact = body.match(EMAIL) || body.match(PHONE);
+      var plain = body.replace(between, function (all, mark, i) {
+        if (i + all.length === body.length && headingOf(body.slice(0, i))) return '';
+        return contact || counts[mark] > 1 ? ' |' : all;
+      }).trim();
+      if (body !== s && !headingOf(plain) && !localHeading(plain) && !contact) return '• ' + plain;
+      return plain.replace(/(?:\s*\|\s*){2,}/g, ' | ');
+    }).join('\n');
   }
   // A label column continues down the page. Empty left cells keep the row's date.
   function labelRows(text) {
@@ -1876,12 +1944,13 @@
   // Page breaks, wrapped lines and section boundaries.
   function resumeLines(text, gaps) {
     text = String(text || '').replace(/\r\n?/g, '\n').replace(/\f/g, '\n\f\n').replace(/ /g, ' ');
-    if (/[☎✉⌂✆✦★☆◇♦◆➜➤→●○]/.test(text)) text = decorations(text);
-    text = formLines(resumeMarkup(text));
+    text = resumeMarkup(text);
+    if (GLYPH.test(text)) text = decorations(text);
+    text = formLines(text);
     var blanks = [], lines = /^(?:name|phone|e-?mail)(?:\t|  )/im.test(text) ? labelRows(text) : resumeColumns(text);
     if (/ practice\b|^\s*\d.*\. /im.test(text)) lines = layoutRows(lines);
     lines = lines.map(function (l, i, rows) {
-      if (/^(?:course|degree|qualification|examination)\s+(?:institution|college|school|institute)\b.*\byear\b.*\b(?:percentage|marks|grade|cgpa)\b/i.test(l.trim()) && RX_YEAR.test(rows[i + 1])) return '';
+      if (/^(?:year|course|degree|qualification|examination)\s+.*\b(?:institution|college|school|institute)\b.*\b(?:percentage|marks|grade|cgpa|result)\b/i.test(l.trim()) && /\byear\b/i.test(l) && RX_YEAR.test(rows[i + 1])) return '';
       if (l !== '\f') l = l.replace(EMPTY_COMMAS, ',').trim();
       if (/^(-{3,}|={3,})$/.test(l)) return '';
       if (l) blanks.push(i + 1 < rows.length && /^\s*(-{3,}|={3,})?\s*$/.test(rows[i + 1]));
@@ -1893,7 +1962,8 @@
     lines.forEach(function (line, i) {
       if (line === '\f' || runningHeader(line, header) || /^(?:page\s+\d+(?:\s*(?:of|\/)\s*\d+)?|\d+\s*\/\s*\d+)$/i.test(line) ||
           (/^\d{1,2}$/.test(line) && (i === lines.length - 1 || lines[i + 1] === '\f' || lines[i + 1] === lines[0]))) { page = true; return; }
-      if (page && header.indexOf(line) >= 0) return;
+      if (page && (header.indexOf(line) >= 0 || (line.match(EMAIL) || line.match(PHONE)) &&
+          line.split(/\s*[|·•\t]\s*/).every(function (part) { return header.some(function (h) { return h.split(/\s*[|·•\t]\s*/).indexOf(part) >= 0; }); }))) return;
       if (top && headingOf(line) && !HEADS.head.test(line.toLowerCase())) top = false;
       if (top) header.push(line);
       page = false;
@@ -1912,7 +1982,7 @@
     if (/^(mother tongue|other language|driving licen|digital skills)/i.test(line)) {
       return line.match(/^(mother tongues?(?:\(s\))?|other languages?(?:\(s\))?|driving licen[cs]e|digital skills)(?:[:：]|\s)\s*(.+)$/i);
     }
-    var cell = line.match(/^([^\t:]{2,48})\t+(.+)$/);
+    var cell = line.match(/^([^\t:]{2,48}?)(?:\t+| {3,})(\S.*)$/);
     return cell && !ROLE_END.test(cell[1]) && headingOf(cell[1]) ? cell : line.match(/^([^:：\t]{2,48})[:：]\s*(.+)$/);
   }
   // Without headings, require evidence of a job or degree.
@@ -2037,6 +2107,7 @@
       if (inline && qualificationRow(line) && !/^(education|certifications?|skills?|experience|awards?)$/i.test(inline[1])) inline = null;
       if (h === 'skills' && !HEADS.skills.test(line.toLowerCase()) &&
           (companyAndRole(lines, i) || TOWN_STATE.test(next) && RX_RANGE.test(lines[i + 2]))) return { h: '' };
+      if (/^(career|employment) (break|gap)$/i.test(line) && RX_RANGE.test(next)) return { h: '' };
       if (hash && !h) return { h: hash[1].length === 2 ? 'unknown' : '' };
       // A name such as Robin Grant can look like a qualified section heading.
       var contact = /\w@[\w.-]+\.|linkedin\.com\/in\//i;
@@ -2064,6 +2135,13 @@
       opening = false;
     });
     return heads;
+  }
+  // On a profile, an issue date closes a title / issuer / date block.
+  function issuedCredential(certs, line) {
+    var end = certs.length, name = certs[end - 2], issuer = certs[end - 1];
+    if (!/^issued\s/i.test(line) || !RX_YEAR.test(line) || typeof name !== 'string' || typeof issuer !== 'string') return false;
+    certs.splice(end - 2, 2, { name: name.replace(MARK, ''), org: issuer, date: line });
+    return true;
   }
   function sectionLine(sec, at, line, inline) {
     // Preserve column boundaries in headers. Prose uses ordinary spaces.
@@ -2127,6 +2205,7 @@
       var columns = jobColumns(line.split('\t'));
       if (columns) block = tableJobs(lines, i + 1, columns);
     }
+    if (!block && /^(?:dates?|period|from|employer|company|position|job title|role|duties|responsibilities|description)\b/i.test(line) && /\t|  /.test(line)) block = verticalJob(lines, i);
     if (/^experience\s+\d/i.test(line) && DURATION.test(line.slice(10).trim())) block = timelineJobs(lines, i + 1);
     if (block) {
       // Explicit columns outrank guesses based on words in an employer's name.
@@ -2153,12 +2232,12 @@
     return true;
   }
   function importDetail(line, head) {
-    if (/^authori[sz]ed to work in the (?:US|United States) for any employer\.?$/i.test(line)) {
+    if (/^(?:willing to relocate:\s*\S.*|authori[sz]ed to work in the (?:US|United States) for any employer\.?)$/i.test(line)) {
       return head.some(function (s) { return ROLE_WORD.test(s) || !!s.match(PHONE); });
     }
     return (PRIVATE_LINE.test(line) || /^(declaration|available)\s*:\s*\S/i.test(line)) && !/\|\s*(name|phone|address|position|e-?mail)\s*[:：]/i.test(line);
   }
-  function resumeSections(lines, left, gaps) {
+  function resumeSections(lines, left, gaps, profile) {
     var sec = { head: [], summary: [], cert: [], jobs: [], labels: {}, other: left }, at = 'head', mark = '', inferred = false;
     sec.local = lines.some(function (s) { return !!localHeading(s.replace(/[:\t].*$/, '')); });
     var starts = employmentDates(lines, gaps), heads = sectionHeads(lines, gaps, sec.local);
@@ -2202,6 +2281,7 @@
       if (at === 'other') { left.push(line); return; }
       if (at === 'exp') line = line.replace(/^(job title|position|employer|address)\s*:\s*/i, '');
       if ((at === 'head' || (at === 'exp' && !sec.exp.length)) && /^(?:I(?:['’]\w+)?\s|authori[sz]ed to work\b|willing to relocate\b)/i.test(line)) { sec.summary.push(line); return; }
+      if (profile && at === 'cert' && issuedCredential(sec.cert, line)) return;
       if (at === 'edu' && educationLine(sec, line)) return;
       if ((inferred || at === 'vol') && (at === 'edu' ? SCHOOL.test(line) : ROLE_WORD.test(line) && RX_RANGE.test(line))) line = line.replace(MARK, '');
       if (!h && (at === 'head' || inferred)) {
@@ -2246,10 +2326,11 @@
   T.parseResume = function (text) {
     var out = { name: '', title: '', email: '', phone: '', place: '', links: '', summary: '', skills: '', exp: [], edu: [], proj: [], cert: [], lang: [], vol: [], award: [], pub: [], course: [], ref: [] };
     var gaps = [], lines = resumeLines(text, gaps), left = [];
-    profilePage(lines, out, gaps);
-    columnHeader(lines, out, gaps);
+    var profile = profilePage(lines, out, gaps, left);
+    if (!out.name) splitName(lines, out, gaps);
+    if (!out.name) columnHeader(lines, out, gaps);
     contactBlock(lines, gaps);
-    var sec = resumeSections(lines, left, gaps);
+    var sec = resumeSections(lines, left, gaps, profile);
     if (sec.title) out.title = sec.title.join(' ');
     out.summary = contacts(sec.head, out, left, sec.local).concat(sec.summary).map(function (line) {
       return (MARK.test(line) ? '\n' : ' ') + line.replace(MARK, '').replace(/\s+/g, ' ');
@@ -2262,7 +2343,7 @@
         out.exp.push(job);
       });
     });
-    out.edu = entries(sec.edu || [], true, left);
+    out.edu = entries(sec.edu || [], true, left, false, localHeading(sec.labels.edu || '') === 'edu');
     out.proj = projectsOf(sec.proj || [], left);
     out.vol = entries(sec.vol || [], false, left);
     out.vol.forEach(function (v) {

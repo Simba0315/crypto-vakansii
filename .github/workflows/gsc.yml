@@ -20,7 +20,7 @@ concurrency:
 jobs:
   report:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30     # 7 minutes on most days; on 23 Dec 2026 Google answered slowly, the run was cut at 10 and the day's record was lost
     steps:
       - uses: actions/checkout@v4
         with:

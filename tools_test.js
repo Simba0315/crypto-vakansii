@@ -1343,9 +1343,42 @@ const foot = T.parseResume('Tara Ellis\nEducation\nBA, Ivy College, 2020\nPublic
 eq('import: preserve both papers but not the page header', foot.pub.map(x=>x.name),
   ['J. Moss. Design. Art Journal. 2022.','J. Moss. Form. Art Journal. 2021.']);
 }
-for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144], [16, 144]]) {
+{
+const [dk,indeed,page,table,pages,boards,signs,nurse,no,side] = require('./tests/resume/round17_in').map(T.parseResume);
+eq('import: local eight-digit number and degree', [dk.title,dk.place,dk.phone,dk.edu[0]],
+  ['','Aarhus C','20 12 34 56',{what:'Professionsbachelor i sygepleje',org:'VIA Eksempel',dates:'2011 – 2014'}]);
+eq('import: both Indeed notices are visible for review', [indeed.summary,indeed.unplaced,indeed.exp[0].org],
+  ['', ['Willing to relocate: Anywhere','Authorized to work in the US for any employer'],'Sample Senior Living, Memphis, TN']);
+eq('import: profile counts, total and credential', [page.name,page.place,page.summary,page.exp.map(x=>x.org),page.cert],
+  ['Samir Patel','Austin, Texas Metropolitan Area','Data analyst who likes messy spreadsheets.',
+   ['Example Energy, Austin, Texas, United States, On-site','Example Energy','Sample County Government'],
+   [{name:'Tableau Desktop Specialist',org:'Tableau',date:'Issued Mar 2022'}]]);
+eq('import: one label per row', [table.title,table.exp.length,table.exp[0].org,table.exp[1],table.edu[0].org],
+  ['Maintenance Mechanic',2,'Sample Bottling Co., Buffalo, NY',
+   {role:'Millwright Helper',org:'Example Steel, Lackawanna, NY',dates:'04/2009 – 05/2015',text:'Aligned pumps and shafts'},'Example BOCES']);
+eq('import: keep two jobs across three pages', pages.exp.map(x=>x.text),
+  ['Run a front office of nine people\nCut no-shows from 14% to 6% with text reminders\nNegotiated supply contracts, saving $18,000 a year','Posted 200 claims a day']);
+eq('import: employer description before the total tenure', [boards.exp.length,boards.exp[0].role,boards.exp[1].org,boards.exp[2].org,boards.vol[0].org],
+  [3,'Vice President, Operations','GULF SAMPLE ENERGY, INC., Houston, TX','EXAMPLE DRILLING LLC, Midland, TX','Example Food Bank']);
+eq('import: symbols in four positions', [signs.name,signs.title,signs.exp[0].text,signs.skills,signs.lang.map(x=>x.name)],
+  ['Nina Holt','Pastry Chef','Make 300 croissants a morning\nTrained four bakers','Laminated dough, Chocolate, Costing',['English','German']]);
+eq('import: ordinary name credentials and title with unit', [nurse.name,nurse.place,nurse.exp[0].role],
+  ['Angela Ruiz, RN, BSN','4 Example Court, Tucson, AZ 85701','Registered Nurse, Telemetry']);
+eq('import: standalone Norwegian town', [no.place,no.title], ['Bergen','']);
+eq('import: a split name with supporting contact info at the end', [side.name,side.title,side.place], ['Jordan McAllister','Sales Manager','Tampa, FL']);
+const explicit = T.parseResume('Jan Bos\nMonteur\nWoonplaats: Utrecht\njan.bos@example.com\nWerkervaring\nMonteur, Autohuis, 2021 – heden');
+eq('import: a labelled address outranks a short local title', [explicit.title,explicit.place], ['Monteur','Utrecht']);
+const arrow = T.parseResume('Mara Dean\nmara@example.com\nExperience\nSales Manager | Bee Co | 2022 - Present\nPromoted 2 → 3 managers.\nSkills\nC#, C++, F#');
+eq('import: an arrow inside a sentence is not a column', [arrow.exp[0].text,arrow.skills], ['Promoted 2 → 3 managers.','C#, C++, F#']);
+const next = T.parseResume('Marie Cole\nmarie@example.com\nExperience\nLead | West Ltd | 2018-2023\nPage 2\nReferences\nJo King | jo@example.com | 214-555-0100');
+eq('import: keep different contact information after a page break', next.ref[0].contact, 'jo@example.com · 214-555-0100');
+const solo = T.parseResume('Anna\nCook\nanna@example.com\nExperience\nCook | Town Diner | 2019-2020');
+eq('import: a one-word name beside a profession', [solo.name,solo.title], ['Anna','Cook']);
+}
+for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 144], [16, 144], [17, 204]]) {
   const sources = require('./tests/resume/unseen' + round), answers = require('./tests/resume/answers' + round);
   eq('import: complete resumes and answers', [sources.length, answers.length], [count, count]);
+  let independent = 0;
   sources.forEach((source, i) => {
     const got = Object.fromEntries(Object.entries(T.parseResume(source)).filter(([, value]) => value.length));
     // The builder displays all-capital names in title case. Strict comparison
@@ -1354,8 +1387,11 @@ for (const [round, count] of [[11, 60], [12, 100], [13, 144], [14, 144], [15, 14
     if (/^[A-Z]+( [A-Z]+)+$/.test(want.name)) {
       want.name = want.name.toLowerCase().replace(/\b[a-z]/g, x => x.toUpperCase());
     }
-    ok('import: round ' + round + ' resume ' + (i + 1) + ' including unplaced lines', require('util').isDeepStrictEqual(got, want), got);
+    const exact = require('util').isDeepStrictEqual(got, want);
+    if (round === 17 && i >= sources.sets[1].start) independent += Number(exact);
+    else ok('import: round ' + round + ' resume ' + (i + 1) + ' including unplaced lines', exact, got);
   });
+  if (round === 17) ok('import: independent resumes, at least 55 of 60 exact', independent >= 55, independent);
 }
 const resumeMix = require('./tests/resume/mix');
 for (const mode of ['legacy', 'mix']) {
