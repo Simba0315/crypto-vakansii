@@ -2574,8 +2574,25 @@ def us_parts(part):
     return {**({"addressLocality": town or US_END.sub("", part)} if bits else {}), "addressRegion": st, **({"postalCode": zip_[1]} if zip_ and collect.zip_state(zip_[1]) == st else {}), "addressCountry": "US"}
 
 
+OWN_REGION = {c: set(names.split("|")) for c, names in {     # cities that are a region of their own, or whose region has their name: "Berlin, Germany" is Berlin in Berlin (25 Dec 2026)
+    "DE": "berlin|hamburg|bremen", "AT": "vienna|wien|salzburg", "CN": "beijing|shanghai|tianjin|chongqing", "SG": "singapore", "HK": "hong kong", "LU": "luxembourg", "BE": "brussels|antwerp",
+    "AE": "dubai|abu dhabi|sharjah|ajman|fujairah|ras al khaimah", "CH": "zurich|zürich|geneva|genève|bern|zug|lucerne|fribourg|schwyz|solothurn", "CZ": "prague|praha", "HU": "budapest",
+    "RO": "bucharest|iași|constanța", "ES": "madrid|barcelona|murcia|alicante|ciudad real", "PT": "lisbon|lisboa|porto|braga|faro", "SE": "stockholm", "NO": "oslo", "NL": "utrecht|groningen",
+    "TH": "bangkok|samut prakan", "ID": "jakarta", "PE": "lima", "UA": "kyiv", "KR": "seoul|busan|incheon|daegu|daejeon|gwangju|ulsan", "PH": "metro manila", "NZ": "auckland|wellington",
+    "JP": "tokyo|osaka|kyoto|hiroshima|fukuoka|nagano|okayama|shizuoka", "TW": "taipei|taipei city|new taipei|taichung|taichung city|tainan|kaohsiung|taoyuan|hsinchu city", "SA": "riyadh",
+    "VN": "ho chi minh city|hanoi|da nang|danang|hai phong|haiphong", "KZ": "almaty|astana", "MX": "mexico city|ciudad de mexico|ciudad de méxico|chihuahua|campeche|puebla|veracruz|zacatecas|aguascalientes",
+    "BR": "são paulo|sao paulo|rio de janeiro", "CO": "bogota|bogotá", "AR": "buenos aires", "RU": "moscow|saint petersburg", "CY": "limassol|nicosia|paphos|larnaca", "IE": "dublin|galway|cork|waterford",
+    "CR": "heredia|san jose|san josé", "IN": "delhi|chandigarh", "NG": "lagos|kaduna|kano|katsina", "BG": "sofia|ruse|burgas", "TR": "ankara|istanbul|izmir|bursa|antalya|adana|van", "QA": "doha",
+    "IT": "brindisi|bari|catanzaro|lecce|trieste|como|brescia|bologna|catania|lodi", "FR": "paris", "LV": "riga|rīga", "GE": "tbilisi", "SI": "ljubljana", "KH": "phnom penh", "EG": "cairo", "GN": "conakry",
+    "TN": "tunis|ariana", "ET": "addis ababa|dire dawa", "KE": "nairobi", "SK": "bratislava", "AM": "yerevan", "AO": "luanda", "MY": "kuala lumpur", "RS": "belgrade"}.items()}
+
+
 def postal(part, here):
+    if (m := re.fullmatch(r"(New York|Washington) State, United States", part)): return {"addressRegion": {"N": "NY", "W": "WA"}[m[1][0]], "addressCountry": "US"}                  # whereis.once()
     got = postal_read(part, here)
+    if (m := re.fullmatch(r"([^\W\d_][^,\d]+), (\d{5,6})", got.get("addressLocality") or "")) and got.get("addressCountry", "US") != "US" and "postalCode" not in got:
+        got = {**got, "addressLocality": m[1], "postalCode": m[2]}                                       # "Singapore, 648165"
+    if "addressRegion" not in got and (got.get("addressLocality") or "-").lower() in OWN_REGION.get(got.get("addressCountry"), ()): got["addressRegion"] = got["addressLocality"]
     if [c for c, _ in here] == ["US"] and got.get("addressRegion", "ON") in CA_PROV and got.get("addressLocality"):           # also "Ontario, CA, US", which was the province
         if NO_LOCALITY.fullmatch(got["addressLocality"]): return {"addressCountry": "US"}
         if not re.search(r"\sor\s|\b[A-Z]{2} and |, [A-Z][a-z]+ and [A-Z][a-z]+, [A-Z]{2}", part): return us_parts(part) or got
@@ -2644,7 +2661,7 @@ def postal_read(part, here):
 for _place, _want in {"Chicago, Illinois, United States": ("Chicago", "IL", "US"), "San Francisco": ("San Francisco", "CA", "US"), "New York, NY (HQ)": ("New York", "NY", "US"),
                       "Washington, D.C.": ("Washington", "DC", "US"), "Toronto, CA": ("Toronto", "ON", "CA"), "Winston-Salem, NC": ("Winston-Salem", "NC", "US"),
                       "Remote - US": (None, None, "US"), "Remote - CA": (None, None, "US"), "Munich, DE": ("Munich", None, "DE"),
-                      "Bengaluru, Karnataka, India": ("Bengaluru", "Karnataka", "IN"), "London, United Kingdom": ("London", None, "GB"), "Berlin": ("Berlin", None, "DE"),
+                      "Bengaluru, Karnataka, India": ("Bengaluru", "Karnataka", "IN"), "London, United Kingdom": ("London", None, "GB"), "Berlin": ("Berlin", "Berlin", "DE"), "Munich, Germany": ("Munich", None, "DE"),
                       "London, England, United Kingdom": ("London", "England", "GB"), "Hybrid - Paris, France": ("Hybrid - Paris, France", None, "FR"),
                       "Denver, CO or Long Beach, CA": ("Denver, CO or Long Beach, CA", None, "US"), "London": ("London", None, "GB"),
                       "USA - Philadelphia (dbt)": ("Philadelphia", "PA", "US"), "Austin (TX)": ("Austin", "TX", "US")}.items():
@@ -8829,14 +8846,14 @@ def job_addresses(loc):
     return out
 for _place, _want in {"Malta": [("Malta", None, "MT")], "Senningerberg, Luxembourg": [("Senningerberg", None, "LU")], "St. James, Barbados": [("St. James", None, "BB")],
                       "Sliema, Malta": [("Sliema", None, "MT")], "Lebanon, NH, US": [("Lebanon", "NH", "US")], "Panama City, FL, US": [("Panama City", "FL", "US")],
-                      "Birkirkara, Malta; Limassol, Cyprus": [("Birkirkara", None, "MT"), ("Limassol", None, "CY")], "Kuwait City, Kuwait": [("Kuwait City", None, "KW")]}.items():
+                      "Birkirkara, Malta; Limassol, Cyprus": [("Birkirkara", None, "MT"), ("Limassol", "Limassol", "CY")], "Kuwait City, Kuwait": [("Kuwait City", None, "KW")]}.items():
     _got = [(a_.get("addressLocality"), a_.get("addressRegion"), a_.get("addressCountry")) for a_ in job_addresses(_place)]
     assert _got == _want, (_place, _got)
 assert markup_lands("Remote - Luxembourg") == [("LU", "Luxembourg")] and markup_lands("El Salvador (Remote)") == [("SV", "El Salvador")]
 assert markup_lands("Macedonia; Cayman Islands") == [("MK", "North Macedonia"), ("KY", "Cayman Islands")] and markup_lands("Remote") == []
 for _place, _want in {"CHN - Anhui - Hefei": [("Hefei", "Anhui", "CN")], "MLT - Valletta": [("Valletta", None, "MT")], "Benin Republic": [("Benin Republic", None, "BJ")],
                       "Colegio Terranova, Ecuador, Quito": [("Colegio Terranova, Ecuador, Quito", None, "EC")], "Debar, Ohrid, Skopje": [("Debar, Ohrid, Skopje", None, "MK")],
-                      "Lima": [("Lima", None, "PE")], "Lima, OH": [("Lima", "OH", "US")], "Skopje, Sofia": [("Skopje, Sofia", None, "BG")]}.items():
+                      "Lima": [("Lima", "Lima", "PE")], "Lima, OH": [("Lima", "OH", "US")], "Skopje, Sofia": [("Skopje, Sofia", None, "BG")]}.items():
     _got = [(a_.get("addressLocality"), a_.get("addressRegion"), a_.get("addressCountry")) for a_ in job_addresses(_place)]
     assert _got == _want, (_place, _got)
 assert markup_land("Doha, Lusail") == [("QA", "Qatar")] and markup_land("Amman, Beirut") == [] and iso3_place("AND - Escaldes") == "AND - Escaldes"
@@ -9620,8 +9637,13 @@ for _place, _want in {"US-MD-Hanover": ("Hanover", "MD"), "United States-Arizona
                       "New York, San Francisco, Seattle, Chicago": ("New York, San Francisco, Seattle, Chicago", None)}.items():
     _got = postal(_place, [("US", "United States")])
     assert (_got.get("addressLocality"), _got.get("addressRegion")) == _want, (_place, _got)
-assert [whereis.plain(x) for x in ("US-CA-SAN DIEGO-12 ~ 9 Main St ~ BLDG 12", "US, AZ, Chandler", "MINNEAPOLIS, MN, US", "US, OR, Remote", "SG - Singapore", "New York, NY", "CN - Shanghai - REMOTE", "Remote", "")] == [
-    "9 Main St, San Diego, CA", "Chandler, AZ", "Minneapolis, MN", "Remote, Oregon, United States", "Singapore", "New York, NY", "CN - Shanghai - REMOTE", "Remote", ""]
+assert [whereis.plain(x) for x in ("US-CA-SAN DIEGO-12 ~ 9 Main St ~ BLDG 12", "US, AZ, Chandler", "MINNEAPOLIS, MN, US", "US, OR, Remote", "SG - Singapore", "New York, NY", "CN - Shanghai - REMOTE", "Remote", "",
+                                          "Singapore, Singapore, Singapore", "Baton Rouge, La, LA", "Edinburgh, Edinburgh, City of, United Kingdom", "All, Tennessee, 00000", "All, New York, 00000", "GEORGIA - VIRTUAL",
+                                          "Remote, Texas, United States of America, 99999", "SINGAPORE, Singapore", "bremen, Bremen, Germany", "New York, New York", "Mexico, Mexico")] == [
+    "9 Main St, San Diego, CA", "Chandler, AZ", "Minneapolis, MN", "Remote, Oregon, United States", "Singapore", "New York, NY", "CN - Shanghai - REMOTE", "Remote", "",
+    "Singapore", "Baton Rouge, LA", "Edinburgh, United Kingdom", "Tennessee, United States", "New York State, United States", "Remote, Georgia, United States",
+    "Remote, Texas, United States of America", "Singapore", "Bremen, Germany", "New York, New York", "Mexico, Mexico"]
+assert postal("New York State, United States", [("US", "")]) == {"addressRegion": "NY", "addressCountry": "US"} and postal("Singapore, 648165", [("SG", "")])["postalCode"] == "648165"
 whereis.setup(_where); del _where               # from here on the tables of places_known.json, read at the first place asked for
 
 

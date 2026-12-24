@@ -657,6 +657,28 @@ def _plain_part(p):
     return p
 
 
+NO_ZIP = re.compile(r",\s*(?:99999|0{4,5})(?=,|$)")
+TWICE = {"quebec", "québec", "mexico", "méxico"}                                                                      # a province or a state of the same name
+
+
+def once(x):
+    """The last touches on one place (25 Dec 2026): a town written twice or three times is said once ("Singapore, Singapore, Singapore", "Berlin, Berlin, Germany"; New York and
+    the names that are a state's or a province's too stay), a zip code nobody has (99999, 00000) goes, "All, Tennessee" is Tennessee, "GEORGIA - VIRTUAL" is remote work in
+    that state, and a known town in capitals reads as a name ("BANGALORE, India", "STORE SUPPORT CENTER, ATLANTA - 9090")."""
+    x = re.sub(r"(?<=\w), City of(?=,|$)", "", NO_ZIP.sub("", x))                                      # "Edinburgh, Edinburgh, City of, United Kingdom"
+    if (m := re.fullmatch(r"(?i)all, ([a-z .]+)(, (?:usa?|united states(?: of america)?))?", x)) and norm(m[1]) in ST_NAME:
+        x = m[1] + (" State" if norm(m[1]) in ("new york", "washington") else "") + (m[2] or ", United States")
+    if (m := re.fullmatch(r"(?i)([a-z ]+?)(?: - |, | )virtual|virtual(?: - |, )([a-z ]+)", x)) and (st := ST_NAME.get(norm(m[1] or m[2]))): return f"Remote, {B['US_STATE_NAMES'][st]}, United States"
+    if (m := re.fullmatch(r"([A-Z][A-Z '/&.-]{4,}), ([A-Z][A-Z .'-]{3,}) - \d{3,5}", x)) and (st := state_of(norm(m[2]))): return f"{calm(m[1])}, {calm(m[2])}, {st}"
+    got = []
+    for y in x.split(", "):
+        if not got or y.casefold() != got[-1].casefold() or norm(y) in ST_NAME or norm(y) in TWICE: got.append(y)
+        elif y in ST and len(got) == 1: got.append(y)                                                # "ny, NY": the town and its state
+        elif y in ST or got[-1].isupper() and not y.isupper() or got[-1].islower(): got[-1] = y      # "Baton Rouge, La, LA": the state's code; "SINGAPORE, Singapore": the name
+    if re.fullmatch(r"[A-Z][A-Z .'-]{4,}", got[0]) and (len(got) == 1 or norm(got[-1]) in LANDS) and town(norm(got[0])): got[0] = calm(got[0])
+    return ", ".join(got)
+
+
 def plain(loc):
     """The place in the order and the letters a reader expects (24 Dec 2026): about 36,000 open jobs showed their hiring system's own form, "US-AZ-TUCSON-805 ~ 1151 E Hermans Rd ~ BLDG 805",
     "USCA > USA > Alaska > Anchorage 511 - TNF", "US, CA, Santa Clara", "PORTLAND, OR, US", "SG - Singapore". Only forms whose parts are all known are written anew, the rest stays as it was;
@@ -675,6 +697,7 @@ def plain(loc):
                 elif " - " in m[2]: pass
                 elif may_be_town(m[2]) and norm(m[1]) not in LAND_TOWNS and not re.search(r"(?i)\b(?:republic|federation|kingdom|states?|province)\b", m[2]): out[i] = f"{m[2]}, {land_name(c)}"
         out = [x for x in out if "," in x or x.lower() == "remote" or not any(y.startswith(x + ", ") for y in out)]                     # "London, United Kingdom; London"
+    out = [once(x) for x in out]
     _plain[loc] = loc if out == parts else "; ".join(dict.fromkeys(x for x in out if x))
     return _plain[loc]
 
