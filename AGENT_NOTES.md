@@ -1234,6 +1234,14 @@ every state, so a city named with another state stays off.
 - No figures, no "open now", no promise of a check every hour on them: a picture stays in a chat after the job is gone.
 - `check.py` fails a page whose picture does not exist ("no picture for sharing").
 
+## Titles as the site shows them (25 Dec 2026)
+
+- `titles.show_title(title, company)` is the one place: capitals (`calm_title`), internal numbers (`tidy_job_title`), the employer's own name before the role (`own_name_off`). The build
+  calls it for every record and live.py for a job read live. The page's address and the collector's records keep the title as the employer typed it: never make a slug from a shown title.
+- 8,200 of 893,530 open titles change. The largest: Target "(T3249)", Little Caesars "- 3154" and its name, Teleperformance ", 05122025", OSL "- W0942", Coupa, Northrop Grumman.
+- Numbers that say something stay: years, 1099, 911, hours, FY2027, ISO 9001, S1000D, a course's "CHEM 248:". A new exception goes into `TOLD` as a sample, the module checks itself at import.
+- `CAPS_KEEP` holds about 1,000 abbreviations taken from the titles themselves (written in capitals at two employers or more, four times as often as otherwise).
+
 ## Pay a posting states only in its text (25 Dec 2026)
 
 - 546,000 of the 897,000 open jobs said "Salary: not listed"; 85,729 of them state it in the posting. Two causes: the text of a stored record was never read for pay (`mend_paid`

@@ -519,6 +519,8 @@ class Live:
             elif j.get("remote") and build.title_says_onsite(j["title"]): j.update(remote=False, anywhere=False)
             elif j.get("remote") and j.get("desc") and collect.says_hybrid(build.TAG_RX.sub(" ", j["desc"])): j.update(remote=False, hybrid=True)
             if build.COPY_OF.match(j["title"]): j["title"] = build.COPY_OF.sub("", j["title"]).strip() or j["title"]
+            typed = j["title"]                   # the page's address is made from the title as typed, here and in the collector
+            j["title"] = build.titles.show_title(typed, j["company"])       # no shouting, no internal numbers, as in the build's records (25 Dec 2026)
             ats = j["id"].split("-", 1)[0]
             if any(m.get("id") != j["id"] and (m.get("id", "").split("-", 1)[0] != ats or m["why"] == "the same link to apply")
                    for m in self.idx.find(j["company"], j["title"], j["location"], j["remote"], j["url"], limit=3)):
@@ -530,7 +532,7 @@ class Live:
             said = dict(j, desc=desc)
             build.read_pay(said)                 # no "$90K - $1,100K" in a live entry either (25 Nov 2026), and no pesos read as dollars (21 Dec 2026)
             j.update(salary=said["salary"], usd=said["usd"], usd_h=said["usd_h"])
-            j.update(slug=self.slug_for(j), crypto=bool(src.get("crypto")), first_seen=today, first_seen_at=collect.utc_now(), checked_at=collect.utc_now(), last_seen=today,
+            j.update(slug=self.slug_for(dict(j, title=typed)), crypto=bool(src.get("crypto")), first_seen=today, first_seen_at=collect.utc_now(), checked_at=collect.utc_now(), last_seen=today,
                      active=True, pinned=False, featured=False, entry=j["level"] in ("Junior", "Intern"), pool=bool(build.POOL_RX.search(j["title"])),
                      places=build.places_of(j["location"]) if j["location"] else [], live=True)
             j["t"], j["ts"] = build.exact(j), build.stamp(j)
@@ -822,7 +824,7 @@ def watch(seen):
 def workday_test():
     """A Workday board read again and again: whole at first, then only its newest pages, with a made-up careers site instead of the network."""
     asked, silent = [], set()
-    page_of = lambda i: {"title": f"Engineer {i}", "externalPath": f"/job/Austin/Engineer-{i}_R{i}", "locationsText": "Austin, TX", "postedOn": "Posted Today"}
+    page_of = lambda i: {"title": "SENIOR FIELD ENGINEER - 90177" if i == 901 else f"Engineer {i}", "externalPath": f"/job/Austin/Engineer-{i}_R{i}", "locationsText": "Austin, TX", "postedOn": "Posted Today"}
     board = [page_of(i) for i in range(900, 0, -1)]
     def post(url, data, timeout=30, **k):
         asked.append(data["offset"])
@@ -833,7 +835,7 @@ def workday_test():
         if n in silent: return None
         text = "Nous recherchons une personne motivée pour rejoindre notre équipe et travailler avec nos clients dans toute la France, vous serez responsable de la qualité " * 5 if n == 77777 else \
             "You will build the systems our customers use every day, and you will work with the whole team on them from our office. " * 8
-        return {"jobPostingInfo": {"title": "Ingénieur logiciel" if n == 77777 else f"Engineer {n}", "jobDescription": f"<p>{text}</p>", "location": "Austin, TX", "startDate": "2026-12-20",
+        return {"jobPostingInfo": {"title": "Ingénieur logiciel" if n == 77777 else "SENIOR FIELD ENGINEER - 90177" if n == 901 else f"Engineer {n}", "jobDescription": f"<p>{text}</p>", "location": "Austin, TX", "startDate": "2026-12-20",
                                    "externalUrl": f"https://acme.wd1.myworkdayjobs.com/jobs/{n}"}}
     keep = net.post_json, net.get_json, collect.ATS_GAP
     net.post_json, net.get_json, collect.ATS_GAP = post, get, {}
@@ -854,6 +856,8 @@ def workday_test():
         assert read() == (True, (0, 0), 1, []) and lv.con.execute("SELECT count(*) FROM read_ok").fetchone()[0] == 1     # as it was: one request, and it counts as a check
         board.insert(0, page_of(901)); lv.con.execute("DELETE FROM read_ok")
         assert read() == (True, (1, 0), 2, ["R901"]) and not lv.con.execute("SELECT count(*) FROM read_ok").fetchone()[0]  # a new one: its page, one page more, nothing closed
+        slug_, rec_ = lv.con.execute("SELECT slug, rec FROM live WHERE id = 'workday-acme-R901'").fetchone()        # shown tidied, at the address of the title as typed (titles.py)
+        assert (slug_, json.loads(rec_)["title"]) == ("senior-field-engineer-90177-acme", "Senior Field Engineer"), (slug_, rec_)
         del board[500]                                                                                       # one leaves far down: seen at the next whole reading
         assert read()[:2] == (True, (0, 0))
         lv.con.execute("UPDATE boards SET full_at = ?", (time.time() - WD_FULL - 1,))

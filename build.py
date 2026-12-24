@@ -53,6 +53,7 @@ import quiz_pages                        # skill self-tests (/skill-tests/)
 import glossary_terms                   # the glossary, one page per term (/glossary/)
 import startups                         # employers whose own postings say they are venture-backed (/startup-jobs/)
 import fingerprint                      # the daily fingerprint of the open-job list (/status/fingerprint/)
+import titles                            # a job's title without shouting, internal numbers and the employer's own name (titles.show_title)
 import hours_info                       # the hours and shifts a posting names, in its own words (the top of a job page)
 import dedupe                           # when two titles are the same one (dedupe.title_key), for the short lists
 # training, licences and exams of each kind of work for /how-to-become/<role>/: drafted by Claude and read for wrong facts by a second
@@ -9671,21 +9672,6 @@ def badge_svg(label, value):
             f'<text x="{lw + 9}" y="18.5" fill="#121110" font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="12" font-weight="bold">{e(value)}</text></svg>')
 
 
-# Titles some employers type in capitals ("FIELD MANAGER") look like shouting in a list: set them in ordinary capitals.
-CAPS_KEEP = {"AI", "HR", "IT", "QA", "QC", "UX", "UI", "PM", "SQL", "API", "GTM", "HRBP", "CRM", "ERP", "SDR", "BDR", "EHS", "RN", "LPN", "CDL",
-             "SaaS", "DevOps", "AWS", "GCP", "ML", "BI", "CEO", "CFO", "COO", "CTO", "VP", "II", "III", "IV", "USA", "US", "UK", "EMEA", "APAC", "LATAM", "SEO", "SEM", "ETL", "SRE", "IOS", "HVAC", "RF", "EMR", "ICU", "OR", "MRI"}
-CAPS_SMALL = {"and", "of", "the", "for", "to", "in", "a", "an", "or", "at", "on", "with", "de", "la"}
-def calm_title(t):
-    letters = re.sub(r"[^A-Za-z]", "", t)
-    if len(letters) < 8 or t != t.upper() or not any(len(w) >= 6 for w in re.findall(r"[A-Za-z]+", t)): return t
-    def fix(m, first=[True]):
-        w = m.group(0)
-        if w in CAPS_KEEP: return w
-        if m.start() and w.lower() in CAPS_SMALL: return w.lower()
-        if len(w) <= 2: return w
-        return w[0] + w[1:].lower()
-    return re.sub(r"[A-Za-z]+(?:'[A-Za-z]+)?", fix, t)
-
 LOC_BLANK = {"blank", "/", "\\", "n/a", "na", "tbd", "null", "none", "unknown", "-", "–"}
 def tidy_location(loc):
     """A place as a reader wants it (25 Nov 2026). Some hiring systems write "Cary,North Carolina,United States" with no space after the
@@ -11078,26 +11064,6 @@ for _t, _e, _lv, _et in (("Apprentice Electrician", "Full-time", "Junior", "Full
     _j = {"title": _t, "level": collect.level(_t), "etype": collect.etype(_t, _e), "years": 0, "salary": ""}
     mend_level(_j)
     assert (_j["level"], _j["etype"]) == (_lv, _et), (_t, _j)
-REQ_CODE = [re.compile(r"\s*[\(\[]\s*(?:R|JR|REQ|Req|req|ID|Job ID|Requisition(?: ID)?)\s*[-#:_ ]?\s*\d{3,}\s*[\)\]]"),   # "(R6043)", "[REQ-12345]"
-            re.compile(r"\s*[\(\[]\s*\d{5,}\s*[\)\]]"),                                                    # "(123456)", never a year
-            re.compile(r"\s*[,–-]?\s*#\d{3,}\s*$"),                                                         # ", #1463"
-            re.compile(r"\s*[-–]\s*(?:R|JR|REQ)[-_]?\d{4,}\s*$")]                                         # " - R12345"
-
-
-def tidy_job_title(t):
-    """A job title as a reader wants it (24 Nov 2026). Google's job posting guidelines ask for no codes in the title, and 1.7% of a
-    3,000-page sample carried one ("Staff Engineer, Electromechanical (R6043)", "Process Lead, Philadelphia, #1463"). A "|" between
-    parts ("… Grafana Frontend | Canada | Remote") also read as the end of the title, so the page title lost the company."""
-    t2 = t
-    for rx in REQ_CODE: t2 = rx.sub("", t2)
-    t2 = re.sub(r"\s*\|\s*", ", ", t2).strip(" ,-–")
-    t2 = re.sub(r"(?<=[A-Za-z])- (?=\w)", " - ", t2)            # "Provider Sales- West": a dash glued to the word before it
-    t2 = re.sub(r"([(\[]) +| +(?=[)\],])", r"\1", t2)           # "Service Advisor, Goose Island ( 2nd Shift )" (21 Dec 2026)
-    return t2 if len(t2) >= 3 else t
-
-
-assert tidy_job_title("Service Advisor, Goose Island ( 2nd Shift )") == "Service Advisor, Goose Island (2nd Shift)" and tidy_job_title("Engineer , Payments") == "Engineer, Payments"
-assert tidy_job_title("Barista (Part Time)") == "Barista (Part Time)" and tidy_job_title("Provider Sales- West") == "Provider Sales - West"
 
 
 LAPS, LAP_NOW = [], [time.time(), "start: reading the record"]
@@ -11285,7 +11251,6 @@ def main():
     # What our own jobs say about the towns and the employers of the day, for set_place() below and, as a file, for the server (live.py)
     whereis.relearn({(j["company"], clean_place(j.get("location"))) for j in jobs if j["active"] and j.get("location")})
     pay_known, pay_bonus = pay_bonus_known(), set()
-    title_c = lru_cache(maxsize=32768)(lambda t: tidy_job_title(calm_title(t)))
     places_c = lru_cache(maxsize=100000)(lambda s_: tuple(places_of(s_)))      # 170 rules a line, and most lines repeat ("New York, NY")
     for j in jobs:
         # What the account sold for this job, each with its last day: a Standard boost ("featured"), a Premium boost (a turn in the top
@@ -11303,7 +11268,7 @@ def main():
             j["premium"] = j["pinned"] = j["featured"] = j["urgent"] = False
             j["bump"], j["cover"] = 0, ""
         set_place(j)
-        j["title"] = title_c(j["title"])
+        j["title"] = titles.show_title(j["title"], j.get("company") or "")
         if (j.get("cat") or OTHER[0]) == OTHER[0] and j["title"]: j["cat"] = recat(j["title"], j.get("dept") or "")
         j["cat"] = job_field(j["title"], j.get("cat"), j.get("company") or "")         # behaviour analysts and technicians: Healthcare, not Data or Manufacturing (ABA_ROLE)
         mend_level(j)            # an internship, a first job, a grade above: one rule for the build and live.py
@@ -11335,7 +11300,7 @@ def main():
         j["t"] = exact(j)
         j["ts"] = stamp(j, j["t"])
     places_c.cache_clear()
-    title_c.cache_clear()
+    titles.show_title.cache_clear()
     PAY_BONUS_FILE.write_text(json.dumps(sorted(pay_bonus)))
     active = [j for j in jobs if j["active"]]
     co_more(active)                              # "3 more open roles at Loris Gifts in Texas" on the job page's search line (job_desc)
@@ -17545,7 +17510,7 @@ def main():
             # record's "Staff Corporate Security Engineer" on the security officers' page)
             co_t, own_w = defaultdict(set), set(re.findall(r"[a-z]+", f"{rname} {psn}".lower()))
             for j in rj:
-                if j["level"] not in ("Senior", "Lead"): co_t[tidy_job_title(j["title"])].add(j["company"])
+                if j["level"] not in ("Senior", "Lead"): co_t[titles.tidy_job_title(j["title"])].add(j["company"])
             ttl_ = [t_ for t_, c_ in sorted(co_t.items(), key=lambda kv: (-len(kv[1]), kv[0])) if len(c_) >= 2 and len(t_) <= 40 and t_.lower() != psn.lower()
                     and not re.search(r"[\d$#(),|–]| - ", t_)
                     and not set(re.findall(r"\b(?:engineer|developer|architect|scientist|analyst|manager|director|head|president|vp)\b", t_.lower())) - own_w][:4]

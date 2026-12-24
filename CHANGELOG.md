@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 23:53 UTC: Job titles lose what an employer keeps for itself: internal numbers ("(T3249)" at Target, "- 3154" at Little Caesars, "R10249199" at Northrop Grumman), the employer's own name before the role, and capitals in words with accents or in part of a title. 8,200 of 893,530 open titles change; every kind was read employer by employer. Page addresses stay as they are.
 - 2026-12-24 23:23 UTC: 116 stored jobs whose bonus, differential or peso pay was taken for the pay get the right one, or none
 - 2026-12-24 23:19 UTC: Pay read from a posting's text: the highest and lowest sums checked by hand; bonuses, shift differentials, insurance sums, ad budgets and pesos are no longer taken for pay, and 173 more jobs whose rate stands before "plus shift differential" show it. The salary and trends pages name the hourly median beside the yearly one
 - 2026-12-24 22:52 UTC: Pay: a job whose pay stands only in the text of its posting now shows it ("Pay Range: $18.00 - $21.66", pay by the week or the month, pounds and euros by the hour). About 85,000 open jobs said "not listed" though their employers state it, among them Wawa, Target, CarMax, NVIDIA and TJX. It also counts in the pay filter, the salary pages and the data Google reads.
