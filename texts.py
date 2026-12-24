@@ -16,12 +16,13 @@ A text is stored compressed (zlib, about a quarter of its size). The texts of jo
 
     python3 texts.py --test          checks this file on a temporary database
 """
-import datetime, os, sqlite3, sys, threading, zlib
+import datetime, os, sqlite3, sys, threading, time, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 DB = Path(os.environ.get("HRN_TEXTS_DB") or ROOT.parent / "texts.db")
 KEEP_CLOSED = 60
+PARTS = 8                # take_edits: the record is compared in so many parts, one at each upload
 # octet_length() gives the length of a stored value without reading the value (SQLite 3.43 and later; our server has 3.45)
 BYTES = "octet_length" if sqlite3.sqlite_version_info >= (3, 43) else "length"
 SCHEMA = """
@@ -77,13 +78,19 @@ class Keeper:
 
     def put_many(self, rows):
         """[(id, company, text)] in one transaction: what one read of a board brought."""
-        rows = [r for r in rows if r[0] and r[2]]
+        rows = [(jid, company, zlib.compress(text.encode(), 6)) for jid, company, text in rows if jid and text]
+        # most of the texts read again are as they were (live.TEXTS_AGAIN): only what is new or changed is written
+        kept = {}
+        for i in range(0, len(rows), 500):
+            part = [r[0] for r in rows[i:i + 500]]
+            kept.update(self.con.execute(f"SELECT id, body FROM texts WHERE id IN ({','.join('?' * len(part))})", part))
+        rows = [r for r in rows if kept.get(r[0]) != r[2]]
         if not rows: return
         today = datetime.date.today().isoformat()
         self.con.execute("BEGIN")
         try:
             self.con.executemany("INSERT OR REPLACE INTO texts VALUES (?, ?, ?, ?)",
-                                 [(jid, company, zlib.compress(text.encode(), 6), today) for jid, company, text in rows])
+                                 [(jid, company, body, today) for jid, company, body in rows])
             self.con.execute("COMMIT")
         except BaseException:
             self.con.execute("ROLLBACK")
@@ -111,6 +118,27 @@ class Keeper:
         finally:
             src.close()
         self.con.execute("INSERT OR REPLACE INTO meta VALUES ('copied', ?)", (datetime.date.today().isoformat(),))
+        return n
+
+    def take_edits(self, jobs_db, rest=0.05):
+        """The record's own texts (postings of the last two weeks, read again whenever their employer edits them) against the kept ones: a text that
+        changed is written over the kept one, which is the text the page shows once the record drops its own. One part in PARTS of the record at each upload,
+        so the whole record in a day or two; rest: seconds of quiet after each thousand rows. A text cut by the record (collect.clean_html) is left out. Returns how many were changed."""
+        part = int((self.con.execute("SELECT v FROM meta WHERE k = 'edits'").fetchone() or ("0",))[0]) % PARTS
+        src, n = sqlite3.connect(f"file:{jobs_db}?mode=ro", uri=True), 0
+        try:
+            last = src.execute("SELECT max(rowid) FROM jobs").fetchone()[0] or 0
+            a, b = last * part // PARTS + 1, last * (part + 1) // PARTS
+            for i in range(a, b + 1, 1000):
+                rows = src.execute(f"SELECT id, company, descr FROM jobs WHERE rowid BETWEEN ? AND ? AND active = 1 AND {BYTES}(descr) BETWEEN 1 AND 11500",
+                                   (i, min(b, i + 999))).fetchall()
+                was = self.con.total_changes
+                self.put_many(rows)
+                n += self.con.total_changes - was
+                time.sleep(rest)
+        finally:
+            src.close()
+        self.con.execute("INSERT OR REPLACE INTO meta VALUES ('edits', ?)", (str(part + 1),))
         return n
 
     def prune(self, open_ids):
@@ -150,6 +178,11 @@ def test():
     assert get("greenhouse-acme-2", d / "texts.db") == "<p>Test things.</p>"
     assert get("greenhouse-acme-1", d / "texts.db") == "<p>Build things.</p>" * 50
     assert get("nope", d / "texts.db") == "" and get("x", d / "none.db") == ""
+    # an edited posting: the record's newer text takes the place of the kept one, whichever part of the record it stands in
+    jobs = sqlite3.connect(d / "jobs.db")
+    jobs.execute("UPDATE jobs SET descr = '<p>Build better things.</p>' WHERE slug = 'a-acme'"); jobs.commit(); jobs.close()
+    assert sum(k.take_edits(d / "jobs.db") for _ in range(PARTS)) == 1 and get("greenhouse-acme-1", d / "texts.db") == "<p>Build better things.</p>"
+    assert sum(k.take_edits(d / "jobs.db") for _ in range(PARTS)) == 0
     k.con.execute("UPDATE texts SET at = '2020-01-01'")
     assert k.prune({"lever-beta-3", "greenhouse-acme-2"}) == 1 and k.count() == 2 and get("greenhouse-acme-1", d / "texts.db") == ""
     print("texts.py: all checks passed")

@@ -23,7 +23,7 @@ collect.ATS_LIMIT allows.
     python3 live.py --once 50       read 50 boards once and print what would change, writing nothing (a dry run)
 """
 import concurrent.futures as cf
-import collections, ctypes, datetime, gc, hashlib, json, os, sqlite3, sys, time
+import collections, ctypes, datetime, gc, hashlib, json, os, sqlite3, sys, time, zlib
 from pathlib import Path
 
 # Memory (18 Nov 2026: this program held 1.9 GB of its 3 GB at 275,000 jobs, and the boards on hold wait for room). Two malloc arenas instead
@@ -70,6 +70,15 @@ TEXTS_SLOW, TEXTS_LIST = 15, 500
 # Since 20 Nov 2026: 105 Workday boards held 31,247 of the 34,799 Workday jobs without text (Wendy's 750, Dutch Bros 688), and at 15
 # a read that was a day or more of hourly reads; the other 309 boards with gaps had a few each and keep the 15.
 TEXTS_BIG, TEXTS_BACKLOG, BIG_AT_ONCE = 45, 100, 6
+# Employers edit their postings. A text was kept once and never looked at again: on 24 Dec 2026 seven in a hundred of the kept texts were no longer
+# the employer's (Ashby 15, Greenhouse 11): "3+ years" where it now says "10+", last month's pay range under this month's pay. Where the text comes
+# with the board's list, so with no request more, each posting is parsed again once in TEXTS_AGAIN days, on a day its id gives it (texts_due).
+TEXTS_AGAIN = 7
+
+
+def texts_due(ids, day, done=()):
+    """Which of these jobs have their text read again today. day: the number of the day."""
+    return {i for i in ids if (zlib.crc32(i.encode()) + day) % TEXTS_AGAIN == 0 and i not in done}
 
 
 class PerRead:
@@ -263,6 +272,15 @@ class Live:
         self.tech = {}                                         # company: the share of its open jobs in tech (TECH)
         self.textless, self.pruned = set(), ""                 # open jobs whose text the hourly record lacks; the day texts were last pruned
         self.big = set()                                         # boards being read now with the larger text budget (TEXTS_BIG)
+        self.again_day, self.again_done = 0, set()               # the jobs whose text was read again today (texts_due)
+
+    def edited_texts(self):
+        """texts.Keeper.take_edits in a thread of its own, with its own connection: comparing its part of the record takes a minute or two, and the boards go on being read."""
+        try:
+            t0, n = time.time(), texts.Keeper(texts.DB).take_edits(JOBS_DB)
+            log(f"texts: {n:,} edited by their employers written over the kept ones ({time.time() - t0:.0f} s)")
+        except sqlite3.Error as ex:
+            log(f"texts edited: {type(ex).__name__}: {ex}")
 
     # --- the hourly record ---------------------------------------------------------------------------------------------------
     def reload(self):
@@ -403,6 +421,11 @@ class Live:
         need = (self.open_ids(src) & self.textless) | {jid for (jid,) in self.con.execute(
             f"SELECT id FROM live WHERE company = ? AND closed = '' AND {texts.BYTES}(descr) = 0", (name,))}
         if need: need -= self.texts.have(name)
+        again = set()
+        if src.get("ats") not in SLOW:
+            if (day := int(time.time() // 86400)) != self.again_day: self.again_day, self.again_done = day, set()
+            again = texts_due(self.open_ids(src), day, self.again_done)
+            need = need | again
         w, order = None, []                                       # order: the postings new to the site, as the list has them
         if src.get("ats") == "workday":
             key, now, pre = f"workday:{src['token']}", time.time(), f"workday-{collect.slugify(name)}-"
@@ -414,11 +437,14 @@ class Live:
         big = src.get("ats") in SLOW and len(need) > TEXTS_BACKLOG and len(self.big) < BIG_AT_ONCE
         if big: budget = TEXTS_BIG; self.big.add(name)
 
+        done, redo = self.again_done, set()
+
         def reuse(jid, h=None):
             if jid in need:
                 n = asked.get(jid, 0)
                 if n < 2 and (n or len(asked) < budget):
                     asked[jid] = n + 1
+                    if jid in again: done.add(jid); redo.add(jid)
                     return None
             if jid in known or jid in live_ids: return {"id": jid, "title": "-", "url": "-"}
             if w is not None:
@@ -426,7 +452,7 @@ class Live:
                 if h is not None: order.append(jid)
             return None
         reuse.details = (WD_DETAILS if w is not None else NEW_DETAILS) + (TEXTS_BIG if big else TEXTS_SLOW) if big or w is not None else None      # read by timed(), in the thread that reads the board
-        reuse.listing, reuse.order = w, order
+        reuse.listing, reuse.order, reuse.redo = w, order, redo
         return reuse
 
     def open_ids(self, src):
@@ -680,7 +706,9 @@ class Live:
                     try: self.pace()
                     except Exception as err: log(f"Workday's pace: not kept ({type(err).__name__}: {err})")
                     give_back()
-                if self.reload(): srcs = sources()
+                if self.reload():
+                    srcs = sources()
+                    if not any(t.name == "edited texts" for t in threading.enumerate()): threading.Thread(target=self.edited_texts, name="edited texts", daemon=True).start()
                 if time.time() - srcs_at > 600: srcs, srcs_at = sources(), time.time()
                 self.per_system = collections.Counter(s["ats"] for s in srcs)
                 self.resync_search()
@@ -743,8 +771,17 @@ def timed(src, reuse):
     t = time.time()
     if isinstance(collect.DETAILS, PerRead): collect.DETAILS.set(getattr(reuse, "details", None))
     LISTING.now = getattr(reuse, "listing", None)
-    try: return collect.fetch(src, reuse), time.time() - t
+    try: got = collect.fetch(src, reuse)
     finally: LISTING.now = None
+    return still_listed(got, getattr(reuse, "redo", ())), time.time() - t
+
+
+def still_listed(got, redo):
+    """What a read of a board returned, with a stand-in for each posting whose text was read again (texts_due) and that the reader did not make a record of
+    this time: it was asked for because the board lists it, and a job missing from what a read returns is closed."""
+    name, jobs = got
+    if jobs is not None and redo and (gone := set(redo) - {j["id"] for j in jobs}): jobs = jobs + [{"id": i, "title": "-", "url": "-"} for i in gone]
+    return name, jobs
 
 
 def thread_time(took):
@@ -914,6 +951,19 @@ def test():
     lv.by_co["Acme Corp"] = {"paylocity-acme-us-jobs-1", "paylocity-acme-intl-jobs-2"}
     assert [lv.open_ids({"name": n_, "ats": "paylocity", "token": "a"}) for n_ in two] == [{"paylocity-acme-us-jobs-1"}, {"paylocity-acme-intl-jobs-2"}]
     for n_ in two: del build.CO_RENAME[n_]
+    # a text is read again on its day, once, and only where it comes with the list
+    ids_ = [f"greenhouse-acme-{i}" for i in range(700)]
+    days_ = [texts_due(ids_, 20000 + i) for i in range(TEXTS_AGAIN)]
+    assert set().union(*days_) == set(ids_) and sum(map(len, days_)) == 700 and min(map(len, days_)) > 50
+    lv.by_co["Acme"] = set(ids_) | {f"workday-acme-{i}" for i in range(50)}
+    lv.known.update(dict.fromkeys(lv.by_co["Acme"], 1)); lv.con.execute("DELETE FROM live")
+    r = lv.skip_known({"name": "Acme", "ats": "greenhouse", "token": "acme"})
+    first_ = [i for i in ids_ if r(i) is None]
+    assert first_ and set(first_) == texts_due(ids_, int(time.time() // 86400)) == {i for i in lv.again_done if i.startswith("greenhouse")}
+    assert r.redo == set(first_)
+    assert still_listed(("Acme", [{"id": first_[0]}]), {first_[0], "x"}) == ("Acme", [{"id": first_[0]}, {"id": "x", "title": "-", "url": "-"}]) and still_listed(("Acme", None), {"x"}) == ("Acme", None)
+    r = lv.skip_known({"name": "Acme", "ats": "greenhouse", "token": "acme"})
+    assert all(r(i) is not None for i in ids_) and not r.redo
     d = PerRead(30)
     assert 29 < d and not 30 < d and d == 30 and int(d) == 30
     d.set(60); assert 59 < d and not 60 < d

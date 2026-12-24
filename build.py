@@ -18343,7 +18343,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     sk_tbl = []
     # a short tag can read as something else in a table of skills ("BLS" is also the Bureau of Labor Statistics quoted on this site)
     TAG_LONG = {"BLS": "BLS (Basic Life Support)", "EHR": "EHR (electronic health records)", "CRM": "CRM (customer relationship management)",
-                "CPR": "CPR (cardiopulmonary resuscitation)", "CI/CD": "CI/CD (continuous integration and delivery)"}
+                "CPR": "CPR (cardiopulmonary resuscitation)", "ACLS": "ACLS (Advanced Cardiac Life Support)", "PALS": "PALS (Pediatric Advanced Life Support)",
+                "NRP": "NRP (Neonatal Resuscitation Program)", "NIHSS": "NIHSS (NIH Stroke Scale)", "TNCC": "TNCC (Trauma Nursing Core Course)", "CNA": "CNA (certified nursing assistant)", "CI/CD": "CI/CD (continuous integration and delivery)"}
     for t, k in skill_counts.most_common(25):
         js_t = by_tag.get(t, [])
         mids_t = [(j["usd"][0] + j["usd"][1]) / 2 for j in js_t if j.get("usd")]
