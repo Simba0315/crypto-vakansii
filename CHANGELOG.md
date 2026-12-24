@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 02:28 UTC: The page server no longer depends on the town names a build has just learned: a check in build.py failed on a new one, and the upload was stopped before it reached the server; what does not start with the new files is not sent any more. Of two names in one US place the better known one is the town
 - 2026-12-24 02:07 UTC: Real logos for 63 more large employers (Kaiser Permanente, Tenet, Amgen, Boeing, Medtronic, Humana, Northwell, Banner Health and others)
 - 2026-12-24 02:07 UTC: Resume: the title and the employer stand apart on the sheet (a dot instead of a comma), so a hiring system reads both; the panel What software reads no longer takes the address for a job title or a dated certificate for a job
 - 2026-12-24 01:41 UTC: Resume import: Danish and Norwegian phones and towns, names on two lines, Indeed and LinkedIn page headers, label tables from Word, page headers and footers, ratings and unusual separators; the daily Search Console report has more time when Google answers slowly

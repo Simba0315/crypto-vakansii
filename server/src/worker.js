@@ -2656,7 +2656,7 @@ async function alreadyOnSite(env, j) {
    - the account's email is confirmed and the account is tied to a company domain (users.domain: its email, a DNS record or a file);
    - the site lists the company, and no other account posts under that name or manages its page;
    - the company's own site as the site knows it (COMPANY_SITES: logos.json, checked by hand or by name) is on the account's domain:
-     then the claim is verified at once. Unknown, different, a look-alike domain or a well-known name from another domain: it waits for
+     then the claim is verified at once. Unknown, different, a school's (students write from it too), a look-alike domain or a well-known name from another domain: it waits for
      a person (GET /api/admin/claims, approve or reject with a reason).
    What a verified claim gives: the views and clicks on "Apply" of the company's job pages (GET /api/claims/<id>/stats, counted from
    the job pages' calls to /api/public/hit), the right to post a job here that its hiring system does not list (still screened, checked
@@ -2673,6 +2673,8 @@ async function companySite(env, company) {
   const u = publicUrl(/^https:\/\//.test(v) ? v : 'https://' + v.replace(/^[a-z]+:\/\//, ''));
   return u ? siteDomain(u.hostname) : '';
 }
+// a school's domain says nothing about who works there: students write from it too
+const SCHOOL_DOMAIN = /\.edu(?:\.[a-z]{2})?$|\.ac\.[a-z]{2}$/;
 const claimView = (c) => ({ id: c.id, company: c.company, domain: c.domain, status: c.status, reason: c.status === 'verified' ? '' : c.reason, since: isoDay(c.decided_at || c.created_at) });
 const verifiedClaim = (env, userId, key) => db(env, "SELECT * FROM company_claims WHERE user_id = ? AND company_key = ? AND status = 'verified'", userId, key).first();
 async function claimCompanyPage(env, req, user) {
@@ -2700,6 +2702,7 @@ async function claimCompanyPage(env, req, user) {
   if (own_) { /* its own jobs are posted from this account: there is no other owner to compare the domain with */ }
   else if (!site) reasons.push('the site does not know ' + company + '’s own domain: check that ' + own + ' is it');
   else if (site !== own) reasons.push('the domain the site knows for ' + company + ' is ' + site + ', and the account is tied to ' + own);
+  if (!own_ && SCHOOL_DOMAIN.test(own)) reasons.push('students and alumni may have addresses at ' + own + ' too: check that this person hires for the school');
   if (odd) reasons.push(odd);
   if (brand && !BRANDS[brand].includes(own)) reasons.push('the company is named “' + company + '”, and the account is not on a domain of ' + brand[0].toUpperCase() + brand.slice(1));
   const t = now(), status = reasons.length ? 'pending' : 'verified', id = mine ? mine.id : rid('k_');

@@ -181,6 +181,16 @@ def setup(mod, load=True):
     _memo.clear()
 
 
+# The checks in build.py run on these few towns, not on places_known.json: that file is written anew by every build, the page server and the
+# collector read build.py with it, and a check that fails on a newly learned name would keep both from starting (24 Dec 2026: a farm learned as a
+# town; the upload was stopped a few minutes before it reached the server).
+TRIED = {"towns": {"minneapolis": "US-MN", "red wing": "US-MN", "san diego": "US-CA", "chandler": "US-AZ", "new hyde park": "US-NY", "queens": "US-NY", "sunrise": "US-FL", "wauwatosa": "US-WI",
+                   "beachwood": "US-OH", "houston": "US-TX", "pensacola": "US-FL"},
+         "both": {"pineville": {"US": 20, "US-LA": 7, "US-MO": 1, "US-NC": 11, "US-SC": 1}, "bear hollow farms": {"US": 1, "US-MO": 1}, "hanover": {"US": 30, "US-MD": 12, "US-PA": 9, "US-NH": 4, "DE": 8},
+                  "springfield": {"US": 60, "US-MO": 20, "US-IL": 18, "US-MA": 15}, "ontario": {"US": 9, "US-CA": 9}},
+         "first": {}, "home": {}, "wide": []}
+
+
 def use(known):
     """Takes the tables learn() gives (or the file they are kept in)."""
     KNOWN.update(known)
@@ -373,6 +383,13 @@ def in_state(town, st):
     """Whether our own jobs know this town in this state."""
     n = norm(town)
     return KNOWN["towns"].get(n) == "US-" + st or KNOWN["both"].get(n, {}).get("US-" + st, 0) > 0
+
+
+def how_known(x, st):
+    """How many employers' places speak for this town: of two names in one place the better known is the town ("Bear Hollow Farms - Pineville, Missouri":
+    one employer wrote the farm, twenty write Pineville)."""
+    n = norm(x)
+    return 1000 if KNOWN["towns"].get(n) == "US-" + st else KNOWN["both"].get(n, {}).get("US", 0)
 
 
 def town_in(x, st=None):

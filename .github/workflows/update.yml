@@ -253,6 +253,12 @@ jobs:
       # scripts. A script that does not parse stops the upload here, so the site keeps the scripts of the last good upload.
       - name: Scripts must parse
         run: for f in site/*.js; do node --check "$f" || exit 1; done
+      # The page server and the collector on our server restart by themselves with the files of this upload, and both read build.py together
+      # with places_known.json as this build has just written it. 24 Dec 2026 (run 51472234604): a check in build.py failed on a town name learned
+      # that same hour; check.py said so and was passed over, and the upload, stopped by hand, would have left the site without job pages and
+      # search. So they are started here once, on the very files that are sent: what does not start here is not sent.
+      - name: The server's programs must start with these files
+        run: python3 -c "import whereis, build, records, search_engine, search_page, ask_jobs, job_feed, jobs_for_pages, serve, live; print('serve.py and live.py read these files')"
       # The upload to our own server: the files (without the 42,000 job pages, which the server builds from the records), the records
       # and the page code. HRN_DEPLOY_KEY is a key made for this only; on the server it can do nothing but rsync into /srv/hrn/app.
       # --delay-updates puts every new file in place at the end, so no visitor sees half an upload.

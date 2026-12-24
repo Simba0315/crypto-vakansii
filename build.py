@@ -2358,7 +2358,7 @@ def us_parts(part):
     base = re.sub(rf"\b{st}\b(?:,? \d{{5}}(?:-\d{{4}})?)?|(?i:(?<=[,>:/–-])\s*\b{full}\b)|^(?:USCA|USA?|United States(?: of America)?)\b", " | ", US_END.sub("", part))
     bits = [x for x in (re.sub(r"\s+", " ", y).strip(" .,'\"") for y in re.split(r"[,|:;>/()]|\s[-–~]\s|[-–~](?=[A-Z])", base)) if x and x not in US_ST and not NO_LOCALITY.fullmatch(x)]
     known = lambda x: whereis.town_in(x, st)
-    town = next((x for x in bits if known(x)), "") or next((" ".join(w[-k:]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[-k:]))), "") \
+    town = max((x for x in bits if known(x)), key=lambda x: whereis.how_known(x, st), default="") or next((" ".join(w[-k:]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[-k:]))), "") \
         or next((" ".join(w[:k]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[:k]))), "")
     if not town and (m := re.fullmatch(rf"([A-Z][A-Za-z .']+), {st}", US_END.sub("", part))): town = m[1]                                     # "Ontario, CA, US"
     if not town and len(bits) == 1 and not re.search(r"\d", bits[0]) and len(bits[0]) < 30 and whereis.town_in(bits[0]): town = bits[0]                 # "US-MD-Andrews AFB"
@@ -9266,7 +9266,8 @@ for _loc, _want in (("Cary,North Carolina,United States", "Cary, North Carolina,
     assert tidy_location(_loc) == _want, (_loc, tidy_location(_loc))
 
 
-whereis.setup({**globals(), "zip_state": collect.zip_state, "US_STATE_NAMES": collect.US_STATE_NAMES, "icims_city": collect.icims_city})
+_where = {**globals(), "zip_state": collect.zip_state, "US_STATE_NAMES": collect.US_STATE_NAMES, "icims_city": collect.icims_city}
+whereis.setup(_where, load=False); whereis.use(whereis.TRIED)
 for _place, _want in {"US-MD-Hanover": ("Hanover", "MD"), "United States-Arizona-Chandler": ("Chandler", "AZ"), "US CA San Diego": ("San Diego", "CA"), "MN-Red Wing, USA": ("Red Wing", "MN"),
                       "Abbott Northwestern Hospital, Minneapolis, MN": ("Minneapolis", "MN"), "Bear Hollow Farms - Pineville, Missouri": ("Pineville", "MO"), "Washington, D.C., DC, US": ("Washington", "DC"),
                       "13945 W Sunrise Blvd Sunrise, FL 33323": ("Sunrise", "FL"), "New Hyde Park, Queens, NY": ("New Hyde Park", "NY"), "Work from Home, United States": (None, None),
@@ -9275,6 +9276,7 @@ for _place, _want in {"US-MD-Hanover": ("Hanover", "MD"), "United States-Arizona
                       "New York, San Francisco, Seattle, Chicago": ("New York, San Francisco, Seattle, Chicago", None)}.items():
     _got = postal(_place, [("US", "United States")])
     assert (_got.get("addressLocality"), _got.get("addressRegion")) == _want, (_place, _got)
+whereis.setup(_where); del _where               # from here on the tables of places_known.json, read at the first place asked for
 
 
 def clean_place(loc):

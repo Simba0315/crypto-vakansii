@@ -34,7 +34,7 @@ const eq = (a, b, name) => ok(JSON.stringify(a) === JSON.stringify(b), name, `go
    ai: calls: every request sent to the AI provider (headers and parsed body); reply: what the model "says" (an object is sent as JSON,
      a string as it is, a function gets the request body); stop: its stop_reason; status: the HTTP status; fail: the network fails. */
 const world = { invoices: {}, githubCalls: 0, redirects: {}, types: {}, hang: new Set(), gates: {}, fetched: [], signals: [], asked: [], gatewayDown: false, pages: {
-  [SITE + '/data/head.json']: JSON.stringify({ c: ['Stripe', 'Harvey', 'Crypto.com'], n: 3, r: [] }),
+  [SITE + '/data/head.json']: JSON.stringify({ c: ['Stripe', 'Harvey', 'Crypto.com', 'Lakeside University'], n: 3, r: [] }),
   [SITE + '/job/staff-engineer-stripe/']: '<html><title>Staff Engineer at Stripe</title><main>Open</main></html>',
   [SITE + '/job/old-role-stripe/']: '<html><title>Old role at Stripe</title><div class="banner">This job is closed as of Nov 1.</div></html>',
   [SITE + '/skills/rust/']: '<html>rust</html>', [SITE + '/jobs/engineering/']: '<html>eng</html>',
@@ -2517,6 +2517,9 @@ const recs = (jobs) => ({ watermark: () => jobs.reduce((top, j) => (j.first_seen
   r = await call(env, 'POST', '/api/claims', { token: evil, data: { company: 'Crypto.com' } });
   ok(r.body.claim.status === 'pending' && r.body.claim.reason.startsWith('the domain the site knows for Crypto.com is crypto.com, and the account is tied to crypto-com.dev'), 'Claim: a domain other than the one the site knows waits for a person, with both named');
   const evilClaim = r.body.claim.id;
+  const schoolEnv = newEnv({ COMPANY_SITES: { 'Lakeside University': 'lakeside.edu' } });
+  r = await call(schoolEnv, 'POST', '/api/claims', { token: await fresh(schoolEnv, 'sam@lakeside.edu'), data: { company: 'Lakeside University' } });
+  ok(r.body.claim.status === 'pending' && r.body.claim.reason.startsWith('students and alumni may have addresses at lakeside.edu too'), 'Claim: an address at a school is not proof of hiring for it, so a person looks');
   const adm = async (method, p, data) => { const res = await worker.fetch(new Request(API + '/api/admin/' + p, { method, headers: { Authorization: 'Bearer admin-secret', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined }), env); return { status: res.status, body: await res.json() }; };
   r = await adm('GET', 'claims');
   eq(r.body.claims.map((c) => [c.company, c.domain, c.site_we_know, c.account.email_domain, c.account.proved_by]), [['Harvey', 'harvey.ai', '', 'harvey.ai', ['email_domain']], ['Crypto.com', 'crypto-com.dev', 'crypto.com', 'crypto-com.dev', ['email_domain']]],
