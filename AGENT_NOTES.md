@@ -1233,3 +1233,16 @@ every state, so a city named with another state stays off.
   A new place in `PLACES` or a new field needs its picture drawn; until then its pages show `og.jpg`. The address carries the file's version, because the networks keep a picture for weeks.
 - No figures, no "open now", no promise of a check every hour on them: a picture stays in a chat after the job is gone.
 - `check.py` fails a page whose picture does not exist ("no picture for sharing").
+
+## Pay a posting states only in its text (25 Dec 2026)
+
+- 546,000 of the 897,000 open jobs said "Salary: not listed"; 85,729 of them state it in the posting. Two causes: the text of a stored record was never read for pay (`mend_paid`
+  knew one list of 24 Dec), and `pay_from_text` does not know a range without its unit ("Pay Range: $18.00 - $21.66"), pay by the week or month, or a code behind the figures.
+- `pay_told.told(text, place, title)` answers in the form of `tidy_pay`. It is asked last: a board's own pay field and `pay_from_text` come first. `told_stored.json.gz` holds the
+  answers for records whose text is gone; a text the record still holds beats it.
+- How good it is: a second reader read 840 postings without seeing the answers. On the 300 of the second sample where told() gives a pay, 288 were the same to the cent, 5 differ in
+  how two rates were joined, and 4 the reader left empty ("combined rate of up to"). Of the 120 where it is silent, 12 state a pay, most of them pay by the piece or by the minute.
+- "" on purpose: "up to $X" alone, pay per visit, mile or class, a total with commissions when a base stands beside it, pesos and other money the bounds do not fit ("MXN $26,000 a
+  month" was read as US dollars by the year), rates of several grades that lie too far apart.
+- `_sym_for` (part of the RULES, so left alone) takes New Mexico for Mexico, and Vancouver WA, Ontario CA and Melbourne FL for places abroad. `pay_told.dollar` does not.
+- After a change: read what appears, goes and differs employer by employer, then give a fresh sample to a second reader.

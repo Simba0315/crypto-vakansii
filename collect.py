@@ -2433,19 +2433,27 @@ for _t, _w in (("Competitive pay – $6.05 per hour plus tips (pay will equal at
 # The pay of the jobs stored before the reading of hourly pay came (26 Nov 2026) on boards whose records no reading parses again (Workday, iCIMS, JazzHR, Paylocity ...): 24 Dec 2026, 12,594 open jobs
 # said "Salary: not listed" while their text, kept on our server, states it. Read there once by pay_from_text() and tip_wage() of that day; two samples (1,200 rows) read by eye. Left out: flat rate and piece pay,
 # pay with commission or a differential in it, rates that differ by role, "up to" amounts, a yearly figure without its thousands.
+import pay_told
 PAY_STORED = Path(__file__).with_name("pay_stored.json")      # {pay: [ids]}
+# 25 Dec 2026: 85,000 more, which pay_from_text() does not understand ("Pay Range: $18.00 - $21.66", pay by the week, "118,300 USD - 224,900 USD"): pay_told.py, read in the whole texts on our server
+TOLD_STORED = Path(__file__).with_name("told_stored.json.gz")
 _paid = None
 
 
 def mend_paid(rec):
-    """A stored record without pay gets the one its posting states: from pay_stored.json, or the base wage of a tipped job from the text it holds."""
+    """A stored record without pay gets the one its posting states: read in the text it holds (pay_told.py, or the base wage of a tipped job), else from the two files."""
     global _paid
     if _paid is None:
-        try: _paid = {i_: p_ for p_, ids_ in json.loads(PAY_STORED.read_text(encoding="utf-8")).items() for i_ in ids_}
-        except (OSError, ValueError): _paid = {}
+        _paid = {}
+        for f_ in (TOLD_STORED, PAY_STORED):
+            try: _paid.update((i_, p_) for p_, ids_ in json.loads(gzip.decompress(f_.read_bytes()) if f_.suffix == ".gz" else f_.read_text(encoding="utf-8")).items() for i_ in ids_)
+            except (OSError, ValueError, EOFError): pass
     if (rec.get("salary") or "").strip(): return False
-    pay = _paid.get(rec.get("id"))
-    if not pay and "tip" in (rec.get("desc") or "").lower(): pay = tip_wage(strip_html(rec["desc"]))
+    pay, desc = "", rec.get("desc") or ""
+    if pay_told.ANY.search(desc) or "&pound;" in desc or "&euro;" in desc:
+        text = strip_html(desc)
+        pay = pay_told.told(text, rec.get("location") or "", rec.get("title") or "") or "tip" in text.lower() and tip_wage(text)
+    pay = pay or _paid.get(rec.get("id"))
     if not pay: return False
     rec["salary"] = pay
     return True
@@ -3315,9 +3323,16 @@ def mends():
     global _mends
     if not _mends:
         at = Path(__file__).parent
-        files = [at / f for f in ("collect.py", "work_hours.py", "shifts.py", "tongues.py", "pay_words.py", "open_to.py")] + sorted([*at.glob("*_stored.json*"), *at.glob("*_fixed.json")])
+        files = [at / f for f in ("collect.py", "work_hours.py", "shifts.py", "tongues.py", "pay_words.py", "pay_told.py", "open_to.py")] + sorted([*at.glob("*_stored.json*"), *at.glob("*_fixed.json")])
         _mends = hashlib.md5(b"".join(hashlib.md5(f.read_bytes()).digest() for f in files if f.exists())).hexdigest()[:6]
     return _mends
+
+
+def mend_many(jobs):
+    """mend_stored() in several processes (mend_fork.py), for the collector's own 1.3 million records."""
+    sys.modules.setdefault("collect", sys.modules[__name__])          # this file runs as a program: mend_fork must not load a second copy of it
+    import mend_fork
+    return mend_fork.mend(jobs)
 
 
 def mend_stored(jobs):
@@ -3530,7 +3545,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     """Read a new record, then apply the same text corrections as for stored records."""
     rec = _norm(company, ats, jid, title, url, location, remote, dept, posted, text, salary, *a, **k)
     mend_wage(rec, text, salary)
-    rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"]) or tip_wage(text)
+    rec["salary"] = said_pay(rec["salary"], ats, salary, text, rec["location"]) or pay_told.told(text, rec["location"], rec["title"]) or tip_wage(text)
     rec["closes"] = closes_on(text, rec["location"], rec["posted"])
     hint_ = str((a[0] if a else k.get("hint")) or "").upper().split()
     if set(hint_) == {"FULL_TIME", "PART_TIME"} and rec["etype"] in ("Full-time", "Part-time"): rec["etype"], rec["fullpart"] = "Full-time", True          # the hiring system names both
@@ -5626,7 +5641,7 @@ def main():
     sources = [s for s in sources if s["name"] in hourly] + rest
     db = jobsdb.load(DATA) if DATA.exists() else {}      # one record at a time: the plain read needed 4x the 2 GB file (jobsdb.py)
     # the records of boards resting this run too, while they still hold their text; each once for every change of the rules (mend_stored)
-    if (n_ := mend_stored(db.values())): print("stored records mended: " + ", ".join(f"{k_} {x_:,}" for k_, x_ in sorted(n_.items(), key=lambda x: -x[1])))
+    if (n_ := mend_many(db.values())): print("stored records mended: " + ", ".join(f"{k_} {x_:,}" for k_, x_ in sorted(n_.items(), key=lambda x: -x[1])))
     renamed = rename_records(db)
     if renamed: print(f"{renamed:,} records took their company's new name")
     used_slugs = {j["slug"] for j in db.values()}
@@ -5806,7 +5821,7 @@ def main():
                                   norm, slugify, excerpt, classify, level, etype, TODAY, utc_now())
         except Exception as ex:                                     # the channels never stop the hourly update
             print(f"telegram: skipped this run: {type(ex).__name__}: {ex}")
-    if (n_ := mend_stored(db.values())): print("records of this run mended: " + ", ".join(f"{k_} {x_:,}" for k_, x_ in sorted(n_.items(), key=lambda x: -x[1])))
+    if (n_ := mend_many(db.values())): print("records of this run mended: " + ", ".join(f"{k_} {x_:,}" for k_, x_ in sorted(n_.items(), key=lambda x: -x[1])))
     save_db(db)
     active = sum(j["active"] for j in db.values())
     print("Workday: " + ("; ".join(f"{n_} {a_:,} requests, {r_} refused, one every {g_} s at the end" for n_, a_, r_, g_ in _net.WORKDAY.state()) or "nothing asked")
