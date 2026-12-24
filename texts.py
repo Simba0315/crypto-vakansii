@@ -28,6 +28,7 @@ BYTES = "octet_length" if sqlite3.sqlite_version_info >= (3, 43) else "length"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS texts (id TEXT PRIMARY KEY, company TEXT NOT NULL, body BLOB NOT NULL, at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS texts_company ON texts (company);
+CREATE TABLE IF NOT EXISTS seen (id TEXT PRIMARY KEY, at TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 """
 
@@ -147,20 +148,35 @@ class Keeper:
         self.con.execute("INSERT OR REPLACE INTO meta VALUES ('edits', ?)", (str(part + 1),))
         return n
 
+    def pruned_on(self):
+        """The day of the last prune(), kept in the store: this program starts again at every upload."""
+        return (self.con.execute("SELECT v FROM meta WHERE k = 'pruned'").fetchone() or ("",))[0]
+
     def prune(self, open_ids):
-        """Once a day: the texts of jobs still open (open_ids: the record's and the live store's) are marked as seen today, and those of
+        """Once a day: the jobs still open (open_ids: the record's and the live store's) are marked as seen today, and the texts of
         jobs not seen open for KEEP_CLOSED days are dropped. Returns how many were dropped.
 
-        A mark is written again after three days, not every day, and each 500 on their own: a mark rewrites its text's row, and all of them in one
-        transaction wrote 3 GB beside a store of 4 GB every day (found on 23 Dec 2026)."""
-        today = datetime.date.today().isoformat()
-        lately = (datetime.date.today() - datetime.timedelta(days=2)).isoformat()
-        ids = list(open_ids)
-        for i in range(0, len(ids), 500):
-            part = ids[i:i + 500]
-            self.con.execute(f"UPDATE texts SET at = ? WHERE at < ? AND id IN ({','.join('?' * len(part))})", [today, lately] + part)
-        old = (datetime.date.today() - datetime.timedelta(days=KEEP_CLOSED)).isoformat()
-        return self.con.execute("DELETE FROM texts WHERE at < ?", (old,)).rowcount
+        The marks have a table of their own (24 Dec 2026). In the row of the text they stood behind its body, so asking 900,000 jobs for the day of their mark read
+        the whole store of 4 GB, over seven minutes at every start of live.py, in which no board was read. A text not marked yet counts as seen today."""
+        day = lambda back: (datetime.date.today() - datetime.timedelta(days=back)).isoformat()
+        c = self.con
+        c.execute("CREATE TEMP TABLE IF NOT EXISTS still (id TEXT PRIMARY KEY) WITHOUT ROWID")
+        c.execute("BEGIN")
+        try:
+            c.execute("DELETE FROM still")
+            c.executemany("INSERT OR IGNORE INTO still VALUES (?)", ((i,) for i in open_ids))
+            c.execute("INSERT OR IGNORE INTO seen SELECT id, ? FROM texts", (day(0),))
+            c.execute("UPDATE seen SET at = ? WHERE at < ? AND id IN (SELECT id FROM still)", (day(0), day(2)))          # a mark is written again after three days, not every day
+            gone = [i for (i,) in c.execute("SELECT id FROM seen WHERE at < ?", (day(KEEP_CLOSED),))]
+            n = sum(c.execute("DELETE FROM texts WHERE id = ?", (i,)).rowcount for i in gone)
+            c.execute("DELETE FROM seen WHERE at < ?", (day(KEEP_CLOSED),))
+            c.execute("DELETE FROM still")
+            c.execute("INSERT OR REPLACE INTO meta VALUES ('pruned', ?)", (day(0),))
+            c.execute("COMMIT")
+        except BaseException:
+            c.execute("ROLLBACK")
+            raise
+        return n
 
     def count(self):
         return self.con.execute("SELECT count(*) FROM texts").fetchone()[0]
@@ -189,8 +205,10 @@ def test():
     jobs.execute("UPDATE jobs SET descr = '<p>Build better things.</p>' WHERE slug = 'a-acme'"); jobs.commit(); jobs.close()
     assert sum(k.take_edits(d / "jobs.db") for _ in range(PARTS)) == 1 and get("greenhouse-acme-1", d / "texts.db") == "<p>Build better things.</p>"
     assert sum(k.take_edits(d / "jobs.db") for _ in range(PARTS)) == 0
-    k.con.execute("UPDATE texts SET at = '2020-01-01'")
+    assert k.pruned_on() == "" and k.prune({"lever-beta-3"}) == 0 and k.pruned_on() == datetime.date.today().isoformat() and k.count() == 3          # no mark yet: seen today
+    k.con.execute("UPDATE seen SET at = '2020-01-01'")
     assert k.prune({"lever-beta-3", "greenhouse-acme-2"}) == 1 and k.count() == 2 and get("greenhouse-acme-1", d / "texts.db") == ""
+    assert k.con.execute("SELECT count(*), min(at) FROM seen").fetchone() == (2, datetime.date.today().isoformat())
     print("texts.py: all checks passed")
 
 

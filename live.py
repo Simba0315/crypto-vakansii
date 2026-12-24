@@ -270,7 +270,7 @@ class Live:
         self.known, self.by_co, self.slugs = {}, {}, set()
         self.texts = texts.Keeper(texts.DB if write else ":memory:")
         self.tech = {}                                         # company: the share of its open jobs in tech (TECH)
-        self.textless, self.pruned = set(), ""                 # open jobs whose text the hourly record lacks; the day texts were last pruned
+        self.textless = set()                                  # open jobs whose text the hourly record lacks
         self.big = set()                                         # boards being read now with the larger text budget (TEXTS_BIG)
         self.again_day, self.again_done = 0, set()               # the jobs whose text was read again today (texts_due)
 
@@ -357,9 +357,8 @@ class Live:
         if self.write:
             try:
                 copied = self.texts.take_from(JOBS_DB)
-                if self.pruned != today:
+                if self.texts.pruned_on() != today:
                     gone = self.texts.prune(still_open | {i for (i,) in self.con.execute("SELECT id FROM live WHERE closed = ''")})
-                    self.pruned = today
                     if gone: log(f"texts: {gone:,} of jobs closed for {texts.KEEP_CLOSED} days dropped")
                 log(f"texts: {copied:,} copied from the hourly record, {self.texts.count():,} kept; {len(textless):,} open jobs lack theirs in the record")
             except sqlite3.Error as ex:

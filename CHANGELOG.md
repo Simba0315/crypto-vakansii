@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-24 10:21 UTC: Server: after an upload the live collector is back at the boards in about three minutes instead of eleven or more: the marks of which texts are still needed have a small table of their own, so the 4 GB store of texts is not read through at every start.
 - 2026-12-24 10:16 UTC: The lists of chat support agents and call center representatives no longer hold their managers (about 400 jobs; they are under Support manager). A job page names the regular hours before those of the first months or the training.
 - 2026-12-24 10:11 UTC: Remote jobs whose place line says only "Remote" now show the countries their own text names (about 1,400 jobs). Each stored record is read again once for every change of the rules, not twice in every run.
 - 2026-12-24 09:55 UTC: On a phone the names in the first block of the directories are whole: "Science and healthcare", "Hardware and engineering", "Internships and first jobs" were cut to "Science and healt…" and now take a second line. Pages: /categories/, /roles/ (style.css only, phone width).
