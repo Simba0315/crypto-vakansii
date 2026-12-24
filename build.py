@@ -15164,7 +15164,9 @@ def main():
                   + (f'Another {len(hr_all):,} postings state an hourly rate instead: their median is <strong>${median(hr_all):,.2f} an hour</strong>. ' if len(hr_all) >= 40 else "") +
                   f'{100 - SALPCT}% of open postings state no salary at all, which leaves candidates guessing. '
                   f'Each figure is a <a href="{P}/glossary/median/">median</a>: half of the postings advertise more than it, half less. These are advertised ranges, not what people are actually paid.',
-                  [("Median advertised pay", f"{money(median(all_m))}<small> a year</small>", ' class="g"'), ("Middle half", f"{money(sal_q(.25))}–{money(sal_q(.75))}", ' title="Half of the postings lie between these two figures"'),
+                  [("Median advertised pay", f"{money(median(all_m))}<small> a year</small>", ' class="g"')]
+                  + ([("Paid by the hour", f"${median(hr_all):,.2f}<small> an hour</small>", ' class="g" title="The median of the postings that state an hourly rate"')] if len(hr_all) >= 40 else [])      # as many postings state an hourly rate as a yearly range (25 Dec 2026)
+                  + [("Middle half", f"{money(sal_q(.25))}–{money(sal_q(.75))}", ' title="Half of the postings with a yearly range lie between these two figures"'),
                    ("Top tenth", f"{money(sal_q(.9))}+", ' title="One posting in ten advertises this much or more"'), ("Job titles", f"{sal_n}", ""), ("Employers", f"{len(g_comp):,}", ' title="Employers whose postings state a yearly range"')],
                   pay_land(all_m, {int(k_) for k_ in re.findall(r"^salary/(\d+)k/$", "\n".join(COMBO_PATHS), re.M)}),
                   ('<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job title' + (f", for example {e(rlow(next((r_[2] for r_ in common_t if not re.search(r' and |&|/', r_[2])), common_t[0][2])))}" if common_t else "") + '" aria-label="Find a job title"></p>' if sal_n else "")      # the example is a title the table has today, and a plain one: not a whole field such as "Healthcare and clinical" (28 Nov 2026)
@@ -15528,7 +15530,8 @@ def main():
          f'<p class="lead">Live numbers from {n:,} open roles at {m:,} companies, recalculated every day. Feel free to quote them with a link to this page.</p>'
          '<p class="plain"><b>In plain words:</b> the job market in numbers, counted from the jobs that are open today: which skills employers ask for, who is hiring, where.</p>'
          + nums([(f"{len(new7):,}", "posted in the last 7 days"), (pctf(len(remote), n), "are remote"), (pctf(sum(bool(j["salary"]) for j in active), n), "publish a salary"),
-                 (money(median([(j["usd"][0] + j["usd"][1]) / 2 for j in active if j["usd"]])) if sum(1 for j in active if j["usd"]) >= 15 else "—", "median advertised salary, postings with a yearly range")])
+                 (money(median([(j["usd"][0] + j["usd"][1]) / 2 for j in active if j["usd"]])) if sum(1 for j in active if j["usd"]) >= 15 else "—", "median advertised salary, postings with a yearly range")]
+                + ([(f"${median(hr_tr):,.2f}", "median hourly rate, postings paid by the hour")] if len(hr_tr := [(h_[0] + h_[1]) / 2 for j in active if not j["usd"] and (h_ := j.get("usd_h"))]) >= 40 else []))
          + trend_pics
          + section("Most [[in-demand skills]]", tfold(["Skill", "Open roles", "Share of all roles", "Remote", "Median advertised pay"], skills_rows, "skills"), label="Skills")
          + section("Companies [[hiring the most]]", tfold(["Company", "Open roles", "Remote", "Posted in the last 7 days", "The 7 days before", "Change"], comp_rows, "companies")

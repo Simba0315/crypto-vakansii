@@ -52,12 +52,14 @@ NOT_BEFORE = re.compile(
     r"deals?|contracts?|projects?|portfolio|assets|aum|budgets|transactions|spend|savings?|save|worth|donat\w*|commissions?|draw|tips?|signing|sign[- ]?on|retention|relocation|moving|per diem|equity|stock|options|rsus?|"
     r"add(?:s|ed|ing)?(?: an?)?|additional|extra|plus(?: an?)?|up to(?: an?(?: additional)?)?|as much as|on top|more than|over|upwards? of|exceed\w*|minimum wage|overtime|holiday pay|on[- ]call|call pay|(?<!post-)(?<!post )(?<!after )training|orientation|probation\w*|"
     r"uniforms?|boots?|tools?|phone|internet|equipment|wellness|education|learning|childcare|parking|commut\w*|travel|mileage|meals?|lunch|housing|bill rate|charge\w*|clients? pay|customers? pay|commission[- ]based earnings[^\n]{0,60}|gross margin|"
-    r"average (?:ticket|order|sale|deal)|threshold|polic(?:y|ies)|dismemberment|disability|death|poverty|exemption|ACVs?|household|loans?|debt|lawsuit|settlement|value of|cost\w*|price[sd]?|pricing|purchas\w*|less than|at least))\W{0,3}(?:\w+\W{1,3}){0,3}$")
+    r"average (?:ticket|order|sale|deal)|threshold|polic(?:y|ies)|dismemberment|disability|death|poverty|exemption|ACVs?|household|loans?|debt|lawsuit|settlement|value of|cost\w*|price[sd]?|pricing|purchas\w*|less than|at least|diffs?\b|float pay|trainer|workers['’]? comp\w*))\W{0,3}(?:\w+\W{1,3}){0,3}$|\b(?:rate|pay|salary|base|wage)\s\+\s*$|\byears?\s?=\W*$")
+WHOLE = re.compile(r"(?i)^\W{0,2}(?:total )?for (?:the |a |an |this )?(?:(?:\d+|six|eight|ten|twelve)[- ]weeks?\b|summer|internship|season\b|program\b)")      # "$15,384.62 for a 10-week program"
+DIFF = re.compile(r"(?i)\bdifferentials?\b[^\n;]{0,60}$")                                       # "Shift Differentials: $5.00/hour from 3p-11p, $7.50/hour from 11p-7a"
 FAR = re.compile(r"(?i)\b(?:insurance|AD\s?&\s?D|HSA|FSA|401\(?k|dependents|tips?|tip pool)\b[^\n:$£€]{0,60}$")
 # ... and right behind it
 NOT_AFTER = re.compile(
-    r"(?i)^[\s-]{0,2}(?:(?:in|of|as|for|toward|towards?|worth|annual|yearly|quarterly|monthly|one[- ]time|new hire|employee|company|performance|retention|potential|guaranteed|additional|discretionary|paid|cash|night|weekend|evening|shift|holiday|overnight|your|a|an|the|our)[\s-]+){0,3}"
-    r"(?::\d|\W*half[- ]day|(?:[\w/-]+[\s-]+){0,3}(?:differentials?|diff)\b|(?:(?:basic|employee|company|employer|paid|group|term|voluntary|supplemental|optional|of)\s+){0,5}(?:life|AD\s?&\s?D|insurance)\b|(?:realistic|earnings?|income)\s+potential|"
+    r"(?i)^[\s-]{0,2}(?:(?:in|of|as|for|toward|towards?|worth|annual|yearly|quarterly|monthly|one[- ]time|new hire|employee|company|performance|retention|potential|guaranteed|additional|discretionary|paid|cash|night|weekend|evening|shift|holiday|overnight|recruitment|recruiting|starting|hiring|loyalty|anniversary|your|a|an|the|our)[\s-]+){0,3}"
+    r"(?::\d|\W*half[- ]day|spend\b|ad spend\b|(?:(?!(?:plus|with|and)\b)[\w/-]+[\s-]+){0,3}(?:differentials?|diff)\b|(?:(?:basic|employee|company|employer|paid|group|term|voluntary|supplemental|optional|of)\s+){0,5}(?:life|AD\s?&\s?D|insurance)\b|(?:realistic|earnings?|income)\s+potential|"
     r"(?:flat )?(?:rate |pay )?for (?:any )?(?:weekends?|over ?time|nights?|holidays?|on[- ]call|call|training|orientation|travel)\b|bonus(?:es)?|training|orientation|during training|while (?:in )?training|sign[- ]?(?:on|ing)|"
     r"premiums?(?! (?:benefits|medical|health|dental|vision))|stipends?|allowances?|incentives?|reimburse\w*|deductible|contributions?|match\b|referrals?|discounts?|vouchers?|credits?|gift|tuition|(?:(?!plus|with|and)\w+ )?(?:stipend|allowance|reimbursement)\b|over ?time\b(?! (?:as|may|avail|poss|req|when|if))|budget|fund(?:s|ing)?|grants?|coverage|deposit|fees?|revenues?|arr\b|sales\b|"
     r"assets|aum\b|million|billion|trillion|mm?\b|bn\b|b\b|commissions?|draw\b|tips?\b|gratuit\w*|raise\b|increase|more\b|off\b|value|relocation|retention|accident|business|company|compan\w+|loans?|equity|stock|options|wellness|travel|"
@@ -67,10 +69,27 @@ NOT_AFTER = re.compile(
 HEADING = re.compile(r"[\s-]*[A-Z][\w&/-]*(?: [\w&/-]+){0,4}:")                                 # "$55.00 per hour Travel: May flex between": the next heading of a text without lines
 _OTHER_UNIT = re.compile(r"(?i)^[^\w\n]{0,2}(?:(?:per|each|every|an?)\s+|/\s?)(?!hour|hr|h\b|week|wk|day|month|mo\b|year|yr|annu|part|full|based|plus)[a-z]")
 # "$101,333 - $150,750 MXN/monthly", "MXN $156,000": a money these bounds do not fit
-OTHER_MONEY = re.compile(r"(?i)^\W{0,2}(?:MXN|PLN|BRL|ARS|CLP|COP|SGD|HKD|TWD|NTD|INR|PHP|THB|IDR|VND|MYR|JPY|CNY|RMB|KRW|CZK|HUF|RON|SEK|NOK|DKK|ZAR|AED|SAR|TRY|ILS|JMD|TTD|pesos?|reais|rupees)\b")
+OTHER_MONEY = re.compile(r"(?i)^\W{0,2}(?:MXN|MXP|ISK|UYU|CRC|GTQ|DOP|EGP|PKR|BDT|KES|NGN|UAH|RUB|PLN|BRL|ARS|CLP|COP|SGD|HKD|TWD|NTD|INR|PHP|THB|IDR|VND|MYR|JPY|CNY|RMB|KRW|CZK|HUF|RON|SEK|NOK|DKK|ZAR|AED|SAR|TRY|ILS|JMD|TTD|pesos?|reais|rupees)\b")
+MEXICO = re.compile(r"(?i)(?<!new )\bm[eé]xico\b(?!, ?(?:MO|ME|NY|IN|PA)\b)|\bMEX\b")
+LATIN = re.compile(MEXICO.pattern + r"|\bargentina\b|\bchile\b|\bcolombia\b|\buruguay\b|dominican republic")
+PESOS = re.compile(r"(?i)\b(?:sueldo|salario|mensual(?:es)?|quincenal|brutos|MX|pesos?)\b")
 OTHER_BEFORE = re.compile(r"(?i)\b(?:MXN?|PLN|BRL|ARS|CLP|COP|SGD|HKD|TWD|NTD?|INR|PHP|THB|IDR|VND|MYR|JPY|CNY|RMB|KRW|ZAR|JMD|TTD|R|S)\s?$")
 CUT_LOW = re.compile(r"[$£€]\s?\d[\d.,]*\s?[kK]?\+?\s*(?:-|–|—|to|and)\s*$")                      # "$115,00 to $130,000"
 PIECE = re.compile(r"(?i)[$£€]\s?\d[\d,.]*\s?(?:usd)?\s*(?:per|/|for each|an?|each)\s?(?:\w+[ -]){0,2}(?:order|delivery|drop|inspection|report|assignment|visit|session|student|encounter|evaluation|appointment|patient|class|course|credit|lesson|mile)\b")
+# work nobody does at these rates in the US: what the text names is an extra, a bonus or a slip ("Additional $8.00 per hour!", "a $15,000.00 starting bonus")
+CLINIC = re.compile(r"(?i)\b(?:RN|R\.N\.|registered nurse|nurse practitioner|physician|surgeon|respiratory therapist|physical therapist|occupational therapist|pharmacist|nurse anesthetist|CRNA|dentist)\b")
+NO_CLINIC = re.compile(r"(?i)\b(?:assistant|aide|tech\w*|scribe|student|extern\w*|intern\w*|resident|fellow\w*|liaison|recruiter|clerk|coordinator|secretary|relations|support|trainee|sales|volunteer|instructor|faculty)\b")
+SENIOR = re.compile(r"(?i)\b(?:senior|sr|principal|director|engineer|attorney|superintendent|architect|scientist|controller)\b")
+JUNIOR = re.compile(r"(?i)\b(?:intern\w*|co-?op|trainee|apprentice\w*|student|assistant|fellow\w*|part[- ]time|volunteer|junior|jr)\b")
+
+
+def too_low(sym, hi, unit, title):
+    """Whether a sum in US dollars is below what this title is ever paid by its unit."""
+    if sym != "$": return False
+    if CLINIC.search(title or "") and not NO_CLINIC.search(title): return hi < {"hour": 14, "year": 30000}.get(unit, 0)
+    return unit == "year" and hi < 24000 and bool(SENIOR.search(title or "")) and not JUNIOR.search(title)
+
+
 HIGH = re.compile(r"(?i)physician|doctor|\bM\.?D\b|\bD\.?O\b|surg|an[a]?esthe|crna|psychiatr|dent|\w+ologist|locum|hospitalist|radiolog|attorney|counsel|lawyer|expert|consult|advisor|partner|pilot|optomet|podiat|medic|engineer|developer|architect|scientist|director|designer|executive")
 
 BY_HOUR = re.compile(r"(?i)\b(?:pay|pay ?scale|wages?|rate|salary|compensation|hiring|starting)\b[^$£€]{0,75}$")
@@ -133,6 +152,7 @@ def _tidy(text):
     text = re.sub(r"([$£]\s?\d{1,3}) (\d[05]0)(?![\w(%.,-])", r"\1,\2", text)                             # "$120 000"
     text = re.sub(r"(\d)\+([kK]\b)", r"\1\2", re.sub(r"(\d)(?:, | ,)(\d{3}\b)", r"\1,\2", text))                                                # "$48, 000"
     text = re.sub(r"(?<=€)\s?(\d{1,3}),(\d{2})(?![\d,.])|(?<![\d.,])(\d{1,3}),(\d{2})(?=\s?(?:€|EUR\b))", lambda m: f"{m[1] or m[3]}.{m[2] or m[4]}", text)      # "€12,31"
+    text = re.sub(r"(?<![\d.,])(\d{1,3}) (\d{3})[.,](\d\d)(?=\s?(?:€|EUR\b)|\s?(?:-|–|—|to|bis)\s?\d{1,3} \d{3}[.,]\d\d\s?(?:€|EUR\b))", r"\1\2.\3", text)                 # "33 520.00 - 46 090.00 EUR"
     return re.sub(r"(?<![\d.,])(\d{1,3}) (\d{3})(?=\s?(?:€|EUR\b)|\s?(?:-|–|—|to|bis)\s?\d{1,3} \d{3}\s?(?:€|EUR\b))|(?<=€)\s?(\d{1,3}) (\d{3})(?!\d)", lambda m: (m[1] or m[3]) + (m[2] or m[4]), text)      # "46 100 EUR"
 
 
@@ -179,6 +199,7 @@ def sums(text):
             u = AFTER_UNIT.match(after) or _BEFORE_UNIT.search(_HOURS.sub(" ", loose))
             if u: unit = _unit(u[1])
         if not unit and re.match(r"(?i)\W*Estimated Ranges displayed are Monthly for Salaried roles OR Hourly", after): unit, said = ("month" if lo >= 900 else "hour"), True
+        if unit == "month" and 15000 <= lo <= hi <= 30000 and not said and re.search(r"(?i)\bmonthly (?:base )?(?:salary|pay|stipend|compensation|rate|wage)(?: range)?(?: of| is)?\W*$", loose): said = True      # "Monthly Salary of $16,500"
         if lo >= 15000 and not said: unit = "year"
         if unit == "year" and 7.25 <= lo <= hi <= 150: unit = "hour" if (m["n2"] or "." in m["n1"]) and (STRONG.search(loose) or m["n2"] and LABEL.search(loose) or re.search(r"(?i)\b(?:min|max)\W*(?:USD)?\W*$", loose)) else ""                 # "Annual Salary $36.63 - $57.49", "USD $23.50 - USD $29.00 /Yr."
         if not unit and 7.25 <= lo <= hi <= 150 and not k1.strip() and (
@@ -211,14 +232,20 @@ def told(text, place="", title=""):
         if unit == "hour" and (piece and not said or hi > 150 and not HIGH.search(title)): continue        # "Most surveys pay $9.50"; "$223 per hour" for a sales specialist is a slip of the hand
         head = DIRECT.search(before)
         if NOT_BEFORE.search(before) and not (head and not head[1]) and not RATE_AFTER.match(after) and not (m["n2"] and re.search(r"(?i)\b(?:make|earn|pays?) up to\W*$", before)): continue
+        if DIFF.search(before) and not head or unit != "hour" and not said and WHOLE.match(line) or not m.groupdict().get("c1") and re.search(r"\d $", text[max(0, a - 2):a]): continue                  # "1 300 000 - 1 630 000 EUR"
         if FAR.search(before) or NOT_AFTER.search(line) and not HEADING.match(line) or _OTHER_UNIT.search(after) or OTHER_MONEY.match(after) or OTHER_BEFORE.search(text[max(0, a - 5):a]) or CUT_LOW.search(text[max(0, a - 25):a]): continue
         label = bool(LABEL.search(loose)) or bool(LABEL_AFTER.match(after)) or alone or bool(NEXT_LEVEL.match(loose) and LABEL.search(text[max(0, a - 260):a]))
         if not label and not (said and (unit == "hour" and not piece or unit == "year" and m["n2"] and not before)) and not (towns and m["n2"] and unit == "year"): continue
         dream = bool(DREAM.search(before)) or bool(re.search(r"(?i)\btop (?:perf|earn|produc|sales|rep)", line)) or bool(re.match(r"\W*(?:potential|possible)", line))
         if dream and unit != "hour": continue
         code = re.sub(r"[\s()]", "", m["d2"] or m["d1"] or "").upper()
+        if not code and re.match(r"(?i)^[\s(]*(?:gross |net )?(?:in )?(?:USD|US dollars)\b", line): code = "USD"                                    # "$5,000 - $9,500 per month (Gross in USD)"
         raw = re.sub(r"\s", "", m.groupdict().get("c1") or m["c2"] or code).upper(); raw = raw if raw in SIGN else raw.rstrip("$£€")
         sym = dollar(place, code if code in SIGN else "USD" if raw in ("USD", "US$") else "", title) if raw in ("$", "US$", "USD") else SIGN.get(raw, "")
+        # a "$" in Mexico or Colombia is a peso unless the sum makes sense in US dollars only
+        if raw == "$" and code != "USD" and LATIN.search(place or title or "") and not _US.search(place or "") and not re.search(r"\bUSD?\b", line[:40]) and (
+                MEXICO.search(place or title) and (unit == "month" and hi > 6500 or unit == "week" and hi > 1500) or unit == "year" and (lo < 24000 or hi > 160000) or PESOS.search(before[-60:] + " " + line[:40])): continue
+        if too_low(sym, hi, unit, title): continue
         if sym: got.append((sym, lo, hi, unit, 2 if STRONG.search(loose) else int(label), a, bool(MOST.search(loose)) and hi == lo, dream or bool(OTE.search(loose[-45:]) or OTE_AFTER.match(line) or unit != "hour" and not re.search(r"(?i)\bbase\b", before[-60:]) and WITH_SALES.search(before[-60:] + " # " + line[:60]))))
     if any(not g[7] for g in got): got = [g for g in got if not g[7]]                        # the basic pay beside the hoped-for total
     if not got or all(g[6] for g in got): return ""                                           # a maximum alone is no pay
@@ -252,5 +279,16 @@ for _t, _p, _j, _w in (
         ("Expected base: $101,333 - $150,750 MXN/monthly", "Mexico", "", ""), ("We raised $116M and pay for lunch", "", "", ""), ("Pay: a $5,000 sign-on bonus", "", "", ""), ("Our average reps earn $190K in their first full year", "", "", ""),
         ("$100 annual Wellness Reimbursement", "", "", ""), ("Willingness to pay a $30 annual DME fee", "", "", ""), ("Most surveys pay $9.50 to $50 per completed order", "", "", ""), ("capacity to make major gifts of $25,000 or more", "", "", ""),
         ("Salary: competitive. 401(k) match up to $5,000 a year", "", "", ""), ("up to $1,000,000 in life insurance; pay every Friday", "", "", ""), ("ANNUAL GROSS SALARY IN THE UPPER $50S", "", "", ""), ("Pay: $1.05 per mile", "", "", ""),
+        # found among the highest and the lowest sums of the first run (25 Dec 2026)
+        ("WEEKENDER DIFF - $8/hr. STACKED ON TOP OF BASE PAY.", "Etters, PA", "ER Registered Nurse", ""), ("**PRN RN Rate + $8.00 per hour**", "Savannah, TN", "Med/Surg", ""), ("will receive float pay of $9.00 per hour", "Springfield, MO", "", ""),
+        ("Shift Differentials: $5.00/hour from 3p-11p, $7.50/hour from 11p-7a", "Waterloo, IA", "Cook", ""), ("a competitive salary and a $15,000.00 starting bonus", "", "", ""), ("Competitive compensation including a $20k recruitment incentive", "", "", ""),
+        ("loyalty bonuses along the way: 10 years = $10,000 20 years = $20,000 30 years = $30,000", "", "", ""), ("Provides own workers' comp for $500k minimum", "", "", ""), ("paid social buying, including ownership of accounts with €500k+ in monthly spend", "Berlin", "", ""),
+        ("The estimated base salary for this role is $760,508 MXP annually", "Remote - Mexico", "", ""), ("MX Salary Range: $367,400 - $450,000", "Remote - Mexico", "", ""), ("the estimated pay rate is $725,000 ISK per month", "Reykjavík", "", ""),
+        ("Sueldo base mensual de $15,000 brutos", "Mexico", "", ""), ("Salary Range: $8–$12 per hour", "Mexico", "", "$8 - $12 an hour"), ("Salary: $60,000 - $80,000 a year", "Remote - Mexico", "", "$60K - $80K"), ("The base salary range is 1 300 000 - 1 630 000 EUR.", "Czechia", "", ""),
+        ("Internship compensation is $15,384.62 for a 10-week program", "", "", ""), ("Compensation: Monthly Salary of $16,500 plus a signing bonus", "", "", "$16,500 a month"), ("Pay: $16 per hour plus shift differential of $2", "", "", "$16 an hour"),
+        ("Compensation: $20 an hour for 10 weeks at 40 hours per week", "", "Sales Internship", "$20 an hour"), ("What makes this role different: $48–$55/hour, based on experience", "", "", "$48 - $55 an hour"), ("Annual Salary Range: 33 520.00 - 46 090.00 EUR", "Athens", "", "€34K - €46K"),
+        ("The salary range for this role is $5,000 - $9,500 per month (Gross in USD)", "Mexico, Remote", "", "US$5,000 - US$9,500 a month"), ("Pay: +$42.00 per hour", "", "Respiratory Therapist", "$42 an hour"), ("Monthly Base Salary: $40,000–$45,000", "", "", "$40K - $45K"),
+        ("The pay range for this role is: 30.00 - 38.00 USD per hour (Pen 1808)", "Anaheim, CA", "Senior Welder", "$30 - $38 an hour"), ("Sueldo Bruto Mensual: $50, 000 - 55,000", "Mexico, MEX", "", ""),
+        ("Night differential available. Pay: $34 per hour", "", "Registered Nurse", "$34 an hour"),
         ("Pay: $2,400 a week gross", "", "Owner-Operator Truck Driver", ""), ("Maximum annual salary: $120,000", "", "", ""), ("", "", "", "")):
     assert told(_t, _p, _j) == _w, (_t, _p, told(_t, _p, _j), _w)
