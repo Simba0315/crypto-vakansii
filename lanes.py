@@ -13,6 +13,19 @@ MASKED_MAX = 4
 NAMED = re.compile(r"compatible;|bot\b|bot/|crawler|spider|google|bing|gpt|openai|claude|anthropic|perplexity|meta-|facebook|slack|whatsapp|telegram|discord|lighthouse", re.I)
 
 
+FIRST_MAX = 12
+# An assistant reading a page for the person it is talking to, and the two search engines people come from. 25 Dec 2026, 07 UTC: 361 of the 830
+# pages ChatGPT asked for were refused, because crawlers that nobody waits for (Perplexity's alone 5,000 pages an hour) stood in every place.
+FIRST = re.compile(r"ChatGPT-User|Claude-User|Perplexity-User|MistralAI-User|Googlebot|Google-InspectionTool|bingbot", re.I)
+
+
+def first(headers, address=""):
+    """Does a person wait for this page (their browser, or an assistant they are talking to), or a search engine that sends people? Such a request
+    has FIRST_MAX places of its own, beside the common ones."""
+    ua = headers.get("User-Agent") or ""
+    return bool(FIRST.search(ua) or ua.startswith("Mozilla/") and not NAMED.search(ua) and not masked(headers, address))
+
+
 def masked(headers, address=""):
     """Is it a program signed as Chrome? headers: anything with .get(name). Not one that says who it is, not a visit from a link (a referrer
     or a utm_ mark), not Safari or Firefox, which never send sec-ch-ua, and not Chrome on an iPhone, which is Safari inside (CriOS)."""
@@ -60,6 +73,11 @@ def _test():
                {"User-Agent": "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)"}):
         assert not masked(ok), ok
     assert not masked({"User-Agent": win}, "/job/nurse-x/?utm_source=chatgpt.com")
+    for ua, yes in (("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot", True), ("Claude-User/1.0", True),
+                    ("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.0.0 Safari/537.36", True),
+                    ("Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)", False), ("GPTBot/1.3", False), (win, False), ("", False)):
+        assert first({"User-Agent": ua}) is yes, ua
+    assert first({"User-Agent": win, **hint}) and first({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0"})
     w = whole("/x"); head, body = w.split(b"\r\n\r\n", 1)
     assert int(re.search(rb"Content-Length: (\d+)", head)[1]) == len(body) and b'href="/x/jobs/"' in body and b'content="5"' in body
     print("lanes.py: ok")

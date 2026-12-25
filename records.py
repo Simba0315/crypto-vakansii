@@ -374,6 +374,31 @@ class Guard:
                 faulthandler.dump_traceback(file=sys.stderr, all_threads=True)
 
 
+class Scan:
+    """At most `seconds` for the reading of one connection, and one such reading at a time: Store.search. 25 Dec 2026, 06:25-07:38 UTC: an assistant's
+    program sent its searches in bursts, OpenSearch did not answer fifteen of them in time, and each went on as a search of the records file, which
+    takes 15 seconds of the processor for a rare pair of words and minutes for "manager". Together they held the server's share of the processor for
+    seventy minutes, until the next upload started it anew: 2,700 job pages drawn in ten minutes instead of 11,000, 556 of 1,458 asked for by
+    ChatGPT refused."""
+
+    def __init__(self, seconds=3.0):
+        self.seconds, self.one = seconds, threading.Lock()
+
+    @contextlib.contextmanager
+    def of(self, con):
+        if not self.one.acquire(blocking=False): raise Busy("another search of the records file is running")
+        end = time.monotonic() + self.seconds
+        con.set_progress_handler(lambda: time.monotonic() > end, 5000)
+        try:
+            yield con
+        except sqlite3.OperationalError as err:
+            if "interrupt" in str(err): raise Busy("the search of the records file takes too long") from err
+            raise
+        finally:
+            con.set_progress_handler(None, 0)
+            self.one.release()
+
+
 class Readers:
     """Read-only connections to one records file, lent to the requests that only read rows: a search, the records it names, the row of a
     job page, the newest jobs. SQLite lets any number of readers in at once, so none of them waits for a page being drawn (26 Nov 2026:
@@ -402,6 +427,30 @@ class Readers:
         with self.lock:
             self.retired, old, self.free = True, self.free, []
         for c in old: c.close()
+
+
+SCAN = Scan()
+
+
+def _scan_test():
+    con, s = sqlite3.connect(":memory:"), Scan(0.05)
+    long_ = "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200000000) SELECT COUNT(*) FROM n"
+    for _ in range(2):                   # stopped in time, and the next one is let in
+        t = time.monotonic()
+        try:
+            with s.of(con): con.execute(long_).fetchone()
+            raise AssertionError("not stopped")
+        except Busy: assert time.monotonic() - t < 5
+    with s.of(con):
+        assert con.execute("SELECT 1").fetchone() == (1,)
+        try:
+            with s.of(con): raise AssertionError("two at once")
+        except Busy: pass
+    time.sleep(0.06); assert con.execute("SELECT COUNT(*) FROM (WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20000) SELECT i FROM n)").fetchone() == (20000,)
+    con.close()
+
+
+_scan_test()
 
 
 class Pages:
@@ -539,7 +588,7 @@ class Store:
         match = " ".join(f'"{w}"' for w in words) + ("*" if last.isalpha() and len(last) >= 3 else "")
         where = "jobs_fts MATCH ? AND j.active = 1" + (" AND json_extract(j.rec, '$.remote')" if remote else "")
         limit, offset = max(1, min(int(limit), 50)), max(0, min(int(offset), 1000))
-        with self.reading() as con:
+        with self.reading() as con, SCAN.of(con):
             total = con.execute(f"SELECT COUNT(*) FROM jobs_fts JOIN jobs j ON j.rowid = jobs_fts.rowid WHERE {where}", (match,)).fetchone()[0]
             rows = con.execute(f"SELECT j.rec FROM jobs_fts JOIN jobs j ON j.rowid = jobs_fts.rowid WHERE {where} ORDER BY {RANK} LIMIT ? OFFSET ?",
                                (match, limit, offset)).fetchall()

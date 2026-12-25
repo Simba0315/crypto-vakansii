@@ -35,13 +35,23 @@ SEARCH, MCP, DUPE, LATEST = P + "/api/search", P + "/mcp", P + "/api/check-dupli
 TAG = re.compile(r"<[^>]+>")
 
 
+def late(err):
+    """Did the search engine not answer in time, rather than being away? Then the server has too much to do already, and the slow search of the
+    records file would only add to it (records.Scan): the one who asked is told to ask again in a few seconds."""
+    return "timed out" in str(err).lower() or "no time left" in str(err)
+
+
+assert late(TimeoutError("timed out")) and late(OSError("OpenSearch POST /jobs/_search: URLError(TimeoutError('timed out'))")) and not late(OSError("no index"))
+
+
 def find(q, remote=False, limit=20, offset=0):
     """Search: Lucene (OpenSearch) when it is set up and answers, otherwise SQLite FTS5 in the records file.
     Returns (total, records, facets, engine)."""
     try:
         total, slugs, facets = search_engine.search(q, remote=remote, limit=limit, offset=offset)
         return total, STORE.records(slugs), facets, "lucene"
-    except OSError:
+    except OSError as err:
+        if late(err): raise records.Busy("the search engine is slow") from err
         total, js = STORE.search(q, remote=remote, limit=limit, offset=offset)
         return total, js, {}, "sqlite"
 
@@ -50,6 +60,8 @@ def find(q, remote=False, limit=20, offset=0):
 DUPES = dedupe.Lookup(ROOT / "data" / "jobs.db", lambda loc: {c for c, _ in build.countries_of(loc)})
 JOB_MAX = int(os.environ.get("HRN_JOB_PAGES") or 24)
 JOB_SLOTS = threading.BoundedSemaphore(JOB_MAX)
+FIRST_SLOTS, FIRST_WAIT = threading.BoundedSemaphore(lanes.FIRST_MAX), 2.0         # people, the assistants they talk to, Google and Bing: places of their own (lanes.py)
+MCP_SLOTS, MCP_WAIT = threading.BoundedSemaphore(4), 3.0                           # searches for the assistants' connector at once: its programs send thirty in one second
 MASKED_SLOTS, MASKED_N = threading.BoundedSemaphore(lanes.MASKED_MAX), [0, 0]      # programs signed as Chrome: their few places; asked, answered busy (lanes.py)
 # A request for a job page waits this long for a slot: a moment, so that a flood of a crawler is refused at once. But in the first minute after a
 # start the requests of the 13 seconds it took have piled up on the socket, and all but 24 of them were answered "busy": 955 job pages on
@@ -216,6 +228,12 @@ def open_jobs(p, until=None):
 def mcp_search(args):
     """search_jobs: (the answer in words, the same as data). The search page's own search with its filters (ask_jobs.params); while the search
     engine does not answer, the words alone in the records file, and the answer says that the filters were not applied."""
+    if not MCP_SLOTS.acquire(timeout=MCP_WAIT): raise records.Busy("too many searches of the connector at once")
+    try: return mcp_found(args)
+    finally: MCP_SLOTS.release()
+
+
+def mcp_found(args):
     p = ask_jobs.params(args)
     url = build.FULL + ask_jobs.address(p)
     try:
@@ -229,8 +247,11 @@ def mcp_search(args):
         return ask_jobs.text(p, got["total"], items, got["without"], url, got["fuzzy"] or got.get("begun"), near, others, got["next"] - p["offset"], got["more"]), {
             "total": got["total"], "page": p["offset"] // p["limit"] + 1, "more": got["more"], "jobs": items, "list_url": url,
             **({"close_matches": {"without": ask_jobs.WITHOUT.get(near["drop"], "one filter"), "total": near["total"], "jobs": others}} if others else {})}
+    except records.Busy:
+        raise
     except records.FAULTS as err:
         sys.stderr.write(f"mcp search: {err!r}\n")
+        if late(err): raise records.Busy("the search engine is slow") from err
     total, js = STORE.search(" ".join(x for x in (p["q"], str(args.get("location") or "")) if x), remote=p["remote"], limit=p["limit"], offset=p["offset"])
     items = [told(j, day) for j, day in STORE.told([j["slug"] for j in js if not j.get("tg")])]
     left = [k for k in ("field", "entry_level", "job_type", "schedule", "min_salary", "pay_stated", "posted_within_days") if args.get(k)]
@@ -281,6 +302,9 @@ def mcp(msg):
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": f"Unknown tool: {prm.get('name')}"}}
         except (LookupError, ValueError, TypeError) as err:
             return ok({"content": [{"type": "text", "text": str(err)}], "isError": True})
+        except records.Busy:                                     # nothing is broken: too much at once (records.Scan)
+            BUSY_N[0] += 1
+            return ok({"content": [{"type": "text", "text": "The server is busy for a moment. Ask again in a few seconds."}], "isError": True})
         except records.FAULTS as err:                            # the store did not answer either
             sys.stderr.write(f"mcp {prm.get('name')}: {err!r}\n")
             return ok({"content": [{"type": "text", "text": "The jobs are being reloaded. Try again in a minute."}], "isError": True})
@@ -407,7 +431,8 @@ class Handler(SimpleHTTPRequestHandler):
                 if not MASKED_SLOTS.acquire(timeout=SLOT_WAIT):
                     MASKED_N[1] += 1
                     raise records.Busy("too many job pages for one program")
-            if not JOB_SLOTS.acquire(timeout=slot_wait()):
+            slots = FIRST_SLOTS if not last_ and lanes.first(self.headers, self.path) and FIRST_SLOTS.acquire(timeout=FIRST_WAIT) else JOB_SLOTS
+            if slots is JOB_SLOTS and not JOB_SLOTS.acquire(timeout=slot_wait()):
                 if last_: MASKED_SLOTS.release()
                 raise records.Busy("too many job pages at once")
             try:
@@ -418,7 +443,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.log_error("job page %s: %r", m.group(1), err)
                 return self.send(500, "This page could not be built. Try again in a minute.")
             finally:
-                JOB_SLOTS.release()
+                slots.release()
                 if last_: MASKED_SLOTS.release()
             if html is None:
                 to = STORE.moved(m.group(1))                 # published live under one address, the hourly record chose another
