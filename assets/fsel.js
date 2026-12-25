@@ -107,8 +107,7 @@
     var loc = document.getElementById('loc'), city = document.getElementById('city');
     if (!loc || loc.dataset.fx) return null;
     loc.dataset.fx = '1'; loc.classList.add('fx-n'); if (city) city.classList.add('fx-n');
-    var cities = [];
-    if (city && city.list) [].forEach.call(city.list.options, function (o) { if (o.value) cities.push(o.value); });
+    var cities = null, cityRows = [];
     var btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'fx fx-loc'; btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<span class="fx-k">Location</span><span class="fx-v"></span>';
@@ -117,9 +116,15 @@
     pop.hidden = true; pop.classList.add('fx-wide');
     pop.innerHTML = head('Location') + '<input class="fx-q" type="search" placeholder="City, state or country" aria-label="City, state or country" autocomplete="off">'
       + '<button type="button" class="fx-o fx-city" hidden></button>'
-      + '<div class="fx-l" role="listbox" aria-label="Location">' + rowsHtml(loc)
-      + (cities.length ? '<p class="fx-g">More places, by name</p>' + cities.map(function (c) { return '<button type="button" class="fx-o" role="option" data-c="' + esc(c) + '" hidden>' + esc(c) + '</button>'; }).join('') : '') + '</div>';
-    var q = pop.querySelector('.fx-q'), typed = pop.querySelector('.fx-city'), cityRows = pop.querySelectorAll('.fx-o[data-c]');
+      + '<div class="fx-l" role="listbox" aria-label="Location">' + rowsHtml(loc) + '</div>';
+    var q = pop.querySelector('.fx-q'), typed = pop.querySelector('.fx-city');
+    // the page carries the names of cities behind the list of jobs (25 Dec 2026), after this script: they are read when the menu first opens
+    function addCities() {
+      if (cities || !city || !city.list) return;
+      cities = [].map.call(city.list.options, function (o) { return o.value; }).filter(Boolean);
+      if (cities.length) pop.querySelector('.fx-l').insertAdjacentHTML('beforeend', '<p class="fx-g">More places, by name</p>' + cities.map(function (c) { return '<button type="button" class="fx-o" role="option" data-c="' + esc(c) + '" hidden>' + esc(c) + '</button>'; }).join(''));
+      cityRows = pop.querySelectorAll('.fx-o[data-c]');
+    }
     function setCity(v) { if (!city) return; city.value = v; city.dispatchEvent(new Event('input', { bubbles: true })); city.dispatchEvent(new Event('change', { bubbles: true })); }
     function pick(b) {
       if (b.hasAttribute('data-v')) {
@@ -139,7 +144,7 @@
       if (t) [].forEach.call(pop.querySelectorAll('.fx-top'), function (r) { r.hidden = true; });     // while a name is typed, each place once
       var n = 0;
       [].forEach.call(cityRows, function (b) { var hit = t.length > 1 && n < 8 && b.textContent.toLowerCase().indexOf(t.toLowerCase()) > -1; b.hidden = !hit; if (hit) n++; });
-      var g = pop.querySelector('.fx-l .fx-g:last-of-type'); if (g && cities.length) g.hidden = !n;
+      var g = pop.querySelector('.fx-l .fx-g:last-of-type'); if (g && cityRows.length) g.hidden = !n;
       typed.hidden = t.length < 2;
       typed.textContent = 'Jobs in “' + t + '”';
     });
@@ -147,6 +152,7 @@
     keys(pop, btn, pick);
     btn.addEventListener('click', function () {
       if (open && open.pop === pop) return closeOpen();
+      addCities();
       show(btn, pop, function () { mark(pop, loc.value); q.value = ''; q.dispatchEvent(new Event('input')); q.focus(); });
     });
     function sync() {

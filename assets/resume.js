@@ -2099,7 +2099,7 @@
       var af = ev.target.getAttribute && ev.target.getAttribute('data-askedfirst');
       if (af) {
         var na = af === 'go' && window.HRNT.askedFirst(data.skills, jd, skillPats), was = data.skills;
-        if (na) { data.skills = na.line; skBefore = { was: was, now: na.line }; } else if (skBefore) { data.skills = skBefore.was; skBefore = null; }
+        if (na) { data.skills = na.line; skBefore = { was: was, now: na.line }; } else if (af === 'back' && skBefore && skBefore.now === data.skills) { data.skills = skBefore.was; skBefore = null; }
         save(); drawForm(); drawPreview(); drawCheck(); return;
       }
       var add = ev.target.getAttribute && ev.target.getAttribute('data-addskill');

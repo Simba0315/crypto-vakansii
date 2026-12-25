@@ -852,10 +852,13 @@ def listing(p, today=None, timeout=2.5):
             got = msearch([list_body(p, today, drop=k, count=True, begun=begun and k != "q") for k in keys], timeout) if keys else []
             without = {k: x["hits"]["total"]["value"] for k, x in zip(keys, got) if x["hits"]["total"]["value"] > total}
             if p["near"] and (k := closest(without, total)):
-                # who asked for entry level gets the jobs that name no level first of all, not "Head of Solutions Engineering"
-                body = list_body({**p, "limit": NEAR_ROWS + len(hits), "sum": False, **({"xl": ["Lead", "Senior"]} if k == "entry" else {})}, today, drop=k, begun=begun)
+                body = list_body({**p, "limit": NEAR_ROWS * (3 if k == "entry" else 1) + len(hits), "sum": False}, today, drop=k, begun=begun)
                 have = {h["slug"] for h, _ in hits}
-                near = {"drop": k, "total": without[k], "hits": [x for x in rows(call("POST", f"/{ALIAS}/_search", fit(body), timeout=timeout)) if x[0]["slug"] not in have][:NEAR_ROWS]}
+                found = [x for x in rows(call("POST", f"/{ALIAS}/_search", fit(body), timeout=timeout)) if x[0]["slug"] not in have]
+                # who asked for entry level sees the jobs that name no level first, and "Head of Solutions Engineering" only after them;
+                # none is left out, so the number beside the line stays the number of the list it opens
+                if k == "entry": found.sort(key=lambda x: x[0].get("level") in ("Lead", "Senior"))
+                near = {"drop": k, "total": without[k], "hits": found[:NEAR_ROWS]}
         except OSError:                                        # as above: the few jobs found are shown without the rest
             if not total and not without: raise
     out = {"total": total, "hits": hits, "fuzzy": fuzzy, "exact": exact, "without": without, "begun": begun, **({"near": near} if near and near["hits"] else {}),
