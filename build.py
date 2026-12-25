@@ -2609,7 +2609,7 @@ assert brief_place("Rochester, Minnesota, United States of America; Phoenix, AZ;
 
 
 US_END = re.compile(r"(?:,|\s[-–]|[-–]|\s)?\s*\b(?:United States(?: of America)?|U\.?S\.?A\.?|U\.S\.|US)\s*$")
-NO_LOCALITY = re.compile(r"(?:virtual|work from home|home|home office|nationwide|national|remote|field|flexible|various|multiple(?: \w+)?|any\w*(?: \w+)?|location negotiable.*|telework|corporate|headquarters|in the|"
+NO_LOCALITY = re.compile(r"(?:virtual|offsite|work from home|home|home office|nationwide|national|remote|field|flexible|various|multiple(?: \w+)?|any\w*(?: \w+)?|location negotiable.*|telework|corporate|headquarters|in the|"
                          r"anywhere in the u\.?s\.?a?|(?:north|south|mid|new)?[ -]?(?:east|west|central|england)(?: coast| region)?)(?: office| locations?)?", re.I)
 
 
@@ -2646,6 +2646,8 @@ def us_parts(part):
     town = next((x for x in named if whereis.how_known(x, st) > 3), "") or max(named, key=lambda x: whereis.how_known(x, st), default="") or next((" ".join(w[-k:]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[-k:]))), "") \
         or next((" ".join(w[:k]) for x in bits if len(w := x.split(" ")) > 1 for k in (3, 2, 1) if len(w) > k and known(" ".join(w[:k]))), "")
     if not town and (m := re.fullmatch(rf"([A-Z][A-Za-z .']+), {st}", US_END.sub("", part))): town = m[1]                                     # "Ontario, CA, US"
+    # a building or a street and then a town none of our lists has: "Marymount Hospital, Garfield Heights, OH" stood whole as the town (25 Dec 2026)
+    if not town and (m := re.fullmatch(rf".+, ([A-Z][A-Za-z.' -]+), {st}(?: \d{{5}}(?:-\d{{4}})?)?", US_END.sub("", part))) and whereis.may_be_town(m[1].strip()): town = m[1].strip()
     if not town and len(bits) == 1 and not re.search(r"\d", bits[0]) and len(bits[0]) < 30 and whereis.town_in(bits[0]): town = bits[0]                 # "US-MD-Andrews AFB"
     return {**({"addressLocality": town or US_END.sub("", part)} if bits else {}), "addressRegion": st, **({"postalCode": zip_[1]} if zip_ and collect.zip_state(zip_[1]) == st else {}), "addressCountry": "US"}
 
@@ -2664,9 +2666,11 @@ OWN_REGION = {c: set(names.split("|")) for c, names in {     # cities that are a
 
 
 def postal(part, here):
-    if (m := re.fullmatch(r"(New York|Washington) State(?:, United States| \(Other\))", part)): return {"addressRegion": {"N": "NY", "W": "WA"}[m[1][0]], "addressCountry": "US"}                  # whereis.once()
+    if (m := re.fullmatch(r"(?:Remote, )?(New York|Washington) State(?:, United States| \(Other\))", part)): return {"addressRegion": {"N": "NY", "W": "WA"}[m[1][0]], "addressCountry": "US"}                  # whereis.once()
     got = postal_read(part, here)
     if whereis.B and [c for c, _ in here] == ["CA"] and (not got.get("addressRegion") or re.search(r"[,()/>|:_\d]|\s[-–]\s", got.get("addressLocality") or "")): got = whereis.abroad(part, "CA") or got      # "Vancouver, BC, CA"
+    if [c for c, _ in here] == ["CA"] and re.search(r"\d", got.get("addressLocality") or "") and (m := re.fullmatch(r".*\d.*?,\s*([A-Z][A-Za-z.'’ -]{2,28}),\s*([A-Z]{2}|[A-Z][a-z][A-Za-z ]+)(?:,\s*Canada)?", part)) and (
+            pr := m[2] if m[2] in CA_PROV else CA_PROV_CODE.get(m[2].lower())): got = {"addressLocality": m[1], "addressRegion": pr, "addressCountry": "CA"}      # "4614 - 47th Avenue, St. Paul, Alberta"
     if (m := re.fullmatch(r"([^\W\d_][^,\d]+), (\d{5,6})", got.get("addressLocality") or "")) and got.get("addressCountry", "US") != "US" and "postalCode" not in got:
         got = {**got, "addressLocality": m[1], "postalCode": m[2]}                                       # "Singapore, 648165"
     if "addressRegion" not in got and (got.get("addressLocality") or "-").lower() in OWN_REGION.get(got.get("addressCountry"), ()): got["addressRegion"] = got["addressLocality"]
@@ -2675,6 +2679,7 @@ def postal(part, here):
         if not re.search(r"\sor\s|\b[A-Z]{2} and |, [A-Z][a-z]+ and [A-Z][a-z]+, [A-Z]{2}", part): return us_parts(part) or got
     elif whereis.B and [c for c, _ in here] == ["US"] and SITE_NAME.search(x := got.get("addressLocality") or "") and not whereis.in_state(x, st := got["addressRegion"]):
         if (t := (us_parts(part) or {}).get("addressLocality") or "") and t != x and whereis.in_state(t, st) and not re.search(r"(?i)\bhome$", t) and not re.fullmatch(rf"{re.escape(t)} (?:Center|Centre|Park|Hall)", x): return {**got, "addressLocality": t}
+    if re.fullmatch(r"(?i)offsite|remote|virtual|home office|work from home", got.get("addressLocality") or ""): del got["addressLocality"]                        # "Offsite, Kentucky, United States" is no town
     return got
 
 
@@ -3772,7 +3777,23 @@ COUNTRY_FIRST = re.compile(r"^(?:USA?|United States(?: of America)?)\s*[-–,:]\
 NO_TOWN = re.compile(r"\b(?:remote|field|home|virtual|nationwide|statewide|various|multiple|any|tbd|north|south|east|west)\b", re.I)
 
 
+SHORT_ODD = re.compile(r"\d|(?i:\b(?:floor|level)\b)|^(?:Unit|Plot|Building|Bldg|Block|Tower|Suite|Ste|Room|No\.|Lot|LOC|OT)\b(?!\.? Gen)|^[A-Z]{3}(?: ?- ?| )[A-Z][A-Za-z]")
 def short_place(loc):
+    """short_line(), and where it still holds a street, a floor or a hiring system's code, the town the job's markup names (25 Dec 2026): "43 New Scotland Avenue Albany, NY
+    12208" -> "Albany, NY", "12/F, The Bay Hub, 17 Kai Cheung Road, Kowloon Bay, Hong Kong" -> "Hong Kong", "IND - KA - BANGALORE" -> "Bangalore, India"."""
+    s = short_line(loc)
+    if not SHORT_ODD.search(s) or "job_addresses" not in globals(): return s
+    a = (job_addresses(re.split(r";|\||•", loc or "")[0]) or [{}])[0]
+    town, land = (a.get("addressLocality") or "").strip(" -–,"), a.get("addressCountry") or ""
+    if not 2 < len(town) <= 30 or re.search(r"\d|[-–] |,|^[A-Z]{2,4}[- ](?=[A-Z])|-(?:daero|ro|gil)$", town): return s
+    if town.isupper(): town = town.title()
+    if land in ("US", "CA") and len(a.get("addressRegion") or "") == 2: return f"{town}, {a['addressRegion']}"
+    if land == "US": return s
+    name = land_name(land) or ""
+    return town if town == name else f"{town}, {name}" if name else s
+
+
+def short_line(loc):
     """A location line as a searcher says it, for the page title: "Store 5102 - Kissimmee, FL 34744" -> "Kissimmee, FL", "Sachse, Texas,
     United States" -> "Sachse, TX", "Bangalore, Karnataka, India" -> "Bangalore, India". A line it cannot read comes back tidied, as is."""
     t = re.split(r";|\||•", loc or "")[0]
@@ -3834,6 +3855,7 @@ assert [short_place(x_) for x_ in ("USA - IA - Ames", "US-CA-Menlo Park", "Unite
                                    "USA - TN - Remote", "US - Houston, TX", "United States, New York, New York City", "US - West Virginia - Charleston", "USA - NC - Durham - National Way")] == \
     ["Ames, IA", "Menlo Park, CA", "El Segundo, CA", "Hillsboro, OR", "Tucson, AZ", "USA - TN - Remote", "Houston, TX", "New York City, NY", "Charleston, WV", "Durham, NC"], \
     [short_place(x_) for x_ in ("USA - TN - Remote", "US - Houston, TX", "US - West Virginia - Charleston")]
+assert short_line("43 New Scotland Avenue Albany, NY 12208") == "43 New Scotland Avenue Albany, NY"
 assert short_place("") == "" and job_page_title("Customer Service Associate", "Wawa", "Store 5102 - Kissimmee, FL 34744") == "Customer Service Associate at Wawa (Kissimmee, FL, Store 5102)"
 assert job_page_title("Broista – Palmdale, CA", "Dutch Bros", "Palmdale, CA") == "Broista – Palmdale, CA at Dutch Bros"
 assert job_page_title("Dermatologist", "Berman Skin Institute", "Los Altos, California, United States", False) == "Dermatologist at Berman Skin Institute (Los Altos, CA) (closed)"
@@ -8932,6 +8954,7 @@ def job_addresses(loc):
         here = countries_of(part) or markup_land(part)
         if not here and NOT_A_PLACE.match(part): continue
         out.append(postal(part, here))
+        if out[-1].get("addressLocality") == "NYC": out[-1]["addressLocality"] = "New York"
     return out
 for _place, _want in {"Malta": [("Malta", None, "MT")], "Senningerberg, Luxembourg": [("Senningerberg", None, "LU")], "St. James, Barbados": [("St. James", None, "BB")],
                       "Sliema, Malta": [("Sliema", None, "MT")], "Lebanon, NH, US": [("Lebanon", "NH", "US")], "Panama City, FL, US": [("Panama City", "FL", "US")],
@@ -9726,6 +9749,7 @@ def clean_place(loc):
     """A place as written, without what is no place in it: "Remote- USA", "Dublin-Dublin, UNAVAILABLE, IE": a dash glued to the word before it
     and a hiring system's placeholder (24 Nov 2026), which was the whole place of thousands of jobs, or stood first in it (collect.known_place)."""
     if not loc or loc.lower() in {"n/a", "na", "none", "tbd", "-", "null", "not specified"}: return ""
+    if "&#" in loc: loc = html.unescape(loc)                       # "Bangalore, Karn&#x101;taka, India" was cut in two at the ";" (25 Dec 2026)
     return tidy_location(re.sub(r"(?<=[A-Za-z])- (?=\w)", " - ", collect.known_place(loc)))
 
 
@@ -9788,6 +9812,8 @@ def set_place(j):
     own here (Malta, Ecuador) goes into j["lands"], for the flag in the lists and "remote open to my country". For the build and live.py."""
     j["location"] = whereis.site(j.get("company") or "", whereis.plain(whereis.fix(j.get("company") or "", clean_place(j.get("location")))))
     j.pop("lands", None); j.pop("reach", None)
+    # "Home Location-PA", "Virtual Office (Texas)", "Arizona - Home Teleworkers": the employer's own words for a job done from home, and no other place beside them (25 Dec 2026)
+    if j.get("company") in whereis.OWN_FORM and not j.get("hybrid") and j["location"] and all(p.startswith("Remote") for p in j["location"].split("; ")): j["remote"] = True
     if j.get("remote") and not j.get("anywhere") and not open_to.BARE_REMOTE.sub("", j["location"]) and (named := title_lands(j.get("title"))): j["location"] = "Remote, " + ", ".join(named[:4])
     # what the posting's own text says (open_to.py, read by collect.norm); it also corrects a "Worldwide" that the text takes back ("work from anywhere in LATAM or Europe")
     elif j.get("remote") and j.get("open_to") and (j.get("anywhere") or not open_to.BARE_REMOTE.sub("", j["location"])): j["location"], j["anywhere"] = said_lands(j["open_to"]), False

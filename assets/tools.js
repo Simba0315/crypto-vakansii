@@ -331,6 +331,21 @@
     });
     return out;
   };
+  /* The skills line with the ones a posting names in front, each group in the order it was written (25 Dec 2026): the resume builder offers it
+     beside the comparison. A skill counts when the skills list finds the same one in both, or when the posting has it word for word.
+     null when there is nothing to move, or when the line has groups of its own ("Languages: Python, Go"), which a new order would break up. */
+  T.askedFirst = function (skills, jd, pats) {
+    var list = String(skills || '').split(/,(?!\d{3}\b)/).map(function (s) { return s.trim(); }).filter(Boolean), asked = [], rest = [], names = T.findSkills(jd, pats || []);
+    if (list.length < 4 || /[:;\n]/.test(String(skills || '').trim()) || !jd) return null;
+    var words = ' ' + String(jd).toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ';
+    list.forEach(function (x) {
+      var k = x.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim();
+      (names.some(function (n) { return n.toLowerCase() === x.toLowerCase(); }) || T.findSkills(x, pats || []).some(function (n) { return names.indexOf(n) >= 0; })
+        || k.length > 2 && words.indexOf(' ' + k + ' ') >= 0 ? asked : rest).push(x);
+    });
+    var to = asked.concat(rest).join(', ');
+    return !asked.length || !rest.length || to === list.join(', ') ? null : { asked: asked, rest: rest, line: to };
+  };
   /* A resume of the builder (hrn_resume) as text, its hidden sections left out: what the builder's own check reads (asText in resume.js) */
   T.resumeText = function (d) {
     d = d || {};

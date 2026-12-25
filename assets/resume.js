@@ -1704,12 +1704,22 @@
       html += '<p class="rbc-h"><b>' + m.score + '%</b> ' + esc(m.label) + (jdTitle ? ' · ' + esc(jdTitle) : '') + '</p>'
         + (m.missing.length ? '<p class="note">Skills the posting names and this resume does not. Add only the ones you have:</p><p class="rbc-add">' + chips(m.missing.slice(0, 12)) + '</p>'
           : '<p class="note">Every skill the posting names is in this resume.</p>')
+        + askedLine()
         + (m.terms.filter(function (t) { return !t.found; }).length ? '<p class="note">Its repeated words you do not use yet: ' + m.terms.filter(function (t) { return !t.found; }).slice(0, 6).map(function (t) { return '“' + esc(t.term) + '”'; }).join(', ') + '.</p>' : '');
     }
     html += '<details class="rbc-jd"' + (jd ? '' : ' open') + '><summary>' + (jd ? 'Change the posting' : 'Paste a posting') + '</summary><textarea id="rb-jd" rows="5" aria-label="The job posting to match your resume to" placeholder="Paste the full text of the job posting">' + esc(jd) + '</textarea>'
       + (jd ? '<button class="linkbtn" type="button" id="rb-jd-clear">Remove the posting</button>' : '') + '</details></div>' + payLine(text) + aiLine(text);
     chk.innerHTML = html;
     chk.hidden = false;
+  };
+  /* "Put them first" (25 Dec 2026): the posting's skills to the front of the skills line in one click, with a way back while the line stays as it was made */
+  var skBefore = null;
+  var askedLine = function () {
+    if (skBefore && skBefore.now === data.skills) return '<p class="note">The skills this posting names now stand first in your skills line. <button class="linkbtn" type="button" data-askedfirst="back">Undo</button></p>';
+    var a = window.HRNT.askedFirst(data.skills, jd, skillPats);
+    if (!a) return '';
+    var n = a.asked.length, some = a.asked.slice(0, 6).map(esc).join(', ') + (n > 6 ? ' and ' + (n - 6) + ' more' : '');
+    return '<p class="note">The posting names ' + n + ' of the ' + (n + a.rest.length) + ' skills you list (' + some + '), but other skills stand before ' + (n > 1 ? 'some of them' : 'it') + '. <button class="linkbtn" type="button" data-askedfirst="go">Put ' + (n > 1 ? 'them' : 'it') + ' first</button></p>';
   };
   /* What jobs like this resume advertise (Adzuna's ValueMyCV, from postings rather than a model): the resume's skill with the most
      postings that state pay, at the level its title suggests, from the same groups the salary checker uses: data/salary-groups.json.
@@ -2086,6 +2096,12 @@
       }
       var skip = ev.target.getAttribute && ev.target.getAttribute('data-skipskill');
       if (skip) { var sk = skipped(); if (sk.indexOf(skip) < 0) sk.push(skip); H.set('hrn_rb_skip', sk.slice(-200)); drawCheck(); return; }
+      var af = ev.target.getAttribute && ev.target.getAttribute('data-askedfirst');
+      if (af) {
+        var na = af === 'go' && window.HRNT.askedFirst(data.skills, jd, skillPats), was = data.skills;
+        if (na) { data.skills = na.line; skBefore = { was: was, now: na.line }; } else if (skBefore) { data.skills = skBefore.was; skBefore = null; }
+        save(); drawForm(); drawPreview(); drawCheck(); return;
+      }
       var add = ev.target.getAttribute && ev.target.getAttribute('data-addskill');
       if (add) {
         var list = String(data.skills || '').split(/,(?!\d{3}\b)/).map(function (s) { return s.trim(); }).filter(Boolean);

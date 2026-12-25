@@ -278,6 +278,19 @@ eq('text of a builder record', T.resumeText(rec_), 'Ann Lee\nCook\nann@example.c
 eq('text of no record', T.resumeText(null), '');
 eq('short résumé', T.matchResume('too short', JD, pats).error, 'resume');
 eq('short posting', T.matchResume(CV, 'short', pats).error, 'jd');
+// the posting's skills to the front of the skills line (25 Dec 2026)
+{
+  const post = 'We need Python and PostgreSQL on Kubernetes. Wound care is a plus. Teams ship every day.';
+  const f = T.askedFirst('Figma, Python, Excel, Wound care, Kubernetes', post, pats);
+  eq('asked first: the order', f && f.line, 'Python, Wound care, Kubernetes, Figma, Excel');
+  eq('asked first: what was left behind', f && f.rest, ['Figma', 'Excel']);
+  eq('asked first: already in front', T.askedFirst('Python, Kubernetes, Figma, Excel', post, pats), null);
+  eq('asked first: none asked for', T.askedFirst('Figma, Excel, Baking, Driving', post, pats), null);
+  eq('asked first: groups are left alone', T.askedFirst('Tools: Figma, Python, Excel, Kubernetes', post, pats), null);
+  eq('asked first: three skills are too few', T.askedFirst('Figma, Excel, Python', post, pats), null);
+  eq('asked first: no posting', T.askedFirst('Figma, Excel, Python, Kubernetes', '', pats), null);
+  eq('asked first: nothing is lost', f.line.split(', ').sort(), ['Excel', 'Figma', 'Kubernetes', 'Python', 'Wound care']);
+}
 eq('empty inputs', T.matchResume('', '', pats).error, 'resume');
 const noPats = T.matchResume(CV, JD, [], '');
 ok('works without the skills list', noPats.score >= 0 && noPats.jdSkills === 0, noPats);

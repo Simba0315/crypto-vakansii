@@ -473,6 +473,94 @@ def town(n):
     return k if not by or by.get(k, 0) >= .6 * sum(v for c, v in by.items() if len(c) == 2) else None
 
 
+# One employer's own way of writing a place (25 Dec 2026, about 6,000 open jobs whose address named a plant, a county, a store or a hiring system's code as the town):
+# employer -> ((the whole place, how it reads here), ...). "Remote, XX" becomes "Remote, that state, United States". Looked up by hand, one form at a time; the first that fits counts
+_WAY = r"(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Way|Pkwy|Parkway|Ln|Lane|Hwy|Highway|Cir|Circle|Ct|Court|Pike|Trail|Trl|Pl|Plaza)"
+_TP = (("Malad", "Malad, Mumbai, India"), ("Navi Mumbai", "Navi Mumbai, India"), ("Bhaya?y?[ae]n?dh?[ea]r", "Bhayandar, Mumbai, India"), ("Thane|Mum Thane", "Thane, India"), ("Prism|Silver Metropolis|Mumbai", "Mumbai, India"), ("Sitapura", "Sitapura, Jaipur, India"),
+       ("Mansarovar", "Mansarovar, Jaipur, India"), ("Jaipur", "Jaipur, India"), ("Mohali", "Mohali, India"), ("Noida", "Noida, India"), ("Kolkata", "Kolkata, India"), ("Chennai", "Chennai, India"), ("Thiruvallur", "Thiruvallur, India"), ("New Delhi", "New Delhi, India"),
+       ("Indore", "Indore, India"), ("Hyderabad|HYD", "Hyderabad, India"), ("Bangalore|Banglore", "Bangalore, India"), ("Agra", "Agra, India"), ("Lucknow", "Lucknow, India"), ("Vadodara", "Vadodara, India"), ("Ahmedabad", "Ahmedabad, India"), ("Pune", "Pune, India"),
+       ("Ranjangaon", "Ranjangaon, India"), (r"Gurgaon|Gur|GGN\d*", "Gurgaon, India"))
+_PG = {"BUCHAREST": "Bucharest, Romania", "WARSAW": "Warsaw, Poland", "MUMBAI": "Mumbai, India", "HYDERABAD": "Hyderabad, India", "JAKARTA": "Jakarta, Indonesia", "HO CHI MINH CITY": "Ho Chi Minh City, Vietnam", "KYIV": "Kyiv, Ukraine",
+       "PRAGUE": "Prague, Czech Republic", "DUBAI": "Dubai, United Arab Emirates", "SINGAPORE": "Singapore", "JOHANNESBURG": "Johannesburg, South Africa", "BUDAPEST": "Budapest, Hungary", "BOSTON": "Boston, MA", "AUBURN": "Auburn, ME",
+       "ANDOVER": "Andover, MA", "MEHOOPANY": "Mehoopany, PA", "FAYETTEVILLE": "Fayetteville, AR", "CHICAGO": "Chicago, IL", "NEW YORK": "New York, NY", "MASON": "Mason, OH", "CINCINNATI": "Cincinnati, OH"}
+OWN_FORM = {
+    "Nidec": ((r"North America/USA/[A-Z][A-Za-z ]+/(.+?)(?: - [A-Z]{2,4})?, ([A-Z]{2})", r"\1, \2"),),
+    "Universal Logistics Holdings": ((r"(?:UD|UISI|LINC|UM|UTSI)-(.+?), ([A-Z]{2})(?: \([^()]*\))?", r"\1, \2"),),
+    "GlobalFoundries": ((r"USA - New York - Malta", "Malta, NY"), (r"OFFSITE - USA - (.+)", r"Offsite, \1, United States")),
+    "LSEG": ((r"USA-New York-(\d.+)", r"\1, New York, NY"),), "WMG": ((r"USA - New York - (\d.+)", r"\1, New York, NY"),), "Epiq": ((r"USA-(.+?)-([A-Z]{2})-(\d.+)", r"\3, \1, \2"),),
+    "Highmark Health": ((r"([A-Z]{2}), Working at Home - .+", r"Remote, \1"), (r"Work From Home", "Remote, United States"), (r"(.+?),? ([A-Z]{2}),? (\d{5}), (\d.+)", r"\4, \1, \2 \3")),
+    "PNC": ((r"Home Location-([A-Z]{2})", r"Remote, \1"),), "CVS Health": ((r"Work [Aa]t [Hh]ome-(.+)", r"Remote, \1"), (r"Work from home, ([A-Z]{2})", r"Remote, \1")),
+    "CSAA Insurance Services": ((r"(.+) - Home Teleworkers?", r"Remote, \1"),), "First American’s": ((r"Home, (.+?)(?:, United States of America)?", r"Remote, \1"), (r"(.+) Home - G\d", r"Remote, \1")),
+    "Greif": ((r"Works from Home - (.+)", r"Remote, \1"), (r"(.+?)-([A-Z]{2})-(\d.+)", r"\3, \1, \2"), (r"(.+)-([A-Z]{2})", r"\1, \2")),
+    "Genesys": ((r"Virtual Office \((Ontario|Tamil Nadu)\)(?:, India)?", lambda m: f"Remote, {m[1]}, {'Canada' if m[1] == 'Ontario' else 'India'}"), (r"Virtual Office \((.+)\)", r"Remote, \1"),), "Delinea": ((r"Home Office \((.+)\)", r"Remote, \1"),),
+    "Broadcom": ((r"(San Jose|Pittsburgh|Lisle) (.+ (?:Drive|Road)), ([A-Z]{2})", r"\2, \1, \3"), (r"Ottawa March Road", "March Road, Ottawa, ON, Canada"), (r"Singapore-(.+)", r"\1, Singapore"),
+                 (r"IND-Bangalore Electronic City.*", "Electronic City, Bangalore, India"), (r"IND-(Bangalore|Pune).*", r"\1, India"), (r"Malaysia-Penang.*", "Penang, Malaysia"), (r"USA-Mendota Heights-.*", "Mendota Heights, MN"),
+                 (r"USA-Allentown-(\d.+)", r"\1, Allentown, PA"), (r"ISR-Tel Aviv.*", "Tel Aviv, Israel"), (r"Korea-Seoul.*", "Seoul, South Korea"), (r"JPN-Tokyo.*", "Tokyo, Japan"), (r"USA-([A-Z]{2})-Remote Location", r"Remote, \1")),
+    "Vizient": ((r"(.+, [A-Z]{2} \d{5}) (?:Vizient|Provista) Corporate HQ", r"\1"), (r"Virtual Office", "Remote, United States")), "Micron Technology": ((r"([^,]+, [A-Z]{2}) - (?:Main Site|SIG Building|.* Office)", r"\1"),),
+    "Procter & Gamble": ((r"Cincinnati General Offices, OH", "Cincinnati, OH"), (r"Boise Sales Office, ID", "Boise, ID"),
+                         (r"(?:NEW )?[A-Z]+(?: CHI MINH CITY)?(?: (?:AM|SALES|GENERAL|DOWNTOWN|CHEMICALS|BUS AND INNOVATION|GO|TECH|APAC|PSC|GDOP|OFFICE|PLANT|CTR|CENTER|LIBERTY|&|-))+", lambda m: next((v for k, v in _PG.items() if m[0].startswith(k + " ")), m[0]))),
+    "Lambda": ((r"(San Francisco|San Jose) Office \((Fremont St|Second St|First St|Zanker)\)", lambda m: f"{m[2].replace('Zanker', 'Zanker Rd')}, {m[1]}, CA"), (r"Bellevue Office", "Bellevue, WA")),
+    "LiveEO": ((r"LiveEO GmbH Berlin(?: Office)? \((?:Hybrid|Onsite)\)", "Berlin, Germany"), (r"LiveEO Inc\. USA \(Remote\)", "Remote, United States"), (r"LiveEO GmbH Germany \(Remote\)", "Remote, Germany"),
+               (r"LiveEO United Kingdom \(Remote\)", "Remote, United Kingdom"), (r"LiveEO Japan", "Japan"), (r"LiveEO Global \(Remote\)", "Remote")),
+    "Allocate": ((r"Palo Alto Office \(Hybrid\)", "Palo Alto, CA"), (r"New York \(Hybrid\)", "New York, NY")),
+    "The.Team: SME": ((r"GBR - (.+) Office(?: \(.+\))?", r"\1, United Kingdom"), (r"HKG - Hong Kong Office", "Hong Kong"), (r"SGP - Singapore Office", "Singapore"), (r"CAN - Toronto Office.*", "Toronto, Canada")),
+    "PUMA": ((r"Local Office (Pune|Bangalore|Mumbai|Gurgaon)(?: \(Global Function\))?(?:, India)?", r"\1, India"),),
+    "MUFG": ((r"Singapore Office (.+)", r"\1, Singapore"), (r"Sao Paulo Office", "Sao Paulo, Brazil"), (r"Mumbai Office \(MGS\)", "Mumbai, India"), (r"New Jersey Office - 210 Hudson Street", "210 Hudson Street, Jersey City, NJ")),
+    "Levi Strauss & Co.": ((r"Office, Mexico, D\.F\., Mexico", "Mexico City, Mexico"),), "USAA": ((r"San Antonio (?:Home Office|Campus).*", "San Antonio, TX"), (r"Plano (?:Legacy|East)", "Plano, TX"), (r"Tampa (?:Campus, FL|Crosstown)", "Tampa, FL"), (r"Phoenix Campus.*", "Phoenix, AZ"),
+             (r"Colorado Springs Campus", "Colorado Springs, CO"), (r"(.+, [A-Z]{2}) - (?:CENTS|Staff Counsel)", r"\1")),
+    "Wayne-Sanderson Farms": ((r"([A-Z][a-z]+(?: [A-Z][a-z]+)?) - (.+?) (Corporate Office|(?:Prepared Foods |Fresh )?Plant|Hatchery|Feed ?[Mm]ill|Live Production|Live Haul|Live Operations|Complex|Distribution Center)", r"\2 \3, \2, \1"),),
+    "Cape Fear Valley Health": ((r"CFV, NC", "Cape Fear Valley Medical Center, Fayetteville, NC"), (r"CHH, NC", "Central Harnett Hospital, Lillington, NC"), (r"BJH, NC", "Betsy Johnson Hospital, Dunn, NC"), (r"Hoke, NC", "Hoke Hospital, Raeford, NC"),
+                                (r"HRSH, NC", "Highsmith-Rainey Specialty Hospital, Fayetteville, NC"), (r"BCH, NC", "Elizabethtown, NC"), (r"HealthPlex, NC", "HealthPlex, Fayetteville, NC")),      # each code read against the postings' texts
+    "University of Arkansas System": ((r"UAM \| Monticello Campus, AR", "Monticello, AR"), (r"UAFS \| University of Arkansas Fort Smith", "University of Arkansas Fort Smith, Fort Smith, AR"),
+                                      (r"University of Arkansas at Pine Bluff", "University of Arkansas at Pine Bluff, Pine Bluff, AR"), (r"(University of Arkansas Community College at (Morrilton|Batesville))", r"\1, \2, AR")),
+    "Vera Whole Health": ((r"US-Florida-[^-]+-([^-]+)-(\d.+)", r"\2, \1, FL"),),
+    # its counties, written after the town: "Lake Success, Nassau", "Danbury, Fairfield"
+    "Northwell Health": ((r"([^,]+), (?:Nassau|Suffolk|Westchester|Queens|Kings|Richmond|Bronx|Dutchess|Putnam)(?:, NY)?", r"\1, NY"), (r"([^,]+), (?:Fairfield|Litchfield)(?:, CT)?", r"\1, CT")),
+    "Global Partners": ((r"(?:\d{5}-)?(Jiffy Mart|P&H|Alltown|XtraMart|Honey Farms) ([A-Z][a-z]+(?: [A-Z][a-z]+)*),? ([A-Z]{2})", r"\1, \2, \3"), (r"([^,]+), ([A-Z]{2}) - ((?:Alltown|XtraMart|Honey Farms|Jiffy Mart|Wheels|Global|Mobil|Gulf)\b.*)", r"\3, \1, \2")),
+    "Real Chemistry": ((r"Remote - USA", "Remote, United States"), (r"Water Street - New York", "Water Street, New York, NY"), (r"([A-Z][A-Za-z ]+) - ([A-Z][A-Za-z ]+)", r"\1, \2")),
+    "LPL Financial": ((r"Fort Mill/Charlotte", "Fort Mill, SC; Charlotte, NC"),),
+    "DICK'S Sporting Goods": ((r"Remote - US", "Remote, United States"),),
+    "Curaleaf": ((rf"(\d+ (?:[NSEW] )?.+? {_WAY}) ([A-Z][A-Za-z. ]+, [A-Z]{{2}})", r"\1, \2"),),
+    "Coffee & Bagel Brands": ((r"US [-–] (.+), ([A-Z]{2}) \((\d.*)\)", r"\3, \1, \2"),),
+    "Cushman & Wakefield": ((r"Client Site - USA - ([A-Z]{2}) - ([^-,]+),? - (.+)", r"\3, \2, \1"),),
+    "J.Crew": ((r"(.+, [A-Z]{2}), USA \(Headquarters\)", r"\1"), (r"(.+, [A-Z]{2}), USA \((.+?) - (?:J\.Crew|Madewell).*\)", r"\2, \1")),
+    "Tommy Bahama": ((r"([^,]+), ([A-Z]{2}) - (.+)", r"\3, \1, \2"),),
+    "EquipmentShare": ((r"(.+, [A-Z]{2})(?: -)? \((?:Onsite|Headquarters)[^()]*\)", r"\1"),), "ABC Supply Interiors": ((r"\d+ ABCI (.+, [A-Z]{2})", r"\1"),),
+    "Papa John's": ((r"HQ_Atlanta", "Atlanta, GA"), (r"HQ_Louisville", "Louisville, KY")),
+    "UMGC": ((r"\(North America\) (?:- )?(.+)", r"\1"), (r"\((?:Europe|Asia)\) (?:- )?(.+)-([A-Z][A-Za-z ]+)", r"\1, \2")),
+    "Lewis County General Hospital": ((r"(Lowville, NY) ?\|.*", r"\1"),),
+    "JD Sports": ((r"[A-Z]{2}: Customer Central - (.+)", r"\1"),),
+    "Tyson Foods": ((r"Off-Site Employees \(Corp Use\) - (.+)", r"Offsite, \1"), (r"Off-Site Employees \(Corp Use\) (.+)", r"Offsite, \1, United States"), (r"Cobb Vantress Off-Site - (.+)", r"\1")),
+    "Motorola Solutions": ((r"UK London Area OFFSITE", "Offsite, London, United Kingdom"), (r"(.+), US Offsite", r"Offsite, \1, United States"), (r"(.+?) Offsite", r"Offsite, \1")),
+    "Advocate Health": ((r"([^,]+), ([A-Z]{2}) - (\d.+)", r"\3, \1, \2"),),
+    "LifeStance Health": ((r"([A-Z][A-Z. ]+) \(([A-Z]{2})\)", r"\1, \2"),),
+    "Teleperformance": ((r"TPCA (?:HA )?(.+, Canada)", r"\1"), (r"(?:TPPH|Majorel PH) (.+?, Philippines).*", r"\1"), (r"(?:XX\d* |TPIN |TGSPL |INT |DIBS |GGN\d* |MAJIN-|DLF |Plot No ).+", lambda m: next((v for k, v in _TP if re.search(rf"(?i)(?<![a-z]){k}(?![a-z])", m[0])), m[0]))),
+    "Extendicare": ((r"(?:LTC|Assist|Axm) - [^,]+? - (\d.+)", r"\1"), (r"(?:LTC|Assist|Axm) - (.+)", r"\1")),
+    "Cadence": ((r"SAN JOSE", "San Jose, CA"), (r"AUSTIN", "Austin, TX"), (r"HOME CHINA", "Remote, China"), (r"MOUNT-ROYAL.*", "Mount Royal, Montreal, Canada"), (r"GYEONGGI-DO.*", "Gyeonggi-do, South Korea"), (r"([A-Z][A-Z ]{3,}) \d\d((?:, .+)?)", lambda m: m[1].title() + m[2])),
+    "HLB": ((r"HLT-Hong Leong Tower(?:, Malaysia)?", "Hong Leong Tower, Kuala Lumpur, Malaysia"), (r"PJC-PJ City(?:, Malaysia)?", "PJ City, Petaling Jaya, Malaysia"), (r"[A-Z]{3}-([A-Z ]+) BR(?:, Malaysia)?", lambda m: m[1].title() + ", Malaysia")),
+    "Amentum": ((r"US-DC-Washington", "Washington, DC"), (r"OCONUS-Diego Garcia", "Diego Garcia, British Indian Ocean Territory"), (r"OCONUS-UK-(.+)", r"\1, United Kingdom"), (r"OCONUS-([A-Z][a-z ]+)-(.+?)(?:, \1)?", r"\2, \1"), (r"OCONUS-(.+)", r"\1"), (r"OCONUS, (.+)", r"\1"), (r"UK-(.+)", r"\1, United Kingdom")),
+    "BlackRock": ((r"NY7 - 50 Hudson Yards, New York", "50 Hudson Yards, New York, NY"),),
+    "PerkinElmer": ((r"Customer Site - ([A-Z]{2})", r"\1, United States"),),
+}
+OWN_FORM = {co: tuple((re.compile(a), b) for a, b in v) for co, v in OWN_FORM.items()}
+
+
+def own_form(co, loc):
+    """"Home Location-PA" of PNC -> "Remote, Pennsylvania, United States", "North America/USA/Tennessee/Lexington, TN" of Nidec -> "Lexington, TN"."""
+    out = []
+    for p in (x.strip() for x in loc.split(";")):
+        q = re.sub(r", (?:United States(?: of America)?|USA|US)$", "", p)
+        for rx, to in OWN_FORM[co]:
+            if not (m := rx.fullmatch(p) or rx.fullmatch(q)): continue
+            x = (to(m) if callable(to) else m.expand(to)).strip()
+            if (k := re.fullmatch(r"Remote, (.+)", x)) and (st := state_code(k[1])): x = "Remote, Washington, DC" if st == "DC" else f"Remote, {B['US_STATE_NAMES'][st]}, United States"
+            elif (k := re.fullmatch(r"([A-Z]{2}|[A-Z][A-Za-z ]+), United States", x)) and (st := state_code(k[1])): x = "Washington, DC" if st == "DC" else f"{B['US_STATE_NAMES'][st]}, United States"
+            p = x
+            break
+        out.append(p)
+    return "; ".join(dict.fromkeys(x for x in out if x))
+
+
 def fix(co, loc):
     """The place with its country or state written after each part that did not say it (see the top of this file)."""
     if not loc or not B: return loc
@@ -480,6 +568,7 @@ def fix(co, loc):
     key = (co, loc)
     if key in _memo: return _memo[key]
     if len(_memo) > 400000: _memo.clear()
+    if co in OWN_FORM: loc = own_form(co, loc)
     home, first = "" if co in NO_HOME else HOME.get(co) or KNOWN["home"].get(co, ""), KNOWN["first"].get(co, 0)
     parts = [x.replace("_", " ").strip() if x.count("_") > 1 and " " not in x.strip() else x.strip() for x in re.split(r";|•", loc)]
     # "US | IN | Indianapolis | 6120 Churchman Bypass" is one place, from its country down to its street (Iron Mountain, 1,100 jobs)
@@ -678,6 +767,9 @@ def several(p):
     if len(ps := [x.strip() for x in SEVERAL.split(p) if x.strip()]) > 1:               # "San Francisco, CA | New York City, NY", "Pensacola, FL or Houston, TX", "San Francisco or Palo Alto"
         got = [x if x in ("United States", "USA") and i else _town_said(x) for i, x in enumerate(ps)]
         return list(dict.fromkeys(got)) if all(got) else [p]
+    if (m := re.fullmatch(r"([A-Z][\w.' -]+)/([A-Z][\w.' -]+), ([A-Z]{2})(?:, (?:USA?|United States))?", p)) and m[3] in ST:                # "St. Petersburg/Tampa, FL", "Dallas/Ft. Worth, TX"
+        got = [re.sub(r"^Ft\.? ", "Fort ", x.strip()) for x in (m[1], m[2])]
+        return [f"{x}, {m[3]}" for x in got] if all(KNOWN["towns"].get(norm(x)) == "US-" + m[3] or (KNOWN["both"].get(norm(x)) or {}).get("US-" + m[3], 0) > 0 for x in got) else [p]
     if not re.search(r" (?:US|CA)-[A-Z]{2}-", p): return [p]
     out = []
     for x in re.split(r" (?=(?:US|CA)-[A-Z]{2}-)", re.sub(r"(?: US)?(?:, (?:USA?|United States))?$", "", p)):
@@ -1101,7 +1193,11 @@ def _site(by, p):
 
 
 # (employer, the place as its hiring system wrote it, the place on the site), read by hand on 22 Dec 2026
-SAMPLES = (
+SAMPLES = (("PNC", "Home Location-PA; Pittsburgh, PA", "Remote, Pennsylvania, United States; Pittsburgh, PA"), ("PNC", "Home Location-NY", "Remote, New York State, United States"),
+           ("Nidec", "North America/USA/Missouri/St. Louis - CCP, MO", "St. Louis, MO"), ("Northwell Health", "Lake Success, Nassau, NY", "Lake Success, NY"), ("Advocate Health", "Charlotte, NC - 1001 Blythe Blvd", "1001 Blythe Blvd, Charlotte, NC"),
+           ("LPL Financial", "Fort Mill/Charlotte, United States", "Fort Mill, SC; Charlotte, NC"), ("Global Partners", "00463-Jiffy Mart Chester VT", "Jiffy Mart, Chester, VT"), ("PerkinElmer", "Customer Site - DC", "Washington, DC"),
+           ("Genesys", "Virtual Office (Ontario)", "Remote, Ontario, Canada"), ("Broadcom", "4380 Ziegler Road, Fort Collins, CO", "4380 Ziegler Road, Fort Collins, CO"),
+           
     ("", "Hefei, CHN", "Hefei, China"), ("", "Vero Beach", "Vero Beach, FL"), ("", "Vero Beach, FL", "Vero Beach, FL"), ("", "Leipzig", "Leipzig, Germany"), ("", "Remote", "Remote"), ("", "", ""),
     ("", "Woking Surrey GU21 4AE", "Woking Surrey GU21 4AE, United Kingdom"), ("White Cap", "London_N6E 3N7", "London N6E 3N7, Canada"), ("White Cap", "Medley_33178", "Medley, FL 33178"),
     ("Boyd Group", "FL Estero - 123019", "Estero, FL"), ("Boyd Group", "KY Lexington KY - 130011", "Lexington, KY"), ("Boyd Group", "MI Holland-Blue Star Hwy - 136006", "Blue Star Hwy, Holland, MI"),
@@ -1118,18 +1214,19 @@ SAMPLES = (
     ("Motorola Solutions", "Ontario remote", "Ontario remote, Canada"), ("Canadian Solar", "CA Remote - New Brunswick", "Remote - New Brunswick, Canada"),
     ("Department of the Navy", "Location Negotiable After Selection", "Location Negotiable After Selection, United States"), ("Princess Cruises", ".", ""),
     # a place that says the United States and no state (with_state)
-    ("", "Truckee, United States", "Truckee, CA, United States"), ("Northwell Health", "Lake Success, Nassau, United States", "Lake Success, Nassau, NY"), ("", "Springfield, United States", "Springfield, United States"),
+    ("", "Truckee, United States", "Truckee, CA, United States"), ("Northwell Health", "Lake Success, Nassau, United States", "Lake Success, NY"), ("", "Springfield, United States", "Springfield, United States"),
     ("WVU Medicine", "Ruby Memorial Hospital (WVUH), United States", "Ruby Memorial Hospital (WVUH), Morgantown, WV"), ("Cleveland Clinic", "Indian River Hospital", "Indian River Hospital, Vero Beach, FL"),
     ("Memorial Hermann Health System", "TMC/Children's Hospital, United States", "TMC/Children's Hospital, TX, United States"), ("Owen Electric", "(Multiple states), United States", "(Multiple states), United States"),
     ("", "US-MD-Hanover", "Hanover, MD"), ("", "MN-Red Wing, USA", "Red Wing, MN"), ("", "United States-Arizona-Chandler", "Chandler, AZ"), ("", "US-National", "US-National"), ("", "US-TX-Remote", "US-TX-Remote"),
     ("Washington University in St. Louis", "Washington University Medical Campus", "Washington University Medical Campus, St. Louis, MO"), ("", "Washington, District of Columbia, United States", "Washington, District of Columbia, United States"),
     # an employer's own country, whatever its place is called
     ("WVU Medicine", "Ruby Memorial Hospital (WVUH)", "Ruby Memorial Hospital (WVUH), Morgantown, WV"), ("Beth Israel Lahey Health", "Lahey Clinic", "Lahey Clinic, Burlington, MA"),
-    ("Teleperformance", "TPIN Malad", "TPIN Malad, India"), ("HLB", "HLT-Hong Leong Tower", "HLT-Hong Leong Tower, Malaysia"))
+    ("Teleperformance", "TPIN Malad", "Malad, Mumbai, India"), ("HLB", "HLT-Hong Leong Tower", "Hong Leong Tower, Kuala Lumpur, Malaysia"))
 
 
 # the shown place (after fix()) and what a reader sees (plain()), read by hand on 24 Dec 2026
-MANY = (("San Francisco, CA | New York City, NY", "San Francisco, CA; New York City, NY"), ("San Francisco, CA • New York, NY • United States", "San Francisco, CA; New York, NY; United States"), ("Miami or Orlando, FL", "Miami, FL; Orlando, FL"),
+MANY = (("St. Petersburg/Tampa, FL", "St. Petersburg, FL; Tampa, FL"), ("Dallas/Ft. Worth, TX", "Dallas, TX; Fort Worth, TX"), ("Outpatient Care/Ambulatory, OH", "Outpatient Care/Ambulatory, OH"), ("Water/WW, TX", "Water/WW, TX"),
+        ("San Francisco, CA | New York City, NY", "San Francisco, CA; New York City, NY"), ("San Francisco, CA • New York, NY • United States", "San Francisco, CA; New York, NY; United States"), ("Miami or Orlando, FL", "Miami, FL; Orlando, FL"),
         ("Livingston, NJ / New York, NY / Bellevue, WA", "Livingston, NJ; New York, NY; Bellevue, WA"), ("New York, NY or Washington, DC", "New York, NY; Washington, DC"), ("New York, NY or Remote", "New York, NY or Remote"),
         ("Preston Rd / W Parker Rd, Plano, TX", "Preston Rd / W Parker Rd, Plano, TX"), ("Remote (United States | Canada)", "Remote (United States | Canada)"), ("New York or Washington", "New York or Washington"),
         ("Parkland: LL BLK 600, Dallas, TX", "Parkland: LL BLK 600, Dallas, TX"), ("US - WORCESTER (MAWOR)", "Worcester, MA"), ("TORONTO HUB (ONTOR), Canada", "Toronto Hub, ON, Canada"), ("Uniontown Hospital (UNTWN), PA", "Uniontown Hospital (UNTWN), PA"),
@@ -1164,7 +1261,7 @@ PLAIN = (
     ("1200 Broadway, 6th Floor, Nashville, TN 37203", "1200 Broadway, 6th Floor, Nashville, TN 37203"), ("Hebron - 60034", "Hebron - 60034"), ("Suite 100, 5 Main St, Austin, TX", "Suite 100, 5 Main St, Austin, TX"), ("Recruiting: Coppell, TX", "Recruiting: Coppell, TX"),
     ("US-San Francisco, US - New York, US-Chicago", "US-San Francisco, US - New York, US-Chicago"), ("US-TX-CORP", "US-TX-CORP"),
     ("CN - Shanghai - REMOTE", "CN - Shanghai - REMOTE"), ("US, CA, San Francisco, Virtual", "US, CA, San Francisco, Virtual"), ("Mexico, MO", "Mexico, MO"), ("Lebanon, NH", "Lebanon, NH"), ("New York, NY", "New York, NY"),
-    ("Boise, ID, US", "Boise, ID, US"), ("US - MD (Field Location)", "US - MD (Field Location)"), ("Remote", "Remote"), ("Dallas/Ft. Worth, TX", "Dallas/Ft. Worth, TX"), ("HQ, NY", "HQ, NY"), ("", ""))
+    ("Boise, ID, US", "Boise, ID, US"), ("US - MD (Field Location)", "US - MD (Field Location)"), ("Remote", "Remote"), ("HQ, NY", "HQ, NY"), ("", ""))
 
 
 # (a place outside the United States, its country, what Google's address says: town, region, zip code), read by hand on 25 Dec 2026
@@ -1196,6 +1293,9 @@ SITED = (({"Strong Memorial Hospital": "Rochester, NY"}, "Strong Memorial Hospit
          ({"Betterment HQ - New York City": "New York, NY"}, "Betterment HQ - New York City", "Betterment HQ, New York, NY"), ({"University of Maryland College Park": "College Park, MD"}, "University of Maryland College Park", "University of Maryland College Park, MD"))
 
 
+SHORTS = (("43 New Scotland Avenue Albany, NY 12208", "Albany, NY"), ("500 Fifth Avenue, 37th Floor New York, NY 10110", "New York, NY"), ("IND - KA - BANGALORE", "Bangalore, India"), ("JPN - TOKYO", "Tokyo, Japan"), ("12/F-13/F, The Bay Hub, 17 Kai Cheung Road, Kowloon Bay, Hong Kong", "Hong Kong"), ("NYC - 1211 Ave of the Americas", "New York, NY"), ("29 Palms, CA", "29 Palms, CA"), ("Ste. Genevieve, MO", "Ste. Genevieve, MO"), ("Level 10, CITRINE Block, WTC-4, Bagmane World Technology Center, Bangalore, India", "Bangalore, India"), ("8400 89th Ave N, Ste 410 TCPS-410 Brooklyn Park, MN 55445-1872", "Brooklyn Park, MN"), ("6th of October City, Giza Governorate, Egypt", "6th of October City, Egypt"), ("Austin, TX", "Austin, TX"), ("USA - Los Angeles - 777 S. Santa Fe Ave", "Los Angeles, CA"))      # build.short_place: the town a job page's title names
+
+
 def test():
     import build
     use(json.loads(FILE.read_text(encoding="utf-8")))
@@ -1213,6 +1313,8 @@ def test():
     near = [(p, want, got) for by, p, want in SITED if (got := _site(by, p)) != want or _site(by, got) != got]
     for x in near: print("WRONG TOWN", *x, sep=" | ")
     desk = [(p, want, got) for p, want in OFFICES if (got := office(p)) != want]
+    for p, want in SHORTS:
+        if (got := build.short_place(p)) != want: wrong.append(("title", p, want, got)); print("TITLE", p, want, got, sep=" | ")
     for x in desk: print("WRONG OFFICE", *x, sep=" | ")
     split = [(p, want, got) for p, want in MANY if (got := plain(p)) != want or plain(got) != got]
     for x in split: print("WRONG LIST", *x, sep=" | ")
