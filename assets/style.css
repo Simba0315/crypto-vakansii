@@ -6636,8 +6636,7 @@ main.srch .sx-ask i{flex:none;width:22px;height:22px;border-radius:50%;backgroun
   main.srch .sx-h{margin:0 0 12px}
   main.srch .sx-t .h1s{font-size:24px}
   main.srch .sx-t #count{font-size:16px}
-  main.srch .sx-h .rtools{margin:10px -20px 0 0;padding:0 20px 0 0;overflow-x:auto;scrollbar-width:none}
-  main.srch .sx-h .rtools::-webkit-scrollbar{display:none}
+  main.srch .sx-h .rtools{margin:10px 0 0;padding:0;flex-wrap:wrap}      /* "Email me new jobs" sat half off the screen on a phone: the row wraps so every button is whole */
   main.srch .sx-h .rtools>*{flex:none;min-height:42px}
 }
 
