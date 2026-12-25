@@ -11683,7 +11683,7 @@ def main():
             f'<i style="height:{max(1.5, 100 * v / top):.1f}%">{f"<b>{fmt_n(v)}</b>" if i in (peak, hi) else ""}</i></div>'
             for i, (_, v, tip) in enumerate(points))
         xs = "".join(f'<span{" class=" + chr(34) + "hi" + chr(34) if i == hi else ""}>{e(lb)}</span>' for i, (lb, _, _) in enumerate(points))
-        table = ('<table class="sr-only"><tr><th>Period</th><th>Count</th></tr>'
+        table = (f'<table class="sr-only"><tr><th>{"Pay band" if "pay band" in aria else "Days since posting" if "days since" in aria else "Period"}</th><th>Count</th></tr>'
                  + "".join(f"<tr><td>{e(tip.split(' · ')[0])}</td><td>{v:,}</td></tr>" for _, v, tip in points) + "</table>")
         return (f'<div class="vc" role="group" aria-label="{e(aria)}"><div class="vc-plot"><div class="vc-grid">{grid}</div>'
                 f'<div class="vc-cols">{bars}</div></div><div class="vc-x">{xs}</div>{table}</div>')
@@ -11702,12 +11702,21 @@ def main():
     def mini_pics(js):
         """Two pictures for a list of jobs: what they pay (when at least 30 state it) and three rings."""
         if len(js) < 20: return ""
-        mids_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in js if j["usd"]]
-        pay = ""
-        if len(mids_) >= 30:
+        pp = PostedPay(js); mids_, pay = pp.mids, ""
+        if len(mids_) >= 30 and pp.hourly:           # shop, kitchen and care work: the bands in dollars an hour (25 Dec 2026)
+            md_, by_ = pp.med, [v / pp.HOURS for v in mids_]
+            ed_ = (0, 15, 17, 19, 21, 24, 28, 35, 50, 10 ** 6) if md_ / pp.HOURS < 30 else (0, 25, 30, 35, 40, 45, 50, 60, 80, 10 ** 6)    # nurses are paid above every band of a shop
+            eg = list(zip(ed_, ed_[1:]))
+            pay = (f'<figure class="pic"><figcaption><b>What these jobs pay</b>{len(mids_):,} of them state {pp.stated if pp.ny else "an hourly rate in US dollars"} (bands in dollars an hour'
+                   f'{", a year being 2,080 hours" if pp.ny else ""}). The marked column holds the median, {pp.y(md_)}.</figcaption>'
+                   + vcols([((f"<{hi}" if lo == 0 else f"{lo}+" if hi > 1000 else f"{lo}"), c_,
+                              f"{f'under ${hi}' if lo == 0 else f'${lo} and more' if hi > 1000 else f'${lo} to ${hi}'} an hour · {c_:,} postings")
+                             for lo, hi in eg for c_ in [sum(1 for v in by_ if lo <= v < hi)]],
+                            hi=next((i for i, (lo, hi) in enumerate(eg) if lo <= md_ / pp.HOURS < hi), None), aria="Postings by hourly pay band", unit="jobs") + "</figure>")
+        elif len(mids_) >= 30:
             eg = [(0, 75), (75, 100), (100, 125), (125, 150), (150, 175), (175, 200), (200, 250), (250, 300), (300, 10 ** 6)]
             md_ = median(mids_)
-            pay = (f'<figure class="pic"><figcaption><b>What these jobs pay</b>{len(mids_):,} of them state a yearly range in US dollars (bands in thousands). The marked column holds the median, {money(md_)}.</figcaption>'
+            pay = (f'<figure class="pic"><figcaption><b>What these jobs pay</b>{len(mids_):,} of them state {pp.stated} (bands in thousands{" a year, an hourly rate at 2,080 hours" if pp.mixed else ""}). The marked column holds the median, {money(md_)}.</figcaption>'
                    + vcols([(("<75" if lo == 0 else f"{lo}+" if hi > 1000 else f"{lo}"), c_,
                               f"{'under $75K' if lo == 0 else f'${lo}K and more' if hi > 1000 else f'${lo}K to ${hi}K'} · {c_:,} postings")
                              for lo, hi in eg for c_ in [sum(1 for v in mids_ if lo * 1000 <= v < hi * 1000)]],
@@ -13568,15 +13577,14 @@ def main():
     if NP_PAGE:
         row_n, kw_n = list_parts("Nonprofit jobs", np_, qs="kind=nonprofit-jobs")
         fld_n = Counter(j["cat"] for j in np_ if j["cat"] != OTHER[0]).most_common(10)
-        pay_n = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in np_ if j.get("usd"))
-        pay_a = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in active if j.get("usd"))
+        pay_n, pay_a = PostedPay(np_), PostedPay(active)       # hospitals and charities pay much of their work by the hour (25 Dec 2026)
         n_html = (section("Nonprofit jobs [[by field]]", '<div class="tablewrap"><table><tr><th>Field</th><th>Open nonprofit jobs</th></tr>'
                           + "".join(f'<tr><td><a href="{P}/jobs/{c}/">{e(CAT[c])}</a></td><td>{k:,}</td></tr>' for c, k in fld_n) + "</table></div>", sid="fields", label="By field")
                   + section("The nonprofits [[with most open jobs]]", '<ul class="tiles">' + "".join(tile(f"companies/{slugify(c)}/", c, k, True) for c, k in Counter(j["company"] for j in np_).most_common(15) if OPEN.get(c)) + "</ul>",
                             sid="employers", label="Employers"))
         kw_n = dict(kw_n); kw_n["after"] = n_html + kw_n.get("after", "")
-        pay_line = (f"The median advertised pay of the {len(pay_n):,} that state a yearly range is {money(pay_n[len(pay_n) // 2])}, against {money(pay_a[len(pay_a) // 2])} for all jobs here that state one. "
-                    if len(pay_n) >= 20 and pay_a else "")
+        pay_line = (f"The median advertised pay of the {pay_n.n:,} that state {pay_n.stated} is {money(pay_n.med)}, against {money(pay_a.med)} for all jobs here that do"
+                    + (" (an hourly rate counted at 2,080 hours a year). " if pay_n.mixed or pay_a.mixed else ". ") if pay_n.n >= 20 and pay_a.n else "")
         listing("nonprofit-jobs/", "Nonprofit jobs", f"Nonprofit Jobs ({len(np_):,} open) at Charities, Foundations and Nonprofit Hospitals | {SITE}",
                 f"{roles(len(np_), 'open nonprofit job')} at charities, foundations, nonprofit hospitals and community groups, read from their own careers pages. Updated several times a day.", np_,
                 intro_for(np_, "", " at employers that describe themselves as nonprofits", row=row_n), trail=(("All jobs", "jobs/"),),
@@ -20103,7 +20111,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               "such as a posting with no pay, gets a question mark; a job that contradicts an answer is left out. Jobs with the most ticks come first."),
              ("Is my resume or any answer sent anywhere?", "No. The answers and the resume text are read by a script inside your browser and kept in this browser only. Clear my answers removes them."),
              ("Why do many jobs carry a question mark for pay?", f"About {pct_paid}% of the open jobs state pay in the posting. The rest are still listed, below the ones that state it, unless you choose to hide them."),
-             ("Why is pay in US dollars a year?", "Most postings that state pay give a yearly range in US dollars, so that is what can be compared. A posting that gives pay per hour or in another currency is shown with its own figure and a question mark."),
+             ("Why is pay in US dollars a year?", "Most postings that state pay state it in US dollars, by the year or by the hour, so a year is what the two can be compared in. A posting that gives pay per hour or in another currency is shown with its own figure and a question mark."),
              ("Does it cost anything?", "No. Matching, searching and applying are free, and applying always happens on the employer’s own page.")]
     fy_faq = '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in fy_qa) + "</dl>"
     fy_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
