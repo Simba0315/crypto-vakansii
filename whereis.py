@@ -580,6 +580,7 @@ def fix(co, loc):
     out = [next((f"{p}, {w}" for rx, w in said if re.search(rx, p) and not p.endswith(", " + w)), "") or one(p, home, first, len(parts) > 1 and parts, strict, co in HOME or co in KNOWN["wide"], norm(co)) if p else p for p in parts]
     out = [with_state(co, p, home) for p in out]
     got = loc if out == [x.strip() for x in re.split(r";|•", loc)] else "; ".join(dict.fromkeys(re.sub(r"\s{2,}", " ", re.sub(r"\s*,(?:\s*,)+", ",", x)).strip(" ,") for x in out if x))
+    if co in OWN_FORM and co not in ("Curaleaf", "Procter & Gamble"): got = own_form(co, got)          # "CFV" is "CFV, NC" only now, "TPCA Toronto" now "TPCA Toronto, Canada" (25 Dec 2026)
     _memo[key] = got
     return got
 
@@ -1221,7 +1222,9 @@ SAMPLES = (("PNC", "Home Location-PA; Pittsburgh, PA", "Remote, Pennsylvania, Un
     ("Washington University in St. Louis", "Washington University Medical Campus", "Washington University Medical Campus, St. Louis, MO"), ("", "Washington, District of Columbia, United States", "Washington, District of Columbia, United States"),
     # an employer's own country, whatever its place is called
     ("WVU Medicine", "Ruby Memorial Hospital (WVUH)", "Ruby Memorial Hospital (WVUH), Morgantown, WV"), ("Beth Israel Lahey Health", "Lahey Clinic", "Lahey Clinic, Burlington, MA"),
-    ("Teleperformance", "TPIN Malad", "Malad, Mumbai, India"), ("HLB", "HLT-Hong Leong Tower", "Hong Leong Tower, Kuala Lumpur, Malaysia"))
+    ("Teleperformance", "TPIN Malad", "Malad, Mumbai, India"), ("HLB", "HLT-Hong Leong Tower", "Hong Leong Tower, Kuala Lumpur, Malaysia"),
+    ("Cape Fear Valley Health", "CFV", "Cape Fear Valley Medical Center, Fayetteville, NC"), ("Cape Fear Valley Health", "BJH", "Betsy Johnson Hospital, Dunn, NC"), ("Teleperformance", "TPCA Toronto", "Toronto, Canada"),
+    ("Teleperformance", "TPCA HA Ontario", "Ontario, Canada"))
 
 
 # the shown place (after fix()) and what a reader sees (plain()), read by hand on 24 Dec 2026

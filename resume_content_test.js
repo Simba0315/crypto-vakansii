@@ -81,7 +81,7 @@ ok('review keeps the full course list', notes(student).indexOf('Relevant Coursew
 const templates = new Function(part('TPLS','COLS') + 'return TPLS;')();
 
 const textSource = src.slice(src.indexOf('  var asText ='), src.indexOf('// the score on the site'));
-const wordSource = src.slice(src.indexOf('  var SERIF ='), src.indexOf('/* docx:end'));
+const wordSource = src.slice(src.indexOf('  var LOOK ='), src.indexOf('/* docx:end'));
 const {sheet, plain, word} = new Function('esc','paperOf', part('LISTS','emptyOf') + part('SECNAME','fill') +
   part('linesOf','PLAIN') + textSource + wordSource +
   'return {sheet:sheetHtml, plain:asText, word:docxOf};')(String, ()=>'letter');

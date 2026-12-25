@@ -1238,7 +1238,7 @@
     head: /^(europass( curriculum vitae)?|personal information|contact( (information|details|info))?|résumé|resume|cv|curriculum vitae)$/,
     title: /^job applied for$/,
     summary: /^(summary|profile|objective|statement|highlights|overview)$|^((a little )?about( me)?|summary of qualifications|introduction|at a glance|who i am|my story|in my own words|what i bring)$/,
-    exp: /^(teaching|student teaching|experiences?|employment|history|background|positions|record|timeline|work history|employment history|career history)$|^(academic appointments?|clinical rotations?|field placements?|travel (assignments|contracts)|staff (positions|experience)|military service|work|internships?|jobs|career( path)?|where i(['’]ve| have) worked|positions held|past employers|on the job)$/,
+    exp: /^(?:research|teaching|clinical|academic|professional|work|industry|consulting)(?:,? (?:and|&) (?:research|teaching|clinical|academic|professional|work|industry|consulting))+ experience$|^(teaching|student teaching|experiences?|employment|history|background|positions|record|timeline|work history|employment history|career history)$|^(academic appointments?|clinical rotations?|field placements?|travel (assignments|contracts)|staff (positions|experience)|military service|work|internships?|jobs|career( path)?|where i(['’]ve| have) worked|positions held|past employers|on the job)$/,
     edu: /^(education (and|&) (licen[cs]es?|credentials)|education( (and|&) (training|qualifications))?|academic (background|record|qualifications)|educational (background|history)|qualifications|school(ing)?|studies|degrees?( earned)?|where i studied|learning path)$/,
     mixed: /^skills (and|&) interests$/,
     lang: /^(languages( known| spoken| at home| i speak)?|language (skills|abilities|proficiency|knowledge|levels)|other languages?(\(s\))?|fluency|tongues|what i speak)$/,
@@ -1274,6 +1274,18 @@
     return word;
   }
   var CLIENTS = /^(?:clients(?: (?:&|and) projects)?|selected clients|engagements|contract work):?$/i;
+  // "Key results", "Accomplishments" with bullets below, at once or after a line that groups them: entries of their own, not the name of a skill
+  // (without bullets such a heading may stand above pairs of a skill and a sentence; 25 Dec 2026)
+  var RESULTS = /^(?:(?:key|main|major|top|notable) (?:results|achievements|accomplishments|wins|impact)|(?:selected )?(?:results|achievements|accomplishments|wins)):?$/i;
+  // Only when nothing else can be meant: no dated line follows before the next heading (that would be the next job), the line stands once,
+  // and it does not come right under a job's own line, where it heads that job's bullets.
+  function resultsHead(lines, i) {
+    if (!RESULTS.test(lines[i]) || !lines[i + 1] || !(MARK.test(lines[i + 1]) || !/^selected accomp/i.test(lines[i]) && !headingOf(lines[i + 1]) && MARK.test(lines[i + 2]))) return false;
+    if (i && !MARK.test(lines[i - 1]) && RX_YEAR.test(lines[i - 1]) && !(DEGREE.test(lines[i - 1]) && SCHOOL.test(lines[i - 1]))) return false;
+    if (lines.filter(function (l) { return l.toLowerCase() === lines[i].toLowerCase(); }).length > 1) return false;
+    for (var j = i + 1; j < lines.length && !headingOf(lines[j]); j++) if (!MARK.test(lines[j]) && RX_YEAR.test(lines[j])) return false;
+    return true;
+  }
   function headingOf(line) {
     var s = line.toLowerCase().replace(/[:：]$/, '').replace(/\s+/g, ' ').trim();
     if (!s || s.length > 48) return '';
@@ -1345,20 +1357,22 @@
     return out;
   }
   function projectsOf(lines, left) {
-    var out = [], cur = null;
+    var out = [], cur = null, held = '';          // held: the period that stands in this project's link
     lines.forEach(function (line) {
       var body = line.replace(MARK, '').trim(), u = body.match(URLISH);
       var name = u ? body.replace(u[0], '').replace(/\(\s*\)/, '').replace(/^[\s,|–—:·•-]+|[\s,|–—:·•-]+$/g, '') : body;
-      var span = name.indexOf('|') > 0 && dateRange(name);
+      var span = dateRange(name), period = '';
+      if (!u && !MARK.test(line) && name.indexOf('|') < 0 && span && span.index && span.index + span[0].length === name.length && name.charAt(span.index - 1) === '\t') { period = rangeText(span); name = name.slice(0, span.index - 1).trim(); span = null; }
+      else if (name.indexOf('|') < 0) span = null;
       if (span && span.index && span.index + span[0].length === name.length) name = name.slice(0, span.index).trim() + '\t' + span[0];
       if (span || RX_END.test(name)) name = name.replace(/^([^|\t]+?)\s*\|\s*([^\t]+)\t(.+)$/, '$1: $2 | $3');
       var caption = name.match(/^(.+?)(?::|\s+[-–—])\s+(.+)$/);
-      if (!MARK.test(line) && (u || caption || (body.length <= 90 && !/[.;]$/.test(body))) && (!cur || cur.text || (u && cur.link)) && name) {
-        cur = { name: caption ? caption[1].trim() : name, link: u ? shortLink(u[0]) : '', text: caption ? caption[2] : '' };
+      if (!MARK.test(line) && (u || caption || (body.length <= 90 && !/[.;]$/.test(body))) && (!cur || cur.text || (u && cur.link && !(cur.link === held && /^(?:link|url|website|demo|github)$/i.test(name))) || period) && name) {
+        cur = { name: caption ? caption[1].trim() : name, link: u ? shortLink(u[0]) : period, text: caption ? caption[2] : '' }; held = period;
         out.push(cur); return;
       }
       if (!cur) { cur = { name: '', link: '', text: '' }; out.push(cur); }
-      if (u && !cur.link && /^(?:link|url|website|demo|github)?$/i.test(name)) { cur.link = shortLink(u[0]); return; }
+      if (u && (!cur.link || cur.link === held) && /^(?:link|url|website|demo|github)?$/i.test(name)) { if (cur.link) cur.name += ', ' + cur.link; cur.link = shortLink(u[0]); return; }
       cur.text += (cur.text ? '\n' : '') + body;
     });
     return out.filter(function (x) {
@@ -1391,6 +1405,10 @@
       else if (section === 'course' && /;\s*/.test(s) && !RX_YEAR.test(s)) parts = s.split(/;\s*/);
       else if (parts.some(function (x) { var d = x.match(RX_END); return x.trim().length < 4 || (d && !d.index); })) parts = [l];
       if (section === 'award' && /medal(?: \(\d+\))?, .+medal/i.test(s)) parts = s.split(/,\s+(?=[^,]+medal\b)/i);
+      if (publications && MARK.test(l) && out.length && !MARK.test(lines[0]) && !(RX_YEAR.test(s) && (/^[A-ZÀ-Þ][\w'’-]+(?:, [A-Z]\.| (?!With |By )[A-Z]{1,3}[,.] )/.test(s) || /\(\d{4}[a-z]?\)[.,]? \S.*\./.test(s) ||
+        /^(?!(?:best|published|won|awarded|cited|presented|with|by|accepted|received|featured|selected|named)\b)[^,;]{4,}, [^,;]{4,},? \(?\d{4}\)?\.?$/i.test(s)))) {
+        out[out.length - 1].name = out[out.length - 1].name.replace(/[.\s]+$/, '') + '. ' + s.trim(); return;
+      }
       parts.forEach(function (line) {
         var s = line.replace(MARK, '').trim(), d = section === 'course' && s.match(RX_SHORT) || s.match(RX_END), date = '';
         // Author (year). Title. Journal, volume and pages.
@@ -1455,7 +1473,7 @@
   // Job and school headings. A location shares the organization field.
   var ROLE_WORD = /\b(volunteer|helper|organizer|fundraiser|mentor|treasurer|president|engineer|developer|analyst|economist|manager|designer|lead|leader|operative|director|specialist|consultant|intern|head|officer|scientist|architect|administrator|coordinator|associate|representative|executive|assistant|founder|owner|researcher|writer|editor|accountant|recruiter|technician|programmer|tester|support|agent|advisor|adviser|partner|vp|cto|ceo|cfo|coo|nurse|rn|lpn|lvn|emt|cna|operator|driver|hostler|courier|teacher|tutor|instructor|professor|cashier|teller|clerk|electrician|mechanic|plumber|welder|carpenter|machinist|groundskeeper|installer|inspector|estimator|surveyor|cook|chef|deckhand|midwife|seamstress|waiter|waitress|server|barista|bartender|host|hostess|worker|laborer|loader|picker|packer|stocker|therapist|physiotherapist|pharmacist|physician|dentist|hygienist|phlebotomist|caregiver|aide|housekeeper|janitor|custodian|guard|supervisor|foreman|secretary|receptionist|bookkeeper|paralegal|attorney|lawyer|buyer|planner|dispatcher|trainer|coach|superintendent|member|baker|dishwasher|porter|auditor|medic|armorer|armourer|chief|sergeant|captain|lieutenant|guide|lecturer|fellow|chair|reviewer|interpreter|translator|librarian|dresser|merchandiser|attendant|babysitter|lifeguard|stylist|hairdresser|barber|esthetician|trimmer|apprentice|counselor|student)\b/i;
   var ROLE_END = new RegExp(ROLE_WORD.source + '$', 'i');
-  var DEGREE = /\b(study abroad|a\.s|hbo|mbo|licenciatura|bachillerato|bacharelado|maestría|licencjat|laurea|máster|mestrado|dottorato|doctorat|bachelor|master|[bm]\.?des|[bm]\.?s\.?ed|[bm]\.?\s?(sc|a|s|ed|eng|tech|comm?|ba|arch|ds|fa)|b\.?e|ph\.?d|ed\.?d|doctor|diploma?|degree|bsn|a\.?a\.?s?|asn|associate|certificate|high school|ged|ll\.?[bm]|[jm]\.?d|pharm\.?d|dnp|mbbs|mpa|mph|msw|abitur|pgce|a[- ]levels?|gcses?|hnd|btec|ib|licence|magister|ingeniero)\b/i;
+  var DEGREE = /\b(study abroad|(?:[bm]\.\s?[bfp]\.\s?a|m\.\s?(?:p\.\s?h|s\.\s?w)|[bm]\.\s?s\.\s?n)(?!\.?[^,;|\t\n]*\b(?:consult(?:ing|ants?)|partners|partnership|group|llc|llp|inc|corp|co|company|services|solutions|associates|contractors|construction|industries|logistics|technologies|studios?|agency|staffing|realty|properties|holdings|enterprises|ltd|gmbh)\b)|a\.s|hbo|mbo|licenciatura|bachillerato|bacharelado|maestría|licencjat|laurea|máster|mestrado|dottorato|doctorat|bachelor|master|[bm]\.?des|[bm]\.?s\.?ed|[bm]\.?\s?(sc|a|s|ed|eng|tech|comm?|ba|arch|ds|fa)|b\.?e|ph\.?d|ed\.?d|doctor|diploma?|degree|bsn|a\.?a\.?s?|asn|associate|certificate|high school|ged|ll\.?[bm]|[jm]\.?d|pharm\.?d|dnp|mbbs|mpa|mph|msw|abitur|pgce|a[- ]levels?|gcses?|hnd|btec|ib|licence|magister|ingeniero)\b/i;
   var SCHOOL = /\b(?:boces|university|colleges?|school|institute|academy|universidad(?:e|es)?|colegio|instituto|escuela|escola|faculdade|lycée|institut|scuola|istituto|uniwersytet|politechnika|akademia|szkoła|polytechnic|tafe|hogeschool|universiteit|universitet|skole|skola|högskolan|gymnasiet|høgskole|conservatory|hochschule|gymnasium|tech(?=,|$))\b|universit[éäà]/i;
   var CITY = /^[^,|\d\t]{2,45},\s*[A-Z]{2}(?:\s+\d{5}(?:-\d{4})?)?(?:\s*\((?:hybrid|remote|on[- ]?site)\))?$/i;
   var POSTCODE = /\b(?:(?:ACT|NSW|NT|QLD|SA|TAS|VIC|WA)\s+\d{4}|[A-Z]\d[A-Z]\s?\d[A-Z]\d|[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})$/i;
@@ -1563,6 +1581,10 @@
         var cell = last.match(RX_RANGE);
         if (cell && cell[0] === last) return { head: line.slice(0, split).trim(), dates: rangeText(cell) };
       }
+      var periods = last.split(/\s*[,;&]\s*/);
+      // "Late 2020 – Early 2022", "Sepember 2020 – December 2021" in the date column: the whole cell is the period
+      if (split > 0 && /^(?:(?:early|mid|late)[ -]|(?:(?:se|oc|no|de)[a-z]{1,6}ber|jan[a-z]*ry|feb[a-z]*ry|(?:jan|feb|mar|apr|june?|july?|aug|sept?|oct|nov|dec)\.?|march|april|may|august) )\d{4}\s*[-–—]\s*(?:(?:early|mid|late)[ -]\d{4}|(?:[^\s\d]{3,10} )?\d{4}|now|present)$/i.test(last)) return { head: line.slice(0, split).trim(), dates: last.replace(/(\d{4})\s*[-–—]\s*/, '$1 – ') };
+      if (split > 0 && periods.length > 1 && periods.every(function (p) { var m = p.match(RX_RANGE); return m && m[0] === p; })) return { head: line.slice(0, split).trim(), dates: last };
       if (split > 0 && (DURATION.test(last) || RX_OPEN.test(last) || /^\d{4}$/.test(last) && (/^employer:/i.test(line) || companyOnly(line.slice(0, split).trim())))) {
         return { head: line.slice(0, split).trim(), dates: last };
       }
@@ -1869,7 +1891,7 @@
       .replace(/\bMc[a-z](?=[a-z]{2})/g, function (x) { return 'Mc' + x.charAt(2).toUpperCase(); });
   }
   function jobHeadline(line) {
-    if (/^[^,|@:]+,\s+[^,|@:\d]+$/.test(line) && ROLE_END.test(line.split(',')[0]) && !CITY.test(line)) return true;
+    if (/^[^,|@:]+,\s+[^,|@:\d]+$/.test(line) && (ROLE_END.test(line.split(',')[0]) || /\b(?:candidate|student|graduate|fellow)$/i.test(line.split(',')[0])) && !CITY.test(line)) return true;
     return /\||\s\/\s/.test(line) && ROLE_WORD.test(line) && !/[@\d:：]/.test(line) && !URLISH.test(line) &&
       line.split(/\||\s\/\s/).every(function (x) { return x.trim() && !personalAddress(x.trim(), false); });
   }
@@ -2423,7 +2445,8 @@
     }
     // High School can be a diploma or the employer of the adjacent role.
     if (at === 'exp' && (role || range && (prevRole || ROLE_WORD.test(next)))) return;
-    if (DEGREE.test(line) && SCHOOL.test(line) && RX_YEAR.test(line) && !(range && role)) return 'edu';
+    // "Copywriter · M.P.A. Marketing, University Park, PA": the only school in it is a town
+    if (DEGREE.test(line) && SCHOOL.test(line) && RX_YEAR.test(line) && !(range && (role || / · /.test(line) && !SCHOOL.test(line.split(' · ')[0]) && !DEGREE.test(line.split(' · ')[0]) && !SCHOOL.test(line.replace(/\bUniversity (?:Park|City|Place|Heights), [A-Z]{2}\b/, ''))))) return 'edu';
     if (at !== 'exp' && range && (role || prevRole ||
         (employerLine(next) && ROLE_WORD.test(lines[i + 2])) || MARK.test(next))) return 'exp';
     if (at === 'edu' && !RX_YEAR.test(line) && !SCHOOL.test(line) && !DEGREE.test(line) && !/coursework/i.test(line) && line.split(/[,|•]/).length >= 3) return 'skills';
@@ -2484,6 +2507,7 @@
     if (/^what i bring:?$/i.test(lines[i]) && !RX_RANGE.test(sample) && (skillEvidence(first, next) || listKind(first, next) === 'skills')) return 'skills';
     if (CLIENTS.test(lines[i])) return RX_YEAR.test(sample) ? 'exp' : 'proj';
     if (/^qualifications:?$/i.test(lines[i]) && qualificationRow(first)) return 'cert';
+    if (resultsHead(lines, i)) return 'proj';
     if (h === 'cert' || h === 'skills' && /\([^)]*\d{4}\)/.test(first) && /[•|,;·]/.test(first)) return h;
     if (h === 'vol') return role || RX_YEAR.test(sample) || listKind(first, next) === 'vol' ? h : 'other';
     var kind = h === 'unknown' && listKind(first, next);
@@ -2494,6 +2518,8 @@
     // A trade school can list the occupation earned after the school name.
     if (h === 'edu' && SCHOOL.test(first) && (/^education:?$/i.test(lines[i]) || ROLE_END.test(first) || DEGREE.test(first) && !ROLE_WORD.test(first)) &&
         (RX_END.test(first) && !RX_RANGE.test(first) || !ROLE_WORD.test(sample.slice(first.length)))) return h;
+    // "Projects" with "Analyst, Student Investment Fund 2025 - now": a project, when the resume has a section of jobs too (25 Dec 2026)
+    if (h === 'proj' && /project/i.test(lines[i]) && !/freelance|contract|client|consult|commission|paid/i.test(lines[i]) && !(/^(?:freelance|self[- ]employed|contract) \w/i.test(first) && role) && heads.some(function (x) { return x.h === 'exp' && !x.guessed && !x.inline; })) return h;
     if (!prose && RX_RANGE.test(sample) && (role || COMPANY_FORM.test(first))) return 'exp';
     if (kind) return kind;
     if (prose && !RX_RANGE.test(sample) && (h === 'exp' || h === 'unknown' &&
@@ -2540,7 +2566,7 @@
       }
       if (/^same (employer|company)$/i.test(line) || upperEmployer(line, lines[i - 1])) return { h: '' };
       if (/^(?:freelance|in[- ]house):?$/i.test(line) && next && RX_RANGE.test(next) && datedHead(next).head) return { h: 'exp' };
-      var h = headingOf(line), inline = !h && inlineLabel(line), upper = line === line.toUpperCase();
+      var h = resultsHead(lines, i) ? 'proj' : headingOf(line), inline = !h && inlineLabel(line), upper = line === line.toUpperCase();
       if (local && !h && !inline && (RANGE_LOCAL.test(next) || RANGE_LOCAL.test(lines[i + 2]))) return { h: '' };
       if (inline && qualificationRow(line, true) && !/^(education|certifications?|skills?|experience|awards?)$/i.test(inline[1])) inline = null;
       if (h === 'skills' && !HEADS.skills.test(line.toLowerCase()) &&
@@ -2692,7 +2718,8 @@
       if (columns) block = tableJobs(lines, i + 1, columns);
     }
     if (!block && /^(?:dates?|period|from|employer|company|position|job title|role|duties|responsibilities|description)\b/i.test(line) && /:|\t|  /.test(line)) block = verticalJob(lines, i);
-    if (/^experience\s+\d/i.test(line) && DURATION.test(line.slice(10).trim()) ||
+    var total = line.match(/^([^\d\t]{4,40}?)\s+(\d.*)$/);
+    if (total && DURATION.test(total[2]) && headingOf(total[1]) === 'exp' ||
         /^experience$/i.test(line) && DURATION.test(next) && ROLE_WORD.test(lines[i + 3])) block = timelineJobs(lines, i + 1);
     if (block) {
       // Explicit columns outrank guesses based on words in an employer's name.
@@ -2753,7 +2780,7 @@
       if (mark) { line = mark + ' ' + line; mark = ''; }
       var inline = heads[i].inline, h = heads[i].h;
       if (sectionText(sec, at, line, inline)) return;
-      if (at === 'skills' && h && !inline && skillEvidence(line, lines[i + 1])) h = '';
+      if (at === 'skills' && h && !inline && !resultsHead(lines, i) && skillEvidence(line, lines[i + 1])) h = '';
       if (applicationEntry(sec, section, lines, i)) { inferred = false; return; }
       if (starts[i]) { section('exp'); inferred = false; h = ''; }
       if (h === 'exp' && heads[i].guessed && employerHeading(at, lines, gaps, i)) {
@@ -2777,6 +2804,7 @@
         sec.labels[h] = inline ? inline[1] : line.replace(/[:：]$/, '');
         if (inline && h === 'mother' && /^mother tongues?(?:\(s\))? \S/i.test(line)) sec.labels[h] = 'native';
         section(h); inferred = heads[i].guessed;
+        if (h === 'proj' && resultsHead(lines, i) && MARK.test(lines[i + 1])) sec.proj.push(line.replace(/:$/, ''));
         if (!inline) return;
         line = inline[2];
       }

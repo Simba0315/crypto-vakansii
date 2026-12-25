@@ -1566,6 +1566,70 @@ for (const mode of ['legacy', 'mix']) {
   eq('import: account for every line in the seeded resumes (' + mode + ')', sample.lost, 0);
 }
 
+/* 25 Dec 2026: what our own templates taught the importer */
+{
+  const cv = body => T.parseResume('Ann Lee\nData Analyst\nann@example.com · (555) 010-0100 · Austin, TX\n\nSummary\nData analyst with five years in retail.\n\nSkills\nSQL, Python, Tableau\n\n' + body);
+  const jobs = '\n\nExperience\nData Analyst · Northfield Commerce\tJan 2019 – Mar 2022\n• Built 12 dashboards for 40 users\n';
+  let r = cv('Projects\nAnalyst, Student Investment Fund\t2025 – now\n• Pitched 3 stocks to the committee\nVolunteer, county food bank warehouse\t2024 – now\n• Set up stock rotation' + jobs);
+  const list = (l, k) => l.map(v => k.map(f => v[f]).join(' | ')).join(' // '), projects = v => list(v.proj, ['name', 'link', 'text']), work = v => list(v.exp, ['role', 'org', 'dates', 'text']);
+  eq('import: a project with a role and a period stays a project beside a section of jobs', projects(r), 'Analyst, Student Investment Fund | 2025 – now | Pitched 3 stocks to the committee // Volunteer, county food bank warehouse | 2024 – now | Set up stock rotation');
+  eq('import: and the job stays a job', work(r), 'Data Analyst | Northfield Commerce | Jan 2019 – Mar 2022 | Built 12 dashboards for 40 users');
+  r = cv('Projects\nData Analyst, Harbor Foods\t2020 – 2022\n• Built 12 dashboards\nJunior Analyst, Lone Star Grill\t2018 – 2020\n• Kept the files');
+  eq('import: jobs under "Projects" with no other section of jobs are still jobs', r.exp.length, 2);
+  for (const h of ['Key results', 'KEY ACHIEVEMENTS', 'Selected accomplishments', 'Accomplishments:', 'Key accomplishments']) {
+    r = cv(h + '\n• Cut the weekly report from 2 days to 3 hours\n• Saved $40,000 a year' + jobs);
+    ok('import: "' + h + '" with bullets is no skill', r.skills === 'SQL, Python, Tableau' && r.exp.length === 1 && r.proj.length === 1 && /3 hours\nSaved/.test(r.proj[0].text), r);
+  }
+  r = cv('Key results\nReporting\n• Cut the weekly report from 2 days to 3 hours\nTeam and training\n• Trained 6 new analysts' + jobs);
+  ok('import: "Key results" in groups keeps the groups', r.skills === 'SQL, Python, Tableau' && r.proj.map(v => v.name).join() === 'Reporting,Team and training', r);
+  r = cv('Publications\nRoot gene networks under drought stress\tdoi.org/10.5555/example-2025\n• Published 2025; mapped 340 genes\nA faster CRISPR screen\tdoi.org/10.5555/example-2024' + jobs);
+  ok('import: a note under a publication is not a publication', r.pub.length === 2 && /mapped 340 genes/.test(r.pub[0].name), r.pub);
+  r = T.parseResume('Elena Petrova\nPh.D. Candidate, Molecular Biology\nelena@example.com · (555) 010-0336 · Madison, WI\n\nSkills\nPython, R');
+  ok('import: "Ph.D. Candidate, Molecular Biology" is a title, not a town', r.title === 'Ph.D. Candidate, Molecular Biology' && r.place === 'Madison, WI', r);
+  r = cv('Experience\nCopywriter · M.P.A. Consulting, University Park, PA\tJan 2020 – Mar 2022\n• Wrote 40 product pages\n\nEducation\nB.F.A. in Design, University of Illinois\t2019');
+  ok('import: "M.P.A. Consulting" is an employer, "B.F.A. in Design" a degree', r.exp.length === 1 && r.edu.length === 1 && /^B\.F\.A\./.test(r.edu[0].what), r);
+  const bare = s => T.parseResume(s);          // the second reader's cases: the whole answer is compared, not its size
+  eq('import: an employer with a degree\'s letters and no heading above it', work(bare('Jane Smith\nCopywriter · M.P.A. Marketing, University Park, PA\t2021 – 2023\n• Wrote copy')), 'Copywriter | M.P.A. Marketing, University Park, PA | 2021 – 2023 | Wrote copy');
+  for (const [a, b, h] of [['Nurse, Hill Hospital', 'Nurse, Pine Clinic', 'Accomplishments'], ['Driver, East Cab', 'Driver, West Cab', 'Key results'], ['Teacher, North School', 'Teacher, South School', 'Selected achievements']]) {
+    r = bare('Sam Davis\nWork Experience\n' + a + ' 2022 - 2024\n' + h + '\n• Did one thing\n' + b + ' 2020 - 2022\n• Did another');
+    eq('import: "' + h + '" under a job does not take the next job', work(r) + ' / ' + r.proj.length, [a, b].map((v, i) => v.replace(', ', ' | ') + (i ? ' | 2020 – 2022 | Did another' : ' | 2022 – 2024 | ' + h + '\nDid one thing')).join(' // ') + ' / 0');
+  }
+  eq('import: freelance work under "Projects" is a job', work(bare('Kay Li\nExperience\nWriter, News Co 2017 – 2019\nProjects\nFreelance Writer, Ink Ltd 2020 – 2021\n• Wrote ads')), 'Writer | News Co | 2017 – 2019 |  // Freelance Writer | Ink Ltd | 2020 – 2021 | Wrote ads');
+  r = bare('Rita Nguyen\nEducation\nB.S. in Math, Boston University 2022\nMajor Achievements\n• Won a scholarship\nB.A. in Art, Tufts University 2019');
+  eq('import: achievements between two schools leave both', list(r.edu, ['org', 'dates']) + ' / ' + r.proj.length, 'Boston University | 2022 // Tufts University | 2019 / 0');
+  eq('import: a whole citation with a bullet is a paper of its own', list(bare('Jo Ray\nPublications\nRay, J. (2024). Coastal rain. Nature.\n• Ray, J. (2022). Sea ice. Science.').pub, ['name', 'org', 'date']), 'Ray, J. Coastal rain. | Nature. | 2024 // Ray, J. Sea ice. | Science. | 2022');
+  eq('import: results after the projects are an entry of their own', projects(bare('Nia Wu\nProjects\nMaps\n• Made maps\nKey results\n• Won a chess tournament')), 'Maps |  | Made maps // Key results |  | Won a chess tournament');
+  eq('import: two periods of one job in the date column', work(cv('Experience\nData Analyst · Northfield Commerce\t2015 – 2017, 2021 – now\n• Built 12 dashboards')), 'Data Analyst | Northfield Commerce | 2015 – 2017, 2021 – now | Built 12 dashboards');
+  eq('import: a misspelled month in the date column', work(cv('Experience\nData Analyst · Northfield Commerce\tSepember 2020 – December 2021\n• Built 12 dashboards')), 'Data Analyst | Northfield Commerce | Sepember 2020 – December 2021 | Built 12 dashboards');
+  eq('import: a degree with a town named University Park', list(bare('Jo Yu\nB.S. in Math · Penn State, University Park, PA 2019–2023\n• GPA 3.9').edu, ['org', 'dates']), 'Penn State, University Park, PA | 2019 – 2023');
+  r = bare('Jo Yu\nExperience\nBarista, Lake Cafe 2021–2023\nProjects\nConsultant finder app (2022–2023)\n• Built a demo for class\nContract Tracker (2021–2022)\n• Class project');
+  eq('import: projects with "Consultant" and "Contract" in the name', r.exp.length + ' / ' + r.proj.length, '1 / 2');
+  r = bare('Jo Yu\nExperience\nBarista, Lake Cafe 2021\n• Sold tea\nProjects\nStudent Developer, Campus Chess (2022–2023)\n• Built a demo for class');
+  eq('import: a job of a single year still makes "Projects" projects', r.exp.length + ' / ' + r.proj.length, '1 / 1');
+  r = bare('Jo Yu\nEducation\nB.S. in Math, Yale University 2022\nKey results\n• Won a piano competition in 2024');
+  eq('import: results after the last school are not a part of the degree', r.edu[0].what + ' / ' + r.proj.length, 'B.S. in Math / 1');
+  eq('import: two dated projects without bullets', projects(bare('Jo Yu\nProjects\nSeasons\t2020–2021\nMoon\t2021–2022')), 'Seasons | 2020 – 2021 |  // Moon | 2021 – 2022 | ');
+  eq('import: the address of a dated project', projects(bare('Jo Yu\nProjects\nSunrise\t2021–2022\nLink: https://example.org/view\n• Filmed')), 'Sunrise, 2021 – 2022 | example.org/view | Filmed');
+  eq('import: dates inside the words about a project stay there', projects(bare('Jo Yu\nProjects\nSeasons – filmed from 2020 to 2021')), 'Seasons |  | filmed from 2020 to 2021');
+  eq('import: notes under a publication, one with a co-author and one with a year', list(bare('Jo Yu\nPublications\nDeep Water, Ocean Review 2023\n• With J. Hill\n• Best paper (2024)').pub, ['name', 'org', 'date']), 'Deep Water. With J. Hill. Best paper (2024) | Ocean Review | 2023');
+  // ordinary lines that a new rule must not take apart (25 Dec 2026)
+  const cut = s => work(bare('Jo Yu\n' + s)).replace(/ \| (?= \/\/|$)/g, ''), eds = s => list(bare('Jo Yu\n' + s).edu, ['what', 'org', 'dates']), pubs = s => list(bare('Jo Yu\nPublications\n' + s).pub, ['name', 'org', 'date']);
+  eq('import: an employer before the dates is no month', cut('Experience\nCashier | Target 2020–2023'), 'Cashier | Target | 2020 – 2023');
+  eq('import: a role before the dates is no month', ['Target | Cashier', 'Supercuts | Barber', 'Acme | Marketing'].map(v => cut('Experience\n' + v + ' 2020–2023')).join(' ; '), 'Cashier | Target | 2020 – 2023 ; Barber | Supercuts | 2020 – 2023 ; Acme | Marketing | 2020 – 2023');
+  eq('import: results between two jobs without a heading', cut('Driver, FedEx 2021–2024\nResults\n• Cut delays\nDriver, UPS 2018–2020'), 'Driver | FedEx | 2021 – 2024 | Results\nCut delays // Driver | UPS | 2018 – 2020');
+  ok('import: a job of one year after the results is still a job', /Driver \| UPS \| 2018/.test(cut('Experience\nDriver, FedEx 2021–2024\n• Moved freight\nResults\n• Cut delays\nDriver, UPS 2018')), '');
+  ok('import: a degree after the results is still a degree', / \/\/ A\.A\. \| City College \| 2019$/.test(eds('Education\nB.S., Yale University 2022\nKey results\n• Won a scholarship\nA.A., City College\n2019')), '');
+  eq('import: results between two volunteer roles', bare('Jo Yu\nVolunteering\nMentor, YMCA 2021–2023\nResults\n• Taught swimming\nTutor, City School 2019–2020').vol.length, 2);
+  eq('import: "Freelance Projects" with employers are jobs', cut('Experience\nWriter, News Co 2017–2019\nFreelance Projects\nWriter, Ink Ltd 2020–2021\nEditor, Press Ltd 2022–2023'), 'Writer | News Co | 2017 – 2019 // Writer | Ink Ltd | 2020 – 2021 // Editor | Press Ltd | 2022 – 2023');
+  eq('import: the school first, in a town named University Park', eds('Penn State, University Park, PA · B.S. in Math 2019–2023'), 'B.S. in Math | Penn State, University Park, PA | 2019 – 2023');
+  eq('import: a paper with a bullet below a paper without one', pubs('Safe Handoffs, Nursing Today 2024\n• Falls Prevention, Ward Journal 2022'), 'Safe Handoffs | Nursing Today | 2024 // Falls Prevention | Ward Journal | 2022');
+  eq('import: a citation by full name with a bullet', bare('Jo Yu\nPublications\nLi, J. (2023). Teaching algebra. Math Notes.\n• Jen Li (2022). Learning fractions. School Journal.').pub.length, 2);
+  eq('import: a year in the address of a project', projects(bare('Jo Yu\nProjects\nMap https://example.org/map-2024\n• Demo: https://example.org/demo')), 'Map | example.org/map-2024 | Demo: https://example.org/demo');
+  eq('import: a project named Website', projects(bare('Jo Yu\nProjects\nMap https://example.org/map\nWebsite https://example.org/site\n• Built the choir site')), 'Map | example.org/map |  // Website | example.org/site | Built the choir site');
+  eq('import: a group of skills with the word Experience', bare('Jo Yu\nSkills\nTechnical and Leadership Experience\n• Python, C++\n• Mentoring').exp.length, 0);
+  eq('import: "Late 2020 – Early 2022" in the date column', work(cv('Experience\nData Analyst · Northfield Commerce\tLate 2020 – Early 2022\n• Built 12 dashboards')), 'Data Analyst | Northfield Commerce | Late 2020 – Early 2022 | Built 12 dashboards');
+}
+
 /* ================================================================ the eleven tools added on 17 Nov 2026 ================================================================ */
 {      // a block of its own: the names below are short and some are used above for other tools
 const clean11 = function (s) { return !/undefined|NaN|null| {2}| [.,;:?]|\.\.(?!\.)|\n{3}/.test(s); };          // nothing unfilled, no doubled spaces or full stops

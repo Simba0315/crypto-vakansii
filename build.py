@@ -20499,6 +20499,12 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         ("Should I put a photo on my resume?", "In the United States, Canada and the United Kingdom, no: employers usually advise against it to avoid bias, and a photo can confuse screening software. None of these templates has a photo box."),
         ("What is the difference between a resume template and a CV template?", "In the US a resume is a one- or two-page summary, and a CV is a longer academic record. In the UK, Ireland and much of Europe, “CV” means the same document as a US resume, so these templates work as CV templates too: pick A4 paper under Design."),
     ]
+    # every template in one ZIP (25 Dec 2026): for people who edit in Word, and for teachers, libraries and career coaches who hand them out
+    rt_zip, rt_zb = resume_docx.PACK.format(n=RB_N), resume_docx.pack(FULL)
+    (OUT / "resume-templates").mkdir(parents=True, exist_ok=True)
+    (OUT / rt_zip).write_bytes(rt_zb)
+    rt_qa.insert(4, ("Can I download all the templates at once, and use them for clients or a class?", f"Yes. One ZIP file ({len(rt_zb) / 1e6:.1f} MB) holds all {RB_N} templates as Word files, each filled in with its example, with a short guide. "
+                     "They are free for personal and commercial use: your own resume, a client’s, a class or a library. Please do not sell the template files themselves."))
     rt_qh, rt_ld = qa_sec("Questions about [[resume templates]]", rt_qa, label="Questions", sid="questions")
     rt_ld += ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": "Free resume templates",
               "itemListElement": [{"@type": "ListItem", "position": i_ + 1, "name": RT.names(t_)[1], "url": f'{FULL}/resume-templates/{t_["id"]}/'} for i_, t_ in enumerate(RT.TEMPLATES)]},
@@ -20510,6 +20516,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          + f'<h1>Free resume templates <span class="hl">screening software can read</span></h1>'
          + f'<p class="tldr"><strong>All {RB_N} resume templates are free, and so are the PDF and the Word download: no account, no trial, no watermark.</strong> '
            'Each is one column of real text with standard headings, the layout applicant tracking systems read best. Press “Use this template”, fill in the form or upload your old resume, and download.</p>'
+         + act_row("resume/", "Fill one in online", [(rt_zip, f"Download all {RB_N} as Word files (ZIP)")], note="Free, no account.")
          + f'<h2 class="tg-h">All {RB_N} templates, each filled in with an example</h2>' + rt_filter + rt_grid
          + '<p class="note">The people, companies and numbers in the pictures are invented. Each picture is the template as the builder draws it.</p>'
          + section("Which resume template [[to pick]]", '<p>Start from the work you do and how long you have done it. Every template takes the same content, so you can switch later.</p>' + rt_pick, sid="pick", label="Pick one")
@@ -20529,7 +20536,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         # the sample as a real Word file, one click and no account: people search for "<template> resume template word"
         docx_ = f"resume-templates/{t_['id']}/{t_['id']}-resume-template.docx"
         (OUT / docx_).parent.mkdir(parents=True, exist_ok=True)
-        (OUT / docx_).write_bytes(resume_docx.docx(RT.PEOPLE[t_["person"]], t_["id"], RT.ORDERS, paper=t_.get("paper", "letter")))     # 23 Dec 2026: the UK CV's was Letter
+        (OUT / docx_).write_bytes(resume_docx.docx(RT.PEOPLE[t_["person"]], t_["id"], RT.ORDERS, paper=t_.get("paper", "letter"), name=RT.names(t_)[1]))     # 23 Dec 2026: the UK CV's was Letter
         # rlow_all, not .lower() (23 Dec 2026): "see the it support resume example", "vp of sales", "ux designer", "financial analyst (fp&a)"
         suits_ = "".join(f"<li><b>{e(n_)}</b>" + (f': see the <a href="{P}/resume/examples/{sl_}/">{e(rlow_all(by_role[sl_][0]))} resume example</a>' if sl_ in rex_data and sl_ in by_role else "") + "</li>" for n_, sl_ in t_["suits"])
         facts_ = [("Suits", ", ".join(rt_lvl[x_] for x_ in t_["level"]).lower().capitalize()), ("Look", t_["line"]), ("Font", t_["font"]), ("Color", t_["colour"]),

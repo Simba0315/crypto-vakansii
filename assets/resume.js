@@ -891,9 +891,9 @@
     return null;
   };
   var range = function (dates) {          // [first month, last month] as month numbers since year 0, or null
-    var parts = String(dates || '').replace(/\b((?:19|20)\d{2})-(\d{1,2})\b/g, '$1/$2')
+    var parts = String(dates || '').replace(/\b((?:19|20)\d{2})-(\d{1,2})\b(?![\/.]\d)/g, '$1/$2')
       .split(/\s*(?:–|—|-|\b(?:to|until|through|till)\b)\s*(?=[a-z0-9'’])/i);
-    if (parts.length < 2) return null;
+    if (parts.length < 2 || (String(dates).match(/\b(?:19|20)\d{2}\b|['’]\d{2}\b/g) || []).length > 2 || parts.length > 2 && /[,;&]|\band\b/i.test(dates)) return null;        // "Jan 2021 – Aug 2021, Jan 2023 – Aug 2023": two periods, whose gap is not work
     var a = ym(parts[0], false), b = ym(parts[parts.length - 1], true);
     if (!a || !b) return null;
     var r = [a[0] * 12 + a[1], b[0] * 12 + b[1]];
@@ -1245,9 +1245,52 @@
     a.download = (data.name ? data.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'resume') + '.json';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
   };
-  // the template's look in Word's terms: its font, its accent colour, a centred header where the template centres it
-  var SERIF = { classic: 1, executive: 1, professional: 1, elegant: 1, heritage: 1, academic: 1 };
-  var TAC = { accent: '#1f3a68', professional: '#2d3a4a', student: '#2b5d8a', creative: '#1f4e5f', fresh: '#0f6b6b', heritage: '#7a1f2b', elegant: '#333333', highschool: '#2f6f4f', functional: '#5b3e8c', entry: '#1d5fa8', internship: '#b3541e', veteran: '#23395b', twopage: '#333333' };
+  /* The template's look in Word's terms (25 Dec 2026: 31 Word files came out nearly the same, while the sheets differ; ChatGPT's and Google's
+     visitors come for "<name> resume template word"). One table for both sides: resume_docx.py reads it from here (valid JSON) and writes the
+     same bytes for the samples of the template pages; docx_test.js compares the two. The figures are resume.css's own: ac accent; f text font,
+     u font of the headings and rows, b which of n(ame) t(itle) h(eadings) take the text font instead; fs text size and lh line height;
+     ns nk nb nc na name: size, letter spacing, bold, capitals, in the accent; ts tk tb ti tc ta tcol job title: the same, italic, own colour;
+     cc contact line's colour; c centred header; hr rule under the header, px; lb bar left of it, px; band header on the accent;
+     hs hk hb hc hcol headings: size, spacing, bold, 1 capitals or 2 small capitals, colour ("=" the visitor's colour does not change it);
+     hl rules around a heading [side, line, px, colour ("" the accent, "22%" a tint of it), space in pt]; hf its background; hu a thick
+     underline; hx centred; hm space before and after, px; hn a mark Word draws before it; es ea di dc rows: size, bold part in the accent,
+     italic dates, their colour; im space after a row's block; tl dates in a column on the left. */
+  var LOOK = {
+    "std": {"ac": "111111", "f": "Arial", "u": "", "b": "", "fs": 14, "lh": 1.5, "ns": 1.86, "nk": -0.01, "nb": 1, "nc": 0, "na": 0, "ts": 1.07, "tk": 0, "tb": 0, "ti": 0, "tc": 0, "ta": 0, "tcol": "333333",
+      "cc": "555555", "c": 0, "hr": 0, "lb": 0, "band": 0, "hs": 0.82, "hk": 0.09, "hb": 1, "hc": 1, "hcol": "", "hl": [["bottom", "single", 1, "", 3]], "hf": "", "hu": 0, "hx": 0, "hm": [20, 8], "hn": "",
+      "es": 0.96, "ea": 0, "di": 0, "dc": "555555", "im": 10, "tl": 0},
+    "classic": {"f": "Georgia", "u": "Arial"},
+    "modern": {"lh": 1.55, "ns": 2.14, "nk": -0.03, "hk": 0.06, "hcol": "=111111", "hl": [["left", "single", 3, "", 6]]},
+    "simple": {"ns": 1.71, "nk": 0, "hs": 0.93, "hk": 0, "hc": 0, "hl": [], "hm": [18, 6]},
+    "professional": {"ac": "2d3a4a", "f": "Georgia", "u": "Arial", "b": "nh", "ns": 2, "nk": 0.01, "na": 1, "hr": 2, "hs": 1.07, "hk": 0.05, "hc": 2, "hl": [["bottom", "single", 1, "C8C8C8", 3]]},
+    "compact": {"fs": 12.5, "lh": 1.4, "ns": 1.68, "hs": 0.84, "hm": [13, 5], "im": 6},
+    "executive": {"f": "Georgia", "u": "Arial", "b": "n", "c": 1, "ns": 2, "nk": 0.01, "hk": 0.1, "hx": 1, "hl": [["top", "single", 1, "", 6]]},
+    "student": {"ac": "2b5d8a", "ta": 1, "hs": 0.86, "hl": [["bottom", "single", 2, "", 3]]},
+    "creative": {"ac": "1f4e5f", "band": 1, "ns": 2.14, "nk": -0.02, "tcol": "=FFFFFF", "cc": "E9EEF0", "hl": [["bottom", "single", 2, "", 3]]},
+    "elegant": {"ac": "333333", "f": "Georgia", "c": 1, "ns": 2.14, "nk": 0.08, "nb": 0, "nc": 1, "ti": 1, "hs": 0.93, "hk": 0.1, "hb": 0, "hx": 1, "hl": [["top", "single", 1, "BBBBBB", 3], ["bottom", "single", 1, "BBBBBB", 3]], "hm": [17, 7]},
+    "bold": {"ns": 2.57, "nk": -0.035, "ts": 0.93, "tk": 0.08, "tb": 1, "tc": 1, "ta": 1, "hs": 1.07, "hk": -0.01, "hc": 0, "hcol": "=111111", "hl": [], "hu": 1, "hm": [22, 10]},
+    "fresh": {"ac": "0f6b6b", "ns": 2, "nk": -0.02, "na": 1, "hs": 0.86, "hl": [["top", "single", 1, "9%", 3], ["left", "single", 4, "", 7], ["bottom", "single", 1, "9%", 3], ["right", "single", 1, "9%", 7]], "hf": "9%", "hm": [18, 8]},
+    "heritage": {"ac": "7a1f2b", "f": "Georgia", "u": "Arial", "b": "nth", "ns": 2.14, "nk": 0, "na": 1, "ti": 1, "hs": 0.86, "hk": 0.1, "hl": [["bottom", "double", 1, "", 3]]},
+    "developer": {"f": "Consolas", "fs": 13, "lh": 1.55, "hs": 1, "hk": 0, "hc": 0, "hl": [["bottom", "dashed", 1, "", 3]], "hn": "##"},
+    "timeline": {"ns": 2, "nk": -0.02, "hk": 0.04, "hcol": "555555", "hl": [["bottom", "single", 1, "DDDDDD", 3]], "tl": 1},
+    "minimal": {"fs": 13.5, "lh": 1.6, "ns": 2, "nk": -0.02, "tcol": "=555555", "hk": 0.1, "hb": 0, "hcol": "555555", "hl": [["bottom", "single", 1, "D9D9D9", 5]], "hm": [26, 10]},
+    "accent": {"ac": "1f3a68", "ns": 2.07, "nk": -0.02, "na": 1, "ta": 1, "hl": [["bottom", "single", 2, "", 3]], "ea": 1},
+    "traditional": {"f": "Times New Roman", "c": 1, "nk": 0.02, "cc": "333333", "hs": 0.93, "hk": 0.06, "hcol": "=111111", "hm": [16, 6], "es": 1, "di": 1, "dc": "111111"},
+    "hybrid": {"ac": "3b4a5a", "ns": 2, "nk": -0.02, "ta": 1, "hr": 3, "hs": 0.86, "hl": [], "hm": [18, 6]},
+    "clean": {"ns": 1.79, "nk": 0, "hs": 0.86, "hk": 0.1, "hl": [["bottom", "single", 1, "9A9A9A", 3]], "hm": [18, 8], "dc": "666666"},
+    "harvard": {"f": "Garamond", "lh": 1.4, "c": 1, "ns": 1.64, "nk": 0.1, "nc": 1, "ti": 1, "cc": "222222", "hs": 0.96, "hk": 0.08, "hl": [["bottom", "single", 1, "", 1]], "hm": [14, 6], "es": 1, "di": 1, "dc": "222222"},
+    "basic": {"f": "Times New Roman", "lh": 1.4, "ns": 1.71, "nk": 0, "cc": "222222", "hs": 1.07, "hk": 0, "hc": 0, "hl": [], "hm": [16, 4], "es": 1, "dc": "222222"},
+    "highschool": {"ac": "2f6f4f", "ns": 2, "nk": -0.02, "tb": 1, "ta": 1, "hs": 0.93, "hk": 0, "hc": 0, "hl": [], "hu": 1, "hm": [18, 6]},
+    "federal": {"f": "Times New Roman", "lh": 1.45, "ns": 1.57, "nk": 0, "tb": 1, "cc": "222222", "hs": 1, "hk": 0.04, "hl": [["top", "single", 1.5, "", 3]], "hm": [16, 6], "es": 1, "dc": "222222"},
+    "functional": {"ac": "5b3e8c", "ns": 1.93, "nk": -0.02, "ta": 1, "hs": 0.86, "hl": [["bottom", "single", 1, "22%", 3]], "hm": [18, 8], "ea": 1},
+    "academic": {"f": "Georgia", "ns": 1.79, "nk": 0.01, "nb": 0, "ti": 1, "hs": 1.07, "hk": 0.05, "hb": 0, "hc": 2, "hl": [["bottom", "single", 1, "9A9A9A", 3]], "hm": [16, 6], "es": 1},
+    "entry": {"ac": "1d5fa8", "ns": 1.93, "nk": -0.02, "ta": 1, "lb": 5, "hl": [], "hm": [18, 6]},
+    "internship": {"ac": "b3541e", "tb": 1, "ta": 1, "hr": 3, "hl": [], "hm": [18, 6]},
+    "veteran": {"ac": "23395b", "lh": 1.45, "ns": 1.79, "nk": 0.04, "nc": 1, "na": 1, "tb": 1, "hs": 0.89, "hk": 0.08, "hl": [["bottom", "single", 2, "", 3]], "hm": [16, 6]},
+    "cv": {"lh": 1.45, "nk": 0, "hs": 1, "hk": 0, "hc": 0, "hl": [["top", "single", 1, "EFEFEC", 3], ["left", "single", 1, "EFEFEC", 6], ["bottom", "single", 1, "EFEFEC", 3], ["right", "single", 1, "EFEFEC", 6]], "hf": "EFEFEC", "hm": [16, 8]},
+    "twopage": {"ac": "333333", "fs": 14.5, "lh": 1.6, "ns": 2, "nk": -0.02, "tcol": "=444444", "hs": 0.86, "hk": 0.1, "hl": [["bottom", "single", 2, "", 3]], "hm": [22, 10], "im": 14},
+    "mono": {"ns": 2.21, "nc": 1, "ts": 0.86, "tk": 0.1, "tb": 1, "tc": 1, "tcol": "=111111", "hs": 0.79, "hk": 0.1, "hcol": "=FFFFFF", "hl": [["top", "single", 1, "", 3], ["left", "single", 1, "", 7], ["bottom", "single", 1, "", 3], ["right", "single", 1, "", 7]], "hf": "100%", "hm": [18, 8]}
+  };
   /* docx:start  A real Word file (23 Dec 2026). Until then the button saved the sheet as HTML named .doc: Word opened it with a warning,
      and Google Docs, LibreOffice and screening software read it badly. Now a .docx (Office Open XML) is built here from the same data, in
      the template's section order, with its font, accent colour and centred header: plain paragraphs, real bullets, the dates on a right
@@ -1272,85 +1315,148 @@
     cd.forEach(function (c) { size += c.length; });
     return cat(out.concat(cd, [cat([le(0x06054b50, 4), le(0, 2), le(0, 2), le(files.length, 2), le(files.length, 2), le(size, 4), le(off, 4), le(0, 2)])]));
   };
+  // one plain period, the only dates that Timeline's column of dates can hold: "Jan 2021 – Mar 2023", "2019–2021", "03/2020 – present"
+  var ONE = /^(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? |(?:0?[1-9]|1[0-2])[\/.])?(?:19|20)\d{2} ?[–—-] ?(?:now|present|current|today|(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? |(?:0?[1-9]|1[0-2])[\/.])?(?:19|20)\d{2})$/i;
+  // the headings that the importer still knows as jobs when the time in all of them follows: "Work Experience  9 yrs 7 mos"
+  var JOBS = /^(?:(?:work|professional|relevant|career|employment|job) )?(?:experience|employment|history)$/i;
+  // text as the file will hold it: without the characters XML refuses, a run of spaces as one
+  var legal = function (v) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, ''); };
+  var flat = function (v) { return legal(v).replace(/[\s\u0085]+/g, ' ').trim(); };
   var docxOf = function (d) {
-    var t = d.tpl, ac = String(d.col || TAC[t] || '#111111').replace('#', '').slice(0, 6) || '111111';
-    var font = { inter: 'Arial', arial: 'Arial', georgia: 'Georgia', times: 'Times New Roman' }[d.font]
-      || (t === 'harvard' ? 'Garamond' : t === 'traditional' || t === 'basic' || t === 'federal' ? 'Times New Roman' : SERIF[t] ? 'Georgia' : t === 'developer' ? 'Consolas'
-        : t === 'simple' || t === 'clean' || t === 'veteran' || t === 'cv' ? 'Arial' : 'Calibri');
-    var hp = Math.round((d.fs || 14) * 11 / 14 * 2), line = Math.round(240 * (d.lh || 1.4) / 1.2);       // 14 CSS px on the sheet is 11 pt
+    var t = d.tpl, L = {}; [LOOK.std, LOOK[t] || {}].forEach(function (o) { Object.keys(o).forEach(function (k) { L[k] = o[k]; }); });
+    var col = (/^#?([0-9a-f]{6})$/i.exec(d.col || '') || [])[1], ac = (col || L.ac).toUpperCase();
+    var own = { inter: 'Arial', arial: 'Arial', georgia: 'Georgia', times: 'Times New Roman' }[d.font], font = own || L.f, ui = own || L.u || L.f;
+    var fontOf = function (part) { return L.b.indexOf(part) >= 0 ? font : ui; };
+    // the sheet's CSS pixels as print makes them: 1 px is 0.75 pt, so the file has the PDF's sizes and page breaks near the PDF's own
+    var rnd = function (n) { return Math.floor(n + 0.5); }, px = function (n) { return rnd(n * 15); }, fs = d.fs || L.fs, hp = function (n) { return rnd(fs * 1.5 * n); };
+    var NAT = { Arial: 1.15, Georgia: 1.136, 'Times New Roman': 1.15, Garamond: 1.125, Consolas: 1.17 };          // a font's own line height, which Word multiplies
+    var line = function (h, f) { return rnd(240 * h / NAT[f]); };
+    var tint = function (p) { return [0, 2, 4].map(function (i) { return ('0' + rnd(255 - (255 - parseInt(ac.slice(i, i + 2), 16)) * p / 100).toString(16)).slice(-2); }).join('').toUpperCase(); };
+    var colour = function (c) { return c === '' ? ac : /%$/.test(c) ? tint(parseInt(c, 10)) : c.charAt(0) === '=' ? c.slice(1) : c; };
+    var soft = function (c) { return c !== '' && c.charAt(0) !== '=' && col ? ac : colour(c); };                   // a colour of the template that the visitor's own replaces
     var a4 = paperOf(d) === 'a4', pw = a4 ? 11906 : 12240, ph = a4 ? 16838 : 15840, mar = 720, tw = pw - 2 * mar;
-    var x = function (v) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
-    var run = function (text, o) {
-      o = o || {};
-      var pr = (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.caps ? '<w:caps/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '');
-      return '<w:r>' + (pr ? '<w:rPr>' + pr + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + x(text) + '</w:t></w:r>';
+    var x = function (v) { return legal(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+    // the elements stay in the order the schema sets, here and in the styles: Word refuses a file whose order is wrong
+    var rpr = function (o) {
+      return (o.font && o.font !== font ? '<w:rFonts w:ascii="' + o.font + '" w:hAnsi="' + o.font + '" w:cs="' + o.font + '" w:eastAsia="' + o.font + '"/>' : '') + (o.b ? '<w:b/><w:bCs/>' : o.b === 0 ? '<w:b w:val="0"/><w:bCs w:val="0"/>' : '') + (o.i ? '<w:i/><w:iCs/>' : '')
+        + (o.caps === 1 ? '<w:caps/>' : o.caps === 2 ? '<w:smallCaps/>' : o.caps === 0 ? '<w:caps w:val="0"/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + (o.sp != null ? '<w:spacing w:val="' + o.sp + '"/>' : '')
+        + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '') + (o.u ? '<w:u w:val="thick" w:color="' + o.u + '"/>' : '') + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '');
     };
-    var tab = '<w:r><w:tab/></w:r>';
-    var para = function (runs, o) {
-      o = o || {};
-      var pr = (o.style ? '<w:pStyle w:val="' + o.style + '"/>' : '') + (o.keep ? '<w:keepNext/>' : '') + (o.num ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : '')
-        + (o.tab ? '<w:tabs><w:tab w:val="right" w:pos="' + tw + '"/></w:tabs>' : '') + (o.before == null && o.after == null ? '' : '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 60 : o.after) + '"/>')
-        + (o.center ? '<w:jc w:val="center"/>' : '');
-      return '<w:p><w:pPr>' + pr + '</w:pPr>' + runs + '</w:p>';
+    var ppr = function (o) {
+      return (o.style ? '<w:pStyle w:val="' + o.style + '"/>' : '') + (o.keep ? '<w:keepNext/>' : '') + (o.num != null ? '<w:numPr>' + (o.num ? '<w:ilvl w:val="0"/>' : '') + '<w:numId w:val="' + (o.num || 2) + '"/></w:numPr>' : '')
+        + (o.bdr && o.bdr.length ? '<w:pBdr>' + o.bdr.map(function (r) { return '<w:' + r[0] + ' w:val="' + r[1] + '" w:sz="' + r[2] + '" w:space="' + r[4] + '" w:color="' + r[3] + '"/>'; }).join('') + '</w:pBdr>' : '')
+        + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') + (o.tabs ? '<w:tabs>' + o.tabs.map(function (r) { return '<w:tab w:val="' + r[0] + '" w:pos="' + r[1] + '"/>'; }).join('') + '</w:tabs>' : '')
+        + (o.before != null || o.after != null || o.line ? '<w:spacing' + (o.before != null ? ' w:before="' + o.before + '"' : '') + (o.after != null ? ' w:after="' + o.after + '"' : '') + (o.line ? ' w:line="' + o.line + '" w:lineRule="auto"' : '') + '/>' : '')
+        + (o.ind ? '<w:ind w:left="' + o.ind[0] + '" w:right="' + o.ind[1] + '"' + (o.ind[2] ? ' w:hanging="' + o.ind[2] + '"' : '') + '/>' : '') + (o.center ? '<w:jc w:val="center"/>' : '') + (o.level ? '<w:outlineLvl w:val="0"/>' : '');
     };
-    var center = /^(executive|elegant|traditional|harvard)$/.test(t), body = [];
-    var contact = contactOf(d);
-    if (d.name) body.push(para(run(d.name, { b: 1, sz: 40, color: /^(accent|professional|fresh|heritage|creative|veteran)$/.test(t) ? ac : '111111' }), { style: 'Title', center: center, after: 40 }));
-    if (d.title) body.push(para(run(d.title, { sz: hp + 4 }), { center: center, after: 40 }));
-    if (contact) body.push(para(run(contact, { sz: hp - 2, color: '555555' }), { center: center, after: 120 }));
-    var head = function (txt) {
+    var run = function (text, o) { var pr = o ? rpr(o) : ''; return '<w:r>' + (pr ? '<w:rPr>' + pr + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + x(text) + '</w:t></w:r>'; };
+    var tab = '<w:r><w:tab/></w:r>', body = [], im = px(L.im);
+    var para = function (runs, o) { body.push('<w:p><w:pPr>' + ppr(o) + '</w:pPr>' + runs + '</w:p>'); };
+    var bw = function (n) { return n >= 5 ? 36 : rnd(n * 6); };                                                     // a rule's width in eighths of a point
+    var box = function (rules) { return rules.map(function (r) { return [r[0], r[1], bw(r[2]), colour(r[3]), r[4]]; }); };
+    // a paragraph's side borders are drawn outside its text, so the text moves in by as much and the bar or the band ends at the margins
+    var room = function (rules) {
+      var w = function (s) { var r = rules.filter(function (q) { return q[0] === s; })[0]; return r ? r[4] * 20 + rnd(r[2] * 2.5) : 0; };
+      return w('left') || w('right') ? [w('left'), w('right')] : null;
+    };
+    // the header: name, job title, contact line. Its rule, bar or band is a border and a background of the paragraphs themselves
+    var contact = contactOf(d), hd = [], hb = L.band ? box([['top', 'single', 1, '', 14], ['left', 'single', 1, '', 18], ['bottom', 'single', 1, '', 14], ['right', 'single', 1, '', 18]]) : L.lb ? box([['left', 'single', L.lb, '', 11]]) : [];
+    if (d.name) hd.push([d.name, 'Title']);
+    if (d.title) hd.push([d.title, 'Subtitle']);
+    if (contact) hd.push([contact, 'Contact']);
+    hd.forEach(function (v, i) {
+      var o = { style: v[1] }, last = i === hd.length - 1;
+      if (hb.length) { o.bdr = hb; o.ind = room(hb); if (L.band) o.fill = ac; } else if (L.hr && last) o.bdr = box([['bottom', 'single', L.hr, '', 9]]);
+      if (last) o.after = im + (L.band ? 280 : 0);
+      para(run(v[0]), o);
+    });
+    var head = function (txt, small) {
       var k = Object.keys(SECNAME).filter(function (n) { return SECNAME[n] === txt; })[0];
-      body.push(para(run(k ? titleOf(d, k) : txt), { style: 'Heading1', keep: 1 }));
+      para(run(k ? flat(titleOf(d, k)) || txt : txt) + (small ? run('  ' + small, { b: 0, caps: 0, color: '777777', sp: 0 }) : ''), { style: 'Heading1' });
     };
-    var top = function (left, right) { body.push(para(run(left, { b: 1 }) + (right ? tab + run(right, { color: '555555' }) : ''), { tab: 1, keep: 1, before: 80, after: 20 })); };
-    var bullets = function (txt) { linesOf(txt).forEach(function (l) { body.push(para(run(l), { num: 1, after: 20 })); }); };
-    var plain = function (txt) { body.push(para(run(txt), { after: 60 })); };
-    var has = function (v) { return v && v.length; };
+    var left = rnd(tw * 0.26) + px(16);
+    var top = function (a, b, more) {                                                                           // a row: its bold part, and the date or the link on a right tab
+      para(run(a, { b: 1 }) + (b ? tab + run(b, { i: L.di, color: L.dc }) : ''), { style: 'Row', keep: more, after: more ? px(4) : im });
+    };
+    var bullets = function (txt, l) {
+      var a = linesOf(txt);
+      a.forEach(function (v, i) { para(run(v), { style: 'ListBullet', num: 1, after: i === a.length - 1 ? im : null, ind: l ? [l + 270, 0, 180] : null }); });
+    };
+    var plain = function (txt, last) { para(run(txt), { after: last ? im : null }); };
     var S = {
-      summary: function () { if (d.summary) { head('Summary'); String(d.summary).trim().split(/\s*\n\s*/).forEach(plain); } },
-      exp: function () { var l = rowsOf('exp', d); if (!has(l)) return; head('Experience'); l.forEach(function (v) { top(jobLabel(v), v.dates); bullets(v.text); }); },
-      proj: function () { var l = rowsOf('proj', d); if (!has(l)) return; head('Projects'); l.forEach(function (v) { top(v.name, v.link); bullets(v.text); }); },
-      edu: function () { var l = rowsOf('edu', d); if (!has(l)) return; head('Education'); l.forEach(function (v) { top(both(v.what, v.org, ', '), v.dates); }); },
-      cert: function () { var l = rowsOf('cert', d); if (!has(l)) return; head('Certifications'); l.forEach(function (v) { top(both(v.name, v.org, ', '), v.date); }); },
-      skills: function () { var l = String(d.skills || '').split(/,(?!\d{3}\b)/).map(function (v) { return v.trim(); }).filter(Boolean); if (!has(l)) return; head('Skills'); plain(l.join(' · ')); },
-      lang: function () { var l = rowsOf('lang', d).map(langOf); if (!has(l)) return; head('Languages'); plain(l.join(' · ')); },
-      interests: function () { if (d.interests) { head('Interests'); plain(d.interests); } }
+      summary: function () { if (d.summary) { head('Summary'); var a = String(d.summary).trim().split(/\s*\n\s*/); a.forEach(function (v, i) { plain(v, i === a.length - 1); }); } },
+      exp: function () {
+        var l = rowsOf('exp', d), all; if (!l.length) return;
+        // Timeline's columns: the dates and the time in the job on the left. Only when every job has its employer, its title and one plain
+        // period: the importer (and a screening program) reads the pairs of lines, and one odd job would cost it all of them
+        var J = l.map(function (v) { return { org: flat(v.org), role: flat(v.role), dates: flat(v.dates), text: v.text }; });
+        // the column is as wide as the longest dates need ("September 2019 – September 2021"), 0.56 of the size for a character
+        var side = Math.max(left, J.reduce(function (n, v) { return Math.max(n, rnd(v.dates.length * hp(0.89) * 5.6) + 160); }, 0));
+        var cols = L.tl && side < tw / 2 && J.every(function (v) { return v.org && v.role && ONE.test(v.dates) && months(v.dates) && !/^(?:\d+[.)]|[-–—•*])/.test(v.role + ' ') && !/^(?:\d+[.)]|[-–—•*])/.test(v.org); }) && JOBS.test(flat(titleOf(d, 'exp')));
+        if (!cols) { head('Experience'); l.forEach(function (v) { top(jobLabel({ role: flat(v.role), org: flat(v.org) }), v.dates, linesOf(v.text).length); bullets(v.text); }); return; }
+        all = union(J.map(function (v) { return range(v.dates); })); head('Experience', all ? span(all) : '');
+        J.forEach(function (v) {
+          var more = linesOf(v.text).length;
+          [[v.dates, v.org, { b: 1 }], [span(months(v.dates)), v.role, { b: 1, color: '333333' }]].forEach(function (r, i) {
+            para(run(r[0], { color: '555555', sz: hp(0.89) }) + tab + run(r[1], r[2]), { style: 'Row', keep: !i || more, tabs: [['clear', tw], ['left', side]], after: !i ? 0 : more ? px(3) : im, ind: [side, 0, side] });
+          });
+          bullets(v.text, side);
+        });
+      },
+      proj: function () { var l = rowsOf('proj', d); if (!l.length) return; head('Projects'); l.forEach(function (v) { top(v.name, v.link, linesOf(v.text).length); bullets(v.text); }); },
+      edu: function () { var l = rowsOf('edu', d); if (!l.length) return; head('Education'); l.forEach(function (v) { top(both(v.what, v.org, ', '), v.dates); }); },
+      cert: function () { var l = rowsOf('cert', d); if (!l.length) return; head('Certifications'); l.forEach(function (v) { top(both(v.name, v.org, ', '), v.date); }); },
+      skills: function () { var l = String(d.skills || '').split(/,(?!\d{3}\b)/).map(function (v) { return v.trim(); }).filter(Boolean); if (!l.length) return; head('Skills'); plain(l.join(' · '), 1); },
+      lang: function () { var l = rowsOf('lang', d).map(langOf); if (!l.length) return; head('Languages'); plain(l.join(' · '), 1); },
+      interests: function () { if (d.interests) { head('Interests'); plain(d.interests, 1); } }
     };
     EXTRA.forEach(function (k) {
       S[k] = function () {
-        var l = rowsOf(k, d); if (!has(l)) return; head(LISTS[k].head);
-        l.forEach(function (v) { if (k === 'vol') { top(jobLabel(v), v.dates); bullets(v.text); } else top(both(v.name, v.org, ', '), k === 'ref' ? v.contact : v.date); });
+        var l = rowsOf(k, d); if (!l.length) return; head(LISTS[k].head);
+        l.forEach(function (v) { if (k === 'vol') { top(jobLabel(v), v.dates, linesOf(v.text).length); bullets(v.text); } else top(both(v.name, v.org, ', '), k === 'ref' ? v.contact : v.date); });
       };
     });
     orderOf(t, d).forEach(function (k) { if (S[k]) S[k](); });
-    var plainH = t === 'simple' || t === 'basic';       // the elements stay in the order the schema sets: Word refuses a file whose order is wrong
-    var hStyle = '<w:pPr><w:keepNext/>' + (plainH ? '' : '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="' + (t === 'minimal' ? 'CCCCCC' : t === 'clean' ? '999999' : ac) + '"/></w:pBdr>')
-      + '<w:spacing w:before="220" w:after="80"/><w:outlineLvl w:val="0"/></w:pPr>'
-      + '<w:rPr>' + (t === 'minimal' ? '' : '<w:b/>') + (plainH ? '' : t === 'professional' ? '<w:smallCaps/>' : '<w:caps/>')
-      + '<w:color w:val="' + (t === 'minimal' ? '444444' : t === 'clean' || plainH ? '111111' : ac) + '"/>' + (plainH || t === 'professional' ? '' : '<w:spacing w:val="20"/>')
-      + '<w:sz w:val="' + (plainH ? 22 : t === 'professional' ? 24 : 20) + '"/></w:rPr>';
+    // Word puts a line's extra height above it, a browser half above and half below: 3 px more before a heading and 2 less after it give the sheet's distances.
+    // Between two paragraphs Word takes the larger of the two spaces, it does not add them
+    // the look sits in the file's styles (Title, Subtitle, Contact, Heading 1, Row, List Bullet), so a change to a style in Word changes every heading or row
+    var style = function (id, name, p, r, next) {
+      return '<w:style w:type="paragraph" w:styleId="' + id + '"' + (/^(Contact|Row)$/.test(id) ? ' w:customStyle="1"' : '') + '><w:name w:val="' + name + '"/><w:basedOn w:val="Normal"/><w:next w:val="' + (next || 'Normal') + '"/><w:qFormat/><w:pPr>' + ppr(p) + '</w:pPr>'
+        + (r ? '<w:rPr>' + rpr(r) + '</w:rPr>' : '') + '</w:style>';
+    };
+    var spOf = function (k, s) { return k ? rnd(k * hp(s) * 10) : null; }, hf = L.hf ? colour(L.hf) : '';
     var W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
-    var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + W + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + x(font) + '" w:hAnsi="' + x(font) + '" w:cs="' + x(font) + '" w:eastAsia="' + x(font) + '"/>'
-      + '<w:color w:val="111111"/><w:sz w:val="' + hp + '"/><w:szCs w:val="' + hp + '"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="' + line + '" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+    var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + W + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + font + '" w:hAnsi="' + font + '" w:cs="' + font + '" w:eastAsia="' + font + '"/>'
+      + '<w:color w:val="111111"/><w:sz w:val="' + hp(1) + '"/><w:szCs w:val="' + hp(1) + '"/><w:lang w:val="' + (t === 'cv' ? 'en-GB' : 'en-US') + '"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="' + px(6) + '" w:line="' + line(d.lh || L.lh, font) + '" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
       + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
-      + '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:rPr><w:b/><w:sz w:val="40"/></w:rPr></w:style>'
-      + '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' + hStyle + '</w:style></w:styles>';
-    var numbering = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering ' + W + '><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
-      + '<w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="240"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
+      + style('Title', 'Title', { after: 0, line: 240, center: L.c }, { font: fontOf('n'), b: L.nb, caps: L.nc, color: L.band ? 'FFFFFF' : L.na ? ac : '111111', sp: spOf(L.nk, L.ns), sz: hp(L.ns) }, 'Subtitle')
+      + style('Subtitle', 'Subtitle', { before: px(4), after: 0, line: line(1.35, fontOf('t')), center: L.c }, { font: fontOf('t'), b: L.tb, i: L.ti, caps: L.tc, color: L.ta ? ac : colour(L.tcol), sp: spOf(L.tk, L.ts), sz: hp(L.ts) }, 'Contact')
+      + style('Contact', 'Contact', { before: px(8), after: 0, line: line(1.45, ui), center: L.c }, { font: ui, color: L.cc, sz: hp(0.89) })
+      + style('Heading1', 'heading 1', { keep: 1, num: L.hn ? 0 : null, bdr: box(L.hl), fill: hf, before: px(L.hm[0] + 3), after: px(L.hm[1] - 2), line: 240, ind: room(box(L.hl)), center: L.hx, level: 1 },
+        { font: fontOf('h'), b: L.hb, caps: L.hc, color: soft(L.hcol), sp: spOf(L.hk, L.hs), sz: hp(L.hs), u: L.hu ? ac : '', fill: L.hf === '100%' ? hf : '' })           // the words of a black bar are shaded too: a reader that skips a paragraph's shading still shows white on black
+      + style('Row', 'Row', { tabs: [['right', tw]], after: px(4), line: line(d.lh || L.lh, ui) }, { font: ui, color: L.ea ? ac : '', sz: hp(L.es) })
+      + style('ListBullet', 'List Bullet', { after: px(2) }, null, 'ListBullet') + '</w:styles>';
+    var level = function (id, mark, pr) {
+      return '<w:abstractNum w:abstractNumId="' + id + '"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="' + (id ? 'none' : 'bullet') + '"/>' + pr[0] + '<w:lvlText w:val="' + mark + '"/><w:lvlJc w:val="left"/><w:pPr>' + pr[1] + '</w:pPr></w:lvl></w:abstractNum>';
+    };
+    var numbering = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering ' + W + '>' + level(0, '•', ['', '<w:ind w:left="270" w:hanging="180"/>']) + (L.hn ? level(1, L.hn, ['<w:pStyle w:val="Heading1"/><w:suff w:val="space"/>', '<w:ind w:left="0" w:firstLine="0"/>']) : '')
+      + '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>' + (L.hn ? '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>' : '') + '</w:numbering>';
+    // without this file Word opens the resume in "Compatibility Mode", as if an old Word had made it
+    var settings = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings ' + W + '><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>';
     var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + W + '><w:body>' + body.join('')
       + '<w:sectPr><w:pgSz w:w="' + pw + '" w:h="' + ph + '"/><w:pgMar w:top="' + mar + '" w:right="' + mar + '" w:bottom="' + mar + '" w:left="' + mar + '" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>';
-    var R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/', P = 'http://schemas.openxmlformats.org/package/2006/';
+    var R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/', P = 'http://schemas.openxmlformats.org/package/2006/', M = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
     var now = new Date().toISOString().replace(/\.\d+Z$/, 'Z'), who = d.name || '';
     return zipStore([
       ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="' + P + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-        + '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
-        + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>'
+        + '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="' + M + 'document.main+xml"/>'
+        + '<Override PartName="/word/styles.xml" ContentType="' + M + 'styles+xml"/><Override PartName="/word/numbering.xml" ContentType="' + M + 'numbering+xml"/><Override PartName="/word/settings.xml" ContentType="' + M + 'settings+xml"/>'
         + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>'],
       ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + 'officeDocument" Target="word/document.xml"/>'
         + '<Relationship Id="rId2" Type="' + P + 'relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="' + R + 'extended-properties" Target="docProps/app.xml"/></Relationships>'],
       ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + 'styles" Target="styles.xml"/>'
-        + '<Relationship Id="rId2" Type="' + R + 'numbering" Target="numbering.xml"/></Relationships>'],
-      ['word/document.xml', doc], ['word/styles.xml', styles], ['word/numbering.xml', numbering],
+        + '<Relationship Id="rId2" Type="' + R + 'numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="' + R + 'settings" Target="settings.xml"/></Relationships>'],
+      ['word/document.xml', doc], ['word/styles.xml', styles], ['word/numbering.xml', numbering], ['word/settings.xml', settings],
       ['docProps/core.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="' + P + 'metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
         + '<dc:title>' + x((who ? who + ' – ' : '') + 'Resume') + '</dc:title><dc:creator>' + x(who) + '</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + now + '</dcterms:modified></cp:coreProperties>'],
       ['docProps/app.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Jobs Every Hour resume builder</Application></Properties>']

@@ -74,7 +74,7 @@ TEMPLATES = [
          person="daniel", qa=[("Are creative resume templates ATS-friendly?", "Many are not: two columns, icons, skill bars and text in pictures can come out scrambled or empty. A creative template can still be safe if the design is color and type on one column of real text, as this one is.")]),
     dict(id="elegant", name="Elegant", title="Elegant resume template", line="Serif throughout, centered, thin rules",
          about="Serif type throughout, a name in spaced capitals and headings between two thin rules. It suits law, hospitality, education and other fields where a resume is read closely and a refined look helps.",
-         level=("mid", "senior"), style=("classic",), font="Georgia throughout", colour="Dark grey (you can pick another)",
+         level=("mid", "senior"), style=("classic",), font="Georgia throughout", colour="Dark gray (you can pick another)",
          order=STD_ORDER, ats="The thin rules are borders drawn by the page, not characters or pictures, so the headings stay plain words.",
          suits=[("Legal", "paralegal"), ("Hospitality", "hospitality"), ("Education", "education"), ("Executive support", "executive-assistant")],
          person="sophie", qa=[("Which font looks most elegant on a resume?", "A classic serif such as Georgia, Garamond or Times New Roman at 10.5 to 12 pt. This template uses Georgia, which every computer has, so the PDF and the Word file look the same everywhere.")]),
@@ -89,7 +89,7 @@ TEMPLATES = [
          level=("entry", "mid"), style=("modern", "colour"), font="Inter throughout", colour="Teal (you can pick another)",
          order=STD_ORDER, ats="The tint is a background behind the heading text, which stays text. Color is fine for screening software; it is the layout (columns, tables, pictures) that causes problems.",
          suits=[("Nursing", "nursing"), ("Healthcare", "healthcare"), ("Nonprofit", "nonprofit"), ("Customer support", "customer-support")],
-         person="aisha", qa=[("Can a resume have color?", "Yes. One accent color on the name and the headings is safe for screening software and prints well in grey. Keep the text itself black and avoid light colors that disappear on paper.")]),
+         person="aisha", qa=[("Can a resume have color?", "Yes. One accent color on the name and the headings is safe for screening software and prints well in gray. Keep the text itself black and avoid light colors that disappear on paper.")]),
     dict(id="heritage", name="Heritage", title="Serif resume template", line="Burgundy and serif, a double rule",
          about="A burgundy serif name, an italic headline and a double rule under each heading: a traditional page with some warmth, for teachers, librarians, writers and academic staff.",
          level=("mid", "senior"), style=("classic", "colour"), font="Georgia throughout", colour="Burgundy (you can pick another)",
@@ -105,11 +105,11 @@ TEMPLATES = [
     dict(id="timeline", name="Timeline", title="Chronological resume template", line="Dates and time in each job on the left",
          about="A reverse-chronological resume with the dates in a column on the left and the time in each job counted for you (2 yrs 4 mos), and the total at the top of Experience. It makes a steady record easy to see.",
          level=("mid", "senior"), style=("modern",), font="Inter throughout", colour="Grey headings (you can pick a color)",
-         order=STD_ORDER, ats="The dates sit beside each job in the same text flow, date first, as many application forms list them. In the Word file they are a simple two-cell row.",
+         order=STD_ORDER, ats="The dates sit beside each job in the same text flow, date first, as many application forms list them. In the Word file they stand before a tab, with no table.",
          suits=[("Warehouse and logistics", "warehouse-associate"), ("Manufacturing", "production-supervisor"), ("Trades", "maintenance-technician"), ("Supply chain", "supply-chain")],
          person="lucas", qa=[("What is a chronological resume?", "A resume that lists your jobs from the most recent back, each with its dates. It is the format recruiters expect and the one screening software reads best; this template adds the time in each job beside the dates.")]),
     dict(id="minimal", name="Minimal", title="Minimalist resume template", line="Light lines and space, for design and product",
-         about="Light grey lines, generous margins between sections and a quiet grey for the headings. A minimalist page for product, design and research roles, where the resume itself is judged as a piece of design.",
+         about="Light gray lines, generous margins between sections and a quiet gray for the headings. A minimalist page for product, design and research roles, where the resume itself is judged as a piece of design.",
          level=("mid", "senior"), style=("simple", "modern"), font="Inter throughout", colour="Grey (you can pick a color)",
          order=STD_ORDER, ats="Minimal design is the friendliest kind for screening software: one column, plain headings, nothing to misread.",
          suits=[("Product design", "product-designer"), ("UX research", "ux-researcher"), ("Product management", "product-manager"), ("UX design", "ux-designer")],
@@ -119,7 +119,7 @@ TEMPLATES = [
          level=("mid", "senior"), style=("modern", "colour"), font="Inter throughout", colour="Navy (you can pick another)",
          order=STD_ORDER, ats="One color on ordinary text; the layout is the plain single column screening software reads cleanly.",
          suits=[("Sales management", "sales-manager"), ("Account executive", "account-executive"), ("Business analysis", "business-analyst"), ("Finance", "finance-manager")],
-         person="hannah", qa=[("What color is best for a business resume?", "Navy, dark grey or another dark, quiet color on the name and the headings, with the text in black. Dark colors read well on screen and print clearly in grey.")]),
+         person="hannah", qa=[("What color is best for a business resume?", "Navy, dark gray or another dark, quiet color on the name and the headings, with the text in black. Dark colors read well on screen and print clearly in gray.")]),
     # three more (17 Dec 2026): the traditional education-first page, the combination (skills-first) resume and a plain Arial page
     dict(id="traditional", name="Traditional", title="Traditional resume template", line="Times New Roman, centered name, education first",
          about="The format university career offices teach: Times New Roman, a centered name, headings in capitals over a full rule and education at the top. It suits recent graduates, graduate-school applicants and fields such as law, finance, policy and research, where the degree is read first.",
@@ -136,8 +136,8 @@ TEMPLATES = [
          suits=[("Instructional design", "instructional-designer"), ("Recruiting", "recruiter"), ("Human resources", "human-resources"), ("Product management", "product-manager")],
          person="omar", qa=[("What is a combination resume?", "A resume that leads with a skills section and then lists your jobs in reverse order with dates, as a chronological resume does. It shows transferable skills first without hiding your history, which is why recruiters accept it more readily than a functional resume.")]),
     dict(id="clean", name="Clean", title="ATS resume template", line="Arial, headings in capitals over a full rule",
-         about="A plain Arial page with headings in capitals over a full grey rule and the dates in grey: as safe for screening software as a resume gets, with a little more structure than Simple. It suits office, operations and support jobs and any application through a large company's careers site.",
-         level=("entry", "mid", "senior"), style=("simple",), font="Arial throughout", colour="Black with grey rules (you can color the headings)",
+         about="A plain Arial page with headings in capitals over a full gray rule and the dates in gray: as safe for screening software as a resume gets, with a little more structure than Simple. It suits office, operations and support jobs and any application through a large company's careers site.",
+         level=("entry", "mid", "senior"), style=("simple",), font="Arial throughout", colour="Black with gray rules (you can color the headings)",
          order=STD_ORDER,
          ats="Arial, one column, standard headings, no tables, icons or text boxes: the layout applicant tracking systems parse most reliably. The rules are borders drawn by the page, not characters.",
          suits=[("Office and administration", "office-manager"), ("Operations", "operations-analyst"), ("Logistics", "logistics-coordinator"), ("Executive support", "executive-assistant")],
@@ -204,7 +204,7 @@ TEMPLATES = [
          ats="Write the civilian job title the posting uses in the summary and keep ranks in brackets after the role, so the software matches the words the employer searches.",
          suits=[("Logistics and supply chain", "supply-chain"), ("Operations management", "operations-manager"), ("Security", "security-analyst"), ("Project management", "project-manager")],
          person="darnell", qa=[("How do I translate military experience for a civilian resume?", "Name what you did in civilian words: a squad leader led a team of 9, a supply sergeant ran inventory worth $45M. Give numbers for people, money and equipment, drop the acronyms, and put the civilian job title you want in the summary.")]),
-    dict(id="cv", name="UK CV", title="CV template", line="Arial, grey heading bands, A4 and a personal statement",
+    dict(id="cv", name="UK CV", title="CV template", line="Arial, gray heading bands, A4 and a personal statement",
          about="A CV in the British style: a personal statement at the top, then experience, education and skills, on A4 paper with no photo, date of birth or marital status. Grey bands behind the headings make a two-page CV easy to scan.",
          level=("entry", "mid", "senior"), style=("simple", "modern"), font="Arial throughout", colour="Grey bands (you can color the headings)",
          order="Personal statement, experience, projects, education, certifications, skills, languages, interests", paper="a4",
@@ -213,7 +213,7 @@ TEMPLATES = [
          person="oliver", qa=[("What is the difference between a CV and a resume?", "In the UK, Ireland and much of Europe a CV is what Americans call a resume: one or two pages for a job application, starting with a personal statement. In the US a CV usually means a long academic record; for that, use the Academic CV template.")]),
     dict(id="twopage", name="Two-page", title="Two-page resume template", line="Roomier type and spacing for a long career",
          about="For ten or more years of experience: larger type, more space between jobs and headings that stand out, so a two-page career stays easy to read. The latest jobs get the most lines; older ones shrink to one or two.",
-         level=("senior",), style=("modern",), font="Inter at 14.5 px (about 11 pt)", colour="Dark grey (you can pick another)",
+         level=("senior",), style=("modern",), font="Inter at 14.5 px (about 11 pt)", colour="Dark gray (you can pick another)",
          order=STD_ORDER, ats="Length does not trouble screening software. Put your name on top and the strongest results on the first page, where a recruiter decides whether to read on.",
          suits=[("Operations leadership", "operations-manager"), ("Engineering management", "engineering-manager"), ("Sales leadership", "sales-manager"), ("Product management", "product-manager")],
          person="natalie", qa=[("Is a two-page resume okay?", "Yes, with ten or more years of relevant work. Recruiters mind a padded second page, not a full one: keep every line a result, give older jobs one line each and stop at two pages.")]),
@@ -564,25 +564,40 @@ def _ul(t):
 
 
 def _months(dates):
-    """'Apr 2021 – now' -> months in the job (the last month counts), as resume.js months(); 0 when the dates cannot be read."""
+    """'Apr 2021 – now' -> (first month, last month) as month numbers since year 0, the last month counts; None when the dates cannot be read or
+    hold two periods. The same as resume.js range() (docx_test.js compares them)."""
     import datetime, re
     mon = dict(jan=1, feb=2, mar=3, apr=4, may=5, jun=6, jul=7, aug=8, sep=9, oct=10, nov=11, dec=12)
+    today = datetime.date.today()                # the local day, as the browser's
     def ym(t, end):
         t = t.strip().lower()
-        if re.search(r"now|present|current|today", t):
-            d = datetime.date.today(); return d.year, d.month
-        m = re.search(r"(\d{1,2})\s*[/.]\s*(\d{4})", t)
-        if m: return int(m.group(2)), int(m.group(1))
-        m = re.search(r"([a-z]{3})[a-z]*\.?\s+(\d{4})", t)
-        if m and m.group(1) in mon: return int(m.group(2)), mon[m.group(1)]
-        m = re.search(r"(\d{4})", t)
-        return (int(m.group(1)), 12 if end else 1) if m else None
-    parts = re.split(r"\s*(?:–|—|-|\bto\b)\s*(?=[a-z0-9])", str(dates or ""), flags=re.I)
-    if len(parts) < 2: return None
+        if re.fullmatch(r"now|present|current|today|ongoing|date|to date", t): return today.year, today.month
+        if re.match(r"(?:spring|summer|fall|autumn|winter)\b", t, re.A): return None
+        t = re.sub(r"['’](\d{2})$", lambda m: ("19" if int(m[1]) > today.year % 100 else "20") + m[1], t, flags=re.A)
+        if m := re.search(r"(\d{1,2})\s*[/.]\s*(\d{4})", t, re.A): return int(m[2]), int(m[1])
+        if m := re.search(r"(\d{4})[/.](\d{1,2})$", t, re.A): return int(m[1]), int(m[2])
+        if (m := re.search(r"([a-z]{3})[a-z]*\.?\s+(\d{4})", t, re.A)) and m[1] in mon: return int(m[2]), mon[m[1]]
+        m = re.search(r"(\d{4})", t, re.A)
+        return (int(m[1]), 12 if end else 1) if m else None
+    from resume_docx import WS
+    s = re.sub(WS, " ", ",".join(map(str, dates)) if isinstance(dates, list) else str(dates or ""))          # JavaScript's spaces, and its \b and \d (re.A)
+    parts = re.split(r"\s*(?:–|—|-|\b(?:to|until|through|till)\b)\s*(?=[a-z0-9'’])", re.sub(r"\b((?:19|20)\d{2})-(\d{1,2})\b(?![/.]\d)", r"\1/\2", s, flags=re.A), flags=re.I | re.A)
+    if len(parts) < 2 or len(re.findall(r"\b(?:19|20)\d{2}\b|['’]\d{2}\b", s, re.A)) > 2 or len(parts) > 2 and re.search(r"[,;&]|\band\b", s, re.I | re.A): return None
     a, b = ym(parts[0], False), ym(parts[-1], True)
     if not a or not b: return None
     r = (a[0] * 12 + a[1], b[0] * 12 + b[1])
     return r if r[1] >= r[0] and r[1] - r[0] < 600 else None
+
+
+def union(rs):
+    """Months worked in all, overlapping jobs counted once (resume.js union()): [(first month, last month) or None, ...] -> a number."""
+    total, cur = 0, None
+    for r in sorted(r for r in rs if r):
+        if cur and r[0] <= cur[1] + 1: cur = (cur[0], max(cur[1], r[1]))
+        else:
+            if cur: total += cur[1] - cur[0] + 1
+            cur = r
+    return total + (cur[1] - cur[0] + 1 if cur else 0)
 
 
 def _span(n):
@@ -618,15 +633,7 @@ def sheet_html(d, tpl):
     edu = "".join(f'<div class="pv-item"><div class="pv-top"><strong>{e(x["what"])}' + (f', {e(x["org"])}' if x.get("org") else "") + f'</strong><span>{e(x.get("dates"))}</span></div></div>' for x in d.get("edu") or [])
     lang = [e(x["name"]) + (f' ({e(x["level"])})' if x.get("level") else "") for x in d.get("lang") or []]
     skills = [s.strip() for s in str(d.get("skills") or "").split(",") if s.strip()]
-    total = 0
-    rs = sorted(r for r in spans if r)
-    cur = None
-    for r in rs:
-        if cur and r[0] <= cur[1] + 1: cur = (cur[0], max(cur[1], r[1]))
-        else:
-            if cur: total += cur[1] - cur[0] + 1
-            cur = r
-    if cur: total += cur[1] - cur[0] + 1
+    total = union(spans)
     T = lambda k: e((d.get("titles") or {}).get(k) or SECNAME[k])     # a renamed heading, as resume.js titleOf() (23 Dec 2026: every sample said "Projects")
     S = {"summary": f'<p class="pv-h">{T("summary")}</p><p>{e(d["summary"])}</p>' if d.get("summary") else "",
          "exp": (f'<p class="pv-h">{T("exp")}' + (f" <small>{_span(total)}</small>" if tl and total else "") + "</p>" + exp) if exp else "",
