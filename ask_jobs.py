@@ -99,15 +99,23 @@ def line(i, x):
     return f"{i}. {x['title']} — {x['company']}" + "".join(f" · {b}" for b in bits if b) + f"\n   {x['url']}"
 
 
-def text(p, total, items, without, url, fuzzy=False):
-    """The answer in words: how many, the jobs, and where all of them are; with none, which filter stands in the way."""
+def close(near, items, start=0):
+    """The closest jobs after an answer of fewer than five (search_engine.listing, near), in words; [] without them."""
+    if not near or not items: return []
+    return ["", f"Close matches, the same search without {WITHOUT.get(near['drop'], 'one filter')} ({near['total']:,} open):"] + [line(i, x) for i, x in enumerate(items, start + 1)]
+
+
+def text(p, total, items, without, url, fuzzy=False, near=None, others=()):
+    """The answer in words: how many, the jobs, and where all of them are; with none, which filter stands in the way. near, others: the
+    closest search and its jobs, when this one found fewer than five."""
+    if not total and others: return "\n".join(["No open jobs match."] + close(near, others))
     if not total:
-        ways = sorted(((v, k) for k, v in (without or {}).items() if v and k in WITHOUT), reverse=True)[:3]
+        ways = [(v, k) for k, v in (without or {}).items() if v and k in WITHOUT][:3]      # in search_engine.RELAX's order: the closest search first
         return "No open jobs match." + (" Without " + "; without ".join(f"{WITHOUT[k]}: {v:,}" for v, k in ways) + "." if ways else " Try fewer or other words.")
     start = p["offset"]
     if not items: return f"{total:,} open jobs match; there is no page {start // p['limit'] + 1}."
     head = f"{total:,} open job{' matches' if total == 1 else 's match'}" + (" (spelling forgiven)" if fuzzy else "") + (f", {start + 1} to {start + len(items)}:" if start or total > len(items) else ":")
-    return "\n".join([head] + [line(i, x) for i, x in enumerate(items, start + 1)] + [f"The whole list, to open or share: {url}"])
+    return "\n".join([head] + [line(i, x) for i, x in enumerate(items, start + 1)] + close(near, others, start + len(items)) + [f"The whole list, to open or share: {url}"])
 
 
 def _test():
@@ -135,11 +143,16 @@ def _test():
     import search_page
     for x in (p, params({"query": "nurse", "location": "TX", "entry_level": True, "posted_within_days": 7, "job_type": "Contract", "schedule": "weekend"}), params({"field": "design", "location": "Lisbon", "sort": "pay"})):
         back = search_page.params(urllib.parse.parse_qs(address(x).partition("?")[2]))
-        assert all(back[k] == x[k] for k in x if k not in ("limit", "offset", "sum")), {k: (back[k], x[k]) for k in x if back[k] != x[k]}
+        assert all(back[k] == x[k] for k in x if k not in ("limit", "offset", "sum", "near")), {k: (back[k], x[k]) for k in x if back[k] != x[k]}
     job = {"title": "Data Analyst", "company": "Acme", "location": "Munich", "remote": True, "salary": "", "posted": "2026-12-20", "url": "https://x/job/a/", "not_confirmed_since": "2026-12-01", "other_places": 1}
     t = text(p, 31, [job], {}, "https://x" + address(p))
     assert t.startswith("31 open jobs match, 1 to 1:\n1. Data Analyst — Acme · Munich · remote · posted 2026-12-20 · not confirmed since 2026-12-01, may have closed · 1 more opening of this role"), t
-    assert text(p, 0, [], {"loc": 21, "q": 3350, "xl": 9}, "") == "No open jobs match. Without the words: 3,350; without the place: 21."
+    x_ = {"title": "Nurse", "company": "Acme", "location": "Dallas, TX", "remote": False, "salary": "", "posted": "", "url": "https://x/1"}
+    few = text(p, 0, [], {"age": 67}, "u", near={"drop": "age", "total": 67}, others=[x_])
+    assert few.startswith("No open jobs match.\n\nClose matches, the same search without the date filter (67 open):\n1. Nurse — Acme · Dallas, TX") or few.startswith("No open jobs match.\n\nClose matches"), few
+    few = text(p, 1, [x_], {}, "u", near={"drop": "age", "total": 67}, others=[x_])
+    assert "\n2. Nurse" in few and few.endswith("share: u"), few
+    assert text(p, 0, [], {"loc": 21, "q": 3350, "xl": 9}, "") == "No open jobs match. Without the place: 21; without the words: 3,350."
     assert text(p, 1, [job], {}, "u").startswith("1 open job matches:") and "no page 2" in text({**p, "offset": 10, "limit": 10}, 7, [], {}, "u")
     import build
     assert FIELDS == {k: v for k, v in build.CAT.items() if k != build.OTHER[0]}, build.CAT

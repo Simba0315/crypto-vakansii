@@ -6577,6 +6577,13 @@ main.srch .sx-hr svg{flex:none;fill:var(--card);stroke:var(--text);stroke-width:
 main.srch .sx-hr svg circle{stroke:var(--brand);stroke-width:2}
 main.srch .sx-hr i{flex:none;width:8px;height:8px;margin:0 7px;border-radius:50%;background:var(--faint)}
 main.srch .jobs>.sx-hr+.job{border-top:0}
+/* the line between the few jobs a narrow search finds and the closest others (25 Dec 2026, app.js nearHead) */
+main.srch .jobs>.sx-near{padding:14px 16px 13px;border-top:1px solid var(--line);background:var(--bg2);font-size:14.5px;line-height:1.5;color:var(--muted)}
+main.srch .jobs>.sx-near:first-child{border-top:0;border-radius:17px 17px 0 0}
+main.srch .jobs>.sx-near+.job{border-top:0}
+main.srch .sx-near b{display:block;margin-bottom:2px;font-size:16px;font-weight:650;color:var(--text)}
+main.srch .sx-near .sx-or{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:2px}
+main.srch .sx-near a,main.srch .sx-near .linkbtn{margin:0;padding:3px 0;font-size:inherit;text-align:left;font-weight:600;color:var(--text);text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px}
 /* the age as a small dial: the filled part is the days open, of the same 60 as the ring on the job's own page */
 main.srch #results .job time{--o:0;display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
 main.srch #results .job time[style]::after{content:"";flex:none;box-sizing:border-box;width:15px;height:15px;border:1.5px solid;border-radius:50%;

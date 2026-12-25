@@ -560,11 +560,16 @@ LEVELS = ("Intern", "Junior", "Senior", "Lead")
 SORTS = ("new", "rel", "sal")
 PAGE, DEEPEST = 50, 10000            # rows in one answer; OpenSearch pages no deeper than its max_result_window
 BOOLS = ("ti", "nosal", "real", "remote", "hybrid", "entry", "crypto", "any",
-         "np", "onsite", "count", "sum")       # the rest are for the site's other lists (assets/site.js): no talent pools, not remote, only
+         "np", "onsite", "count", "sum",       # the rest are for the site's other lists (assets/site.js): no talent pools, not remote, only
                                                # the number, and a summary of the matches (how many remote, state pay, are new, who hires most)
+         "near")                               # the search page: with fewer than LEFT jobs, those of the same search without one filter (listing)
 # what "Nothing fits all of that" offers to drop, one at a time, with the number of jobs left without it
 BOTH_HOURS = "Full-time or part-time"          # a job offered either way holds both types; its row says this (build.BOTH_HOURS, assets/site.js etIs)
-RELAX = ("q", "cat", "lvl", "loc", "city", "sal", "age", "perk", "kind", "shift", "co", "etype", "remote", "hybrid", "xl", "entry", "crypto", "any", "real", "skills")
+# (25 Dec 2026: in the order a person gives them up, the date and the pay first and the words last; it was the biggest number first, which
+# is the search without its words. Of 640 searches ChatGPT made on 24 Dec, 90 found fewer than five jobs and ended there: "Project
+# coordinator in Dallas, last 7 days" one job, with 67 of the same search a week older. Now such a list goes on with those.)
+RELAX = ("age", "sal", "perk", "shift", "kind", "etype", "xl", "lvl", "entry", "remote", "hybrid", "any", "crypto", "real", "skills", "city", "loc", "co", "cat", "q")
+LEFT, NEAR_ROWS = 5, 10                        # fewer jobs than this: up to so many of the closest search follow them (never without the words, the field or the employer)
 SRC = ["slug", "title", "company", "place", "remote", "hybrid", "featured", "crypto", "anywhere", "pool", "urgent", "cat", "level", "tags",
        "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum", "yrs", "nv", "ck", "shift"]
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,199}")
@@ -804,9 +809,17 @@ def msearch(bodies, timeout):
     return out
 
 
+def closest(without, total=0):
+    """The filter whose loss widens a search the least and still helps: the first of RELAX that adds three jobs, else the first that adds
+    any. "" when only the words, the field, the employer or nothing could go: other work is no close match."""
+    may = [k for k in RELAX if k in without and k not in ("q", "cat", "co")]
+    return next((k for k in may if without[k] >= total + 3), may[0] if may else "")
+
+
 def listing(p, today=None, timeout=2.5):
     """One page of the list: {"total": jobs that match (each posting counted), "hits": [(_source, other postings of the same role)],
-    "fuzzy", "exact", "without": {filter: jobs that match without it} when nothing matches, "more": whether a next page exists}.
+    "fuzzy", "exact", "without": {filter: jobs that match without it, in RELAX's order} when nothing or (near=1) little matches, "more": whether a
+    next page exists, "near": {"drop": filter, "total", "hits"} with near=1, the jobs of the same search without that one filter}.
     Raises OSError when OpenSearch is not there or does not answer in time."""
     if not URL: raise OSError("HRN_OPENSEARCH is not set")
     today = today or datetime.datetime.now(datetime.timezone.utc).date()
@@ -831,13 +844,21 @@ def listing(p, today=None, timeout=2.5):
             elif total < FEW and prefer_fuzzy(na, nb) and rf["hits"]["total"]["value"] > total:
                 r, fuzzy, exact = rf, True, na
                 total = r["hits"]["total"]["value"]
-    if total == 0 and not p["ids"]:
+    rows = lambda r: [(h["_source"], max(0, ((h.get("inner_hits") or {}).get("same", {}).get("hits", {}).get("total") or {}).get("value", 1) - 1)) for h in r["hits"]["hits"]]
+    hits, near = rows(r), None
+    if not p["ids"] and (total == 0 or p["near"] and total < LEFT and not p["offset"] and not fuzzy):
         keys = [k for k in RELAX if p.get(k) or (k == "remote" and read_query(p["q"])["remote"])]
-        if keys:
-            got = msearch([list_body(p, today, drop=k, count=True, begun=begun and k != "q") for k in keys], timeout)
-            without = {k: x["hits"]["total"]["value"] for k, x in zip(keys, got) if x["hits"]["total"]["value"]}
-    hits = [(h["_source"], max(0, ((h.get("inner_hits") or {}).get("same", {}).get("hits", {}).get("total") or {}).get("value", 1) - 1)) for h in r["hits"]["hits"]]
-    out = {"total": total, "hits": hits, "fuzzy": fuzzy, "exact": exact, "without": without, "begun": begun,
+        try:
+            got = msearch([list_body(p, today, drop=k, count=True, begun=begun and k != "q") for k in keys], timeout) if keys else []
+            without = {k: x["hits"]["total"]["value"] for k, x in zip(keys, got) if x["hits"]["total"]["value"] > total}
+            if p["near"] and (k := closest(without, total)):
+                # who asked for entry level gets the jobs that name no level first of all, not "Head of Solutions Engineering"
+                body = list_body({**p, "limit": NEAR_ROWS + len(hits), "sum": False, **({"xl": ["Lead", "Senior"]} if k == "entry" else {})}, today, drop=k, begun=begun)
+                have = {h["slug"] for h, _ in hits}
+                near = {"drop": k, "total": without[k], "hits": [x for x in rows(call("POST", f"/{ALIAS}/_search", fit(body), timeout=timeout)) if x[0]["slug"] not in have][:NEAR_ROWS]}
+        except OSError:                                        # as above: the few jobs found are shown without the rest
+            if not total and not without: raise
+    out = {"total": total, "hits": hits, "fuzzy": fuzzy, "exact": exact, "without": without, "begun": begun, **({"near": near} if near and near["hits"] else {}),
            "more": not p["ids"] and len(hits) == p["limit"] and p["offset"] + p["limit"] < DEEPEST}
     a = r.get("aggregations")
     if a and all(k_ in a for k_ in ("remote", "pay", "fresh", "top")): out["sum"] = {"remote": a["remote"]["doc_count"], "pay": a["pay"]["doc_count"], "fresh": a["fresh"]["doc_count"],
@@ -981,6 +1002,8 @@ def _test():
     assert c["query"]["bool"]["must"][0]["multi_match"]["query"] == "c++" and c["query"]["bool"]["must"][0]["multi_match"]["fuzziness"] == 0
     assert query(".NET engineer")["query"]["bool"]["must"][0]["multi_match"]["query"].lower() == ".net"
     assert query("c++", fuzzy=True)["query"]["bool"]["must"][0]["multi_match"]["fuzziness"] == 0      # no typo forgiven in C++, C#, .NET
+    assert set(RELAX) >= {k for k in params({}) if k not in ("ti", "nosal", "np", "onsite", "count", "sum", "near", "rc", "xc", "xw", "sort", "offset", "limit", "ids", "times", "sk", "seen", "after")}, "a filter without its place in RELAX"
+    assert closest({"q": 900, "loc": 3120, "age": 67}, 1) == "age" and closest({"age": 2, "loc": 30}, 1) == "loc" and closest({"age": 2}, 1) == "age" and closest({"q": 9, "cat": 40}) == "" == closest({})
     assert "aggs" in query("nurse") and "aggs" not in query("nurse", facets=False)          # the site's search box asks without the counts
     u = query("remote support us")["query"]["bool"]
     assert {"term": {"places": "united-states"}} in u["filter"] and [m["multi_match"]["query"] for m in u["must"]] == ["support"], u

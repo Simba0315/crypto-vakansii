@@ -44,7 +44,7 @@ def params(qs):
     if not one(qs, "old"): q["real"] = ["1"]
     if one(qs, "rc") == "0": q.pop("rc", None)
     if one(qs, "q") and not one(qs, "sort"): q["sort"] = ["rel"]             # app.js: words typed, best match first
-    q["sum"] = ["1"]
+    q["sum"], q["near"] = ["1"], ["1"]
     return search_engine.params(q)
 
 
@@ -109,7 +109,7 @@ def said(got, p, menu):
     """The line under the heading: how many, and of them how many state the pay and are new. With none, what stands in the way."""
     n = got["total"]
     if not n:
-        ways = sorted(((v, k) for k, v in (got.get("without") or {}).items() if v and k in WITHOUT), reverse=True)[:3]
+        ways = [(v, k) for k, v in (got.get("without") or {}).items() if v and k in WITHOUT][:3]      # the closest search first (search_engine.RELAX)
         return "No jobs match." + (" Without " + "; without ".join(f"{WITHOUT[k]}: {v:,}" for v, k in ways) + "." if ways else "")
     s = got.get("sum") or {}
     more = [f"{s['pay']:,} state{'s' if s['pay'] == 1 else ''} the pay"] if s.get("pay") and p["sal"] != 1 else []
@@ -118,8 +118,36 @@ def said(got, p, menu):
     return f"{n:,} job{'' if n == 1 else 's'}" + "".join(f", {t[:1].lower() + t[1:]}" for t in limits) + ("; " + ", ".join(more) if more else "")
 
 
-def draw(template, qs, p, got, rows, menu, site, full):
-    """The page: template is site/jobs/index.html, rows the list's rows as HTML in the order of got["hits"]."""
+def named(k, qs, p, menu):
+    """A filter as the visitor set it, for "without …": “Last 7 days”, “Dallas, TX”, the words “…”. app.js dropNames(), word for word."""
+    plain = lambda t: re.sub(r"\s*\((?!country).*\)$", "", FLAG.sub("", t))
+    if k == "q": return f"the words “{' '.join(one(qs, 'q').split())}”"
+    if k in ("xl", "real"): return {"xl": "the levels left out", "real": "the 90-day limit"}[k]
+    t = {"city": one(qs, "city"), "co": p["co"], "perk": p["perk"], "skills": " + ".join(p["skills"]), "remote": "Remote", "hybrid": "Hybrid", "entry": "Entry-level", "crypto": "Crypto & web3",
+         "any": "Work from anywhere", "cat": ", ".join(menu["cat"].get(c, c) for c in p["cat"]), "shift": search_engine.SHIFTS.get(p["shift"], ""),
+         "sal": "Pay stated" if p["sal"] == 1 else menu.get("sal", {}).get(str(p["sal"]), "")}.get(k) or plain(menu.get(k, {}).get(str(p.get(k) or ""), ""))
+    return f"“{t}”" if t else WITHOUT.get(k, "one filter")
+
+
+def lighter(qs, k):
+    """The address of the same search without the filter k; "" when an address cannot say it ("remote" among the words)."""
+    keys = {"sal": ("sal", "salary"), "real": ()}.get(k, (k,))
+    if k != "real" and not any(one(qs, x) for x in keys): return ""
+    return address({**{x: v for x, v in qs.items() if x not in keys}, **({"old": ["1"]} if k == "real" else {})})
+
+
+def near_head(got, qs, p, menu):
+    """The line between the few jobs found and the closest others (search_engine.listing, near): what was left out to find them."""
+    e, n = lambda s: html.escape(s, quote=True), got["near"]
+    link = lambda k, words: f'<a href="{e(a)}">{words}</a>' if (a := lighter(qs, k)) else words
+    jobs = lambda v: f"{v:,} job{'' if v == 1 else 's'}"
+    more = [link(k, f"Without {e(named(k, qs, p, menu))}: {jobs(v)}") for k, v in got["without"].items() if k != n["drop"]][:3]
+    return (f'<li class="sx-near"><b>Close matches</b> <span>The same search without {e(named(n["drop"], qs, p, menu))}: ' + link(n["drop"], jobs(n["total"])) + "</span>"
+            + (f' <span class="sx-or">{" ".join(more)}</span>' if more else "") + "</li>")
+
+
+def draw(template, qs, p, got, rows, menu, site, full, near=()):
+    """The page: template is site/jobs/index.html, rows the list's rows as HTML in the order of got["hits"], near those of got["near"]."""
     e = lambda s: html.escape(s, quote=True)
     t, n = headline(qs, p, menu) or "All jobs", got["total"]
     title = f"{t}{f': {n:,} open' if n else ''} | {site}"
@@ -148,7 +176,7 @@ def draw(template, qs, p, got, rows, menu, site, full):
     ok = put(r'id="sx-h1">[^<]*', f'id="sx-h1" data-was="All jobs" data-title="{was.group(1) if was else ""}">{e(t)}') and put(r'(?<=id="count">)[^<]*', e(said(got, p, menu)))
     m = LIST.search(out)
     if not ok or not m: return None                 # the built page has changed: better the file as it is than half a page
-    return out[:m.start()] + '<ul class="jobs" id="results">' + "".join(rows) + "</ul>" + out[m.end():]
+    return out[:m.start()] + '<ul class="jobs" id="results">' + "".join(rows) + (near_head(got, qs, p, menu) + "".join(near) if near else "") + "</ul>" + out[m.end():]
 
 
 def _test():
@@ -170,6 +198,12 @@ def _test():
     hit = ({"title": "Nurse <b>", "company": "A & B"}, 0)
     got = {"total": 1234, "hits": [hit], "sum": {"pay": 310, "fresh": 52}, "without": {}}
     assert said(got, p, menu) == "1,234 jobs, pay stated; 52 posted in the last 7 days", said(got, p, menu)
+    few = {"total": 1, "hits": [hit], "without": {"age": 67, "loc": 3120, "q": 900}, "near": {"drop": "age", "total": 67, "hits": [hit]}}
+    s = "age=7&loc=germany&q=Project+coordinator&utm_source=x"
+    assert near_head(few, q(s), params(q(s)), menu) == ('<li class="sx-near"><b>Close matches</b> <span>The same search without “Last 7 days”: <a href="/jobs/?q=Project+coordinator&amp;loc=germany">67 jobs</a></span> '
+        '<span class="sx-or"><a href="/jobs/?q=Project+coordinator&amp;age=7">Without “Germany”: 3,120 jobs</a> <a href="/jobs/?loc=germany&amp;age=7">Without the words “Project coordinator”: 900 jobs</a></span></li>'), near_head(few, q(s), params(q(s)), menu)
+    assert lighter(q("salary=1&loc=germany"), "sal") == "/jobs/?loc=germany" and lighter(q("q=x"), "real") == "/jobs/?q=x&old=1" and lighter(q("q=remote nurse"), "remote") == ""
+    assert named("sal", q("salary=1"), params(q("salary=1")), menu) == "“Pay stated”" and named("skills", q("skills=CSS,Figma"), params(q("skills=CSS,Figma")), menu) == "“CSS + Figma”"
     assert said({"total": 0, "without": {"remote": 120, "skills": 45}}, p, menu) == "No jobs match. Without “Remote”: 120; without the skills: 45."
     page = ('<title>All</title><meta name="description" content="x"><link rel="canonical" href="https://s/jobs/"><meta property="og:url" content="https://s/jobs/"><meta property="og:image" content="https://s/og.jpg">'
             '<input type="search" id="q" list="sugg"><h1 class="h1s" id="sx-h1">All jobs</h1><p class="note" id="count">Loading…</p>'
@@ -183,6 +217,8 @@ def _test():
     pic = lambda s: re.search(r'og:image" content="([^"]*)"', draw(page, q(s), params(q(s)), got, [], menu, "Jobs", "https://s")).group(1)
     assert [pic(s) for s in ("loc=germany", "loc=germany&cat=design", "cat=design,nosuch&loc=germany", "q=nurse", "loc=nosuch")] == [
         "https://s/share/in-germany.png?v=1", "https://s/share/design.png?v=2", "https://s/share/in-germany.png?v=1", "https://s/og.jpg", "https://s/og.jpg"]
+    s = "age=7&loc=germany&q=nurse"
+    assert '<li>new</li><li class="sx-near">' in (out := draw(page, q(s), params(q(s)), few, ["<li>new</li>"], menu, "Jobs", "https://s", ["<li>near</li>"])) and "</li><li>near</li></ul>" in out, out
     assert draw("<title>x</title>", q(s), params(q(s)), got, [], menu, "Jobs", "https://s") is None
     print("search_page: ok")
 

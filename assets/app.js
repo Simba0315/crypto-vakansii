@@ -205,6 +205,7 @@
     keys.sort().forEach(function (k) { var v = p.get(k); out.set(k, k === 'q' ? v.toLowerCase().replace(/\s+/g, ' ').trim() : v); });
     Object.keys(H.mute.c).sort().forEach(function (c) { out.append('xc', c); });
     H.mute.w.slice().sort().forEach(function (w) { out.append('xw', w); });
+    if (!offset) out.set('near', '1');                       // with fewer than five jobs, the closest others too (search_engine.listing)
     if (!p.has('old')) out.set('real', '1');                 // fresh openings only, the default (the page's address stays clean)
     if (!p.has('rc') && fRc && fRc.checked && rcCC) out.set('rc', rcCC);      // remote open to the visitor's country, the default
     if (out.get('rc') === '0') out.delete('rc');
@@ -342,6 +343,13 @@
       if (o >= 0) row = row.replace('<time', '<time style="--o:' + o + '"');
       return head + row + (++shown === 3 && !mineToo ? askFit() : '');
     }).join('');
+    if (!append && d.near && d.near.jobs && d.near.jobs.length) {
+      var close = d.near.jobs.map(H.fromApi).filter(keep);
+      if (close.length) {
+        found = found.concat(close);
+        html += nearHead(d) + close.map(function (j, i) { return H.card(j, d.near.jobs[i] && d.near.jobs[i][0] === j[0] && d.near.jobs[i][17] || 0, null, false, true); }).join('');
+      }
+    }
     if (!append) { var lz = 0; html = html.replace(/ loading="lazy"/g, function (m) { return lz++ < 5 ? '' : m; }); }        // the logos of the first screen at once
     if (append) list.insertAdjacentHTML('beforeend', html); else list.innerHTML = html;
     list.removeAttribute('aria-busy'); if (down) down.hidden = true; more.disabled = false; more.textContent = 'Show more';
@@ -501,6 +509,20 @@
     else if (boxes[k]) boxes[k].checked = false; else if (sels[k]) sels[k].value = '';
     paintChips(); run();
   });
+  // each filter as the visitor set it, for "without …" (search_page.py named(), word for word)
+  var dropNames = function () {
+    var in_ = function (t) { return t ? '“' + t + '”' : ''; }, of = function (el) { return el && el.value ? in_(text(el).replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, '').replace(/\s*\((?!country).*\)$/, '')) : ''; };
+    return { q: 'the words “' + q.value.trim() + '”', cat: of(cat), lvl: of(lvl), loc: of(loc), city: in_(city.value.trim()), sal: sal.value === '1' ? '“Pay stated”' : of(sal), age: of(age), perk: of(perk), kind: of(kind), shift: of(shf), etype: of(etype),
+      co: in_(coOne.value), remote: '“Remote”', hybrid: '“Hybrid”', xl: 'the levels left out', entry: '“Entry-level”', crypto: '“Crypto & web3”', any: '“Work from anywhere”', real: 'the 90-day limit', skills: in_(skills.join(' + ')) };
+  };
+  // Fewer than five jobs (25 Dec 2026: 90 of the 640 searches ChatGPT made in a day): the list goes on with the jobs of the same search without the
+  // one filter that is given up most easily, under a line that says which; a click on it takes that filter off (search_page.py near_head() the same).
+  var nearHead = function (d) {
+    var names = dropNames(), but = function (k, t) { return '<button class="linkbtn" type="button" data-drop="' + k + '">' + t + '</button>'; }, n = d.near;
+    var jobs = function (v) { return v.toLocaleString('en-US') + (v === 1 ? ' job' : ' jobs'); };
+    var others = Object.keys(d.without || {}).filter(function (k) { return k !== n.drop && names[k]; }).slice(0, 3).map(function (k) { return but(k, 'Without ' + H.esc(names[k]) + ': ' + jobs(d.without[k])); });
+    return '<li class="sx-near"><b>Close matches</b> <span>The same search without ' + H.esc(names[n.drop] || 'one filter') + ': ' + but(n.drop, jobs(n.total)) + '</span>' + (others.length ? ' <span class="sx-or">' + others.join(' ') + '</span>' : '') + '</li>';
+  };
   // A typo: the server found nothing (or only a few) for the words as typed and listed the closest spelling instead; nothing at all:
   // the filters that stand in the way, with what is left without each.
   var relax = function (d) {
@@ -514,18 +536,16 @@
       hint.textContent = 'Showing jobs with words that begin with “' + words.split(/\s+/).pop() + '”.';
       hint.hidden = false; return;
     }
-    if (total || !d.without) return;
-    var names = { q: 'the words “' + words + '”', cat: text(cat), lvl: text(lvl), loc: text(loc), city: city.value.trim(), sal: text(sal), age: text(age), perk: text(perk), kind: kind ? text(kind) : '', shift: shf ? text(shf) : '', etype: text(etype), co: 'at ' + coOne.value,
-      remote: 'Remote', hybrid: 'Hybrid', xl: 'the levels left out', entry: 'Entry-level', crypto: 'Crypto', any: 'Work from anywhere', real: 'the 90-day freshness limit', skills: skills.join(' + ') };
+    if (total || !d.without || list.querySelector('.sx-near')) return;      // the line above the closest jobs offers the same
+    var names = dropNames();                                     // in the server's order: the closest search first, the one without the words last
     var out = Object.keys(d.without).filter(function (k) { return names[k] && d.without[k] > 0; }).map(function (k) { return [d.without[k], k, names[k]]; });
     if (!out.length) return;
-    out.sort(function (a, b) { return b[0] - a[0]; });
     hint.innerHTML = 'Nothing fits all of that. ' + out.slice(0, 4).map(function (x) {
       return '<button class="linkbtn" type="button" data-drop="' + x[1] + '">Without ' + H.esc(x[2]) + ': ' + x[0].toLocaleString('en-US') + (x[0] === 1 ? ' job' : ' jobs') + '</button>';
     }).join(' ');
     hint.hidden = false;
   };
-  hint.addEventListener('click', function (ev) {
+  var dropped = function (ev) {
     var fixQ = ev.target.getAttribute && ev.target.getAttribute('data-q');
     if (ev.target.getAttribute && ev.target.getAttribute('data-newest')) { sort.value = 'new'; sortTouched = true; run(); return; }
     if (fixQ) { q.value = fixQ; run(); return; }
@@ -534,7 +554,9 @@
     if (k === 'xl') xlBoxes.forEach(function (x) { x.checked = false; });
     if (k === 'q') q.value = ''; else if (k === 'skills') { skills = []; paintChips(); } else if (boxes[k]) boxes[k].checked = false; else if (sels[k]) sels[k].value = '';
     run();
-  });
+  };
+  hint.addEventListener('click', dropped);
+  list.addEventListener('click', function (ev) { if (ev.target.closest('.sx-near')) { dropped(ev); scrollTo(0, Math.min(scrollY, count.getBoundingClientRect().top + scrollY - 90)); } });
   var timer;
   // typing a query switches to "best match" unless the visitor picked a sort order themselves; the server is asked once typing pauses
   q.addEventListener('input', function () { if (!sortTouched) sort.value = q.value.trim() ? 'rel' : 'new'; clearTimeout(timer); timer = setTimeout(run, 300); });

@@ -12272,7 +12272,7 @@ def main():
                                                                        for nm_, sl_, js_ in top_pl) + "</optgroup>") + loc_opts
     skill_counts = Counter(t for j in active for t in j["tags"])
     top_skills = [t for t, _ in skill_counts.most_common(30)]          # owner, 8 Dec 2026: "скилов мало а если нужны другие": 30 here, any other by name below
-    skill_list = "".join(f'<option value="{e(t)}">{k:,} open jobs</option>' for t, k in skill_counts.most_common(700) if k >= 5)
+    skill_list = "".join(f'<option value="{e(t)}" label="{k:,} open jobs">' for t, k in skill_counts.most_common(700) if k >= 5)
     # a chip that is an abbreviation says what it is next to the name (BLS, CRM, SQL...), and every chip carries the plain line as a hover tip
     skill_gloss = {"BLS": "life-support certificate", "CRM": "customer database", "SQL": "databases", "AWS": "Amazon cloud", "Agile": "short work cycles"}
     skill_chips = "".join(f'<button class="chipbtn" type="button" data-skill="{e(t)}" aria-pressed="false"'
@@ -12325,7 +12325,6 @@ def main():
               + group("Job type", '<select id="etype" aria-label="Job type"><option value="">Any type</option><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select>')
               + group("Location", f'<div class="floc"><select id="loc" aria-label="Location"><option value="">Anywhere</option>{loc_opts}</select>'
                       '<input type="search" id="city" list="city-list" placeholder="Any city, e.g. Leeds" aria-label="City" autocomplete="off"></div>'
-                      f'<datalist id="city-list">{city_opts}</datalist>'
                       '<label class="check" id="f-rc-w" hidden style="margin-top:8px"><input type="checkbox" id="f-rc"> <span id="f-rc-l">Hide remote jobs closed to my country</span></label>', "f-loc")
               # by the hour too (teardown, 26 Nov 2026: "nurse near Dallas from $35 an hour" could not be asked; the list started at $100K): an hourly
               # option is the same pay over a year of 2,080 hours (search_engine.HOURS), so jobs paid by the hour and by the year both answer it
@@ -12343,7 +12342,7 @@ def main():
               # a nurse, a warehouse worker or a cook picks a job by its shift (24 Dec 2026): what the posting says of its hours, read by shifts.py
               + group("Schedule", '<select id="f-shift" aria-label="Schedule"><option value="">Any schedule</option>' + "".join(f'<option value="{k_}">{e(nm)}</option>' for k_, nm in search_engine.SHIFTS.items()) + "</select>")
               + group("Skills", '<input type="search" id="skill-q" class="xin" list="skill-list" placeholder="Find any skill: Kubernetes, forklift, Spanish…" aria-label="Find a skill" autocomplete="off">'
-                                f'<datalist id="skill-list">{skill_list}</datalist><p class="note skill-hint" id="skill-hint" hidden></p>'
+                                '<p class="note skill-hint" id="skill-hint" hidden></p>'
                                 f'<div class="skillbar" id="skills">{skill_chips}</div><p class="note skill-note">The 30 skills open jobs ask for most. Pick several and a job must list them all.</p>')
               + group("Perk", '<select id="perk" aria-label="Perk"><option value="">Any perk</option>' + "".join(f'<option value="{e(nm)}">{e(nm)}</option>' for nm, _, _ in PERKS) + "</select>")
               + group("Kind of work", '<select id="kind" aria-label="Kind of work"><option value="">Any kind</option>' + "".join(f'<option value="{k_}">{e(nm)}</option>' for k_, nm in JOB_LISTS.items() if f"{k_}/" in KIND_N)
@@ -12383,11 +12382,14 @@ def main():
               '<p class="note srch-promise">Every job opens on the employer’s own page · no account, no phone number · closed jobs leave the list when the employer takes them down · '
               f'<a href="{P}/promise/">what we never do</a></p>'
               # when the search does not answer: say so and offer the lists that need no search (assets/app.js shows it)
-              f'<div class="srch-down" id="srch-down" hidden><p class="lead" id="srch-down-t">Search is not answering right now.</p>'
+              f'<div class="srch-down" id="srch-down" hidden><p class="lead" id="srch-down-t"></p>'
               f'<p class="kact"><a href="{P}/new/">New this week</a><a href="{P}/remote/">Remote jobs</a><a href="{P}/locations/">Jobs by place</a><a href="{P}/companies/">Companies</a></p>'
               '<ul class="srch-cats">' + "".join(f'<li><a href="{P}/jobs/{s}/">{e(CAT[s])}</a></li>' for s in sorted((s for s in CAT if by_cat[s]), key=lambda s: (s == OTHER[0], -len(by_cat[s])))) + '</ul></div></div>'
               '<aside class="pane" id="pane" aria-label="Job preview"><p class="pane-empty">Select a job to preview it here.</p></aside></div>'
               + alert_form("new jobs for this search", search=True)
+              # the lists of suggestions stand after the jobs, and the skills' counts are labels, not text (25 Dec 2026): a program that reads the page
+              # without its scripts (ChatGPT for a person) went through 11,000 characters of "157,785 open jobs" before the first job of its search
+              + f'<datalist id="city-list">{city_opts}</datalist><datalist id="skill-list">{skill_list}</datalist>'
               + '<datalist id="sugg">' + "".join(f'<option value="{e(x)}">' for x in dict.fromkeys(top_skills + [rlow(nm) for nm, s_, _ in ROLES if s_ in by_role] + [c for c, _ in comp_items[:200]])) + "</datalist>"
               + f'<noscript><p>Search needs JavaScript. Browse by category instead:</p><ul class="tiles">{cats}</ul></noscript>'
               # the first screen comes with the page: the newest jobs, one row per role, in the rows the server answers searches with
