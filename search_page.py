@@ -98,8 +98,7 @@ def headline(qs, p, menu):
     cat = menu["cat"].get(p["cat"][0], "") if len(p["cat"]) == 1 else ""
     field = (re.sub(r"\b[A-Z][a-z]+", lambda m: m.group(0).lower(), cat) if pre else cat) + " " if cat else ""
     what = field + noun if not w else w if noun != "internships" or re.search(r"\bintern(?:s|ships?)?\b", w, re.I) else w + " internships"
-    # the order of the address, as app.js holds them; params() sorts them
-    sk = [s for s in (x.strip() for x in one(qs, "skills").split(",")) if s in p["skills"]]
+    sk = asked_skills(qs, p)
     ask = " that ask for " + (sk[0] if len(sk) == 1 else ", ".join(sk[:-1]) + " and " + sk[-1]) if sk else ""
     t = (" ".join(pre) + " " if pre else "") + what + (" at " + p["co"] if p["co"] else "") + (" in " + where if where else "") + tail + ask
     return "" if t == "jobs" else t[:1].upper() + t[1:]
@@ -118,22 +117,33 @@ def said(got, p, menu):
     return f"{n:,} job{'' if n == 1 else 's'}" + "".join(f", {t[:1].lower() + t[1:]}" for t in limits) + ("; " + ", ".join(more) if more else "")
 
 
+def asked_skills(qs, p):
+    """The skills in the order of the address, as app.js holds them; params() sorts them."""
+    return [s for s in (x.strip() for x in one(qs, "skills").split(",")) if s in p["skills"]]
+
+
 def named(k, qs, p, menu):
     """A filter as the visitor set it, for "without …": “Last 7 days”, “Dallas, TX”, the words “…”. app.js dropNames(), word for word."""
     plain = lambda t: re.sub(r"\s*\((?!country).*\)$", "", FLAG.sub("", t))
     if k == "q": return f"the words “{' '.join(one(qs, 'q').split())}”"
     if k in ("xl", "real"): return {"xl": "the levels left out", "real": "the 90-day limit"}[k]
-    t = {"city": one(qs, "city"), "co": p["co"], "perk": p["perk"], "skills": " + ".join(p["skills"]), "remote": "Remote", "hybrid": "Hybrid", "entry": "Entry-level", "crypto": "Crypto & web3",
+    t = {"city": one(qs, "city"), "co": p["co"], "perk": p["perk"], "skills": " + ".join(asked_skills(qs, p)), "remote": "Remote", "hybrid": "Hybrid", "entry": "Entry-level", "crypto": "Crypto & web3",
          "any": "Work from anywhere", "cat": ", ".join(menu["cat"].get(c, c) for c in p["cat"]), "shift": search_engine.SHIFTS.get(p["shift"], ""),
          "sal": "Pay stated" if p["sal"] == 1 else menu.get("sal", {}).get(str(p["sal"]), "")}.get(k) or plain(menu.get(k, {}).get(str(p.get(k) or ""), ""))
     return f"“{t}”" if t else WITHOUT.get(k, "one filter")
 
 
+# nginx sends /jobs/ to this program for these names (server/hosting/nginx-hrn.conf, $hrn_search); with others alone the page of all jobs comes back
+SENT = {"q", "cat", "lvl", "loc", "city", "sal", "salary", "age", "remote", "hybrid", "xl", "entry", "crypto", "any", "nosal", "perk", "etype", "skills"}
+
+
 def lighter(qs, k):
-    """The address of the same search without the filter k; "" when an address cannot say it ("remote" among the words)."""
-    keys = {"sal": ("sal", "salary"), "real": ()}.get(k, (k,))
-    if k != "real" and not any(one(qs, x) for x in keys): return ""
-    return address({**{x: v for x, v in qs.items() if x not in keys}, **({"old": ["1"]} if k == "real" else {})})
+    """The address of the same search without the filter k, taken out of the words too ("remote nurse"); "" when no address of ours says it."""
+    keys, q = {"sal": ("sal", "salary"), "real": ()}.get(k, (k,)), one(qs, "q")
+    words = search_engine.unsaid(q, k)
+    if k != "real" and words == q and not any(one(qs, x) for x in keys): return ""
+    left = {**{x: v for x, v in qs.items() if x not in keys}, **({"q": [words]} if words != q else {}), **({"old": ["1"]} if k == "real" else {})}
+    return address(left) if any(one(left, x) for x in SENT) else ""
 
 
 def near_head(got, qs, p, menu):
@@ -202,7 +212,10 @@ def _test():
     s = "age=7&loc=germany&q=Project+coordinator&utm_source=x"
     assert near_head(few, q(s), params(q(s)), menu) == ('<li class="sx-near"><b>Close matches</b> <span>The same search without “Last 7 days”: <a href="/jobs/?q=Project+coordinator&amp;loc=germany">67 jobs</a></span> '
         '<span class="sx-or"><a href="/jobs/?q=Project+coordinator&amp;age=7">Without “Germany”: 3,120 jobs</a> <a href="/jobs/?loc=germany&amp;age=7">Without the words “Project coordinator”: 900 jobs</a></span></li>'), near_head(few, q(s), params(q(s)), menu)
-    assert lighter(q("salary=1&loc=germany"), "sal") == "/jobs/?loc=germany" and lighter(q("q=x"), "real") == "/jobs/?q=x&old=1" and lighter(q("q=remote nurse"), "remote") == ""
+    assert lighter(q("salary=1&loc=germany"), "sal") == "/jobs/?loc=germany" and lighter(q("q=x"), "real") == "/jobs/?q=x&old=1" and lighter(q("q=x"), "remote") == ""
+    assert lighter(q("q=remote nurse&remote=1"), "remote") == lighter(q("q=Remote nurse"), "remote") == "/jobs/?q=nurse" and lighter(q("q=part time nurse&etype=Part-time"), "etype") == "/jobs/?q=nurse"
+    assert lighter(q("age=7&co=Acme"), "age") == "" and lighter(q("co=Acme&loc=x"), "real") == "/jobs/?co=Acme&loc=x&old=1"          # an address of ?co= alone comes back as the page of all jobs
+    assert named("skills", q("skills=Python,Excel"), params(q("skills=Python,Excel")), menu) == "“Python + Excel”"
     assert named("sal", q("salary=1"), params(q("salary=1")), menu) == "“Pay stated”" and named("skills", q("skills=CSS,Figma"), params(q("skills=CSS,Figma")), menu) == "“CSS + Figma”"
     assert said({"total": 0, "without": {"remote": 120, "skills": 45}}, p, menu) == "No jobs match. Without “Remote”: 120; without the skills: 45."
     page = ('<title>All</title><meta name="description" content="x"><link rel="canonical" href="https://s/jobs/"><meta property="og:url" content="https://s/jobs/"><meta property="og:image" content="https://s/og.jpg">'

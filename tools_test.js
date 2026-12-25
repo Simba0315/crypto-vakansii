@@ -288,6 +288,57 @@ eq('short posting', T.matchResume(CV, 'short', pats).error, 'jd');
   eq('asked first: none asked for', T.askedFirst('Figma, Excel, Baking, Driving', post, pats), null);
   eq('asked first: groups are left alone', T.askedFirst('Tools: Figma, Python, Excel, Kubernetes', post, pats), null);
   eq('asked first: three skills are too few', T.askedFirst('Figma, Excel, Python', post, pats), null);
+  eq('asked first: an entry with commas of its own is not torn', T.askedFirst('Figma, Cloud (Azure, AWS), HTML, Excel', post + ' AWS and Excel.', pats), null);
+  eq('asked first: ".NET" is not the net of net pay', (T.askedFirst('Figma, Kubernetes, .NET, Baking', 'We need Kubernetes. Work out gross and net pay every week.', [['.NET', '\\.net\\b|dotnet'], ['Kubernetes', 'kubernetes']].map(function (p) { return [p[0], new RegExp(p[1], 'i')]; })) || {}).line, 'Kubernetes, Figma, .NET, Baking');
+  eq('asked first: a skill the list knows, in an enumeration', (T.askedFirst('Figma, Excel, SQL, Baking', 'We need Excel, SQL and PowerPoint.', [['Excel', /excel (?:sheets|formulas)/i], ['SQL', /\bsql\b/i]]) || {}).asked, ['Excel', 'SQL']);
+  eq('asked first: beside another skill', (T.askedFirst('Figma, Excel, SQL, Baking', 'We need SQL and Excel.', [['Excel', /excel (?:sheets|formulas)/i], ['SQL', /\bsql\b/i]]) || {}).asked, ['Excel', 'SQL']);
+  eq('asked first: not the verb', (T.askedFirst('Figma, Excel, SQL, Baking', 'You will excel at SQL.', [['Excel', /excel (?:sheets|formulas)/i], ['SQL', /\bsql\b/i]]) || {}).asked, ['SQL']);
+  // licenses and certificates of a posting (licenses.py): what is asked, what the resume has, what is only preferred
+  {
+    const L = T.licPats([['BLS', 'Basic Life Support', '\\bBLS\\b|\\b[bB]asic [lL]ife [sS]upport\\b'], ['ACLS', 'Advanced Cardiac Life Support', '\\bACLS\\b'], ['PALS', 'Pediatric Advanced Life Support', '\\bPALS\\b'],
+      ['RN license', 'Registered nurse license', '\\b(?:RN|[rR]egistered [nN]urse)\\b[^.;]{0,25}\\b[lL]icen[sc]\\w*'], ['BCBA', 'Board Certified Behavior Analyst', '\\bBCBA\\b']]);
+    const gap = (r, j) => { const g = T.licenseGap(r, j, L); return [g.have, g.lack.map((x) => x.names.join(' or ') + (x.must ? '' : '?'))]; };
+    const nurse = 'Requirements:\nCurrent RN license in Texas\nBLS required\nACLS or PALS within 90 days\nPreferred qualifications\nCCRN';
+    eq('licenses: a nurse with BLS', gap('Certifications\nBasic Life Support (BLS), 2025', nurse), [['BLS'], ['RN license', 'ACLS or PALS']]);
+    eq('licenses: one of two is enough', gap('RN license, Texas\nPALS', nurse), [['RN license', 'PALS'], ['BLS']]);
+    eq('licenses: under "Preferred qualifications" it is a plus', gap('x', 'Requirements\nExperience\nPreferred qualifications\nMaster\u2019s degree\nExperience with SQL\nACLS'), [[], ['ACLS?']]);
+    eq('licenses: a short item is no heading', gap('x', 'Requirements\nMaster\u2019s degree preferred\nBLS'), [[], ['BLS']]);
+    eq('licenses: the supervisor\u2019s is not yours', gap('x', 'You will follow plans designed by a BCBA.'), [[], []]);
+    eq('licenses: paid training is no demand', gap('x', 'We offer paid BLS certification.\nWe reimburse ACLS.'), [[], []]);
+    const W = T.licPats([['PMP', 'Project Management Professional', '\\bPMP\\b', 'Project Management Professional (PMP)', '\\bproject\\W+management\\W+professional\\b'], ['A', 'B', '(']]);
+    eq('licenses: a full name in the resume counts, a broken pattern is left out', [W.length, W[0].write, T.licenseGap('Certified project management professional, 2024', 'PMP required', W)], [1, 'Project Management Professional (PMP)', { have: ['PMP'], lack: [], seen: ['PMP'], rest: '    required' }]);
+    eq('licenses: nothing asked', gap('BLS', 'Drive a van.'), [[], []]);
+    // a second reader's cases, 25 Dec 2026: each word belongs to its own license
+    const lack = (j) => gap('x', j)[1].join(', ');
+    [['BLS required; ACLS preferred.', 'BLS, ACLS?'], ['BLS required, ACLS preferred', 'BLS, ACLS?'], ['BLS required. ACLS not required.', 'BLS'], ['BLS is required. We reimburse training costs.', 'BLS'],
+      ['BLS is not mandatory', ''], ['No prior BLS certification is required.', ''], ['Preferred Qualifications:\nCertifications:\nACLS', 'ACLS?'], ['Preferred:\nPatience\nRelevant certifications: ACLS', 'ACLS?'],
+      ['You must have experience working with a BCBA.', ''], ['You must be a BCBA.', 'BCBA'], ['Must have BLS, ACLS a plus', 'BLS, ACLS?'], ['Preferred: BLS; ACLS', 'BLS?, ACLS?'], ['BLS not required but preferred', 'BLS?'],
+      ['BLS not required at hire but must be obtained within 30 days', 'BLS'], ['RN license required, $5,000 sign-on bonus', 'RN license'], ['BLS/ACLS certification', 'BLS, ACLS'], ['A certification is a plus (BLS, ACLS)', 'BLS?, ACLS?'],
+      ['BLS certification. (Preferred)', 'BLS?'], ['Hold a clinical license (BLS, ACLS)', 'BLS or ACLS'], ['BLS required ' + 'patient care '.repeat(90), 'BLS']].forEach(([j, w]) => eq('licenses: ' + j.slice(0, 60).replace(/\n/g, ' / '), lack(j), w));
+    const N = T.licPats([['CPA', 'Certified Public Accountant', '\\bCPA\\b'], ['CFA', 'Chartered Financial Analyst', '\\b(CFA)\\b(?=[^.;]{0,60}CPA)|(?:\\bCPA\\b[^.;]{0,30})\\b(CFA)\\b', 'Chartered Financial Analyst (CFA)', '\\bchartered financial analyst\\b']]);
+    eq('licenses: the choice is read where a pattern takes in its neighbor', T.licenseGap('Chartered Financial Analyst, 2024', 'CPA or CFA required', N), { have: ['CFA'], lack: [], seen: ['CPA', 'CFA'], rest: '    or     required' });
+    const cv = 'Ann Lee, accountant. Closed the monthly books, filed returns, prepared audits and reports for forty clients of a regional firm in Ohio since 2015. Chartered Financial Analyst. Excel daily, SQL weekly, many reports and reconciliations.';
+    const ad = 'We are hiring a senior accountant for the monthly close, audits and reports. CPA or CFA required. You will prepare reports, close books, work with auditors and answer clients every week of the year.';
+    const sk = [['CPA', /\bcpa\b/i], ['SQL', /\bsql\b/i]], m1 = T.matchResume(cv, ad, sk, ''), m2 = T.matchResume(cv, ad, sk, '', N);
+    eq('match: a license held as the other of a choice is no missing skill', [m1.missing, m2.missing, m2.licHave, m2.licAll, m2.score > m1.score, m2.fixes.some((x) => /CPA/.test(x.d))], [['CPA'], [], 1, 1, true, false]);
+    eq('match: a posting too thin to compare still names its license', T.matchResume(cv, 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo CPA required.', [], '', N).lic.lack.map((x) => x.names), [['CPA']]);
+    eq('licenses: the CPA somebody assisted is not the resume\u2019s own', ['Assisted a CPA with 40 returns', 'Tax manager, CPA', 'CPA, Ohio, 2019'].map((x) => T.hasLicense(N[0], x)), [false, true, true]);
+    eq('licenses: CPR alone is not CPR and First Aid', T.hasLicense(T.licPats([['CPR and First Aid', 'CPR and First Aid certification', '\\bCPR and [fF]irst [aA]id\\b']])[0], 'CPR, 2025'), false);
+    // the same reader's second round: a denial and what follows it, choices written as a list, what a resume only plans or no longer holds
+    [['BLS is not required, but you must obtain ACLS within 90 days.', 'ACLS'], ['ACLS not required, but must be willing to work weekends.', ''], ['BLS or ACLS required.\nBLS preferred.', 'BLS or ACLS, BLS?'], ['BLS or ACLS preferred.\nBLS required.', 'BLS'],
+      ['Must have one of the following certifications:\n\u2022 BLS\n\u2022 ACLS\n\u2022 PALS\nFive years', 'BLS or ACLS or PALS'], ['One of the following: BLS, ACLS, PALS', 'BLS or ACLS or PALS'], ['Preferred qualifications:\n\u2022 Experience with infants\n\u2022 Certifications:\n\u2022 PALS', 'PALS?'],
+    ].forEach(([j, w]) => eq('licenses: ' + j.slice(0, 60).replace(/\n/g, ' / '), lack(j), w));
+    [['BLS expired 2022', false], ['BLS, AHA, expired 2022', false], ['BLS, ACLS (expired 2022)', true], ['BLS certification in progress', false], ['Studying for BLS', false], ['BLS, 2025', true]].forEach(([cv, w]) => eq('licenses: ' + cv, T.hasLicense(L[0], cv), w));
+    // the last reading: a list ends where another line asks by itself or its bullets stop; a status behind a comma; the next certificate's status is not this one's
+    [['Must have one of the following certifications:\n\u2022 BLS\n\u2022 ACLS\n\nPALS required.', 'BLS or ACLS, PALS'], ['One of the following certifications:\nBLS\nACLS\n\nPALS', 'BLS or ACLS, PALS'], ['One of the following certifications:\nBLS\n\nACLS\n\nPALS', 'BLS or ACLS or PALS'],
+      ['One of the following certifications:\n\u2022 BLS\n\u2022 ACLS\nPALS', 'BLS or ACLS, PALS']].forEach(([j, w]) => eq('licenses: ' + j.slice(0, 80).replace(/\n/g, ' / '), lack(j), w));
+    [['BLS, expired 2022', false], ['BLS, in progress', false], ['BLS. ACLS in progress.', true], ['BLS - expires 05/2027', true]].forEach(([cv, w]) => eq('licenses: ' + cv, T.hasLicense(L[0], cv), w));
+    const X = T.licPats([['Certified Medical Assistant', 'Certified Medical Assistant', '\\bcertified medical assistant\\b', 'Certified Medical Assistant (CMA)', '\\bCMA\\b'], ['Welding certification', 'Welding certification', '\\bcertified welder\\b'], ['AWS D1.1', 'D1.1', '\\bAWS D1\\.1\\b']]);
+    eq('licenses: two credentials of one short name', ['Certified Management Accountant (CMA), audits', 'Medical assistant, CMA', 'CMA'].map((x) => T.hasLicense(X[0], x)), [false, true, false]);
+    eq('licenses: a family beside one of its own is said once', T.licensesIn('AWS D1.1 certified welder', X).map((x) => x.names.join()), ['AWS D1.1']);
+    eq('match: a license that is not asked for is no missing skill', T.matchResume(cv, ad.replace('CPA or CFA required', 'CPA not required, SQL is'), sk, '', N).missing, []);
+    const t0 = Date.now(); T.licensesIn('\n'.repeat(20000), L); eq('licenses: 20,000 empty lines are read at once', Date.now() - t0 < 500, true);
+  }
   eq('asked first: no posting', T.askedFirst('Figma, Excel, Python, Kubernetes', '', pats), null);
   eq('asked first: nothing is lost', f.line.split(', ').sort(), ['Excel', 'Figma', 'Kubernetes', 'Python', 'Wound care']);
 }

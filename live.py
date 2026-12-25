@@ -380,15 +380,18 @@ class Live:
         self.alias = target
         # In batches (OpenSearch's _bulk), not one request a job: one by one, 58,000 live jobs took five minutes after every upload, and
         # this loop read no boards meanwhile (19 Nov 2026).
-        batch, failed, n = [], 0, 0
+        batch, failed, n, again = [], 0, 0, []
+        def put(body):
+            r = search_engine.call("POST", f"/{target}/_bulk", body, timeout=120, ndjson=True)
+            return sum(1 for it in r.get("items", []) for v in it.values() if v.get("error") and v.get("status") != 404)
         def flush():
             nonlocal failed
             if not batch: return
-            try:
-                r = search_engine.call("POST", f"/{target}/_bulk", "".join(batch), timeout=120, ndjson=True)
-                failed += sum(1 for it in r.get("items", []) for v in it.values() if v.get("error") and v.get("status") != 404)
+            try: bad = put("".join(batch))
             except Exception as ex:
-                log(f"search: a batch of {len(batch)} not put back ({type(ex).__name__}: {ex})"); failed += len(batch)
+                bad = len(batch); log(f"search: a batch of {bad} not put back ({type(ex).__name__}: {ex})")
+            if bad and len(again) < 20: again.append(("".join(batch), len(batch)))       # the whole batch once more: putting a job in twice changes nothing
+            else: failed += bad
             batch.clear()
         for slug, rec, descr, closed in self.con.execute("SELECT slug, rec, descr, closed FROM live"):    # row by row: the texts are 450 MB
             n += 1
@@ -396,6 +399,10 @@ class Live:
             else: batch.append(json.dumps({"index": {"_id": slug}}) + "\n" + json.dumps(search_engine.doc(json.loads(rec), descr, build.PLACE_CODE, build.TODAY), ensure_ascii=False) + "\n")
             if len(batch) >= 500: flush()
         flush()
+        for i, (body, size) in enumerate(again):                 # a second try (25 Dec 2026): without it the closed jobs of a lost batch stood in the search until the next upload
+            if not i: time.sleep(5)
+            try: failed += put(body)
+            except Exception as ex: log(f"search: a batch of {size} lost twice ({type(ex).__name__}: {ex})"); failed += size
         if n: log(f"search index {target}: {n} live jobs put back" + (f", {failed} failed" if failed else ""))
 
     def search_put(self, rec, descr, closed=""):

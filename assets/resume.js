@@ -1696,14 +1696,16 @@
         + (r.fixes.length ? '<ol class="rbc-fix">' + r.fixes.slice(0, 3).map(function (f) { return '<li><b>' + esc(f.t) + '</b> ' + esc(f.d || '') + '</li>'; }).join('') + '</ol>' : '<p class="note">Nothing important to fix.</p>');
     }
     html += '<p class="note"><a href="' + H.base + '/tools/resume-review/">The full review</a> lists every check.</p></div><div class="rbc-target">';
-    var m = jd && skillPats ? T.matchResume(text, jd, skillPats, jdTitle) : null;          // the match checker (/tools/resume-match/) does the same sum on the same text
+    if (jd) licLoad();
+    var m = jd && skillPats ? T.matchResume(text, jd, skillPats, jdTitle, licPats) : null;          // the match checker (/tools/resume-match/) does the same sum on the same text
     if (!jd) html += '<p class="rbc-h"><b>Target job</b></p><p class="note">Paste the posting you are applying for: you will see how well this resume matches it and which of its skills are missing.</p>';
     else if (!m) html += '<p class="rbc-h"><b>Target job</b></p><p class="note">Reading the skills list…</p>';
-    else if (m.error) html += '<p class="rbc-h"><b>Target job</b></p><p class="note">' + (m.error === 'resume' ? 'Write at least 30 words of resume to compare.' : m.error === 'jd' ? 'Paste the whole posting: at least 30 words.' : 'The posting names too few skills or repeated terms to compare.') + '</p>';
+    else if (m.error) html += '<p class="rbc-h"><b>Target job</b></p><p class="note">' + (m.error === 'resume' ? 'Write at least 30 words of resume to compare.' : m.error === 'jd' ? 'Paste the whole posting: at least 30 words.' : 'The posting names too few skills or repeated terms to compare.') + '</p>' + licLine(m.lic);
     else {
       html += '<p class="rbc-h"><b>' + m.score + '%</b> ' + esc(m.label) + (jdTitle ? ' · ' + esc(jdTitle) : '') + '</p>'
+        + licLine(m.lic)
         + (m.missing.length ? '<p class="note">Skills the posting names and this resume does not. Add only the ones you have:</p><p class="rbc-add">' + chips(m.missing.slice(0, 12)) + '</p>'
-          : '<p class="note">Every skill the posting names is in this resume.</p>')
+          : '<p class="note">Every ' + (m.licAll ? 'other ' : '') + 'skill the posting names is in this resume.</p>')
         + askedLine()
         + (m.terms.filter(function (t) { return !t.found; }).length ? '<p class="note">Its repeated words you do not use yet: ' + m.terms.filter(function (t) { return !t.found; }).slice(0, 6).map(function (t) { return '“' + esc(t.term) + '”'; }).join(', ') + '.</p>' : '');
     }
@@ -1712,9 +1714,52 @@
     chk.innerHTML = html;
     chk.hidden = false;
   };
+  /* Licenses and certificates the posting asks for (25 Dec 2026): a nurse's posting names BLS, ACLS and a state license, and the comparison spoke
+     only of skills. One click puts one among the certificates of the resume. */
+  var licPats = null, licTry = 0, licWait = 0, licSaid = '';
+  var licLoad = function () {
+    if (licPats || licTry < 0 || licTry > 2 || licWait || !window.fetch || !window.HRNT.licPats) return;          // on its way, tried three times, about to be tried again, or an older tools.js from the visitor's cache
+    var n = licTry + 1; licTry = -1;
+    fetch(H.base + '/data/licenses.json').then(function (r) { if (!r.ok) throw new Error('licenses'); return r.json(); })
+      .then(function (p) { licPats = window.HRNT.licPats(p); licTry = n; drawCheck(); }).catch(function () {
+        licTry = n; if (n < 3) licWait = setTimeout(function () { licWait = 0; licLoad(); }, n * 2500);
+        drawCheck();
+      });
+  };
+  var licOf = function (n) { return (licPats || []).filter(function (x) { return x.name === n; })[0]; };
+  var licHeld = function (p) { return !!p && data.cert.some(function (x) { return x.name && window.HRNT.hasLicense(p, [x.name, x.org, x.date].filter(Boolean).join(', ')); }); };       // among the stored rows, shown or not
+  var certHid = function () { return (data.hide || []).indexOf('cert') >= 0; };
+  var licLine = function (g) {
+    if (!g && !licPats && window.HRNT.licPats && window.fetch) return '<p class="note">' + (licTry > 2 ? 'The list of licenses and certificates could not be loaded, so this score leaves them out. Reload the page to try again.' : 'Loading the list of licenses and certificates: this score does not count them yet.') + '</p>';
+    if (!g || !g.have.length && !g.lack.length) return '';
+    var have = g.have.map(esc).join(', '), row = licSaid && data.cert.filter(function (x) { return x.name === licSaid && !(x.org && x.date); })[0], hid = [];
+    var said = row ? ' “' + esc(licSaid) + '” now stands among your certificates, under More: write it as your certificate does, with who issued it and the year.' : '';
+    var lack = certHid() ? g.lack.filter(function (x) { var n = x.names.filter(function (n) { return licHeld(licOf(n)); }); hid = hid.concat(n); return !n.length; }) : g.lack;
+    var off = hid.length ? '<p class="note">You have ' + hid.map(esc).join(', ') + ' in the certificates section, which is hidden on the page. <button class="linkbtn" type="button" data-showcert="1">Show the section</button></p>' : '';
+    if (!lack.length) return off + (have || said ? '<p class="note">' + (have ? 'Licenses and certificates the posting names: ' + have + '. ' + (off ? '' : g.have.length > 1 ? 'All of them are in this resume.' : 'It is in this resume.') : '') + said + '</p>' : '');
+    // adding one shows the section again: say so, and what else it holds, before the click
+    var kept = certHid() ? data.cert.map(function (x) { return x.name; }).filter(Boolean) : [];
+    if (kept.length) off += '<p class="note">' + (hid.length ? 'Adding' : 'Your certificates section is hidden on the page. Adding') + ' one here shows the whole section, with what it already holds: ' + kept.map(esc).join(', ') + '.</p>';
+    return off + '<p class="note">Licenses and certificates the posting names and this resume does not. Add only the ones you hold:</p><p class="rbc-add">' + lack.slice(0, 10).map(function (x) {
+      var many = x.names.length > 1, b = x.names.map(function (n, i) { return '<button class="chipbtn" type="button" data-addlic="' + esc(n) + '" title="' + esc(x.full[i]) + '">+ ' + esc(n) + '</button>'; });
+      return '<span class="licg">' + (x.names.length > 3 ? '<small>any one of these ' + x.names.length + ':</small>' + b.join('') : b.join('<small>or</small>')) + (x.must ? '' : '<small>' + (many ? '(preferred)' : 'preferred') + '</small>') + '</span>';
+    }).join('') + '</p>' + (have || said ? '<p class="note">' + (have ? 'Already in it: ' + have + '.' : '') + said + '</p>' : '');
+  };
+  var showCert = function () { if (certHid()) { data.hide = data.hide.filter(function (k) { return k !== 'cert'; }); if (!data.hide.length) delete data.hide; } };
+  var addLic = function (n) {
+    var p = licOf(n), name = p ? p.write : n;          // "Basic Life Support (BLS)" (licenses.py write)
+    if (!licHeld(p)) {
+      var row = data.cert.filter(function (x) { return !x.name && !x.org && !x.date; })[0];
+      if (!row) data.cert.push(row = emptyOf('cert'));
+      row.name = licSaid = name;
+    }
+    showCert(); save(); drawForm(); drawPreview(); drawCheck();
+  };
   /* "Put them first" (25 Dec 2026): the posting's skills to the front of the skills line in one click, with a way back while the line stays as it was made */
   var skBefore = null;
   var askedLine = function () {
+    if (!window.HRNT.askedFirst) return '';                    // an older tools.js from the visitor's cache
+    if (skBefore && (skBefore.id !== SET.cur || skBefore.jd !== jd)) skBefore = null;          // another resume or another posting since
     if (skBefore && skBefore.now === data.skills) return '<p class="note">The skills this posting names now stand first in your skills line. <button class="linkbtn" type="button" data-askedfirst="back">Undo</button></p>';
     var a = window.HRNT.askedFirst(data.skills, jd, skillPats);
     if (!a) return '';
@@ -2094,12 +2139,15 @@
         copyText(aiAsks[+ai][1], function () { if (done) done.hidden = false; });
         return;
       }
+      var al = ev.target.getAttribute && ev.target.getAttribute('data-addlic');
+      if (al) { addLic(al); return; }
+      if (ev.target.getAttribute && ev.target.getAttribute('data-showcert')) { showCert(); save(); drawForm(); drawPreview(); drawCheck(); return; }
       var skip = ev.target.getAttribute && ev.target.getAttribute('data-skipskill');
       if (skip) { var sk = skipped(); if (sk.indexOf(skip) < 0) sk.push(skip); H.set('hrn_rb_skip', sk.slice(-200)); drawCheck(); return; }
       var af = ev.target.getAttribute && ev.target.getAttribute('data-askedfirst');
       if (af) {
-        var na = af === 'go' && window.HRNT.askedFirst(data.skills, jd, skillPats), was = data.skills;
-        if (na) { data.skills = na.line; skBefore = { was: was, now: na.line }; } else if (af === 'back' && skBefore && skBefore.now === data.skills) { data.skills = skBefore.was; skBefore = null; }
+        var na = af === 'go' && window.HRNT.askedFirst && window.HRNT.askedFirst(data.skills, jd, skillPats), was = data.skills;
+        if (na) { data.skills = na.line; skBefore = { was: was, now: na.line, id: SET.cur, jd: jd }; } else if (af === 'back' && skBefore && skBefore.now === data.skills) { data.skills = skBefore.was; skBefore = null; }
         save(); drawForm(); drawPreview(); drawCheck(); return;
       }
       var add = ev.target.getAttribute && ev.target.getAttribute('data-addskill');

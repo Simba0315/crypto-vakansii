@@ -11,7 +11,7 @@ from itertools import chain, islice
 from email.utils import format_datetime
 from pathlib import Path
 from collect import CATS, OTHER, PERKS, SKILLS, slugify
-import collect, mend_fork, open_to, tongues, where_says
+import collect, licenses, mend_fork, open_to, tongues, where_says
 
 # Employer names and skills recur in millions of rows. Keep only a bounded set of their slugs.
 slugify = lru_cache(maxsize=32768)(slugify)
@@ -2665,12 +2665,15 @@ OWN_REGION = {c: set(names.split("|")) for c, names in {     # cities that are a
     "TN": "tunis|ariana", "ET": "addis ababa|dire dawa", "KE": "nairobi", "SK": "bratislava", "AM": "yerevan", "AO": "luanda", "MY": "kuala lumpur", "RS": "belgrade"}.items()}
 
 
+CA_STREET = re.compile(r".*\d.*?,\s*([A-ZÀ-Ý](?:[^\W\d_]|[.'’ -]){2,28}),\s*([A-Z]{2}|[A-Z][^\W\d_A-Z][^\W\d_ ]*(?: [^\W\d_]+)*?)(?:[, ]+([A-Z]\d[A-Z] ?\d[A-Z]\d))?(?:,\s*(?:Canada|CA|CAN))?")
+
+
 def postal(part, here):
     if (m := re.fullmatch(r"(?:Remote, )?(New York|Washington) State(?:, United States| \(Other\))", part)): return {"addressRegion": {"N": "NY", "W": "WA"}[m[1][0]], "addressCountry": "US"}                  # whereis.once()
     got = postal_read(part, here)
+    if [c for c, _ in here] == ["CA"] and (m := CA_STREET.fullmatch(part)) and not re.search(rf"(?:^| ){whereis._WAY}\.?$", m[1]) and (pr := m[2] if m[2] in CA_PROV else CA_PROV_CODE.get(m[2].lower())):
+        return {"addressLocality": m[1], "addressRegion": pr, "addressCountry": "CA", **({"postalCode": m[3].upper()} if m[3] else {})}       # "4614 - 47th Avenue, St. Paul, Alberta"
     if whereis.B and [c for c, _ in here] == ["CA"] and (not got.get("addressRegion") or re.search(r"[,()/>|:_\d]|\s[-–]\s", got.get("addressLocality") or "")): got = whereis.abroad(part, "CA") or got      # "Vancouver, BC, CA"
-    if [c for c, _ in here] == ["CA"] and re.search(r"\d", got.get("addressLocality") or "") and (m := re.fullmatch(r".*\d.*?,\s*([A-Z][A-Za-z.'’ -]{2,28}),\s*([A-Z]{2}|[A-Z][a-z][A-Za-z ]+)(?:,\s*Canada)?", part)) and (
-            pr := m[2] if m[2] in CA_PROV else CA_PROV_CODE.get(m[2].lower())): got = {"addressLocality": m[1], "addressRegion": pr, "addressCountry": "CA"}      # "4614 - 47th Avenue, St. Paul, Alberta"
     if (m := re.fullmatch(r"([^\W\d_][^,\d]+), (\d{5,6})", got.get("addressLocality") or "")) and got.get("addressCountry", "US") != "US" and "postalCode" not in got:
         got = {**got, "addressLocality": m[1], "postalCode": m[2]}                                       # "Singapore, 648165"
     if "addressRegion" not in got and (got.get("addressLocality") or "-").lower() in OWN_REGION.get(got.get("addressCountry"), ()): got["addressRegion"] = got["addressLocality"]
@@ -8953,8 +8956,8 @@ def job_addresses(loc):
         part = iso3_place(part)
         here = countries_of(part) or markup_land(part)
         if not here and NOT_A_PLACE.match(part): continue
-        out.append(postal(part, here))
-        if out[-1].get("addressLocality") == "NYC": out[-1]["addressLocality"] = "New York"
+        if not (got := postal(part, here)): continue                                # "Offsite", "Work From Home"
+        out.append({**got, "addressLocality": "New York"} if got.get("addressLocality") == "NYC" else got)
     return out
 for _place, _want in {"Malta": [("Malta", None, "MT")], "Senningerberg, Luxembourg": [("Senningerberg", None, "LU")], "St. James, Barbados": [("St. James", None, "BB")],
                       "Sliema, Malta": [("Sliema", None, "MT")], "Lebanon, NH, US": [("Lebanon", "NH", "US")], "Panama City, FL, US": [("Panama City", "FL", "US")],
@@ -9813,7 +9816,7 @@ def set_place(j):
     j["location"] = whereis.site(j.get("company") or "", whereis.plain(whereis.fix(j.get("company") or "", clean_place(j.get("location")))))
     j.pop("lands", None); j.pop("reach", None)
     # "Home Location-PA", "Virtual Office (Texas)", "Arizona - Home Teleworkers": the employer's own words for a job done from home, and no other place beside them (25 Dec 2026)
-    if j.get("company") in whereis.OWN_FORM and not j.get("hybrid") and j["location"] and all(p.startswith("Remote") for p in j["location"].split("; ")): j["remote"] = True
+    if j.get("company") in whereis.OWN_FORM and not j.get("hybrid") and j["location"] and all(p.startswith("Remote") for p in re.split(r"\s*[;|•]\s*", j["location"]) if p): j["remote"] = True
     if j.get("remote") and not j.get("anywhere") and not open_to.BARE_REMOTE.sub("", j["location"]) and (named := title_lands(j.get("title"))): j["location"] = "Remote, " + ", ".join(named[:4])
     # what the posting's own text says (open_to.py, read by collect.norm); it also corrects a "Worldwide" that the text takes back ("work from anywhere in LATAM or Europe")
     elif j.get("remote") and j.get("open_to") and (j.get("anywhere") or not open_to.BARE_REMOTE.sub("", j["location"])): j["location"], j["anywhere"] = said_lands(j["open_to"]), False
@@ -20332,6 +20335,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                   "application trackers")
          + f'<p class="note cmpl">More: <a href="{P}/my-jobs/">My jobs</a> · <a href="{P}/swipe/">swipe through jobs</a> · <a href="{P}/tools/job-search-calculator/">how many applications one offer takes</a> · '
            f'<a href="{P}/resume-tailor/">resume tailor</a> · <a href="{P}/ai-job-match/">job match</a></p>', head=at_ld)
+    if CERT_STUDY.get("certs"): write("data/licenses.json", json.dumps(licenses.for_browser(CERT_STUDY["certs"]), ensure_ascii=False), sitemap=False)          # tools.js T.licenseGap
     write("data/skills.json", json.dumps([[n_, rx] for n_, rx in SKILLS if n_ in skill_counts], ensure_ascii=False), sitemap=False)
     # the open jobs that name each skill (22 Dec 2026, resume teardown): the resume builder shows them at once, where it used to need the whole
     # list of jobs (about 32 MB) before it showed anything; that list is read now only for the jobs that ask for several skills at once

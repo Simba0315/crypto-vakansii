@@ -534,13 +534,13 @@ OWN_FORM = {
     "Motorola Solutions": ((r"UK London Area OFFSITE", "Offsite, London, United Kingdom"), (r"(.+), US Offsite", r"Offsite, \1, United States"), (r"(.+?) Offsite", r"Offsite, \1")),
     "Advocate Health": ((r"([^,]+), ([A-Z]{2}) - (\d.+)", r"\3, \1, \2"),),
     "LifeStance Health": ((r"([A-Z][A-Z. ]+) \(([A-Z]{2})\)", r"\1, \2"),),
-    "Teleperformance": ((r"TPCA (?:HA )?(.+, Canada)", r"\1"), (r"(?:TPPH|Majorel PH) (.+?, Philippines).*", r"\1"), (r"(?:XX\d* |TPIN |TGSPL |INT |DIBS |GGN\d* |MAJIN-|DLF |Plot No ).+", lambda m: next((v for k, v in _TP if re.search(rf"(?i)(?<![a-z]){k}(?![a-z])", m[0])), m[0]))),
+    "Teleperformance": ((r"TPCA (?:HA )?(.+, Canada)", r"\1"), (r"(?:TPPH|Majorel PH) (.+?, Philippines).*", r"\1"), (r"(?:XX\d* |TPIN |TGSPL |INT |DIBS |GGN\d* |MAJIN-|DLF |Plot No ).+", lambda m: next((v for k, v in _TP if re.search(rf"(?i)(?<![a-z])(?:{k})(?![a-z])", m[0])), m[0]))),
     "Extendicare": ((r"(?:LTC|Assist|Axm) - [^,]+? - (\d.+)", r"\1"), (r"(?:LTC|Assist|Axm) - (.+)", r"\1")),
-    "Cadence": ((r"SAN JOSE", "San Jose, CA"), (r"AUSTIN", "Austin, TX"), (r"HOME CHINA", "Remote, China"), (r"MOUNT-ROYAL.*", "Mount Royal, Montreal, Canada"), (r"GYEONGGI-DO.*", "Gyeonggi-do, South Korea"), (r"([A-Z][A-Z ]{3,}) \d\d((?:, .+)?)", lambda m: m[1].title() + m[2])),
+    "Cadence": ((r"SAN JOSE", "San Jose, CA"), (r"AUSTIN", "Austin, TX"), (r"HOME CHINA", "Remote, China"), (r"HOME CANADA_ON", "Remote, Ontario, Canada"), (r"HOME CANADA_AB", "Remote, Alberta, Canada"), (r"MOUNT-ROYAL.*", "Mount Royal, QC, Canada"), (r"GYEONGGI-DO.*", "Gyeonggi-do, South Korea"), (r"([A-Z][A-Z ]{3,}) \d\d((?:, .+)?)", lambda m: m[1].title() + m[2])),
     "HLB": ((r"HLT-Hong Leong Tower(?:, Malaysia)?", "Hong Leong Tower, Kuala Lumpur, Malaysia"), (r"PJC-PJ City(?:, Malaysia)?", "PJ City, Petaling Jaya, Malaysia"), (r"[A-Z]{3}-([A-Z ]+) BR(?:, Malaysia)?", lambda m: m[1].title() + ", Malaysia")),
-    "Amentum": ((r"US-DC-Washington", "Washington, DC"), (r"OCONUS-Diego Garcia", "Diego Garcia, British Indian Ocean Territory"), (r"OCONUS-UK-(.+)", r"\1, United Kingdom"), (r"OCONUS-([A-Z][a-z ]+)-(.+?)(?:, \1)?", r"\2, \1"), (r"OCONUS-(.+)", r"\1"), (r"OCONUS, (.+)", r"\1"), (r"UK-(.+)", r"\1, United Kingdom")),
+    "Amentum": ((r"US-DC-Washington", "Washington, DC"), (r"OCONUS-Diego Garcia", "Diego Garcia, British Indian Ocean Territory"), (r"OCONUS-UK-(.+)", r"\1, United Kingdom"), (r"OCONUS-([A-Z][A-Za-z ]+)-(.+?)(?:, \1)?", lambda m: f"{m[2]}, {m[1]}" if m[1].lower() in LANDS or m[1] in ("Antarctica", "Saipan") else m[0][7:]), (r"OCONUS-(.+)", r"\1"), (r"OCONUS, (.+)", r"\1"), (r"UK-(.+)", r"\1, United Kingdom")),
     "BlackRock": ((r"NY7 - 50 Hudson Yards, New York", "50 Hudson Yards, New York, NY"),),
-    "PerkinElmer": ((r"Customer Site - ([A-Z]{2})", r"\1, United States"),),
+    "PerkinElmer": ((r"Customer Site - ([A-Z]{2})", lambda m: f"{m[1]}, United States" if state_code(m[1]) else m[0]),),
 }
 OWN_FORM = {co: tuple((re.compile(a), b) for a, b in v) for co, v in OWN_FORM.items()}
 

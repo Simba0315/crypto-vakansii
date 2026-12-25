@@ -1262,3 +1262,35 @@ Any figure said of a group (a kind of work, a skill, a field, a place, an employ
 drawn side by side, `p.med` and `p.mids` are by the year (2,080 hours) and the page says so. The tools read data/salary-groups.json (`tools_pages.salary_groups`):
 "g" by the year, "h" = how many of a group's postings are hourly; `T.salaryGroup`, `T.payOf`, `T.payTyped` in assets/tools.js follow the same rule, and so does
 `payLine` of the resume builder. Text that says "state a yearly range" is right only where hourly postings are left out on purpose (/salaries/ hub, trends, H-1B, startups).
+
+## Employers' own forms of a place (25 Dec 2026)
+
+`whereis.OWN_FORM` turns the way one employer writes its places into a plain one ("Home Location-PA" of PNC, "TPIN Thanesar" of Teleperformance).
+A rule holds for that employer only and must match the whole piece. `build.short_place()` gives the town for a page title when the place is a
+street, a floor or a code. Before a new rule: read every place of that employer (its rows, not three examples), run the old and the new code over
+them and read every change. Two store rules (JD Sports, Papa John's) made good output worse and were taken back.
+
+## A search with fewer than five jobs (25 Dec 2026)
+
+`search_engine.listing()` with `near=1` adds the jobs of the same search without the one filter a person gives up most easily (`RELAX`, `closest()`).
+The number beside "Without Dallas" is counted for the search that a click on it asks (`relaxed()`): the words that say the filter go too
+(`SAID` in search_engine.py and in assets/app.js: keep them alike). When a page holds jobs that live.py saw close since the index was loaded
+(only in the minutes after a new index: live.py takes them out of it as well), `serve.open_jobs()` asks once more without them (`gone`), so an open
+posting of the same role takes the row and the counts are right; what is still closed after that is dropped. "Show more" asks from two rows back
+and app.js draws no job twice, because the list may have moved. The answer has `next`, the row the next page begins with, and `more`: do not count rows for either. All looks of one page have six seconds together
+(`LOOKS`), because nginx gives the page eight; no look begins with less than 0.3 seconds left. When you move an element of the search page, look for inline scripts that
+read it: the Location menu lost its towns that way for one commit.
+
+## Licenses and certificates of a posting (25 Dec 2026)
+
+The patterns are in licenses.py, the names in certs.json, the reading (required, preferred, somebody else's, paid training) in assets/tools.js
+`T.licensesIn`. It was compared with the reading that made /certifications/ on 6,000 whole postings; 35 of 1,075 answers differ, each read by hand.
+A short line counts as a heading only when it reads like one; "Master's degree preferred" is an item, not "Preferred qualifications". How much a
+posting wants a license is read sentence by sentence (`licWant`): "required" and "preferred" belong to what stands before them, "must have" and
+"Preferred:" to what follows. /certifications/ counts some licenses together (LPN and LVN); a resume needs the one a person holds, so `PARTS` splits
+them, `write()` gives the line a resume gets and `also()` what else in a resume says so. Brackets in a pattern mark the name itself inside a longer
+match ("CPA or CFA"). `T.matchResume(..., lics)` counts licenses beside the skills and answers for both panels: do not read them a second time.
+The skills are read from the posting without its licenses (`licMentions`), or "ACLS not required" would come back as a missing skill. Never offer
+a credential more specific than the posting's words ("AWS D1.5" is not D1.1, a life license is not life and health): one click puts it into a
+person's resume. A resume does not hold what it says is expired, planned or somebody else's (`LIC_STALE`, `LIC_SOON`, `LIC_THEIRS`), and a bare
+"CMA" counts only for the kind its line speaks of (`LIC_TWIN`).

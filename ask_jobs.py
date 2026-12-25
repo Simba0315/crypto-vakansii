@@ -105,17 +105,22 @@ def close(near, items, start=0):
     return ["", f"Close matches, the same search without {WITHOUT.get(near['drop'], 'one filter')} ({near['total']:,} open):"] + [line(i, x) for i, x in enumerate(items, start + 1)]
 
 
-def text(p, total, items, without, url, fuzzy=False, near=None, others=()):
+def text(p, total, items, without, url, fuzzy=False, near=None, others=(), found=0, more=None):
     """The answer in words: how many, the jobs, and where all of them are; with none, which filter stands in the way. near, others: the
-    closest search and its jobs, when this one found fewer than five."""
-    if not total and others: return "\n".join(["No open jobs match."] + close(near, others))
+    closest search and its jobs, when this one found fewer than five. found: the rows of this page before those we may not hand on went. more: the list goes on
+    after this page (None: the total says so)."""
+    whole = f"The whole list, to open or share: {url}"
+    if not total and others: return "\n".join(["No open jobs match."] + close(near, others) + [whole])
     if not total:
         ways = [(v, k) for k, v in (without or {}).items() if v and k in WITHOUT][:3]      # in search_engine.RELAX's order: the closest search first
         return "No open jobs match." + (" Without " + "; without ".join(f"{WITHOUT[k]}: {v:,}" for v, k in ways) + "." if ways else " Try fewer or other words.")
     start = p["offset"]
+    if not items and (found or not start):                      # closed a moment ago, or not ours to hand on
+        on = f" None of this page can be listed here; page {start // p['limit'] + 2} goes on." if (total > start + p["limit"] if more is None else more) else ""
+        return "\n".join([f"{total:,} open job{' matches' if total == 1 else 's match'}{';' if not on else '.'}{on or ' see the list on the site.'}"] + close(near, others) + [whole])
     if not items: return f"{total:,} open jobs match; there is no page {start // p['limit'] + 1}."
     head = f"{total:,} open job{' matches' if total == 1 else 's match'}" + (" (spelling forgiven)" if fuzzy else "") + (f", {start + 1} to {start + len(items)}:" if start or total > len(items) else ":")
-    return "\n".join([head] + [line(i, x) for i, x in enumerate(items, start + 1)] + close(near, others, start + len(items)) + [f"The whole list, to open or share: {url}"])
+    return "\n".join([head] + [line(i, x) for i, x in enumerate(items, start + 1)] + close(near, others, start + len(items)) + [whole])
 
 
 def _test():
@@ -152,6 +157,7 @@ def _test():
     assert few.startswith("No open jobs match.\n\nClose matches, the same search without the date filter (67 open):\n1. Nurse — Acme · Dallas, TX") or few.startswith("No open jobs match.\n\nClose matches"), few
     few = text(p, 1, [x_], {}, "u", near={"drop": "age", "total": 67}, others=[x_])
     assert "\n2. Nurse" in few and few.endswith("share: u"), few
+    assert "page 3 goes on" in text({**p, "offset": 1, "limit": 1}, 2, [], {}, "u", found=1, more=True) and "goes on" not in text({**p, "offset": 1, "limit": 1}, 2, [], {}, "u", found=1)      # the closed ones of a page are out of the number already
     assert text(p, 0, [], {"loc": 21, "q": 3350, "xl": 9}, "") == "No open jobs match. Without the place: 21; without the words: 3,350."
     assert text(p, 1, [job], {}, "u").startswith("1 open job matches:") and "no page 2" in text({**p, "offset": 10, "limit": 10}, 7, [], {}, "u")
     import build

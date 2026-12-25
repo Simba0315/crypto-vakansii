@@ -107,7 +107,7 @@
   if (first && first.jobs) { first.more = first.jobs.length >= 50; first.without = {}; } else first = null;
   // the employers of that first page with their certified H-1B filings or 0 (build.py), so its cards are drawn with the H-1B mark at once
   if (first && first.h1b && H.h1bSeed) H.h1bSeed(first.h1b);
-  var found = [], extra = new Map(), total = 0, got = 0, asked = 0, ctl = null, slow;
+  var found = [], extra = new Map(), total = 0, got = 0, cards = 0, asked = 0, ctl = null, slow, drawn = {};
   var query = function () {
     var p = new URLSearchParams();
     if (q.value.trim()) p.set('q', q.value.trim());
@@ -208,6 +208,7 @@
     if (!offset) out.set('near', '1');                       // with fewer than five jobs, the closest others too (search_engine.listing)
     if (!p.has('old')) out.set('real', '1');                 // fresh openings only, the default (the page's address stays clean)
     if (!p.has('rc') && fRc && fRc.checked && rcCC) out.set('rc', rcCC);      // remote open to the visitor's country, the default
+    else if (!p.has('rc') && rcCC && !rcOff && !rcHand && !offset && (p.has('loc') || p.has('city'))) out.set('rcd', rcCC);      // beside a place it is off: "without Dallas" is counted as this page will ask it
     if (out.get('rc') === '0') out.delete('rc');
     if (offset) out.set('offset', String(offset));
     if (offset + PAGE > DEEPEST) out.set('limit', String(Math.max(1, DEEPEST - offset)));     // the last page ends at the engine's limit
@@ -283,7 +284,7 @@
     // Nothing found: when the search words are the only thing chosen there is no filter to remove, so say what to try instead
     var onlyWords = q.value.trim() && !applied.querySelector('.achip');
     var folded = 0; extra.forEach(function (n) { folded += n; });
-    count.textContent = total ? total.toLocaleString('en-US') + (total === 1 ? ' job' : ' jobs') + (folded && got + folded === total ? ' in ' + got + (got === 1 ? ' card' : ' cards') + ': a role open in several places is one card' : '') :
+    count.textContent = total ? total.toLocaleString('en-US') + (total === 1 ? ' job' : ' jobs') + (folded && cards + folded === total ? ' in ' + cards + (cards === 1 ? ' card' : ' cards') + ': a role open in several places is one card' : '') :
       (onlyWords ? 'No jobs match “' + q.value.trim() + '”. Check the spelling, or try fewer or different words.' : 'No jobs match. Try removing a filter.');
     if (exD) exD.hidden = oldOn.checked;
     paintMetro();
@@ -331,9 +332,12 @@
     clearTimeout(slow);
     var rows = [], fresh = [];
     hid = H.get('hrn_hidden', {}); done = H.parse('').done;
-    if (!append) { found = []; got = 0; extra = new Map(); }
-    d.jobs.forEach(function (a) { var j = H.fromApi(a); rows.push(j); if (keep(j)) { fresh.push(j); if (a[17]) extra.set(j[0], a[17]); } });
-    found = found.concat(fresh); got += rows.length; total = d.total || 0;
+    if (!append) { found = []; got = cards = 0; extra = new Map(); drawn = {}; }
+    d.jobs.forEach(function (a) {
+      if (drawn[a[0]]) return;                                                        // the list has moved between two pages: no job twice
+      drawn[a[0]] = 1;
+      var j = H.fromApi(a); rows.push(j); if (keep(j)) { fresh.push(j); if (a[17]) extra.set(j[0], a[17]); } });
+    found = found.concat(fresh); cards += rows.length; got = d.next || got + rows.length; total = append && d.total ? Math.min(total, d.total) : d.total || 0;          // next: the server's own count, closed jobs it left out included
     if (!append) { lastHour = ''; shown = 0; }
     var byHour = sort.value === 'new' && !q.value.trim(), mineToo = H.fitMine && H.fitMine();
     var html = fresh.map(function (j) {
@@ -344,10 +348,11 @@
       return head + row + (++shown === 3 && !mineToo ? askFit() : '');
     }).join('');
     if (!append && d.near && d.near.jobs && d.near.jobs.length) {
-      var close = d.near.jobs.map(H.fromApi).filter(keep);
+      var close = d.near.jobs.map(H.fromApi).filter(keep), many = {};
+      d.near.jobs.forEach(function (a) { many[a[0]] = a[17]; });
       if (close.length) {
         found = found.concat(close);
-        html += nearHead(d) + close.map(function (j, i) { return H.card(j, d.near.jobs[i] && d.near.jobs[i][0] === j[0] && d.near.jobs[i][17] || 0, null, false, true); }).join('');
+        html += nearHead(d) + close.map(function (j) { return H.card(j, many[j[0]] || 0, null, false, true); }).join('');
       }
     }
     if (!append) { var lz = 0; html = html.replace(/ loading="lazy"/g, function (m) { return lz++ < 5 ? '' : m; }); }        // the logos of the first screen at once
@@ -439,7 +444,10 @@
     saveBtn.textContent = 'Save this search'; saveBtn.disabled = false;
     paintApplied();
     hint.hidden = true; hint.innerHTML = '';
-    if (!qs && first && !muted()) {                  // nothing chosen: the first page that came with the page, no request at all
+    // nothing chosen: the first page that came with the page, no request at all. It lists every country's remote jobs, so with "Remote open to
+    // India" ticked the list is asked for, as "Show more" always asked (25 Dec 2026: rows 1-50 were of the one list and 51-100 of the other)
+    var ready = !qs && first && !muted();
+    if (ready && !(fRc && fRc.checked && rcCC)) {
       if (ctl) try { ctl.abort(); } catch (e) {}
       asked++; show(first, false); return;
     }
@@ -452,13 +460,23 @@
         hint.innerHTML = 'No remote job for this search says that it is open to ' + H.esc(rcName || 'your country') + '. ' + (all.total === 1 ? 'This one names' : 'These name') + ' other countries, or none: check the place before you apply.' + (hint.hidden ? '' : ' ' + hint.innerHTML);
         hint.hidden = false;
       };
+      var free = function (all) { all.without = {}; all.near = null; };          // the links of a list without the country would ask for it again
+      if (rcFree === qs) free(d);
       if (d.total || !(fRemote.checked && fRc && fRc.checked && rcCC) || rcSaid || rcHand) { show(d, false); if (rcFree === qs && d.total && !d.fuzzy) say(d); return; }
       fRc.checked = false;
       return askTwice(qs, 0).then(function (all) {
         if (!all.total || all.fuzzy) { fRc.checked = true; show(d, false); return; }
-        rcFree = qs; paintApplied(); show(all, false); say(all);
+        rcFree = qs; paintApplied(); free(all); show(all, false); say(all);
+      }, function (err) {                                       // the second question failed: the answer to the first one stays
+        if (err && (err.stale || err.name === 'AbortError')) throw err;
+        fRc.checked = true; show(d, false);
       });
-    }).then(null, fail);
+    }).then(null, function (err) {
+      if (ready && !(err && (err.stale || err.name === 'AbortError'))) {          // the page's own first rows are better than none: every country's, and "Show more" goes on with those
+        asked++; fRc.checked = false; rcFree = qs; paintApplied(); show(first, false); return;
+      }
+      return fail(err);
+    });
   };
   // Nothing found: say which single filter stands in the way and how many jobs appear without it, one click each (the server counts them).
   var hint = document.createElement('p'); hint.className = 'relax'; hint.hidden = true; list.parentNode.insertBefore(hint, list);
@@ -507,12 +525,12 @@
     else if (k === 'q') { q.value = ''; if (!sortTouched) sort.value = 'new'; }
     else if (k.indexOf('skill:') === 0) skills = skills.filter(function (s) { return s !== k.slice(6); });
     else if (boxes[k]) boxes[k].checked = false; else if (sels[k]) sels[k].value = '';
-    paintChips(); run();
+    unsay(k); paintChips(); run();
   });
   // each filter as the visitor set it, for "without …" (search_page.py named(), word for word)
   var dropNames = function () {
     var in_ = function (t) { return t ? '“' + t + '”' : ''; }, of = function (el) { return el && el.value ? in_(text(el).replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, '').replace(/\s*\((?!country).*\)$/, '')) : ''; };
-    return { q: 'the words “' + q.value.trim() + '”', cat: of(cat), lvl: of(lvl), loc: of(loc), city: in_(city.value.trim()), sal: sal.value === '1' ? '“Pay stated”' : of(sal), age: of(age), perk: of(perk), kind: of(kind), shift: of(shf), etype: of(etype),
+    return { q: 'the words “' + q.value.trim() + '”', cat: of(cat), lvl: of(lvl), loc: of(loc), city: in_(city.value.trim()), sal: sal.value === '1' ? '“Pay stated”' : of(sal), age: of(age), perk: of(perk), kind: of(kind), shift: of(shf) || 'the schedule', etype: of(etype) || 'the job type',          // said in the words ("part-time nurse")
       co: in_(coOne.value), remote: '“Remote”', hybrid: '“Hybrid”', xl: 'the levels left out', entry: '“Entry-level”', crypto: '“Crypto & web3”', any: '“Work from anywhere”', real: 'the 90-day limit', skills: in_(skills.join(' + ')) };
   };
   // Fewer than five jobs (25 Dec 2026: 90 of the 640 searches ChatGPT made in a day): the list goes on with the jobs of the same search without the
@@ -545,6 +563,10 @@
     }).join(' ');
     hint.hidden = false;
   };
+  // the words that say a filter go with it: "remote nurse" without Remote is "nurse" (search_engine.py unsaid() the same)
+  var SAID = { remote: /\bremote\b/gi, entry: /\bentry[- ]level\b/gi, etype: /\b(?:part|full)[- ]?time\b/gi,
+    shift: /\b(?:night|3rd|third|overnight|graveyard|evening|2nd|second|swing|day|1st|first|morning|rotating)[- ]shifts?\b|\bweekends?(?:[- ](?:only|shifts?|work))?\b|\bflexible (?:hours|schedules?|work(?:ing)? hours)\b/gi };
+  var unsay = function (k) { if (!SAID[k]) return; var t = q.value.replace(/\s+/g, ' ').replace(SAID[k], ' ').replace(/\s+/g, ' ').trim(); if (t || k !== 'shift') q.value = t; };
   var dropped = function (ev) {
     var fixQ = ev.target.getAttribute && ev.target.getAttribute('data-q');
     if (ev.target.getAttribute && ev.target.getAttribute('data-newest')) { sort.value = 'new'; sortTouched = true; run(); return; }
@@ -553,7 +575,7 @@
     var boxes = { remote: fRemote, hybrid: fHybrid, entry: fEntry, crypto: fCrypto, any: fAny, real: fReal }, sels = { cat: cat, lvl: lvl, loc: loc, city: city, sal: sal, age: age, perk: perk, kind: kind, shift: shf, etype: etype, co: coOne };
     if (k === 'xl') xlBoxes.forEach(function (x) { x.checked = false; });
     if (k === 'q') q.value = ''; else if (k === 'skills') { skills = []; paintChips(); } else if (boxes[k]) boxes[k].checked = false; else if (sels[k]) sels[k].value = '';
-    run();
+    unsay(k); run();
   };
   hint.addEventListener('click', dropped);
   list.addEventListener('click', function (ev) { if (ev.target.closest('.sx-near')) { dropped(ev); scrollTo(0, Math.min(scrollY, count.getBoundingClientRect().top + scrollY - 90)); } });
@@ -562,7 +584,7 @@
   q.addEventListener('input', function () { if (!sortTouched) sort.value = q.value.trim() ? 'rel' : 'new'; clearTimeout(timer); timer = setTimeout(run, 300); });
   sort.addEventListener('change', function () { sortTouched = true; });
   var ctimer; city.addEventListener('input', function () { clearTimeout(ctimer); ctimer = setTimeout(run, 400); });
-  if (fRc) fRc.addEventListener('change', function () { rcHand = true; });      // before run() below
+  if (fRc) fRc.addEventListener('change', function () { rcHand = true; rcFree = null; });      // before run() below
   [cat, lvl, loc, sal, age, perk, kind, shf, etype, sort, fRemote, fHybrid, fEntry, fCrypto, fAny, fReal, fTi, fNosal, fRc].concat(xlBoxes).forEach(function (el) { if (el) el.addEventListener('change', run); });
   // words and companies the visitor never wants to see: remembered in this browser, applied to every list
   var drawMuted = function () {
@@ -589,10 +611,10 @@
     if (i >= 0) skills.splice(i, 1); else skills.push(s);
     paintChips(); run();
   });
-  more.addEventListener('click', function () {                // the next 50 rows of the same search, never past the engine's limit
+  more.addEventListener('click', function () {                // the next 50 rows of the same search, never past the engine's limit; from two rows back, for a job may have closed above since
     if (got >= DEEPEST) { paintCap(); return; }
     more.disabled = true;
-    askTwice(query(), got).then(function (d) { show(d, true); }, function (err) {
+    askTwice(query(), Math.max(0, got - 2)).then(function (d) { show(d, true); }, function (err) {
       if (err && (err.stale || err.name === 'AbortError')) return;
       more.disabled = false;
       if (err && err.status === 400 && err.body && err.body.deepest > 0) { paintCap(Number(err.body.deepest)); return; }      // past the limit
@@ -917,7 +939,7 @@
       if (!rcSaid) { H.set('hrn_cc', cc0); H.set('hrn_ccn', G.c[cc0][0]); rcName = G.c[cc0][0]; }
       $('f-rc-l').textContent = 'Remote open to ' + (G.c[rcCC] || G.c[cc0])[0]; $('f-rc-w').title = 'Hide remote jobs that are closed to this country';
       $('f-rc-w').hidden = false;
-      if (fresh && !rcOff) { fRc.checked = true; rcTick(); if (fRc.checked) run(); }               // first visit: the list again, now for this country
+      if (fresh && !rcOff) { fRc.checked = true; rcTick(); if (fRc.checked || list.querySelector('.sx-near') || !hint.hidden || list.getAttribute('aria-busy') === 'true') run(); }               // first visit: the list again, now for this country, or the counts of "without Dallas", also when that answer is still on its way
     }
     if (!c || !c[1] || !c[2] || !Array.prototype.some.call(loc.options, function (o) { return o.value === c[1]; })) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn nearbtn';
@@ -941,13 +963,13 @@
     return places.filter(function (p) { return p.names.indexOf(t) >= 0; })[0] || null;
   };
   if (wh && whParts.length > 1 && !loc.value && !city.value) {
-    var first = whParts[0], rest = whParts.slice(1), remoteFirst = /^(?:fully[- ])?remote$/i.test(first);
-    var pFirst = placeOf(first), pRest = null;
+    var town = whParts[0], rest = whParts.slice(1), remoteFirst = /^(?:fully[- ])?remote$/i.test(town);          // not "first", which is the page's own first list
+    var pFirst = placeOf(town), pRest = null;
     rest.forEach(function (x) { if (!pRest && placeOf(x)) pRest = placeOf(x); });
     if (remoteFirst) { fRemote.checked = true; if (pRest) loc.value = pRest.v; }
     else if (pFirst) loc.value = pFirst.v;
-    else if (pRest && /^[a-z][a-z .'-]{1,38}$/i.test(first)) { loc.value = pRest.v; city.value = first; }
-    wh = loc.value || city.value || remoteFirst ? '' : first;     // a place the menu does not know: its first part is searched as before
+    else if (pRest && /^[a-z][a-z .'-]{1,38}$/i.test(town)) { loc.value = pRest.v; city.value = town; }
+    wh = loc.value || city.value || remoteFirst ? '' : town;     // a place the menu does not know: its first part is searched as before
   }
   if (wh) q.value = (q.value + ' in ' + wh).trim();
   // The place as other job sites write it in an address (location=, l=), or a loc= the menu does not have ("Austin, TX"): it was dropped

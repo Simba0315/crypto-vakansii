@@ -1517,6 +1517,7 @@ nav a.nl.hasmenu:has(+.nlb:hover){color:var(--text);background-color:var(--bg2)}
 .rbc-fix li{margin:4px 0}
 .rbc-fix b{color:var(--text);font-weight:650}
 .rbc-add{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.licg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-right:6px}.licg small{color:var(--muted);font-size:12.5px}
 .rbc-jd{margin-top:8px}
 .rbc-jd summary{cursor:pointer;font-weight:600;font-size:14px;text-decoration:underline;text-decoration-color:var(--brand);text-underline-offset:3px}
 .rbc-jd textarea{width:100%;margin-top:8px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--text)}

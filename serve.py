@@ -183,6 +183,36 @@ def plain_list(qs):
             "list_url": build.FULL + ask_jobs.address(p)}
 
 
+def open_jobs(p, until=None):
+    """The search engine's list (search_engine.listing) without the jobs that live.py has seen leave their employer's list since the index was loaded
+    (25 Dec 2026). live.py takes a closed job out of the index itself (search_put), so one can stand here only for the few minutes between a new index
+    and live.py's next round. Then the engine is asked once more without them: an open posting of the same role takes the row, and the numbers are of
+    open jobs. What is still closed after that, or when there is no time to ask, goes from the page; a row that speaks for more postings of its role
+    stays, for they may be open. "next": the row the page after this one begins with, the ones just taken out counted."""
+    until = min(until or 1e18, time.monotonic() + search_engine.LOOKS)
+    def closed(got):
+        near = got.get("near")
+        try: return STORE.shut([h["slug"] for h, _ in got["hits"] + (near["hits"] if near else [])]) if time.monotonic() < until else set()
+        except records.FAULTS as err: sys.stderr.write(f"open jobs: {err!r}\n"); return set()
+    got = search_engine.listing(p, until=until)
+    shut, gone = closed(got), set()
+    while shut - gone and len(gone) < 60 and until - time.monotonic() > 1.5:       # again while a closed posting only made room for the next closed one of its role
+        gone |= shut
+        try: got = search_engine.listing({**p, "gone": sorted(gone)}, until=until); shut = closed(got)
+        except records.FAULTS as err: sys.stderr.write(f"open jobs, second look: {err!r}\n"); break
+    near, end = got.get("near"), p["offset"] + len(got["hits"])
+    if shut:
+        left = lambda hits: [x for x in hits if x[0]["slug"] not in shut or x[1]]
+        hits = left(got["hits"])
+        got = {**got, "hits": hits, "total": got["total"] - len(got["hits"]) + len(hits)}
+        if near:
+            some = left(near["hits"]); off = len(near["hits"]) - len(some)
+            got["near"] = {**near, "hits": some, "total": near["total"] - off}
+            got["without"] = {**got["without"], near["drop"]: got["without"].get(near["drop"], near["total"]) - off}
+            if not some: del got["near"]
+    return {**got, "next": end}
+
+
 def mcp_search(args):
     """search_jobs: (the answer in words, the same as data). The search page's own search with its filters (ask_jobs.params); while the search
     engine does not answer, the words alone in the records file, and the answer says that the filters were not applied."""
@@ -190,21 +220,22 @@ def mcp_search(args):
     url = build.FULL + ask_jobs.address(p)
     try:
         if not search_engine.ready(): raise OSError("no index")
-        got = search_engine.listing({**p, "near": True})
+        got = open_jobs({**p, "near": True})
         more = {h["slug"]: extra for h, extra in got["hits"]}
         tell = lambda more: [told(j, day, more.get(j["slug"], 0)) for j, day in STORE.told(list(more)) if not j.get("tg")]       # Telegram's terms forbid handing channel posts to AI: those stay on the site only
         items, near = tell(more), got.get("near")
-        others = tell({h["slug"]: extra for h, extra in near["hits"]}) if near else []         # fewer than five jobs: the closest others too (25 Dec 2026)
-        return ask_jobs.text(p, got["total"], items, got["without"], url, got["fuzzy"] or got.get("begun"), near, others), {
+        try: others = tell({h["slug"]: extra for h, extra in near["hits"]}) if near else []         # fewer than five jobs: the closest others too (25 Dec 2026)
+        except records.FAULTS as err: others = []; sys.stderr.write(f"mcp search, close matches: {err!r}\n")
+        return ask_jobs.text(p, got["total"], items, got["without"], url, got["fuzzy"] or got.get("begun"), near, others, got["next"] - p["offset"], got["more"]), {
             "total": got["total"], "page": p["offset"] // p["limit"] + 1, "more": got["more"], "jobs": items, "list_url": url,
             **({"close_matches": {"without": ask_jobs.WITHOUT.get(near["drop"], "one filter"), "total": near["total"], "jobs": others}} if others else {})}
-    except (OSError, KeyError) as err:
+    except records.FAULTS as err:
         sys.stderr.write(f"mcp search: {err!r}\n")
     total, js = STORE.search(" ".join(x for x in (p["q"], str(args.get("location") or "")) if x), remote=p["remote"], limit=p["limit"], offset=p["offset"])
     items = [told(j, day) for j, day in STORE.told([j["slug"] for j in js if not j.get("tg")])]
     left = [k for k in ("field", "entry_level", "job_type", "schedule", "min_salary", "pay_stated", "posted_within_days") if args.get(k)]
     note = f" The search is being reloaded: only the words were matched, not {', '.join(left)}." if left else ""
-    return ask_jobs.text(p, total, items, {}, url) + note, {"total": total, "page": p["offset"] // p["limit"] + 1, "more": total > p["offset"] + len(js), "jobs": items, "list_url": url}
+    return ask_jobs.text(p, total, items, {}, url, found=len(js)) + note, {"total": total, "page": p["offset"] // p["limit"] + 1, "more": total > p["offset"] + len(js), "jobs": items, "list_url": url}
 
 
 def mcp_call(name, args):
@@ -250,6 +281,9 @@ def mcp(msg):
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": f"Unknown tool: {prm.get('name')}"}}
         except (LookupError, ValueError, TypeError) as err:
             return ok({"content": [{"type": "text", "text": str(err)}], "isError": True})
+        except records.FAULTS as err:                            # the store did not answer either
+            sys.stderr.write(f"mcp {prm.get('name')}: {err!r}\n")
+            return ok({"content": [{"type": "text", "text": "The jobs are being reloaded. Try again in a minute."}], "isError": True})
     return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": f"Unknown method: {method}"}}
 
 
@@ -405,17 +439,19 @@ class Handler(SimpleHTTPRequestHandler):
     def search_page(self, qs):
         """The search page for one search, its jobs in the HTML (search_page.draw), or None: then the page goes out as built and app.js
         asks for the list, as every search did until 23 Dec 2026. At most PAGE_SLOTS at once: assistants' crawlers open 18,000 a day."""
+        until = time.monotonic() + search_engine.LOOKS           # the wait for a slot counts: nginx gives up after eight seconds
         if not PAGE_SLOTS.acquire(timeout=1): return None
         try:
             if not search_engine.ready(): return None
             built = search_template()
             p = search_page.params(qs)
-            got = search_engine.listing(p)
-            rows = STORE.cards(got["hits"])
+            got = open_jobs(p, until)
+            rows = STORE.cards(got["hits"], until)
             if got["hits"] and not rows: return None
-            near = STORE.cards(got["near"]["hits"]) if got.get("near") else []
+            try: near = STORE.cards(got["near"]["hits"], until) if got.get("near") else []
+            except records.FAULTS as err: near = []; self.log_error("search page, close matches %s: %r", self.path[:200], err)
             return search_page.draw(built[1], qs, p, got, rows, built[2], build.SITE, build.FULL, near)
-        except (OSError, ValueError, KeyError, records.Busy) as err:
+        except records.FAULTS as err:
             self.log_error("search page %s: %r", self.path[:200], err)
             return None
         finally:
@@ -449,7 +485,7 @@ class Handler(SimpleHTTPRequestHandler):
         if p["seen"] and not search_engine.has("fs"):            # an index loaded before the hour could be asked for: not every job instead
             return self.send_json(503, {"error": "not known yet; try again after the next update"}, [("Cache-Control", "no-store"), ("Retry-After", "600")])
         try:
-            got = search_engine.listing({**p, "limit": search_engine.PAGE} if p["seen"] else p)
+            got = open_jobs({**p, "limit": search_engine.PAGE} if p["seen"] else p)
         except (OSError, ValueError, KeyError) as err:
             self.log_error("list %s: %r", key[:200], err)
             return self.list_stale(key) or self.send_json(503, {"error": "search engine unavailable"}, [("Cache-Control", "no-store"), ("Retry-After", "30")])
@@ -458,7 +494,7 @@ class Handler(SimpleHTTPRequestHandler):
             got["hits"] = sorted(got["hits"], key=lambda h: build.slugify(h[0].get("company") or "") not in build.LOGOS)[:p["limit"]]
         if p["ids"]: STORE.read_days([h[0] for h in got["hits"]])       # the jobs a person saved (My jobs): the day each was last on its employer's list
         rows = lambda hits: [search_engine.row(src, extra, build.slugify(src.get("company") or "") in build.LOGOS, stamp) for src, extra in hits]
-        body = json.dumps({"total": got["total"], "offset": p["offset"], "more": got["more"], "fuzzy": got["fuzzy"], "exact": got["exact"], **({"begun": True} if got.get("begun") else {}),
+        body = json.dumps({"total": got["total"], "offset": p["offset"], "next": got["next"], "more": got["more"], "fuzzy": got["fuzzy"], "exact": got["exact"], **({"begun": True} if got.get("begun") else {}),
                            "without": got["without"], **({"sum": got["sum"]} if "sum" in got else {}),
                            **({"near": {"drop": got["near"]["drop"], "total": got["near"]["total"], "jobs": rows(got["near"]["hits"])}} if got.get("near") else {}), "jobs": rows(got["hits"])},
                           ensure_ascii=False, separators=(",", ":"))

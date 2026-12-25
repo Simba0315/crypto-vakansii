@@ -248,15 +248,20 @@ def live_back():
     return {a: b for a, _, b in live_downs() if b}
 
 
-GONE_KEPT = [0.0, {}]
+GONE_KEPT, GONE_LOCK = [0.0, {}], threading.Lock()
 
 
 def live_gone():
     """{address: the day live.py saw the job leave its board}, of the last two weeks, kept a minute (24 Dec 2026: "More like this" named jobs that had closed
     since the last upload)."""
-    if time.monotonic() - GONE_KEPT[0] > 60 or not GONE_KEPT[0]:
-        since = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
-        GONE_KEPT[:] = [time.monotonic(), dict(live_row("SELECT slug, closed FROM live WHERE closed >= ?", (since,)) or [])]
+    old = lambda: time.monotonic() - GONE_KEPT[0] > 60 or not GONE_KEPT[0]
+    if old() and GONE_LOCK.acquire(blocking=not GONE_KEPT[0]):       # one request reads it anew, the others go on with what is kept
+        try:
+            if old():
+                got = live_row("SELECT slug, closed FROM live WHERE closed >= ?", ((datetime.date.today() - datetime.timedelta(days=14)).isoformat(),))
+                # a reading that fails leaves the days known so far and is tried again in ten seconds
+                GONE_KEPT[:] = [time.monotonic() - (50 if got is None else 0), GONE_KEPT[1] if got is None else dict(got)]
+        finally: GONE_LOCK.release()
     return GONE_KEPT[1]
 
 
@@ -326,6 +331,9 @@ class Busy(RuntimeError):
     """The store's lock stayed taken for WAIT seconds: the request is answered at once instead of joining the queue."""
 
 
+FAULTS = (OSError, ValueError, KeyError, sqlite3.Error, Busy)      # what a reading of the store can end with: the caller goes on without it
+
+
 class Guard:
     """The lock a job page is drawn under, taken for at most WAIT seconds. 26 Nov 2026, 06:57-08:09 UTC: one request held the plain lock and
     every other job page and search queued behind it, one thread and one socket each, until serve.py reached its 1,024 open files and
@@ -347,6 +355,14 @@ class Guard:
     def __exit__(self, *exc):
         self.since = 0.0
         self.lock.release()
+
+    @contextlib.contextmanager
+    def by(self, until):
+        """The same lock for a caller who has only until this moment (time.monotonic()): a search page, which nginx gives up on after eight seconds."""
+        if not self.lock.acquire(timeout=max(0.0, min(until - time.monotonic(), self.WAIT))): raise Busy("the job store is busy")
+        self.since, self.told = time.monotonic(), False
+        try: yield self
+        finally: self.__exit__()
 
     def watch(self):
         while True:
@@ -536,14 +552,19 @@ class Store:
             got = {s: json.loads(r) for s, r in con.execute(f"SELECT slug, rec FROM jobs WHERE slug IN ({','.join('?' * len(slugs))})", list(slugs))}
         return [got[s] for s in slugs if s in got]
 
-    def cards(self, hits):
+    def cards(self, hits, until=None):
         """The rows of a list, [HTML], for the search engine's hits [(its _source, other postings of the role)], as a list page draws them
         (build.card), as of now. A job live.py found since the last upload is read from its store; one that has closed since the index
-        was loaded is left out. The duties line is the index's own (sum): build.duty() keeps every line it has read, for a build."""
+        was loaded is left out. The duties line is the index's own (sum): build.duty() keeps every line it has read, for a build.
+        until: the moment (time.monotonic()) by which the rows are needed; Busy when the page lock is not free by then."""
+        if not hits: return []
+        if until and time.monotonic() > until: raise Busy("no time left to read the rows")
         got = {j["slug"]: j for j in self.records([h["slug"] for h, _ in hits])}
         for h, _ in hits:
-            if h["slug"] not in got and (j := self.record(h["slug"])): got[h["slug"]] = j
-        with self.lock:
+            if h["slug"] in got: continue
+            if until and time.monotonic() > until - 0.5: raise Busy("no time left to read the rows")          # drawing them takes the rest
+            if j := self.record(h["slug"]): got[h["slug"]] = j
+        with self.lock.by(until) if until else self.lock:
             b = self.b
             if self.live: b.NOW, b.TODAY = int(time.time()), datetime.date.today().isoformat()
             else: b.NOW, b.TODAY = self.when["now"], self.when["today"]
@@ -633,6 +654,14 @@ class Store:
         if at and datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") > str(j.get("checked_at") or ""):
             j["checked_at"] = datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         return at
+
+    def shut(self, slugs):
+        """Those of the jobs that live.py saw close in the last two weeks and that no later reading found open again (live_gone, live_closed)."""
+        gone = live_gone() if slugs else {}
+        some = [s for s in slugs if gone.get(s)]
+        if not some: return set()
+        kept = {j["slug"]: j for j in self.records(some)}
+        return {s for s in some if s not in kept or live_closed(gone[s], kept[s])}
 
     def told(self, slugs):
         """[(record, the day it was last found on its employer's list when that is long ago, else "")] of these jobs, in the order given, for an

@@ -13,7 +13,7 @@ What Lucene adds over FTS5: search that forgives typos ("pyhton" finds Python), 
 "engineer"), synonyms ("k8s" finds Kubernetes), counts for the filters computed with the search ("Remote 812, Senior 230"),
 and a phrase in the title ranked first.
 """
-import datetime, hashlib, html, json, os, re, sqlite3, sys, time, urllib.error, urllib.request
+import datetime, hashlib, html, http.client, json, os, re, sqlite3, sys, time, urllib.error, urllib.request
 from functools import partial
 from pathlib import Path
 
@@ -87,7 +87,11 @@ def call(method, path, body=None, timeout=10.0, ndjson=False):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as err:
-        raise OSError(f"OpenSearch {method} {path}: {err.code} {err.read()[:300]!r}") from None
+        try: said = err.read()[:300]
+        except (OSError, http.client.HTTPException): said = b""      # the error itself was cut short
+        raise OSError(f"OpenSearch {method} {path}: {err.code} {said!r}") from None
+    except (http.client.HTTPException, ValueError) as err:       # an answer cut short
+        raise OSError(f"OpenSearch {method} {path}: {err!r}") from None
 
 
 # "Director and above" in the level filter: the same words as EXEC in assets/site.js
@@ -569,6 +573,7 @@ BOTH_HOURS = "Full-time or part-time"          # a job offered either way holds 
 # is the search without its words. Of 640 searches ChatGPT made on 24 Dec, 90 found fewer than five jobs and ended there: "Project
 # coordinator in Dallas, last 7 days" one job, with 67 of the same search a week older. Now such a list goes on with those.)
 RELAX = ("age", "sal", "perk", "shift", "kind", "etype", "xl", "lvl", "entry", "remote", "hybrid", "any", "crypto", "real", "skills", "city", "loc", "co", "cat", "q")
+LOOKS = 6.0                                    # seconds a page's looks take together: nginx gives up on the page after eight
 LEFT, NEAR_ROWS = 5, 10                        # fewer jobs than this: up to so many of the closest search follow them (never without the words, the field or the employer)
 SRC = ["slug", "title", "company", "place", "remote", "hybrid", "featured", "crypto", "anywhere", "pool", "urgent", "cat", "level", "tags",
        "salary", "posted", "pay_hi", "places", "perks", "etype", "t", "fs", "cc", "sum", "yrs", "nv", "ck", "shift"]
@@ -581,6 +586,22 @@ SHIFT_SAID = (("night", r"\b(?:night|3rd|third|overnight|graveyard)[- ]shifts?\b
               ("rotating", r"\brotating[- ]shifts?\b"), ("weekend", r"\bweekends?(?:[- ](?:only|shifts?|work))?\b"), ("flex", r"\bflexible (?:hours|schedules?|work(?:ing)? hours)\b"))
 NEWEST = [{"premium": "desc"}, {"rot": "asc"}, {"pinned": "desc"}, {"featured": "desc"}, {"ts": "desc"}, {"slug": "asc"}]   # build.order()
 WEEK = 7 * 86400
+# how the words say a filter: without Remote the search "remote nurse" is "nurse"
+SAID = {"remote": r"\bremote\b", "entry": r"\bentry[- ]level\b", "etype": r"\b(?:part|full)[- ]?time\b", "shift": "|".join(rx for _, rx in SHIFT_SAID)}
+
+
+def unsaid(q, k):
+    """The words without those that say the filter k (read_query, split_words). A schedule that is the whole search stays a word."""
+    left = " ".join(re.sub(SAID[k], " ", " ".join(q.split()), flags=re.I).split()) if k in SAID else q
+    return left if left or k != "shift" else q
+
+
+def relaxed(p, k):
+    """The same search without the filter k, as the page asks it after a click on its link: the words that said the filter are gone too, and without
+    the place the page asks for the jobs open to the visitor's country."""
+    p = {**p, "q": unsaid(p["q"], k)}
+    if p["rcd"] and not p["rc"] and k in ("loc", "city") and not p[{"loc": "city", "city": "loc"}[k]]: p["rc"] = p["rcd"]
+    return p
 
 
 def params(qs):
@@ -598,6 +619,7 @@ def params(qs):
     p["loc"] = one("loc").lower() if SLUG.fullmatch(one("loc").lower()) else ""
     p["city"] = " ".join(one("city").lower().split())[:60]
     p["rc"] = one("rc").upper() if re.fullmatch(r"[A-Za-z]{2}", one("rc")) else ""
+    p["rcd"] = one("rcd").upper() if re.fullmatch(r"[A-Za-z]{2}", one("rcd")) else ""       # the visitor's country: the page asks for it by itself once no place is named (listing)
     sal = num("sal"); p["sal"] = 1 if sal == 1 else sal if 1000 <= sal <= 10_000_000 else 0
     p["age"] = min(num("age"), 3650)
     p["xl"] = [x for x in listed("xl", 4, 10) if x in LEVELS]
@@ -673,13 +695,14 @@ def list_filters(p, today, drop="", said_remote=False, read=None):
     if p.get("times"): f.append({"bool": {"should": [{"terms": {"shift": p["times"]}}, {"bool": {"must_not": [{"terms": {"shift": ["day", "evening", "night"]}}]}}], "minimum_should_match": 1}})
     if p.get("np"): no.append({"term": {"pool": True}})
     if p.get("onsite"): no.append({"term": {"remote": True}})
-    if p.get("co"): f.append({"term": {"company.raw": p["co"]}})
+    if on("co"): f.append({"term": {"company.raw": p["co"]}})
     if p.get("after"):
         a = str(p["after"]); f.append({"range": {"posted": {"gt": f"{a[:4]}-{a[4:6]}-{a[6:]}"}}})
     if p.get("seen"): f += [{"range": {"fs": {"gte": p["seen"], "lt": p["seen"] + 3600}}}, {"range": {"posted": {"gte": (today - datetime.timedelta(days=NEWS)).isoformat()}}}]
     if p.get("xc"): no.append({"terms": {"company.raw": p["xc"]}})
     no += [{"match_phrase": {"title": w}} for w in p.get("xw") or []]
     if p.get("ids"): f.append({"terms": {"slug": p["ids"]}})
+    if p.get("gone"): no.append({"terms": {"slug": p["gone"]}})              # jobs that closed and still stand in the index (serve.open_jobs)
     return f, no
 
 
@@ -788,7 +811,8 @@ def list_body(p, today, fuzzy=False, drop="", count=False, begun=False):
             ["_score", {"pay_hi": {"order": "desc", "missing": "_last"}}] + NEWEST if p["sort"] == "sal" and words else
             [{"pay_hi": {"order": "desc", "missing": "_last"}}] + NEWEST if p["sort"] == "sal" else
             NEWEST[:4] + ["_score"] + NEWEST[4:] if words else NEWEST)
-    body = {"size": p["limit"], "from": p["offset"], "_source": SRC, "track_total_hits": True, "query": q, "sort": sort,
+    # one row more than the page shows, where the engine's window allows it: is there a next page? (rows() in listing cuts it off)
+    body = {"size": min(p["limit"] + 1, DEEPEST - p["offset"]), "from": p["offset"], "_source": SRC, "track_total_hits": True, "query": q, "sort": sort,
             "collapse": {"field": "ckey", "inner_hits": {"name": "same", "size": 0}}}     # one row per role, "+N more locations"
     if p.get("seen") and "bool" in body["query"]:                # one hour of the dial: one job of each company, office and tech work first, the newest first
         body["collapse"] = {"field": "company.raw"}
@@ -812,20 +836,29 @@ def msearch(bodies, timeout):
 def closest(without, total=0):
     """The filter whose loss widens a search the least and still helps: the first of RELAX that adds three jobs, else the first that adds
     any. "" when only the words, the field, the employer or nothing could go: other work is no close match."""
-    may = [k for k in RELAX if k in without and k not in ("q", "cat", "co")]
+    may = [k for k in RELAX if k in without and k not in ("q", "cat", "co", "real")]
     return next((k for k in may if without[k] >= total + 3), may[0] if may else "")
 
 
-def listing(p, today=None, timeout=2.5):
+def listing(p, today=None, timeout=2.5, until=None):
     """One page of the list: {"total": jobs that match (each posting counted), "hits": [(_source, other postings of the same role)],
     "fuzzy", "exact", "without": {filter: jobs that match without it, in RELAX's order} when nothing or (near=1) little matches, "more": whether a
     next page exists, "near": {"drop": filter, "total", "hits"} with near=1, the jobs of the same search without that one filter}.
+    until: the moment (time.monotonic()) by which the answer is needed.
     Raises OSError when OpenSearch is not there or does not answer in time."""
     if not URL: raise OSError("HRN_OPENSEARCH is not set")
     today = today or datetime.datetime.now(datetime.timezone.utc).date()
-    r = call("POST", f"/{ALIAS}/_search", fit(list_body(p, today)), timeout=timeout)
+    until = min(until or 1e18, time.monotonic() + LOOKS)
+    def spare(what="the search"):
+        """The seconds the next request may take; no request is begun with less than a third of a second left."""
+        left = until - time.monotonic()
+        if left < 0.3: raise OSError(f"no time left for {what}")
+        return min(timeout, left)
+    rows = lambda r: [(h["_source"], max(0, ((h.get("inner_hits") or {}).get("same", {}).get("hits", {}).get("total") or {}).get("value", 1) - 1)) for h in r["hits"]["hits"]]
+    r = call("POST", f"/{ALIAS}/_search", fit(list_body(p, today)), timeout=spare())
     total, fuzzy, exact, without, begun = r["hits"]["total"]["value"], False, 0, {}, False
     if p["count"]: return {"total": total, "hits": [], "fuzzy": False, "exact": 0, "without": {}, "more": False, "begun": False}
+    found = rows(r)
     read = read_query(p["q"])
     words = read["words"]
     if words and total < HALF and not p["ids"] and not (read["role"] and has("roles") and not p["ti"]):        # the name of a role is no typo
@@ -834,35 +867,39 @@ def listing(p, today=None, timeout=2.5):
         alone = params({"q": [p["q"]], "ti": ["1" if p["ti"] else ""]})
         try:
             a, b, rf, c, rb = msearch([list_body(alone, today, count=True), list_body(alone, today, fuzzy=True, count=True), list_body(p, today, fuzzy=True),
-                                       list_body(alone, today, count=True, begun=True), list_body(p, today, begun=True)], timeout)
-        except OSError:                                        # too slow a second look must not cost the visitor the list already found
-            if not total: raise
+                                       list_body(alone, today, count=True, begun=True), list_body(p, today, begun=True)], spare("the look for a typo"))
+            na, nb, nc, nf, ng = (x["hits"]["total"]["value"] + 0 for x in (a, b, c, rf, rb)); f_, b_ = rows(rf), rows(rb)
+            if not all(h.get("slug") for h, _ in f_ + b_): raise ValueError("a hit without its address")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:      # too slow or broken a second look must not cost the visitor the list already found
+            if not total: raise OSError(f"the look for a typo: {err!r}") from err
         else:
-            na, nb, nc = (x["hits"]["total"]["value"] for x in (a, b, c))
             begun = prefer_begun(na, nc, nb)                   # or a word half written ("supply chain ana")
-            if begun and rb["hits"]["total"]["value"] >= total: r, exact, total = rb, na, rb["hits"]["total"]["value"]
-            elif total < FEW and prefer_fuzzy(na, nb) and rf["hits"]["total"]["value"] > total:
-                r, fuzzy, exact = rf, True, na
-                total = r["hits"]["total"]["value"]
-    rows = lambda r: [(h["_source"], max(0, ((h.get("inner_hits") or {}).get("same", {}).get("hits", {}).get("total") or {}).get("value", 1) - 1)) for h in r["hits"]["hits"]]
-    hits, near = rows(r), None
-    if not p["ids"] and (total == 0 or p["near"] and total < LEFT and not p["offset"] and not fuzzy):
-        keys = [k for k in RELAX if p.get(k) or (k == "remote" and read_query(p["q"])["remote"])]
+            if begun and ng >= total: r, found, exact, total = rb, b_, na, ng
+            elif total < FEW and prefer_fuzzy(na, nb) and nf > total: r, found, fuzzy, exact, total = rf, f_, True, na, nf
+    hits, near = found if p["ids"] else found[:p["limit"]], None
+    here = sum(1 + n for _, n in hits)                          # postings the rows of this page stand for
+    few = p["near"] and total < LEFT and not p["offset"] and not fuzzy and here >= total           # else the rest of its own jobs come first
+    if not p["ids"] and (total == 0 or few):
+        # the filters chosen and those the words say ("entry-level night nurse"); the employer only when something else is left to search for
+        # and no schedule that is the whole search ("night shift weekend"): without the filter its words still say it
+        keys = [k for k in RELAX if (p.get(k) or k in SAID and read.get(k)) and (k != "co" or any(p.get(x) for x in RELAX if x not in ("co", "real")))
+                and not (k == "shift" and read.get("shift") and unsaid(p["q"], k) == p["q"])]
         try:
-            got = msearch([list_body(p, today, drop=k, count=True, begun=begun and k != "q") for k in keys], timeout) if keys else []
+            got = msearch([list_body(relaxed(p, k), today, drop=k, count=True, begun=begun and k != "q") for k in keys], spare("the closest jobs")) if keys else []
             without = {k: x["hits"]["total"]["value"] for k, x in zip(keys, got) if x["hits"]["total"]["value"] > total}
-            if p["near"] and (k := closest(without, total)):
-                body = list_body({**p, "limit": NEAR_ROWS * (3 if k == "entry" else 1) + len(hits), "sum": False}, today, drop=k, begun=begun)
-                have = {h["slug"] for h, _ in hits}
-                found = [x for x in rows(call("POST", f"/{ALIAS}/_search", fit(body), timeout=timeout)) if x[0]["slug"] not in have]
+            if few and (k := closest(without, total)):
+                # every job of the search above is left out before postings of one role become one row: that row then names and counts only the others
+                body = list_body({**relaxed(p, k), "limit": NEAR_ROWS * (3 if k == "entry" else 1), "sum": False}, today, drop=k, begun=begun)
+                (body["query"].get("function_score", {}).get("query") or body["query"])["bool"].setdefault("must_not", []).append(list_body(p, today, count=True, begun=begun)["query"])
+                others = [x for x in rows(call("POST", f"/{ALIAS}/_search", fit(body), timeout=spare("the closest jobs"))) if x[0].get("slug")]
                 # who asked for entry level sees the jobs that name no level first, and "Head of Solutions Engineering" only after them;
                 # none is left out, so the number beside the line stays the number of the list it opens
-                if k == "entry": found.sort(key=lambda x: x[0].get("level") in ("Lead", "Senior"))
-                near = {"drop": k, "total": without[k], "hits": found[:NEAR_ROWS]}
-        except OSError:                                        # as above: the few jobs found are shown without the rest
-            if not total and not without: raise
+                if k == "entry": others.sort(key=lambda x: x[0].get("level") in ("Lead", "Senior"))
+                near = {"drop": k, "total": without[k], "hits": others[:NEAR_ROWS]}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:       # as above, also an answer cut short: the few jobs found are shown without the rest
+            if not total and not without: raise OSError(f"the second look: {err!r}") from err
     out = {"total": total, "hits": hits, "fuzzy": fuzzy, "exact": exact, "without": without, "begun": begun, **({"near": near} if near and near["hits"] else {}),
-           "more": not p["ids"] and len(hits) == p["limit"] and p["offset"] + p["limit"] < DEEPEST}
+           "more": not p["ids"] and len(found) > p["limit"]}
     a = r.get("aggregations")
     if a and all(k_ in a for k_ in ("remote", "pay", "fresh", "top")): out["sum"] = {"remote": a["remote"]["doc_count"], "pay": a["pay"]["doc_count"], "fresh": a["fresh"]["doc_count"],
                         "top": [[b["key"], b["doc_count"]] for b in a["top"]["buckets"]]}
@@ -1005,8 +1042,15 @@ def _test():
     assert c["query"]["bool"]["must"][0]["multi_match"]["query"] == "c++" and c["query"]["bool"]["must"][0]["multi_match"]["fuzziness"] == 0
     assert query(".NET engineer")["query"]["bool"]["must"][0]["multi_match"]["query"].lower() == ".net"
     assert query("c++", fuzzy=True)["query"]["bool"]["must"][0]["multi_match"]["fuzziness"] == 0      # no typo forgiven in C++, C#, .NET
-    assert set(RELAX) >= {k for k in params({}) if k not in ("ti", "nosal", "np", "onsite", "count", "sum", "near", "rc", "xc", "xw", "sort", "offset", "limit", "ids", "times", "sk", "seen", "after")}, "a filter without its place in RELAX"
-    assert closest({"q": 900, "loc": 3120, "age": 67}, 1) == "age" and closest({"age": 2, "loc": 30}, 1) == "loc" and closest({"age": 2}, 1) == "age" and closest({"q": 9, "cat": 40}) == "" == closest({})
+    from urllib.parse import parse_qs
+    P_, day_ = lambda s: params(parse_qs(s)), datetime.date(2026, 12, 25)
+    assert [relaxed(P_(s), k)["q"] for s, k in (("q=night+shift+weekend+nurse&shift=night", "shift"), ("q=entry++level+nurse&entry=1", "entry"), ("q=night+shift", "shift"), ("q=remote+nurse", "age"))] == ["nurse", "nurse", "night shift", "remote nurse"]
+    assert [relaxed(P_(s), "loc")["rc"] for s in ("loc=dallas&rcd=IN&real=1", "loc=dallas&rcd=IN&q=nurse", "loc=dallas&city=waco&rcd=IN&q=nurse", "loc=dallas&rc=US&rcd=IN&q=nurse")] == ["IN", "IN", "", "US"]
+    assert "company.raw" in json.dumps(list_filters(P_("co=Acme"), day_)) and "company.raw" not in json.dumps(list_filters(P_("co=Acme"), day_, drop="co"))
+    assert set(RELAX) >= {k for k in params({}) if k not in ("ti", "nosal", "np", "onsite", "count", "sum", "near", "rc", "rcd", "xc", "xw", "sort", "offset", "limit", "ids", "times", "sk", "seen", "after")}, "a filter without its place in RELAX"
+    assert closest({"q": 900, "loc": 3120, "age": 67}, 1) == "age" and closest({"age": 2, "loc": 30}, 1) == "loc" and closest({"age": 2}, 1) == "age" and closest({"q": 9, "cat": 40}) == "" == closest({}) == closest({"real": 90}) and closest({"real": 900, "loc": 30}, 1) == "loc"
+    assert [unsaid("Remote part-time Nurse", k) for k in ("remote", "etype", "entry", "loc")] == ["part-time Nurse", "Remote Nurse", "Remote part-time Nurse", "Remote part-time Nurse"]
+    assert (unsaid("night shift nurse", "shift"), unsaid("weekend", "shift"), unsaid("remote", "remote")) == ("nurse", "weekend", "")
     assert "aggs" in query("nurse") and "aggs" not in query("nurse", facets=False)          # the site's search box asks without the counts
     u = query("remote support us")["query"]["bool"]
     assert {"term": {"places": "united-states"}} in u["filter"] and [m["multi_match"]["query"] for m in u["must"]] == ["support"], u

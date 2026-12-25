@@ -332,16 +332,25 @@
     return out;
   };
   /* The skills line with the ones a posting names in front, each group in the order it was written (25 Dec 2026): the resume builder offers it
-     beside the comparison. A skill counts when the skills list finds the same one in both, or when the posting has it word for word.
+     beside the comparison. A skill counts when the skills list finds the same one in both, or when the posting has it word for word; one the
+     list knows and did not find there ("Excel" needs more than the word) when it stands in an enumeration, written the same: "Excel, SQL".
      null when there is nothing to move, or when the line has groups of its own ("Languages: Python, Go"), which a new order would break up. */
   T.askedFirst = function (skills, jd, pats) {
     var list = String(skills || '').split(/,(?!\d{3}\b)/).map(function (s) { return s.trim(); }).filter(Boolean), asked = [], rest = [], names = T.findSkills(jd, pats || []);
     if (list.length < 4 || /[:;\n]/.test(String(skills || '').trim()) || !jd) return null;
+    if (list.some(function (x) { return x.split('(').length !== x.split(')').length; })) return null;           // "Cloud (Azure, AWS)" is one entry: a new order would tear it
     var words = ' ' + String(jd).toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ';
+    var known = function (x) { return (pats || []).some(function (p) { return p[0].toLowerCase() === x.toLowerCase(); }) || T.findSkills(x, pats || []).length; };   // ".NET" is not the "net" of "net pay"
+    var safe = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }, beside = names.filter(function (n) { return jd.indexOf(n) >= 0; }).map(safe).join('|');
+    var listed = function (x) {
+      var r = safe(x);
+      if (beside && new RegExp('(?:^|[^A-Za-z0-9.+#])(?:' + r + '\\s+(?:and|or|&)\\s+(?:' + beside + ')|(?:' + beside + ')\\s+(?:and|or|&)\\s+' + r + ')(?![A-Za-z0-9+#])').test(jd)) return true;      // "SQL and Excel"
+      return new RegExp('(?:^|[^A-Za-z0-9.+#])' + r + '(?=\\s*[,;/)|•·])|[,;/(|•·]\\s*' + r + '(?![A-Za-z0-9+#])').test(jd);
+    };
     list.forEach(function (x) {
       var k = x.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim();
       (names.some(function (n) { return n.toLowerCase() === x.toLowerCase(); }) || T.findSkills(x, pats || []).some(function (n) { return names.indexOf(n) >= 0; })
-        || k.length > 2 && words.indexOf(' ' + k + ' ') >= 0 ? asked : rest).push(x);
+        || (known(x) ? listed(x) : k.length > 2 && words.indexOf(' ' + k + ' ') >= 0) ? asked : rest).push(x);
     });
     var to = asked.concat(rest).join(', ');
     return !asked.length || !rest.length || to === list.join(', ') ? null : { asked: asked, rest: rest, line: to };
@@ -361,27 +370,36 @@
     });
     return cat(out, '\n\n');
   };
-  T.matchResume = function (resume, jd, pats, title) {
+  // lics (T.licPats) is optional: with it the licenses the posting asks for count beside the skills and come back as .lic
+  T.matchResume = function (resume, jd, pats, title, lics) {
     pats = pats || [];
     var rw = wordCount(resume), jw = wordCount(jd);
     if (rw < 30 || jw < 30) return { error: rw < 30 ? 'resume' : 'jd', resumeWords: rw, jdWords: jw };
     var jdSkills = T.findSkills(jd, pats), cvSkills = T.findSkills(resume, pats), listed = T.listedSkills(resume);
     jdSkills.forEach(function (s) { if (cvSkills.indexOf(s) < 0 && listed[String(s).toLowerCase()]) cvSkills.push(s); });
+    var lic = lics && lics.length ? T.licenseGap(resume, jd, lics) : null, licHave = lic ? lic.have.length : 0, licAll = lic ? licHave + lic.lack.length : 0;
+    if (lic) {                                                                        // a license is read once, among the licenses, also one the posting says it does not ask for
+      var free = T.findSkills(lic.rest, pats);
+      jdSkills = jdSkills.filter(function (s) { return free.indexOf(s) >= 0 && !(LIC_SKILL[s] || [s]).some(function (n) { return lic.seen.indexOf(n) >= 0; }); });
+    }
     var matched = jdSkills.filter(function (s) { return cvSkills.indexOf(s) >= 0; }), missing = jdSkills.filter(function (s) { return cvSkills.indexOf(s) < 0; });
     var rg = grams(resume), has = {};
     Object.keys(rg.uni).forEach(function (k) { has[k] = 1; });
     Object.keys(rg.bi).forEach(function (k) { has[k.replace(' ', '')] = 1; });
-    var terms = T.keyTerms(jd, pats, 20), wAll = 0, wHit = 0;
+    var terms = T.keyTerms(jd, pats, 20).filter(function (t) { return !licAll || !/^(?:certif|licen[sc])\w*$/i.test(t.term); }), wAll = 0, wHit = 0;
     terms.forEach(function (t) {
       var parts = t.key.split(' ');
       t.found = parts.length > 1 ? !!((has[parts[0]] && has[parts[1]]) || has[parts.join('')]) : !!has[t.key];
       var w = Math.min(t.n, 5); wAll += w; if (t.found) wHit += w;
     });
-    var sPart = jdSkills.length ? matched.length / jdSkills.length : null, tPart = wAll ? wHit / wAll : null;
+    var sPart = jdSkills.length + licAll ? (matched.length + licHave) / (jdSkills.length + licAll) : null, tPart = wAll ? wHit / wAll : null;
     var score = sPart != null && tPart != null ? 0.6 * sPart + 0.4 * tPart : sPart != null ? sPart : tPart;
-    if (score == null) return { error: 'thin', resumeWords: rw, jdWords: jw };
+    if (!jdSkills.length && tPart == null) return { error: 'thin', resumeWords: rw, jdWords: jw, lic: lic };         // one license alone is no comparison
     score = Math.round(score * 100);
+    var asked = lic ? lic.lack.filter(function (x) { return x.must; }).map(function (x) { return x.names.length > 3 ? 'one of ' + x.names.join(', ') : x.names.join(' or '); }) : [];
     var fixes = [], missTerms = terms.filter(function (t) { return !t.found; });
+    if (asked.length) fixes.push({ t: 'Name the ' + (asked.length === 1 ? 'license or certificate' : 'licenses and certificates') + ' the posting asks for, if you hold ' + (asked.length === 1 ? 'it' : 'them'), d: 'Not found in your resume: ' + asked.slice(0, 6).join('; ') + (asked.length > 6 ? '; and ' + (asked.length - 6) + ' more' : '') +
+      '. Write each as your certificate does, with who issued it and the year; a license also with its state.' });
     if (missing.length) fixes.push({ t: 'Name the missing skills, if you have them', d: 'The posting asks for ' + andList(missing.slice(0, 8)) + (missing.length > 8 ? ' and ' + (missing.length - 8) + ' more' : '') +
       ', and your resume never mentions ' + (missing.length === 1 ? 'it' : 'them') + '. If you have used ' + (missing.length === 1 ? 'it' : 'any of them') + ', write the exact word in your skills line and in the job where you used it. If you have not, leave it out.' });
     if (missTerms.length) fixes.push({ t: 'Use the posting’s own words', d: 'These terms are repeated in the posting and absent from your resume: ' + missTerms.slice(0, 6).map(function (t) { return '“' + t.term + '”'; }).join(', ') +
@@ -397,9 +415,221 @@
     if (rw < 200) fixes.push({ t: 'Your resume text is short', d: 'It has ' + rw + ' words. Check that the whole text was pasted, or describe each job in more detail: what you built, with what, and what changed.' });
     else if (rw > 1200) fixes.push({ t: 'Your resume text is long', d: 'It has ' + fmt(rw) + ' words, more than two pages in most layouts. Cut older roles down to a line each and keep the detail for work that matches this posting.' });
     if (!fixes.length) fixes.push({ t: 'Nothing important is missing', d: 'Every skill and repeated term we found in the posting is in your resume. Spend the remaining time on the first lines of the page: that is what gets read.', ok: true });
-    return { score: score, label: score >= 75 ? 'Strong match' : score >= 50 ? 'Partial match' : 'Weak match', matched: matched, missing: missing, jdSkills: jdSkills.length,
+    return { score: score, label: score >= 75 ? 'Strong match' : score >= 50 ? 'Partial match' : 'Weak match', matched: matched, missing: missing, jdSkills: jdSkills.length, lic: lic, licAll: licAll, licHave: licHave,
       terms: terms, termsFound: terms.length - missTerms.length, fixes: fixes, resumeWords: rw, jdWords: jw, figures: figures };
   };
+
+  /* ---------- licenses and certificates (25 Dec 2026) ----------
+     A nurse's posting asks for BLS, ACLS and a state license; the comparison named only skills. The words are those of /certifications/ (licenses.py,
+     data/licenses.json), the reading of "required" and "preferred" is the one its counts were made with. */
+  T.licPats = function (list) {
+    return (list || []).map(function (x) {
+      try {
+        var bare = x[0].replace(/\(.*?\)/g, '').split(/ or |, /).map(function (w) { return w.trim(); }).filter(function (w) { return /^\S+$/.test(w) && (/[A-Z].*[A-Z]/.test(w) || /[A-Z].*\+$/.test(w)); });
+        return { name: x[0], full: x[1], rx: new RegExp(x[2]), bare: bare, write: x[3] || x[0], also: x[4] ? new RegExp(x[4], 'i') : null };
+      } catch (e) { return null; }                                                     // a browser without lookbehind reads two of them less
+    }).filter(Boolean);
+  };
+  var LIC_HSOFT = /\b(?:not (?:required|necessary)|valued but|prefer\w*|desir\w+|nice[- ]to[- ]haves?|bonus|plus(?:es)?|optional|additional|stand out|set you apart)\b/i,
+    LIC_HHARD = /\b(?:qualifications?|requirements?|required|minimum|basic|must|need|bring|looking for|education|experience|licens\w+|certif\w+|benefits?|offer|responsibilities|duties)\b/i,
+    // a heading without a colon; a short item of a list ("Master's degree preferred", "Experience with SQL") is none
+    LIC_HS = /^(?:(?:(?:strongly |highly )?(?:preferred|desired|desirable|additional|optional|bonus|other|nice|good))\b(?: (?:but not required|to have|qualifications?|skills?|requirements?|experience|education|knowledge|certifications?|licen[sc]es?|licensure|credentials|points|attributes|abilities|characteristics|candidates?|additional|desired|and|&|\/|or))*|(?:skills|qualifications?|experience|education|certifications?)(?: (?:and|&) \w+)? \(?(?:preferred|desired|a plus)\)?|nice[- ]to[- ]haves?\b.*|(?:(?:will|would) be |considered )?(?:an? )?(?:(?:strong|big|huge|definite) )?plus(?:es)?\b.{0,20}|.*\b(?:stand out|set you apart)\b.*)$/i,
+    LIC_HH = /^(?:(?:the |your |our |job |position |minimum |basic |required |key |essential |general |core |primary |main |must[- ]have |competitive )*(?:qualifications?|requirements?|skills|education|experience|knowledge|responsibilities|duties|benefits|licen[sc]es?|licensure|certifications?|perks)(?: ?(?:and|&|\/|,) ?(?:\w+ )?(?:qualifications?|requirements?|skills|education|experience|knowledge|abilities|training|responsibilities|duties|benefits|licen[sc]es?|licensure|certifications?|perks))*(?: required| requirements?)?|what (?:you|we)\b.*|who you are|you (?:have|bring|are)|about \w+.*|must[- ]haves?|how you.*|why .*)$/i,
+    LIC_NOT = /\b(?:we (?:offer|provide|pay)|reimburse|tuition|paid (?:training|certif)|opportunit\w+ to (?:earn|obtain)|will (?:train|help you)|benefits)\b/i,
+    LIC_TALK = /company[- ](?:paid|funded|sponsored)|reimburse|we(?:'ll| will)? (?:match|pay|cover|sponsor|help)|(?:paid|free|sponsored) (?:\w+ ){0,2}(?:training|certif|exam)|opportunit\w+ to (?:earn|obtain|become)|rating with the better|pathways? (?:to|into)/i,
+    LIC_BY = /\b(?:supervis\w*|guidance|designed|developed|created|written|prescribed|direction|directed|led|overseen|mentor\w*|report(?:s|ing)?|team of|alongside|collaborat\w+|partner\w*|work(?:s|ing)? (?:closely )?with|support(?:s|ing)? (?:the|an?|our|your|other)|assist(?:s|ing)?|consult\w*|delegated|support from|access to|our|oversee\w*|hire|manag\w+|train(?:s|ing)?|schedul\w+)\b[^.;•]{0,45}$/i,
+    LIC_HAS = /certif|licen[sc]|credential|registr|requir|prefer|\bcurrent\b|\bactive\b|\bvalid\b|\bmust\b|qualif|hold/i,
+    LIC_SUCH = /\b(?:such as|e\.?g\.?|for example|(?:one|two)(?: or more)? of the following|any of|including|huge plus|like)\b[^.;]{0,90}$/i,
+    // a heading that names only a subject: right under "Preferred qualifications" it leaves what follows preferred
+    LIC_TOPIC = /^(?:professional |relevant )?(?:certifications?|licen[sc]es?|licensure|credentials|education|experience|skills|knowledge|training)(?: ?(?:and|&|\/|,) ?(?:\w+ )?(?:certifications?|licen[sc]es?|licensure|credentials|education|experience|skills|knowledge|training))*\s*:?$/i,
+    // the words that say how much a posting wants something, the denials first: "no X is required", "not required", "required", "a plus"
+    LIC_Q = /\bdo(?:es)?(?:n['’]t| not) (?:need|require)\b|\bno (?:[^\s,.;:]+ ){0,4}(?:(?:is|are) )?(?:required|needed|necessary|mandatory)\b|(?:\bnot|n['’]t|\bnever) (?:\w+ )?(?:required|needed|necessary|mandatory|a (?:must|requirement))\b|\bmust be (?:obtained|current|maintained|valid|active|completed|earned|held|renewed)\b|\bmust(?:[- ]have| (?:have|possess|hold|be|obtain|maintain))\b|\b(?:required|requires|mandatory|a must)\b|\bprefer\w*|\b(?:an?|big|huge|strong|definite|real|major|added|considered) plus(?:es)?\b|\bplus(?=\s*(?:$|[).,!]))|\bnice[- ]to[- ]haves?\b|\bdesir(?:ed|able)\b|\b(?:optional|helpful|an asset|advantageous|ideally|bonus)\b|\ban? (?:\w+ )?advantage\b/gi,
+    // in a resume: "Assisted a CPA with tax returns" is not a CPA's line ("Tax manager, CPA" is)
+    LIC_THEIRS = /\b(?:assist(?:ed|ing|s)?|support(?:ed|ing|s)?|report(?:ed|ing|s)? to|supervis(?:ed|ing|es|ion)|oversaw|guidance of|direction of|work(?:ed|ing|s)? (?:closely )?(?:with|alongside|under)|alongside|(?:collaborat|partner)\w* with|hired|train(?:ed|ing|s)?(?! (?:as|to))|manag(?:ed|ing|es)|schedul(?:ed|ing|es))\b[^.;•,]{0,45}$/i,
+    // "PMP certification in progress", "BLS expired 2022", "studying for the CPA exam": not held today
+    LIC_SOON = /\b(?:pursuing|stud(?:ying|ies) for|working towards?|preparing for|eligible for|enrolled in|seeking|expired|lapsed)\b[^.;•|,]{0,30}$/i,
+    LIC_STALE = /^(?:[^,;|•.]{0,40}|\)?\s*[,–—-]\s*\(?(?:[lL]evel (?:I{1,3}|\d) )?|\)?, ?(?:AHA|ARC|PMI|HSI|[A-Z][a-z]+(?: [A-Z&][a-z]*){0,4}),? ?(?:\d{4})?[ ,–(-]{0,3})\b(?:[iI]n [pP]rogress|[eE]xpired|[lL]apsed|[cC]andidate|[eE]xpected|[aA]nticipated|[pP]ending|[iI]nactive|[nN]ot yet)\b/,
+    // one short name, two credentials: a bare "CMA" counts for the one its line and its resume speak of
+    LIC_TWIN = { 'Certified Medical Assistant': [/management accountant|\bIMA\b|\bC[PF]A\b/i, /medical|clinic|patient/i], 'CMA (accounting)': [/medical|AAMA|clinic/i, /account|financ|audit|controller/i], 'RN license': [/\bL[PV]N\b|\b(?:practical|vocational)\b/i, /./] },
+    // the family's own name beside one of the family: "AWS D1.1 certified welder" is one thing
+    LIC_WHOLE = { 'Welding certification': /^AWS D1|^CWI|^Certified Welder/, 'Certified Welder': /^AWS D1/, 'AWS certification': /^AWS Cert/, 'Azure certification': /^AZ-/ },
+    LIC_ONE = /\b(?:one|any|either)(?: \(1\))?(?: or more)? of (?:the following|these|the below|the listed)\b[^.;:]{0,60}:?/i,
+    LIC_LIFE = /^(?:BLS|ACLS|PALS|NRP|TNCC|CPR)/,
+    LIC_PERSON = /^(?:BCBA|RN license|L[PV]N license|CNA|PE license|CPA|LCSW|RBT|EMT|Certified Medical Assistant|CCMA|N?C?RMA|NCMA|CFP)$/;      // may be a colleague's: "designed by a BCBA"
+  function licCounts(name, ln, at, end, all) {
+    var b = ln.slice(Math.max(0, at - 80), at);
+    if (/don['’]t (?:already )?have (?:your|an?)\b[^.;]{0,30}$/i.test(b)) return false;
+    if (LIC_PERSON.test(name) && LIC_BY.test(b) && !/licen[sc]\w* (?:is |as )?(?:required|preferred)/i.test(ln.slice(at, end + 60)) && !/must (?:be|have|hold|possess|maintain)(?: (?:an?|the|your|current|active|valid|licensed|certified|registered|state|unrestricted))*\s*$/i.test(b)) return false;      // "must have experience assisting a CPA" asks for the experience
+    if (/^(?:CNA|RBT|BCBA|L[PV]N)/.test(name) && !LIC_HAS.test(all || ln)) return false;
+    if (/^(?:CPR|First Aid)/.test(name) && (/\b(?:perform\w*|administer\w*|provid\w+|initiat\w+|doing|RECOVER)\s+(?:basic |emergency )?(?:(?:CPR|first[- ]aid)\W+(?:(?:and|or)\s+)?)?$/i.test(b) || /e\.g\.,? $/i.test(b) && ln.charAt(end) === ')') && !/certif/i.test(ln.slice(end, end + 25))) return false;
+    if (name === 'RMA' && /return\w* |authori[sz]ation \($/i.test(b)) return false;
+    return true;
+  }
+  // The sentences of a line ("BLS is required. We reimburse training."), an over-long one in pieces that overlap
+  function licClauses(ln) {
+    var out = [], from = 0, rx = /[.;!?]\s+(?!\()/g, m;                             // "CCNP certification. (Preferred)" is one
+    var put = function (s) { s = s.trim(); if (!s) return; for (var i = 0; i < s.length; i += 800) { out.push(s.slice(i, i + 860)); if (i + 860 >= s.length) break; } };
+    while ((m = rx.exec(ln))) {
+      if (m[0].charAt(0) === '.' && /(?:^|[^A-Za-z])(?:[A-Za-z]|[A-Za-z]\.[A-Za-z]|vs|no|st|incl|approx)$/i.test(ln.slice(Math.max(0, m.index - 8), m.index))) continue;       // "e.g. BLS", "U.S. citizen"
+      put(ln.slice(from, m.index + 1)); from = rx.lastIndex;
+    }
+    put(ln.slice(from));
+    return out;
+  }
+  /* How much a sentence wants what stands at at..end: 1 required, 0 preferred, -1 not asked, null when it does not say. bare = the sentence with the
+     names of the licenses blanked out ("Security Plus" is no plus). "BLS required, ACLS preferred": each word belongs to what stands before it;
+     "must have", "Preferred:" to what follows. */
+  function licWant(bare, at, end) {
+    var m, post = null, pre = null, next = null;
+    LIC_Q.lastIndex = 0;
+    while ((m = LIC_Q.exec(bare))) {
+      var w = m[0], a = m.index, z = a + w.length, k = /^no /i.test(w) ? (a < at && z > end ? -1 : null) : /^(?:not|n['’]t|never|do)/i.test(w) ? -1 : /^(?:must|requir|mandatory|a must)/i.test(w) ? 1 : 0;
+      if (/^bonus/i.test(w) && /(?:sign(?:ing)?[- ]?(?:on)?|annual|performance|referral|retention|quarterly|monthly|\$[\d,.k]+) $/i.test(bare.slice(Math.max(0, a - 14), a))) k = null;
+      if (k === null) continue;
+      if (a < at && z > end) return -1;                                                // "no prior BLS certification is required"
+      var before = bare.slice(0, a), after = bare.slice(z);
+      var lead = /^must[- ](?!be (?:obtained|current|maintained|valid|active|completed|earned|held|renewed))/i.test(w) ? !/\b(?:a|is) $/i.test(before) : /^(?:requires|ideally|do)/i.test(w) || /^\s*:/.test(after) || /^\W*$/.test(before) && /^\)\s*\w/.test(after) ||
+        /(?:^|[:(,–—-]|\b(?:and|or|the|our|an?|with|have|also|strongly|highly|additional|other|any))\s*$/i.test(before) && /^\s+(?!(?:within|upon|at|by|prior|before|for|but|and|or|with|to|in|on|if|after|as)\b)\S/i.test(after);
+      if (z <= at) { if ((lead || /^\s*\([^)]*$/.test(bare.slice(z, at))) && at - z <= 90) pre = { k: k, gap: bare.slice(z, at) }; }
+      else if (a >= end) {
+        if (post) { if (next === null) next = { k: k, gap: bare.slice(post.z, a) }; break; }
+        if (lead || a - end > 90) break;
+        post = { k: k, gap: bare.slice(end, a), z: z };
+      }
+    }
+    var x = post && (!/,/.test(post.gap) || !pre) ? post : pre || post;
+    if (!x) return null;
+    if (x === post && x.k < 0) {
+      if (next && next.k === 0 && next.gap.length < 25) return 0;                      // "not required but preferred"
+      var tail = bare.slice(post.z);                                                    // "not required at hire, must be obtained within 90 days", but not "BLS not required, but you must obtain ACLS"
+      if (tail.indexOf('\u0001') < 0 && /\bobtain\w*|\bwithin (?:\w+ ){0,3}(?:days?|weeks?|months?|years?)\b|\bmust be (?:earned|completed|held)\b/i.test(tail)) return 1;
+    }
+    return x.k;
+  }
+  // [{names: ["ARRT", "ARDMS"], full, must}]: one entry for what one line offers as a choice ("ARRT or ARDMS")
+  T.licensesIn = function (text, pats) {
+    var soft = false, fresh = false, nested = false, any = null, gap = false, seen = {}, out = [];
+    String(text || '').replace(/[•●▪◦]/g, '\n\u0002').split('\n').forEach(function (ln) {
+      var item = /^\s*(?:\u0002|[-*–]\s)/.test(ln);
+      ln = ln.replace(/\u0002/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!ln) { gap = true; return; }
+      var head = false, apart = gap; gap = false;
+      if (ln.length <= 70 && !/\d/.test(ln)) {
+        var colon = /:$/.test(ln);
+        if (colon ? LIC_HSOFT.test(ln) : LIC_HS.test(ln)) { soft = fresh = head = true; nested = false; }
+        else if (soft && (fresh || nested || item) && LIC_TOPIC.test(ln)) nested = head = true;          // "• Certifications:" in a preferred list stays in it
+        else if (colon ? LIC_HHARD.test(ln) : LIC_HH.test(ln)) soft = nested = false;
+      }
+      if (!head) fresh = false;
+      // the list under "one of the following:" ends: at a heading, at a line that asks by itself ("PMP required"), where the bullets stop, after a gap that its items do not have between them
+      if (any && (head || /:$/.test(ln) || ln.length > 100 || any.n && (/\b(?:required|mandatory|must)\b/i.test(ln) || any.item && !item || apart && any.n > 1 && !any.loose))) any = null;
+      var list = any, told = 0;
+      var ls = soft;                                                                  // "Preferred: BLS; ACLS": the label holds for the rest of its line
+      licClauses(ln).forEach(function (c) {
+        var label = (/^[^:]{3,60}:(?=\s*\S)/.exec(c) || [''])[0], hits = [];
+        if (label) { if (LIC_HSOFT.test(label)) ls = true; else if (/\b(?:required|requirements?|minimum|basic|must|mandatory)\b/i.test(label)) ls = false; }
+        pats.forEach(function (p) {
+          var m = p.rx.exec(c);
+          if (!m) return;
+          var said = m.slice(1).filter(Boolean)[0], at = m.index + (said ? m[0].lastIndexOf(said) : 0), end = said ? at + said.length : at + m[0].length;      // "Series 63 or 65": the 65
+          if (!LIC_NOT.test(c.slice(Math.max(0, m.index - 60), m.index)) && licCounts(p.name, c, at, Math.max(end, m.index + m[0].length), ln)) hits.push({ p: p, at: at, end: end });
+        });
+        if (!hits.length && !LIC_ONE.test(c)) return;
+        var bare = c.split(''), talk = LIC_TALK.test(c);
+        hits.forEach(function (h) { for (var i = h.at; i < h.end; i++) if (bare[i] !== ' ') bare[i] = '\u0001'; });
+        bare = bare.join('');
+        hits = hits.filter(function (h) {
+          var k = licWant(bare, h.at, h.end);
+          h.must = k === null ? !ls && !LIC_SUCH.test(c.slice(0, h.at)) : k > 0;
+          return !(k !== null && k < 0) && !(talk && k !== 1);
+        });
+        hits = hits.filter(function (h) { return !hits.some(function (o) { return o !== h && o.at <= h.at && o.end > h.at && o.p.name.length > h.p.name.length && o.p.name.indexOf(h.p.name) >= 0; }); });   // the CPR of "CPR and First Aid"
+        hits.sort(function (a, b) { return a.at - b.at; });
+        hits = hits.filter(function (h) { var f = LIC_WHOLE[h.p.name]; return !f || !hits.some(function (o) { return f.test(o.p.name); }); });
+        told += hits.length;
+        var one = LIC_ONE.exec(c);                                                    // "one of the following: CKA, CKAD, CKS", in its line or in the items under it
+        var groups = [], open = false;                                                // "BLS, ACLS and PALS or NRP": BLS; ACLS; PALS or NRP
+        hits.forEach(function (h, i) {
+          if (i && (list || one && one.index < hits[0].at)) { groups[0].push(h); return; }
+          var gap = i ? c.slice(hits[i - 1].end, h.at) : '', near = i && gap.length <= 40 && !/[.;:]/.test(gap) && !/\band\b(?!\/)/i.test(gap);
+          if (near && /^\s*\/\s*$/.test(gap) && LIC_LIFE.test(h.p.name) && LIC_LIFE.test(hits[i - 1].p.name)) near = false;                    // "BLS/ACLS" are two cards, "RN/LPN" is one of two
+          if (near && /^\s*,\s*$/.test(gap) && /(?:certification|certificate|licensure|licen[sc]e|credential) ?\([^()]*$/i.test(c.slice(0, h.at)) && !/\band\b/i.test(c.slice(h.end).split(')')[0])) groups[groups.length - 1].push(h);      // "a certification (CMA, RMA, CCMA)": any of them
+          else if (near && (/\bor\b|\//i.test(gap) || open)) groups[groups.length - 1].push(h);
+          else if (near && /^[^a-z]*,\s*$/.test(gap) && /^[^.;:]{0,60}?\bor\b/i.test(c.slice(h.end)) && !/^[^.;:]{0,60}?\band\b(?!\/)/i.test(c.slice(h.end).split(/\bor\b/i)[0])) groups[groups.length - 1].push(h);
+          else groups.push([h]);
+        });
+        if (one && !list && !hits.some(function (h) { return h.at > one.index; }) && /^[\s:]*$/.test(c.slice(one.index + one[0].length))) {
+          var k1 = licWant(bare, one.index, one.index + one[0].length);
+          any = { must: k1 === null ? !ls : k1 > 0, entry: null };
+        }
+        groups.forEach(function (g) {
+          if (one && one.index < g[0].at && g.length > 1 && !ls && licWant(bare, g[0].at, g[0].end) === null) g[0].must = true;
+          if (list) {
+            if (!list.entry) out.push(list.entry = { names: [], full: [], pats: [], must: list.must });
+            g.forEach(function (h) { if (list.entry.names.indexOf(h.p.name) < 0) { list.entry.names.push(h.p.name); list.entry.full.push(h.p.full); list.entry.pats.push(h.p); } });
+            return;
+          }
+          var key = g.map(function (h) { return h.p.name; }).sort().join('|'), must = g.some(function (h) { return h.must; });
+          if (seen[key]) { seen[key].must = seen[key].must || must; return; }
+          out.push(seen[key] = { names: g.map(function (h) { return h.p.name; }), full: g.map(function (h) { return h.p.full; }), pats: g.map(function (h) { return h.p; }), must: must });
+        });
+      });
+      if (list && told) { if (!list.n) list.item = item; else if (apart) list.loose = true; list.n = (list.n || 0) + 1; }
+      if (list && !told && ln.length > 60) any = null;
+    });
+    // "ACLS or PALS" beside a line that asks for ACLS by itself says nothing more; beside "ACLS preferred" a required choice stays
+    return out.filter(function (x) { return x.names.length < 2 || !x.names.some(function (n) { return seen[n] && (seen[n].must || !x.must); }); });
+  };
+  /* Every license the posting mentions, asked for or not ("ACLS not required", "paid CPR training"), and its text without them: the skills are read
+     from that, so that none of them comes back as a skill the resume lacks. */
+  function licMentions(text, pats) {
+    var seen = [], rest = String(text || '').split('\n').map(function (ln) {
+      var cut = ln, m;
+      pats.forEach(function (p) {
+        var rx = p.each || (p.each = new RegExp(p.rx.source, 'g')); rx.lastIndex = 0;
+        while ((m = rx.exec(ln))) {
+          if (seen.indexOf(p.name) < 0) seen.push(p.name);
+          var said = m.slice(1).filter(Boolean)[0], at = m.index + (said ? m[0].lastIndexOf(said) : 0), n = (said || m[0]).length;
+          cut = cut.slice(0, at) + new Array(n + 1).join(' ') + cut.slice(at + n);
+          if (!m[0].length) rx.lastIndex++;
+        }
+      });
+      return cut;
+    }).join('\n');
+    return { seen: seen, rest: rest };
+  }
+  T.hasLicense = function (p, resume) {
+    var text = String(resume || ''), twin = LIC_TWIN[p.name];
+    if (!p.held) p.held = [new RegExp(p.rx.source, 'g')].concat(p.also ? new RegExp(p.also.source, 'gi') : [], p.bare.map(function (w) { return new RegExp('(?:^|[^A-Za-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9])', 'g'); }));
+    var said = function (rx, own) {
+      return text.split('\n').some(function (l) {
+        var m; rx.lastIndex = 0;
+        while ((m = rx.exec(l))) {                                                      // "I worked with a CPA. Earned my CPA in 2023.": the second one counts
+          if (!m[0].length) rx.lastIndex++;
+          var b = l.slice(Math.max(0, m.index - 70), m.index + 1), a = l.slice(m.index + m[0].length, m.index + m[0].length + 90);
+          if (LIC_PERSON.test(p.name) && LIC_THEIRS.test(b) || LIC_SOON.test(b) || LIC_STALE.test(a) || LIC_STALE.test(m[0])) continue;
+          if (!own && twin && (twin[0].test(l) || !twin[1].test(text))) continue;
+          return true;
+        }
+        return false;
+      });
+    };
+    return p.held.some(function (rx, i) { return said(rx, !i); }) || p.name === 'CPR and First Aid' && said(/\bCPR\b/g, 1) && said(/\bfirst[- ]aid\b/gi, 1);
+  };
+  var licKept = {};
+  T.licenseGap = function (resume, jd, pats) {
+    var have = [], lack = [];
+    if (licKept.jd !== jd || licKept.pats !== pats) licKept = { jd: jd, pats: pats, read: T.licensesIn(jd, pats), all: licMentions(jd, pats) };         // the posting stays while the resume is typed
+    licKept.read.forEach(function (x) {
+      var i = -1; x.pats.some(function (p, k) { if (T.hasLicense(p, resume)) { i = k; return true; } return false; });
+      if (i >= 0) { if (have.indexOf(x.names[i]) < 0) have.push(x.names[i]); }
+      else lack.push({ names: x.names, full: x.full, must: x.must });
+    });
+    lack.sort(function (a, b) { return b.must - a.must; });
+    return { have: have, lack: lack, seen: licKept.all.seen, rest: licKept.all.rest };
+  };
+  // the names under which the skills list knows a license as well: one thing, counted and shown once, among the licenses
+  var LIC_SKILL = { CPR: ['CPR', 'CPR and First Aid', 'First Aid'], CDL: ['CDL Class A', 'CDL Class B'], 'LPN or LVN license': ['LPN license', 'LVN license'] };
 
   /* ---------- letters: shared wording helpers ---------- */
   function sentence(s) { s = clean(s); if (!s) return ''; s = s.charAt(0).toUpperCase() + s.slice(1); return /[.!?]$/.test(s) ? s : s + '.'; }
@@ -4192,20 +4422,36 @@
 
   /* ---------- resume vs job description ---------- */
   tools['resume-match'] = function () {
-    var out = $('tl-out'), detail = $('tl-detail'), imp = $('tl-import'), pats = null, offline = false;
+    var out = $('tl-out'), detail = $('tl-detail'), imp = $('tl-import'), pats = null, offline = false, lics = null, licTry = 0, licWait = 0;
+    var licLoad = function () {
+      if (lics || licTry < 0 || licTry > 2 || licWait) return;                         // on its way, tried three times, or about to be tried again
+      var n = licTry + 1; licTry = -1;
+      fetch(H.base + '/data/licenses.json').then(function (res) { if (!res.ok) throw new Error('licenses'); return res.json(); })
+        .then(function (data) { lics = T.licPats(data); licTry = n; if (pats) F.draw(); }).catch(function () {
+          licTry = n; if (n < 3) licWait = setTimeout(function () { licWait = 0; licLoad(); }, n * 2500);
+          if (pats) F.draw();
+        });
+    };
+    var licCard = function (lg) {
+      if (!lg) return '<p class="note">' + (licTry > 2 ? 'The list of licenses and certificates could not be loaded, so this score leaves them out. Reload the page to try again.' : 'Loading the list of licenses and certificates: this score does not count them yet.') + '</p>';
+      return lg.have.length || lg.lack.length ? '<div class="card"><p class="tl-t">Licenses and certificates the posting asks for</p><div class="tl-pills">' + lg.have.map(function (s) { return pill(s, true); }).join('') +
+        lg.lack.map(function (x) { return pill(x.names.join(' or ') + (x.must ? '' : ', preferred'), false); }).join('') + '</div><p class="note">' +
+        (lg.lack.length ? 'Dashed = named in the posting, not found in your resume. If you hold one, name it in full with who issued it and the year; a license also with its state.' : 'Every one the posting names is in your resume.') + '</p></div>' : '';
+    };
+    var pill = function (text, okay) { return '<span class="pill ' + (okay ? 'ok' : 'tl-miss') + '">' + (okay ? '✓ ' : '') + esc(text) + '</span>'; };
     var F = form(function (v) {
       if (pats === null) { detail.innerHTML = ''; return idle(out, 'Match score', 'Loading the skills list…'); }
-      var r = T.matchResume(v.resume, v.jd, pats, v.title);
+      if (clean(v.jd)) licLoad();
+      var r = T.matchResume(v.resume, v.jd, pats, v.title, lics);
       if (r.error) {
-        detail.innerHTML = '';
+        detail.innerHTML = r.error === 'thin' ? licCard(r.lic) : '';
         return idle(out, 'Match score', !clean(v.resume) && !clean(v.jd) ? 'Paste your resume and the job description to see how well they match.' : r.error === 'resume' ? 'Paste the full text of your resume (at least 30 words).' :
           r.error === 'jd' ? 'Now paste the job description (at least 30 words).' : 'The posting has too little text to compare. Paste the whole description.');
       }
       board(out, 'Match score', r.label, big(String(r.score), '/ 100') + meter(r.score) +
-        sub((r.jdSkills ? esc(r.matched.length + ' of ' + r.jdSkills) + ' skills and ' : 'The posting names no skills from our list, so the score rests on its repeated terms: ') + esc(r.termsFound + ' of ' + r.terms.length) +
-          ' repeated terms from the posting appear in your resume.' + (offline ? ' The skills list could not be loaded, so only repeated terms were compared.' : '') + ' A keyword overlap, not a forecast of your chances.'));
-      var pill = function (text, okay) { return '<span class="pill ' + (okay ? 'ok' : 'tl-miss') + '">' + (okay ? '✓ ' : '') + esc(text) + '</span>'; };
-      detail.innerHTML =
+        sub((r.jdSkills || r.licAll ? esc([r.jdSkills ? r.matched.length + ' of ' + r.jdSkills + ' skills' : '', r.licAll ? r.licHave + ' of ' + r.licAll + (r.licAll === 1 ? ' license or certificate' : ' licenses and certificates') : ''].filter(Boolean).join(', ')) + ' and ' : (offline ? '' : 'The posting names no skills from our list, so the score rests on its repeated terms: ')) + esc(r.termsFound + ' of ' + r.terms.length) +
+          ' repeated terms from the posting appear in your resume.' + (offline ? ' The skills list could not be loaded, so no skills were compared.' : '') + ' A keyword overlap, not a forecast of your chances.'));
+      detail.innerHTML = licCard(r.lic) +
         (r.jdSkills ? '<div class="card"><p class="tl-t">Skills the posting asks for</p><div class="tl-pills">' + r.matched.map(function (s) { return pill(s, true); }).join('') + r.missing.map(function (s) { return pill(s, false); }).join('') +
           '</div><p class="note">' + (r.missing.length ? 'Dashed = named in the posting, not found in your resume.' : 'Every skill the posting names is in your resume.') + '</p></div>' : '') +
         (r.terms.length ? '<div class="card"><p class="tl-t">Other terms the posting repeats</p><div class="tl-pills">' + r.terms.map(function (t) { return pill(t.term + ' ×' + t.n, t.found); }).join('') +

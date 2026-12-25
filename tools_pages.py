@@ -310,10 +310,11 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
               + '<div class="tl-detail" id="tl-detail"></div>'),
          "How the match score is calculated",
          f"<p><strong>Skills, 60% of the score.</strong> Both texts are searched for the {n_skills} skills this site tracks in job postings: languages, frameworks, cloud platforms and tools. "
-         "This part is the share of the posting’s skills that also appear in your resume.</p>"
+         "This part is the share of the posting’s skills that also appear in your resume. The licenses and certificates the posting asks for, required or preferred, "
+         "count here beside the skills, one each; a choice (“ACLS or PALS”) is one, and either of the two meets it.</p>"
          "<p><strong>Repeated terms, 40%.</strong> Words and two-word phrases that the posting uses at least twice, once the words every posting uses (“team”, “experience”, “requirements”) are removed. "
          "A term counts by how often it is repeated, up to five times. Word endings are ignored, so “managed” matches “managing”, and “front end” matches “frontend”.</p>"
-         "<p>If the posting names none of the tracked skills, the score is the repeated-terms part alone. 75 and above is labelled a strong match, 50 to 74 partial, below 50 weak. "
+         "<p>If the posting names none of the tracked skills and no license or certificate, the score is the repeated-terms part alone. 75 and above is labelled a strong match, 50 to 74 partial, below 50 weak. "
          "These cut-offs are ours. The score measures keyword overlap; it does not predict whether you get an interview.</p>",
          [("Is my resume uploaded anywhere?",
            "No. Both texts are compared inside your browser and are never sent to a server. They are kept in this browser’s storage so the page remembers them, and the Clear button erases them."),
