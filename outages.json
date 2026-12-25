@@ -6,7 +6,49 @@
     "back": "2026-12-29",
     "back_text": "iCIMS expects its customers’ access to return no earlier than December 29.",
     "status": "https://icimsstatuspage.statuspage.io/",
-    "as_of": "2026-12-23",
-    "page": "insights/icims-outage/"
+    "as_of": "2026-12-25",
+    "page": "insights/icims-outage/",
+    "back_short": "Access returns no earlier than December 29.",
+    "latest": {
+      "at": "December 24, 5 PM ET",
+      "points": [
+        "The date has not changed: customers’ access returns no earlier than Tuesday, December 29.",
+        "iCIMS begins its own restoration work on December 26 and 27. That does not open the careers sites yet.",
+        "Every customer gets at least 24 hours’ notice, and a statement from an outside forensic firm that the environment is secure.",
+        "Whether any data was accessed is still not known."
+      ],
+      "next": "Its next message is due by 5 PM ET on December 25.",
+      "next_by": "2026-12-25"
+    },
+    "log": [
+      [
+        "December 17, 15:59 UTC (10:59 AM ET)",
+        "The last iCIMS careers site answers our server. None has since."
+      ],
+      [
+        "December 17, 11 AM ET",
+        "iCIMS takes all its products offline: applicant tracking, careers sites, text messages, video interviews and the rest. It is looking into a possible security incident that involves another company’s sign-in service."
+      ],
+      [
+        "December 18",
+        "iCIMS expects access to return in the week of December 21."
+      ],
+      [
+        "December 19, 5 PM ET",
+        "iCIMS names the days, December 24 or 25, calls them its best estimate, and says it will not restore access until it is confident the systems are secure. It cannot confirm yet whether data was accessed."
+      ],
+      [
+        "December 21, 4 PM ET",
+        "iCIMS still names December 24 and 25. It adds that LinkedIn, Indeed, ZipRecruiter and other job boards may hide postings that lead to an iCIMS site until it is back."
+      ],
+      [
+        "December 22, 9 PM ET",
+        "iCIMS moves the date. Its own restoration work begins on December 26 and 27, and customers’ access returns no earlier than December 29. It promises customers at least 24 hours’ notice and a statement from an outside forensic firm that the environment is secure."
+      ],
+      [
+        "December 23 and 24",
+        "No change: iCIMS repeats December 29 as the earliest day."
+      ]
+    ]
   }
 }

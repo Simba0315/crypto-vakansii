@@ -7334,6 +7334,10 @@ main>.banner.down{margin:16px 0 26px}
 .jact.off #save{border-color:var(--text);background:var(--text);color:var(--bg)}
 .jact.off .btn.go{border:1px solid var(--line2);background:var(--card);color:var(--text)}
 /* the page about it: the employers as dots, green once the site answers; the advice in two columns; the days beside how we know */
+.olast{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px;max-width:78ch}
+.olast li{position:relative;padding-left:24px;font-size:16.5px;line-height:1.5}
+.olast li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.olast li:first-child{font-weight:650}
 .odots{width:min(400px,40vw)}
 .odots>p{margin:0 0 12px;font-size:15px}
 .odots>p b{font:700 34px/1 var(--display);letter-spacing:-.02em;margin-right:4px}

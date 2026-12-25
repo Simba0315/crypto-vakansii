@@ -10704,35 +10704,48 @@ def outage_page(active):
              ("An interview this week?", "Confirm it with the recruiter by phone or email. iCIMS lists its messaging and video interviews among the products that are off."),
              ("Be careful with messages about it", "iCIMS cannot confirm yet whether data was accessed. Nobody needs your password, your card or a fee to “restore” an application. If you used the same password on an iCIMS careers site and elsewhere, change it elsewhere now."),
              ("Apply where it works", "Employers on other hiring systems take applications as usual. The links below open jobs of the same kinds.")]
-    log_ = [("December 17, 15:59 UTC (10:59 AM ET)", "The last iCIMS careers site answers our server. None has since."),
-            ("December 17, 11 AM ET", "iCIMS takes all its products offline: applicant tracking, careers sites, text messages, video interviews and the rest. It is looking into a possible security incident that involves another company’s sign-in service."),
-            ("December 18", "iCIMS expects access to return in the week of December 21."),
-            ("December 19, 5 PM ET", "iCIMS names the days, December 24 or 25, calls them its best estimate, and says it will not restore access until it is confident the systems are secure. It cannot confirm yet whether data was accessed."),
-            ("December 20 to 22", "iCIMS says it is still on track to begin with those days, the last time on December 22 at 10 AM ET."),
-            ("December 22, 9 PM ET", "iCIMS moves the date. Its own restoration work begins on December 26 and 27, and customers’ access returns no earlier than December 29. It promises customers at least 24 hours’ notice and a statement from an outside forensic firm that the environment is secure.")]
+    log_ = [tuple(x_) for x_ in o.get("log") or []]
     if back: log_.append((f"{back.strftime('%B')} {back.day}, {back.strftime('%H:%M')} UTC", "The first iCIMS careers site answers our server again."))
+    # the newest message on the status page, in our words, at the top: what a reader of this page wants first (25 Dec 2026)
+    named = TODAY <= (o.get("back") or "")          # after the day iCIMS named, what was said about that day is old news
+    new_ = o.get("latest") or {} if named else {}
+    latest = section("The latest [[from iCIMS]]", f'<ul class="olast">{"".join(f"<li>{e(x_)}</li>" for x_ in new_["points"])}</ul><p class="note">From the {st}, {e(new_["at"])}. '
+                     + (e(new_["next"]) if TODAY <= new_.get("next_by", "") else "We read it every day and change this page when something new stands there.") + "</p>",
+                     sid="latest", label=new_["at"]) if off and new_ else ""
+    hire = [("Give people another way in", "Put an email address for resumes on your own website and in your postings elsewhere. Ask for the job title in the subject line."),
+            ("Keep a plain record", "iCIMS offers its customers a sample spreadsheet and a toolkit for recruiting without the system, and says it is working out how to bring what you track offline into it later."),
+            ("Do not read a missing posting as a closed one", "LinkedIn, Indeed, ZipRecruiter and other boards may hide postings that lead to an iCIMS address. iCIMS says they will show the open ones again once it is back."),
+            ("Change the keys", "iCIMS recommends, as a precaution, to replace the API keys and other credentials of everything connected with it before access returns."),
+            ("Get the messages", "Its status page is run by another company and sends updates by email from noreply@statuspage.io, so they arrive even where iCIMS’s own address is blocked.")]
     qa = [("Is iCIMS down right now?", (f"Yes. None of the {n:,} iCIMS careers sites we follow had an address on the internet when we last looked ({seen_})." if off else
                                         "No. iCIMS careers sites answer our server again.") + " Our server looks every ten minutes, and this page is rebuilt several times a day."),
-          ("When will iCIMS be back?", o["back_text"] + " It calls this an estimate that can change." if off else (f"It came back on {back.strftime('%B')} {back.day}, 2026." if back else "It is answering again.")),
+          ("When will iCIMS be back?", (o["back_text"] + " It calls this an estimate that can change." if named else
+                                              "Not yet. The day iCIMS last named has passed and its careers sites still do not answer. Its status page has the newest estimate.") if off else (f"It came back on {back.strftime('%B')} {back.day}, 2026." if back else "It is answering again.")),
+          ("What caused the iCIMS outage?", "iCIMS switched its products off itself, on December 17 at 11 AM Eastern Time, as a precaution. It is investigating a possible security incident that involves a third-party authentication service, "
+                                            "which means a sign-in system of another company. It has not said more about the cause, and plans to share technical details once its customers have access again."),
+          ("Why did a job disappear from LinkedIn or Indeed?", "iCIMS says that LinkedIn, Indeed, ZipRecruiter and other job boards may hide postings that lead to an iCIMS careers site until it is back, and show the open ones again after that. "
+                                                               "So a posting that is gone there may well be open. Its page on this site stays."),
           ("Can I still apply for a job whose page is on iCIMS?", "Not through its careers site while iCIMS is off. Save the job, or write to the employer directly through its own website. Jobs on other hiring systems are not affected."),
           ("Was applicants’ data stolen?", "That is not known. iCIMS says it cannot confirm yet whether any data was accessed, that its investigators are working on it, and that it will tell the customers affected, if there are any."),
           ("Which employers use iCIMS?", "Among those we follow, the largest by open jobs are " + ", ".join(c_ for c_, _ in top[:8]) + f". The full list of {n:,} is above.")]
     qh, qld = qa_sec("Questions about the [[iCIMS outage]]", qa, label="Short answers", sid="questions")
-    desc = (f"iCIMS took its hiring systems offline on December 17, 2026. {n:,} employers with {m:,} open jobs " + ("are affected: the full list, what iCIMS says, when it should be back and what applicants can do." if off else
-            "were affected: the full list, who answers again, and what happened day by day."))
+    desc = ("iCIMS has been offline since December 17. " + (o.get("back_short", "") + " " if named else "") + f"{n:,} employers affected: the full list, the cause, what applicants can do." if off else
+            f"iCIMS took its hiring systems offline on December 17, 2026. {n:,} employers with {m:,} open jobs were affected: the full list, who answers again, and what happened day by day.")
     ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "NewsArticle", "headline": f"iCIMS outage: {n:,} employers’ careers sites offline since December 17, 2026", "description": desc,
         "datePublished": "2026-12-21", "dateModified": TODAY, "mainEntityOfPage": f"{FULL}/{o['page']}", "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"},
-        "publisher": {"@type": "Organization", "name": SITE, "url": f"{FULL}/", "logo": {"@type": "ImageObject", "url": f"{FULL}/icon-512.png"}}}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+        "publisher": {"@type": "Organization", "name": SITE, "url": f"{FULL}/", "logo": {"@type": "ImageObject", "url": f"{FULL}/brand/icon-512.png"}}}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     title = f"iCIMS Outage: {n:,} Employers Affected, When It Is Back" if off else f"iCIMS Outage of December 2026: {n:,} Employers Affected"
     page(o["page"], title if len(title) + len(SITE) > 62 else f"{title} | {SITE}", desc,
          hub_head((("Insights", "insights/"), ("iCIMS outage", "")), h1, lead, cells, pic,
                   '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type an employer to see whether it is affected" aria-label="Find an employer"></p>')
          + '<p class="lead" id="dirnone" hidden>Not on the list: this employer’s jobs are not on iCIMS, or we do not follow it. <a href="' + P + '/jobs/">Search all open jobs</a>.</p>'
+         + latest
          + (section("What to do [[while it is off]]", f'<ol class="steps wide">{lis(steps)}</ol>', sid="now", label="For applicants")
             + section("The same work, [[open to apply today]]", '<ul class="tiles">' + "".join(tile(f"jobs/{c_}/", f"{CAT[c_]} jobs", elsewhere[c_]) for c_, _ in cats) + "</ul>",
                       ("jobs/", "All open jobs"), sid="elsewhere", sub="Counted without the employers that are offline.", label="Meanwhile") if off else "")
          + section(f"All [[{n:,} employers]] affected", '<ul class="tiles" id="rolelist">' + "".join(tile(f"companies/{slugify(c_)}/", c_, k_, True).replace("<li>", f'<li data-n="{e(c_.lower())}">', 1) for c_, k_ in top) + "</ul>",
                    sid="employers", sub="The number is how many of their jobs were open when iCIMS went off.", label="The list")
+         + (section("If you hire [[through iCIMS]]", f'<ol class="steps wide">{lis(hire)}</ol>', sid="hiring", label="For employers") if off else "")
          + section("What happened, [[in order]]", f'<div class="ktwo"><ol class="steps">{lis(log_)}</ol><div class="oknow"><h3>How we know</h3><p>Our server reads the careers sites of these employers all day. When a site fails, we ask whether its address still exists. For iCIMS not one of {n:,} did, from any place we asked, '
                    "so it is not one employer closing its page and not our connection.</p><p>We keep their jobs listed, marked with a note, because an outage does not mean that the hiring stopped.</p>"
                    f'<p class="note">The statements are iCIMS’s own, from the {st}, read on {fdate(o["as_of"])}. The time in UTC is from our server. <a href="{P}/methodology/">How we check jobs</a></p></div></div>',

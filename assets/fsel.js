@@ -121,7 +121,8 @@
     // the page carries the names of cities behind the list of jobs (25 Dec 2026), after this script: they are read when the menu first opens
     function addCities() {
       if (cities || !city || !city.list) return;
-      cities = [].map.call(city.list.options, function (o) { return o.value; }).filter(Boolean);
+      var listed = [].map.call(loc.options, function (o) { return o.textContent.replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, '').trim(); });     // Toronto and Berlin stand in the menu itself
+      cities = [].map.call(city.list.options, function (o) { return o.value; }).filter(function (c) { return c && listed.indexOf(c) < 0; });
       if (cities.length) pop.querySelector('.fx-l').insertAdjacentHTML('beforeend', '<p class="fx-g">More places, by name</p>' + cities.map(function (c) { return '<button type="button" class="fx-o" role="option" data-c="' + esc(c) + '" hidden>' + esc(c) + '</button>'; }).join(''));
       cityRows = pop.querySelectorAll('.fx-o[data-c]');
     }
