@@ -3912,6 +3912,57 @@ assert fit_desc("Build an ATS-friendly resume in your browser: thirty-one templa
 assert fit_desc("A cover letter from your resume and the posting, no sign-up", "free") == f"A cover letter from your resume and the posting, no sign-up. Free on {SITE}." \
     and fit_desc("Resume words for nurses, free to copy", "free") == f"Resume words for nurses, free to copy. No account needed on {SITE}."
 
+RANK_ONLY = re.compile(r"(?i)(?:(?:senior|junior|associate|assistant|executive|managing|summer|winter|staff|principal|lead|group|regional|vice|general) )*(?:director|manager|intern(?:ship)?|co-op|associate|staff|principal|senior|lead|president|vp|trainee|specialist|coordinator|supervisor)s?")
+
+
+def company_title(c, n):
+    """The title of a company's page: the fullest of three that fits in a result line. fit_title() cut every name of more than 15 letters down
+    to "CommonSpirit Health Careers | Jobs Every Hour", without the number of jobs (25 Dec 2026)."""
+    head = f"{c} Careers: {roles(n, 'Open Job')}"
+    month = f" ({datetime.date.fromisoformat(TODAY).strftime('%b %Y')})"
+    return next((t_ for t_ in (f"{head}, Pay & Hiring{month}", head + month, head) if len(t_) <= 65), f"{head}, Pay & Hiring{month} | {SITE}")
+
+
+def company_desc(c, jobs, new, off=""):
+    """The meta description of a company's page (25 Dec 2026): what it hires for, by the short titles its postings use most (the newest first
+    among equals). It said "All jobs at Collider: 23 open, 0 added this week. Pay by field, locations and remote roles": Bing had shown that
+    page 461 times for "collider jobs" on the sixth place, and nobody opened it. off: the hiring system that is offline for everyone, with it the employer's own site."""
+    count, at = Counter(), {}
+    for j in jobs:
+        t_ = short_title(j["title"]).strip(" .:;")
+        if not 3 <= len(t_) <= 44 or not re.search(r"\w", t_) or t_.lower() == c.lower() or POOL_RX.search(j["title"]) or t_.count("(") != t_.count(")") or RANK_ONLY.fullmatch(t_): continue
+        count[t_] += 1
+        at[t_] = max(at.get(t_, ""), str(j.get("posted") or ""))
+    names = []
+    for t_ in sorted(sorted(count, key=lambda x_: at[x_], reverse=True), key=lambda x_: -count[x_]):
+        ws = set(re.findall(r"\w+", t_.lower()))
+        if any(ws <= o_ or o_ <= ws for _, o_ in names): continue      # "Nurse" beside "Registered Nurse" says nothing new
+        names.append((t_, ws))
+        if len(names) == 3: break
+    n, names = len(jobs), [x_ for x_, _ in names]
+    far, paid = sum(1 for j in jobs if j.get("remote")), sum(1 for j in jobs if j.get("salary"))
+    facts = [f"{new:,} added this week" if new else "", ("Remote" if n == 1 else "All remote" if far == n else f"{far:,} remote") if far else "",
+             ("With the pay" if n == 1 else "All with the pay" if paid == n else f"{paid:,} with the pay") if paid else ""]
+    facts = "".join(f" {x_}." for x_ in facts if x_)
+    close = f" Its own careers site is offline with {off}; the postings are kept here." if off else " Read from its own careers page."
+    if off: facts = ""
+    for k in range(len(names), 0, -1):
+        more = " and more" if len(count) > k else ""
+        said = ", ".join(names[:k]) + more if more or k == 1 else ", ".join(names[:k - 1]) + " and " + names[k - 1]
+        d = f"{n:,} open job{'' if n == 1 else 's'} at {c}: {said}.{facts}{close}"
+        if len(d) < 125 and not off: d = d[:-1] + ", and every Apply button leads there."
+        if len(d) <= 160: return d
+    return f"{n:,} open job{'' if n == 1 else 's'} at {c}.{facts}{close}"
+
+
+for _j, _w in (([("Movie List Writer", "2026-10-27"), ("Polygon Social Media Coordinator", "2026-11-20"), ("Talent Community", "2026-12-01"), ("Movie List Writer (Remote)", "2026-10-02"), ("TV List Writer", "2026-10-22")],
+                "5 open jobs at Collider: Movie List Writer, Polygon Social Media Coordinator and TV List Writer. All remote. Read from its own careers page."),
+               ([("RN - Nights", ""), ("Registered Nurse, ICU", ""), ("Senior Director", "")], "3 open jobs at Collider: Registered Nurse. All remote. Read from its own careers page, and every Apply button leads there.")):
+    _d = company_desc("Collider", [{"title": t_, "posted": p_, "remote": True} for t_, p_ in _j], 0)
+    assert _d == _w and len(_d) <= 160, _d
+assert company_desc("Collider", [{"title": "Movie List Writer", "posted": ""}], 0, "iCIMS") == "1 open job at Collider: Movie List Writer. Its own careers site is offline with iCIMS; the postings are kept here."
+
+
 # The home page's words about its jobs (23 Dec 2026). Its description began "Job search without ghost jobs:", and its first paragraph,
 # the investors page and the WebSite markup said the site "lists only the jobs that are still open": claims no count can prove, and the
 # site's own Ghost Jobs Index finds about a quarter of the open postings up more than 90 days. What can be shown is said instead: the jobs
@@ -6061,7 +6112,9 @@ def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_h
     # "$240K–$245K" beside postings that all say "$180K - $310K" reads as a mistake: a middle this narrow is one number
     m_ = re.fullmatch(r"([$£€])([\d,]+)(K?)–\1([\d,]+)\3( an hour)?", pay)
     if m_ and (hi_ := int(m_[4].replace(",", ""))) <= (lo_ := int(m_[2].replace(",", ""))) * 1.1: pay = f"about {m_[1]}{round((lo_ + hi_) / 2):,}{m_[3]}{m_[5] or ''}"
-    cells = ([(what, f"{act:,}", ""), ("New this week", f"{new_:,}", ' class="g"' if new_ else "")]
+    # "New this week 0" told nobody anything (25 Dec 2026): a list with nothing new says when its newest job was posted
+    last_ = "" if new_ else max((str(j["posted"] or "")[:10] for j in jobs if j.get("active", True)), default="")
+    cells = ([(what, f"{act:,}", ""), ("Newest job", fdate(last_, last_[:4] != TODAY[:4]), "") if last_ else ("New this week", f"{new_:,}", ' class="g"' if new_ else "")]
              + ([("Typical pay", e(pay) if pay.endswith("an hour") else e(pay) + "<small> a year</small>", ' title="The middle half of the pay these postings state"')] if pay else [])
              if act else [("Closed jobs, kept for reference", f"{len(jobs):,}", "")] if jobs else [])
     facts = (f'<p class="lline">{line}</p>' if line else '<dl class="lfacts">' + "".join(f"<div{a_}><dt>{t_}</dt><dd>{v_}</dd></div>" for t_, v_, a_ in cells) + "</dl>" if cells else "")
@@ -14831,11 +14884,24 @@ def main():
         pay_c = pay_h
         interns_ = sum(1 for j in act if j["level"] == "Intern")
         co_qa = list(hire_qa)
-        if act:
+        # the employer's own site is offline with its whole hiring system (25 Dec 2026, iCIMS): people ask why the page does not open, and "Yes:
+        # 6,089 open jobs on its own careers page as of today" was said of a page nobody can read
+        ats_c = str(act[-1].get("id") or "").split("-", 1)[0] if act else ""
+        off_o = OUTAGES.get(ats_c) or {}
+        off_c = (off_o.get("name") or SOURCE_NAME.get(ats_c, ats_c.title())) if ats_c in DOWN and all(str(j.get("id") or "").startswith(ats_c + "-") for j in act) else ""
+        if off_c:
+            off_d = datetime.datetime.fromtimestamp(DOWN[ats_c], datetime.timezone.utc)
+            off_d = f"{off_d.strftime('%B')} {off_d.day}"
+            co_qa.append((f"Why does the {c} careers page not open?", f"It runs on {off_c}, a hiring system that {off_o.get('what') or 'has not answered anyone since ' + off_d}. It is not your browser, and nobody else can apply there "
+                          f"at the moment either. {off_o.get('back_text', '') + ' ' if TODAY <= (off_o.get('back') or '') else ''}The {len(act):,} {'job' if len(act) == 1 else 'jobs'} here keep their full text: save one and apply when the site is back."))
+            co_qa.append((f"Is {c} hiring right now?", f"It had {len(act):,} open {'job' if len(act) == 1 else 'jobs'} on its own careers page when that page could last be read, before it went offline on {off_d}. "
+                          "Some of them may have closed since."))
+        elif act:
             co_qa.append((f"Is {c} hiring right now?", (f"It had {len(act):,} open {'job' if len(act) == 1 else 'jobs'} on its own careers page when we last read it, on "
                           f"{fdate(checked_day(c, act))}; we have not been able to read that page since, so some of them may have closed.") if un_c else
                           (f"Yes: {len(act):,} open {'job' if len(act) == 1 else 'jobs'} on its own careers page as of {fdate(TODAY)}; {new7_:,} were added in the last seven days"
                            + f" and {shut7_:,} closed." + " We re-read the page around the clock.")))
+        if act:
             if len(act) >= 10:
                 co_qa.append((f"Is it hard to get hired at {c}?", (f"The postings that state experience ask for {yrs_c[len(yrs_c) // 2]} years at the median. " if len(yrs_c) >= 5 else "")
                               + ("Levels named in the titles: " + ", ".join(f"{LVL_NAME.get(k, k)} {v:,}" for k, v in lv_.most_common(4)) + ". " if lv_ else "")
@@ -14901,10 +14967,10 @@ def main():
         empty_c = ((f'<div class="lsec"><div class="sec-head lst" id="list"><h2>Open now at other employers, like the jobs {e(c)} had</h2>'
                     + (f'<a class="more" href="{P}/jobs/{cat_c}/">All {e(rlow_all(CAT[cat_c]))} jobs</a>' if cat_c in CAT and cat_c != OTHER[0] else "") + "</div></div>"
                     + f'<ul class="jobs">{"".join(card(j, full=True) for j in like_c)}</ul>') if like_c else "")
-        listing(f"companies/{slug}/", f"Jobs at {c}", (f"{c} Careers: {roles(len(act), 'Open Job')}, Pay & Hiring" if act else f"{c} Careers: No Open Jobs Today")
+        listing(f"companies/{slug}/", f"Jobs at {c}", company_title(c, len(act)) if act else f"{c} Careers: No Open Jobs Today"
                 + f" ({datetime.date.fromisoformat(TODAY).strftime('%b %Y')}) | {SITE}",
                 f"{c} has no open job here today. " + ("Get a letter when it posts one" if mail_c else "Follow it to hear of the next one") + f", and see {'its past opening' if len(arc) == 1 else f'its {len(arc):,} past openings'} and open jobs like {'it' if len(arc) == 1 else 'them'} at other employers." if not act else
-                f"All jobs at {c}: {len(act):,} open" + (f" and {len(arc):,} closed" if arc else "") + f", {new7_:,} added this week. Pay by field, locations and remote roles, from its own careers page.",
+                company_desc(c, act, new7_, off_c),
                 act, head_html=top_c, warn=down_note(act[0], many=True) if act and down_note(act[-1]) else unseen_note(act[0], many=True) if un_c else "", below=head_html, act_html=follow_c, empty=empty_c, alert_label="" if act else f"Email me the next job at {c}",
                 after=overview + (alert_form(f"new jobs at {c}", q=c) if mail_c else ""), tail=closed + embed, faq=f"jobs at {c}", feed=True, faq_extra=co_qa,
                 index_min=INDEX_MIN_CO)
