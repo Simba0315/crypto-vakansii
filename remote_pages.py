@@ -199,7 +199,7 @@ def share_counts(active, archived, countries_of, today, monday):
         rem = bool(j["remote"])
         lv = level[j["level"] or "Not said"]; lv[0] += 1; lv[1] += rem
         c = cat[j["cat"]]; c[0] += 1; c[1] += rem
-        if j.get("usd"): c[2 if rem else 3].append((j["usd"][0] + j["usd"][1]) / 2)
+        c[2 if rem else 3].append(j)
         for cc in {k for k, _ in countries_of(j.get("location") or "")}:
             x = country[cc]; x[0] += 1; x[1] += rem
     out.update(week={k: v for k, v in sorted(week.items())}, now=week.get(this, [0, 0]), level=dict(level), cat=dict(cat), country=dict(country))
@@ -233,7 +233,9 @@ def share_page(X, S, months):
     by_lv = X["bars"]([(nm, b / a, p1(b, a), {"Internships": "internships/", "Junior": "entry-level/"}.get(nm, "jobs/")) for nm, a, b in lv])
     pay = []
     for k, (a, b, rem_, on_) in S["cat"].items():
-        if len(rem_) >= 30 and len(on_) >= 30 and k in X["cat_ok"]: pay.append((k, X["median"](rem_), X["median"](on_), len(rem_)))
+        if k not in X["cat_ok"]: continue
+        rem_, on_ = X["posted_pay"](rem_), X["posted_pay"](on_)        # hourly rates count too, or the shops' managers would stand for the shops
+        if rem_.n >= 30 and on_.n >= 30: pay.append((k, rem_.med, on_.med, rem_.n))
     pay.sort(key=lambda x: -x[3])
     m = X["money"]
     pay_t = ttable(["Field", "Remote", "Not remote", "Difference"], [trow([e(X["cat_name"](k)), f"<strong>{m(a)}</strong>", m(b), f"{100 * (a - b) / b:+.0f}%"]) for k, a, b, _ in pay[:14]], cls="rkt")
@@ -267,7 +269,7 @@ def share_page(X, S, months):
             + section("Which work is [[remote most often]]", by_cat, ("remote/", "All remote jobs"), sid="fields", label="By field", sub="Remote jobs among all open jobs of the field; a name opens its remote jobs.")
             + (section("Which countries offer [[the most remote work]]", by_co, ("remote/map/", "On the world map"), sid="countries", label="By country", sub=f"Countries with {X['least_place']:,} open jobs or more here.") if len(co_rows) >= 4 else "")
             + (section("Who gets to [[work from home]]", by_lv, ("remote/entry-level/", "Remote jobs for beginners") if X["has"]("remote/entry-level/") else None, sid="levels", label="By level", sub="The level as the posting or its title names it.") if len(lv) >= 3 else "")
-            + (section("Remote and on-site pay, [[field by field]]", pay_t + '<p class="note">The middle of the yearly ranges that postings state, in US dollars; fields with 30 such postings on each side.</p>', ("salaries/", "Salary data"), sid="pay", label="Pay") if len(pay) >= 4 else "")
+            + (section("Remote and on-site pay, [[field by field]]", pay_t + '<p class="note">The middle of the pay that postings state, in US dollars a year, an hourly rate counted at 2,080 hours; fields with 30 such postings on each side.</p>', ("salaries/", "Salary data"), sid="pay", label="Pay") if len(pay) >= 4 else "")
             + section("The share, [[month by month]]", mo + '<p class="note">We began to read careers pages in November 2026. A month’s figure stops changing on its last day.</p>', ("reports/", "Monthly reports"), sid="months", label="The record")
             + section("How we [[count]]", f'<div class="ktwo"><div><p>A job is remote here when the employer’s own hiring system or the location line says so, and the text of the posting does not ask for days in the office. Such jobs count as hybrid.</p>'
                       f'<p>The {n:,} jobs are the ones open today at {X["employers"]:,} employers. A role posted in several towns counts as many times as the employer shows it.</p></div><div class="oknow"><h3>What this is not</h3><p>It is not a survey of all employers. Small firms without a careers page and employers whose '

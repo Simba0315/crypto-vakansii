@@ -13537,13 +13537,13 @@ def main():
         row_g, kw_g = list_parts("Government jobs", gov_, qs="kind=government-jobs")
         lvl_rows = [(nm_, js_) for nm_, js_ in (("Federal agencies (USAJOBS)", fed_), ("States, counties and cities", loc_), ("Public school districts", sch_)) if js_]
         def gov_tab(js_):
-            pay_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in js_ if j.get("usd"))
-            return f"<td>{len(js_):,}</td><td>{len({j['company'] for j in js_}):,}</td><td>{money(pay_[len(pay_) // 2]) if len(pay_) >= 10 else '–'}</td><td>{sum(j['remote'] for j in js_):,}</td>"
+            pay_ = PostedPay(js_)       # cities and school districts state an hourly rate more often than a yearly range (25 Dec 2026)
+            return f"<td>{len(js_):,}</td><td>{len({j['company'] for j in js_}):,}</td><td>{pay_.f(pay_.med) if pay_.n >= 10 else '–'}</td><td>{sum(j['remote'] for j in js_):,}</td>"
         top_g = Counter(j["company"] for j in gov_).most_common(15)
         g_html = (section("Government jobs [[by level of government]]", '<div class="tablewrap"><table><tr><th>Employer</th><th>Open jobs</th><th>Employers</th><th>Median advertised pay</th><th>Remote</th></tr>'
                           + "".join(f"<tr><td>{e(nm_)}</td>{gov_tab(js_)}</tr>" for nm_, js_ in lvl_rows) + "</table></div>"
                           '<p class="note">Federal jobs are read from USAJOBS, the federal government’s own job board; the others from each employer’s own hiring system. '
-                          'The median is of the yearly ranges the postings state.</p>', sid="levels", label="By level")
+                          'The median is of the pay the postings state, by the hour where most of them state an hourly rate.</p>', sid="levels", label="By level")
                   + section("The public employers [[with most open jobs]]", '<ul class="tiles">' + "".join(tile(f"companies/{slugify(c)}/", c, k, True) for c, k in top_g if OPEN.get(c)) + "</ul>", sid="employers", label="Employers"))
         kw_g = dict(kw_g); kw_g["after"] = g_html + kw_g.get("after", "")
         listing("government-jobs/", "Government jobs", f"Government Jobs ({len(gov_):,} open): Federal, State and Local | {SITE}",
@@ -13743,8 +13743,8 @@ def main():
     lv_lead = [j for j in active if j["level"] == "Lead" and not EXEC_RX.search(j["title"])]
     lv_sen = [j for j in active if j["level"] == "Senior"]
     def lv_pay(js):
-        m_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in js if j.get("usd"))
-        return money(m_[len(m_) // 2]) if len(m_) >= 20 else ""
+        p_ = PostedPay(js)
+        return p_.y(p_.med) if p_.n >= 20 else ""
     def lv_years(js):
         y_ = sorted(j["years"] for j in js if j.get("years"))
         return y_[len(y_) // 2] if len(y_) >= 20 else 0
@@ -13755,7 +13755,7 @@ def main():
         if len(js) < 20: return
         row_, kw_ = list_parts(h1, js)
         p_, y_, low_ = lv_pay(js), lv_years(js), h1[0].lower() + h1[1:]
-        extra_ = [(f"How much do {low_} pay?", f"The middle advertised salary of these jobs is {p_} a year, counted from the postings that state pay on {fdate(TODAY)}. Pay is before tax.")] if p_ else []
+        extra_ = [(f"How much do {low_} pay?", f"The middle advertised salary of these jobs is {p_}, counted from the postings that state pay on {fdate(TODAY)}. Pay is before tax.")] if p_ else []
         if y_: extra_.append((f"How much experience do {low_} ask for?", f"The postings that name a number ask for {y_} years in the middle case."))
         extra_.append(("Which titles are most common at this level?", f"Today: {lv_titles(js)}."))
         rem_ = [j for j in js if j["remote"]]
@@ -13766,7 +13766,7 @@ def main():
             rh_ = "Remote " + low_
             rrow_, rkw_ = list_parts(rh_, rem_)
             rp_ = lv_pay(rem_)
-            rextra_ = [(f"How much do {rh_.lower()} pay?", f"The middle advertised salary of these remote jobs is {rp_} a year, counted from the postings that state pay on {fdate(TODAY)}. Pay is before tax.")] if rp_ else []
+            rextra_ = [(f"How much do {rh_.lower()} pay?", f"The middle advertised salary of these remote jobs is {rp_}, counted from the postings that state pay on {fdate(TODAY)}. Pay is before tax.")] if rp_ else []
             rextra_.append(("Which titles are most common?", f"Today: {lv_titles(rem_)}."))
             listing(path + "remote/", rh_, f"{tcase(rh_).replace('Senior-level', 'Senior Level')} ({len(rem_):,} open) | {SITE}",
                     f"{roles(len(rem_), 'open remote job')} {what}, done from home, read from employers’ own careers pages around the clock.", rem_,
@@ -13821,8 +13821,8 @@ def main():
               ("How often are the lists updated?", "Several times a day, from the employers’ careers pages, which are read around the clock. A job that the employer has closed leaves the lists and moves to the archive.")]
     fam_tab = []
     for fs, fn, fd, live, js_ in fam_rows:
-        ms_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in js_ if j["usd"])
-        fam_tab.append((fs, fn, [nm for _, nm, _ in sorted(live, key=lambda x: -x[2])[:4]], len(js_), median(ms_) if len(ms_) >= 20 else None))
+        ms_ = PostedPay(js_)        # shops and kitchens pay by the hour: their few yearly ranges are the managers' (25 Dec 2026)
+        fam_tab.append((fs, fn, [nm for _, nm, _ in sorted(live, key=lambda x: -x[2])[:4]], len(js_), ms_.f(ms_.med) if ms_.n >= 20 else None))
     fam_tab.sort(key=lambda r_: -r_[3])
     top_titles = sorted(((len(js_), nm) for s_, (nm, js_) in by_role.items() if s_ not in BROAD), reverse=True)[:10]
     dir_qa = [("What are the main job categories?", f"On this site, {len(fam_rows)} fields: " + ", ".join(fn for _, fn, _, _, _ in fam_tab) + ". The table above gives example job titles, open jobs and the median advertised pay for each.")] + dir_qa
@@ -13831,8 +13831,8 @@ def main():
                       "and by place (on site, hybrid, remote). Every one of these has its own list on this site."))
     fam_tab_html = section("Job categories with [[example titles and pay]]", label="Side by side", sub="Every field in one table: the titles employers use most, how many jobs are open and what they advertise.",
                            inner='<div class="tablewrap"><table><tr><th>Category</th><th>Example job titles</th><th>Open jobs</th><th>Median advertised pay</th></tr>'
-                           + "".join(f'<tr><td><a href="{P}/categories/{fs}/">{e(fn)}</a></td><td>{e(", ".join(ex_))}</td><td>{k_:,}</td><td>{money(m_) if m_ else "–"}</td></tr>' for fs, fn, ex_, k_, m_ in fam_tab)
-                           + '</table></div><p class="note">Median of the midpoints of yearly US-dollar ranges stated in today’s postings; a field needs 20 of them.</p>')
+                           + "".join(f'<tr><td><a href="{P}/categories/{fs}/">{e(fn)}</a></td><td>{e(", ".join(ex_))}</td><td>{k_:,}</td><td>{m_ or "–"}</td></tr>' for fs, fn, ex_, k_, m_ in fam_tab)
+                           + '</table></div><p class="note">Median of the midpoints of the US-dollar pay stated in today’s postings, a year unless it says “an hour”; a field needs 20 of them.</p>')
     dir_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in dir_qa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     dir_faq = section("Questions about the categories", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in dir_qa) + "</dl>")
@@ -14091,11 +14091,12 @@ def main():
         r_p = rule_of.get(slug)
         us_p = r_p == "US" or (isinstance(r_p, tuple) and r_p[1] == "US")
         pl_qa = []
-        mids_p = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in js if j["usd"])
+        pay_p = PostedPay(js)       # hourly rates count, a year being 2,080 hours: without them "$70,000" looked low where most jobs pay by the hour
+        mids_p = pay_p.mids
         if us_p and len(mids_p) >= 30:
             b70 = sum(1 for x in mids_p if x < 70000)
-            pl_qa.append((f"Is $70,000 a good salary in {short}?", f"{100 * b70 / len(mids_p):.0f}% of the {len(mids_p):,} open jobs in {name} here that state a yearly range advertise less than $70,000 at the midpoint; "
-                          f"the median is {money(median(mids_p))}. " + mix_note("these figures run above the city’s overall pay, and rent decides how far $70,000 goes.", "these figures can differ from the city’s overall pay, and rent decides how far $70,000 goes.")))
+            pl_qa.append((f"Is $70,000 a good salary in {short}?", f"{100 * b70 / len(mids_p):.0f}% of the {len(mids_p):,} open jobs in {name} here that state {pay_p.stated} advertise less than $70,000 a year at the midpoint; "
+                          f"the median is {money(pay_p.med)} a year. " + ("An hourly rate is counted at 2,080 hours a year. " if pay_p.mixed else "") + mix_note("these figures run above the city’s overall pay, and rent decides how far $70,000 goes.", "these figures can differ from the city’s overall pay, and rent decides how far $70,000 goes.")))
         rr_p = role_rows(js, 10)
         if len(rr_p) >= 3:
             pl_qa.append((f"What jobs are in high demand in {short}?", "By open postings today: " + ", ".join(f"{rlow(nm_)} ({c_:,})" for c_, _, nm_, _, _ in rr_p[:6])
@@ -14342,7 +14343,7 @@ def main():
         hits = type_hits[ts_]
         if len(hits) < 5: continue
         n_jobs = sum(len(v) for _, v in hits)
-        med_ = lambda v: (lambda m_: money(median(m_)) if len(m_) >= 5 else "–")([(j["usd"][0] + j["usd"][1]) / 2 for j in v if j["usd"]])
+        med_ = lambda v: (lambda p_: p_.f(p_.med) if p_.n >= 5 else "–")(PostedPay(v))
         rows_t = "".join(f'<tr><td>{i_ + 1}</td>{co_cell(c)}<td>{len(v):,}</td><td>{e(metric_(v))}</td><td>{med_(v)}</td></tr>'
                          for i_, (c, v) in enumerate(hits[:200]))
         rem_t, ent_t = sum(1 for _, v in hits for j in v if j["remote"]), sum(1 for _, v in hits for j in v if j["entry"])
@@ -14375,7 +14376,7 @@ def main():
         hits = sorted(((c, co_open[c]) for c in rows_l if co_open.get(c)), key=lambda kv: -len(kv[1]))
         if len(hits) < 5: continue
         n_jobs = sum(len(v) for _, v in hits)
-        med_ = lambda v: (lambda m_: money(median(m_)) if len(m_) >= 5 else "–")([(j["usd"][0] + j["usd"][1]) / 2 for j in v if j["usd"]])
+        med_ = lambda v: (lambda p_: p_.f(p_.med) if p_.n >= 5 else "–")(PostedPay(v))
         new_ = lambda c: fresh_n.get(c, 0)
         has_sec = any(rows_l[c][1] for c, _ in hits)            # the Y Combinator list gives no sector
         sec_w = "industry" if ls_ == "unicorns" else "sector"
@@ -14431,7 +14432,7 @@ def main():
              + section(f"{short_} [[with open jobs]]", sid="list", label="The list", sub="Each name opens all of that company’s open roles.",
                        inner='<div class="tablewrap"><table class="lstab"><tr><th>#</th><th>Company</th><th>Open jobs</th><th>New this week</th><th>Remote</th><th>Hires most for</th>'
                        + (f"<th>{sec_w.capitalize()}</th>" if has_sec else "") + "<th>Median advertised pay</th></tr>" + rows_t + "</table></div>"
-                       '<p class="note">Median advertised pay is shown when at least five of a company’s open postings state a yearly US-dollar range.</p>')
+                       '<p class="note">Median advertised pay is shown when at least five of a company’s open postings state pay in US dollars, by the hour where most of them do so.</p>')
              + ex_sec + rem_sec
              # 26 Nov 2026, ChatGPT (temporary chat, search on) "s&p 500 companies hiring right now": it answers from Xcout's tracker (344 of
              # the 500, top 20 by open jobs, the most new postings, the largest kinds of work across them) and lists this page as a resource.
@@ -15069,7 +15070,8 @@ def main():
     # every posting with pay, hourly rates at 2,080 hours a year: what a page that counts hourly rates is compared with
     mkt_m = sorted(all_m + [v_ * PostedPay.HOURS for v_ in hr_all])
     mkt_mid = median(mkt_m) if mkt_m else 0
-    below70 = sum(1 for x in all_m if x < 70000)
+    pay_70 = PostedPay(active)            # with the hourly rates: "42% advertise less than $70,000" was said of the yearly ranges alone
+    below70 = sum(1 for x in pay_70.mids if x < 70000)
     common_t = sorted(sal_t + sal_h, key=lambda r_: -r_[4])[:10]
     sal_qa = []
     if sal_n:
@@ -15083,7 +15085,7 @@ def main():
         # Against the whole country (25 Nov 2026: the answers compared $70,000 only with the postings here, and "What is the average
         # salary in the US?" had no answer on a page about salaries): the government's figures for all US jobs, as on /jobs-that-pay/.
         bj_s = bls_wages.ALL_JOBS
-        sal_qa.append(("Is $70,000 a good yearly salary?", f"Among the {len(all_m):,} open jobs on {SITE} that state a yearly US-dollar range, {100 * below70 / len(all_m):.0f}% advertise less than $70,000 at the midpoint. "
+        sal_qa.append(("Is $70,000 a good yearly salary?", f"Among the {pay_70.n:,} open jobs on {SITE} that state {pay_70.stated}, {100 * below70 / pay_70.n:.0f}% advertise less than $70,000 a year at the midpoint{' (an hourly rate is counted at 2,080 hours)' if pay_70.mixed else ''}. "
                        + mix_note("this share runs lower than across all US jobs; whether $70,000 is enough depends mostly on where you live.", "this share can differ from all US jobs; whether $70,000 is enough depends mostly on where you live.")
                        + f" Across all US jobs, the Bureau of Labor Statistics puts the median at ${bj_s['y_median']:,} a year and the top quarter at ${bj_s['y_p75']:,} or more ({bls_wages.PERIOD}), "
                        + ("so $70,000 is above the middle of all US pay." if 70000 > bj_s["y_median"] else "so $70,000 is below the middle of all US pay.")))
@@ -16230,7 +16232,7 @@ def main():
     for c, js in companies.items():
         act_ = [j for j in js if j["active"]]
         if len(act_) < 5: continue
-        mids_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in act_ if j["usd"]]
+        mids_ = PostedPay(act_).mids        # by the year, hourly rates at 2,080 hours, so that two employers can stand side by side
         cfacts[slugify(c)] = dict(name=c, n=len(act_), remote=sum(j["remote"] for j in act_), pay=sum(bool(j["salary"]) for j in act_), med=int(median(mids_)) if len(mids_) >= 15 else 0,
                                   week=sum(1 for j in act_ if (j["posted"] or "") >= week and not read_before(j)), entry=sum(1 for j in act_ if j["entry"]), old=sum(age_days(j) >= LONG_OPEN for j in act_),
                                   fields=[CAT[k] for k, _ in Counter(j["cat"] for j in act_).most_common(3)], skills=[t for t, _ in Counter(t for j in act_ for t in j["tags"]).most_common(6)])
@@ -16281,9 +16283,8 @@ def main():
         act_ = [j for j in companies[c] if j["active"]]
         n_ = max(1, len(act_))
         pay_f, pay_l = defaultdict(list), defaultdict(list)
-        for j in act_:
-            if j["usd"]:
-                pay_f[j["cat"]].append((j["usd"][0] + j["usd"][1]) / 2); pay_l[LVL_NAME[j["level"]]].append((j["usd"][0] + j["usd"][1]) / 2)
+        for j in act_: pay_f[j["cat"]].append(j); pay_l[LVL_NAME[j["level"]]].append(j)
+        pay_f, pay_l = ({k: PostedPay(v) for k, v in g_.items()} for g_ in (pay_f, pay_l))
         yrs_ = sorted(j["years"] for j in act_ if j.get("years"))
         listed = co_act.get(c, [])
         kinds = ", ".join(f"{rlow(nm_)} ({c_:,})" for c_, _, nm_, _, _ in role_rows(listed, 3)[:3]) or "–"
@@ -16292,7 +16293,7 @@ def main():
                     closed=sum(1 for j in companies[c] if not j["active"] and (j.get("closed") or "") >= week),
                     places=[PLACE_NAME[p_] for p_, _ in Counter(p_ for j in act_ for p_ in j["places"] if p_ in PLACE_LIVE).most_common(3)],
                     levels=Counter(LVL_NAME[j["level"]] for j in act_ if j["level"]), yrs=yrs_[len(yrs_) // 2] if len(yrs_) >= 5 else None,
-                    pay_f={k: median(v) for k, v in pay_f.items() if len(v) >= 5}, pay_l={k: median(v) for k, v in pay_l.items() if len(v) >= 5})
+                    pay_f={k: v.med for k, v in pay_f.items() if v.n >= 5}, pay_l={k: v.med for k, v in pay_l.items() if v.n >= 5})
     vs_path = lambda a_, b_: f"companies/compare/{a_}-vs-{b_}/"
     for sa, sb in vs_pairs:
         A, B = cfacts[sa], cfacts[sb]
@@ -16303,6 +16304,13 @@ def main():
         if A["med"] and B["med"]:
             hi_, lo_ = (A, B) if A["med"] >= B["med"] else (B, A)
             verdict.append(f'{hi_["name"]} advertises higher pay: a median of {money(hi_["med"])} against {money(lo_["med"])}. The roles differ, so this compares what is on offer, not the same job.')
+        # "the larger share of remote roles: 0% against 0%" stood on pairs where neither leads (25 Dec 2026)
+        eq_ = lambda k_: round(100 * A[k_] / A["n"]) == round(100 * B[k_] / B["n"])
+        if A["n"] == B["n"]: verdict[0] = f'Both have {A["n"]:,} open jobs.'
+        if eq_("remote"):
+            s_ = round(100 * A["remote"] / A["n"])
+            verdict[1] = f'The share of remote roles is the same at both: {s_}%.' if s_ else f'Remote roles are rare at both: {A["remote"]:,} of {A["n"]:,} at {A["name"]}, {B["remote"]:,} of {B["n"]:,} at {B["name"]}.'
+        if eq_("pay"): verdict[2] = f'Both state the pay equally often: in {round(100 * A["pay"] / A["n"])}% of their postings.'
         qa_ = [(f"Which has more open jobs, {A['name']} or {B['name']}?", verdict[0] + f" Counted on {fdate(TODAY)} from each company’s own careers page."),
                (f"Does {A['name']} or {B['name']} hire more remote workers?", verdict[1]), (f"Which of the two states the pay in its postings?", verdict[2])]
         XA, XB = vs_extra(A["name"]), vs_extra(B["name"])
@@ -16332,12 +16340,12 @@ def main():
         side_rows += [(f"Median pay: {k}", money(XA["pay_l"][k]), money(XB["pay_l"][k])) for k in both_l]
         side_tbl = section(f"{A['name']} and {B['name']} in detail", f'<div class="tablewrap"><table><tr><th></th><th>{e(A["name"])}</th><th>{e(B["name"])}</th></tr>'
                            + "".join(f"<tr><td>{e(r_)}</td><td>{e(a_)}</td><td>{e(b_)}</td></tr>" for r_, a_, b_ in side_rows)
-                           + '</table></div><p class="note">From each company’s open postings today. Pay rows need 5 postings with a yearly US-dollar range on each side; levels are the words in the job titles.</p>')
+                           + '</table></div><p class="note">From each company’s open postings today. Pay rows are by the year, need 5 postings with US-dollar pay on each side and count an hourly rate at 2,080 hours; levels are the words in the job titles.</p>')
         if A["med"] and B["med"]:
             hi_, lo_ = (A, B) if A["med"] >= B["med"] else (B, A)
-            pq_ = f"{hi_['name']} advertises more: a median of {money(hi_['med'])} against {money(lo_['med'])} across their postings with a yearly range."
+            pq_ = f"{hi_['name']} advertises more: a median of {money(hi_['med'])} against {money(lo_['med'])} a year across their postings that state pay."
         else:
-            pq_ = "Too few of their postings state a yearly range to compare the whole company."
+            pq_ = "Too few of their postings state pay in US dollars to compare the whole company."
         if both_f or both_l:
             pq_ += " Like for like: " + "; ".join(f"{CAT[k] if k in CAT else k}: {money((XA['pay_f'] if k in CAT else XA['pay_l'])[k])} at {A['name']}, {money((XB['pay_f'] if k in CAT else XB['pay_l'])[k])} at {B['name']}" for k in (both_f[:3] + both_l[:2])) + "."
         qa_ += [(f"Which pays more, {A['name']} or {B['name']}?", pq_ + " These are advertised ranges, not offers; stock and bonus are rarely in a posting."),
@@ -16371,7 +16379,7 @@ def main():
              + section(f"More comparisons with {A['name']} or {B['name']}", '<ul class="tiles">' + "".join(tile(vs_path(a2, b2), f"{cfacts[a2]['name']} vs {cfacts[b2]['name']}", cfacts[a2]["n"] + cfacts[b2]["n"])
                  for a2, b2 in ([x for x in vs_pairs if (sa in x or sb in x) and x != (sa, sb)][:6] or [x for x in vs_pairs if x != (sa, sb)][:6])) + "</ul>",
                        ("companies/compare/", "Compare any two companies"))
-             + f'<p class="note">Counted from open roles collected from each company’s own careers page. A median needs at least 15 postings with a yearly range in US dollars. <a href="{P}/methodology/">How the numbers are made</a>.</p>', head=ld_, cls="hub")
+             + f'<p class="note">Counted from open roles collected from each company’s own careers page. A median needs at least 15 postings with pay in US dollars; an hourly rate is counted at 2,080 hours a year. <a href="{P}/methodology/">How the numbers are made</a>.</p>', head=ld_, cls="hub")
     vs_opts = "".join(f'<option value="{s_}">{e(f["name"])}</option>' for s_, f in sorted(cfacts.items(), key=lambda kv: kv[1]["name"].lower()))
     page("companies/compare/", f"Compare Companies by Their Job Postings: {len(cfacts)} employers | {SITE}",
          f"Put any two of {len(cfacts)} employers side by side: open jobs, remote share, how often pay is stated, advertised pay, new roles this week. Counted from their own postings.",
@@ -18203,7 +18211,7 @@ def main():
         counts_ = role_counts(both)
         roles_ = sorted(((counts_[slug_r], slug_r, rname) for slug_r, (rname, rj) in by_role.items() if slug_r not in BROAD and not slug_r.endswith("-speaking")), reverse=True)
         roles_ = [x for x in roles_ if x[0] >= 2][:8]
-        mids_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in both if j["usd"])
+        pay_b = PostedPay(both)
         rem_ = pc_(sum(1 for j in both if j["remote"]), len(both))
         newest = sorted(both, key=lambda j: j.get("posted") or "", reverse=True)[:12]
         off = OFFICIAL_VISA.get(c)
@@ -18211,7 +18219,7 @@ def main():
         lists_ = [(u, t) for u, t in lists_ if (OUT / u / "index.html").exists()]
         facts_ = fx('<dl class="facts">' + f"<div><dt>Open jobs in the country</dt><dd>{len(cj):,}</dd></div><div><dt>Mention visa sponsorship</dt><dd>{len(visa_):,}</dd></div>"
                   f"<div><dt>Mention relocation support</dt><dd>{len(relo_):,}</dd></div>"
-                  + (f"<div><dt>Median advertised pay</dt><dd>{money(median(mids_))}</dd></div>" if len(mids_) >= 10 else "") + "</dl>")
+                  + (f"<div><dt>Median advertised pay</dt><dd>{pay_b.f(pay_b.med)}</dd></div>" if pay_b.n >= 10 else "") + "</dl>")
         steps = ('<ol class="steps">'
                  f'<li><b>Start with employers that already say they help.</b> {len(cos_)} employers below mention visa sponsorship or relocation in today’s postings in {flg}{e(nm)}. A posting that says so is a better bet than one that is silent.</li>'
                  + (f'<li><b>Read the official rules first.</b> Visa routes, salary thresholds and documents are set by the government and change: check them on <a href="{e(off[1])}" rel="nofollow noopener">{e(off[0])}</a>. The figures here are a summary; the official page decides.</li>'
@@ -18246,7 +18254,7 @@ def main():
                         f"while {n_lang:,} do, as a requirement or a plus. Read the language line of each posting."))
         if len(lm_) >= 10:
             qa_.append((f"What do jobs in {nm} pay?", f"{len(lm_):,} open postings in {nm} state a yearly range in {'pounds' if cur_ == '£' else 'euros'}: the median midpoint is {cur_}{median(lm_):,.0f}, the middle half {cur_}{lm_[len(lm_) // 4]:,.0f} to {cur_}{lm_[3 * len(lm_) // 4]:,.0f}."
-                        + (f" Postings in US dollars: median {money(median(mids_))}." if len(mids_) >= 10 else "")))
+                        + (f" Postings in US dollars: median {pay_b.y(pay_b.med)}." if pay_b.n >= 10 else "")))
         # 26 Nov 2026, ChatGPT (temporary chat, search on) "jobs in germany for foreigners - english speaking, visa sponsorship, how to apply":
         # it names Make it in Germany, the Federal Employment Agency, EURES, StepStone and EnglishJobs.de, and makes two points this page
         # lacked: an English-speaking job is not the same as visa help, and a foreigner can come to look for work on the Opportunity Card.
@@ -18919,8 +18927,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         GUIDES.append((slug, title, desc, cat, prev))
     fam_stats = []
     for fs, fn, fd, live, js_ in fam_rows:
-        mids_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in js_ if j["usd"]]
-        rmids_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in js_ if j["usd"] and j["remote"]]
+        mids_, rmids_ = PostedPay(js_).mids, PostedPay([j for j in js_ if j["remote"]]).mids
         fam_stats.append(dict(fs=fs, fn=fn, n=len(js_), rem=sum(j["remote"] for j in js_), pay=sum(bool(j["salary"]) for j in js_), ent=sum(1 for j in js_ if j["entry"]),
                               med=median(mids_) if len(mids_) >= 30 else 0, rmed=median(rmids_) if len(rmids_) >= 30 else 0))
     big_f = [f for f in fam_stats if f["n"] >= 100]
@@ -18937,7 +18944,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
           f"and lowest in {e(rlow(by_rem[-1]['fn']))} ({pc_(by_rem[-1]['rem'], by_rem[-1]['n'])}%).",
           "<h2>Remote jobs, field by field</h2><p>The bar is the share of a field’s open jobs that can be done from home. Each bar opens the remote jobs of that field.</p>"
           + bars_([(f["fn"], f["rem"] / f["n"], f'{pc_(f["rem"], f["n"])}% · {f["rem"]:,} jobs', f'categories/{f["fs"]}/remote/' if f["rem"] >= 20 else f'categories/{f["fs"]}/') for f in by_rem])
-          + ("<h2>What remote jobs advertise as pay</h2><p>The median of the yearly ranges stated in remote postings, where at least 30 postings in the field state one.</p>"
+          + ("<h2>What remote jobs advertise as pay</h2><p>The median of the pay stated in remote postings, by the year (an hourly rate is counted at 2,080 hours), where at least 30 postings in the field state it.</p>"
              + bars_([(f["fn"], f["rmed"], money(f["rmed"]), f'categories/{f["fs"]}/remote/') for f in rem_pay]) if rem_pay else "")
           + f"<h2>Remote does not mean “from any country”</h2><p>Most remote jobs are open in some countries only: the employer must be able to hire you where you live. Of the {len(remote):,} remote jobs here, "
             f"{len(aw):,} name no country at all. Those are on the <a href=\"{P}/work-from-anywhere/\">work-from-anywhere list</a>. For the rest, the <a href=\"{P}/for-you/\">match by six answers</a> asks for your country and leaves out the jobs that do not hire there.</p>",
@@ -19105,7 +19112,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                             ("", LVL_NAME[""], "most often a mid-level job: able to work alone on ordinary tasks"), ("Senior", "Senior", "years of practice; solves hard problems without being told how, and helps others"),
                             ("Lead", "Lead and above: lead, staff, principal, director", "sets the direction for a team or a large part of the product, with or without managing people")):
         js_ = [j for j in active if j["level"] == lv]
-        mids_ = [(j["usd"][0] + j["usd"][1]) / 2 for j in js_ if j["usd"]]
+        mids_ = PostedPay(js_).mids
         lvl_rows.append((lab_, what_, len(js_), median(mids_) if len(mids_) >= 30 else 0))
     # Two answered questions (25 Nov 2026: 466 words and none answered; "junior vs senior" and "what comes after senior" are what people
     # ask): the years each level asks for, read from the postings that name a number, beside the pay the page already shows.
@@ -19130,7 +19137,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     guide("job-levels-explained", "Intern, junior, senior, lead: what the level in a job title means",
           "What each level in a job title means in plain words, how many open jobs carry it and what they advertise as pay, counted from today’s postings.", "Reading postings",
           f"A level in a title is the employer’s shorthand for how much experience it wants. Half of the postings do not use one. This is what each means, with today’s counts and pay.",
-          "<h2>Advertised pay by level</h2><p>The median of the yearly ranges stated in postings of each level.</p>"
+          "<h2>Advertised pay by level</h2><p>The median of the pay stated in postings of each level, by the year; an hourly rate is counted at 2,080 hours.</p>"
           + bars_([(lab_, md_, money(md_), "salaries/") for lab_, _, _, md_ in lvl_rows if md_])
           + '<h2>What each level means</h2><dl class="qa">' + "".join(f"<div><dt>{e(lab_)} · {k:,} open jobs</dt><dd>{e(what_[0].upper() + what_[1:])}.</dd></div>" for lab_, what_, k, _ in lvl_rows) + "</dl>"
           + f"<h2>Titles differ between companies</h2><p>A “senior” at one company is a “staff” at another, and banks call most people “vice president”. Read the years of experience and the tasks in the posting, not only the word. "
@@ -19226,8 +19233,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         dw_ = lambda d_: f"{d_} day{'s' if d_ > 1 else ''}"
         # What the three ways of working advertise, and two answered questions (25 Nov 2026: the guide was one of the shortest, 522 words
         # with no question answered; "do hybrid jobs pay less than remote" is asked beside "how many days is hybrid"). Yearly US-dollar
-        # ranges only (an hourly rate is left out); a job marked both remote and hybrid counts as hybrid.
-        ymid_ = lambda js__: sorted((j["usd"][0] + j["usd"][1]) / 2 for j in js__ if j.get("usd") and not usd_hourly(j.get("salary")))
+        # ranges and, since 25 Dec 2026, hourly rates at 2,080 hours: most on-site work is paid by the hour, and leaving it out made on-site
+        # jobs look better paid than they are. A job marked both remote and hybrid counts as hybrid.
+        ymid_ = lambda js__: PostedPay(js__).mids
         wpay_ = [(lab_, u_, ymid_(js__)) for lab_, u_, js__ in (("Hybrid", "hybrid/", hyb_), ("Remote", "remote/", [j for j in remote if not j.get("hybrid")]),
                                                                 ("On-site", "", [j for j in active if not j["remote"] and not j.get("hybrid")]))]
         wpay_ok = all(len(v_) >= 30 for _, _, v_ in wpay_)
@@ -19236,7 +19244,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                   + "".join(f", then {dw_(d_)} ({pc_(k_, n_od)}%)" for d_, k_ in od_top[1:]) + f". Counted from the full text of {len(all_desc):,} open postings; a range such as 2 to 3 days counts as its lower figure. "
                   "Five days a week is an office job, whatever the posting calls it.")]
         if wpay_ok:
-            od_qa.append(("Do hybrid jobs pay less than remote jobs?", "By the yearly US-dollar ranges the open postings here state, the median is "
+            od_qa.append(("Do hybrid jobs pay less than remote jobs?", "By the pay the open postings here state in US dollars, an hourly rate counted at 2,080 hours a year, the median is "
                           + ", ".join(f"{money(v_[len(v_) // 2])} for {lab_.lower()} jobs ({len(v_):,} postings)" for lab_, _, v_ in wpay_)
                           + ". The three groups hold different mixes of work and level, so compare the same role and level before reading much into the gap."))
         od_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -19255,7 +19263,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                 "<li><b>What does the commute cost?</b> Count the time and the fare for the days asked, and ask whether the employer pays any of it.</li>"
                 "<li><b>What if you move?</b> Ask whether the role could become remote later, and what happens if it cannot.</li></ol>"
               + f"<p>The <a href=\"{P}/tools/remote-work-savings/\">remote work savings</a> tool puts a figure on the days you would commute.</p>"
-              + ("<h2>What hybrid, remote and on-site jobs advertise</h2><p>The median of the yearly US-dollar ranges stated in today’s open postings of each kind. "
+              + ("<h2>What hybrid, remote and on-site jobs advertise</h2><p>The median of the pay stated in US dollars in today’s open postings of each kind, by the year; an hourly rate is counted at 2,080 hours. "
                  "The groups hold different mixes of work and level, so this is not the price of a day at home.</p>"
                  + bars_([(lab_, v_[len(v_) // 2], f"{money(v_[len(v_) // 2])} · {len(v_):,} postings", u_ or "jobs/") for lab_, u_, v_ in wpay_]) if wpay_ok else "")
               + "<h2>Questions about office days</h2><dl class=\"qa\">" + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in od_qa) + "</dl>",
@@ -19324,7 +19332,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
 
     lap('what moving up a level is worth, from advertised pay (the ra')
     # what moving up a level is worth, from advertised pay (the raise guide asked for in the plan)
-    pm_ = lambda js__: median([(j["usd"][0] + j["usd"][1]) / 2 for j in js__ if j["usd"]]) if sum(1 for j in js__ if j["usd"]) >= 15 else 0
+    pm_ = lambda js__: (lambda p_: p_.med if p_.n >= 15 else 0)(PostedPay(js__))
     fam_js_ = {r_[0]: r_[4] for r_ in fam_rows}
     lad_ = []
     for f_ in big_f:
@@ -19340,7 +19348,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
               f"Senior postings advertise {round(100 * (all_sen_ / all_base_ - 1))}% more than postings with no level in the title overall, but not in every field. The figures by field, to bring when you ask for a raise.", "Pay",
               f"Across all fields, postings that state pay and name Senior in the title advertise a median of {money(all_sen_)} a year, {round(100 * (all_sen_ / all_base_ - 1))}% more than the {money(all_base_)} of postings with no level in the title. "
               f"The step differs by field: {sg_(lad_[0])} in {e(rlow(lad_[0][0]))}, {sg_(lad_[-1])} in {e(rlow(lad_[-1][0]))}. In {sum(1 for a_ in lad_ if a_[3] < a_[2])} of the {len(lad_)} fields counted, Senior postings advertise less than postings with no level.",
-              "<h2>How much more a Senior title advertises, by field</h2><p>Each bar is the median pay of postings with Senior in the title as a share of the median of postings that name no level, in fields where both groups have at least 15 postings with a stated yearly range. "
+              "<h2>How much more a Senior title advertises, by field</h2><p>Each bar is the median pay of postings with Senior in the title as a share of the median of postings that name no level, in fields where both groups have at least 15 postings that state pay. An hourly rate is counted at 2,080 hours a year. "
               "</p>"
               + bars_([(a_[0], a_[3] / a_[2], sg_(a_), f"categories/{a_[1]}/") for a_ in lad_])
               + "<h2>The figures behind the bars</h2><div class=\"tablewrap\"><table class=\"t4\"><tr><th>Field</th><th>No level in the title</th><th>Senior</th><th>Lead and above</th></tr>"
@@ -19370,7 +19378,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         for i_, (may_, rx_) in enumerate(zip(adv_may, adv_rx)):
             if may_(got_) and rx_.search(j["desc"]): adv_hits[i_] += 1
     adv_soft_n = sorted(((nm_, pc_(k_, len(adv_desc))) for (nm_, _), k_ in zip(adv_soft, adv_hits)), key=lambda x: -x[1])
-    adv_mids = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in active if j["usd"])
+    adv_mids = PostedPay(active).mids
     adv_ages = sorted(max(0, (datetime.date.fromisoformat(TODAY) - datetime.date.fromisoformat(j["posted"][:10])).days) for j in active if j.get("posted"))
     advice_ctx = {"n": n, "n_desc": len(adv_desc), "soft": adv_soft_n,
                   "skills": [(t_, tslug(t_), pc_(c_, n)) for t_, c_ in skill_counts.most_common(10)],
@@ -19395,7 +19403,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     # shown only when its page exists. The hub /jobs-for/ lists both groups; the guides index below is the one page that links to it.
     import jobs_for_pages
     jf_ctx = {"night": {j["id"] for p_, _, _, js_ in HOURS if p_ == "night-shift/" for j in js_}}
-    jf_figs = {a_["slug"]: f_ for a_ in jobs_for_pages.ENTRIES if (f_ := jobs_for_pages.figures(a_, by_role, money, median, rlow, jf_ctx))}
+    jf_figs = {a_["slug"]: f_ for a_ in jobs_for_pages.ENTRIES if (f_ := jobs_for_pages.figures(a_, by_role, PostedPay, rlow, jf_ctx))}
     jf_have = set(URLS) | {f"jobs-for/{s_}/" for s_ in jf_figs}
     for a_ in jobs_for_pages.ENTRIES:
         if a_["slug"] not in jf_figs: continue
@@ -19749,7 +19757,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     slug_of_cc = {rule_: slug_ for _, slug_, rule_ in PLACES if isinstance(rule_, str) and rule_ != "region"}
     urls_ = set(URLS)
     REM_X = dict(e=e, P=P, FULL=FULL, SITE=SITE, slugify=slugify, ava=ava, section=section, trow=trow, ttable=ttable, kmore=kmore, qa_sec=qa_sec, hub_head=hub_head, tile=tile, cite=cite, page=page, write=write,
-                 badge_svg=badge_svg, badge_w=badge_w, bars=bars_, money=money, median=median, fdate=fdate, month=month, mon=datetime.date.fromisoformat(TODAY).strftime("%b %Y"), day=fdate(TODAY), today=TODAY,
+                 badge_svg=badge_svg, badge_w=badge_w, bars=bars_, money=money, posted_pay=PostedPay, fdate=fdate, month=month, mon=datetime.date.fromisoformat(TODAY).strftime("%b %Y"), day=fdate(TODAY), today=TODAY,
                  employers=m, cat_name=lambda k: CAT.get(k, "Other work"), country_name=lambda k: ctry_.get(k, k), cat_ok={k for k in CAT if k != OTHER[0]}, has=lambda u: u in urls_ or (u == "remote/companies/" and bool(REM_N)),
                  field_pages={k for k in CAT if f"remote/{k}/" in urls_}, place_page=lambda k: (lambda u: u if u in COMBO_PATHS else "")(f"locations/{slug_of_cc.get(k, '-')}/remote/"),
                  ld=lambda d_: '<script type="application/ld+json">' + json.dumps(d_, ensure_ascii=False).replace("</", "<\\/") + "</script>",
@@ -20879,7 +20887,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     gslug = lambda t: re.sub(r"[^a-z0-9]+", "-", re.sub(r"\(.*?\)", "", t.lower())).strip("-")
     n_act = len(active)
     descs_ = [j for j in active if j.get("desc")]
-    paid_ = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in active if j["usd"])
+    pay_all = PostedPay(active); paid_ = pay_all.mids
     perk_n = Counter(x for j in active for x in j.get("perks", []))
     et_n = Counter(t_ for j in active for t_ in et_of(j))
     # Search Console, 19-24 Nov 2026 (read 26 Nov): "rolling basis meaning" 184 impressions at 7.7 and "rolling basis" 147 at 7.7 (2 clicks
@@ -20918,8 +20926,8 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         "Work from anywhere": f"{sum(1 for j in active if j.get('anywhere')):,} of today’s remote jobs name no country or region.",
         "Talent pool": f"{sum(1 for j in active if j['pool']):,} of today’s listings are talent pools rather than openings.",
         "Cover letter": (f"Only {sum(1 for j in descs_ if 'cover' in j['desc'].lower() and re.search(r'cover[ -]*letter', j['desc'], re.I)):,} of the {len(descs_):,} open postings here with a full description mention a cover letter in their text." if len(descs_) >= 100 else ""),
-        "Median": (f"The median advertised pay of today’s open jobs that state a yearly US-dollar range is {money(median(paid_))}." if len(paid_) >= 50 else ""),
-        "Base salary": (f"The middle half of today’s postings that state pay offer {money(paid_[len(paid_) // 4])} to {money(paid_[3 * len(paid_) // 4])} a year." if len(paid_) >= 50 else ""),
+        "Median": (f"The median advertised pay of today’s open jobs that state {pay_all.stated} is {pay_all.y(pay_all.med)}." if len(paid_) >= 50 else ""),
+        "Base salary": (f"The middle half of today’s postings that state pay offer {pay_all.s(paid_[len(paid_) // 4])} to {pay_all.y(paid_[3 * len(paid_) // 4])}." if len(paid_) >= 50 else ""),
     }
     built_ = set(URLS)
     # "Related terms": the alphabet puts "Vesting" next to "Visa sponsorship", which says nothing. A term is related to another when its
@@ -23780,10 +23788,10 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
          'Pay given by the hour, week or month is shown as the employer writes it, and a salary written in an unusual way can be missed, so “not listed” on this site does not prove the employer hides it. Skills, perks such as visa sponsorship, seniority and employment type are read from the title and text of the posting by fixed rules, not guessed. '
          'A perk is listed only when the posting mentions it, and statements such as “we cannot sponsor visas” are excluded. Rules can miss or misread a posting, so confirm the details on the employer\'s page.</p>'
          '<h2 class="h2s">How are salary medians calculated?</h2><p>From open roles that state their pay in US dollars. For each role we take the midpoint of the range; the median is the middle value of those midpoints. '
-             'For a kind of work, a skill, a field or a place where at least one posting with pay in four gives an hourly rate, those rates are counted with the yearly ranges, a year being 2,080 working hours, '
+             'For a kind of work, a skill, a field, an employer or a place where at least one posting with pay in four gives an hourly rate, those rates are counted with the yearly ranges, a year being 2,080 working hours, '
              'and where hourly postings lead by three to two or more, the figures are shown in dollars an hour. Elsewhere only yearly ranges are counted. '
          'A median is shown for a list or a company only when at least 15 of its roles are counted. Rankings and comparisons that set one group against another need 30. '
-         'The salary tools, which also show the spread, need 20 and count yearly ranges only. These are advertised ranges, not what people are actually paid, and they lean towards companies and regions that publish pay.</p>'
+         'The salary tools, which also show the spread, need 20. These are advertised ranges, not what people are actually paid, and they lean towards companies and regions that publish pay.</p>'
          + (f'<h2 class="h2s" id="h1b">Where do the H-1B figures on company pages come from?</h2><p>From the US Department of Labor’s LCA disclosure data, '
             f'not from the postings. We count the Labor Condition Applications for the H-1B visa that the Department certified in fiscal years 2025 and 2026, each case once, '
             f'and match the filing employer to a company here only when the names agree and the places agree, or after a check by hand; {len(H1B):,} employers matched. '

@@ -788,13 +788,37 @@
     return qs[i] + (qs[i + 1] - qs[i]) * (x - vals[i]) / (vals[i + 1] - vals[i]);
   };
   T.quantile = function (qs, vals, q) { var i = qs.indexOf(q); return i < 0 ? null : vals[i]; };
-  // data.g maps "category|level|skill" to [postings counted, median range low, median range high, value at each data.q point] in $K.
+  // data.g maps "category|level|skill" to [postings counted, median range low, median range high, value at each data.q point] in $K;
+  // data.h maps the same key to how many of those postings state an hourly rate. Where they are three to two or more, the group is spoken of
+  // by the hour (tools_pages.by_hour has the same line). All values stay by the year, 2,080 hours; T.payOf says one in the group's own unit.
+  T.HOURS = 2080;
   T.salaryGroup = function (data, cat, lvl, skill) {
-    var row = data && data.g ? data.g[(cat || '') + '|' + (lvl || '') + '|' + (skill || '')] : null;
+    var key = (cat || '') + '|' + (lvl || '') + '|' + (skill || ''), row = data && data.g ? data.g[key] : null;
     if (!row) return null;
+    var nh = data.h && data.h[key] || 0;
     var vals = row.slice(3).map(function (v) { return v * 1000; });
     return { n: row[0], low: row[1] * 1000, high: row[2] * 1000, vals: vals, median: T.quantile(data.q, vals, 50), p10: T.quantile(data.q, vals, 10), p25: T.quantile(data.q, vals, 25),
-      p75: T.quantile(data.q, vals, 75), p90: T.quantile(data.q, vals, 90), min: vals[0], max: vals[vals.length - 1] };
+      p75: T.quantile(data.q, vals, 75), p90: T.quantile(data.q, vals, 90), min: vals[0], max: vals[vals.length - 1], nh: nh, hourly: nh > 0 && 2 * nh >= 3 * (row[0] - nh) };
+  };
+  T.payOf = function (g, x) { return g && g.hourly ? money(x / T.HOURS, '$', 2) : '$' + fmt(x / 1000, 0) + 'K'; };          // "$17.50" or "$65K"
+  T.payStated = function (g) {          // what the postings of a group state, for the sentence that names the sample
+    var ny = g.n - g.nh;
+    return !g.nh ? 'a published yearly US-dollar range' : !ny ? 'a published hourly US-dollar rate'
+      : 'published US-dollar pay (' + fmt(g.nh) + ' by the hour, ' + fmt(ny) + ' by the year; a year is 2,080 hours)';
+  };
+  // The person's own figure beside a group: as typed, and in the group's unit where that is another one. t is what T.payTyped returned.
+  T.payMine = function (g, t) {
+    var h = money(t.year / T.HOURS, '$', 2) + ' an hour', y = money(t.year, '$', 0);
+    return t.hour ? (g.hourly ? h : h + ' (' + y + ' a year)') : g.hourly ? y + ' a year (' + h + ')' : y;
+  };
+  // Pay as a person types it, by the year: "150k", "$18 an hour", "18/hr". A bare number under 300 is an hourly rate where the group is paid by the hour.
+  // Returns { year, hour }: hour is the rate that was typed, or 0. null when it is no number.
+  T.payTyped = function (s, hourly) {
+    var t = String(s == null ? '' : s), rx = /\s*(?:\/|\bper\b|\ban?\b)?\s*(?:hours?|hourly|hr|h)\b\.?\s*$/i, byHour = /\d/.test(t) && rx.test(t), x = num(t.replace(rx, ''));
+    if (!byHour) x = num(t);
+    if (isNaN(x)) return null;
+    var hour = byHour || (hourly && x > 0 && x < 300) ? x : 0;
+    return { year: hour ? hour * T.HOURS : x, hour: hour };
   };
 
   /* ================================================================ letters, builders and calculators added 2026-11-13 ================================================================ */
@@ -3346,18 +3370,19 @@
   // every category at the same level (pay follows the level first), then the same category at any level, then everything.
   // `also` is the other of those two groups when it exists, so the page can show both yardsticks.
   T.offerCheck = function (data, pay, cat, lvl) {
-    var x = num(pay); cat = cat || ''; lvl = lvl || '';
-    if (!(x > 0)) return null;
+    cat = cat || ''; lvl = lvl || '';
+    if (!(T.payTyped(pay) && T.payTyped(pay).year > 0)) return null;
     var tries = [[cat, lvl], ['', lvl], [cat, ''], ['', '']], g = null, used = null;
     for (var i = 0; i < tries.length && !g; i++) { g = T.salaryGroup(data, tries[i][0], tries[i][1], ''); used = tries[i]; }
-    if (!g) return { pay: x, group: null };
+    var typed = T.payTyped(pay, g && g.hourly), x = typed.year;
+    if (!g) return { pay: x, hour: typed.hour, group: null };
     var wider = used[0] !== cat || used[1] !== lvl, other = wider && cat && lvl && used[1] === lvl ? T.salaryGroup(data, cat, '', '') : null, diff = (x - g.median) / g.median * 100, d = Math.round(Math.abs(diff)), zone = x < g.p25 ? 'low' : x > g.p75 ? 'high' : 'mid';
     var med = wider ? 'the median of the wider group' : 'the median';          // advice is given only for the group that was asked for
     var verdict = zone === 'low' ? d + '% below ' + med + ': ' + (wider ? 'low for that group, which is only a rough guide' : 'worth asking for more')
       : zone === 'high' ? d + '% above ' + med + ': higher than three quarters of ' + (wider ? 'its' : 'the') + ' advertised ranges'
       : d <= 5 ? 'Close to ' + med + (wider ? '' : ': in line with what postings advertise')
       : diff < 0 ? d + '% below ' + med + ', inside the middle half' + (wider ? '' : ': there is room to ask') : d + '% above ' + med + ', inside the middle half';
-    return { pay: x, group: g, cat: used[0], lvl: used[1], wider: wider, mixesLevels: wider && used[1] !== lvl, mixesCategories: wider && used[0] !== cat, also: other ? { cat: cat, lvl: '', group: other } : null, diff: diff, zone: zone, pct: T.percentile(data.q, g.vals, x), verdict: verdict };
+    return { pay: x, hour: typed.hour, group: g, cat: used[0], lvl: used[1], wider: wider, mixesLevels: wider && used[1] !== lvl, mixesCategories: wider && used[0] !== cat, also: other ? { cat: cat, lvl: '', group: other } : null, diff: diff, zone: zone, pct: T.percentile(data.q, g.vals, x), verdict: verdict };
   };
 
   /* ================================================================ logic added 2026-11-17: eleven more tools ================================================================ */
@@ -4439,12 +4464,12 @@
   tools['salary-checker'] = function () {
     var out = $('tl-out'), D = null, failed = false;       // the figures are a data file (data/salary-groups.json), not part of the page: a phone reads the page first
     var text = function (k) { var el = root.querySelector('[data-k="' + k + '"]'), o = el && el.options[el.selectedIndex]; return o ? o.text : ''; };
-    var K = function (x) { return '$' + fmt(x / 1000, 0) + 'K'; };
     var F = form(function (v) {
       if (failed) return idle(out, 'Advertised salaries', 'Today’s figures could not be loaded. Check your connection and reload the page. The table further down shows the median for each category and level.');
       if (!D) return idle(out, 'Advertised salaries', 'Loading today’s figures…');
-      var what = (v.lvl && v.lvl !== 'none' ? text('lvl') + ' ' : '') + (v.cat ? text('cat') : 'tech') + ' roles' + (v.lvl === 'none' ? ' with no level in the title' : '') + (v.skill ? ' that mention ' + v.skill : '');
-      var g = T.salaryGroup(D, v.cat, v.lvl, v.skill), pay = num(v.pay);
+      var what = (v.lvl && v.lvl !== 'none' ? text('lvl') + ' ' : '') + (v.cat ? text('cat') + ' ' : '') + 'roles' + (v.lvl === 'none' ? ' with no level in the title' : '') + (v.skill ? ' that mention ' + v.skill : '');
+      var g = T.salaryGroup(D, v.cat, v.lvl, v.skill), typed = T.payTyped(v.pay, g && g.hourly), pay = typed ? typed.year : NaN;
+      var K = function (x) { return T.payOf(g, x); }, an = g && g.hourly ? ' an hour' : '';
       if (!g) {
         // a dead end said "remove the skill": the buttons do it, so the person is one tap from a figure
         var fixes = (v.skill ? '<button type="button" class="btn ghost" data-undo="skill">Remove the skill</button> ' : '') + (v.lvl ? '<button type="button" class="btn ghost" data-undo="lvl">Any level</button> ' : '') + (v.skill && v.cat ? '<button type="button" class="btn ghost" data-undo="cat">Any category</button>' : '');
@@ -4454,15 +4479,16 @@
       var bar = '<div class="tl-range" aria-hidden="true"><i style="left:' + plain(at(g.p25), 2) + '%;width:' + plain(at(g.p75) - at(g.p25), 2) + '%"></i><u style="left:' + plain(at(g.median), 2) + '%"></u>' +
         (pay >= 1000 ? '<b style="left:' + plain(at(pay), 2) + '%"><span>you</span></b>' : '') + '</div><div class="tl-scale" aria-hidden="true"><span>' + K(g.p10) + ' · lowest tenth</span><span>top tenth · ' + K(g.p90) + '</span></div>';
       var you = '', typo = pay > 0 && pay < 1000;                 // "150" was probably meant as 150,000
-      if (typo) you = 'Enter the full yearly figure, for example 150,000 or 150k. ';
+      if (typo) you = 'Enter the full yearly figure, for example 150,000 or 150k, or an hourly rate as “18 an hour”. ';
       else if (pay > 0) {
         var p = Math.round(T.percentile(D.q, g.vals, pay)), diff = pay - g.median;
-        you = '<b>Your ' + esc(money(pay, '$', 0)) + '</b> is ' + (p <= 0 ? 'below every advertised midpoint in this group' : p >= 100 ? 'above every advertised midpoint in this group' : 'higher than about ' + p + '% of the advertised midpoints in this group') +
-          (diff ? ', ' + esc(money(Math.abs(diff), '$', 0)) + ' (' + esc(plain(Math.abs(diff) / g.median * 100, 0)) + '%) ' + (diff > 0 ? 'above' : 'below') + ' the median. ' : ', exactly at the median. ');
+        var say = function (x) { return g.hourly ? money(x / T.HOURS, '$', 2) + ' an hour' : money(x, '$', 0); };
+        you = '<b>Your ' + esc(T.payMine(g, typed)) + '</b> is ' + (p <= 0 ? 'below every advertised midpoint in this group' : p >= 100 ? 'above every advertised midpoint in this group' : 'higher than about ' + p + '% of the advertised midpoints in this group') +
+          (diff ? ', ' + esc(say(Math.abs(diff))) + ' (' + esc(plain(Math.abs(diff) / g.median * 100, 0)) + '%) ' + (diff > 0 ? 'above' : 'below') + ' the median. ' : ', exactly at the median. ');
       }
       board(out, 'Advertised salaries', fmt(g.n) + ' postings',
-        big(K(g.median), 'median') + bar +
-        sub(you + 'Sample: ' + esc(fmt(g.n)) + ' open ' + esc(what) + ', each with a published yearly US-dollar range, as of ' + esc(D.date) + '. The typical posting advertises ' + esc(K(g.low)) + ' to ' + esc(K(g.high)) + '.' + (pay > 0 ? '' : ' Enter your salary to see where it sits.')) +
+        big(K(g.median), g.hourly ? 'an hour, median' : 'median') + bar +
+        sub(you + 'Sample: ' + esc(fmt(g.n)) + ' open ' + esc(what) + ', each with ' + esc(T.payStated(g)) + ', as of ' + esc(D.date) + '. The typical posting advertises ' + esc(K(g.low)) + ' to ' + esc(K(g.high)) + an + '.' + (pay > 0 ? '' : ' Enter your pay to see where it sits.')) +
         kv([['Lowest tenth, below', K(g.p10)], ['Middle half', K(g.p25) + ' – ' + K(g.p75)], ['Median', K(g.median)], ['Top tenth, above', K(g.p90)], ['Postings counted', fmt(g.n)]]));
     });
     out.addEventListener('click', function (e) {
@@ -4785,25 +4811,24 @@
     var out = $('tl-out'), title = 'Your offer against advertised pay', D;
     try { D = JSON.parse($('tl-data').textContent); } catch (e) { D = null; }
     var label = function (k, val) { var el = root.querySelector('[data-k="' + k + '"]'), o = el ? Array.prototype.filter.call(el.options, function (x) { return x.value === val; })[0] : null; return o ? o.text : ''; };
-    var what = function (cat, lvl) { return (lvl && lvl !== 'none' ? label('lvl', lvl) + ' ' : '') + (cat ? label('cat', cat) : 'tech') + ' roles' + (lvl === 'none' ? ' with no level in the title' : ''); };
-    var K = function (x) { return '$' + fmt(x / 1000, 0) + 'K'; };
+    var what = function (cat, lvl) { return (lvl && lvl !== 'none' ? label('lvl', lvl) + ' ' : '') + (cat ? label('cat', cat) + ' ' : '') + 'roles' + (lvl === 'none' ? ' with no level in the title' : ''); };
     form(function (v) {
-      if (!clean(v.pay)) return idle(out, title, 'Enter the yearly pay you were offered, in US dollars.');
+      if (!clean(v.pay)) return idle(out, title, 'Enter the pay you were offered, by the year or by the hour, in US dollars.');
       var r = T.offerCheck(D, v.pay, v.cat, v.lvl);
-      if (!r) return idle(out, title, 'Enter the offer as a number, for example 150,000 or 150k.');
-      if (r.pay < 1000) return idle(out, title, 'Enter the full yearly figure, for example 150,000 or 150k.');
+      if (!r) return idle(out, title, 'Enter the offer as a number, for example 150,000, 150k or 18 an hour.');
+      if (r.pay < 1000) return idle(out, title, 'Enter the full yearly figure, for example 150,000 or 150k, or an hourly rate as “18 an hour”.');
       if (!r.group) return idle(out, title, 'There are not enough open postings with a published salary to compare with today.');
-      var g = r.group, lo = g.p10 - (g.p90 - g.p10) * 0.12, hi = g.p90 + (g.p90 - g.p10) * 0.12, at = function (x) { return hi > lo ? Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)) : 50; };
+      var g = r.group, an = g.hourly ? ' an hour' : '', K = function (x) { return T.payOf(g, x); }, mine = T.payMine(g, { year: r.pay, hour: r.hour }), lo = g.p10 - (g.p90 - g.p10) * 0.12, hi = g.p90 + (g.p90 - g.p10) * 0.12, at = function (x) { return hi > lo ? Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)) : 50; };
       var bar = '<div class="tl-range" aria-hidden="true"><i style="left:' + plain(at(g.p25), 2) + '%;width:' + plain(at(g.p75) - at(g.p25), 2) + '%"></i><u style="left:' + plain(at(g.median), 2) + '%"></u>' +
         '<b style="left:' + plain(Math.max(4, Math.min(96, at(r.pay))), 2) + '%"><span>offer</span></b></div><div class="tl-scale" aria-hidden="true"><span>' + K(g.p10) + ' · lowest tenth</span><span>top tenth · ' + K(g.p90) + '</span></div>';
       var zone = r.zone === 'low' ? 'below the lower quarter: three out of four advertised ranges have a higher midpoint' : r.zone === 'high' ? 'above the upper quarter: three out of four advertised ranges have a lower midpoint' : 'in the middle half of the advertised ranges';
       var wide = r.wider ? ' Fewer than ' + (D.min || 20) + ' open postings with a published salary match ' + esc(what(v.cat, v.lvl)) + ', so the offer is compared with the wider group: ' + esc(what(r.cat, r.lvl)) + '.' +
         ' That group mixes ' + (r.mixesLevels && r.mixesCategories ? 'every category and level' : r.mixesLevels ? 'all levels' : 'every category') + ', so read the result as a rough guide.' +
-        (r.also ? ' For comparison, ' + esc(what(r.also.cat, r.also.lvl)) + ' at every level have a median of ' + K(r.also.group.median) + ' from ' + esc(fmt(r.also.group.n)) + ' postings, senior roles included.' : '') : '';
-      board(out, title, fmt(g.n) + ' postings', big((r.diff >= 0 ? '+' : '−') + plain(Math.abs(r.diff), 0) + '%', 'against the median of ' + K(g.median)) + bar +
-        sub('<b>' + esc(r.verdict) + '.</b> ' + esc(money(r.pay, '$', 0)) + ' is ' + zone + '.' + wide + ' Compared with ' + esc(fmt(g.n)) + ' open ' + esc(what(r.cat, r.lvl)) + ' that publish a yearly US-dollar range, as of ' + esc(D.date) +
+        (r.also ? ' For comparison, ' + esc(what(r.also.cat, r.also.lvl)) + ' at every level have a median of ' + T.payOf(r.also.group, r.also.group.median) + (r.also.group.hourly ? ' an hour' : '') + ' from ' + esc(fmt(r.also.group.n)) + ' postings, senior roles included.' : '') : '';
+      board(out, title, fmt(g.n) + ' postings', big((r.diff >= 0 ? '+' : '−') + plain(Math.abs(r.diff), 0) + '%', 'against the median of ' + K(g.median) + an) + bar +
+        sub('<b>' + esc(r.verdict) + '.</b> ' + esc(mine) + ' is ' + zone + '.' + wide + ' Compared with ' + esc(fmt(g.n)) + ' open ' + esc(what(r.cat, r.lvl)) + ', each with ' + esc(T.payStated(g)) + ', as of ' + esc(D.date) +
           '. These are advertised ranges, not what people were paid, and bonus and equity are not in them.') +
-        kv([['Lower quarter, below', K(g.p25)], ['Median', K(g.median)], ['Upper quarter, above', K(g.p75)], ['Your offer', money(r.pay, '$', 0)], ['Postings counted', fmt(g.n)]]));
+        kv([['Lower quarter, below', K(g.p25)], ['Median', K(g.median)], ['Upper quarter, above', K(g.p75)], ['Your offer', mine], ['Postings counted', fmt(g.n)]]));
     });
   };
 

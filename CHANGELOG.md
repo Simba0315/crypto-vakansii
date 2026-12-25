@@ -1,6 +1,7 @@
 # Changelog
 
 One line per improvement run, newest first: date and time, what changed, why, which pages.
+- 2026-12-25 00:25 UTC: Pay in the salary checker, the offer check and the resume builder counts postings that state an hourly rate: work paid by the hour is shown by the hour (cashiers were told a yearly figure taken from the few yearly postings). An offer or a salary can be typed as “18 an hour”. The same rule now holds for the fields table on /categories/, the “Jobs for…” pages, employers compared side by side, pay by level, remote against on-site pay, “Is $70,000 a good salary” and the government jobs table.
 - 2026-12-24 23:53 UTC: Job titles lose what an employer keeps for itself: internal numbers ("(T3249)" at Target, "- 3154" at Little Caesars, "R10249199" at Northrop Grumman), the employer's own name before the role, and capitals in words with accents or in part of a title. 8,200 of 893,530 open titles change; every kind was read employer by employer. Page addresses stay as they are.
 - 2026-12-24 23:23 UTC: 116 stored jobs whose bonus, differential or peso pay was taken for the pay get the right one, or none
 - 2026-12-24 23:19 UTC: Pay read from a posting's text: the highest and lowest sums checked by hand; bonuses, shift differentials, insurance sums, ad budgets and pesos are no longer taken for pay, and 173 more jobs whose rate stands before "plus shift differential" show it. The salary and trends pages name the hourly median beside the yearly one

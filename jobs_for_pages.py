@@ -21,7 +21,7 @@ import re
 
 PUBLISHED = "2026-11-17"
 MIN_ROLES = 5        # a page needs this many of its kinds of work to have a role page today
-PAY_MIN = 15         # postings that state a yearly US-dollar range before a median is shown (5 gave odd medians: $277K from 6 postings)
+PAY_MIN = 15         # postings that state US-dollar pay before a median is shown (5 gave odd medians: $277K from 6 postings)
 TEXT_MIN = 20        # postings held in full before a share of them is shown
 
 GROUPS = (("who", "By person or situation", "By situation", "The number on a tile is the jobs open today in the kinds of work on that page."),
@@ -90,12 +90,12 @@ def _hit(rx, j):
     return bool(j.get("_rxh", 0) & b)
 
 
-def figures(a, by_role, money, median, rlow=lambda s: s, ctx=None):
+def figures(a, by_role, posted_pay, rlow=lambda s: s, ctx=None):
     """Today's numbers for one entry, or None when fewer than MIN_ROLES of its kinds of work have a role page today.
-    by_role: {role slug: (name, [open jobs])} from build.py; ctx: {"night": ids of the jobs on the night-shift list}."""
+    by_role: {role slug: (name, [open jobs])} from build.py; posted_pay: build.PostedPay, the rule for the pay of a group of postings (until
+    25 Dec 2026 only yearly ranges counted here, and the pages had to say that hourly rates were left out); ctx: {"night": ids of the jobs on the night-shift list}."""
     ctx = ctx or {}
     extras = [k for k in a.get("extra", ()) if not EXTRA[k].get("needs") or ctx.get(EXTRA[k]["needs"])]
-    mid = lambda j: (j["usd"][0] + j["usd"][1]) / 2
     def count(k, js):                                   # (postings that match, postings that could be read)
         x = EXTRA[k]
         if "rx" in x:
@@ -108,24 +108,24 @@ def figures(a, by_role, money, median, rlow=lambda s: s, ctx=None):
         if slug not in by_role: continue
         name, js = by_role[slug]
         if not js: continue
-        mids = [mid(j) for j in js if j.get("usd")]
-        med = median(mids) if len(mids) >= PAY_MIN else None
-        rows.append({"slug": slug, "name": name, "why": why, "n": len(js), "med": med, "pay": money(med) if med is not None else "–",
+        pp = posted_pay(js)
+        med = pp.med if pp.n >= PAY_MIN else None
+        rows.append({"slug": slug, "name": name, "why": why, "n": len(js), "med": med, "pay": pp.f(med) if med is not None else "–", "pay_y": pp.y(med) if med is not None else "",
                      "remote": round(100 * sum(1 for j in js if j.get("remote")) / len(js)), "entry": sum(1 for j in js if j.get("entry")),
                      "cells": [cell(k, *count(k, js)) for k in extras]})
         for j in js:                                    # a posting can sit in two kinds of work: the totals count it once
             if j["id"] not in seen: seen.add(j["id"]); union.append(j)
     if len(rows) < MIN_ROLES: return None
     rows.sort(key=lambda r: (-r["n"], r["name"]))
-    n, mids = len(union), [mid(j) for j in union if j.get("usd")]
+    n, pp = len(union), posted_pay(union)
     remote, entry = round(100 * sum(1 for j in union if j.get("remote")) / n), sum(1 for j in union if j.get("entry"))
     line = f"{n:,} jobs are open today in these {len(rows)} kinds of work. {remote}% of them are remote and {entry:,} have a junior or intern title."
     # the same figures for the row of numbers of the page (sections review, batch 4): the count stays a sentence, the rest stand in the row
     head = f"{n:,} jobs are open today in these {len(rows)} kinds of work."
     cells = [(f"{remote}%", "of them are remote"), (f"{entry:,}", "have a junior or intern title")]
-    if len(mids) >= PAY_MIN:
-        cells.append((money(median(mids)), f"median advertised pay, from the {len(mids):,} that state a yearly range in US dollars"))
-        line += f" The {len(mids):,} that state a yearly range in US dollars advertise a median of {money(median(mids))}."
+    if pp.n >= PAY_MIN:
+        cells.append((pp.s(pp.med), f"{'an hour, ' if pp.hourly else ''}median advertised pay, from the {pp.n:,} that state {pp.stated}"))
+        line += f" The {pp.n:,} that state {pp.stated} advertise a median of {pp.y(pp.med)}."
     more = []
     for k in extras:
         hit, of = count(k, union)
@@ -138,7 +138,7 @@ def figures(a, by_role, money, median, rlow=lambda s: s, ctx=None):
     rem, ent = max(rows, key=lambda r: r["remote"]), max(rows, key=lambda r: r["entry"])
     tokens = {"{N}": f"{n:,}", "{K}": str(len(rows)),
               "{TOP}": "By open jobs today the largest are " + _and(f"{rlow(r['name'])} ({r['n']:,})" for r in rows[:3]) + ".",
-              "{PAY}": f"The highest median advertised pay among them today is {best['pay']}, for {rlow(best['name'])} postings." if best else "",
+              "{PAY}": f"The highest median advertised pay among them today is {best['pay_y']}, for {rlow(best['name'])} postings." if best else "",
               "{REMOTE}": f"The largest remote share today is {rem['remote']}%, in {rlow(rem['name'])} postings." if rem["remote"] else "",
               "{ENTRY}": f"The most openings with a junior or intern title today are in {rlow(ent['name'])} ({ent['entry']:,})." if ent["entry"] else "",
               "{EXTRA}": " ".join(more)}
@@ -201,7 +201,7 @@ def render(a, fig, e, P, when, have, n_all, nums=None):
           '<div class="tablewrap jfwrap"><table class="jft"><thead><tr><th>Kind of work</th>' + "".join(f"<th>{t}</th>" for t in ths) + "</tr></thead><tbody>"
           + "".join(tr(r) for r in fig["rows"]) + "</tbody></table></div>"
           '<p class="note">Open jobs: postings open today whose title matches that kind of work; a posting can match two, and the total above counts it once. '
-          f'Median advertised pay: the median of the middle of each stated yearly US-dollar range, shown when at least {PAY_MIN} postings state one; a dash means fewer do. '
+          f'Median advertised pay: the median of the middle of each stated US-dollar range or rate, by the hour where that kind of work is paid by the hour, shown when at least {PAY_MIN} postings state one; a dash means fewer do. '
           + (f'US median pay: the US Bureau of Labor Statistics median for the occupation it counts this work under ({bls_wages.PERIOD}, all employers); a dash means it has no matching occupation. ' if has_gov else "")
           + 'Remote: the share of the postings marked remote. For beginners: postings with a junior or intern title. '
           + "".join(e(EXTRA[k]["note"]) + " " for k in fig["extras"]) + f'Counted {when} from employers’ own careers pages and recounted on every update.</p>')
@@ -228,7 +228,7 @@ def short_answer(a, fig):
     (Search and AI answers check, 18 Nov 2026: Google's and Bing's answers to "jobs for introverts" open with the names of the jobs;
     the page opened with a remark about other lists.)"""
     low = lambda nm: nm if nm[:2].isupper() else nm[0].lower() + nm[1:]             # "QA engineer" keeps its capitals
-    names = _and(f"{low(r['name'])} ({r['n']:,} open" + (f", {r['pay']} median" if r["med"] is not None else "") + ")" for r in fig["rows"][:5])
+    names = _and(f"{low(r['name'])} ({r['n']:,} open" + (f", median pay {r['pay']}" if r["med"] is not None else "") + ")" for r in fig["rows"][:5])
     if a["group"] == "degree": return f"the kinds of work graduates of this subject commonly move into, with the most openings today, are {names}."
     return f"the kinds of work that fit and have the most openings today are {names}."
 
@@ -241,7 +241,7 @@ def cuts(a, fig, e, P):
     out = []
     paid = sorted((r for r in rows if r["med"] is not None), key=lambda r: -r["med"])[:5]
     if len(paid) >= 3:
-        out.append(("That pay the most", "Median advertised pay, from postings that state a yearly range in US dollars.", "".join(li(r, r["pay"]) for r in paid)))
+        out.append(("That pay the most", "Median advertised pay, from postings that state it in US dollars. Hourly rates are ranked at 2,080 hours a year.", "".join(li(r, r["pay"]) for r in paid)))
     rem = sorted((r for r in rows if r["remote"] and r["n"] >= 20), key=lambda r: -r["remote"])[:5]
     if len(rem) >= 3:
         out.append(("That are remote most often", "The share of today’s postings marked remote.", "".join(li(r, f'{r["remote"]}%') for r in rem)))
@@ -338,7 +338,7 @@ _who("introverts", "Introverts", "Jobs for Introverts: Kinds of Work, Pay and Op
       "Ask how work is handed over: in writing, or in meetings. The answer tells you more than the job title.",
       "Every one of these jobs still asks you to speak up sometimes: a review, a question, a readout. Check that the amount in the posting is one you can live with."],
      [("What jobs are good for introverts?", "Work where most of the day goes to a task and results are shared in writing: programming, analysis, testing, writing, accounting, design and lab work. {TOP}"),
-      ("Which jobs for introverts pay the most?", "Advertised pay follows the kind of work and the level, not how quiet the job is. {PAY} The table shows a median for every kind of work where at least five postings state a yearly range."),
+      ("Which jobs for introverts pay the most?", "Advertised pay follows the kind of work and the level, not how quiet the job is. {PAY} The table shows a median for every kind of work where at least 15 postings state pay."),
       ("Can introverts work remotely?", "Yes, and several of these kinds of work are often remote. {REMOTE} Remote teams still meet by video, so ask how many hours of calls a normal week has."),
       ("Are there jobs for introverts with no experience?", "Some. {ENTRY} Postings with a junior or intern title are counted in the For beginners column, and the entry-level list holds every such job on the site."),
       ("Do introverts have to avoid sales and support jobs?", "No. Many quiet people do well in written support, or in account work with a few long-term customers. This page only picks kinds of work where talking is a small part of the day.")],
@@ -399,7 +399,7 @@ _who("working-alone", "People who like working alone", "Jobs Where You Work Alon
       "For remote desk work, ask how many meetings a normal week has before you assume the job is solitary.",
       "Working alone also means nobody catches your mistakes early. Look for postings that describe reviews or a second check."],
      [("What jobs let you work alone?", "Jobs where one person owns a task from start to finish: backend and data engineering, security testing, writing, translation, editing, field repair, machining, welding, inspection and driving. {TOP}"),
-      ("Which jobs where you work alone pay well?", "Pay follows the kind of work, not whether it is done alone. {PAY} The table shows a median wherever at least five postings state a yearly range."),
+      ("Which jobs where you work alone pay well?", "Pay follows the kind of work, not whether it is done alone. {PAY} The table shows a median wherever at least 15 postings state pay."),
       ("Can I work alone from home?", "The desk jobs here are often remote. {REMOTE} The trades and driving jobs are done alone but on site or on the road."),
       ("Do jobs where you work alone need experience?", "Most ask for a skill you can already show, because nobody stands next to you. {ENTRY}")],
      (("jobs-for/introverts/", "Jobs for introverts"), ("remote/", "Remote jobs"), ("categories/skilled-trades/", "Skilled trades"), ("night-shift/", "Night shift jobs")))
@@ -429,7 +429,7 @@ _who("helping-others", "People who like helping others", "Jobs for People Who Li
       "Look at how the work is measured. A support team judged only on speed helps differently from one judged on whether the problem stayed solved."],
      [("What jobs are there for people who like helping others?", "Support, customer success, IT help, nursing and care coordination, counseling, teaching, training, HR and recruiting. {TOP}"),
       ("Which helping jobs do not need a medical degree?", "Customer support, customer success, implementation, IT support, help desk, training, HR and recruiting do not. Nursing, nurse practitioner and therapy roles need a license, which the posting names."),
-      ("Do jobs that help people pay well?", "It depends on the kind of work more than on the helping. {PAY} The table shows a median wherever at least five postings state a yearly range."),
+      ("Do jobs that help people pay well?", "It depends on the kind of work more than on the helping. {PAY} The table shows a median wherever at least 15 postings state pay."),
       ("Can I help people in a remote job?", "Yes. Support, success and care coordination are often done by phone, chat and video. {REMOTE}"),
       ("What helping jobs take beginners?", "Customer support and help desk are common first jobs. {ENTRY}")],
      (("jobs-for/extroverts/", "Jobs for extroverts"), ("categories/customer-service/", "Customer service jobs"), ("categories/science-healthcare/", "Science and healthcare jobs"),
@@ -518,10 +518,10 @@ _who("working-with-your-hands", "People who like working with their hands", "Job
       ("chef-cook", "Cooking to order in a kitchen, a shift at a time.")],
      ["Trades often need a license, a certificate or a completed apprenticeship. The posting names the one it wants.",
       "Check the shift. Production, maintenance and kitchen work often run evenings, nights or weekends.",
-      "Many of these postings state pay by the hour, which the yearly median in the table does not count. Open the role page to see the hourly ones.",
+      "Many of these postings state pay by the hour. Where most do, the table gives the median by the hour.",
       "Look for the physical requirements: lifting, standing, working outside or in a clean room."],
      [("What jobs let you work with your hands?", "Technician and maintenance work, field service, the trades (electrician, welder, machinist, mechanic, HVAC), production and kitchen work. {TOP}"),
-      ("Which hands-on jobs pay well?", "It depends on the trade, the license and the equipment. {PAY} Hourly rates are not in this median, so open a role page to see them."),
+      ("Which hands-on jobs pay well?", "It depends on the trade, the license and the equipment. {PAY} The table gives the median of each kind of work, by the hour where it is paid by the hour."),
       ("Do hands-on jobs need a degree?", "Rarely. They ask for a license, a certificate, an apprenticeship or years on the tools."),
       ("Can I start a hands-on job with no experience?", "Production work and apprenticeships take beginners and train on the job. {ENTRY}")],
      (("categories/skilled-trades/", "Skilled trades"), ("jobs-for/people-without-a-degree/", "Jobs for people without a degree"), ("perks/no-degree/", "Jobs that say no degree is required"),
@@ -613,7 +613,7 @@ _who("former-teachers", "Former teachers", "Jobs for Former Teachers: Kinds of W
       "Check whether the role teaches children, adults or customers; the title “trainer” covers all three.",
       "Compare the yearly pay and the days off with your current contract: most company jobs have no summer break."],
      [("What jobs can former teachers do?", "Instructional design, corporate training, customer education, education programs, customer success, onboarding, project management, writing, HR and recruiting. {TOP}"),
-      ("Which jobs for former teachers pay more than teaching?", "We do not know what you earn now, so compare for yourself. {PAY} The table shows a median for every kind of work where at least five postings state a yearly range."),
+      ("Which jobs for former teachers pay more than teaching?", "We do not know what you earn now, so compare for yourself. {PAY} The table shows a median for every kind of work where at least 15 postings state pay."),
       ("Do I need a new degree to leave teaching?", "Usually not. These kinds of work ask for examples: a sample course, a writing sample, a project you ran. A short course in the tools a posting names is often enough."),
       ("Can former teachers work from home?", "Instructional design, customer education and writing are often remote. {REMOTE}"),
       ("How do I write a resume after teaching?", "Lead with results in numbers: how many learners, what improved, what you built. Replace school terms with the posting’s terms, and put the tools you used near the top.")],
@@ -706,7 +706,7 @@ _who("college-students", "College students", "Jobs for College Students: Kinds o
       "Large employers open summer internships many months ahead. A posting dated last fall may be for next summer."],
      [("What are good jobs for college students?", "Internships in your field, and shift work that fits around classes: retail, grocery, coffee shops, warehouses, campus brand work and written support. {TOP}"),
       ("How many jobs for college students are part-time?", "{EXTRA} Employers do not always state the hours, so shift jobs in shops, kitchens and warehouses are part-time more often than the count shows."),
-      ("Do internships for college students pay?", "Many state a rate, usually by the hour or month, which the yearly median here does not count. {ENTRY} Open the internships list to see what each posting pays."),
+      ("Do internships for college students pay?", "Many state a rate, usually by the hour or month. {ENTRY} Open the internships list to see what each posting pays."),
       ("Can college students work remotely?", "Written support and some internships are remote; shop and warehouse work is not. {REMOTE}"),
       ("When should college students apply for summer internships?", "As soon as the posting appears. Each posting carries the date the employer published it, and the internships list shows the newest first.")],
      (("internships/", "Internships"), ("part-time/", "Part-time jobs"), ("entry-level/", "Entry-level jobs"), ("jobs-for/recent-graduates/", "Jobs for recent graduates"), ("summer/", "Summer jobs and internships")),
@@ -767,7 +767,7 @@ _who("people-with-no-experience", "People with no experience", "Jobs for People 
       "Read the hours. Jobs that train beginners often run in shifts, evenings and weekends.",
       "A posting that asks you to pay for training, equipment or a background check is not a job offer. Real employers do not charge candidates."],
      [("What jobs can I get with no experience?", "Jobs that train on the job: sales development, customer support, call centers, shop and grocery work, warehouses, production lines, coffee shops, deliveries, coordinator roles and apprenticeships. {TOP}"),
-      ("Which no-experience jobs pay the most?", "Pay differs by kind of work. {PAY} Many shift jobs state pay by the hour, which this yearly median does not count, so open a role page to see the hourly rates."),
+      ("Which no-experience jobs pay the most?", "Pay differs by kind of work. {PAY} Many shift jobs state pay by the hour, and the table shows them by the hour."),
       ("Are there remote jobs with no experience?", "Written support and some sales development jobs are remote; shop, warehouse and kitchen work is not. {REMOTE}"),
       ("How many jobs for beginners are open today?", "{ENTRY} That counts only postings with a junior or intern title. Many postings in these kinds of work carry no level in the title and still take beginners, so read the requirements, not only the title."),
       ("How do I apply with no experience?", "Put school projects, volunteering and any paid work, however short, where experience would go, each with one result. The guide on getting a job with no experience shows the steps.")],
@@ -867,7 +867,7 @@ _who("retirees", "Retirees and people over 50", "Jobs for Retirees and People Ov
       ("Are there part-time jobs for retirees and people over 50?", "{EXTRA} Many postings do not state the hours, and contract work is another way to work part of the year."),
       ("Can people over 50 get hired for these jobs?", "Postings do not set an age, and in most countries employers may not select by it. What a posting does set is skills and recent experience, so show both near the top of the resume."),
       ("Which jobs for retirees can be done from home?", "Consulting, writing, tutoring and support are often remote. {REMOTE}"),
-      ("Do jobs for retirees pay well?", "Pay follows the kind of work. {PAY} Shift jobs often state an hourly rate, which this yearly median does not count.")],
+      ("Do jobs for retirees pay well?", "Pay follows the kind of work. {PAY} Shift jobs often state an hourly rate, and the table shows them by the hour.")],
      (("part-time/", "Part-time jobs"), ("contract/", "Contract jobs"), ("remote/", "Remote jobs"), ("guides/employment-gap/", "How to explain an employment gap"),
       ("jobs-for/returning-to-work/", "Jobs for returning to work after a gap")),
      note="Employers may not choose or refuse candidates by age, and no posting here is reserved for an age group. The list picks kinds of work that draw on long experience, or that are often part-time or by contract.",
@@ -898,7 +898,7 @@ _who("night-owls", "Night owls", "Jobs for Night Owls: Kinds of Work With Night 
       "On-call is not a night shift: you are paid to be reachable, not to be awake. The posting says which it is."],
      [("What jobs are good for night owls?", "Work that runs around the clock: data centers, security operations, support for other time zones, nursing, guarding, warehouses, factories, maintenance and hospitality. {TOP}"),
       ("How many jobs name a night shift today?", "Postings name the shift in the title or the summary, and the night shift list on this site holds every posting that does. {EXTRA}"),
-      ("Do night shift jobs pay more?", "Often a shift differential is added to the base rate, and the posting says so when it is. {PAY} Hourly rates are not in this yearly median."),
+      ("Do night shift jobs pay more?", "Often a shift differential is added to the base rate, and the posting says so when it is. {PAY} The table gives the median of each kind of work, by the hour where it is paid by the hour."),
       ("Can night owls work from home?", "Support and security monitoring for other time zones can be remote night work. {REMOTE}")],
      (("night-shift/", "Night shift jobs"), ("weekend/", "Weekend jobs"), ("part-time/", "Part-time jobs"), ("jobs-for/working-alone/", "Jobs where you work alone")),
      extra=("night",))
@@ -989,10 +989,10 @@ _who("high-pay-without-managing-people", "High pay without managing people", "Jo
       ("commercial-counsel", "Lawyers who negotiate contracts as individual experts.")],
      ["Titles do not say everything: some staff and architect roles lead people in practice. Look for “manage”, “direct reports” or “lead a team” in the posting.",
       "For sales roles the posted figure is often pay at target. Ask what the base is.",
-      "The median here is advertised pay, from postings that state a yearly range. It is what employers offer new hires, not what people already in the job earn.",
+      "The median here is advertised pay, from postings that state it. It is what employers offer new hires, not what people already in the job earn.",
       "These roles ask for years of depth in one field. Check the years and the skills list before the pay."],
      [("What jobs pay well without managing people?", "Senior specialist roles: staff and principal engineers, architects, machine learning and research roles, security architects, chip designers, actuaries, quantitative researchers, enterprise sales and commercial lawyers. {TOP}"),
-      ("Which of these specialist jobs advertises the most?", "{PAY} Each median is counted from postings that state a yearly range in US dollars, and is shown only when at least five do."),
+      ("Which of these specialist jobs advertises the most?", "{PAY} Each median is counted from postings that state pay in US dollars, and is shown only when at least 15 do."),
       ("Can you earn more as a specialist than as a manager?", "It depends on the company. The table shows what postings for specialist roles advertise today; the salary pages on this site show manager roles, so you can compare the two."),
       ("Do high-paying specialist jobs need a degree?", "Research, actuarial and legal roles do. Engineering and sales postings sometimes accept experience in place of one, and say so when they do."),
       ("Are high-paying jobs without management remote?", "Some are, mostly in engineering and sales, and the posting names the countries it hires in. {REMOTE}")],
@@ -1118,7 +1118,7 @@ _degree("psychology-degree", "psychology",
          "Put a research project from your degree on the resume as work: the question, the method, the sample and the result."],
         [("What jobs can you get with a psychology degree?", "With a bachelor’s degree: HR, recruiting, user research, market research, data analysis, marketing, customer success and training. With a graduate degree and a license: therapy and counseling. {TOP}"),
          ("Do you need a master’s degree to work in psychology?", "To practice as a therapist, counselor or psychologist, yes, plus a license. The other kinds of work on this page hire with a bachelor’s degree."),
-         ("How much do jobs for psychology graduates pay?", "Postings advertise pay for the work, not for the degree. {PAY} The table shows a median for every kind of work where at least five postings state a yearly range."),
+         ("How much do jobs for psychology graduates pay?", "Postings advertise pay for the work, not for the degree. {PAY} The table shows a median for every kind of work where at least 15 postings state pay."),
          ("Can you work remotely with a psychology degree?", "Recruiting, research and customer success are often remote, and therapy is often done by video. {REMOTE}"),
          ("Is a psychology degree useful outside therapy?", "Yes. Research methods, statistics and an understanding of behavior are what HR, user research and marketing postings describe, usually without naming the degree.")],
         (("jobs-for/helping-others/", "Jobs for people who like helping others"), ("categories/hr-recruiting/", "HR and recruiting jobs"), ("how-to-become/", "How to become…: steps into each kind of work"),
@@ -1496,7 +1496,7 @@ _degree("chemistry-degree", "chemistry",
          "Mention any work under safety or quality rules (GLP, GMP, ISO): regulated labs look for it."],
         [("What jobs can you get with a chemistry degree?", "Chemist and lab roles, materials and battery work, chip manufacturing, process development, quality, regulatory affairs, and environmental and safety work. {TOP}"),
          ("Can you get a job with a bachelor’s degree in chemistry?", "Yes: lab technician, quality and manufacturing roles hire with one. {ENTRY}"),
-         ("How much do chemistry degree jobs pay?", "{PAY} Technician roles often state hourly pay, which this yearly median does not count."),
+         ("How much do chemistry degree jobs pay?", "{PAY} Technician roles often state hourly pay; where most postings do, the table shows it by the hour."),
          ("Are chemistry jobs remote?", "Rarely, because the work needs a lab or a plant. Regulatory and documentation roles are the exception. {REMOTE}"),
          ("Do chemistry jobs need a PhD?", "Research scientist roles usually do. Analytical, quality, process and safety roles do not.")],
         (("jobs-for/biology-degree/", "What can you do with a biology degree?"), ("jobs-for/physics-degree/", "What can you do with a physics degree?"), ("categories/science-healthcare/", "Science and healthcare jobs"),
@@ -1553,7 +1553,7 @@ _degree("engineering-degree", "engineering",
          "Aerospace and defense roles may require citizenship or a clearance.",
          "Senior design projects, internships and student teams count as experience. Describe what you built and tested."],
         [("What jobs can you get with an engineering degree?", "Design roles in mechanical, electrical and civil engineering, systems, manufacturing, quality and test engineering, controls, robotics, field service, sales engineering and technical program management. {TOP}"),
-         ("Which engineering jobs pay the most?", "{PAY} The table shows a median for every kind of work where at least five postings state a yearly range."),
+         ("Which engineering jobs pay the most?", "{PAY} The table shows a median for every kind of work where at least 15 postings state pay."),
          ("Are there entry-level engineering jobs?", "Yes. Graduate, junior and intern roles are posted by title. {ENTRY}"),
          ("Do engineers need a PE license?", "For work that is signed off for public use, such as civil and some power engineering, yes. Most product, manufacturing and test roles do not ask for it."),
          ("Can engineers work remotely?", "Simulation, software and sales engineering can be remote; work with hardware is on site. {REMOTE}")],
@@ -1637,11 +1637,11 @@ _degree("nursing-degree", "nursing",
          ("medical-science-liaison", "Explaining clinical evidence to doctors; usually asks for an advanced degree.")],
         ["Every clinical posting names the license and the states it must be valid in. Check both first.",
          "Hospital postings state the unit and the shift. Read them before the pay.",
-         "Many nursing postings state pay by the hour, which the yearly median here does not count.",
+         "Many nursing postings state pay by the hour. Where most do, the table gives the median by the hour.",
          "New graduates should look for “new grad” or “residency” in the title: those roles include supervised training."],
         [("What jobs can you get with a nursing degree?", "Registered nurse roles first, then care coordination, clinical research, informatics, administration, public health, coaching, insurance review and medical writing. {TOP}"),
          ("Can you work from home with a nursing degree?", "Telehealth, triage and case management are done from home, with a license for the states you serve. {REMOTE}"),
-         ("How much do nursing degree jobs pay?", "{PAY} Hospital roles usually state hourly pay and shift differentials, which this yearly median leaves out."),
+         ("How much do nursing degree jobs pay?", "{PAY} Hospital roles usually state hourly pay, and shift differentials come on top of it."),
          ("Do all jobs for nursing graduates need a license?", "Clinical ones do. Research coordination, writing, informatics and administration ask for clinical knowledge, and some postings accept it without an active license."),
          ("Are there jobs for new nursing graduates?", "Yes, often titled new grad or nurse residency. {ENTRY}")],
         (("jobs-for/nurses-leaving-bedside/", "Jobs for nurses leaving bedside care"), ("categories/science-healthcare/", "Science and healthcare jobs"),
@@ -1843,7 +1843,7 @@ _degree("accounting-degree", "accounting",
          "Public accounting and company accounting are different first jobs: one audits many clients, the other keeps one set of books."],
         [("What jobs can you get with an accounting degree?", "Staff and senior accountant roles, payables, receivables and billing, payroll, cost and revenue accounting, financial reporting, audit, controls and tax. {TOP}"),
          ("Do you need a CPA license to work in accounting?", "Not for every role. Payables, receivables, payroll and staff accounting postings often do not ask for it; audit and senior reporting roles often do, and the posting says which."),
-         ("How much do accounting degree jobs pay?", "{PAY} The table shows a median for every kind of work where at least five postings state a yearly range."),
+         ("How much do accounting degree jobs pay?", "{PAY} The table shows a median for every kind of work where at least 15 postings state pay."),
          ("Are accounting jobs remote?", "Company accounting roles are sometimes remote or hybrid; audit work can involve visits to clients. {REMOTE}"),
          ("Are there entry-level accounting jobs?", "Staff accountant, accounts payable and accounts receivable roles are the usual first jobs. {ENTRY}")],
         (("jobs-for/finance-degree/", "What can you do with a finance degree?"), ("categories/accounting-finance/", "Accounting and finance jobs"), ("salaries/", "Salary data by job title"),

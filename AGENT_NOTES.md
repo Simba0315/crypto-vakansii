@@ -1254,3 +1254,11 @@ every state, so a city named with another state stays off.
   month" was read as US dollars by the year), rates of several grades that lie too far apart.
 - `_sym_for` (part of the RULES, so left alone) takes New Mexico for Mexico, and Vancouver WA, Ontario CA and Melbourne FL for places abroad. `pay_told.dollar` does not.
 - After a change: read what appears, goes and differs employer by employer, then give a fresh sample to a second reader.
+
+## Pay of a group of postings (25 Dec 2026)
+Any figure said of a group (a kind of work, a skill, a field, a place, an employer, a level) goes through `PostedPay` in build.py, never through
+`j["usd"]` alone: hourly postings are 143,000 of 293,000 with pay, and a median of the yearly ranges alone is the store managers' pay ($65K for shop assistants).
+`p.f(p.med)` says it in the group's own unit ("$17.50 an hour", "$65K"), `p.y()` adds "a year", `p.stated` names what was counted. Where groups are ranked or
+drawn side by side, `p.med` and `p.mids` are by the year (2,080 hours) and the page says so. The tools read data/salary-groups.json (`tools_pages.salary_groups`):
+"g" by the year, "h" = how many of a group's postings are hourly; `T.salaryGroup`, `T.payOf`, `T.payTyped` in assets/tools.js follow the same rule, and so does
+`payLine` of the resume builder. Text that says "state a yearly range" is right only where hourly postings are left out on purpose (/salaries/ hub, trends, H-1B, startups).

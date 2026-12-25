@@ -1735,12 +1735,14 @@
       if (g && g.n >= 20) groups.push({ sk: sk, lv: lv, g: g });
     });
     if (!groups.length) return '';
+    // cashiers were told "$68K a year": the hourly postings were not in the figures (25 Dec 2026). Now a group that is paid by the hour is said by the hour
     groups.sort(function (a, b) { return a.g.median - b.g.median; });
     var mid = groups[Math.floor((groups.length - 1) / 2)], lo = groups[0], hi = groups[groups.length - 1];
-    var k = function (v) { return '$' + Math.round(v / 1000) + 'K'; };
-    return '<div class="rbc-pay"><p class="rbc-h"><b>' + k(mid.g.median) + '</b> a year: what jobs asking for your skills advertise</p><p class="note">'
-      + (groups.length > 1 ? 'The middle of ' + groups.length + ' skills in this resume: postings that ask for ' + esc(lo.sk) + ' advertise a median of ' + k(lo.g.median) + ', for ' + esc(hi.sk) + ' ' + k(hi.g.median) + '. '
-        : 'The median of ' + mid.g.n.toLocaleString('en-US') + ' open postings that ask for ' + esc(mid.sk) + ' and state yearly pay. ')
+    var k = function (x) { return T.payOf(x.g, x.g.median) + (x.g.hourly ? ' an hour' : ''); }, some = groups.some(function (x) { return x.g.hourly !== mid.g.hourly; }) ? ' a year' : '';
+    var ky = function (x) { return k(x) + (x.g.hourly ? '' : some); };
+    return '<div class="rbc-pay"><p class="rbc-h"><b>' + T.payOf(mid.g, mid.g.median) + '</b> ' + (mid.g.hourly ? 'an hour' : 'a year') + ': what jobs asking for your skills advertise</p><p class="note">'
+      + (groups.length > 1 ? 'The middle of ' + groups.length + ' skills in this resume: postings that ask for ' + esc(lo.sk) + ' advertise a median of ' + ky(lo) + ', for ' + esc(hi.sk) + ' ' + ky(hi) + '. '
+        : 'The median of ' + mid.g.n.toLocaleString('en-US') + ' open postings that ask for ' + esc(mid.sk) + ' and state pay. ')
       + (lvl && mid.lv ? 'Counted at ' + esc(lvl.toLowerCase()) + ' level, from your title. ' : '') + 'Pay depends on the country and the employer too. '
       + '<a href="' + H.base + '/tools/salary-checker/">Check a skill or level</a> · <a href="' + H.base + '/tools/offer-check/">Check an offer</a></p></div>';
   };

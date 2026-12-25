@@ -481,6 +481,25 @@ const DATA = { q: QS, g: { 'engineering|Senior|': [492, 150, 210].concat(VALS.ma
 const g = T.salaryGroup(DATA, 'engineering', 'Senior', '');
 eq('salary group', [g.n, g.low, g.high, g.median, g.p25, g.p75, g.p10, g.p90, g.min, g.max], [492, 150000, 210000, 150000, 120000, 180000, 100000, 220000, 80000, 400000]);
 eq('missing salary group', T.salaryGroup(DATA, 'design', 'Junior', ''), null);
+/* work paid by the hour: 25 Dec 2026 */
+const HV = [12, 14, 15, 16, 16.5, 17, 17.5, 18, 19, 20, 21, 22, 25, 28, 40].map(function (v) { return Math.round(v * 208) / 100; });
+const HD = { q: QS, min: 20, date: 'Dec 25, 2026', g: { 'retail||': [400, 35.36, 41.6].concat(HV), 'engineering||': DATA.g['engineering|Senior|'], '||': DATA.g['engineering|Senior|'] }, h: { 'retail||': 300, '||': 200 } };
+const hg = T.salaryGroup(HD, 'retail', '', ''), mg = T.salaryGroup(HD, '', '', '');
+eq('hourly group: said by the hour', [hg.hourly, hg.nh, T.payOf(hg, hg.median), T.payOf(hg, hg.low), T.payOf(hg, hg.high)], [true, 300, '$18.00', '$17.00', '$20.00']);
+eq('hourly group: what the postings state', [T.payStated(hg), T.payStated(T.salaryGroup(HD, 'engineering', '', '')), T.payStated({ n: 20, nh: 20 })],
+  ['published US-dollar pay (300 by the hour, 100 by the year; a year is 2,080 hours)', 'a published yearly US-dollar range', 'a published hourly US-dollar rate']);
+eq('a group with fewer hourly postings stays by the year', [mg.hourly, mg.nh, T.payOf(mg, mg.median), T.salaryGroup(DATA, 'engineering', 'Senior', '').hourly], [false, 200, '$150K', false]);
+const typed = function (s, h) { const r = T.payTyped(s, h); return r && [Math.round(r.year), r.hour]; };
+eq('pay as typed: by the hour', ['18 an hour', '$18/hr', '18.50 per hour', '18 h', '18 hourly', '$18.25/hour', '18/h.'].map(function (s) { return typed(s); }),
+  [[37440, 18], [37440, 18], [38480, 18.5], [37440, 18], [37440, 18], [37960, 18.25], [37440, 18]]);
+eq('pay as typed: by the year', ['150k', '150,000', '$37,440', '38000', '150.000'].map(function (s) { return typed(s, true); }), [[150000, 0], [150000, 0], [37440, 0], [38000, 0], [150000, 0]]);
+eq('pay as typed: a bare small number is hourly only where the work is', [typed('18', true), typed('18', false), typed('', true), typed('abc', true), typed('hour', true)], [[37440, 18], [18, 0], null, null, null]);
+eq('the typed pay beside a group', [T.payMine(hg, T.payTyped('18', true)), T.payMine(hg, T.payTyped('38,000')), T.payMine(mg, T.payTyped('35/hr')), T.payMine(mg, T.payTyped('150k'))],
+  ['$18.00 an hour', '$38,000 a year ($18.27 an hour)', '$35.00 an hour ($72,800 a year)', '$150,000']);
+let ho = T.offerCheck(HD, '15', 'retail', '');
+eq('offer check by the hour', [ho.hour, ho.pay, ho.zone, ho.verdict], [15, 31200, 'low', '17% below the median: worth asking for more']);
+ho = T.offerCheck(HD, '35 an hour', 'engineering', '');
+eq('offer check: an hourly offer against yearly pay', [ho.hour, ho.pay, ho.zone], [35, 72800, 'low']);
 eq('no data', T.salaryGroup(null, '', '', ''), null);
 
 /* audit 2026-11-13: slips found by the review */

@@ -202,25 +202,50 @@ def _k(v):
     return round(v / 1000)       # whole thousands, rounded the same way as build.money()
 
 
+HOURS = 2080                                                          # a year of 40-hour weeks, as in build.PostedPay
+
 def salary_groups(jobs):
-    """{"category|level|skill": [postings, median low, median high, value at each QS point]} in $K, for every group of MIN_SAMPLE or more."""
+    """{"category|level|skill": [postings, median low, median high, value at each QS point]} in $K, for every group of MIN_SAMPLE or more,
+    and {the same key: postings that state an hourly rate} for the groups where such postings count.
+    Yearly ranges alone made customer service "$82K" and cash handling "$68K" (25 Dec 2026): the postings that pay $18 an hour were left out, and
+    the resume builder told cashiers so. The rule is PostedPay's: hourly rates count, a year being 2,080 hours, where at least one posting with
+    pay in four states one. Where they are three to two or more, tools.js speaks in dollars an hour, so those groups keep two decimals."""
     rows = defaultdict(list)
     for j in jobs:
-        if not j.get("usd"): continue
-        lo, hi = j["usd"]
+        by_h = not j.get("usd")
+        if by_h and not j.get("usd_h"): continue
+        lo, hi = (x * HOURS for x in j["usd_h"]) if by_h else j["usd"]
         lvl = j.get("level") or "none"
         for cat in ("", j["cat"]):
             if cat == "other": continue                     # the catch-all category is not offered as a choice
             for lv in ("", lvl):
                 for sk in [""] + list(j.get("tags") or []):
-                    rows[(cat, lv, sk)].append((lo, hi))
-    out = {}
+                    rows[(cat, lv, sk)].append((lo, hi, by_h))
+    out, hours = {}, {}
     for (cat, lv, sk), v in rows.items():
+        nh = sum(x[2] for x in v)
+        if nh and len(v) - nh > 3 * nh: v, nh = [x for x in v if not x[2]], 0
         if len(v) < MIN_SAMPLE: continue
-        mids = sorted((lo + hi) / 2 for lo, hi in v)
-        lows, highs = sorted(lo for lo, _ in v), sorted(hi for _, hi in v)
-        out[f"{cat}|{lv}|{sk}"] = [len(v), _k(_quant(lows, 50)), _k(_quant(highs, 50))] + [_k(_quant(mids, q)) for q in QS]
-    return out
+        mids = sorted((lo + hi) / 2 for lo, hi, _ in v)
+        lows, highs = sorted(x[0] for x in v), sorted(x[1] for x in v)
+        r = (lambda x: round(x / 1000, 2)) if by_hour(len(v), nh) else _k
+        out[f"{cat}|{lv}|{sk}"] = [len(v), r(_quant(lows, 50)), r(_quant(highs, 50))] + [r(_quant(mids, q)) for q in QS]
+        if nh: hours[f"{cat}|{lv}|{sk}"] = nh
+    return out, hours
+
+
+def by_hour(n, nh):
+    """Is a group of n postings, nh of them with an hourly rate, described by the hour? T.salaryGroup in tools.js has the same line."""
+    return nh > 0 and 2 * nh >= 3 * (n - nh)
+
+
+_y, _h = (lambda k: {"cat": "retail", "tags": ["CPR"], "usd": (k * 1000, k * 1000 + 2000)}), (lambda r: {"cat": "retail", "usd_h": (r, r + 1)})
+_g, _hr = salary_groups([_y(65)] * 10 + [_h(17)] * 30)
+assert _hr["retail||"] == 30 and _g["retail||"][0] == 40 and _g["retail||"][3 + 7] == round(17.5 * 2.08, 2) and "||CPR" not in _g
+_g, _hr = salary_groups([_y(65)] * 80 + [_h(17)] * 20)
+assert not _hr and _g["retail||"][0] == 80 and _g["retail||"][3 + 7] == 66 and _g["||CPR"][0] == 80, "a few hourly postings among many yearly ones are left out, as before"
+_g, _hr = salary_groups([_y(65)] * 40 + [_h(17)] * 30)
+assert _hr["retail||"] == 30 and _g["retail||"][0] == 70 and _g["retail||"][3 + 7] == 66 and not by_hour(70, 30) and by_hour(50, 30)
 
 
 # ---------------------------------------------------------------- the section
@@ -231,7 +256,7 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
     today = datetime.date.today()
     DATE = f"{MONTHS[today.month - 1]} {today.day}, {today.year}"
     n_jobs = len(jobs)
-    n_paid = sum(1 for j in jobs if j.get("usd"))
+    n_paid = sum(1 for j in jobs if j.get("usd") or j.get("usd_h"))       # a yearly range or an hourly rate, in US dollars
     sal_pct = round(100 * sum(bool(j.get("salary")) for j in jobs) / max(n_jobs, 1))      # same figure as SALPCT in build.py
     n_skills = len({t for j in jobs for t in (j.get("tags") or [])})
     contract_path = "contract/" if sum(1 for j in jobs if j.get("etype") == "Contract") >= 8 else "jobs/"   # build.py writes /contract/ under the same condition
@@ -330,53 +355,58 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
          ["resume-match", "resume-skills", "resume-bullet-builder"], ["resume/", "for-you/"])
 
     # ------------------------------------------------------------ 2. salary checker
-    groups = salary_groups(jobs)
+    groups, by_hr = salary_groups(jobs)
     cats = [(s, n) for s, n in CAT.items() if s != "other" and f"{s}||" in groups]
     skills = sorted((k.split("|")[2] for k in groups if k.startswith("||") and k != "||"), key=str.lower)
-    sal_data = {"q": QS, "min": MIN_SAMPLE, "date": DATE, "g": groups}
+    sal_data = {"q": QS, "min": MIN_SAMPLE, "date": DATE, "g": groups, "h": by_hr}
     DATA_FILES["data/salary-groups.json"] = json.dumps(sal_data, ensure_ascii=False, separators=(",", ":"))     # about 1.1 MB: a file the tool fetches, not part of the page
-    money = lambda k: f"${k:,}K"
+    def pay_say(key):
+        """How a figure of this group is said: "$17.50" where the work is paid by the hour, "$65K" where it is paid by the year."""
+        return (lambda k: f"${k * 1000 / HOURS:,.2f}") if by_hour(groups[key][0], by_hr.get(key, 0)) else (lambda k: f"${k:,.0f}K")
     cols = [lv for lv in ("", "Junior", "none", "Senior", "Lead")]
     def cell(cat, lv):
         g = groups.get(f"{cat}|{lv}|")
-        return f'<td class="num"><strong>{money(g[10])}</strong> <span class="note">· {g[0]:,}</span></td>' if g else '<td class="num">—</td>'       # g[10] is the median: 3 leading numbers + index of 50 in QS
+        key = f"{cat}|{lv}|"; hr = " an hour" if g and by_hour(g[0], by_hr.get(key, 0)) else ""
+        return f'<td class="num"><strong>{pay_say(key)(g[10])}</strong>{hr} <span class="note">· {g[0]:,}</span></td>' if g else '<td class="num">—</td>'       # g[10] is the median: 3 leading numbers + index of 50 in QS
     assert QS[7] == 50
     sal_rows = "".join(f"<tr><td>{e(name)}</td>" + "".join(cell(slug, lv) for lv in cols) + "</tr>" for slug, name in [("", "All categories")] + cats)
     sal_table = ('<div class="tablewrap"><table><tr><th>Category</th><th>Any level</th><th>Junior</th><th>No level in the title</th><th>Senior</th><th>Lead and above</th></tr>' + sal_rows + "</table></div>"
-                 f'<p class="note">Median advertised salary · number of postings counted. A dash means fewer than {MIN_SAMPLE} postings. Yearly, US dollars, as of {DATE}. '
+                 f'<p class="note">Median advertised pay · number of postings counted. A dash means fewer than {MIN_SAMPLE} postings. US dollars, a year unless it says “an hour”, as of {DATE}. '
                  f'<a href="{P}/salaries/">Salaries by skill and company</a></p>')
     tool("salary-checker", "seekers", "Salary checker",
-         "See the median and range of advertised salaries for your category, level and skill, and where your pay sits.",
+         "See the median and range of advertised pay for your category, level and skill, by the year or by the hour, and where your pay sits.",
          "Salary Checker: Compare Your Pay With Posted Salaries",
-         f"Compare your salary with what open job postings advertise: median and range by category, level and skill, from {n_paid:,} postings with a published range.",
+         f"Compare your salary with what open job postings advertise: median and range by category, level and skill, from {n_paid:,} postings that state pay by the year or hour.",
          "Compare your salary with what companies advertise",
          f"{100 - sal_pct}% of the {n_jobs:,} open roles here do not state a salary, so it is hard to tell whether your salary or an offer is fair. "
-         f"This checker uses the {n_paid:,} postings that do publish a yearly US-dollar range. Pick a category and a level, add a skill if you like, enter your number, and see the median, the typical range and where you sit.",
+         f"This checker uses the {n_paid:,} postings that do publish pay in US dollars, a yearly range or an hourly rate. Pick a category and a level, add a skill if you like, enter your number, and see the median, the typical range and where you sit.",
          wrap("salary-checker",
               '<div class="card tl-form"><div class="tl-grid">'
               + _sel("cat", "Category", [("", "All categories")] + cats)
               + _sel("lvl", "Level", [(v, n_) for v, n_ in LEVELS if not v or f"|{v}|" in groups], hint="Taken from the job title: Senior, Lead, Junior…")
               + _sel("skill", "Skill (optional)", [("", "Any skill")] + [(s, s) for s in skills])
-              + _f("pay", "Your yearly salary, USD (optional)", "150,000", hint=f'Base pay before tax. You can type 150k. Paid by the hour? <a href="{P}/tools/salary-converter/">Turn your hourly rate into a yearly salary</a> first.') + "</div>"
+              + _f("pay", "Your pay, USD (optional)", "150,000 or 18 an hour", hint=f'Base pay before tax: by the year (150k) or by the hour (18 an hour). Paid by the day or month? <a href="{P}/tools/salary-converter/">Convert it</a> first.') + "</div>"
               + '<div class="tl-actions">' + _clear() + "</div></div>"
               + _board("Advertised salaries", "Loading the figures…")
               + '<p class="note tl-priv"><b>Private</b>Your salary is compared inside your browser and is never sent anywhere. Figures are advertised ranges, not verified pay; bonus and equity are not included.</p>'
               ),
          "Where the figures come from",
          f"<p>Every figure is calculated from job postings collected from employers’ own careers pages and re-read {every}. On {DATE} there were {n_jobs:,} open roles; "
-         f"{n_paid:,} of them publish a yearly salary range in US dollars. Ranges in other currencies and hourly rates are left out so that all figures can be compared.</p>"
+         f"{n_paid:,} of them publish pay in US dollars, a yearly range or an hourly rate. Pay in other currencies is left out so that all figures can be compared.</p>"
+         "<p>Work that is mostly paid by the hour is shown by the hour, and its yearly ranges are divided by 2,080 hours, a year of 40-hour weeks. Where hourly postings are fewer but still at least one in four, "
+         "they are counted at 2,080 hours a year. Where they are rarer than that they are left out.</p>"
          "<p>Each posting counts once, by the midpoint of its range. The <strong>median</strong> is the middle posting; the <strong>middle half</strong> runs from the 25th to the 75th percentile; "
          "“the typical posting advertises” is the median lower end and the median upper end of the ranges. Your position is found by placing your number between 15 percentile points of the group.</p>"
          f"<p>A group needs at least {MIN_SAMPLE} postings. Below that nothing is shown, because a median of a few postings describes those few companies, not the market. "
          "The level comes from the job title; “no level in the title” means the title has no word such as Senior, Lead or Junior.</p>",
          [("Where does the salary data come from?",
-           f"From salary ranges that employers publish in their own job postings. On {DATE} we counted {n_paid:,} open roles with a yearly US-dollar range, out of {n_jobs:,} open roles. Nothing comes from surveys or from numbers submitted by users."),
+           f"From the pay that employers publish in their own job postings. On {DATE} we counted {n_paid:,} open roles with a yearly range or an hourly rate in US dollars, out of {n_jobs:,} open roles. Nothing comes from surveys or from numbers submitted by users."),
           ("Why is there no figure for my selection?",
            f"Because fewer than {MIN_SAMPLE} open postings match it. A median of a handful of postings says more about those few companies than about the market, so the checker shows nothing instead. Remove the skill or choose “Any level” to widen the sample."),
           ("Is the advertised range what people are actually paid?",
            "Not necessarily. A posted range is what the employer says it is prepared to pay for the role; the final offer can land anywhere in it, and bonus and equity come on top. Use the figures as a reference point in a negotiation, not as proof of what colleagues earn."),
           ("Does it cover salaries outside the United States?",
-           "Only where the posting gives a yearly range in US dollars. Ranges in other currencies and hourly rates are left out so that every figure is comparable, so the results mostly reflect roles that are paid in dollars.")],
+           "Only where the posting gives its pay in US dollars. Pay in other currencies is left out so that every figure is comparable, so the results mostly reflect roles that are paid in dollars.")],
          ["offer-check", "salary-converter", "raise-calculator"], ["salaries/"])
 
     # ------------------------------------------------------------ 3. salary converter
@@ -1095,26 +1125,27 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
          ["linkedin-headline", "resume-review", "resume-match"], ["resume/"])
 
     # ------------------------------------------------------------ 16. offer check (same embedded aggregates as the salary checker, without the per-skill groups)
-    offer_data = {"q": QS, "min": MIN_SAMPLE, "date": DATE, "g": {k: v for k, v in groups.items() if k.endswith("|")}}
+    offer_data = {"q": QS, "min": MIN_SAMPLE, "date": DATE, "g": {k: v for k, v in groups.items() if k.endswith("|")}, "h": {k: v for k, v in by_hr.items() if k.endswith("|")}}
     tool("offer-check", "seekers", "Offer check",
          "Enter an offered salary and pick the category and level: see where it sits among advertised ranges and how far it is from the median.",
          "Job Offer Check: Salary vs Advertised Ranges",
          "Check a salary offer against the advertised ranges of open jobs: where it sits for your category and level, the median and the postings behind it. Free.",
          "Check a salary offer against what open postings advertise",
-         f"When an offer arrives it is hard to tell whether the figure is fair: {100 - sal_pct}% of the {n_jobs:,} open roles on this site do not state a salary. This check uses the {n_paid:,} that state a yearly range in US dollars. "
-         "Enter the yearly pay you were offered in US dollars and pick the category and level. You see whether the offer is below the lower quarter, in the middle half or above the upper quarter "
+         f"When an offer arrives it is hard to tell whether the figure is fair: {100 - sal_pct}% of the {n_jobs:,} open roles on this site do not state a salary. This check uses the {n_paid:,} that state pay in US dollars, by the year or by the hour. "
+         "Enter the pay you were offered and pick the category and level. You see whether the offer is below the lower quarter, in the middle half or above the upper quarter "
          "of advertised ranges, how far it is from the median, and how many postings stand behind the comparison.",
          wrap("offer-check",
               '<div class="card tl-form"><div class="tl-grid">'
-              + _f("pay", "Yearly pay you were offered, USD", "135,000", hint="Base pay before tax. You can type 135k.")
+              + _f("pay", "Pay you were offered, USD", "135,000 or 18 an hour", hint="Base pay before tax: by the year (135k) or by the hour (18 an hour).")
               + _sel("cat", "Category", [("", "All categories")] + cats)
               + _sel("lvl", "Level", [(v, n_) for v, n_ in LEVELS if not v or f"|{v}|" in groups], hint="As it stands in the job title: Senior, Lead, Junior…") + "</div>"
               + '<div class="tl-actions">' + _clear() + "</div></div>"
-              + _board("Your offer against advertised pay", "Enter the yearly pay you were offered, in US dollars.")
+              + _board("Your offer against advertised pay", "Enter the pay you were offered, by the year or by the hour, in US dollars.")
               + '<p class="note tl-priv"><b>Private</b>The offer is compared inside your browser and is never sent anywhere. Figures are advertised ranges, not verified pay; bonus and equity are not included.</p>'
               + '<script type="application/json" id="tl-data">' + json.dumps(offer_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"),
          "How the offer is compared",
-         f"<p>The comparison uses the same figures as the salary checker. On {DATE}, {n_paid:,} of the {n_jobs:,} open roles here publish a yearly salary range in US dollars. Each posting counts once, by the midpoint of its range.</p>"
+         f"<p>The comparison uses the same figures as the salary checker. On {DATE}, {n_paid:,} of the {n_jobs:,} open roles here publish pay in US dollars, a yearly range or an hourly rate. Each posting counts once, by the midpoint of its range. "
+         "Work that is mostly paid by the hour is compared by the hour; a year is 2,080 hours.</p>"
          "<ul><li><strong>Median:</strong> the middle posting of the group you picked.</li>"
          "<li><strong>Lower and upper quarter:</strong> the 25th and the 75th percentile. Below the first, three out of four postings advertise more; above the second, three out of four advertise less; between them lies the middle half.</li>"
          "<li><strong>Percent against the median:</strong> <code>(offer − median) ÷ median × 100</code>, rounded to a whole percent.</li></ul>"
@@ -2673,8 +2704,6 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
     # ------------------------------------------------------------ tiles
     # Each tile carries a small screen that shows what the tool gives back. The salary screen uses today's real figures;
     # the others are worked examples (the arithmetic in them is exact) and say so.
-    mids = sorted((j["usd"][0] + j["usd"][1]) / 2 for j in jobs if j.get("usd"))
-    kmoney = lambda v: f"${v / 1000:,.0f}K"
     ex = '<span class="ex">example</span>'
     PREV = {
         "job-description-keywords": ex + '<span class="big">14<small>keywords</small></span><span class="ln"><b>Python, SQL, Airflow</b> · “data pipelines” ×4</span>',
@@ -2780,19 +2809,20 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
     g_all = groups.get("||")
     if g_all:                                                   # the market figures are today's; only the offer is made up
         med, p25, p75, p10, p90 = (g_all[3 + QS.index(q_)] for q_ in (50, 25, 75, 10, 90))
-        offer = round(med * 0.84)
+        offer, say_ = round(med * 0.84), pay_say("||")
         at = lambda v: max(0, min(100, 100 * (v - p10) / max(p90 - p10, 1)))
-        PREV["offer-check"] = (ex + f'<span class="ln">An offer of ${offer}K against {g_all[0]:,} postings</span>'
+        PREV["offer-check"] = (ex + f'<span class="ln">An offer of {say_(offer)} against {g_all[0]:,} postings</span>'
                                f'<span class="big">−{round((med - offer) / med * 100)}%<small>against the median</small></span>'
                                f'<span class="mt"><i style="left:{at(p25):.0f}%;width:{at(p75) - at(p25):.0f}%"></i><u style="left:{at(offer):.0f}%"></u></span>'
-                               f'<span class="ln">Median <b>${med}K</b> · middle half ${p25}K to ${p75}K</span>')
-    if len(mids) >= MIN_SAMPLE:
-        q = lambda p: mids[min(len(mids) - 1, int(p * len(mids)))]
+                               f'<span class="ln">Median <b>{say_(med)}</b> · middle half {say_(p25)} to {say_(p75)}</span>')
+    if g_all:
+        q = lambda p: g_all[3 + QS.index(round(100 * p))]
+        kmoney, unit_ = pay_say("||"), " an hour" if by_hour(g_all[0], by_hr.get("||", 0)) else ""
         lo, hi = q(.1), q(.9)
         pos = lambda v: max(0, min(100, 100 * (v - lo) / max(hi - lo, 1)))
-        PREV["salary-checker"] = (f'<span class="big">{kmoney(q(.5))}<small>median today</small></span>'
+        PREV["salary-checker"] = (f'<span class="big">{kmoney(q(.5))}<small>{unit_.strip() + ", " if unit_ else ""}median today</small></span>'
                                   f'<span class="mt"><i style="left:{pos(q(.25)):.0f}%;width:{pos(q(.75)) - pos(q(.25)):.0f}%"></i><u style="left:{pos(q(.5)):.0f}%"></u></span>'
-                                  f'<span class="ln">Half of postings: <b>{kmoney(q(.25))} to {kmoney(q(.75))}</b> · {len(mids):,} roles</span>')
+                                  f'<span class="ln">Half of postings: <b>{kmoney(q(.25))} to {kmoney(q(.75))}</b> · {g_all[0]:,} roles</span>')
 
     def tile(path, name, text, slug=""):
         prev = PREV.get(slug)
@@ -2851,8 +2881,8 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
     }
     if "resume-skills" in by_slug:
         RES["resume-skills"] = f"{top_nm}: {top_sk[0][0]} in {pct(top_sk[0][1], top_n)} of postings"
-    if len(mids) >= MIN_SAMPLE:
-        RES["salary-checker"] = f"Median today {kmoney(q(.5))} across {len(mids):,} roles"
+    if g_all:
+        RES["salary-checker"] = f"Median today {kmoney(q(.5))}{unit_} across {g_all[0]:,} roles"
 
     def wide(path, name, text, slug):
         prev = PREV.get(slug, "")
@@ -2888,7 +2918,7 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
                ("Do the tools use AI?",
                 "No. The calculators are plain arithmetic, the checkers count words and patterns, and the letter writers are fill-in templates. How each result is calculated is explained under the tool."),
                ("Where do the salary figures come from?",
-                f"From the salary ranges that employers publish in their own job postings on this site: {n_paid:,} open roles with a yearly US-dollar range as of {DATE}. No surveys and no numbers submitted by users.")]
+                f"From the pay that employers publish in their own job postings on this site: {n_paid:,} open roles with a yearly range or an hourly rate in US dollars as of {DATE}. No surveys and no numbers submitted by users.")]
     faq_html, faq_ld = faq_block(hub_faq)
     n_seek, n_emp = sum(t["group"] == "seekers" for t in TOOLS), sum(t["group"] == "employers" for t in TOOLS)
     hub_desc = "Free tools for a job search and for hiring: resume builder and review, job matching, application tracker, salary and offer checks, letters, interview answers."
@@ -2923,7 +2953,7 @@ def build_tools(page, section, crumbs, e, P, FULL, SITE, V, jobs, CAT, role_skil
                    f'<a class="feat" href="{P}/vs/"><h3>Compared with other job sites</h3><p>Fair, sourced comparisons with Indeed, LinkedIn and others.</p></a></div>', label="Templates")
          + section("How these tools work", '<div class="feats">'
                    '<div class="feat"><h3>Nothing leaves your browser</h3><p>Every calculation and text check runs on your device. Nothing is uploaded, and “Clear” erases what a tool remembers.</p></div>'
-                   f'<div class="feat"><h3>The salary figures have a source</h3><p>They come from {n_paid:,} open roles that publish a yearly US-dollar range. No figure is shown for fewer than {MIN_SAMPLE} postings.</p></div>'
+                   f'<div class="feat"><h3>The salary figures have a source</h3><p>They come from {n_paid:,} open roles that publish a yearly range or an hourly rate in US dollars. No figure is shown for fewer than {MIN_SAMPLE} postings.</p></div>'
                    '<div class="feat"><h3>The method is on the page</h3><p>Arithmetic and fill-in templates, not AI. Under each tool you can read how its result is calculated.</p></div></div>')
          + section("Questions about the tools", faq_html)
          + section("More free job search help [[on this site]]", cards([(u, SITE_PAGES[u][0], SITE_PAGES[u][1]) for u in ("jobs/", "salaries/", "resume/", "for-you/", "post-a-job/", "widgets/")]), label="More"),

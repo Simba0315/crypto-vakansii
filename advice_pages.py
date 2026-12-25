@@ -106,8 +106,8 @@ def _soft(ctx, e, P):
 
 
 def _pay(ctx, e, P):
-    return (f'<h2>What today’s postings pay</h2><p>{ctx["paid_pct"]}% of the {ctx["n"]:,} open jobs here state a pay range. The median of the yearly US-dollar '
-            f'ranges is <b>{ctx["med"]}</b>; the middle half runs from {ctx["p25"]} to {ctx["p75"]}. For your own number, open the '
+    return (f'<h2>What today’s postings pay</h2><p>{ctx["paid_pct"]}% of the {ctx["n"]:,} open jobs here state their pay. The median, by the year in US dollars, '
+            f'is <b>{ctx["med"]}</b>; the middle half runs from {ctx["p25"]} to {ctx["p75"]} (an hourly rate is counted at 2,080 hours a year). For your own number, open the '
             f'<a href="{P}/salaries/">salary page of your role</a>: it is recounted several times a day from postings like the one you are applying to.</p>')
 
 
