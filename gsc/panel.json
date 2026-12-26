@@ -1,0 +1,38 @@
+{
+ "companies": [
+  "https://jobseveryhour.com/companies/ally-logistics/",
+  "https://jobseveryhour.com/companies/alloy-engineering/",
+  "https://jobseveryhour.com/companies/flatbush-development/",
+  "https://jobseveryhour.com/companies/cleardefense-pest-control/"
+ ],
+ "reports": [
+  "https://jobseveryhour.com/vs/linkedin-jobs-vs-dice/",
+  "https://jobseveryhour.com/compare/cpr-vs-security-clearance/",
+  "https://jobseveryhour.com/companies/compare/petco-vs-eos-fitness/",
+  "https://jobseveryhour.com/compare/bls-vs-cpr/"
+ ],
+ "resume": [
+  "https://jobseveryhour.com/cv-examples/policy/",
+  "https://jobseveryhour.com/cover-letter-examples/teacher-assistant/",
+  "https://jobseveryhour.com/cv-examples/affiliate-marketing/",
+  "https://jobseveryhour.com/cv-examples/process-development/"
+ ],
+ "roles_place": [
+  "https://jobseveryhour.com/roles/growth-product-manager/europe/",
+  "https://jobseveryhour.com/roles/machine-learning-engineer/texas/",
+  "https://jobseveryhour.com/roles/maintenance-technician/san-francisco/",
+  "https://jobseveryhour.com/roles/risk-manager/london/"
+ ],
+ "salaries": [
+  "https://jobseveryhour.com/salaries/cost-estimating/",
+  "https://jobseveryhour.com/salaries/ab-testing/",
+  "https://jobseveryhour.com/salaries/rf-scanners/",
+  "https://jobseveryhour.com/salaries/wealth-management/"
+ ],
+ "words": [
+  "https://jobseveryhour.com/resume-words/proven-track-record/",
+  "https://jobseveryhour.com/resume-words/trained/",
+  "https://jobseveryhour.com/resume-words/authored/",
+  "https://jobseveryhour.com/resume-words/assertive/"
+ ]
+}

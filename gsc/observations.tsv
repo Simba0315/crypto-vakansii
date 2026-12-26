@@ -1,0 +1,222 @@
+snapshot_id	url	kind	family	ats	first_seen_at	cohort	arm	checkpoint	sent_at	observed_at	active	verdict	coverage	user_canonical	google_canonical	last_crawl	error
+2026-12-24	https://jobseveryhour.com/	hub	hub							2026-12-24T07:52:49Z		PASS	Submitted and indexed	https://jobseveryhour.com/	https://jobseveryhour.com/	2026-12-23T20:50:40Z	
+2026-12-24	https://jobseveryhour.com/companies/alloy-engineering/	panel	companies							2026-12-24T07:53:36Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/companies/ally-logistics/	panel	companies							2026-12-24T07:53:29Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/companies/cleardefense-pest-control/	panel	companies							2026-12-24T07:53:49Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/companies/compare/davita-vs-anduril-industries/	panel	reports							2026-12-24T07:55:49Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/companies/compare/eos-fitness-vs-micron-technology/	panel	reports							2026-12-24T07:56:02Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/companies/flatbush-development/	panel	companies							2026-12-24T07:53:43Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/compare/cpr-vs-security-clearance/	panel	reports							2026-12-24T07:55:56Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/cover-letter-examples/teacher-assistant/	panel	resume							2026-12-24T07:54:29Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/cv-examples/affiliate-marketing/	panel	resume							2026-12-24T07:54:36Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/cv-examples/policy/	panel	resume							2026-12-24T07:54:23Z		PASS	Submitted and indexed	https://jobseveryhour.com/cv-examples/policy/	https://jobseveryhour.com/cv-examples/policy/	2026-11-18T18:05:25Z	
+2026-12-24	https://jobseveryhour.com/cv-examples/process-development/	panel	resume							2026-12-24T07:54:43Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/entry-level/	hub	hub							2026-12-24T07:53:09Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/entry-level/	https://jobseveryhour.com/entry-level/	2026-12-17T17:32:56Z	
+2026-12-24	https://jobseveryhour.com/internships/	hub	hub							2026-12-24T07:53:16Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/internships/	https://jobseveryhour.com/internships/	2026-12-17T17:48:30Z	
+2026-12-24	https://jobseveryhour.com/job/assistant-general-manager-green-thumb-12/	job	job						2026-12-18T13:09:28Z	2026-12-24T08:01:51Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/automotive-service-advisor-mills-automotive-5/	job	job						2026-12-17T14:32:54Z	2026-12-24T08:00:44Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/bartender-jose-andres-14/	job	job						2026-12-20T06:21:30Z	2026-12-24T08:03:18Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/behavioral-health-technician-twg-investments-12/	job	job						2026-12-16T16:55:43Z	2026-12-24T07:59:50Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/branch-operations-specialist-or-branch-operations-officer-poppy-bank-10/	job	job						2026-12-18T02:36:18Z	2026-12-24T08:01:17Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/buyer-critical-power-smt/	job	job						2026-12-21T02:59:34Z	2026-12-24T08:03:32Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/caregiver-charis-hearts-48/	problem	job							2026-12-24T07:56:09Z	yes	NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/caregiver-cna-hca-cogir-management-12/	job	job						2026-12-17T00:27:52Z	2026-12-24T08:00:04Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/case-manager-veteran-supportive-services-denver-4-volunteers-of-america-colorado-3/	job	job						2026-12-21T05:00:01Z	2026-12-24T08:03:52Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/chief-of-staff-to-cto-dropbox-2/	job	job						2026-12-17T12:32:08Z	2026-12-24T08:00:37Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/child-safety-manager-openai/	job	job						2026-12-16T08:53:35Z	2026-12-24T07:59:37Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/class-a-equipment-material-delivery-driver-superior-electrical-mechanical-5/	problem	job							2026-12-24T07:56:16Z	yes	NEUTRAL	Discovered - currently not indexed				
+2026-12-24	https://jobseveryhour.com/job/clinical-supervisor-lmhc-licsw-tides-family-services/	job	job						2026-12-18T16:40:36Z	2026-12-24T08:01:58Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/community-relations-coordinator-cogir-management/	job	job						2026-12-15T01:15:08Z	2026-12-24T07:58:10Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/contact-center-supervisor-sierra-central-credit-union/	job	job						2026-12-16T02:22:06Z	2026-12-24T07:59:24Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/cook-cogir-management-46/	job	job						2026-12-15T17:49:22Z	2026-12-24T07:59:04Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/delivery-driver-hartung-glass-industries/	job	job						2026-12-15T02:45:31Z	2026-12-24T07:58:24Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/digital-press-operator-diy-media/	job	job						2026-12-17T16:03:14Z	2026-12-24T08:00:50Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/direct-support-professional-easter-seals-tn-22/	job	job						2026-12-18T18:11:00Z	2026-12-24T08:02:05Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/director-graphaware-solutions-us-public-sector-neo4j/	job	job						2026-12-14T11:10:30Z	2026-12-24T07:57:37Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/director-of-it-schaumburg-il-fictiv/	job	job						2026-12-21T03:29:41Z	2026-12-24T08:03:38Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/director-of-school-based-clubs-boys-girls-clubs-of-san-francisco/	job	job						2026-12-18T04:37:03Z	2026-12-24T08:01:24Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/director-sales-ping-identity-2/	job	job						2026-12-15T11:17:40Z	2026-12-24T07:58:50Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/dishwasher-pacific-catch-4/	job	job						2026-12-19T03:43:44Z	2026-12-24T08:02:38Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/ecc-inspector-arcxis-3/	job	job						2026-12-17T23:35:35Z	2026-12-24T08:01:04Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/ehr-support-analyst-tier-1-office-practicum/	job	job						2026-12-16T15:25:20Z	2026-12-24T07:59:44Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/engineering-manager-enterprise-delivery-workmotion/	job	job						2026-12-14T08:09:37Z	2026-12-24T07:57:30Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/enterprise-account-manager-italian-speaker-perk/	problem	job							2026-12-24T07:56:22Z	yes	NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/enterprise-account-manager-texas-immersivelabs/	job	job						2026-12-15T12:17:54Z	2026-12-24T07:58:57Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/express-service-technician-mechanic-honda-carter-myers-automotive/	job	job						2026-12-17T08:30:18Z	2026-12-24T08:00:24Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/finance-systems-integration-engineer-anthropic/	job	job						2026-12-19T22:19:01Z	2026-12-24T08:02:58Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/fleet-manager-leo-facilities-maintenance-2/	job	job						2026-12-14T19:13:13Z	2026-12-24T07:57:44Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/foster-care-support-specialist-mainstream-nonprofit-solutions-2/	problem	job							2026-12-24T07:56:29Z	no	NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/founding-engineer-clera-51/	job	job						2026-12-19T19:48:11Z	2026-12-24T08:02:52Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/founding-engineer-recommender-systems-clera/	problem	job							2026-12-24T07:56:36Z	no	NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/fraud-associate-first-national-bank-maine/	job	job						2026-12-14T22:14:10Z	2026-12-24T07:57:57Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/hvac-install-lead-sign-on-bonus-south-west-plumbing-heating-air-electric-2/	job	job						2026-12-18T23:12:26Z	2026-12-24T08:02:25Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/hvac-service-technician-holbrook-heating/	problem	job							2026-12-24T07:56:42Z	yes	NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/intern-tennis-william-morris-endeavor-entertainment-2/	job	job						2026-12-20T00:49:35Z	2026-12-24T08:03:11Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/inventory-coordinator-ii-rocket-lab-2/	job	job						2026-12-18T12:39:21Z	2026-12-24T08:01:44Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/joint-interface-control-officer-jico-obsidian-solutions/	job	job						2026-12-15T02:45:31Z	2026-12-24T07:58:30Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/lead-building-engineering-technician-san-francisco-spca/	job	job						2026-12-18T01:05:58Z	2026-12-24T08:01:10Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/manager-threat-intelligence-enablement-dragos/	problem	job							2026-12-24T07:56:49Z	yes	NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/material-handling-instructor-full-time-onsite-monday-to-frid-career-systems-development/	job	job						2026-12-16T04:22:30Z	2026-12-24T07:59:30Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/night-auditor-guest-service-agent-resolute-road-hospitality/	problem	job							2026-12-24T07:56:56Z	yes	NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/packaging-production-designer-izzio-artisan-bakery/	job	job						2026-12-16T01:21:40Z	2026-12-24T07:59:10Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/pizza-maker-home-run-inn-2/	job	job						2026-12-19T02:13:29Z	2026-12-24T08:02:32Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/plc-controls-manager-izzio-artisan-bakery/	job	job						2026-12-17T01:28:08Z	2026-12-24T08:00:10Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/procurement-logistics-specialist-lunch-bunch/	job	job						2026-12-16T02:22:06Z	2026-12-24T07:59:17Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/product-manager-consumer-satispay/	job	job						2026-12-14T08:09:36Z	2026-12-24T07:57:17Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/production-supervisor-riverside-logistics/	job	job						2026-12-18T19:11:16Z	2026-12-24T08:02:12Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/program-manager-capacity-planning-together-ai/	job	job						2026-12-15T06:46:38Z	2026-12-24T07:58:44Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/property-manager-horizon-realty-advisors/	job	job						2026-12-15T05:16:07Z	2026-12-24T07:58:37Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/quality-manager-manufacturing-protora/	job	job						2026-12-17T04:59:18Z	2026-12-24T08:00:17Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/registered-behavior-technician-rbt-alpacahealth-157/	job	job						2026-12-14T08:09:36Z	2026-12-24T07:57:24Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/rn-care-manager-hampden-county-cityblock-health/	job	job						2026-12-19T15:16:38Z	2026-12-24T08:02:45Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/rn-staff-ip-adult-psych-day-brattleboro-retreat/	job	job						2026-12-17T18:03:38Z	2026-12-24T08:00:57Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/room-attendant-housekeeping-noble-house-estancia-2/	job	job						2026-12-15T00:14:42Z	2026-12-24T07:58:04Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/sales-development-representative-france-horizon3ai/	job	job						2026-12-18T10:08:43Z	2026-12-24T08:01:37Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/senior-product-manager-containers-cloudflare/	job	job						2026-12-17T10:31:18Z	2026-12-24T08:00:31Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/senior-staff-integration-verification-engineer-antares/	problem	job							2026-12-24T07:57:02Z	yes	NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/service-technician-mission-rock-residential-35/	job	job						2026-12-15T01:45:16Z	2026-12-24T07:58:17Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/solutions-engineer-instalily-ai/	job	job						2026-12-20T22:58:18Z	2026-12-24T08:03:25Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/supervisor-field-sales-starlink-east-spacex-5/	problem	job							2026-12-24T07:57:09Z	yes	NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/support-center-direct-support-professional-nishna-productions/	job	job						2026-12-18T22:42:18Z	2026-12-24T08:02:18Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/surf-concierge-manager-hospitality-dsrt-surf-operations/	job	job						2026-12-18T04:37:03Z	2026-12-24T08:01:30Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/territory-account-executive-smb-wilmington-rehoboth-de-toast/	job	job						2026-12-21T03:59:47Z	2026-12-24T08:03:45Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/thrift-store-associate-idaho-youth-ranch-24/	job	job						2026-12-16T21:27:01Z	2026-12-24T07:59:57Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/tier-2-systems-engineer-gilbert-az-magna5-ms/	job	job						2026-12-14T21:13:56Z	2026-12-24T07:57:50Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/job/university-and-agency-partnership-program-lead-homeland-secu-devine-consulting/	job	job						2026-12-19T23:49:23Z	2026-12-24T08:03:05Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/jobs/	hub	hub							2026-12-24T07:52:56Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/jobs/	https://jobseveryhour.com/jobs/	2026-12-17T17:01:39Z	
+2026-12-24	https://jobseveryhour.com/locations/united-states/	hub	hub							2026-12-24T07:53:23Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/locations/united-states/	https://jobseveryhour.com/locations/united-states/	2026-12-14T02:48:32Z	
+2026-12-24	https://jobseveryhour.com/remote/	hub	hub							2026-12-24T07:53:03Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/remote/	https://jobseveryhour.com/remote/	2026-12-17T17:17:18Z	
+2026-12-24	https://jobseveryhour.com/resume-words/assertive/	panel	words							2026-12-24T07:55:09Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/resume-words/authored/	panel	words							2026-12-24T07:55:03Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/resume-words/proven-track-record/	panel	words							2026-12-24T07:54:49Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/resume-words/proven-track-record/	https://jobseveryhour.com/resume-words/proven-track-record/	2026-12-08T12:17:07Z	
+2026-12-24	https://jobseveryhour.com/resume-words/trained/	panel	words							2026-12-24T07:54:56Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/roles/growth-product-manager/europe/	panel	roles_place							2026-12-24T07:53:56Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/roles/machine-learning-engineer/texas/	panel	roles_place							2026-12-24T07:54:03Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/roles/maintenance-technician/san-francisco/	panel	roles_place							2026-12-24T07:54:09Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/roles/risk-manager/london/	panel	roles_place							2026-12-24T07:54:16Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/salaries/ab-testing/	panel	salaries							2026-12-24T07:55:23Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/salaries/cost-estimating/	panel	salaries							2026-12-24T07:55:16Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/salaries/rf-scanners/	panel	salaries							2026-12-24T07:55:29Z		NEUTRAL	URL is unknown to Google				
+2026-12-24	https://jobseveryhour.com/salaries/wealth-management/	panel	salaries							2026-12-24T07:55:36Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/salaries/wealth-management/	https://jobseveryhour.com/salaries/wealth-management/	2026-12-14T08:55:45Z	
+2026-12-24	https://jobseveryhour.com/vs/linkedin-jobs-vs-dice/	panel	reports							2026-12-24T07:55:42Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/	hub	hub							2026-12-25T08:06:46Z		PASS	Submitted and indexed	https://jobseveryhour.com/	https://jobseveryhour.com/	2026-12-25T00:27:59Z	
+2026-12-25	https://jobseveryhour.com/companies/alloy-engineering/	panel	companies							2026-12-25T08:07:32Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/companies/ally-logistics/	panel	companies							2026-12-25T08:07:26Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/companies/cleardefense-pest-control/	panel	companies							2026-12-25T08:07:46Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/companies/flatbush-development/	panel	companies							2026-12-25T08:07:39Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/cover-letter-examples/teacher-assistant/	panel	resume							2026-12-25T08:08:26Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/cv-examples/affiliate-marketing/	panel	resume							2026-12-25T08:08:33Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/cv-examples/policy/	panel	resume							2026-12-25T08:08:19Z		PASS	Submitted and indexed	https://jobseveryhour.com/cv-examples/policy/	https://jobseveryhour.com/cv-examples/policy/	2026-11-18T18:05:25Z	
+2026-12-25	https://jobseveryhour.com/cv-examples/process-development/	panel	resume							2026-12-25T08:08:39Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/entry-level/	hub	hub							2026-12-25T08:07:06Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/entry-level/	https://jobseveryhour.com/entry-level/	2026-12-17T17:32:56Z	
+2026-12-25	https://jobseveryhour.com/internships/	hub	hub							2026-12-25T08:07:12Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/internships/	https://jobseveryhour.com/internships/	2026-12-17T17:48:30Z	
+2026-12-25	https://jobseveryhour.com/jobs/	hub	hub							2026-12-25T08:06:53Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/jobs/	https://jobseveryhour.com/jobs/	2026-12-17T17:01:39Z	
+2026-12-25	https://jobseveryhour.com/locations/united-states/	hub	hub							2026-12-25T08:07:19Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/locations/united-states/	https://jobseveryhour.com/locations/united-states/	2026-12-14T02:48:32Z	
+2026-12-25	https://jobseveryhour.com/remote/	hub	hub							2026-12-25T08:06:59Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/remote/	https://jobseveryhour.com/remote/	2026-12-17T17:17:18Z	
+2026-12-25	https://jobseveryhour.com/resume-words/authored/	panel	words							2026-12-25T08:08:59Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/resume-words/proven-track-record/	panel	words							2026-12-25T08:08:46Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/resume-words/proven-track-record/	https://jobseveryhour.com/resume-words/proven-track-record/	2026-12-08T12:17:07Z	
+2026-12-25	https://jobseveryhour.com/resume-words/trained/	panel	words							2026-12-25T08:08:52Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/roles/growth-product-manager/europe/	panel	roles_place							2026-12-25T08:07:52Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/roles/machine-learning-engineer/texas/	panel	roles_place							2026-12-25T08:07:59Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/roles/maintenance-technician/san-francisco/	panel	roles_place							2026-12-25T08:08:06Z		NEUTRAL	URL is unknown to Google				
+2026-12-25	https://jobseveryhour.com/roles/risk-manager/london/	panel	roles_place							2026-12-25T08:08:13Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/	hub	hub							2026-12-26T07:51:53Z		PASS	Submitted and indexed	https://jobseveryhour.com/	https://jobseveryhour.com/	2026-12-25T12:41:32Z	
+2026-12-26	https://jobseveryhour.com/companies/alloy-engineering/	panel	companies							2026-12-26T07:52:40Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/companies/ally-logistics/	panel	companies							2026-12-26T07:52:33Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/companies/cleardefense-pest-control/	panel	companies							2026-12-26T07:52:53Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/companies/compare/petco-vs-eos-fitness/	panel	reports							2026-12-26T07:55:00Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/companies/flatbush-development/	panel	companies							2026-12-26T07:52:47Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/compare/bls-vs-cpr/	panel	reports							2026-12-26T07:55:06Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/compare/cpr-vs-security-clearance/	panel	reports							2026-12-26T07:54:53Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/cover-letter-examples/teacher-assistant/	panel	resume							2026-12-26T07:53:33Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/cv-examples/affiliate-marketing/	panel	resume							2026-12-26T07:53:40Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/cv-examples/policy/	panel	resume							2026-12-26T07:53:26Z		PASS	Submitted and indexed	https://jobseveryhour.com/cv-examples/policy/	https://jobseveryhour.com/cv-examples/policy/	2026-11-18T18:05:25Z	
+2026-12-26	https://jobseveryhour.com/cv-examples/process-development/	panel	resume							2026-12-26T07:53:46Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/entry-level/	hub	hub							2026-12-26T07:52:13Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/entry-level/	https://jobseveryhour.com/entry-level/	2026-12-17T17:32:56Z	
+2026-12-26	https://jobseveryhour.com/internships/	hub	hub							2026-12-26T07:52:20Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/internships/	https://jobseveryhour.com/internships/	2026-12-17T17:48:30Z	
+2026-12-26	https://jobseveryhour.com/job/2d-3d-geospatial-production-engineer-journeyman-penbay-technology-2/	pair	job	paylocity	2026-12-24T00:19:31Z	2026-12-24-4	sent	D+2	2026-12-24T00:33:14Z	2026-12-26T07:58:20Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/account-executive-commercial-pacific-time-zone-airwallex-5/	pair	job	ashby	2026-12-24T02:02:12Z	2026-12-24-10	sent	D+2	2026-12-24T02:04:16Z	2026-12-26T07:57:40Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/account-executive-commerical-airwallex-7/	pair	job	ashby	2026-12-24T02:02:12Z	2026-12-24-10	held	D+2		2026-12-26T07:57:46Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/acquisition-logistician-senior-diaconia-4/	pair	job	paylocity	2026-12-24T01:52:00Z	2026-12-24-9	sent	D+2	2026-12-24T02:04:15Z	2026-12-26T07:59:27Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/animal-protection-specialist-humane-colorado-humane-colorado/	pair	job	paylocity	2026-12-23T00:32:28Z	2026-12-23-5	held	D+2		2026-12-26T07:56:26Z	yes	NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/automotive-technician-mercedes-benz-ciocca-automotive-3/	job	job						2026-12-20T22:58:18Z	2026-12-26T08:01:49Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/brokerage-intake-specialist-call-taker-remote-greater-oregon-behavioral-health-5/	pair	job	paylocity	2026-12-23T23:51:56Z	2026-12-24-2	sent	D+2	2026-12-24T00:03:05Z	2026-12-26T07:57:53Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/caliday-teacher-s-aide-morning-shift-huffman-family-brands-3/	pair	job	paylocity	2026-12-24T01:11:57Z	2026-12-24-7	sent	D+2	2026-12-24T01:33:35Z	2026-12-26T07:59:00Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/call-center-representative-medical-office-full-time-weekdays-community-health-center-of-the-north-country/	job	job						2026-12-22T17:11:54Z	2026-12-26T08:02:42Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/carpenter-carpintero-mchale-mchale-landscape-design-2/	problem	job							2026-12-26T07:59:40Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/cleared-aws-application-modernization-developer-virtual-service-operations-2/	problem	job							2026-12-26T07:59:47Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/cleared-aws-modeling-and-simulation-data-engineer-virtual-service-operations-2/	problem	job							2026-12-26T07:59:53Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/client-growth-executive-i-velera/	job	job						2026-12-19T14:16:28Z	2026-12-26T08:01:29Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/clinical-director-front-range-nrt-foundry-treatment-center/	job	job						2026-12-22T22:13:31Z	2026-12-26T08:02:49Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/clinical-supervisor-everest-recovery-centers/	job	job						2026-12-21T17:03:37Z	2026-12-26T08:02:03Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/commercial-counsel-stackadapt/	problem	job							2026-12-26T08:00:00Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/commercial-door-service-technician-vortex-industries-4/	job	job						2026-12-17T19:04:26Z	2026-12-26T08:01:16Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/customer-service-representative-ln-curtis-sons-4/	pair	job	paylocity	2026-12-24T01:01:33Z	2026-12-24-5	sent	D+2	2026-12-24T01:03:25Z	2026-12-26T07:58:33Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/data-strategist-soros-fund-management/	pair	job	greenhouse	2026-12-23T03:45:00Z	2026-12-23-1	sent	D+2	2026-12-23T05:27:09Z	2026-12-26T07:55:13Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/devops-and-security-engineer-instead/	pair	job	greenhouse	2026-12-23T09:27:31Z	2026-12-23-9	held	D+2		2026-12-26T07:57:20Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/director-ground-station-operations-anysignal/	pair	job	ashby	2026-12-23T07:58:53Z	2026-12-23-3	sent	D+2	2026-12-23T08:27:40Z	2026-12-26T07:55:53Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/enterprise-sales-executive-checkout-com/	pair	job	ashby	2026-12-23T00:30:08Z	2026-12-23-2	held	D+2		2026-12-26T07:55:46Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/experienced-dental-front-office-coordinator-rael-bernstein-d-d-s-pc/	pair	job	paylocity	2026-12-23T00:22:28Z	2026-12-23-5	sent	D+2	2026-12-23T08:57:50Z	2026-12-26T07:56:20Z	yes	NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/field-events-coordinator-instead/	pair	job	greenhouse	2026-12-23T09:27:31Z	2026-12-23-8	held	D+2		2026-12-26T07:57:06Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/field-events-manager-instead/	pair	job	greenhouse	2026-12-23T09:27:31Z	2026-12-23-7	held	D+2		2026-12-26T07:56:53Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/field-marketing-manager-san-francisco-granola/	pair	job	ashby	2026-12-23T10:24:25Z	2026-12-23-10	sent	D+2	2026-12-23T10:28:28Z	2026-12-26T07:55:26Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/finance-intern-tax-treasury-and-accounts-payable-dataiku/	pair	job	greenhouse	2026-12-23T09:43:51Z	2026-12-23-8	sent	D+2	2026-12-23T09:58:11Z	2026-12-26T07:57:00Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/general-counsel-unisco-2/	pair	job	paylocity	2026-12-23T23:54:14Z	2026-12-24-1	sent	D+2	2026-12-24T00:03:05Z	2026-12-26T07:57:26Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/general-maintenance-technician-full-time-williamsburg-landing/	pair	job	paylocity	2026-12-23T00:25:41Z	2026-12-23-4	held	D+2		2026-12-26T07:56:13Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/head-of-marketing-clera-3/	job	job						2026-12-20T01:19:41Z	2026-12-26T08:01:36Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/inventory-coordinator-ii-rocket-lab-2/	problem	job							2026-12-26T08:00:06Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/it-partnership-manager-spanish-market-madrid-lexroom/	job	job						2026-12-22T13:40:46Z	2026-12-26T08:02:29Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/legal-counsel-instead/	pair	job	greenhouse	2026-12-23T09:27:31Z	2026-12-23-6	held	D+2		2026-12-26T07:56:40Z	yes	NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/legal-operations-engineer-harvey/	pair	job	ashby	2026-12-23T08:24:32Z	2026-12-23-2	sent	D+2	2026-12-23T08:27:40Z	2026-12-26T07:55:40Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/licensed-practical-nurse-lpn-cambria-full-time-skills-of-central-pennsylvania/	job	job						2026-12-22T15:11:22Z	2026-12-26T08:02:36Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/line-cook-hawkers-asian-street-food/	job	job						2026-12-20T08:22:36Z	2026-12-26T08:01:43Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/line-cook-noodle-express/	pair	job	paylocity	2026-12-24T00:48:38Z	2026-12-24-5	held	D+2		2026-12-26T07:58:40Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/maintenance-controller-coe-empire-airlines/	pair	job	paylocity	2026-12-24T00:00:02Z	2026-12-24-1	held	D+2		2026-12-26T07:57:33Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/maintenance-technician-transitional-housing-odyssey-house/	pair	job	paylocity	2026-12-24T00:29:26Z	2026-12-24-3	held	D+2		2026-12-26T07:58:13Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/manager-rigging-la28/	job	job						2026-12-22T10:09:37Z	2026-12-26T08:02:22Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/manager-temporary-water-la28/	pair	job	greenhouse	2026-12-23T05:01:13Z	2026-12-23-1	held	D+2		2026-12-26T07:55:20Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/market-manager-fast-home-services/	pair	job	paylocity	2026-12-24T02:00:50Z	2026-12-24-9	held	D+2		2026-12-26T07:59:33Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/mechanical-support-aurora-il-engineering-economics/	job	job						2026-12-17T04:29:12Z	2026-12-26T08:00:56Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/member-of-technical-staff-infrastructure-security-profound/	pair	job	ashby	2026-12-23T00:11:40Z	2026-12-23-10	held	D+2		2026-12-26T07:55:33Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/mental-health-professional-mhp-crp-downtown-emergency-service-center/	pair	job	paylocity	2026-12-24T01:33:25Z	2026-12-24-7	held	D+2		2026-12-26T07:59:07Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/milieu-specialist-night-shift-cdis-downtown-emergency-service-center/	pair	job	paylocity	2026-12-23T23:59:17Z	2026-12-24-2	held	D+2		2026-12-26T07:58:00Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/neuropsychology-post-doctoral-fellow-pax-health/	problem	job							2026-12-26T08:00:13Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/part-time-cook-cogir-management/	pair	job	paylocity	2026-12-24T00:22:02Z	2026-12-24-3	sent	D+2	2026-12-24T00:33:14Z	2026-12-26T07:58:06Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/per-diem-crma-residential-care-maine-veterans-homes/	job	job						2026-12-16T16:25:35Z	2026-12-26T08:00:49Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/physical-therapy-assistant-prn-sunnyside-presbyterian-home-2/	job	job						2026-12-21T17:03:37Z	2026-12-26T08:01:56Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/physician-liaison-manager-metro-vein-centers/	job	job						2026-12-22T05:07:52Z	2026-12-26T08:02:09Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/preschool-certified-teacher-assistant-bronx-adapt-community-network-2/	problem	job							2026-12-26T08:00:23Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/production-supervisor-riverside-logistics/	problem	job							2026-12-26T08:00:29Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/qc-technician-homegrown-companies/	job	job						2026-12-19T01:13:20Z	2026-12-26T08:01:23Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/regional-sales-manager-southeast-dit-mco-international/	problem	job							2026-12-26T08:00:36Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/sales-manager-mid-market-openai/	job	job						2026-12-22T06:38:06Z	2026-12-26T08:02:16Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/sales-manager-swickard-auto-9/	pair	job	paylocity	2026-12-24T00:56:55Z	2026-12-24-6	held	D+2		2026-12-26T07:58:53Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/senior-data-scientist-fictiv/	job	job						2026-12-23T04:45:25Z	2026-12-26T08:02:56Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/senior-engineering-manager-forward-deployed-engineering-handshake/	pair	job	ashby	2026-12-23T00:30:21Z	2026-12-23-3	held	D+2		2026-12-26T07:56:00Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/senior-manager-animal-protection-with-humane-colorado-humane-colorado/	pair	job	paylocity	2026-12-23T00:32:28Z	2026-12-23-4	sent	D+2	2026-12-23T08:57:49Z	2026-12-26T07:56:06Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/senior-marketing-manager-quantium-2/	pair	job	greenhouse	2026-12-23T09:16:07Z	2026-12-23-6	sent	D+2	2026-12-23T09:27:59Z	2026-12-26T07:56:33Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/senior-project-manager-terra-gen-operating/	pair	job	paylocity	2026-12-24T01:25:49Z	2026-12-24-8	held	D+2		2026-12-26T07:59:20Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/service-advisor-writer-ford-ciocca-automotive-2/	job	job						2026-12-17T08:30:19Z	2026-12-26T08:01:09Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/service-lot-attendant-shuttle-driver-lane-greeter-kunes-auto-group/	pair	job	paylocity	2026-12-24T00:46:28Z	2026-12-24-6	sent	D+2	2026-12-24T01:03:25Z	2026-12-26T07:58:47Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/special-education-paraprofessional-new-story-schools-pa-20/	problem	job							2026-12-26T08:00:43Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/staff-forward-deployed-engineer-intercom-3/	pair	job	greenhouse	2026-12-23T09:14:04Z	2026-12-23-9	sent	D+2	2026-12-23T09:58:11Z	2026-12-26T07:57:13Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/staff-forward-deployed-engineer-intercom/	pair	job	greenhouse	2026-12-23T09:14:04Z	2026-12-23-7	sent	D+2	2026-12-23T09:28:00Z	2026-12-26T07:56:46Z	yes	NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/job/structural-senior-associate-engineer-cannon-3/	pair	job	paylocity	2026-12-24T01:08:47Z	2026-12-24-8	sent	D+2	2026-12-24T01:33:35Z	2026-12-26T07:59:13Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/team-member-front-of-house-costa-vida-32/	pair	job	paylocity	2026-12-24T00:29:07Z	2026-12-24-4	held	D+2		2026-12-26T07:58:27Z		NEUTRAL	Discovered - currently not indexed				
+2026-12-26	https://jobseveryhour.com/job/temporary-relief-youth-care-professional-nexus-family-healing-2/	job	job						2026-12-17T05:59:29Z	2026-12-26T08:01:03Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/jobs/	hub	hub							2026-12-26T07:52:00Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/jobs/	https://jobseveryhour.com/jobs/	2026-12-17T17:01:39Z	
+2026-12-26	https://jobseveryhour.com/locations/united-states/	hub	hub							2026-12-26T07:52:27Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/locations/united-states/	https://jobseveryhour.com/locations/united-states/	2026-12-14T02:48:32Z	
+2026-12-26	https://jobseveryhour.com/remote/	hub	hub							2026-12-26T07:52:07Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/remote/	https://jobseveryhour.com/remote/	2026-12-17T17:17:18Z	
+2026-12-26	https://jobseveryhour.com/resume-words/assertive/	panel	words							2026-12-26T07:54:13Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/resume-words/authored/	panel	words							2026-12-26T07:54:06Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/resume-words/proven-track-record/	panel	words							2026-12-26T07:53:53Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/resume-words/proven-track-record/	https://jobseveryhour.com/resume-words/proven-track-record/	2026-12-08T12:17:07Z	
+2026-12-26	https://jobseveryhour.com/resume-words/trained/	panel	words							2026-12-26T07:54:00Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/roles/growth-product-manager/europe/	panel	roles_place							2026-12-26T07:53:00Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/roles/machine-learning-engineer/texas/	panel	roles_place							2026-12-26T07:53:07Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/roles/maintenance-technician/san-francisco/	panel	roles_place							2026-12-26T07:53:13Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/roles/risk-manager/london/	panel	roles_place							2026-12-26T07:53:20Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/salaries/ab-testing/	panel	salaries							2026-12-26T07:54:26Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/salaries/cost-estimating/	panel	salaries							2026-12-26T07:54:20Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/salaries/rf-scanners/	panel	salaries							2026-12-26T07:54:33Z		NEUTRAL	URL is unknown to Google				
+2026-12-26	https://jobseveryhour.com/salaries/wealth-management/	panel	salaries							2026-12-26T07:54:40Z		NEUTRAL	Crawled - currently not indexed	https://jobseveryhour.com/salaries/wealth-management/	https://jobseveryhour.com/salaries/wealth-management/	2026-12-14T08:55:45Z	
+2026-12-26	https://jobseveryhour.com/vs/linkedin-jobs-vs-dice/	panel	reports							2026-12-26T07:54:46Z		NEUTRAL	URL is unknown to Google				
