@@ -189,7 +189,7 @@ TERMS = [
     ("Raise", "An increase in pay for the same job.",
      "Ask with a number, the results that justify it and what the market pays for the role.", [("tools/raise-request-email/", "Raise request email"), ("tools/raise-calculator/", "Raise calculator")]),
     ("Technical interview", "An interview that tests the skills of the job directly: coding, a design problem or a work sample.",
-     "Practise out loud, explain your thinking as you go, and ask questions before you start.", [("tools/interview-scorecard/", "Interview scorecard")]),
+     "Practice out loud, explain your thinking as you go, and ask questions before you start.", [("tools/interview-scorecard/", "Interview scorecard")]),
     ("Timezone overlap", "The hours in a day when you and your team are all working.",
      "For remote jobs, ask how many overlap hours the team expects and when meetings are held.", [("tools/time-zone-overlap/", "Time zone overlap")]),
     ("Vesting", "How stock options or shares become yours over time, often over four years with nothing until the first year (the cliff).",
@@ -216,7 +216,7 @@ TERMS = [
     ("Salary expectations", "The pay you name when an employer asks what you want to earn.",
      "Give a range based on what postings for the same work advertise, and ask for their range first if you can.", [("salaries/", "Salaries"), ("tools/salary-checker/", "Salary checker")]),
     ("Elevator pitch", "A summary of who you are and what you want, short enough to say in 30 to 60 seconds.",
-     "Say your current work, one result with a number and the job you want next; practise it out loud.", [("tools/interview-answer-builder/", "Interview answer builder"), ("interview-questions/", "Interview questions")]),
+     "Say your current work, one result with a number and the job you want next; practice it out loud.", [("tools/interview-answer-builder/", "Interview answer builder"), ("interview-questions/", "Interview questions")]),
     ("Employment gap", "A period between two jobs that a resume does not account for.",
      "Add one line for what you did in that time, such as study, care or freelance work; a gap is not a fault.", [("tools/resume-review/", "Resume review"), ("resume/", "Resume builder")]),
     ("Resume keywords", "The skills, tools and job titles a recruiter searches for in an applicant tracking system.",
@@ -250,7 +250,7 @@ TERMS = [
     ("No degree required", "A posting that says outright that a university degree is not needed for the job.",
      "Show the skill with results instead: projects, certificates or past work with numbers.", [("perks/no-degree/", "Jobs with no degree required")]),
     ("Mock interview", "A practice interview with someone playing the interviewer, followed by feedback.",
-     "Record it or ask for notes, then practise again the questions you found hardest.", [("interview-questions/", "Interview questions"), ("mentors/", "Mentors")]),
+     "Record it or ask for notes, then practice again the questions you found hardest.", [("interview-questions/", "Interview questions"), ("mentors/", "Mentors")]),
     ("Interview loop", "The set of interviews a candidate goes through for one job, often on the same day.",
      "Ask in advance how many interviews there are, with whom, and what each one tests.", [("interview-questions/", "Interview questions")]),
     ("Contingent offer", "A job offer that becomes final only after checks pass, such as references, a background check or a work permit.",
@@ -272,7 +272,7 @@ TERMS = [
     ("Seasonal work", "A job for a few weeks or months of the year, such as the holiday season or the summer.",
      "Apply early, often two or three months before the season starts, and ask whether it can turn into a longer job.", [("temporary/", "Temporary and seasonal jobs"), ("summer/", "Summer jobs")]),
     ("Night shift", "Work that takes place mostly between evening and morning, often paid at a higher rate.",
-     "Ask whether the extra pay is written into the contract and how the rota changes from week to week.", [("night-shift/", "Night shift jobs")]),
+     "Ask whether the extra pay is written into the contract and how the schedule changes from week to week.", [("night-shift/", "Night shift jobs")]),
     ("Graduate program", "A structured first job for recent graduates, often moving through several teams over one or two years. In the US it is usually called a rotational or new-grad program.",
      "Most open a year in advance with fixed deadlines: note them in a calendar when the season starts.", [("entry-level/", "Entry-level jobs"), ("internships/", "Internships")]),
     ("Apprenticeship", "A paid job with training, where you learn a trade or a profession while doing the work.",
@@ -285,7 +285,7 @@ TERMS = [
      "Name them in the words of the new field’s postings, with a result from your old work as proof.", [("career-quiz/", "Career quiz"), ("how-to-become/", "How to become…")]),
     ("Soft skills", "Habits of working with people and tasks: communicating, setting priorities, handling change.",
      "Show them with a short story and a result, not with adjectives such as “excellent communicator”.", [("guides/what-postings-ask-besides-skills/", "What postings ask for besides tools")]),
-    ("Hard skills", "Skills that can be tested directly: a language, a program, a method or a licence.",
+    ("Hard skills", "Skills that can be tested directly: a language, a program, a method or a license.",
      "List the ones the posting names, in its exact words, and show where you used each.", [("skills/", "Skills in demand"), ("tools/resume-match/", "Resume match checker")]),
     ("Resume summary", "Two or three lines at the top of a resume that say who you are, what you are best at and what you want next.",
      "Write it last, for the job you are applying to, and include one result with a number.", [("resume/", "Resume builder"), ("tools/resume-review/", "Resume review")]),
@@ -344,10 +344,10 @@ TERMS = [
     ("Four-day week", "A schedule where the working week is four days instead of five, either at the same pay for fewer hours or at the same hours packed into four longer days.",
      "Ask which kind it is, because four ten-hour days is not less work, and whether the schedule is written into your contract or only a trial.", [("perks/4-day-week/", "Jobs with a four-day week"), ("perks/", "All perks")]),
     ("Flextime", "A schedule where you choose when the working day starts and ends, often around a block of hours when everyone is online, as long as the total hours are met.",
-     "Ask for the core hours and whether the flexibility is a rule or a favour your manager can withdraw.", [("remote/", "Remote jobs"), ("tools/time-zone-overlap/", "Time zone overlap")]),
+     "Ask for the core hours and whether the flexibility is a rule or a favor your manager can withdraw.", [("remote/", "Remote jobs"), ("tools/time-zone-overlap/", "Time zone overlap")]),
     ("Sabbatical", "A long paid or unpaid break from work, from a few weeks to a year, after which you return to the same employer.",
      "Look for the rule in the handbook: how many years of service it needs, whether it is paid and whether your job is guaranteed on return.", [("perks/", "Perks in job postings")]),
-    ("Job scam", "A fake job offer made to take money, personal data or access. Typical signs are pay far above the market, hiring by chat without any call, and a request to pay or to cash a cheque first.",
+    ("Job scam", "A fake job offer made to take money, personal data or access. Typical signs are pay far above the market, hiring by chat without any call, and a request to pay or to cash a check first.",
      "Never pay to get a job or send a passport or bank details before a signed offer, and check that the apply link is on the employer’s own domain.", [("safety/", "Job offer safety"), ("methodology/", "How we check jobs")]),
     ("Health savings account (HSA)", "A US savings account for medical costs that you can open next to a high-deductible health plan; the money goes in before tax, grows tax-free and stays yours when you change jobs.",
      "If an employer adds money to it, count that sum as part of your pay when you compare offers.", [("tools/compare-offers/", "Compare two offers"), ("tools/offer-check/", "Offer check")]),
@@ -390,7 +390,7 @@ TERMS = [
     ("Pre-employment assessment", "A test an employer gives candidates before or between interviews: a skills test, a short work task, a personality questionnaire or a typing test.",
      "Ask what it covers and how long it takes, and set aside a quiet hour; many of them cannot be paused once started.", [("tools/resume-match/", "Resume match checker")]),
     ("Minimum wage", "The lowest hourly pay an employer may legally offer. It is set by law and differs by country, and in some countries by state or city.",
-     "If a posting’s pay is near the minimum, look up your own city’s figure on the government’s labour site; where two levels apply, the higher one counts.", [("salaries/", "What jobs pay")]),
+     "If a posting’s pay is near the minimum, look up your own city’s figure on the government’s labor site; where two levels apply, the higher one counts.", [("salaries/", "What jobs pay")]),
     ("Pay stub", "The statement that comes with each payment and shows your gross pay, every deduction and your net pay. It is also called a payslip.",
      "Keep your stubs: lenders, landlords and visa offices often ask for the last few as proof of income.", [("tools/offer-check/", "Offer check")]),
     ("Employment verification", "A check in which a new employer, a lender or a landlord asks your current or former employer to confirm that you worked there, with dates and title.",
@@ -410,7 +410,7 @@ TERMS = [
     ("Working interview", "A trial in which you do the real work of the job for a few hours or days before an offer. In the US, productive work for a business generally has to be paid.",
      "Ask in advance whether it is paid, how long it lasts and what you will work on; unpaid work that a company then uses is a reason to walk away.", [("safety/", "Job safety checks"), ("interview-questions/", "Interview questions")]),
     ("Skip-level meeting", "A conversation with your manager's manager. Employers hold them to hear how a team really works, and candidates sometimes meet one as the last step of an interview.",
-     "When you are invited to one, prepare a question about how the team's goals are set; it shows you think about the whole organisation, not only your own tasks.", [("interview-questions/", "Interview questions")]),
+     "When you are invited to one, prepare a question about how the team's goals are set; it shows you think about the whole organization, not only your own tasks.", [("interview-questions/", "Interview questions")]),
     ("Employee handbook", "A document that sets out a company's rules: working hours, leave, conduct, expenses and how complaints are handled. You usually get it on your first day.",
      "Read the leave, notice and remote-work sections before you sign, and ask for the handbook early if the offer letter refers to it.", [("tools/offer-check/", "Offer check")]),
     ("Fair chance hiring", "A way of hiring that does not reject people at the first step because of a criminal record. The question about it moves to a later stage and is judged against the job.",
@@ -423,7 +423,7 @@ TERMS = [
      "Keep written records of what changed and when, and ask a local employment advice service before you resign; leaving first can weaken a claim.", [("resignation-letters/", "Resignation letters")]),
     ("Termination for cause", "A dismissal for a reason the employer says is your fault, such as serious misconduct or breaking a clear rule. It often means no notice pay and sometimes no severance.",
      "If it happens, ask for the reason in writing and read your contract for what you are still owed, such as unpaid wages and unused leave.", [("tools/last-working-day/", "Last working day calculator")]),
-    ("Job rotation", "A programme in which an employee moves through several teams or roles for a few months each. Graduate programmes use it to show new hires different parts of a company.",
+    ("Job rotation", "A program in which an employee moves through several teams or roles for a few months each. Graduate programs use it to show new hires different parts of a company.",
      "Ask how the next team is chosen and whether you have a say; a rotation that you can steer is a way to learn, one that you cannot is just a series of moves.", [("jobs-for/", "Jobs for you"), ("entry-level/", "Entry-level jobs")]),
     ("Competitive salary", "A phrase in a posting that promises pay in line with the market without saying a figure. It tells you nothing you can compare, because the employer decides what “competitive” means.",
      "Ask for the range in your first call; if the posting also lists no range, check what similar jobs state on this site before you name your own number.", [("salaries/", "Salaries by role"), ("tools/salary-checker/", "Salary checker")]),
@@ -540,7 +540,7 @@ TERMS = [
     ("Group interview", "An interview in which several candidates are in the room at the same time, often given a task to solve together while one or more staff watch.",
      "Speak clearly and let others finish; the staff are looking at how you work with people more than at the right answer.", [("tools/interview-answer-builder/", "Interview answer builder"), ("interview-questions/", "Interview questions")]),
     ("Assessment center", "A half-day or full day of exercises, such as a group task, a presentation, a role-play and tests, in which an employer compares many candidates at once. Large employers use it for graduate hiring.",
-     "Ask beforehand which exercises are planned, then practise the one you know least, usually the group task.", [("glossary/graduate-program/", "Graduate program"), ("interview-questions/", "Interview questions")]),
+     "Ask beforehand which exercises are planned, then practice the one you know least, usually the group task.", [("glossary/graduate-program/", "Graduate program"), ("interview-questions/", "Interview questions")]),
     ("Staff augmentation", "A company adds outside people to its own team for a time through a vendor. You work with the client’s team, but the vendor employs and pays you.",
      "Ask who gives you your tasks and your reviews, what happens between projects and whether the client can hire you directly.", [("glossary/contract/", "Contract"), ("glossary/staffing-agency/", "Staffing agency")]),
 ]
@@ -562,7 +562,7 @@ MORE = {
             ("How an ATS reads your resume", [
                 "When you upload a resume, the ATS parses it: it pulls out the text and tries to fill fields such as name, contact details, job titles, employers, dates, education and skills.",
                 "Parsing works best on plain text in one column. Tables, text boxes, several columns, headers and footers, images and icons can scramble the order or hide words, so the recruiter sees a garbled profile.",
-                "Most systems do not reject people on their own. Rejections come from knock-out questions the employer set, such as work authorization, location or a required licence, or from a recruiter who searched for keywords and did not find yours.",
+                "Most systems do not reject people on their own. Rejections come from knock-out questions the employer set, such as work authorization, location or a required license, or from a recruiter who searched for keywords and did not find yours.",
             ]),
             ("How to make your resume ATS-friendly", [
                 "Use one column, standard headings (Summary, Experience, Education, Skills) and a common font, and put your contact details in the body, not in the page header.",
@@ -638,7 +638,7 @@ MORE = {
         sections=[
             ("What a background check covers", [
                 "A background check verifies what you told the employer. It is usually run after a conditional offer, often by a specialist screening company.",
-                "Common parts are identity, past employers and dates, degrees and criminal records; some jobs add a driving record, a credit report, professional licences or a drug test. The employer decides which parts to order.",
+                "Common parts are identity, past employers and dates, degrees and criminal records; some jobs add a driving record, a credit report, professional licenses or a drug test. The employer decides which parts to order.",
                 "Employment verification normally confirms job titles and dates rather than why you left.",
             ]),
             ("How it works and how long it takes", [
@@ -744,7 +744,7 @@ MORE = {
             ("Contract vs permanent work", [
                 "Contract work usually pays more per hour, because the rate has to cover taxes, benefits, holidays and the gaps between contracts.",
                 "Permanent jobs give more security, benefits and a clearer path to promotion; contracts give flexibility, variety and often a faster start.",
-                "Labour law looks at how you actually work, not the label. If a client sets your hours, supervises you like staff and you work only for them, you may legally be an employee; treating you as a contractor then is called misclassification.",
+                "Labor law looks at how you actually work, not the label. If a client sets your hours, supervises you like staff and you work only for them, you may legally be an employee; treating you as a contractor then is called misclassification.",
             ]),
             ("Before you sign a contract", [
                 "Work out the rate you need: take the salary you would accept, add the cost of benefits, taxes and unpaid days, and divide by the days you will really bill.",
@@ -816,7 +816,7 @@ MORE = {
         sections=[
             ("What equity means in a job offer", [
                 "Equity is part ownership of the company given as part of your pay. It usually comes as stock options, the right to buy shares later at a fixed price, or as RSUs, shares given to you as they vest.",
-                "Startups favour options because they have little cash; public companies more often give RSUs because their shares have a market price.",
+                "Startups favor options because they have little cash; public companies more often give RSUs because their shares have a market price.",
             ]),
             ("How stock options work", [
                 "Each option lets you buy one share at the strike price, which is set when the options are granted. If the shares later become worth more, the difference is your gain; if not, the options are worth nothing.",
@@ -1160,7 +1160,7 @@ MORE = {
                 "Remote within one country: you must live in that country and have the right to work there.",
                 "Remote within a region or a range of time zones, such as Europe or the Americas, so working hours overlap.",
                 "Work from anywhere: the posting names no country at all; these are the rarest.",
-                "Remote-first or remote-friendly: remote-first companies run everything online, while remote-friendly ones allow it but the office stays the centre.",
+                "Remote-first or remote-friendly: remote-first companies run everything online, while remote-friendly ones allow it but the office stays the center.",
             ]),
             ("How to find and get a remote job", [
                 "Filter by the countries or time zones you can actually work from, and read each posting’s location line before you apply.",
@@ -1265,7 +1265,7 @@ MORE = {
                 "Read the job description and list the skills it stresses, such as leading, handling conflict, solving problems or meeting deadlines.",
                 "Write six to eight stories from your work that show those skills, including one failure and one disagreement. One good story can answer several questions.",
                 "Say “I”, not “we”, in the Action part: the interviewer is assessing what you did.",
-                "Practise each answer out loud until it takes about two minutes.",
+                "Practice each answer out loud until it takes about two minutes.",
             ]),
             ("Mistakes to avoid", [
                 "Spending a minute on background and running out of time before the result.",
@@ -1276,7 +1276,7 @@ MORE = {
         qa=[
             ("What is an example of a STAR answer?", "“Our release was two weeks late (Situation). I had to get it out before a client launch (Task). I cut the scope to the three features the client needed, moved two engineers to testing and set a daily check-in (Action). We shipped on time and the client renewed (Result).”"),
             ("How long should a STAR answer be?", "About one to two minutes. If the interviewer wants more detail, they will ask."),
-            ("What questions use the STAR method?", "Any question about past behaviour: “Tell me about a time…”, “Give an example of…”, “Describe a situation where…”. It also works for “What is your greatest achievement?”."),
+            ("What questions use the STAR method?", "Any question about past behavior: “Tell me about a time…”, “Give an example of…”, “Describe a situation where…”. It also works for “What is your greatest achievement?”."),
             ("What if I don’t have work experience for a STAR answer?", "Use your studies, volunteering, a part-time job or a personal project. The format works the same way; what matters is that you acted and got a result."),
         ],
     ),
@@ -1376,7 +1376,7 @@ MORE = {
         ],
         qa=[
             ("How do headhunters get paid?", "By the employer, usually a percentage of the hire’s first-year salary or a retainer. A headhunter who asks you for money is not a real headhunter."),
-            ("How do I get noticed by headhunters?", "Keep your public profile current, be visible in your field and stay in touch with recruiters who specialise in it. A clear track record in a well-defined role is what they search for."),
+            ("How do I get noticed by headhunters?", "Keep your public profile current, be visible in your field and stay in touch with recruiters who specialize in it. A clear track record in a well-defined role is what they search for."),
             ("Should I respond to a headhunter even if I’m happy in my job?", "Usually yes: a short call costs little and tells you what the market pays. You can always say no to the role."),
             ("Is a headhunter the same as a recruitment agency?", "Close: a recruitment agency may fill many roles from a database of applicants, while a headhunter or executive search firm approaches specific people for specific, often senior, roles."),
         ],
@@ -1427,7 +1427,7 @@ MORE = {
         ],
         qa=[
             ("What does “will not sponsor” mean in a job posting?", "That the employer will only hire people who already have the right to work in that country without its help."),
-            ("Do I have to pay for my visa sponsorship?", "It depends on the country. Employers usually pay most costs, and in some programmes the law requires the employer to pay certain fees; ask and get it in writing."),
+            ("Do I have to pay for my visa sponsorship?", "It depends on the country. Employers usually pay most costs, and in some programs the law requires the employer to pay certain fees; ask and get it in writing."),
             ("How do I find companies that sponsor visas?", "Use job filters for sponsorship, check government lists of licensed or past sponsors, and target larger employers in fields that are short of skilled people."),
             ("Can I change jobs on a sponsored visa?", "Usually yes, but the new employer often has to sponsor you again or file a transfer before you start. Do not resign until the new paperwork is accepted."),
         ],
@@ -1474,7 +1474,7 @@ MORE = {
             ]),
             ("RSUs vs stock options", [
                 "RSUs are worth something as long as the share price is above zero; options are worth something only if the price rises above the strike price.",
-                "Options let you choose when to buy and can be taxed more favourably in some cases; RSUs are simpler and less risky but taxed at vesting whether you like it or not.",
+                "Options let you choose when to buy and can be taxed more favorably in some cases; RSUs are simpler and less risky but taxed at vesting whether you like it or not.",
                 "To value an RSU grant, multiply the shares vesting each year by a cautious share price, and remember the price can fall before they vest.",
             ]),
         ],
@@ -1819,7 +1819,7 @@ MORE = {
             ("Examples that appear in postings", [
                 "Communication: explaining a problem to someone who does not work in your field, in writing and out loud.",
                 "Ownership: noticing a problem nobody assigned to you and following it until it is solved.",
-                "Prioritising: choosing what to do first when everything is urgent, and telling people what you are leaving for later.",
+                "Prioritizing: choosing what to do first when everything is urgent, and telling people what you are leaving for later.",
                 "Working with disagreement: stating your view, listening, and committing to the decision once it is made.",
             ]),
             ("How to show them", [
@@ -2125,7 +2125,7 @@ _ADD_26NOV = {
             ("What happens to your application in an ATS, step by step", [
                 "1. You apply on the company’s careers page, or through a job board that passes the application on.",
                 "2. The ATS parses your resume into fields: name, contact details, job titles, employers, dates, education and skills.",
-                "3. The knock-out questions the employer set, such as work authorization, location or a required licence, are checked; a wrong answer can end the application here.",
+                "3. The knock-out questions the employer set, such as work authorization, location or a required license, are checked; a wrong answer can end the application here.",
                 "4. A recruiter searches or sorts the applicants, often by keywords or by how closely they match the posting.",
                 "5. A person reads the applications that come up and moves some to the next stage, and the ATS sends the emails: an interview invitation, a status update or a rejection.",
             ]),
@@ -2152,7 +2152,7 @@ MORE.setdefault("Independent contractor (1099)", dict(
     sections=[
         ("What an independent contractor is", [
             "An independent contractor is self-employed: a business hires them for a result, not to work under its direction. The IRS puts the test this way: the payer has the right to control or direct only the result of the work, not what will be done and how it will be done.",
-            "Contractors usually bring a specialised skill and work for several clients rather than one.",
+            "Contractors usually bring a specialized skill and work for several clients rather than one.",
         ]),
         ("Contractor or employee", [
             "The label in a contract does not settle it. What counts is who controls the details of the work: when, where and how it is done. An employee gets a W-2, and the employer withholds income tax and pays its share of Social Security and Medicare.",

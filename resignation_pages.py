@@ -130,7 +130,7 @@ LETTERS = [
              ("Can I keep working part-time?", "Some employers offer phased retirement or contract work. Ask in the same conversation.")]),
     dict(slug="going-back-to-school", name="Resignation letter to go back to school", short="Going back to study",
          when="When you are leaving to study full-time. If you could study part-time, you could also ask about reduced hours.",
-         letter=L("Please accept this letter as my resignation from my position as [job title] at [company]. I have been accepted to [programme] at [school], and my last working day will be [date].",
+         letter=L("Please accept this letter as my resignation from my position as [job title] at [company]. I have been accepted to [program] at [school], and my last working day will be [date].",
                   "The experience I gained here, especially [skill or project], played a big part in my decision to study [subject].",
                   "Before I leave I will [hand over the main work]. I would be glad to stay in touch, and to work with you again after my studies."),
          include=["That you are leaving to study, and what.", "How this job helped you decide.", "That you would like to come back later, if true."],

@@ -77,12 +77,12 @@ def render(a, ctx, e, P):
         # a heading with the article's own key, not a bare "Questions" (owner's page standard: every H2 carries a key or a question; 24 Nov 2026)
         faq_h = a.get("faq_h") or FAQ_H.get(a["slug"]) or "Questions about " + re.split(r"[:,]", a["title"])[0].strip().lower()
         h += f'<h2>{e(faq_h)}</h2><dl class="qa">' + "".join(f"<div><dt>{e(q)}</dt><dd>{e(x)}</dd></div>" for q, x in a["faq"]) + "</dl>"
-    if a.get("cta"):                    # an article for developers ends with its own next step, not "find a job to practise on"
+    if a.get("cta"):                    # an article for developers ends with its own next step, not "find a job to practice on"
         t_, u_, x_ = a["cta"]
         h += f'<div class="adv-jobs"><p>{e(t_)}</p><a class="btn ghost" href="{P}/{u_}">{e(x_.format(n=ctx["n"]))}</a></div>'
         return h
     h += (f'<div class="adv-jobs"><p>Practice is easier with a real posting in front of you.</p><a class="btn ghost" href="{P}/jobs/">'
-          f'Find a job to practise on: {ctx["n"]:,} open now</a></div>')
+          f'Find a job to practice on: {ctx["n"]:,} open now</a></div>')
     return h
 
 
@@ -194,7 +194,7 @@ ARTICLES += [
                   ("Customer focus", "I call back every customer whose problem took more than a day, a week later. Most of my best reviews come from those calls."),
                   ("Calm under pressure", "During our biggest outage I kept the status page and the customer emails going every 30 minutes, so engineers could work without interruptions.")],
      "after": [("Ten weaknesses, and what to say about each", [
-         "Public speaking: “I get nervous presenting to large groups, so I volunteer to present at our monthly team meeting to practise; it is easier every time.”",
+         "Public speaking: “I get nervous presenting to large groups, so I volunteer to present at our monthly team meeting to practice; it is easier every time.”",
          "Saying no: “I used to accept every request and then work late. Now I ask what it should replace before I take it on.”",
          "Delegating: “I tended to do things myself because it was quicker. Leading a project taught me it does not scale, so I now hand over a task with a short written brief.”",
          "Impatience with slow processes: “I get impatient when decisions take weeks. I have learned to ask early who decides and by when.”",
@@ -488,7 +488,7 @@ ARTICLES += [
              ("How long should a STAR answer be?", "About two minutes. Spend one or two sentences on the situation and task, most of the time on the action, and end on the result."),
              ("How many STAR stories should I prepare?", "Five or six strong ones. Each can be adapted to several questions: a problem solved, a conflict, a failure, a heavy workload, leadership."),
              ("What if my story has no number?", "Use what changed: a deadline met, a complaint stopped, a process others adopted. A number is best, a clear change is enough.")],
-     "more": (("guides/strengths-and-weaknesses/", "Strengths and weaknesses"), ("interview-questions/", "Interview questions by role"), ("interview-practice/", "Practise out loud"))},
+     "more": (("guides/strengths-and-weaknesses/", "Strengths and weaknesses"), ("interview-questions/", "Interview questions by role"), ("interview-practice/", "Practice out loud"))},
 
     {"slug": "how-long-to-hear-back", "cat": "Applying",
      "title": "How long does it take to hear back after applying?",
@@ -589,7 +589,7 @@ ARTICLES += [
                                                     "When the form marks it optional and you have nothing specific to say, a strong resume is enough."]),
                ("How to find the name", ["The posting, the company’s team page, or LinkedIn (“Head of Marketing at …”). If you cannot find it, “Dear Hiring Manager” is fine. “To whom it may concern” reads as a form letter."])],
      "mistakes": ["Repeating the resume line by line.", "“I am writing to apply for…” followed by a paragraph about yourself and nothing about them.", "More than one page.",
-                  "The wrong company name, left from the last letter.", "Apologising for what you lack instead of showing what you have."],
+                  "The wrong company name, left from the last letter.", "Apologizing for what you lack instead of showing what you have."],
      "tool": ("tools/cover-letter/", "Cover letter builder", "Paste the posting and your strongest result: a four-paragraph letter you can edit, free."),
      "faq": [("How long should a cover letter be?", "200 to 300 words, three or four short paragraphs. It should fit on half a page."),
              ("Do employers still read cover letters?", "Many do when deciding between similar candidates, and some postings require one. It matters most for career changers and for jobs with a lot of writing."),
@@ -824,7 +824,7 @@ ARTICLES += [
      "after": [("A plan for the first four weeks", [
                     "Week 1: decide the target, write the resume, make a list of 20 employers you would like to work for.",
                     "Week 2: apply to the freshest postings of those employers and to a handful of others; set one hour a day for it.",
-                    "Week 3: follow up on week 1 and 2 applications, ask two people you know about their companies, practise the interview questions.",
+                    "Week 3: follow up on week 1 and 2 applications, ask two people you know about their companies, practice the interview questions.",
                     "Week 4: look at what happened: if there are no replies, change the resume or the target; if there are interviews, spend the time on them."]),
                ("Where to look for a job fast", ["Company career pages are the source of every listing. This site reads them around the clock, shows each posting’s age and links to the employer’s own application page. "
                                   "Add people you know: a short message to someone who works at a company you like often leads to a name to write to."]),
@@ -915,7 +915,7 @@ ARTICLES += [
                   ("Another language", "Served Spanish-speaking customers, about a quarter of the store’s visitors"),
                   ("Working under pressure", "Kept the queue under 3 minutes on launch days with 4 times the usual calls")],
      "mistakes": ["“Excellent customer service skills” with no number behind it.", "Only the people skills, without the systems you used (Zendesk, Salesforce, a point-of-sale till).",
-                  "The same list for a call centre, a shop and a help desk: each posting stresses different things.", "Duties (“answered phones”) where a result fits (“answered 60 calls a shift with a 4.8 rating”)."],
+                  "The same list for a call center, a shop and a help desk: each posting stresses different things.", "Duties (“answered phones”) where a result fits (“answered 60 calls a shift with a 4.8 rating”)."],
      "tool": ("resume/", "Resume builder", "Type “Customer service representative” as the job you want: it shows the skills those postings ask for and lines to start from. Free PDF and Word."),
      "faq": [("What are the top customer service skills for a resume?", "Active listening, patience and empathy, clear speaking and writing, solving problems, handling complaints, and the systems of the job: a ticketing tool, a CRM or a point-of-sale till. Another language is a strong extra."),
              ("How do I describe customer service experience on a resume?", "One line per result, with a number: customers or tickets a day, a satisfaction score, how fast you answered, complaints resolved. Name the systems you used."),
@@ -971,10 +971,10 @@ ARTICLES += [
                   ("Babysitting or tutoring", "Looked after two children after school, three days a week for two years, including homework help"),
                   ("Caring for family", "Managed medicines, appointments and meals for a grandparent for 18 months"),
                   ("A school club or team", "Treasurer of the robotics club: kept the $3,000 budget and raised $1,200 at two bake sales"),
-                  ("A small business of your own", "Mowed lawns for 9 neighbours each summer and kept a booking sheet so no job was missed"),
-                  ("An online course", "Finished the Google Data Analytics certificate (180 hours) and analysed a public bike-share dataset for its final project"),
+                  ("A small business of your own", "Mowed lawns for 9 neighbors each summer and kept a booking sheet so no job was missed"),
+                  ("An online course", "Finished the Google Data Analytics certificate (180 hours) and analyzed a public bike-share dataset for its final project"),
                   ("A short gig", "Delivered about 40 orders a weekend for a food app with a 4.9 rating")],
-     "mistakes": ["Leaving the page half empty: school, projects and volunteering are experience.", "Apologising for having no experience in the summary.",
+     "mistakes": ["Leaving the page half empty: school, projects and volunteering are experience.", "Apologizing for having no experience in the summary.",
                   "A long list of soft skills (“hard-working, motivated”) with nothing to back them.", "Two pages: with no experience, one page is plenty."],
      "tool": ("resume-templates/student/", "Student resume template", "Education and projects first, then any work. Fill it in and download the PDF or Word file free, with no account."),
      "faq": [("What do I put on a resume if I have no experience?", "Your education, projects, volunteering, school activities, informal work such as babysitting or tutoring, any certificates, and skills that match the job, each written with what you did and what came of it."),
@@ -992,18 +992,18 @@ ARTICLES += [
               "or lawn mowing, each with what you did and a number, and four to six skills. One page.",
      "formula_h": "The sections of a high school resume",
      "formula": [("Contact line.", "Name, city and state, phone and a plain email (firstname.lastname@...)."),
-                 ("Objective.", "One sentence: the job and what you bring. “Organised 11th-grade student looking for a weekend job at a grocery store; available Saturdays and Sundays.”"),
+                 ("Objective.", "One sentence: the job and what you bring. “Organized 11th-grade student looking for a weekend job at a grocery store; available Saturdays and Sundays.”"),
                  ("Education.", "School, city, expected graduation, GPA if strong, honors, classes that fit the job."),
                  ("Activities and experience.", "Clubs, teams, volunteering, babysitting, tutoring, summer jobs, with a result each."),
                  ("Skills.", "Languages, Google Docs and Sheets, Canva, cash handling, first aid, a driver’s license if it helps.")],
      "examples_h": "Objective and activity lines for a high school resume",
      "examples": [("Objective for a first part-time job", "Dependable 16-year-old student looking for a part-time cashier role; good with numbers and free after 3 pm on weekdays."),
                   ("Objective for an internship", "High school senior interested in engineering, looking for a summer internship to apply AP Physics and two years of robotics club."),
-                  ("A team", "Captain of the junior varsity soccer team: ran warm-ups for 18 players and organised rides to away games"),
+                  ("A team", "Captain of the junior varsity soccer team: ran warm-ups for 18 players and organized rides to away games"),
                   ("A club", "Wrote and edited 12 articles a year for the school newspaper, read by about 900 students"),
                   ("Volunteering", "Volunteered 60 hours at the public library’s summer reading program for children aged 6 to 10"),
                   ("Babysitting", "Babysat for 4 families, up to 3 children at a time, with first aid and CPR certification"),
-                  ("A summer job", "Served about 150 customers a day at a pool snack bar and closed the till alone on weekends"),
+                  ("A summer job", "Served about 150 customers a day at a pool snack bar and closed the register alone on weekends"),
                   ("Tutoring", "Tutored 3 middle school students in math once a week; all three raised their grade by at least one letter")],
      "mistakes": ["An email address that is a joke: make a plain one for applications.", "Leaving out babysitting, lawn mowing or helping a relative’s business: it is work.",
                   "Listing every class you take: pick the two or three that fit the job.", "Typos: ask a teacher or a parent to read it once."],
@@ -1012,7 +1012,7 @@ ARTICLES += [
              ("How do I write a resume for my first job at 16?", "Keep it to one page: an objective naming the job, your school, two to four activities or informal jobs with a result each, your skills and when you are free to work."),
              ("Should I put my GPA on a high school resume?", "Put it if it is 3.5 or above, or if the employer or program asks for it. Leave it out otherwise and let your activities speak."),
              ("Do I need a resume for a part-time job?", "Not always: many shops and restaurants use an application form. A short resume still helps, because it shows you took the job seriously, and you can copy from it into the form.")],
-     "more": (("guides/jobs-for-teens/", "Jobs for teens"), ("guides/resume-with-no-experience/", "Resume with no experience"), ("internships/", "Internships"))},
+     "more": (("guides/resume-lesson-plan/", "Lesson plan and worksheets for teachers"), ("guides/jobs-for-teens/", "Jobs for teens"), ("guides/resume-with-no-experience/", "Resume with no experience"), ("internships/", "Internships"))},
 
     {"slug": "stay-at-home-parent-resume", "cat": "Resumes and letters", "published": "2026-11-27",
      "title": "Stay-at-home mom or dad resume: how to write it, with examples",
@@ -1029,18 +1029,18 @@ ARTICLES += [
      "examples_h": "What to call the time at home, and lines to put under it",
      "examples": [("What to call it", "Full-time parent · Stay-at-home parent · Career break: caring for family · Family caregiver. Any of these, with the years, is professional."),
                   ("Volunteering at school", "Treasurer of the parent-teacher association for 2 years: kept a $15,000 budget and raised $6,000 at the spring fair"),
-                  ("Organising", "Ran the class volunteer rota for 28 families and the reading program’s schedule"),
+                  ("Organizing", "Ran the class volunteer schedule for 28 families and the calendar of the reading program"),
                   ("Freelance or part-time work", "Kept the books for 2 local businesses in QuickBooks, about 10 hours a week"),
                   ("A course", "Completed a Google Project Management certificate in 2025 (six courses)"),
                   ("Community work", "Coached an under-8 soccer team of 14 children for three seasons"),
                   ("The summary when you return", "Customer service lead with 7 years in retail banking, back after five years at home with my children. Fluent in Spanish; current on Excel and Salesforce.")],
      "mistakes": ["Hiding the gap by stretching the dates of your last job: a background check finds it.", "Inventing a job title such as “household CEO”: plain words read as more confident.",
-                  "Apologising for the time at home in the summary.", "Skills from before the break that are now out of date, with nothing to show you have caught up."],
+                  "Apologizing for the time at home in the summary.", "Skills from before the break that are now out of date, with nothing to show you have caught up."],
      "tool": ("resume/", "Resume builder", "Add the time at home as an entry like any other; the score and suggestions help with the rest. Free PDF and Word, no account."),
      "faq": [("How do I explain being a stay-at-home mom on a resume?", "With one entry and the years, such as “Full-time parent, 2019–2025”, and anything you did in that time under it. In the interview, one or two sentences and then why you are ready now."),
              ("What is a professional way to say stay-at-home mom?", "“Full-time parent”, “Stay-at-home parent” or “Career break: caring for family”. Plain words are the most professional; job-style titles for parenting tend to read as a joke."),
              ("Should I list stay-at-home parent as a job on my resume?", "List it as an entry with dates so there is no unexplained gap, but keep it to one line unless you did volunteering, freelance work or study in those years."),
-             ("What skills from being a stay-at-home parent can I put on a resume?", "The ones you can show with something you did: budgeting as a school treasurer, organising a volunteer rota, bookkeeping for a friend’s business, a course you finished. Name them in the posting’s words.")],
+             ("What skills from being a stay-at-home parent can I put on a resume?", "The ones you can show with something you did: budgeting as a school treasurer, organizing a volunteer schedule, bookkeeping for a friend’s business, a course you finished. Name them in the posting’s words.")],
      "more": (("guides/employment-gap/", "How to explain a gap"), ("guides/resume-objective-examples/", "Resume objective examples"), ("part-time/", "Part-time jobs"))},
 
     {"slug": "resume-objective-examples", "cat": "Resumes and letters", "published": "2026-11-27",
@@ -1059,7 +1059,7 @@ ARTICLES += [
                   ("College student, internship", "Third-year accounting student (GPA 3.6) looking for a summer audit internship to apply two years of Excel and QuickBooks coursework."),
                   ("New graduate", "Recent nursing graduate with 600 clinical hours and a current RN license, looking for a new-graduate residency on a medical-surgical unit."),
                   ("Career changer", "Teacher of 8 years moving into instructional design; I build courses people finish and want to bring that to an online learning team."),
-                  ("Returning to work", "Office manager with 6 years in dental practices, returning after time at home; looking to keep a busy front desk organised and patients happy."),
+                  ("Returning to work", "Office manager with 6 years in dental practices, returning after time at home; looking to keep a busy front desk organized and patients happy."),
                   ("Retail to office", "Retail supervisor with 4 years of scheduling, cash handling and training staff, looking for an office administrator role."),
                   ("Leaving the military", "Army logistics specialist with 5 years of inventory and convoy planning, looking for a warehouse operations role in the private sector."),
                   ("Customer service", "Bilingual customer service representative (English and Spanish) looking for a remote support role, with 2 years of answering 60 calls a day."),
@@ -1086,7 +1086,7 @@ ARTICLES += [
                  ("Be specific.", "What, how much and for how long: “Half-marathons (three finished)”, not “running”."),
                  ("Keep it to one line.", "Two to four interests under the heading “Interests”, at the bottom of the page.")],
      "examples_h": "Interests by what they show",
-     "examples": [("Leadership and teamwork", "Volunteer soccer coach for a team of 14 under-10s · Captain of a five-a-side league team · Organiser of a neighbourhood clean-up, 40 volunteers"),
+     "examples": [("Leadership and teamwork", "Volunteer soccer coach for a team of 14 under-10s · Captain of a five-a-side league team · Organizer of a neighborhood clean-up, 40 volunteers"),
                   ("Discipline", "Half-marathons (three finished) · Learning Japanese, JLPT N4 · Daily piano practice, grade 6"),
                   ("Problem solving", "Tournament chess (rated 1,650) · Building and repairing PCs · Escape-room design for friends"),
                   ("Creativity and communication", "Photography, a portfolio of 60 street photos · A monthly local-history newsletter with 300 readers · Toastmasters"),

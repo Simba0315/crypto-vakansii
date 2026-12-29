@@ -71,8 +71,8 @@
    [
     "In a metal/roughness workflow, what values do you put in the metallic map, and why?",
     "Your grasp of physically based materials, not just painting by eye.",
-    "Metallic treated as a mask of 0 or 1, grey only in small transitions, metal color in base color, no pure black or white for non-metals.",
-    "Metallic is a mask: bare metal is 1, everything else is 0. Paint, rust and dirt on top of metal are 0 too. Grey values belong only in thin blends like chipped edges. The tint of gold or copper goes into base color. For non-metals I avoid pure black or pure white base color, because no real surface reflects all or no light."
+    "Metallic treated as a mask of 0 or 1, gray only in small transitions, metal color in base color, no pure black or white for non-metals.",
+    "Metallic is a mask: bare metal is 1, everything else is 0. Paint, rust and dirt on top of metal are 0 too. Gray values belong only in thin blends like chipped edges. The tint of gold or copper goes into base color. For non-metals I avoid pure black or pure white base color, because no real surface reflects all or no light."
    ],
    [
     "How do you lay out the edge loops on a face that has to talk and emote?",
@@ -1791,7 +1791,7 @@
    [
     "A 72-year-old customer who has only bought small amounts suddenly sends most of her balance to a new wallet, saying an online advisor told her to. What do you do?",
     "Whether you spot a likely scam victim and act to protect her.",
-    "Recognises an investment or romance scam, contacts the customer, uses the holds policy allows, and reports it.",
+    "Recognizes an investment or romance scam, contacts the customer, uses the holds policy allows, and reports it.",
     "This looks like a pig butchering scam: someone builds trust online, then drains the victim. I would pause the transfer if our policy allows and call her. I ask how she met the advisor and whether she has ever withdrawn from his site. I check the receiving wallet for scam links and file a SAR if it fits. I stay kind; she may be embarrassed."
    ],
    [
@@ -7492,7 +7492,7 @@
    ],
    [
     "Leadership wants you to tell the community the coming launch will make the token go 10x. What do you do?",
-    "Whether you recognise legal and trust risk and can push back usefully.",
+    "Whether you recognize legal and trust risk and can push back usefully.",
     "Refuses price promises, explains why in plain terms, involves legal, and offers a stronger message about what is actually shipping.",
     "I would push back. Promising price gains damages trust and can add legal risk, because one test US regulators use for a security is whether buyers expect profit from the team's work. I would bring in legal and offer a better message: what the launch delivers, the dates, and how to stay safe from scams."
    ],
@@ -12556,7 +12556,7 @@
    ],
    [
     "A user saves a change, refreshes the page and sees the old value. What is likely going on, and how do you fix it?",
-    "Whether you recognise replication lag and the read-your-writes problem.",
+    "Whether you recognize replication lag and the read-your-writes problem.",
     "The read hit a replica that is behind the primary. Fixes: read from the primary just after a write, or wait for a replica that has caught up to that write.",
     "The write went to the primary, but the read went to a replica that has not received it yet. Replication is often asynchronous, so a lag of a second or more is normal under load. I would send that user's reads to the primary for a short window after a write, or keep the write's log position in the session and read only from a replica that has reached it."
    ],
@@ -18973,7 +18973,7 @@
    [
     "What does memory coalescing mean, and how do you get it?",
     "Your grasp of how GPU memory access patterns drive speed.",
-    "Neighbouring threads reading neighbouring addresses, and a concrete layout change that makes it happen.",
+    "Neighbouring threads reading neighboring addresses, and a concrete layout change that makes it happen.",
     "When threads next to each other read addresses next to each other, the hardware combines those reads into a few wide memory transactions. If each thread jumps by a large stride, the same data takes many transactions. I lay out data so the fastest-changing thread index walks the contiguous dimension, for example a structure of arrays instead of an array of structures."
    ],
    [
@@ -28954,7 +28954,7 @@
    [
     "You delivered a vertical ad and the client says the call to action is hidden once it runs. What happened and how do you fix it?",
     "How you own a delivery mistake and prevent it next time.",
-    "Recognises safe areas and platform interface overlays, fixes and redelivers fast, and adds a check to the process.",
+    "Recognizes safe areas and platform interface overlays, fixes and redelivers fast, and adds a check to the process.",
     "The platform puts its own buttons and caption over the edges of vertical video, and my text sat under them. I would own it, move key text and the logo inside the safe area and redeliver the same day. Since then I keep an overlay guide of the platform interface on every vertical project and check exports with it on."
    ],
    [
@@ -38291,7 +38291,7 @@
    [
     "Walk me through how you coach a rep after listening to one of their recorded calls.",
     "Your coaching method, as opposed to just giving opinions.",
-    "The rep reviews the call first, the manager picks one or two behaviors, and they practise the change before the next call.",
+    "The rep reviews the call first, the manager picks one or two behaviors, and they practice the change before the next call.",
     "I ask the rep to listen first and tell me what went well and what they would change. Then I pick one thing, say, they pitched before asking about the buyer's problem. We role-play that part twice, and I listen to their next call to see if it stuck. One fix at a time works better than ten notes."
    ],
    [
@@ -45988,7 +45988,7 @@
     "A dashboard you inherited has bold headings, colored badges and icons everywhere, and nothing stands out. How do you fix it without adding more color?",
     "Your skill at visual hierarchy and your willingness to remove rather than add.",
     "Starts from what users need first, then uses size, weight, spacing, grouping and muted styling; tests whether the key number is found faster.",
-    "I ask what users must see in the first few seconds, usually one or two numbers. Those get size and weight. Everything else steps down: regular weight, grey text, icons only where they help. I group related items with spacing instead of boxes. Then I run a quick test to see if people find the key figure faster."
+    "I ask what users must see in the first few seconds, usually one or two numbers. Those get size and weight. Everything else steps down: regular weight, gray text, icons only where they help. I group related items with spacing instead of boxes. Then I run a quick test to see if people find the key figure faster."
    ],
    [
     "A product team wants a one-off variant of a design system component for their feature. How do you decide whether to add it?",

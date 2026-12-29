@@ -150,7 +150,7 @@ THEY_BETTER = {
         "A live AI interviewer that talks back and asks follow-up questions on what you said: Huru, GoRehearse and MockIF. This page reads fixed questions and does not follow up.",
         "An AI judgement of what your answer says: Huru scores it out of 100, GoRehearse by competency, MockIF for clarity, confidence and relevance. This page checks the length, a number, “I” or “we”, the pace and filler words by fixed rules; it cannot tell a strong story from a weak one.",
         "Questions written from your resume or a job description: Huru, MockIF, Big Interview and Final Round AI. Here the questions are the ones for the kind of work you pick.",
-        "Video you can watch back, five languages and an iPhone app: Huru. This page practises in US English, in the browser.",
+        "Video you can watch back, five languages and an iPhone app: Huru. This page practices in US English, in the browser.",
     ],
     "cover": [
         "A whole letter drafted by AI from your resume and the job ad: Enhancv (with no account), Teal and Resume.io. This builder writes no sentence you did not give it the facts for, so the result and the reason are yours to write.",
@@ -174,7 +174,7 @@ WE_DIFFER = {
 FAQ = {
     "interview": [
         ("What is the best free AI interview practice tool?",
-         "It depends on what you want to practise. By their own pages on {date}: Huru is free for job seekers, with a live AI interviewer and a score for every answer; "
+         "It depends on what you want to practice. By their own pages on {date}: Huru is free for job seekers, with a live AI interviewer and a score for every answer; "
          "Yoodli’s free plan gives 5 roleplays in all; MockIF gives 5 free credits; GoRehearse one free 5-minute spoken interview. This page is free with no limit and no account, "
          "but it checks answers by fixed rules, not AI. The table on this page sets {n_tools} of these tools beside it."),
         ("Is there a free interview practice tool that talks back?",

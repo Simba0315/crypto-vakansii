@@ -607,7 +607,7 @@ INFO = {
     "Workforce planning": ("people", "planning how many people a company needs, where and when"),
     # legal and compliance
     "Anti-bribery": ("compliance", "laws against bribing officials and business partners"),
-    "Bar admission": ("compliance", "being licensed to practise law in a state or country"),
+    "Bar admission": ("compliance", "being licensed to practice law in a state or country"),
     "BSA/AML": ("compliance", "the rules and checks that stop money laundering"),
     "CCPA": ("compliance", "California’s law on personal data"),
     "CFTC": ("compliance", "the US regulator of futures and derivatives markets"),

@@ -34,6 +34,7 @@ import brand                            # the brand: three directions, the logo 
 import roles_info
 import fields_info                      # what each field page answers besides its jobs (/categories/<field>/)
 import remote_pages                     # the best companies for remote jobs, and how many jobs are remote
+import hiring_systems                   # which hiring systems answer right now (/insights/hiring-systems/)
 import resume_examples
 import skills_info                      # what each skill is, in plain words, and its group
 import geo_cities                       # where the cities in postings are, for the jobs map
@@ -46,6 +47,7 @@ import compare_sites                    # sourced facts for "Jobs Every Hour vs 
 import builders_check                   # what a free user of each resume builder can download (/free-resume-builders/)
 import resume_start                     # the first screen and the workbench of the resume builder
 import resume_templates                 # the builder's templates: /resume-templates/ and a page for each
+import resume_lesson                    # a lesson on writing a first resume, with worksheets, for teachers (/guides/resume-lesson-plan/)
 import resume_docx                      # a real Word file of each template's sample, offered on its page (23 Dec 2026)
 import compare_tools                    # AI interview practice tools and cover letter generators, read on their own pages
 import trade_training                   # training routes into $25-an-hour work without a degree (BLS Occupational Outlook Handbook)
@@ -566,7 +568,7 @@ HOURLY_LISTS = {"part-time/", "prn-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/"
 # each list, the lists a reader of it most likely wants next (hours and season together, first jobs together, where the work is done).
 KIND_N = {}
 KIND_REL = {
-    "part-time/": ("part-time-jobs-near-me/", "weekend/", "night-shift/", "temporary/", "summer/", "no-experience-jobs/", "internships/", "prn-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/", "evening-jobs/", "flexible-schedule-jobs/"),
+    "part-time/": ("part-time-jobs-near-me/", "weekend/", "night-shift/", "temporary/", "summer/", "no-experience-jobs/", "internships/", "prn-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/", "evening-jobs/", "flexible-schedule-jobs/", "jobs-for-16-year-olds/"),
     "weekend/": ("part-time/", "night-shift/", "evening-jobs/", "temporary/", "summer/", "hiring-immediately/", "part-time-jobs-near-me/", "prn-jobs/", "monday-to-friday-jobs/"),
     "monday-to-friday-jobs/": ("full-time-jobs-near-me/", "flexible-schedule-jobs/", "evening-jobs/", "12-hour-shift-jobs/", "hybrid/", "part-time/", "government-jobs/"),
     "evening-jobs/": ("night-shift/", "weekend/", "part-time/", "flexible-schedule-jobs/", "monday-to-friday-jobs/", "part-time-jobs-near-me/"),
@@ -578,10 +580,12 @@ KIND_REL = {
     "sign-on-bonus-jobs/": ("weekly-pay-jobs/", "hiring-immediately/", "no-experience-jobs/", "night-shift/", "prn-jobs/", "jobs-near-me/", "full-time-jobs-near-me/"),
     "night-shift/": ("weekend/", "evening-jobs/", "12-hour-shift-jobs/", "part-time/", "temporary/", "hiring-immediately/", "no-experience-jobs/", "jobs-near-me/", "prn-jobs/"),
     "temporary/": ("summer/", "contract/", "part-time/", "weekend/", "hiring-immediately/", "part-time-jobs-near-me/"),
-    "summer/": ("internships/", "temporary/", "part-time/", "weekend/", "no-experience-jobs/", "part-time-jobs-near-me/"),
+    "summer/": ("internships/", "temporary/", "part-time/", "weekend/", "no-experience-jobs/", "jobs-for-16-year-olds/", "jobs-for-14-year-olds/", "part-time-jobs-near-me/"),
     "contract/": ("temporary/", "part-time/", "hybrid/", "work-from-anywhere/", "government-jobs/"),
     "internships/": ("summer/", "entry-level/", "no-experience-jobs/", "part-time/", "temporary/"),
-    "no-experience-jobs/": ("entry-level/", "hiring-immediately/", "internships/", "part-time/", "fair-chance-jobs/", "jobs-near-me/"),
+    "no-experience-jobs/": ("entry-level/", "hiring-immediately/", "internships/", "part-time/", "jobs-for-16-year-olds/", "jobs-for-14-year-olds/", "fair-chance-jobs/", "jobs-near-me/"),
+    "jobs-for-16-year-olds/": ("jobs-for-14-year-olds/", "no-experience-jobs/", "part-time/", "summer/", "weekend/", "temporary/", "part-time-jobs-near-me/"),
+    "jobs-for-14-year-olds/": ("jobs-for-16-year-olds/", "summer/", "part-time/", "no-experience-jobs/", "weekend/", "part-time-jobs-near-me/"),
     "hiring-immediately/": ("no-experience-jobs/", "temporary/", "part-time/", "night-shift/", "weekend/", "jobs-near-me/", "sign-on-bonus-jobs/", "weekly-pay-jobs/", "daily-pay-jobs/"),
     "fair-chance-jobs/": ("no-experience-jobs/", "hiring-immediately/", "government-jobs/", "nonprofit-jobs/"),
     "hybrid/": ("remote/", "work-from-anywhere/", "contract/", "full-time-jobs-near-me/", "flexible-schedule-jobs/"),
@@ -3915,22 +3919,30 @@ assert fit_desc("A cover letter from your resume and the posting, no sign-up", "
 RANK_ONLY = re.compile(r"(?i)(?:(?:senior|junior|associate|assistant|executive|managing|summer|winter|staff|principal|lead|group|regional|vice|general) )*(?:director|manager|intern(?:ship)?|co-op|associate|staff|principal|senior|lead|president|vp|trainee|specialist|coordinator|supervisor)s?")
 
 
-def company_title(c, n):
+# what the companies behind the hiring systems have announced themselves (outages.json): co_outage(), down_note(), the page of the outage
+OUTAGES = json.loads((ROOT / "outages.json").read_text(encoding="utf-8")) if (ROOT / "outages.json").exists() else {}
+
+
+def company_title(c, n, off=False):
     """The title of a company's page: the fullest of three that fits in a result line. fit_title() cut every name of more than 15 letters down
     to "CommonSpirit Health Careers | Jobs Every Hour", without the number of jobs (25 Dec 2026)."""
-    head = f"{c} Careers: {roles(n, 'Open Job')}"
+    what = "Job" if off else "Open Job"          # off: nobody can read its own site now, so nobody knows how many are still open
+    head = f"{c} Careers: {roles(n, what)}"
     month = f" ({datetime.date.fromisoformat(TODAY).strftime('%b %Y')})"
-    return next((t_ for t_ in (f"{head}, Pay & Hiring{month}", head + month, head) if len(t_) <= 65), f"{head}, Pay & Hiring{month} | {SITE}")
+    tail = f" Careers: {roles(n, what)}"          # a name that leaves no room is shortened, never the number of jobs
+    return next((t_ for t_ in (f"{head}, Pay & Hiring{month}", head + month, head) if len(t_) <= 65), cut_words(c, 65 - len(tail)) + tail)
 
 
-def company_desc(c, jobs, new, off=""):
+def company_desc(c, jobs, new, off="", state="told"):
     """The meta description of a company's page (25 Dec 2026): what it hires for, by the short titles its postings use most (the newest first
     among equals). It said "All jobs at Collider: 23 open, 0 added this week. Pay by field, locations and remote roles": Bing had shown that
-    page 461 times for "collider jobs" on the sixth place, and nobody opened it. off: the hiring system that is offline for everyone, with it the employer's own site."""
+    page 461 times for "collider jobs" on the sixth place, and nobody opened it. off: the hiring system that keeps the employer's own site
+    shut, and state, the word of co_outage(): told, off or back."""
     count, at = Counter(), {}
     for j in jobs:
         t_ = short_title(j["title"]).strip(" .:;")
         if not 3 <= len(t_) <= 44 or not re.search(r"\w", t_) or t_.lower() == c.lower() or POOL_RX.search(j["title"]) or t_.count("(") != t_.count(")") or RANK_ONLY.fullmatch(t_): continue
+        if t_.lower() in (j.get("location") or "").lower() or re.fullmatch(r"(?i)(?:external|internal|direct|urgent|mass|now|we.?re)?\s*(?:hiring|recruitment|recruiting)", t_): continue          # Teleperformance: "Mohali, A-40, UB, Chat", "External Hiring, ..."
         count[t_] += 1
         at[t_] = max(at.get(t_, ""), str(j.get("posted") or ""))
     names = []
@@ -3944,15 +3956,18 @@ def company_desc(c, jobs, new, off=""):
     facts = [f"{new:,} added this week" if new else "", ("Remote" if n == 1 else "All remote" if far == n else f"{far:,} remote") if far else "",
              ("With the pay" if n == 1 else "All with the pay" if paid == n else f"{paid:,} with the pay") if paid else ""]
     facts = "".join(f" {x_}." for x_ in facts if x_)
-    close = f" Its own careers site is offline with {off}; the postings are kept here." if off else " Read from its own careers page."
+    close = (f" {off} {'are' if ' and ' in off else 'is'} coming back; its own careers site has not answered yet." if state == "back" else f" Its own careers site is offline with {off}; the postings are kept here." if state == "told" else
+             f" Our server cannot reach its {off} careers site; the postings are kept here.") if off else " Read from its own careers page."
     if off: facts = ""
-    for k in range(len(names), 0, -1):
-        more = " and more" if len(count) > k else ""
-        said = ", ".join(names[:k]) + more if more or k == 1 else ", ".join(names[:k - 1]) + " and " + names[k - 1]
-        d = f"{n:,} open job{'' if n == 1 else 's'} at {c}: {said}.{facts}{close}"
-        if len(d) < 125 and not off: d = d[:-1] + ", and every Apply button leads there."
-        if len(d) <= 160: return d
-    return f"{n:,} open job{'' if n == 1 else 's'} at {c}.{facts}{close}"
+    head = f"{n:,} job{'' if n == 1 else 's'} last listed at " if off else f"{n:,} open job{'' if n == 1 else 's'} at "
+    for c_ in dict.fromkeys((c, cut_words(c, 40))):          # a very long name is shortened before the number or the outage is lost
+        for k in range(len(names), 0, -1):
+            more = " and more" if len(count) > k else ""
+            said = ", ".join(names[:k]) + more if more or k == 1 else ", ".join(names[:k - 1]) + " and " + names[k - 1]
+            d = f"{head}{c_}: {said}.{facts}{close}"
+            if len(d) < 125 and not off: d = d[:-1] + ", and every Apply button leads there."
+            if len(d) <= 160: return d
+    return next((d for c_ in (c, cut_words(c, 40)) for d in (f"{head}{c_}.{facts}{close}", f"{head}{c_}.{close}") if len(d) <= 160), f"{head}{cut_words(c, 40)}.{close}")
 
 
 for _j, _w in (([("Movie List Writer", "2026-10-27"), ("Polygon Social Media Coordinator", "2026-11-20"), ("Talent Community", "2026-12-01"), ("Movie List Writer (Remote)", "2026-10-02"), ("TV List Writer", "2026-10-22")],
@@ -3960,7 +3975,11 @@ for _j, _w in (([("Movie List Writer", "2026-10-27"), ("Polygon Social Media Coo
                ([("RN - Nights", ""), ("Registered Nurse, ICU", ""), ("Senior Director", "")], "3 open jobs at Collider: Registered Nurse. All remote. Read from its own careers page, and every Apply button leads there.")):
     _d = company_desc("Collider", [{"title": t_, "posted": p_, "remote": True} for t_, p_ in _j], 0)
     assert _d == _w and len(_d) <= 160, _d
-assert company_desc("Collider", [{"title": "Movie List Writer", "posted": ""}], 0, "iCIMS") == "1 open job at Collider: Movie List Writer. Its own careers site is offline with iCIMS; the postings are kept here."
+assert company_desc("Collider", [{"title": "Movie List Writer", "posted": ""}], 0, "iCIMS") == "1 job last listed at Collider: Movie List Writer. Its own careers site is offline with iCIMS; the postings are kept here."
+_c = "Schnitzer Family Campus for the Performing Arts, Education and Community Life of Greater Portland"
+_d = company_desc(_c, [{"title": "Stage Manager", "posted": ""}] * 11, 0, "JazzHR", "off")
+assert _d.startswith("11 jobs last listed at Schnitzer Family Campus") and "cannot reach its JazzHR careers site" in _d and len(_d) <= 160, _d
+assert len(company_title(_c, 11)) <= 65 and company_title(_c, 11).endswith("… Careers: 11 Open Jobs") and len(company_title("X" * 66, 1234)) <= 65 and company_title("Acme", 5, True).startswith("Acme Careers: 5 Jobs, Pay"), company_title(_c, 11)
 
 
 # The home page's words about its jobs (23 Dec 2026). Its description began "Job search without ghost jobs:", and its first paragraph,
@@ -5467,7 +5486,7 @@ def crumbs_ld(parts):
 # Search Console, 25 Nov 2026: 23 of the 26 guides were "URL unknown to Google": they were linked only from /guides/ and from each
 # other. Indexed list and tool pages now link the guides that belong to them. Only guides that are always built (advice_pages and the
 # data guides written on every build) are named, so a link never leads nowhere.
-GUIDES_ALWAYS = {"remote-jobs-by-field", "entry-level-jobs", "job-levels-explained", "is-this-job-still-open", "how-to-read-a-job-posting", "follow-up-after-applying"}
+GUIDES_ALWAYS = {"remote-jobs-by-field", "entry-level-jobs", "job-levels-explained", "is-this-job-still-open", "how-to-read-a-job-posting", "follow-up-after-applying", resume_lesson.SLUG}
 
 
 def guide_row(items, label="Guides"):
@@ -5589,12 +5608,14 @@ def ctr_len_note(jobs):
             f"{say_(top_[0])}" + (f" and {say_(top_[1])}." if len(top_) > 1 else "."))
 
 
-def faq_for(label, jobs, first=None, extra=()):
-    """Questions people actually ask about a set of jobs, answered from today's data. Returns (html, json-ld)."""
-    if len(jobs) < 5: return "", ""
+def faq_for(label, jobs, first=None, extra=(), shut=()):
+    """Questions people actually ask about a set of jobs, answered from today's data. Returns (html, json-ld). shut: the answers of an employer whose own
+    site is offline with its hiring system: they stand on a page of any size, in place of "how many are open" and "how do I apply"."""
+    if len(jobs) < 5: return qa_sec(f"Questions about {label}", list(shut)) if shut else ("", "")
     n_, r = len(jobs), sum(j["remote"] for j in jobs)
     week = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    new7 = sum(1 for j in jobs if (j["posted"] or "") >= week)
+    n_co = len(set(j["company"] for j in jobs))
+    new7 = sum(1 for j in jobs if (j["posted"] or "") >= week and (n_co > 1 or posted_new(j)))          # on an employer's page as its head counts them
     # boards that put the same jobs up again and again (CHURN), one posting in every town (SAME_AD), firms hiring for clients and commission
     # agencies are not named as having the most openings, as on the home page and in the descriptions (22 Dec 2026: /remote/ answered "BJAK
     # (1,160) ... Gotham Enterprises (615), Weekday AI (521)"); the answer says that they are left out
@@ -5604,11 +5625,12 @@ def faq_for(label, jobs, first=None, extra=()):
     left_out = any(unnamed(c) for c, k in every.most_common(5) if not top or k >= top[-1][1])
     mids = sorted((lo + hi) / 2 for j in jobs if j.get("usd") for lo, hi in [j["usd"]])
     cap = label[0].upper() + label[1:]
-    n_co = len(set(j["company"] for j in jobs))
     qa = [(f"How many {label} are open right now?",
            f"There are {n_:,} open {label}{f' at {n_co:,} companies' if n_co > 1 else ''} on {SITE} as of {fdate(TODAY)}.{f" {new7:,} of them were posted in the last seven days." if new7 else ""} The list is rebuilt several times a day from the employers' own careers pages.")]
     if first: qa.insert(0, first)
-    qa[1:1] = list(extra)                       # questions only this page can answer (a company's own hiring, say)
+    if shut: qa = list(shut)
+    at_ = len(qa) if shut else 1
+    qa[at_:at_] = list(extra)                   # questions only this page can answer (a company's own hiring, say)
     if len(top) > 1:
         qa.append((f"Which companies have the most {label}?",
                    "Right now the most openings are at " + ", ".join(f"{c} ({k:,})" for c, k in top[:-1]) + f" and {top[-1][0]} ({top[-1][1]:,}). The ranking changes as companies open and close roles."
@@ -5686,7 +5708,7 @@ def faq_for(label, jobs, first=None, extra=()):
                    + (f"{100 * n_ / ALL_OPEN[0]:.1f}% of all" if 100 * n_ / ALL_OPEN[0] >= 0.05 else "out of") + f" {ALL_OPEN[0]:,} open jobs here"
                    + (f"; {new7:,} were posted in the last seven days." if new7 else ".") + (f" The median advertised {'pay' if pp_.mixed else 'salary'} is {pp_.y(pp_.med) if pp_.mixed else money(pp_.med)}." if pp_.n >= 15 else "")
                    + f" {r:,} ({100 * r / n_:.0f}%) can be done remotely."))
-    qa.append((f"How do I apply for {label}?",
+    if not shut: qa.append((f"How do I apply for {label}?",
                f"Open a job and press “Apply on company site”. You go straight to the employer's own careers page and apply there. {SITE} needs no account and charges nothing for applying."))
     seen_ = set()
     qa = [x for x in qa if not (x[0] in seen_ or seen_.add(x[0]))]       # a page's own question first: "Are there remote night shift jobs?" stood twice (25 Nov 2026)
@@ -5871,7 +5893,7 @@ def job_links(xs, n=8):
 # takes ?kind=, and "All filters" has them as one more menu.
 JOB_LISTS = {"night-shift": "Night shift", "weekend": "Weekend work", "temporary": "Temporary and seasonal", "summer": "Summer jobs", "no-experience-jobs": "No experience needed", "hiring-immediately": "Hiring immediately",
              "weekly-pay-jobs": "Weekly pay", "daily-pay-jobs": "Daily pay", "sign-on-bonus-jobs": "Sign-on bonus", "prn-jobs": "PRN and per diem", "government-jobs": "Government", "nonprofit-jobs": "Nonprofit",
-             "startup-jobs": "Startups", "fair-chance-jobs": "Fair chance employers", "h1b-jobs": "Employers that file H-1B visas"}
+             "jobs-for-16-year-olds": "Hiring at 16", "jobs-for-14-year-olds": "Hiring at 14 and 15", "startup-jobs": "Startups", "fair-chance-jobs": "Fair chance employers", "h1b-jobs": "Employers that file H-1B visas"}
 
 
 def auto_more(path, h1):
@@ -6102,18 +6124,20 @@ def list_find(path):
             f'<input type="hidden" name="{key}" value="1"><button class="btn primary">Search<span class="lw"> {e(label.split(" ", 1)[1])}</span></button></form>')
 
 
-def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_html="", line="", checked="", find="", daily=None):
+def list_head(trail, h1, jobs, pay="", here=None, name="", what="Open now", h1_html="", line="", checked="", find="", daily=None, new=None):
     """The first block of a list: the trail and when the list was checked; the heading (h1_html: with a flag or a logo) and its numbers; the
-    last 14 days. pay: a range as the titles write it (title_pay). line: one sentence in place of the numbers."""
+    last 14 days. pay: a range as the titles write it (title_pay). line: one sentence in place of the numbers. new: the jobs of this week when
+    the page has counted them itself (an employer's page leaves out old postings with a new date, read_before)."""
     act = sum(1 for j in jobs if j.get("active", True))
     week = HUB["week"] or (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    new_ = sum(1 for j in jobs if j.get("active", True) and (j["posted"] or "") >= week)
+    new_ = sum(1 for j in jobs if j.get("active", True) and (j["posted"] or "") >= week) if new is None else new
     pay = pay.strip(", ")
     # "$240K–$245K" beside postings that all say "$180K - $310K" reads as a mistake: a middle this narrow is one number
     m_ = re.fullmatch(r"([$£€])([\d,]+)(K?)–\1([\d,]+)\3( an hour)?", pay)
     if m_ and (hi_ := int(m_[4].replace(",", ""))) <= (lo_ := int(m_[2].replace(",", ""))) * 1.1: pay = f"about {m_[1]}{round((lo_ + hi_) / 2):,}{m_[3]}{m_[5] or ''}"
     # "New this week 0" told nobody anything (25 Dec 2026): a list with nothing new says when its newest job was posted
-    last_ = "" if new_ else max((str(j["posted"] or "")[:10] for j in jobs if j.get("active", True)), default="")
+    # only by a date the employer gives for the posting itself: not the day it was last edited or put up again
+    last_ = "" if new_ else max((str(j["posted"] or "")[:10] for j in jobs if j.get("active", True) and j.get("id") and own_date(j) and not read_before(j)), default="")
     cells = ([(what, f"{act:,}", ""), ("Newest job", fdate(last_, last_[:4] != TODAY[:4]), "") if last_ else ("New this week", f"{new_:,}", ' class="g"' if new_ else "")]
              + ([("Typical pay", e(pay) if pay.endswith("an hour") else e(pay) + "<small> a year</small>", ' title="The middle half of the pay these postings state"')] if pay else [])
              if act else [("Closed jobs, kept for reference", f"{len(jobs):,}", "")] if jobs else [])
@@ -7006,7 +7030,7 @@ def title_pay(path, title, jobs):
     return pay_l
 
 
-def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", feed=False, head_html=None, after="", max_pages=None, more=None, faq=None, hub="", accent=None, list_title="", faq_first=None, live="", faq_extra=(),
+def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", feed=False, head_html=None, after="", max_pages=None, more=None, faq=None, hub="", accent=None, list_title="", faq_first=None, live="", faq_extra=(), faq_shut=(),
             stats=False, pics="", tail="", links=(), index_min=None, below="", act_html="", warn="", empty="", alert_label=""):
     """A page that is a list of jobs. The order on its first page (sections review, 17 Nov 2026): the trail, the heading, one
     paragraph, the row of the list's own numbers (`stats`), the main action with `links` beside it, then `extra` (rows of links
@@ -7039,7 +7063,7 @@ def listing(path, h1, title, desc, jobs, intro="", trail=(), per=100, extra="", 
             if total > len(rows) else "")
     ld = crumbs_ld(list(trail) + [(h1, "")]) if head_html is None else ""
     if accent: ld += f"<style>:root:root:root{{--hl:{accent};--accent-soft:color-mix(in srgb,{accent} 22%,var(--card))}}</style>"      # each section of the site has its own colour
-    faq_html, faq_ld = faq_for(faq, jobs, faq_first, faq_extra) if faq else ("", "")
+    faq_html, faq_ld = faq_for(faq, jobs, faq_first, faq_extra, faq_shut) if faq else ("", "")
     # the alert in one line right above the jobs (track "one button", 26 Nov 2026: a list page had it, if at all, under 60 rows and the
     # questions): the block a page passed becomes that line, or the list's own search makes one
     m_al = ALERT_BLOCK.search(after)
@@ -7334,7 +7358,7 @@ def temp_parts(js):
            "over a period before it decides. An agency that places temps may have a plan of its own, so ask." + benefits_said(js, "temporary and seasonal jobs")),
           ("Do temporary workers get overtime?", "Yes, in non-exempt work: the minimum wage and overtime of the Fair Labor Standards Act (at least time and a half for hours over 40 in a workweek) "
            "do not depend on whether a job is temporary. One exception touches seasonal work: employees of an amusement or recreational establishment that operates no more than seven months "
-           "a year, or meets a receipts test, can be exempt from both under section 13(a)(3) of the Act; some states do not recognise that exemption.")]
+           "a year, or meets a receipts test, can be exempt from both under section 13(a)(3) of the Act; some states do not recognize that exemption.")]
     qa.append(("Is a temporary job W-2 or 1099?", "If you work as an employee, of the company or of the staffing agency that places you, you are paid on a W-2 with income tax, Social Security "
                "and Medicare withheld. A posting that calls the work 1099 treats you as self-employed, and the same test decides as for any contract: how much control "
                "the payer has over the work, not the label."
@@ -7943,8 +7967,64 @@ def shift_parts(js, path):
     return plain, after, first, qa
 
 
+# Jobs by the youngest age the employer names (25 Dec 2026). "Jobs hiring at 16", "jobs for 14 year olds" and "places that hire at 15" are asked some hundred thousand
+# times a month, and every first result is a list written from memory ("Walmart usually hires at 16"). Our postings say it: min_age.py reads it, collect.mend_age keeps it.
+# Federal rules: Labor Department fact sheet 43 and 29 CFR 570 (the ones of /guides/jobs-for-teens/), read on 21 Nov and again on 25 Dec 2026.
+AGE_LISTS = {"jobs-for-16-year-olds/": (16, "Jobs for 16-year-olds", "a minimum age of 16 or younger"), "jobs-for-14-year-olds/": (15, "Jobs for 14- and 15-year-olds", "a minimum age of 14 or 15")}
+AGE_N = {}                 # age -> how many open postings name it, 14 to 17
+VOLUNTEER = re.compile(r"(?i)\bvolunteer")
+
+
+def age_jobs(active, top):
+    """The open jobs in the United States (the rules and the questions on the page are American), volunteer places left out, whose posting names a minimum age of `top` or less."""
+    return [j for j in active if 14 <= (j.get("min_age") or 0) <= top and "united-states" in (j.get("places") or ()) and not VOLUNTEER.search(j["title"])]
+
+
+def age_parts(js, path):
+    """One of AGE_LISTS: (opening sentence, sections after the list, first question, more questions)."""
+    top, k = AGE_LISTS[path][0], len(js)
+    young = top < 16
+    who = "14- and 15-year-olds" if young else "16-year-olds"
+    n = Counter(j["min_age"] for j in js)
+    plain = (f"<strong>In every posting on this page the employer names {'14 or 15' if young else '16, 15 or 14'} as the minimum age</strong>, in words such as “must be at least {15 if young else 16} years of age”. "
+             + "A state, a store or a single duty may ask for more, so read the posting before you apply.")
+    by = defaultdict(list)
+    for j in js: by[j["company"]].append(j)
+    cos = sorted(by.items(), key=lambda x: (-len(x[1]), x[0]))
+    after = ""
+    if len(cos) >= 5:
+        work = lambda v_: ", ".join(e(t_) for t_, _ in Counter(t_ for t_ in (short_title(j["title"]) for j in v_) if 3 <= len(t_) <= 45).most_common(2))
+        after += section(f"Which employers [[hire at {'14 or 15' if young else '16'}]]", '<div class="tablewrap"><table><tr><th>Employer</th><th>Open postings</th><th>Youngest age named</th><th>Most often for</th></tr>'
+                         + "".join(f'<tr><td><a href="{P}/companies/{slugify(c_)}/"><strong>{e(c_)}</strong></a></td><td>{len(v_):,}</td><td>{min(j["min_age"] for j in v_)}</td><td>{work(v_)}</td></tr>' for c_, v_ in cos[:30])
+                         + f'</table></div><p class="note">Counted from the {k:,} open postings here that name the age, {fdate(TODAY)}. The same employer may ask for an older worker in another job or place, and an employer missing here may still '
+                           'hire at this age without writing it down.</p>', sid="age-employers", label="Who hires")
+    after += section(f"Hours and work the US federal rules [[allow by age]]", '<div class="tablewrap"><table><tr><th>Age</th><th>Hours</th><th>Work</th></tr>'
+                     '<tr><td><strong>14 and 15</strong></td><td>Outside school hours: up to 3 on a school day and 18 in a school week; up to 8 a day and 40 a week when school is out. Between 7 a.m. and 7 p.m., or 9 p.m. from June 1 to Labor Day</td>'
+                     '<td>Cashier, bagging, stocking shelves, office work, tutoring, cleaning, and kitchen work away from open flames, most fryers and slicers. Lifeguard at a pool or a water park from 15, once certified; at a lake or a beach from 16</td></tr>'
+                     '<tr><td><strong>16 and 17</strong></td><td>No federal limit</td><td>Any work the Labor Department has not declared hazardous. Meat slicers, most trash compactors and balers, forklifts, roofing and most driving wait until 18</td></tr>'
+                     '<tr><td><strong>18</strong></td><td>No federal limit</td><td>The child labor limits end. Driving a truck across state lines starts at 21, and serving or selling alcohol follows state law</td></tr></table></div>'
+                     f'<p class="note">Federal rules for work outside farming (29 CFR 570, US Department of Labor). Many states set shorter hours or a later start, and the stricter rule applies. More in our guide to <a href="{P}/guides/jobs-for-teens/">jobs for teens</a>.</p>',
+                     sid="age-rules", label="Rules")
+    ti = [(t_, c_) for t_, c_ in Counter(short_title(j["title"]) for j in js).most_common(20) if c_ >= 2 and 3 <= len(t_) <= 45][:8]
+    first = (f"What jobs hire at {'14 and 15' if young else '16'}?", (f"By the number of open postings here that name the age: " + ", ".join(f"{t_} ({c_:,})" for t_, c_ in ti) + "." if len(ti) >= 3 else
+             f"{k:,} open postings here name {'14 or 15' if young else '16 or younger'} as the minimum age.") + (f" {n[14]:,} of the {k:,} take workers from 14." if young and n[14] >= 5 else f" {n[14] + n[15]:,} of the {k:,} start at 14 or 15." if not young and n[14] + n[15] >= 5 else ""))
+    qa = []
+    if len(cos) >= 5: qa.append((f"Which places hire at {'14 or 15' if young else '16'}?", "The employers with the most open postings here that say so: " + ", ".join(f"{c_} ({len(v_):,})" for c_, v_ in cos[:10])
+                                 + ". The age can differ by job and by state, so check the posting."))
+    if (said := pay_said(js, f"jobs for {who}")): qa.append((f"How much do jobs for {who} pay?", said + " The federal minimum wage is $7.25 an hour, and many states and cities set a higher one. For the first 90 days, federal law lets an employer "
+                                                             "pay a worker under 20 as little as $4.25 an hour where state law does not forbid it."))
+    qa += [("How many hours can a 14- or 15-year-old work?", "By the federal rules, up to 3 hours on a school day and 18 in a school week, and up to 8 hours a day and 40 a week when school is out, between 7 a.m. and 7 p.m. (9 p.m. from June 1 to Labor Day). Some states allow less.")
+           if young else ("How many hours can a 16-year-old work?", "Federal law sets no limit on hours at 16 and 17, for work it does not call hazardous. Many states do set one on school nights, so check with your state’s labor department."),
+           ("Do I need a work permit?", "In many states, yes, usually under 16 and sometimes under 18. The school or the state labor department issues it, and the employer may ask for it before the first shift."),
+           (f"Can a {'14- or 15' if young else '16'}-year-old get a job with no experience?", f"Yes. {nox:,} of the {k:,} postings here say outright that no experience is needed; where a posting is silent, ask. List school, clubs, volunteering and babysitting on a first resume."
+            if (nox := len(says_so(js, NO_EXPERIENCE_RX))) >= 5 else "Yes: these are mostly first jobs. Read what the posting asks for, such as a swimming or first aid certificate, and list school, clubs, volunteering and babysitting on a first resume."),
+           ("Why do some of these postings also name 18?", "For one duty, not for the job: using a slicer, a baler or a trash compactor, driving, or selling alcohol. A younger worker is hired and does the rest. Where a posting asks for 18 for the job itself, we leave it out.")]
+    if not young and AGE_N.get(17, 0) >= 20: qa.append(("What if I am 17?", f"All of these are open to you by age, and {AGE_N[17]:,} more open postings here name 17 as their minimum."))
+    return plain, after, first, tuple(qa)
+
+
 HOURS_PARTS = {"temporary/": temp_parts, "weekend/": weekend_parts, "summer/": summer_parts, "prn-jobs/": prn_parts, "sign-on-bonus-jobs/": sign_parts,
-               "weekly-pay-jobs/": weekly_parts, "daily-pay-jobs/": daily_parts, **{p_: partial(shift_parts, path=p_) for p_ in SHIFT_LISTS}}
+               "weekly-pay-jobs/": weekly_parts, "daily-pay-jobs/": daily_parts, **{p_: partial(shift_parts, path=p_) for p_ in SHIFT_LISTS}, **{p_: partial(age_parts, path=p_) for p_ in AGE_LISTS}}
 # The line under the title in search results (25 Nov 2026): these lists began with a bare number ("13,500 open jobs whose posting names a fixed
 # term or a season"); now with the words searched, who hires most, and what the page answers (fit_desc drops the second sentence if too long).
 HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the postings.",
@@ -7960,7 +8040,8 @@ HOURS_DESC = {"temporary/": "How long they last, seasons and pay, from the posti
               # the three below began with a bare number and ended "straight from employers’ careers pages" like any list (25 Nov 2026)
               "no-experience-jobs/": "Pay by job title, who hires and how to start.",
               "hiring-immediately/": "Pay by job title and who hires, newest first, from the postings.",
-              "fair-chance-jobs/": "Fair chance laws, who hires and pay by job title, from the postings."}
+              "fair-chance-jobs/": "Fair chance laws, who hires and pay by job title, from the postings.",
+              "jobs-for-16-year-olds/": "Only postings that name 16 or younger, with the employers, pay and rules.", "jobs-for-14-year-olds/": "Only postings that name 14 or 15, with the employers, hours and rules."}
 
 
 def lead_desc(h1, js, more):
@@ -8743,7 +8824,7 @@ def list_parts(h1, js, skip="", proper=False, drop_tag="", qs=""):
     where, and what each level pays. `proper`: the heading starts with a name ("Ethereum jobs", "Engineering jobs in ...")."""
     row = len(js) >= 20 and len({j["company"] for j in js}) >= 3
     lab = h1 if proper or h1[1:2].isupper() else h1[0].lower() + h1[1:]        # "PRN jobs" keeps its capitals
-    lab_r = ("roles" + lab[4:]) if lab.startswith("jobs ") else lab.replace(" jobs", " roles", 1)
+    lab_r = "these roles" if lab.startswith("jobs for ") else ("roles" + lab[4:]) if lab.startswith("jobs ") else lab.replace(" jobs", " roles", 1)      # not "Who is hiring for roles for 16-year-olds"
     gl, tl = hub_sections(lab_r, js, skip, min_k=20, drop_tag=drop_tag, qs=qs)
     title = f"{h1}, newest first" if h1.startswith("New ") else f"Newest {lab}"
     return row, dict(stats="rest" if row else False, pics=gl, hub=tl, list_title=title if len(js) >= 20 else "")
@@ -8934,6 +9015,11 @@ def own_date(j):
     """Is "posted" the day the employer's hiring system gives for the posting? Not the day it last changed (job_dates_audit.posted_from), a WordPress board's date (it may be its
     sitemap's), the day the applications for a federal job open, or the date of a job posted here or in a Telegram channel."""
     return _jda.posted_from(j) == "employer" and not j.get("direct") and not j.get("tg") and str(j.get("id") or "").split("-", 1)[0] not in ("usajobs", "wpjm")
+
+
+def posted_new(j):
+    """Does "posted" say when the posting began? Not where the system gives only the day of its last change (iCIMS), nor for a posting we had read before that date."""
+    return _jda.posted_from(j) != "changed" and not read_before(j)
 
 
 def read_before(j):
@@ -9342,6 +9428,7 @@ def job_page(j, active_by_cat):
         rows.append(("Experience asked", f"{j['years']}+ year{'s' if j['years'] > 1 else ''}" + ('<br><span class="note">An entry-level title that asks for several years of experience.</span>' if odd else "")))
     elif j.get("years_pref"):         # "1 or more years ... is helpful" stood here as "1+ years" asked (23 Dec 2026, collect.years_read)
         rows.append(("Experience", f"{j['years_pref']}+ year{'s' if j['years_pref'] > 1 else ''} preferred, not required"))
+    if j.get("min_age"): rows.append(("Minimum age", f'{j["min_age"]}<br><span class="note">Named in the posting. Some duties, or the local law, may ask for more.</span>'))
     if j["pool"]: rows.append(("Kind of posting", 'Talent pool<br><span class="note">A standing invitation to apply, not one specific opening.</span>'))
     rows.append(("Category", f'<a href="{P}/jobs/{j["cat"]}/">{e(CAT[j["cat"]])}</a>'))
     if j["level"]: rows.append(("Level", e(LVL_NAME[j["level"]])))
@@ -10686,7 +10773,6 @@ NOISE_AS = lambda m: " marketing " if "promot" in m.group().lower() else " "    
 DOWN, BACK, DOWN_ASKED = {}, {}, []                # BACK: {system: when it answered again}; DOWN_ASKED: when the server said all this
 READ_AT = {}                       # {company: when our server last read its board to the end} (live_read_ok; for a page drawn by the server, its own company)
 BACK_DAYS = 10                     # an employer whose site has not answered yet this many days after its system came back is no longer the outage
-OUTAGES = json.loads((ROOT / "outages.json").read_text(encoding="utf-8")) if (ROOT / "outages.json").exists() else {}
 
 
 def known_outages():
@@ -10699,25 +10785,70 @@ def still_shut(ats, company):
     return ats in BACK and 0 <= NOW - BACK[ats] < BACK_DAYS * 86400 and (READ_AT.get(company) or 0) < BACK[ats]
 
 
+def announced(ats):
+    """What the company behind a hiring system has said about the outage that is on now, or {}: an entry of outages.json about an earlier one says nothing about this one."""
+    o = OUTAGES.get(ats) or {}
+    if o and ats in DOWN and abs(DOWN[ats] - datetime.datetime.fromisoformat(o["since"].replace("Z", "+00:00")).timestamp()) > 3 * 86400: return {}
+    return o
+
+
+def co_outage(jobs):
+    """What the outage of hiring systems means for one employer, by its open jobs: [(system, its name, state, the jobs on it)], most jobs first; [] when all its systems can be read.
+    state "told": offline, as the company behind the system says itself; "off": our server cannot reach it; "back": it answers again, but this employer's own site has not
+    answered our server since. The note, the title, the description and the answers on the employer's page all ask here (25 Dec 2026: the note looked at the first and the last
+    job, so an employer with two systems had it or not by the order of its jobs)."""
+    by, out = defaultdict(list), []
+    for j in jobs: by[str(j.get("id") or "").split("-", 1)[0]].append(j)           # an id begins with the hiring system the job was read from
+    for a_, js in sorted(by.items(), key=lambda x_: -len(x_[1])):
+        st = ("told" if announced(a_) else "off") if a_ in DOWN else "back" if still_shut(a_, js[0]["company"]) else ""
+        if st: out.append((a_, (OUTAGES.get(a_) or {}).get("name") or SOURCE_NAME.get(a_, a_.title()), st, js))
+    return out
+
+
+def shut_words(ats, st):
+    """How a hiring system is shut, after "it runs on X, which ..."."""
+    if st == "told" and announced(ats).get("what"): return announced(ats)["what"]
+    if st == "back": return "is coming back online employer by employer"
+    d_ = datetime.datetime.fromtimestamp(DOWN[ats], datetime.timezone.utc)
+    return f"has not answered our server since {d_.strftime('%B')} {d_.day}"
+
+
+def and_list(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def co_down_note(c, act):
+    """The note on an employer's page: down_note() when all its open jobs run on the system that is offline, else a word about those that do."""
+    out = co_outage(act)
+    if not out: return ""
+    if len(out) == 1 and len(out[0][3]) == len(act): return down_note(act[0], many=True)
+    page_ = next((announced(a_)["page"] for a_, *_ in out if announced(a_).get("page")), "")
+    return (f'<div class="banner down" role="note"><b>Applications through {e(and_list([x_[1] for x_ in out]))} may be unavailable.</b> Of the {len(act):,} jobs here, '
+            + e("; ".join(f"{len(js):,} {'runs' if len(js) == 1 else 'run'} on {nm}, which {shut_words(a_, st)}" for a_, nm, st, js in out)) + ". "
+            + (f'<a href="{P}/{page_}">What to do meanwhile</a>' if page_ else "") + "</div>")
+
+
 def down_note(j, many=False):
-    """The note on a job (or, many, on the page of its company) whose employer's application site cannot be opened by anyone right now, or "". """
+    """The note on a job (or, many, on the page of its company) whose employer's application site cannot be opened right now, or "". That it is offline for everyone is
+    said only where the company behind the system has said so (outages.json); what our server sees is that the addresses it reads are gone."""
     ats = str(j.get("id") or "").split("-", 1)[0]           # an id begins with the hiring system the job was read from
     if ats not in DOWN and not still_shut(ats, j["company"]): return ""
-    o = OUTAGES.get(ats) or {}
+    o = announced(ats)
     name = o.get("name") or SOURCE_NAME.get(ats, ats.title())
     if ats not in DOWN:
         return (f'<div class="banner down" role="note"><b>{e(name)} is coming back online, employer by employer.</b> '
                 f'{e(j["company"])} has not answered our server yet, so the Apply button may not open. Save the job and try again in a few hours. '
                 + (f'<a href="{P}/{o["page"]}">Who is back</a>' if o.get("page") else "") + "</div>")
-    since = datetime.datetime.fromtimestamp(DOWN[ats], datetime.timezone.utc)
-    what = o.get("what") or f"has not answered anyone since {since.strftime('%B')} {since.day}"
+    what = shut_words(ats, "told" if o else "off")
     # after the day the system named, the sentence about it would be old news: the note then says only that it is still offline
     back = o.get("back_text", "") if TODAY <= (o.get("back") or "") else ""
     more = (f'<a href="{P}/{o["page"]}">What to do meanwhile</a>' if o.get("page") else
             f'<a href="{e(o["status"])}" rel="nofollow noopener" target="_blank">Its status page</a>' if o.get("status") else "")
-    return (f'<div class="banner down" role="note"><b>{"This employer’s job pages are" if many else "The employer’s application site is"} offline right now, for everyone.</b> '
+    who = "This employer’s job pages" if many else "The employer’s application site"
+    head = f"{who} {'are' if many else 'is'} offline right now, for everyone." if o else f"Our server cannot reach {who[0].lower() + who[1:]} right now."
+    return (f'<div class="banner down" role="note"><b>{head}</b> '
             f'{"They run" if many else "It runs"} on {e(name)}, which {e(what)}. {e(back)} '
-            f'{"" if many else "The Apply button may not open until then: save the job and come back to it. "}{more}</div>')
+            f'{"" if many else "The Apply button may not open until access is back: save the job and return to it later. "}{more}</div>')
 
 
 def outage_page(active):
@@ -10731,6 +10862,7 @@ def outage_page(active):
     if not by: return False
     since = datetime.datetime.fromisoformat(o["since"].replace("Z", "+00:00")).timestamp()
     ok_ = sum(1 for c_ in by if (READ_AT.get(c_) or 0) > since)          # employers whose site our server has read again
+    off = off or ats not in BACK and not ok_          # a build that could not ask the server knows of no return: only a reading ends the outage
     n, m, st = len(by), len(js), f'<a href="{e(o["status"])}" rel="nofollow noopener" target="_blank">iCIMS status page</a>'
     top = by.most_common()
     seen_ = datetime.datetime.fromtimestamp(DOWN_ASKED[0], datetime.timezone.utc).strftime(f"%b {int(TODAY[8:])}, %H:%M UTC") if DOWN_ASKED and DOWN_ASKED[0] else fdate(TODAY, False)
@@ -10755,8 +10887,9 @@ def outage_page(active):
              ("Do not worry about losing time", "Nobody else can apply through iCIMS either. If the posting names a deadline that falls in these days, write to the employer’s recruiting team through the contact page of its own website and keep a copy."),
              ("Already applied?", "Your application is inside iCIMS, where nobody can look at the moment. Wait until the site opens again and check its status there before you send it a second time."),
              ("An interview this week?", "Confirm it with the recruiter by phone or email. iCIMS lists its messaging and video interviews among the products that are off."),
-             ("Be careful with messages about it", "iCIMS cannot confirm yet whether data was accessed. Nobody needs your password, your card or a fee to “restore” an application. If you used the same password on an iCIMS careers site and elsewhere, change it elsewhere now."),
+             ("Be careful with messages about it", "iCIMS has not determined yet whether customer data was accessed or taken. Nobody needs your password, your card or a fee to “restore” an application. If you used the same password on an iCIMS careers site and elsewhere, change it elsewhere now."),
              ("Apply where it works", "Employers on other hiring systems take applications as usual. The links below open jobs of the same kinds.")]
+    others = f'<p class="note"><a href="{P}/{hiring_systems.PATH}">Is another careers site down? When we last read each hiring system</a></p>' if hiring_systems.PATH in URLS else ""
     log_ = [tuple(x_) for x_ in o.get("log") or []]
     if back: log_.append((f"{back.strftime('%B')} {back.day}, {back.strftime('%H:%M')} UTC", "The first iCIMS careers site answers our server again."))
     # the newest message on the status page, in our words, at the top: what a reader of this page wants first (25 Dec 2026)
@@ -10772,17 +10905,17 @@ def outage_page(active):
             ("Get the messages", "Its status page is run by another company and sends updates by email from noreply@statuspage.io, so they arrive even where iCIMS’s own address is blocked.")]
     qa = [("Is iCIMS down right now?", (f"Yes. None of the {n:,} iCIMS careers sites we follow had an address on the internet when we last looked ({seen_})." if off else
                                         "No. iCIMS careers sites answer our server again.") + " Our server looks every ten minutes, and this page is rebuilt several times a day."),
-          ("When will iCIMS be back?", (o["back_text"] + " It calls this an estimate that can change." if named else
+          ("When will iCIMS be back?", (o["back_text"] if named else
                                               "Not yet. The day iCIMS last named has passed and its careers sites still do not answer. Its status page has the newest estimate.") if off else (f"It came back on {back.strftime('%B')} {back.day}, 2026." if back else "It is answering again.")),
-          ("What caused the iCIMS outage?", "iCIMS switched its products off itself, on December 17 at 11 AM Eastern Time, as a precaution. It is investigating a possible security incident that involves a third-party authentication service, "
-                                            "which means a sign-in system of another company. It has not said more about the cause, and plans to share technical details once its customers have access again."),
+          ("What caused the iCIMS outage?", "iCIMS switched its products off itself, on December 17 at 11 AM Eastern Time, after it noticed suspicious activity. On December 28 it confirmed a security incident: someone had unauthorized access to its network. "
+                                            "iCIMS believes the threat is contained, and an outside forensic firm is still checking the root cause. It will share a summary of the findings once the investigation is complete."),
           ("Why did a job disappear from LinkedIn or Indeed?", "iCIMS says that LinkedIn, Indeed, ZipRecruiter and other job boards may hide postings that lead to an iCIMS careers site until it is back, and show the open ones again after that. "
                                                                "So a posting that is gone there may well be open. Its page on this site stays."),
           ("Can I still apply for a job whose page is on iCIMS?", "Not through its careers site while iCIMS is off. Save the job, or write to the employer directly through its own website. Jobs on other hiring systems are not affected."),
-          ("Was applicants’ data stolen?", "That is not known. iCIMS says it cannot confirm yet whether any data was accessed, that its investigators are working on it, and that it will tell the customers affected, if there are any."),
+          ("Was applicants’ data stolen?", "That is not known. As of December 28 iCIMS had not determined whether any customer data was accessed or taken. It says it will tell the customers affected without undue delay if it finds that data was."),
           ("Which employers use iCIMS?", "Among those we follow, the largest by open jobs are " + ", ".join(c_ for c_, _ in top[:8]) + f". The full list of {n:,} is above.")]
     qh, qld = qa_sec("Questions about the [[iCIMS outage]]", qa, label="Short answers", sid="questions")
-    desc = ("iCIMS has been offline since December 17. " + (o.get("back_short", "") + " " if named else "") + f"{n:,} employers affected: the full list, the cause, what applicants can do." if off else
+    desc = ("iCIMS has been offline since December 17. " + (o.get("back_short", "") + " " if named else "") + f"{n:,} employers affected: full list, cause, what applicants can do." if off else
             f"iCIMS took its hiring systems offline on December 17, 2026. {n:,} employers with {m:,} open jobs were affected: the full list, who answers again, and what happened day by day.")
     ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "NewsArticle", "headline": f"iCIMS outage: {n:,} employers’ careers sites offline since December 17, 2026", "description": desc,
         "datePublished": "2026-12-21", "dateModified": TODAY, "mainEntityOfPage": f"{FULL}/{o['page']}", "author": {"@type": "Organization", "name": SITE, "url": f"{FULL}/"},
@@ -10793,7 +10926,7 @@ def outage_page(active):
                   '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type an employer to see whether it is affected" aria-label="Find an employer"></p>')
          + '<p class="lead" id="dirnone" hidden>Not on the list: this employer’s jobs are not on iCIMS, or we do not follow it. <a href="' + P + '/jobs/">Search all open jobs</a>.</p>'
          + latest
-         + (section("What to do [[while it is off]]", f'<ol class="steps wide">{lis(steps)}</ol>', sid="now", label="For applicants")
+         + (section("What to do [[while it is off]]", f'<ol class="steps wide">{lis(steps)}</ol>{others}', sid="now", label="For applicants")
             + section("The same work, [[open to apply today]]", '<ul class="tiles">' + "".join(tile(f"jobs/{c_}/", f"{CAT[c_]} jobs", elsewhere[c_]) for c_, _ in cats) + "</ul>",
                       ("jobs/", "All open jobs"), sid="elsewhere", sub="Counted without the employers that are offline.", label="Meanwhile") if off else "")
          + section(f"All [[{n:,} employers]] affected", '<ul class="tiles" id="rolelist">' + "".join(tile(f"companies/{slugify(c_)}/", c_, k_, True).replace("<li>", f'<li data-n="{e(c_.lower())}">', 1) for c_, k_ in top) + "</ul>",
@@ -10825,9 +10958,9 @@ def live_read_ok():
         if "down" in all_:
             DOWN.update({str(k): float(v) for k, v in all_["down"].items() if v})
             BACK.update({str(k): float(v) for k, v in (all_.get("back") or {}).items() if v})
-            DOWN_ASKED.append(float(all_.get("at") or 0))
+            DOWN_ASKED.append(float(all_.get("down_at") or all_.get("at") or 0))          # when the server could last read which systems are down
         else: DOWN.update(known_outages())      # a server program from before 21 Dec 2026
-        if DOWN: print("offline for everyone: " + ", ".join(sorted(DOWN)), flush=True)
+        if DOWN: print("hiring systems our server cannot reach: " + ", ".join(sorted(DOWN)), flush=True)
         # by the name the pages use (CO_RENAME); an employer with several boards: the one read longest ago, so nothing is said to be fresher than it is
         out = {}
         for k, v in got.items():
@@ -11504,7 +11637,7 @@ def main():
     wk = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     wk14 = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
     for c, js in companies.items():
-        opened = sum(1 for j in js if (j["posted"] or "") >= wk and not read_before(j))          # an old posting with a new date is no new role (24 Dec 2026)
+        opened = sum(1 for j in js if (j["posted"] or "") >= wk and posted_new(j))          # an old posting with a new date is no new role (24 Dec 2026)
         closed_ = sum(1 for j in js if not j["active"] and (j.get("closed") or "") >= wk)
         net, base_ = opened - closed_, max(3, OPEN[c] // 10)
         PULSE[c] = (opened, closed_, "Ramping up" if net >= base_ else "Slowing down" if -net >= base_ else "Steady")
@@ -11517,7 +11650,7 @@ def main():
     # the remote section name its place. Left out: names name_weight() never gives, and employers whose hiring system is offline.
     rem_of, off_co = defaultdict(list), set()
     for j in active: rem_of[j["company"]].append(j)
-    off_co.update(c for c, js in rem_of.items() if down_note(js[0]))
+    off_co.update(c for c, js in rem_of.items() if co_outage(js))
     REM_RANKED, REM_LEFT = remote_pages.rank(rem_of, lambda c: name_weight(c) > 0 and c not in off_co, lru_cache(maxsize=None)(lambda s_: bool(places_of(s_))), countries_of,
                                              (datetime.date.today() - datetime.timedelta(days=remote_pages.FRESH)).isoformat())
     del rem_of
@@ -11605,6 +11738,9 @@ def main():
     HOURS += [x for x in (("weekly-pay-jobs/", "Weekly pay jobs", "weekly pay", weekly_jobs), ("daily-pay-jobs/", "Daily pay jobs", "daily pay or early access to earned pay", daily_jobs),
                                  ("prn-jobs/", "PRN and per diem jobs", "PRN or per diem work", prn_jobs), ("sign-on-bonus-jobs/", "Jobs with a sign-on bonus", "a sign-on bonus", sign_jobs), ("hiring-immediately/", "Jobs hiring immediately", "an immediate start", imm_jobs), ("no-experience-jobs/", "No experience jobs", "“no experience required”", noexp_jobs),
                                  ("fair-chance-jobs/", "Fair chance jobs", "a fair chance law or says it considers applicants with arrest or conviction records", fair_jobs)) if len(x[3]) >= 20]
+    AGE_N.clear(); AGE_N.update(Counter(j["min_age"] for j in age_jobs(active, 17)))
+    HOURS += [(p_, h_, w_, js_) for p_, (a_, h_, w_) in AGE_LISTS.items() if len(js_ := age_jobs(active, a_)) >= 20]
+    print("minimum ages named in open postings: " + ", ".join(f"{a_}: {n_:,}" for a_, n_ in sorted(AGE_N.items())))
     GOV_RX = re.compile(r"^(?:the )?(?:city|county|state|town|village|commonwealth|district|port|borough|township|parish) of\b|\b(?:county|city|state) government\b|"
                         r"\bdepartment of\b|\bpublic schools?\b|\bschool district\b|\bunified school\b|\b(?:transit|housing|port|water|airport) authority\b|\bcounty\s*$", re.I)
     SCHOOL_RX = re.compile(r"\bpublic schools?\b|\bschool district\b|\bunified school\b", re.I)
@@ -11659,7 +11795,7 @@ def main():
     TYPE_LINKS = ([("part-time/", "Part-time jobs"), ("contract/", "Contract jobs"), ("internships/", "Internships")] + ([("new-grad/", "New grad jobs")] if "new-grad/" in SEASON else [])
                   + [("hybrid/", "Hybrid jobs"), ("work-from-anywhere/", "Work-from-anywhere jobs")]
                   + [(p_, TYPE_NAMES.get(p_, h_)) for p_, h_, _, _ in HOURS] + ([("government-jobs/", "Government jobs")] if GOV_PAGE else []) + ([("nonprofit-jobs/", "Nonprofit jobs")] if NP_PAGE else []))
-    FOOT["types"] = '<p class="pop"><span>Jobs by type:</span>' + "".join(f'<a href="{P}/{u_}">{e(n_)}</a>' for u_, n_ in TYPE_LINKS if u_ not in SHIFT_LISTS) + "</p>"          # the footer of every page stays as it was (SHIFT_LISTS)
+    FOOT["types"] = '<p class="pop"><span>Jobs by type:</span>' + "".join(f'<a href="{P}/{u_}">{e(n_)}</a>' for u_, n_ in TYPE_LINKS if u_ not in SHIFT_LISTS and u_ not in AGE_LISTS) + "</p>"          # the footer of every page stays as it was (SHIFT_LISTS)
     # the open jobs of each list a "Related lists" row may name (kind_row), by the same filters and the same minimums as the lists below
     KIND_N.clear()
     KIND_N.update({p_: (TYPE_NAMES.get(p_, h_), len(js_)) for p_, h_, _, js_ in HOURS})
@@ -12140,7 +12276,7 @@ def main():
                                                                     ensure_ascii=False) + "</script>")
     wk_ = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     co_top = Counter(j["company"] for j in active if j["company"] not in CHURN).most_common(10)
-    co_new = Counter(j["company"] for j in active if (j.get("posted") or "")[:10] >= wk_ and not read_before(j))       # "new": the employer's date (FACTS), not our first reading
+    co_new = Counter(j["company"] for j in active if (j.get("posted") or "")[:10] >= wk_ and posted_new(j))       # "new": the employer's date (FACTS), not our first reading
     new_today = FACTS["posted_today"]       # "new" is the employer's date (FACTS): the day we first read a job is not news to a job seeker
     closed_today = sum(1 for j in jobs if not j["active"] and j.get("closed") == TODAY)
     home_today = datetime.date.today()
@@ -12214,7 +12350,7 @@ def main():
           else '<span class="ln"><b>Still open in 7 days?</b></span><span class="ln">Counted from the closings we have seen</span>')),
         ("Skill GPS: the one skill to learn next", "The resume builder counts, across every open job, which single skill would bring the most jobs within your reach, and what they pay.", "resume/",
          gps_rows + '<span class="ln">more open jobs within reach of a resume with Python and SQL</span>'),
-        ("Practise the interview out loud", "On every interview questions page the browser reads a question, listens to your answer and checks its length, the numbers and whether you said what you did.", "interview-questions/",
+        ("Practice the interview out loud", "On every interview questions page the browser reads a question, listens to your answer and checks its length, the numbers and whether you said what you did.", "interview-questions/",
          '<span class="ln"><b>“Walk me through a project where you used SQL.”</b></span><span class="ln">✓ length · ✓ a number · ✓ pace · → more “I”, less “we”</span>'),
         ("Your AI assistant, already briefed", "One click opens ChatGPT, Claude or Perplexity with your resume and the job in a ready request: tailor the resume, write the letter, rehearse the interview.", "resume/",
          '<span class="ln"><b>Tailor it to the target job</b></span><span class="ln">ChatGPT · Claude · Perplexity</span><span class="sk" style="width:70%"></span>'),
@@ -13479,7 +13615,9 @@ def main():
         ht_kw = {"prn-jobs/": {"what": "PRN and per diem postings"},
                  "sign-on-bonus-jobs/": {"head": "Hourly pay in these jobs [[by job title]]", "what": "postings with a sign-on bonus"},
                  "weekly-pay-jobs/": {"head": "What weekly pay jobs pay [[by job title]]", "what": "weekly pay postings"},
-                 "daily-pay-jobs/": {"head": "What daily pay jobs pay [[by job title]]", "what": "daily pay postings"}}.get(p_, {})
+                 "daily-pay-jobs/": {"head": "What daily pay jobs pay [[by job title]]", "what": "daily pay postings"},
+                 "jobs-for-16-year-olds/": {"head": "What jobs that hire at 16 pay [[by job title]]", "what": "postings that hire at 16 or younger"},
+                 "jobs-for-14-year-olds/": {"head": "What jobs that hire at 14 and 15 pay [[by job title]]", "what": "postings that hire at 14 or 15"}}.get(p_, {})
         if p_ != "night-shift/" and (ht_ := hourly_tbl(js_, h_.replace(" jobs and internships", "").replace(" jobs", "").replace("Jobs ", ""), **ht_kw)):
             kw_h = dict(kw_h); kw_h["after"] = ht_ + kw_h.get("after", "")
         fq_first, fq_extra, plain_h = None, (), ""
@@ -13566,6 +13704,8 @@ def main():
         title_h = (f"Felon-Friendly Jobs ({len(js_):,} Fair Chance Jobs) | {SITE}" if p_ == "fair-chance-jobs/" else
                    f"PRN Jobs & Per Diem Jobs ({len(js_):,} open) | {SITE}" if p_ == "prn-jobs/" else
                    f"Sign-On Bonus Jobs ({len(js_):,} open) | {SITE}" if p_ == "sign-on-bonus-jobs/" else
+                   f"Jobs Hiring at 16: {len(js_):,} Jobs for 16-Year-Olds | {SITE}" if p_ == "jobs-for-16-year-olds/" else
+                   f"Jobs for 14 and 15 Year Olds ({len(js_):,} open) | {SITE}" if p_ == "jobs-for-14-year-olds/" else
                    f"{tcase(h_)} ({len(js_):,} open) | {SITE}")      # title case as on /part-time/ (25 Nov 2026; "No experience jobs" and "Jobs hiring immediately" were the last two in lower case)
         listing(p_, h_, title_h, lead_desc(h_, js_, HOURS_DESC[p_]) if p_ in HOURS_DESC else f"{roles(len(js_), 'open job')} whose posting names {w_}, straight from employers’ careers pages. Updated several times a day.", js_,
                 (plain_h + " " if plain_h else "") + intro_for(js_, "", f" whose posting names {w_}", row=row_h), trail=(("All jobs", "jobs/"),), faq=h_ if h_[1].isupper() or h_.startswith("Monday") else h_[0].lower() + h_[1:],
@@ -13979,7 +14119,7 @@ def main():
     def field_parts(fs, fn, fd, live, js_, F_=None, ent_url=None):
         """What only this field's page has (fields_info.py; the owner, 19-25 Nov 2026: every field its own page, made for the words people
         search and better than the first results and the AI answers for them). The search check of 25 Nov 2026 (SERP_AI_CHECK.md) found
-        the answers give the kinds of work, pay, titles open to beginners, remote work outside the US, licences and skills, and how to
+        the answers give the kinds of work, pay, titles open to beginners, remote work outside the US, licenses and skills, and how to
         start. So: an opening answer, pay by kind of work beside the government's median, what the postings ask for, how to get in, the
         government's outlook, links out, and the questions those answers raise. Every figure is counted here or quoted with its source."""
         F_ = F_ or fields_info.FIELDS.get(fs) or {}
@@ -14345,7 +14485,7 @@ def main():
     lap('Companies (+ per-company data for the embeddable widget)')
     # Companies (+ per-company data for the embeddable widget)
     week_ago = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    fresh_n = {c: sum(1 for j in js if j["active"] and (j.get("posted") or "") >= week_ago and not read_before(j)) for c, js in comp_items}
+    fresh_n = {c: sum(1 for j in js if j["active"] and (j.get("posted") or "") >= week_ago and posted_new(j)) for c, js in comp_items}
 
     def co_parts(c, js):
         n, w = sum(j["active"] for j in js), fresh_n[c]
@@ -14709,11 +14849,14 @@ def main():
         cats_txt = [e(name) for name, _ in top_cats if name != OTHER[1]]
         # the first sentence answers "is X hiring?" in words (what a search snippet or an AI assistant quotes); the row of figures has the rest
         un_c = bool(act) and all(x_["id"] in UNSEEN for x_ in act)         # none of its open jobs found on its list for UNSEEN_DAYS
-        lead = ((((f"{e(c)} had {roles(len(act), 'open role')} on its careers page when we last read it" if un_c else f"{e(c)} has {roles(len(act), 'open role')} right now")
+        shut_c = co_outage(act)
+        all_shut = bool(shut_c) and sum(len(x_[3]) for x_ in shut_c) == len(act)          # nobody can read its own site now: its hiring systems are off, or not back yet
+        last_c, read_c = un_c or all_shut, checked_day(c, act) if act else ""
+        lead = ((((f"{e(c)} had {roles(len(act), 'open role')} on its careers page when we last read it" if last_c else f"{e(c)} has {roles(len(act), 'open role')} right now")
                   + (f", {rem_c:,} of them remote" if rem_c else "") + ". ")
                  + (f"Most are in {', '.join(cats_txt[:-1]) + ' and ' + cats_txt[-1] if len(cats_txt) > 1 else cats_txt[0]}. " if cats_txt else "")
                  + (f"{e(c)} posted these roles here itself; each apply link was checked when the role was published." if all(j.get("direct") for j in act)
-                    else f"Every role here is read from {e(c)}’s own careers page" + (f"; we have not been able to read that page since {fdate(checked_day(c, act), False)}." if un_c
+                    else f"Every role here is read from {e(c)}’s own careers page" + (f"; we have not been able to read that page since {fdate(read_c, False)}." if last_c
                                                                                          else f" and was checked on {fdate(checked_day(c, act), False)}."))) if act else
                 ((f"The last opening of {e(c)} here closed on {fdate(max(x_['closed'] for x_ in arc if x_.get('closed')))}. " if any(x_.get("closed") for x_ in arc) else "")
                  + (f"We read its careers page on {fdate(checked_day(c, js), False)}; the next job it posts will stand on this page."
@@ -14847,8 +14990,10 @@ def main():
         # design, step 3 (19 Nov 2026): the company's first screen in the same framed panel as the lists and the key pages
         # 21 Dec 2026: list_head(), the same first block as every list, with the company's mark beside its name
         pay_h = co_pay.mids
+        wk7 = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+        new7_ = sum(1 for j in act if (j["posted"] or "") >= wk7 and posted_new(j))
         top_c = partial(list_head, [("Companies", "companies/")], f"Jobs at {c}", act or js, pay_span(act, 5)[2:],
-                        name=c, what=f"Listed when last read" if un_c else "Open roles", checked=checked_day(c, act or js), h1_html=f'<div class="jhead cohead">{ava(c, "lg")}<h1>Jobs at {e(c)}</h1></div>',
+                        name=c, new=new7_, what=f"Listed when last read" if last_c else "Open roles", checked=checked_day(c, act or js), h1_html=f'<div class="jhead cohead">{ava(c, "lg")}<h1>Jobs at {e(c)}</h1></div>',
                         line="" if act else f"No open roles today · {len(arc):,} closed, kept below")
         follow_c = f'<button class="btn ghost sm" id="follow" type="button" data-slug="{slug}" data-name="{e(c)}">Follow {e(c)}</button>'
         head_html = (f'<div class="lintro cintro"><div class="cintro-t"><div class="cintro-h"><div><p class="lead">{lead}</p>'
@@ -14863,7 +15008,8 @@ def main():
                         if (cl_ := CLAIMED.get(c)) and (cl_.get("about") or cl_.get("website") or cl_.get("locations")) else "") + "</div>"
                      + '<p class="note">Follow adds a “new roles” count for this company to My jobs, in this browser. No account, no email.</p>'
                      + (f'<p class="note cosrc">Official source: {e(c)} publishes these jobs on <a href="{e(src_[1])}" rel="nofollow noopener">{e(src_[0])}</a>'
-                        + (f" (its hiring system, {e(src_[2])})" if src_[2] else "") + ". Every job here opens its posting there; you apply on that site.</p>" if (src_ := official_source(act)) else "")
+                        + (f" (its hiring system, {e(src_[2])})" if src_[2] else "") + (". Its jobs open there again once that site is back.</p>" if all_shut else f". You apply on that site; the jobs on {e(and_list([x_[1] for x_ in shut_c]))} open again once it is back.</p>" if shut_c
+                           else ". Every job here opens its posting there; you apply on that site.</p>") if (src_ := official_source(act)) else "")
                      # the line the employers' FAQ promises (employer teardown, 26 Nov 2026: "Company pages carry 'Is this your job? Boost it'", and
                      # none did). It opens the employer side of the account on "Company page", with the company's name in the claim form.
                      + ((f'<p class="note coemp"><b>Is this your company?</b> <a href="{P}/account/?as=employer&amp;claim={quote(c)}#company">Claim this page</a> free '
@@ -14876,8 +15022,6 @@ def main():
                      + (('<div class="anch" role="navigation" aria-label="On this page">' + (f'<a href="#jobs">Jobs <b>{len(act):,}</b></a>' if act else "")
                      + ('<a href="#pay">Pay</a>' if pay_rows else "") + ('<a href="#h1b">H-1B</a>' if h1b_years(slug) else "") + ('<a href="#stack">Tech stack</a>' if stack else "") + ('<a href="#where">Locations</a>' if where else "") + ('<a href="#similar">Similar companies</a>' if sim else "")
                      + (f'<a href="#closed">Closed <b>{len(arc):,}</b></a>' if arc else "") + '</div>') if act else ""))
-        wk7 = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-        new7_ = sum(1 for j in act if (j["posted"] or "") >= wk7 and not read_before(j))
         shut7_ = sum(1 for j in arc if (j.get("closed") or "") >= wk7)
         yrs_c = sorted(j["years"] for j in act if j.get("years"))
         lv_ = Counter(j["level"] for j in act if j["level"])
@@ -14886,16 +15030,20 @@ def main():
         co_qa = list(hire_qa)
         # the employer's own site is offline with its whole hiring system (25 Dec 2026, iCIMS): people ask why the page does not open, and "Yes:
         # 6,089 open jobs on its own careers page as of today" was said of a page nobody can read
-        ats_c = str(act[-1].get("id") or "").split("-", 1)[0] if act else ""
-        off_o = OUTAGES.get(ats_c) or {}
-        off_c = (off_o.get("name") or SOURCE_NAME.get(ats_c, ats_c.title())) if ats_c in DOWN and all(str(j.get("id") or "").startswith(ats_c + "-") for j in act) else ""
-        if off_c:
-            off_d = datetime.datetime.fromtimestamp(DOWN[ats_c], datetime.timezone.utc)
-            off_d = f"{off_d.strftime('%B')} {off_d.day}"
-            co_qa.append((f"Why does the {c} careers page not open?", f"It runs on {off_c}, a hiring system that {off_o.get('what') or 'has not answered anyone since ' + off_d}. It is not your browser, and nobody else can apply there "
-                          f"at the moment either. {off_o.get('back_text', '') + ' ' if TODAY <= (off_o.get('back') or '') else ''}The {len(act):,} {'job' if len(act) == 1 else 'jobs'} here keep their full text: save one and apply when the site is back."))
-            co_qa.append((f"Is {c} hiring right now?", f"It had {len(act):,} open {'job' if len(act) == 1 else 'jobs'} on its own careers page when that page could last be read, before it went offline on {off_d}. "
-                          "Some of them may have closed since."))
+        co_shut = ()          # the answers while every open job of the employer runs on a system that is shut
+        st_shut = {x_[2] for x_ in shut_c}
+        st_shut = "back" if st_shut == {"back"} else "told" if "off" not in st_shut and st_shut else "off"
+        if all_shut:
+            one_c, says_c = len(act) == 1, [announced(x_[0])["back_text"] for x_ in shut_c if x_[2] == "told" and announced(x_[0]).get("back_text") and TODAY <= (announced(x_[0]).get("back") or "")]
+            co_shut = ((f"Why does the {c} careers page not open?", "It runs on " + "; and on ".join(f"{nm}, a hiring system that {shut_words(a_, st)}" for a_, nm, st, _ in shut_c) + ". "
+                        + ("This employer’s site has not answered our server yet. " if st_shut == "back" else "") + "".join(x_ + " " for x_ in says_c)
+                        + ("We’ve kept the listing here: save it and apply when the site is back." if one_c else f"We’ve kept the {len(act):,} listings here: save one and apply when the site is back.")),
+                       (f"Is {c} hiring right now?", f"It had {len(act):,} open {'job' if one_c else 'jobs'} on its own careers page when we last read it, on {fdate(read_c)}. "
+                        + ("It may have closed since." if one_c else "Some of them may have closed since.")))
+        elif shut_c:
+            k_off = sum(len(x_[3]) for x_ in shut_c)
+            co_qa.append((f"Is {c} hiring right now?", f"Yes: {len(act) - k_off:,} of its {len(act):,} open jobs here run on systems we can read. The other {k_off:,} {'is' if k_off == 1 else 'are'} on "
+                          + and_list([f"{nm}, which {shut_words(a_, st)}" for a_, nm, st, _ in shut_c]) + f", so {'it' if k_off == 1 else 'some of them'} may have closed since we last read {'it' if k_off == 1 else 'them'}."))
         elif act:
             co_qa.append((f"Is {c} hiring right now?", (f"It had {len(act):,} open {'job' if len(act) == 1 else 'jobs'} on its own careers page when we last read it, on "
                           f"{fdate(checked_day(c, act))}; we have not been able to read that page since, so some of them may have closed.") if un_c else
@@ -14941,7 +15089,8 @@ def main():
                                   + ". Counted from the postings’ own words; the full package is on its careers site and in the offer."))
             if (src_q := src_):
                 co_qa.append((f"Where is the official {c} careers page?", f"{c} publishes its jobs on {src_q[0]}" + (f", through the hiring system {src_q[2]}" if src_q[2] else "")
-                              + f". The {len(act):,} roles listed here were read from there, and “Apply on company site” on each job opens that posting. {SITE} lists the jobs and takes no applications itself."))
+                              + (f". The roles listed here were read from there while the site could be opened. {SITE} lists the jobs and takes no applications itself." if all_shut else
+                                 f". The {len(act):,} roles listed here were read from there, and “Apply on company site” on each job opens that posting. {SITE} lists the jobs and takes no applications itself.")))
                 co_qa.append((f"How do I know a job offer from {c} is real?", f"Check that the role is on {src_q[0]}, where {c} publishes its openings, and apply only there. "
                               "A recruiter who writes from an unrelated address, moves the talk to a messenger at once or asks for money or documents before a contract is a warning sign; the job offer safety page lists the checks."))
         # a venture-backed startup by its own postings (su_cos, 8 Dec 2026): Wellfound shows the stage on each company page; here the
@@ -14967,12 +15116,12 @@ def main():
         empty_c = ((f'<div class="lsec"><div class="sec-head lst" id="list"><h2>Open now at other employers, like the jobs {e(c)} had</h2>'
                     + (f'<a class="more" href="{P}/jobs/{cat_c}/">All {e(rlow_all(CAT[cat_c]))} jobs</a>' if cat_c in CAT and cat_c != OTHER[0] else "") + "</div></div>"
                     + f'<ul class="jobs">{"".join(card(j, full=True) for j in like_c)}</ul>') if like_c else "")
-        listing(f"companies/{slug}/", f"Jobs at {c}", company_title(c, len(act)) if act else f"{c} Careers: No Open Jobs Today"
+        listing(f"companies/{slug}/", f"Jobs at {c}", company_title(c, len(act), all_shut) if act else f"{c} Careers: No Open Jobs Today"
                 + f" ({datetime.date.fromisoformat(TODAY).strftime('%b %Y')}) | {SITE}",
                 f"{c} has no open job here today. " + ("Get a letter when it posts one" if mail_c else "Follow it to hear of the next one") + f", and see {'its past opening' if len(arc) == 1 else f'its {len(arc):,} past openings'} and open jobs like {'it' if len(arc) == 1 else 'them'} at other employers." if not act else
-                company_desc(c, act, new7_, off_c),
-                act, head_html=top_c, warn=down_note(act[0], many=True) if act and down_note(act[-1]) else unseen_note(act[0], many=True) if un_c else "", below=head_html, act_html=follow_c, empty=empty_c, alert_label="" if act else f"Email me the next job at {c}",
-                after=overview + (alert_form(f"new jobs at {c}", q=c) if mail_c else ""), tail=closed + embed, faq=f"jobs at {c}", feed=True, faq_extra=co_qa,
+                company_desc(c, act, new7_, and_list([x_[1] for x_ in shut_c]) if all_shut else "", st_shut),
+                act, head_html=top_c, warn=co_down_note(c, act) if shut_c else unseen_note(act[0], many=True) if un_c else "", below=head_html, act_html=follow_c, empty=empty_c, alert_label="" if act else f"Email me the next job at {c}",
+                after=overview + (alert_form(f"new jobs at {c}", q=c) if mail_c else ""), tail=closed + embed, faq=f"jobs at {c}", feed=True, faq_extra=co_qa, faq_shut=co_shut,
                 index_min=INDEX_MIN_CO)
         # the page lists the company's closed jobs too: a closing changes it as much as a new job
         if arc: PAGE_MOD[f"companies/{slug}/"] = max([PAGE_MOD.get(f"companies/{slug}/", "")] + [(j.get("closed") or "")[:10] for j in arc])
@@ -16033,8 +16182,8 @@ def main():
                         "<li><b>Ask before you spend time.</b> In the first conversation, ask whether this role can be sponsored and for which visa. A past sponsorship does not promise one for this job.</li></ol>"
                         '<div class="tablewrap"><table><tr><th>Country</th><th>Official list</th><th>What it shows</th></tr>'
                         '<tr><td>United States</td><td><a href="https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub" rel="noopener">H-1B Employer Data Hub</a></td><td>Employers that have filed H-1B petitions, searchable by name</td></tr>'
-                        '<tr><td>United Kingdom</td><td><a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers" rel="noopener">Register of licensed sponsors</a></td><td>Organisations licensed to sponsor workers</td></tr>'
-                        '<tr><td>Netherlands</td><td><a href="https://ind.nl/en/public-register-recognised-sponsors" rel="noopener">Register of recognised sponsors</a></td><td>Organisations the immigration service has approved, including for work</td></tr>'
+                        '<tr><td>United Kingdom</td><td><a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers" rel="noopener">Register of licensed sponsors</a></td><td>Organizations licensed to sponsor workers</td></tr>'
+                        '<tr><td>Netherlands</td><td><a href="https://ind.nl/en/public-register-recognised-sponsors" rel="noopener">Register of recognised sponsors</a></td><td>Organizations the immigration service has approved, including for work</td></tr>'
                         '<tr><td>Canada</td><td><a href="https://www.canada.ca/en/employment-social-development/services/foreign-workers/reports.html" rel="noopener">Positive LMIA employers list</a></td><td>Employers that received a positive Labour Market Impact Assessment</td></tr></table></div>')
         return out_
     lap('Perks, employment type, work from anywhere')
@@ -16248,7 +16397,7 @@ def main():
     sal_by_tag = sorted(((t, p_.med, p_.n) for t, p_ in pay_t.items() if p_.n >= 30), key=lambda x: -x[1])
     remote_co = sorted(((c, sum(j["remote"] for j in js if j["active"]), sum(j["active"] for j in js)) for c, js in companies.items()), key=lambda x: (name_weight(x[0]) == 0, -x[1]))      # 22 Dec 2026: Bjakcareer and Gotham Enterprises, who put the same ads up again, stood first
     entry_co = sorted(((c, sum(1 for j in js if j["active"] and j["entry"])) for c, js in companies.items()), key=lambda x: -x[1])
-    week_co = sorted(((c, sum(1 for j in js if j["active"] and (j["posted"] or "") >= week and not read_before(j)), sum(j["active"] for j in js)) for c, js in companies.items()), key=lambda x: (name_weight(x[0]) == 0, -x[1]))
+    week_co = sorted(((c, sum(1 for j in js if j["active"] and (j["posted"] or "") >= week and posted_new(j)), sum(j["active"] for j in js)) for c, js in companies.items()), key=lambda x: (name_weight(x[0]) == 0, -x[1]))
     week_tag = sorted(((t, sum(1 for j in js if (j["posted"] or "") >= week), len(js)) for t, js in by_tag.items()), key=lambda x: -x[1])
     rank = lambda i: f"<strong>{i + 1}</strong>"
     cl = lambda c: f'<a href="{P}/companies/{slugify(c)}/">{e(c)}</a>'
@@ -16294,7 +16443,7 @@ def main():
         old_says = f"{old_all:,} of the {n:,} open postings are older than that and are left out" + (
             ": " + "; ".join(f"{c} has {len(co_act[c]):,} open, {len(co_year[c]):,} of them from the last twelve months" for c in old_co) if old_co else "") + "."
         co_field = lambda js: Counter(CAT[j["cat"]] for j in js if j["cat"] != OTHER[0]).most_common(1)
-        m_rows = [trow([rank(i), cl(c), f"<strong>{len(js):,}</strong>", f"{sum(1 for j in js if (j['posted'] or '') >= week and not read_before(j)):,}", f"{sum(j['remote'] for j in js):,}",
+        m_rows = [trow([rank(i), cl(c), f"<strong>{len(js):,}</strong>", f"{sum(1 for j in js if (j['posted'] or '') >= week and posted_new(j)):,}", f"{sum(j['remote'] for j in js):,}",
                         e(fld[0][0]) if (fld := co_field(js)) else "—"]) for i, (c, js) in enumerate(most_co[:50])]
         # the first three employers of each field, the way the AI answer lays it out
         by_f = defaultdict(Counter)
@@ -16326,7 +16475,7 @@ def main():
     pay_rank = sorted(((c, len(js), sum(bool(j["salary"]) for j in js)) for c, js in big.items()), key=lambda x: (-x[2] / x[1], -x[1]))
     INS.append(insight("pay-transparency", "Pay transparency: which companies publish salaries", "Which employers state the salary in their job postings and which never do, counted from live openings.",
                        f"{SALPCT}% of open roles state a salary where our reader can find it: in the hiring system's pay field or next to a word such as “salary” in the text. "
-                       f"These are the employers, among {len(pay_rank)} with 20 or more open roles, that state it most often. A missing salary here can also mean a wording our rules do not recognise.",
+                       f"These are the employers, among {len(pay_rank)} with 20 or more open roles, that state it most often. A missing salary here can also mean a wording our rules do not recognize.",
                        ["#", "Company", "Open roles", "With a salary", "Share"],
                        [trow([rank(i), cl(c), f"{k_:,}", f"{s_:,}", barc(s_, k_, pctf(s_, k_))]) for i, (c, k_, s_) in enumerate(pay_rank[:50]) if s_],
                        ("with-salary/", "Jobs with the salary listed"), chart=(1, 4)))
@@ -16352,7 +16501,7 @@ def main():
         if len(act_) < 5: continue
         mids_ = PostedPay(act_).mids        # by the year, hourly rates at 2,080 hours, so that two employers can stand side by side
         cfacts[slugify(c)] = dict(name=c, n=len(act_), remote=sum(j["remote"] for j in act_), pay=sum(bool(j["salary"]) for j in act_), med=int(median(mids_)) if len(mids_) >= 15 else 0,
-                                  week=sum(1 for j in act_ if (j["posted"] or "") >= week and not read_before(j)), entry=sum(1 for j in act_ if j["entry"]), old=sum(age_days(j) >= LONG_OPEN for j in act_),
+                                  week=sum(1 for j in act_ if (j["posted"] or "") >= week and posted_new(j)), entry=sum(1 for j in act_ if j["entry"]), old=sum(age_days(j) >= LONG_OPEN for j in act_),
                                   fields=[CAT[k] for k, _ in Counter(j["cat"] for j in act_).most_common(3)], skills=[t for t, _ in Counter(t for j in act_ for t in j["tags"]).most_common(6)])
     write("data/compare.json", json.dumps({s_: [f["name"], f["n"], f["remote"], f["pay"], f["med"], f["week"], f["entry"], f["old"], f["fields"], f["skills"]] for s_, f in cfacts.items()},
                                          ensure_ascii=False, separators=(",", ":")), sitemap=False)
@@ -16566,6 +16715,9 @@ def main():
     fam_bars = '<div class="hbars">' + "".join(
         f'<a href="{P}/{u}"><span class="hn">{e(fn)}</span><span class="hb"><i style="width:{max(2, round(100 * k / max(x[2] for x in INS_FAM)))}%"></i></span><span class="hc">{k:,} jobs</span></a>'
         for u, fn, k in sorted(INS_FAM, key=lambda x: -x[2])) + "</div>" if INS_FAM else ""
+    # written before the page of the outage, which links to it; it links back only to an outage that has a page today
+    out_ats = {a_ for a_ in ("icims",) if a_ in OUTAGES and any(str(j.get("id") or "").startswith(a_ + "-") for j in active)}
+    sys_now = hiring_systems.count(sys.modules[__name__], active) if hiring_systems.page(sys.modules[__name__], active, out_ats) else []
     out_now = outage_page(active) and "icims" in DOWN
     if REM_N:
         INS_PREV["remote/companies/"] = [(c, s_, str(s_), "") for s_, c, _, _ in REM_RANKED[:4]]
@@ -16575,6 +16727,9 @@ def main():
         ct4_ = sorted(CERT_STUDY["certs"], key=lambda c_: -c_["n"])[:4]
         INS_PREV["certifications/"] = [(c_["name"], c_["n"] / CERT_STUDY["read"], f'{100 * c_["n"] / CERT_STUDY["read"]:.1f}%', "") for c_ in ct4_]
         INS.insert(1, ("certifications/", "Certifications employers ask for", "Licenses and certifications counted in US postings: how often each is named, how often it is a must."))
+    if sys_now:
+        INS_PREV[hiring_systems.PATH] = [(r_[1], r_[3], f"{r_[3]:,}", "") for r_ in sorted(sys_now, key=lambda r_: -r_[3])[:4]]
+        INS.insert(1, (hiring_systems.PATH, "Is a careers site down?", "When we last read each hiring system, which one is offline, and which one a careers page runs on. The bars: employers we read on each."))
     INS.insert(1, ("how-many-jobs-are-remote/", "How many jobs are remote", "The share today, by month, by field, by country and by level, beside the figures others give."))
     page("insights/", f"Job Market in Charts: rankings from {n:,} open jobs — {month} | {SITE}",
          "The job market in pictures: where the jobs are, what they pay, who is hiring in each field, which skills pay most. Charts and rankings counted from today’s open postings.",
@@ -17928,7 +18083,7 @@ def main():
                  (f"How should I answer {low} interview questions?", "With a real example: the situation, what you had to do, what you did yourself and the result, with a number. "
                   "This is the STAR method; aim for 60 to 90 seconds an answer."),
                  (f"How do I prepare for {art(low)} {low} interview?",
-                  "Prepare three real stories with a number each (a result, a problem you solved, work with other people), practise them out loud for 60 to 90 seconds"
+                  "Prepare three real stories with a number each (a result, a problem you solved, work with other people), practice them out loud for 60 to 90 seconds"
                   + (f", and revise the skills the postings name most: {', '.join(t for t, _ in top_[:3])}" if top_ else "") + ". Read the posting again the day before: the duties it lists are what they will ask about."),
                  (f"Is {art(low)} {low} interview hard?",
                   (f"It depends on the level: today’s {low} postings ask for {sorted(j['years'] for j in rj if j.get('years'))[len([j for j in rj if j.get('years')]) // 2]} years of experience at the median. " if len([j for j in rj if j.get('years')]) >= 10 else "")
@@ -17944,14 +18099,14 @@ def main():
              f"{n_q} {low} interview questions to prepare for, each with why it is likely to come up (from today’s {n_:,} open {low} postings) and what a good answer shows.",
              crumbs(("Interview questions", "interview-questions/"), (rname, "")) + f'<h1>{e(rname)} interview questions: <span class="hl">{n_q} to prepare for</span></h1>'
              f'<p class="lead">Each question says why it is likely to come up, from what today’s {n_:,} open {e(low)} postings ask for, and what a good answer shows. '
-             f'Prepare a real example for each, then practise it with the <a href="{P}/tools/interview-answer-builder/">interview answer builder</a>. '
+             f'Prepare a real example for each, then practice it with the <a href="{P}/tools/interview-answer-builder/">interview answer builder</a>. '
              f'The card below reads each question aloud; <a href="{P}/interview-practice/">free interview practice</a> sets it beside AI interview practice tools.</p>'
              + facts_
              # The page's one action is the "Practise out loud" card. site.js puts it in front of the first list of questions; this empty
              # list stands where the action belongs, under the figures, so the card is there and the questions follow at once (the card
              # stood under the first heading, below a button that only jumped to it). The plain row stays for a browser without
              # scripts and for readers of the markup; the card takes its place (.vp-go in style.css).
-             + act_row("#practise", "Practise out loud", note="The page reads each question aloud and checks your answer. This site keeps nothing.").replace('class="lact"', 'class="lact vp-go"', 1)
+             + act_row("#practise", "Practice out loud", note="The page reads each question aloud and checks your answer. This site keeps nothing.").replace('class="lact"', 'class="lact vp-go"', 1)
              + '<ol class="iq" hidden></ol>'
              + body_
              + section("Questions to ask them", '<dl class="qa">' + "".join(f"<div><dt>{e(q_t)}</dt><dd>{e(a_t)}</dd></div>" for q_t, a_t in ask_) + "</dl>")
@@ -17977,7 +18132,7 @@ def main():
          crumbs(("Interview questions", "")) + f'<h1>Job interview questions and answers for <span class="hl">{iq_n} jobs</span></h1>'
          '<p class="lead">Pick your work. Each page lists the questions to prepare for, why each is likely to come up, from the skills and situations today’s open postings name, and what a good answer shows.</p>'
          + nums([(f"{iq_n}", "kinds of work"), (f"{iq_q:,}", "questions, each with what a good answer shows"), (f"{len(all_desc):,}", "postings read in full for them"), ("Free", "no sign-up")])
-         + act_row("interview-practice/", "Practise out loud", [("skill-tests/", "Skill tests on SQL, Excel, Python and more")], note="The page reads the questions aloud and times your answers.")
+         + act_row("interview-practice/", "Practice out loud", [("skill-tests/", "Skill tests on SQL, Excel, Python and more")], note="The page reads the questions aloud and times your answers.")
          + section("The questions almost every interview asks", '<ul class="adv-list">' + "".join(f'<li><a href="{P}/{u_}">{e(q_)}</a></li>' for u_, q_ in iq_common) + "</ul>",
                    ("guides/job-interview-tips/", "Job interview tips: prepare, wear, bring")) +
          '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job, for example nurse, analyst or designer" aria-label="Find a job"></p>'
@@ -17985,15 +18140,15 @@ def main():
          + dir_sec(f"Questions for [[{iq_n} kinds of work]]", iq_html, ("tools/interview-answer-builder/", "Interview answer builder"), "The number next to each name is how many questions its page has."), cls="hub")
 
     ip_html = kind_dir(iq_dir, "interview-questions", ("question", "questions"), by_name=True, frag="#practise")
-    ip_qa_more = [("How many times should I practise before an interview?", "Until you can answer the common questions above and the likely ones for your job in your own words, without notes and within a minute or two each. "
+    ip_qa_more = [("How many times should I practice before an interview?", "Until you can answer the common questions above and the likely ones for your job in your own words, without notes and within a minute or two each. "
                    "For most people that is two or three full run-throughs, on different days, and one more the day before."),
                   ("Should I memorize my answers?", "No. Learn the stories and the numbers, not the sentences: a memorized answer sounds read and breaks when the question is worded differently.")]
     ip_qa = ip_qa_more + [("How can I practice for an interview?", "Pick your job below: the page reads each likely question aloud, listens to your answer in the browser and checks its length, whether it has a number and whether you said what you did. "
-              "Practise three real stories out loud for 60 to 90 seconds each, then once more with a friend or a recording."),
+              "Practice three real stories out loud for 60 to 90 seconds each, then once more with a friend or a recording."),
              ("What is the STAR method?", "A way to tell a work story: the Situation, the Task you had, the Action you took and the Result, with a number. Keep the action the longest part and say “I”, not “we”."),
              ("What is the 30-60-90 rule in an interview?", "A short plan for your first three months in the job: what you will learn in the first 30 days, what you will start to change by day 60, and what result you will own by day 90. "
               "Interviewers for senior roles often ask for one."),
-             ("What are the 5 P’s of interviewing?", "A saying, not a fixed method: “prior preparation prevents poor performance”. In practice: read the posting, research the company, prepare your stories, practise them out loud and prepare your own questions."),
+             ("What are the 5 P’s of interviewing?", "A saying, not a fixed method: “prior preparation prevents poor performance”. In practice: read the posting, research the company, prepare your stories, practice them out loud and prepare your own questions."),
              ("How long should an interview answer be?", "Most answers work best in 60 to 90 seconds; “tell me about yourself” in about a minute. Longer answers lose the listener; the practice mode times each one.")]
     # AI interview practice tools compared (ChatGPT, temporary chat, 26 Nov 2026: "free AI interview practice tool to practice job interview
     # questions out loud" answers with a table of Huru, Yoodli, MockIF and others by free limit, voice and AI feedback; ours was not in it
@@ -18015,22 +18170,22 @@ def main():
     ip_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in ip_qa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     page("interview-practice/", f"Free Interview Practice Out Loud: {iq_n} Jobs | {SITE}",
-         f"Practise a job interview out loud for {iq_n} kinds of work: each question read aloud, your answer timed and checked. Free, no sign-up; {len(compare_tools.rows('interview'))} AI tools compared.",
+         f"Practice a job interview out loud for {iq_n} kinds of work: each question read aloud, your answer timed and checked. Free, no sign-up; {len(compare_tools.rows('interview'))} AI tools compared.",
          crumbs(("Interview questions", "interview-questions/"), ("Practice", "")) + '<h1>Free interview practice: <span class="hl">questions read aloud, answers timed</span></h1>'
          f'<p class="lead">Pick your job. The page reads each likely question aloud, listens to your answer in the browser and checks three things: the length, a number, and whether you said what you did. '
          'No sign-up, and this site keeps nothing you say: in Chrome and Edge the browser’s own speech service turns your words into text.</p>'
          # Sections review, batch 5: the page says "pick your job", so the figures and the box that finds a job stand first and
          # the directory under them, as on the hub of interview questions; the advice on structuring an answer follows the box
          # (its id is "top": the hub's styles put it away while a word is typed, so the jobs found stand under the box).
-         + nums([(f"{iq_n}", "kinds of work to practise for"), (f"{iq_q:,}", "likely questions, read aloud one at a time"), ("Free", "no sign-up, nothing recorded")], src=False)
+         + nums([(f"{iq_n}", "kinds of work to practice for"), (f"{iq_q:,}", "likely questions, read aloud one at a time"), ("Free", "no sign-up, nothing recorded")], src=False)
          + '<p class="dirfind"><input type="search" id="dirfilter" placeholder="Type a job, for example nurse, analyst or designer" aria-label="Find a job"></p>'
          + f'<p class="lead" id="dirnone" hidden>No page with these words. The <a href="{P}/tools/interview-answer-builder/">interview answer builder</a> works for any job.</p>'
          + section("Three ways to [[structure an interview answer]]", '<dl class="qa">'
                    "<div><dt>STAR, for “tell me about a time…”</dt><dd>Situation, Task, Action, Result. One sentence each for the first two, most of the time on what you did, and a result with a number.</dd></div>"
                    "<div><dt>“Tell me about yourself”, in about a minute</dt><dd>What you do now, one result you are proud of, and why this job is the next step. Leave your life story out.</dd></div>"
                    "<div><dt>A 30-60-90 day plan, for senior roles</dt><dd>What you will learn by day 30, start to change by day 60 and own by day 90, tied to the goals in the posting.</dd></div></dl>"
-                   f'<p class="note">Write the stories first with the <a href="{P}/tools/interview-answer-builder/">interview answer builder</a>, then practise them here.</p>', sid="top", label="Before you start")
-         + dir_sec(f"Practise for [[{iq_n} kinds of work]]", ip_html, ("interview-questions/", "Read the questions first"), "A name opens its questions with the practice card ready to start.")
+                   f'<p class="note">Write the stories first with the <a href="{P}/tools/interview-answer-builder/">interview answer builder</a>, then practice them here.</p>', sid="top", label="Before you start")
+         + dir_sec(f"Practice for [[{iq_n} kinds of work]]", ip_html, ("interview-questions/", "Read the questions first"), "A name opens its questions with the practice card ready to start.")
          # the questions nearly every interview asks, whatever the job (search check, gap (b): the first results list them with a short
          # answer; ours had the method and no list). Each: what the interviewer is checking, and how to answer; the guide where we have one.
          + section("The questions [[almost every interview]] asks", '<dl class="qa">' + "".join(
@@ -18047,7 +18202,7 @@ def main():
                    ("What are your salary expectations?", "Whether you fit the budget.", "A range from current postings for this work, with its source; ask about the full package before you settle.", "salary-expectations"),
                    ("Why should we hire you?", "Whether you can tie your experience to their needs.", "Two or three things the posting asks for that you have done, each with a result.", ""),
                    ("Do you have any questions for us?", "Interest, and whether you think about the work itself.", "Two or three questions about the work, the team and how success is measured; never “no”.", "questions-to-ask-in-an-interview"))) + "</dl>"
-               + f'<p class="note">Practise them out loud on the page for your job above, and write the stories first with the <a href="{P}/tools/interview-answer-builder/">interview answer builder</a>.</p>',
+               + f'<p class="note">Practice them out loud on the page for your job above, and write the stories first with the <a href="{P}/tools/interview-answer-builder/">interview answer builder</a>.</p>',
                sid="common", label="Common questions")
          + ip_cmp
          + section("Questions about [[interview practice]]", '<dl class="qa">' + "".join(f"<div><dt>{e(q_)}</dt><dd>{e(a_)}</dd></div>" for q_, a_ in ip_qa) + "</dl>", label="Questions"), head=ip_ld, cls="hub sp ipp")
@@ -18272,8 +18427,8 @@ def main():
         "GB": {"cur": "£", "src": ("GOV.UK: Skilled Worker visa, your job", "https://www.gov.uk/skilled-worker-visa/your-job"),
                "rows": [("Skilled Worker visa", "£41,700 a year, or the going rate for the job if that is higher", "the general rule; some jobs and people (for example new entrants) have lower thresholds set on GOV.UK", 41700)]},
         "NL": {"cur": "€", "src": ("IND, the Dutch Immigration and Naturalisation Service: required amounts", "https://ind.nl/en/required-amounts-income-requirements"),
-               "rows": [("Highly skilled migrant, 30 or older", "€5,942 gross a month (2026)", "a recognised sponsor’s job offer", None),
-                        ("Highly skilled migrant, under 30", "€4,357 gross a month (2026)", "a recognised sponsor’s job offer", None),
+               "rows": [("Highly skilled migrant, 30 or older", "€5,942 gross a month (2026)", "a recognized sponsor’s job offer", None),
+                        ("Highly skilled migrant, under 30", "€4,357 gross a month (2026)", "a recognized sponsor’s job offer", None),
                         ("Highly skilled migrant, reduced criterion", "€3,122 gross a month (2026)", "an orientation year, or within 3 years of graduating", None),
                         ("EU Blue Card", "€5,942 gross a month (2026); €4,754 reduced", "a degree and a job of at least six months", None)]},
     }
@@ -18302,7 +18457,7 @@ def main():
     RELO_QA = {"DE": [
         ("Can I move to Germany to look for a job without an offer?",
          "Yes, with the Opportunity Card (Chancenkarte, Section 20a of the Residence Act) if you are from outside the EU and EFTA. You qualify with a vocational or university qualification "
-         "recognised in Germany, or with at least 6 points in its points system (qualification, experience, German or English, age, earlier stays), plus German at A1 or English at B2. "
+         "recognized in Germany, or with at least 6 points in its points system (qualification, experience, German or English, age, earlier stays), plus German at A1 or English at B2. "
          "You must show money for the search, for example a blocked account with at least €1,091 a month (2026). The card is issued for up to one year; you may work part-time up to "
          "20 hours a week and do trial work of up to two weeks per employer. Source: make-it-in-germany.com, read on 26 Nov 2026."),
         ("Is an English-speaking job in Germany the same as visa sponsorship?",
@@ -18971,9 +19126,9 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
         if sk_t == "SQL":
             db_n = Counter(d_ for j in active if "SQL" in j["tags"] for d_ in j["tags"] if d_ in ("PostgreSQL", "MySQL", "SQL Server", "Oracle", "Snowflake", "BigQuery", "Redshift", "SQLite", "MongoDB", "Databricks"))
             if len(db_n) >= 3 and sk_n:
-                iqa.append(("Which SQL database should I practise for?", "The one the employer names. Among today’s " + f"{sk_n:,} open postings that ask for SQL, the databases named most are "
+                iqa.append(("Which SQL database should I practice for?", "The one the employer names. Among today’s " + f"{sk_n:,} open postings that ask for SQL, the databases named most are "
                             + ", ".join(f"{d_} ({k_:,})" for d_, k_ in db_n.most_common(5)) + ". The questions here use standard SQL; PostgreSQL, MySQL, SQL Server and Oracle differ mostly in "
-                            "functions, dates and limits on the number of rows, so read the posting and practise in that one."))
+                            "functions, dates and limits on the number of rows, so read the posting and practice in that one."))
         ild = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": a_, "acceptedAnswer": {"@type": "Answer", "text": b_}} for a_, b_ in iqa]}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
         page(f"skill-tests/{qs_}/", f"{q_['name']} Test: {n_q} Questions with Answers, Beginner to Advanced | {SITE}",
@@ -19106,7 +19261,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
           "<h2>Postings that state the pay, field by field</h2><p>The bar is the share of a field’s postings in which a pay range can be found.</p>"
           + bars_([(f["fn"], f["pay"] / f["n"], f'{pc_(f["pay"], f["n"])}%', f'categories/{f["fs"]}/') for f in by_pay])
           + f"<h2>Why the share differs</h2><p>Some US states require a pay range in a job posting; elsewhere it is the employer’s choice. So the same company often states pay for a role in New York and stays silent for the same role in a state without such a law. "
-            f"A missing figure here can also mean a wording our reader does not recognise.</p>"
+            f"A missing figure here can also mean a wording our reader does not recognize.</p>"
             f"<h2>When a posting is silent</h2><p>Look at what the same kind of work pays where it is stated: the <a href=\"{P}/tools/salary-checker/\">salary checker</a> shows the range for a role and level from postings that publish it, "
             f"and the <a href=\"{P}/tools/offer-check/\">offer check</a> places a figure you were offered among them. The list of <a href=\"{P}/with-salary/\">jobs that state pay</a> leaves the silent ones out.</p>",
           '' + mini([(f["fn"], f["pay"] / f["n"], f'{pc_(f["pay"], f["n"])}%') for f in by_pay]),
@@ -19486,7 +19641,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     adv_desc = [j for j in active if j.get("desc")]
     adv_soft = [("Communication", r"communicat"), ("Working with others", r"collaborat|teamwork|team player"), ("Problem solving", r"problem[- ]solv"),
                 ("Attention to detail", r"attention to detail|detail[- ]oriented"), ("Ownership", r"\bownership\b"), ("Self-starter", r"self[- ](?:starter|motivated|directed)"),
-                ("Organisation", r"\borgani[sz](?:ed|ational skills)\b"), ("Adaptability", r"adaptab|comfortable with ambiguity"), ("Leadership", r"\bleadership\b"),
+                ("Organization", r"\borgani[sz](?:ed|ational skills)\b"), ("Adaptability", r"adaptab|comfortable with ambiguity"), ("Leadership", r"\bleadership\b"),
                 ("Customer focus", r"customer[- ](?:focus|obsess|centric)")]
     adv_rx = [re.compile(rx_, re.I) for _, rx_ in adv_soft]
     adv_have, adv_may = rx_skip(adv_rx)                           # ten searches a description, most of which cannot match
@@ -19511,8 +19666,18 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
     del adv_urls
     advice_ctx["top_roles"] = [(nm_, s_, money(m_), c_) for m_, nm_, s_, c_ in sorted(adv_top, reverse=True)[:12]]
     for a_ in advice_pages.ARTICLES:
+        if a_["slug"] == "jobs-for-teens": a_ = dict(a_, links=[(p_, h_, f"({KIND_N[p_][1]:,} open jobs whose employer names the age)") for p_, (_, h_, _) in AGE_LISTS.items() if p_ in KIND_N] + list(a_["links"]))
         guide(a_["slug"], a_["title"], a_["desc"], a_["cat"], a_["lead"], advice_pages.render(a_, advice_ctx, e, P),
               f'<span class="adv-prev">{e(a_["short"][:120].rsplit(" ", 1)[0])}…</span>', a_["more"], extra_head=advice_pages.faq_ld(a_, json), published=a_.get("published", ""))
+    # the lesson for teachers (25 Dec 2026): first jobs of this day to read in class, one an employer, those that state the pay first
+    ls_seen, ls_jobs = set(), []
+    for j in sorted((j for j in age_jobs(active, 16) if (j["entry"] or not j.get("years")) and not stale(j) and not past_by(j)), key=lambda j: (bool(j["salary"]), j["posted"] or "", j["slug"]), reverse=True):
+        if j["company"] in ls_seen: continue
+        ls_seen.add(j["company"]); ls_jobs.append((f"/job/{j['slug']}/", j["title"], j["company"], short_place(j["location"]), pay_shown(j["salary"]) if j["salary"] else ""))
+        if len(ls_jobs) == 8: break
+    resume_lesson.write(OUT)
+    guide(resume_lesson.SLUG, resume_lesson.TITLE, resume_lesson.DESC, "Resumes and letters", resume_lesson.LEAD, resume_lesson.render(ls_jobs if len(ls_jobs) >= 4 else [], e, P, "jobs-for-16-year-olds/" in KIND_N),
+          f'<span class="adv-prev">{e(resume_lesson.SHORT[:120].rsplit(" ", 1)[0])}…</span>', resume_lesson.MORE, extra_head=resume_lesson.head_ld(json, FULL, SITE, TODAY), published="2026-12-25")
 
     lap('"Jobs for ..." pages: the kinds of work that fit an audience ')
     # "Jobs for ..." pages (jobs_for_pages.py): the searches "jobs for introverts", "jobs without a degree", "what can you do with a
@@ -19611,7 +19776,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
                    f'<div><dt>Does not let postings linger: up to 30 points</dt><dd>The share of its postings that are younger than {LONG_OPEN} days.</dd></div>'
                    "<div><dt>Is hiring now: up to 20 points</dt><dd>The share of its postings published in the last seven days; a fifth or more gives all 20.</dd></div>"
                    "<div><dt>Takes beginners: up to 10 points</dt><dd>The share of internships and junior roles; a tenth or more gives all 10.</dd></div></dl>"
-                   "<p class=\"note\">The score says nothing about what it is like to work there: it measures the postings, and a missing pay figure can also be a wording our reader does not recognise. "
+                   "<p class=\"note\">The score says nothing about what it is like to work there: it measures the postings, and a missing pay figure can also be a wording our reader does not recognize. "
                    f"The table is recounted with every update; the name of the quarter changes four times a year.</p>") + "</div>"
          + section(f"The [[{min(50, len(ohi))} highest]] today", (lambda hd_: ttable(hd_, ohi_rows[:10], cls="rkt rk1")
                    + (kmore(f"Places 11 to {len(ohi_rows)}", ttable(hd_, ohi_rows[10:], cls="rkt rk1")) if len(ohi_rows) > 10 else ""))(
@@ -20119,7 +20284,7 @@ document.getElementById('st-again').onclick=function(){f.reset();out.hidden=true
          "<h2 class='h2s'>Your time zone</h2><p>To show pay in your own currency and the jobs near you before you pick a place, a script on the page reads the time zone your device reports "
          "(for example Europe/Berlin) and looks up its country in a list this site serves to every visitor alike. This happens in your browser; the time zone is not sent to us or kept. "
          "Exchange rates come from the European Central Bank's daily reference rates, which the site copies when it is built, so no request goes to the bank from your browser.</p>"
-         "<h2 class='h2s'>Practising out loud</h2><p>On the interview questions pages the page can read a question aloud and listen to your answer. "
+         "<h2 class='h2s'>Practicing out loud</h2><p>On the interview questions pages the page can read a question aloud and listen to your answer. "
          "It uses your browser’s own speech service: in Chrome that service is run by Google and in Edge by Microsoft, so your words go to them to be "
          "turned into text, under their terms. This site receives none of it and keeps nothing. Typing the answer instead sends nothing anywhere.</p>"
          "<h2 class='h2s'>Your resume</h2><p>A resume you paste on the “For you” page or into a tool is read by a script in your browser. It is never uploaded. The resume builder and the tools keep what you typed in this browser so that it is still there next time.</p>"
@@ -23226,7 +23391,7 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("Hours and kind of contract", "Part-time, nights, weekends, a season or a fixed term.",
          [(u_, *KIND_N[u_]) for u_ in ("part-time/", "weekend/", "night-shift/", *SHIFT_LISTS, "temporary/", "summer/", "contract/") if u_ in KIND_N]),
         ("A first job", "For students and new graduates, people with little or no experience, or who need a second chance.",
-         [(u_, *KIND_N[u_]) for u_ in ("entry-level/", "internships/", "no-experience-jobs/", "fair-chance-jobs/") if u_ in KIND_N] + [(u_, *KIND_N[u_]) for u_ in SEASON if u_ in KIND_N]),
+         [(u_, *KIND_N[u_]) for u_ in ("entry-level/", "internships/", "no-experience-jobs/", "jobs-for-16-year-olds/", "jobs-for-14-year-olds/", "fair-chance-jobs/") if u_ in KIND_N] + [(u_, *KIND_N[u_]) for u_ in SEASON if u_ in KIND_N]),
         ("Where the work is done", "From home, split between home and an office, or from any country.",
          [(u_, *KIND_N[u_]) for u_ in ("remote/", "hybrid/", "work-from-anywhere/") if u_ in KIND_N]),
         ("Who the employer is, and what it offers", "Public bodies, charities, venture-backed startups, and employers that help with a visa.",
@@ -23790,7 +23955,8 @@ tick();setInterval(tick,20000);setTimeout(function(){{location.reload()}},360000
         ("trends/", "Hiring trends", "how open jobs move week by week, by field and skill"),
         ("salaries/", "Salaries from open postings", "advertised pay by role, skill and place, with the sample size"),
         ("reports/", "Monthly hiring reports", "one dated page per month that stops changing when the month ends"),
-        ("status/", "Data status", "what the latest update read and how fresh the open jobs are")) if u_ in URLS]
+        ("status/", "Data status", "what the latest update read and how fresh the open jobs are"),
+        (hiring_systems.PATH, "Hiring systems", "when each of the systems behind employers’ careers pages was last read, and which one is offline")) if u_ in URLS]
     page("press/", f"Press: Facts, Figures and Contact | {SITE}",
          f"For journalists writing about {SITE}: what the site is, who runs it, today’s figures with their method, the data pages to quote, the logo and the press contact.",
          khero(crumbs(("Press", "")), "For the press", f"{e(SITE)} for the press",
@@ -24131,6 +24297,8 @@ All of them on one page: {FULL}/help/{llm_help}
                "jobs/work-from-home": ("work-from-home/", "Work-from-home jobs"), "jobs/high-paying": ("high-paying-jobs/", "High-paying jobs"),
                "jobs/hiring-immediately": ("hiring-immediately/", "Jobs hiring immediately"), "jobs/daily-pay": ("daily-pay-jobs/", "Daily-pay jobs"),
                "jobs/fair-chance": ("fair-chance-jobs/", "Fair-chance jobs"),
+               **({k_: ("jobs-for-16-year-olds/", "Jobs for 16-year-olds") for k_ in ("jobs-hiring-at-16", "jobs-that-hire-at-16", "jobs-for-teens", "teen-jobs", "jobs-for-teenagers", "jobs-for-17-year-olds", "jobs/teens", "jobs-for-minors")} if "jobs-for-16-year-olds/" in KIND_N else {}),
+               **({k_: ("jobs-for-14-year-olds/", "Jobs for 14- and 15-year-olds") for k_ in ("jobs-hiring-at-14", "jobs-hiring-at-15", "jobs-that-hire-at-14", "jobs-that-hire-at-15", "jobs-for-15-year-olds", "jobs-for-14-and-15-year-olds")} if "jobs-for-14-year-olds/" in KIND_N else {}),
                # 18 Dec 2026: more "/jobs/<list>/" and short addresses that answered "Page not found"
                "jobs/full-time": ("full-time-jobs-near-me/", "Full-time jobs"), "jobs/junior": ("entry-level/", "Entry-level jobs"),
                "jobs/entry": ("entry-level/", "Entry-level jobs"), "jobs/urgent": ("hiring-immediately/", "Jobs hiring immediately"),

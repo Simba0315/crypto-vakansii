@@ -228,14 +228,23 @@ def live_rows(after="", limit=400, most=3_000_000):
     return {"rows": out, "next": more}
 
 
-DOWN_KEPT = [0.0, []]
+DOWN_KEPT = [0.0, [], 0]            # when last asked, the rows of the last reading that worked, and the time of that reading (0: none yet)
 
 
 def live_downs():
     """live.py's table down, kept a minute: [(hiring system, offline since, back at or 0)], in seconds since 1970."""
     if time.monotonic() - DOWN_KEPT[0] > 60 or not DOWN_KEPT[0]:
-        DOWN_KEPT[:] = [time.monotonic(), [(a, s, b or 0) for a, s, b in live_row("SELECT ats, since, back FROM down", ()) or [] if a and s]]
+        got = live_row("SELECT ats, since, back FROM down", ())
+        # a reading that fails is no news of a recovery: what was known stays, and it is tried again in ten seconds (25 Dec 2026)
+        if got is None: DOWN_KEPT[0] = time.monotonic() - 50
+        else: DOWN_KEPT[:] = [time.monotonic(), [(a, s, b or 0) for a, s, b in got if a and s], int(time.time())]
     return DOWN_KEPT[1]
+
+
+def live_down_at():
+    """When live_downs() last could read the table, in seconds since 1970, or 0: only then its answer says anything about the hiring systems."""
+    live_downs()
+    return DOWN_KEPT[2]
 
 
 def live_down():

@@ -361,6 +361,13 @@ class Handler(SimpleHTTPRequestHandler):
         if path == LATEST:
             # The newest open jobs, those live.py found since the last upload first: "found 3 minutes ago" is the real time we saw them
             qs = urllib.parse.parse_qs(self.path.partition("?")[2])
+            if (qs.get("down") or [""])[0] == "1":
+                # which hiring systems our server cannot reach, and which came back, for the open page of /insights/hiring-systems/ (25 Dec 2026).
+                # No answer when the store has not been read in the last ten minutes: an empty one would read as "nothing is down"
+                read_ = records.live_down_at()
+                if time.time() - read_ > 600: return self.send_json(503, {"error": "not known at the moment"}, [("Cache-Control", "no-store")])
+                return self.send_json(200, {"at": read_, "down": {a: int(s_) for a, s_ in records.live_down().items()}, "back": {a: int(b_) for a, b_ in records.live_back().items()}},
+                                      [("Cache-Control", "public, max-age=60")])
             if (qs.get("checked") or [""])[0] == "1":
                 # When live.py last read each company's board to the end (its table read_ok), for the build's "re-checked on the employer's
                 # own list in the last 24 hours" (build.py FACTS), which counted only the hourly collector's reads and said 57% while this
@@ -369,7 +376,9 @@ class Handler(SimpleHTTPRequestHandler):
                 if not CHECKED_ANSWER[1] or time.monotonic() - CHECKED_ANSWER[0] > 300:
                     now_ = time.time()
                     rows_ = records.live_row("SELECT company, at FROM read_ok WHERE at >= ?", (now_ - 8 * 86400,)) or []
-                    CHECKED_ANSWER[:] = [time.monotonic(), {"at": int(now_), "read_ok": {str(c): int(a) for c, a in rows_ if c and a}, "down": {a: int(s_) for a, s_ in records.live_down().items()}, "back": {a: int(b_) for a, b_ in records.live_back().items()}, "pace": records.live_pace()}]
+                    CHECKED_ANSWER[:] = [time.monotonic(), {"at": int(now_), "read_ok": {str(c): int(a) for c, a in rows_ if c and a}, "pace": records.live_pace()}
+                                         # left out when it cannot be read: the build then takes what outages.json knows (build.live_read_ok)
+                                         | ({"down": {a: int(s_) for a, s_ in records.live_down().items()}, "back": {a: int(b_) for a, b_ in records.live_back().items()}, "down_at": records.live_down_at()} if records.live_down_at() else {})]
                 return self.send_json(200, CHECKED_ANSWER[1], [("Cache-Control", "public, max-age=300")])
             if (qs.get("found") or [""])[0] == "1":
                 # What live.py found and closed since the last upload, for the hourly record (live_take.py). The same jobs stand on their own

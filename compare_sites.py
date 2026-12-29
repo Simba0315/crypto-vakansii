@@ -813,7 +813,7 @@ SITES += [
                                          "the source, plus employers' own campaigns."),
             ("Where you apply", "Quick Apply on Talent.com, or Apply sends you to the site that posted the job, which it says is often a "
                                 "third-party platform rather than the employer."),
-            ("How fresh the listings are", "No refresh time is stated. The help centre asks you to report a job that shows as expired or "
+            ("How fresh the listings are", "No refresh time is stated. The help center asks you to report a job that shows as expired or "
                                            "out of date."),
             ("Kinds of jobs", "Jobs of every kind: more than 30 million from over a million companies in 77 countries."),
         ),
@@ -1157,7 +1157,7 @@ SITES += [
             ("Kinds of jobs", "Jobs and internships for students and graduates, plus career events."),
         ),
         them_better=[
-            "Tied to 1,600+ schools and their career centres, with internships and first jobs as its focus.",
+            "Tied to 1,600+ schools and their career centers, with internships and first jobs as its focus.",
             "Mobile apps on the App Store and Google Play.",
         ],
         us_better=[
@@ -2095,7 +2095,7 @@ NOT_SOURCED = {
                        "cryptojobslist.com home, /about and /hire returned 403 on 14 Nov 2026"],
     "web3-career": ["Price for job seekers", "Account needed to apply", "How fresh the listings are"],
     # read on 24 Nov 2026
-    "ziprecruiter": ["Payment methods", "www.ziprecruiter.com showed a human check; read its help centre and its 10-K instead"],
+    "ziprecruiter": ["Payment methods", "www.ziprecruiter.com showed a human check; read its help center and its 10-K instead"],
     "glassdoor": ["How fresh the listings are", "Kinds of jobs", "Payment methods"],
     "simplyhired": ["Where you apply", "Payment methods"],
     "jooble": ["Account needed to apply", "How fresh the listings are", "Payment methods"],
@@ -2115,7 +2115,7 @@ NOT_SOURCED = {
     # read on 25 Nov 2026
     "google-for-jobs": ["Price for job seekers", "Payment methods"],
     "ladders": ["Price to post one job", "How fresh the listings are", "Payment methods",
-                "theladders.com answered \"Ladders is currently available only in the United States and Canada\"; read its help centre instead"],
+                "theladders.com answered \"Ladders is currently available only in the United States and Canada\"; read its help center instead"],
     "craigslist": ["Price for job seekers", "Account needed to apply", "the about and FAQ index pages state no figures"],
     "levels-fyi": ["Where the jobs come from", "Payment methods"],
     "governmentjobs": ["How fresh the listings are", "Payment methods"],

@@ -108,7 +108,7 @@ QUIZZES = {
         "Conditional formatting", "Data validation", "Charts", "Text functions", "Lookups", "Lookups", "SUMIFS and COUNTIFS", "Dates",
         "Data cleaning", "Power Query", "Lookups", "SUMIFS and COUNTIFS", "Conditional formatting", "Dynamic arrays",
     ], qa=[
-        ("What is on an Excel test for a job?", "Most employer tests check formulas and references ($), lookups (VLOOKUP, XLOOKUP or INDEX/MATCH), SUMIFS and COUNTIFS, PivotTables, sorting and filtering, and often charts, conditional formatting and cleaning messy data. Many are done in a real workbook, so practise in Excel itself, not only by reading."),
+        ("What is on an Excel test for a job?", "Most employer tests check formulas and references ($), lookups (VLOOKUP, XLOOKUP or INDEX/MATCH), SUMIFS and COUNTIFS, PivotTables, sorting and filtering, and often charts, conditional formatting and cleaning messy data. Many are done in a real workbook, so practice in Excel itself, not only by reading."),
         ("How can I test my Excel skills?", "Take a self-test like this one to see which areas you miss, then rebuild each answer in a real workbook. A good practical check: take a messy export, clean it, summarize it with a PivotTable and chart the result without looking anything up."),
         ("Is Excel hard to learn?", "The basics (typing data, SUM, sorting, filters) come quickly. Lookups, SUMIFS and PivotTables take more practice, and Power Query, dynamic arrays and macros more again. Most office jobs need the first two groups."),
         ("What does “advanced Excel” mean in a job posting?", "It is used loosely. Usually it means confident lookups, SUMIFS, PivotTables and clear charts; for analyst roles it can also mean Power Query, dynamic arrays such as FILTER, or macros. Read the rest of the posting, or ask, to know which."),
@@ -216,7 +216,7 @@ QUIZZES = {
         "Pipes", "Logs", "SSH", "Disk usage", "Permissions", "Finding files", "Processes", "SSH", "Cron", "Services",
         "Disk usage", "Redirection", "Networking", "Disk usage",
     ], qa=[
-        ("How can I test my Linux skills?", "Use a real shell: a small cloud server, a virtual machine, or WSL on Windows. Do everyday jobs without looking anything up: find a big file, follow a log, fix a permission, schedule a task, restart a service and read its logs. A self-test like this one shows which of those to practise."),
+        ("How can I test my Linux skills?", "Use a real shell: a small cloud server, a virtual machine, or WSL on Windows. Do everyday jobs without looking anything up: find a big file, follow a log, fix a permission, schedule a task, restart a service and read its logs. A self-test like this one shows which of those to practice."),
         ("Is Linux hard to learn?", "The first commands come quickly. What takes longer is the system around them (permissions, processes, services, networking) and reading logs calmly when something breaks, which is what hiring tests check."),
         ("Which Linux commands should I know for an interview?", "Files (ls, cd, cp, mv, rm, find), reading and searching text (cat, less, tail, grep and pipes), permissions (chmod, chown, sudo), processes (ps, top, kill), services (systemctl, journalctl), disk (df, du), networking (ssh, ss, curl) and cron."),
         ("What is Linux used for?", "Running most web servers, cloud machines and containers, as well as Android phones, routers and many other devices. Developers and operations staff use it daily even when their own laptop runs something else."),

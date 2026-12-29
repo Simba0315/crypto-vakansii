@@ -2,23 +2,23 @@
   "icims": {
     "name": "iCIMS",
     "since": "2026-12-17T16:00:00Z",
-    "what": "took all its products offline on December 17 while it looks into a possible security incident",
-    "back": "2026-12-29",
-    "back_text": "iCIMS expects its customers’ access to return no earlier than December 29.",
+    "what": "took all its products offline on December 17 and has since confirmed that someone had broken into its network",
+    "back": "2027-01-03",
+    "back_text": "iCIMS has withdrawn December 29 and has not named a new date. It says customers will not get its 24-hour notice before the end of this week at the earliest, and that access will return in waves over several days.",
     "status": "https://icimsstatuspage.statuspage.io/",
-    "as_of": "2026-12-25",
+    "as_of": "2026-12-29",
     "page": "insights/icims-outage/",
-    "back_short": "Access returns no earlier than December 29.",
+    "back_short": "December 29 is off, no new date yet.",
     "latest": {
-      "at": "December 24, 5 PM ET",
+      "at": "December 28, 6 PM ET",
       "points": [
-        "The date has not changed: customers’ access returns no earlier than Tuesday, December 29.",
-        "iCIMS begins its own restoration work on December 26 and 27. That does not open the careers sites yet.",
-        "Every customer gets at least 24 hours’ notice, and a statement from an outside forensic firm that the environment is secure.",
-        "Whether any data was accessed is still not known."
+        "Access does not return on December 29. iCIMS will name a new date once it can confirm it, and does not expect to send its 24-hour notice before the end of this week at the earliest.",
+        "It is a confirmed security incident: someone got into the iCIMS network without permission. iCIMS believes the threat is contained, and an outside forensic firm is still checking that.",
+        "Employers come back in waves over a period of days, so the first day will not open every careers site.",
+        "Whether any customer data was accessed or taken has not been determined."
       ],
-      "next": "Its next message is due by 5 PM ET on December 25.",
-      "next_by": "2026-12-25"
+      "next": "Its next message is due by 5 PM ET on December 29.",
+      "next_by": "2026-12-29"
     },
     "log": [
       [
@@ -46,8 +46,12 @@
         "iCIMS moves the date. Its own restoration work begins on December 26 and 27, and customers’ access returns no earlier than December 29. It promises customers at least 24 hours’ notice and a statement from an outside forensic firm that the environment is secure."
       ],
       [
-        "December 23 and 24",
-        "No change: iCIMS repeats December 29 as the earliest day."
+        "December 23 to 27",
+        "No change: iCIMS repeats December 29 as the earliest day, and at least 24 hours’ notice before it."
+      ],
+      [
+        "December 28, 6 PM ET",
+        "iCIMS confirms unauthorized access to its network, says it believes the threat is contained, and withdraws December 29. There is no new date; access will return in waves, with at least 24 hours’ notice before the first."
       ]
     ]
   }

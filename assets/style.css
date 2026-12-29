@@ -7338,6 +7338,35 @@ main>.banner.down{margin:16px 0 26px}
 .olast li{position:relative;padding-left:24px;font-size:16.5px;line-height:1.5}
 .olast li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--amber)}
 .olast li:first-child{font-weight:650}
+/* /insights/hiring-systems/ (25 Dec 2026): a dot says whether a system answers; the box names the system behind an address */
+.hs{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-style:normal;white-space:nowrap}
+.hs::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--muted)}
+.hs.on::before{background:var(--brand);box-shadow:none}
+.hs.off::before{background:var(--amber);box-shadow:none}
+.hs.back::before{box-shadow:inset 0 0 0 3px var(--amber)}
+.hsys{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;width:min(430px,42vw)}
+.hsys a{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:4px 13px 4px 11px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text);font-size:14px;text-decoration:none}
+.hsys a:hover{border-color:var(--text)}
+.hsys .hs{gap:0}
+.hsf{flex:1 1 100%;max-width:720px}
+.hsf label{display:block;margin:0 0 8px;font-weight:650;font-size:15px}
+.hsf>span{display:flex;gap:10px}
+.hsf input{flex:1;min-width:0;min-height:48px;padding:10px 18px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text);font-size:16px}
+.hsf input:focus{border-color:var(--text)}
+.hso{margin:12px 0 0;max-width:70ch;font-size:16px;line-height:1.5}
+.hst-t small{display:block;margin-top:3px;color:var(--muted);font-size:13px;line-height:1.4}
+.hst-t .hst{white-space:nowrap}
+.hst-t td{vertical-align:top}
+.hst-t td a{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.hst-t td a:hover{text-decoration-color:currentColor}
+.hst-t code{font-size:13.5px;white-space:nowrap}
+.hst-t td:last-child{white-space:nowrap}
+.hst-t tr:target{background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.hsl .hs{margin-right:4px}.hsl .hs~.hs{margin-left:14px}
+@media(max-width:900px){.hsys{width:100%}}
+@media(max-width:600px){.hsf>span{flex-direction:column}.hsf .btn{min-height:48px}.hsl .hs{display:flex;margin:10px 0 2px}.hsl .hs~.hs{margin-left:0}.hst-t thead{display:none}
+  .hst-t,.hst-t tbody{display:block}.hst-t tr{display:flex;flex-wrap:wrap;gap:10px 14px;padding:16px;border-top:1px solid var(--line)}.hst-t tr:first-child{border-top:0}
+  .tablewrap .hst-t tbody td:is(*,:first-child,:last-child){display:block;padding:0!important;border:0;white-space:normal}.hst-t td:nth-child(-n+3){flex:1 0 100%}.hst-t td:nth-child(n+4){white-space:nowrap!important}.hst-t td[data-l]::before{content:attr(data-l) " ";color:var(--muted);font-size:13px}.hst-t .nst{display:none}}
 .odots{width:min(400px,40vw)}
 .odots>p{margin:0 0 12px;font-size:15px}
 .odots>p b{font:700 34px/1 var(--display);letter-spacing:-.02em;margin-right:4px}

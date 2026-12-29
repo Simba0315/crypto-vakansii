@@ -2974,7 +2974,7 @@ def mend_hours(rec, text=None):
 
 
 import pay_words
-import open_to, tongues
+import min_age, open_to, tongues
 WAGE_STORED = Path(__file__).with_name("wage_stored.json.gz")      # {"the hourly pay a record holds|the one its text states": [ids]}: every open hourly job of 24 Dec 2026, read on our server
 _wage_st = None
 
@@ -3269,29 +3269,56 @@ _r = {"remote": True, "location": "Worldwide", "anywhere": True}; assert not men
 _r = {"remote": True, "location": "Austin, TX"}; assert not mend_open(_r, "You must reside in the US.") and "open_to" not in _r
 
 
+def mend_age(rec, text=""):
+    """The youngest age the posting hires at, 14 to 17, where the employer names it (min_age.py, 25 Dec 2026). Like mend_open: a kept text that was cut never takes away what
+    the whole one said, unless it speaks of the worker's age itself. A 0 is written only where AGE_STORED holds an age: the employer has changed the text since, and the old
+    answer must not come back."""
+    if not (words := text or rec.get("desc") or ""): return False
+    if not (got := min_age.read(words)) and not text and rec.get("min_age") and len(words) > 7000 and not min_age.names(words): return False
+    was = dict(rec)
+    if got: rec["min_age"] = got
+    elif "min_age" in _store().get(rec.get("id"), ()): rec["min_age"] = 0
+    else: rec.pop("min_age", None)
+    return rec != was
+
+
 POSTING_STORED = Path(__file__).with_name("posting_stored.json.gz")   # {a change, as JSON: [ids]}: the open jobs of 24 Dec 2026, their whole texts read again on our server
 LANGS_STORED = Path(__file__).with_name("langs_stored.json.gz")       # the same for the languages they ask for
 OPEN_STORED = Path(__file__).with_name("open_stored.json.gz")         # and for the countries a remote job is open to (open_to.py)
+AGE_STORED = Path(__file__).with_name("age_stored.json.gz")           # and for the youngest age they hire at (min_age.py), 25 Dec 2026: hiring systems from A to J so far
 _posting_st = None
 
 
-def mend_from_store(rec):
-    """What POSTING_STORED says of a record whose text is gone (or was cut at 12,000 characters). A field that holds something else by now stays."""
+def _store():
+    """{id: {field: answer}} of the four files."""
     global _posting_st
     if _posting_st is None:
         _posting_st = {}
-        for f_ in (POSTING_STORED, LANGS_STORED, OPEN_STORED):
+        for f_ in (POSTING_STORED, LANGS_STORED, OPEN_STORED, AGE_STORED):
             try: at_ = json.loads(gzip.decompress(f_.read_bytes()))
             except (OSError, ValueError, EOFError): continue
             for k_, ids_ in at_.items():
                 for i_ in ids_: _posting_st[i_] = {**_posting_st.get(i_, {}), **json.loads(k_)}
-    if not (ch := _posting_st.get(rec.get("id"))): return False
+    return _posting_st
+
+
+_r = {"desc": "<p>Must be at least 16 years of age.</p>"}; assert mend_age(_r) and _r["min_age"] == 16 and not mend_age(_r), _r
+_r["desc"] = ""; assert not mend_age(_r) and _r["min_age"] == 16 and mend_age(_r, "Must be 18 years or older.") and "min_age" not in _r, _r
+_r = {"min_age": 15, "desc": "<p>Cut.</p>" * 900}; assert not mend_age(_r) and _r["min_age"] == 15
+_r["desc"] += "<p>Must be 18 years or older.</p>"; assert mend_age(_r) and "min_age" not in _r
+
+
+def mend_from_store(rec):
+    """What POSTING_STORED says of a record whose text is gone (or was cut at 12,000 characters). A field that holds something else by now stays."""
+    if not (ch := _store().get(rec.get("id"))): return False
     done = False
     for k, v in ch.items():
         if k == "perks":
             if {*v, "Degree or equivalent experience"} & {*(rec.get("perks") or [])}: continue
             rec["perks"] = (rec.get("perks") or []) + v; done = True
         elif k == "langs": done |= "langs" not in rec and mend_langs(rec, v)          # a text read since says it better
+        elif k == "min_age":
+            if k not in rec and not 0 < len(rec.get("desc") or "") <= 7000: rec[k] = v; done = True            # a whole text that is still here has the word
         elif k == "open_to":
             # the same; and with the text gone or cut (mend_open), "none" of an earlier rule and "Europe" where the text says the EU (24 Dec 2026). Any other answer
             # in the record is newer than this file
@@ -3309,7 +3336,7 @@ def mend_postings(jobs):
     n = sum(mend_from_store(j) for j in jobs)
     n += sum(mend_posting(j) for j in jobs if not j.get("desc") and (j.get("salary") or "").endswith(("a day", "a week", "a month", "a year")))
     held = [j for j in jobs if j.get("desc")]
-    n += sum(mend_open(j) for j in held)
+    n += sum(mend_open(j) for j in held) + sum(mend_age(j) for j in held)
     # what one run of 24 Dec 2026 took for preferred because of a bare "Not Required" above it (see _YP_BARE): too few for the sample below to show
     n += sum(mend_years(j, t_) for j in held if j.get("years_pref") and not j.get("years") and _YP_WISH.search(t_ := strip_html(j["desc"])))
     return n + sum(mend_posting(j) for j in held)
@@ -3323,7 +3350,7 @@ def mends():
     global _mends
     if not _mends:
         at = Path(__file__).parent
-        files = [at / f for f in ("collect.py", "work_hours.py", "shifts.py", "tongues.py", "pay_words.py", "pay_told.py", "open_to.py")] + sorted([*at.glob("*_stored.json*"), *at.glob("*_fixed.json")])
+        files = [at / f for f in ("collect.py", "work_hours.py", "shifts.py", "tongues.py", "pay_words.py", "pay_told.py", "open_to.py", "min_age.py")] + sorted([*at.glob("*_stored.json*"), *at.glob("*_fixed.json")])
         _mends = hashlib.md5(b"".join(hashlib.md5(f.read_bytes()).digest() for f in files if f.exists())).hexdigest()[:6]
     return _mends
 
@@ -3554,7 +3581,7 @@ def norm(company, ats, jid, title, url, location, remote, dept, posted, text, sa
     mend_posting(rec, text); mend_langs(rec, tongues.tongues(rec["title"], text))
     whole_ = (a[1] if len(a) > 1 else k.get("desc")) or ""          # Lever's closing part ("additional": "You must reside in Canada.") is in the page's text alone
     whole_ = whole_ if isinstance(whole_, str) and len(whole_) > len(text) else text
-    mend_open(rec, whole_); mend_visa(rec, whole_)
+    mend_open(rec, whole_); mend_visa(rec, whole_); mend_age(rec, whole_)
     if any(t_ in TAGS_AGAIN for t_ in rec["tags"]): rec["tv"] = TAGS_V          # its skills are read by today's rules (mend_tags)
     return rec
 
@@ -3574,6 +3601,10 @@ _rs = [{"id": "a", "salary": "$18 an hour"}, {"id": "b", "tags": ["BLS"], "desc"
 assert mend_postings(_rs) == 4 and mend_postings(_rs) == 0, _rs
 assert _rs == [{"id": "a", "salary": "$18 - $24 an hour", "perks": ["No degree required"]}, {"id": "b", "tags": ["BLS", "ACLS"], "desc": _rs[1]["desc"], "hybrid": True, "perks": ["No degree required"]},
                {"id": "c", "salary": "$20 an hour", "perks": ["Degree or equivalent experience"]}, {"id": "d", "salary": ""}], _rs
+_posting_st = {i_: {"min_age": 16} for i_ in "abc"}
+_rs = [{"id": "a"}, {"id": "b", "min_age": 14}, {"id": "c", "desc": "<p>Must be 18.</p>"}]
+assert [mend_from_store(r_) for r_ in _rs] == [True, False, False] and [r_.get("min_age") for r_ in _rs] == [16, 14, None], _rs
+_r = {"id": "a"}; assert mend_age(_r, "Must be 18 years or older.") and _r["min_age"] == 0 and not mend_from_store(_r) and not mend_age(_r, "Must be 18."), _r          # the text has changed since
 _posting_st = {i_: {"open_to": ["EU"]} for i_ in "abcde"}
 _rs = [{"id": "a"}, {"id": "b", "open_to": []}, {"id": "c", "open_to": ["Europe"]}, {"id": "d", "open_to": ["Canada"]}, {"id": "e", "open_to": [], "desc": "<p>Short.</p>"}]
 assert [mend_from_store(r_) for r_ in _rs] == [True, True, True, False, False] and not any(mend_from_store(r_) for r_ in _rs) and _rs[3]["open_to"] == ["Canada"], _rs
