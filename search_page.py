@@ -54,6 +54,35 @@ def address(qs):
     return "/jobs/?" + urllib.parse.urlencode(keep)
 
 
+def placed(qs):
+    """The address of the same search with its place written as this page writes it, or "" when it already is. An assistant, or a link on another
+    site, says ?loc=Saudi+Arabia, ?loc=Dallas,+TX or ?location=Berlin: the page drawn here dropped the place without a word and listed the jobs of
+    the whole world (29 Dec 2026; app.js has read such a place since 2 Dec, but only in a browser). serve.py sends the reader to this address."""
+    import ask_jobs
+    import build
+    g = search_engine.geo()
+    known = {slug for _, slug, _ in build.PLACES} | set(g["names"].values())
+    if one(qs, "loc") in known or not one(qs, "loc") and one(qs, "city"): return ""
+    k = next((k for k in ("loc", "location", "l", "country") if one(qs, k)), "")
+    if not k: return ""
+    said = " ".join(one(qs, k).split())[:60]
+    if k == "loc" and said == said.lower(): said = said.replace("-", " ")
+    if k == "country" and re.fullmatch(r"[A-Za-z]{2}", said):                # the code of a country, never of a state: CA is Canada here
+        w = {"loc": next((slug for _, slug, rule in build.PLACES if rule == said.upper()), ""), "city": "", "remote": False}
+    else: w = ask_jobs.place(said)
+    town = w["city"]
+    if town:                                                                 # in the reader's own letters: the page's heading shows them
+        name, _, state = town.partition(", ")
+        i = said.lower().find(name)
+        name = said[i:i + len(name)] if i >= 0 else name
+        town = (name.title() if name == name.lower() else name) + (", " + state.upper() if state else "")
+    q = {k_: v for k_, v in qs.items() if k_ in NAMES and k_ not in ("loc", "city")}
+    if w["loc"]: q["loc"] = [w["loc"]]
+    if town or one(qs, "city"): q["city"] = [town or one(qs, "city")]
+    if w["remote"]: q["remote"] = ["1"]
+    return address(q)
+
+
 def menus(template):
     """The words of the menus in the built page: {"loc": {"germany": "🇩🇪 Germany"}, "cat": {...}, "lvl": {...}, "etype": {...}}."""
     out = {}
@@ -205,6 +234,14 @@ def _test():
     assert params(q("rc=0&remote=1"))["rc"] == "" and params(q("rc=us&remote=1"))["rc"] == "US"
     assert asked(q("loc=germany")) and not asked(q("utm_source=x&gclid=1")) and not asked(q("sort=sal")) and not asked(q("q=")) and not asked({})
     assert address(q("utm_source=x&skills=C%2B%2B&loc=germany")) == "/jobs/?loc=germany&skills=C%2B%2B"
+    import build
+    for s, want in (("q=nurse&loc=Saudi+Arabia", "/jobs/?q=nurse&loc=saudi-arabia"), ("loc=Dubai", "/jobs/?loc=uae"), ("loc=Qatar&utm_source=x", "/jobs/?city=Qatar"), ("loc=riyadh", "/jobs/?city=Riyadh"),
+                    ("loc=Dallas,+TX", "/jobs/?city=Dallas%2C+TX"), ("location=Munich, Germany&remote=1", "/jobs/?loc=germany&city=Munich&remote=1"), ("country=SA", "/jobs/?loc=saudi-arabia"), ("loc=United+Arab+Emirates", "/jobs/?loc=uae"),
+                    ("country=ca&q=x", "/jobs/?q=x&loc=canada"), ("l=Remote", "/jobs/?remote=1"), ("loc=Remote (US)", "/jobs/?loc=united-states&remote=1"), ("loc=Germany&city=Bonn", "/jobs/?loc=germany&city=Bonn"),
+                    ("loc=germany", ""), ("city=Riyadh", ""), ("city=Riyadh&country=SA", ""), ("q=nurse", ""), ("where=Chicago, IL", ""), ("loc=", "")):
+        assert placed(q(s)) == want, (s, placed(q(s)), want)
+        assert not want or not placed(q(want.partition("?")[2])), want       # never a second turn
+    assert not any(placed({"loc": [slug]}) for _, slug, _ in build.PLACES)
     hit = ({"title": "Nurse <b>", "company": "A & B"}, 0)
     got = {"total": 1234, "hits": [hit], "sum": {"pay": 310, "fresh": 52}, "without": {}}
     assert said(got, p, menu) == "1,234 jobs, pay stated; 52 posted in the last 7 days", said(got, p, menu)

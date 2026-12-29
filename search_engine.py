@@ -359,7 +359,7 @@ def role_words(words):
 # browser since 13 Nov; this does the same for every address that sends words (the API, a shared link, the assistants' connector).
 PLACE_ALIAS = {"united-states": ("usa", "united states", "u.s.", "america"), "united-kingdom": ("uk", "britain", "england", "united kingdom"),
                "san-francisco": ("san francisco", "bay area", "sf bay area"), "new-york": ("nyc", "ny", "new york city", "new york"), "washington-dc": ("washington dc", "washington d.c."),
-               "uae": ("dubai", "uae", "emirates"), "raleigh-durham": ("raleigh", "durham"), "los-angeles": ("los angeles",),
+               "uae": ("dubai", "uae", "emirates", "united arab emirates"), "raleigh-durham": ("raleigh", "durham"), "los-angeles": ("los angeles",),
                # the metro areas by the names people give them (27 Nov 2026; every list holds its whole metro area, build.places_of)
                "dallas": ("dfw", "dallas fort worth", "dallas-fort worth", "dallas/fort worth"), "minneapolis": ("minneapolis", "twin cities", "st. paul", "st paul", "saint paul"),
                "philadelphia": ("philly",)}

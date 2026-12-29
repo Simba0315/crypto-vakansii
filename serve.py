@@ -461,6 +461,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send(200, html, extra=[("Cache-Control", "public, max-age=300"), ("X-Render", "kept" if kept else f"{ms:.1f} ms")])
         if path == JOBS:
             qs = urllib.parse.parse_qs(self.path.partition("?")[2][:2000])
+            if to := search_page.placed(qs): return self.send(302, "", extra=[("Location", P + to), ("Cache-Control", "public, max-age=300")])
             if search_page.asked(qs) and (html := self.search_page(qs)):
                 return self.send(200, html, extra=[("Cache-Control", "public, max-age=60")])
         if P and not (path == P or path.startswith(P + "/")): return self.not_found()
