@@ -24784,6 +24784,10 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     if re.fullmatch(r"[0-9a-f]{32}", (_pi := (CFG.get("verify") or {}).get("pinterest", ""))):
         (OUT / f"pinterest-{_pi[:5]}.html").write_text(f'<!DOCTYPE html>\n<html><head><meta charset="utf-8"><meta name="p:domain_verify" content="{_pi}"/>'
                                                         '<title>Pinterest verification</title></head><body>Pinterest verification</body></html>\n', encoding="utf-8")
+    # MakerRadar's claim of our listing (30 Dec 2026): the code alone in .well-known/makerradar-verify.txt, nothing on the pages.
+    if re.fullmatch(r"[0-9a-z]{16,64}", (_mr := (CFG.get("verify") or {}).get("makerradar", ""))):
+        (OUT / ".well-known").mkdir(parents=True, exist_ok=True)
+        (OUT / ".well-known" / "makerradar-verify.txt").write_text(_mr, encoding="utf-8")
     _mra = ROOT / "mcp_registry_auth.txt"
     if _mra.exists():
         (OUT / ".well-known").mkdir(parents=True, exist_ok=True)
