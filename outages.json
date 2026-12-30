@@ -3,22 +3,23 @@
     "name": "iCIMS",
     "since": "2026-12-17T16:00:00Z",
     "what": "took all its products offline on December 17 and has since confirmed that someone had broken into its network",
-    "back": "2027-01-03",
-    "back_text": "iCIMS has withdrawn December 29 and has not named a new date. It says customers will not get its 24-hour notice before the end of this week at the earliest, and that access will return in waves over several days.",
+    "back": "2027-01-08",
+    "back_text": "iCIMS estimates that access returns in waves: the first in the middle of the week of January 4, the rest over the 7 to 14 days after it. It calls these estimates that may still change, and promises customers at least 24 hours’ notice.",
     "status": "https://icimsstatuspage.statuspage.io/",
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "page": "insights/icims-outage/",
-    "back_short": "December 29 is off, no new date yet.",
+    "back_short": "First access expected the week of January 4.",
     "latest": {
-      "at": "December 28, 6 PM ET",
+      "at": "December 29, 4:30 PM ET",
       "points": [
-        "Access does not return on December 29. iCIMS will name a new date once it can confirm it, and does not expect to send its 24-hour notice before the end of this week at the earliest.",
-        "It is a confirmed security incident: someone got into the iCIMS network without permission. iCIMS believes the threat is contained, and an outside forensic firm is still checking that.",
-        "Employers come back in waves over a period of days, so the first day will not open every careers site.",
-        "Whether any customer data was accessed or taken has not been determined."
+        "The first employers should get access back in the middle of the week of January 4. iCIMS expects all waves to be complete 7 to 14 days after that. Both are estimates and may change.",
+        "Each employer learns which wave it is in by email, by midnight ET on January 5, and gets at least 24 hours’ notice before its access returns. iCIMS asks customers not to send requests about their wave.",
+        "iCIMS expects to restore the data as it stood on December 16, the day before the outage. What came in after that copy may be missing.",
+        "The threat is contained, iCIMS says. It expects the signed confirmation of the outside forensic firm by December 31, or January 1 at the latest.",
+        "Whether candidates’ or employees’ personal data was accessed or taken is still being investigated. iCIMS says that may take several more days or even weeks."
       ],
-      "next": "Its next message is due by 5 PM ET on December 29.",
-      "next_by": "2026-12-29"
+      "next": "Its next message is due by 5 PM ET on December 30.",
+      "next_by": "2026-12-30"
     },
     "log": [
       [
@@ -51,7 +52,11 @@
       ],
       [
         "December 28, 6 PM ET",
-        "iCIMS confirms unauthorized access to its network, says it believes the threat is contained, and withdraws December 29. There is no new date; access will return in waves, with at least 24 hours’ notice before the first."
+        "iCIMS confirms unauthorized access to its network, says it believes the threat is contained, and withdraws December 29 without naming a new date. Access will return in waves, with at least 24 hours’ notice before the first."
+      ],
+      [
+        "December 29, 4:30 PM ET",
+        "iCIMS gives new estimates: the first wave of customers in the middle of the week of January 4, all waves within 7 to 14 days after that. It plans to restore the data as of December 16 and expects the forensic firm’s signed confirmation by January 1."
       ]
     ]
   }

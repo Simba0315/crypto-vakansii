@@ -10885,7 +10885,7 @@ def outage_page(active):
     lis = lambda xs: "".join(f'<li><b>{e(t_)}{"" if t_.endswith("?") else "."}</b> {e(x_)}</li>' for t_, x_ in xs)
     steps = [("Save the job here", "Its page on this site stays open with the full text, and My jobs keeps it for you. The Apply button leads to the same address once iCIMS is back."),
              ("Do not worry about losing time", "Nobody else can apply through iCIMS either. If the posting names a deadline that falls in these days, write to the employer’s recruiting team through the contact page of its own website and keep a copy."),
-             ("Already applied?", "Your application is inside iCIMS, where nobody can look at the moment. Wait until the site opens again and check its status there before you send it a second time."),
+             ("Already applied?", "Your application is inside iCIMS, where nobody can look at the moment. Wait until the site opens again and check its status there before you send it a second time. iCIMS plans to restore its data as of December 16, so an application sent on December 16 or 17 may be missing."),
              ("An interview this week?", "Confirm it with the recruiter by phone or email. iCIMS lists its messaging and video interviews among the products that are off."),
              ("Be careful with messages about it", "iCIMS has not determined yet whether customer data was accessed or taken. Nobody needs your password, your card or a fee to “restore” an application. If you used the same password on an iCIMS careers site and elsewhere, change it elsewhere now."),
              ("Apply where it works", "Employers on other hiring systems take applications as usual. The links below open jobs of the same kinds.")]
@@ -10901,6 +10901,7 @@ def outage_page(active):
     hire = [("Give people another way in", "Put an email address for resumes on your own website and in your postings elsewhere. Ask for the job title in the subject line."),
             ("Keep a plain record", "iCIMS offers its customers a sample spreadsheet and a toolkit for recruiting without the system, and says it is working out how to bring what you track offline into it later."),
             ("Do not read a missing posting as a closed one", "LinkedIn, Indeed, ZipRecruiter and other boards may hide postings that lead to an iCIMS address. iCIMS says they will show the open ones again once it is back."),
+            ("Watch for the email about your wave", "iCIMS writes to each customer’s system administrators from care@e.icims.com by midnight ET on January 5 and names the wave and its estimated time. It is also preparing a checklist for bringing in what you tracked offline since December 16."),
             ("Change the keys", "iCIMS recommends, as a precaution, to replace the API keys and other credentials of everything connected with it before access returns."),
             ("Get the messages", "Its status page is run by another company and sends updates by email from noreply@statuspage.io, so they arrive even where iCIMS’s own address is blocked.")]
     qa = [("Is iCIMS down right now?", (f"Yes. None of the {n:,} iCIMS careers sites we follow had an address on the internet when we last looked ({seen_})." if off else
@@ -10908,11 +10909,11 @@ def outage_page(active):
           ("When will iCIMS be back?", (o["back_text"] if named else
                                               "Not yet. The day iCIMS last named has passed and its careers sites still do not answer. Its status page has the newest estimate.") if off else (f"It came back on {back.strftime('%B')} {back.day}, 2026." if back else "It is answering again.")),
           ("What caused the iCIMS outage?", "iCIMS switched its products off itself, on December 17 at 11 AM Eastern Time, after it noticed suspicious activity. On December 28 it confirmed a security incident: someone had unauthorized access to its network. "
-                                            "iCIMS believes the threat is contained, and an outside forensic firm is still checking the root cause. It will share a summary of the findings once the investigation is complete."),
+                                            "iCIMS says the threat is contained, and expects an outside forensic firm to confirm it in writing by January 1. It will share a summary of the findings once the investigation is complete."),
           ("Why did a job disappear from LinkedIn or Indeed?", "iCIMS says that LinkedIn, Indeed, ZipRecruiter and other job boards may hide postings that lead to an iCIMS careers site until it is back, and show the open ones again after that. "
                                                                "So a posting that is gone there may well be open. Its page on this site stays."),
           ("Can I still apply for a job whose page is on iCIMS?", "Not through its careers site while iCIMS is off. Save the job, or write to the employer directly through its own website. Jobs on other hiring systems are not affected."),
-          ("Was applicants’ data stolen?", "That is not known. As of December 28 iCIMS had not determined whether any customer data was accessed or taken. It says it will tell the customers affected without undue delay if it finds that data was."),
+          ("Was applicants’ data stolen?", "That is not known. As of December 29 iCIMS had not determined whether personal data of candidates or employees was accessed or taken, and said that finding out may take several more days or even weeks. It says it will tell the customers affected without undue delay if it finds that data was."),
           ("Which employers use iCIMS?", "Among those we follow, the largest by open jobs are " + ", ".join(c_ for c_, _ in top[:8]) + f". The full list of {n:,} is above.")]
     qh, qld = qa_sec("Questions about the [[iCIMS outage]]", qa, label="Short answers", sid="questions")
     desc = ("iCIMS has been offline since December 17. " + (o.get("back_short", "") + " " if named else "") + f"{n:,} employers affected: full list, cause, what applicants can do." if off else
