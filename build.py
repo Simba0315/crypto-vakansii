@@ -24382,7 +24382,7 @@ All of them on one page: {FULL}/help/{llm_help}
     # "/nurse-jobs-in-texas/" go straight to the list of that name (a top list, /jobs/, /categories/, /roles/, /skills/ or /locations/,
     # or a GUESSED hand-over); anything else opens the job search for those words (/jobs/?q=...). Files (.png, .xml...), /api/, /data/
     # and /assets/ keep the plain page. Search engines still get the 404 status: only a visitor's browser moves on.
-    nf_pre = ["", "jobs/", "categories/", "roles/", "skills/", "locations/"]
+    nf_pre = ["", "jobs/", "categories/", "roles/", "skills/", "locations/", "perks/"]
     nf_map = {}
     for d_ in sorted(OUT.iterdir()):
         if d_.is_dir() and (d_ / "index.html").exists() and len(d_.name) <= 48: nf_map.setdefault(d_.name, 0)
@@ -24391,6 +24391,8 @@ All of them on one page: {FULL}/help/{llm_help}
             for d_ in sorted((OUT / pre_).iterdir()):
                 if d_.is_dir() and (d_ / "index.html").exists() and len(d_.name) <= 48: nf_map.setdefault(d_.name, i_)
     for old_, (to_, _n) in GUESSED.items(): nf_map.setdefault(old_.replace("/", "-"), to_)
+    # 31 Dec 2026: "/no-degree/" went to the no experience list (through the old /jobs/no-degree/); jobs without a degree have their own list.
+    if (OUT / "perks" / "no-degree" / "index.html").exists(): nf_map["no-degree"] = "perks/no-degree/"
     nf_fix = ('<script>(function(){var r=location.pathname,p;try{p=decodeURIComponent(r)}catch(e){p=r}'
               'var q=p.replace(/[\\s:;.,!?)\\]}>\'"«»“”‘’*|\\\\]+$/,"").toLowerCase();'
               'if(q.slice(-1)!=="/"&&!/\\.[a-z0-9]{2,5}$/.test(q))q+="/";'
