@@ -394,9 +394,9 @@ class Scan:
         self.seconds, self.one = seconds, threading.Lock()
 
     @contextlib.contextmanager
-    def of(self, con):
-        if not self.one.acquire(blocking=False): raise Busy("another search of the records file is running")
-        end = time.monotonic() + self.seconds
+    def of(self, con, wait=0.0, seconds=0.0):
+        if not (self.one.acquire(timeout=wait) if wait else self.one.acquire(blocking=False)): raise Busy("another search of the records file is running")
+        end = time.monotonic() + (seconds or self.seconds)
         con.set_progress_handler(lambda: time.monotonic() > end, 5000)
         try:
             yield con
@@ -439,6 +439,7 @@ class Readers:
 
 
 SCAN = Scan()
+MANY, SOME = 1000, 300        # Store.search: a search with more matches than MANY reads only the newest SOME of them
 
 
 def _scan_test():
@@ -597,11 +598,48 @@ class Store:
         match = " ".join(f'"{w}"' for w in words) + ("*" if last.isalpha() and len(last) >= 3 else "")
         where = "jobs_fts MATCH ? AND j.active = 1" + (" AND json_extract(j.rec, '$.remote')" if remote else "")
         limit, offset = max(1, min(int(limit), 50)), max(0, min(int(offset), 1000))
-        with self.reading() as con, SCAN.of(con):
-            total = con.execute(f"SELECT COUNT(*) FROM jobs_fts JOIN jobs j ON j.rowid = jobs_fts.rowid WHERE {where}", (match,)).fetchone()[0]
-            rows = con.execute(f"SELECT j.rec FROM jobs_fts JOIN jobs j ON j.rowid = jobs_fts.rowid WHERE {where} ORDER BY {RANK} LIMIT ? OFFSET ?",
+        with self.reading() as con, SCAN.of(con, wait=1.5):
+            # CROSS JOIN: the words first, then the jobs they name. Left to choose, SQLite counted by going through all 900,000 open jobs, asking of each whether it
+            # has the words (1 Jan 2027: "forklift boise", 39 jobs, was stopped after three seconds; in this order it takes a hundredth).
+            # a common word ("nurse": 83,000 postings) cannot be counted and ranked in the time there is (1 Jan 2027: every such search was refused for three
+            # days while OpenSearch was down): the newest SOME of its matches, those with every word in the title first; the total is of these
+            if con.execute("SELECT COUNT(*) FROM (SELECT 1 FROM jobs_fts WHERE jobs_fts MATCH ? LIMIT ?)", (match, MANY)).fetchone()[0] >= MANY:
+                few = []
+                try:
+                    for rec in self._newest(con, "title : (" + match.replace('" "', '" AND "') + ")", SOME, remote): few.append(rec)
+                    if len(few) < SOME:
+                        for rec in self._newest(con, match, SOME, remote): few.append(rec)
+                except sqlite3.OperationalError as err:              # out of time (Scan): what was found is the answer
+                    if not few or "interrupt" not in str(err): raise
+                rows = list({r["slug"]: r for r in few}.values())[:SOME]
+                return len(rows), rows[offset:offset + limit]
+            total = con.execute(f"SELECT COUNT(*) FROM jobs_fts CROSS JOIN jobs j ON j.rowid = jobs_fts.rowid WHERE {where}", (match,)).fetchone()[0]
+            rows = con.execute(f"SELECT j.rec FROM jobs_fts CROSS JOIN jobs j ON j.rowid = jobs_fts.rowid WHERE {where} ORDER BY {RANK} LIMIT ? OFFSET ?",
                                (match, limit, offset)).fetchall()
         return total, [json.loads(r) for (r,) in rows]
+
+    spell = staticmethod(spell)
+
+    def _newest(self, con, match, n, remote=False, cats=()):
+        """"+": no index for these tests, the rows are to be read from the last one back."""
+        src = "jobs_fts CROSS JOIN jobs j ON j.rowid = jobs_fts.rowid" if match else "jobs j"
+        where = ("jobs_fts MATCH ? AND " if match else "") + "+j.active = 1" + (f" AND +j.cat IN ({','.join('?' * len(cats))})" if cats else "") + (" AND json_extract(j.rec, '$.remote')" if remote else "")
+        for (r,) in con.execute(f"SELECT j.rec FROM {src} WHERE {where} ORDER BY {'jobs_fts' if match else 'j'}.rowid DESC LIMIT ?", ([match] if match else []) + [*cats, n]):
+            yield json.loads(r)
+
+    def newest_match(self, match, n, until, remote=False, cats=()):
+        """(the open jobs last added to the records file that match this request of the words index ("" for any), at most n; whether these are all): read one
+        by one from the end, so a word that stands in half the postings costs no more than a rare one (spare_search.py). What was found by `until` is the
+        answer; Busy only when that is nothing."""
+        left, out = until - time.monotonic(), []
+        if left <= 0.1: raise Busy("no time left to search the records file")
+        try:
+            with self.reading() as con, SCAN.of(con, wait=left / 2, seconds=left):
+                for rec in self._newest(con, match, n, remote, cats): out.append(rec)
+        except Busy:
+            if not out: raise
+            return out, False
+        return out, len(out) < n
 
     def records(self, slugs):
         """The stored records of these jobs, in the order given (a slug with no record is skipped)."""

@@ -62,6 +62,8 @@ echo "Round at $(now)"
 page "Home page" "$SITE/" "Jobs Every Hour"
 page "Job list" "$SITE/jobs/" "Jobs Every Hour"
 page "Search" "$SITE/api/search?q=nurse" '"total"'
+# 1 Jan 2027: the records file answers while OpenSearch is down (spare_search.py), with only some of the matches: still a problem to tell
+page "Full search (OpenSearch)" "$SITE/api/search?q=nurse" '"engine": *"lucene"'
 
 get "$SITE/api/latest"
 slug=$(grep -o '"slug":"[^"]*"' "$STATE/body" | head -1 | cut -d'"' -f4)

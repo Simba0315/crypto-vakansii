@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
-import ask_jobs, build, dedupe, lanes, records, search_engine, search_page             # noqa: E402  (build.py is only read here: its main() does not run)
+import ask_jobs, build, dedupe, lanes, records, search_engine, search_page, spare_search             # noqa: E402  (build.py is only read here: its main() does not run)
 
 SITE, P = ROOT / "site", build.P
 STORE = records.Store(ROOT / "data" / "jobs.db", build, live=os.environ.get("HRN_LIVE", "1") != "0")
@@ -189,10 +189,22 @@ def plain_params(qs):
 
 def plain_list(qs):
     p = plain_params(qs)
-    got = search_engine.listing(p)
+    got = search_engine.listing(p) if search_engine.ready() else spare_jobs(p)
     used = {k: p[k] for k in ("loc", "city", "cat", "lvl", "sal", "age", "kind", "shift", "etype", "perk", "skills", "co") if p[k]} | {k: True for k in ("remote", "hybrid", "entry", "any") if p[k]}
-    return {"q": p["q"], "total": got["total"], "jobs": [brief(j) for j, _ in STORE.told([h["slug"] for h, _ in got["hits"]])], "facets": {}, "engine": "lucene", "filters": used,
+    return {"q": p["q"], "total": got["total"], "jobs": [brief(j) for j, _ in STORE.told([h["slug"] for h, _ in got["hits"]])], "facets": {}, "engine": "lucene" if "part" not in got else "sqlite", "filters": used, **({"part": True} if got.get("part") else {}),
             "list_url": build.FULL + ask_jobs.address(p)}
+
+
+def spare_jobs(p):
+    """The same list from the records file while there is no search engine (spare_search.py): of the newest matches only when "part" is true. OSError when
+    it cannot say: the jobs of one hour (the dial), a bare number that would be too small, or a filter it does not know."""
+    if p.get("seen"): raise OSError("no index")
+    try: got = spare_search.listing(STORE, p, build.PLACE_CODE)
+    except ValueError as err: raise OSError(f"no index, and the spare search: {err}") from err
+    if p["count"] and got["part"]: raise OSError("no index to count with")
+    shut = STORE.shut([h["slug"] for h, _ in got["hits"]])
+    hits = [x for x in got["hits"] if x[0]["slug"] not in shut]
+    return {**got, "hits": hits, "total": got["total"] - len(got["hits"]) + len(hits)}
 
 
 def open_jobs(p, until=None):
@@ -202,6 +214,7 @@ def open_jobs(p, until=None):
     open jobs. What is still closed after that, or when there is no time to ask, goes from the page; a row that speaks for more postings of its role
     stays, for they may be open. "next": the row the page after this one begins with, the ones just taken out counted."""
     until = min(until or 1e18, time.monotonic() + search_engine.LOOKS)
+    if not search_engine.ready(): return spare_jobs(p)
     def closed(got):
         near = got.get("near")
         try: return STORE.shut([h["slug"] for h, _ in got["hits"] + (near["hits"] if near else [])]) if time.monotonic() < until else set()
@@ -233,18 +246,20 @@ def mcp_search(args):
     finally: MCP_SLOTS.release()
 
 
+PART = " The full search is being restarted: these are from the newest matches only, and there are more open jobs than the number given here."
+
+
 def mcp_found(args):
     p = ask_jobs.params(args)
     url = build.FULL + ask_jobs.address(p)
     try:
-        if not search_engine.ready(): raise OSError("no index")
         got = open_jobs({**p, "near": True})
         more = {h["slug"]: extra for h, extra in got["hits"]}
         tell = lambda more: [told(j, day, more.get(j["slug"], 0)) for j, day in STORE.told(list(more)) if not j.get("tg")]       # Telegram's terms forbid handing channel posts to AI: those stay on the site only
         items, near = tell(more), got.get("near")
         try: others = tell({h["slug"]: extra for h, extra in near["hits"]}) if near else []         # fewer than five jobs: the closest others too (25 Dec 2026)
         except records.FAULTS as err: others = []; sys.stderr.write(f"mcp search, close matches: {err!r}\n")
-        return ask_jobs.text(p, got["total"], items, got["without"], url, got["fuzzy"] or got.get("begun"), near, others, got["next"] - p["offset"], got["more"]), {
+        return ask_jobs.text(p, got["total"], items, got["without"], url, got["fuzzy"] or got.get("begun"), near, others, got["next"] - p["offset"], got["more"]) + (PART if got.get("part") else ""), {
             "total": got["total"], "page": p["offset"] // p["limit"] + 1, "more": got["more"], "jobs": items, "list_url": url,
             **({"close_matches": {"without": ask_jobs.WITHOUT.get(near["drop"], "one filter"), "total": near["total"], "jobs": others}} if others else {})}
     except records.Busy:
@@ -515,13 +530,12 @@ class Handler(SimpleHTTPRequestHandler):
         # of the index's version it said no until the new index was loaded (6.5 minutes on 25 Nov). Now it says no only when there is
         # no index at all, an older index answers with the filters it has (search_engine.fit), and when the engine fails, the last
         # answer to the same search is sent if it is under LIST_STALE old.
-        if not search_engine.ready():
-            return self.list_stale(key) or self.send_json(503, {"error": "search is being reloaded; try again in a few minutes"}, [("Cache-Control", "no-store"), ("Retry-After", "60")])
+        # 1 Jan 2027: and then the records file answers (spare_jobs, in open_jobs): OpenSearch had not started for three days
         if p["seen"] and not search_engine.has("fs"):            # an index loaded before the hour could be asked for: not every job instead
             return self.send_json(503, {"error": "not known yet; try again after the next update"}, [("Cache-Control", "no-store"), ("Retry-After", "600")])
         try:
             got = open_jobs({**p, "limit": search_engine.PAGE} if p["seen"] else p)
-        except (OSError, ValueError, KeyError) as err:
+        except records.FAULTS as err:
             self.log_error("list %s: %r", key[:200], err)
             return self.list_stale(key) or self.send_json(503, {"error": "search engine unavailable"}, [("Cache-Control", "no-store"), ("Retry-After", "30")])
         stamp = int(time.time())
@@ -529,7 +543,7 @@ class Handler(SimpleHTTPRequestHandler):
             got["hits"] = sorted(got["hits"], key=lambda h: build.slugify(h[0].get("company") or "") not in build.LOGOS)[:p["limit"]]
         if p["ids"]: STORE.read_days([h[0] for h in got["hits"]])       # the jobs a person saved (My jobs): the day each was last on its employer's list
         rows = lambda hits: [search_engine.row(src, extra, build.slugify(src.get("company") or "") in build.LOGOS, stamp) for src, extra in hits]
-        body = json.dumps({"total": got["total"], "offset": p["offset"], "next": got["next"], "more": got["more"], "fuzzy": got["fuzzy"], "exact": got["exact"], **({"begun": True} if got.get("begun") else {}),
+        body = json.dumps({"total": got["total"], "offset": p["offset"], "next": got["next"], "more": got["more"], "fuzzy": got["fuzzy"], "exact": got["exact"], **({"begun": True} if got.get("begun") else {}), **({"part": True} if got.get("part") else {}),
                            "without": got["without"], **({"sum": got["sum"]} if "sum" in got else {}),
                            **({"near": {"drop": got["near"]["drop"], "total": got["near"]["total"], "jobs": rows(got["near"]["hits"])}} if got.get("near") else {}), "jobs": rows(got["hits"])},
                           ensure_ascii=False, separators=(",", ":"))
@@ -636,7 +650,7 @@ def report(server):
         seen = now_
 
 
-CODE = [ROOT / f for f in ("build.py", "records.py", "serve.py", "lanes.py", "search_engine.py", "dedupe.py", "config.json", "texts.py", "outages.json") if (ROOT / f).exists()]
+CODE = [ROOT / f for f in ("build.py", "records.py", "serve.py", "lanes.py", "search_engine.py", "spare_search.py", "dedupe.py", "config.json", "texts.py", "outages.json") if (ROOT / f).exists()]
 
 
 def watch(seen):
@@ -658,6 +672,7 @@ def main():
     server = listening_server(host, port)
     START_AT[0] = time.monotonic()
     threading.Thread(target=report, args=(server,), daemon=True).start()
+    threading.Thread(target=search_engine.read_query, args=("nurse in texas",), daemon=True).start()      # the place and role names are read before the first search needs them
     server.serve_forever()
 
 

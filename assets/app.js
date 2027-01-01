@@ -370,6 +370,7 @@
     }
     relax(d);
     pageLink();
+    if (d.part) { hint.innerHTML = 'Our full search is being restarted, so this list has only some of the newest matches. ' + (hint.hidden ? '' : hint.innerHTML); hint.hidden = false; }
   };
   // Words that name a ready-made list ("jobs that hire felons"): the search below only matches those words as
   // plain text, so point to the list that was made for them (17 Dec 2026). Nothing is changed in the search itself.
