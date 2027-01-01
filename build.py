@@ -11340,7 +11340,9 @@ def watch_time(every=0.5):
 
 
 def time_said(every=0.5, top=45):
-    share = lambda c: ", ".join(f"{k} {n * every:.0f}" for k, n in c.most_common(top) if n * every >= 5)
+    # dict(c) first: the thread of watch_time() still writes here, and on 1 Jan 2027 a line counted for the first time while the table was read
+    # ("dictionary changed size during iteration") ended a finished build before its upload
+    share = lambda c: ", ".join(f"{k} {n * every:.0f}" for k, n in Counter(dict(c)).most_common(top) if n * every >= 5)
     return [f"seconds on the disk: {SPENT['disk']:.0f} for {SPENT['files']:,} files written by write()", f"seconds inside each function: {share(SPENT['in'])}", f"seconds at a line: {share(SPENT['at'])}", f"seconds by the line of main(): {share(SPENT['main'])}"] if SPENT["n"] else []
 
 
@@ -24850,7 +24852,8 @@ self.addEventListener('notificationclick',function(e){{e.notification.close();e.
     cut_files()                       # after crosslinks.py, which adds blocks to written pages
     lap("end")
     print("slowest stages: " + "; ".join(f"{s_:.0f} s {n_}" for s_, n_ in sorted(LAPS, reverse=True)[:30] if s_ >= 1))
-    print("\n".join(time_said()))
+    try: print("\n".join(time_said()))
+    except Exception as e_: print(f"where the time went could not be said: {e_!r}")          # a note for us: never a reason to lose a finished site
     print(f"built {len(URLS)} pages: {n} active jobs, {len(archived)} archived, {len(companies)} companies, {len(places)} locations")
 
 

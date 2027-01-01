@@ -33,7 +33,9 @@ printf -- '-Xms1g\n-Xmx1g\n' > /etc/opensearch/jvm.options.d/hrn-heap.options
 echo 'vm.max_map_count=262144' > /etc/sysctl.d/90-hrn-opensearch.conf
 sysctl -q -p /etc/sysctl.d/90-hrn-opensearch.conf
 install -d /etc/systemd/system/opensearch.service.d
-printf '[Service]\nMemoryMax=2G\nCPUQuota=100%%\nNice=5\n' > /etc/systemd/system/opensearch.service.d/hrn.conf
+# its start takes longer than the 75 seconds the package allows when the machine is busy: after the restart of 29 Dec 2026 systemd stopped it
+# half way each time, and the search was away for three days
+printf '[Service]\nMemoryMax=2G\nCPUQuota=100%%\nNice=5\nTimeoutStartSec=600\nRestart=on-failure\nRestartSec=60\n' > /etc/systemd/system/opensearch.service.d/hrn.conf
 
 # loading the records into the index: whenever the hourly upload puts a new data/jobs.db in place, and once now
 install -m 644 "$here/hrn-index.service" "$here/hrn-index.path" /etc/systemd/system/
