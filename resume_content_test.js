@@ -145,6 +145,14 @@ for (const tpl of ['plain', 'word', ...layouts]) {
   console.log(tpl, count + '/' + samples.length);
   ok('form round trip: '+tpl, count, samples.length);
 }
+// the time worked up to now grows with the calendar: the same resume on other days ("5 yrs" in December, "5 yrs 1 mo" on 1 January)
+const Today = Date;
+for (const day of ['2026-12-15', '2027-01-01', '2027-02-10', '2027-03-10', '2027-12-10', '2028-01-05', '2029-02-03']) {
+  const at = new Today(day + 'T12:00:00Z').getTime();
+  global.Date = class extends Today { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } };
+  for (const tpl of layouts) ok('form round trip on ' + day + ': ' + tpl, samples.filter(r => same(filled(parse(sheetText({...blank(), ...r}, tpl))), filled(r))).length, samples.length);
+}
+global.Date = Today;
 const oldJob = parse('Experience\nVice President, Finance, Blue Industries, Inc., Boston, MA | 2018 – 2020');
 ok('older sheet with a department', oldJob.exp[0].role, 'Vice President, Finance');
 ok('commas in the company', oldJob.exp[0].org, 'Blue Industries, Inc., Boston, MA');

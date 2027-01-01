@@ -395,7 +395,12 @@
       if (!step(k, cols) || cols.some(function (o) { return list[o] && step(o, [k]); }) || g.some(function (r) { return HEADING.test(r.s); })) return;
       if (own.length > 2 && own.length > g.length * 0.6) list[k] = 1;
     });
+    // "Experience 5 yrs 1 mo" is a whole row, however wide: in a short resume it was the widest one, and the dates under it were read as
+    // its second line (1 Jan 2027)
+    var long = /\s+\(?(?:\d+ (?:yrs?|years?)(?: \d+ (?:mos?|months?))?|\d+ (?:mos?|months?))\)?$/i;
+    var timed = function (t) { return long.test(t) && HEADING.test(t.replace(long, '')); };
     var goesOn = function (b, r) {
+      if (b && timed(b.s) || timed(r.s) || /^\p{Lu}/u.test(r.s) && HEADING.test(r.s)) return false;      // nor is "Skills" the end of the point above it
       if (!near(b, r) || caps(b.s) !== caps(r.s) || /^[•●▪■◦‣∙·*–—-]\s/.test(r.s)) return false;
       var k = Math.round(r.x), word = r.s.split(' ')[0], wide = (r.end - r.x) / Math.max(1, r.s.length) * (word.length + 1);
       if (b.y - r.y > tight[big(r)] + 1) return false;

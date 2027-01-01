@@ -6,20 +6,21 @@
     "back": "2027-01-08",
     "back_text": "iCIMS estimates that access returns in waves: the first in the middle of the week of January 4, the rest over the 7 to 14 days after it. It calls these estimates that may still change, and promises customers at least 24 hours’ notice.",
     "status": "https://icimsstatuspage.statuspage.io/",
-    "as_of": "2026-12-31",
+    "as_of": "2027-01-01",
     "page": "insights/icims-outage/",
     "back_short": "First access expected the week of January 4.",
     "latest": {
-      "at": "December 29, 4:30 PM ET",
+      "at": "December 31, 5 PM ET",
       "points": [
-        "The first employers should get access back in the middle of the week of January 4. iCIMS expects all waves to be complete 7 to 14 days after that. Both are estimates and may change.",
+        "The first employers should still get access back in the middle of the week of January 4. iCIMS expects all waves to be complete 7 to 14 days after that and says it is looking for ways to shorten that time. These are estimates and may change.",
         "Each employer learns which wave it is in by email, by midnight ET on January 5, and gets at least 24 hours’ notice before its access returns. iCIMS asks customers not to send requests about their wave.",
         "iCIMS expects to restore the data as it stood on December 16, the day before the outage. What came in after that copy may be missing.",
-        "The threat is contained, iCIMS says. It expects the signed confirmation of the outside forensic firm by December 31, or January 1 at the latest.",
-        "Whether candidates’ or employees’ personal data was accessed or taken is still being investigated. iCIMS says that may take several more days or even weeks."
+        "iCIMS promises two written confirmations from an outside forensic firm: that the threat is contained, by midnight ET on January 1, and that it is removed and the systems are secure, by midnight ET on January 2.",
+        "iCIMS says its core services are restored and about 80% of its passwords and keys have been replaced.",
+        "iCIMS has not confirmed whether customers’ data was compromised, and says it has not determined that a breach of personal data took place. On December 29 it said the answer may take several more days or even weeks."
       ],
-      "next": "On December 30 iCIMS said this is still its latest information. Its next message is due by 5 PM ET on December 31.",
-      "next_by": "2026-12-31"
+      "next": "iCIMS promises its next message by 8 PM ET on January 1.",
+      "next_by": "2027-01-01"
     },
     "log": [
       [
@@ -61,6 +62,10 @@
       [
         "December 30, 5 PM ET",
         "No change: iCIMS says the estimates of December 29 are still its latest."
+      ],
+      [
+        "December 31, 5 PM ET",
+        "The dates stay. iCIMS promises the forensic firm’s two written confirmations by the end of January 1 and January 2, says its core services are restored, and is looking for ways to finish the waves sooner. It has not confirmed whether customers’ data was compromised."
       ]
     ]
   }
