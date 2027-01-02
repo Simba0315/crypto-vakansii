@@ -6,21 +6,21 @@
     "back": "2027-01-08",
     "back_text": "iCIMS estimates that access returns in waves: the first in the middle of the week of January 4, the rest over the 7 to 14 days after it. It calls these estimates that may still change, and promises customers at least 24 hours’ notice.",
     "status": "https://icimsstatuspage.statuspage.io/",
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "page": "insights/icims-outage/",
     "back_short": "First access expected the week of January 4.",
     "latest": {
-      "at": "December 31, 5 PM ET",
+      "at": "January 1, 8 PM ET",
       "points": [
         "The first employers should still get access back in the middle of the week of January 4. iCIMS expects all waves to be complete 7 to 14 days after that and says it is looking for ways to shorten that time. These are estimates and may change.",
-        "Each employer learns which wave it is in by email, by midnight ET on January 5, and gets at least 24 hours’ notice before its access returns. iCIMS asks customers not to send requests about their wave.",
-        "iCIMS expects to restore the data as it stood on December 16, the day before the outage. What came in after that copy may be missing.",
-        "iCIMS promises two written confirmations from an outside forensic firm: that the threat is contained, by midnight ET on January 1, and that it is removed and the systems are secure, by midnight ET on January 2.",
-        "iCIMS says its core services are restored and about 80% of its passwords and keys have been replaced.",
-        "iCIMS has not confirmed whether customers’ data was compromised, and says it has not determined that a breach of personal data took place. On December 29 it said the answer may take several more days or even weeks."
+        "iCIMS has an outside firm’s written confirmation that the threat is contained. It emailed the letter to its customers’ system administrators at about 8 PM ET on January 1.",
+        "The second confirmation, that the threat is removed and the systems are secure, now comes a day later: iCIMS expects it by midnight ET on Sunday, January 3, instead of January 2.",
+        "Each employer gets two emails by midnight ET on January 5: which wave it is in, with a more specific time, and a guide to getting its system back. Access returns at least 24 hours after the guide.",
+        "iCIMS still has to finish replacing its passwords and keys. On December 31 it said about 80% were done.",
+        "iCIMS has not confirmed whether customers’ data was compromised, and says it has not determined that a breach of personal data took place."
       ],
-      "next": "iCIMS promises its next message by 8 PM ET on January 1.",
-      "next_by": "2027-01-01"
+      "next": "iCIMS promises its next message by 8 PM ET on January 2.",
+      "next_by": "2027-01-02"
     },
     "log": [
       [
@@ -66,6 +66,10 @@
       [
         "December 31, 5 PM ET",
         "The dates stay. iCIMS promises the forensic firm’s two written confirmations by the end of January 1 and January 2, says its core services are restored, and is looking for ways to finish the waves sooner. It has not confirmed whether customers’ data was compromised."
+      ],
+      [
+        "January 1, 8 PM ET",
+        "iCIMS emails its customers an outside firm’s written confirmation that the threat is contained. The second one, that the threat is removed, moves from January 2 to January 3. The dates for access stay: the first wave in the middle of the week of January 4."
       ]
     ]
   }
